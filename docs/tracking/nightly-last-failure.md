@@ -1,11 +1,11 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-last E2E run 46034915977 passed
+last E2E run 46165967766 passed
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46034915977
-- Commit: `32f68bb9685485b4df91e17a97cb215e7c864e77`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46165967766
+- Commit: `6493ccfff2eb2d89a9d4e8c2ac481abf261161a0`
 - Attempt: 1
-- Written (UTC): 2026-11-27T16:40:29.192Z
+- Written (UTC): 2026-11-28T16:40:01.876Z
 - Post-test warnings: 3
 - Flaky (passed on retry, DEC-030, non-gating): 0
 - Errors outside any test (INC-589): none
@@ -32,7 +32,7 @@ Results read: nightly · unavailable: none
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| nightly | 2026-11-27T16:36:48.571Z | 3.6 min |
+| nightly | 2026-11-28T16:36:19.264Z | 3.7 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
