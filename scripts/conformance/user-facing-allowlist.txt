@@ -5,10 +5,6 @@ S2.22 | the census names nothing this row must do (—) | permanent
 S7s1.1 | the census names nothing this row must do (—) | permanent
 S7s1.11 | the census names nothing this row must do (—) | permanent
 A20.2 | the census names nothing this row must do (—) | permanent
-page /auth | the sign-in screens' cases are Cursor bundle 6's user-cases list, not yet rows of this manifest | INC-1278
-page /auth/callback | the sign-in return; Cursor bundle 6's user-cases list, not yet rows of this manifest | INC-1278
-page /auth/reset | the password reset; Cursor bundle 6's user-cases list, not yet rows of this manifest | INC-1278
-page /settings | the settings page; the census of 8d64790 did not read it | INC-1278
 page /dev/primitives | a development reference page (src/routes/dev.primitives.tsx): no data, no person-facing action | permanent
 page /dev/style | a development reference page (src/routes/dev.style.tsx): no data, no person-facing action | permanent
 page /dev/tall | a development layout page (src/routes/dev.tall.tsx): no data, no person-facing action | permanent

@@ -4,8 +4,14 @@ import { readFileSync } from "node:fs";
 import { en } from "../src/i18n/locales/en";
 import { authErrorText, STATE_FILE, testEmail, type E2EUser } from "./global-setup";
 import { injectSession, passwordGrant } from "./helpers/session";
-import { attemptSignIn, expectSignedIn, expectSignedOut, signIn } from "./helpers/ui";
-import { adminClient, createUser } from "./helpers/users";
+import {
+  attemptSignIn,
+  expectSignedIn,
+  expectSignedOut,
+  signIn,
+  signInViaSession,
+} from "./helpers/ui";
+import { adminClient, createUser, leaseUser } from "./helpers/users";
 
 const RUN_ID = process.env["GITHUB_RUN_ID"] ?? "local";
 
@@ -93,5 +99,25 @@ test("B-5: one sign-in after a 12h-expired prior session lands with a session", 
   });
 
   await signIn(page, user.email, user.password);
+  await expectSignedIn(page, user.displayName);
+});
+
+/**
+ * Cursor 8c-3c (INC-1278) — the sign-in page never shows its form to someone already signed in
+ * in this browser (INC-005): it lands them where the address asked to return, or Home.
+ */
+test("B-6: a signed-in visitor who opens the sign-in page is sent on to its return, or Home, never shown the form uf:S15.18", async ({
+  page,
+}) => {
+  const user = await leaseUser();
+  await signInViaSession(page, user.email, user.password);
+
+  await page.goto("/auth?return=%2Faccount");
+  await page.waitForURL((url) => url.pathname === "/account", { timeout: 20000 });
+  await expect(page.locator("#auth-email")).toHaveCount(0);
+
+  await page.goto("/auth");
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 20000 });
+  await expect(page.locator("#auth-email")).toHaveCount(0);
   await expectSignedIn(page, user.displayName);
 });

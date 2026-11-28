@@ -300,6 +300,68 @@ S14.2 | LGH-2 | Not his / bad id: `myLegal.notFound` "This document is not avail
 S14.3 | - | Failed `myLegal.loadError` (:41-43)
 S14.4 | LGH-2 | Text with version and frozen facts; fallback note `legal.fallbackNote` (:53-59)
 S14.5 | - | Amharic; 360 / 768
+screen S15 | /auth | Screen 15 — sign in, sign up, forgot password: `src/routes/auth.tsx` (817 lines; rows by Cursor 8c-3c's census, INC-1278)
+S15.1 | B-1 | Sign in with a wrong password: `auth-error`, no session; `auth.signInButton` "Sign in" (en-base:75); auth.tsx:276-316, :723-726
+S15.2 | B-2,B-3 | An unknown e-mail answers as a wrong password, with the same controls (enumeration); auth.tsx:312-315
+S15.3 | B-4 | An unconfirmed e-mail: `auth.errorEmailNotConfirmed` and the resend offer; auth.tsx:314-315, :733-743
+S15.4 | B-5 | Sign in after a session that expired in this browser lands signed in; auth.tsx:193-203
+S15.5 | KAU-1 | A blank sign-in: `post.refusal.required` under each field, nothing sent; auth.tsx:631-754
+S15.6 | SU-1 | Sign up with two different passwords: the form's one alert, nothing sent; auth.tsx:288-292
+S15.7 | SU-5 | Create account without the legal tick: the submit stays closed; auth.tsx:282-285, :746-753
+S15.8 | A-1 | Sign up, then Check your e-mail with its resend and its throttle; auth.tsx:318-320, :530-605
+S15.9 | KAU-12 | Check your e-mail says confirmed once the shell holds a signed-in person; auth.tsx:232-274, :512-527
+S15.10 | KAU-4 | A blank forgot-password address is refused under its field; auth.tsx:444-469
+S15.11 | R-1 | Forgot password from the sign-in view reaches the request form; auth.tsx:757-768, :437-441
+S15.12 | R-2 | The reset request answers `auth.resetNeutral` for a real and an unknown address alike; auth.tsx:391-433, :476-479
+S15.13 | R-4 | The reset request is throttled after one submit; auth.tsx:406-415, :481-485
+S15.14 | G-2 | Continue with Google, in sign-in and sign-up; auth.tsx:797-804
+S15.15 | SO-8,SO-9 | `?reason=deactivated`: the banner `auth.deactivated` (en-base:65); auth.tsx:625-628
+S15.16 | SBE-4 | The sign-in code did not load: the form says so and a submit works again; auth.tsx:157-160
+S15.17 | SBE-5 | The same on the forgot-password view: `auth-reset-error`, never a false neutral answer; auth.tsx:471-474
+S15.18 | B-6 | A signed-in visitor on the sign-in page is sent on to its `return`, or Home, never shown the form; auth.tsx:193-203
+S15.19 | FS-19 | `?return=` is kept through sign in and the person lands back where they were; auth.tsx:67, :325
+screen S16 | /auth/callback | Screen 16 — the e-mail link's return: `src/routes/auth_.callback.tsx` (147 lines; rows by Cursor 8c-3c's census, INC-1278)
+S16.1 | C-1 | A fresh confirmation link signs the person in; auth_.callback.tsx:57-83
+S16.2 | C-2 | A link used twice: `auth.linkInvalid` or `auth.noSessionTitle`; auth_.callback.tsx:117-145
+S16.3 | C-4 | The page offers no e-mail field and no resend
+S16.4 | UFP-38 | Checking `auth.checking` "Checking your session…" (en-base:101); auth_.callback.tsx:85-90
+S16.5 | UFP-39 | Confirmed `auth.confirmedTitle` "Email confirmed" (en-base:90) with Continue `auth.continue`; auth_.callback.tsx:93-106
+S16.6 | UFP-40,UFP-41 | A same-site `return` goes on at once; any other is `/` (safeReturnPath); auth_.callback.tsx:54-55, :74-77
+S16.7 | UFP-42 | The sign-in code did not load: LoadFailedHere `auth-callback-load-failed` with Refresh; auth_.callback.tsx:109-114
+S16.8 | UFP-43 | No session here `auth.noSessionTitle` "Almost there" (en-base:96) and Back to sign in; auth_.callback.tsx:117-130
+screen S17 | /auth/reset | Screen 17 — the reset link's landing: `src/routes/auth_.reset.tsx` (277 lines; rows by Cursor 8c-3c's census, INC-1278)
+S17.1 | R-3 | A recovery link sets a new password `auth.resetDone`; the old one stops working; auth_.reset.tsx:205-275
+S17.2 | R-5 | The page opened with no recovery session: `auth.resetLinkInvalid`, no form; auth_.reset.tsx:189-202
+S17.3 | KAU-5,KAU-6 | Too short under the password field; a mismatch as the form's one alert; auth_.reset.tsx:117-126
+S17.4 | KAU-13 | A submit in the moment the form is drawn is held and refused per field; auth_.reset.tsx:113-117
+S17.5 | ARP-1,ARP-2 | Done: the other devices signed out, or `auth-reset-others-still-signed-in`; auth_.reset.tsx:153-177
+S17.6 | R-9 | After a reset the e-mail sign-in stays (the truth model)
+S17.7 | R-10 | A new password equal to the current one: `auth.errorSamePassword` (en-base:286, auth-error-key.ts:76); auth_.reset.tsx:265-269
+S17.8 | SBE-5 | The sign-in code did not load: LoadFailedHere `auth-reset-load-failed`; auth_.reset.tsx:180-187
+S17.9 | UFP-44 | Checking `auth.checking` while the link's session is read; auth_.reset.tsx:145-151
+S17.10 | UFP-45 | A spent link `auth.resetLinkInvalid` (en-base:304) with its button to a new link, `auth.resetTitle`; auth_.reset.tsx:189-202
+screen S18 | /settings | Screen 18 — account settings: `src/routes/settings.tsx` (1096 lines; rows by Cursor 8c-3c's census, INC-1278)
+S18.1 | S-1 | Signed out: `/settings` goes to `/auth?return=/settings` (requireSignedIn); settings.tsx:72-74
+S18.2 | UFM-24 | The session check `auth.checking`, no section drawn; settings.tsx:399-405
+S18.3 | S-2 | The page's title and its sections: identity, sign-in methods, security; settings.tsx:414-418
+S18.4 | S-2,SETM-8 | The methods list offers no Link Google and no Unlink (DEC-435); settings.tsx:494-518
+S18.5 | S-4 | The password method; Remove is closed when it is the last way in, `settings.lastMethodGuard`; settings.tsx:534-563
+S18.6 | ACS-E1,S-3,SETM-1,KAU-8 | Change password: blank, mismatch, wrong current password, done; settings.tsx:359-381
+S18.7 | ACS-E6 | Change password to the same password: `auth.errorSamePassword`
+S18.8 | ACS-E3,SETM-6,ACS-U4 | Change e-mail and the address still waiting `settings-email-pending`; settings.tsx:383-392
+S18.9 | ACS-E4 | The password-changed notice by mail
+S18.10 | - | A sign-in ended elsewhere: `session.expired` on Change password and Change e-mail
+S18.11 | SETM-3 | Remove password: its refusal inside the confirmation, its success under the methods; settings.tsx:570-617
+S18.12 | UFM-31 | After a password is removed the methods are read again: no password, no Remove; settings.tsx:344-357
+S18.13 | SETM-4 | Sign out other devices, with its confirmation; settings.tsx:394-397
+S18.14 | SETM-5 | A change that could not end the other devices says `settings.othersStillSignedIn`; settings.tsx:317-321
+S18.15 | MF-1,MF-5,MF-10,MF-11 | Two-factor authentication: set up, remove, an unfinished set-up
+S18.16 | ACS-U6 | The account status read fails: `account-status-failure` with Retry; settings.tsx:420-429
+S18.17 | UFM-25,UFM-26 | Deactivated `account.deactivatedBanner` (en-member:141), never on an active account; settings.tsx:431-437
+S18.18 | UFM-27 | Page Guide button (PageGuide, settings.tsx:417; parts settings.tsx:130-136), next to the account page
+S18.19 | UFM-28,UFM-29 | This device: `settings.tapTick.label` "Vibrate on tap" (en-member:36), only where the device can vibrate; settings.tsx:1064-1096
+S18.20 | UFM-30 | The live guard: the person signed out anywhere, the page leaves for SIGN_OUT_LANDING; settings.tsx:187-190
+S18.21 | SBE-6 | The sign-in code did not load on the settings page
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
 A1.2 | A-7 | Deep link to a section

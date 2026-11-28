@@ -91,6 +91,37 @@ test("R-3: a recovery link sets a new password, and the old one stops working", 
   await expectSignedIn(page, user.displayName);
 });
 
+/**
+ * Cursor 8c-3c (INC-1278, cursor-bundle-6 ruling 1) — the server refuses a new password equal to
+ * the current one (`same_password`), and the reset page says so in its own words; the form stays
+ * and the current password still signs in.
+ */
+test("R-10: a recovery link's new password equal to the current one is refused in the reset page's words uf:S17.7", async ({
+  page,
+}) => {
+  const user = await createUser({ confirmed: true });
+
+  const link = await mintRecoveryLink(user.email);
+  await page.goto(link);
+  await page.waitForURL(/\/auth\/reset/, { timeout: 20000 });
+  await expect(page.getByRole("heading", { name: en["auth.resetNewTitle"] })).toBeVisible({
+    timeout: 20000,
+  });
+
+  await page.locator("#reset-password").fill(user.password);
+  await page.locator("#reset-password-confirm").fill(user.password);
+  await page.getByRole("button", { name: en["auth.resetSubmit"] }).click();
+  await expect(page.getByRole("alert")).toHaveText(en["auth.errorSamePassword"], {
+    timeout: 20000,
+  });
+  await expect(page.getByText(en["auth.resetDone"])).toHaveCount(0);
+  await expect(page.locator("#reset-password")).toBeVisible();
+
+  await signOutViaUi(page);
+  await signIn(page, user.email, user.password);
+  await expectSignedIn(page, user.displayName);
+});
+
 test("R-9: recovery leaves an email identity in place (truth-model read-back)", async ({
   page,
 }) => {
