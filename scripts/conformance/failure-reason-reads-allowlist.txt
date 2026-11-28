@@ -1,0 +1,4 @@
+# INC-1360 (cursor-bundle-8c-3c ruling 1, decision 3) — the mechanism's own tests read a reason by hand.
+# Format: key | reason | until — the key is the test file; a stale line fails.
+src/components/shell/failure-notice.test.tsx | the notice's own test: it draws given readings (gone, rate, offline) and reads the attribute they set | permanent
+src/components/shell/failure-reason.test.ts | the reading's own test: FR-U20 reads useFailureKind's first reading, before and after the reader arrives | permanent

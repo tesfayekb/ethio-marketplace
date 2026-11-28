@@ -4,6 +4,7 @@ import { ownValue } from "@/lib/own-key";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { StepWho } from "./step-who";
 import { draftRefusalText } from "./refusal-text";
 import { focusFirstRefusal } from "./field-refusals";
@@ -238,7 +239,7 @@ it("UFW-33 a failed identity read says so and Retry reads it again uf:S7s7.1", a
     const notice = await screen.findByTestId("post-who-read-failed");
     expect(notice).toHaveTextContent(en["post.who.readFailed"]);
     const retry = await screen.findByRole("button", { name: en["common.retry"] });
-    expect(notice).toHaveAttribute("data-failure-reason", "network");
+    expect(await failureReasonOf(notice)).toBe("network");
     who.failure = null;
     fireEvent.click(retry);
     expect(await screen.findByTestId("post-who-saved-alias")).toHaveTextContent("e2e_owner");

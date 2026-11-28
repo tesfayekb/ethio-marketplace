@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 
 const reads = vi.hoisted(() => ({
   facets: vi.fn<() => Record<string, unknown>>(),
@@ -50,11 +51,6 @@ it("UFA-83 a failed facets read is said once for both choices with Retry; a refu
     refetch,
   });
   drawToolbar("audit-facets-b");
-  await waitFor(() =>
-    expect(screen.getByTestId("audit-facets-error")).toHaveAttribute(
-      "data-failure-reason",
-      "refused",
-    ),
-  );
+  expect(await failureReasonOf(await screen.findByTestId("audit-facets-error"))).toBe("refused");
   expect(screen.queryByRole("button", { name: "common.retry" })).toBeNull();
 });

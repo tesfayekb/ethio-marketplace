@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * INC-1349 (cursor-bundle-8c-3a) — a person whose read fails draws the shared notice with Retry,
@@ -60,25 +61,23 @@ describe("INC-1349 — the person detail's failed read", () => {
     state.refetch.mockReset();
   });
 
-  it("UD-F1 a server failure draws the shared notice in the error card, with the old words and a Retry that reads again uf:A4.2", () => {
+  it("UD-F1 a server failure draws the shared notice in the error card, with the old words and a Retry that reads again uf:A4.2", async () => {
     state.error = Object.assign(new Error("boom"), { status: 500 });
     render(<AdminUserDetailPage userId="scratch-user" />);
     const card = screen.getByTestId("user-detail-error");
     const notice = screen.getByTestId("user-detail-failure");
     expect(card.contains(notice)).toBe(true);
     expect(notice.getAttribute("role")).toBe("alert");
-    expect(notice.getAttribute("data-failure-reason")).toBe("server");
+    expect(await failureReasonOf(notice)).toBe("server");
     expect(notice.textContent).toContain("admin.users.error");
     fireEvent.click(screen.getByTestId("user-detail-failure-retry"));
     expect(state.refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("UD-F2 a refusal draws the notice with no Retry, and a person who does not exist draws the not-found card", () => {
+  it("UD-F2 a refusal draws the notice with no Retry, and a person who does not exist draws the not-found card", async () => {
     state.error = Object.assign(new Error("permissionDenied"), { status: 403 });
     const { unmount } = render(<AdminUserDetailPage userId="scratch-user" />);
-    expect(screen.getByTestId("user-detail-failure").getAttribute("data-failure-reason")).toBe(
-      "noAccess",
-    );
+    expect(await failureReasonOf(screen.getByTestId("user-detail-failure"))).toBe("noAccess");
     expect(screen.queryByTestId("user-detail-failure-retry")).toBeNull();
     unmount();
     state.error = null;

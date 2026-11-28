@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
@@ -120,10 +121,7 @@ it("UFW-13 a failed schema and a rate refusal say so with Retry uf:S7s3.2", asyn
   expect(await screen.findByTestId("post-specs-error")).toHaveTextContent(
     en["failure.rateLimitedSoon"],
   );
-  expect(screen.getByTestId("post-specs-error")).toHaveAttribute(
-    "data-failure-reason",
-    "rateLimited",
-  );
+  expect(await failureReasonOf(screen.getByTestId("post-specs-error"))).toBe("rateLimited");
 });
 it("UFW-14 dependent choices say choose the parent first and none for that parent uf:S7s3.9", async () => {
   schema([definition("make", "single_select"), definition("model", "single_select")]);

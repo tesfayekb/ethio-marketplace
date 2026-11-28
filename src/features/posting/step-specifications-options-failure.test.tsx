@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { readFailed } from "@/lib/reader-failure";
@@ -115,6 +116,6 @@ it("UFO-6 a refused choices read is said as refused and offers no Retry", async 
   state.failure = readFailed({ code: "P0D01", message: "badValue:attribute" }, 400);
   render(<StepSpecifications categoryId="uf-o6" values={{}} refusals={[]} onChange={vi.fn()} />);
   const notice = (await screen.findAllByTestId("post-attr-options-error"))[0] as HTMLElement;
-  await waitFor(() => expect(notice).toHaveAttribute("data-failure-reason", "refused"));
+  expect(await failureReasonOf(notice)).toBe("refused");
   expect(within(notice).queryByRole("button", { name: en["common.retry"] })).toBeNull();
 });

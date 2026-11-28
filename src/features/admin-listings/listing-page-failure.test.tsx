@@ -50,6 +50,7 @@ vi.mock("@/features/levels/use-level-rows", () => ({
 vi.mock("@/features/posting/use-price-unit-labels", () => ({ usePriceUnitLabels: () => null }));
 
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { AdminListingPage } from "./listing-page";
 
@@ -57,7 +58,7 @@ beforeEach(() => {
   seams.query = { isLoading: false, error: null, data: undefined, refetch: vi.fn() };
 });
 
-it("ALP-U4 a failed listing read draws the shared notice with Retry, and the not-found answer keeps its words", () => {
+it("ALP-U4 a failed listing read draws the shared notice with Retry, and the not-found answer keeps its words", async () => {
   seams.query = {
     isLoading: false,
     error: readFailed("route 503", 503),
@@ -67,7 +68,7 @@ it("ALP-U4 a failed listing read draws the shared notice with Retry, and the not
   render(<AdminListingPage listingId="listing-1" />);
   const failed = screen.getByTestId("listing-error");
   expect(failed).toHaveTextContent("common.error");
-  expect(failed).toHaveAttribute("data-failure-reason", "server");
+  expect(await failureReasonOf(failed)).toBe("server");
   fireEvent.click(screen.getByTestId("listing-error-retry"));
   expect(seams.query["refetch"]).toHaveBeenCalledTimes(1);
 });

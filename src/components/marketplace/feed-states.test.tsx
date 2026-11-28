@@ -6,6 +6,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { routeFailure, type RouteAnswer } from "@/lib/route-client";
 import { KINDS, failureKind, loadFailureReader } from "@/components/shell/failure-reason";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * UF-1 Part 1 (DEC-493) — the feed's one-screen rows. Seams: the shell's context, the feed's
@@ -170,7 +171,7 @@ describe("UF-1 the feed", () => {
       expect(await screen.findByTestId("feed-error")).toHaveTextContent(words);
       expect(words).not.toBe(en["failure.gone"]);
       // INC-1340 — the route's own 400 is a refusal the person's input answers: no Retry that cannot succeed.
-      expect(screen.getByTestId("feed-error")).toHaveAttribute("data-failure-reason", "refused");
+      expect(await failureReasonOf(screen.getByTestId("feed-error"))).toBe("refused");
       expect(screen.queryByTestId("feed-retry")).toBeNull();
       expect(shell.value.setLocationPath).not.toHaveBeenCalled();
       unmount();
