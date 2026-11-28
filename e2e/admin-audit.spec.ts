@@ -15,6 +15,7 @@ import {
   waitForHydration,
 } from "./helpers/ui";
 import { adminClient, leaseUser, grantRole } from "./helpers/users";
+import { isCardTwin } from "./helpers/layout";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
 import {
@@ -40,9 +41,13 @@ import {
  * at md+; tests must query inside the VISIBLE surface, because both twins are
  * in the DOM and share row testids.
  */
+/** The audit table keeps DataTable's default cardUntil (`tbl-md`, 928 px with the menu open). */
+const TWIN_BOUNDARY = 928;
+
 function auditSurface(page: Page) {
-  const width = page.viewportSize()?.width ?? 1280;
-  return width < 768 ? page.getByTestId("data-table-cards") : page.getByRole("table");
+  return isCardTwin(page, TWIN_BOUNDARY)
+    ? page.getByTestId("data-table-cards")
+    : page.getByRole("table");
 }
 
 test.describe("U3 audit & security", () => {

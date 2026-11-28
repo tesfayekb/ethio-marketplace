@@ -3,6 +3,7 @@ import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { inBrowserClient } from "./helpers/browser-client";
 import { chooseFilter, chooseInList } from "./helpers/filters";
+import { isCardTwin } from "./helpers/layout";
 import { withinPreviewBudget } from "./helpers/rate-window";
 
 import { en } from "../src/i18n/locales/en";
@@ -545,7 +546,7 @@ test.describe("C2 categories console", () => {
       for (const width of [360, 768, 1024, 1240]) {
         await page.setViewportSize({ width, height: 800 });
         await gotoReady(page, "/admin/categories");
-        const cardTwin = width < TWIN_BOUNDARY;
+        const cardTwin = isCardTwin(page, TWIN_BOUNDARY);
         const twin = cardTwin ? page.getByTestId("data-table-cards") : page.getByRole("table");
         await expect(twin).toBeVisible({ timeout: 20000 });
         await page.getByTestId("category-search").fill(slug);

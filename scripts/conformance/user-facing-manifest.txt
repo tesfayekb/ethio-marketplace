@@ -1,6 +1,6 @@
 # The user-facing list (DEC-459, DEC-482, DEC-493): every control, event and list row a person meets, by screen.
 # Rows S* and A1–A27 come from the census at 8d64790355087fb1ce4816049c9ccda782b06bc0:.lovable/plan.md (sha256
-# 627133f0b143b72c4170b3249ee84ec09ac6a0fa13ff46b79b60600adbfd0fd8; copy: docs/features/user-facing-census.md); A28–A29 from Cursor 8c-1.
+# 627133f0b143b72c4170b3249ee84ec09ac6a0fa13ff46b79b60600adbfd0fd8; copy: docs/governance/census/user-facing-8d64790.md); A28–A29 from Cursor 8c-1.
 # screen <id> | <page paths, space-separated, or -> | <heading>
 # <row id> | <test ids that answer the row, comma-separated, or -> | <the control or event, as the census names it>
 # A test also answers a row when its title carries `uf:<row id>`. A row with no test has its line in user-facing-allowlist.txt.

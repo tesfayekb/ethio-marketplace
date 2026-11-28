@@ -3,6 +3,10 @@ import { chooseFilter } from "./helpers/filters";
 import { en } from "../src/i18n/locales/en";
 import { gotoReady, signInJobSuperAdmin } from "./helpers/ui";
 import { inBrowserClient } from "./helpers/browser-client";
+import { isCardTwin } from "./helpers/layout";
+
+/** The call history passes cardUntil="lg": below 1024 px each row is a card. */
+const TWIN_BOUNDARY = 1024;
 
 /** A2 read-only consumer proof: no real row changes and no scratch visibility bypass. */
 test("ACR-E1 staff history filters through the real door and renders its exact page", async ({
@@ -20,7 +24,7 @@ test("ACR-E1 staff history filters through the real door and renders its exact p
   expect(answer.error).toBeNull();
   if (!answer.data) throw new Error("ACR-E1 missing real door page");
   // The cards twin names a row `<rowTestId>-card` (DataTable's contract); the table row is `<rowTestId>`.
-  const cards = (page.viewportSize()?.width ?? 1280) < 1024;
+  const cards = isCardTwin(page, TWIN_BOUNDARY);
   const surface = cards ? section.getByTestId("data-table-cards") : section.getByRole("table");
   const rowId = (id: string) => (cards ? `ai-call-${id}-card` : `ai-call-${id}`);
   for (const row of answer.data.rows)

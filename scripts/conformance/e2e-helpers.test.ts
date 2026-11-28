@@ -783,16 +783,119 @@ export function enrolmentFindings(files: Array<{ file: string; text: string }>):
 
 export const CARD_TWIN_HOME = "e2e/helpers/layout.ts";
 
+const WIDTH_COMPARISON = new Set([
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+]);
+/** A branch that draws a table's card twin: a `-card` row id or the cards' list. */
+const TWIN_TEXT = /-card\b|data-table-cards/;
+
+function unwrapped(node: ts.Expression): ts.Expression {
+  let current = node;
+  while (ts.isParenthesizedExpression(current)) current = current.expression;
+  return current;
+}
+
+/** `<page>.viewportSize()?.width`, alone or with a `?? <fallback>`. */
+function isViewportWidth(node: ts.Expression): boolean {
+  let current = unwrapped(node);
+  if (
+    ts.isBinaryExpression(current) &&
+    current.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+  )
+    current = unwrapped(current.left);
+  return (
+    ts.isPropertyAccessExpression(current) &&
+    current.name.text === "width" &&
+    ts.isCallExpression(current.expression) &&
+    ts.isPropertyAccessExpression(current.expression.expression) &&
+    current.expression.expression.name.text === "viewportSize"
+  );
+}
+
+/** A boundary: a number, or a name ending `_BOUNDARY`. */
+function isBoundary(node: ts.Expression): boolean {
+  const current = unwrapped(node);
+  return (
+    ts.isNumericLiteral(current) || (ts.isIdentifier(current) && /_BOUNDARY$/.test(current.text))
+  );
+}
+
+/** The condition a conditional reads, without parentheses or a `!`. */
+function conditionOf(node: ts.ConditionalExpression): ts.Expression {
+  let current = unwrapped(node.condition);
+  while (ts.isPrefixUnaryExpression(current) && current.operator === ts.SyntaxKind.ExclamationToken)
+    current = unwrapped(current.operand);
+  return current;
+}
+
+function drawsTwin(node: ts.ConditionalExpression, source: ts.SourceFile): boolean {
+  return TWIN_TEXT.test(`${node.whenTrue.getText(source)} ${node.whenFalse.getText(source)}`);
+}
+
+/**
+ * True when a viewport-width comparison picks a table's twin: it is the condition of a conditional
+ * whose branch draws the card twin, or it is held in a name that such a conditional of the same
+ * block reads.
+ */
+function picksTwin(comparison: ts.Expression, source: ts.SourceFile): boolean {
+  let node: ts.Node = comparison;
+  while (ts.isParenthesizedExpression(node.parent) || ts.isPrefixUnaryExpression(node.parent))
+    node = node.parent;
+  const holder = node.parent;
+  if (ts.isConditionalExpression(holder) && unwrapped(holder.condition) === node)
+    return drawsTwin(holder, source);
+  if (!ts.isVariableDeclaration(holder) || !ts.isIdentifier(holder.name)) return false;
+  const name = holder.name.text;
+  let scope: ts.Node = holder;
+  while (!ts.isBlock(scope.parent) && !ts.isSourceFile(scope.parent)) scope = scope.parent;
+  let found = false;
+  const walk = (child: ts.Node) => {
+    if (found) return;
+    if (ts.isConditionalExpression(child)) {
+      const read = conditionOf(child);
+      if (ts.isIdentifier(read) && read.text === name && drawsTwin(child, source)) found = true;
+    }
+    ts.forEachChild(child, walk);
+  };
+  walk(scope.parent);
+  return found;
+}
+
 /**
  * CF-HELPERS-15 (cursor-bundle-8c-2b, INC-1336) — one body says which twin a table draws: outside
  * `e2e/helpers/layout.ts`, no e2e file declares a function (or an arrow held in a name) called
  * `isCardTwin`. The boundary is the table's own and is the caller's argument.
+ *
+ * Widened (cursor-bundle-8c-3c ruling 1, decision 5): nor does it write the rule inline — a
+ * comparison of `<page>.viewportSize()?.width` (with or without a `??` fallback) against a number or
+ * a `*_BOUNDARY` name that picks a twin: the condition of a conditional whose branch draws the card
+ * twin (a `-card` id, `data-table-cards`), or a name that such a conditional of the same block
+ * reads. A width read into a name first (`const width = …`) and a viewport size set by the test are
+ * not seen (docs/features/ci-guards.md names the blind spot).
  */
 export function cardTwinFindings(files: string[]): HelperFinding[] {
   const findings: HelperFinding[] = [];
   for (const file of files) {
     if (file === CARD_TWIN_HOME) continue;
     visitTs(file, (node, source) => {
+      if (
+        ts.isBinaryExpression(node) &&
+        WIDTH_COMPARISON.has(node.operatorToken.kind) &&
+        ((isViewportWidth(node.left) && isBoundary(node.right)) ||
+          (isViewportWidth(node.right) && isBoundary(node.left))) &&
+        picksTwin(node, source)
+      ) {
+        findings.push({
+          file,
+          line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+          what: `writes the card-twin rule inline: isCardTwin(page, <the table's boundary>) from ${CARD_TWIN_HOME}`,
+          key: `${file} inline twin`,
+        });
+        return;
+      }
       let name: ts.Identifier | undefined;
       if (ts.isFunctionDeclaration(node)) name = node.name;
       else if (
@@ -1247,7 +1350,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       );
   });
 
-  it("planted: CF-HELPERS-15 refuses admin-guides.spec.ts at b355cbe00 (its own isCardTwin), and passes every e2e file today", () => {
+  it("planted: CF-HELPERS-15 refuses admin-guides.spec.ts at b355cbe00 (its own isCardTwin) and admin-services.spec.ts at 6493ccfff (its rule inline), and passes every e2e file today", () => {
     // e2e/admin-guides.spec.ts at b355cbe00, lines 67 to 70, as `git show` prints them.
     const base = [
       "const TWIN_BOUNDARY = 1024;",
@@ -1276,6 +1379,45 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       );
       expect(cardTwinFindings([caller]), "a caller is not a definition").toEqual([]);
       expect(cardTwinFindings([CARD_TWIN_HOME]), "the helper is the one body").toEqual([]);
+
+      // Widened (cursor-bundle-8c-3c, INC-1336's remainder): e2e/admin-services.spec.ts at
+      // 6493ccfff, its lines 285 to 289, as `git show` prints them.
+      const inline = join(dir, "admin-services.spec.ts");
+      writeFileSync(
+        inline,
+        [
+          "    const cards = (page.viewportSize()?.width ?? 1024) < 1024;",
+          "    // Bundle 13 turn 14 — the spend by day below is a table too: the features' table is named by its caption.",
+          "    const surface: Locator = cards",
+          '      ? page.getByTestId("data-table-cards")',
+          '      : page.getByRole("table", { name: en["admin.ai.caption"] });',
+          "",
+        ].join("\n"),
+      );
+      expect(cardTwinFindings([inline]).map((f) => [f.line, f.key])).toEqual([
+        [1, `${inline} inline twin`],
+      ]);
+      const forms = join(dir, "forms.spec.ts");
+      writeFileSync(
+        forms,
+        [
+          'const twin = (page.viewportSize()?.width ?? 1280) < 1280 ? "-card" : "";',
+          "const wide = (page.viewportSize()?.width ?? 1024) >= TWIN_BOUNDARY;",
+          "const row = wide ? `row-${id}` : `row-${id}-card`;",
+          "const phone = (page.viewportSize()?.width ?? 1280) < 768;",
+          'const menu = phone ? page.getByTestId("menu-sheet") : page.getByTestId("menu-rail");',
+          "function isPhone(page: Page) {",
+          "  return (page.viewportSize()?.width ?? 1280) < 768;",
+          "}",
+          "const card = isCardTwin(page, 1024);",
+          'const pick = card ? "data-table-cards" : "table";',
+          "",
+        ].join("\n"),
+      );
+      expect(
+        cardTwinFindings([forms]).map((f) => f.line),
+        "a twin picked inline, or by a name a conditional reads; never a layout check or the helper",
+      ).toEqual([1, 2]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -12,8 +12,12 @@ import {
   RUN,
   seedCategoryBranch,
 } from "./helpers/posting";
+import { isCardTwin } from "./helpers/layout";
 import { gotoReady, signInJobSuperAdmin, stepUpIfPrompted } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
+
+/** The screening page passes cardUntil="lg": below 1024 px each row is a card. */
+const TWIN_BOUNDARY = 1024;
 
 /**
  * DEC-469 (cursor bundle 7b) — SCREENING'S REJECT ASKS A REASON. SRJ-1 nothing is sent without a
@@ -100,7 +104,7 @@ test.describe("ADMIN SCREENING REJECT", () => {
   async function askReject(page: Page, ad: { id: string; title: string }) {
     await gotoReady(page, "/admin/screening");
     await page.getByTestId("admin-screening-search").fill(ad.title);
-    const wide = (page.viewportSize()?.width ?? 1024) >= 1024;
+    const wide = !isCardTwin(page, TWIN_BOUNDARY);
     const surface = wide ? page.getByRole("table") : page.getByTestId("data-table-cards");
     await expect(
       surface.getByTestId(
@@ -167,7 +171,7 @@ test.describe("ADMIN SCREENING REJECT", () => {
     const second = await seedWaiting(`${stem} two`);
     const { secret } = await signInJobSuperAdmin(page);
     await gotoReady(page, "/admin/screening");
-    const wide = (page.viewportSize()?.width ?? 1024) >= 1024;
+    const wide = !isCardTwin(page, TWIN_BOUNDARY);
     // One search finds both, so the second tick does not lose the first.
     await page.getByTestId("admin-screening-search").fill(stem);
     const surface = wide ? page.getByRole("table") : page.getByTestId("data-table-cards");
@@ -200,7 +204,7 @@ test.describe("ADMIN SCREENING REJECT", () => {
     await signInJobSuperAdmin(page);
     await gotoReady(page, "/admin/screening");
     await page.getByTestId("admin-screening-search").fill(ad.title);
-    const wide = (page.viewportSize()?.width ?? 1024) >= 1024;
+    const wide = !isCardTwin(page, TWIN_BOUNDARY);
     const surface = wide ? page.getByRole("table") : page.getByTestId("data-table-cards");
     await expect(
       surface.getByTestId(

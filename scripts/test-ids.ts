@@ -30,14 +30,22 @@ const SKIP_DIRS = new Set(["node_modules", "fixtures", "dist", ".output"]);
 /** This check's own unit tests hold planted titles as text. */
 const SKIP_FILES = new Set(["scripts/test-ids.test.ts"]);
 /** One id's grammar ("PW-58", "C-1", "CF-BC-1", "FCR-79"); the title form and the anywhere form share it. */
-const ONE_ID = /(?:[A-Z][A-Za-z0-9]*-(?:[A-Z][A-Za-z0-9]*-)*[A-Z]{0,3}\d+[a-z]?)/;
+export const ONE_ID = /(?:[A-Z][A-Za-z0-9]*-(?:[A-Z][A-Za-z0-9]*-)*[A-Z]{0,3}\d+[a-z]?)/;
 /** One id, or several joined by `+` ("A-1+A-2"). */
 const IDS = pattern`${ONE_ID}(?:\\+${ONE_ID})*`;
-const TITLE = flaggedPattern(
-  "g",
-)`\\b(?:it|test)(?:\\.(?:skip|only|fixme|fail))?\\(\\s*["'\`](${IDS})(?=[\\s:"'\`)]|$)`;
+/** The ids a title opens with, ending at a character that is neither a word character nor `-`. */
+const LEADING_IDS = pattern`^(${IDS})(?![\\w-])`;
+/** The one id a title opens with, by the same rule. */
+const LEADING_ID = pattern`^${ONE_ID}(?![\\w-])`;
 /** An id anywhere in a line (INC-1311): a row of a table a spec reads, a comment, a title. */
 const ANYWHERE = flaggedPattern("g")`(?<![\\w-])(${IDS})(?![\\w-])`;
+/**
+ * A test call and its first argument: `test(` / `it(` with `.skip`, `.fixme`, `.fail` or `.only`,
+ * never after a word character, `$` or `.` (a regex's `.test(`, `test.describe(`), the whole quoted
+ * title with its escapes (`describe` is not a test).
+ */
+const TITLE_CALL =
+  /(?<![\w$.])(?:test|it)(?:\.(?:skip|fixme|fail|only))?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 
 export interface IdUse {
   id: string;
@@ -45,10 +53,49 @@ export interface IdUse {
   line: number;
 }
 
+/** A test's title as written, with the line of its call and the line its title opens on. */
+export interface TestTitle {
+  file: string;
+  /** The line of the `test(` / `it(` call. */
+  line: number;
+  /** The line the title's quote opens on (the line after the call when the formatter wrapped it). */
+  titleLine: number;
+  title: string;
+}
+
 /**
- * Every test id used in one file's text. The whole text is read at once, so a
- * title the formatter wrapped onto the line after `test(` is read too (turn
- * C5: seventeen such titles were not); the line is the title's own.
+ * INC-1337 (cursor-bundle-8c-3c ruling 1, decision 4) — THE ONE READER OF TEST TITLES. Every
+ * test call's title in one file's text, read at once, so a title the formatter wrapped onto the
+ * line after `test(` is read too (turn C5: seventeen such titles were not). The collision check
+ * here, the repeat lane (scripts/e2e-select.ts) and the user-facing list
+ * (scripts/conformance/user-facing.ts) all read titles through it.
+ */
+export function titlesIn(file: string, text: string): TestTitle[] {
+  const titles: TestTitle[] = [];
+  const lineAt = (at: number) => text.slice(0, at).split("\n").length;
+  for (const match of text.matchAll(TITLE_CALL)) {
+    const title = match[2] ?? "";
+    const quote = match.index + match[0].length - title.length - 2;
+    titles.push({ file, line: lineAt(match.index), titleLine: lineAt(quote), title });
+  }
+  return titles;
+}
+
+/** The ids a title opens with (`A-1+A-2: …` → A-1, A-2), records (DEC-, INC-, …) left out. */
+function leadingIds(title: string): string[] {
+  const ids = LEADING_IDS.exec(title)?.[1];
+  if (ids === undefined) return [];
+  return ids.split("+").filter((id) => !RECORD_PREFIXES.has(id.split("-")[0] ?? ""));
+}
+
+/** The one id a title opens with, by ONE_ID, when it ends there; a record number included. */
+export function leadingIdOf(title: string): string | null {
+  return LEADING_ID.exec(title)?.[0] ?? null;
+}
+
+/**
+ * Every test id used in one file's text: the ids each title opens with (titlesIn), at the line the
+ * title opens on.
  *
  * `anywhere` (cursor-bundle-8c-2a, INC-1311) reads the id wherever it stands, not only as the
  * title of an `it(` / `test(` call: the rows a spec builds its titles from
@@ -56,13 +103,16 @@ export interface IdUse {
  * changed in this form; the collision check reads the title form only.
  */
 export function idsIn(file: string, text: string, opts: { anywhere?: boolean } = {}): IdUse[] {
+  if (opts.anywhere !== true)
+    return titlesIn(file, text).flatMap(({ titleLine, title }) =>
+      leadingIds(title).map((id) => ({ id, file, line: titleLine })),
+    );
   const uses: IdUse[] = [];
-  const found = opts.anywhere === true ? ANYWHERE : TITLE;
-  for (const match of text.matchAll(found)) {
-    const at = match.index! + match[0].length - match[1]!.length;
-    const line = text.slice(0, at).split("\n").length;
-    for (const id of match[1]!.split("+")) {
-      if (RECORD_PREFIXES.has(id.split("-")[0]!)) continue;
+  for (const match of text.matchAll(ANYWHERE)) {
+    const ids = match[1] ?? "";
+    const line = text.slice(0, match.index + match[0].length - ids.length).split("\n").length;
+    for (const id of ids.split("+")) {
+      if (RECORD_PREFIXES.has(id.split("-")[0] ?? "")) continue;
       uses.push({ id, file, line });
     }
   }
@@ -74,7 +124,7 @@ export function idsIn(file: string, text: string, opts: { anywhere?: boolean } =
  * the one reader above. A title with no id answers an empty list.
  */
 export function idsOfTitle(title: string): string[] {
-  return idsIn("", `test(${JSON.stringify(title)}, () => {})`).map((use) => use.id);
+  return leadingIds(title);
 }
 
 /** The ids used more than once, each with every place it is used. */

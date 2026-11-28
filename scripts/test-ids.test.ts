@@ -1,6 +1,14 @@
 // INC-536 — unit tests for the test-id check (scripts/test-ids.ts).
 import { describe, expect, it } from "vitest";
-import { CASE_GROUPS, collisions, idsIn, idsOfTitle, repositoryIds } from "./test-ids";
+import {
+  CASE_GROUPS,
+  collisions,
+  idsIn,
+  idsOfTitle,
+  leadingIdOf,
+  repositoryIds,
+  titlesIn,
+} from "./test-ids";
 
 describe("test ids (INC-536)", () => {
   it("TI-1 no test id is used twice in the repository", () => {
@@ -103,5 +111,39 @@ describe("test ids (INC-536)", () => {
     expect(idsOfTitle("FCR-79 /admin/errors as staff: loads clean")).toEqual(["FCR-79"]);
     expect(idsOfTitle('A-1+A-2: "quoted" both')).toEqual(["A-1", "A-2"]);
     expect(idsOfTitle("no id at the head of this one")).toEqual([]);
+  });
+
+  it("TI-8 one reader of titles (INC-1337): each title with its call's line and its title's line; a regex's .test( and test.describe( are no tests; an id ends at any character that is neither a word character nor a hyphen", () => {
+    const text = [
+      'test("ZZ-20 plain", () => {});',
+      "it(",
+      '  "ZZ-21, wrapped",',
+      "  () => {},",
+      ");",
+      'expect(/x/.test("ZZ-22 a regex call")).toBe(true);',
+      'test.describe("ZZ-23 a group", () => {});',
+      "it('ZZ-24\\'s escaped quote', () => {});",
+      'test("ZZ-25x2 is no id", () => {});',
+    ].join("\n");
+    const titles = titlesIn("e2e/a.spec.ts", text);
+    expect(titles.map(({ line, titleLine }) => [line, titleLine])).toEqual([
+      [1, 1],
+      [2, 3],
+      [8, 8],
+      [9, 9],
+    ]);
+    expect(titles.map(({ title }) => leadingIdOf(title))).toEqual([
+      "ZZ-20",
+      "ZZ-21",
+      "ZZ-24",
+      null,
+    ]);
+    expect(idsIn("e2e/a.spec.ts", text).map((u) => [u.id, u.line])).toEqual([
+      ["ZZ-20", 1],
+      ["ZZ-21", 3],
+      ["ZZ-24", 8],
+    ]);
+    expect(leadingIdOf("DEC-080 a record")).toBe("DEC-080");
+    expect(idsOfTitle("DEC-080 a record")).toEqual([]);
   });
 });

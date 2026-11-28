@@ -313,7 +313,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await signInJobSuperAdmin(page);
     await gotoReady(page, "/admin/ai");
     await expect(page.getByTestId("admin-section-ai")).toBeVisible({ timeout: 20_000 });
-    const cards = (page.viewportSize()?.width ?? 1024) < 1024;
+    const cards = isCardTwin(page, TWIN_BOUNDARY);
     // Bundle 13 turn 14 — the spend by day below is a table too: the features' table is named by its caption.
     const surface: Locator = cards
       ? page.getByTestId("data-table-cards")
@@ -458,7 +458,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
 
     await gotoReady(page, "/admin/ai");
     await expect(page.getByTestId("admin-section-ai")).toBeVisible({ timeout: 20_000 });
-    const cards = (page.viewportSize()?.width ?? 1024) < 1024;
+    const cards = isCardTwin(page, TWIN_BOUNDARY);
     // Bundle 13 turn 14 — the spend by day below is a table too: the features' table is named by its caption.
     const surface: Locator = cards
       ? page.getByTestId("data-table-cards")
