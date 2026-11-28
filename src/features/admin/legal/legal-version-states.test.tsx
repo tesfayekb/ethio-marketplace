@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
   version: vi.fn(),
   languages: vi.fn(),
   saveFacts: vi.fn(),
+  exportRows: vi.fn(),
   guard: vi.fn(),
 }));
 vi.mock("@/i18n", async (original) => ({
@@ -52,6 +53,7 @@ vi.mock("./legal-service", async (original) => ({
   getLegalVersion: state.version,
   listBaseLanguages: state.languages,
   setLegalSettings: state.saveFacts,
+  exportLegalAcceptances: state.exportRows,
 }));
 const facts: LegalSettings = {
   operator_name: "Scratch",
@@ -127,6 +129,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
+import { legalRefusalKey } from "./legal-service";
 import { LegalVersionView } from "./legal-version-view";
 it("UFA-47 version loading, not found, failed and comparison loading failure each use their proper words and Retry uf:A16.5", async () => {
   state.version.mockReturnValueOnce(new Promise(() => {}));
@@ -206,4 +209,29 @@ it("UFA-48 legal version changelog, language tabs and action words are Amharic w
     expect(am[key]).not.toBe(en[key]);
     expect(screen.queryByText(en[key])).toBeNull();
   }
+});
+it("UFA-85 a failed acceptances export says why beside Export; a viewer without the export door, or a version not published, has no Export uf:A16.3", async () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const failure = new TypeError("Failed to fetch");
+  const key = legalRefusalKey(failure);
+  if (key === null) throw new Error("the export failure has no words");
+  state.exportRows.mockRejectedValueOnce(failure);
+  draw(<LegalVersionView versionId="scratch-version" />);
+  const section = await screen.findByTestId("legal-export-section");
+  fireEvent.click(within(section).getByRole("button", { name: en["admin.legal.action.export"] }));
+  expect(await within(section).findByRole("alert")).toHaveTextContent(ownValue(en, key) ?? key);
+  expect(screen.queryByTestId("legal-export-done")).toBeNull();
+  expect(state.exportRows).toHaveBeenCalledExactlyOnceWith("scratch-version");
+  expect(errors).toHaveBeenCalledWith("[client-error] legal export", failure);
+  cleanup();
+  state.may = false;
+  draw(<LegalVersionView versionId="scratch-version" />);
+  await screen.findByRole("heading", { level: 1 });
+  expect(screen.queryByTestId("legal-export-section")).toBeNull();
+  cleanup();
+  state.may = true;
+  state.version.mockResolvedValue({ ...version, status: "draft", published_at: null });
+  draw(<LegalVersionView versionId="scratch-version" />);
+  await screen.findByRole("heading", { level: 1 });
+  expect(screen.queryByTestId("legal-export-section")).toBeNull();
 });

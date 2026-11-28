@@ -3,27 +3,18 @@
 
 S1.21 | the census marks a case of this row NONE | INC-1278
 S2.9 | the census marks a case of this row NONE | INC-1278
-S2.11 | the census marks a case of this row NONE | INC-1278
 S2.22 | the census names nothing this row must do (—) | permanent
 S4.7 | the census marks a case of this row NONE | INC-1278
 S5.8 | the census marks a case of this row NONE; its tests today answer part of it: LGP-4 | INC-1278
-S6a.5 | the census marks a case of this row NONE | INC-1278
 S6a.6 | the census marks a case of this row NONE; its tests today answer part of it: AU-3, SO-3 | INC-1278
 S6d.2 | the census marks a case of this row NONE; its tests today answer part of it: SP-1 | INC-1278
 S7.1 | the census marks a case of this row NONE | INC-1278
 S7.16 | the census marks a case of this row NONE | INC-1278
 S7s1.1 | the census names nothing this row must do (—) | permanent
 S7s1.11 | the census names nothing this row must do (—) | permanent
-S7s2.15 | the census marks a case of this row NONE | INC-1278
-S7s6.9 | the census marks a case of this row NONE; its tests today answer part of it: PW-160, PW-37, PW-38, PW-92, PW-97 | INC-1278
 S7s8.9 | the census marks a case of this row NONE | INC-1278
-S9.7 | the census marks a case of this row NONE; its tests today answer part of it: ML-13, MLA-14 | INC-1278
-S12.5 | the census marks a case of this row NONE; its tests today answer part of it: SAVED-1 | INC-1278
-A4.8 | the census's reference names no test id at f4775290e: admin-audit spec; i18n-sign-in-language spec | INC-1278
 A6.2 | the census marks a case of this row NONE; its tests today answer part of it: AL-17, AL-20, ATR-1 | INC-1278
-A6.5 | the census marks a case of this row NONE; its tests today answer part of it: AL-28, AL-6 | INC-1278
 A7.6 | the census marks a case of this row NONE | INC-1278
-A8.3 | the census marks a case of this row NONE; its tests today answer part of it: SC-12, SC-16, SC-2, SC-3, SC-4 | INC-1278
 A10.2 | the census marks a case of this row NONE; its tests today answer part of it: RP-4 | INC-1278
 A12.7 | the census marks a case of this row NONE; its tests today answer part of it: IMP-1, IMP-6 | INC-1278
 A13.6 | the census marks a case of this row NONE; its tests today answer part of it: TR-25 | INC-1278
@@ -31,10 +22,7 @@ A14.4 | the census marks a case of this row NONE | INC-1278
 A14.5 | the census marks a case of this row NONE; its tests today answer part of it: TR-11, TR-23, TR-35, TR-8 | INC-1278
 A14.9 | the census marks a case of this row NONE; its tests today answer part of it: TR-29, TR-32, TR-33 | INC-1278
 A15.4 | the census marks a case of this row NONE | INC-1278
-A16.3 | the census marks a case of this row NONE | INC-1278
 A17.5 | the census marks a case of this row NONE | INC-1278
-A18.6 | the census marks a case of this row NONE | INC-1278
-A18.10 | the census's reference names no test id at f4775290e: images spec :44, :169 | INC-1278
 A20.2 | the census names nothing this row must do (—) | permanent
 A22.6 | the census marks a case of this row NONE; its tests today answer part of it: LT-3, LT-4 | INC-1278
 A23.8 | the census marks a case of this row NONE; its tests today answer part of it: CO-7 | INC-1278

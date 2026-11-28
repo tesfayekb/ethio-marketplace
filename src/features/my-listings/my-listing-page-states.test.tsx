@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,10 +8,11 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { buildTree } from "@/features/categories/category-tree";
-import type { MyListing } from "./my-listing";
+import { actionErrorRead, type MyListing } from "./my-listing";
 import type { MyListingRow } from "./my-listings";
 
 const language = vi.hoisted(() => ({ value: "en" as "en" | "am" }));
+const navigate = vi.hoisted(() => vi.fn());
 const reads = vi.hoisted(() => ({
   listing: vi.fn(),
   draft: vi.fn(),
@@ -21,6 +22,7 @@ const reads = vi.hoisted(() => ({
   counts: vi.fn(),
   days: vi.fn(),
   schema: vi.fn(),
+  copy: vi.fn(),
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -37,7 +39,7 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => navigate,
 }));
 vi.mock("@/features/categories/category-tree", async (original) => ({
   ...(await original<typeof import("@/features/categories/category-tree")>()),
@@ -58,6 +60,7 @@ vi.mock("./my-listing", async (original) => ({
   readHistory: reads.history,
   readListingCounts: reads.counts,
   readSoldVisibleDays: reads.days,
+  copyMyListing: reads.copy,
 }));
 vi.mock("@/features/posting/posting-service", async (original) => ({
   ...(await original<typeof import("@/features/posting/posting-service")>()),
@@ -129,6 +132,7 @@ function draw() {
 beforeEach(() => {
   language.value = "en";
   for (const read of Object.values(reads)) read.mockReset();
+  navigate.mockReset();
   reads.days.mockResolvedValue(30);
   reads.history.mockResolvedValue([]);
   reads.counts.mockResolvedValue({ views: 0, shares: 0, contacts: 0, saves: 0 });
@@ -167,6 +171,29 @@ describe("UF-1 one member listing", () => {
     expect(failure).toHaveTextContent(en["myListings.ad.loadError"]);
     expect(failure).toHaveAttribute("data-failure-class", "server 503");
     expect(screen.getByRole("button", { name: en["common.retry"] })).toBeInTheDocument();
+  });
+
+  it("UFM-23 a refused or failed Post similar says why on the page and opens no form uf:S9.7", async () => {
+    reads.listing.mockResolvedValue(ad);
+    const key = actionErrorRead("not your listing").key;
+    reads.copy
+      .mockResolvedValueOnce({ ok: false, key })
+      .mockRejectedValueOnce(new Error("offline"));
+    draw();
+    const copy = await screen.findByTestId("my-listing-copy");
+    fireEvent.click(copy);
+    expect(await screen.findByTestId("my-listing-problem")).toHaveTextContent(
+      ownValue(en, key) ?? key,
+    );
+    expect(copy).toBeEnabled();
+    fireEvent.click(copy);
+    await waitFor(() =>
+      expect(screen.getByTestId("my-listing-problem")).toHaveTextContent(
+        en["myListings.error.failed"],
+      ),
+    );
+    expect(reads.copy).toHaveBeenCalledTimes(2);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("UFM-8 the page's own words are the Amharic catalogue's uf:S9.13", async () => {

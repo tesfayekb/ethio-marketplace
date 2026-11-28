@@ -6,7 +6,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { draftRefusalText } from "./refusal-text";
 import { StepPhotos } from "./step-photos";
 
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  useRouterState: ({ select }: { select: (s: { location: { href: string } }) => string }) =>
+    select({ location: { href: "/post/scratch" } }),
+  Link: ({ to, search, ...rest }: { to: string; search?: Record<string, string> }) => (
+    <a href={`${to}?${new URLSearchParams(search ?? {}).toString()}`} {...rest} />
+  ),
+}));
 const words = vi.hoisted(() => ({ real: false, amharic: false }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
@@ -19,9 +26,18 @@ vi.mock("./use-photo-links", () => ({ usePhotoLinks: () => ({}) }));
 vi.mock("./photo-editor", () => ({ PhotoEditor: () => null }));
 vi.mock("./background-dialog", () => ({ BackgroundDialog: () => null }));
 const refusal = vi.hoisted(() => ({ reason: "photoGone" }));
+const upload = vi.hoisted(() => ({ photo: vi.fn() }));
 vi.mock("./posting-service", () => ({
   heldWithAd: () => false,
   deletePhoto: async () => ({ ok: false, refusals: [{ reason: refusal.reason }] }),
+  uploadPhoto: upload.photo,
+}));
+vi.mock("./photo-encode", () => ({
+  encodeBitmap: vi.fn(),
+  encodeVariants: async () => {
+    const blob = new Blob(["x"], { type: "image/webp" });
+    return { cover: blob, mid: blob, card: blob, thumb: blob, extension: "webp" };
+  },
 }));
 afterEach(cleanup);
 const props = {
@@ -78,6 +94,25 @@ it("UFW-9 a stored photo row shows every refused reason in words uf:S7s2.5", asy
     cleanup();
   }
   words.real = false;
+});
+it("UFW-46 an upload whose sign-in ended says so on its tile and is not sent again uf:S7s2.15", async () => {
+  words.real = true;
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:scratch" }));
+  upload.photo.mockResolvedValue({ ok: false, signedOut: true });
+  render(<StepPhotos {...props} />);
+  const photo = new File(["x"], "car.jpg", { type: "image/jpeg" });
+  await act(async () => {
+    fireEvent.change(screen.getByTestId("post-photos-input"), { target: { files: [photo] } });
+  });
+  const failed = await screen.findByTestId("post-photo-failed");
+  expect(failed).toHaveTextContent(en["session.expired"]);
+  expect(failed.querySelector("a")).toHaveAttribute(
+    "href",
+    `/auth?${new URLSearchParams({ return: "/post/scratch" }).toString()}`,
+  );
+  expect(upload.photo).toHaveBeenCalledTimes(1);
+  words.real = false;
+  vi.unstubAllGlobals();
 });
 it("UFW-10 a refused photos-soon tick says it was not saved uf:S7s2.14", async () => {
   words.real = true;

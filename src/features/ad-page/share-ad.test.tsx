@@ -179,6 +179,16 @@ it("DP-U23 the once-opened Share stays mounted closed and resets its content on 
   expect(screen.queryByTestId("listing-share-qr-image")).toBeNull();
 });
 
+it("UFP-36 the QR code's Download is a link to the ad's QR file, saved under the ad's number uf:S2.11", async () => {
+  render(<ShareAd {...props} />);
+  fireEvent.click(screen.getByTestId("listing-share-open"));
+  fireEvent.click(await screen.findByTestId("listing-share-qr"));
+  const download = screen.getByRole("link", { name: en["adPage.share.download"] });
+  expect(download).toHaveAttribute("data-testid", "listing-share-qr-download");
+  expect(download).toHaveAttribute("href", `/l/${props.publicId}/qr.svg`);
+  expect(download).toHaveAttribute("download", `ethio-${props.publicId}-qr.svg`);
+});
+
 it("UFP-15 Copy link says the link was copied, or that it could not be copied uf:S2.12", async () => {
   render(<ShareAd {...props} />);
   fireEvent.click(screen.getByTestId("listing-share-open"));
