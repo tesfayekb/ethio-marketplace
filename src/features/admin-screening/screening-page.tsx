@@ -141,6 +141,10 @@ export function AdminScreeningPage({
   const mayReview = mayCall({ door: "admin_review_listing" });
   // INC-1310 — each control is switched by the door it calls (DEC-507).
   const mayAllowPhoto = mayCall({ door: "admin_allow_listing_photo" });
+  // INC-1310 (DEC-507) — each photo section shows by its read door, its control by its own.
+  const mayPhotoReviews = mayCall({ door: "admin_photo_reviews" });
+  const mayPhotoChanges = mayCall({ door: "admin_photo_changes" });
+  const mayMarkChange = mayCall({ door: "admin_review_photo_change" });
   const mayListingPhotos = mayCall({ door: "admin_listing_photos" });
   const mayRenamePerson = mayCall({ door: "admin_update_profile" });
   const mayReveal = mayCall({ door: "admin_reveal_listing_contact" });
@@ -596,6 +600,36 @@ export function AdminScreeningPage({
   return (
     <StepUpGate>
       {(guard) => {
+        // INC-1310 (DEC-507) — the preview's two staff blocks, each under its own switch.
+        /* Bundle 13 turn 8 (D154 B4) — the ad's photos with their marks. D169
+            (the operator, 2026-10-14) kept the preview view-only; D188 (2026-10-15)
+            put Edit inside it; D194 (bundle 17 turn 2) opens the ad in the wizard's
+            edit mode instead, and a photo's removal is on the ad's own page
+            (`admin-screening-open-listing`), as D169 placed it. */
+        const previewPhotos =
+          previewRow !== null && mayListingPhotos ? (
+            <div className="min-w-0">
+              <ListingPhotos
+                listingId={previewRow.id}
+                mayRemove={false}
+                mayAllow={mayAllowPhoto}
+                guard={guard}
+                testid="admin-screening-photos"
+                onRemoved={(key) => setNotice({ key, tone: "ok" })}
+              />
+            </div>
+          ) : null;
+        /* D158 (bundle 13 turn 6) — photos held while photo screening was
+            off: approving the ad approves them (the operator's answer). */
+        const previewHeld =
+          mayReview && heldCount > 0 ? (
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid="admin-screening-preview-unscreened"
+            >
+              {fill(t("admin.screening.unscreenedNote"), { count: heldCount })}
+            </p>
+          ) : null;
         const decide = async (why: RejectWhy | null = null) => {
           if (decision === null) return;
           const { ids, next } = decision;
@@ -816,7 +850,7 @@ export function AdminScreeningPage({
             />
 
             {/* Bundle 16 turn 4b (D178) — the photos kept hidden for a person. */}
-            <PhotoReviews mayReview={mayReview} guard={guard} />
+            <PhotoReviews mayRead={mayPhotoReviews} mayAllow={mayAllowPhoto} guard={guard} />
 
             {/* N1b-3c (INC-977) — the seller names held for review. */}
             <NameChecks
@@ -829,7 +863,7 @@ export function AdminScreeningPage({
             />
 
             {/* D154 B5 (bundle 13 turn 10) — the photo changes sellers made on live ads. */}
-            <PhotoChanges mayReview={mayReview} guard={guard} />
+            <PhotoChanges mayRead={mayPhotoChanges} mayMark={mayMarkChange} guard={guard} />
 
             <AlertDialog
               open={decision?.next === "active"}
@@ -894,35 +928,10 @@ export function AdminScreeningPage({
               <PreviewSheet
                 onClose={closePreview}
                 staff={
-                  mayListingPhotos || (mayReview && heldCount > 0) ? (
+                  previewPhotos !== null || previewHeld !== null ? (
                     <>
-                      {/* Bundle 13 turn 8 (D154 B4) — the ad's photos with their marks. D169
-                          (the operator, 2026-10-14) kept the preview view-only; D188 (2026-10-15)
-                          put Edit inside it; D194 (bundle 17 turn 2) opens the ad in the wizard's
-                          edit mode instead, and a photo's removal is on the ad's own page
-                          (`admin-screening-open-listing`), as D169 placed it. */}
-                      {mayListingPhotos ? (
-                        <div className="min-w-0">
-                          <ListingPhotos
-                            listingId={previewRow.id}
-                            mayRemove={false}
-                            mayAllow={mayAllowPhoto}
-                            guard={guard}
-                            testid="admin-screening-photos"
-                            onRemoved={(key) => setNotice({ key, tone: "ok" })}
-                          />
-                        </div>
-                      ) : null}
-                      {/* D158 (bundle 13 turn 6) — photos held while photo screening was
-                          off: approving the ad approves them (the operator's answer). */}
-                      {mayReview && heldCount > 0 ? (
-                        <p
-                          className="text-sm text-muted-foreground"
-                          data-testid="admin-screening-preview-unscreened"
-                        >
-                          {fill(t("admin.screening.unscreenedNote"), { count: heldCount })}
-                        </p>
-                      ) : null}
+                      {previewPhotos}
+                      {previewHeld}
                     </>
                   ) : undefined
                 }

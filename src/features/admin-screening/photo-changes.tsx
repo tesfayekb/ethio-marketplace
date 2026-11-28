@@ -43,12 +43,22 @@ const KIND_LABEL: Record<PhotoChangeKind, MessageKey> = {
  * D169 (bundle 14 turn 1): Remove is in Edit on the ad's own page, which the ad's
  * title links to — no photo is removed from Screening.
  */
-export function PhotoChanges({ mayReview, guard }: { mayReview: boolean; guard: GuardFn }) {
+export function PhotoChanges({
+  mayRead,
+  mayMark,
+  guard,
+}: {
+  /** INC-1310 — the read door `admin_photo_changes` may be called. */
+  mayRead: boolean;
+  /** INC-1310 — Mark reviewed's own door `admin_review_photo_change` may be called. */
+  mayMark: boolean;
+  guard: GuardFn;
+}) {
   // INC-995 — this section's outcomes are shown beside its own table (INC-570).
   const { notice, say: onNotice } = useSectionNotice();
   const { t, language } = useI18n();
   const queryClient = useQueryClient();
-  const changes = usePhotoChanges(mayReview);
+  const changes = usePhotoChanges(mayRead);
   const rows = changes.data ?? [];
   const links = usePhotoLinks(
     rows.filter((row) => row.kind !== "removed").map((row) => ({ id: row.photoId })),
@@ -56,7 +66,7 @@ export function PhotoChanges({ mayReview, guard }: { mayReview: boolean; guard: 
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  if (!mayReview) return null;
+  if (!mayRead) return null;
 
   const when = (iso: string) => dateFormatter("dayTimeNumeric", language).format(new Date(iso));
 
@@ -173,15 +183,17 @@ export function PhotoChanges({ mayReview, guard }: { mayReview: boolean; guard: 
                       {t("admin.screening.changes.photos")}
                     </Button>
                   ) : null}
-                  <Button
-                    type="button"
-                    size="touch"
-                    disabled={busy !== null}
-                    data-testid="admin-photo-change-review"
-                    onClick={() => void review(row)}
-                  >
-                    {t("admin.screening.changes.review")}
-                  </Button>
+                  {mayMark ? (
+                    <Button
+                      type="button"
+                      size="touch"
+                      disabled={busy !== null}
+                      data-testid="admin-photo-change-review"
+                      onClick={() => void review(row)}
+                    >
+                      {t("admin.screening.changes.review")}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
               {/* D169 — the ad's photos are shown here; a photo is removed in Edit on the

@@ -59,7 +59,7 @@ function mount() {
   const guard: GuardFn = async <T,>(action: () => T | Promise<T>): Promise<T> => action();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PhotoReviews mayReview guard={guard} />
+      <PhotoReviews mayRead mayAllow guard={guard} />
     </QueryClientProvider>,
   );
   return screen.getAllByTestId("admin-photo-review");
