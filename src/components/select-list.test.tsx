@@ -1,5 +1,5 @@
 import { loadSelectList } from "@/components/select-list-loader";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SelectList } from "./select-list";
@@ -122,6 +122,50 @@ it("LSP-U10 the limit note stays under the closed line once the limit is reached
   fireEvent.keyDown(screen.getByTestId("cap"), { key: "Escape" });
   expect(screen.queryByTestId("cap-list")).toBeNull();
   expect(screen.getByText("Up to 1")).toBeInTheDocument();
+});
+
+it("LSP-U11 a controlled row's list stays open when focus falls to its panel or a node between, and closes when focus leaves the panel (INC-1273)", () => {
+  function Panel() {
+    const [open, setOpen] = useState(true);
+    return (
+      <div>
+        <div role="dialog" tabIndex={-1} data-testid="panel">
+          <div tabIndex={-1} data-testid="between">
+            <div data-filter-rows="">
+              <SelectList
+                id="row"
+                testId="row"
+                options={options.slice(0, 2)}
+                value={[]}
+                onChange={vi.fn()}
+                open={open}
+                onOpenChange={setOpen}
+                placeholder="Choose"
+                searchLabel="Search"
+                noneLabel="None"
+              />
+            </div>
+          </div>
+        </div>
+        <button type="button" data-testid="elsewhere">
+          Elsewhere
+        </button>
+      </div>
+    );
+  }
+  const blurTo = (target: Element) =>
+    fireEvent.blur(screen.getByTestId("row"), { relatedTarget: target });
+  render(<Panel />);
+  blurTo(screen.getByTestId("panel"));
+  expect(screen.getByTestId("row-list")).toBeInTheDocument();
+  blurTo(screen.getByTestId("between"));
+  expect(screen.getByTestId("row-list")).toBeInTheDocument();
+  blurTo(document.body);
+  expect(screen.queryByTestId("row-list")).toBeNull();
+  cleanup();
+  render(<Panel />);
+  blurTo(screen.getByTestId("elsewhere"));
+  expect(screen.queryByTestId("row-list")).toBeNull();
 });
 
 // The existing choice assertions run after the intent-fetched module has arrived.
