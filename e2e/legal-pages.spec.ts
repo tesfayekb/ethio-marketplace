@@ -2,7 +2,16 @@ import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
-import { gotoReady, signInViaSession, switchLanguage } from "./helpers/ui";
+import {
+  authFields,
+  expectNoHorizontalOverflow,
+  fillUntilStable,
+  gotoReady,
+  signedInMarker,
+  signInViaSession,
+  switchLanguage,
+  waitForHydration,
+} from "./helpers/ui";
 import { leaseUser } from "./helpers/users";
 
 /**
@@ -168,6 +177,56 @@ test.describe("Legal public pages", () => {
     await expect(page.getByTestId("legal-text")).toContainText("Upcoming English text");
     await page.getByTestId("legal-public-show-current").click();
     await expect(page.getByTestId("legal-text")).toContainText("Current English text");
+  });
+
+  test("LGP-6 signed in, a legal page at 360 and at 768 keeps its title, its text and the signed-in shell, with nothing wider than the screen uf:S4.7", async ({
+    page,
+  }) => {
+    const kind = scratch("f");
+    const documentId = await seedDocument(kind);
+    await seedVersion(documentId, {
+      version: 1,
+      label: "first",
+      body_en: "## One\nScratch English text for the narrow screens",
+      body_am: "Amharic scratch text",
+      material: false,
+      effective_at: new Date(Date.now() - 60_000).toISOString(),
+      snapshot: {},
+    });
+    const person = await leaseUser();
+    await signInViaSession(page, person.email, person.password);
+    for (const width of [360, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoReady(page, `/legal/${kind}`);
+      const shown = page.getByTestId("legal-public-page");
+      await expect(shown, `${width}`).toBeVisible();
+      await expect(shown.getByRole("heading", { level: 1 }), `${width}`).toBeVisible();
+      await expect(page.getByTestId("legal-text"), `${width}`).toContainText(
+        "Scratch English text for the narrow screens",
+      );
+      await expect(signedInMarker(page), `${width}`).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+    }
+  });
+
+  test("LGP-7 signed out, the acceptance screen sends the visitor to sign in with the way back, and the sign-in lands on its next uf:S5.8", async ({
+    page,
+  }) => {
+    await page.goto("/legal/accept?next=%2Faccount");
+    await page.waitForURL((url) => url.pathname === "/auth", { timeout: 15_000 });
+    expect(new URL(page.url()).searchParams.get("return")).toBe("/legal/accept?next=%2Faccount");
+    await expect(page.getByTestId("legal-accept-screen")).toHaveCount(0);
+
+    const person = await leaseUser();
+    await waitForHydration(page);
+    const { email, password, submit } = authFields(page);
+    await expect(email).toBeEditable({ timeout: 15_000 });
+    await fillUntilStable(email, person.email, "email");
+    await fillUntilStable(password, person.password, "password");
+    await submit.click();
+    // Nothing is owed: the acceptance screen hands the person on to its next.
+    await page.waitForURL((url) => url.pathname === "/account", { timeout: 20_000 });
+    await expect(signedInMarker(page)).toBeVisible();
   });
 
   test("LGP-3 /legal/terms lands on /terms; /legal/not-a-kind is not found", async ({ page }) => {

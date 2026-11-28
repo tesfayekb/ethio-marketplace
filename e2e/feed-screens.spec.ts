@@ -21,8 +21,18 @@ import {
   seedCategoryBranch,
 } from "./helpers/posting";
 import { scratchPictures } from "./helpers/photos";
+import { readStoredSession } from "./helpers/session";
 import { expectPicturesFit } from "./helpers/pictures";
-import { gotoReady, signInViaSession, signOutViaUi } from "./helpers/ui";
+import {
+  authFields,
+  fillUntilStable,
+  gotoReady,
+  signedInMarker,
+  signInMarker,
+  signInViaSession,
+  signOutViaUi,
+  waitForHydration,
+} from "./helpers/ui";
 
 /**
  * Bundle 10 E3b — THE LISTINGS PAGES (FS-1..FS-6): the home and category pages
@@ -547,6 +557,70 @@ test.describe("FEED SCREENS", () => {
       page.locator("main h1"),
       "INC-532: the sign-out dropped the chosen place",
     ).toHaveText(heading, { timeout: 20_000 });
+  });
+
+  /**
+   * An awake tab hears another tab empty the stored session and ends its own the way a 401 does
+   * (INC-1274's removal path): a hard reset to Home with "Session expired". The person's way back
+   * is the listings page's Sign in, which carries that page as `return`.
+   */
+  test("FS-19 a sign-in ended in another tab lands the listings page on Home with the notice; the listings page's Sign in brings the person back to it; an idle sign-out lands on Home too uf:S1.21", async ({
+    page,
+    context,
+  }) => {
+    const user = await seller();
+    const { leaf } = await branch();
+    const path = `/c/${leaf.slug}`;
+    await signInViaSession(page, user.email, user.password);
+    await gotoReady(page, path);
+
+    const other = await context.newPage();
+    await gotoReady(other, "/");
+    await signOutViaUi(other);
+    // The shell hides the account when the sign-out starts; the stored session goes when it ends.
+    await expect
+      .poll(async () => (await readStoredSession(other)) === null, {
+        message: "the other tab's sign-out left a stored session",
+      })
+      .toBe(true);
+    await other.close();
+
+    await expect(page.getByTestId("session-notice")).toContainText(en["session.expired"], {
+      timeout: 20_000,
+    });
+    await page.waitForURL((url) => url.pathname === "/", { timeout: 15_000 });
+    await expect(signInMarker(page)).toBeVisible();
+
+    await gotoReady(page, path);
+    const signIn = signInMarker(page);
+    await expect(signIn).toHaveAttribute(
+      "href",
+      `/auth?${new URLSearchParams({ return: path }).toString()}`,
+    );
+    await signIn.click();
+    await page.waitForURL((url) => url.pathname === "/auth", { timeout: 15_000 });
+    await waitForHydration(page);
+    const { email, password, submit } = authFields(page);
+    await expect(email).toBeEditable({ timeout: 15_000 });
+    await fillUntilStable(email, user.email, "email");
+    await fillUntilStable(password, user.password, "password");
+    await submit.click();
+    await page.waitForURL((url) => url.pathname === path, { timeout: 20_000 });
+    await expect(signedInMarker(page)).toBeVisible();
+
+    // An expiry by the session policy is a hard reset: it lands on Home, wherever the person was.
+    await page.addInitScript(
+      (policy) => {
+        Object.assign(window, { __ethioSessionPolicy: policy });
+      },
+      { idleMs: 4000, warnMs: 2500, absoluteMs: 600_000 },
+    );
+    await gotoReady(page, path);
+    await expect(page.getByTestId("session-notice")).toContainText(en["session.signedOutIdle"], {
+      timeout: 20_000,
+    });
+    expect(new URL(page.url()).pathname).toBe("/");
+    await expect(signInMarker(page)).toBeVisible();
   });
 
   test("FS-16 listing cards lift without a border in both themes", async ({ page, baseURL }) => {

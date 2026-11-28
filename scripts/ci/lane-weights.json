@@ -941,6 +941,16 @@
         "tests": 17
       }
     },
+    "post-wizard-session.spec.ts": {
+      "desktop-1280": {
+        "seconds": 19.1,
+        "tests": 2
+      },
+      "mobile-360": {
+        "seconds": 19.4,
+        "tests": 2
+      }
+    },
     "post-wizard-specs.spec.ts": {
       "desktop-1280": {
         "seconds": 119.2,

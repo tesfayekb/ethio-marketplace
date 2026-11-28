@@ -18,7 +18,8 @@ import {
 } from "./helpers/posting";
 import { anonRpc } from "./helpers/session";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
-import { gotoReady, signInViaSession, signInJobSuperAdmin } from "./helpers/ui";
+import { gotoReady, signInViaSession, signInJobSuperAdmin, signOutViaUi } from "./helpers/ui";
+import { listingPath } from "../src/features/ad-page/address";
 import { adminClient, leaseUser } from "./helpers/users";
 import { levelAboveBaseline, updateListingRow } from "./helpers/listing-seed";
 import { doorAnswer } from "./helpers/door-answer";
@@ -1354,5 +1355,75 @@ test.describe("Legal certification", () => {
     await gotoReady(page, "/legal/publishing");
     await expect(page.getByTestId("legal-public-page")).toBeVisible();
     await expect(page).toHaveTitle("Publishing statement — ethio.com");
+  });
+
+  test("LGC-7 Show contact refused for an owed acceptance goes to the acceptance with the ad as next; back on the ad, a second press shows the contact (DEC-196) uf:S2.9", async ({
+    page,
+  }) => {
+    const { categoryId, cityId } = await sellerOnPage(page, s);
+    const listingId = await draftOf(page, s, categoryId, cityId);
+    const token = await bearerOf(page);
+    const published = await postRoute(page, PUBLISH, { listingId }, { token, country: "ET" });
+    expect(published.payload["status"], JSON.stringify(published.payload)).toBe("screening");
+    await makeState(listingId, "active");
+    const stored = await adminClient()
+      .from("listings")
+      .update({ contact_pref: { phone: { show: true, value: "+251911000001" } } })
+      .eq("id", listingId)
+      .select("public_id, title")
+      .single();
+    if (stored.error || !stored.data)
+      throw new Error(`[e2e:certify] contact seed: ${stored.error?.message}`);
+    const ad = listingPath(String(stored.data["title"]), String(stored.data["public_id"]));
+    await signOutViaUi(page);
+    const buyer = await leaseUser();
+    s.reveals.push({ viewerId: buyer.id, listingId });
+    await signInViaSession(page, buyer.email, buyer.password);
+    await gotoReady(page, ad);
+    await expect(page.getByTestId("listing-contact-show")).toBeVisible();
+
+    const kind = `e2e-acc-${hex(listingId)}`;
+    await seedDocument(s, kind, null, "Terms to accept");
+    await page.evaluate((owed) => Object.assign(window, { __ethioLegalKinds: [owed] }), kind);
+    const answered = page.waitForResponse((r) => r.url().includes("/rpc/reveal_listing_contact"));
+    await page.getByTestId("listing-contact-show").click();
+    expect(await (await answered).text()).toContain("acceptanceRequired");
+    await page.waitForURL((url) => url.pathname === "/legal/accept", { timeout: 15_000 });
+    expect(new URL(page.url()).searchParams.get("next")).toBe(ad);
+    await page.getByTestId("legal-accept-tick").click();
+    await page.getByTestId("legal-accept-submit").click();
+    await page.waitForURL((url) => url.pathname === ad, { timeout: 15_000 });
+    // DEC-196 — the return never reveals by itself: the person presses Show contact again.
+    await expect(page.getByTestId("listing-contact-show")).toBeVisible();
+    await expect(page.getByTestId("listing-contact-phone")).toHaveCount(0);
+    await page.getByTestId("listing-contact-show").click();
+    await expect(page.getByTestId("listing-contact-phone")).toHaveText("+251911000001");
+  });
+
+  test("LGC-8 Publish refused for an owed acceptance goes to the acceptance with the draft as next; back on the draft, a second Publish sends it to review uf:S7s8.9", async ({
+    page,
+  }) => {
+    const { categoryId, cityId } = await sellerOnPage(page, s);
+    const listingId = await draftOf(page, s, categoryId, cityId);
+    const kind = `e2e-acc-${hex(listingId)}`;
+    await seedDocument(s, kind, null, "Terms to accept");
+    await gotoReady(page, `/post/${listingId}`);
+    const publish = page.getByTestId("post-publish");
+    await expect(publish).toBeEnabled({ timeout: 20_000 });
+    await page.evaluate((owed) => Object.assign(window, { __ethioLegalKinds: [owed] }), kind);
+    const answered = page.waitForResponse((r) => new URL(r.url()).pathname === PUBLISH);
+    await publish.click();
+    expect(await (await answered).text()).toContain("acceptanceRequired");
+    await page.waitForURL((url) => url.pathname === "/legal/accept", { timeout: 15_000 });
+    expect(new URL(page.url()).searchParams.get("next")).toBe(`/post/${listingId}`);
+    expect(await statusOf(listingId), "LGC-8: a refused publish published").toBe("draft");
+    await page.getByTestId("legal-accept-tick").click();
+    await page.getByTestId("legal-accept-submit").click();
+    await page.waitForURL((url) => url.pathname === `/post/${listingId}`, { timeout: 15_000 });
+    await expect(publish).toBeEnabled({ timeout: 20_000 });
+    expect(await statusOf(listingId), "LGC-8: the return published by itself").toBe("draft");
+    await publish.click();
+    await expect(page.getByTestId("post-in-review")).toBeVisible({ timeout: 20_000 });
+    expect(await statusOf(listingId)).toBe("screening");
   });
 });

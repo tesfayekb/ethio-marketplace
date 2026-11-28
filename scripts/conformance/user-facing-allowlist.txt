@@ -1,18 +1,9 @@
 # Rows and pages of user-facing-manifest.txt that have no test yet (DEC-459, DEC-493): key | reason | until.
 # A row line goes when a test answers the row (its id in the manifest, or `uf:<row id>` in its title); a stale line fails.
 
-S1.21 | the census marks a case of this row NONE | INC-1278
-S2.9 | the census marks a case of this row NONE | INC-1278
 S2.22 | the census names nothing this row must do (—) | permanent
-S4.7 | the census marks a case of this row NONE | INC-1278
-S5.8 | the census marks a case of this row NONE; its tests today answer part of it: LGP-4 | INC-1278
-S6a.6 | the census marks a case of this row NONE; its tests today answer part of it: AU-3, SO-3 | INC-1278
-S6d.2 | the census marks a case of this row NONE; its tests today answer part of it: SP-1 | INC-1278
-S7.1 | the census marks a case of this row NONE | INC-1278
-S7.16 | the census marks a case of this row NONE | INC-1278
 S7s1.1 | the census names nothing this row must do (—) | permanent
 S7s1.11 | the census names nothing this row must do (—) | permanent
-S7s8.9 | the census marks a case of this row NONE | INC-1278
 A6.2 | the census marks a case of this row NONE; its tests today answer part of it: AL-17, AL-20, ATR-1 | INC-1278
 A7.6 | the census marks a case of this row NONE | INC-1278
 A10.2 | the census marks a case of this row NONE; its tests today answer part of it: RP-4 | INC-1278

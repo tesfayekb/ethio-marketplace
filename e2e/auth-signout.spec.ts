@@ -11,6 +11,7 @@ import {
   gotoReady,
   isMobile,
   layoutBoxes,
+  openAccountMenu,
   openRailScope,
   signIn,
   signInViaSession,
@@ -417,6 +418,24 @@ test.describe("U0k session policy", () => {
     await expect(page.getByTestId("session-notice")).toBeVisible();
   });
 
+  test("SP-9 the notice after an idle sign-out says why, and Dismiss takes it away uf:S6d.2", async ({
+    page,
+  }) => {
+    await overridePolicy(page, { idleMs: 4000, warnMs: 2500, absoluteMs: 600_000 });
+    const user = await leaseUser();
+
+    await signIn(page, user.email, user.password);
+    const notice = page.getByTestId("session-notice");
+    await expect(notice).toBeVisible({ timeout: 20000 });
+    await expect(notice).toContainText(en["session.signedOutIdle"]);
+    const dismiss = notice.getByRole("button", { name: en["common.dismiss"] });
+    await expect(dismiss).toHaveAttribute("data-testid", "session-notice-dismiss");
+    await dismiss.click();
+    await expect(notice).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(signInMarker(page)).toBeVisible();
+  });
+
   test("SP-2 stay signed in extends past the original deadline", async ({ page }) => {
     await overridePolicy(page, { idleMs: 6000, warnMs: 4000, absoluteMs: 600_000 });
     const user = await leaseUser();
@@ -760,6 +779,35 @@ function sessionEndLines(page: Page): string[] {
   });
   return lines;
 }
+
+test.describe("the account menu", () => {
+  test("SO-17 the account menu names the person and leads to Profile and Settings; its Sign out signs out uf:S6a.6", async ({
+    page,
+  }) => {
+    const user = await leaseUser();
+    await signInViaSession(page, user.email, user.password);
+
+    await openAccountMenu(page);
+    await expect(page.getByTestId("account-menu-identity")).not.toBeEmpty();
+    const profile = page.getByRole("menuitem", { name: en["nav.profile"] });
+    await expect(profile).toHaveAttribute("href", "/account");
+    await expect(page.getByRole("menuitem", { name: en["settings.navLabel"] })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
+    await expect(page.getByRole("menuitem", { name: en["auth.signOut"] })).toBeVisible();
+    await profile.click();
+    await page.waitForURL((url) => url.pathname === "/account", { timeout: 15000 });
+
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: en["settings.navLabel"] }).click();
+    await page.waitForURL((url) => url.pathname === "/settings", { timeout: 15000 });
+
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: en["auth.signOut"] }).click();
+    await expectSignedOutMarketplace(page);
+  });
+});
 
 test.describe("F1-7d the end of a session", () => {
   test("SO-14 a refresh the server refuses ends the session once: the notice offers sign-in, nothing says it could not be loaded, and the sign-in after it sticks (INC-1218)", async ({

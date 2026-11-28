@@ -125,7 +125,7 @@ S7.12 | A11Y-2,AL-20 | Next `post.action.next` "Next" / "ቀጥል" (en-member:2
 S7.13 | MLA-17,PW-1,PW-192 | Next blocked `post.category.nextBlocked` "Choose a category to continue." / `post.nextBlocked.required` "Fill in what is needed to continue." (en-member:603-604, am-member:578-579), wizard.tsx:1400-1412
 S7.14 | PW-162,PW-8 | Next unreachable (`post-next-unreachable`, `post.save.unsaved`), wizard.tsx:1391-1394
 S7.15 | - | Door refusals `notYourListing` / `notADraft` / `listingNotFound` from `submit_listing`
-S7.16 | - | Sign-in ends mid-way
+S7.16 | PW-8b | Sign-in ends mid-way
 S7.17 | - | Amharic; 768
 screen S7s1 | - | Screen 7, step 1 — Category (step-category.tsx, 476 lines)
 S7s1.1 | - | Why line `post.category.why` "The category decides which details buyers can search by." (en-member:302, am-member:293), :247
