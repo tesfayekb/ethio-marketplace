@@ -28,8 +28,8 @@ screen <id> | <page paths, space-separated, or -> | <heading>
 
 - A screen id is `S1`…`S18` (`S15`…`S18`: the sign-in page, the e-mail link's return, the reset
   link's landing and settings, cursor-bundle-8c-3c), with `S6a`…`S6e` for the public screens'
-  parts, `S7` for the wizard's
-  frame and `S7s1`…`S7s8` for its steps, and `A1`…`A29` for the staff screens.
+  parts, `S7` for the wizard's frame and `S7s1`…`S7s8` for its steps, and `A1`…`A29` for the
+  staff screens.
 - A row id is `<screen>.<n>`, `n` being the census row's own number.
 - A page path is a route of `src/routeTree.gen.ts` as `pageRoutes` (`failure-crawl.ts`) returns it.
 - An allowlist key is a row id or `page <path>`.
