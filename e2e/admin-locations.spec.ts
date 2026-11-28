@@ -1392,4 +1392,72 @@ test.describe("L2a locations door — the country filter is a list (DEC-420, DEC
     expect(await listed(caller, { p_search: second.region.slug })).toEqual([]);
     expect(await listed(caller, { p_search: first.region.slug })).toEqual([first.region.id]);
   });
+
+  test("LT-20 Reorder lists a place's siblings and saves the order chosen with Up, through the second factor uf:A22.6", async ({
+    page,
+  }) => {
+    const { secret } = await signInJobSuperAdmin(page);
+    const regionSlug = scratchSlug("lt20r");
+    const firstSlug = scratchSlug("lt20a");
+    const secondSlug = scratchSlug("lt20b");
+    try {
+      const supabase = adminClient();
+      const anchor = await anchorOf("ET");
+      const { data: region, error: regionError } = await supabase
+        .from("locations")
+        .insert({
+          parent_id: anchor.id,
+          level: "region",
+          country_code: "ET",
+          name_en: regionSlug,
+          slug: regionSlug,
+          is_active: false,
+        })
+        .select("id")
+        .single();
+      if (regionError || !region)
+        throw new Error(`[e2e:l2a] seeding LT-20 region failed: ${regionError?.message}`);
+      const cities = await supabase.from("locations").insert(
+        [firstSlug, secondSlug].map((slug, index) => ({
+          parent_id: region.id,
+          level: "city",
+          country_code: "ET",
+          name_en: slug,
+          slug,
+          center_lat: 9.03,
+          center_lng: 38.74,
+          is_active: false,
+          display_order: index + 1,
+        })),
+      );
+      if (cities.error)
+        throw new Error(`[e2e:l2a] seeding LT-20 cities failed: ${cities.error.message}`);
+      const orderOf = async () => {
+        const { data, error } = await supabase
+          .from("locations")
+          .select("slug, display_order")
+          .eq("parent_id", region.id)
+          .order("display_order");
+        if (error) throw new Error(`[e2e:l2a] LT-20 order read failed: ${error.message}`);
+        return (data ?? []).map((row) => row.slug);
+      };
+
+      await gotoReady(page, "/admin/places");
+      await selectMarket(page, "ET");
+      await openVerb(page, `${ANCHOR}/${regionSlug}/${firstSlug}`, "reorder", firstSlug);
+      const dialog = page.getByTestId("location-reorder-dialog");
+      await expect(dialog).toBeVisible({ timeout: 20000 });
+      await expect(dialog.getByTestId("location-reorder-item-0")).toContainText(firstSlug);
+      await expect(dialog.getByTestId("location-reorder-item-1")).toContainText(secondSlug);
+      await expect(dialog.getByTestId("location-reorder-up-0")).toBeDisabled();
+      await dialog.getByTestId("location-reorder-up-1").click();
+      await expect(dialog.getByTestId("location-reorder-item-0")).toContainText(secondSlug);
+      await dialog.getByTestId("location-reorder-submit").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(dialog).toHaveCount(0, { timeout: 20000 });
+      await expect.poll(orderOf, { timeout: 20000 }).toEqual([secondSlug, firstSlug]);
+    } finally {
+      await destroyLocation(regionSlug);
+    }
+  });
 });

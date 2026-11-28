@@ -256,6 +256,56 @@ test.describe("U3 audit & security", () => {
   );
 
   test(
+    "IMP-7 View as seller on a listing's page opens the seller's read-only view; on another page the bar's Open brings it back and End now ends it uf:A6.2 uf:A12.7",
+    { tag: "@private-identity" },
+    async ({ page }) => {
+      const { secret } = await signInJobSuperAdmin(page);
+      const target = await leaseSeller();
+      const { parent, leaf } = await seedCategoryBranch();
+      const chain = await seedScratchChain("ET");
+      try {
+        const seeded = await seedListingRow(
+          {
+            category_id: leaf.id,
+            seller_id: target.id,
+            location_id: chain.city.id,
+            home_country_code: "ET",
+            title: `e2e-imp-${RUN}-${rand()}`,
+            description: "e2e scratch listing for View as seller",
+            status: "screening",
+          },
+          { tag: "imp" },
+        );
+
+        await gotoReady(page, `/admin/listings/${seeded.id}`);
+        await page.getByRole("button", { name: en["admin.listings.action.viewAsSeller"] }).click();
+        const dialog = page.getByTestId("listings-view-as-dialog");
+        await expect(dialog).toBeVisible();
+        await dialog.getByTestId("impersonation-reason").fill("e2e support ticket 5678");
+        await dialog.getByTestId("impersonation-begin").click();
+        await stepUpIfPrompted(page, secret);
+        await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+        await page.waitForURL((url) => url.pathname.startsWith("/admin/impersonation/"));
+        const view = new URL(page.url()).pathname;
+
+        await gotoReady(page, "/admin/audit");
+        const banner = page.getByTestId("impersonation-banner");
+        await expect(banner).toBeVisible();
+        await banner.getByRole("link", { name: en["impersonation.open"] }).click();
+        await page.waitForURL((url) => url.pathname === view);
+        await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+
+        await banner.getByRole("button", { name: en["impersonation.endNow"] }).click();
+        await expect(banner).toHaveCount(0, { timeout: 20000 });
+      } finally {
+        await destroyListingsOf(target.id);
+        await destroyLocation(chain.region.slug);
+        await destroyCategoryBranch([parent.slug, leaf.slug]);
+      }
+    },
+  );
+
+  test(
     "IMP-2 dual-actor audit: start and end are both recorded",
     { tag: "@private-identity" },
     async ({ page }) => {

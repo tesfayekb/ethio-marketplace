@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { expect, test } from "./fixtures";
-import { chooseFilter } from "./helpers/filters";
+import { chooseFilter, chooseInList } from "./helpers/filters";
 
 import { en } from "../src/i18n/locales/en";
 import { FENCE_PREFIX_LIST } from "./global-setup";
@@ -33,7 +33,7 @@ import {
   dumpRevisions,
   serializeRevisions,
 } from "./helpers/translations";
-import { fromCsv } from "../src/features/admin/translations/io-formats";
+import { fromCsv, fromXliff } from "../src/features/admin/translations/io-formats";
 import { isPseudo, PSEUDO_LANG } from "../src/features/admin/translations/pseudo";
 import { errorText } from "../src/lib/error-text";
 /**
@@ -1353,6 +1353,101 @@ test.describe("U4g bulk approval, order and orphans", () => {
       if (langError) throw new Error(`[e2e:u4i] TR-30 language read failed: ${langError.message}`);
       expect(lang?.enabled_public, "zxa reached the public switcher").toBe(false);
       expect(lang?.enabled_admin).toBe(true);
+    },
+  );
+
+  test("TR-44 the catalog downloads as XLIFF: its file names the language pair and holds this test's key with its source and translation uf:A14.9", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const fence = bulkFence();
+    await ensureFenceLanguage(fence);
+    const key = `${scratchKey("tr44")}-xlf`;
+    const source = `XLIFF source ${key}`;
+    const translated = `⟪xlf⟫ ${key}`;
+    await seedScratchKey(key, source, fence);
+    const written = await adminClient()
+      .from("ui_translations")
+      .update({ value: translated, status: "edited" })
+      .eq("key", key)
+      .eq("lang_code", fence);
+    if (written.error) throw new Error(`[e2e:u4i] TR-44 seeding failed: ${written.error.message}`);
+    try {
+      await signInJobSuperAdmin(page);
+      await gotoReady(page, `/admin/translations/${fence}`);
+      await page.getByTestId("strings-search").fill(key);
+      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("strings-search").fill("");
+
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 30000 }),
+        page.getByTestId("strings-export-xliff").click(),
+      ]);
+      expect(download.suggestedFilename()).toMatch(new RegExp(`^${fence}-interface-\\d{8}\\.xlf$`));
+      const text = await readFile(await download.path(), "utf8");
+      expect(text).toContain(`source-language="en" target-language="${fence}"`);
+      const parsed = fromXliff(text);
+      expect(parsed.malformed, "TR-44: the export wrote a unit its own reader cannot read").toBe(0);
+      expect(parsed.rows.filter((unit) => unit.key === key)).toEqual([
+        expect.objectContaining({ key, value: translated }),
+      ]);
+      expect(text).toContain(source);
+    } finally {
+      await reapScratchKey(key);
+    }
+  });
+
+  test(
+    "TR-45 a language added by hand saves its code, names, right-to-left and countries through the second factor uf:A13.6",
+    { tag: "@global-state" },
+    async ({ page }) => {
+      test.skip(
+        test.info().project.name !== "desktop-1280",
+        "the language roster is a single global list — one project mutates it",
+      );
+      test.info().annotations.push({ type: "global-state", description: "INC-117" });
+      test.setTimeout(120_000);
+      const supabase = adminClient();
+      const suffix = scratchAxes("tr45")
+        .replace(/[^a-z0-9]/gi, "")
+        .toLowerCase()
+        .slice(-8);
+      const code = `zzm-${suffix}`;
+      try {
+        const { secret } = await signInJobSuperAdmin(page);
+        await gotoReady(page, "/admin/translations");
+        await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
+        await page.getByTestId("translations-add-manual").click();
+        await page.getByTestId("translations-add-code").fill(code);
+        await page.getByTestId("translations-add-name-en").fill(`E2E Manual ${code}`);
+        await page.getByTestId("translations-add-name-native").fill("E2E");
+        await page.getByTestId("translations-add-rtl").click();
+        await expect(page.getByTestId("translations-add-rtl")).toHaveAttribute(
+          "aria-checked",
+          "true",
+        );
+        await chooseInList(page, "translations-add-country", "ET", { multiple: true });
+        await page.getByTestId("translations-add-submit").click();
+        await stepUpIfPrompted(page, secret);
+        await expect(page.getByTestId("translations-add-saved")).toBeVisible({ timeout: 20000 });
+
+        const { data, error } = await supabase
+          .from("languages")
+          .select("name_en, name_native, rtl, country_codes")
+          .eq("code", code)
+          .maybeSingle();
+        if (error) throw new Error(`[e2e:u4i] TR-45 language read failed: ${error.message}`);
+        expect(data).toEqual({
+          name_en: `E2E Manual ${code}`,
+          name_native: "E2E",
+          rtl: true,
+          country_codes: ["ET"],
+        });
+        await expect(langRow(page, code)).toBeVisible({ timeout: 20000 });
+      } finally {
+        const removed = await supabase.from("languages").delete().eq("code", code);
+        expect(removed.error, "[e2e:u4i] TR-45 reap failed").toBeNull();
+      }
     },
   );
 });
