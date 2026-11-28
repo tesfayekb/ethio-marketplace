@@ -32,9 +32,16 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
 vi.mock("@/features/admin/admin-context", () => ({ useAdminShell: () => ({ permissions: [] }) }));
+const SCREENING_DOORS = new Set([
+  "admin_review_listing",
+  "admin_photo_reviews",
+  "admin_allow_listing_photo",
+  "admin_photo_changes",
+  "admin_review_photo_change",
+]);
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({
-    mayCall: ({ door }: { door: string }) => state.may && door === "admin_review_listing",
+    mayCall: ({ door }: { door: string }) => state.may && SCREENING_DOORS.has(door),
   }),
 }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({

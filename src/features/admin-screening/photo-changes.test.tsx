@@ -81,7 +81,7 @@ function mount(options: { mayReview: boolean; guard?: GuardFn }) {
   const guard = options.guard ?? passThrough;
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PhotoChanges mayReview={options.mayReview} guard={guard} />
+      <PhotoChanges mayRead={options.mayReview} mayMark={options.mayReview} guard={guard} />
     </QueryClientProvider>,
   );
   // INC-995 — the section's own outcome line, beside its own list.

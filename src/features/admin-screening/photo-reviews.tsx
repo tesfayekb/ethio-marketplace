@@ -47,19 +47,29 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  * `admin-photo-review-ad`, Allow `admin-photo-review-allow`, Show photos
  * `admin-photo-review-photos`, a refusal `admin-photo-review-problem`.
  */
-export function PhotoReviews({ mayReview, guard }: { mayReview: boolean; guard: GuardFn }) {
+export function PhotoReviews({
+  mayRead,
+  mayAllow,
+  guard,
+}: {
+  /** INC-1310 — the read door `admin_photo_reviews` may be called. */
+  mayRead: boolean;
+  /** INC-1310 — Allow's own door `admin_allow_listing_photo` may be called. */
+  mayAllow: boolean;
+  guard: GuardFn;
+}) {
   // INC-995 — this section's outcomes are shown beside its own table (INC-570).
   const { notice, say: onNotice } = useSectionNotice();
   const { t, language } = useI18n();
   const queryClient = useQueryClient();
-  const reviews = usePhotoReviews(mayReview);
+  const reviews = usePhotoReviews(mayRead);
   const rows = reviews.data ?? [];
   const links = usePhotoLinks(rows.map((row) => ({ id: row.photoId })));
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ id: string; key: MessageKey } | null>(null);
 
-  if (!mayReview) return null;
+  if (!mayRead) return null;
 
   const when = (iso: string) => dateFormatter("dayTimeNumeric", language).format(new Date(iso));
 
@@ -193,15 +203,17 @@ export function PhotoReviews({ mayReview, guard }: { mayReview: boolean; guard: 
                   >
                     {t("admin.screening.changes.photos")}
                   </Button>
-                  <Button
-                    type="button"
-                    size="touch"
-                    disabled={busy !== null}
-                    data-testid="admin-photo-review-allow"
-                    onClick={() => void allow(row)}
-                  >
-                    {t("admin.listings.photos.allow")}
-                  </Button>
+                  {mayAllow ? (
+                    <Button
+                      type="button"
+                      size="touch"
+                      disabled={busy !== null}
+                      data-testid="admin-photo-review-allow"
+                      onClick={() => void allow(row)}
+                    >
+                      {t("admin.listings.photos.allow")}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
               {/* D169 — the ad's photos with their marks; Remove is in Edit on the ad's page. */}
