@@ -17,20 +17,23 @@ and three at `2xl`. Authentication behavior and action selectors are unchanged.
   REQ-021 screening gateway. The name renders read-only.
 
 Three sections: identity (name, email, member-since — all read-only), sign-in methods
-(one row per identity, last-used pill, link/unlink), security (password change, email
-change, sign out other devices with a confirm step).
+(one row per identity, last-used pill; read-only, with no link or unlink control since
+DEC-435), security (password change, email change, sign out other devices with a confirm
+step).
 
 ## Census — identity APIs (@supabase/auth-js 2.110.9)
 
 - `getUserIdentities(): Promise<{ data: { identities: UserIdentity[] }, error: null } | { data: null, error: AuthError }>`
   — requires a signed-in user.
 - `linkIdentity(credentials: SignInWithOAuthCredentials): Promise<OAuthResponse>` —
-  requires **Enable Manual Linking** (enabled on both projects by the operator).
+  requires **Enable Manual Linking**. Since DEC-435 no screen calls it, and manual linking
+  is off at the server (see "Account security" below).
 - `unlinkIdentity(identity: UserIdentity): Promise<{ data: {}, error: null } | { data: null, error: AuthError }>`
   — the SDK documents: "The user must have at least 2 identities in order to unlink an
   identity." The refusal is enforced by GoTrue, not the SDK: HTTP 422,
   `error_code: single_identity_not_deletable`, message "User must have at least 1
-  identity after unlinking". Mapped to `auth.errorLastMethod` in `toErrorKey`.
+  identity after unlinking". Mapped to `auth.errorLastMethod` in `toErrorKey`. Since
+  DEC-435 no screen calls it.
 - Last-used timestamp: `UserIdentity.last_sign_in_at?: string` (siblings: `created_at`,
   `updated_at`, `identity_id`, `provider`). Optional — absent renders
   `settings.lastUsedNever`.
@@ -59,9 +62,8 @@ later without changing the verification mechanism.
 
 - **Primary (real) guard:** the GoTrue server refusal above, surfaced verbatim-in-meaning
   through `auth.errorLastMethod`.
-- **Secondary (honesty only):** with exactly one identity the Unlink control renders
-  DISABLED, with `settings.lastMethodGuard` as both a `title` and a visible hint. This is
-  UI convenience, never authorization (law F3).
+- **Secondary:** none since DEC-435. The Unlink control is gone, so
+  `settings.lastMethodGuard` is no longer drawn; the server's refusal is the whole guard.
 
 ## Operator deny tests (manual — not automatable in CI)
 

@@ -15,8 +15,9 @@ a browser test or a component test answers a row (DEC-493).
   titles and never runs a test.
 - `docs/governance/census/user-facing-8d64790.md` — the census the rows come from (Lovable's
   `.lovable/plan.md` at `8d64790`), kept byte for byte. The manifest's header names its sha256; the
-  census fails when the copy differs by one byte. (The header's own `copy:` note names an older path,
-  `docs/features/user-facing-census.md`; the reader's constant `CENSUS` is the copy's place.)
+  census fails when the copy differs by one byte. The header's `copy:` note names the copy's path,
+  and CF-UF-1 fails when it names no path or another than the reader's constant `CENSUS`
+  (cursor-bundle-8c-3c, INC-1335).
 
 ## The grammar
 
@@ -25,7 +26,9 @@ screen <id> | <page paths, space-separated, or -> | <heading>
 <row id> | <test ids, comma-separated, or -> | <the control or event>
 ```
 
-- A screen id is `S1`…`S14`, with `S6a`…`S6e` for the public screens' parts, `S7` for the wizard's
+- A screen id is `S1`…`S18` (`S15`…`S18`: the sign-in page, the e-mail link's return, the reset
+  link's landing and settings, cursor-bundle-8c-3c), with `S6a`…`S6e` for the public screens'
+  parts, `S7` for the wizard's
   frame and `S7s1`…`S7s8` for its steps, and `A1`…`A29` for the staff screens.
 - A row id is `<screen>.<n>`, `n` being the census row's own number.
 - A page path is a route of `src/routeTree.gen.ts` as `pageRoutes` (`failure-crawl.ts`) returns it.
@@ -36,18 +39,20 @@ screen <id> | <page paths, space-separated, or -> | <heading>
 A test answers a row when its id is in the row's second cell, or when its title carries
 `uf:<row id>` as a whole token (set apart by spaces or marks: `uf:S2.5`, not `xuf:S2.5`).
 
-A test's id is the leading token of its title that matches
-`^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[A-Z]?\d+[a-z]?`, followed by a character that is neither a word
-character nor a hyphen, or by the end. The title is the first argument of a `test(` or `it(` call
-(`.skip`, `.fixme`, `.fail` and `.only` too) in a `*.spec.ts`, `*.test.ts` or `*.test.tsx` file
-under `e2e/` or `src/`; `describe` is not a test, and the argument may begin on the line after the
-call (prettier wraps a long title).
+A test's id is the leading token of its title that matches the one id grammar, `ONE_ID`
+(`scripts/test-ids.ts`), followed by a character that is neither a word character nor a hyphen, or
+by the end (`leadingIdOf`). The titles come from the one title reader, `titlesIn`
+(`scripts/test-ids.ts`, cursor-bundle-8c-3c, INC-1337), which the test-id census reads too: the
+first argument of a `test(` or `it(` call (`.skip`, `.fixme`, `.fail` and `.only` too) in a
+`*.spec.ts`, `*.test.ts` or `*.test.tsx` file under `e2e/` or `src/`; `describe` is not a test, and
+the argument may begin on the line after the call (prettier wraps a long title). Before the switch,
+every manifest id read the same under both grammars (613 ids, none differ).
 
 ## The five checks
 
 | Id      | What fails                                                                                                                                                                                                                                                                                                     |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CF-UF-1 | the census copy's sha256 is not the manifest header's; a row id is twice listed, outside its grammar or under no declared screen; an allowlist key is neither a row nor a `page` line                                                                                                                          |
+| CF-UF-1 | the census copy's sha256 is not the manifest header's; the header's `copy:` names no path or another than `CENSUS`; a row id is twice listed, outside its grammar or under no declared screen; an allowlist key is neither a row nor a `page` line                                                             |
 | CF-UF-2 | a test id a row names is held by no test; a `uf:` token names no row                                                                                                                                                                                                                                           |
 | CF-UF-3 | a row no test answers has no allowlist line; a line for an answered row (stale); the kit's grammar; `permanent` for anything but a row whose census cell names nothing it must do, or a development page                                                                                                       |
 | CF-UF-4 | a page route no screen names and no `page` line names; a screen path that is no page route                                                                                                                                                                                                                     |
@@ -79,5 +84,5 @@ DEC-498 (the supervisor's, G17) — a link is tested on its own screen. A row wh
 
 The reader proves a row's test exists and carries its id; it does not run it or judge that the test
 asserts the row. The census rows' own words are the supervisor's. The sign-in pages and settings
-(`page /auth`, `/auth/callback`, `/auth/reset`, `/settings`) are `| INC-1278` until their rows are
-written.
+are screens S15…S18 since cursor-bundle-8c-3c, their rows written from that lane's census and each
+answered by a test; after that lane, no `| INC-1278` line is left in the allowlist.
