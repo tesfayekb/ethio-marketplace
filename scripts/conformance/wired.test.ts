@@ -708,6 +708,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
       ".cursor/hooks/refuse-env-print.ts",
     );
+    // pause-switches.test.ts CF-PAUSE-1…5 (cursor bundle C2a, Part C) is discovered by the same glob; it
+    // reads the migrations' last declarations through pause-switches.ts: each governed door refuses
+    // paused:<switch> after its gate, the sign-up hook reads the signups switch first, its grants and
+    // scripts/ci/local-backend-config.toml turn it on for Auth alone.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
+    ).toContain("CF-PAUSE-5");
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {
