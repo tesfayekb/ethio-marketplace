@@ -1,77 +1,121 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# L3 — typed failures, session reads, refusals from the error, static file read, two censuses
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+CI: dev 4c288b0a1 run 46233343641 SUCCESS. Branch lovable/next, head 4c288b0a1 (sandbox name edit/<id>). Plan only; nothing changed.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Part 1 — typed failures in the screens' services (INC-1256)
+Each `if (error) throw error;` becomes `if (error) throw readFailed(error);` with `import { readFailed } from "@/lib/reader-failure"` (bundle 7 form). 40 lines removed from `scripts/conformance/refusal-readers-allowlist.txt` (lines 11–26, 28–49, 52; DEC-396). Left: line 50 (permissions/service.ts), line 8 (signed-in-route.ts, its own INC-1256 line, not in the task's 40), INC-1266 lines.
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+| File (src/features unless noted) | Functions |
+|---|---|
+| admin-listings/use-admin-listing.ts | editAdminListing, undoAdminListingEdit, setAdminListingTier |
+| admin-listings/use-admin-listings.ts | the one read |
+| admin-screening/use-name-checks.ts | clearNameCheck, resumeJob |
+| admin-screening/use-photo-changes.ts | the one read |
+| admin-screening/use-photo-reviews.ts | the one read |
+| admin/audit/audit-service.ts | listAudit, listAuditFacets, getAuditStats |
+| admin/impersonation/impersonation-service.ts | begin/endImpersonation, getActiveImpersonation, getImpersonatedProfile, listImpersonatedListings |
+| admin/roles/roles-service.ts | listRolesDetailed, getRole, create/update/deleteRole, setRolePermission |
+| admin/translations/translator-card.tsx | the one read |
+| admin/users/admin-users-service.ts | listUsers, getUser, setAccountStatus, listUserActivity, listRoles, assignRole, revokeRole, listCountries, updateProfile |
+| legal/legal-reader.ts | myLegalStatus, acceptLegal, myLegalHistory, answers, myLegalVersion, myListingCertification |
+| src/lib/read-all-pages.ts | the page read |
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+Readers reading more than `.message`/`.code`: a search of these folders and their importers for `.details`, `.hint`, `.status`, `instanceof` on these errors finds none. One thing changes: `.name` becomes "ReaderError"; `readRefusal` reads `name` only for StepUpCancelled/StepUpUnavailable, which these errors never carry.
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+Conflict for ruling (read-all-pages): `src/routes/api/categories.tree.ts:38` (C2's, not edited) wraps a failure as `readFailed(error, 500)`. `readFailed` passes a ReaderError through unchanged, so after this move that route's failure carries the classified status, not 500. Options: (a) move it anyway and have C2 follow up; (b) leave read-all-pages' line for C2. My recommendation is (b), unless you rule (a).
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+First download: the services are admin-only, apart from `legal-reader.ts`. `/auth` imports it statically (`legalInForceIds`, auth.tsx:21), and so does `/legal/accept` (legal.accept.tsx:4). The bundler may carry reader-failure.ts into those two pages' first download, so I name both to be measured. `impersonation-notice.tsx` loads its service through `loadOnce`, and `level-table-read.ts` (the only public user of read-all-pages) loads on demand, so neither joins a first download. If you rule that /auth must not carry it, the choice is between keeping legal-reader's six lines and moving `legalInForceIds` out. Either needs your ruling.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+Tests: TFS-1..12, one new `<service>.typed-failure.test.ts` beside each file (no edits to existing tests). Each mocks one failed call (`{message, code, details, hint}`) and asserts a ReaderError with the same message and code (countries-service.test.ts :59–90 form).
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+## Part 2 — a failed session read is not "nobody" (INC-1263)
+`src/features/posting/pricing-data.ts`:
+- `signedInId`: `if (read.failed) throw readFailed(read.error);`
+- `readSellerHome`: a profile error becomes `throw readFailed(error)`; a null row or null country stays the empty home. A country error becomes `throw readFailed(country.error)`.
+- `useSellerHome`: `.then(found, (error) => { console.error("[client-error] seller home", readerFailure(error).class); })`. home stays null, which means no hint.
+- `readLastListingCurrency` already throws through `signedInId`; step-pricing.tsx:250–256 already catches it.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+`src/features/posting/step-pricing.tsx:260`: `try { home = await readSellerHome() } catch (error) { console.error("[client-error] seller home", readerFailure(error).class) }`, then on to `readGuessCurrency`.
+Log lines: `[client-error] seller home <class>`, used by both callers.
+Tests (red first): HSR-1 and HSR-2 go in a new `pricing-data-failure.test.ts`, covering a failed session read and a failed profile read, each rejecting with a ReaderError. HSR-3 goes in a new `step-pricing-home-failure.test.tsx`: a rejected home read still sets the guessed currency and logs exactly one line. `step-pricing.test.tsx` is on the merge's do-not-edit list, so these are new files.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+## Part 3 — refusals read from the caught error (ERRT-6)
+Each site drops its `message` const and passes `error`:
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+| Site | Mapper |
+|---|---|
+| admin-listings/listing-page.tsx :378 | moveErrorText |
+| admin-listings/listing-page.tsx :437 | undoErrorKey |
+| admin-listings/listing-photos.tsx :127 | photoAllowErrorKey |
+| admin-listings/listing-photos.tsx :156 | photoRemoveErrorKey |
+| admin-listings/listing-settings.tsx :112 | settingsErrorKey |
+| admin-listings/listings-page.tsx :396 | moveErrorText(error); `doorCode(message)` on the next line becomes `doorCode(error)` (doorCode takes `unknown`) |
+| admin-screening/photo-reviews.tsx :89 | photoAllowErrorKey |
+| posting/use-edit-draft.ts :522 | editErrorKey |
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+Lines 4–9 of error-text-allowlist.txt are removed after C1's merge.
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+Can `readRefusal(error)` differ from `readRefusal(message)`? `hear()` reads an object's `message` (same text), but also `reason`, `refusals`, `kind`, `name`, and `code` as the provider code, which is matched against `family.words`.
+- move (moveErrorText, both sites) and photoAllowErrorKey (photo-reviews.tsx and listing-photos.tsx :127): their families have no `words`, so the code cannot matter. They differ only if the error carries `reason`, `refusals` or `kind`. Typed door failures (ReaderError, routeFailure) carry none, and a step-up name returns earlier through `stepUpAbortKey`. So they never differ in practice.
+- undo, photo-remove, settings and edit: their families have `words`. They would differ only if `error.code` were a key of those words. The database's code is an SQLSTATE such as "P0001", never a camelCase word key, so they never differ in practice.
+- `badValueWords` reads `errorText(refusal)`, which gives the same text for the error and for its message.
+- A non-object error was "" before, so the default words. `readRefusal` of a non-record is also nothing heard, so the same default words.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Tests: RFE-1..8 in a new `src/features/admin-listings/refusal-from-error.test.ts`, plus one beside use-photo-reviews and one beside edit-listing. Each mapper is given a ReaderError built from a door refusal (`code:detail` message, SQLSTATE code) and asserts the same key or text for the error and for `error.message`.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+## Part 4 — the static file through the route mechanism (INC-1142)
+`src/lib/route-client.ts` gains:
+`readStaticJson<T>(path: \`/${string}.json\`, guard: (value: unknown) => value is T, init?: { signal?: AbortSignal }): Promise<StaticAnswer<T>>`.
+- It runs under `CALL_DEADLINES_MS` for the read class.
+- `StaticAnswer<T> = { kind: "answered"; status; ok; payload: T | null } | { kind: "unreachable"; reason }`, the same shape as callRoute. A guard that refuses gives `payload: null`.
+- There is no auth and no bearer.
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+`use-translations.ts`: `const answer = await readStaticJson("/i18n-usage.json", isUsageMap)`. If the answer is not ok or the payload is null, it throws `readFailed(new Error("usage map"), status)`, so the query fails and the chips stay absent (E6).
+`isUsageMap` checks `{ keys: Record<string, string[]> }`. It lives in use-translations.ts. There is no cast.
+
+Census `src/lib/route-client.census.test.ts` (SJR-1..3):
+- It reads every non-test .ts/.tsx under src/, except route-client.ts, src/server/, src/routes/api/ and src/integrations/supabase/ (platform files).
+- For each `fetch(`/`fetchWithDeadline(fetch,` it takes the URL argument. A string or template starting "/" is refused. Any other argument must have an allowlist line `file#<argument text> | reason | until`.
+- Proven on a planted `fetch("/x.json")`.
+
+How the census sees the K2 sites:
+- bundle.ts:159: `bundleUrl(lang)`, an identifier, so the census sees it and it gets a line (same-origin /api route at first paint, where route-client is not loaded; K2).
+- provider.tsx:150: `${url}/rest/v1/languages`, the database host, gets a line.
+- photo-editor.tsx:137: `sourceUrl`, the storage host, gets a line.
+- session-level.ts:119 and supabase-door.ts:301: the database's auth/REST host, each gets a line (Cursor's).
+- One more found: leaflet.ts:177 `src` (map tiles) gets a line.
+
+## Part 5 — no allowance keyed by a line number (INC-1379)
+`src/test/allowlist-keys.census.test.ts` (NLK-1..2). It reads every `*.test.ts(x)` under src/ and collects each string or line matching `<key> | <reason> | <until>`. It refuses a key ending `:<digits>`, where the key is the part before the first ` | ` with any `#scope` part included. It proves a planted `src/x.ts:12 | r | 2027-01-01` fails and states the count of allowlists it read. The files it reads include the button, loading-state, dialog-footer, listing-detail and failure-notice censuses, error-text.test.ts, failure-crawl.test.ts, gate.test.ts and gateway.census.test.ts (read only).
+
+## Part 6 — a reader's `void` caller handles its failure (INC-849)
+`src/test/void-reader-calls.census.test.ts` (VDC-1..2), using the TypeScript parser, already used by src/look-law.test.ts:
+- For each `void <call>` in src/ (non-test), it resolves the callee's identifier to its import declaration (an alias path or a relative path), parses that module and finds the exported function.
+- It flags the call when that function's body contains `throw readFailed(` outside a `try` block, and the void chain has neither `.catch(` nor a two-argument `.then(`.
+- Local functions and IIFEs are not imports, so they are skipped. That clears the four false matches (three local `save` calls; `fetchUiBundle` catches inside its try).
+- Limit: it looks one level deep. A function that only awaits a throwing reader is not seen. I'll report each such case as a finding, not fix it.
+- It is proven on a planted `void readerThatThrows()` with a fixture module.
+- After Part 2, `useSellerHome`'s call is local and carries a two-argument then.
+
+## Files by part
+1. The 12 service files, 12 new test files, refusal-readers-allowlist.txt (40 removals).
+2. pricing-data.ts, step-pricing.tsx, 2 new tests.
+3. listing-page.tsx, listing-photos.tsx, listing-settings.tsx, listings-page.tsx, photo-reviews.tsx, use-edit-draft.ts, 3 new tests, error-text-allowlist.txt (6 removals).
+4. src/lib/route-client.ts, use-translations.ts, route-client.census.test.ts (+ an RCS test of readStaticJson inside it).
+5. src/test/allowlist-keys.census.test.ts.
+6. src/test/void-reader-calls.census.test.ts, plus its fixture under src/test/fixtures/.
+
+None of these is on the 37-file do-not-edit list or C1/C2's lists.
+
+## First downloads to measure
+- /auth and /legal/accept: legal-reader.ts may bring reader-failure.ts (Part 1).
+- Admin translations: route-client's new function. It is already in that page's chunk.
+- No other page.
+
+Test ids TFS, HSR, RFE, SJR, NLK, VDC: each is free in src/, e2e/ and scripts/ (searched, 0 files).
+New strings: none.
+
+## Questions for the ruling
+1. read-all-pages: (a) move it, or (b) leave it for C2 (recommended).
+2. /auth and /legal/accept may carry reader-failure.ts: accept the measured growth, or keep it off those pages?
+3. Part 6's one-level limit: acceptable?
