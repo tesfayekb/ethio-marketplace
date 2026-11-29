@@ -690,6 +690,15 @@ describe("every guard script is wired to a caller (INC-563)", () => {
       readFileSync(join(ROOT, "scripts/conformance/security-headers.test.ts"), "utf8"),
     ).toContain("CF-SHD-2");
     expect(readFileSync(join(ROOT, "e2e/security-headers.spec.ts"), "utf8")).toContain("CSP-3");
+    // route-acts.test.ts CF-RAC-1…2 (cursor bundle C1, fix C, INC-1363) is discovered by the same
+    // glob; it fails when an admin `.edit.tsx` page declares no acts (staticData.acts), allowlist
+    // route-acts-allowlist.txt (the legal editor, INC-1370).
+    expect(readFileSync(join(ROOT, "scripts/conformance/route-acts.test.ts"), "utf8")).toContain(
+      "CF-RAC-2",
+    );
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
+    ).toContain("src/routes/admin.legal_.edit.tsx");
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {

@@ -1,0 +1,2 @@
+# CF-RAC-1 (cursor bundle C1, fix C, INC-1363): an admin edit page that declares no acts (staticData.acts, src/features/permissions/route-acts.ts; scripts/conformance/route-acts.test.ts). <file> | <reason> | <until>
+src/routes/admin.legal_.edit.tsx | two acts by two permissions (save a draft, publish); which opens the page is a product decision (INC-1370) | INC-1370

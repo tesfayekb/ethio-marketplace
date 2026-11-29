@@ -67,6 +67,7 @@ export const Route = createFileRoute("/admin/listings_/$listingId_/edit")({
   }),
   validateSearch: (search: Record<string, unknown>): { from?: "screening" } =>
     search.from === "screening" ? { from: "screening" } : {},
+  staticData: { acts: [{ door: "admin_edit_listing" }] },
   component: AdminListingEditRoute,
 });
 
