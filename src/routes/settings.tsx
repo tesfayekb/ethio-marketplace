@@ -557,8 +557,7 @@ function SettingsScreen() {
               </div>
               {passwordPresent ? (
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   onClick={() => {
                     reset();
@@ -566,10 +565,7 @@ function SettingsScreen() {
                   }}
                   disabled={busy || !canRemovePassword}
                   title={canRemovePassword ? undefined : t("settings.lastMethodGuard")}
-                  className={cn(
-                    "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
-                    dangerOutlineClass,
-                  )}
+                  className={cn(dangerOutlineClass, "disabled:pointer-events-auto")}
                 >
                   {t("settings.removePassword")}
                 </Button>
@@ -609,31 +605,23 @@ function SettingsScreen() {
               </Field>
               {messageAt("removePassword")}
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 onClick={() => void handleRemovePassword()}
                 disabled={busy || removePasswordCurrent === ""}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-destructive-foreground",
-                  dangerButtonClass,
-                )}
+                className={dangerButtonClass}
               >
                 {busy ? t("auth.working") : t("settings.removePasswordConfirmYes")}
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 onClick={() => {
                   setConfirmingRemovePassword(false);
                   setRemovePasswordCurrent("");
                 }}
                 disabled={busy}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  secondaryButtonClass,
-                )}
+                className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
               </Button>
@@ -700,8 +688,7 @@ function SettingsScreen() {
                 </span>
               </div>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="mfa-remove"
                 onClick={() => {
@@ -709,10 +696,7 @@ function SettingsScreen() {
                   setRemovingFactorId(factor.id);
                 }}
                 disabled={mfa.busy}
-                className={cn(
-                  "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
-                  dangerOutlineClass,
-                )}
+                className={dangerOutlineClass}
               >
                 {t("mfa.remove")}
               </Button>
@@ -746,8 +730,7 @@ function SettingsScreen() {
                 )}
               </Field>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="mfa-remove-confirm"
                 disabled={mfa.busy || removeCode.trim() === ""}
@@ -759,23 +742,16 @@ function SettingsScreen() {
                     }
                   });
                 }}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-destructive-foreground",
-                  dangerButtonClass,
-                )}
+                className={dangerButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.removeConfirmYes")}
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 onClick={() => setRemovingFactorId(null)}
                 disabled={mfa.busy}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  secondaryButtonClass,
-                )}
+                className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
               </Button>
@@ -793,16 +769,12 @@ function SettingsScreen() {
                 {t("mfa.setupInProgress")}
               </p>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="mfa-start-again"
                 disabled={mfa.busy}
                 onClick={() => void mfa.startEnrollment(t("mfa.factorName"))}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                  primaryButtonClass,
-                )}
+                className={primaryButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.startAgain")}
               </Button>
@@ -814,16 +786,12 @@ function SettingsScreen() {
           mfa.factors.length === 0 &&
           !mfa.unfinished ? (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               data-testid="mfa-enroll"
               disabled={mfa.busy}
               onClick={() => void mfa.startEnrollment(t("mfa.factorName"))}
-              className={cn(
-                "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                `${primaryButtonClass} mt-4`,
-              )}
+              className={`${primaryButtonClass} mt-4`}
             >
               {mfa.busy ? t("auth.working") : t("mfa.enroll")}
             </Button>
@@ -885,8 +853,7 @@ function SettingsScreen() {
                 )}
               </Field>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="mfa-verify"
                 disabled={mfa.busy || enrollCode.trim() === ""}
@@ -895,26 +862,19 @@ function SettingsScreen() {
                     if (ok) setEnrollCode("");
                   });
                 }}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                  primaryButtonClass,
-                )}
+                className={primaryButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.verifyActivate")}
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 onClick={() => {
                   setEnrollCode("");
                   void mfa.cancelEnrollment();
                 }}
                 disabled={mfa.busy}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  secondaryButtonClass,
-                )}
+                className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
               </Button>
@@ -1014,16 +974,7 @@ function SettingsScreen() {
               )}
             </Field>
             {messageAt("password")}
-            <Button
-              variant="ghost"
-              size="default"
-              type="submit"
-              disabled={busy}
-              className={cn(
-                "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                primaryButtonClass,
-              )}
-            >
+            <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
               {busy ? t("auth.working") : t("settings.changePassword")}
             </Button>
           </form>
@@ -1073,16 +1024,7 @@ function SettingsScreen() {
               </p>
             ) : null}
             {messageAt("email")}
-            <Button
-              variant="ghost"
-              size="default"
-              type="submit"
-              disabled={busy}
-              className={cn(
-                "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                secondaryButtonClass,
-              )}
-            >
+            <Button bare type="submit" disabled={busy} className={secondaryButtonClass}>
               {busy ? t("auth.working") : t("settings.changeEmail")}
             </Button>
           </form>
@@ -1092,46 +1034,34 @@ function SettingsScreen() {
               <>
                 <p className="text-sm text-foreground">{t("settings.signOutOthersConfirm")}</p>
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   onClick={() => void handleSignOutOthers()}
                   disabled={busy}
-                  className={cn(
-                    "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                    primaryButtonClass,
-                  )}
+                  className={primaryButtonClass}
                 >
                   {busy ? t("auth.working") : t("settings.signOutOthersConfirmYes")}
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   onClick={() => setConfirmingSignOutOthers(false)}
                   disabled={busy}
-                  className={cn(
-                    "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                    secondaryButtonClass,
-                  )}
+                  className={secondaryButtonClass}
                 >
                   {t("settings.cancel")}
                 </Button>
               </>
             ) : (
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 onClick={() => {
                   reset();
                   setConfirmingSignOutOthers(true);
                 }}
                 disabled={busy}
-                className={cn(
-                  "gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  secondaryButtonClass,
-                )}
+                className={secondaryButtonClass}
               >
                 {t("settings.signOutOthers")}
               </Button>

@@ -1,5 +1,4 @@
 import { Spinner } from "@/components/brand/spinner";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,6 +17,15 @@ import { cn } from "@/lib/utils";
  * ChartFrame) keep their Skeletons and their screen-reader label; the census beside this file
  * names them.
  */
+/**
+ * The placeholder pulse every loading shape draws, and the shaped callers' own boxes (FeedFallback,
+ * DetailPanel, StatCard, ChartFrame) draw too. It lives here, beside the one loading state, so it
+ * rides in the entry every page already downloads and never in a chunk of its own (DEC-362).
+ */
+export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("animate-pulse rounded-md bg-primary/10", className)} {...props} />;
+}
+
 export type LoadingShape = "line" | "rows" | "block" | "spinner";
 
 export function LoadingState({
@@ -45,14 +53,14 @@ export function LoadingState({
   const count = shape === "rows" ? Math.max(1, rows) : 1;
   return (
     <div
-      role="status"
-      aria-live="polite"
       aria-busy="true"
       data-testid={testid}
       data-loading-shape={shape}
       className={cn("min-w-0", shape === "rows" && "space-y-2", className)}
     >
-      <span className="sr-only">{label}</span>
+      <span role="status" aria-live="polite" className="sr-only">
+        {label}
+      </span>
       {shape === "block" ? (
         <Skeleton aria-hidden="true" className="h-24 w-full" />
       ) : (

@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -169,14 +168,10 @@ function ResetScreen() {
           </p>
         ) : null}
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           onClick={() => void landAfterSignIn({ navigate, href: "/", client })}
-          className={cn(
-            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-            `${primaryButtonClass} mt-6`,
-          )}
+          className={`${primaryButtonClass} mt-6`}
         >
           {t("auth.continue")}
         </Button>
@@ -199,14 +194,10 @@ function ResetScreen() {
         <h1 className="text-xl font-semibold text-foreground">{t("auth.resetLinkInvalid")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetLinkInvalidBody")}</p>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           onClick={() => void navigate({ to: "/auth", search: { view: "forgot" } })}
-          className={cn(
-            "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-            `${secondaryButtonClass} mt-6`,
-          )}
+          className={`${secondaryButtonClass} mt-6`}
         >
           {t("auth.resetTitle")}
         </Button>
@@ -280,16 +271,7 @@ function ResetScreen() {
           </p>
         ) : null}
 
-        <Button
-          variant="ghost"
-          size="default"
-          type="submit"
-          disabled={busy}
-          className={cn(
-            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-            primaryButtonClass,
-          )}
-        >
+        <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
           {busy ? t("auth.working") : t("auth.resetSubmit")}
         </Button>
       </form>

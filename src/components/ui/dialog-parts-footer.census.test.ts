@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { placeOf, walkFiles } from "../../../scripts/conformance/kit";
 
 /**
  * INC-1265 — A PANEL'S FOOTER HOLDS ONLY ITS ACTIONS. `PanelFooter` (dialog-parts.tsx) is the
@@ -20,9 +20,9 @@ const ACTION_ROW = /^[A-Z]\w*Actions$/;
 const WRAPPERS = new Set(["DialogClose", "AlertDialogClose", "div"]);
 const FOOTER_PROPS: Record<string, string> = { ToolbarPanel: "foot", CategoryModal: "footer" };
 
-/** `file:line | reason | until` lines for a footer the census cannot judge. */
+/** `<file>#<text> | reason | until`: a footer kept by a decision. The key is placed (placeOf, kit.ts; INC-1293). */
 export const FOOTER_ALLOWLIST = `
-src/features/posting/preview/photo-gallery.tsx:444 | the full-screen viewer's thumbnail strip and its arrows sit in its footer: content, owed to a ruling (L2 finding) | INC-1265
+src/features/posting/preview/photo-gallery.tsx#<PanelFooter className="block p-0"> | the photo viewer's controls: a thumbnail picks a photo and the arrows move the strip (DEC-522) | DEC-522
 `;
 
 /** The initializer of a `const <name> =` in the file, if there is one. */
@@ -167,7 +167,8 @@ function allowed(): Set<string> {
           !/^(?:INC|DEC)-\d+$/.test(cells[2])
         )
           throw new Error(`malformed line: ${line}`);
-        return cells[0];
+        const place = placeOf(cells[0]);
+        return `${place.file}:${place.line}`;
       }),
   );
 }

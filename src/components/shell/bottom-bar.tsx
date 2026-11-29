@@ -126,18 +126,14 @@ export function BottomBar() {
       {signedIn ? (
         // The bar uses the short label, as Post does. The panel's name stays panel.myListings.
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="bottom-bar-my-listings"
           data-tick=""
           aria-label={t("panel.myListingsShort")}
           aria-current={myListings ? "page" : undefined}
           onClick={() => switchPanel("my-listings")}
-          className={cn(
-            "whitespace-normal rounded-none font-[number:inherit] h-auto py-0 hover:bg-transparent hover:text-inherit [&_svg]:size-6",
-            cn(ITEM, tone(myListings), myListings && "hover:text-primary"),
-          )}
+          className={cn(ITEM, tone(myListings))}
         >
           <ItemBody icon={ClipboardList} label={t("panel.myListingsShort")} current={myListings} />
         </Button>

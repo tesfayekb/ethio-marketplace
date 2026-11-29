@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { useQueryClient } from "@tanstack/react-query";
@@ -98,14 +97,10 @@ function AuthCallback() {
         <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           onClick={() => void landAfterSignIn({ navigate, href: target, client })}
-          className={cn(
-            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-            `${primaryButtonClass} mt-6`,
-          )}
+          className={`${primaryButtonClass} mt-6`}
         >
           {t("auth.continue")}
         </Button>
@@ -127,14 +122,10 @@ function AuthCallback() {
         <h1 className="text-xl font-semibold text-foreground">{t("auth.noSessionTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.noSessionBody")}</p>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           onClick={() => void navigate({ to: "/auth", search: {} })}
-          className={cn(
-            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-            `${primaryButtonClass} mt-6`,
-          )}
+          className={`${primaryButtonClass} mt-6`}
         >
           {t("auth.backToSignIn")}
         </Button>
@@ -148,14 +139,10 @@ function AuthCallback() {
       <p className="mt-2 text-sm text-muted-foreground">{t("auth.linkInvalidBody")}</p>
 
       <Button
-        variant="ghost"
-        size="default"
+        bare
         type="button"
         onClick={() => void navigate({ to: "/auth", search: {} })}
-        className={cn(
-          "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-          `${primaryButtonClass} mt-6`,
-        )}
+        className={`${primaryButtonClass} mt-6`}
       >
         {t("auth.backToSignIn")}
       </Button>

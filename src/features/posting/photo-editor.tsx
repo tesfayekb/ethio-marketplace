@@ -1,5 +1,4 @@
 import { LoadingState } from "@/components/ui/loading-state";
-import { cn } from "@/lib/utils";
 import { Crop, RotateCcw, RotateCw } from "lucide-react";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { Button } from "@/components/ui/button";
@@ -324,14 +323,10 @@ export function PhotoEditor({
           {source !== null && (
             <div className="flex justify-center gap-2">
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-photo-editor-left"
-                className={cn(
-                  "whitespace-normal h-auto py-0 hover:text-foreground",
-                  toolButtonClass,
-                )}
+                className={toolButtonClass}
                 disabled={busy}
                 onClick={() => rotate("left")}
               >
@@ -339,14 +334,10 @@ export function PhotoEditor({
                 {t("post.photos.editor.rotateLeft")}
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-photo-editor-right"
-                className={cn(
-                  "whitespace-normal h-auto py-0 hover:text-foreground",
-                  toolButtonClass,
-                )}
+                className={toolButtonClass}
                 disabled={busy}
                 onClick={() => rotate("right")}
               >

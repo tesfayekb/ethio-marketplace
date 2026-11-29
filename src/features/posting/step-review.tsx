@@ -672,12 +672,11 @@ export function StepReview({
               </div>
               {lockedSteps.includes(section.step) ? null : (
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   data-testid="post-review-edit"
                   data-step={section.step}
-                  className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto px-0 py-0 hover:bg-transparent hover:text-primary min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
+                  className="min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
                   disabled={reasonMissing}
                   onClick={() => onGoTo(section.step)}
                 >
@@ -717,11 +716,10 @@ export function StepReview({
        * very components U7 will mount on the public page.
        */}
       <Button
-        variant="ghost"
-        size="default"
+        bare
         type="button"
         data-testid="post-preview-open"
-        className="gap-0 whitespace-normal h-auto py-0 hover:text-foreground inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
         onClick={() => setPreviewOpen(true)}
       >
         {t("post.review.previewAsBuyer")}
@@ -876,12 +874,11 @@ export function StepReview({
             </p>
             {step !== null && (
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-review-fix"
                 data-step={step}
-                className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
+                className="min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
                 onClick={() => onGoTo(step)}
               >
                 {fill(t("post.review.fixStep"), { step })}
@@ -894,11 +891,10 @@ export function StepReview({
       {edit !== null && (
         <div className="flex flex-col gap-2 sm:flex-row" data-testid="post-edit-actions">
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-edit-done"
-            className="gap-0 whitespace-normal h-auto py-0 hover:bg-primary hover:text-primary-foreground inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
             onClick={edit.onDone}
           >
             {t("post.edit.done")}
@@ -908,21 +904,19 @@ export function StepReview({
           {edit.onDecide !== undefined && edit.onDecide !== null && (
             <>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-edit-approve"
-                className="gap-0 whitespace-normal h-auto py-0 hover:bg-background hover:text-foreground inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground"
                 onClick={() => edit.onDecide?.("active")}
               >
                 {t("admin.screening.approve")}
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-edit-reject"
-                className="gap-0 whitespace-normal h-auto py-0 hover:bg-destructive hover:text-destructive-foreground inline-flex min-h-11 w-full items-center justify-center rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground"
                 onClick={() => edit.onDecide?.("rejected")}
               >
                 {t("admin.screening.reject")}
@@ -945,8 +939,7 @@ export function StepReview({
             </p>
           ) : null}
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-publish"
             /* Bundle 22 turn 32 (D231, DEC-236) — drawn closed while the certification is unticked, never
@@ -958,7 +951,7 @@ export function StepReview({
               certify.state === "error"
             }
             data-closed={certify.state === "ready" && !certify.ticked ? "1" : undefined}
-            className="gap-0 whitespace-normal h-auto py-0 hover:bg-primary hover:text-primary-foreground inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-60 data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-60 data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80"
             onClick={() => {
               if (listingId === null) return;
               if (!certifyAllows(certify)) {

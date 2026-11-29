@@ -1,5 +1,4 @@
 import { LoadingState } from "@/components/ui/loading-state";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Fragment,
@@ -1566,8 +1565,7 @@ export function StepSpecifications({
                   const label = optionLabel(option, def.attributeId, entities, catalogScope);
                   return (
                     <Button
-                      variant="ghost"
-                      size="default"
+                      bare
                       key={option.value}
                       type="button"
                       data-testid="post-attr-swatch"
@@ -1577,13 +1575,12 @@ export function StepSpecifications({
                       aria-pressed={chosen === option.value}
                       title={label}
                       aria-label={label}
-                      className={cn(
-                        "gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] h-auto hover:bg-transparent hover:text-inherit",
+                      className={
                         "flex min-h-11 min-w-11 items-center justify-center rounded-md border p-1 " +
-                          (chosen === option.value
-                            ? "border-primary ring-2 ring-ring"
-                            : "border-input"),
-                      )}
+                        (chosen === option.value
+                          ? "border-primary ring-2 ring-ring"
+                          : "border-input")
+                      }
                       onClick={() => {
                         if (option.value === "other") {
                           write(def.attrKey, { value: "other", text: otherText(value) }, false);
@@ -1764,10 +1761,9 @@ export function StepSpecifications({
               >
                 <span>{t("post.specs.modelDiffers")}</span>
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
-                  className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-primary min-h-11 text-start font-medium text-primary underline"
+                  className="min-h-11 text-start font-medium text-primary underline"
                   data-testid="post-attr-use-model"
                   data-attr={def.attrKey}
                   onClick={() => {
@@ -1815,10 +1811,9 @@ export function StepSpecifications({
                   <>
                     {" "}
                     <Button
-                      variant="ghost"
-                      size="default"
+                      bare
                       type="button"
-                      className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-primary font-medium text-primary underline"
+                      className="font-medium text-primary underline"
                       data-testid="post-attr-help-more"
                       data-attr={def.attrKey}
                       aria-expanded={helpOpen[def.attrKey] === true}
@@ -1923,10 +1918,9 @@ export function StepSpecifications({
         >
           <span>{fill(t("post.specs.resetForModel"), { model: undoOffer.model })}</span>
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
-            className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-primary min-h-11 font-medium text-primary underline"
+            className="min-h-11 font-medium text-primary underline"
             data-testid="post-specs-reset-undo"
             onClick={() => {
               const offer = undoOffer;

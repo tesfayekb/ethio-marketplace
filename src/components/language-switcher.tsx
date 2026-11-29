@@ -50,20 +50,16 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="language-switcher"
           aria-label={t("language.label")}
           className={cn(
-            "justify-normal whitespace-normal h-auto py-0",
-            cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium",
-              "text-muted-foreground hover:bg-muted hover:text-foreground",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              OPEN_CONTROL,
-              className,
-            ),
+            "inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium",
+            "text-muted-foreground hover:bg-muted hover:text-foreground",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            OPEN_CONTROL,
+            className,
           )}
         >
           {/* TWO labels, one visible at a time. They are marked so a test (or

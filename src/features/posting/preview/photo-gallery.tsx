@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   useEffect,
@@ -207,30 +206,22 @@ export function PhotoGallery({
           {several ? (
             <>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="gallery-previous"
                 aria-label={t("post.gallery.previous")}
-                className={cn(
-                  "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
-                  `${arrowClass} start-2`,
-                )}
+                className={`${arrowClass} start-2`}
                 disabled={at === 0}
                 onClick={() => go(at - 1)}
               >
                 <span aria-hidden="true">‹</span>
               </Button>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="gallery-next"
                 aria-label={t("post.gallery.next")}
-                className={cn(
-                  "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
-                  `${arrowClass} end-2`,
-                )}
+                className={`${arrowClass} end-2`}
                 disabled={at === total - 1}
                 onClick={() => go(at + 1)}
               >
@@ -441,30 +432,22 @@ function Viewer({
             {total > 1 ? (
               <>
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   data-testid="gallery-viewer-previous"
                   aria-label={t("post.gallery.previous")}
-                  className={cn(
-                    "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
-                    `${arrowClass} start-2`,
-                  )}
+                  className={`${arrowClass} start-2`}
                   disabled={at === 0}
                   onClick={() => onGo(at - 1)}
                 >
                   <span aria-hidden="true">‹</span>
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   data-testid="gallery-viewer-next"
                   aria-label={t("post.gallery.next")}
-                  className={cn(
-                    "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
-                    `${arrowClass} end-2`,
-                  )}
+                  className={`${arrowClass} end-2`}
                   disabled={at === total - 1}
                   onClick={() => onGo(at + 1)}
                 >

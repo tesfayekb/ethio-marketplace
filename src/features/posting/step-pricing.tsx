@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -416,20 +415,16 @@ export function StepPricing({
         <div className="flex flex-wrap gap-2">
           {modes.map((mode) => (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               key={mode}
               type="button"
               data-testid={`post-price-mode-${mode}`}
               aria-pressed={values.priceMode === mode}
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-primary",
-                `min-h-11 rounded-md border px-4 text-sm font-medium ${
-                  values.priceMode === mode
-                    ? "border-primary bg-primary text-primary-foreground hover:text-primary-foreground"
-                    : "border-input text-foreground hover:bg-accent hover:text-foreground"
-                }`,
-              )}
+              className={`min-h-11 rounded-md border px-4 text-sm font-medium ${
+                values.priceMode === mode
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-input text-foreground hover:bg-accent"
+              }`}
               onClick={() =>
                 onChange(
                   // A mode without a price clears the amount: the door refuses an
@@ -546,11 +541,10 @@ export function StepPricing({
                   {moreHidden && (
                     <li>
                       <Button
-                        variant="ghost"
-                        size="default"
+                        bare
                         type="button"
                         data-testid="post-price-currency-more"
-                        className="justify-normal gap-0 whitespace-normal rounded-none font-[number:inherit] h-auto py-0 hover:bg-transparent hover:text-muted-foreground flex min-h-11 w-full items-center px-3 text-start text-sm text-muted-foreground"
+                        className="flex min-h-11 w-full items-center px-3 text-start text-sm text-muted-foreground"
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => {
                           setShowAll(true);

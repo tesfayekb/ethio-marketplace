@@ -1,5 +1,4 @@
 import { LoadingState } from "@/components/ui/loading-state";
-import { cn } from "@/lib/utils";
 import { collatorFor } from "@/lib/reader-locale";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -722,14 +721,10 @@ export function StepWho({
           </p>
           <p className="text-xs text-muted-foreground">{t("post.who.savedHint")}</p>
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-who-edit"
-            className={cn(
-              "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-              smallButtonClass,
-            )}
+            className={smallButtonClass}
             onClick={() => setEditing(true)}
           >
             {t("post.who.edit")}
@@ -976,16 +971,12 @@ export function StepWho({
                 <span>{t("post.who.aliasSuggestions")}</span>
                 {suggestions.map((name) => (
                   <Button
-                    variant="ghost"
-                    size="default"
+                    bare
                     key={name}
                     type="button"
                     data-testid="post-who-alias-suggestion"
                     data-name={name}
-                    className={cn(
-                      "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                      smallButtonClass,
-                    )}
+                    className={smallButtonClass}
                     onClick={() => {
                       setAlias(name);
                       aliasBoxRef.current = name;
@@ -1064,14 +1055,10 @@ export function StepWho({
           if (channel === "phone2" && !phone2Open && current.value === "" && !current.show) {
             return (
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 key={channel}
                 type="button"
-                className={cn(
-                  "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  smallButtonClass,
-                )}
+                className={smallButtonClass}
                 data-testid="post-who-add-phone2"
                 onClick={() => setPhone2Open(true)}
               >
@@ -1242,14 +1229,10 @@ export function StepWho({
             </NativeSelect>
             {countryLocked && !countryChanging && (
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-who-country-change"
-                className={cn(
-                  "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  smallButtonClass,
-                )}
+                className={smallButtonClass}
                 onClick={() => {
                   setCountryChanging(true);
                   setCountryChangeRefusal(null);
@@ -1260,11 +1243,10 @@ export function StepWho({
             )}
             {(!countryLocked || countryChanging) && country !== "" && !countryConfirming && (
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-who-country-confirm"
-                className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
+                className="min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
                 onClick={() => setCountryConfirming(true)}
               >
                 {t("post.who.countryConfirm")}
@@ -1280,24 +1262,19 @@ export function StepWho({
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    variant="ghost"
-                    size="default"
+                    bare
                     type="button"
                     data-testid="post-who-country-yes"
-                    className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-primary hover:text-primary-foreground min-h-11 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                    className="min-h-11 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
                     onClick={() => void doConfirmCountry()}
                   >
                     {t("post.who.countryConfirmYes")}
                   </Button>
                   <Button
-                    variant="ghost"
-                    size="default"
+                    bare
                     type="button"
                     data-testid="post-who-country-go"
-                    className={cn(
-                      "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                      smallButtonClass,
-                    )}
+                    className={smallButtonClass}
                     onClick={() => setCountryConfirming(false)}
                   >
                     {t("post.who.countryConfirmGo")}

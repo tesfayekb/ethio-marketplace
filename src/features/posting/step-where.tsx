@@ -1,5 +1,4 @@
 import { LoadingState } from "@/components/ui/loading-state";
-import { cn } from "@/lib/utils";
 import {
   Suspense,
   useCallback,
@@ -363,15 +362,11 @@ export function CountryBox({
   const empty = !rows.some((row) => placeOf(row) !== null);
   const addRegionButton = room.region && code !== null && nodes.length > 0 && regionsLeft && (
     <Button
-      variant="ghost"
-      size="default"
+      bare
       type="button"
       data-testid="post-where-add-region"
       data-country={code}
-      className={cn(
-        "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-        addClass,
-      )}
+      className={addClass}
       onClick={() => onAddRegion(code)}
     >
       {t("post.where.addRegion")}
@@ -407,12 +402,11 @@ export function CountryBox({
       </Field>
       {onRemoveRow !== null && (
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="post-where-remove"
           data-id={placeOf(row) ?? ""}
-          className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground ms-auto min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
+          className="ms-auto min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
           onClick={onRemoveRow}
         >
           {t("post.where.removePlace")}
@@ -504,12 +498,11 @@ export function CountryBox({
               {/* W6b-1 R2 — a pending region box can be taken back out whole. */}
               {group.region === null && regions.length > 0 && canRemove && !hasPrimary && (
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
                   data-testid="post-where-remove"
                   data-id=""
-                  className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
+                  className="min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
                   onClick={() => group.rows.forEach((row) => onRemove(row.key))}
                 >
                   {t("post.where.removePlace")}
@@ -683,15 +676,11 @@ export function CountryBox({
                         cityGroup.rows.every((row) => row.subCity !== null) && (
                           <div className="flex justify-end">
                             <Button
-                              variant="ghost"
-                              size="default"
+                              bare
                               type="button"
                               data-testid="post-where-add-subcity"
                               data-city={cityGroup.city ?? ""}
-                              className={cn(
-                                "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                                addClass,
-                              )}
+                              className={addClass}
                               onClick={() => onAddSubCity(head)}
                             >
                               {t("post.where.addSubCity")}
@@ -708,15 +697,11 @@ export function CountryBox({
               {room.city && (group.region !== null || regions.length === 0) && citiesLeft && (
                 <div className="flex justify-end">
                   <Button
-                    variant="ghost"
-                    size="default"
+                    bare
                     type="button"
                     data-testid="post-where-add-city"
                     data-region={group.region ?? ""}
-                    className={cn(
-                      "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                      addClass,
-                    )}
+                    className={addClass}
                     onClick={() => onAddCity(code, group.region)}
                   >
                     {t("post.where.addCity")}
@@ -1772,14 +1757,10 @@ export function StepWhere({
 
           {countryRoom && countriesLeft && (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               data-testid="post-where-add-country"
-              className={cn(
-                "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                addClass,
-              )}
+              className={addClass}
               onClick={onAddCountry}
             >
               {t("post.where.addCountry")}
@@ -1844,10 +1825,9 @@ export function StepWhere({
               </span>
             )}
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
-              className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 px-1 text-xs font-medium text-foreground underline underline-offset-2"
+              className="min-h-11 px-1 text-xs font-medium text-foreground underline underline-offset-2"
               aria-expanded={planOpen}
               onClick={() => setPlanOpen(!planOpen)}
               data-testid="post-where-plan-toggle"
@@ -1933,10 +1913,9 @@ export function StepWhere({
                 </p>
               )}
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
-                className="inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto hover:bg-transparent hover:text-foreground min-h-11 rounded-md border border-input px-3 py-2 text-sm text-foreground"
+                className="min-h-11 rounded-md border border-input px-3 py-2 text-sm text-foreground"
                 aria-haspopup="dialog"
                 onClick={() => {
                   setPinState("idle");
@@ -1948,10 +1927,9 @@ export function StepWhere({
               </Button>
               {pin !== null && (
                 <Button
-                  variant="ghost"
-                  size="default"
+                  bare
                   type="button"
-                  className="inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto hover:text-destructive min-h-11 rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
+                  className="min-h-11 rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     if (pinCarried) {
                       dropCarried();

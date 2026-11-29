@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import type { Certification } from "@/features/my-listings/my-listing";
@@ -723,14 +722,10 @@ export function StepPhotos({
           {/* Only a failure to REACH a verdict is retryable (PP-10). */}
           {item.state === "failed" && item.reading == null && item.file !== null && (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               data-testid="post-photo-retry"
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                tileButtonClass,
-              )}
+              className={tileButtonClass}
               onClick={() => {
                 if (item.file) void send(item.localId, item.file, 1);
               }}
@@ -740,28 +735,20 @@ export function StepPhotos({
           )}
           {item.photoId !== null && item.photoId !== coverId && (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               data-testid="post-photo-makecover"
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                tileButtonClass,
-              )}
+              className={tileButtonClass}
               onClick={() => void makeCover(item.photoId as string, item.localId)}
             >
               {t("post.photos.makeCover")}
             </Button>
           )}
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-photo-remove"
-            className={cn(
-              "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
-              tileDangerClass,
-            )}
+            className={tileDangerClass}
             onClick={() => void remove(item)}
           >
             {t("post.photos.remove")}
@@ -808,14 +795,10 @@ export function StepPhotos({
         <div className="flex gap-2">
           {row.id !== coverId && (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               data-testid="post-photo-makecover"
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                tileButtonClass,
-              )}
+              className={tileButtonClass}
               disabled={rowBusy.has(row.id)}
               onClick={() => void coverStored(row.id)}
             >
@@ -823,14 +806,10 @@ export function StepPhotos({
             </Button>
           )}
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-photo-remove"
-            className={cn(
-              "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
-              tileDangerClass,
-            )}
+            className={tileDangerClass}
             disabled={rowBusy.has(row.id)}
             onClick={() => void removeStored(row.id)}
           >
@@ -855,11 +834,10 @@ export function StepPhotos({
     return (
       <div className="grid grid-cols-2 gap-2" data-testid="post-photo-tools">
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="post-photo-earlier"
-          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
+          className={moveButtonClass}
           aria-label={t("post.photos.moveUp")}
           title={t("post.photos.moveUp")}
           disabled={busyRow || index === 0}
@@ -869,11 +847,10 @@ export function StepPhotos({
           <span className="truncate">{t("post.photos.earlierShort")}</span>
         </Button>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="post-photo-later"
-          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
+          className={moveButtonClass}
           aria-label={t("post.photos.moveDown")}
           title={t("post.photos.moveDown")}
           disabled={busyRow || index === photos.length - 1}
@@ -883,11 +860,10 @@ export function StepPhotos({
           <span className="truncate">{t("post.photos.laterShort")}</span>
         </Button>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="post-photo-edit"
-          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
+          className={moveButtonClass}
           aria-label={t("post.photos.edit")}
           title={t("post.photos.edit")}
           disabled={busyRow || editUrl === null || editSaving}
@@ -900,11 +876,10 @@ export function StepPhotos({
         </Button>
         {photoId === coverId && (
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="post-photo-background"
-            className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
+            className={moveButtonClass}
             aria-label={t("post.photos.background")}
             title={t("post.photos.background")}
             disabled={busyRow || editSaving || listingId === null}
@@ -1053,14 +1028,10 @@ export function StepPhotos({
           }}
         />
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="post-photos-add"
-          className={cn(
-            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-            addButtonClass,
-          )}
+          className={addButtonClass}
           disabled={waitForStatement || busy || listingId === null || total >= MAX_PHOTOS}
           onClick={() => inputRef.current?.click()}
         >

@@ -405,13 +405,9 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
               {results.map((result) => (
                 <li key={`${result.label}:${result.lat}:${result.lng}`}>
                   <Button
-                    variant="ghost"
-                    size="default"
+                    bare
                     type="button"
-                    className={cn(
-                      "justify-normal rounded-none font-[number:inherit] h-auto hover:bg-transparent hover:text-popover-foreground",
-                      cn(LIST_ROW, LIST_ROW_WRAP, "cursor-pointer"),
-                    )}
+                    className={cn(LIST_ROW, LIST_ROW_WRAP, "cursor-pointer")}
                     data-testid="post-pin-result"
                     onClick={() => {
                       setResults([]);

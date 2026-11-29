@@ -31,7 +31,7 @@ const HOME = "src/features/posting/preview/listing-detail.tsx";
 
 /** `file | reason | until`: a screen that draws an ad's sections by itself, owed a move. */
 export const AD_VIEW_ALLOWLIST = `
-src/features/posting/listing-preview.tsx | the wizard's and review's own preview card (title, price, cover, deal lines); moving its two mounts onto ListingDetail changes their tests' assertions, owed a ruling (L2 finding) | 2026-12-31
+src/features/posting/listing-preview.tsx | the wizard's and the review step's preview card draws the title, price, cover and deal lines by itself; its move onto ListingDetail is INC-1374 | INC-1374
 `;
 
 /** Whether the text mounts ListingDetail. */

@@ -32,14 +32,13 @@ export function ProductNameToggle({
         {name}
       </span>
       <Button
-        variant="ghost"
-        size="default"
+        bare
         type="button"
         data-testid={`${id}-open`}
         aria-expanded={open}
         aria-controls={`${id}-details`}
         onClick={onToggle}
-        className="justify-normal whitespace-normal h-auto py-0 hover:bg-transparent hover:text-primary inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 md:pointer-fine:min-h-9"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 md:pointer-fine:min-h-9"
       >
         {t(
           level

@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -487,14 +486,10 @@ function AuthScreen() {
             ) : null}
 
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="submit"
               disabled={busy || cooldown > 0 || resetLimitReached}
-              className={cn(
-                "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                primaryButtonClass,
-              )}
+              className={primaryButtonClass}
             >
               {busy
                 ? t("auth.working")
@@ -505,14 +500,10 @@ function AuthScreen() {
           </form>
 
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             onClick={() => void navigate({ to: "/auth", search: {} })}
-            className={cn(
-              "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-              `${secondaryButtonClass} mt-4`,
-            )}
+            className={`${secondaryButtonClass} mt-4`}
           >
             {t("auth.backToSignIn")}
           </Button>
@@ -528,14 +519,10 @@ function AuthScreen() {
           <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedInline")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             onClick={() => void navigate({ to: "/" })}
-            className={cn(
-              "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-              `${primaryButtonClass} mt-6`,
-            )}
+            className={`${primaryButtonClass} mt-6`}
           >
             {t("auth.continue")}
           </Button>
@@ -584,15 +571,11 @@ function AuthScreen() {
             cold load (no stored email) offers only the back-to-sign-in path. */}
           {pendingEmail ? (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               onClick={() => void handleResend(pendingEmail)}
               disabled={busy || cooldown > 0 || limitReached}
-              className={cn(
-                "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-                `${primaryButtonClass} mt-6`,
-              )}
+              className={`${primaryButtonClass} mt-6`}
             >
               {resendLabel}
             </Button>
@@ -604,30 +587,22 @@ function AuthScreen() {
                 {t("auth.alreadyConfirmedPrompt")}
               </p>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="auth-already-confirmed"
                 onClick={() => void handleAlreadyConfirmed()}
                 disabled={busy}
-                className={cn(
-                  "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                  `${secondaryButtonClass} mt-2`,
-                )}
+                className={`${secondaryButtonClass} mt-2`}
               >
                 {t("auth.signIn")}
               </Button>
             </div>
           ) : (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               onClick={() => void navigate({ to: "/auth", search: {} })}
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                `${secondaryButtonClass} mt-6`,
-              )}
+              className={`${secondaryButtonClass} mt-6`}
             >
               {t("auth.backToSignIn")}
             </Button>
@@ -764,12 +739,11 @@ function AuthScreen() {
           ) : null}
           {canResend ? (
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               onClick={() => void handleResend(email.trim())}
               disabled={busy || cooldown > 0 || resendCount >= MAX_RESENDS_PER_VISIT}
-              className="inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto py-0 hover:text-foreground min-h-11 rounded-md border border-input px-4 text-sm text-foreground hover:bg-accent disabled:opacity-60"
+              className="min-h-11 rounded-md border border-input px-4 text-sm text-foreground hover:bg-accent disabled:opacity-60"
             >
               {cooldown > 0
                 ? t("auth.resendCooldown").replace("{s}", String(cooldown))
@@ -778,15 +752,11 @@ function AuthScreen() {
           ) : null}
 
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="submit"
             disabled={busy}
             data-closed={!isSignIn && !agreed ? "1" : undefined}
-            className={cn(
-              "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
-              `${primaryButtonClass} data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80`,
-            )}
+            className={`${primaryButtonClass} data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80`}
           >
             {busy ? t("auth.working") : isSignIn ? t("auth.signInButton") : t("auth.signUpButton")}
           </Button>
@@ -795,15 +765,14 @@ function AuthScreen() {
         {/* P1-g: the recovery entry point, sign-in view only. */}
         {isSignIn ? (
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             onClick={() => {
               setErrorKey(null);
               setResetRequested(false);
               void navigate({ to: "/auth", search: { view: "forgot" } });
             }}
-            className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto px-0 py-0 hover:bg-transparent hover:text-primary mt-4 min-h-11 w-full rounded-md text-sm font-medium text-primary underline underline-offset-4"
+            className="mt-4 min-h-11 w-full rounded-md text-sm font-medium text-primary underline underline-offset-4"
           >
             {t("auth.forgotPassword")}
           </Button>
@@ -814,8 +783,7 @@ function AuthScreen() {
             {isSignIn ? t("auth.toggleToSignUpPrompt") : t("auth.toggleToSignInPrompt")}
           </p>
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="auth-toggle-view"
             onClick={() => {
@@ -824,7 +792,7 @@ function AuthScreen() {
               setResendSent(false);
               void navigate({ to: "/auth", search: isSignIn ? { view: "sign-up" } : {} });
             }}
-            className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-primary min-h-11 rounded-md px-2 text-sm font-medium text-primary underline underline-offset-4"
+            className="min-h-11 rounded-md px-2 text-sm font-medium text-primary underline underline-offset-4"
           >
             {isSignIn ? t("auth.createAccount") : t("auth.signIn")}
           </Button>
@@ -838,24 +806,19 @@ function AuthScreen() {
           </h2>
           <div className="mt-3 flex flex-col gap-2">
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               onClick={() => void handleGoogle()}
               disabled={busy}
-              className={cn(
-                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
-                secondaryButtonClass,
-              )}
+              className={secondaryButtonClass}
             >
               {t("auth.continueWithGoogle")}
             </Button>
             <Button
-              variant="ghost"
-              size="default"
+              bare
               type="button"
               disabled
-              className="inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto py-0 hover:bg-transparent hover:text-muted-foreground min-h-11 w-full rounded-md border border-dashed border-border px-4 text-sm text-muted-foreground"
+              className="min-h-11 w-full rounded-md border border-dashed border-border px-4 text-sm text-muted-foreground"
             >
               {t("auth.telegramSlot")}
             </Button>

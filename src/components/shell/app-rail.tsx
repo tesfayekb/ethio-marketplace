@@ -330,24 +330,17 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
           <WithTooltip label={node.label}>
             <CollapsibleTrigger asChild>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid={strip ? "strip-submenu-trigger" : "rail-submenu-trigger"}
                 aria-expanded={open}
                 aria-label={node.accessibleLabel ?? node.label}
                 style={pad}
                 className={cn(
-                  "inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] font-[number:inherit] h-auto px-0 py-0 hover:bg-card",
-                  cn(
-                    itemBase,
-                    containsActive(node)
-                      ? cn(ITEM_ACTIVE, "hover:text-nav-ink")
-                      : cn(ITEM_IDLE, "hover:text-foreground"),
-                    compact && "[&_svg]:size-3.75",
-                    compactClass,
-                    compact && COMPACT_HEAD,
-                  ),
+                  itemBase,
+                  containsActive(node) ? ITEM_ACTIVE : ITEM_IDLE,
+                  compactClass,
+                  compact && COMPACT_HEAD,
                 )}
               >
                 {inner}
@@ -425,8 +418,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
       <li className={cn(compact && (hasChildren ? "flex flex-1 flex-col" : COMPACT_ROW))}>
         <WithTooltip label={node.label}>
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             onClick={node.onSelect}
             data-testid={testid}
@@ -435,15 +427,9 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             aria-label={node.accessibleLabel ?? node.label}
             style={pad}
             className={cn(
-              "inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] font-[number:inherit] h-auto px-0 py-0 hover:bg-card",
-              cn(
-                itemBase,
-                node.active || node.ancestorActive
-                  ? cn(ITEM_ACTIVE, "hover:text-nav-ink")
-                  : cn(ITEM_IDLE, "hover:text-foreground"),
-                compact && "[&_svg]:size-3.75",
-                compactClass,
-              ),
+              itemBase,
+              node.active || node.ancestorActive ? ITEM_ACTIVE : ITEM_IDLE,
+              compactClass,
             )}
           >
             {inner}
@@ -507,8 +493,7 @@ function StripBack() {
   const name = parent ? entityName("category", parent, entities) : t("shell.mainMenu");
   return (
     <Button
-      variant="ghost"
-      size="default"
+      bare
       type="button"
       data-testid="strip-back"
       aria-label={name}
@@ -517,10 +502,7 @@ function StripBack() {
         event.stopPropagation();
         setMenuLevel({ slug: selectedCategorySlug, id: parentId });
       }}
-      className={cn(
-        "whitespace-normal rounded-none h-auto px-0 py-0 hover:text-foreground [&_svg]:size-3.75 [&_svg.lucide-chevron-left]:size-3",
-        cn(ITEM_CORE, ITEM_IDLE, "min-h-11 shrink-0 justify-center gap-0 ps-0 pe-0"),
-      )}
+      className={cn(ITEM_CORE, ITEM_IDLE, "min-h-11 shrink-0 justify-center gap-0 ps-0 pe-0")}
     >
       <ChevronLeft aria-hidden="true" className="h-3 w-3 shrink-0 rtl:rotate-180" />
       <span className={cn(ITEM_TILE, ITEM_TILE_SM)}>
@@ -974,8 +956,7 @@ function RailFoot({ onNavigate }: { onNavigate: () => void }) {
     <div className="mt-auto flex flex-col gap-0.5 border-t border-border px-2 pt-2 rail-icons:px-1">
       <WithTooltip label={t("auth.signOut")}>
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid={strip ? "strip-sign-out" : "rail-sign-out"}
           aria-label={t("auth.signOut")}
@@ -984,11 +965,7 @@ function RailFoot({ onNavigate }: { onNavigate: () => void }) {
             onNavigate();
             requestSignOut();
           }}
-          className={cn(
-            "justify-normal whitespace-normal rounded-none h-auto px-0 py-0 hover:text-foreground",
-            strip && "[&_svg]:size-3.75",
-            cn(ITEM_BASE, ITEM_IDLE, strip && "h-full min-h-0 justify-center ps-0 pe-0"),
-          )}
+          className={cn(ITEM_BASE, ITEM_IDLE, strip && "h-full min-h-0 justify-center ps-0 pe-0")}
         >
           <span aria-hidden="true" className={cn(ITEM_TILE, strip && ITEM_TILE_SM)}>
             <LogOut className={strip ? ITEM_TILE_ICON_SM : ITEM_TILE_ICON} aria-hidden="true" />

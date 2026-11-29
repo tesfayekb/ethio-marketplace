@@ -5,6 +5,13 @@ import { PRESSED } from "@/components/shell/menu-row";
 /** The destructive fill is also the opening-focus law’s source of truth. */
 export const DESTRUCTIVE_FILL = "bg-destructive";
 
+/**
+ * A pressed control that draws itself (a row, a rail item, a text link, a tile): Button's behaviour
+ * with none of its box. The pressed look, the pointer, the focus ring and the disabled state come
+ * from here; the site's own classes draw it (INC-899).
+ */
+export const BARE_BUTTON = `${PRESSED.button} cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none`;
+
 export const buttonVariants = cva(
   `${PRESSED.button} inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
   {

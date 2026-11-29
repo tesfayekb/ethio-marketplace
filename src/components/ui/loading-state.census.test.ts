@@ -73,10 +73,7 @@ export function judge(counts: ReadonlyMap<string, number>, lines: readonly Line[
   ];
 }
 
-const MECHANISM = new Set([
-  "src/components/ui/loading-state.tsx",
-  "src/components/ui/skeleton.tsx",
-]);
+const MECHANISM = new Set(["src/components/ui/loading-state.tsx"]);
 
 describe("every screen's loading branch draws LoadingState (L2 Part 2)", () => {
   it("LST-1 no bare spinner, skeleton, pulse or loading words beyond the allowlist", () => {

@@ -88,13 +88,12 @@ export function RefusalSummary({
           return (
             <li key={entry.field}>
               <Button
-                variant="ghost"
-                size="default"
+                bare
                 type="button"
                 data-testid="post-refusal-summary-field"
                 data-field={entry.field}
                 data-step={owner ?? ""}
-                className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto px-0 py-0 hover:bg-transparent hover:text-destructive min-h-11 text-sm font-medium text-destructive underline"
+                className="min-h-11 text-sm font-medium text-destructive underline"
                 onClick={() => {
                   if (elsewhere && onGoTo !== undefined) {
                     onGoTo(owner);

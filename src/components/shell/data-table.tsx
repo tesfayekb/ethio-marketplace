@@ -1042,15 +1042,11 @@ export function DataTable<T>({
                   >
                     {column.sortable && onSort ? (
                       <Button
-                        variant="ghost"
-                        size="default"
+                        bare
                         type="button"
                         className={cn(
-                          "inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] font-[number:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-inherit",
-                          cn(
-                            "min-h-11 max-w-full text-start underline-offset-4 hover:underline",
-                            hasMinWidths ? null : HEADER_WRAP,
-                          ),
+                          "min-h-11 max-w-full text-start underline-offset-4 hover:underline",
+                          hasMinWidths ? null : HEADER_WRAP,
                         )}
                         onClick={() => onSort(column.key)}
                       >

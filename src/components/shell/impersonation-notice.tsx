@@ -104,12 +104,11 @@ export function ImpersonationNotice() {
             text={t(failure?.key ?? DOOR_REFUSED_KEY)}
           />
           <Button
-            variant="ghost"
-            size="default"
+            bare
             type="button"
             data-testid="impersonation-notice-refresh"
             onClick={refreshPage}
-            className="justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-background hover:text-foreground inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("common.refreshPage")}
           </Button>
@@ -125,13 +124,12 @@ export function ImpersonationNotice() {
         />
       ) : outcome === "none" ? null : (
         <Button
-          variant="ghost"
-          size="default"
+          bare
           type="button"
           data-testid="impersonation-banner-end"
           disabled={outcome === "ending"}
           onClick={() => void endNow()}
-          className="justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-background hover:text-foreground inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("impersonation.endNow")}
         </Button>

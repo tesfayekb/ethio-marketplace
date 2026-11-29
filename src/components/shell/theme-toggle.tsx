@@ -16,18 +16,14 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   return (
     <Button
-      variant="ghost"
-      size="default"
+      bare
       type="button"
       onClick={toggle}
       aria-label={t("shell.themeToggle")}
       data-testid="theme-toggle"
       className={cn(
-        "gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] h-auto px-0 py-0",
-        cn(
-          "inline-flex min-h-11 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          className,
-        ),
+        "inline-flex min-h-11 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
       )}
     >
       <Sun className="h-4 w-4 dark:hidden" aria-hidden="true" />
