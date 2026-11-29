@@ -34,6 +34,7 @@
  */
 
 import { errorText } from "@/lib/error-text";
+import { log } from "@/server/log";
 
 export type GeoSource = "cf-object" | "cf-visitor" | "cf-header" | "none";
 
@@ -170,7 +171,7 @@ export function geoGuess(request: Request): GeoAnswer {
     // (4) no guess
     return GEO_NONE;
   } catch (error) {
-    console.error("[ssr-error]", "geo-guess", errorText(error));
+    log.error("[ssr-error]", "geo-guess", errorText(error));
     return GEO_NONE;
   }
 }

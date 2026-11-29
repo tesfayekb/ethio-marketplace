@@ -98,6 +98,17 @@ describe("selectSpecs", () => {
   });
 });
 
+describe("the security-headers area (cursor bundle C1)", () => {
+  it("SEL-1 the headers module selects its browser spec; the server entry and the router still select ALL", () => {
+    expect(selectSpecs(["src/server/security-headers.ts"])).toEqual([
+      "e2e/security-headers.spec.ts",
+    ]);
+    expect(selectSpecs(["e2e/security-headers.spec.ts"])).toEqual(["e2e/security-headers.spec.ts"]);
+    expect(selectSpecs(["src/server.ts"])).toBe("ALL");
+    expect(selectSpecs(["src/router.tsx"])).toBe("ALL");
+  });
+});
+
 describe("selfTest", () => {
   it("every spec is reachable and every area glob matches", () => {
     expect(selfTest()).toEqual([]);

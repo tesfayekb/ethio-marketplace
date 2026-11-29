@@ -47,10 +47,10 @@ export const Route = createFileRoute("/api/admin/categories/suggest-icon")({
             answer.reason === "unavailable"
           ) {
             const reason = answer.reason === "featureOff" ? "staff" : answer.reason;
-            const word = `AI feature category_icons is off (${reason})`;
+            // INC-1361 — a code, never a sentence: the switch's state travels as `why`.
             return reason === "unavailable"
-              ? refused(word, 503, { stage: "switched-off" })
-              : clientError(word, 409, { stage: "switched-off" });
+              ? refused("providerUnavailable", 503, { stage: "switched-off", why: reason })
+              : clientError("featureOff", 409, { stage: "switched-off", why: reason });
           }
           const status = "status" in answer ? answer.status : undefined;
           if (

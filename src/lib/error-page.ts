@@ -28,6 +28,12 @@ function describe(error: unknown): string {
   }
 }
 
+/**
+ * The Try again button's inline handler. The server's policy allows exactly this text by its hash
+ * (src/server/security-headers.ts, DEC-517), so the text is read from here and never copied.
+ */
+export const RELOAD_HANDLER = "location.reload()";
+
 export function renderErrorPage(error?: unknown): string {
   // DEPENDENCY-FREE BY LAW: the flag is INLINED here rather than imported from
   // src/lib/env-flags.ts — the same module-init failure that triggers this page
@@ -68,7 +74,7 @@ export function renderErrorPage(error?: unknown): string {
       <h1>This page didn't load</h1>
       <p>Something went wrong on our end. You can try refreshing or head back home.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
+        <button class="primary" onclick="${RELOAD_HANDLER}">Try again</button>
         <a class="secondary" href="/">Go home</a>
       </div>${cause}
     </div>

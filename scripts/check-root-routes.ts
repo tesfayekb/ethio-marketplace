@@ -20,7 +20,9 @@ export function firstSegment(entry: string): string | null {
   if (base === "__root" || base === "index" || base === "README.md" || base.startsWith("_")) {
     return null;
   }
-  const head = base.split(".")[0] ?? "";
+  // `[.]` is a dot of the address itself (`sitemap[.]xml` is `/sitemap.xml`), never a step of the
+  // path: the name before it is the segment (cursor bundle C1, ruling 1).
+  const head = base.split(/\[\.\]|\./)[0] ?? "";
   if (head === "" || head === "index") return null;
   return head.replace(/_$/, "");
 }
@@ -69,8 +71,18 @@ function selfTest(): number {
     "api",
     "help-centre.tsx",
     "$name.tsx",
+    "admin[.]xml.ts",
+    "help-pages[.]xml.ts",
+    "l.$id.photo[.]jpg.ts",
   ];
-  const fail = ["abebephones.tsx", "selam.tsx", "$slug.tsx", "$x.tsx", "telebirr_.x.tsx"];
+  const fail = [
+    "abebephones.tsx",
+    "selam.tsx",
+    "$slug.tsx",
+    "$x.tsx",
+    "telebirr_.x.tsx",
+    "abebephones[.]xml.ts",
+  ];
   const passProblems = check(pass, words);
   const failProblems = fail.filter((entry) => check([entry], words).length === 0);
   if (passProblems.length > 0 || failProblems.length > 0) {

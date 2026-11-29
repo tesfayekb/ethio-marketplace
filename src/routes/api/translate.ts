@@ -163,10 +163,10 @@ export const Route = createFileRoute("/api/translate")({
             if (!answer.ok) {
               if (index === 0 && "gate" in answer && answer.gate === true) {
                 const reason = answer.reason === "featureOff" ? "staff" : answer.reason;
-                const word = `machine translation is switched off (${reason})`;
+                // INC-1361 — a code, never a sentence: the switch's state travels as `why`.
                 return answer.reason === "unavailable"
-                  ? refused(word, 503)
-                  : clientError(word, 409);
+                  ? refused("providerUnavailable", 503, { why: reason })
+                  : clientError("featureOff", 409, { why: reason });
               }
               const status =
                 "status" in answer && answer.status !== undefined ? ` ${answer.status}` : "";

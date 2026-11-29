@@ -7,6 +7,7 @@ import { spend } from "@/server/dials";
 import { ok } from "@/server/answer";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { logRouteError } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 /**
  * W6b-2 C1/C2 — THE MAP'S TILE TEMPLATES.
@@ -122,7 +123,7 @@ export const Route = createFileRoute("/api/map/tiles")({
           const rate = await spend(DIALS.mapFallback, hashAddress(clientAddress(ctx.request)));
           if (!rate.allowed) return ok({ ok: false }, { cache: "no-store" });
           // DEC-091 (next) counts these lines; the reason is a bounded token only.
-          console.warn(`[map] fallback provider=osm reason=${reason}`);
+          log.warn(`[map] fallback provider=osm reason=${reason}`);
           return ok({ ok: true }, { cache: "no-store" });
         },
       }),

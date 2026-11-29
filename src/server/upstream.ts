@@ -5,6 +5,8 @@
  * sit in a query string — INC-829's class).
  */
 
+import { log } from "@/server/log";
+
 /** The deadline passed: the caller maps it to a 503 with the label. */
 export class UpstreamTimeout extends Error {
   readonly label: string;
@@ -44,14 +46,14 @@ export async function upstream(
     });
     const line = `[upstream] ${opts.label} ${response.status} ${Date.now() - started}ms`;
     // INC-892: an answer below 400 is information, a 4xx or 5xx an error; a timeout stays an error.
-    if (response.status < 400) console.info(line);
-    else console.error(line);
+    if (response.status < 400) log.info(line);
+    else log.error(line);
     return response;
   } catch (error) {
     // Foundations turn 3 — AbortSignal.timeout rejects with a DOMException named
     // "TimeoutError" (an "AbortError" from an older runtime); both are the deadline.
     if (isDeadline(error)) {
-      console.error(`[upstream] ${opts.label} timeout ${Date.now() - started}ms`);
+      log.error(`[upstream] ${opts.label} timeout ${Date.now() - started}ms`);
       throw new UpstreamTimeout(opts.label, opts.timeoutMs);
     }
     throw error;

@@ -11,10 +11,12 @@ import {
   plain,
   redirect,
   readFailure,
+  rebuilt,
   reportFailureLater,
   serverError,
   stepUpRequired,
   verdict,
+  xml,
 } from "@/server/answer";
 
 const reports = vi.hoisted(() => ({ report: vi.fn(() => Promise.resolve(true)) }));
@@ -314,6 +316,42 @@ describe("the route answers (B2)", () => {
 });
 
 /** Foundations turn 11 (DEC-237) — the one download answer (DLA-1…3). */
+describe("rebuilt (cursor bundle C1, fix A)", () => {
+  it("ANS-17 sets headers over an immutable answer's own, keeps status and body, leaves a bodiless status bodiless and a stream unread", async () => {
+    const redirected = Response.redirect("https://example.test/next", 302);
+    expect(() => redirected.headers.set("X-Test", "1")).toThrow();
+    const out = rebuilt(redirected, { "X-Test": "1" });
+    expect(out.status).toBe(302);
+    expect(out.headers.get("location")).toBe("https://example.test/next");
+    expect(out.headers.get("x-test")).toBe("1");
+
+    const json = rebuilt(ok({ a: 1 }), { "Cache-Control": "private" });
+    expect(json.headers.get("cache-control")).toBe("private");
+    expect(await json.json()).toEqual({ a: 1 });
+
+    for (const status of [204, 205, 304]) {
+      const empty = rebuilt(new Response(null, { status }), { "X-Test": "1" });
+      expect(empty.status).toBe(status);
+      expect(empty.body).toBeNull();
+    }
+
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => {
+      controller.enqueue(new TextEncoder().encode("streamed"));
+      controller.close();
+    });
+    const streamed = rebuilt(
+      new Response(new ReadableStream<Uint8Array>({ pull }, { highWaterMark: 0 })),
+      {},
+    );
+    expect(pull).not.toHaveBeenCalled();
+    expect(await streamed.text()).toBe("streamed");
+
+    const upgrade = new Response(null);
+    Object.defineProperty(upgrade, "status", { value: 101 });
+    expect(rebuilt(upgrade, { "X-Test": "1" })).toBe(upgrade);
+  });
+});
+
 describe("download", () => {
   it("DLA-1 an attachment in UTF-8 bytes, nosniff, never cached", async () => {
     const answer = download("\ufeffa\r\n", {
@@ -345,5 +383,27 @@ describe("download", () => {
         "invalid download filename",
       );
     }
+  });
+});
+
+describe("xml (cursor bundle C1, fix F)", () => {
+  it("ANS-18 answers a document as application/xml with its tag, cache and nosniff, and a matching tag as the one 304", async () => {
+    const init = { etag: '"x-1"', body: "<a/>", cache: "public, max-age=60" };
+    const out = xml(new Request("https://example.test/x.xml"), init);
+    expect(out.status).toBe(200);
+    expect(out.headers.get("content-type")).toBe("application/xml; charset=utf-8");
+    expect(out.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(out.headers.get("cache-control")).toBe("public, max-age=60");
+    expect(out.headers.get("etag")).toBe('"x-1"');
+    expect(out.headers.get("vary")).toBe("Accept-Encoding");
+    expect(await out.text()).toBe("<a/>");
+    // a list of tags is read tag by tag, as conditional does
+    const held = xml(
+      new Request("https://example.test/x.xml", { headers: { "If-None-Match": '"y", "x-1"' } }),
+      init,
+    );
+    expect(held.status).toBe(304);
+    expect(held.body).toBeNull();
+    expect(held.headers.get("etag")).toBe('"x-1"');
   });
 });

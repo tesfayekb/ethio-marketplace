@@ -101,11 +101,18 @@ describe("POST /api/admin/categories/suggest-icon (bundle 2 step 18)", () => {
     const off = await post();
     expect(off.status).toBe(409);
     expect(await off.json()).toEqual({
-      error: "AI feature category_icons is off (budget)",
+      error: "featureOff",
+      why: "budget",
       stage: "switched-off",
     });
     meter.gate = { on: false, reason: "unavailable" };
-    expect((await post()).status).toBe(503);
+    const unreadable = await post();
+    expect(unreadable.status).toBe(503);
+    expect(await unreadable.json()).toEqual({
+      error: "providerUnavailable",
+      why: "unavailable",
+      stage: "switched-off",
+    });
     expect(asked.count).toBe(0);
     expect(meter.spent).toEqual([]);
 

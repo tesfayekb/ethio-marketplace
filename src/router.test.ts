@@ -2,6 +2,7 @@ import { QueryObserver, type QueryClient } from "@tanstack/react-query";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { onUnauthorised } from "@/features/auth/session-end";
+import { runInRequestScope } from "@/server/request-scope";
 
 /**
  * F1-7d (INC-1218) — THE QUERY CLIENT'S RETRY RULE (the brief's conformance guard). The client
@@ -94,5 +95,37 @@ describe("the query client's retry rule", () => {
     await refuse(new Error("permissionDenied"));
     off();
     expect(heard).toEqual(["notSignedIn"]);
+  });
+});
+
+describe("the router's nonce (cursor bundle C1, fix A)", () => {
+  async function routerOptions(): Promise<unknown> {
+    const { getRouter } = await import("./router");
+    return Reflect.get(Object(getRouter()), "options");
+  }
+  const ssrOf = (options: unknown): unknown => Reflect.get(Object(options), "ssr");
+
+  it("SHD-9 on the server the router's option holds the request's nonce; the browser's holds none", async () => {
+    try {
+      vi.stubEnv("SSR", true);
+      const inRequest = await runInRequestScope(
+        { id: "request-one", nonce: "nonce-one" },
+        routerOptions,
+      );
+      expect(ssrOf(inRequest)).toEqual({ nonce: "nonce-one" });
+
+      // a server outside a request has no nonce to give
+      expect(ssrOf(await routerOptions())).toBeUndefined();
+
+      // the browser build reads its nonce from the page, never from a request scope
+      vi.stubEnv("SSR", false);
+      const inBrowser = await runInRequestScope(
+        { id: "request-two", nonce: "nonce-two" },
+        routerOptions,
+      );
+      expect(ssrOf(inBrowser)).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

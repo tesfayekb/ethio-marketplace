@@ -75,10 +75,10 @@ describe("AI gateway conformance", () => {
       ...findings(file, readFileSync(file, "utf8")),
     }),
   );
-  const allowed = readAllowlist(
-    "scripts/conformance/ai-gateway-allowlist.txt",
-    rows.filter((row) => row.host || row.env.length > 0 || row.standIn).map((row) => row.file),
-  );
+  const found = rows
+    .filter((row) => row.host || row.env.length > 0 || row.standIn)
+    .map((row) => row.file);
+  const allowed = readAllowlist("scripts/conformance/ai-gateway-allowlist.txt", found);
   it("GWC-1 provider hosts live in adapters or the expiring allowlist", () => {
     expect(rows.filter((row) => row.host && !allowed.has(row.file))).toEqual([]);
   });

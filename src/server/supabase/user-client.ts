@@ -3,6 +3,7 @@ import { createClient, isAuthApiError, type SupabaseClient } from "@supabase/sup
 import type { Database } from "@/integrations/supabase/types";
 import { sessionGone } from "@/lib/ended-sign-in";
 import { errorText, errorWithStack, HTML_PAGE } from "@/lib/error-text";
+import { log } from "@/server/log";
 
 /**
  * U6-A2-C — THE ONE USER-SCOPED SERVER CLIENT (B2/B3).
@@ -206,7 +207,7 @@ export function routeJson(body: unknown, status: number): Response {
  * message says so: the one rule, src/lib/error-text.ts.
  */
 export function logRouteError(path: string, error: unknown): void {
-  console.error("[ssr-error]", path, errorWithStack(error));
+  log.error("[ssr-error]", path, errorWithStack(error));
 }
 
 /** INC-574 — gateway statuses: a gateway answered in the door's place. */
@@ -233,7 +234,7 @@ export function upstreamFailed(error: { message?: string } | null, status: numbe
  * "not reached" and try again (INC-228), never as a refusal.
  */
 export function upstreamUnavailable(path: string, what: string, status: number): Response {
-  console.error("[ssr-error]", path, `${what}: upstream unavailable (${status})`);
+  log.error("[ssr-error]", path, `${what}: upstream unavailable (${status})`);
   return routeJson({ error: "upstream unavailable" }, 503);
 }
 
@@ -256,7 +257,7 @@ export function refuseUserClient(path: string, answer: UserClientAnswer): Respon
     return routeJson({ error: "server error" }, 500);
   }
   if (answer.reason === "upstream") {
-    console.error("[ssr-error]", path, errorText(answer.message));
+    log.error("[ssr-error]", path, errorText(answer.message));
     // INC-1312 — reported through the one trigger (answer.ts), reached on demand: answer.ts imports
     // this file, so a static import would be a cycle.
     const what = answer.message;
@@ -268,7 +269,7 @@ export function refuseUserClient(path: string, answer: UserClientAnswer): Respon
   // Turn S3 — a deactivated account: refused, not "not signed in"; nothing is logged (no incident, no secret).
   if (answer.reason === "deactivated") return routeJson({ error: "account is deactivated" }, 403);
   if (answer.reason === "notSignedIn" && answer.message !== "") {
-    console.error(`[ssr-error] ${path} not signed in ${errorText(answer.message)}`);
+    log.error(`[ssr-error] ${path} not signed in ${errorText(answer.message)}`);
   }
   return routeJson(
     { error: answer.reason === "missingBearer" ? "missing bearer token" : "not signed in" },
