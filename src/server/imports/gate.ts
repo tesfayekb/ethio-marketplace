@@ -46,6 +46,7 @@ import {
   type FileSpec,
 } from "./registry";
 import { errorText } from "@/lib/error-text";
+import { log } from "@/server/log";
 
 export interface Refusal {
   file: string;
@@ -95,7 +96,7 @@ function refuse(
   detail?: string,
 ): GateRefused {
   // INC-625 — an upstream's text is named by one rule (src/lib/error-text.ts).
-  console.error(`[ssr-error] ${path} ${errorText(message)}`);
+  log.error(`[ssr-error] ${path} ${errorText(message)}`);
   return { ok: false, status, error, ...(detail === undefined ? {} : { detail }) };
 }
 
@@ -799,7 +800,7 @@ export async function openImportGate(input: GateInput): Promise<GateResult> {
       error = thrown;
     }
     // F4 — an audit that could not be written is never silent.
-    if (error) console.error(`[ssr-error] ${path} audit_failed ${errorText(error)}`);
+    if (error) log.error(`[ssr-error] ${path} audit_failed ${errorText(error)}`);
   };
 
   // `scope` must LOOK right; existence is the RPC's verdict (404).

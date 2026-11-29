@@ -8,6 +8,7 @@ import {
   upstreamFailed,
   upstreamUnavailable,
 } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 /**
  * Foundations turn 2 (DEC-237) — THE TWO ENVELOPES (B2). A route on
@@ -161,7 +162,7 @@ export function stepUpRequired(noFactor = false): Response {
  */
 export function clientAborted(request: Request): Response | null {
   if (!request.signal.aborted) return null;
-  console.error("[client-aborted]", request.method, new URL(request.url).pathname);
+  log.error("[client-aborted]", request.method, new URL(request.url).pathname);
   return new Response(null, { status: 499 });
 }
 
@@ -173,7 +174,7 @@ export function clientAborted(request: Request): Response | null {
 export function reportFailureLater(kind: "route" | "upstream", path: string, error: unknown): void {
   void import("@/server/error-reports")
     .then((reports) => reports.reportServerFailure(kind, path, error))
-    .catch((failure: unknown) => console.error("[error-report] write failed", errorText(failure)));
+    .catch((failure: unknown) => log.error("[error-report] write failed", errorText(failure)));
 }
 
 /**

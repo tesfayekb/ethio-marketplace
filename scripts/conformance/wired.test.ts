@@ -677,6 +677,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(formsLaw).toContain("CF-FORM-5");
     expect(formsLaw).toContain('from "./forms"');
     expect(formsLaw).toContain("scripts/conformance/forms-allowlist.txt");
+    // server-log.test.ts CF-LOG-1…2 (cursor bundle C1, fix E) is discovered by test:unit's
+    // scripts/**/*.test.ts; it refuses a console call in src/server/, src/routes/api/ and
+    // src/server.ts outside the writer, src/server/log.ts. No allowlist.
+    expect(readFileSync(join(ROOT, "scripts/conformance/server-log.test.ts"), "utf8")).toContain(
+      "CF-LOG-2",
+    );
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {

@@ -5,6 +5,7 @@ import { DIALS } from "@/lib/dials";
 import { isE2E } from "@/lib/env-flags";
 import { errorText } from "@/lib/error-text";
 import { dialLimit } from "@/server/dials";
+import { log } from "@/server/log";
 
 export const CATALOG_FIND_TTL_MS = 60_000;
 export const CATALOG_FIND_MAX_ROWS = 8;
@@ -88,9 +89,9 @@ export async function refreshCatalogFindAfterCommit(path: string): Promise<void>
   try {
     const client = await adminClient();
     const { error } = await client.rpc("catalog_find_refresh", { p_force: false });
-    if (error) console.error(`[ssr-error] ${path} catalog_find_refresh: ${errorText(error)}`);
+    if (error) log.error(`[ssr-error] ${path} catalog_find_refresh: ${errorText(error)}`);
   } catch (error) {
-    console.error(`[ssr-error] ${path} catalog_find_refresh: ${errorText(error)}`);
+    log.error(`[ssr-error] ${path} catalog_find_refresh: ${errorText(error)}`);
   }
 }
 
@@ -106,11 +107,10 @@ export async function refreshNameFoldsAfterCommit(path: string): Promise<void> {
   try {
     const client = await adminClient();
     const { error } = await client.rpc("name_folds_rebuild");
-    if (error) console.error(`[ssr-error] ${path} name_folds_rebuild: ${errorText(error)}`);
+    if (error) log.error(`[ssr-error] ${path} name_folds_rebuild: ${errorText(error)}`);
   } catch (error) {
-    console.error(`[ssr-error] ${path} name_folds_rebuild: ${errorText(error)}`);
+    log.error(`[ssr-error] ${path} name_folds_rebuild: ${errorText(error)}`);
   }
   const elapsed = performance.now() - started;
-  if (elapsed > 5_000)
-    console.warn(`[slow-rpc] ${path} name_folds_rebuild ${Math.round(elapsed)}ms`);
+  if (elapsed > 5_000) log.warn(`[slow-rpc] ${path} name_folds_rebuild ${Math.round(elapsed)}ms`);
 }

@@ -1,6 +1,7 @@
 import { errorText } from "@/lib/error-text";
 import { legalPageData, type LegalPageData } from "@/features/legal/legal-page-data";
 import { anonymousClient } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 export type { LegalPageData };
 
@@ -15,13 +16,13 @@ export type { LegalPageData };
 export async function legalPage(kind: string, country?: string): Promise<LegalPageData> {
   const client = anonymousClient();
   if (client === null) {
-    console.error(`[ssr-error] /${kind} serverEnv`);
+    log.error(`[ssr-error] /${kind} serverEnv`);
     throw new Error("legal page: server environment missing");
   }
   try {
     return await legalPageData(client, kind, country);
   } catch (failure) {
-    console.error(`[ssr-error] /${kind}`, errorText(String(failure)));
+    log.error(`[ssr-error] /${kind}`, errorText(String(failure)));
     throw failure;
   }
 }

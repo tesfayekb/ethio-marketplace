@@ -1,6 +1,7 @@
 import { anonymousClient } from "@/server/supabase/user-client";
 import { errorText } from "@/lib/error-text";
 import { functionRefusalCode } from "@/server/function-refusal";
+import { log } from "@/server/log";
 
 const NAME_PATTERN = /^[A-Za-z0-9_]{1,60}$/;
 
@@ -15,7 +16,7 @@ export async function sellerExists(name: string): Promise<boolean> {
   if (!NAME_PATTERN.test(name)) return false;
   const client = anonymousClient();
   if (client === null) {
-    console.error("[ssr-error] /$name serverEnv");
+    log.error("[ssr-error] /$name serverEnv");
     throw new Error("seller page: server environment missing");
   }
   const started = performance.now();
@@ -24,9 +25,9 @@ export async function sellerExists(name: string): Promise<boolean> {
     p_after: null,
     p_size: 1,
   });
-  if (performance.now() - started > 5000) console.error("[slow-rpc] /$name seller_feed_page");
+  if (performance.now() - started > 5000) log.error("[slow-rpc] /$name seller_feed_page");
   if (error === null) return true;
   if (functionRefusalCode(error.message, "seller_feed_page") === "unknownSeller") return false;
-  console.error("[ssr-error] /$name", errorText(error.message));
+  log.error("[ssr-error] /$name", errorText(error.message));
   throw new Error(`seller_feed_page ${errorText(error.message)}`);
 }

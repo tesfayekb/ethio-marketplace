@@ -18,6 +18,13 @@ import server, { normalizeCatastrophicSsrResponse } from "./server";
 
 const REQUEST = new Request("https://example.test/api/example");
 
+/** Fix E — a line written inside a request starts with `[req <id>]`; the call's rest, after it. */
+const REQUEST_PREFIX = /^\[req [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\]$/;
+function afterPrefix(call: unknown[]): unknown[] {
+  expect(String(call[0])).toMatch(REQUEST_PREFIX);
+  return call.slice(1);
+}
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("abandoned requests (INC-871)", () => {
@@ -36,7 +43,7 @@ describe("abandoned requests (INC-871)", () => {
     const out = await server.fetch(request(true), {}, {});
     expect(out.status).toBe(499);
     expect(await out.text()).toBe("");
-    expect(log.mock.calls).toEqual([["[client-aborted]", "GET", "/api/example"]]);
+    expect(log.mock.calls.map(afterPrefix)).toEqual([["[client-aborted]", "GET", "/api/example"]]);
   });
 
   it("ABT-2 the same throw on a live request logs ssr-error and renders 500", async () => {
@@ -47,9 +54,9 @@ describe("abandoned requests (INC-871)", () => {
     expect(out.status).toBe(500);
     expect(out.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(await out.text()).toContain("<");
-    expect(log.mock.calls[0]?.[0]).toBe("[ssr-error]");
-    expect(log.mock.calls[1]).toEqual([failure]);
-    expect(log.mock.calls.some((line) => line[0] === "[client-aborted]")).toBe(false);
+    expect(afterPrefix(log.mock.calls[0] ?? [])[0]).toBe("[ssr-error]");
+    expect(afterPrefix(log.mock.calls[1] ?? [])).toEqual([failure]);
+    expect(log.mock.calls.some((line) => afterPrefix(line)[0] === "[client-aborted]")).toBe(false);
   });
 
   it("ABT-3 an abandoned swallowed HTTPError answers the same empty 499", async () => {

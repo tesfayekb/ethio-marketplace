@@ -7,6 +7,7 @@ import { anonymousClient } from "@/server/supabase/user-client";
 import { errorText } from "@/lib/error-text";
 import type { PhotoLinks } from "@/features/posting/photo-links";
 import { signPublicPhotos } from "@/server/media/links";
+import { log } from "@/server/log";
 
 export type AdPageAnswer =
   | { kind: "ad"; doc: PublicListingDoc; canonical: string; photoLinks: PhotoLinks | null }
@@ -23,12 +24,12 @@ export async function readAdPage(request: Request, slug: string): Promise<AdPage
     if (!rate.allowed) return { kind: "rate" };
     const client = anonymousClient();
     if (client === null) {
-      console.error("[ssr-error] /l serverEnv");
+      log.error("[ssr-error] /l serverEnv");
       return { kind: "gone" };
     }
     const started = performance.now();
     const { data, error } = await client.rpc("public_listing", { p_public_id: parsed.publicId });
-    if (performance.now() - started > 5000) console.error("[slow-rpc] /l public_listing");
+    if (performance.now() - started > 5000) log.error("[slow-rpc] /l public_listing");
     if (error) throw new Error(`public_listing ${errorText(error.message)}`);
     if (data === null) return { kind: "gone" };
     const doc = data as unknown as PublicListingDoc;
@@ -39,7 +40,7 @@ export async function readAdPage(request: Request, slug: string): Promise<AdPage
       photoLinks: await signedPhotoLinks(doc),
     };
   } catch (error) {
-    console.error("[ssr-error] /l", errorText(error));
+    log.error("[ssr-error] /l", errorText(error));
     throw error;
   }
 }
@@ -57,9 +58,9 @@ async function signedPhotoLinks(doc: PublicListingDoc): Promise<PhotoLinks | nul
   try {
     const links = await signPublicPhotos(doc.photos);
     if (Object.keys(links).length > 0) return links;
-    console.error("[ad-links] /l signing answered no links");
+    log.error("[ad-links] /l signing answered no links");
   } catch (error) {
-    console.error("[ad-links] /l", errorText(error));
+    log.error("[ad-links] /l", errorText(error));
   }
   return null;
 }

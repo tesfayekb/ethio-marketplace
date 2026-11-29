@@ -4,6 +4,8 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { errorText } from "@/lib/error-text";
 import { clientAborted } from "@/server/answer";
+import { log } from "@/server/log";
+import { runInRequestScope } from "@/server/request-scope";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -36,8 +38,8 @@ function logSsrError(request: Request, error: unknown) {
   const stack =
     // eslint-disable-next-line no-restricted-syntax -- only an Error has a stack
     error instanceof Error ? (error.stack ?? "").split("\n").slice(1, 4).join("\n") : "";
-  console.error("[ssr-error]", where, message, stack);
-  console.error(error);
+  log.error("[ssr-error]", where, message, stack);
+  log.error(error);
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
@@ -88,18 +90,22 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    try {
-      const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(request, response);
-    } catch (error) {
-      const gone = clientAborted(request);
-      if (gone) return gone;
-      logSsrError(request, error);
-      return new Response(renderErrorPage(error), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
-    }
+    // Fix E — one id per request, made here and never read from the request; every line the
+    // server writes while this request is answered names it (src/server/log.ts).
+    return runInRequestScope({ id: crypto.randomUUID() }, async () => {
+      try {
+        const handler = await getServerEntry();
+        const response = await handler.fetch(request, env, ctx);
+        return await normalizeCatastrophicSsrResponse(request, response);
+      } catch (error) {
+        const gone = clientAborted(request);
+        if (gone) return gone;
+        logSsrError(request, error);
+        return new Response(renderErrorPage(error), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        });
+      }
+    });
   },
 };

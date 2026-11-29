@@ -7,6 +7,7 @@ import { readFailed } from "@/lib/reader-failure";
 import { clientError, ok, readFailure, serverError } from "@/server/answer";
 import { functionRefusalCode } from "@/server/function-refusal";
 import { defineRoute, type RouteContext } from "@/server/route";
+import { log } from "@/server/log";
 
 /**
  * Bundle 19 turn 16 (D201 §12) — THE SELLER PAGE'S READ DOOR.
@@ -54,7 +55,7 @@ async function handler(
     p_size: 20,
   } as never);
   const took = Date.now() - started;
-  if (took > 5000) console.warn("[slow-rpc]", "seller_feed_page", took);
+  if (took > 5000) log.warn("[slow-rpc]", "seller_feed_page", took);
 
   if (error) {
     const refused = functionRefusalCode(error.message ?? "", "seller_feed_page");
