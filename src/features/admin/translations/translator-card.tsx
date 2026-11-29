@@ -9,6 +9,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
+import { readFailed } from "@/lib/reader-failure";
 import { authKey } from "@/lib/query-keys";
 
 import { translationRefusalKey } from "./translations-service";
@@ -49,7 +50,7 @@ function useTranslatorScope(userId: string) {
         p_target: userId,
       });
       // Law F4 — an errored check is an error, never "no permission".
-      if (error) throw error;
+      if (error) throw readFailed(error);
       const row = Array.isArray(data) ? data[0] : data;
       return {
         eligible: row?.eligible === true,

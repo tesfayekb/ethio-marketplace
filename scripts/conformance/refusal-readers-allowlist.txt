@@ -8,39 +8,7 @@ src/lib/door-error.ts#const REASON_CODE = /^[a-z][A-Za-z]*(?::[A-Za-z0-9_.-]*)?$
 src/lib/signed-in-route.ts#if (read.failed) throw new Error(`the session could not be read: ${errorText(read.error)}`); | the session read failed, not a database call: requireSignedIn says so in its own sentence for the route's error view (INC-914); the line moves to the typed failure with the raw rethrows of INC-1256 | INC-1256
 # CF-REFUSAL-5 (CFRR-9, INC-1256) — `if (error) throw error;` re-throws a failed call's raw error. INC-1266 holds the two
 # first-download readers; INC-1256 holds the rest until the typed-results work (ACT-027) moves them.
-src/features/admin-listings/use-admin-listing.ts#editAdminListing::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-listings/use-admin-listing.ts#undoAdminListingEdit::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-listings/use-admin-listing.ts#setAdminListingTier::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-listings/use-admin-listings.ts#if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-screening/use-name-checks.ts#clearNameCheck::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-screening/use-name-checks.ts#resumeJob::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-screening/use-photo-changes.ts#if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin-screening/use-photo-reviews.ts#if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/audit/audit-service.ts#listAudit::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/audit/audit-service.ts#listAuditFacets::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/audit/audit-service.ts#getAuditStats::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/impersonation/impersonation-service.ts#beginImpersonation::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/impersonation/impersonation-service.ts#endImpersonation::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/impersonation/impersonation-service.ts#getActiveImpersonation::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/impersonation/impersonation-service.ts#getImpersonatedProfile::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/impersonation/impersonation-service.ts#listImpersonatedListings::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
 src/features/admin/nav-alerts.ts#if (error) throw error; | the read sits on every page's first download (nav-alerts.ts, use-price-unit-labels.ts), where reader-failure.ts does not load; its error is re-thrown as it arrived until the typed failure reaches that closure | INC-1266
-src/features/admin/roles/roles-service.ts#listRolesDetailed::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/roles/roles-service.ts#getRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/roles/roles-service.ts#createRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/roles/roles-service.ts#updateRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/roles/roles-service.ts#deleteRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/roles/roles-service.ts#setRolePermission::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/translations/translator-card.tsx#if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#listUsers::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#getUser::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#setAccountStatus::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#listUserActivity::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#listRoles::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#assignRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#revokeRole::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#listCountries::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
-src/features/admin/users/admin-users-service.ts#updateProfile::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
 src/features/legal/legal-reader.ts#myLegalStatus::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
 src/features/legal/legal-reader.ts#acceptLegal::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
 src/features/legal/legal-reader.ts#myLegalHistory::if (error) throw error; | a read that re-throws its raw error; the typed-results work (ACT-027) moves it onto readFailed(error) | INC-1256
