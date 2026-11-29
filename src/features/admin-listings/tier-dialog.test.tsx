@@ -92,7 +92,7 @@ describe("TierDialog (turn T1)", () => {
     open("lvl-a");
     for (const key of KEYS)
       expect(screen.getByTestId(`listings-tier-pick-${key}`).textContent).toBe(`Level ${key}`);
-    expect(screen.getByTestId("listings-tier-pick-lvl-a").getAttribute("aria-pressed")).toBe(
+    expect(screen.getByTestId("listings-tier-pick-lvl-a").getAttribute("aria-checked")).toBe(
       "true",
     );
     for (const reason of TIER_REASONS) {
@@ -186,7 +186,7 @@ describe("TierDialog (turn T1)", () => {
   it("TD-7 a listing whose level the door did not answer opens with none pressed and takes any level", () => {
     const onConfirm = open(null);
     for (const key of KEYS)
-      expect(screen.getByTestId(`listings-tier-pick-${key}`).getAttribute("aria-pressed")).toBe(
+      expect(screen.getByTestId(`listings-tier-pick-${key}`).getAttribute("aria-checked")).toBe(
         "false",
       );
     fireEvent.click(screen.getByTestId("listings-tier-confirm"));

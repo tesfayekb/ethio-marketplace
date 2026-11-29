@@ -46,25 +46,22 @@ export function ReasonNote({
         layout="inline"
       >
         {(control) => (
-          <div
-            {...control}
-            role="group"
-            aria-invalid={problem === "admin.listings.move.pickReason" || undefined}
-            aria-describedby={
-              problem === "admin.listings.move.pickReason" ? `${testid}-problem` : undefined
-            }
-          >
-            <FilterChoices
-              testid={`${testid}-reason`}
-              label={t("admin.listings.move.reason")}
-              value={reason}
-              onChange={onReason}
-              options={reasons.map((value) => ({
-                value,
-                label: t(`admin.listings.reason.${value}` as MessageKey),
-              }))}
-            />
-          </div>
+          <FilterChoices
+            control={{
+              ...control,
+              "aria-invalid": problem === "admin.listings.move.pickReason" || undefined,
+              "aria-describedby":
+                problem === "admin.listings.move.pickReason" ? `${testid}-problem` : undefined,
+            }}
+            testid={`${testid}-reason`}
+            label={t("admin.listings.move.reason")}
+            value={reason}
+            onChange={onReason}
+            options={reasons.map((value) => ({
+              value,
+              label: t(`admin.listings.reason.${value}` as MessageKey),
+            }))}
+          />
         )}
       </Field>
       <Field

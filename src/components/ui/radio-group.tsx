@@ -33,4 +33,14 @@ const RadioGroupItem = React.forwardRef<
 });
 RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
 
-export { RadioGroup, RadioGroupItem };
+/**
+ * L4 Part B — a radio drawn by its caller (a filter chip): the radio's role, its checked state and
+ * the group's arrow keys come from here, its look entirely from the caller's className. No circle.
+ */
+const RadioChip = React.forwardRef<
+  React.ElementRef<typeof RadioGroupPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>
+>((props, ref) => <RadioGroupPrimitive.Item ref={ref} {...props} />);
+RadioChip.displayName = "RadioChip";
+
+export { RadioChip, RadioGroup, RadioGroupItem };

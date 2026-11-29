@@ -122,35 +122,31 @@ export function TierDialog({
           layout="inline"
         >
           {(control) => (
-            <div
-              {...control}
-              role="group"
-              aria-invalid={
-                problem === "admin.listings.level.error.same" ||
-                problem === "admin.listings.level.error.unknown" ||
-                undefined
-              }
-              aria-describedby={
-                problem === "admin.listings.level.error.same" ||
-                problem === "admin.listings.level.error.unknown"
-                  ? "listings-tier-problem"
-                  : undefined
-              }
-            >
-              <FilterChoices
-                testid="listings-tier-pick"
-                label={t("admin.listings.filter.level")}
-                value={tier}
-                onChange={(value) => {
-                  setTier(value);
-                  setProblem(null);
-                }}
-                options={levels.rows.map((row) => ({
-                  value: row.key,
-                  label: levelNameOf(row, language) ?? t("admin.listings.level.unknown"),
-                }))}
-              />
-            </div>
+            <FilterChoices
+              control={{
+                ...control,
+                "aria-invalid":
+                  problem === "admin.listings.level.error.same" ||
+                  problem === "admin.listings.level.error.unknown" ||
+                  undefined,
+                "aria-describedby":
+                  problem === "admin.listings.level.error.same" ||
+                  problem === "admin.listings.level.error.unknown"
+                    ? "listings-tier-problem"
+                    : undefined,
+              }}
+              testid="listings-tier-pick"
+              label={t("admin.listings.filter.level")}
+              value={tier}
+              onChange={(value) => {
+                setTier(value);
+                setProblem(null);
+              }}
+              options={levels.rows.map((row) => ({
+                value: row.key,
+                label: levelNameOf(row, language) ?? t("admin.listings.level.unknown"),
+              }))}
+            />
           )}
         </Field>
         {levels.isLoading ? (
