@@ -14,6 +14,12 @@ arrives, `useFailureKind` reads the error from what it carries, and that reading
 again and draws the reader's kind. The first reading can differ from the second (a refusal can read
 as `server` before the reader has seen its code).
 
+The reader can land after the notice's first draw and before its effect runs (another notice, or a
+test's `failureReasonOf`, started the same download). The effect then finds the reader ready and
+marks it arrived, so the notice redraws with the reader's reading; before INC-1366 it returned
+without a redraw, and the first reading stayed until something else drew. FR-U21
+(`src/components/shell/failure-reason.test.ts`) proves it, red on the base hook.
+
 ## How a test reads the reason (cursor-bundle-8c-3c, INC-1360)
 
 A component test reads a notice's reason only through `failureReasonOf(notice)`
