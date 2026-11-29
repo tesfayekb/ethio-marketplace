@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/page-head";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { useShownPathname } from "@/components/shell/use-shown-pathname";
 import { Suspense, useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { sectionAt } from "@/components/shell/admin-nav-layer";
 import { AdminShellProvider } from "@/features/admin/admin-shell-provider";
 import { ADMIN_NAV_LAYER } from "@/features/admin/nav-layer";
 import { LazyStaffFactorGate } from "@/features/auth/mfa/staff-factor-gate-lazy";
+import { actsKeyOf, mayOpenPage } from "@/features/permissions/route-acts";
 import { ADMIN_PANEL_PERMISSION } from "@/features/permissions/service";
 import { usePermissions } from "@/features/permissions/usePermissions";
 import { useI18n } from "@/i18n";
@@ -91,8 +92,21 @@ function AdminGate() {
    */
   const readFailed = !signedOut && error !== null && permissions.length === 0;
   const allowed = !signedOut && permissions.includes(ADMIN_PANEL_PERMISSION);
-  /** Deep-link guard: the section route resolves only with its permission. */
-  const sectionAllowed = section === null || permissions.includes(section.permission);
+  /**
+   * INC-1363 — the acts the shown page declares (`staticData.acts`, route-acts.ts): the committed
+   * matches are the page the body shows, as the section's pathname is (INC-581).
+   */
+  const actsKey = useRouterState({
+    select: (state) => actsKeyOf(state.matches.map((match) => match.staticData)),
+  });
+  /**
+   * Deep-link guard: the section route resolves only with its permission, and a page that
+   * declares acts only when the viewer may call one of them (INC-1363) — a page they could not
+   * save anything on is turned away as a section they may not see is, with the same notice.
+   */
+  const sectionAllowed =
+    (section === null || permissions.includes(section.permission)) &&
+    mayOpenPage(actsKey, permissions);
   const [accessDenied, setAccessDenied] = useState(false);
 
   useEffect(() => {

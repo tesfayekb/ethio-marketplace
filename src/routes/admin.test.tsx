@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
   retry: vi.fn(),
   navigate: vi.fn(),
   user: { id: "scratch-staff" } as { id: string } | null,
+  /** The committed matches' static data: the page the body shows (INC-1363). */
+  matches: [] as { staticData: { acts?: readonly { door: "admin_edit_listing" }[] } }[],
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -26,8 +28,16 @@ vi.mock("@/lib/page-head", () => ({ pageHead: () => ({ meta: [] }) }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: Record<string, unknown>) => ({ options }),
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-  Outlet: () => <div data-testid="admin-outlet" />,
+  Outlet: () => {
+    const { accessDenied } = useAdminShell();
+    return <div data-testid="admin-outlet" data-denied={String(accessDenied)} />;
+  },
   useNavigate: () => state.navigate,
+  useRouterState: ({
+    select,
+  }: {
+    select: (router: { matches: typeof state.matches }) => unknown;
+  }) => select({ matches: state.matches }),
 }));
 vi.mock("@/components/shell/use-shown-pathname", () => ({ useShownPathname: () => "/admin" }));
 vi.mock("@/components/shell-context", () => ({
@@ -52,6 +62,8 @@ vi.mock("@/features/auth/mfa/staff-factor-gate-lazy", () => ({
   LazyStaffFactorGate: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
+import { useAdminShell } from "@/features/admin/admin-context";
+
 import { Route } from "./admin";
 
 function AdminGate() {
@@ -65,6 +77,7 @@ describe("INC-1345 — the staff layout's gate on a failed permission read", () 
     state.loading = false;
     state.error = null;
     state.user = { id: "scratch-staff" };
+    state.matches = [];
     state.retry.mockReset();
     state.navigate.mockReset();
   });
@@ -100,5 +113,37 @@ describe("INC-1345 — the staff layout's gate on a failed permission read", () 
     render(<AdminGate />);
     expect(screen.queryByTestId("admin-permissions-failed")).toBeNull();
     expect(state.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  /** The edit page's declaration, as the router's committed match carries it. */
+  const EDITOR = [{ staticData: { acts: [{ door: "admin_edit_listing" as const }] } }];
+
+  it("ADG-5 a page whose declared act the viewer may not call leaves for /admin with the notice and never draws (INC-1363)", () => {
+    state.permissions = ["scratch:admin", "listings:view"];
+    state.matches = EDITOR;
+    const { rerender } = render(<AdminGate />);
+    expect(screen.queryByTestId("admin-outlet")).toBeNull();
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/admin", replace: true });
+    // the router has committed /admin: the layout draws it and carries the notice
+    state.matches = [];
+    rerender(<AdminGate />);
+    expect(screen.getByTestId("admin-outlet").getAttribute("data-denied")).toBe("true");
+  });
+
+  it("ADG-6 a page whose declared act the viewer may call draws, with no notice (INC-1363)", () => {
+    state.permissions = ["scratch:admin", "listings:enforce"];
+    state.matches = EDITOR;
+    render(<AdminGate />);
+    expect(screen.getByTestId("admin-outlet").getAttribute("data-denied")).toBe("false");
+    expect(state.navigate).not.toHaveBeenCalled();
+  });
+
+  it("ADG-7 a failed permission read stays the failure notice on a page with acts, never no access (INC-1363)", () => {
+    state.error = new Error("failed to fetch");
+    state.matches = EDITOR;
+    render(<AdminGate />);
+    expect(screen.getByTestId("admin-permissions-failed")).toBeTruthy();
+    expect(screen.queryByTestId("admin-outlet")).toBeNull();
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 });

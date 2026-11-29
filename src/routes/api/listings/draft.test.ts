@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
+
 /**
  * Foundations turn 3 (DEC-237) — THE DRAFT ROUTE ON defineRoute (C1), on the
  * publish.test.ts pattern: user-client.ts mocked whole, the rpc counted, so a
@@ -17,6 +19,9 @@ const state = {
   rates: 0,
   logs: [] as string[],
   country: "XX" as string | null,
+  signals: [] as AbortSignal[],
+  adminAnswer: { data: null, error: null as { message: string } | null, status: 204 },
+  adminFailure: null as unknown,
 };
 
 vi.mock("@/server/supabase/user-client", () => {
@@ -64,14 +69,21 @@ vi.mock("@/server/catalog-find.server", () => ({
 vi.mock("@/server/geo/guess", () => ({ geoGuess: () => ({ country: state.country }) }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
-    rpc: async (name: string, args: unknown) => {
+    // The residency write is a builder that takes its deadline (`abortSignal`), as the client's is.
+    rpc: (name: string, args: unknown) => {
       state.adminCalls.push({ name, args });
-      return { data: null, error: null, status: 204 };
+      return {
+        abortSignal: async (signal: AbortSignal) => {
+          state.signals.push(signal);
+          if (state.adminFailure !== null) throw state.adminFailure;
+          return state.adminAnswer;
+        },
+      };
     },
   },
 }));
 
-const { Route, translate } = await import("@/routes/api/listings/draft");
+const { Route, translate, RESIDENCY_DEADLINE_MS } = await import("@/routes/api/listings/draft");
 
 async function post(body: unknown): Promise<Response> {
   const handlers = (
@@ -98,6 +110,9 @@ beforeEach(() => {
   state.rates = 0;
   state.logs = [];
   state.country = "XX";
+  state.signals = [];
+  state.adminAnswer = { data: null, error: null, status: 204 };
+  state.adminFailure = null;
 });
 
 describe("POST /api/listings/draft on defineRoute (C1)", () => {
@@ -209,5 +224,84 @@ describe("POST /api/listings/draft on defineRoute (C1)", () => {
       { name: "residency_country_for", args: { p_user_id: "seller-1", p_request_country: null } },
     ]);
     expect(state.rpcCalls.map((call) => call.name)).toEqual(["submit_listing"]);
+  });
+
+  it("DRT-7 the residency write carries its 3-second deadline; one that fails or runs out is logged and the door still decides", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    expect(RESIDENCY_DEADLINE_MS).toBe(3000);
+    const response = await post({ listingId: null, step: 1 });
+    expect(await response.json()).toEqual({ ok: true, listing_id: "l-1" });
+    expect(timeout).toHaveBeenCalledWith(RESIDENCY_DEADLINE_MS);
+    expect(state.signals).toHaveLength(1);
+    expect(state.signals[0]).toBeInstanceOf(AbortSignal);
+
+    // the write answers an error: logged, and the draft goes on to its door
+    state.adminAnswer = {
+      data: null,
+      error: { message: PROVIDER_ERRORS.TypeError.message },
+      status: 500,
+    };
+    expect(await (await post({ listingId: null, step: 1 })).json()).toEqual({
+      ok: true,
+      listing_id: "l-1",
+    });
+    // the write is cut at its deadline: logged the same way, the draft goes on
+    state.adminFailure = new DOMException("The operation timed out", "TimeoutError");
+    expect(await (await post({ listingId: null, step: 1 })).json()).toEqual({
+      ok: true,
+      listing_id: "l-1",
+    });
+    expect(state.rpcCalls.map((call) => call.name)).toEqual([
+      "submit_listing",
+      "submit_listing",
+      "submit_listing",
+    ]);
+    expect(state.logs.filter((line) => line.includes("residency:"))).toHaveLength(2);
+    expect(state.logs.some((line) => line.includes(PROVIDER_ERRORS.TypeError.message))).toBe(true);
+  });
+
+  it("DRT-8 a failed residency write and the door's residencyUnknown answer 503 upstream unavailable; the same verdict after a write that held stays the door's", async () => {
+    const unknown = {
+      data: { ok: false, refusals: [{ field: "residency", reason: "residencyUnknown" }] },
+      error: null,
+      status: 200,
+    };
+    state.rpcAnswer = unknown;
+    state.adminAnswer = {
+      data: null,
+      error: { message: PROVIDER_ERRORS.TypeError.message },
+      status: 500,
+    };
+    const failed = await post({ listingId: null, step: 1 });
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: "upstream unavailable" });
+
+    state.adminAnswer = { data: null, error: null, status: 204 };
+    state.adminFailure = new DOMException("The operation timed out", "TimeoutError");
+    expect((await post({ listingId: null, step: 1 })).status).toBe(503);
+
+    // the write held: the door's verdict reaches the person untouched
+    state.adminFailure = null;
+    const held = await post({ listingId: null, step: 1 });
+    expect(held.status).toBe(200);
+    expect(await held.json()).toEqual(unknown.data);
+
+    // a failed write and any other refusal: the door's verdict, as before
+    state.adminAnswer = {
+      data: null,
+      error: { message: PROVIDER_ERRORS.TypeError.message },
+      status: 500,
+    };
+    state.rpcAnswer = {
+      data: { ok: false, refusals: [{ field: "title", reason: "required" }] },
+      error: null,
+      status: 200,
+    };
+    const other = await post({ listingId: null, step: 1 });
+    expect(other.status).toBe(200);
+    expect(await other.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "title", reason: "required" }],
+    });
   });
 });

@@ -1121,6 +1121,16 @@
         "tests": 20
       }
     },
+    "security-headers.spec.ts": {
+      "desktop-1280": {
+        "seconds": 23.1,
+        "tests": 3
+      },
+      "mobile-360": {
+        "seconds": 21.0,
+        "tests": 3
+      }
+    },
     "seller-name-hidden.spec.ts": {
       "desktop-1280": {
         "seconds": 1.9,

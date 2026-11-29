@@ -10,6 +10,7 @@ import { functionRefusalCode } from "@/server/function-refusal";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { errorText } from "@/lib/error-text";
 import { PHOTO_LINK_SECONDS, readAndSignPhotoLinks } from "@/server/media/links";
+import { log } from "@/server/log";
 
 /**
  * Bundle 10 E2b — THE PUBLIC FEED'S READ DOOR.
@@ -74,7 +75,7 @@ async function handler(
     p_size: size,
   });
   const took = Date.now() - started;
-  if (took > 5000) console.warn("[slow-rpc]", "feed_page", took);
+  if (took > 5000) log.warn("[slow-rpc]", "feed_page", took);
 
   if (error) {
     const refused = functionRefusalCode(error.message ?? "", "feed_page");
@@ -132,10 +133,10 @@ async function handler(
         body.coverLinks = links;
         body.linksExpireIn = PHOTO_LINK_SECONDS;
       } else {
-        console.error("[feed-links]", PATH, "signing answered no links");
+        log.error("[feed-links]", PATH, "signing answered no links");
       }
     } catch (linksError) {
-      console.error("[feed-links]", PATH, errorText(linksError));
+      log.error("[feed-links]", PATH, errorText(linksError));
     }
   }
   return ok(body, {

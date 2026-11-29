@@ -234,3 +234,32 @@ and `limits.tooLarge` names the word of BOTH 413 answers (by header and by
 the counting reader; default `payloadTooLarge`). `clientError` takes 409 and
 `stepUpRequired()` is the one 428. The factory and its vocabulary:
 docs/features/imports.md.
+
+## Cursor bundle C1: headers, the log line, refusal codes, the residency deadline, the sitemap
+
+- **Security headers on every response** (fix A): `src/server.ts` runs each request in a request
+  scope (`src/server/request-scope.ts`: an id and a nonce) and passes every answer of its `fetch`
+  (the framework's, a 499, the error page) through `withSecurityHeaders`
+  (`src/server/security-headers.ts`, rebuilt by `answer.ts`'s `rebuilt`): `X-Content-Type-Options`,
+  `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, `X-Frame-Options`, a
+  Content-Security-Policy (a page: its nonce, the rail script's and the error page's handler's
+  hashes, the database origin and the three tile hosts; anything else: `default-src 'none'`) and
+  `X-Request-Id`. The router puts the nonce on its scripts (`src/router.tsx`, read through
+  `src/lib/request-nonce.ts`). The dev server sends the other headers but no policy and no frame refusal (its own scripts carry no nonce).
+  `scripts/conformance/security-headers.test.ts` (CF-SHD-1/2) and `e2e/security-headers.spec.ts`
+  (CSP-1…3) judge it; a new outside host a browser fetches is one row of the module.
+- **One server log line** (fix E): `src/server/log.ts` is the only writer in `src/server/`,
+  `src/routes/api/` and `src/server.ts`; a line written inside a request carries `[req <id>]`
+  (CF-LOG-1/2). `src/integrations/supabase/client.server.ts` keeps its two bare lines (platform file).
+- **Codes, not sentences** (INC-1361): `generate-image`, `suggest-icon` and `translate` answer
+  `featureOff` (409) or `providerUnavailable` (503) with `why` (`staff`, `budget`, `unavailable`);
+  the two category routes keep `stage: "switched-off"`. RT-23's allowance for the three is gone.
+- **The residency deadline** (INC-965): `src/routes/api/listings/draft.ts`'s residency write ends at
+  `RESIDENCY_DEADLINE_MS` (3 s). A write that failed or ran out is logged and the door decides; when
+  it then answers `residencyUnknown`, the route answers `upstreamUnavailable` (503, retried).
+- **The sitemap** (INC-848): `/sitemap.xml` (an index) and `/sitemap-pages.xml` are `defineRoute`
+  `auth: "anon"` routes on the category tree's form (`readAllPages`, `versionCache` on
+  `get_category_tree_version`, the conditional answer through `answer.ts`'s `xml`), their text built in
+  `src/server/sitemap.ts`: `/`, `/terms`, `/privacy` and `/c/<slug>` of every active category, absolute
+  on the request's origin and XML-escaped; a failed read is the boundary's error. `public/robots.txt`
+  names the index. The ads' and the sellers' files wait for a signed-out read that does not exist.

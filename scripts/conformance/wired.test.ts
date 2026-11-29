@@ -677,6 +677,28 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(formsLaw).toContain("CF-FORM-5");
     expect(formsLaw).toContain('from "./forms"');
     expect(formsLaw).toContain("scripts/conformance/forms-allowlist.txt");
+    // server-log.test.ts CF-LOG-1…2 (cursor bundle C1, fix E) is discovered by test:unit's
+    // scripts/**/*.test.ts; it refuses a console call in src/server/, src/routes/api/ and
+    // src/server.ts outside the writer, src/server/log.ts. No allowlist.
+    expect(readFileSync(join(ROOT, "scripts/conformance/server-log.test.ts"), "utf8")).toContain(
+      "CF-LOG-2",
+    );
+    // security-headers.test.ts CF-SHD-1…2 (cursor bundle C1, fix A) is discovered by the same glob; it
+    // reads src/server.ts's fetch and fails when an answer of it does not pass through
+    // withSecurityHeaders. e2e/security-headers.spec.ts (CSP-1…3) reads the built server.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/security-headers.test.ts"), "utf8"),
+    ).toContain("CF-SHD-2");
+    expect(readFileSync(join(ROOT, "e2e/security-headers.spec.ts"), "utf8")).toContain("CSP-3");
+    // route-acts.test.ts CF-RAC-1…2 (cursor bundle C1, fix C, INC-1363) is discovered by the same
+    // glob; it fails when an admin `.edit.tsx` page declares no acts (staticData.acts), allowlist
+    // route-acts-allowlist.txt (the legal editor, INC-1370).
+    expect(readFileSync(join(ROOT, "scripts/conformance/route-acts.test.ts"), "utf8")).toContain(
+      "CF-RAC-2",
+    );
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
+    ).toContain("src/routes/admin.legal_.edit.tsx");
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {

@@ -13,6 +13,7 @@ import { errorStack, errorText } from "@/lib/error-text";
 import { ERROR_REPORTS_PATH, type ErrorReport } from "@/lib/schemas/error-report";
 import { ok, refused } from "@/server/answer";
 import { carriesBearer } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 /**
  * DEC-474 Part F — THE ERROR REPORTS' SERVER SIDE. One write (`record_error_report`, service
@@ -68,10 +69,10 @@ export async function writeReport(fields: ReportFields): Promise<boolean> {
       .rpc("record_error_report", args as Args)
       .abortSignal(AbortSignal.timeout(WRITE_DEADLINE_MS));
     if (error === null) return true;
-    console.error("[error-report] write failed", errorText(error));
+    log.error("[error-report] write failed", errorText(error));
     return false;
   } catch (failure) {
-    console.error("[error-report] write failed", errorText(failure));
+    log.error("[error-report] write failed", errorText(failure));
     return false;
   }
 }

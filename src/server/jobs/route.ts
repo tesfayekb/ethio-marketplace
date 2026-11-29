@@ -5,6 +5,7 @@ import { clientError, ok, upstreamUnavailable } from "@/server/answer";
 import type { RouteContext } from "@/server/route";
 import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-catchup";
 import { jobSignatureVerdict, type JobRefusal } from "@/server/jobs/signature";
+import { log } from "@/server/log";
 
 /**
  * N1b-1 (INC-977, concern A) — THE SCHEDULED JOBS' ONE HANDLER, for every route
@@ -40,7 +41,7 @@ export const refused = (): Response => clientError("unauthorized", 401);
  */
 export function logRefusal(job: string, reason: JobRefusal | "replay" | "unknown_job"): void {
   const name = Object.hasOwn(JOBS, job) ? job : "unknown";
-  console.warn(`[job-refused] ${name} ${reason}`);
+  log.warn(`[job-refused] ${name} ${reason}`);
 }
 
 export async function jobHandler(

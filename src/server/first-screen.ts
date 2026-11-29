@@ -30,6 +30,7 @@ import { feedGet } from "@/routes/api/feed";
 import { openMarketsGet } from "@/routes/api/locations";
 import { countryTreeGet } from "@/routes/api/locations.$country";
 import { geoGuess } from "@/server/geo/guess";
+import { log } from "@/server/log";
 
 /**
  * D234 speed turn S5 — THE FEED'S FIRST PAGE ARRIVES WITH THE PAGE.
@@ -70,7 +71,7 @@ async function answerOf(
 ): Promise<Record<string, unknown> | null> {
   const response = await get({ request: new Request(new URL(path, origin)), params });
   if (response.status !== 200) {
-    console.warn("[first-screen]", path, "answered", response.status);
+    log.warn("[first-screen]", path, "answered", response.status);
     return null;
   }
   const value: unknown = await response.json();
@@ -92,7 +93,7 @@ function treeAnswerOf(request: Request): Promise<Record<string, unknown> | null>
   if (held === undefined) {
     held = answerOf(categoryTreeGet, new URL(request.url).origin, CATEGORY_TREE_PATH).catch(
       (error: unknown) => {
-        console.warn("[first-screen]", CATEGORY_TREE_PATH, "was not read:", errorText(error));
+        log.warn("[first-screen]", CATEGORY_TREE_PATH, "was not read:", errorText(error));
         return null;
       },
     );
@@ -168,13 +169,13 @@ export async function readFirstCategoryTree(request: Request): Promise<CategoryT
   try {
     const answer = await Promise.race([treeAnswerOf(request), deadline]);
     if (answer === "deadline") {
-      console.warn("[first-screen] tree deadline passed; the browser reads the tree");
+      log.warn("[first-screen] tree deadline passed; the browser reads the tree");
       return null;
     }
     if (answer === null) return null;
     const payload = firstRailPayload(answer, slug);
     if (payload === null) {
-      console.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
+      log.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
       return null;
     }
     return { seed: "first-rail", payload };
@@ -200,7 +201,7 @@ async function read(request: Request, areaCookie: string | null): Promise<FirstF
     if (categories === null) return null;
     const parsed = parseCategoryTree(categories);
     if (parsed === null) {
-      console.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
+      log.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
       return null;
     }
     // An unknown slug reads no feed: the page says the category is missing.
@@ -234,7 +235,7 @@ async function read(request: Request, areaCookie: string | null): Promise<FirstF
   if (answer === null) return null;
   const page = parseFeedPage(answer);
   if (page === null) {
-    console.warn("[first-screen]", path, "answered a page that does not parse");
+    log.warn("[first-screen]", path, "answered a page that does not parse");
     return null;
   }
   const covers = (feedSections(page.cards, page.ladder)[0]?.cards ?? [])
@@ -259,14 +260,14 @@ export async function readFirstFeedPage(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<null>((resolve) => {
     timer = setTimeout(() => {
-      console.warn("[first-screen] deadline passed; the browser reads the feed");
+      log.warn("[first-screen] deadline passed; the browser reads the feed");
       resolve(null);
     }, FIRST_PAGE_DEADLINE_MS);
   });
   // The read's own failure is caught on the read itself, so a read that fails after
   // the deadline has answered is still one logged line, never an unhandled rejection.
   const reading = read(request, areaCookie).catch((error: unknown) => {
-    console.warn("[first-screen] the first page was not read:", errorText(error));
+    log.warn("[first-screen] the first page was not read:", errorText(error));
     return null;
   });
   try {

@@ -3,6 +3,7 @@ import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { DIALS } from "@/lib/dials";
 import { spend } from "@/server/dials";
 import { logRouteError } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 const SESSION_PATTERN = /^[A-Za-z0-9-]{16,64}$/;
 
@@ -53,7 +54,7 @@ export async function countAdView({ body, userId, request }: AdViewContext): Pro
     return upstreamUnavailable("/api/listings/view", "view", status);
   }
   if (error?.code === MISSING_LINK) {
-    console.info("[ad-view] /api/listings/view listingNotFound");
+    log.info("[ad-view] /api/listings/view listingNotFound");
     return clientError("listingNotFound", 404);
   }
   if (error) {

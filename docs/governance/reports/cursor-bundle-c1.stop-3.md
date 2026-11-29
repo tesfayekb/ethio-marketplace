@@ -1,0 +1,25 @@
+STOP — cursor-bundle-c1: the pull request's CI builds the merge with the moved dev, and four staff pages sit inside the 0.3 KiB band; scripts/route-budgets.mjs is not mine to edit without the supervisor's text
+DONE: parts G-H, E, A, B, C, F, ruling 1, ruling 2 (all items), steps 1-9; the report is written and uncommitted (docs/governance/reports/cursor-bundle-c1.report.md; its §5, §10, §11 and §12 await this ruling)
+LEFT: the four ceilings (below), then CI green on the last code commit, the report's §11, its commit and push, the PR comment
+CI: run 46234601928 on 583a24a: every job green except "First-paint bundle budget (gzipped ceiling)" (failed on its first attempt and again on the operator's "re-run failed"); all 16 lanes, smoke, e-mail, webkit and repeat green (CodeQL green); first six lines of branches/cursor/bundle-c1/ci-status.md: commit 583a24a, Conclusion FAILURE, Completed 2026-11-29T07:01:26Z. Run 46232572480 on 246d6cf (commit before the last): every check green except CodeQL (my regexp, fixed since in 583a24a).
+FILES: `git diff --name-only a9ea020c4` (76 paths at 583a24a; this stop report is the 77th)
+
+THE FAILURE (own read of the job's log, run 46234601928, step "Check the first-paint budget"): "NEAR band failed (DEC-296)":
+  /admin/countries: 320.7 KiB, ceiling 321 → ceilingFor(size) = 322
+  /admin/legal_/edit: 295.7 KiB, ceiling 296 → 297
+  /admin/monetisation: 324.7 KiB, ceiling 325 → 326
+  /admin/roles: 304.7 KiB, ceiling 305 → 306
+(the budget itself is "OK" for every page; it is the NEAR band that fails.)
+
+WHY IT APPEARED ON THIS COMMIT AND NOT ON THE ONE BEFORE. A pull request's CI builds the merge of the branch with dev, and dev moved: `git log a9ea020c4..origin/dev` now holds Lovable's L2 (merge commit 4c288b0a1, pull request #132, 14 commits, among them "L2 ruling 2 … twelve ceilings (DEC-390)"; it edits `scripts/route-budgets.mjs`). My last commit (583a24a) changed one e2e file only. On 246d6cf the same job measured these four pages at 320.5, 295.5, 324.4, 304.4 (run 46232572480, same step): L2's merge moved each by +0.2 to +0.3 KiB, and my own change (admin chunk +233 B, index chunk +48 B, shared-shell +2 B, §5 of the report) had already moved them +0.1 KiB. So the band is crossed by the two lanes together; neither lane alone crosses it (on my tree alone, 246d6cf: gaps of 0.5 to 0.6 KiB). `comm -12` of the two lanes' file lists is empty (no file edited by both); GitHub reports the pull request mergeable.
+
+THE RULE I WOULD BREAK: the brief's SCOPE ("`scripts/route-budgets.mjs` with `scripts/route-budgets.test.ts`, only with the supervisor's text"), and rule 10 §Speed and SEO (a ceiling moves only by DEC-296's form, with its cause on its line; raise every page my change leaves inside the band). A guard failure is never answered with a re-run (rule 40 (e)); the re-run the operator started failed the same way, as expected. I changed nothing in the two files.
+
+WHAT I NEED (a numbered ruling):
+ 1. The text of the four lines of `scripts/route-budgets.mjs` (cause written on each by DEC-296's form), or the supervisor's own commit of them, and whether the lane or the records turn lands them: the merged tree is the supervisor's (the brief's LIMITS), and the right numbers are those of the merge of both lanes, which only a build of the merge can show; my local builds are of my branch alone (the figures are below).
+ 2. Whether I merge `dev` into the branch: rule 00 §Git forbids `merge` except `--ff-only` of my own branch; I will not, so the pull request keeps building against the moving dev. A line for dev's move touching these four pages: the supervisor's.
+ 3. Anything in my own change the supervisor wants smaller: the +0.1 KiB is the part-C act reader (`admin-*.js` +233 B) and `error-page.ts`'s named handler (`index-*.js` +48 B), both named in the report's §5; the clean alternative would be to move the act reader off the layout's chunk, which is a design change the brief did not ask for.
+
+NUMBERS FOR THE RULING (own commands): CI's measures of the tree on 583a24a for the pages with a gap under 0.5 KiB: /$name 0.4, /account_/legal_/$versionId 0.4, /admin/countries 0.3, /admin/errors 0.5, /admin/legal_/edit 0.3, /admin/listings_/$listingId 0.4, /admin/monetisation 0.3, /admin/roles 0.3, /admin/users 0.3 (displayed; not flagged, so its gap is above 0.3 by the check's own arithmetic), /admin/users_/$userId 0.5, /legal/$kind 0.4, /my-listings_/$listingId 0.4. The base's CI log for this job (dev run 46216844084) returned no text through `gh`, so I cannot give a base figure from CI; my local base build gives /admin/countries 320.4 → my branch 320.5.
+
+ALSO FOR THE REPORT'S §13: the same run's evidence file says "Measured lane spread (DEC-375 b): … largest 648 s (lane 15, +26 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights" (the previous run: +24 %, within); my change added `e2e/security-headers.spec.ts` to `scripts/ci/lane-weights.json` as the brief's list says; the spread belongs to the merged tree of both lanes.

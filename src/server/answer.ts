@@ -8,6 +8,7 @@ import {
   upstreamFailed,
   upstreamUnavailable,
 } from "@/server/supabase/user-client";
+import { log } from "@/server/log";
 
 /**
  * Foundations turn 2 (DEC-237) — THE TWO ENVELOPES (B2). A route on
@@ -29,20 +30,47 @@ export function ok(
   return response;
 }
 
-/** The one strong-ETag answer; a comma-separated list is compared tag by tag. */
-export function conditional(
-  request: Request,
-  init: { etag: string; body: unknown; cache: string; vary?: string },
-): Response {
+/** Whether the request's `If-None-Match` (a comma-separated list, compared tag by tag) holds `etag`. */
+function holdsTag(request: Request, etag: string): boolean {
   const tags =
     request.headers
       .get("If-None-Match")
       ?.split(",")
       .map((tag) => tag.trim()) ?? [];
-  if (tags.includes(init.etag)) return notModified(init.etag, init.cache, init.vary);
+  return tags.includes(etag);
+}
+
+/** The one strong-ETag answer; a comma-separated list is compared tag by tag. */
+export function conditional(
+  request: Request,
+  init: { etag: string; body: unknown; cache: string; vary?: string },
+): Response {
+  if (holdsTag(request, init.etag)) return notModified(init.etag, init.cache, init.vary);
   return ok(init.body, {
     cache: init.cache,
     headers: { ETag: init.etag, Vary: init.vary ?? "Accept-Encoding" },
+  });
+}
+
+/**
+ * Cursor bundle C1, fix F (INC-848) — THE ONE XML ANSWER: a document as `application/xml`, with
+ * the strong ETag, the cache line and the variation `conditional` carries, and the same 304 for a
+ * matching `If-None-Match`. Nosniff, as the other text answers.
+ */
+export function xml(
+  request: Request,
+  init: { etag: string; body: string; cache: string; vary?: string },
+): Response {
+  if (holdsTag(request, init.etag)) return notModified(init.etag, init.cache, init.vary);
+  return new Response(init.body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": init.cache,
+      ETag: init.etag,
+      Vary: init.vary ?? "Accept-Encoding",
+    },
   });
 }
 
@@ -161,7 +189,7 @@ export function stepUpRequired(noFactor = false): Response {
  */
 export function clientAborted(request: Request): Response | null {
   if (!request.signal.aborted) return null;
-  console.error("[client-aborted]", request.method, new URL(request.url).pathname);
+  log.error("[client-aborted]", request.method, new URL(request.url).pathname);
   return new Response(null, { status: 499 });
 }
 
@@ -173,7 +201,7 @@ export function clientAborted(request: Request): Response | null {
 export function reportFailureLater(kind: "route" | "upstream", path: string, error: unknown): void {
   void import("@/server/error-reports")
     .then((reports) => reports.reportServerFailure(kind, path, error))
-    .catch((failure: unknown) => console.error("[error-report] write failed", errorText(failure)));
+    .catch((failure: unknown) => log.error("[error-report] write failed", errorText(failure)));
 }
 
 /**
@@ -211,6 +239,25 @@ export function bytes(
   headers.set("Content-Type", contentType);
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
   return new Response(copy, { status: init?.status ?? 200, headers });
+}
+
+/**
+ * Cursor bundle C1, fix A — THE ONE REBUILD OF AN ANSWER WITH HEADERS SET. An answer's own headers
+ * can be immutable (a redirect, a fetched response), so the answer is built again with the new
+ * headers over the old ones. The body is handed on as it is and never read (a stream stays a
+ * stream); a status that carries no body (204, 205, 304) stays bodiless; a socket upgrade (101)
+ * cannot be built again and is returned untouched.
+ */
+export function rebuilt(response: Response, headers: Record<string, string>): Response {
+  if (response.status === 101) return response;
+  const next = new Headers(response.headers);
+  for (const [name, value] of Object.entries(headers)) next.set(name, value);
+  const bodiless = response.status === 204 || response.status === 205 || response.status === 304;
+  return new Response(bodiless ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: next,
+  });
 }
 
 /**

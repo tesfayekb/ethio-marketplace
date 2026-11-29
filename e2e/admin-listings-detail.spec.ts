@@ -145,7 +145,7 @@ test.describe("ADMIN LISTINGS — one listing", () => {
     expect(review).toEqual({ decision: "allowed", decided_by: user.id });
   });
 
-  test("AL-35 the edit page opened directly by a staff member who may view but not enforce draws the form; its save is refused and nothing is written (INC-1363) uf:A7.6", async ({
+  test("AL-35 the edit page opened directly by a staff member who may view but not enforce does not open: the staff home says so and nothing is written (INC-1363) uf:A7.6", async ({
     page,
   }) => {
     const live = await liveListing();
@@ -158,25 +158,14 @@ test.describe("ADMIN LISTINGS — one listing", () => {
       ],
       roles,
     );
-    const { secret } = await signInStaff(page, viewer);
+    await signInStaff(page, viewer);
 
     await gotoReady(page, `/admin/listings/${live.id}/edit`);
-    await expect(page.getByTestId("post-edit-reason-box")).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("post-edit-reason-misleading").click();
-    await page.locator('[data-testid="post-review-edit"][data-step="5"]').click();
-    await expect(page.getByTestId("post-step-5")).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("post-title").click();
-    await page.keyboard.press("ControlOrMeta+A");
-    await page.keyboard.press("Backspace");
-    await page.keyboard.type(`Refused title ${rand().replace(/[0-9]/g, "x")}`);
-    await page.getByTestId("post-next").click();
-    await stepUpIfPrompted(page, secret);
-
-    await expect(page.getByTestId("post-edit-problem")).toHaveText(
-      en["admin.listings.move.error.denied"],
-      { timeout: 20000 },
-    );
-    await expect(page.getByTestId("post-step-5")).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 20000 });
+    await expect(page.getByTestId("admin-access-notice")).toHaveText(en["admin.accessDenied"], {
+      timeout: 20000,
+    });
+    await expect(page.getByTestId("post-edit-reason-box")).toHaveCount(0);
     const { data: stored, error } = await adminClient()
       .from("listings")
       .select("status, title")
