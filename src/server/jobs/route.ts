@@ -4,6 +4,7 @@ import { splitRefusal } from "@/lib/refusal";
 import { clientError, ok, upstreamUnavailable } from "@/server/answer";
 import type { RouteContext } from "@/server/route";
 import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-catchup";
+import { runStoragePurge } from "@/server/jobs/storage-purge";
 import { jobSignatureVerdict, type JobRefusal } from "@/server/jobs/signature";
 import { log } from "@/server/log";
 
@@ -30,6 +31,7 @@ type Core = (
 ) => Promise<RunResult>;
 export const JOBS: Readonly<Record<JobName, Core>> = {
   "name-check-catchup": (admin, run) => runNameCheckCatchup(admin, run),
+  "storage-purge": (admin, run) => runStoragePurge(admin, run),
 };
 
 export const refused = (): Response => clientError("unauthorized", 401);

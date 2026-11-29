@@ -729,6 +729,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/markets.test.ts"), "utf8")).toContain(
       "CF-MARKETS-5",
     );
+    // storage-delete.test.ts CF-STORAGE-DELETE-1…3 (cursor bundle C2b, Part F, INC-1167) is discovered by the
+    // same glob; it reads src/ and scripts/ through storage-delete.ts: no file outside the storage-purge job (and
+    // the adapter that defines the operation) calls deleteObject or the storage API's remove, and the AFTER DELETE
+    // trigger on listing_photos exists (its allowlist: storage-delete-allowlist.txt).
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/storage-delete.test.ts"), "utf8"),
+    ).toContain("CF-STORAGE-DELETE-3");
     // browser-hosts.test.ts CF-HOSTS-1…4 (cursor bundle C2a, Part F, INC-1378) is discovered by the same glob;
     // it reads the policy src/server/security-headers.ts builds against every https/http literal of the
     // browser-side files of src/ (browser-hosts.ts), the allowlist browser-hosts-allowlist.txt holding the

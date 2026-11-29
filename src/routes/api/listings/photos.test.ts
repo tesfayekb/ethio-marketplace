@@ -130,12 +130,13 @@ describe("/api/listings/photos/$id on defineRoute (D3)", () => {
     });
     expect(state.rpcCalls).toEqual([]);
     expect(state.deletes).toBe(0);
-    // The owner's removal: the door first, then the storage cleanup.
+    // The owner's removal is the door's alone: the route deletes no file (C2b Part F — the row's
+    // deletion queues its files, the storage-purge job deletes them).
     state.listing = { id: "l-1" };
     const removed = await call("DELETE", PHOTO);
     expect(await removed.json()).toEqual({ ok: true });
     expect(state.rpcCalls).toEqual(["remove_listing_photo"]);
-    expect(state.deletes).toBe(1);
+    expect(state.deletes).toBe(0);
   });
 
   it("PHT-4 a move without a position answers badValue, and no rpc", async () => {
