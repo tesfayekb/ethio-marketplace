@@ -743,6 +743,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/schema-template.test.ts"), "utf8"),
     ).toContain("CF-SCHEMA-TEMPLATE-3");
+    // sql-locale.test.ts CF-SQL-LOCALE-1…2 (cursor bundle C2b, Part D, INC-954) is discovered by the same glob; it
+    // reads the migrations' last declarations through migration-reader.ts: no function body outside is_country_code
+    // and language_code holds [A-Z]{2} or a quoted language, country or currency code (its allowlist:
+    // sql-locale-allowlist.txt).
+    expect(readFileSync(join(ROOT, "scripts/conformance/sql-locale.test.ts"), "utf8")).toContain(
+      "CF-SQL-LOCALE-2",
+    );
     // storage-delete.test.ts CF-STORAGE-DELETE-1…3 (cursor bundle C2b, Part F, INC-1167) is discovered by the
     // same glob; it reads src/ and scripts/ through storage-delete.ts: no file outside the storage-purge job (and
     // the adapter that defines the operation) calls deleteObject or the storage API's remove, and the AFTER DELETE

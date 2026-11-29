@@ -1,0 +1,10 @@
+# CF-SQL-LOCALE-1 (cursor bundle C2b, Part D; INC-954's database half) — a literal in a function body that names a language, a country or the
+# country code's shape outside is_country_code and language_code. Grammar: function#<literal> | reason | until; stale or expired lines fail.
+admin_sync_ui_keys#'en' | the name of a field of the sync payload (door_refuse('badValue', 'en') names the field that failed), not a language the body chooses | permanent
+attr_cell_check#'en' | the help_text_en field's language tag in a VALUES list over the schema's help_text_<language> import columns | permanent
+attr_cell_check#'am' | the help_text_am field's language tag in a VALUES list over the schema's help_text_<language> import columns | permanent
+catalog_find_refresh#'en' | the language tag of a term read from the schema's name_en / label_en columns; a third interface language is a new column and a new line here | permanent
+catalog_find_refresh#'am' | the language tag of a term read from the schema's name_am / label_am columns; a third interface language is a new column and a new line here | permanent
+price_unit_labels#'en' | a JSON key over the schema's label_en column (the shape the screens read) | permanent
+price_unit_labels#'am' | a JSON key over the schema's label_am column (the shape the screens read) | permanent
+validate_listing_attributes#[A-Z]{2} | the shape of the last letters of a vehicle plate ('^[0-9]{1,2}-[0-9]{4,6}-[A-Z]{2}$'), not a country code | permanent
