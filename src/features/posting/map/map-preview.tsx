@@ -127,6 +127,7 @@ export function MapPreview({
           className={STILL_MAP_BOX}
           data-testid={approx ? "listing-map-circle" : "listing-map-pin"}
           data-precision={approx ? "approx" : "exact"}
+          role="img"
           aria-label={t(
             audience === "buyer"
               ? approx

@@ -388,6 +388,13 @@ the handle shapes (`+2519…`, `@handle`) are hints, and the door validates them
 
 ## Step 8 — review and publish (C2b)
 
+L4: review rows group their term and definitions directly under the `dl` row, with
+Edit in its own definition (RVL-1). Staff's reason note arrives only on demand;
+failed downloads use the shell's in-place failure and Refresh, not new words.
+The still map is a named image with no focusable children (MPR-1); the large map
+is a named group retaining its zoom controls (MPR-2). Empty choice-list captions
+sit outside the listbox and describe it, never becoming an option (ELB-1).
+
 The preview (`listing-preview.tsx`) is built from the DRAFT, never from a second
 read, and its cover is the SERVER's first photo in the server's own order
 (`card` ▸ `cover` ▸ `thumb`) — so what the seller reviews is what a buyer sees.

@@ -1,6 +1,6 @@
 import { am } from "@/i18n/locales/am";
 import { readFailed } from "@/lib/reader-failure";
-import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -392,6 +392,29 @@ it("UFW-45 the review screen uses the Amharic catalogue uf:S7s8.11", async () =>
       expect(screen.queryByText(en["post.review.summaryLabel"])).not.toBeInTheDocument();
   } finally {
     state.amharic = false;
+  }
+});
+
+it("RVL-1 each drawn review term and definition belongs directly to its dl row, including the Edit definition", async () => {
+  await drawReview();
+  const rows = screen.getAllByTestId("post-review-section");
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row.parentElement?.tagName).toBe("DL");
+    const terms = within(row).getAllByRole("term");
+    const definitions = within(row).getAllByRole("definition");
+    expect(terms).toHaveLength(1);
+    expect(row.firstElementChild).toBe(terms[0]);
+    for (const element of [...terms, ...definitions]) expect(element.parentElement).toBe(row);
+    expect([...row.children].map((child) => child.tagName)).toEqual([
+      "DT",
+      ...definitions.map(() => "DD"),
+    ]);
+    const edit = within(row).queryByRole("button", { name: en["post.review.edit"] });
+    if (edit !== null) {
+      expect(edit.parentElement?.tagName).toBe("DD");
+      expect(edit.parentElement?.parentElement).toBe(row);
+    }
   }
 });
 

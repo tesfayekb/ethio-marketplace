@@ -70,7 +70,8 @@ describe("FilterSelect (bundle 2)", () => {
         .map((row) => row.textContent),
     ).toEqual(["Place 1", "Place 10", "Place 11"]);
     fireEvent.change(search, { target: { value: "zzz" } });
-    expect(screen.getByTestId("sel-list")).toHaveTextContent("None");
+    expect(screen.getByTestId("sel-list")).toHaveAccessibleDescription("None");
+    expect(screen.getByText("None")).toBeVisible();
   });
 });
 

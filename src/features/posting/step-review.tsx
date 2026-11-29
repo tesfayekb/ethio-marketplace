@@ -650,58 +650,63 @@ export function StepReview({
           {sections.map((section) => (
             <div
               key={section.step}
-              className="flex items-start justify-between gap-3 p-3"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 p-3"
               data-testid="post-review-section"
               data-step={section.step}
             >
-              <div className="min-w-0 space-y-1">
-                <dt className="text-xs font-medium text-muted-foreground">{t(section.nameKey)}</dt>
-                {section.seller === true && identity !== null && (
-                  <dd data-testid="post-review-seller">
-                    <SellerLine
-                      alias={identity.alias}
-                      businessName={
-                        identity.sellerType === "business" ? (identity.businessName ?? null) : null
-                      }
-                      previousAlias={line?.previousAlias ?? null}
-                      memberSince={line?.memberSince ?? null}
-                      testId="post-review-seller"
-                    />
-                    <SellerReviewNotice
-                      underReview={line?.underReview === true}
-                      testId="post-review-seller-review"
-                    />
-                  </dd>
-                )}
-                <dd className="break-words text-sm text-foreground" data-testid="post-review-value">
-                  {section.value === "" ? t("post.review.notGiven") : section.value}
+              <dt className="col-start-1 min-w-0 text-xs font-medium text-muted-foreground">
+                {t(section.nameKey)}
+              </dt>
+              {section.seller === true && identity !== null && (
+                <dd className="col-start-1 min-w-0" data-testid="post-review-seller">
+                  <SellerLine
+                    alias={identity.alias}
+                    businessName={
+                      identity.sellerType === "business" ? (identity.businessName ?? null) : null
+                    }
+                    previousAlias={line?.previousAlias ?? null}
+                    memberSince={line?.memberSince ?? null}
+                    testId="post-review-seller"
+                  />
+                  <SellerReviewNotice
+                    underReview={line?.underReview === true}
+                    testId="post-review-seller-review"
+                  />
                 </dd>
-                {section.negotiable === true && (
-                  <dd>
-                    <NegotiableBadge />
-                  </dd>
-                )}
-                {section.sub !== undefined && section.sub !== "" && (
-                  <dd
-                    className="break-words text-xs text-muted-foreground"
-                    data-testid="post-review-basis"
-                  >
-                    {section.sub}
-                  </dd>
-                )}
-              </div>
-              {lockedSteps.includes(section.step) ? null : (
-                <Button
-                  bare
-                  type="button"
-                  data-testid="post-review-edit"
-                  data-step={section.step}
-                  className="min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
-                  disabled={reasonMissing}
-                  onClick={() => onGoTo(section.step)}
+              )}
+              <dd
+                className="col-start-1 min-w-0 break-words text-sm text-foreground"
+                data-testid="post-review-value"
+              >
+                {section.value === "" ? t("post.review.notGiven") : section.value}
+              </dd>
+              {section.negotiable === true && (
+                <dd className="col-start-1 min-w-0">
+                  <NegotiableBadge />
+                </dd>
+              )}
+              {section.sub !== undefined && section.sub !== "" && (
+                <dd
+                  className="col-start-1 min-w-0 break-words text-xs text-muted-foreground"
+                  data-testid="post-review-basis"
                 >
-                  {t("post.review.edit")}
-                </Button>
+                  {section.sub}
+                </dd>
+              )}
+              {lockedSteps.includes(section.step) ? null : (
+                <dd className="col-start-2 row-start-1 row-span-full">
+                  <Button
+                    bare
+                    type="button"
+                    data-testid="post-review-edit"
+                    data-step={section.step}
+                    className="min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
+                    disabled={reasonMissing}
+                    onClick={() => onGoTo(section.step)}
+                  >
+                    {t("post.review.edit")}
+                  </Button>
+                </dd>
               )}
             </div>
           ))}

@@ -157,6 +157,7 @@ export function SelectListBody({
           aria-labelledby={labelId}
           aria-label={labelId === undefined ? (label ?? placeholder) : undefined}
           aria-multiselectable={multiple || undefined}
+          aria-describedby={shown.length === 0 ? `${listId}-empty` : undefined}
           data-testid={`${testId}-list`}
           className={FLOW_LIST_SCROLLER}
           onKeyDown={keys}
@@ -177,9 +178,6 @@ export function SelectListBody({
               </PickerOption>
             </li>
           ) : null}
-          {shown.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-muted-foreground">{noneLabel}</li>
-          ) : null}
           {shown.map((option, index) => (
             <li key={option.value} role="presentation">
               <PickerOption
@@ -195,6 +193,11 @@ export function SelectListBody({
             </li>
           ))}
         </ul>
+        {shown.length === 0 ? (
+          <p id={`${listId}-empty`} className="px-3 py-2 text-sm text-muted-foreground">
+            {noneLabel}
+          </p>
+        ) : null}
       </div>
     </>
   );
