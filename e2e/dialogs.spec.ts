@@ -836,7 +836,8 @@ test.describe("a Filters panel in rows (Lovable bundle 3)", () => {
       await panel.getByTestId("style-filters-size-Large").click();
       await expect(sizeList).toHaveCount(0);
       await expect(size).toBeFocused();
-      await expect(size).toHaveAccessibleName(/Large/);
+      await expect(size).toHaveAccessibleName(/^Size/);
+      await expect(size).toHaveText(/Large/);
 
       // Escape closes the open list first and leaves the focus on its select; then the panel.
       await colour.click();
