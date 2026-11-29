@@ -781,9 +781,13 @@ real_row_split() {
   # "sha256:<first 16 hex of sha256 of the head, normalized exactly as the
   # guard normalizes it>" in place of the raw head, so a head containing '|'
   # (which the line format cannot hold) can still be allowlisted.
-  local list="$2"
+  # Part G (cursor bundle C2a): a third word `whole-tree` judges the allowlist's own lines too
+  # (a stale line, a file stamped after the lane's last migration, no reason, an end other than
+  # "permanent (landed file)") and prints each problem as a refused line.
+  local list="$2" whole=()
+  [ "${3:-}" = "whole-tree" ] && whole=(--whole-tree)
   [ -f "$list" ] || list=/dev/null
-  printf '%s' "$1" | bun "$MIGRATION_READER" --real-row-split "$list"
+  printf '%s' "$1" | bun "$MIGRATION_READER" --real-row-split "$list" ${whole[@]+"${whole[@]}"}
 }
 
 if [ -z "$(real_row_offenders "$FIXTURE_DIR/bad-real-row-proof-example.sql")" ]; then
@@ -847,6 +851,41 @@ fi
 rm -rf "$RR_SHA_DIR"
 echo "Real-row proof guard self-test OK (a head containing '||' is refused without its line, skipped by its sha256 line, and a stale sha256 line does not skip it)."
 
+# Self-test (cursor bundle C2a, Part G): the tree's own run judges the allowlist's lines. A
+# clean line (a landed file, its reason, the end "permanent (landed file)") passes; a stale line,
+# a file stamped after the lane's last migration, a line with no reason and a line with any
+# other end are each refused.
+RJ_DIR="$(mktemp -d)"
+cat > "$RJ_DIR/20261007000001_jjjj1111.sql" <<'SQL'
+DO $proof$
+DECLARE v uuid;
+BEGIN
+  SELECT id INTO v FROM public.profiles LIMIT 1;
+END $proof$;
+SQL
+cp "$RJ_DIR/20261007000001_jjjj1111.sql" "$RJ_DIR/29990101000000_jjjj2222.sql"
+rj_found="$(real_row_offenders "$RJ_DIR/20261007000001_jjjj1111.sql" "$RJ_DIR/29990101000000_jjjj2222.sql")"
+rj_head='BEGIN SELECT id INTO v FROM public.profiles LIMIT 1'
+rj_judge() {
+  printf '%s\n' "$1" > "$RJ_DIR/allow.txt"
+  real_row_split "$rj_found" "$RJ_DIR/allow.txt" whole-tree 2>/dev/null
+}
+rj_clean="$(rj_judge "20261007000001_jjjj1111.sql | $rj_head | a landed proof | permanent (landed file)")"
+rj_stale="$(rj_judge "20261007000001_jjjj1111.sql | $rj_head | a landed proof | permanent (landed file)"$'\n'"20261007000001_jjjj1111.sql | SELECT 1 FROM public.profiles | gone | permanent (landed file)")"
+rj_new="$(rj_judge "29990101000000_jjjj2222.sql | $rj_head | a new file | permanent (landed file)")"
+rj_noreason="$(rj_judge "20261007000001_jjjj1111.sql | $rj_head |")"
+rj_end="$(rj_judge "20261007000001_jjjj1111.sql | $rj_head | a landed proof | 2026-12-31")"
+rm -rf "$RJ_DIR"
+if grep -q 'allowlist line' <<<"$rj_clean" \
+  || ! grep -q '(stale)' <<<"$rj_stale" \
+  || ! grep -q 'a new file takes no line' <<<"$rj_new" \
+  || ! grep -q 'no reason' <<<"$rj_noreason" \
+  || ! grep -q 'its end is not' <<<"$rj_end"; then
+  echo "Real-row proof guard self-test FAILED: the allowlist's own lines were not judged."
+  exit 1
+fi
+echo "Real-row proof guard self-test OK (a stale line, a new file's line, a line with no reason and a line with another end are each refused)."
+
 # Self-test (INC-1040): the reference pick is refused in the fixture; the same
 # pick naming a scratch key passes; a pick with no ORDER BY … LIMIT 1 is not this
 # rule's.
@@ -895,8 +934,8 @@ fi
 echo "Real-row proof guard self-test OK (a reader that does not finish fails the rows, the picks and the split)."
 
 if ! real_row_found="$(real_rows_in "$MIGRATIONS_DIR")" \
-  || ! real_row_skipped="$(real_row_split "$real_row_found" "$REAL_ROW_ALLOWLIST_FILE" 2>&1 >/dev/null)" \
-  || ! real_row_found="$(real_row_split "$real_row_found" "$REAL_ROW_ALLOWLIST_FILE" 2>/dev/null)"; then
+  || ! real_row_skipped="$(real_row_split "$real_row_found" "$REAL_ROW_ALLOWLIST_FILE" whole-tree 2>&1 >/dev/null)" \
+  || ! real_row_found="$(real_row_split "$real_row_found" "$REAL_ROW_ALLOWLIST_FILE" whole-tree 2>/dev/null)"; then
   echo "Real-row proof guard FAILED: the migration reader did not finish (INC-1207)."
   exit 1
 fi

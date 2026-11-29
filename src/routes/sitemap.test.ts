@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listingPath } from "@/features/ad-page/address";
 import { PROVIDER_ERRORS } from "@/test/provider-errors";
 
 /**
- * Cursor bundle C1, fix F (INC-848) — THE SITEMAP'S TWO ROUTES (SMP-1 → SMP-5), on the
+ * Cursor bundle C1, fix F (INC-848) — THE SITEMAP'S ROUTES (SMP-1 → SMP-5), on the
  * categories.test.ts pattern: the anonymous client mocked, the version read and the table reads
- * counted; no real row.
+ * counted; no real row. Cursor bundle C2a adds the ads' file and the index's count (SMP-6 → SMP-9):
+ * the two readers are mocked as the migration declares them (keyset by id, the visible ads only).
  */
 
 const state = {
@@ -15,7 +17,29 @@ const state = {
   rows: [] as { id: string; slug: string }[],
   tableError: null as { message: string } | null,
   logs: [] as string[],
+  // the ads the public ad page can open, as `sitemap_listing_page` returns them (id order)
+  ads: [] as { id: string; public_id: string; title: string; updated_at: string }[],
+  countError: null as { message: string } | null,
+  pageError: null as { message: string } | null,
+  pageCalls: [] as { after: string | undefined; limit: number }[],
+  countCalls: 0,
 };
+
+/** The mocked `sitemap_listing_count` / `sitemap_listing_page`, by the migration's contract. */
+function sitemapReader(name: string, args: Record<string, unknown> | undefined) {
+  if (name === "sitemap_listing_count") {
+    state.countCalls += 1;
+    return state.countError === null
+      ? { data: state.ads.length, error: null, status: 200 }
+      : { data: null, error: state.countError, status: 503 };
+  }
+  const after = typeof args?.p_after === "string" ? args.p_after : undefined;
+  const limit = typeof args?.p_limit === "number" ? args.p_limit : 0;
+  state.pageCalls.push({ after, limit });
+  if (state.pageError !== null) return { data: null, error: state.pageError, status: 503 };
+  const rows = state.ads.filter((ad) => after === undefined || ad.id > after).slice(0, limit);
+  return { data: rows, error: null, status: 200 };
+}
 
 function table() {
   state.tableCalls += 1;
@@ -51,7 +75,9 @@ vi.mock("@/server/supabase/user-client", () => {
       state.logs.push(`${path} ${String(message)}`);
     },
     anonymousClient: () => ({
-      rpc: async () => {
+      rpc: async (name: string, args?: Record<string, unknown>) => {
+        if (name === "sitemap_listing_count" || name === "sitemap_listing_page")
+          return sitemapReader(name, args);
         state.versionCalls += 1;
         return state.version;
       },
@@ -76,6 +102,14 @@ vi.mock("@/server/catalog-find.server", () => ({
 }));
 vi.mock("@/server/error-reports", () => ({ reportServerFailure: () => undefined }));
 
+const publicIdOf = (at: number) => `P${String(at).padStart(7, "0")}`;
+const adOf = (at: number) => ({
+  id: `id-${String(at).padStart(7, "0")}`,
+  public_id: publicIdOf(at),
+  title: `ad ${at}`,
+  updated_at: "2026-11-01T10:00:00Z",
+});
+
 type Get = (args: { request: Request; params: unknown }) => Promise<Response>;
 
 /** The route's GET handler, found by shape (no cast): its `options.server.handlers.GET`. */
@@ -92,12 +126,16 @@ function handlerOf(route: object): Get {
   };
 }
 
-type File = "index" | "pages";
+type File = "index" | "pages" | "ads";
 
 async function loadGet(file: File): Promise<Get> {
   vi.resetModules();
   const { Route } =
-    file === "index" ? await import("./sitemap[.]xml") : await import("./sitemap-pages[.]xml");
+    file === "index"
+      ? await import("./sitemap[.]xml")
+      : file === "pages"
+        ? await import("./sitemap-pages[.]xml")
+        : await import("./sitemap-ads[.]xml");
   return handlerOf(Route);
 }
 
@@ -114,6 +152,11 @@ beforeEach(() => {
   ];
   state.tableError = null;
   state.logs = [];
+  state.ads = [];
+  state.countError = null;
+  state.pageError = null;
+  state.pageCalls = [];
+  state.countCalls = 0;
 });
 
 describe("the sitemap routes (INC-848)", () => {
@@ -133,8 +176,9 @@ describe("the sitemap routes (INC-848)", () => {
     const again = await ask(get, "https://ethio.test/sitemap.xml", { "If-None-Match": etag ?? "" });
     expect(again.status).toBe(304);
     expect(await again.text()).toBe("");
-    // the index reads nothing from the database
+    // the index reads one number (the ads' count), never a table or the category version
     expect(state.versionCalls + state.tableCalls).toBe(0);
+    expect(state.countCalls).toBe(2);
   });
 
   it("SMP-2 the pages file lists the three fixed pages and one address per active category, absolute and escaped", async () => {
@@ -194,10 +238,11 @@ describe("the sitemap routes (INC-848)", () => {
     expect((await ask(get, "https://ethio.test/sitemap-pages.xml")).status).toBe(200);
   });
 
-  it("SMP-5 both answer application/xml in UTF-8, nosniff and a public cache line", async () => {
+  it("SMP-5 all three answer application/xml in UTF-8, nosniff and a public cache line", async () => {
     for (const [file, url] of [
       ["index", "https://ethio.test/sitemap.xml"],
       ["pages", "https://ethio.test/sitemap-pages.xml"],
+      ["ads", "https://ethio.test/sitemap-ads.xml"],
     ] as const) {
       const response = await ask(await loadGet(file), url);
       expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
@@ -205,5 +250,85 @@ describe("the sitemap routes (INC-848)", () => {
       expect(response.headers.get("Cache-Control")).toContain("public");
       expect(response.headers.get("Vary")).toBe("Accept-Encoding");
     }
+  });
+
+  it("SMP-6 the index names one ads file per 50,000 ads from the count, and none when there are none", async () => {
+    const get = await loadGet("index");
+    const none = await (await ask(get, "https://ethio.test/sitemap.xml")).text();
+    expect(none).not.toContain("sitemap-ads");
+    state.ads = Array.from({ length: 100_001 }, (_, at) => adOf(at));
+    const three = await (await ask(get, "https://ethio.test/sitemap.xml")).text();
+    expect(three).toContain("<loc>https://ethio.test/sitemap-pages.xml</loc>");
+    for (const page of [1, 2, 3])
+      expect(three).toContain(`<loc>https://ethio.test/sitemap-ads.xml?page=${page}</loc>`);
+    expect(three).not.toContain("?page=4");
+  });
+
+  it("SMP-7 the ads file lists each visible ad at listingPath's address with its lastmod, on the request's origin; an invisible ad is absent", async () => {
+    // the reader returns only what a signed-out visitor can open: a draft or removed ad is not a row
+    state.ads = [
+      {
+        id: "a1",
+        public_id: "ABCD2345",
+        title: "Tom & Jerry <x>",
+        updated_at: "2026-11-01T10:00:00Z",
+      },
+      { id: "a2", public_id: "EFGH6789", title: "", updated_at: "2026-11-02T10:00:00+00:00" },
+    ];
+    const get = await loadGet("ads");
+    const response = await ask(get, "https://ethio.test/sitemap-ads.xml?page=1");
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        `  <url><loc>https://ethio.test${listingPath("Tom & Jerry <x>", "ABCD2345")}</loc><lastmod>2026-11-01T10:00:00.000Z</lastmod></url>\n` +
+        `  <url><loc>https://ethio.test${listingPath("", "EFGH6789")}</loc><lastmod>2026-11-02T10:00:00.000Z</lastmod></url>\n` +
+        "</urlset>\n",
+    );
+    expect(response.headers.get("ETag")).toMatch(/^"sitemap-ads-[0-9a-f]{16}"$/);
+    // a draft ad the reader does not return is not in the file
+    const body = await (await ask(get, "http://other.test/sitemap-ads.xml")).text();
+    expect(body).toContain("<loc>http://other.test/l/tom-jerry-x-ABCD2345</loc>");
+    expect(body).not.toContain("DRAFT0000");
+  });
+
+  it("SMP-8 a file is 50,000 addresses read in pages of 5000 by keyset; a page past the last is a 404, a bad page a 400", async () => {
+    state.ads = Array.from({ length: 60_000 }, (_, at) => adOf(at));
+    const get = await loadGet("ads");
+    const second = await ask(get, "https://ethio.test/sitemap-ads.xml?page=2");
+    expect(second.status).toBe(200);
+    const body = await second.text();
+    expect(body.match(/<url>/g)?.length).toBe(10_000);
+    expect(body).toContain(listingPath("ad 50000", publicIdOf(50_000)));
+    expect(body).not.toContain(listingPath("ad 49999", publicIdOf(49_999)));
+    // twelve reads of 5000: ten walked past, two read; each after the last id before it
+    expect(state.pageCalls).toHaveLength(12);
+    expect(state.pageCalls.every((call) => call.limit === 5000)).toBe(true);
+    expect(state.pageCalls[0]?.after).toBeUndefined();
+    expect(state.pageCalls[1]?.after).toBe(adOf(4999).id);
+    expect(state.pageCalls[11]?.after).toBe(adOf(54_999).id);
+    const past = await ask(get, "https://ethio.test/sitemap-ads.xml?page=3");
+    expect(past.status).toBe(404);
+    expect(((await past.json()) as { error: string }).error).toBe("noSuchPage");
+    for (const bad of ["page=0", "page=x", "page=-1", "other=1"])
+      expect((await ask(get, `https://ethio.test/sitemap-ads.xml?${bad}`)).status).toBe(400);
+    // no ad at all: the first file is an empty set, never a 404
+    state.ads = [];
+    expect((await ask(get, "https://ethio.test/sitemap-ads.xml")).status).toBe(200);
+  });
+
+  it("SMP-9 a failed count or ads read is the boundary's error, never a shorter file or index", async () => {
+    state.ads = [adOf(0)];
+    state.countError = { message: PROVIDER_ERRORS.TypeError.message };
+    for (const [file, url] of [
+      ["index", "https://ethio.test/sitemap.xml"],
+      ["ads", "https://ethio.test/sitemap-ads.xml"],
+    ] as const)
+      expect((await ask(await loadGet(file), url)).status).toBe(503);
+    state.countError = null;
+    state.pageError = { message: PROVIDER_ERRORS.TypeError.message };
+    const failed = await ask(await loadGet("ads"), "https://ethio.test/sitemap-ads.xml");
+    expect(failed.status).toBe(503);
+    expect(failed.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
   });
 });

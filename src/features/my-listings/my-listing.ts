@@ -296,6 +296,8 @@ const SELLER_DOOR_REFUSALS = {
     streetTooLong: "post.refusal.streetTooLong",
     directionsTooLong: "post.refusal.directionsTooLong",
     contactInNote: "post.refusal.contactInNote",
+    // Cursor bundle C2a — a renewal while staff paused posting (`paused:posting`).
+    paused: "post.refusal.postingPaused",
   },
   generic: "myListings.error.failed",
 } as const satisfies DoorFamily<{

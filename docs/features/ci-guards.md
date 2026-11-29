@@ -1759,3 +1759,12 @@ files of Lovable's lane and sit on `dialogs-allowlist.txt` until INC-1249.
 - **CF-RAC-1…2** (scripts/conformance/route-acts.test.ts, planted on the listing editor route's text without its declaration): every `src/routes/admin.*.edit.tsx` declares `staticData.acts`, or has a line in `route-acts-allowlist.txt` (the legal editor, INC-1370).
 - **RT-23** (src/server/route.test.ts): the three allowance lines for a sentence answer are gone; the allowlist for it holds none of these routes.
 - `scripts/ci/lane-weights.json` has an estimated entry for `security-headers.spec.ts` (local run; CI's first run replaces it).
+
+### Cursor bundle C2a: the jobs, the pauses, the hosts, the real-row allowances
+
+- **CF-JOBS-1…4** (scripts/conformance/scheduled-jobs.test.ts, planted on a cron line with no registry row, a differing interval, the wrong runner and a literal list): every cron line is a `scheduled_jobs` row's, runs its runner, and no body or CHECK names a job by a literal list. Caller: `wired.test.ts`.
+- **CF-PAUSE-1…5** (scripts/conformance/pause-switches.test.ts, planted on a door without its check, a check before the gate, a hook open to the browser and a config without the hook): every switch is checked in every governed door and the sign-up hook; the hook's grants and `local-backend-config.toml` are judged. Caller: `wired.test.ts`.
+- **CF-HOSTS-1…4** (scripts/conformance/browser-hosts.test.ts, planted on a new tile host in a browser file, a policy host nothing names, a host listed for images alone and a comment): every `http(s)` literal of a browser-side file is a host the policy lists or has a line in `browser-hosts-allowlist.txt`; every policy host is named; images and fetches agree. Caller: `wired.test.ts`.
+- **MGR-14** and `check-migrations.sh`'s Part G self-test (scripts/conformance/migration-guards.test.ts): the tree's own run of the real-row allowlist refuses a line with no reason, an end other than `permanent (landed file)`, a file stamped after `20261129081400` and a stale line; the file's 51 lines each end `permanent (landed file)`.
+- **DOORS-24** (scripts/doors/check-doors.test.ts) and the door judge's `permission-join-off-core` kind (twenty-four kinds in the self-test).
+- **CF-ENVHOOK-1…6** (scripts/conformance/env-print-hook.test.ts): the `beforeShellExecution` hook refuses a command that prints an environment (INC-1377).

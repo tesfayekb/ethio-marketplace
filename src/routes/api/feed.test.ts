@@ -16,7 +16,7 @@ const CARD_C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const state = {
   rpcCalls: 0,
   rpcData: null as unknown,
-  rpcError: null as { message: string } | null,
+  rpcError: null as { message: string; code?: string } | null,
   links: {} as Record<string, Record<string, string>>,
   signThrows: false,
   signedWith: null as { ids: readonly string[]; variants: readonly string[] } | null,
@@ -203,22 +203,26 @@ describe("/api/feed — the cover links (DEC-195)", () => {
     expect(await response.json()).toEqual({ error: "badSize" });
   });
 
-  it("FD-6 F1-7d (INC-1224) — feed_page's refusal is read by its code: not found 404, bad 400; another function's is not this route's", async () => {
+  it("FD-6 INC-1224 (Cursor bundle C2a) — feed_page's refusal is the door's `code[:detail]`, read by its code: not found 404, bad 400; a failure that is no refusal is a server error", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
       for (const [message, status, code] of [
-        ["feed_page: unknownCategory", 404, "unknownCategory"],
-        ["feed_page: unknownPlace", 404, "unknownPlace"],
-        ["feed_page: badCursor", 400, "badCursor"],
-        ["feed_page: badSize", 400, "badSize"],
+        ["unknownCategory", 404, "unknownCategory"],
+        ["unknownPlace", 404, "unknownPlace"],
+        ["badCursor", 400, "badCursor"],
+        ["badSize", 400, "badSize"],
+        ["badSize:51", 400, "badSize"],
       ] as const) {
-        state.rpcError = { message };
+        state.rpcError = { message, code: "P0D01" };
         const response = await get();
         expect(response.status, message).toBe(status);
         expect(await response.json()).toEqual({ error: code });
       }
-      state.rpcError = { message: "seller_feed_page: unknownCategory" };
-      expect((await get()).status).toBe(500);
+      // The old `<function>: <code>` text is no refusal now, and neither is a failure with no code-shaped head.
+      for (const message of ["feed_page: unknownCategory", "Failed to fetch", "unknownSeller"]) {
+        state.rpcError = { message };
+        expect((await get()).status, message).toBe(500);
+      }
     } finally {
       state.rpcError = null;
       logged.mockRestore();

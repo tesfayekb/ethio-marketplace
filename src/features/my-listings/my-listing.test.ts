@@ -361,6 +361,8 @@ it("ML-U25 a paused ad offers Resume first, Mark as sold and Delete, and is edit
   );
   expect(actionErrorKey("notPaused")).toBe("myListings.error.changed");
   expect(actionErrorKey("listingNotFound")).toBe("myListings.error.notYours");
+  // Cursor bundle C2a — a renewal while staff paused posting reads the paused words, detail and all.
+  expect(actionErrorKey("paused:posting")).toBe("post.refusal.postingPaused");
 });
 
 it("ML-U26 a live ad whose level has an end says when it ends, through the date it is given", () => {

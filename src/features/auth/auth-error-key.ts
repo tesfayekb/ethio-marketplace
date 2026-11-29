@@ -46,6 +46,11 @@ const MAIL_NOT_AUTHORIZED = "email_address_not_authorized";
  * the family names (INC-1275) never hides it.
  */
 const DISPOSABLE_EMAIL = "disposableEmail";
+/**
+ * Cursor bundle C2a — the same hook's refusal while staff paused sign-ups (`signupsPaused`, 403);
+ * read as its own word, the way the throwaway-domain refusal is.
+ */
+const SIGNUPS_PAUSED = "signupsPaused";
 const RATE_LIMITED = "over_request_rate_limit";
 
 /**
@@ -64,6 +69,7 @@ export const AUTH_REFUSALS: RefusalFamily = {
     [LEAKED_PASSWORD]: "auth.errorLeakedPassword",
     [MAIL_NOT_AUTHORIZED]: "auth.errorMailSend",
     [DISPOSABLE_EMAIL]: "auth.errorDisposableEmail",
+    [SIGNUPS_PAUSED]: "auth.errorSignupsPaused",
     validation_failed: "auth.errorInvalidEmail",
     [RATE_LIMITED]: "auth.errorRateLimited",
     over_email_send_rate_limit: "auth.errorRateLimited",
@@ -90,13 +96,14 @@ export const AUTH_REFUSALS: RefusalFamily = {
 
 /**
  * What the reader is handed: the reads a family's table cannot say come first — the leaked
- * reason, the throwaway mail domain's own refusal, and (INC-822, read before the generic e-mail check: the refused address's message names
+ * reason, the throwaway mail domain's own refusal, the paused sign-ups', and (INC-822, read before the generic e-mail check: the refused address's message names
  * "Email address") the mail the server could not send or the address it refuses — then the code
  * the table names, else the error itself (its message by the sentences, then its code).
  */
 function heardOf(error: AuthErrorLike): unknown {
   if (onlyLeaked(error)) return LEAKED_PASSWORD;
   if ((error.message ?? "").includes(DISPOSABLE_EMAIL)) return DISPOSABLE_EMAIL;
+  if ((error.message ?? "").includes(SIGNUPS_PAUSED)) return SIGNUPS_PAUSED;
   if (
     error.code === MAIL_NOT_AUTHORIZED ||
     (error.status === 500 && MAIL_SEND_FAILED.test(error.message ?? ""))

@@ -1099,13 +1099,13 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
       p_after: null,
       p_size: 20,
     });
-    expect(nobody.error).toContain("seller_feed_page: unknownSeller");
+    expect(nobody.error).toBe("unknownSeller");
     const malformed = await anonymous.rpc("seller_feed_page", {
       p_seller_key: "not a key!",
       p_after: null,
       p_size: 20,
     });
-    expect(malformed.error).toContain("seller_feed_page: unknownSeller");
+    expect(malformed.error).toBe("unknownSeller");
 
     // A deactivated seller is unknown; the pool reset restores account_status
     // to "active" (e2e/helpers/users.ts reapPoolAccount), and this finally
@@ -1121,7 +1121,7 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
         p_after: null,
         p_size: 20,
       });
-      expect(gone.error).toContain("seller_feed_page: unknownSeller");
+      expect(gone.error).toBe("unknownSeller");
     } finally {
       const restored = await adminClient()
         .from("profiles")

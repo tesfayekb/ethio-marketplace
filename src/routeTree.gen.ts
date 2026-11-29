@@ -18,6 +18,7 @@ import { Route as MyListingsRouteImport } from './routes/my-listings'
 import { Route as PostRouteImport } from './routes/post'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitemapAdsDotxmlRouteImport } from './routes/sitemap-ads[.]xml'
 import { Route as SitemapPagesDotxmlRouteImport } from './routes/sitemap-pages[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -147,6 +148,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapAdsDotxmlRoute = SitemapAdsDotxmlRouteImport.update({
+  id: '/sitemap-ads.xml',
+  path: '/sitemap-ads.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapPagesDotxmlRoute = SitemapPagesDotxmlRouteImport.update({
@@ -594,6 +600,7 @@ export interface FileRoutesByFullPath {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-ads.xml': typeof SitemapAdsDotxmlRoute
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -689,6 +696,7 @@ export interface FileRoutesByTo {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-ads.xml': typeof SitemapAdsDotxmlRoute
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -786,6 +794,7 @@ export interface FileRoutesById {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-ads.xml': typeof SitemapAdsDotxmlRoute
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -884,6 +893,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-ads.xml'
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
@@ -979,6 +989,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-ads.xml'
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
@@ -1075,6 +1086,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-ads.xml'
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
@@ -1172,6 +1184,7 @@ export interface RootRouteChildren {
   PostRoute: typeof PostRoute
   PrivacyRoute: typeof PrivacyRoute
   SettingsRoute: typeof SettingsRoute
+  SitemapAdsDotxmlRoute: typeof SitemapAdsDotxmlRoute
   SitemapPagesDotxmlRoute: typeof SitemapPagesDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -1290,6 +1303,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-ads.xml': {
+      id: '/sitemap-ads.xml'
+      path: '/sitemap-ads.xml'
+      fullPath: '/sitemap-ads.xml'
+      preLoaderRoute: typeof SitemapAdsDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap-pages.xml': {
@@ -1991,6 +2011,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostRoute: PostRoute,
   PrivacyRoute: PrivacyRoute,
   SettingsRoute: SettingsRoute,
+  SitemapAdsDotxmlRoute: SitemapAdsDotxmlRoute,
   SitemapPagesDotxmlRoute: SitemapPagesDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,

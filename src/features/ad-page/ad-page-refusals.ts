@@ -50,6 +50,8 @@ export const CONTACT_REFUSALS = {
     sellersCapReached: "adPage.contact.sellersCap",
     // INC-1280 (10a-2) — an ad gone meanwhile.
     listingNotAvailable: "failure.gone",
+    // Cursor bundle C2a — staff paused contact reveals for now (`paused:reveals`).
+    paused: "adPage.contact.paused",
   },
   when: { rateLimited: "adPage.contact.rateLimitedWhen" },
   generic: "adPage.contact.failed",

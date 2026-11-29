@@ -54,32 +54,31 @@ it("SLR-3 encoded cursor round-trips to the door argument", async () => {
 it("SLR-4 unknownSeller keeps its 404", async () => {
   state.rpc.mockResolvedValue({
     data: null,
-    error: { message: "seller_feed_page: unknownSeller" },
+    error: { message: "unknownSeller", code: "P0D01" },
     status: 400,
   });
   const response = await get("?key=unknown");
   expect(response.status).toBe(404);
   expect(await response.json()).toEqual({ error: "unknownSeller" });
 });
-it("SLR-6 F1-7d (INC-1224) — seller_feed_page's refusal is read by its code; another function's is not this route's", async () => {
+it("SLR-6 INC-1224 (Cursor bundle C2a) — seller_feed_page's refusal is the door's `code[:detail]`, read by its code; a failure that is no refusal is a server error", async () => {
   const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
   try {
     for (const [message, status, code] of [
-      ["seller_feed_page: unknownSeller", 404, "unknownSeller"],
-      ["seller_feed_page: badCursor", 400, "badCursor"],
-      ["seller_feed_page: badSize", 400, "badSize"],
+      ["unknownSeller", 404, "unknownSeller"],
+      ["badCursor", 400, "badCursor"],
+      ["badSize", 400, "badSize"],
+      ["badSize:99", 400, "badSize"],
     ] as const) {
-      state.rpc.mockResolvedValue({ data: null, error: { message }, status: 400 });
+      state.rpc.mockResolvedValue({ data: null, error: { message, code: "P0D01" }, status: 400 });
       const response = await get("?key=seller");
       expect(response.status, message).toBe(status);
       expect(await response.json()).toEqual({ error: code });
     }
-    state.rpc.mockResolvedValue({
-      data: null,
-      error: { message: "feed_page: unknownSeller" },
-      status: 500,
-    });
-    expect((await get("?key=seller")).status).toBe(500);
+    for (const message of ["seller_feed_page: unknownSeller", "Failed to fetch"]) {
+      state.rpc.mockResolvedValue({ data: null, error: { message }, status: 500 });
+      expect((await get("?key=seller")).status, message).toBe(500);
+    }
   } finally {
     logged.mockRestore();
   }

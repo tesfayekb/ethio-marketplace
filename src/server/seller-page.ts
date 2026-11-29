@@ -1,6 +1,6 @@
 import { anonymousClient } from "@/server/supabase/user-client";
 import { errorText } from "@/lib/error-text";
-import { functionRefusalCode } from "@/server/function-refusal";
+import { refusalCode } from "@/lib/refusal";
 import { log } from "@/server/log";
 
 const NAME_PATTERN = /^[A-Za-z0-9_]{1,60}$/;
@@ -27,7 +27,7 @@ export async function sellerExists(name: string): Promise<boolean> {
   });
   if (performance.now() - started > 5000) log.error("[slow-rpc] /$name seller_feed_page");
   if (error === null) return true;
-  if (functionRefusalCode(error.message, "seller_feed_page") === "unknownSeller") return false;
+  if (refusalCode(error) === "unknownSeller") return false;
   log.error("[ssr-error] /$name", errorText(error.message));
   throw new Error(`seller_feed_page ${errorText(error.message)}`);
 }

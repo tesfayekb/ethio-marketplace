@@ -121,6 +121,7 @@ export const enBase = {
   "auth.errorGeneric": "Something went wrong. Please try again.",
   "auth.errorMailSend":
     "We couldn't send the confirmation email. Try again in a minute, or use another email address.",
+  "auth.errorSignupsPaused": "Opening new accounts is closed for now. Try again a little later.",
   "settings.navLabel": "Settings",
   "settings.newPassword": "New password",
   "settings.newPasswordConfirm": "Confirm new password",
@@ -217,6 +218,7 @@ export const enBase = {
   "adPage.contact.rateLimited": "You have looked up many contacts today — try again tomorrow.",
   "adPage.contact.rateLimitedWhen": "You have looked up many contacts today. Try again {when}.",
   "adPage.contact.failed": "The contact could not be loaded — try again.",
+  "adPage.contact.paused": "Showing contacts is closed for now — try again a little later.",
   "adPage.contact.whatsappText": "I'm interested in your ethio.com ad: {url}",
   "adPage.contact.link": "Contact seller",
   "adPage.save.add": "Save",
@@ -614,6 +616,7 @@ export const enBase = {
   "post.refusal.otherNeedsText": "Say what it is.",
   "post.refusal.contactInText": "Leave phone numbers out. Buyers contact you through the app.",
   "post.refusal.contactInNote": "Leave phone numbers out of the location details.",
+  "post.refusal.postingPaused": "Posting new ads is closed for now. Try again a little later.",
   "post.refusal.unknownOption": "That choice is not offered here.",
   "post.refusal.unknownAttribute": "That detail is not part of this category.",
   "post.refusal.notPositive": "Enter an amount above zero.",

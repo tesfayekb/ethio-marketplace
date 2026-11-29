@@ -5,8 +5,8 @@ import { uuid } from "@/lib/schemas/primitives";
 import { cursor, encodeCursor } from "@/lib/schemas/cursor";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { refusalCode } from "@/lib/refusal";
 import { clientError, ok, readFailure, serverError } from "@/server/answer";
-import { functionRefusalCode } from "@/server/function-refusal";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { errorText } from "@/lib/error-text";
 import { PHOTO_LINK_SECONDS, readAndSignPhotoLinks } from "@/server/media/links";
@@ -78,7 +78,7 @@ async function handler(
   if (took > 5000) log.warn("[slow-rpc]", "feed_page", took);
 
   if (error) {
-    const refused = functionRefusalCode(error.message ?? "", "feed_page");
+    const refused = refusalCode(error);
     const notFound = refused === null ? undefined : ownValue(NOT_FOUND, refused);
     if (notFound !== undefined) return clientError(notFound, 404);
     const bad = refused === null ? undefined : ownValue(BAD, refused);
