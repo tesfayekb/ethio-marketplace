@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46259876655
-- Commit: `8b7c353ff65480837b095f0e903fe4b6c2115ef9`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46261606468
+- Commit: `e78653ec1570f0d1fa4ff66ace194abb6c663db4`
 - Attempt: 1
-- Written (UTC): 2026-11-29T12:17:00.769Z
+- Written (UTC): 2026-11-29T12:37:13.324Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -65,7 +65,7 @@ publish-evidence: published docs/tracking/branches/cursor/bundle-c2a/e2e-last-fa
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d24ea9dd64de… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d24ea9dd64de… (1 read: 46259876655 not green)
   EVIDENCE_REF: cursor/bundle-c2a
 ##[endgroup]
 lanes=failure
@@ -74,7 +74,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/30206f42-526d-4512-9d50-baf3a397320c' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/326411f8-40d2-4ba9-8cce-a9bf992e441e' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
