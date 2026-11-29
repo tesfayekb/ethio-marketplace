@@ -750,6 +750,14 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/sql-locale.test.ts"), "utf8")).toContain(
       "CF-SQL-LOCALE-2",
     );
+    // fk-index.test.ts CF-FK-INDEX-1…5 (cursor bundle C2b, Part E; INC-1388, INC-1400) is discovered by the same glob;
+    // it reads the migrations' last state through schema-state.ts and migration-reader.ts: every public foreign key
+    // has an index, no role has two permissive policies for an action, no policy or body outside listing_is_public
+    // writes the visible-ad rule (its allowlist: fk-index-allowlist.txt), every caller passes
+    // (SELECT public.sold_cutoff()) as the third argument, and the rule's body calls no function.
+    expect(readFileSync(join(ROOT, "scripts/conformance/fk-index.test.ts"), "utf8")).toContain(
+      "CF-FK-INDEX-5",
+    );
     // storage-delete.test.ts CF-STORAGE-DELETE-1…3 (cursor bundle C2b, Part F, INC-1167) is discovered by the
     // same glob; it reads src/ and scripts/ through storage-delete.ts: no file outside the storage-purge job (and
     // the adapter that defines the operation) calls deleteObject or the storage API's remove, and the AFTER DELETE

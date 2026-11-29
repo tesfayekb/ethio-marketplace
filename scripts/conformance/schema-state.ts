@@ -28,6 +28,8 @@ export type Policy = {
   command: string;
   roles: string[];
   permissive: boolean;
+  using: string | null;
+  check: string | null;
   text: string;
   file: string;
 };
@@ -109,6 +111,22 @@ function groupAt(text: string, open: number): string {
     }
   }
   return text.slice(open + 1);
+}
+
+/** A policy's expressions, each by its keyword: `USING (…)` and `WITH CHECK (…)`. */
+export function policyClauses(rest: string): { using: string | null; check: string | null } {
+  const clause = (keyword: RegExp): string | null => {
+    const at = keyword.exec(rest);
+    return at === null ? null : groupAt(rest, at.index + at[0].length - 1).trim();
+  };
+  return { using: clause(/\bUSING\s*\(/i), check: clause(/\bWITH\s+CHECK\s*\(/i) };
+}
+
+/** A policy's text as the censuses read it: its two expressions, rebuilt from the last statements. */
+function policyText(using: string | null, check: string | null): string {
+  return [using === null ? "" : `USING (${using})`, check === null ? "" : `WITH CHECK (${check})`]
+    .filter((part) => part !== "")
+    .join(" ");
 }
 
 const TABLE_LEVEL =
@@ -341,6 +359,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
       if (policy !== null) {
         const rest = policy[3] ?? "";
         const restrictive = /^AS\s+RESTRICTIVE\b/i.test(rest);
+        const clauses = policyClauses(rest);
         const command =
           /\bFOR\s+(ALL|SELECT|INSERT|UPDATE|DELETE)\b/i.exec(rest)?.[1]?.toUpperCase() ?? "ALL";
         const roles = NAMES(
@@ -352,7 +371,8 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
           command,
           roles,
           permissive: !restrictive,
-          text: rest,
+          ...clauses,
+          text: policyText(clauses.using, clauses.check),
           file,
         });
         continue;
@@ -379,7 +399,10 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
           const rest = alterPolicy[3] ?? "";
           const to = /^TO\s+(.*?)(?=\s+(?:USING|WITH\s+CHECK)\b|$)/is.exec(rest)?.[1];
           if (to !== undefined) found.roles = NAMES(to);
-          found.text = `${found.text} ${rest}`;
+          const changed = policyClauses(rest);
+          if (changed.using !== null) found.using = changed.using;
+          if (changed.check !== null) found.check = changed.check;
+          found.text = policyText(found.using, found.check);
         }
         continue;
       }
