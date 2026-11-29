@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { fetchWithDeadline } from "@/lib/call-deadline";
+import { readFailed } from "@/lib/reader-failure";
+import { readStaticJson } from "@/lib/route-client";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
@@ -382,6 +383,17 @@ export function usePseudoGenerate() {
   });
 }
 
+/** The usage map's shape: `{ keys?: { [key]: string[] } }` (scripts/i18n-usage-map.ts). */
+export function isUsageMap(value: unknown): value is { keys?: Record<string, string[]> } {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  if (!("keys" in value) || value.keys === undefined) return true;
+  const keys: unknown = value.keys;
+  if (typeof keys !== "object" || keys === null || Array.isArray(keys)) return false;
+  return Object.values(keys).every(
+    (places) => Array.isArray(places) && places.every((place) => typeof place === "string"),
+  );
+}
+
 /**
  * U4i ② — the build-time "used on" map, served as a static asset
  * (`/i18n-usage.json`, written by scripts/i18n-usage-map.ts). No RPC, no auth:
@@ -395,12 +407,18 @@ export function useUsageMap() {
   return useQuery({
     queryKey: ["i18n-usage-map"],
     queryFn: async (): Promise<Record<string, string[]>> => {
-      const response = await fetchWithDeadline(fetch, "/i18n-usage.json", {
-        headers: { Accept: "application/json" },
-      });
-      if (!response.ok) throw new Error(`usage map ${response.status}`);
-      const payload = (await response.json()) as { keys?: Record<string, string[]> };
-      return payload.keys ?? {};
+      // INC-1142 — the static file through the route mechanism: its deadline, its shape, a guard.
+      const answer = await readStaticJson("/i18n-usage.json", isUsageMap);
+      if (answer.kind === "unreachable")
+        throw readFailed(
+          new TypeError(
+            answer.reason === "timeout"
+              ? "usage map: past the read class's deadline"
+              : `usage map: ${answer.reason}`,
+          ),
+        );
+      if (answer.payload === null) throw readFailed("usage map", answer.status);
+      return answer.payload.keys ?? {};
     },
     staleTime: 60 * 60_000,
     retry: 1,
