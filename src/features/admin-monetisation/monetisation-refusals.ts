@@ -90,6 +90,8 @@ export const MONETISATION_DOOR_REFUSALS = {
     unknownLevel: "admin.monetisation.error.unknownLevel",
     notMainCategory: "admin.monetisation.error.notMainCategory",
     unknownCountry: "admin.packages.error.unknownCountry",
+    // C2b — the row check on a per-market row: a country that is not a market (`badValue:country`).
+    badValue: "admin.packages.error.unknownCountry",
     emptyOverride: "admin.monetisation.error.emptyOverride",
     overrideNotFound: "admin.monetisation.error.overrideNotFound",
     // admin_save_package_price / admin_edit_package_price / admin_end_package_price

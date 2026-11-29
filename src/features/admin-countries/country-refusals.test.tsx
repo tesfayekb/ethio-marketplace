@@ -33,7 +33,19 @@ const IDS = [
 describe("the markets console's refusals (F1-4b, DEC-333)", () => {
   it("KRF-1 every id the console spoke keeps its own line; the words hold those and the two shared codes", () => {
     expect(Object.keys(COUNTRY_REFUSALS.words).sort()).toEqual(
-      [...IDS, "permissionDenied", "forbidden", "rateLimited", "required", "badType"].sort(),
+      [
+        ...IDS,
+        "permissionDenied",
+        "forbidden",
+        "rateLimited",
+        "required",
+        "badType",
+        "badValue",
+      ].sort(),
+    );
+    // C2b — the market row check's `badValue:country` reads the unknown-market line.
+    expect(readRefusal(refused("badValue:country"), COUNTRY_REFUSALS).key).toBe(
+      "admin.countries.error.unknownCountry",
     );
     for (const id of IDS) {
       const read = readRefusal(refused(id), COUNTRY_REFUSALS);
