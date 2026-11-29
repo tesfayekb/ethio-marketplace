@@ -1,0 +1,224 @@
+--- a/src/integrations/supabase/types.ts
++++ b/src/integrations/supabase/types.ts
+@@ -1262,7 +1262,15 @@
+           holder?: string
+           job?: string
+         }
+-        Relationships: []
++        Relationships: [
++          {
++            foreignKeyName: "job_leases_job_fkey"
++            columns: ["job"]
++            isOneToOne: true
++            referencedRelation: "scheduled_jobs"
++            referencedColumns: ["job"]
++          },
++        ]
+       }
+       job_pauses: {
+         Row: {
+@@ -1280,13 +1288,22 @@
+           reason?: string
+           since?: string
+         }
+-        Relationships: []
++        Relationships: [
++          {
++            foreignKeyName: "job_pauses_job_fkey"
++            columns: ["job"]
++            isOneToOne: true
++            referencedRelation: "scheduled_jobs"
++            referencedColumns: ["job"]
++          },
++        ]
+       }
+       job_runs: {
+         Row: {
+           asked: number
+           claimed_at: string | null
+           clean: number
++          done: number | null
+           finished_at: string | null
+           id: string
+           imitates: number
+@@ -1295,6 +1312,7 @@
+           outcome: string
+           reason: string | null
+           started_at: string
++          summary: Json | null
+           ts: number | null
+           unavailable: number
+         }
+@@ -1302,6 +1320,7 @@
+           asked?: number
+           claimed_at?: string | null
+           clean?: number
++          done?: number | null
+           finished_at?: string | null
+           id?: string
+           imitates?: number
+@@ -1310,6 +1329,7 @@
+           outcome: string
+           reason?: string | null
+           started_at?: string
++          summary?: Json | null
+           ts?: number | null
+           unavailable?: number
+         }
+@@ -1317,6 +1337,7 @@
+           asked?: number
+           claimed_at?: string | null
+           clean?: number
++          done?: number | null
+           finished_at?: string | null
+           id?: string
+           imitates?: number
+@@ -1325,10 +1346,19 @@
+           outcome?: string
+           reason?: string | null
+           started_at?: string
++          summary?: Json | null
+           ts?: number | null
+           unavailable?: number
+         }
+-        Relationships: []
++        Relationships: [
++          {
++            foreignKeyName: "job_runs_job_fkey"
++            columns: ["job"]
++            isOneToOne: false
++            referencedRelation: "scheduled_jobs"
++            referencedColumns: ["job"]
++          },
++        ]
+       }
+       job_runs_prune_runs: {
+         Row: {
+@@ -3177,6 +3207,41 @@
+           },
+         ]
+       }
++      pause_switches: {
++        Row: {
++          changed_by: string | null
++          created_at: string
++          paused: boolean
++          since: string | null
++          switch: string
++          updated_at: string
++        }
++        Insert: {
++          changed_by?: string | null
++          created_at?: string
++          paused?: boolean
++          since?: string | null
++          switch: string
++          updated_at?: string
++        }
++        Update: {
++          changed_by?: string | null
++          created_at?: string
++          paused?: boolean
++          since?: string | null
++          switch?: string
++          updated_at?: string
++        }
++        Relationships: [
++          {
++            foreignKeyName: "pause_switches_changed_by_fkey"
++            columns: ["changed_by"]
++            isOneToOne: false
++            referencedRelation: "profiles"
++            referencedColumns: ["user_id"]
++          },
++        ]
++      }
+       permissions: {
+         Row: {
+           action: string
+@@ -3719,6 +3784,33 @@
+           },
+         ]
+       }
++      scheduled_jobs: {
++        Row: {
++          core: string | null
++          created_at: string
++          every_seconds: number
++          job: string
++          kind: string
++          updated_at: string
++        }
++        Insert: {
++          core?: string | null
++          created_at?: string
++          every_seconds: number
++          job: string
++          kind: string
++          updated_at?: string
++        }
++        Update: {
++          core?: string | null
++          created_at?: string
++          every_seconds?: number
++          job?: string
++          kind?: string
++          updated_at?: string
++        }
++        Relationships: []
++      }
+       screening_verdicts: {
+         Row: {
+           confidence: number | null
+@@ -4551,6 +4643,7 @@
+       }
+       admin_job_health: { Args: { p_job: string }; Returns: Json }
+       admin_job_resume: { Args: { p_job: string }; Returns: Json }
++      admin_jobs_health: { Args: never; Returns: Json }
+       admin_language_delete_preview: { Args: { p_code: string }; Returns: Json }
+       admin_legal_documents: { Args: never; Returns: Json }
+       admin_legal_settings: { Args: never; Returns: Json }
+@@ -5369,6 +5462,10 @@
+         Args: { p_active: boolean; p_id: string }
+         Returns: Json
+       }
++      admin_set_pause: {
++        Args: { p_paused: boolean; p_switch: string }
++        Returns: Json
++      }
+       admin_set_primary_pointer: {
+         Args: { p_pointer_id: string }
+         Returns: Json
+@@ -6150,6 +6247,7 @@
+         Args: { p_job: string; p_reason: string }
+         Returns: undefined
+       }
++      job_run: { Args: { p_job: string }; Returns: Json }
+       job_run_claim: { Args: { p_job: string; p_ts: number }; Returns: string }
+       job_run_finish: {
+         Args: {
+@@ -6379,6 +6477,7 @@
+       name_unaccent: { Args: { p: string }; Returns: string }
+       new_public_id: { Args: never; Returns: string }
+       next_language_sort: { Args: never; Returns: number }
++      pause_state: { Args: never; Returns: Json }
+       peek_rate_limit: {
+         Args: {
+           p_action: string
+@@ -6608,6 +6707,16 @@
+       }
+       show_limit: { Args: never; Returns: number }
+       show_trgm: { Args: { "": string }; Returns: string[] }
++      sitemap_listing_count: { Args: never; Returns: number }
++      sitemap_listing_page: {
++        Args: { p_after: string; p_limit: number }
++        Returns: {
++          id: string
++          public_id: string
++          title: string
++          updated_at: string
++        }[]
++      }
+       sold_cutoff: { Args: never; Returns: string }
+       sold_visible_days: { Args: never; Returns: number }
+       staff_session_holds: {

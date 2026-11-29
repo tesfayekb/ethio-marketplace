@@ -1,0 +1,42 @@
+RULING — cursor-bundle-c2a, stop 1: the five files are on ethio-staging and read back; continue with STEP 5, with the types patch. Base: cursor/bundle-c2a 4f4a3438f
+
+**MODEL — Claude Sonnet 5.5, in the SAME Cursor chat.**
+
+Save this ruling as `docs/governance/briefs/cursor-bundle-c2a-ruling-1.md` (new), and the patch beside it as `docs/governance/briefs/cursor-bundle-c2a-types.patch` (new), both by scripted copy (their sha256 lines are in `expected.txt`).
+
+THE STAGING APPLY AND READ-BACK (the operator's paste in file order; my read-back by the Supabase connector)
+
+- The five files, applied in order on ethio-staging by the operator's paste from the raw links pinned to `24a9a76a9`: each sha256 at that commit equals your report's (`82a65164…`, `01e34b19…`, `4464b62e…`, `625b9ce2…`, `ff4cbc41…`). Marks present: `20261129100000`, `20261129100100`, `20261129100200`, `20261129100300`, `20261129100400`.
+- Every function the files declare reads back with `md5(replace(prosrc, chr(13), ''))` equal to the file's body: `job_run` `74c41146…`, `job_call` `32441539…`, `job_health_core` `75a5bb8e…`, `job_lease_take` `92677238…`, `job_pause_set` `b61287f1…`, `job_run_claim` `6831ba5b…`, `admin_job_resume` `9b390d3a…`, `admin_jobs_health` `4f848af3…`, `pause_state` `49321c65…`, `admin_set_pause` `7f223184…`, `hook_before_user_created` `367e8e5d…`, `publish_listing` `7f52c587…`, `renew_listing` `aacc7828…`, `reveal_listing_contact` `b74fa7a9…`, `feed_page` `bc4b807a…`, `seller_feed_page` `bfe9bff9…`, `admin_get_translator_scope` `744c8e9d…`, `sitemap_listing_page` `7aa5459f…`, `sitemap_listing_count` `9340ea63…`. Your pre-checks' previous bodies were found in the repository by their md5 and each new body differs from its old one only by the change your report names (my diff of each).
+- Grants: anon executes `feed_page`, `seller_feed_page`, `pause_state` and the two sitemap readers only; authenticated executes the doors; `supabase_auth_admin` alone executes the hook; the job functions are the service role's. `scheduled_jobs` and `pause_switches`: row security on, four deny policies each, no browser role reads them.
+- Cron: the nine `sql` jobs read `SELECT public.job_run('<job>')` with their schedules unchanged; `name-check-catchup` is unchanged. The registry holds the ten rows; the three switches are not paused; no `pause.set` audit row; no scratch row, job or function left.
+- Live: `catalog-find-sweep` has already run through `job_run` three times on ethio-staging, each `ok`.
+- On ethio-prod I read the facts your pre-checks require: the thirteen previous bodies' md5, the ten cron lines, the newest mark `20261127010100`, and no run, lease or pause row naming another job. They hold there as on staging.
+
+YOUR FOUR QUESTIONS
+
+1. The sign-up hook: confirmed. Auth holds one function per hook slot, so the existing `hook_before_user_created` redeclared whole is the mechanism; no second function. The operator looked at Authentication → Hooks on both projects: "Before User Created" is on and names `hook_before_user_created` on ethio-staging and on ethio-prod. So STEP 8's operator line is not needed; your report says the hook was already on and names the walk line that proves the pause.
+2. Translator eligibility: confirmed. `has_permission_scoped_core(target, 'translations', <action>, NULL, 'filter')` is the role core's walk for any person; `has_permission_core` answers for the caller (INC-409).
+3. The sitemap readers: confirmed as SECURITY DEFINER. Their predicate is `public_listing`'s, which I read on ethio-staging (`l.status = 'active' OR (l.status = 'sold' AND l.sold_at > (SELECT public.sold_cutoff()))`). That predicate is now written in the policy and three function bodies; one shared predicate is INC-1388 below, on the before-launch list, not in this lane.
+4. The statuses: confirmed as built. `door_refusal_status` and `REFUSAL_STATUS` stay as they are; the routes keep their own 404 for `unknownPlace` and `unknownSeller`; `paused` answers 400 with its own words.
+
+ALSO DECIDED
+
+5. `door_context('public')` in the two feed functions now refuses a signed-in deactivated caller (`accountDeactivated`). Both servers call them as the anonymous caller (`src/routes/api/feed.ts` reads `ctx.supabase`, the anonymous client), so no screen changes. Accepted; name it under §10.
+6. The permission readers that join `user_roles` to `role_permissions` outside the cores (your STEP 1 list, `user_has_translation_permission` included) are not changed in this lane. Part D's new judge rule lists each in its allowlist, `until` INC-1387 (below). On ethio-prod no role has a parent today (`roles.parent_role_id` is null on every row), so none of them answers wrongly yet.
+7. The deploy order of file 4: noted. After the merge, the operator applies the five files on ethio-prod and Publishes in the same sitting; the published site answers a malformed feed request with 500 for those minutes, and normal reads are unaffected. Nothing changes in the lane.
+8. The temporary `grant-without-caller` lines are accepted as you wrote them: the sitemap readers' lines leave with STEP 5's route; `admin_jobs_health()` and `admin_set_pause(text,boolean)` keep theirs until Lovable L5's page calls them (until 2026-12-31).
+
+STEP 5 BEGINS HERE
+
+1. Apply the types patch: `git apply docs/governance/briefs/cursor-bundle-c2a-types.patch` (never retyped). It replaces the entries of `job_leases`, `job_pauses` and `job_runs` (the foreign keys to the registry; `done` and `summary`) and adds `pause_switches`, `scheduled_jobs`, `admin_jobs_health`, `admin_set_pause`, `job_run`, `pause_state`, `sitemap_listing_count` and `sitemap_listing_page`, rendered from ethio-staging's catalogue by the generator's rule. The renderer reproduced five existing entries byte for byte before it changed anything (`ai_calls`, `feed_reindex_queue`, `admin_get_translator_scope`, `job_call`, `sold_cutoff`). On your head `4f4a3438f` the patched file's sha256 is `9e951e973d5cc4b85c58d3f6324c1261607a628dfcde9b1c465defe50ab25459`; check it.
+   - Your stop commit does not typecheck, with or without the patch: `bun run typecheck` on `4f4a3438f` reports three errors, the missing words for `paused` in `src/features/ad-page/ad-page-refusals.ts`, `src/features/my-listings/my-listing.ts` and `src/features/posting/refusal-text.ts` (the regenerated door codes require a word for every code). Your report named DW-2 only. STEP 5's words close them; name it under §10. Your final push carries `bun run checks`' last line (AGENTS.md, DEC-374), with no FAIL.
+2. Then STEP 5 as the brief writes it, and the rest of the turn.
+
+NUMBERS ASSIGNED (G66), for your report's §14 word for word:
+
+- "INC-1387 (the supervisor's record) — seven function bodies decide a permission by joining user_roles to role_permissions directly instead of through the role cores (Cursor bundle C2a, STEP 1's list: get_my_permissions, admin_list_roles_detailed, admin_get_role, user_has_translation_permission, admin_commit_attribute_import, admin_undo_attribute_import, admin_delete_role), so a permission a role inherits from a parent role is missed — INC-1298's class. No role has a parent today, so none answers wrongly yet. Class: a permission question answered outside the role cores (mechanism: has_permission_core and has_permission_scoped_core; guard: the door judge's rule from C2a Part D). Owner: the before-launch list (G71)."
+- "INC-1388 (the supervisor's record) — the rule for an ad a signed-out visitor may open is written four times: the policy listings_public_read, public_listing, sitemap_listing_page and sitemap_listing_count (Cursor bundle C2a, file 5). Class: one visibility rule (mechanism: NONE YET — one SQL predicate the four call). Owner: the before-launch list (G71)."
+- "INC-1389 (the supervisor's record) — the C2a migration stop was pushed without `bun run checks`, and its commit does not typecheck: three refusal-word maps lack a word for the new `paused` code, which the regenerated door codes require. Its report named only DW-2 as red. Class: a push that skips the gate (AGENTS.md, DEC-374). Owner: lane C3, a check in Cursor's shell hook that refuses `git push` without a passing `bun run checks` for the tree."
+
+CHECKED (cursor, base 4f4a3438f, head 4f4a3438f+edits): `451 test files run, Tests  1 failed | 2773 passed (2774), red at base too: DW-2,INC-1280;covers: cursor/bundle-c2a 4f4a3438f with the types patch`
