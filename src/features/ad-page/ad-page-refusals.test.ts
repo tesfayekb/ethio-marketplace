@@ -72,6 +72,12 @@ describe("ARF-4 report", () => {
   );
 });
 
+it("ADRF-2 a reveal refused while staff paused reveals reads the paused words, detail and all (Cursor bundle C2a)", () => {
+  for (const message of ["paused", "paused:reveals"]) {
+    expect(readRefusal({ message }, CONTACT_REFUSALS).key).toBe("adPage.contact.paused");
+  }
+});
+
 describe("ARF-5 contact reveal", () => {
   it.each([
     [{ message: "listingNotAvailable" }, "listingNotAvailable"],

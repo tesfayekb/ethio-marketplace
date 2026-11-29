@@ -71,7 +71,7 @@ const row = (over: Partial<DoorRow> & Pick<DoorRow, "key" | "body">): DoorRow =>
   ...over,
 });
 
-const OWNER_LINE =
+export const OWNER_LINE =
   "e2e_planted_owner(uuid) | owner | authenticated | - | - | draft | - | - | draft | - | -";
 const STAFF_LINE =
   "e2e_planted_staff(uuid) | staff | authenticated | listings:review | row | staff_moderation | - | global | staff | - | -";
@@ -445,6 +445,33 @@ export function plantedCases(): Array<{
         }),
       ],
       manifest: PLANTED_READER_LINE,
+    },
+    {
+      // A permission asked of the role core: nothing fires.
+      kind: "clean",
+      rows: [
+        row({
+          key: "e2e_planted_owner(uuid)",
+          body: SHELL_BODY("'owner', NULL, NULL, 'draft'").replace(
+            "RETURN",
+            "PERFORM public.has_permission_core(auth.uid(), 'translations', 'view'); RETURN",
+          ),
+        }),
+      ],
+      manifest: OWNER_LINE,
+    },
+    {
+      kind: "permission-join-off-core",
+      rows: [
+        row({
+          key: "e2e_planted_owner(uuid)",
+          body: SHELL_BODY("'owner', NULL, NULL, 'draft'").replace(
+            "RETURN",
+            "PERFORM 1 FROM public.user_roles ur JOIN public.role_permissions rp ON rp.role_id = ur.role_id; RETURN",
+          ),
+        }),
+      ],
+      manifest: OWNER_LINE,
     },
     {
       // The list rule read through its helper: nothing fires, and the helper's refusal is the line's badValue.

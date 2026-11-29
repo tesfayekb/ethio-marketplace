@@ -4,6 +4,8 @@ import {
   headSha,
   realPickHeads,
   realRowHeads,
+  ALLOWANCE_CEILING,
+  ALLOWANCE_END,
   splitByAllowlist,
   statementHead,
   tableCreatesOutsideProofs,
@@ -101,6 +103,38 @@ describe("the migration guard's proof rules (INC-1207)", () => {
         "1_a.sql | sha256:9dacdee4ae630a9d | delimiter-safe key",
         "1_a.sql | UPDATE public.attributes SET x = 1 WHERE id = v | the proof's own row",
       ],
+      problems: [],
     });
+  });
+
+  it("MGR-14 the tree's own run judges the allowlist's lines: a stale line, a file stamped after the ceiling, a line with no reason and one with another end are each a problem; a clean line is none (cursor bundle C2a, Part G)", () => {
+    const head = "SELECT id INTO v FROM public.profiles LIMIT 1";
+    const offenders = [
+      `supabase/migrations/20261007000001_a.sql: ${head}`,
+      `supabase/migrations/20261201000000_b.sql: ${head}`,
+    ];
+    const judge = { ceiling: ALLOWANCE_CEILING };
+    const clean = `20261007000001_a.sql | ${head} | a landed proof | ${ALLOWANCE_END}`;
+    expect(splitByAllowlist(offenders, clean, judge).problems).toEqual([]);
+    const problems = (list: string) => splitByAllowlist(offenders, list, judge).problems;
+    // a stale line: it matches no offender
+    expect(
+      problems(
+        `${clean}\n20261007000001_a.sql | SELECT 1 FROM public.profiles | gone | ${ALLOWANCE_END}`,
+      ),
+    ).toEqual([
+      `allowlist line 2: matches no statement of the tree (stale): 20261007000001_a.sql | SELECT 1 FROM public.profiles | gone | ${ALLOWANCE_END}`,
+    ]);
+    // a new file: stamped after the lane's last migration, though it matches an offender
+    expect(problems(`20261201000000_b.sql | ${head} | a new file | ${ALLOWANCE_END}`)).toEqual([
+      `allowlist line 1: 20261201000000_b.sql is stamped after ${ALLOWANCE_CEILING}; a new file takes no line`,
+    ]);
+    // no reason; another end
+    expect(problems(`20261007000001_a.sql | ${head} |`)[0]).toContain("no reason");
+    expect(problems(`20261007000001_a.sql | ${head} | a landed proof | 2026-12-31`)).toEqual([
+      `allowlist line 1: its end is not "${ALLOWANCE_END}": 20261007000001_a.sql | ${head} | a landed proof | 2026-12-31`,
+    ]);
+    // without the judge nothing is a problem, as before
+    expect(splitByAllowlist(offenders, `20261007000001_a.sql | ${head} |`).problems).toEqual([]);
   });
 });

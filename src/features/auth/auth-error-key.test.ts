@@ -61,6 +61,15 @@ describe("toErrorKey — a throwaway mail domain (bundle 16 turn S2, D185)", () 
   });
 });
 
+describe("toErrorKey — sign-ups paused by staff (Cursor bundle C2a)", () => {
+  it("the hook's refusal answers its own key, whatever code the provider puts beside it", () => {
+    const hook = { message: "signupsPaused", status: 403 };
+    expect(toErrorKey(hook)).toBe("auth.errorSignupsPaused");
+    expect(toErrorKey({ ...hook, code: "validation_failed" })).toBe("auth.errorSignupsPaused");
+    expect(toErrorKey({ message: "slow down", status: 403 })).toBe("auth.errorGeneric");
+  });
+});
+
 describe("toErrorKey — a confirmation e-mail that cannot be sent (bundle 22 turn 32, INC-822)", () => {
   // Quoted verbatim from supabase/auth internal/api/mail.go.
   for (const message of [

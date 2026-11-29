@@ -161,6 +161,7 @@ export type DoorCodeMap = {
     | "unknownKey";
   readonly admin_job_health: never;
   readonly admin_job_resume: "badValue";
+  readonly admin_jobs_health: never;
   readonly admin_language_delete_preview: "badLanguage";
   readonly admin_legal_documents: never;
   readonly admin_legal_settings: never;
@@ -401,6 +402,7 @@ export type DoorCodeMap = {
     | "parentInactive"
     | "parentMissing"
     | "rootMustBeCountry";
+  readonly admin_set_pause: "badValue";
   readonly admin_set_primary_pointer: "parentInactive" | "unknownPointer";
   readonly admin_set_role_permission:
     | "corePermission"
@@ -558,7 +560,7 @@ export type DoorCodeMap = {
     | "renewFirst"
     | "streetTooLong";
   readonly end_impersonation: "noActiveSession";
-  readonly feed_page: never;
+  readonly feed_page: "badCursor" | "badSize" | "unknownCategory" | "unknownPlace";
   readonly get_active_impersonation: never;
   readonly get_attribute_options: "attributeNotFound";
   readonly get_attribute_options_version_read: never;
@@ -599,13 +601,14 @@ export type DoorCodeMap = {
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
+  readonly pause_state: never;
   readonly price_unit_labels: never;
   readonly promote_options: "listingNotFound" | "listingNotPlaced" | "marketNotSet";
   readonly public_listing: never;
-  readonly publish_listing: "illegalTransition" | "listingNotPlaced" | "notYourListing";
+  readonly publish_listing: "illegalTransition" | "listingNotPlaced" | "notYourListing" | "paused";
   readonly remove_listing_photo: "notYourListing" | "photoGone";
   readonly remove_own_password: "lastSignInMethod";
-  readonly renew_listing: "notYourListing";
+  readonly renew_listing: "notYourListing" | "paused";
   readonly report_listing:
     | "alreadyReported"
     | "badReason"
@@ -626,12 +629,12 @@ export type DoorCodeMap = {
     | "serviceOnly"
     | "severeRemove"
     | "severeRestore";
-  readonly reveal_listing_contact: "acceptanceRequired" | "listingNotAvailable";
+  readonly reveal_listing_contact: "acceptanceRequired" | "listingNotAvailable" | "paused";
   readonly revoke_role: "roleReserved" | "unknownRole";
   readonly save_listing: "listingNotAvailable" | "ownListing";
   readonly save_posting_identity: never;
   readonly save_seller_place: "notYourListing";
-  readonly seller_feed_page: never;
+  readonly seller_feed_page: "badCursor" | "badSize" | "unknownSeller";
   readonly set_cover_photo: "notYourListing" | "photoGone";
   readonly set_listing_level:
     | "badValue"
@@ -677,6 +680,8 @@ export type DoorCodeMap = {
     | "sameReach"
     | "unknownReach";
   readonly set_listing_reserved: "badValue" | "notLive" | "notYourListing";
+  readonly sitemap_listing_count: never;
+  readonly sitemap_listing_page: never;
   readonly sold_cutoff: never;
   readonly sold_visible_days: never;
   readonly submit_listing: "badValue" | "listingNotFound" | "notADraft" | "notYourListing";

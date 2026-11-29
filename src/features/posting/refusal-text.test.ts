@@ -50,6 +50,11 @@ describe("the doors' vocabulary, in words (refusal-text)", () => {
     expect(photoRefusalKey("noSuchCode")).toBe("post.photo.refusal.unknown");
   });
 
+  it("PRT-4 a publish refused while staff paused posting reads the paused words, detail and all (Cursor bundle C2a)", () => {
+    expect(draftRefusalKey("paused")).toBe("post.refusal.postingPaused");
+    expect(draftRefusalKey("paused:posting")).toBe("post.refusal.postingPaused");
+  });
+
   it("PRT-3 a refusal is the dial's by the one reader, in any shape a door's answer takes", () => {
     expect(isRateRefusal("rateLimited")).toBe(true);
     expect(isRateRefusal({ message: "rateLimited", code: "P0D01" })).toBe(true);

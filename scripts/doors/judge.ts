@@ -7,7 +7,7 @@ import { browserCallable, type DoorRow } from "./rows";
 
 /**
  * Foundations 1 (DEC-333) — THE JUDGEMENT of the manifest against the rows.
- * Twenty-three finding kinds, each planted in check-doors' self-test (DEC-334):
+ * Twenty-four finding kinds, each planted in check-doors' self-test (DEC-334):
  *
  * - missing-line           a browser-callable function with no manifest line;
  * - line-without-door      a line whose function is absent or closed to the browser;
@@ -62,6 +62,11 @@ import { browserCallable, type DoorRow } from "./rows";
  *                          a scalar argument, or a local comparison, on a list door; the arguments that are
  *                          no list filter (a value a door writes, a download's scope, the public feed's
  *                          own category) stand on an allowlist line with a reason and an until;
+ * - permission-join-off-core a browser-callable function whose last declaration decides a permission
+ *                          by joining `user_roles` to `role_permissions` itself instead of asking the
+ *                          role cores (`has_permission_core`, `has_permission_scoped_core`): a permission
+ *                          a role inherits from a parent role is missed (cursor bundle C2a, INC-1298's
+ *                          class; the standing ones stand on allowlist lines until INC-1387);
  * - open-rule-undeclared / open-rule-gone / open-rule-computed / open-rule-grants
  *                          the four kinds of scripts/doors/open-rules.txt (open-rules.ts,
  *                          cursor-bundle-1 item 6, INC-1166): a standing `USING (true)` /
@@ -97,6 +102,7 @@ export const FINDING_KINDS = [
   "helper-reason-unproven",
   "dial-shell-mismatch",
   "filter-off-helper",
+  "permission-join-off-core",
   ...OPEN_RULE_KINDS,
   ...STAFF_RULE_KINDS,
 ] as const;
@@ -415,6 +421,15 @@ export function filterArgumentsOff(row: DoorRow): string[] {
   return off;
 }
 
+/**
+ * A body that joins the grants itself (cursor bundle C2a, INC-1298's class): it names both tables a
+ * role core walks, `user_roles` and `role_permissions`. The cores are not browser-callable, so they
+ * are never judged; a browser-callable body that names both decides a permission without them.
+ */
+export function joinsGrantsItself(body: string): boolean {
+  return /\buser_roles\b/.test(body) && /\brole_permissions\b/.test(body);
+}
+
 const PUBLIC_DATA = "public-data";
 
 function isReader(line: ManifestLine): boolean {
@@ -464,6 +479,13 @@ export function judge(rows: DoorRow[], manifest: Manifest, evidence: Evidence = 
         kind: "filter-off-helper",
         key: row.key,
         what: `${off.join(", ")} not read through the list rule (door_filter_countries / door_filter_categories)`,
+        where: row.where,
+      });
+    if (joinsGrantsItself(row.body))
+      found.push({
+        kind: "permission-join-off-core",
+        key: row.key,
+        what: "joins user_roles to role_permissions itself, not through has_permission_core / has_permission_scoped_core",
         where: row.where,
       });
     const line = manifest.lines.get(row.key);

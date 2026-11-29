@@ -1,0 +1,15 @@
+# Cursor bundle C2a, Part F (INC-1378): `<file>#<host> | reason | until` — a host a browser-side file names that no
+# loading directive of the content security policy lists. Each is a link the visitor follows, a name, or a text
+# shown as it is: none is a load. Kit grammar; stale or expired lines fail.
+src/features/ad-page/contact.ts#t.me | a link the visitor follows to the seller's Telegram (an anchor; no loading directive governs a navigation) | permanent
+src/features/ad-page/contact.ts#wa.me | a link the visitor follows to the seller's WhatsApp (an anchor; no loading directive governs a navigation) | permanent
+src/features/ad-page/json-ld.ts#schema.org | the structured data's vocabulary name, never fetched | permanent
+src/features/ad-page/maps-links.ts#www.google.com | a link the visitor follows to the map search (an anchor; no loading directive governs a navigation) | permanent
+src/features/ad-page/share-ad-dialog.tsx#t.me | a share link the visitor follows (an anchor; no loading directive governs a navigation) | permanent
+src/features/ad-page/share-ad-dialog.tsx#wa.me | a share link the visitor follows (an anchor; no loading directive governs a navigation) | permanent
+src/features/ad-page/share-ad-dialog.tsx#www.facebook.com | a share link the visitor follows (an anchor; no loading directive governs a navigation) | permanent
+src/i18n/locales/am-member.ts#www.youtube.com | the example address shown in a field as text, never loaded | permanent
+src/i18n/locales/en-member.ts#www.youtube.com | the example address shown in a field as text, never loaded | permanent
+src/integrations/supabase/previewAuthStorage.ts#lovable.dev | an origin the preview's session message is accepted from (a platform file, not a load) | permanent
+src/integrations/supabase/previewAuthStorage.ts#localhost | an origin the dev preview's session message is accepted from (a platform file, not a load) | permanent
+src/lib/safe-href.ts#ethio.invalid | the base a relative address is parsed against, never fetched (.invalid resolves nowhere) | permanent

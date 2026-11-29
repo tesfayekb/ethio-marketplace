@@ -51,6 +51,8 @@ const DRAFT_REASONS = {
   noFreeSlot: "post.refusal.noFreeSlot",
   coverageExceedsPlan: "post.refusal.coverageExceedsReach",
   rateLimited: "post.refusal.rateLimited",
+  // Cursor bundle C2a — staff paused posting for now (`paused:posting`).
+  paused: "post.refusal.postingPaused",
   messagesRequired: "post.refusal.messagesRequired",
   notYourListing: "post.refusal.notYourListing",
   // U6-C1b — the attribute validator's own vocabulary (`validate_listing_attributes`).

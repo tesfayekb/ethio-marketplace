@@ -1,0 +1,164 @@
+import { readFileSync } from "node:fs";
+import { flaggedPattern, pattern } from "../lib/pattern";
+import { basename, join } from "node:path";
+
+import { walkFiles } from "./kit";
+import { functionCodeOf, lastDeclarations, sqlCodeOf } from "./migration-reader";
+
+/**
+ * Cursor bundle C2a, Part B — THE SCHEDULED JOBS' CENSUS (the ops invariant, governance §11). Every
+ * scheduled job is one row of `public.scheduled_jobs` and one cron line, and the cron line is the
+ * registry's own: a `sql` job runs `SELECT public.job_run('<job>')` (which writes the run row), a
+ * `route` job runs `SELECT public.job_call('<job>')`; the cron schedule is the registry's interval.
+ * No function body and no CHECK names a job by a literal list: a job is added by a registry row and
+ * a cron line, never by editing a list in six places. Read from the migrations in file order.
+ */
+
+export type Cron = { schedule: string; command: string };
+export type Job = { kind: string; every: number };
+
+/** The tables whose `job` column once held a literal list in a CHECK (job_runs_job_check and its two siblings). */
+export const LISTED_TABLES: readonly string[] = ["job_runs", "job_leases", "job_pauses"];
+
+/** The schedule's interval in seconds, for the three shapes the jobs use (every N minutes, hourly, daily). */
+export function everySeconds(schedule: string): number | null {
+  const parts = schedule.trim().split(/\s+/);
+  if (parts.length !== 5 || parts.slice(2).some((part) => part !== "*")) return null;
+  const [minute = "", hour = ""] = parts;
+  const step = /^\*\/(\d+)$/.exec(minute);
+  if (step !== null && hour === "*") return Number(step[1]) * 60;
+  if (/^\d+$/.test(minute) && hour === "*") return 3600;
+  if (/^\d+$/.test(minute) && /^\d+$/.test(hour)) return 86400;
+  return null;
+}
+
+/** Each cron job's last state across the migrations: `cron.schedule` sets it, `cron.unschedule` removes it. */
+export function cronState(files: ReadonlyArray<{ name: string; sql: string }>): Map<string, Cron> {
+  const state = new Map<string, Cron>();
+  const events = flaggedPattern(
+    "g",
+  )`cron\\.schedule\\(\\s*'([a-z0-9-]+)'\\s*,\\s*'([^']*)'\\s*,\\s*(?:'((?:[^']|'')*)'|\\$([A-Za-z_]*)\\$([\\s\\S]*?)\\$\\4\\$)\\s*\\)|cron\\.unschedule\\(\\s*'([a-z0-9-]+)'\\s*\\)`;
+  for (const file of files) {
+    for (const match of sqlCodeOf(file.sql).matchAll(events)) {
+      const unscheduled = match[6];
+      if (unscheduled !== undefined) {
+        state.delete(unscheduled);
+        continue;
+      }
+      const command = match[3] !== undefined ? match[3].replace(/''/g, "'") : (match[5] ?? "");
+      state.set(match[1] ?? "", { schedule: match[2] ?? "", command });
+    }
+  }
+  return state;
+}
+
+/** The registry's rows: every `INSERT INTO public.scheduled_jobs` outside a proof (a `DO` block). */
+export function registryRows(
+  files: ReadonlyArray<{ name: string; sql: string }>,
+): Map<string, Job> {
+  const rows = new Map<string, Job>();
+  for (const file of files) {
+    const code = functionCodeOf(file.sql);
+    for (const insert of code.matchAll(
+      /INSERT INTO public\.scheduled_jobs\s*\([^)]*\)\s*VALUES([\s\S]*?);/g,
+    )) {
+      for (const row of (insert[1] ?? "").matchAll(
+        /\(\s*'([a-z0-9-]+)'\s*,\s*'(sql|route)'\s*,\s*(?:NULL|'[a-z0-9_]+')\s*,\s*(\d+)\s*\)/g,
+      ))
+        rows.set(row[1] ?? "", { kind: row[2] ?? "", every: Number(row[3]) });
+    }
+  }
+  return rows;
+}
+
+/** The tables whose last event on a literal-list CHECK over `job` is its creation, not its drop. */
+export function listedTables(files: ReadonlyArray<{ name: string; sql: string }>): string[] {
+  const listed = new Set<string>();
+  for (const file of files) {
+    const code = functionCodeOf(file.sql);
+    for (const table of LISTED_TABLES) {
+      const create =
+        pattern`CREATE TABLE (?:IF NOT EXISTS )?public\\.${table}\\s*\\(([\\s\\S]*?)\\n\\);`.exec(
+          code,
+        );
+      if (create !== null && /CHECK\s*\(\s*job\s+IN\s*\(\s*'/.test(create[1] ?? ""))
+        listed.add(table);
+      if (
+        pattern`ALTER TABLE public\\.${table}\\s+ADD CONSTRAINT\\s+\\w+\\s+CHECK\\s*\\(\\s*job\\s+IN\\s*\\(\\s*'`.test(
+          code,
+        )
+      )
+        listed.add(table);
+      if (pattern`DROP CONSTRAINT\\s+${table}_job_check\\b`.test(code)) listed.delete(table);
+    }
+  }
+  return [...listed].sort();
+}
+
+/** A body that names a registered job in a literal list or a comparison. */
+export function literalJobUses(body: string, names: ReadonlySet<string>): string[] {
+  const found: string[] = [];
+  for (const match of body.matchAll(
+    /\bjob\s*(?:NOT\s+)?IN\s*\(([^)]*)\)|\b(?:NOT\s+)?IN\s*\(\s*('[a-z0-9-]+'(?:\s*,\s*'[a-z0-9-]+')*)\s*\)|\bjob\s*(?:=|<>|!=)\s*'([a-z0-9-]+)'/g,
+  )) {
+    const text = match[1] ?? match[2] ?? match[3] ?? "";
+    for (const literal of text.matchAll(/'([a-z0-9-]+)'/g))
+      if (names.has(literal[1] ?? "")) found.push(literal[1] ?? "");
+    if (match[3] !== undefined && names.has(match[3])) found.push(match[3]);
+  }
+  return [...new Set(found)].sort();
+}
+
+export type Tree = {
+  cron: Map<string, Cron>;
+  registry: Map<string, Job>;
+  bodies: Map<string, string>;
+  listed: string[];
+};
+
+/** Every finding of one tree's last state. */
+export function jobFindings(tree: Tree): string[] {
+  const problems: string[] = [];
+  for (const [name, cron] of tree.cron) {
+    const row = tree.registry.get(name);
+    if (row === undefined) {
+      problems.push(`cron line ${name} has no registry row`);
+      continue;
+    }
+    const seconds = everySeconds(cron.schedule);
+    if (seconds === null)
+      problems.push(
+        `cron line ${name}: the schedule "${cron.schedule}" is not a shape the census reads`,
+      );
+    else if (seconds !== row.every)
+      problems.push(`cron line ${name}: every ${seconds} s, the registry says ${row.every}`);
+    const want =
+      row.kind === "sql" ? `SELECT public.job_run('${name}')` : `SELECT public.job_call('${name}')`;
+    if (cron.command !== want)
+      problems.push(`cron line ${name}: runs "${cron.command}", not "${want}"`);
+  }
+  for (const [name] of tree.registry)
+    if (!tree.cron.has(name)) problems.push(`registry row ${name} has no cron line`);
+  const names = new Set(tree.registry.keys());
+  for (const [fn, body] of tree.bodies)
+    for (const job of literalJobUses(body, names))
+      problems.push(`${fn}: names the job ${job} by a literal`);
+  for (const table of tree.listed)
+    problems.push(`${table}: a CHECK still holds a literal list of jobs`);
+  return problems;
+}
+
+/** The tree at `root`: the migrations in file order, read once. */
+export function readTree(root: string): Tree {
+  const files = walkFiles([join(root, "supabase", "migrations")], { ext: ["sql"] })
+    .sort((a, b) => basename(a).localeCompare(basename(b)))
+    .map((file) => ({ name: basename(file), sql: readFileSync(file, "utf8") }));
+  const bodies = new Map<string, string>();
+  for (const [fn, last] of lastDeclarations(root)) bodies.set(fn, last.body);
+  return {
+    cron: cronState(files),
+    registry: registryRows(files),
+    bodies,
+    listed: listedTables(files),
+  };
+}

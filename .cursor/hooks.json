@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "bun .cursor/hooks/refuse-env-print.ts",
+        "failClosed": true,
+        "timeout": 10
+      }
+    ]
+  }
+}

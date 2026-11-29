@@ -699,6 +699,35 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
     ).toContain("src/routes/admin.legal_.edit.tsx");
+    // env-print-hook.test.ts CF-ENVHOOK-1…6 (cursor bundle C2a, Part A, INC-1377) is discovered by the same
+    // glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook named in
+    // .cursor/hooks.json (failClosed), from one table of commands refused and allowed.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/env-print-hook.test.ts"), "utf8"),
+    ).toContain("CF-ENVHOOK-6");
+    expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
+      ".cursor/hooks/refuse-env-print.ts",
+    );
+    // pause-switches.test.ts CF-PAUSE-1…5 (cursor bundle C2a, Part C) is discovered by the same glob; it
+    // reads the migrations' last declarations through pause-switches.ts: each governed door refuses
+    // paused:<switch> after its gate, the sign-up hook reads the signups switch first, its grants and
+    // scripts/ci/local-backend-config.toml turn it on for Auth alone.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
+    ).toContain("CF-PAUSE-5");
+    // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
+    // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
+    // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/scheduled-jobs.test.ts"), "utf8"),
+    ).toContain("CF-JOBS-4");
+    // browser-hosts.test.ts CF-HOSTS-1…4 (cursor bundle C2a, Part F, INC-1378) is discovered by the same glob;
+    // it reads the policy src/server/security-headers.ts builds against every https/http literal of the
+    // browser-side files of src/ (browser-hosts.ts), the allowlist browser-hosts-allowlist.txt holding the
+    // links and names that are no load.
+    expect(readFileSync(join(ROOT, "scripts/conformance/browser-hosts.test.ts"), "utf8")).toContain(
+      "CF-HOSTS-4",
+    );
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {
