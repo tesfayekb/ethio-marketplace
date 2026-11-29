@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
+import { readFailed } from "@/lib/reader-failure";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal } from "@/lib/refusal";
 
@@ -51,7 +52,7 @@ export interface RoleDetail {
 
 export async function listRolesDetailed(): Promise<RoleSummary[]> {
   const { data, error } = await supabase.rpc("admin_list_roles_detailed");
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return (data ?? []).map((row) => ({
     id: row.id,
     name: row.name,
@@ -65,7 +66,7 @@ export async function listRolesDetailed(): Promise<RoleSummary[]> {
 
 export async function getRole(roleId: string): Promise<RoleDetail | null> {
   const { data, error } = await supabase.rpc("admin_get_role", { p_role_id: roleId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const rows = data ?? [];
   const first = rows[0];
   if (!first) return null;
@@ -109,7 +110,7 @@ export async function createRole(input: CreateRoleInput): Promise<string> {
     p_display_name: input.displayName,
     p_description: input.description,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const id = createdRoleId(data);
   if (id === null) throw new Error("admin_create_role returned no role");
   return id;
@@ -125,12 +126,12 @@ export async function updateRole(input: {
     p_display_name: input.displayName,
     p_description: input.description,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 export async function deleteRole(roleId: string): Promise<void> {
   const { error } = await supabase.rpc("admin_delete_role", { p_role_id: roleId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 export async function setRolePermission(input: {
@@ -143,7 +144,7 @@ export async function setRolePermission(input: {
     p_permission_id: input.permissionId,
     p_granted: input.granted,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 /**

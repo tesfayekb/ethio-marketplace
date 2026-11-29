@@ -143,7 +143,7 @@ export async function clearNameCheck(row: NameQueueRow, reason: string): Promise
     p_text: row.checkedText,
     ...(trimmed === "" ? {} : { p_reason: trimmed.slice(0, 500) }),
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const answer = data as { ok?: unknown; reason?: unknown } | null;
   if (answer?.ok === true) return "done";
   if (answer?.ok === false && answer.reason === "stale") return "stale";
@@ -252,7 +252,7 @@ export type ResumeAnswer = "done" | "notPaused";
 
 export async function resumeJob(): Promise<ResumeAnswer> {
   const { data, error } = await rpc("admin_job_resume", { p_job: NAME_JOB });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const answer = data as { ok?: unknown; reason?: unknown } | null;
   if (answer?.ok === true) return "done";
   if (answer?.ok === false && answer.reason === "notPaused") return "notPaused";

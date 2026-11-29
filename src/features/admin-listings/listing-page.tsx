@@ -373,11 +373,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
       const abort = stepUpAbortKey(error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      setRefusal(abort === undefined ? moveErrorText(message, t, language) : t(abort));
+      setRefusal(abort === undefined ? moveErrorText(error, t, language) : t(abort));
       return;
     }
     setBusy(false);
@@ -432,11 +428,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
       const abort = stepUpAbortKey(error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      const key = abort ?? undoErrorKey(message);
+      const key = abort ?? undoErrorKey(error);
       setUndoProblem(t(key));
       // The History is stale: read it again, so the line it shows is the newest.
       if (key === "admin.listings.undo.changed") {

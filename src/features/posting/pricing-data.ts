@@ -4,7 +4,7 @@ import { isCountryCode, isCurrencyCode } from "@/lib/locale";
 import { callRoute } from "@/lib/route-client";
 import { currentSession } from "@/lib/supabase-door";
 import { supabase } from "@/integrations/supabase/client";
-import { readFailed } from "@/lib/reader-failure";
+import { readFailed, readerFailure } from "@/lib/reader-failure";
 
 /**
  * U6-C2a — THE PRICING STEP'S REFERENCE DATA (D13).
@@ -154,7 +154,7 @@ export interface SellerHome {
  */
 async function signedInId(): Promise<string | null> {
   const read = await currentSession();
-  if (read.failed) return null;
+  if (read.failed) throw readFailed(read.error);
   return read.session?.user.id ?? null;
 }
 
@@ -166,7 +166,8 @@ export async function readSellerHome(): Promise<SellerHome> {
     .select("home_country_code")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error || data === null) return { countryCode: null, currencyCode: null };
+  if (error) throw readFailed(error);
+  if (data === null) return { countryCode: null, currencyCode: null };
   const countryCode = data.home_country_code ?? null;
   if (countryCode === null) return { countryCode: null, currencyCode: null };
 
@@ -175,6 +176,7 @@ export async function readSellerHome(): Promise<SellerHome> {
     .select("currency_code")
     .eq("code", countryCode)
     .maybeSingle();
+  if (country.error) throw readFailed(country.error);
   return {
     countryCode,
     currencyCode: country.data?.currency_code ?? null,
@@ -185,9 +187,15 @@ export function useSellerHome(): { home: SellerHome | null } {
   const [home, setHome] = useState<SellerHome | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void readSellerHome().then((found) => {
-      if (!cancelled) setHome(found);
-    });
+    void readSellerHome().then(
+      (found) => {
+        if (!cancelled) setHome(found);
+      },
+      (error: unknown) => {
+        // INC-1263 — a failed home read is no hint: one line, and the home stays unknown.
+        console.error("[client-error] seller home", readerFailure(error).class);
+      },
+    );
     return () => {
       cancelled = true;
     };

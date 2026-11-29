@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { readFailed } from "@/lib/reader-failure";
 
 /**
  * U3 — the Audit & Security section's client seam.
@@ -61,7 +62,7 @@ export async function listAudit({
     p_limit: limit,
     p_offset: offset,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const rows = data ?? [];
   return {
     rows: rows.map((row) => ({
@@ -85,7 +86,7 @@ export interface AuditFacets {
 
 export async function listAuditFacets(): Promise<AuditFacets> {
   const { data, error } = await supabase.rpc("admin_audit_facets");
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const rows = data ?? [];
   return {
     actions: rows.filter((row) => row.kind === "action").map((row) => row.value),
@@ -103,7 +104,7 @@ export interface AuditStats {
 
 export async function getAuditStats(days = 14): Promise<AuditStats> {
   const { data, error } = await supabase.rpc("admin_audit_stats", { p_days: days });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const row = (data ?? [])[0];
   if (!row) return { days: [], topActions: [], count24h: 0, count7d: 0, activeImpersonations: 0 };
   const dayRows = Array.isArray(row.days) ? row.days : [];

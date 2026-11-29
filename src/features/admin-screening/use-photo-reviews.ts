@@ -91,7 +91,7 @@ export function usePhotoReviews(enabled: boolean) {
 /** The door, as the signed-in reviewer (it re-checks everything, F3). */
 export async function allowListingPhoto(photoId: string): Promise<void> {
   const { error } = await supabase.rpc("admin_allow_listing_photo", { p_photo_id: photoId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 /** The allow door's words: a photo already decided, and an ad that is the caller's own. */

@@ -79,8 +79,9 @@ describe("INC-330 — the currency pre-fill reads only the signed-in seller's ro
 
   it("reads nothing when the session read failed: no prefill, never another seller's row (INC-933)", async () => {
     sessionFailed = true;
-    expect(await readLastListingCurrency()).toBe(null);
-    expect(await readSellerHome()).toEqual({ countryCode: null, currencyCode: null });
+    // INC-1263 — a failed session read is the typed failure, never "nobody".
+    await expect(readLastListingCurrency()).rejects.toBeInstanceOf(ReaderError);
+    await expect(readSellerHome()).rejects.toBeInstanceOf(ReaderError);
     expect(calls).toHaveLength(0);
   });
 

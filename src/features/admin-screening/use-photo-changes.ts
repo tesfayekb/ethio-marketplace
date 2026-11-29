@@ -104,7 +104,7 @@ export function usePhotoChanges(enabled: boolean) {
 /** B5 — the door, as the signed-in reviewer. */
 export async function reviewPhotoChange(changeId: string): Promise<void> {
   const { error } = await supabase.rpc("admin_review_photo_change", { p_change_id: changeId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 /** The review door's words: a change already reviewed. */

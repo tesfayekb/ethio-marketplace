@@ -146,5 +146,5 @@ export async function moveAdminListing(
     p_reason: reason,
     ...(note.trim() === "" ? {} : { p_note: note.trim() }),
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
