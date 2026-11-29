@@ -736,6 +736,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/market-columns.test.ts"), "utf8"),
     ).toContain("CF-MARKET-COLUMNS-4");
+    // schema-template.test.ts CF-SCHEMA-TEMPLATE-1…3 (cursor bundle C2b, Part C) is discovered by the same glob; it
+    // reads the migrations' last state through schema-state.ts: every public table created from the floor (this
+    // lane's first migration) has row-level security, its grant lines, created_at, updated_at with the
+    // update_updated_at_column trigger, its country columns classed and, with a person column, its pool-reset-map line.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/schema-template.test.ts"), "utf8"),
+    ).toContain("CF-SCHEMA-TEMPLATE-3");
     // storage-delete.test.ts CF-STORAGE-DELETE-1…3 (cursor bundle C2b, Part F, INC-1167) is discovered by the
     // same glob; it reads src/ and scripts/ through storage-delete.ts: no file outside the storage-purge job (and
     // the adapter that defines the operation) calls deleteObject or the storage API's remove, and the AFTER DELETE
