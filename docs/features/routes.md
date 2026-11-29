@@ -257,7 +257,7 @@ docs/features/imports.md.
 - **The residency deadline** (INC-965): `src/routes/api/listings/draft.ts`'s residency write ends at
   `RESIDENCY_DEADLINE_MS` (3 s). A write that failed or ran out is logged and the door decides; when
   it then answers `residencyUnknown`, the route answers `upstreamUnavailable` (503, retried).
-- **The sitemap** (INC-848): `/sitemap.xml` (an index) and `/sitemaps/pages.xml` are `defineRoute`
+- **The sitemap** (INC-848): `/sitemap.xml` (an index) and `/sitemap-pages.xml` are `defineRoute`
   `auth: "anon"` routes on the category tree's form (`readAllPages`, `versionCache` on
   `get_category_tree_version`, the conditional answer through `answer.ts`'s `xml`), their text built in
   `src/server/sitemap.ts`: `/`, `/terms`, `/privacy` and `/c/<slug>` of every active category, absolute

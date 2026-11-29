@@ -4,7 +4,7 @@ import { siteHref } from "@/lib/safe-href";
 
 /**
  * Cursor bundle C1, fix F (INC-848) — THE SITEMAP'S TEXT. Two routes answer it
- * (`/sitemap.xml`, the index; `/sitemaps/pages.xml`, the pages file) and both build their XML
+ * (`/sitemap.xml`, the index; `/sitemap-pages.xml`, the pages file) and both build their XML
  * here, so an address is made, escaped and absolute in one place. Every address is on the
  * request's own origin (as the pages' preferred addresses are, src/routes/__root.tsx) and goes
  * through `siteHref`, which refuses a path that is not a single-slash local one.
@@ -17,7 +17,7 @@ const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 export const FIXED_PAGES: readonly string[] = ["/", "/terms", "/privacy"];
 
 /** The pages file the index names (one row of the index per file). */
-export const SITEMAP_FILES: readonly string[] = ["/sitemaps/pages.xml"];
+export const SITEMAP_FILES: readonly string[] = ["/sitemap-pages.xml"];
 
 /** XML text: the five characters that cannot stand in an element's text. */
 export function xmlEscape(text: string): string {

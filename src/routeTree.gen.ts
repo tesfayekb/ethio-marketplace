@@ -18,6 +18,7 @@ import { Route as MyListingsRouteImport } from './routes/my-listings'
 import { Route as PostRouteImport } from './routes/post'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitemapPagesDotxmlRouteImport } from './routes/sitemap-pages[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
@@ -59,7 +60,6 @@ import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
 import { Route as LegalPublishingRouteImport } from './routes/legal.publishing'
 import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$listingId'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
-import { Route as SitemapsPagesDotxmlRouteImport } from './routes/sitemaps.pages[.]xml'
 import { Route as AccountLegalVersionIdRouteImport } from './routes/account_.legal_.$versionId'
 import { Route as AdminErrorsGroupRouteImport } from './routes/admin.errors_.$group'
 import { Route as AdminImpersonationSessionIdRouteImport } from './routes/admin.impersonation_.$sessionId'
@@ -147,6 +147,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapPagesDotxmlRoute = SitemapPagesDotxmlRouteImport.update({
+  id: '/sitemap-pages.xml',
+  path: '/sitemap-pages.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -352,11 +357,6 @@ const MyListingsListingIdRoute = MyListingsListingIdRouteImport.update({
 const PostListingIdRoute = PostListingIdRouteImport.update({
   id: '/post_/$listingId',
   path: '/post/$listingId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapsPagesDotxmlRoute = SitemapsPagesDotxmlRouteImport.update({
-  id: '/sitemaps/pages.xml',
-  path: '/sitemaps/pages.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountLegalVersionIdRoute = AccountLegalVersionIdRouteImport.update({
@@ -594,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/account/legal': typeof AccountLegalRoute
@@ -634,7 +635,6 @@ export interface FileRoutesByFullPath {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/post/$listingId': typeof PostListingIdRoute
-  '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
   '/admin/': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors/$group': typeof AdminErrorsGroupRoute
@@ -689,6 +689,7 @@ export interface FileRoutesByTo {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/account/legal': typeof AccountLegalRoute
@@ -729,7 +730,6 @@ export interface FileRoutesByTo {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/post/$listingId': typeof PostListingIdRoute
-  '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
   '/admin': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors/$group': typeof AdminErrorsGroupRoute
@@ -786,6 +786,7 @@ export interface FileRoutesById {
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/account_/legal': typeof AccountLegalRoute
@@ -826,7 +827,6 @@ export interface FileRoutesById {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings_/$listingId': typeof MyListingsListingIdRoute
   '/post_/$listingId': typeof PostListingIdRoute
-  '/sitemaps/pages.xml': typeof SitemapsPagesDotxmlRoute
   '/admin/': typeof AdminIndexRoute
   '/account_/legal_/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors_/$group': typeof AdminErrorsGroupRoute
@@ -884,6 +884,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/account/legal'
@@ -924,7 +925,6 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/post/$listingId'
-    | '/sitemaps/pages.xml'
     | '/admin/'
     | '/account/legal/$versionId'
     | '/admin/errors/$group'
@@ -979,6 +979,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/account/legal'
@@ -1019,7 +1020,6 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/post/$listingId'
-    | '/sitemaps/pages.xml'
     | '/admin'
     | '/account/legal/$versionId'
     | '/admin/errors/$group'
@@ -1075,6 +1075,7 @@ export interface FileRouteTypes {
     | '/post'
     | '/privacy'
     | '/settings'
+    | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/account_/legal'
@@ -1115,7 +1116,6 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings_/$listingId'
     | '/post_/$listingId'
-    | '/sitemaps/pages.xml'
     | '/admin/'
     | '/account_/legal_/$versionId'
     | '/admin/errors_/$group'
@@ -1172,6 +1172,7 @@ export interface RootRouteChildren {
   PostRoute: typeof PostRoute
   PrivacyRoute: typeof PrivacyRoute
   SettingsRoute: typeof SettingsRoute
+  SitemapPagesDotxmlRoute: typeof SitemapPagesDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   AccountLegalRoute: typeof AccountLegalRoute
@@ -1194,7 +1195,6 @@ export interface RootRouteChildren {
   LegalPublishingRoute: typeof LegalPublishingRoute
   MyListingsListingIdRoute: typeof MyListingsListingIdRoute
   PostListingIdRoute: typeof PostListingIdRoute
-  SitemapsPagesDotxmlRoute: typeof SitemapsPagesDotxmlRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
   ApiCategoriesTreeRoute: typeof ApiCategoriesTreeRoute
@@ -1290,6 +1290,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-pages.xml': {
+      id: '/sitemap-pages.xml'
+      path: '/sitemap-pages.xml'
+      fullPath: '/sitemap-pages.xml'
+      preLoaderRoute: typeof SitemapPagesDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1577,13 +1584,6 @@ declare module '@tanstack/react-router' {
       path: '/post/$listingId'
       fullPath: '/post/$listingId'
       preLoaderRoute: typeof PostListingIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemaps/pages.xml': {
-      id: '/sitemaps/pages.xml'
-      path: '/sitemaps/pages.xml'
-      fullPath: '/sitemaps/pages.xml'
-      preLoaderRoute: typeof SitemapsPagesDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/legal_/$versionId': {
@@ -1991,6 +1991,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostRoute: PostRoute,
   PrivacyRoute: PrivacyRoute,
   SettingsRoute: SettingsRoute,
+  SitemapPagesDotxmlRoute: SitemapPagesDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   AccountLegalRoute: AccountLegalRoute,
@@ -2013,7 +2014,6 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPublishingRoute: LegalPublishingRoute,
   MyListingsListingIdRoute: MyListingsListingIdRoute,
   PostListingIdRoute: PostListingIdRoute,
-  SitemapsPagesDotxmlRoute: SitemapsPagesDotxmlRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,
   ApiCategoriesTreeRoute: ApiCategoriesTreeRoute,

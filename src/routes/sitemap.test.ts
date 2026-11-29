@@ -97,7 +97,7 @@ type File = "index" | "pages";
 async function loadGet(file: File): Promise<Get> {
   vi.resetModules();
   const { Route } =
-    file === "index" ? await import("./sitemap[.]xml") : await import("./sitemaps.pages[.]xml");
+    file === "index" ? await import("./sitemap[.]xml") : await import("./sitemap-pages[.]xml");
   return handlerOf(Route);
 }
 
@@ -125,7 +125,7 @@ describe("the sitemap routes (INC-848)", () => {
     expect(body).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        "  <sitemap><loc>https://ethio.test/sitemaps/pages.xml</loc></sitemap>\n" +
+        "  <sitemap><loc>https://ethio.test/sitemap-pages.xml</loc></sitemap>\n" +
         "</sitemapindex>\n",
     );
     const etag = response.headers.get("ETag");
@@ -139,7 +139,7 @@ describe("the sitemap routes (INC-848)", () => {
 
   it("SMP-2 the pages file lists the three fixed pages and one address per active category, absolute and escaped", async () => {
     const get = await loadGet("pages");
-    const response = await ask(get, "https://ethio.test/sitemaps/pages.xml");
+    const response = await ask(get, "https://ethio.test/sitemap-pages.xml");
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -153,24 +153,24 @@ describe("the sitemap routes (INC-848)", () => {
     );
     expect(response.headers.get("ETag")).toBe('"sitemap-pages-7"');
     // another origin is another file's addresses, never the first request's
-    const other = await ask(get, "http://other.test/sitemaps/pages.xml");
+    const other = await ask(get, "http://other.test/sitemap-pages.xml");
     expect(await other.text()).toContain("<loc>http://other.test/c/vehicles</loc>");
   });
 
   it("SMP-3 a held body is reused while the version stands: the version is asked each time, the table once; a matching ETag is a 304 with nothing read", async () => {
     const get = await loadGet("pages");
-    const cold = await ask(get, "https://ethio.test/sitemaps/pages.xml", {
+    const cold = await ask(get, "https://ethio.test/sitemap-pages.xml", {
       "If-None-Match": '"sitemap-pages-7"',
     });
     expect(cold.status).toBe(304);
     expect(state.tableCalls).toBe(0);
-    await ask(get, "https://ethio.test/sitemaps/pages.xml");
-    await ask(get, "https://ethio.test/sitemaps/pages.xml");
+    await ask(get, "https://ethio.test/sitemap-pages.xml");
+    await ask(get, "https://ethio.test/sitemap-pages.xml");
     expect(state.versionCalls).toBe(3);
     expect(state.tableCalls).toBe(1);
     // a new version is read again
     state.version = { data: "8", error: null, status: 200 };
-    const next = await ask(get, "https://ethio.test/sitemaps/pages.xml");
+    const next = await ask(get, "https://ethio.test/sitemap-pages.xml");
     expect(next.headers.get("ETag")).toBe('"sitemap-pages-8"');
     expect(state.tableCalls).toBe(2);
   });
@@ -178,7 +178,7 @@ describe("the sitemap routes (INC-848)", () => {
   it("SMP-4 a failed read is the boundary's error, never an empty file", async () => {
     const get = await loadGet("pages");
     state.tableError = { message: PROVIDER_ERRORS.TypeError.message };
-    const failed = await ask(get, "https://ethio.test/sitemaps/pages.xml");
+    const failed = await ask(get, "https://ethio.test/sitemap-pages.xml");
     expect(failed.status).toBe(500);
     expect(failed.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
     expect(((await failed.json()) as { error: string }).error).toBe("server error");
@@ -188,16 +188,16 @@ describe("the sitemap routes (INC-848)", () => {
       error: { message: PROVIDER_ERRORS.TypeError.message },
       status: 503,
     };
-    expect((await ask(get, "https://ethio.test/sitemaps/pages.xml")).status).toBe(503);
+    expect((await ask(get, "https://ethio.test/sitemap-pages.xml")).status).toBe(503);
     // nothing failed is held: the next good read answers the file
     state.version = { data: "7", error: null, status: 200 };
-    expect((await ask(get, "https://ethio.test/sitemaps/pages.xml")).status).toBe(200);
+    expect((await ask(get, "https://ethio.test/sitemap-pages.xml")).status).toBe(200);
   });
 
   it("SMP-5 both answer application/xml in UTF-8, nosniff and a public cache line", async () => {
     for (const [file, url] of [
       ["index", "https://ethio.test/sitemap.xml"],
-      ["pages", "https://ethio.test/sitemaps/pages.xml"],
+      ["pages", "https://ethio.test/sitemap-pages.xml"],
     ] as const) {
       const response = await ask(await loadGet(file), url);
       expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");

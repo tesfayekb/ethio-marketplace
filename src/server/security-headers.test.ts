@@ -132,7 +132,7 @@ describe("the headers one answer carries (fix A)", () => {
     expect(directive(none, "connect-src")).toEqual(["'self'"]);
   });
 
-  it("SHD-6 no policy has a wildcard source or 'unsafe-eval'; a bodiless answer stays bodiless, a stream is passed on unread, an upgrade untouched", async () => {
+  it("SHD-6 no policy has a wildcard source, 'unsafe-eval' or an 'unsafe-inline' script source; a bodiless answer stays bodiless, a stream is passed on unread, an upgrade untouched", async () => {
     for (const facts of [
       BUILT_HTML,
       { ...BUILT_HTML, html: false },
@@ -141,6 +141,8 @@ describe("the headers one answer carries (fix A)", () => {
       const policy = securityHeaders(facts)["Content-Security-Policy"] ?? "";
       expect(policy).not.toMatch(/(^|[\s;])\*(?=[\s;]|$)/);
       expect(policy).not.toContain("'unsafe-eval'");
+      // ruling 1 (DEC-521): the script sources never hold 'unsafe-inline' (style-src does, by design)
+      expect(directive(policy, "script-src")).not.toContain("'unsafe-inline'");
     }
 
     vi.stubEnv("DEV", false);

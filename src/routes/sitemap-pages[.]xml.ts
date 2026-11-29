@@ -10,7 +10,7 @@ import { readFailed } from "@/lib/reader-failure";
 /**
  * Cursor bundle C1, fix F (INC-848) — THE SITEMAP'S PAGES FILE, VERSION-KEYED.
  *
- *   GET /sitemaps/pages.xml → <urlset>: `/`, `/terms`, `/privacy` and `/c/<slug>` of every
+ *   GET /sitemap-pages.xml → <urlset>: `/`, `/terms`, `/privacy` and `/c/<slug>` of every
  *                             category the anonymous client reads as active
  *
  * The form of `src/routes/api/categories.tree.ts`: `defineRoute` with `auth: "anon"` (the
@@ -22,7 +22,7 @@ import { readFailed } from "@/lib/reader-failure";
  * sellers' files are not here: a signed-out read cannot list them (INC-848 stays open).
  */
 
-const PATH = "/sitemaps/pages.xml";
+const PATH = "/sitemap-pages.xml";
 const CACHE = "public, max-age=3600, stale-while-revalidate=86400";
 
 /** The held value: the active categories' slugs, in the order the keyset read gave them. */
@@ -81,6 +81,6 @@ async function handler(ctx: RouteContext): Promise<Response> {
 
 export const sitemapPagesGet = defineRoute({ path: PATH, auth: "anon", handler });
 
-export const Route = createFileRoute("/sitemaps/pages.xml")({
+export const Route = createFileRoute("/sitemap-pages.xml")({
   server: { handlers: { GET: sitemapPagesGet } },
 });

@@ -23,7 +23,8 @@ import type { RequestScope } from "@/server/request-scope";
  * socket): `X-Frame-Options: DENY` and `Content-Security-Policy` — for an answer that is not HTML
  * `default-src 'none'; frame-ancestors 'none'`; for an HTML answer the page's own sources below.
  *
- * Never `*`, never `'unsafe-eval'`. Server-only hosts (the translation, model, photo and
+ * Never `*`, never `'unsafe-eval'`, never `'unsafe-inline'` in `script-src` (cursor bundle C1,
+ * ruling 1, DEC-521; `style-src` keeps it, by design). Server-only hosts (the translation, model, photo and
  * geocoding providers) are not a browser's sources and stay out.
  */
 

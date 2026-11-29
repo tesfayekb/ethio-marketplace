@@ -7,7 +7,7 @@ import { digestEtag, sitemapIndexXml } from "@/server/sitemap";
 /**
  * Cursor bundle C1, fix F (INC-848) — THE SITEMAP INDEX.
  *
- *   GET /sitemap.xml → <sitemapindex> naming the pages file (`/sitemaps/pages.xml`)
+ *   GET /sitemap.xml → <sitemapindex> naming the pages file (`/sitemap-pages.xml`)
  *
  * On `defineRoute` with `auth: "anon"`, as the category tree is. The index reads nothing from the
  * database: it names files, on the request's own origin, so its body is held by its own text
