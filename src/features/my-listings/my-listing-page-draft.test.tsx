@@ -7,6 +7,7 @@ import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import { buildTree } from "@/features/categories/category-tree";
 import type { MyListing } from "./my-listing";
 import type { MyListingRow } from "./my-listings";
@@ -144,7 +145,7 @@ describe("INC-1349 — the ad as buyers see it, when its draft is not the caller
     draw();
     const gone = await screen.findByTestId("my-listing-draft-gone");
     expect(gone).toHaveTextContent(en["myListings.ad.loadError"]);
-    expect(gone).toHaveAttribute("data-failure-reason", "gone");
+    expect(await failureReasonOf(gone)).toBe("gone");
     expect(gone).toHaveAttribute("role", "alert");
     expect(screen.queryByTestId("my-listing-draft-gone-retry")).toBeNull();
   });

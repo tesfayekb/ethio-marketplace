@@ -17,7 +17,7 @@ vi.mock("@/features/feed/use-card-photos", () => ({ useCardPhotos: () => () => n
 import { SavedPage } from "./saved-page";
 
 /** INC-1280 (10a-2, D27) — a refused Remove draws its code's words, never the page's load words. */
-it("RWS-U1 a refused Remove says why, and a failed one says Remove failed", async () => {
+it("RWS-U1 Remove takes the ad off the list; a refused Remove says why, and a failed one says Remove failed uf:S12.5", async () => {
   save.mySaved.mockResolvedValue({
     cards: [{ id: "c1", publicId: "p1", available: false, coverPhotoId: null }],
     next: null,
@@ -38,4 +38,9 @@ it("RWS-U1 a refused Remove says why, and a failed one says Remove failed", asyn
     expect(screen.getByTestId("saved-failed")).toHaveTextContent("account.saved.removeFailed"),
   );
   expect(screen.getByTestId("saved-failed")).not.toHaveTextContent("account.saved.failed");
+  save.unsaveListing.mockResolvedValueOnce({ ok: true });
+  fireEvent.click(screen.getByRole("button", { name: "account.saved.remove" }));
+  await waitFor(() => expect(screen.queryByTestId("saved-item")).toBeNull());
+  expect(save.unsaveListing).toHaveBeenLastCalledWith("p1");
+  expect(screen.getByTestId("saved-empty")).toHaveTextContent("account.saved.empty");
 });

@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { pageRoutes } from "./failure-crawl";
 import { errorText } from "../../src/lib/error-text";
 import { type Allowance, readAllowlist, walkFiles } from "./kit";
+import { leadingIdOf, titlesIn, type TestTitle } from "../test-ids";
 
 /**
  * INC-1278, DEC-459, DEC-482, DEC-493 — THE USER-FACING LIST'S READER.
@@ -19,9 +20,10 @@ import { type Allowance, readAllowlist, walkFiles } from "./kit";
  *   screen <id> | <page paths, space-separated, or -> | <heading>
  *   <row id> | <test ids, comma-separated, or -> | <the control or event>
  * A row id is `<screen id>.<n>`. A test answers a row when its id is in the row's second cell, or
- * when its title carries `uf:<row id>` as a whole token. A test's id is the leading token of its
- * title that matches TEST_ID, followed by a character that is neither a word character nor a
- * hyphen, or by the end of the title.
+ * when its title carries `uf:<row id>` as a whole token. Titles are read by the one title reader,
+ * `titlesIn` (scripts/test-ids.ts, INC-1337); a test's id is the leading id of its title by that
+ * file's ONE_ID, followed by a character that is neither a word character nor a hyphen, or by the
+ * end of the title.
  */
 
 export const MANIFEST = "scripts/conformance/user-facing-manifest.txt";
@@ -37,15 +39,14 @@ const TEST_FILE = /\.(?:spec\.ts|test\.tsx?)$/;
 
 /** `S1`…`S14`, `S6a`…`S6e`, `S7s1`…`S7s8`, `A1`…`A29`. */
 export const SCREEN_ID = /^(?:S(?:\d{1,2}[a-e]?|7s[1-8])|A\d{1,2})$/;
-/** A test's id: `FS-14`, `FV-AM-1`, `SAI-9`, `PW-110a`. */
-export const TEST_ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[A-Z]?\d+[a-z]?/;
-
 export type Finding = { file: string; line: number; what: string };
 export type Screen = { id: string; pages: string[]; heading: string; line: number };
 export type Row = { id: string; screen: string; tests: string[]; text: string; line: number };
 export type Manifest = {
   /** The census sha256 the header names, or null when it names none. */
   sha: string | null;
+  /** The census copy's path the header names (`copy: <path>`), or null when it names none. */
+  copy: string | null;
   screens: Screen[];
   rows: Row[];
   findings: Finding[];
@@ -53,7 +54,7 @@ export type Manifest = {
 
 /** The manifest's text read into screens and rows; a line that fits no grammar is a finding. */
 export function parseManifest(text: string, file: string = MANIFEST): Manifest {
-  const manifest: Manifest = { sha: null, screens: [], rows: [], findings: [] };
+  const manifest: Manifest = { sha: null, copy: null, screens: [], rows: [], findings: [] };
   const header: string[] = [];
   const find = (line: number, what: string) => manifest.findings.push({ file, line, what });
   const seenScreens = new Set<string>();
@@ -93,34 +94,15 @@ export function parseManifest(text: string, file: string = MANIFEST): Manifest {
     seenRows.add(key);
     const tests = second === "-" ? [] : second.split(",").map((id) => id.trim());
     for (const id of tests)
-      if (!TEST_ID.test(id) || TEST_ID.exec(id)?.[0] !== id)
-        find(line, `row ${key}: ${id} is not a test id`);
+      if (leadingIdOf(id) !== id) find(line, `row ${key}: ${id} is not a test id`);
     manifest.rows.push({ id: key, screen: row[1], tests, text: rest, line });
   });
   const declared = new Set(manifest.screens.map((screen) => screen.id));
   for (const row of manifest.rows)
     if (!declared.has(row.screen)) find(row.line, `row ${row.id} is under no declared screen`);
   manifest.sha = /\bsha256\s+([0-9a-f]{64})\b/.exec(header.join(" "))?.[1] ?? null;
+  manifest.copy = /\bcopy:\s*([^\s;)]+)/.exec(header.join(" "))?.[1] ?? null;
   return manifest;
-}
-
-export type TestTitle = { file: string; line: number; title: string };
-
-/**
- * The first argument of every `test(` / `it(` call of one file's text, `.skip`, `.fixme`, `.fail`
- * and `.only` included (`describe` is not a test). The whole text is read at once, so a title the
- * formatter wrapped onto the line after the call is read too; the line is the call's own.
- */
-const TITLE_CALL =
-  /(?<![\w$.])(?:test|it)(?:\.(?:skip|fixme|fail|only))?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
-
-export function titlesIn(file: string, text: string): TestTitle[] {
-  const titles: TestTitle[] = [];
-  for (const match of text.matchAll(TITLE_CALL)) {
-    const line = text.slice(0, match.index).split("\n").length;
-    titles.push({ file, line, title: match[2] ?? "" });
-  }
-  return titles;
 }
 
 /** Every test title of the browser and component tests under `root`. */
@@ -135,12 +117,9 @@ export function testTitles(root: string): TestTitle[] {
   return titles;
 }
 
-/** A title's id: its leading token when that is a test id and ends there. */
+/** A title's id: its leading token when that is a test id (ONE_ID) and ends there. */
 export function testIdOf(title: string): string | null {
-  const id = TEST_ID.exec(title)?.[0];
-  if (id === undefined) return null;
-  const next = title.charAt(id.length);
-  return next === "" || !/[\w-]/.test(next) ? id : null;
+  return leadingIdOf(title);
 }
 
 /** The row ids a title answers by `uf:<row id>` — each a whole token (set apart by spaces or marks). */
@@ -192,11 +171,23 @@ export function sha256Of(bytes: Buffer | string): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-/** CF-UF-1 — the census copy is the one the header names; ids, screens and grammar are sound. */
+/**
+ * CF-UF-1 — the census copy is the one the header names (its path is CENSUS, its sha256 the
+ * header's); ids, screens and grammar are sound. INC-1335: a header naming a path the reader does
+ * not read is a finding.
+ */
 export function manifestFindings(manifest: Manifest, censusBytes: Buffer | null): Finding[] {
   const findings = [...manifest.findings];
   if (manifest.screens.length === 0 || manifest.rows.length === 0)
     findings.push({ file: MANIFEST, line: 1, what: "the manifest holds no screen or no row" });
+  if (manifest.copy === null)
+    findings.push({ file: MANIFEST, line: 1, what: "the header names no census copy (copy: …)" });
+  else if (manifest.copy !== CENSUS)
+    findings.push({
+      file: MANIFEST,
+      line: 1,
+      what: `the header names the census copy ${manifest.copy}; the copy the reader reads is ${CENSUS}`,
+    });
   if (manifest.sha === null)
     findings.push({ file: MANIFEST, line: 1, what: "the header names no census sha256" });
   else if (censusBytes === null)

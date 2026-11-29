@@ -160,7 +160,7 @@ export const AREAS: Area[] = [
   {
     name: "admin-listings",
     src: ["src/routes/admin.listings*.tsx", "src/features/admin-listings/**"],
-    specs: ["e2e/admin-listings.spec.ts"],
+    specs: ["e2e/admin-listings.spec.ts", "e2e/admin-listings-detail.spec.ts"],
   },
   {
     // Bundle 16 (D138, D172–D177) — the seller's My listings page and its state doors.

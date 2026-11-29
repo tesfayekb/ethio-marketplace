@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { chooseFilter } from "./helpers/filters";
@@ -509,5 +511,43 @@ test.describe("L2b countries console", () => {
     await page.getByTestId("country-columns-units").click();
     await page.keyboard.press("Escape");
     await expect(countryRow(page, "ET").getByTestId("country-ET-units")).toBeVisible();
+  });
+
+  /** CO-10's scratch market: removed in a hook, which a body timeout does not skip (J3). */
+  const co10Markets: string[] = [];
+  test.afterEach(async () => {
+    for (const code of co10Markets.splice(0)) await destroyCountry(code);
+  });
+
+  test("CO-10 Export saves the markets file, never scoped by the roster's search: every market, a closed one included, under the file's own header uf:A23.8", async ({
+    page,
+  }) => {
+    const code = await scratchCountryCode();
+    co10Markets.push(code);
+    await seedCountry(code);
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/countries");
+    await awaitRoster(page);
+    const header = page.getByTestId("country-header");
+    await expect(header.getByTestId("country-transfer-scope")).toHaveText(
+      `${en["admin.countries.transfer.scope"]} ·`,
+    );
+    await findRow(page, code);
+    await expect(countryRow(page, "ET")).toHaveCount(0);
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 30000 }),
+      header.getByTestId("country-export").click(),
+    ]);
+    const text = (await readFile(await download.path(), "utf8")).replace(/^\uFEFF/, "");
+    const [first = "", ...lines] = text.split(/\r?\n/).filter((line) => line !== "");
+    // The export carries the template's columns without its `action` column.
+    expect(first).toBe(MARKETS_HEADER.replace(/,action$/, ""));
+    const codes = lines.map((line) => line.split(",")[0]);
+    expect(codes, "the file left out an open market the search hid").toContain("ET");
+    const own = lines.filter((line) => line.split(",")[0] === code);
+    expect(own, "the file left out the closed scratch market").toHaveLength(1);
+    expect(own[0]).toContain(scratchCountryName(code));
+    await expect(page.getByTestId("country-export-error")).toHaveCount(0);
   });
 });

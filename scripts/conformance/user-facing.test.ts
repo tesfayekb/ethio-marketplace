@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { titlesIn } from "../test-ids";
 import { pageRoutes } from "./failure-crawl";
 import { TREE_SCAN_MS, report } from "./kit";
 import {
@@ -22,7 +23,6 @@ import {
   sha256Of,
   testIdOf,
   testTitles,
-  titlesIn,
   ufRowsOf,
   unnamedPages,
   userFacingFindings,
@@ -154,7 +154,12 @@ describe("the user-facing list (CF-UF)", () => {
       if (listed === undefined) throw new Error("no allowlisted row without a test id");
       const answeredNow = answersOf([
         ...titles,
-        { file: "e2e/planted.spec.ts", line: 1, title: `PLANTED-1 a title with uf:${listed.id}` },
+        {
+          file: "e2e/planted.spec.ts",
+          line: 1,
+          titleLine: 1,
+          title: `PLANTED-1 a title with uf:${listed.id}`,
+        },
       ]);
       const owedNow = owedKeys(manifest, answeredNow, routes);
       expect(owedNow).not.toContain(listed.id);
@@ -188,11 +193,27 @@ describe("the user-facing list (CF-UF)", () => {
       ).toContain("is not the manifest header's");
       expect(report(manifestFindings(manifest, null))).toContain("the census copy is missing");
 
+      // INC-1335 — the header as it stood at 6493ccfff named a copy the reader never reads
+      const based = parseManifest(
+        manifestText.replace(CENSUS, "docs/features/user-facing-census.md"),
+      );
+      expect(based.copy).toBe("docs/features/user-facing-census.md");
+      expect(report(manifestFindings(based, census))).toContain(
+        `the header names the census copy docs/features/user-facing-census.md; the copy the reader reads is ${CENSUS}`,
+      );
+      const unnamed = parseManifest(manifestText.replace(`; copy: ${CENSUS}`, ""));
+      expect(report(manifestFindings(unnamed, census))).toContain(
+        "the header names no census copy",
+      );
+
       // a reader that finds no test fails
       expect(report(floorFindings([], answersOf([])))).toContain("found no test title");
       expect(
         report(
-          floorFindings([{ file: "e2e/x.spec.ts", line: 1, title: "no id here" }], answersOf([])),
+          floorFindings(
+            [{ file: "e2e/x.spec.ts", line: 1, titleLine: 1, title: "no id here" }],
+            answersOf([]),
+          ),
         ),
       ).toContain("found no test id");
 
@@ -234,6 +255,8 @@ describe("the user-facing list (CF-UF)", () => {
       "TPL-7",
     ]);
     expect(titles.map(({ line }) => line)).toEqual([1, 2, 6, 7, 10]);
+    // INC-1337 — the one reader answers the title's own line too (the wrapped title opens on 3).
+    expect(titles.map(({ titleLine }) => titleLine)).toEqual([1, 3, 6, 7, 10]);
     expect(testIdOf("FS-14a stays one id")).toBe("FS-14a");
     expect(testIdOf("FS-14-extra is no id")).toBeNull();
     expect(testIdOf("FS-14x2 is no id")).toBeNull();

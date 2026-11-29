@@ -59,9 +59,14 @@ export async function expectNoHorizontalOverflow(page: Page) {
  * INC-384 — NO BOX IS READ WHILE AN ANIMATION RUNS. Waits until every running
  * animation or transition with a finite end has finished; infinite ones
  * (spinners) are ignored and a cancelled one counts as finished.
+ * INC-1328 — two frames pass before the animations are listed: a transition the
+ * browser starts on its next style update (WebKit, after a pointer moves) is not
+ * yet in the list at the call, and SAP-4 proves it is awaited.
  */
 export async function settled(page: Page) {
   await page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame += 1)
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const finite = document.getAnimations().filter((a) => {
       const end = a.effect?.getComputedTiming().endTime;
       return a.playState === "running" && typeof end === "number" && Number.isFinite(end);

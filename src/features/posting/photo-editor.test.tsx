@@ -1,6 +1,7 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import type { MessageKey } from "@/i18n";
 
@@ -151,7 +152,7 @@ describe("PhotoEditor (D154 B2)", () => {
       <PhotoEditor sourceUrl="https://x.example/p2.webp" onCancel={vi.fn()} onSave={vi.fn()} />,
     );
     const notice = await screen.findByTestId("post-photo-editor-failed");
-    expect(notice).toHaveAttribute("data-failure-reason", "server");
+    expect(await failureReasonOf(notice)).toBe("server");
     expect(notice).toHaveTextContent("post.photos.editor.failed");
     vi.stubGlobal("fetch", open_);
     fireEvent.click(await screen.findByTestId("post-photo-editor-failed-retry"));

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -36,7 +37,7 @@ describe("INC-1349 — the screening job line's failed read", () => {
     state.refetch.mockReset();
   });
 
-  it("JHL-U5 a failed read draws the shared notice on the line with a Retry that reads again", () => {
+  it("JHL-U5 a failed read draws the shared notice on the line with a Retry that reads again", async () => {
     state.job.mockReturnValue({
       data: undefined,
       error: Object.assign(new Error("boom"), { status: 500 }),
@@ -48,14 +49,14 @@ describe("INC-1349 — the screening job line's failed read", () => {
     const notice = screen.getByTestId("admin-job-line-error");
     expect(line.getAttribute("data-state")).toBe("error");
     expect(line.contains(notice)).toBe(true);
-    expect(notice.getAttribute("data-failure-reason")).toBe("server");
+    expect(await failureReasonOf(notice)).toBe("server");
     expect(notice.textContent).toContain("admin.screening.job.error");
     expect(screen.queryByTestId("admin-job-resume")).toBeNull();
     fireEvent.click(screen.getByTestId("admin-job-line-error-retry"));
     expect(state.refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("JHL-U6 a refused read draws the notice with no Retry; an answered line draws none", () => {
+  it("JHL-U6 a refused read draws the notice with no Retry; an answered line draws none", async () => {
     state.job.mockReturnValue({
       data: undefined,
       error: Object.assign(new Error("permissionDenied"), { status: 403 }),
@@ -63,9 +64,7 @@ describe("INC-1349 — the screening job line's failed read", () => {
       refetch: state.refetch,
     });
     const { unmount } = wrap(<JobHealthLine mayView mayResume guard={guard} onNotice={vi.fn()} />);
-    expect(screen.getByTestId("admin-job-line-error").getAttribute("data-failure-reason")).toBe(
-      "noAccess",
-    );
+    expect(await failureReasonOf(screen.getByTestId("admin-job-line-error"))).toBe("noAccess");
     expect(screen.queryByTestId("admin-job-line-error-retry")).toBeNull();
     unmount();
     state.job.mockReturnValue({

@@ -15,6 +15,7 @@ import {
   waitForHydration,
 } from "./helpers/ui";
 import { adminClient, leaseUser, grantRole } from "./helpers/users";
+import { isCardTwin } from "./helpers/layout";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
 import {
@@ -40,9 +41,13 @@ import {
  * at md+; tests must query inside the VISIBLE surface, because both twins are
  * in the DOM and share row testids.
  */
+/** The audit table keeps DataTable's default cardUntil (`tbl-md`, 928 px with the menu open). */
+const TWIN_BOUNDARY = 928;
+
 function auditSurface(page: Page) {
-  const width = page.viewportSize()?.width ?? 1280;
-  return width < 768 ? page.getByTestId("data-table-cards") : page.getByRole("table");
+  return isCardTwin(page, TWIN_BOUNDARY)
+    ? page.getByTestId("data-table-cards")
+    : page.getByRole("table");
 }
 
 test.describe("U3 audit & security", () => {
@@ -252,6 +257,63 @@ test.describe("U3 audit & security", () => {
         await destroyLocation(chain.region.slug);
         await destroyCategoryBranch([parent.slug, leaf.slug]);
       }
+    },
+  );
+
+  /** IMP-7's scratch rows: removed in a hook, which a body timeout does not skip (J3). */
+  const imp7Sellers: string[] = [];
+  const imp7Regions: string[] = [];
+  const imp7Branches: string[][] = [];
+  test.afterEach(async () => {
+    for (const sellerId of imp7Sellers.splice(0)) await destroyListingsOf(sellerId);
+    for (const slug of imp7Regions.splice(0)) await destroyLocation(slug);
+    for (const branch of imp7Branches.splice(0)) await destroyCategoryBranch(branch);
+  });
+
+  test(
+    "IMP-7 View as seller on a listing's page opens the seller's read-only view; on another page the bar's Open brings it back and End now ends it uf:A6.2 uf:A12.7",
+    { tag: "@private-identity" },
+    async ({ page }) => {
+      const { secret } = await signInJobSuperAdmin(page);
+      const target = await leaseSeller();
+      imp7Sellers.push(target.id);
+      const { parent, leaf } = await seedCategoryBranch();
+      imp7Branches.push([parent.slug, leaf.slug]);
+      const chain = await seedScratchChain("ET");
+      imp7Regions.push(chain.region.slug);
+      const seeded = await seedListingRow(
+        {
+          category_id: leaf.id,
+          seller_id: target.id,
+          location_id: chain.city.id,
+          home_country_code: "ET",
+          title: `e2e-imp-${RUN}-${rand()}`,
+          description: "e2e scratch listing for View as seller",
+          status: "screening",
+        },
+        { tag: "imp" },
+      );
+
+      await gotoReady(page, `/admin/listings/${seeded.id}`);
+      await page.getByRole("button", { name: en["admin.listings.action.viewAsSeller"] }).click();
+      const dialog = page.getByTestId("listings-view-as-dialog");
+      await expect(dialog).toBeVisible();
+      await dialog.getByTestId("impersonation-reason").fill("e2e support ticket 5678");
+      await dialog.getByTestId("impersonation-begin").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+      await page.waitForURL((url) => url.pathname.startsWith("/admin/impersonation/"));
+      const view = new URL(page.url()).pathname;
+
+      await gotoReady(page, "/admin/audit");
+      const banner = page.getByTestId("impersonation-banner");
+      await expect(banner).toBeVisible();
+      await banner.getByRole("link", { name: en["impersonation.open"] }).click();
+      await page.waitForURL((url) => url.pathname === view);
+      await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+
+      await banner.getByRole("button", { name: en["impersonation.endNow"] }).click();
+      await expect(banner).toHaveCount(0, { timeout: 20000 });
     },
   );
 

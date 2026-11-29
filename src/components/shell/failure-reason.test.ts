@@ -1,5 +1,6 @@
 import { onlineManager } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { failureKind, isRetryable, loadFailureReader, useFailureKind } from "./failure-reason";
@@ -124,6 +125,39 @@ describe("failureKind (DEC-464, status first)", () => {
       onlineManager.setOnline(true);
       expect(failureKind(withStatus(500)).kind).toBe("server");
     });
+  });
+});
+
+describe("the reader arriving between the first draw and its effect (INC-1366)", () => {
+  afterEach(() => {
+    vi.doUnmock("@/lib/load-once");
+    vi.resetModules();
+  });
+
+  it("FR-U21 a reader that lands after the provisional draw, before the effect, still gives the final reading", async () => {
+    vi.resetModules();
+    const gate = { open: false };
+    vi.doMock("@/lib/load-once", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("@/lib/load-once")>();
+      return {
+        loadOnce: <T>(fetchModule: () => Promise<T>) => {
+          const inner = actual.loadOnce(fetchModule);
+          return { ready: () => (gate.open ? inner.ready() : null), load: inner.load };
+        },
+      };
+    });
+    const fresh = await import("./failure-reason");
+    await fresh.loadFailureReader();
+    const { result } = renderHook(() => {
+      const reading = fresh.useFailureKind(coded("permissionDenied"));
+      // A layout effect runs after the draw and before the passive effect: the reader lands there.
+      useLayoutEffect(() => {
+        gate.open = true;
+      }, []);
+      return reading;
+    });
+    await waitFor(() => expect(result.current.kind).toBe("noAccess"));
+    expect(result.current.diagnostic).not.toContain("(reader pending)");
   });
 });
 

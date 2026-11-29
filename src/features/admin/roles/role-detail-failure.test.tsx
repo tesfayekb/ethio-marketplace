@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * INC-1349 (cursor-bundle-8c-3a) — a role whose read fails draws the shared notice with Retry,
@@ -46,23 +47,21 @@ describe("INC-1349 — the role detail's failed read", () => {
     state.refetch.mockReset();
   });
 
-  it("RD-8 a server failure draws the shared notice with the old words and a Retry that reads again", () => {
+  it("RD-8 a server failure draws the shared notice with the old words and a Retry that reads again", async () => {
     state.error = Object.assign(new Error("boom"), { status: 500 });
     render(<AdminRoleDetailPage roleId="r-1" />);
     const notice = screen.getByTestId("role-detail-error");
     expect(notice.getAttribute("role")).toBe("alert");
-    expect(notice.getAttribute("data-failure-reason")).toBe("server");
+    expect(await failureReasonOf(notice)).toBe("server");
     expect(notice.textContent).toContain("admin.roles.error");
     fireEvent.click(screen.getByTestId("role-detail-error-retry"));
     expect(state.refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("RD-9 a refusal draws the notice with no Retry, and a role with no error draws no notice", () => {
+  it("RD-9 a refusal draws the notice with no Retry, and a role with no error draws no notice", async () => {
     state.error = Object.assign(new Error("permissionDenied"), { status: 403 });
     const { unmount } = render(<AdminRoleDetailPage roleId="r-1" />);
-    expect(screen.getByTestId("role-detail-error").getAttribute("data-failure-reason")).toBe(
-      "noAccess",
-    );
+    expect(await failureReasonOf(screen.getByTestId("role-detail-error"))).toBe("noAccess");
     expect(screen.queryByTestId("role-detail-error-retry")).toBeNull();
     unmount();
     state.error = null;

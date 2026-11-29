@@ -7,7 +7,7 @@ import { grantRole } from "./helpers/categories";
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { bearerClient, passwordGrant } from "./helpers/session";
 import { ensureFenceLanguage } from "./helpers/translations";
-import { gotoReady, openRailScope, signInJobSuperAdmin } from "./helpers/ui";
+import { gotoReady, openRailScope, signInJobSuperAdmin, stepUpIfPrompted } from "./helpers/ui";
 import { adminClient, createUser, leaseUser, grantScratchRole } from "./helpers/users";
 import { PSEUDO_LANG } from "../src/features/admin/translations/pseudo";
 import { errorText } from "../src/lib/error-text";
@@ -382,6 +382,75 @@ test.describe("Admin Legal", () => {
       await destroy(kind);
     }
   });
+  test("LGA-24 a correction publishes the new version in force at once, with no date asked uf:A17.5", async ({
+    page,
+  }) => {
+    const kind = scratch("corr");
+    await seed(kind);
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/legal");
+    const own = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(own).toBeVisible({ timeout: 20000 });
+    await own.getByTestId("legal-new-version").click();
+    await fillDraft(page, "corrected", "Corrected English", "Corrected Amharic", "A typo fixed");
+    await page.getByTestId("legal-publish").click();
+    await expect(page.getByTestId("legal-publish-confirm")).toBeDisabled();
+    await page.getByTestId("legal-publish-correction").check();
+    await expect(page.getByTestId("legal-publish-date")).toHaveCount(0);
+    await page.getByTestId("legal-publish-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("legal-page")).toBeVisible({ timeout: 20000 });
+
+    const row = await version(kind);
+    expect(row).toMatchObject({ version: 2, status: "published", material: false });
+    expect(
+      Math.abs(
+        new Date(row.effective_at ?? "").getTime() - new Date(row.published_at ?? "").getTime(),
+      ),
+      "a correction takes effect when it is published",
+    ).toBeLessThan(120000);
+    await expect(own.getByTestId("legal-in-force")).toContainText("Version 2", {
+      timeout: 20000,
+    });
+    await expect(own.getByTestId("legal-scheduled")).toHaveCount(0);
+  });
+
+  test("LGA-23 Add country opens a new draft of that document for the chosen country; nothing is written before its Save uf:A15.4", async ({
+    page,
+  }) => {
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/legal");
+    const card = page.getByTestId("legal-kind-terms");
+    const select = card.getByTestId("legal-add-country-select");
+    await expect(select.locator("option").nth(1)).toBeAttached({ timeout: 20000 });
+    await expect(card.getByTestId("legal-add-country")).toHaveAttribute("aria-disabled", "true");
+    // A market with no Terms of its own; no market is opened or written for this test.
+    const offered = select.locator("option").nth(1);
+    const code = await offered.getAttribute("value");
+    const name = (await offered.textContent()) ?? "";
+    if (code === null || code === "" || name === "") throw new Error("LGA-23: no market offered");
+    await select.selectOption(code);
+    await card.getByTestId("legal-add-country").click();
+    await page.waitForURL(
+      (url) =>
+        url.pathname === "/admin/legal/edit" &&
+        url.searchParams.get("kind") === "terms" &&
+        url.searchParams.get("country") === code,
+      { timeout: 20000 },
+    );
+    await expect(page.getByTestId("legal-editor").locator("h1")).toContainText(name, {
+      timeout: 20000,
+    });
+    await expect(page.getByTestId("legal-field-body-en")).toBeEditable();
+    const written = await adminClient()
+      .from("legal_documents")
+      .select("id")
+      .eq("kind", "terms")
+      .eq("country_code", code);
+    fail(written.error, "document read");
+    expect(written.data ?? []).toEqual([]);
+  });
+
   test("LGA-4 invalid facts refuse before any request; Cancel restores values", async ({
     page,
   }) => {

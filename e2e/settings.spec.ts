@@ -265,7 +265,7 @@ const ENDED_ELSEWHERE = [
 ];
 
 for (const { id, action, act } of ENDED_ELSEWHERE) {
-  test(`${id}: ${action} on a page whose sign-in ended elsewhere says the sign-in ended (INC-1274)`, async ({
+  test(`${id}: ${action} on a page whose sign-in ended elsewhere says the sign-in ended (INC-1274) uf:S18.10`, async ({
     page,
     context,
   }) => {

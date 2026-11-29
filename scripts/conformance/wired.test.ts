@@ -473,6 +473,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/permission-readers.test.ts"), "utf8"),
     ).toContain("PRD-3");
+    // failure-reason-reads.test.ts CF-FRR-1…4 (cursor-bundle-8c-3c, INC-1360) runs failure-reason-reads.ts's
+    // census against failure-reason-reads-allowlist.txt; it is discovered by test:unit's scripts/**/*.test.ts.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/failure-reason-reads.test.ts"), "utf8"),
+    ).toContain("CF-FRR-4");
     // listing-designation.test.ts CF-TIER-5 DSG-1…3 (turn P-2 (a), ruling 14) runs listing-designation.ts's census;
     // it is discovered by test:unit's scripts/**/*.test.ts.
     expect(

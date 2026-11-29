@@ -193,11 +193,17 @@ export function SelectList({
       onBlur={(event) => {
         // INC-1273 (Decision M): a press on an engine that does not focus a pressed button
         // (macOS WebKit) blurs with no relatedTarget on pointer-DOWN; closing then would move the
-        // rows before the press lands. Only focus that moves to an element outside the rows closes.
+        // rows before the press lands. Only focus that moves to an element outside the rows closes,
+        // except focus that falls to a node holding the rows inside their panel (the nearest
+        // `role="dialog"`), which is that press on WebKit; focus that leaves the panel closes.
         const rows = wrapRef.current?.closest("[data-filter-rows]") ?? wrapRef.current;
+        const panel = rows?.closest('[role="dialog"]') ?? null;
         const next = event.relatedTarget;
-        if (controlledOpen !== undefined && open && next instanceof Node && !rows?.contains(next))
-          close();
+        if (controlledOpen === undefined || !open || !(next instanceof Node)) return;
+        const kept =
+          rows != null &&
+          (rows.contains(next) || (panel !== null && panel.contains(next) && next.contains(rows)));
+        if (!kept) close();
       }}
     >
       {renderControl === undefined ? trigger : renderControl(trigger)}

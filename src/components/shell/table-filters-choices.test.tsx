@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { FilterChips } from "./filter-chips";
 import type { TableChoices, TableFilter } from "./table-filters";
@@ -62,9 +63,7 @@ describe("INC-1346 a select whose choices fail says so once", () => {
         ]}
       />,
     );
-    await waitFor(() =>
-      expect(screen.getByTestId("levels-error")).toHaveAttribute("data-failure-reason", "refused"),
-    );
+    expect(await failureReasonOf(await screen.findByTestId("levels-error"))).toBe("refused");
     expect(screen.queryByRole("button", { name: "common.retry" })).toBeNull();
   });
   it("UFF-4 two filters fed by one failed read draw one notice; a fixed list draws none", () => {

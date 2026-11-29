@@ -42,6 +42,7 @@ import { updateListingRow } from "./helpers/listing-seed";
  * SAP-3 (turn T1): the tier reaches every view of an ad — a Premium ad's own page and its
  *   edit's Review preview (the seller), and a Featured ad's Screening preview (staff), each
  *   carry `data-tier` and the tinted title box, with no flag and no tag (those are the buyer's).
+ * SAP-4 (INC-1328): `settled` waits out a transition that begins in the frame after its call.
  */
 type Tier = "regular" | "premium" | "featured";
 const WIDTHS = [390, 834, 1440];
@@ -375,3 +376,35 @@ test.describe("The tier on every view of an ad (turn T1)", () => {
     await expectTierLook(page.getByTestId("post-preview-sheet"), "featured");
   });
 });
+
+/**
+ * INC-1328 — `settled` sees a transition the browser starts after it was called: WebKit starts
+ * the segment's fade on its next style update, after `settled` had listed the animations, so SAP-1
+ * read the pill's colour in the fade's first frame. Here the fade starts two frames after the
+ * probe is drawn, after `settled` was called and before its wait ends.
+ */
+test(
+  "SAP-4 settled waits out a transition that starts in a frame after it was called",
+  { tag: "@webkit" },
+  async ({ page }) => {
+    await gotoReady(page, "/");
+    await page.evaluate(() => {
+      const box = document.createElement("div");
+      box.id = "e2e-settled-probe";
+      box.style.cssText = "transition: opacity 600ms linear; opacity: 0";
+      document.body.append(box);
+      void box.offsetWidth;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          box.style.opacity = "1";
+        }),
+      );
+    });
+    await settled(page);
+    const opacity = await page.evaluate(() => {
+      const box = document.getElementById("e2e-settled-probe");
+      return box === null ? null : getComputedStyle(box).opacity;
+    });
+    expect(opacity, "the probe is read once its fade has ended").toBe("1");
+  },
+);

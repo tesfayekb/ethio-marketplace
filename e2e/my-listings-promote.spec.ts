@@ -14,6 +14,7 @@ import {
   RUN,
   seedCategoryBranch,
 } from "./helpers/posting";
+import { isCardTwin } from "./helpers/layout";
 import { destroyScratchReaches, seedScratchReaches } from "./helpers/reach-rows";
 import { gotoReady, signInViaSession, stepUpIfPrompted, signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
@@ -141,6 +142,9 @@ async function levelsAbove(): Promise<{ baseline: string; level: string; higher:
   const higher = ladder.find((entry) => entry.sort > level.sort) ?? null;
   return { baseline, level: level.key, higher: higher?.key ?? null };
 }
+
+/** The staff listings table draws its rows as cards below `xl` (1280 px). */
+const LISTINGS_TWIN_BOUNDARY = 1280;
 
 /** The visible twin of a My listings row: the table row from 1280 px, the card below it. */
 function rowBox(page: Page, id: string) {
@@ -589,7 +593,7 @@ test.describe("MY LISTINGS — Promote: the level sheet and the staff Days field
     await expect(page.getByTestId("listings-search")).toBeVisible({ timeout: 20000 });
     await page.getByTestId("listings-search").click();
     await page.keyboard.type(open);
-    const card = (page.viewportSize()?.width ?? 1280) < 1280;
+    const card = isCardTwin(page, LISTINGS_TWIN_BOUNDARY);
     await expect(page.getByTestId(`listing-row-${open}${card ? "-card" : ""}`)).toBeVisible({
       timeout: 20000,
     });

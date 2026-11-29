@@ -1,6 +1,6 @@
 # The user-facing list (DEC-459, DEC-482, DEC-493): every control, event and list row a person meets, by screen.
 # Rows S* and A1–A27 come from the census at 8d64790355087fb1ce4816049c9ccda782b06bc0:.lovable/plan.md (sha256
-# 627133f0b143b72c4170b3249ee84ec09ac6a0fa13ff46b79b60600adbfd0fd8; copy: docs/features/user-facing-census.md); A28–A29 from Cursor 8c-1.
+# 627133f0b143b72c4170b3249ee84ec09ac6a0fa13ff46b79b60600adbfd0fd8; copy: docs/governance/census/user-facing-8d64790.md); A28–A29 from Cursor 8c-1.
 # screen <id> | <page paths, space-separated, or -> | <heading>
 # <row id> | <test ids that answer the row, comma-separated, or -> | <the control or event, as the census names it>
 # A test also answers a row when its title carries `uf:<row id>`. A row with no test has its line in user-facing-allowlist.txt.
@@ -125,7 +125,7 @@ S7.12 | A11Y-2,AL-20 | Next `post.action.next` "Next" / "ቀጥል" (en-member:2
 S7.13 | MLA-17,PW-1,PW-192 | Next blocked `post.category.nextBlocked` "Choose a category to continue." / `post.nextBlocked.required` "Fill in what is needed to continue." (en-member:603-604, am-member:578-579), wizard.tsx:1400-1412
 S7.14 | PW-162,PW-8 | Next unreachable (`post-next-unreachable`, `post.save.unsaved`), wizard.tsx:1391-1394
 S7.15 | - | Door refusals `notYourListing` / `notADraft` / `listingNotFound` from `submit_listing`
-S7.16 | - | Sign-in ends mid-way
+S7.16 | PW-8b | Sign-in ends mid-way
 S7.17 | - | Amharic; 768
 screen S7s1 | - | Screen 7, step 1 — Category (step-category.tsx, 476 lines)
 S7s1.1 | - | Why line `post.category.why` "The category decides which details buyers can search by." (en-member:302, am-member:293), :247
@@ -300,6 +300,68 @@ S14.2 | LGH-2 | Not his / bad id: `myLegal.notFound` "This document is not avail
 S14.3 | - | Failed `myLegal.loadError` (:41-43)
 S14.4 | LGH-2 | Text with version and frozen facts; fallback note `legal.fallbackNote` (:53-59)
 S14.5 | - | Amharic; 360 / 768
+screen S15 | /auth | Screen 15 — sign in, sign up, forgot password: `src/routes/auth.tsx` (817 lines; rows by Cursor 8c-3c's census, INC-1278)
+S15.1 | B-1 | Sign in with a wrong password: `auth-error`, no session; `auth.signInButton` "Sign in" (en-base:75); auth.tsx:276-316, :723-726
+S15.2 | B-2,B-3 | An unknown e-mail answers as a wrong password, with the same controls (enumeration); auth.tsx:312-315
+S15.3 | B-4 | An unconfirmed e-mail: `auth.errorEmailNotConfirmed` and the resend offer; auth.tsx:314-315, :733-743
+S15.4 | B-5 | Sign in after a session that expired in this browser lands signed in; auth.tsx:193-203
+S15.5 | KAU-1 | A blank sign-in: `post.refusal.required` under each field, nothing sent; auth.tsx:631-754
+S15.6 | SU-1 | Sign up with two different passwords: the form's one alert, nothing sent; auth.tsx:288-292
+S15.7 | SU-5 | Create account without the legal tick: the submit stays closed; auth.tsx:282-285, :746-753
+S15.8 | A-1 | Sign up, then Check your e-mail with its resend and its throttle; auth.tsx:318-320, :530-605
+S15.9 | KAU-12 | Check your e-mail says confirmed once the shell holds a signed-in person; auth.tsx:232-274, :512-527
+S15.10 | KAU-4 | A blank forgot-password address is refused under its field; auth.tsx:444-469
+S15.11 | R-1 | Forgot password from the sign-in view reaches the request form; auth.tsx:757-768, :437-441
+S15.12 | R-2 | The reset request answers `auth.resetNeutral` for a real and an unknown address alike; auth.tsx:391-433, :476-479
+S15.13 | R-4 | The reset request is throttled after one submit; auth.tsx:406-415, :481-485
+S15.14 | G-2 | Continue with Google, in sign-in and sign-up; auth.tsx:797-804
+S15.15 | SO-8,SO-9 | `?reason=deactivated`: the banner `auth.deactivated` (en-base:65); auth.tsx:625-628
+S15.16 | SBE-4 | The sign-in code did not load: the form says so and a submit works again; auth.tsx:157-160
+S15.17 | SBE-5 | The same on the forgot-password view: `auth-reset-error`, never a false neutral answer; auth.tsx:471-474
+S15.18 | B-6 | A signed-in visitor on the sign-in page is sent on to its `return`, or Home, never shown the form; auth.tsx:193-203
+S15.19 | FS-19 | `?return=` is kept through sign in and the person lands back where they were; auth.tsx:67, :325
+screen S16 | /auth/callback | Screen 16 — the e-mail link's return: `src/routes/auth_.callback.tsx` (147 lines; rows by Cursor 8c-3c's census, INC-1278)
+S16.1 | C-1 | A fresh confirmation link signs the person in; auth_.callback.tsx:57-83
+S16.2 | C-2 | A link used twice: `auth.linkInvalid` or `auth.noSessionTitle`; auth_.callback.tsx:117-145
+S16.3 | C-4 | The page offers no e-mail field and no resend
+S16.4 | UFP-38 | Checking `auth.checking` "Checking your session…" (en-base:101); auth_.callback.tsx:85-90
+S16.5 | UFP-39 | Confirmed `auth.confirmedTitle` "Email confirmed" (en-base:90) with Continue `auth.continue`; auth_.callback.tsx:93-106
+S16.6 | UFP-40,UFP-41 | A same-site `return` goes on at once; any other is `/` (safeReturnPath); auth_.callback.tsx:54-55, :74-77
+S16.7 | UFP-42 | The sign-in code did not load: LoadFailedHere `auth-callback-load-failed` with Refresh; auth_.callback.tsx:109-114
+S16.8 | UFP-43 | No session here `auth.noSessionTitle` "Almost there" (en-base:96) and Back to sign in; auth_.callback.tsx:117-130
+screen S17 | /auth/reset | Screen 17 — the reset link's landing: `src/routes/auth_.reset.tsx` (277 lines; rows by Cursor 8c-3c's census, INC-1278)
+S17.1 | R-3 | A recovery link sets a new password `auth.resetDone`; the old one stops working; auth_.reset.tsx:205-275
+S17.2 | R-5 | The page opened with no recovery session: `auth.resetLinkInvalid`, no form; auth_.reset.tsx:189-202
+S17.3 | KAU-5,KAU-6 | Too short under the password field; a mismatch as the form's one alert; auth_.reset.tsx:117-126
+S17.4 | KAU-13 | A submit in the moment the form is drawn is held and refused per field; auth_.reset.tsx:113-117
+S17.5 | ARP-1,ARP-2 | Done: the other devices signed out, or `auth-reset-others-still-signed-in`; auth_.reset.tsx:153-177
+S17.6 | R-9 | After a reset the e-mail sign-in stays (the truth model)
+S17.7 | R-10 | A new password equal to the current one: `auth.errorSamePassword` (en-base:286, auth-error-key.ts:76); auth_.reset.tsx:265-269
+S17.8 | SBE-5 | The sign-in code did not load: LoadFailedHere `auth-reset-load-failed`; auth_.reset.tsx:180-187
+S17.9 | UFP-44 | Checking `auth.checking` while the link's session is read; auth_.reset.tsx:145-151
+S17.10 | UFP-45 | A spent link `auth.resetLinkInvalid` (en-base:304) with its button to a new link, `auth.resetTitle`; auth_.reset.tsx:189-202
+screen S18 | /settings | Screen 18 — account settings: `src/routes/settings.tsx` (1096 lines; rows by Cursor 8c-3c's census, INC-1278)
+S18.1 | S-1 | Signed out: `/settings` goes to `/auth?return=/settings` (requireSignedIn); settings.tsx:72-74
+S18.2 | UFM-24 | The session check `auth.checking`, no section drawn; settings.tsx:399-405
+S18.3 | S-2 | The page's title and its sections: identity, sign-in methods, security; settings.tsx:414-418
+S18.4 | S-2,SETM-8 | The methods list offers no Link Google and no Unlink (DEC-435); settings.tsx:494-518
+S18.5 | S-4 | The password method; Remove is closed when it is the last way in, `settings.lastMethodGuard`; settings.tsx:534-563
+S18.6 | ACS-E1,S-3,SETM-1,KAU-8 | Change password: blank, mismatch, wrong current password, done; settings.tsx:359-381
+S18.7 | ACS-E6 | Change password to the same password: `auth.errorSamePassword`
+S18.8 | ACS-E3,SETM-6,ACS-U4 | Change e-mail and the address still waiting `settings-email-pending`; settings.tsx:383-392
+S18.9 | ACS-E4 | The password-changed notice by mail
+S18.10 | - | A sign-in ended elsewhere: `session.expired` on Change password and Change e-mail
+S18.11 | SETM-3 | Remove password: its refusal inside the confirmation, its success under the methods; settings.tsx:570-617
+S18.12 | UFM-31 | After a password is removed the methods are read again: no password, no Remove; settings.tsx:344-357
+S18.13 | SETM-4 | Sign out other devices, with its confirmation; settings.tsx:394-397
+S18.14 | SETM-5 | A change that could not end the other devices says `settings.othersStillSignedIn`; settings.tsx:317-321
+S18.15 | MF-1,MF-5,MF-10,MF-11 | Two-factor authentication: set up, remove, an unfinished set-up
+S18.16 | ACS-U6 | The account status read fails: `account-status-failure` with Retry; settings.tsx:420-429
+S18.17 | UFM-25,UFM-26 | Deactivated `account.deactivatedBanner` (en-member:141), never on an active account; settings.tsx:431-437
+S18.18 | UFM-27 | Page Guide button (PageGuide, settings.tsx:417; parts settings.tsx:130-136), next to the account page
+S18.19 | UFM-28,UFM-29 | This device: `settings.tapTick.label` "Vibrate on tap" (en-member:36), only where the device can vibrate; settings.tsx:1064-1096
+S18.20 | UFM-30 | The live guard: the person signed out anywhere, the page leaves for SIGN_OUT_LANDING; settings.tsx:187-190
+S18.21 | SBE-6 | The sign-in code did not load on the settings page
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
 A1.2 | A-7 | Deep link to a section
@@ -330,7 +392,7 @@ A4.4 | AU-3,AU-6,AU-8 | Status: reason `deactivate-reason` (:206-219), "reason r
 A4.5 | - | Status refused: `badValue`, `required`, `unknownUser`
 A4.6 | AU-4 | Roles: chips, System role `admin.users.roles.locked` (en-admin:120), Remove `role-remove-<role>` (:293-311); Assign select + `assign-role` (:326-357)
 A4.7 | - | Role refused: `roleReserved`, `unknownRole`, `badCountryCode`, `unknownUser`
-A4.8 | - | View as (ImpersonationStarter): Start `impersonation-begin`, reason `impersonation-reason` (impersonation-starter.tsx:55-114); short reason `impersonation.reasonTooShort` (:60)
+A4.8 | IMP-1, D239-E6, KFS-4 | View as (ImpersonationStarter): Start `impersonation-begin`, reason `impersonation-reason` (impersonation-starter.tsx:55-114); short reason `impersonation.reasonTooShort` (:60)
 A4.9 | - | View-as refused: `impersonateSelf`, super-admin target, `unknownUser`, `badLength`, `sessionActive`
 A4.10 | AU-3,AU-9 | Activity list `user-activity-list` (:381-420), loading / error / empty
 A4.11 | AU-11,AU-9 | Edit profile: name, alias, alias reason, country, Save `edit-save`, saved `edit-saved`, error `edit-error` (:480-637)
@@ -356,7 +418,7 @@ A6.1 | AL-16,AL-18 | Loading; not found `admin.listings.detail.notFound`, else `
 A6.2 | - | Edit (DP:487-504); Send back / Remove / Restore (:506-519); Set level (:521-535); View as seller (:537-549)
 A6.3 | AL-13,AL-7,ATR-1,ATR-4 | Move / level refusals
 A6.4 | AL-17 | Buyer preview `listing-as-seen` (DP:563-601)
-A6.5 | - | Photos: remove one (reason / note; `admin_edit_listing` remove_photos); Allow a held photo; load failed + Retry (listing-photos.tsx:92-417)
+A6.5 | AL-28 | Photos: remove one (reason / note; `admin_edit_listing` remove_photos); Allow a held photo; load failed + Retry (listing-photos.tsx:92-417)
 A6.6 | AL-31 | Reports card (DP:612-655)
 A6.7 | AL-18 | Seller link (DP:664-690)
 A6.8 | - | History lines, show / hide changes (DP:767-850)
@@ -373,7 +435,7 @@ A7.6 | - | Route opens directly without `listings:enforce`
 screen A8 | /admin/screening | Screen A8 — Screening: `admin.screening.tsx` → admin-screening/screening-page.tsx (S)
 A8.1 | SC-1 | Header; queue rows (S:281-334, :628-667)
 A8.2 | SC-11,SC-27,SC-28,SC-30,SC-5 | Search; Filters: Country, Seller, Level; chips; Columns (S:214-259, :699-724)
-A8.3 | - | Row ⋯ Preview / Approve / Reject; selection and bulk Approve / Reject; confirm (S:469-489, :727-865)
+A8.3 | SC-2, SC-3, SC-12, SRJ-4 | Row ⋯ Preview / Approve / Reject; selection and bulk Approve / Reject; confirm (S:469-489, :727-865)
 A8.4 | - | Decision refusals: `listingNotFound`, `ownListing`, `illegalTransition`, `severeRestore`, `rateLimited`, `permissionDenied`, `noteRequired`, `noteTooLong`, `noFreeSlot` → own words; `badValue:status` → generic
 A8.5 | SC-13,SC-18,SC-20,SC-23,SC-25,SC-6,SC-7 | Preview: facts, photos, held-photo note, marked photos (S:870-939)
 A8.6 | SC-15,SC-17,SC-9 | Show number per channel (S:440-462)
@@ -449,7 +511,7 @@ A15.9 | - | Amharic; 360
 screen A16 | /admin/legal/$versionId | Screen A16 — one legal version: `admin.legal_.$versionId.tsx` → legal-version-view.tsx (V)
 A16.1 | LGA-11,LGA-5 | Changelog, language tabs, Download, Print, Compare with diff (V:65-285)
 A16.2 | LGA-20 | Add translation: language, text, import, preview, Save (V:290-485)
-A16.3 | - | Export acceptances (V:489-529)
+A16.3 | LGA-13 | Export acceptances (V:489-529)
 A16.4 | LGA-19,LGA-5 | Frozen facts; draft's Edit (V:534-563)
 A16.5 | - | Loading / not found / failed; compare load (V:49-54, :183-191)
 A16.6 | - | Amharic; 360
@@ -467,11 +529,11 @@ A18.2 | CT-11,CT-2,CT-31 | Search, subtree, missing-assets filter, chips (CP:211
 A18.3 | - | Columns, pagination, page size (CP:1151-1183)
 A18.4 | CT-17,CT-3 | Add / edit / save (CD:277-395; category-form-fields.tsx:124-390); `admin_create_category` M220:89 (core refusals M220:29-74), `admin_update_category` M214:86
 A18.5 | CT-16,CT-4 | Visibility window, country exclusions (CD:495-604); M216:166, M221:75
-A18.6 | - | Move up / down (CP:702-727); `admin_reorder_categories` M216:111
+A18.6 | CT-15, CT-44 | Move up / down (CP:702-727); `admin_reorder_categories` M216:111
 A18.7 | CT-14,CT-39,CT-44 | Parent paths, add pointer, primary, move/remove pointer (CD:777-988); M220:137, M221:95 (`unknownPointer` :110, `parentInactive` :113), M217:95/146
 A18.8 | CT-12,CT-40,CT-43,CT-6 | Retire / reactivate / delete with typed slug (CD:677-731, :1083); M214:149, M215:144/94
 A18.9 | AT-3,AT-42,AT-76 | Category attributes dialog (category-attributes-dialog.tsx:229-645) — rows in A19
-A18.10 | - | Image dialog: generate, accept (category-image-dialog.tsx:130-340); `admin_set_category_images` M222:38 (`unknownCategory` :63), accept M222:95 (`acceptNoImage` :116); api/admin/categories/generate-image.ts:23-44
+A18.10 | CI-4, CI-5 | Image dialog: generate, accept (category-image-dialog.tsx:130-340); `admin_set_category_images` M222:38 (`unknownCategory` :63), accept M222:95 (`acceptNoImage` :116); api/admin/categories/generate-image.ts:23-44
 A18.11 | - | Bulk generate, progress, failures (CP:974-1055)
 A18.12 | CT-19,CT-21,CT-22,CT-28 | Import dialog: file, preview, confirm, undo, discard (category-import-dialog.tsx:70-95; import-dialog.tsx:438-684); preview M231:240, commit M218:43 (`importRunning` :77, `unknownParent` :164), undo M219:41 (`unknownBatch` :69)
 A18.13 | CT-18 | Export `category-export`; `admin_export_categories` M304:31 (`unknownCategory` :44); export.ts:40-41 (`forbidden`, `unknownCategory`)

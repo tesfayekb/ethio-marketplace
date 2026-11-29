@@ -592,4 +592,44 @@ test.describe("U2 roles console", () => {
     );
     await expectNoHorizontalOverflow(page);
   });
+
+  /** RP-18's scratch role: removed in a hook, which a body timeout does not skip (J3). */
+  const rp18Roles: string[] = [];
+  test.afterEach(async () => {
+    for (const id of rp18Roles.splice(0)) {
+      const removed = await adminClient().from("roles").delete().eq("id", id);
+      expect(removed.error, "[e2e:u2] role reap failed").toBeNull();
+    }
+  });
+
+  test("RP-18 a custom role's display name and description save through the second factor and hold across a reload uf:A10.2", async ({
+    page,
+  }) => {
+    const { secret } = await signInJobSuperAdmin(page);
+    const name = await createRoleViaUi(page, secret);
+    const id = await roleId(name);
+    rp18Roles.push(id);
+    const display = `E2E renamed ${rand()}`;
+    const description = `What the ${name} role is for`;
+    await page.getByTestId("role-meta-display").fill(display);
+    await page.getByTestId("role-meta-description").fill(description);
+    await page.getByTestId("role-meta-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("role-meta-saved")).toHaveText(en["admin.roles.meta.saved"], {
+      timeout: 20000,
+    });
+    await expect(page.getByTestId("role-meta-error")).toHaveCount(0);
+
+    const { data, error } = await adminClient()
+      .from("roles")
+      .select("display_name, description")
+      .eq("id", id)
+      .single();
+    if (error) throw new Error(`[e2e:u2] role read failed: ${error.message}`);
+    expect(data).toEqual({ display_name: display, description });
+
+    await gotoReady(page, `/admin/roles/${id}`);
+    await expect(page.getByTestId("role-meta-display")).toHaveValue(display, { timeout: 20000 });
+    await expect(page.getByTestId("role-meta-description")).toHaveValue(description);
+  });
 });

@@ -195,6 +195,16 @@
         "tests": 7
       }
     },
+    "admin-listings-detail.spec.ts": {
+      "desktop-1280": {
+        "seconds": 30.6,
+        "tests": 2
+      },
+      "mobile-360": {
+        "seconds": 31.3,
+        "tests": 2
+      }
+    },
     "admin-listings.spec.ts": {
       "desktop-1280": {
         "seconds": 145.7,
@@ -939,6 +949,16 @@
       "mobile-360": {
         "seconds": 74.5,
         "tests": 17
+      }
+    },
+    "post-wizard-session.spec.ts": {
+      "desktop-1280": {
+        "seconds": 19.1,
+        "tests": 2
+      },
+      "mobile-360": {
+        "seconds": 19.4,
+        "tests": 2
       }
     },
     "post-wizard-specs.spec.ts": {

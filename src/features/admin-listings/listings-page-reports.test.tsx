@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * INC-1351 (cursor-bundle-8c-3a) — the All listings page's one failed reports read is drawn ONCE for
@@ -115,7 +116,7 @@ const answer = () => ({
   refetch: vi.fn(),
 });
 
-it("ALP-U2 a failed reports read draws one notice for the table, with the old words and a Retry that reads again, however many rows", () => {
+it("ALP-U2 a failed reports read draws one notice for the table, with the old words and a Retry that reads again, however many rows", async () => {
   reads.list.mockImplementation(answer);
   reads.reports.mockReturnValue({
     data: undefined,
@@ -126,7 +127,9 @@ it("ALP-U2 a failed reports read draws one notice for the table, with the old wo
   const notices = screen.getAllByTestId("listings-reports-failed");
   expect(notices).toHaveLength(1);
   expect(notices[0]?.textContent).toContain("admin.listings.reports.failed");
-  expect(notices[0]?.getAttribute("data-failure-reason")).toBe("server");
+  const [notice] = notices;
+  if (notice === undefined) throw new Error("the reports notice is not drawn");
+  expect(await failureReasonOf(notice)).toBe("server");
   // The rows are drawn (the table and its card twin), and none of them carries an alert of its own.
   const statuses = document.querySelectorAll(
     '[data-testid^="listing-row-"][data-testid$="-status"]',

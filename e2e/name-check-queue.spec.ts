@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { adPageFixtures, token } from "./helpers/ad-page";
+import { isCardTwin } from "./helpers/layout";
 import { markName, readNameCheck, releaseHold, saveOwnAlias } from "./helpers/seller-name";
 import { gotoReady, stepUpIfPrompted, waitForHydration, signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
@@ -23,9 +24,11 @@ import en from "../src/i18n/locales/en";
  * the service door job_pause_set and removed in afterEach through job_pause_clear.
  */
 const JOB = "name-check-catchup";
+/** The name-check queue passes cardUntil="lg": below 1024 px each row is a card. */
+const TWIN_BOUNDARY = 1024;
 
 function rowIn(page: Page, profileId: string): Locator {
-  const cards = (page.viewportSize()?.width ?? 1280) < 1024;
+  const cards = isCardTwin(page, TWIN_BOUNDARY);
   const section = page.getByTestId("admin-name-checks");
   return cards
     ? section.getByTestId("data-table-cards").getByTestId(`admin-name-check-${profileId}-card`)
@@ -34,7 +37,7 @@ function rowIn(page: Page, profileId: string): Locator {
 
 /** The row's three-dots: in a phone card it sits in the card's box (`<row>-actions`), beside `-card`. */
 async function chooseInRow(page: Page, profileId: string, key: "allow" | "rename") {
-  const cards = (page.viewportSize()?.width ?? 1280) < 1024;
+  const cards = isCardTwin(page, TWIN_BOUNDARY);
   const row = cards
     ? page
         .getByTestId("admin-name-checks")

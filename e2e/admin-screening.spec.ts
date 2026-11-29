@@ -86,6 +86,8 @@ async function feedRowsOf(id: string): Promise<number> {
 
 /** The page passes cardUntil="lg": below 1024 px each row is a card, from 1024 px a table row. */
 const TWIN_BOUNDARY = 1024;
+/** Admin › Listings passes cardUntil="xl": its rows are cards below 1280 px. */
+const LISTINGS_TWIN_BOUNDARY = 1280;
 
 function surface(page: Page) {
   return isCardTwin(page, TWIN_BOUNDARY)
@@ -1147,7 +1149,7 @@ test.describe("ADMIN SCREENING", () => {
     // Admin › Listings: the ad's row, found by its title (G28), carries the same flag.
     await gotoReady(page, "/admin/listings");
     await page.getByTestId("listings-search").fill(ad.title);
-    const twin = (page.viewportSize()?.width ?? 1280) < 1280 ? "-card" : "";
+    const twin = isCardTwin(page, LISTINGS_TWIN_BOUNDARY) ? "-card" : "";
     const listing = page.getByTestId(`listing-row-${ad.id}${twin}`);
     await expect(listing).toBeVisible({ timeout: 20000 });
     await expect(listing.getByTestId(`listing-row-${ad.id}-photo-warning`)).toHaveText(

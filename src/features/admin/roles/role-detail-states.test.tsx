@@ -5,6 +5,7 @@ import { cleanup } from "@testing-library/react";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import type { RoleDetail } from "./roles-service";
 
@@ -82,7 +83,7 @@ it("UFA-81 uf:A10.1 role page: loading, failed read with Retry, refused without 
   const notice = screen.getByRole("alert");
   expect(notice).toHaveAttribute("data-testid", "role-detail-error");
   expect(notice).toHaveTextContent(en["admin.roles.error"]);
-  expect(notice).toHaveAttribute("data-failure-reason", "network");
+  expect(await failureReasonOf(notice)).toBe("network");
   fireEvent.click(within(notice).getByRole("button", { name: en["common.retry"] }));
   expect(state.refetch).toHaveBeenCalledTimes(1);
   failed.unmount();
@@ -90,7 +91,7 @@ it("UFA-81 uf:A10.1 role page: loading, failed read with Retry, refused without 
   state.error = Object.assign(new Error("badValue:role"), { status: 400 });
   const refused = render(<AdminRoleDetailPage roleId="r-1" />);
   const refusedNotice = screen.getByTestId("role-detail-error");
-  await waitFor(() => expect(refusedNotice).toHaveAttribute("data-failure-reason", "refused"));
+  expect(await failureReasonOf(refusedNotice)).toBe("refused");
   expect(refusedNotice).toHaveTextContent(en["admin.roles.error"]);
   expect(within(refusedNotice).queryByRole("button", { name: en["common.retry"] })).toBeNull();
   refused.unmount();

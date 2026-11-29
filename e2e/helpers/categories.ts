@@ -65,11 +65,8 @@ export const TWIN_BOUNDARY = 928;
  */
 export function bandOnly(page: Page, band: "mobile" | "desktop" | "any") {
   if (band === "any") return;
-  const width = page.viewportSize()?.width ?? TWIN_BOUNDARY;
-  test.skip(
-    band === "mobile" ? width >= TWIN_BOUNDARY : width < TWIN_BOUNDARY,
-    `this block asserts the ${band} band`,
-  );
+  const card = isCardTwin(page, TWIN_BOUNDARY);
+  test.skip(band === "mobile" ? !card : card, `this block asserts the ${band} band`);
 }
 
 export function surface(page: Page): Locator {

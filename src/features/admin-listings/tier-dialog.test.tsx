@@ -23,6 +23,7 @@ vi.mock("@/lib/supabase-door", () => ({
 }));
 
 import { parseLevelRows, resetLevelRows, seedLevelRows } from "@/features/levels/levels-store";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { TierDialog } from "./tier-dialog";
 import { TIER_REASONS } from "./tier-reasons";
@@ -205,7 +206,7 @@ describe("TierDialog (turn T1)", () => {
     // Cursor 8c-3a ruling 1 — the refused read (42501) draws the notice: its refused words, no Retry.
     const refused = await screen.findByTestId("listings-tier-levels-error");
     expect(refused.textContent).toContain("common.error");
-    await waitFor(() => expect(refused.getAttribute("data-failure-reason")).toBe("refused"));
+    expect(await failureReasonOf(refused)).toBe("refused");
     expect(screen.queryByTestId("listings-tier-levels-error-retry")).toBeNull();
     expect(screen.getByTestId("listings-tier-confirm")).toHaveProperty("disabled", true);
     cleanup();
@@ -222,7 +223,7 @@ describe("TierDialog (turn T1)", () => {
     tableAnswers.push({ data: ROW_ANSWERS, error: null });
     open("lvl-a", vi.fn(), null, false);
     const failed = await screen.findByTestId("listings-tier-levels-error");
-    await waitFor(() => expect(failed.getAttribute("data-failure-reason")).toBe("network"));
+    expect(await failureReasonOf(failed)).toBe("network");
     fireEvent.click(screen.getByTestId("listings-tier-levels-error-retry"));
     expect((await screen.findByTestId("listings-tier-pick-lvl-a")).textContent).toBe("Level lvl-a");
     expect(screen.queryByTestId("listings-tier-levels-error")).toBeNull();

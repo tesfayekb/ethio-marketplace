@@ -143,7 +143,10 @@ export function failureKind(error: unknown): FailureReading {
 export function useFailureKind(error: unknown): FailureReading {
   const [, setArrived] = useState(readerModule.ready() !== null);
   useEffect(() => {
-    if (readerModule.ready() !== null) return;
+    if (readerModule.ready() !== null) {
+      setArrived(true);
+      return;
+    }
     let live = true;
     readerModule
       .load()

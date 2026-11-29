@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * DEC-434 (cursor bundle 5, part 4) — a staff screen opens only for a staff account with a second
@@ -59,7 +60,7 @@ describe("the staff second-factor gate (DEC-434)", () => {
     });
     const failed = draw();
     const notice = await screen.findByTestId("admin-factor-read-failed");
-    expect(notice).toHaveAttribute("data-failure-reason", "server");
+    expect(await failureReasonOf(notice)).toBe("server");
     expect(screen.getByTestId("admin-factor-read-failed-retry")).toBeTruthy();
     expect(screen.queryByTestId("admin-factor-setup")).toBeNull();
     expect(screen.queryByTestId("staff-screen")).toBeNull();

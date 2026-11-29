@@ -7,6 +7,7 @@ import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import type { AiCallRow } from "./ai-service";
 const state = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
@@ -149,7 +150,7 @@ it("UFA-77 call history renders facts, filters reset cursors, previous and next 
     state.list.mockRejectedValueOnce(readFailed({ code: "P0D01", message: code }, 400));
     draw();
     const refused = await screen.findByTestId("data-table-error");
-    expect(refused).toHaveAttribute("data-failure-reason", "refused");
+    expect(await failureReasonOf(refused)).toBe("refused");
     expect(refused).toHaveTextContent(en["admin.ai.log.error"]);
     expect(refused).toHaveTextContent(en["failure.refused"]);
     expect(refused).not.toHaveTextContent(en["failure.network"]);

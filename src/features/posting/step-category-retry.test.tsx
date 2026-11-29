@@ -3,6 +3,7 @@ import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { buildTree } from "@/features/categories/category-tree";
 
@@ -26,7 +27,7 @@ vi.mock("./catalog-finder", () => ({
   useMatchLine: () => null,
 }));
 
-it("SCR-U1 Retry on a failed tree calls the tree's retry", () => {
+it("SCR-U1 Retry on a failed tree calls the tree's retry", async () => {
   const onTreeRetry = vi.fn();
   render(
     <StepCategory
@@ -43,10 +44,7 @@ it("SCR-U1 Retry on a failed tree calls the tree's retry", () => {
       showRecent={false}
     />,
   );
-  expect(screen.getByTestId("post-category-error")).toHaveAttribute(
-    "data-failure-reason",
-    "network",
-  );
+  expect(await failureReasonOf(screen.getByTestId("post-category-error"))).toBe("network");
   fireEvent.click(screen.getByTestId("post-category-error-retry"));
   expect(onTreeRetry).toHaveBeenCalledTimes(1);
 });

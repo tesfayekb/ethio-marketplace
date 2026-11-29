@@ -2,11 +2,13 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { pageDoor } from "./helpers/door-callers";
+import { isCardTwin } from "./helpers/layout";
 
 import { en } from "../src/i18n/locales/en";
 
 import { leaseSeller } from "./helpers/posting";
-import { gotoReady, signInViaSession, signInJobSuperAdmin } from "./helpers/ui";
+import { whilePageLives } from "./helpers/route-guard";
+import { gotoReady, signInViaSession, signInJobSuperAdmin, stepUpIfPrompted } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
 
 /**
@@ -30,7 +32,11 @@ import { adminClient } from "./helpers/users";
  * G27: no real switch row is changed. Every change is made on a scratch feature named
  * e2e-sv-…, which no code path names and the admin list leaves out; it is deleted in
  * `finally` (its day rows cascade; audit rows are append-only and stay).
+ * SV-6 the editor saves a scratch feature's price through the second factor; the list's answer
+ *      is passed through with that feature's stored row added, since the door leaves it out.
  */
+
+const TWIN_BOUNDARY = 1024;
 
 /** The six features of turn 1 and background removal (bundle 13 turn 12, D155b). */
 const SEVEN = [
@@ -71,12 +77,18 @@ function scratchFeature(): string {
   return `e2e-sv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-async function seedScratch(feature: string, row: { price: number; budget: number | null }) {
-  const { error } = await adminClient().from("ai_features").insert({
-    feature,
-    unit_cost_microusd: row.price,
-    monthly_budget_cents: row.budget,
-  });
+async function seedScratch(
+  feature: string,
+  row: { price: number; budget: number | null; unit?: "call" | "character" },
+) {
+  const { error } = await adminClient()
+    .from("ai_features")
+    .insert({
+      feature,
+      unit_cost_microusd: row.price,
+      monthly_budget_cents: row.budget,
+      ...(row.unit === undefined ? {} : { unit: row.unit }),
+    });
   if (error) throw new Error(`[e2e:sv] seeding ${feature} failed: ${error.message}`);
 }
 
@@ -93,6 +105,25 @@ async function readScratch(feature: string) {
     .single();
   if (error || !data) throw new Error(`[e2e:sv] reading ${feature} failed: ${error?.message}`);
   return data;
+}
+
+/** A scratch feature's stored row in `admin_ai_features`' shape; it has no spend rows. */
+function doorRowOf(row: Awaited<ReturnType<typeof readScratch>>) {
+  return {
+    feature: row.feature,
+    on: row.enabled,
+    off_reason: row.off_reason,
+    off_at: row.off_at,
+    monthly_budget_cents: row.monthly_budget_cents,
+    unit: row.unit,
+    unit_cost_microusd: row.unit_cost_microusd,
+    alert_level: row.alert_level,
+    updated_at: row.updated_at,
+    month_spent_microusd: 0,
+    month_calls: 0,
+    month_units: 0,
+    today_calls: 0,
+  };
 }
 
 /**
@@ -282,7 +313,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await signInJobSuperAdmin(page);
     await gotoReady(page, "/admin/ai");
     await expect(page.getByTestId("admin-section-ai")).toBeVisible({ timeout: 20_000 });
-    const cards = (page.viewportSize()?.width ?? 1024) < 1024;
+    const cards = isCardTwin(page, TWIN_BOUNDARY);
     // Bundle 13 turn 14 — the spend by day below is a table too: the features' table is named by its caption.
     const surface: Locator = cards
       ? page.getByTestId("data-table-cards")
@@ -324,6 +355,78 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await expect(editor).toHaveCount(0);
   });
 
+  /** SV-6's scratch feature: removed in a hook, which a body timeout does not skip (J3). */
+  const sv6Features: string[] = [];
+  test.afterEach(async ({ page }) => {
+    if (sv6Features.length === 0) return;
+    await page.unroute("**/rest/v1/rpc/admin_ai_features*");
+    for (const feature of sv6Features.splice(0)) await dropScratch(feature);
+  });
+
+  test("SV-6 the AI editor saves a price through the second factor, keeps the switch and budget it was not asked to change, and shows the saved price when reopened uf:A27.4", async ({
+    page,
+  }) => {
+    const feature = scratchFeature();
+    const price = 20;
+    const next = 19;
+    sv6Features.push(feature);
+    await seedScratch(feature, { price, budget: 1500, unit: "character" });
+    const before = await readScratch(feature);
+    // G27: the list's door leaves a scratch feature out, so its answer is passed through with
+    // the scratch feature's own stored row added; the editor's save reaches the real door.
+    await page.route(
+      "**/rest/v1/rpc/admin_ai_features*",
+      whilePageLives(async (route) => {
+        const response = await route.fetch();
+        const rows: unknown = await response.json();
+        if (!Array.isArray(rows)) throw new Error("[e2e:sv] admin_ai_features: not a list");
+        await route.fulfill({ response, json: [...rows, doorRowOf(await readScratch(feature))] });
+      }),
+    );
+    const { secret } = await signInJobSuperAdmin(page);
+    const openEditor = async () => {
+      await gotoReady(page, "/admin/ai");
+      const cards = isCardTwin(page, TWIN_BOUNDARY);
+      const surface: Locator = cards
+        ? page.getByTestId("data-table-cards")
+        : page.getByRole("table", { name: en["admin.ai.caption"] });
+      await surface
+        .getByTestId(cards ? `ai-${feature}-actions` : `ai-${feature}-actions-cell`)
+        .getByTestId(`ai-actions-${feature}-edit`)
+        .click();
+      const editor = page.getByTestId("ai-editor");
+      await expect(editor).toBeVisible({ timeout: 20_000 });
+      return editor;
+    };
+    const save = async (value: number) => {
+      const editor = await openEditor();
+      await editor.getByTestId("ai-editor-price").fill(String(value));
+      await editor.getByTestId("ai-editor-save").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(editor).toHaveCount(0, { timeout: 20_000 });
+      await expect
+        .poll(async () => Number((await readScratch(feature)).unit_cost_microusd), {
+          timeout: 20_000,
+        })
+        .toBe(value);
+    };
+    const editor = await openEditor();
+    if (before.enabled) await expect(editor.getByTestId("ai-editor-on")).toBeChecked();
+    else await expect(editor.getByTestId("ai-editor-on")).not.toBeChecked();
+    await expect(editor.getByTestId("ai-editor-price")).toHaveValue(String(price));
+    await editor.getByTestId("ai-editor-cancel").click();
+
+    await save(next);
+    const saved = await readScratch(feature);
+    expect(saved.enabled, "the save switched the feature").toBe(before.enabled);
+    expect(saved.monthly_budget_cents, "the save dropped the budget").toBe(
+      before.monthly_budget_cents,
+    );
+    const reopened = await openEditor();
+    await expect(reopened.getByTestId("ai-editor-price")).toHaveValue(String(next));
+    await reopened.getByTestId("ai-editor-cancel").click();
+  });
+
   test("SV-5 the spend by day: the last 30 days of the seven features, newest first; the page shows it under the table", async ({
     page,
   }) => {
@@ -359,7 +462,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
 
     await gotoReady(page, "/admin/ai");
     await expect(page.getByTestId("admin-section-ai")).toBeVisible({ timeout: 20_000 });
-    const cards = (page.viewportSize()?.width ?? 1024) < 1024;
+    const cards = isCardTwin(page, TWIN_BOUNDARY);
     // Bundle 13 turn 14 — the spend by day below is a table too: the features' table is named by its caption.
     const surface: Locator = cards
       ? page.getByTestId("data-table-cards")

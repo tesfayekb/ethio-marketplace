@@ -3,6 +3,7 @@ import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { ReaderError } from "@/lib/reader-failure";
 import { StepPricing, type PricingValues } from "./step-pricing";
@@ -157,7 +158,7 @@ describe("StepPricing — a failed last-currency read is no hint (INC-1257)", ()
         render(<StepPricing facts={FACTS} values={VALUES} refusals={[]} onChange={() => {}} />);
       });
       const box = screen.getByTestId("post-price-currency-error");
-      expect(box).toHaveAttribute("data-failure-reason", "network");
+      expect(await failureReasonOf(box)).toBe("network");
       act(() => screen.getByTestId("post-price-currency-error-retry").click());
       expect(retry).toHaveBeenCalledTimes(1);
     } finally {

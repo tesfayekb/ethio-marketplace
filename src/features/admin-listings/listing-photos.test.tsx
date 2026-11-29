@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { readFailed } from "@/lib/reader-failure";
 
 import { ListingPhotos } from "./listing-photos";
 
@@ -82,6 +83,17 @@ function mount(mayRemove: boolean, onRemoved = vi.fn(), mayAllow = false) {
  * for Other; the door through the second factor; its refusal kept in the dialog.
  */
 describe("ListingPhotos (D154 B4)", () => {
+  it("UFA-84 photos that fail to load say so in the card with Retry, and Retry reads them again uf:A6.5", async () => {
+    state.error = readFailed("route 503", 503);
+    mount(true);
+    const failed = screen.getByTestId("listing-photos-failed");
+    await waitFor(() => expect(failed).toHaveAttribute("data-failure-class", "server 503"));
+    expect(screen.getByTestId("listing-photos").contains(failed)).toBe(true);
+    expect(screen.queryByTestId("listing-photos-item")).toBeNull();
+    fireEvent.click(within(failed).getByRole("button", { name: "common.retry" }));
+    expect(state.refetch).toHaveBeenCalledTimes(1);
+  });
+
   it("LP-3 the photos in order, a held one marked; no Remove without the right", () => {
     mount(false);
     const items = screen.getAllByTestId("listing-photos-item");

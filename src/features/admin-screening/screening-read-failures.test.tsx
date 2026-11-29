@@ -7,6 +7,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import type { ScreeningRow } from "./use-screening";
@@ -196,7 +197,7 @@ it("UFA-82 uf:A8.11 screening: name, photo, change, job and warned-ads read fail
     reads[name].refetch = vi.fn();
     const refused = draw();
     const refusedNotice = await waitFor(() => noticeOf(name));
-    await waitFor(() => expect(refusedNotice).toHaveAttribute("data-failure-reason", "refused"));
+    expect(await failureReasonOf(refusedNotice)).toBe("refused");
     expect(within(refusedNotice).queryByRole("button", { name: en["common.retry"] })).toBeNull();
     refused.unmount();
     reads[name] = { error: null, refetch: vi.fn() };

@@ -7,6 +7,7 @@ import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import type { AiSpendDay } from "./ai-service";
 const state = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
@@ -112,7 +113,7 @@ it("UFA-76 daily spend shows calls and cost, feature choices narrow days, failed
   state.list.mockRejectedValueOnce(readFailed({ code: "P0D01", message: "badValue:days" }, 400));
   draw();
   const refused = await screen.findByTestId("ai-days-error");
-  expect(refused).toHaveAttribute("data-failure-reason", "refused");
+  expect(await failureReasonOf(refused)).toBe("refused");
   expect(refused).toHaveTextContent(en["admin.ai.days.error"]);
   expect(refused).toHaveTextContent(en["failure.refused"]);
   expect(refused).not.toHaveTextContent(en["failure.network"]);

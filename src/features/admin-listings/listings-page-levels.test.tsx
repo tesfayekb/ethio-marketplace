@@ -8,6 +8,7 @@ import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import type { AdminListingRow } from "./use-admin-listings";
 
@@ -210,11 +211,8 @@ describe("All listings, failed levels read (UF-3)", () => {
   it("UFF-6 a refused levels read is said as refused and offers no Retry", async () => {
     levelState.error = readFailed({ code: "P0D01", message: "badValue:level" }, 400);
     draw();
-    await waitFor(() =>
-      expect(screen.getByTestId("listings-levels-error")).toHaveAttribute(
-        "data-failure-reason",
-        "refused",
-      ),
+    expect(await failureReasonOf(await screen.findByTestId("listings-levels-error"))).toBe(
+      "refused",
     );
     expect(
       within(screen.getByTestId("listings-levels-error")).queryByRole("button", {

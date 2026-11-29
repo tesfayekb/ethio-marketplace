@@ -7,6 +7,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import type { AdminListingDetail, AdminListingCertification } from "./use-admin-listing";
 
 const levelState = vi.hoisted(() => ({
@@ -176,12 +177,12 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("UFL-1 a failed levels read draws the shared notice beside the level", () => {
+it("UFL-1 a failed levels read draws the shared notice beside the level", async () => {
   levelState.error = new TypeError("Failed to fetch");
   draw();
   const notice = screen.getByTestId("listing-levels-error");
   expect(notice).toHaveTextContent(en["common.error"]);
-  expect(notice).toHaveAttribute("data-failure-reason", "network");
+  expect(await failureReasonOf(notice)).toBe("network");
   expect(screen.getByTestId("listing-fact-tier")).toBeInTheDocument();
 });
 
@@ -195,10 +196,10 @@ it("UFL-2 Retry on the levels notice reads the levels again", () => {
   expect(retry).toHaveBeenCalledTimes(1);
 });
 
-it("UFL-3 a refused levels read draws the notice with no Retry", () => {
+it("UFL-3 a refused levels read draws the notice with no Retry", async () => {
   levelState.error = readFailed({ code: "P0D01", message: "badValue:level" }, 400);
   draw();
   const notice = screen.getByTestId("listing-levels-error");
-  expect(notice).toHaveAttribute("data-failure-reason", "refused");
+  expect(await failureReasonOf(notice)).toBe("refused");
   expect(within(notice).queryByRole("button", { name: en["common.retry"] })).toBeNull();
 });

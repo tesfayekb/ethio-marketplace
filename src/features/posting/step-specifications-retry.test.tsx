@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 
 import { StepSpecifications } from "./step-specifications";
 
@@ -39,6 +40,6 @@ it("SPR-U2 a rate refusal draws the rate words from the service's answer", async
   read.mockResolvedValueOnce({ schema: null, rateLimited: true });
   render(<StepSpecifications categoryId="c-2" values={{}} refusals={[]} onChange={() => {}} />);
   const box = await screen.findByTestId("post-specs-error");
-  expect(box).toHaveAttribute("data-failure-reason", "rateLimited");
+  expect(await failureReasonOf(box)).toBe("rateLimited");
   expect(box).toHaveTextContent("failure.rateLimitedSoon");
 });

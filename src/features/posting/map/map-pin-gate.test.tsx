@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 const mapState = vi.hoisted(() => ({
   click: undefined as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined,
+  tiles: vi.fn((..._drawn: unknown[]) => []),
 }));
 vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
 vi.mock("./geocode", () => ({
@@ -31,7 +32,7 @@ vi.mock("./leaflet", async (original) => {
       circle: () => ({ addTo: vi.fn() }),
     }),
     loadTilePlan: async () => ({ plan: real.OSM_PLAN, reason: null }),
-    addTileLayers: () => [],
+    addTileLayers: mapState.tiles,
     pinIcon: () => ({}),
   };
 });
@@ -164,4 +165,18 @@ it("PGT-U6 a failed save that names no code keeps the sheet's own words, and the
   expect(screen.getByTestId("post-pin-error")).toHaveTextContent("post.pin.saveFailed");
   await act(async () => fireEvent.click(screen.getByTestId("post-pin-save")));
   expect(screen.queryByTestId("post-pin-error")).toBeNull();
+});
+
+it("UFW-47 a search with no place found says so, and the satellite layer redraws the map's tiles uf:S7s6.9", async () => {
+  await draw();
+  fireEvent.change(screen.getByTestId("post-pin-search"), { target: { value: "Nowhere road" } });
+  expect(await screen.findByTestId("post-pin-noresults", {}, { timeout: 2000 })).toHaveTextContent(
+    "post.pin.noResults",
+  );
+  expect(screen.queryByTestId("post-pin-result")).toBeNull();
+  expect(mapState.tiles.mock.lastCall?.[3]).toBe("street");
+  fireEvent.click(screen.getByTestId("post-pin-layer-satellite"));
+  await waitFor(() => expect(mapState.tiles.mock.lastCall?.[3]).toBe("satellite"));
+  fireEvent.click(screen.getByTestId("post-pin-layer-street"));
+  await waitFor(() => expect(mapState.tiles.mock.lastCall?.[3]).toBe("street"));
 });

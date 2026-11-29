@@ -124,6 +124,7 @@ const CLIENT_ERROR_BUFFER = 20;
 const CLIENT_ERROR_MESSAGE_CHARS = 2000;
 /** DEC-175 — the refusals kept apart, so they never push a page error out of the buffer. */
 const REFUSAL_BUFFER = 12;
+const FAILED_REQUEST_BUFFER = 12;
 /** The posting doors whose 200 answer can still say `ok: false`. */
 const POSTING_DOORS = new Set([
   "/api/listings/draft",
@@ -290,6 +291,28 @@ function armClientErrorCapture(page: Page, buffer: string[]): void {
   });
 }
 
+/**
+ * INC-1327 (Cursor 8c-3c) — a request the browser itself failed (no answer: a refused connection,
+ * an abort, a network error) is named by method, path and the browser's reason, so a failure whose
+ * client errors say only `net::ERR_FAILED` names the request. Never the query or the fragment;
+ * an address that is not http(s) is named by its scheme alone. Printed only when the test fails.
+ */
+function armFailedRequestCapture(page: Page, failed: string[]): void {
+  page.on("requestfailed", (request) => {
+    let where: string;
+    try {
+      const url = new URL(request.url());
+      where = url.protocol === "http:" || url.protocol === "https:" ? url.pathname : url.protocol;
+    } catch {
+      where = "(unreadable address)";
+    }
+    failed.push(
+      `request failed: ${request.method()} ${where} (${request.failure()?.errorText ?? "no reason"})`,
+    );
+    if (failed.length > FAILED_REQUEST_BUFFER) failed.shift();
+  });
+}
+
 export const test = base.extend<{ ssrGuard: void; clientErrors: string[]; finderStub: void }>({
   finderStub: [
     async ({ page }, use) => {
@@ -302,10 +325,12 @@ export const test = base.extend<{ ssrGuard: void; clientErrors: string[]; finder
     async ({ page }, use, testInfo) => {
       const buffer: string[] = [];
       const refusals: string[] = [];
+      const failed: string[] = [];
       armClientErrorCapture(page, buffer);
       armRefusalCapture(page, refusals);
+      armFailedRequestCapture(page, failed);
       await use(buffer);
-      const lines = [...buffer, ...refusals];
+      const lines = [...buffer, ...refusals, ...failed];
       if (testInfo.status === testInfo.expectedStatus || lines.length === 0) return;
       await testInfo.attach("client-errors", {
         body: lines.join("\n"),
