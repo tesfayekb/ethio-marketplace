@@ -549,6 +549,8 @@ DECLARE
   v_wdraft  uuid := gen_random_uuid();
   v_blive   uuid := gen_random_uuid();
   v_answer  jsonb;
+  v_certified uuid[];
+  v_pauses  jsonb;
   v_before  text;
   v_after   text;
   v_n_before bigint;
@@ -558,6 +560,10 @@ DECLARE
   v_fn      text;
   v_want    text;
 BEGIN
+  -- every pause switch as it stands before the proof: the proof leaves each exactly so (since and changed_by included)
+  SELECT coalesce(jsonb_agg(jsonb_build_object('switch', s.switch, 'paused', s.paused, 'since', s.since, 'changed_by', s.changed_by)
+                            ORDER BY s.switch), '[]'::jsonb)
+    INTO v_pauses FROM public.pause_switches s;
   -- (a)
   FOR v_fn, v_want IN VALUES
     ('public.door_refused(text,text,text)', '8ba961a8e00b72df5d5ee3217a7c0fd0'),
@@ -670,8 +676,12 @@ BEGIN
     IF v_n_after IS DISTINCT FROM v_n_before THEN
       RAISE EXCEPTION 'cursor-bundle-c2b file 1 proof (b): the pause''s refusals cost the caller % dial counts', v_n_after - v_n_before;
     END IF;
-    -- an edit that needs no review applies as it did, and counts its dial
-    v_answer := public.edit_my_listing(v_live, jsonb_build_object('price_amount', 150), NULL, NULL);
+    -- an edit that needs no review applies as it did, and counts its dial; it sends the publishing certification a
+    -- client sends (the statements that apply to the ad, and a language), so a database that holds a published
+    -- publishing statement answers as one that holds none
+    SELECT coalesce(array_agg((e ->> 'version_id')::uuid ORDER BY (e ->> 'version_id')::uuid), ARRAY[]::uuid[])
+      INTO v_certified FROM jsonb_array_elements(public.legal_publishing_set(v_live)) e;
+    v_answer := public.edit_my_listing(v_live, jsonb_build_object('price_amount', 150), v_certified, v_lang);
     IF (v_answer ->> 'ok', v_answer ->> 'status', v_answer ->> 'review') IS DISTINCT FROM ('true', 'active', 'false')
        OR (SELECT l.price_amount FROM public.listings l WHERE l.id = v_live) <> 150 THEN
       RAISE EXCEPTION 'cursor-bundle-c2b file 1 proof (b): an edit that needs no review while posting is paused answered %', v_answer;
@@ -752,10 +762,11 @@ BEGIN
   END;
   PERFORM set_config('request.jwt.claims', '{}', true);
   PERFORM set_config('response.status', '', true);
-  IF EXISTS (SELECT 1 FROM public.pause_switches WHERE paused OR since IS NOT NULL OR changed_by IS NOT NULL)
+  IF (SELECT coalesce(jsonb_agg(jsonb_build_object('switch', s.switch, 'paused', s.paused, 'since', s.since, 'changed_by', s.changed_by)
+                                ORDER BY s.switch), '[]'::jsonb) FROM public.pause_switches s) IS DISTINCT FROM v_pauses
      OR EXISTS (SELECT 1 FROM public.countries WHERE code = v_code)
      OR EXISTS (SELECT 1 FROM public.roles WHERE name = v_tag || '-staff') THEN
-    RAISE EXCEPTION 'cursor-bundle-c2b file 1 proof: the rollback left a scratch row or a changed switch';
+    RAISE EXCEPTION 'cursor-bundle-c2b file 1 proof: the rollback left a scratch row or changed a switch';
   END IF;
 END;
 $proof$;
