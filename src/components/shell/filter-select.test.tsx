@@ -201,13 +201,14 @@ it("FP-U39 a row select tells its name followed by its value and names its list 
     multiple: true,
   };
   draw({ ...props, value: ["red", "blue"] });
-  const control = screen.getByRole("button", { name: "Colour Red, Blue" });
+  const control = screen.getByRole("combobox", { name: "Colour" });
+  expect(control).toHaveTextContent(/^Red, Blue$/);
   fireEvent.click(control);
   expect(screen.getByRole("listbox", { name: "Colour" })).toBeInTheDocument();
 });
 it("FP-U40 a row select with no choices announces its name followed by All", () => {
   draw({ rowLabel: "Colour" });
-  expect(screen.getByRole("button", { name: "Colour All" })).toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Colour" })).toHaveTextContent(/^All$/);
 });
 
 // The existing choice assertions run after the intent-fetched module has arrived.

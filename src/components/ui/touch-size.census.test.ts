@@ -35,6 +35,8 @@ src/components/shell/panel-tabs.tsx#role="tab" | D258/D260: the panel tabs are b
 src/components/shell/app-rail.tsx#activeOptions={MENU_LINK_ACTIVE} | DEC-288/INC-1010: a compact (strip or phone menu) rail row is 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
 src/components/shell/app-rail.tsx#strip-submenu-trigger | DEC-288/INC-1010: a compact rail head is 32 to 40 px (COMPACT_HEAD), held by e2e/shell.spec.ts :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
 src/components/shell/app-rail.tsx#onClick={node.onSelect} | DEC-288/INC-1010: a compact rail row fills its item by flex (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344; meets WCAG 2.5.8's 24 px | INC-1391
+src/components/shell/app-rail.tsx#"strip-sign-out" | DEC-288/INC-1010: the strip sign-out fills the compact rail row (h-full min-h-0), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
+src/components/shell/app-rail.tsx#data-testid="rail-menu-back" | DEC-288/INC-1010: the compact back row fills COMPACT_ROW (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
 src/features/posting/step-specifications.tsx#data-testid="post-attr-open" | drawn by controlClass() (src/components/forms/control-class.ts :13, FIELD_LOOK form: min-h-11), a call the census does not read | 2027-04-24
 src/features/posting/step-specifications.tsx#data-testid="post-attr-help-more" | a link inside running help text: WCAG 2.5.8's inline exception | INC-1391
 `;
@@ -51,6 +53,7 @@ const PRESSED_TAGS = new Set([
   "Checkbox",
   "Switch",
   "RadioGroupItem",
+  "RadioChip",
   "PickerOption",
   "CheckboxPrimitive.Root",
   "SwitchPrimitives.Root",
@@ -65,7 +68,7 @@ const PRESSED_ROLES = new Set([
   "menuitem",
   "option",
 ]);
-const SELF_DRAWN = new Set(["button"]);
+const SELF_DRAWN = new Set(["button", "RadioChip"]);
 
 export type Tag = { file: string; line: number; name: string; text: string; start: number };
 export type Finding = { file: string; line: number; text: string; why: string };
@@ -152,6 +155,13 @@ function constantsOf(source: string): Map<string, string> {
       out.set(m[1] ?? "", value);
     else if (/^cn\(/.test(value.trim())) out.set(m[1] ?? "", value);
   }
+  for (const match of source.matchAll(
+    /function\s+(\w+)\([^)]*\)\s*\{\s*return\s+(cn\([\s\S]*?\));/g,
+  )) {
+    const name = match[1];
+    const body = match[2];
+    if (name !== undefined && body !== undefined) out.set(name, body);
+  }
   return out;
 }
 
@@ -216,6 +226,9 @@ export function axis(classes: string, which: "x" | "y"): Axis {
   let small: number | null = null;
   let hit = 0;
   const own = which === "y" ? ["h", "size", "min-h"] : ["w", "size", "min-w"];
+  const cancelledFloor = classes.split(/\s+/).includes(which === "y" ? "min-h-0" : "min-w-0");
+  if (cancelledFloor && classes.split(/\s+/).includes(which === "y" ? "min-h-11" : "min-w-11"))
+    best = 0;
   for (const token of classes.split(/\s+/)) {
     const after = /^after:-inset(?:-([xy]))?-(.+)$/.exec(token);
     if (after !== null) {
@@ -229,6 +242,7 @@ export function axis(classes: string, which: "x" | "y"): Axis {
     const value = rem(m[2] ?? "");
     if (value === null) continue;
     if (m[1]?.startsWith("min-")) {
+      if (cancelledFloor) continue;
       // A floor sizes the box only when it reaches the rule; a smaller floor is no size.
       if (value >= 11) best = Math.max(best ?? 0, value);
       continue;
@@ -363,6 +377,7 @@ describe("the touch size census (L4, C1, WCAG 2.5.8)", () => {
       textOnly: `export const B = () => <button type="button" className="text-xs underline">x</button>;\n`,
       hit: `export const C = () => <Button bare type="button" className="relative size-4 after:absolute after:-inset-3.5">x</Button>;\n`,
       tick: `export const D = () => <label className="flex min-h-11 gap-2"><input type="checkbox" className="size-5" />x</label>;\n`,
+      cancelled: `export const E = () => <Button bare className="min-h-11 h-full min-h-0">x</Button>;\n`,
     };
     try {
       mkdirSync(dir, { recursive: true });
@@ -373,7 +388,7 @@ describe("the touch size census (L4, C1, WCAG 2.5.8)", () => {
           return [name, judgeSource(file, readFileSync(file, "utf8")).length];
         }),
       );
-      expect(judged).toEqual({ short: 1, textOnly: 1, hit: 0, tick: 0 });
+      expect(judged).toEqual({ short: 1, textOnly: 1, hit: 0, tick: 0, cancelled: 1 });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

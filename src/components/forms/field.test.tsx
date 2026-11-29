@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,6 +14,11 @@ vi.mock("@/i18n", async (original) => {
   };
 });
 import { DIALOG_FIELD } from "@/components/ui/dialog-look";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SelectList } from "@/components/select-list";
+import { ReasonNote } from "@/features/admin-listings/reason-note";
 import { en } from "@/i18n/locales/en";
 import { ADMIN_REFUSALS } from "@/lib/refusal-tail";
 import { relativeTime } from "@/lib/relative-time";
@@ -206,5 +211,104 @@ describe("the Field's rate sentence says when (L22)", () => {
     expect(screen.getByTestId("form-field-refusal").textContent).toBe(
       en["admin.error.rateLimitedWhen"].split("{when}").join(relativeTime(at, "en")),
     );
+  });
+});
+
+describe("Field control roles (L4)", () => {
+  const refusal = { field: "answer", reason: "required" };
+  function states(control: HTMLElement) {
+    expect(control).toHaveAttribute("aria-required", "true");
+    expect(control).toHaveAttribute("aria-invalid", "true");
+    expect(control).toHaveAttribute("aria-describedby", "answer-hint answer-refusal");
+    expect(screen.getByTestId("form-field-refusal")).toHaveTextContent(en["post.refusal.required"]);
+  }
+
+  it("CRC-3 a textbox takes the Field's required, invalid and described states", () => {
+    render(
+      <Field id="answer" label="Answer" required hint="Hint" refusal={refusal} family={POSTING}>
+        {(control) => <Input {...control} />}
+      </Field>,
+    );
+    states(screen.getByRole("textbox", { name: /Answer/ }));
+  });
+
+  it("CRC-4 a native combobox takes the Field's required, invalid and described states", () => {
+    render(
+      <Field id="answer" label="Answer" required hint="Hint" refusal={refusal} family={POSTING}>
+        {(control) => (
+          <NativeSelect {...control}>
+            <option>One</option>
+          </NativeSelect>
+        )}
+      </Field>,
+    );
+    states(screen.getByRole("combobox", { name: /Answer/ }));
+  });
+
+  it("CRC-5 a checkbox takes the Field's required, invalid and described states", () => {
+    render(
+      <Field
+        id="answer"
+        label="Answer"
+        required
+        hint="Hint"
+        refusal={refusal}
+        family={POSTING}
+        layout="choice"
+      >
+        {(control) => <Checkbox {...control} />}
+      </Field>,
+    );
+    states(screen.getByRole("checkbox", { name: /Answer/ }));
+  });
+
+  it("CRC-6 the reason Field is a required radio group; its refused choice names the problem and keyboard selection answers it", async () => {
+    const onReason = vi.fn();
+    render(
+      <ReasonNote
+        testid="answer"
+        reasons={["promotion", "other"]}
+        reason=""
+        note=""
+        onReason={onReason}
+        onNote={vi.fn()}
+        problem="admin.listings.move.pickReason"
+      />,
+    );
+    const group = screen.getByRole("radiogroup", { name: en["admin.listings.move.reason"] });
+    expect(group).toHaveAttribute("aria-required", "true");
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    expect(group).toHaveAttribute("aria-describedby", "answer-problem");
+    const radio = screen.getByRole("radio", { name: en["admin.listings.reason.other"] });
+    expect(radio).toHaveAttribute("aria-checked", "false");
+    const first = screen.getByRole("radio", { name: en["admin.listings.reason.promotion"] });
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    await waitFor(() => expect(onReason).toHaveBeenCalledExactlyOnceWith("other"));
+  });
+
+  it("CRC-7 the select-only combobox takes Field states and separates its label from its value", () => {
+    render(
+      <Field id="answer" label="Answer" required hint="Hint" refusal={refusal} family={POSTING}>
+        {(control) => (
+          <SelectList
+            id={control.id}
+            control={control}
+            testId="answer"
+            options={[{ value: "one", label: "One" }]}
+            value={["one"]}
+            onChange={vi.fn()}
+            placeholder="Choose"
+            searchLabel="Search"
+            noneLabel="None"
+          />
+        )}
+      </Field>,
+    );
+    const control = screen.getByRole("combobox", { name: /^Answer/ });
+    states(control);
+    expect(control).toHaveTextContent(/^One$/);
+    expect(control).toHaveAttribute("aria-haspopup", "listbox");
+    expect(control).toHaveAttribute("aria-expanded", "false");
   });
 });

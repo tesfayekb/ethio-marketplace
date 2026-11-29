@@ -1,5 +1,5 @@
 import { priceLine as sharedPriceLine } from "./price-line";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/brand/spinner";
 import { listingPath } from "@/features/ad-page/address";
@@ -39,7 +39,8 @@ import { entityName } from "@/i18n/entity";
 import { drawCatalog } from "@/i18n";
 import { useCatalogScope } from "./catalog-scope";
 import { EDIT_REASONS } from "@/features/admin-listings/edit-listing";
-import { ReasonNote } from "@/features/admin-listings/reason-note";
+import { resilientLazy } from "@/lib/resilient-lazy";
+import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import type { EditActor } from "./edit-step-changes";
 
 import { formatCommission } from "./price-basis";
@@ -82,6 +83,23 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  *  3 THE PREVIEW IS THE DRAFT. Nothing is fetched to render it beyond the
  *    attribute DEFINITIONS (to label the facts) — see `listing-preview.tsx`.
  */
+
+const ReasonNote = resilientLazy(
+  () => import("@/features/admin-listings/reason-note").then((mod) => mod.ReasonNote),
+  "the reason note",
+  ReasonNoteUnavailable,
+  { inPlace: true },
+);
+
+function ReasonNoteUnavailable() {
+  return (
+    <LoadFailedHere
+      testid="post-edit-reason-failed"
+      refreshTestid="post-edit-reason-retry"
+      className="items-start text-start"
+    />
+  );
+}
 
 const FIELD_STEPS: Record<string, number> = {
   category_id: 1,
@@ -581,14 +599,16 @@ export function StepReview({
           className="space-y-2 rounded-md border border-border p-3"
           data-testid="post-edit-reason-box"
         >
-          <ReasonNote
-            testid="post-edit"
-            reasons={EDIT_REASONS}
-            reason={edit.reason.reason}
-            note={edit.reason.note}
-            onReason={(value) => edit.onReason({ reason: value, note: edit.reason.note })}
-            onNote={(value) => edit.onReason({ reason: edit.reason.reason, note: value })}
-          />
+          <Suspense fallback={null}>
+            <ReasonNote
+              testid="post-edit"
+              reasons={EDIT_REASONS}
+              reason={edit.reason.reason}
+              note={edit.reason.note}
+              onReason={(value) => edit.onReason({ reason: value, note: edit.reason.note })}
+              onNote={(value) => edit.onReason({ reason: edit.reason.reason, note: value })}
+            />
+          </Suspense>
           {reasonMissing && (
             <p className="text-xs text-muted-foreground" data-testid="post-edit-reason-needed">
               {t("admin.listings.move.pickReason")}

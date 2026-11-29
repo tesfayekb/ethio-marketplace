@@ -1,5 +1,5 @@
 import { Field } from "@/components/forms/field";
-import { FilterChoices } from "@/components/shell/filter-choices";
+import { FieldChoices } from "@/components/shell/field-choices";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, type MessageKey } from "@/i18n";
 
@@ -46,7 +46,7 @@ export function ReasonNote({
         layout="inline"
       >
         {(control) => (
-          <FilterChoices
+          <FieldChoices
             control={{
               ...control,
               "aria-invalid": problem === "admin.listings.move.pickReason" || undefined,

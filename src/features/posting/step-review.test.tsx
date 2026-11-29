@@ -18,6 +18,18 @@ const state = vi.hoisted(() => ({
   identityFailure: null as unknown,
   identityReads: 0,
   publish: vi.fn(),
+  reasonLoads: 0,
+}));
+vi.mock("@/features/admin-listings/reason-note", () => ({
+  get ReasonNote() {
+    state.reasonLoads += 1;
+    throw new TypeError("Failed to fetch dynamically imported module");
+  },
+}));
+const refreshed = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/on-demand-failure", async (original) => ({
+  ...(await original<typeof import("@/lib/on-demand-failure")>()),
+  refreshPage: refreshed,
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -380,5 +392,58 @@ it("UFW-45 the review screen uses the Amharic catalogue uf:S7s8.11", async () =>
       expect(screen.queryByText(en["post.review.summaryLabel"])).not.toBeInTheDocument();
   } finally {
     state.amharic = false;
+  }
+});
+
+it("L4 the seller does not load the staff reason note; a failed staff download says so in place and offers Refresh", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    await drawReview();
+    expect(state.reasonLoads).toBe(0);
+    cleanup();
+    const props = {
+      listingId: "uf-review",
+      categoryPath: "",
+      tier: null,
+      values,
+      photos: [],
+      illustrationUrl: null,
+      expiryDays: null,
+      refusals: [],
+      onChangeExpiry: vi.fn(),
+      onGoTo: vi.fn(),
+      maxPhotos: null,
+      edit: {
+        actor: "admin" as const,
+        reason: { reason: "", note: "" },
+        onReason: vi.fn(),
+        onDone: vi.fn(),
+      },
+    };
+    const view = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <StepReview {...props} />
+      </QueryClientProvider>,
+    );
+    const failed = await screen.findByRole("alert");
+    expect(screen.getByTestId("post-edit-reason-box")).toContainElement(failed);
+    expect(failed).toHaveTextContent(en["common.loadFailed"]);
+    fireEvent.click(screen.getByRole("button", { name: en["common.refreshPage"] }));
+    expect(refreshed).toHaveBeenCalledTimes(1);
+    expect(state.reasonLoads).toBe(1);
+    expect(log).toHaveBeenCalledWith(
+      "[client-error] the reason note failed to load: Failed to fetch dynamically imported module",
+    );
+    state.amharic = true;
+    view.rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <StepReview {...props} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(am["common.loadFailed"]);
+    expect(screen.getByRole("button", { name: am["common.refreshPage"] })).toBeVisible();
+  } finally {
+    state.amharic = false;
+    log.mockRestore();
   }
 });

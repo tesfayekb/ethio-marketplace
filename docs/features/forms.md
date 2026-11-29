@@ -9,6 +9,13 @@ guard's allowlist until it lands.
 
 ## The pieces
 
+L4: Field answers drawn as pills use `FieldChoices` (RadioGroup/RadioChip); ordinary
+filters retain `FilterChoices` (pressed buttons). Both take the one `choice-pill.ts`
+look and test-id contract. The select-only choice-list combobox is named by its label,
+never by its selected value; its own text gives the value. The control-role census
+uses axe-core 4.13's Field-state allowances (CRC-1/2), and rendered Fields prove the
+textbox, native combobox, checkbox, radio group and choice-list combobox (CRC-3…7).
+
 - **The Field** — `src/components/forms/field.tsx`. It owns the label, the
   required mark or "Optional", the hint, the refusal line and the aria pair: the
   control gets `id`, `aria-required`, `aria-invalid` and `aria-describedby`

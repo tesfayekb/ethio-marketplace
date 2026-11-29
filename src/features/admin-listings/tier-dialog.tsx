@@ -4,7 +4,7 @@ import { Field } from "@/components/forms/field";
 import { useState } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
-import { FilterChoices } from "@/components/shell/filter-choices";
+import { FieldChoices } from "@/components/shell/field-choices";
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -122,7 +122,7 @@ export function TierDialog({
           layout="inline"
         >
           {(control) => (
-            <FilterChoices
+            <FieldChoices
               control={{
                 ...control,
                 "aria-invalid":
