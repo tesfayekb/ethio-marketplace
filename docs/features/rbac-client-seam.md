@@ -89,6 +89,14 @@ dialog's own switch serves both; a dialog's controls take their own switch when 
   judge a file alike (INC-1309). `scripts/check-browse-imports.test.ts` (BPG-1…7) runs it on
   the fixtures under `scripts/fixtures/browse-imports/`, each case both ways.
 
+### A page names its acts (cursor bundle C1, INC-1363)
+
+`src/features/permissions/route-acts.ts` holds the declaration form (`staticData.acts`, each act a
+`CallTarget`) and its two readers: `actsKeyOf` (the permissions the matched routes' acts ask, as one
+key; empty with none) and `mayOpenPage` (no acts, an act on an open route, or any one the viewer may
+call). Only the `/admin` layout reads them (`src/routes/admin.tsx`, with `ADG-5…7`); `RAC-1…2` judge
+the module. The permission is the manifest's, as for a control; nothing here reaches the server.
+
 ## Function-matrix proof migration
 
 A schema-free migration of `DO`-block assertions that fails the deploy on any

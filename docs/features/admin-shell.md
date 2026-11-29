@@ -52,6 +52,15 @@ fixture sees six of the seven sections.
   section's permission; otherwise the layout redirects to `/admin` and the
   landing renders a translated refusal notice (`admin-access-notice`), cleared
   as soon as a permitted section is opened.
+- Page acts (cursor bundle C1, INC-1363): a route may declare `staticData: { acts: [{ door: … }] }`
+  (`src/features/permissions/route-acts.ts`, typed as `CallTarget`). The layout reads the acts of
+  the page the body shows (the router's committed matches, as the section follows the shown
+  pathname) and treats a page none of whose acts the viewer may call as a section they may not
+  see: no flash of the page, back to `/admin`, the same notice. A failed permission read stays the
+  failure notice. The listing editor declares `admin_edit_listing` (`listings:enforce`); the legal
+  editor declares none (two acts by two permissions; which opens it is INC-1370). Visibility only:
+  the door still decides. CF-RAC-1/2 (`scripts/conformance/route-acts.test.ts`) fail when an admin
+  `.edit.tsx` page declares no acts, allowlist `route-acts-allowlist.txt`.
 - While auth/permissions settle, the layout renders a polite loading status —
   no flash of sections.
 - Law F3: all of the above governs what the UI **renders**. RLS and
