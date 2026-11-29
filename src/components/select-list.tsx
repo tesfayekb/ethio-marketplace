@@ -199,9 +199,10 @@ export function SelectList({
         const rows = wrapRef.current?.closest("[data-filter-rows]") ?? wrapRef.current;
         const panel = rows?.closest('[role="dialog"]') ?? null;
         const next = event.relatedTarget;
-        if (controlledOpen === undefined || !open || !(next instanceof Node) || !rows) return;
+        if (controlledOpen === undefined || !open || !(next instanceof Node)) return;
         const kept =
-          rows.contains(next) || (panel !== null && panel.contains(next) && next.contains(rows));
+          rows != null &&
+          (rows.contains(next) || (panel !== null && panel.contains(next) && next.contains(rows)));
         if (!kept) close();
       }}
     >
