@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { Crop, RotateCcw, RotateCw } from "lucide-react";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
@@ -250,9 +251,11 @@ export function PhotoEditor({
         </PanelHeader>
         <PanelBody>
           {phase === "loading" && (
-            <p className="text-sm text-muted-foreground" data-testid="post-photo-editor-loading">
-              {t("common.loading")}
-            </p>
+            <LoadingState
+              label={t("common.loading")}
+              className="text-sm text-muted-foreground"
+              testid="post-photo-editor-loading"
+            />
           )}
           {phase === "failed" && (
             <FailureNotice

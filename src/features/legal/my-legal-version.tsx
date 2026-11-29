@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/layout/page-shell";
@@ -38,7 +39,7 @@ export function MyLegalVersion({ versionId }: { versionId: string }) {
         {!UUID_RE.test(versionId) ? (
           <p data-testid="my-legal-not-found">{t("myLegal.notFound")}</p>
         ) : version.isPending ? (
-          <p role="status">{t("common.loading")}</p>
+          <LoadingState label={t("common.loading")} />
         ) : version.error ? (
           refusal === "notYours" ? (
             <p data-testid="my-legal-not-found">{t("myLegal.notFound")}</p>

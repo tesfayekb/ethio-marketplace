@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -364,7 +365,9 @@ export function ProductsSection({
             ) : null
           }
           loading={loading}
-          loadingState={<p className="text-sm">{t("admin.monetisation.loading")}</p>}
+          loadingState={
+            <LoadingState label={t("admin.monetisation.loading")} className="text-sm" />
+          }
           error={error}
           retry={retryFailed}
           errorState={

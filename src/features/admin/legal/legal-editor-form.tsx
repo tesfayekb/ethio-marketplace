@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import {
   PanelHeader,
@@ -165,7 +166,7 @@ export function LegalEditorForm({
               onRetry={() => void languages.refetch()}
             />
           ) : languages.isPending ? (
-            <p role="status">{t("common.loading")}</p>
+            <LoadingState label={t("common.loading")} />
           ) : null}
           <div role="group" className="flex flex-wrap gap-2">
             {languageCodes.map((l) => (

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Button } from "@/components/ui/button";
 import {
   BAND_LOOK,
@@ -275,9 +276,10 @@ export function LocationSelector() {
       </span>
 
       {isLoading ? (
-        <span className="min-h-8 content-center text-sm text-muted-foreground">
-          {t("common.loading")}
-        </span>
+        <LoadingState
+          label={t("common.loading")}
+          className="min-h-8 content-center text-sm text-muted-foreground"
+        />
       ) : failed ? (
         // D13 — the reason in words and Retry: the failed read asks again (DEC-464).
         <FailureNotice

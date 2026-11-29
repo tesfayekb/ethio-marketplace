@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/layout/page-shell";
@@ -45,7 +46,7 @@ export function MyLegalPage() {
       <div className="min-w-0 space-y-6">
         <h1 className="text-2xl font-semibold text-foreground">{t("myLegal.title")}</h1>
         {history.isPending ? (
-          <p role="status">{t("common.loading")}</p>
+          <LoadingState label={t("common.loading")} />
         ) : history.error ? (
           <FailureNotice
             error={history.error}

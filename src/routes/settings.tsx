@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
@@ -494,7 +495,10 @@ function SettingsScreen() {
           ) : null}
 
           {identities === null ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+            <LoadingState
+              label={t("common.loading")}
+              className="mt-3 text-sm text-muted-foreground"
+            />
           ) : (
             <ul className="mt-3 flex flex-col gap-3">
               {identities.map((identity) => (
@@ -530,7 +534,10 @@ function SettingsScreen() {
           ) : null}
 
           {passwordPresent === null && !passwordStateErrorKey ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+            <LoadingState
+              label={t("common.loading")}
+              className="mt-3 text-sm text-muted-foreground"
+            />
           ) : null}
 
           {passwordPresent !== null ? (
@@ -660,7 +667,10 @@ function SettingsScreen() {
 
           {mfa.factors === null ? (
             mfa.readFailed ? null : (
-              <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+              <LoadingState
+                label={t("common.loading")}
+                className="mt-3 text-sm text-muted-foreground"
+              />
             )
           ) : (
             <p data-testid="mfa-status" className="mt-3 text-sm font-medium text-foreground">

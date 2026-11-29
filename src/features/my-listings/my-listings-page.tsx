@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { readerFailure } from "@/lib/reader-failure";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -739,9 +740,7 @@ export function MyListingsPage() {
           cardLeadKind="picture"
           loading={query.isLoading || !paging.ready}
           loadingState={
-            <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-              {t("common.loading")}
-            </p>
+            <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
           }
           error={query.error}
           retry={() => void query.refetch()}

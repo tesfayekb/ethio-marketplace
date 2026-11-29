@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { FieldSelect } from "@/components/forms/field-select";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -650,7 +651,10 @@ function LanguagesTable({
         }
         loading={loading}
         loadingState={
-          <p className="text-sm text-muted-foreground">{t("admin.translations.loading")}</p>
+          <LoadingState
+            label={t("admin.translations.loading")}
+            className="text-sm text-muted-foreground"
+          />
         }
         error={error}
         retry={retryFailed}

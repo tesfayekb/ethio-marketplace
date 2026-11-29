@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -251,7 +252,7 @@ export function AdminAiPage() {
             cardUntil="lg"
             cardLead={() => <Sparkles />}
             loading={query.isLoading}
-            loadingState={<p className="text-sm">{t("admin.ai.loading")}</p>}
+            loadingState={<LoadingState label={t("admin.ai.loading")} className="text-sm" />}
             error={query.error}
             retry={() => void query.refetch()}
             errorState={

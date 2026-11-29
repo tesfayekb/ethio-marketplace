@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { collatorFor } from "@/lib/reader-locale";
 import { useState } from "react";
@@ -278,7 +279,7 @@ export function CategoryAttributesDialog({
       ) : null}
 
       {links.isPending ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
       ) : links.isError ? (
         <FailureNotice
           error={links.error}

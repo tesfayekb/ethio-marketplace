@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatCountryName } from "@/lib/reader-locale";
@@ -874,9 +875,11 @@ function WizardShell({
     return (
       <PageShell as="main" width="narrow">
         <PageCard>
-          <p data-testid="post-loading" className="text-sm text-muted-foreground">
-            {t("post.loading")}
-          </p>
+          <LoadingState
+            label={t("post.loading")}
+            testid="post-loading"
+            className="text-sm text-muted-foreground"
+          />
         </PageCard>
       </PageShell>
     );
@@ -1514,9 +1517,11 @@ function WizardShell({
                 >
                   <div data-span="full" className="min-w-0 space-y-4">
                     {draft.loading ? (
-                      <p data-testid="post-loading" className="text-sm text-muted-foreground">
-                        {t("post.loading")}
-                      </p>
+                      <LoadingState
+                        label={t("post.loading")}
+                        testid="post-loading"
+                        className="text-sm text-muted-foreground"
+                      />
                     ) : (
                       <section
                         data-testid={`post-step-${draft.step}`}

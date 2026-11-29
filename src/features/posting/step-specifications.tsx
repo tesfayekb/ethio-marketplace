@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -1219,7 +1220,7 @@ export function StepSpecifications({
             onRetry={retrySchema}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">{t("post.loading")}</p>
+          <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />
         )}
         {around.node}
       </div>
@@ -1238,7 +1239,7 @@ export function StepSpecifications({
   }
 
   if (schema === null) {
-    return <p className="text-sm text-muted-foreground">{t("post.loading")}</p>;
+    return <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />;
   }
 
   const drawnRows = asked.filter((def) => drawn(def.attrKey));

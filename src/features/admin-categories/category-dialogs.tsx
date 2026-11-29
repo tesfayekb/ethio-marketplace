@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -914,9 +915,10 @@ export function CategoryPathsDialog({
       }
     >
       {pointers.isLoading ? (
-        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-          {t("admin.categories.paths.loading")}
-        </p>
+        <LoadingState
+          label={t("admin.categories.paths.loading")}
+          className="text-sm text-muted-foreground"
+        />
       ) : pointers.error ? (
         <FailureNotice
           error={pointers.error}

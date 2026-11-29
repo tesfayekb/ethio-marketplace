@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { ShieldCheck } from "lucide-react";
 import {
   PanelHeader,
@@ -230,7 +231,7 @@ export function NameChecks({
           caption={t("admin.screening.names.title")}
           cardUntil="lg"
           loading={query.isLoading}
-          loadingState={<p>{t("common.loading")}</p>}
+          loadingState={<LoadingState label={t("common.loading")} />}
           error={query.error}
           retry={() => void query.refetch()}
           errorState={

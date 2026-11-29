@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { LOCATION_REFUSALS } from "./location-refusals";
 import { LISTED_LEVELS } from "./locations-service";
@@ -449,7 +450,7 @@ export function AdminLocationsPage() {
             cardUntil="lg"
             cardLead={() => <MapPin />}
             loading={query.isLoading || countries.isLoading}
-            loadingState={<p className="text-sm">{t("admin.locations.loading")}</p>}
+            loadingState={<LoadingState label={t("admin.locations.loading")} className="text-sm" />}
             error={query.error ?? countries.error}
             retry={retryFailed}
             errorState={

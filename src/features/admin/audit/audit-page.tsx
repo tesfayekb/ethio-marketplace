@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues, filterDates } from "@/components/shell/table-filters";
 import { History } from "lucide-react";
 import { useState } from "react";
@@ -340,7 +341,12 @@ export function AdminAuditPage() {
         caption={t("admin.audit.caption")}
         cardLead={() => <History />}
         loading={list.isLoading || !keptReady}
-        loadingState={<p className="text-sm text-muted-foreground">{t("admin.audit.loading")}</p>}
+        loadingState={
+          <LoadingState
+            label={t("admin.audit.loading")}
+            className="text-sm text-muted-foreground"
+          />
+        }
         error={list.error}
         retry={() => void list.refetch()}
         errorState={<p className="text-sm text-destructive">{t("admin.audit.error")}</p>}

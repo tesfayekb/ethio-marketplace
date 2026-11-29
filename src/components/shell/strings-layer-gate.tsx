@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -51,7 +52,7 @@ export function StringsLayerGate({
   if (strings.state !== "ready") {
     return (
       <div data-testid="strings-layer-waiting" className="flex justify-center py-12">
-        <Spinner label={t("common.loading")} />
+        <LoadingState shape="spinner" label={t("common.loading")} />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { collatorFor } from "@/lib/reader-locale";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -740,9 +741,11 @@ export function StepWho({
           being read: the read's answer would overwrite what was typed. The
           read-failed path keeps its boxes. */}
       {identityPending && (
-        <p className="text-sm text-muted-foreground" data-testid="post-who-identity-loading">
-          {t("post.who.identityLoading")}
-        </p>
+        <LoadingState
+          label={t("post.who.identityLoading")}
+          className="text-sm text-muted-foreground"
+          testid="post-who-identity-loading"
+        />
       )}
 
       {(editing || identityFailed) && (

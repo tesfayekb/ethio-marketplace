@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { Field } from "@/components/forms/field";
 import { useNavigate } from "@tanstack/react-router";
@@ -453,9 +454,10 @@ export function AdminTranslationsStringsPage({
                 caption={t("admin.translations.strings.caption")}
                 loading={list.isLoading}
                 loadingState={
-                  <p className="text-sm text-muted-foreground">
-                    {t("admin.translations.strings.loading")}
-                  </p>
+                  <LoadingState
+                    label={t("admin.translations.strings.loading")}
+                    className="text-sm text-muted-foreground"
+                  />
                 }
                 error={list.error}
                 retry={() => void list.refetch()}

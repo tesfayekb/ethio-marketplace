@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -24,7 +25,7 @@ function DocText({ id }: { id: string }) {
     queryFn: () => myLegalVersion(id),
     retry: false,
   });
-  if (version.isPending) return <p role="status">{t("common.loading")}</p>;
+  if (version.isPending) return <LoadingState label={t("common.loading")} />;
   if (version.error)
     return (
       <FailureNotice
@@ -99,7 +100,7 @@ export function LegalAcceptScreen({
             {t("legal.accept.liabilityLimits")}
           </p>
           {status.isPending ? (
-            <p role="status">{t("common.loading")}</p>
+            <LoadingState label={t("common.loading")} />
           ) : status.error ? (
             <FailureNotice
               error={status.error}

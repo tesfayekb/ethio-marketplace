@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useLabelRoom } from "@/components/ui/use-label-room";
@@ -251,7 +252,7 @@ export function StepCategory({
   }
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("post.loading")}</p>;
+    return <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />;
   }
 
   if (tree.nodes.length === 0) {

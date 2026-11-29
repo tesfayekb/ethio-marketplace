@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -242,9 +243,11 @@ export function CategoryImagePanel({
   return (
     <>
       {loading ? (
-        <p className="text-sm text-muted-foreground" data-testid="category-image-loading">
-          {t("admin.categories.image.loading")}
-        </p>
+        <LoadingState
+          label={t("admin.categories.image.loading")}
+          className="text-sm text-muted-foreground"
+          testid="category-image-loading"
+        />
       ) : (
         <GeneratePanel
           categoryId={categoryId}

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, CircleHelp, Copy, Eye, EyeOff, Pencil, Trash2, TrendingUp } from "lucide-react";
@@ -357,9 +358,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     return (
       <PageShell as="main" width="wide" data-testid="my-listing-page">
         <BackLink />
-        <p role="status" aria-live="polite" className="mt-4 text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} className="mt-4 text-sm text-muted-foreground" />
       </PageShell>
     );
   }
@@ -688,9 +687,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 subject={t("myListings.ad.loadError")}
               />
             ) : (
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
+              <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
             )
           ) : (
             <ListingDetail
@@ -797,9 +794,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 onRetry={() => void history.refetch()}
               />
             ) : (
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
+              <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
             )
           ) : lines.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("myListings.history.empty")}</p>

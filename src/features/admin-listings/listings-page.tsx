@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues, filterDates } from "@/components/shell/table-filters";
 import { CircleHelp } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
@@ -668,9 +669,7 @@ export function AdminListingsPage() {
             cardLead={() => <Package />}
             loading={query.isLoading || !paging.ready}
             loadingState={
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
+              <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
             }
             error={query.error}
             retry={() => void query.refetch()}

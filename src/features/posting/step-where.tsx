@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { cn } from "@/lib/utils";
 import {
   Suspense,
@@ -1614,7 +1615,10 @@ export function StepWhere({
       >
         {(field) =>
           markets.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t("post.where.marketLoading")}</p>
+            <LoadingState
+              label={t("post.where.marketLoading")}
+              className="text-sm text-muted-foreground"
+            />
           ) : markets.failed ? (
             <FailureNotice
               error={markets.failure}
@@ -1674,7 +1678,10 @@ export function StepWhere({
         </p>
       )}
       {tree.isLoading && (
-        <p className="text-sm text-muted-foreground">{t("post.where.treeLoading")}</p>
+        <LoadingState
+          label={t("post.where.treeLoading")}
+          className="text-sm text-muted-foreground"
+        />
       )}
       {tree.failed && (
         <FailureNotice

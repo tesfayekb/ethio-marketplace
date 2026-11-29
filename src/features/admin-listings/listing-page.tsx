@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { CircleHelp } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { formatCountryName } from "@/lib/reader-locale";
@@ -213,11 +214,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
   };
 
   if (query.isLoading) {
-    return (
-      <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-        {t("common.loading")}
-      </p>
-    );
+    return <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />;
   }
   if (query.error || detail === null) {
     const missing =
@@ -1033,9 +1030,7 @@ function CertificationsCard({ listingId }: { listingId: string }) {
     <PageCard testid="listing-certifications" className="min-w-0 space-y-3">
       <h2 className="text-sm font-semibold text-foreground">{t("admin.listings.cert.title")}</h2>
       {query.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
       ) : query.isError ? (
         <FailureNotice
           error={query.error}

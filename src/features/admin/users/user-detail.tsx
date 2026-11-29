@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -94,9 +95,10 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
         </div>
         {isLoading ? (
           <PageCard testid="user-detail-loading">
-            <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-              {t("admin.users.loading")}
-            </p>
+            <LoadingState
+              label={t("admin.users.loading")}
+              className="text-sm text-muted-foreground"
+            />
           </PageCard>
         ) : error ? (
           <PageCard testid="user-detail-error">
@@ -427,14 +429,11 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
               </ul>
             ) : null}
             {activity.isPending ? (
-              <p
-                role="status"
-                aria-live="polite"
-                data-testid="user-activity-loading"
+              <LoadingState
+                label={t("admin.users.activity.loading")}
+                testid="user-activity-loading"
                 className="text-sm text-muted-foreground"
-              >
-                {t("admin.users.activity.loading")}
-              </p>
+              />
             ) : activity.error ? (
               <FailureNotice
                 error={activity.error}

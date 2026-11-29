@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Download, Link2, Merge, Plus, Tags, Unlink, Upload } from "lucide-react";
@@ -585,9 +586,10 @@ export function AdminAttributesPage() {
             cardLead={() => <Tags />}
             loading={isLoading || scopeLoading}
             loadingState={
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("admin.attributes.loading")}
-              </p>
+              <LoadingState
+                label={t("admin.attributes.loading")}
+                className="text-sm text-muted-foreground"
+              />
             }
             error={error ?? scopeError ?? undefined}
             retry={retryTable}
