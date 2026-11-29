@@ -721,6 +721,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/scheduled-jobs.test.ts"), "utf8"),
     ).toContain("CF-JOBS-4");
+    // browser-hosts.test.ts CF-HOSTS-1…4 (cursor bundle C2a, Part F, INC-1378) is discovered by the same glob;
+    // it reads the policy src/server/security-headers.ts builds against every https/http literal of the
+    // browser-side files of src/ (browser-hosts.ts), the allowlist browser-hosts-allowlist.txt holding the
+    // links and names that are no load.
+    expect(readFileSync(join(ROOT, "scripts/conformance/browser-hosts.test.ts"), "utf8")).toContain(
+      "CF-HOSTS-4",
+    );
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {
