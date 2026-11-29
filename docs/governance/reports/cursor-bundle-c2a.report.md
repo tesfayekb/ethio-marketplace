@@ -1,9 +1,10 @@
 # CURSOR BUNDLE C2a — report
-Base: 5763308b2 · Final commit: d6fef552a · Brief: docs/governance/briefs/cursor-bundle-c2a.md (sha256 051378b80ed8aa9a9befd647e66b9f62f15c1c0962f0f7b08f9ef6b952772b37)
-Review: READY · 0 BLOCKER · 2 MAJOR · 20 MINOR · on d6fef55
+Base: 5763308b2 · Final commit: e44c5b7ef · Brief: docs/governance/briefs/cursor-bundle-c2a.md (sha256 051378b80ed8aa9a9befd647e66b9f62f15c1c0962f0f7b08f9ef6b952772b37)
+Review: READY · 0 BLOCKER · 0 MAJOR · 2 MINOR · on e44c5b7
+(The full-lane review, run on `d6fef552a` before ruling 3: `Review: READY · 0 BLOCKER · 2 MAJOR · 20 MINOR · on d6fef55`; its findings are in §10 and stand, because ruling 3's commit is two lines and the reviewer of `e44c5b7` read only that diff.)
 
 CI on the base: `5763308b2` — SUCCESS (run 46240488503, read from `origin/ci-evidence`, `docs/tracking/ci-status.md` at the commit that names it).
-CI on this pull request: the run of `d6fef552a` is pending at the time of writing (§11); "every check green" is not claimed until it completes.
+CI on this pull request: the run of `e44c5b7ef` is pending at the time of writing (§11); "every check green" is not claimed until it completes.
 
 ## 1. Done / not done, by part and step
 
@@ -19,8 +20,9 @@ CI on this pull request: the run of `d6fef552a` is pending at the time of writin
 | F — browser hosts against the policy | done (`8c48846ac`) |
 | G — real-row allowances judged | done (`2d5005340`) |
 | Ruling 2 | PART 1 `89a5876b0` (page budget file written back to dev), the operator's Update branch (`d169b71a8`, merge of dev `f450a9ed0`), PART 2 `d6fef552a` (three ceilings measured on the merge; the judge's four reasons corrected) |
-| STEP 6 — checks | done on the final tree `d6fef552a` (§5) |
-| STEP 7 — browser tests | none run: the turn adds or changes no `e2e/` test id (the one `e2e/` file is `pool-reset-map.ts`, a migration's EXEMPT line) |
+| Ruling 3 | `e44c5b7ef`: the allowance line for `admin_set_pause` and AP-34's three assertions (the two files joined SCOPE for those edits only) |
+| STEP 6 — checks | done on the final tree `e44c5b7ef` (§5) |
+| STEP 7 — browser tests | AP-34 only, by `--grep`, in `mobile-360` and `desktop-1280` (§5); no test id added |
 | STEP 8 — push, report, CI green | pushed; report written; CI result in §11 |
 | Operator line "turn on Before User Created" | not needed: the hook was already on both projects (ruling 1, item 1) |
 
@@ -28,7 +30,7 @@ The walk line that proves the pause (for the operator's walk; the pause screens 
 
 ## 2. Files changed
 
-Base of this section: dev `f450a9ed0`, not the brief's `5763308b2`. After ruling 2 the operator's Update branch merged dev into this pull request, so the lane's own diff is read against the merge's dev parent (the 40 files L3 changed on dev are no longer part of it). `git diff --name-only f450a9ed0` (72 files):
+Base of this section: dev `f450a9ed0`, not the brief's `5763308b2`. After ruling 2 the operator's Update branch merged dev into this pull request, so the lane's own diff is read against the merge's dev parent (the 40 files L3 changed on dev are no longer part of it). `git diff --name-only f450a9ed0` (76 files):
 
 ```
 .cursor/hooks.json
@@ -41,14 +43,18 @@ docs/features/routes.md
 docs/features/scheduled-jobs.md
 docs/governance/briefs/cursor-bundle-c2a-ruling-1.md
 docs/governance/briefs/cursor-bundle-c2a-ruling-2.md
+docs/governance/briefs/cursor-bundle-c2a-ruling-3.md
 docs/governance/briefs/cursor-bundle-c2a-types.patch
 docs/governance/briefs/cursor-bundle-c2a.md
 docs/governance/reports/cursor-bundle-c2a.report.md
 docs/governance/reports/cursor-bundle-c2a.stop-1.md
 docs/governance/reports/cursor-bundle-c2a.stop-2.md
+docs/governance/reports/cursor-bundle-c2a.stop-3.md
 docs/tracking/intentional-deletions.txt
+e2e/ad-page-doors.spec.ts
 e2e/helpers/pool-reset-map.ts
 roadmap.md
+scripts/acceptance-doors-allowlist.txt
 scripts/check-migrations.sh
 scripts/conformance/browser-hosts-allowlist.txt
 scripts/conformance/browser-hosts.test.ts
@@ -149,8 +155,9 @@ The STEP 1 census with its file:line answers is in `docs/governance/reports/curs
 - `bun run typecheck` — green. `bun run lint` — green.
 - `bunx vitest run scripts --maxWorkers=2` — 162 files, 924 passed, 1 skipped.
 - `src` unit tests of the touched areas — 226 files, 1606 passed.
-- `bun run checks` on the final code tree `d6fef552a` (the lane merged with dev `f450a9ed0`, ruling 2's ceilings) — fast line `checks (fast): 25 PASS · 0 FAIL · 803s`; last line:
-  `checks: 36 PASS · 0 FAIL · 26 NOT RUN · 881s`
+- `bun run checks` on the final code tree `e44c5b7ef` (the lane merged with dev `f450a9ed0`, ruling 2's ceilings, ruling 3's two edits) — fast line `checks (fast): 25 PASS · 0 FAIL · 801s`; last line:
+  `checks: 36 PASS · 0 FAIL · 26 NOT RUN · 878s`
+  (on `d6fef552a`: `36 PASS · 0 FAIL · 26 NOT RUN · 881s`.) `SELF_TEST=1 bun scripts/check-acceptance-doors.ts` prints "Acceptance-doors self-test OK: the real allowance is well formed"; the guard's live half runs only on CI's temporary backend (INC-1393).
   NOT RUN, by name: the scope lane-decision steps, actionlint and gitleaks (pinned linux/x64 binaries; this machine is darwin/arm64), the four "Install dependencies" steps (already installed), dependency-audit's Audit (the advisory service is not reachable), e2e-preflight (compares migrations with ethio-staging), the e2e artifact steps, promote, the semgrep SARIF upload and its warning. (The earlier run on the pre-merge tree: `36 PASS · 0 FAIL · 26 NOT RUN · 847s`.)
 - First-download ceilings, ruling 2 item 6 (measured by the supervisor on `b780a2e45` merged with dev `f450a9ed0`, against dev's own build; `bun run checks` above includes the page-budget check with and without the local allowance, and passes on these lines):
 
@@ -166,7 +173,11 @@ The STEP 1 census with its file:line answers is in `docs/governance/reports/curs
 - Test ids added: `env-print-hook.test.ts` (hook self-test and positive control); `scheduled-jobs.test.ts`; `pause-switches.test.ts`; `browser-hosts.test.ts` CF-HOSTS-1…4; `check-doors.test.ts` DOORS-24; `migration-guards.test.ts` MGR-14 (MGR-13 changed to expect `problems: []`); `seller-page.test.ts` SPE-1, SPE-2; `sitemap.test.ts` SMP-6…SMP-9 (SMP-1 and SMP-5 re-pointed to the three files); `feed.test.ts`/`seller.test.ts` re-pointed to `refusalCode`; the word tests of the three refusal maps and `auth-error-key.test.ts`.
 - Red-first / planted evidence: FD-6 and SLR-6 were red on the old readers and green on the new ones; the hook's self-test refuses the process-listing form and allows `ps aux`; CF-HOSTS-1 refuses a planted tile host the policy lacks and passes the three hosts C1 allows; DOORS-24's planted case is flagged and its clean case is not; the migration guard's self-test refuses a stale line, a new file, a line with no reason and a wrong end.
 - `bun run db:proof` on the final tree, last line: `db:proof PASS — applied 570/570, CLI 2.120.0, warm, 4 s` (warm: the stack was up from this chat's earlier runs, no new file; the cold run at the stop was `applied 570/570, CLI 2.120.0, cold, 58 s`).
-- Browser tests: none added or changed → none run. E2E env values are set by name; CI would be the proof, and it has not run (§11). `[ssr-error]` counts: not read (no browser run). J-audit line: `e2e/**` changed only by `pool-reset-map.ts` (an EXEMPT line); no test id added.
+- Browser test, by id: `bun run e2e:local -- e2e/ad-page-doors.spec.ts --grep "AP-34" --retries=0` (E2E values set, tested by name; target ethio-staging, which holds this lane's five migrations), in `mobile-360` and `desktop-1280`, run twice on `e44c5b7ef` because the first run's machine was busy with `bun run checks`:
+  - run 1: `desktop-1280` passed; `mobile-360` failed with "Test timeout of 60000ms exceeded" — not an assertion (no `Expected`/`Received` text in the log); the machine was running `bun run checks` at the time.
+  - run 2 (machine quiet, same command): `2 passed (21.5m)` — `✓ [desktop-1280]`, `✓ [mobile-360]`; the harness reported one transport retry (`GET`, `EADDRNOTAVAIL`), so the run was slow, and the assertion lines were exercised and equal to `"unknownSeller"` in both projects. Red-first: CI's run 46258356137 (and 46259876655) is the red — AP-34 received `"unknownSeller"` against the old expected substring in both projects. `PLAYWRIGHT_BROWSERS_PATH` was pointed at `~/Library/Caches/ms-playwright` (the sandbox's cache path held no browser); no browser was installed by me (the `playwright install chromium` I started was stopped, and the browser it needed already existed in that cache).
+  - `[ssr-error]` counts: not read. J-audit line: `e2e/ad-page-doors.spec.ts` changed in three assertion lines only (`toContain("seller_feed_page: unknownSeller")` → `toBe("unknownSeller")`, :1102, :1108, :1124): no test id added or removed, no `.first()`, no `waitForTimeout`, no `test.only`; `e2e/helpers/pool-reset-map.ts` also changed (an EXEMPT line).
+  - Every other test is CI's: it runs the full lanes.
 - One transient failure: `route-budgets.test.ts` RBL-2 failed once right after the ceiling edit and then passed three runs in a row. Cause unknown (§12).
 
 ## 6. K2 — siblings that bypass the mechanism
@@ -182,6 +193,7 @@ The STEP 1 census with its file:line answers is in `docs/governance/reports/curs
 | File | Before → after | Lines |
 |---|---|---|
 | `scripts/migration-real-row-allowlist.txt` | 52 → 51 | every line ends `permanent (landed file)`; one stale line removed (`20261029092611…` `UPDATE public.alias_history`), found by the new judge |
+| `scripts/acceptance-doors-allowlist.txt` | 120 → 121 | +1: `admin_set_pause(text,boolean) \| staff \| Writes pause_switches, audit_log; rejects callers lacking services:manage before its mutations` (ruling 3 item 2; no `until`, the form of its `admin_*` neighbours; the door calls `door_context('staff', 'services', 'manage', 'staff_config', NULL, 'global')` before its first write, migration 3 line 105; file sha256 `4bcbe52c…7940` as the ruling states) |
 | `scripts/doors/check-doors-allowlist.txt` | 35 → 41 | +4 `permission-join-off-core …` (until INC-1387; the block's two comment lines and four lines were replaced whole by ruling 2 item 7, keeping the keys and `until`: `admin_delete_role` refuses a role that still has rows in `user_roles`, `admin_get_role` and `admin_list_roles_detailed` read a role's own member count and grants for the role editor, `get_my_permissions` walks the hierarchy itself through `get_role_hierarchy` — the four "decide by the join itself" reasons were wrong); +2 `grant-without-caller admin_jobs_health()` and `admin_set_pause(text,boolean)` (until 2026-12-31, their callers are L5's screens); two `grant-without-caller sitemap_listing_*` lines were added by the stop and removed with the route |
 | `scripts/conformance/door-words-allowlist.txt` | 30 → 32 | `door feed_page`, `door seller_feed_page` (permanent: the servers read the door's code through `refusalCode`, no typed family) |
 | `scripts/conformance/browser-hosts-allowlist.txt` | new, 12 | `file#host \| reason \| permanent`: t.me, wa.me, schema.org, google.com, facebook.com, the youtube placeholders, lovable.dev, localhost, ethio.invalid |
@@ -229,6 +241,9 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - **The ads route uses `as never` for `p_after`** (the argument is `uuid | undefined`; the generated type is `string`) with the precedent in `src/routes/api/feed.ts`; a MINOR in the review.
 - **Ruling decision 5** (a deactivated signed-in caller now refused by the feed functions) accepted and described in §3.
 - **Ruling 2 (stop 2).** No re-land and no new branch: PART 1 wrote `scripts/route-budgets.mjs` back to dev's version (`git show origin/dev:…`, sha256 `44f13a0c…` checked, `origin/dev` = `f450a9ed0` checked) in `89a5876b0`, together with the ruling's scripted copy (sha256 `b3ec091d…` and the folder's four sums checked); the operator's Update branch merged dev (`d169b71a8`, taken by `merge --ff-only`; `merge-base --is-ancestor f450a9ed0 HEAD` succeeds; `scripts/route-budgets.mjs` still `44f13a0c…`). PART 2: `node apply-ruling-2.mjs` printed the two expected sums (`f43b69ae…` for `scripts/route-budgets.mjs`, `73209c95…` for `scripts/doors/check-doors-allowlist.txt`); those two files alone are `d6fef552a`, the last code commit.
+- **Ruling 3 (stop 3).** SCOPE gained two files for these edits only: `scripts/acceptance-doors-allowlist.txt` (one line) and `e2e/ad-page-doors.spec.ts` (AP-34's three assertions). Saved as `docs/governance/briefs/cursor-bundle-c2a-ruling-3.md` by scripted copy; its sha256 `a51c4d48fe9e028486092753f1556b8e3a478b75629af4978b7459746c31a915` equals the value in the ruling's folder `expected.txt` (the supervisor's carrier file, `shasum -a 256 -c` OK). The two files' sums after the edits equal the ruling's (`4bcbe52c…7940`, `7ad26061…26ba`); prettier clean on the spec. Commit `e44c5b7ef`, the last code commit.
+- **The two misses (ruling 3 item 1), recorded as the ruling words them**: the brief's census items named the readers of `functionRefusalCode` by name, not the readers of the folded message across `e2e/` (my STEP 1 census of the old `<function>: <code>` form covered `src/`, `scripts/` and the migrations, not `e2e/`); and the brief's lists item did not name the acceptance allowance a new write door joins (my census of lists did not include `scripts/acceptance-doors-allowlist.txt`, a guard that has no local half, INC-1393). Both reached CI as reds (§11).
+- **The reviewer of `e44c5b7`** named 2 MINORs, both about this report: its header review line (updated here) and the ruling file's sha256 provenance (stated above). The `e44c5b7` review read only the two-file diff; the full-lane review's findings (M1, M2 and m1–m20 above) are unchanged and still open.
 - **My five ceilings of `9bf706c6f` no longer exist** (the write-back removed them; on the merged tree L3's ceilings on dev already hold those pages). Three other pages got new ceilings from the supervisor's measurements (§5). Entry JS 209.5 against its 210 ceiling, outside the band (the ruling's number; mine on the pre-merge tree was 209.4).
 - **The judge's four reasons corrected** (§7). INC-1387's text is replaced by ruling 2's (§14).
 - **Commit subjects over 72 characters** (rule 00 step 4): `d6fef552a` and `89a5876b0` carry the subjects ruling 2 dictates; earlier ones are listed by the reviewer (m7). I do not rewrite pushed history.
@@ -265,18 +280,20 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - Reds of an earlier turn: none (the base was green).
 - The stop commit `4f4a3438f`: run 46245980582 — FAILURE, "skipped: draft pull request" lanes. I did not read its log; ruling 1 names its cause (three missing `paused` words, DW-2), fixed by `7f5aaeb2a` and `cd4e59709`. Not this tree's proof.
 - Ruling 2 PART 1's push `89a5876b0`: its run 46258317966 is CANCELLED ("Lanes: ran — no proven code tree"), superseded by the Update branch's push; the ruling says its page-budget red is expected and nobody re-runs it.
-- The final code commit `d6fef552a` (PR #134 `MERGEABLE` at head `d169b71a8` before it): its run is read after this report's push, below the line "CI result".
+- `d6fef552a` and its report commit `8b7c353ff` (PR `MERGEABLE`): run 46259876655 — FAILURE, class: this lane's own code (rule 40). Passed: everything except `Lane smoke on temporary Supabase`, `Lane 12 on temporary Supabase` and the `E2E (Playwright, ethio-staging)` verdict; the first-paint bundle budget PASSED (ruling 2's three ceilings hold). Cause 1 (smoke): the acceptance-doors guard, `Acceptance-doors guard FAIL: admin_set_pause(text,boolean): missing acceptance check and allowance` — fixed by the allowance line in `e44c5b7ef`. Cause 2 (Lane 12): AP-34 expected `"seller_feed_page: unknownSeller"` and received `"unknownSeller"` (`e2e/ad-page-doors.spec.ts:1102`), in both projects — fixed by the three assertions in `e44c5b7ef`. Both were stopped at (stop report 3) and ruled (ruling 3). The smoke lane stops at the first failing guard, so the guards after it had not run on this tree; ruling 3 item 4 read three of them on ethio-staging (the supervisor's reading: public-surface and security lints, the performance advisor, outbound calls), and the live door guard and the live seller-name judge are for this push's CI.
+- The earlier run 46258356137 on `d169b71a8` (the Update branch merge, before ruling 2's ceilings): FAILURE — the page budget (expected, the ruling said so) and Lane 12 (the same AP-34 cause). Not re-run.
+- The final code commit `e44c5b7ef`: its run is read after this report's push; the result is added by the closing report commit, or reported in the chat when it is a red I stop at.
 - CI result: pending at the time of writing; the report commit is not re-judged (rule 60).
 
 ## 12. Limits
 
-- No browser test ran: the turn adds no test id; CI runs the lanes.
+- Browser tests: only AP-34, by id (§5); the first local run of `mobile-360` timed out (machine busy), the second passed both projects after 21.5 minutes with one transport retry — a slow run on a congested connection, not a repeat proof; CI runs every lane and the repeat lane (DEC-283).
 - The pause is proven by the migrations' own proofs (`db:proof`, 570/570) and by unit tests, not by a walk; the walk line is in §1.
 - `route-budgets.test.ts` RBL-2 failed once (pre-merge tree) and then passed three times; I did not find the cause. It passes in `bun run checks` on the final tree.
 - The three new ceilings' numbers are the supervisor's measurements; I did not rebuild the merge to re-measure them. `bun run checks` on the final tree passes the page-budget check on them.
 - The reviewer's findings other than M1 and M2 are its reading of the diff; I did not re-run each.
 - The two MAJORs need migrations; I apply none, so they are open.
-- Logs read: the local runs named above, `gh pr view` / `gh pr checks`, the ci-evidence status files. Not read: run 46245980582's log.
+- Logs read: the local runs named above, `gh pr view` / `gh pr checks`, the ci-evidence status files. Not read: run 46245980582's log. Read in part: run 46259876655 (the failed smoke job and Lane 12 evidence).
 
 ## 13. Findings
 
@@ -300,6 +317,8 @@ INC — "INC-1389 (the supervisor's record) — the C2a migration stop was pushe
 INC — "INC-1390 (the supervisor's record) — a paused contact reveal shows 'failed', not its own words: contactRefusal answers failed for every code but its four (read: src/features/ad-page/ad-page-refusals.ts:109), and the buyer page's contact block has no paused branch (read: src/features/posting/preview/listing-detail.tsx:1555), so adPage.contact.paused (read: src/features/ad-page/ad-page-refusals.ts:54) ships unread (Cursor bundle C2a, report §13). Class: a refusal word its reader cannot reach. Owner: lane L5, with the pause screens."
 
 INC — "INC-1392 (the supervisor's record) — the ads' sitemap reads the database on every request (read: src/routes/sitemap-ads[.]xml.ts:53), behind only an HTTP cache header (read: src/routes/sitemap-ads[.]xml.ts:34): public-path database work is version-cached by the code laws, and versionCache needs a version source (read: src/server/version-cache.ts:7) that listings do not have yet (Cursor bundle C2a, report §13). Class: public-path database work outside versionCache. Owner: the before-launch list (G71)."
+
+INC — "INC-1393 (the supervisor's record) — the acceptance-doors guard runs only on CI's temporary backend, against the live catalogue (read: .github/workflows/local-backend-proof.yml:616), so a new write door without its allowance line passes every local check and is first refused by the smoke lane (Cursor bundle C2a, admin_set_pause). Class: a guard with no local half (mechanism: scripts/check-acceptance-doors.ts). Owner: lane C3's test-and-CI part — the guard's static half over the migrations' last declarations, run by bun run checks."
 
 changelog — C2a — jobs registry and runs, incident pauses, feed refusals in the shell's shape, translator eligibility through the role cores, the ads' sitemap, the browser-hosts census, the env-print hook, the real-row allowances judged.
 
