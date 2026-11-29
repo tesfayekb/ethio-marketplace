@@ -140,3 +140,77 @@ describe("normalizeCatastrophicSsrResponse (INC-421)", () => {
     expect(await normalizeCatastrophicSsrResponse(REQUEST, ok)).toBe(ok);
   });
 });
+
+describe("the security headers on every answer (cursor bundle C1, fix A)", () => {
+  const EVERY_ANSWER_HEADERS = [
+    "content-security-policy",
+    "permissions-policy",
+    "referrer-policy",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-request-id",
+  ];
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  function carried(out: Response): string[] {
+    return EVERY_ANSWER_HEADERS.filter((name) => out.headers.has(name));
+  }
+
+  it("SHD-7 the framework's answer carries the headers and the request's id, in the page's own policy", async () => {
+    vi.stubEnv("DEV", false);
+    handler.fetch.mockResolvedValueOnce(
+      new Response("<!doctype html><p>page</p>", {
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+    );
+    const out = await server.fetch(REQUEST, {}, {});
+
+    expect(carried(out)).toEqual(EVERY_ANSWER_HEADERS);
+    expect(out.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+    const nonce = /'nonce-([^']+)'/.exec(out.headers.get("content-security-policy") ?? "")?.[1];
+    expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(await out.text()).toBe("<!doctype html><p>page</p>");
+
+    // each request has its own id and its own nonce
+    handler.fetch.mockResolvedValueOnce(
+      new Response("<p>again</p>", { headers: { "content-type": "text/html" } }),
+    );
+    const next = await server.fetch(REQUEST, {}, {});
+    expect(next.headers.get("x-request-id")).not.toBe(out.headers.get("x-request-id"));
+    expect(next.headers.get("content-security-policy")).not.toBe(
+      out.headers.get("content-security-policy"),
+    );
+  });
+
+  it("SHD-8 the error page, the abandoned request's 499 and a route's JSON answer carry them too", async () => {
+    vi.stubEnv("DEV", false);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    handler.fetch.mockRejectedValueOnce(new Error("live failure control"));
+    const errorPage = await server.fetch(REQUEST, {}, {});
+    expect(errorPage.status).toBe(500);
+    expect(carried(errorPage)).toEqual(EVERY_ANSWER_HEADERS);
+    expect(errorPage.headers.get("content-security-policy")).toContain("script-src 'self' 'nonce-");
+
+    const controller = new AbortController();
+    controller.abort();
+    handler.fetch.mockRejectedValueOnce(new Error("live failure control"));
+    const gone = await server.fetch(
+      new Request("https://example.test/api/example", { signal: controller.signal }),
+      {},
+      {},
+    );
+    expect(gone.status).toBe(499);
+    expect(carried(gone)).toEqual(EVERY_ANSWER_HEADERS);
+
+    handler.fetch.mockResolvedValueOnce(
+      new Response("{}", { headers: { "content-type": "application/json" } }),
+    );
+    const json = await server.fetch(REQUEST, {}, {});
+    expect(json.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+    expect(json.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});

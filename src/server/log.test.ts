@@ -29,7 +29,7 @@ describe("the request's scope and the one writer (fix E)", () => {
     error.mockClear();
     warn.mockClear();
     info.mockClear();
-    runInRequestScope({ id: "req-one" }, () => {
+    runInRequestScope({ id: "req-one", nonce: "n" }, () => {
       log.error("[ssr-error]", "/x", failure);
       log.warn("[slow-rpc]", "feed_page", 5001);
       log.info("[ad-view] listingNotFound");
@@ -42,7 +42,7 @@ describe("the request's scope and the one writer (fix E)", () => {
   it("RQS-2 two requests at once keep their own ids across awaits", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const answer = (id: string, waitMs: number) =>
-      runInRequestScope({ id }, async () => {
+      runInRequestScope({ id, nonce: "n" }, async () => {
         await new Promise((resolve) => setTimeout(resolve, waitMs));
         log.error("[ssr-error]", id);
         return currentRequestId();
@@ -60,7 +60,7 @@ describe("the request's scope and the one writer (fix E)", () => {
 
   it("RQS-3 a line written after its request's function returned (a streamed body) keeps the id", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const stream = runInRequestScope({ id: "streamed" }, () => {
+    const stream = runInRequestScope({ id: "streamed", nonce: "n" }, () => {
       return new Promise<void>((resolve) => {
         setTimeout(() => {
           log.error("[first-screen] late line");
@@ -77,7 +77,7 @@ describe("the request's scope and the one writer (fix E)", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     logRouteError("/api/example", "no message of its own");
-    runInRequestScope({ id: "route" }, () =>
+    runInRequestScope({ id: "route", nonce: "n" }, () =>
       logRouteError("/api/example", "no message of its own"),
     );
 

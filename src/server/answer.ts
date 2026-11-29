@@ -215,6 +215,25 @@ export function bytes(
 }
 
 /**
+ * Cursor bundle C1, fix A — THE ONE REBUILD OF AN ANSWER WITH HEADERS SET. An answer's own headers
+ * can be immutable (a redirect, a fetched response), so the answer is built again with the new
+ * headers over the old ones. The body is handed on as it is and never read (a stream stays a
+ * stream); a status that carries no body (204, 205, 304) stays bodiless; a socket upgrade (101)
+ * cannot be built again and is returned untouched.
+ */
+export function rebuilt(response: Response, headers: Record<string, string>): Response {
+  if (response.status === 101) return response;
+  const next = new Headers(response.headers);
+  for (const [name, value] of Object.entries(headers)) next.set(name, value);
+  const bodiless = response.status === 204 || response.status === 205 || response.status === 304;
+  return new Response(bodiless ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: next,
+  });
+}
+
+/**
  * Foundations turn 11 (DEC-237) — THE ONE DOWNLOAD ANSWER. UTF-8 bytes, an
  * RFC 6266 attachment with the RFC 5987 `filename*` form, nosniff, never
  * cached. A filename carrying `"`, `\`, `/` or a control character throws: the

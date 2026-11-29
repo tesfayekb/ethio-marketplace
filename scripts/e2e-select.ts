@@ -422,6 +422,14 @@ export const AREAS: Area[] = [
     specs: ["e2e/a11y.spec.ts", "e2e/page-head.spec.ts"],
   },
   {
+    // Cursor bundle C1, fix A — every response carries the security headers, judged on the built
+    // server. src/server.ts, src/router.tsx and the request scope are not named: a change to them
+    // reaches every page and selects ALL.
+    name: "security-headers",
+    src: ["src/server/security-headers.ts"],
+    specs: ["e2e/security-headers.spec.ts"],
+  },
+  {
     // INC-1005, INC-1007 — an overlay never moves the page: the lock's neutralised
     // compensation (src/styles.css, no gutter), and the overlay primitives.
     name: "overlay-shift",

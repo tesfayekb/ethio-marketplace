@@ -683,6 +683,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/server-log.test.ts"), "utf8")).toContain(
       "CF-LOG-2",
     );
+    // security-headers.test.ts CF-SHD-1…2 (cursor bundle C1, fix A) is discovered by the same glob; it
+    // reads src/server.ts's fetch and fails when an answer of it does not pass through
+    // withSecurityHeaders. e2e/security-headers.spec.ts (CSP-1…3) reads the built server.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/security-headers.test.ts"), "utf8"),
+    ).toContain("CF-SHD-2");
+    expect(readFileSync(join(ROOT, "e2e/security-headers.spec.ts"), "utf8")).toContain("CSP-3");
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {

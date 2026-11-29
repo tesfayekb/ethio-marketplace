@@ -1,16 +1,23 @@
 import { createRouter } from "@tanstack/react-router";
 import { sessionQueryClient } from "@/features/auth/session-query-client";
+import { requestNonce } from "@/lib/request-nonce";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // F1-7d (INC-1218) — an answer that ended the session is never retried, and reaches the shell.
   const queryClient = sessionQueryClient();
 
+  // Cursor bundle C1, fix A — on the server the router carries the request's nonce, which it
+  // stamps on every script it draws and the page's policy names (src/server/security-headers.ts).
+  // The browser reads its own from the page (the router does), so this is dead code there.
+  const nonce = import.meta.env.SSR ? requestNonce() : undefined;
+
   const router = createRouter({
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    ...(nonce === undefined ? {} : { ssr: { nonce } }),
   });
 
   // INC-085f + INC-1013 — the E2E hydration contract (data-app-ready) has one home: here.
