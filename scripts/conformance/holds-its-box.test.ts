@@ -10,8 +10,10 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  * component, anything behind `<Suspense>`) draws, while it waits and when it cannot download, a
  * place the size of what it will show, so nothing around it moves when it arrives (WCAG 2.2's
  * predictable layout; Core Web Vitals' cumulative layout shift). The mechanism is the reserving
- * frame — today MapFrame (src/features/posting/map/map-frame.tsx), which draws the still map's box
- * and caption from the same module the map draws them from (src/features/posting/map/still-map.ts).
+ * frame — MapFrame (src/features/posting/map/map-frame.tsx), which draws the still map's box and
+ * caption from the same module the map draws them from (src/features/posting/map/still-map.ts), and
+ * FeedFallback (src/components/marketplace/feed-fallback.tsx), which draws the feed's first row
+ * from the card's own size classes (INC-945). RESERVERS names each reserver with its module.
  *
  * The census reads every browser file (tests excepted) for each `resilientLazy(…)` / `lazy(…)`
  * binding and each `<Suspense fallback={…}>`. A consumer is keyed `<file>#<name>`: the lazy
@@ -20,7 +22,7 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  * RESERVER, directly or through a function of the same file that does. Otherwise the consumer
  * carries an allowance (`<file>#<name> | reason | until`) in holds-its-box-allowlist.txt. What the
  * census does not judge: whether a reserver's size equals what it reserves for — MFR-2 proves that
- * for MapFrame, and ALS-1 on the built page.
+ * for MapFrame, FHB-2 for FeedFallback, and ALS-1 on the built page.
  *
  * INC-1200 — A TOP-LAYER OVERLAY HAS NO BOX TO HOLD. A late part is an overlay when its loader
  * (`import("…").then((m) => m.Name)`) names an exported component whose every return is null or an
@@ -36,8 +38,11 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
 
 type Finding = { file: string; line: number; what: string };
 
-/** The components whose rendering holds a late part's box. */
-export const RESERVERS = ["MapFrame"] as const;
+/** The components whose rendering holds a late part's box, each with the module that exports it. */
+export const RESERVERS = [
+  { name: "MapFrame", module: "src/features/posting/map/map-frame.tsx" },
+  { name: "FeedFallback", module: "src/components/marketplace/feed-fallback.tsx" },
+] as const;
 
 /** The top-layer primitives: each draws through a portal and takes no box in the page's flow. */
 export const OVERLAY_ROOTS = [
@@ -48,7 +53,7 @@ export const OVERLAY_ROOTS = [
 const LAZY_CALLS = new Set(["resilientLazy", "lazy"]);
 
 function rendersReserver(text: string): boolean {
-  return RESERVERS.some((name) => new RegExp(`<${name}[\\s/>]`).test(text));
+  return RESERVERS.some(({ name }) => new RegExp(`<${name}[\\s/>]`).test(text));
 }
 
 /** The text of the function `name` declares in `source` (a declaration or a const arrow), if any. */
@@ -462,8 +467,10 @@ describe("a part fetched after the first paint holds its box (INC-940)", () => {
   });
 
   it("HB-3 every reserver exists, every overlay root is its module's portal-drawing root, and the allowlist's lines are live, reasoned and dated", () => {
-    const frame = readFileSync("src/features/posting/map/map-frame.tsx", "utf8");
-    for (const name of RESERVERS) expect(frame).toMatch(new RegExp(`export function ${name}\\(`));
+    for (const reserver of RESERVERS) {
+      const text = readFileSync(reserver.module, "utf8");
+      expect(text).toMatch(new RegExp(`export function ${reserver.name}\\(`));
+    }
     for (const root of OVERLAY_ROOTS) {
       const text = readFileSync(root.module, "utf8");
       expect(text).toMatch(new RegExp(`^const ${root.name} = \\w+\\.Root;$`, "m"));
