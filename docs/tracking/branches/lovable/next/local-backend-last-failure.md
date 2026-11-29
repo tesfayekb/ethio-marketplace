@@ -1,104 +1,135 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-last E2E run 46319769553 passed
+last E2E run 46323453371 passed
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46319769553
-- Commit: `9379ff9c9c2d7f7c458dbc79545fcccc16f79cf2`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46323453371
+- Commit: `baacf2ac3e843d40fd282a806a853743bf2f01dd`
 - Attempt: 1
-- Repeat: 12 of 12 tests repeated — specs directly changed 1/1, importers of a changed helper 0/0; budget 914 s; the time cap left 6 test runs
-- Measured lane spread (DEC-375 b): mean 518 s, largest 679 s (lane 13, +31 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights
-- Written (UTC): 2026-11-29T23:15:57.750Z
+- Repeat: nothing to repeat
+- Measured lane spread (DEC-375 b): mean 494 s, largest 612 s (lane 1, +24 %); within the 25 % limit
+- Written (UTC): 2026-11-29T23:43:10.944Z
 - Post-test warnings: 57
 - Flaky (passed on retry, DEC-030, non-gating): 1
-- Errors outside any test (INC-589): repeat (2)
+- Errors outside any test (INC-589): none
 
 ## Flake ledger (DEC-030)
 
 These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
 a test flaky 3× in 7 days gets an INC and root-cause work.
 
-- FLAKY (passed on retry) · `desktop-1280` · source `shard 16` · admin-users.spec.ts › U1 admin users › AU-5 seam: a deactivated account cannot write a listing — Test timeout of 60000ms exceeded.
+- FLAKY (passed on retry) · `mobile-360` · source `shard 7` · admin-guides.spec.ts › Admin › the Guide on every block (P-1c, D313) › AG-1 every admin section draws; every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not — Error: [e2e:ag] AG-1 /admin/errors did not draw
 
 ## Flaky bodies (DEC-078)
 
-### admin-users.spec.ts › U1 admin users › AU-5 seam: a deactivated account cannot write a listing
+### admin-guides.spec.ts › Admin › the Guide on every block (P-1c, D313) › AG-1 every admin section draws; every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not
 
-- Source: `shard 16`
-- Project: `desktop-1280`
+- Source: `shard 7`
+- Project: `mobile-360`
 
 ```text
-Test timeout of 60000ms exceeded.
+Error: [e2e:ag] AG-1 /admin/errors did not draw
+
+expect(locator).toBeVisible() failed
+
+Locator: getByTestId('admin-section-errors')
+Expected: visible
+Timeout: 20000ms
+Error: element(s) not found
+
+Call log:
+  - [e2e:ag] AG-1 /admin/errors did not draw with timeout 20000ms
+  - waiting for getByTestId('admin-section-errors')
+
 --- further error 1 ---
-Error: [e2e:browser-client] the page's database client never arrived: the app hands it over after mount (DEC-261) and none was there within 15000 ms (page.waitForFunction: Target page, context or browser has been closed)
+Error: [e2e:ag] AG-1 /admin/errors did not draw
 
-   at helpers/browser-client.ts:89
+expect(locator).toBeVisible() failed
 
-  87 |     await page.waitForFunction(() => Boolean(window.__ethioSupabase), undefined, { timeout });
-  88 |   } catch (error) {
-> 89 |     throw new Error(clientNeverArrived(timeout, error));
-     |           ^
-  90 |   }
-  91 | }
-  92 |
-    at awaitBrowserClient (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/browser-client.ts:89:11)
-    at inBrowserClient (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/browser-client.ts:112:3)
-    at expectAal2 (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/ui.ts:1298:13)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-users.spec.ts:350:5
+Locator: getByTestId('admin-section-errors')
+Expected: visible
+Timeout: 20000ms
+Error: element(s) not found
+
+Call log:
+  - [e2e:ag] AG-1 /admin/errors did not draw with timeout 20000ms
+  - waiting for getByTestId('admin-section-errors')
+
+
+  132 |         page.getByTestId(sectionFrame(section.id)),
+  133 |         `${TAG} AG-1 ${section.path} did not draw`,
+> 134 |       ).toBeVisible({ timeout: 20000 });
+      |         ^
+  135 |       const toolbars = page.getByTestId("data-table-toolbar");
+  136 |       const guides = guideControls(page);
+--- client errors of this attempt (DEC-177) ---
+[client-error] console.error: Failed to load resource: net::ERR_FAILED
+[client-error] request failed: GET /auth/v1/user (net::ERR_FAILED)
 ```
 
-Context: context file not found for `admin-users-U1-admin-users-AU-5-seam-a-deactivated-account-cannot-write-a-listing-desktop-1280` — Playwright's name `admin-users-U1-admin-users-a89ff-ount-cannot-write-a-listing-desktop-1280`; this run carried 0 context file(s); of the same spec: none
+Context:
+
+```text
+          - listitem [ref=e276]:
+            - generic [ref=e277]: About
+          - listitem [ref=e278]:
+            - generic [ref=e279]: Contact
+      - navigation "Help" [ref=e280]:
+        - heading "Help" [level=2] [ref=e281]
+        - list [ref=e282]:
+          - listitem [ref=e283]:
+            - generic [ref=e284]: Safety
+      - navigation "Legal" [ref=e285]:
+        - heading "Legal" [level=2] [ref=e286]
+        - list [ref=e287]:
+          - listitem [ref=e288]:
+            - link "Terms" [ref=e289] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e290]:
+            - link "Privacy" [ref=e291] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e293]: © 2026 ethio.com — All rights reserved.
+```
+```
 
 ## Errors outside any test (INC-589)
 
-Playwright fails a run whose every test passed when an error happens outside any test (global setup or teardown, a worker's own fixture). A source named here can have a red job while every one of its tests passed.
-
-### repeat: 2 in the results file; the log's summary says 2
-
-```text
-Timed out waiting 1034s for the test suite to run
-(no place given)
-```
-
-```text
-Timed out waiting 1034s for the teardown for test suite to run
-(no place given)
-```
+None: no results file lists one and no log's summary names one (19 of 19 results files read, 19 of 19 logs read).
 
 ## Server errors — census (DEC-083, non-gating)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16 · unavailable: none
 
 62 line(s), 27 message(s): 0 off the allowlist, 27 allowlisted.
 
 | Message | Count | Sources |
 | --- | --- | --- |
-| `categories badHeader` (quiet) | 4 | shard 7, shard 15 |
-| `categories wrongFile` (quiet) | 4 | shard 7, shard 15 |
-| `definitions badHeader` (quiet) | 4 | shard 12, shard 15 |
-| `definitions wrongFile` (quiet) | 4 | shard 12, shard 15 |
-| `categories file too large` (quiet) | 2 | shard 15 |
-| `categories nulByte` (quiet) | 2 | shard 15 |
-| `categories unknownColumn` (quiet) | 2 | shard 15 |
-| `countries badHeader` (quiet) | 2 | shard 15 |
-| `countries nulByte` (quiet) | 2 | shard 15 |
-| `countries tooManyRows` (quiet) | 2 | shard 15 |
-| `countries unknownColumn` (quiet) | 2 | shard 15 |
-| `countries wrongFile` (quiet) | 2 | shard 15 |
-| `definitions nulByte` (quiet) | 2 | shard 15 |
-| `definitions tooManyRows` (quiet) | 2 | shard 15 |
-| `definitions unknownColumn` (quiet) | 2 | shard 15 |
-| `links unknownColumn` (quiet) | 2 | shard 15 |
-| `locations badHeader` (quiet) | 2 | shard 15 |
-| `locations file too large` (quiet) | 2 | shard 15 |
-| `locations nulByte` (quiet) | 2 | shard 15 |
-| `locations unknownColumn` (quiet) | 2 | shard 15 |
-| `locations wrongFile` (quiet) | 2 | shard 15 |
-| `strings badHeader` (quiet) | 2 | shard 15 |
-| `strings emptyFile` (quiet) | 2 | shard 15 |
-| `strings nulByte` (quiet) | 2 | shard 15 |
-| `strings tooManyRows` (quiet) | 2 | shard 15 |
-| `strings unknownColumn` (quiet) | 2 | shard 15 |
-| `strings wrongFile` (quiet) | 2 | shard 15 |
+| `categories badHeader` (quiet) | 4 | shard 14, shard 16 |
+| `categories wrongFile` (quiet) | 4 | shard 14, shard 16 |
+| `definitions badHeader` (quiet) | 4 | shard 1, shard 16 |
+| `definitions wrongFile` (quiet) | 4 | shard 1, shard 16 |
+| `categories file too large` (quiet) | 2 | shard 16 |
+| `categories nulByte` (quiet) | 2 | shard 16 |
+| `categories unknownColumn` (quiet) | 2 | shard 16 |
+| `countries badHeader` (quiet) | 2 | shard 16 |
+| `countries nulByte` (quiet) | 2 | shard 16 |
+| `countries tooManyRows` (quiet) | 2 | shard 16 |
+| `countries unknownColumn` (quiet) | 2 | shard 16 |
+| `countries wrongFile` (quiet) | 2 | shard 16 |
+| `definitions nulByte` (quiet) | 2 | shard 16 |
+| `definitions tooManyRows` (quiet) | 2 | shard 16 |
+| `definitions unknownColumn` (quiet) | 2 | shard 16 |
+| `links unknownColumn` (quiet) | 2 | shard 16 |
+| `locations badHeader` (quiet) | 2 | shard 16 |
+| `locations file too large` (quiet) | 2 | shard 16 |
+| `locations nulByte` (quiet) | 2 | shard 16 |
+| `locations unknownColumn` (quiet) | 2 | shard 16 |
+| `locations wrongFile` (quiet) | 2 | shard 16 |
+| `strings badHeader` (quiet) | 2 | shard 16 |
+| `strings emptyFile` (quiet) | 2 | shard 16 |
+| `strings nulByte` (quiet) | 2 | shard 16 |
+| `strings tooManyRows` (quiet) | 2 | shard 16 |
+| `strings unknownColumn` (quiet) | 2 | shard 16 |
+| `strings wrongFile` (quiet) | 2 | shard 16 |
 
 Quiet (allowlisted): categories badHeader ×4 · categories wrongFile ×4 · definitions badHeader ×4 · definitions wrongFile ×4 · categories file too large ×2 · categories nulByte ×2 · categories unknownColumn ×2 · countries badHeader ×2 · countries nulByte ×2 · countries tooManyRows ×2 · countries unknownColumn ×2 · countries wrongFile ×2 · definitions nulByte ×2 · definitions tooManyRows ×2 · definitions unknownColumn ×2 · links unknownColumn ×2 · locations badHeader ×2 · locations file too large ×2 · locations nulByte ×2 · locations unknownColumn ×2 · locations wrongFile ×2 · strings badHeader ×2 · strings emptyFile ×2 · strings nulByte ×2 · strings tooManyRows ×2 · strings unknownColumn ×2 · strings wrongFile ×2
 
@@ -106,188 +137,187 @@ Off the allowlist: none.
 
 ## Accessibility (DEC-084, gating)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16 · unavailable: none
 
 10 page×project check(s): serious=0 critical=0 — home mobile-360 serious=0 critical=0 · auth mobile-360 serious=0 critical=0 · wizard-1 mobile-360 serious=0 critical=0 · wizard-3 mobile-360 serious=0 critical=0 · wizard-5 mobile-360 serious=0 critical=0 · home desktop-1280 serious=0 critical=0 · auth desktop-1280 serious=0 critical=0 · wizard-1 desktop-1280 serious=0 critical=0 · wizard-3 desktop-1280 serious=0 critical=0 · wizard-5 desktop-1280 serious=0 critical=0
 
 ## Timing (DEC-087, non-gating)
 
-Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16 · unavailable: none
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| smoke | 2026-11-29T22:51:32.148Z | 4.6 min |
-| email | 2026-11-29T22:53:53.695Z | 0.3 min |
-| webkit | 2026-11-29T22:52:09.897Z | 15.3 min |
-| shard 1 | 2026-11-29T22:52:13.796Z | 11.2 min |
-| shard 2 | 2026-11-29T22:52:35.991Z | 10.4 min |
-| shard 3 | 2026-11-29T22:51:19.766Z | 7.2 min |
-| shard 4 | 2026-11-29T22:51:11.831Z | 7.7 min |
-| shard 5 | 2026-11-29T22:51:05.927Z | 7.1 min |
-| shard 6 | 2026-11-29T22:51:49.245Z | 7.7 min |
-| shard 7 | 2026-11-29T22:51:48.072Z | 9.2 min |
-| shard 8 | 2026-11-29T22:51:58.127Z | 7.9 min |
-| shard 9 | 2026-11-29T22:52:26.593Z | 8.9 min |
-| shard 10 | 2026-11-29T22:51:29.882Z | 7.6 min |
-| shard 11 | 2026-11-29T22:52:10.631Z | 9.4 min |
-| shard 12 | 2026-11-29T22:52:58.208Z | 7.4 min |
-| shard 13 | 2026-11-29T22:56:04.392Z | 11.3 min |
-| shard 14 | 2026-11-29T22:53:48.945Z | 9.9 min |
-| shard 15 | 2026-11-29T22:51:16.381Z | 7.8 min |
-| shard 16 | 2026-11-29T22:51:16.958Z | 7.6 min |
-| repeat | 2026-11-29T22:58:04.378Z | 17.2 min |
+| smoke | 2026-11-29T23:31:53.669Z | 5.7 min |
+| email | 2026-11-29T23:31:11.008Z | 0.3 min |
+| webkit | 2026-11-29T23:31:40.899Z | 9.9 min |
+| shard 1 | 2026-11-29T23:32:14.192Z | 10.2 min |
+| shard 2 | 2026-11-29T23:31:56.497Z | 10.2 min |
+| shard 3 | 2026-11-29T23:33:59.179Z | 8.8 min |
+| shard 4 | 2026-11-29T23:32:24.616Z | 8.2 min |
+| shard 5 | 2026-11-29T23:31:33.377Z | 7.0 min |
+| shard 6 | 2026-11-29T23:34:15.598Z | 8.3 min |
+| shard 7 | 2026-11-29T23:31:22.690Z | 8.4 min |
+| shard 8 | 2026-11-29T23:31:43.241Z | 7.8 min |
+| shard 9 | 2026-11-29T23:31:36.391Z | 6.4 min |
+| shard 10 | 2026-11-29T23:31:37.270Z | 7.6 min |
+| shard 11 | 2026-11-29T23:33:27.920Z | 8.5 min |
+| shard 12 | 2026-11-29T23:31:23.347Z | 7.9 min |
+| shard 13 | 2026-11-29T23:31:34.754Z | 7.9 min |
+| shard 14 | 2026-11-29T23:32:21.223Z | 9.6 min |
+| shard 15 | 2026-11-29T23:31:42.627Z | 7.3 min |
+| shard 16 | 2026-11-29T23:31:41.561Z | 7.7 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
-| `dialogs.spec.ts` | 180 | 22.9 min | webkit, shard 8, repeat |
-| `shell.spec.ts` | 234 | 10.9 min | shard 2 |
-| `failure-crawl-admin-content.spec.ts` | 22 | 10.7 min | shard 1 |
-| `admin-listings.spec.ts` | 82 | 8.1 min | webkit, shard 11 |
-| `failure-crawl-member-listings.spec.ts` | 10 | 7.4 min | shard 4 |
-| `post-wizard-bundle2.spec.ts` | 70 | 7.4 min | shard 13 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 7.1 min | shard 6 |
-| `failure-crawl-admin-people.spec.ts` | 14 | 7.0 min | shard 5 |
-| `admin-screening.spec.ts` | 64 | 7.0 min | webkit, shard 14 |
-| `auth-signout.spec.ts` | 48 | 6.8 min | webkit, shard 9 |
-| `admin-roles.spec.ts` | 30 | 6.1 min | shard 8 |
-| `admin-attributes-library.spec.ts` | 42 | 6.1 min | shard 3 |
-| `admin-translations-console.spec.ts` | 48 | 6.0 min | smoke, shard 10 |
-| `post-wizard-specs.spec.ts` | 82 | 5.6 min | shard 7 |
-| `post-wizard-place.spec.ts` | 40 | 5.6 min | shard 14 |
-| `admin-attributes-links.spec.ts` | 34 | 5.4 min | shard 13 |
-| `admin-locations.spec.ts` | 46 | 5.3 min | shard 12 |
-| `feed-screens.spec.ts` | 42 | 5.2 min | webkit, shard 16 |
-| `import-security.spec.ts` | 36 | 5.2 min | shard 15 |
-| `admin-users.spec.ts` | 28 | 5.1 min | shard 16 |
-| `admin-categories-lifecycle.spec.ts` | 52 | 5.0 min | shard 7 |
-| `ad-page.spec.ts` | 104 | 4.9 min | webkit, shard 15 |
-| `admin-categories-console.spec.ts` | 34 | 4.8 min | shard 15 |
-| `post-wizard-pricing.spec.ts` | 52 | 4.6 min | shard 14 |
-| `my-listings-ad.spec.ts` | 38 | 4.5 min | shard 2 |
-| `posting-routes.spec.ts` | 80 | 4.2 min | shard 11 |
-| `admin-attributes-editor.spec.ts` | 36 | 4.2 min | shard 9 |
-| `photo-pipeline.spec.ts` | 74 | 4.1 min | webkit, shard 4 |
-| `post-wizard-where.spec.ts` | 32 | 3.9 min | shard 3 |
-| `viewing-place.spec.ts` | 22 | 3.9 min | shard 10 |
-| `post-wizard-category.spec.ts` | 54 | 3.7 min | webkit, shard 8 |
-| `admin-translations-governance.spec.ts` | 24 | 3.6 min | smoke, shard 6 |
-| `sage-bands.spec.ts` | 76 | 3.5 min | shard 1 |
-| `admin-monetisation.spec.ts` | 34 | 3.3 min | smoke, shard 16 |
-| `admin-attributes-safety.spec.ts` | 18 | 3.2 min | shard 11 |
-| `failure-crawl-public.spec.ts` | 26 | 3.1 min | shard 13 |
-| `mfa-stepup.spec.ts` | 28 | 3.0 min | webkit, shard 12 |
-| `admin-countries.spec.ts` | 20 | 2.9 min | smoke, shard 7 |
-| `sage-ad-page.spec.ts` | 34 | 2.8 min | webkit, shard 5 |
-| `choice-lists.spec.ts` | 96 | 2.7 min | shard 5 |
-| `post-wizard-resets.spec.ts` | 34 | 2.7 min | shard 12 |
-| `legal-admin.spec.ts` | 48 | 2.6 min | shard 6 |
-| `admin-translations-data.spec.ts` | 10 | 2.4 min | shard 9 |
-| `sage-tiers.spec.ts` | 52 | 2.4 min | webkit, shard 14 |
-| `admin-audit.spec.ts` | 18 | 2.2 min | shard 10 |
-| `admin-guides.spec.ts` | 14 | 1.9 min | shard 11 |
-| `failure-crawl-member-public.spec.ts` | 14 | 1.9 min | shard 4 |
-| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 10 |
-| `legal-certify.spec.ts` | 48 | 1.8 min | shard 3 |
-| `admin-categories-images.spec.ts` | 6 | 1.8 min | smoke, webkit, shard 8 |
-| `one-line-slots-admin.spec.ts` | 10 | 1.8 min | shard 2 |
-| `failure-crawl-member-account.spec.ts` | 16 | 1.8 min | shard 5 |
-| `admin-attributes-import.spec.ts` | 40 | 1.7 min | shard 12 |
-| `admin-shell.spec.ts` | 12 | 1.7 min | shard 8 |
-| `i18n-sign-in-language.spec.ts` | 12 | 1.5 min | shard 13 |
-| `press.spec.ts` | 22 | 1.4 min | shard 9 |
-| `my-listings-promote.spec.ts` | 10 | 1.4 min | shard 1 |
-| `phone-frame.spec.ts` | 18 | 1.3 min | shard 7 |
-| `house-style.spec.ts` | 18 | 1.2 min | shard 13 |
-| `sage-cards.spec.ts` | 40 | 1.2 min | webkit, shard 7 |
-| `locations-tree.spec.ts` | 8 | 1.1 min | shard 4 |
-| `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 15 |
-| `posting-routes-catalog.spec.ts` | 18 | 1.0 min | shard 14 |
-| `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 16 |
-| `user-guides.spec.ts` | 18 | 0.9 min | shard 6 |
-| `admin-screening-reject.spec.ts` | 10 | 0.8 min | shard 6 |
-| `staff-gate.spec.ts` | 6 | 0.8 min | shard 5 |
-| `post-wizard-removed.spec.ts` | 4 | 0.8 min | shard 7 |
+| `shell.spec.ts` | 234 | 10.7 min | shard 1 |
+| `failure-crawl-admin-content.spec.ts` | 22 | 9.9 min | shard 2 |
+| `failure-crawl-member-listings.spec.ts` | 10 | 7.4 min | shard 3 |
+| `failure-crawl-admin-people.spec.ts` | 14 | 7.0 min | shard 7 |
+| `failure-crawl-admin-catalog.spec.ts` | 18 | 6.9 min | shard 6 |
+| `admin-translations-console.spec.ts` | 48 | 6.3 min | smoke, shard 12 |
+| `admin-screening.spec.ts` | 64 | 6.3 min | webkit, shard 11 |
+| `auth-signout.spec.ts` | 48 | 6.2 min | webkit, shard 8 |
+| `admin-listings.spec.ts` | 82 | 6.1 min | webkit, shard 5 |
+| `dialogs.spec.ts` | 36 | 6.1 min | webkit, shard 14 |
+| `admin-attributes-library.spec.ts` | 42 | 6.0 min | shard 10 |
+| `post-wizard-bundle2.spec.ts` | 70 | 5.9 min | shard 4 |
+| `admin-roles.spec.ts` | 30 | 5.7 min | shard 9 |
+| `admin-categories-lifecycle.spec.ts` | 52 | 5.4 min | shard 14 |
+| `post-wizard-place.spec.ts` | 40 | 5.4 min | shard 14 |
+| `admin-locations.spec.ts` | 46 | 5.4 min | shard 16 |
+| `photo-pipeline.spec.ts` | 74 | 5.0 min | webkit, shard 4 |
+| `feed-screens.spec.ts` | 42 | 4.8 min | webkit, shard 12 |
+| `admin-categories-console.spec.ts` | 34 | 4.6 min | shard 13 |
+| `import-security.spec.ts` | 36 | 4.5 min | shard 16 |
+| `admin-attributes-links.spec.ts` | 34 | 4.5 min | shard 15 |
+| `ad-page.spec.ts` | 104 | 4.4 min | webkit, shard 15 |
+| `post-wizard-specs.spec.ts` | 82 | 4.4 min | shard 13 |
+| `admin-users.spec.ts` | 28 | 4.1 min | shard 15 |
+| `admin-translations-governance.spec.ts` | 24 | 4.0 min | smoke, shard 4 |
+| `post-wizard-where.spec.ts` | 32 | 3.9 min | shard 7 |
+| `viewing-place.spec.ts` | 22 | 3.9 min | shard 6 |
+| `admin-attributes-editor.spec.ts` | 36 | 3.8 min | shard 8 |
+| `post-wizard-pricing.spec.ts` | 52 | 3.8 min | shard 11 |
+| `legal-admin.spec.ts` | 48 | 3.4 min | shard 11 |
+| `my-listings-ad.spec.ts` | 38 | 3.3 min | shard 10 |
+| `admin-monetisation.spec.ts` | 34 | 3.3 min | smoke, shard 12 |
+| `choice-lists.spec.ts` | 96 | 3.1 min | shard 8 |
+| `mfa-stepup.spec.ts` | 28 | 3.1 min | webkit, shard 16 |
+| `sage-bands.spec.ts` | 76 | 3.0 min | shard 5 |
+| `post-wizard-category.spec.ts` | 54 | 2.9 min | webkit, shard 9 |
+| `admin-countries.spec.ts` | 20 | 2.8 min | smoke, shard 2 |
+| `failure-crawl-public.spec.ts` | 26 | 2.7 min | shard 13 |
+| `admin-attributes-safety.spec.ts` | 18 | 2.6 min | shard 3 |
+| `post-wizard-resets.spec.ts` | 34 | 2.4 min | shard 10 |
+| `admin-attributes-import.spec.ts` | 40 | 2.4 min | shard 1 |
+| `failure-crawl-member-public.spec.ts` | 14 | 2.3 min | shard 1 |
+| `admin-audit.spec.ts` | 18 | 2.3 min | shard 5 |
+| `posting-routes.spec.ts` | 80 | 2.2 min | shard 9 |
+| `sage-ad-page.spec.ts` | 34 | 2.2 min | webkit, shard 15 |
+| `admin-translations-data.spec.ts` | 10 | 2.1 min | shard 3 |
+| `failure-crawl-member-account.spec.ts` | 16 | 1.8 min | shard 7 |
+| `admin-guides.spec.ts` | 14 | 1.8 min | shard 7 |
+| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 6 |
+| `legal-certify.spec.ts` | 48 | 1.8 min | shard 6 |
+| `sage-tiers.spec.ts` | 52 | 1.7 min | webkit, shard 2 |
+| `admin-categories-images.spec.ts` | 6 | 1.7 min | smoke, webkit, shard 1 |
+| `admin-shell.spec.ts` | 12 | 1.5 min | shard 5 |
+| `press.spec.ts` | 22 | 1.4 min | shard 14 |
+| `my-listings-promote.spec.ts` | 10 | 1.4 min | shard 11 |
+| `one-line-slots-admin.spec.ts` | 10 | 1.2 min | shard 4 |
+| `locations-tree.spec.ts` | 8 | 1.1 min | shard 10 |
+| `phone-frame.spec.ts` | 18 | 1.1 min | shard 16 |
+| `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 13 |
+| `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 12 |
+| `house-style.spec.ts` | 18 | 0.9 min | shard 8 |
+| `admin-services.spec.ts` | 12 | 0.9 min | shard 1 |
+| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 16 |
+| `legal-doors.spec.ts` | 34 | 0.9 min | smoke, shard 11 |
+| `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 10 |
+| `user-guides.spec.ts` | 18 | 0.8 min | shard 9 |
+| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 3 |
+| `my-listings-levels.spec.ts` | 28 | 0.8 min | shard 8 |
+| `staff-gate.spec.ts` | 6 | 0.7 min | shard 9 |
 | `sage-shell.spec.ts` | 80 | 0.7 min | shard 15 |
-| `my-listings-levels.spec.ts` | 28 | 0.7 min | shard 12 |
-| `admin-services.spec.ts` | 12 | 0.7 min | shard 4 |
-| `legal-pages.spec.ts` | 14 | 0.7 min | shard 11 |
-| `ad-page-doors.spec.ts` | 30 | 0.6 min | shard 1 |
-| `settings.spec.ts` | 16 | 0.6 min | shard 3 |
-| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 13 |
-| `legal-doors.spec.ts` | 34 | 0.6 min | smoke, shard 16 |
-| `primitives-law.spec.ts` | 24 | 0.6 min | shard 2 |
-| `post-wizard-finder.spec.ts` | 8 | 0.6 min | shard 11 |
-| `i18n-coverage.spec.ts` | 14 | 0.6 min | shard 9 |
-| `page-head.spec.ts` | 4 | 0.6 min | shard 13 |
-| `one-line-slots.spec.ts` | 10 | 0.6 min | shard 2 |
-| `layout.spec.ts` | 18 | 0.6 min | webkit, shard 10 |
-| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 9 |
-| `post-wizard-session.spec.ts` | 4 | 0.5 min | shard 8 |
-| `supabase-door.spec.ts` | 12 | 0.5 min | shard 10 |
-| `auth-caller-gates.spec.ts` | 8 | 0.5 min | shard 1 |
-| `submenu.spec.ts` | 14 | 0.4 min | smoke, shard 13 |
-| `legal-accept.spec.ts` | 12 | 0.4 min | shard 12 |
-| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 3 |
-| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 3 |
-| `posting-routes-dials.spec.ts` | 14 | 0.4 min | shard 10 |
-| `breadcrumbs.spec.ts` | 6 | 0.3 min | shard 15 |
-| `feed-index.spec.ts` | 30 | 0.3 min | shard 9 |
-| `shell-bands.spec.ts` | 16 | 0.3 min | smoke, shard 4 |
-| `admin-errors.spec.ts` | 4 | 0.3 min | shard 16 |
-| `rbac.spec.ts` | 6 | 0.3 min | shard 8 |
-| `feed-route.spec.ts` | 22 | 0.3 min | shard 11 |
-| `security-headers.spec.ts` | 6 | 0.3 min | shard 6 |
-| `door-refusals.spec.ts` | 14 | 0.3 min | shard 2 |
-| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 5 |
-| `account-saved.spec.ts` | 4 | 0.2 min | shard 1 |
-| `a11y.spec.ts` | 4 | 0.2 min | smoke |
+| `settings.spec.ts` | 16 | 0.7 min | shard 4 |
+| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 13 |
+| `post-wizard-finder.spec.ts` | 8 | 0.6 min | shard 14 |
+| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 7 |
+| `posting-routes-catalog.spec.ts` | 18 | 0.6 min | shard 12 |
+| `breadcrumbs.spec.ts` | 6 | 0.5 min | shard 14 |
+| `one-line-slots.spec.ts` | 10 | 0.5 min | shard 8 |
+| `supabase-door.spec.ts` | 12 | 0.4 min | shard 15 |
+| `legal-accept.spec.ts` | 12 | 0.4 min | shard 5 |
+| `layout.spec.ts` | 18 | 0.4 min | webkit, shard 6 |
+| `ad-page-doors.spec.ts` | 30 | 0.4 min | shard 3 |
+| `my-listings-doors.spec.ts` | 28 | 0.4 min | shard 10 |
+| `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 12 |
+| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 7 |
+| `primitives-law.spec.ts` | 24 | 0.4 min | shard 7 |
+| `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 16 |
+| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 6 |
+| `legal-pages.spec.ts` | 14 | 0.4 min | shard 5 |
+| `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 2 |
+| `post-wizard-units.spec.ts` | 4 | 0.4 min | shard 14 |
+| `posting-routes-dials.spec.ts` | 14 | 0.3 min | shard 3 |
+| `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 11 |
+| `a11y.spec.ts` | 4 | 0.3 min | smoke |
+| `page-head.spec.ts` | 4 | 0.3 min | shard 2 |
+| `i18n-coverage.spec.ts` | 14 | 0.3 min | shard 6 |
+| `admin-errors.spec.ts` | 4 | 0.3 min | shard 4 |
+| `security-headers.spec.ts` | 6 | 0.3 min | shard 13 |
+| `auth-reset.spec.ts` | 7 | 0.3 min | shard 7 |
+| `account-saved.spec.ts` | 4 | 0.3 min | shard 2 |
 | `auth-signup.spec.ts` | 6 | 0.2 min | email |
-| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 14 |
-| `overlays.spec.ts` | 8 | 0.2 min | shard 7 |
-| `auth-reset.spec.ts` | 7 | 0.2 min | shard 12 |
 | `legal-history.spec.ts` | 6 | 0.2 min | shard 5 |
-| `category-nav.spec.ts` | 10 | 0.2 min | shard 6 |
-| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 8 |
-| `shell-table-law.spec.ts` | 2 | 0.2 min | shard 2 |
-| `menu-rows.spec.ts` | 6 | 0.2 min | smoke, shard 15 |
-| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 16 |
-| `i18n-layers.spec.ts` | 6 | 0.2 min | shard 14 |
-| `admin-ai-calls.spec.ts` | 2 | 0.1 min | shard 4 |
-| `category-image-routes.spec.ts` | 12 | 0.1 min | shard 3 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 11 |
-| `post-wizard-recent.spec.ts` | 2 | 0.1 min | shard 4 |
-| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 15 |
-| `error-reports.spec.ts` | 4 | 0.1 min | shard 7 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 1 |
-| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 14 |
-| `auth-callback.spec.ts` | 4 | 0.1 min | shard 16 |
-| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 8 |
-| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 3 |
-| `fonts.spec.ts` | 2 | 0.1 min | shard 9 |
-| `dark-cards.spec.ts` | 4 | 0.1 min | shard 10 |
+| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 14 |
+| `category-image-routes.spec.ts` | 12 | 0.2 min | shard 1 |
+| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 11 |
+| `category-nav.spec.ts` | 10 | 0.2 min | shard 16 |
+| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 10 |
+| `menu-rows.spec.ts` | 6 | 0.2 min | smoke, shard 4 |
+| `rbac.spec.ts` | 6 | 0.2 min | shard 9 |
+| `feed-route.spec.ts` | 22 | 0.2 min | shard 4 |
+| `feed-index.spec.ts` | 30 | 0.2 min | shard 13 |
+| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 15 |
+| `door-refusals.spec.ts` | 14 | 0.2 min | shard 9 |
+| `overlays.spec.ts` | 8 | 0.2 min | shard 3 |
+| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 8 |
+| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 9 |
+| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 12 |
+| `dark-cards.spec.ts` | 4 | 0.1 min | shard 1 |
+| `auth-callback.spec.ts` | 4 | 0.1 min | shard 3 |
+| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 16 |
+| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 13 |
+| `error-reports.spec.ts` | 4 | 0.1 min | shard 11 |
+| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 8 |
+| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 10 |
+| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 5 |
+| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 2 |
+| `locale-format.spec.ts` | 2 | 0.1 min | shard 6 |
 | `offline.spec.ts` | 2 | 0.1 min | shard 12 |
-| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 5 |
+| `auth-google.spec.ts` | 2 | 0.0 min | shard 2 |
+| `fonts.spec.ts` | 2 | 0.0 min | shard 15 |
 | `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 3 |
-| `auth-google.spec.ts` | 2 | 0.0 min | shard 6 |
-| `geo.spec.ts` | 10 | 0.0 min | shard 5 |
-| `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 6 |
+| `geo.spec.ts` | 10 | 0.0 min | shard 4 |
+| `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 7 |
 
 15 slowest tests:
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 280.7 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 130.2 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 109.3 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 102.3 s |
-| `admin-users.spec.ts` › AU-5 seam: a deactivated account cannot write a listing | desktop-1280 | 78.4 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 78.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 71.8 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 70.4 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 70.0 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 69.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-71 /admin/listings as staff: loads clean and says every failed read | mobile-360 | 67.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 67.9 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 62.7 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 59.8 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 59.7 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 281.8 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 126.8 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 108.3 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 102.6 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 78.6 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 70.0 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 69.6 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 68.8 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 68.2 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 68.2 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 63.3 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 58.1 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 57.5 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-79 /admin/errors as staff: loads clean and says every failed read | mobile-360 | 52.4 s |
+| `admin-translations-governance.spec.ts` › TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state | desktop-1280 | 51.3 s |
