@@ -1211,7 +1211,7 @@ function WizardShell({
                         bare
                         type="button"
                         data-testid="post-category-chip-change"
-                        className="text-xs font-medium text-primary underline"
+                        className="min-h-11 text-xs font-medium text-primary underline"
                         onClick={() => draft.goTo(1)}
                       >
                         {t("post.category.change")}
