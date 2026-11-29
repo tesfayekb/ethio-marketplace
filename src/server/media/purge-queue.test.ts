@@ -23,7 +23,7 @@ function fake(error: { message: string } | null) {
       };
     },
   };
-  return { service: service as unknown as Parameters<typeof queueOrphans>[0], upserts, tables };
+  return { service: service as never, upserts, tables };
 }
 
 describe("queueing the files of a refused upload (C2b, Part F)", () => {

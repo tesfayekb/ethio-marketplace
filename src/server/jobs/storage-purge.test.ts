@@ -74,9 +74,8 @@ const admin = {
 };
 
 const { runStoragePurge, failureCode, BATCH } = await import("@/server/jobs/storage-purge");
-type Admin = Parameters<typeof runStoragePurge>[0];
 const run = (deps?: Parameters<typeof runStoragePurge>[2]) =>
-  runStoragePurge(admin as unknown as Admin, "run-1", deps);
+  runStoragePurge(admin as never, "run-1", deps);
 
 const row = (id: string, attempts = 0): Row => ({
   id,
@@ -99,7 +98,7 @@ beforeEach(() => {
 });
 
 describe("the storage purge (C2b, Part F)", () => {
-  it("SP-1 every queued file is deleted through the adapter, its row removed, the lease taken and released, the run finished once", async () => {
+  it("SPG-1 every queued file is deleted through the adapter, its row removed, the lease taken and released, the run finished once", async () => {
     state.rows = [row("a"), row("b")];
     expect(await run()).toEqual({
       outcome: "ok",
@@ -114,7 +113,7 @@ describe("the storage purge (C2b, Part F)", () => {
     expect(state.rpc).toEqual(["job_lease_take", "job_lease_release", "job_run_finish"]);
   });
 
-  it("SP-2 a file the storage API no longer has counts as deleted: its row goes", async () => {
+  it("SPG-2 a file the storage API no longer has counts as deleted: its row goes", async () => {
     // The adapter answers success for a key that is not there; the job removes the row.
     state.rows = [row("gone")];
     state.removeAnswer.set(row("gone").key, null);
@@ -124,7 +123,7 @@ describe("the storage purge (C2b, Part F)", () => {
     expect(state.updates).toEqual([]);
   });
 
-  it("SP-3 a failed delete keeps its row with the attempt counted and a bounded code, and the others still go", async () => {
+  it("SPG-3 a failed delete keeps its row with the attempt counted and a bounded code, and the others still go", async () => {
     state.rows = [row("bad", 2), row("good")];
     state.removeAnswer.set(row("bad").key, { message: "upstream returned 503" });
     const result = await run();
@@ -137,7 +136,7 @@ describe("the storage purge (C2b, Part F)", () => {
     expect(JSON.stringify(state.updates)).not.toContain("test-region/u/l");
   });
 
-  it("SP-4 a lease held by another run answers busy and reads and deletes nothing", async () => {
+  it("SPG-4 a lease held by another run answers busy and reads and deletes nothing", async () => {
     state.leaseFree = false;
     state.rows = [row("a")];
     expect(await run()).toMatchObject({ outcome: "busy", asked: 0 });
@@ -145,7 +144,7 @@ describe("the storage purge (C2b, Part F)", () => {
     expect(state.rpc).toEqual(["job_lease_take", "job_run_finish"]);
   });
 
-  it("SP-5 no new file starts after the time cap, and the run says why", async () => {
+  it("SPG-5 no new file starts after the time cap, and the run says why", async () => {
     state.rows = [row("a"), row("b"), row("c")];
     let at = 0;
     const result = await run({ now: () => (at += 30_000) });
@@ -153,14 +152,14 @@ describe("the storage purge (C2b, Part F)", () => {
     expect(state.deletedIds).toEqual(["a"]);
   });
 
-  it("SP-6 a failed queue read ends the run failed by name, the lease released and the run finished", async () => {
+  it("SPG-6 a failed queue read ends the run failed by name, the lease released and the run finished", async () => {
     state.readError = { message: "permission denied for table storage_purges" };
     expect(await run()).toMatchObject({ outcome: "failed", reason: "read_failed" });
     expect(state.rpc).toEqual(["job_lease_take", "job_lease_release", "job_run_finish"]);
     expect(state.logs.join("\n")).toContain("storage_purges read");
   });
 
-  it("SP-7 a queue delete that fails ends the run failed by name; the files are already gone and are retried as missing", async () => {
+  it("SPG-7 a queue delete that fails ends the run failed by name; the files are already gone and are retried as missing", async () => {
     state.rows = [row("a")];
     state.deleteError = { message: "canceling statement due to statement timeout" };
     expect(await run()).toMatchObject({
@@ -170,7 +169,7 @@ describe("the storage purge (C2b, Part F)", () => {
     });
   });
 
-  it("SP-8 the failure code is a provider status or a fixed word, and the batch is bounded", () => {
+  it("SPG-8 the failure code is a provider status or a fixed word, and the batch is bounded", () => {
     expect(failureCode(new Error("r2 delete k: 500"))).toBe("status_500");
     expect(failureCode(new Error("storage delete k: socket hang up"))).toBe("delete_failed");
     expect(failureCode("anything 404 at all")).toBe("status_404");

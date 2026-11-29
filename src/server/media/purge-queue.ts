@@ -1,6 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-
-import type { Database } from "@/integrations/supabase/types";
+import type { RouteContext } from "@/server/route";
 import type { ObjectRef } from "@/server/media/storage";
 
 /**
@@ -11,7 +9,7 @@ import type { ObjectRef } from "@/server/media/storage";
  * `orphan`. A key already queued is left as it is.
  */
 export async function queueOrphans(
-  service: SupabaseClient<Database>,
+  service: Awaited<ReturnType<RouteContext["service"]>>,
   refs: readonly ObjectRef[],
 ): Promise<void> {
   if (refs.length === 0) return;
