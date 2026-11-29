@@ -482,22 +482,27 @@ const GUARD_MODES = ["--table-creates", "--real-rows", "--real-picks", "--real-r
  * The proof rules' modes (scripts/conformance/migration-guards.ts, INC-1207):
  * `--table-creates <file>…` one line per CREATE TABLE outside a proof's scratch
  * tables; `--real-rows <file>…` and `--real-picks <file>…` one `<file>: <head>`
- * line per refused statement; `--real-row-split <allowlist>` reads offender
- * lines on stdin, prints the refused ones and writes the allowlisted ones to
- * stderr as `  - <file> | <head> | <reason>`.
+ * line per refused statement; `--real-row-split <allowlist> [--whole-tree]` reads
+ * offender lines on stdin, prints the refused ones and writes the allowlisted ones to
+ * stderr as `  - <file> | <head> | <reason>`. With `--whole-tree` (the tree's own run)
+ * the allowlist's lines are judged too and each problem is printed as a refused line
+ * (cursor bundle C2a, Part G).
  */
 async function guardMode(mode: string, args: string[]): Promise<void> {
   const guards = await import("./migration-guards");
   const out = (line: string) => process.stdout.write(Buffer.from(`${line}\n`, "latin1"));
   if (mode === "--real-row-split") {
-    const [list] = args;
-    if (list === undefined) throw new Error("migration reader: --real-row-split <allowlist>");
-    const { refused, allowed } = guards.splitByAllowlist(
+    const [list, flag] = args;
+    if (list === undefined || (flag !== undefined && flag !== "--whole-tree"))
+      throw new Error("migration reader: --real-row-split <allowlist> [--whole-tree]");
+    const { refused, allowed, problems } = guards.splitByAllowlist(
       readFileSync(0, "latin1").split("\n"),
       guards.readMigrationBytes(list),
+      flag === undefined ? undefined : { ceiling: guards.ALLOWANCE_CEILING },
     );
     for (const line of allowed) process.stderr.write(Buffer.from(`  - ${line}\n`, "latin1"));
     for (const line of refused) out(line);
+    for (const line of problems) out(line);
     return;
   }
   for (const file of args) {

@@ -128,28 +128,56 @@ export function headSha(head: string): string {
 }
 
 /**
+ * The newest file a real-row allowance may name (cursor bundle C2a, Part G): this lane's last migration. A
+ * file stamped after it is new, and a new file never takes a line — it keys its scratch rows `e2e-mig-`.
+ */
+export const ALLOWANCE_CEILING = "20261129081400";
+
+/** The end cell of every line: a line names a landed file, which can never change. */
+export const ALLOWANCE_END = "permanent (landed file)";
+
+/**
  * Offender lines (`<path>: <head>`) split by the allowlist's text (`<file> | <head or sha256:…>
- * | <reason>`, `#` comments and blank lines skipped), both read as bytes: the refused lines as
+ * | <reason> | <end>`, `#` comments and blank lines skipped), both read as bytes: the refused lines as
  * given, and each allowlisted one as `<file> | <head or sha256:…> | <reason>`.
+ *
+ * With `judge` (the tree's whole run, Part G) the allowlist's own lines are judged too, and a
+ * refused line is one of `problems`: a line with no reason, an end other than `permanent (landed
+ * file)`, a file stamped after `judge.ceiling`, and a line that matches no offender (stale).
  */
 export function splitByAllowlist(
   offenders: string[],
   allowlist: string,
-): { refused: string[]; allowed: string[] } {
+  judge?: { ceiling: string },
+): { refused: string[]; allowed: string[]; problems: string[] } {
   const byHead = new Map<string, string>();
   const bySha = new Map<string, string>();
-  for (const text of allowlist.split("\n")) {
-    if (commentLine.test(text) || blankLine.test(text)) continue;
+  const lines = new Map<string, { number: number; text: string }>();
+  const problems: string[] = [];
+  allowlist.split("\n").forEach((text, index) => {
+    if (commentLine.test(text) || blankLine.test(text)) return;
     const cells = text.split("|");
     while (cells.length > 0 && cells[cells.length - 1] === "") cells.pop();
-    if (cells.length < 3) continue;
-    const [file = "", head = "", reason = ""] = cells.slice(0, 3).map(trimAscii);
+    const [file = "", head = "", reason = "", end = ""] = cells.slice(0, 4).map(trimAscii);
+    const at = `allowlist line ${String(index + 1)}`;
+    if (judge !== undefined) {
+      const stamp = file.replace(/_.*$/, "");
+      if (cells.length < 3 || reason === "") problems.push(`${at}: no reason: ${trimAscii(text)}`);
+      else if (end !== ALLOWANCE_END)
+        problems.push(`${at}: its end is not "${ALLOWANCE_END}": ${trimAscii(text)}`);
+      if (/^\d{14}$/.test(stamp) && stamp > judge.ceiling)
+        problems.push(`${at}: ${file} is stamped after ${judge.ceiling}; a new file takes no line`);
+    }
+    if (cells.length < 3) return;
     const sha = /^sha256:([0-9a-f]{16})$/.exec(head);
-    if (sha) bySha.set(`${file}\u001c${sha[1] ?? ""}`, reason);
-    else byHead.set(`${file}\u001c${head}`, reason);
-  }
+    const key = sha ? `${file}\u001c${sha[1] ?? ""}` : `${file}\u001c${head}`;
+    lines.set(key, { number: index + 1, text: trimAscii(text) });
+    if (sha) bySha.set(key, reason);
+    else byHead.set(key, reason);
+  });
   const refused: string[] = [];
   const allowed: string[] = [];
+  const matched = new Set<string>();
   for (const line of offenders) {
     if (blankLine.test(line)) continue;
     const at = line.indexOf(": ");
@@ -159,9 +187,19 @@ export function splitByAllowlist(
     const sha = headSha(head);
     const plain = byHead.get(`${base}\u001c${head}`);
     const hashed = bySha.get(`${base}\u001c${sha}`);
-    if (plain !== undefined) allowed.push(`${base} | ${head} | ${plain}`);
-    else if (hashed !== undefined) allowed.push(`${base} | sha256:${sha} | ${hashed}`);
-    else refused.push(line);
+    if (plain !== undefined) {
+      matched.add(`${base}\u001c${head}`);
+      allowed.push(`${base} | ${head} | ${plain}`);
+    } else if (hashed !== undefined) {
+      matched.add(`${base}\u001c${sha}`);
+      allowed.push(`${base} | sha256:${sha} | ${hashed}`);
+    } else refused.push(line);
   }
-  return { refused, allowed };
+  if (judge !== undefined)
+    for (const [key, line] of lines)
+      if (!matched.has(key))
+        problems.push(
+          `allowlist line ${String(line.number)}: matches no statement of the tree (stale): ${line.text}`,
+        );
+  return { refused, allowed, problems };
 }
