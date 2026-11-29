@@ -88,7 +88,7 @@ acceptance | codes | reason`. F1-3 corrected one cell's column name: `admin_end_
   `admin_upsert_language`, were restored by its first file, DEC-392). No allowance. `row-column-unknown`
   (F1-3): a line's `row:<table.column>` cell names a column the migrations declare —
   `columns.ts` reads every `CREATE TABLE` column list, `ADD COLUMN` and `RENAME COLUMN … TO`,
-  comments and `DO` blocks blanked; both modes judge it, with no allowance. `filter-off-helper` (cursor-bundle-2, DEC-423; `check-doors.test.ts` DOORS-18): a browser-callable function whose last declaration holds a country, a category or a scope argument that its body does not read through the list rule — `door_filter_countries(text[], text)` and `door_filter_categories(uuid[], text)`, closed to browsers, which answer the filter (NULL or an empty list is no filter, a list that matches nothing answers a list no row carries, more than 20 values, a NULL element or a non-two-letter country is `badValue:<field>`, a category list brings each root's subtree) — fires; an argument that is no list filter (a value the door writes, a download's scope) stands on an allowlist line `key | reason | until`. Self-test: eighteen finding kinds. `open-rule-undeclared`,
+  comments and `DO` blocks blanked; both modes judge it, with no allowance. `filter-off-helper` (cursor-bundle-2, DEC-423; `check-doors.test.ts` DOORS-18): a browser-callable function whose last declaration holds a country, a category or a scope argument that its body does not read through the list rule — `door_filter_countries(text[], text)` and `door_filter_categories(uuid[], text)`, closed to browsers, which answer the filter (NULL or an empty list is no filter, a list that matches nothing answers a list no row carries, more than 20 values, a NULL element or a non-two-letter country is `badValue:<field>`, a category list brings each root's subtree) — fires; an argument that is no list filter (a value the door writes, a download's scope) stands on an allowlist line `key | reason | until`. `permission-join-off-core` (cursor bundle C2a, INC-1298's class; `check-doors.test.ts` DOORS-24): a browser-callable function whose last declaration names both `user_roles` and `role_permissions` decides a permission by the join itself, which misses a grant a role inherits from a parent; it asks the role cores (`has_permission_core`, `has_permission_scoped_core`, closed to browsers, never judged) instead. The four standing bodies (`admin_delete_role`, `admin_get_role`, `admin_list_roles_detailed`, `get_my_permissions`) stand on allowlist lines until INC-1387. Self-test: twenty-four finding kinds, each planted. `open-rule-undeclared`,
   `open-rule-gone`, `open-rule-computed` and `open-rule-grants` (cursor-bundle-1 item 6, INC-1166's
   second half; `open-rules.ts`, DOORS-16 and DOORS-17): every standing policy whose text holds
   `USING (true)` or `WITH CHECK (true)` is a line of `scripts/doors/open-rules.txt` (`table policy |
@@ -322,10 +322,13 @@ P0D01`, `message: code[:detail]`), and `P0D01` otherwise, so a door's shell hand
   because the session's end and the legal reader read it on every page). `readFailure` answers a
   reader's gate refusal at its code's status (`gateRefusal`, reader-failure.ts: 428 as
   `stepUpRequired`, any other gate code as `clientError(code, status)` with a short detail;
-  INC-1221, ANS-13). The feed's and the seller page's functions raise `<function>: <code>`
-  (INC-1224) and are read through `splitRefusal` twice (`functionRefusalCode`,
-  src/server/function-refusal.ts); the options, translate, jobs and import routes read their
-  refusals through it, and the import route's `CODE_STATUS` table is gone (`refusalStatus`).
+  INC-1221, ANS-13). The feed's and the seller page's functions refuse in the door's shape
+  (cursor bundle C2a, INC-1224: `door_context('public')` then `door_refuse`, so the answer is
+  `code[:detail]` at the code's status under P0D01) and `src/routes/api/feed.ts`,
+  `src/routes/api/seller.ts` and `src/server/seller-page.ts` read it through `refusalCode`
+  (src/lib/refusal.ts); `src/server/function-refusal.ts` is gone. The options, translate, jobs
+  and import routes read their refusals through `splitRefusal`, and the import route's
+  `CODE_STATUS` table is gone (`refusalStatus`).
   CF-REFUSAL-1 (`scripts/conformance/refusal-readers.test.ts`) names every other hand reading
   of a refusal's text in `src/` (a whole-text compare, a code or sentence matched inside it, a
   colon split, a code-shaped regex), its lines in `refusal-readers-allowlist.txt`; CF-REFUSAL-2

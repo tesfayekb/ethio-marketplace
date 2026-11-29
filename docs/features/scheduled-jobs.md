@@ -37,9 +37,20 @@ One mechanism for a server task that runs on a schedule (register row 72).
   - It also makes a live request with `Accept-Profile` / `Content-Profile: net`, which must be refused with PGRST106.
   - Its allowlist (`scripts/conformance/outbound-calls-allowlist.txt`) expires with the CLI pin, which it reads through the pin's one reader, `scripts/ci/cli-pin.ts` (INC-1106).
 
+## The registry and the runner (cursor bundle C2a, Part B)
+
+- **`scheduled_jobs`** (service-only) holds one row per scheduled job: its name, its kind (`sql`: pg_cron calls the core through `job_run`; `route`: `job_call` dispatches the job's route), the core a `sql` job calls and its interval in seconds. `job_runs.job`, `job_leases.job` and `job_pauses.job` are foreign keys to it; no function or CHECK lists a job name any more.
+- **`job_run(job)`** is the one runner of a `sql` job: it reads the registry row, calls the core by an identifier from the closed table and writes one `job_runs` row at the end (`ok` with `done` or `summary`, or `failed`). Every `sql` cron line is `SELECT public.job_run('<job>')`.
+- **`job_health_core`** gains `overdue`: true when the job's newest run started more than `every_seconds * 2 + 300` seconds ago, or when it has none. **`admin_jobs_health()`** (staff, `services:view`) answers one `job_health_core(job, NULL)` per registry row, ordered by job.
+- **CF-JOBS-1…4** (scripts/conformance/scheduled-jobs.test.ts): every cron line has a registry row with the same interval and runs the registry's runner (`job_run` for a `sql` job, `job_call` for a `route` job); no function body or CHECK names a job by a literal list.
+
+## Incident pauses (cursor bundle C2a, Part C)
+
+`pause_switches` (service-only) holds three rows: `signups`, `posting`, `reveals`, seeded not paused. `pause_state()` (public reader) answers `{signups, posting, reveals}`. `admin_set_pause(switch, paused)` (staff, `services:manage`, second factor, the `staff_config` dial) flips one and audits `pause.set`; an unknown switch refuses `badValue:switch`; a call that changes nothing writes nothing. The governed doors refuse `paused:<switch>` after their gate and before any read or write: `publish_listing` and `renew_listing` (`posting`), `reveal_listing_contact` (`reveals`); the sign-up hook `hook_before_user_created` answers `403 signupsPaused` while `signups` is paused (Auth holds one function per hook, so the existing hook carries the check; `scripts/ci/local-backend-config.toml` turns it on). The words: `post.refusal.postingPaused`, `adPage.contact.paused`, `auth.errorSignupsPaused`. **CF-PAUSE-1…5** (scripts/conformance/pause-switches.test.ts): every switch has its check in every governed door, the hook reads `signups` first and is closed to the browser, the local config names it.
+
 ## Adding a job
 
-Add its name to `JOB_NAMES` (src/lib/schemas/jobs.ts), to `job_call`'s and `job_runs`' CHECK lists in a migration, and to `JOBS`. Then schedule it with `cron.schedule`.
+Add a row to `scheduled_jobs` in the migration that schedules it, with its kind, its core and its interval (`every_seconds`); schedule it with `cron.schedule('<job>', '<cron>', $$SELECT public.job_run('<job>')$$)` (or `job_call` for a `route` job, whose name is also in `JOB_NAMES` (src/lib/schemas/jobs.ts) and `JOBS`). Changing a schedule is a migration that updates the row in the same file (CF-JOBS-1).
 
 ## Refusals and lost calls (J-1, INC-1000)
 

@@ -57,3 +57,7 @@ layers — the permission rules of `.claude/settings.json` and the Bash guard �
 through the rules alone, so a rule that contradicts the protocol fails CI (kit v1.1, INC-882). It
 runs in CI's component tests with the rest of `scripts/**/*.test.ts`, with the real git when a sandbox
 wraps it (INC-881).
+
+## Cursor's shell hook (cursor bundle C2a, INC-1377)
+
+`.cursor/hooks.json` names one `beforeShellExecution` hook, `.cursor/hooks/refuse-env-print.ts` (`failClosed`): a shell command that would print an environment or a secret is refused before it runs (`env` or `printenv` with no command after them, `export`, `declare` or `typeset` that list, `set` alone, `compgen -v`, `ps` with environment options, a read of a process's `environ`, an expansion of a variable whose name holds KEY, SECRET, TOKEN, PASSWORD or SERVICE_ROLE, a read of `.env`, `.env.*` or `~/.ethio-e2e.env`); the refusal names the rule and never repeats the command's text, and the one expansion that passes is rule 50's own check of whether a value is set (`[ -n "$NAME" ]` as a whole command). `scripts/conformance/env-print-hook.test.ts` (CF-ENVHOOK-1…6) drives the hook from one table of commands refused and allowed. The hook was already on in this checkout when the turn began.
