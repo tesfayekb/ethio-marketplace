@@ -386,37 +386,33 @@ test.describe("Admin Legal", () => {
     page,
   }) => {
     const kind = scratch("corr");
-    try {
-      await seed(kind);
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/legal");
-      const own = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(own).toBeVisible({ timeout: 20000 });
-      await own.getByTestId("legal-new-version").click();
-      await fillDraft(page, "corrected", "Corrected English", "Corrected Amharic", "A typo fixed");
-      await page.getByTestId("legal-publish").click();
-      await expect(page.getByTestId("legal-publish-confirm")).toBeDisabled();
-      await page.getByTestId("legal-publish-correction").check();
-      await expect(page.getByTestId("legal-publish-date")).toHaveCount(0);
-      await page.getByTestId("legal-publish-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("legal-page")).toBeVisible({ timeout: 20000 });
+    await seed(kind);
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/legal");
+    const own = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(own).toBeVisible({ timeout: 20000 });
+    await own.getByTestId("legal-new-version").click();
+    await fillDraft(page, "corrected", "Corrected English", "Corrected Amharic", "A typo fixed");
+    await page.getByTestId("legal-publish").click();
+    await expect(page.getByTestId("legal-publish-confirm")).toBeDisabled();
+    await page.getByTestId("legal-publish-correction").check();
+    await expect(page.getByTestId("legal-publish-date")).toHaveCount(0);
+    await page.getByTestId("legal-publish-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("legal-page")).toBeVisible({ timeout: 20000 });
 
-      const row = await version(kind);
-      expect(row).toMatchObject({ version: 2, status: "published", material: false });
-      expect(
-        Math.abs(
-          new Date(row.effective_at ?? "").getTime() - new Date(row.published_at ?? "").getTime(),
-        ),
-        "a correction takes effect when it is published",
-      ).toBeLessThan(120000);
-      await expect(own.getByTestId("legal-in-force")).toContainText("Version 2", {
-        timeout: 20000,
-      });
-      await expect(own.getByTestId("legal-scheduled")).toHaveCount(0);
-    } finally {
-      await destroy(kind);
-    }
+    const row = await version(kind);
+    expect(row).toMatchObject({ version: 2, status: "published", material: false });
+    expect(
+      Math.abs(
+        new Date(row.effective_at ?? "").getTime() - new Date(row.published_at ?? "").getTime(),
+      ),
+      "a correction takes effect when it is published",
+    ).toBeLessThan(120000);
+    await expect(own.getByTestId("legal-in-force")).toContainText("Version 2", {
+      timeout: 20000,
+    });
+    await expect(own.getByTestId("legal-scheduled")).toHaveCount(0);
   });
 
   test("LGA-23 Add country opens a new draft of that document for the chosen country; nothing is written before its Save uf:A15.4", async ({

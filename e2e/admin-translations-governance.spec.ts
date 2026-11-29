@@ -1356,6 +1356,12 @@ test.describe("U4g bulk approval, order and orphans", () => {
     },
   );
 
+  /** TR-44's scratch key: removed in a hook, which a body timeout does not skip (J3). */
+  const ownKeys: string[] = [];
+  test.afterEach(async () => {
+    for (const key of ownKeys.splice(0)) await reapScratchKey(key);
+  });
+
   test("TR-44 the catalog downloads as XLIFF: its file names the language pair and holds this test's key with its source and translation uf:A14.9", async ({
     page,
   }) => {
@@ -1365,6 +1371,7 @@ test.describe("U4g bulk approval, order and orphans", () => {
     const key = `${scratchKey("tr44")}-xlf`;
     const source = `XLIFF source ${key}`;
     const translated = `⟪xlf⟫ ${key}`;
+    ownKeys.push(key);
     await seedScratchKey(key, source, fence);
     const written = await adminClient()
       .from("ui_translations")
@@ -1372,48 +1379,54 @@ test.describe("U4g bulk approval, order and orphans", () => {
       .eq("key", key)
       .eq("lang_code", fence);
     if (written.error) throw new Error(`[e2e:u4i] TR-44 seeding failed: ${written.error.message}`);
-    try {
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/translations/${fence}`);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("strings-search").fill("");
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/translations/${fence}`);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("strings-search").fill("");
 
-      const [download] = await Promise.all([
-        page.waitForEvent("download", { timeout: 30000 }),
-        page.getByTestId("strings-export-xliff").click(),
-      ]);
-      expect(download.suggestedFilename()).toMatch(new RegExp(`^${fence}-interface-\\d{8}\\.xlf$`));
-      const text = await readFile(await download.path(), "utf8");
-      expect(text).toContain(`source-language="en" target-language="${fence}"`);
-      const parsed = fromXliff(text);
-      expect(parsed.malformed, "TR-44: the export wrote a unit its own reader cannot read").toBe(0);
-      expect(parsed.rows.filter((unit) => unit.key === key)).toEqual([
-        expect.objectContaining({ key, value: translated }),
-      ]);
-      expect(text).toContain(source);
-    } finally {
-      await reapScratchKey(key);
-    }
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 30000 }),
+      page.getByTestId("strings-export-xliff").click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(new RegExp(`^${fence}-interface-\\d{8}\\.xlf$`));
+    const text = await readFile(await download.path(), "utf8");
+    expect(text).toContain(`source-language="en" target-language="${fence}"`);
+    const parsed = fromXliff(text);
+    expect(parsed.malformed, "TR-44: the export wrote a unit its own reader cannot read").toBe(0);
+    expect(parsed.rows.filter((unit) => unit.key === key)).toEqual([
+      expect.objectContaining({ key, value: translated }),
+    ]);
+    expect(text).toContain(source);
   });
 
-  test(
-    "TR-45 a language added by hand saves its code, names, right-to-left and countries through the second factor uf:A13.6",
-    { tag: "@global-state" },
-    async ({ page }) => {
-      test.skip(
-        test.info().project.name !== "desktop-1280",
-        "the language roster is a single global list — one project mutates it",
-      );
-      test.info().annotations.push({ type: "global-state", description: "INC-117" });
-      test.setTimeout(120_000);
-      const supabase = adminClient();
-      const suffix = scratchAxes("tr45")
-        .replace(/[^a-z0-9]/gi, "")
-        .toLowerCase()
-        .slice(-8);
-      const code = `zzm-${suffix}`;
-      try {
+  test.describe("U4g a language added by hand", { tag: "@global-state" }, () => {
+    /** TR-45's language: removed in a hook the serial tag also covers (J3, DEC-378 a). */
+    const ownLanguages: string[] = [];
+    test.afterEach(async () => {
+      for (const code of ownLanguages.splice(0)) {
+        const removed = await adminClient().from("languages").delete().eq("code", code);
+        expect(removed.error, "[e2e:u4i] TR-45 reap failed").toBeNull();
+      }
+    });
+
+    test(
+      "TR-45 a language added by hand saves its code, names, right-to-left and countries through the second factor uf:A13.6",
+      { tag: "@global-state" },
+      async ({ page }) => {
+        test.skip(
+          test.info().project.name !== "desktop-1280",
+          "the language roster is a single global list — one project mutates it",
+        );
+        test.info().annotations.push({ type: "global-state", description: "INC-117" });
+        test.setTimeout(120_000);
+        const supabase = adminClient();
+        const suffix = scratchAxes("tr45")
+          .replace(/[^a-z0-9]/gi, "")
+          .toLowerCase()
+          .slice(-8);
+        const code = `zzm-${suffix}`;
+        ownLanguages.push(code);
         const { secret } = await signInJobSuperAdmin(page);
         await gotoReady(page, "/admin/translations");
         await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
@@ -1444,10 +1457,7 @@ test.describe("U4g bulk approval, order and orphans", () => {
           country_codes: ["ET"],
         });
         await expect(langRow(page, code)).toBeVisible({ timeout: 20000 });
-      } finally {
-        const removed = await supabase.from("languages").delete().eq("code", code);
-        expect(removed.error, "[e2e:u4i] TR-45 reap failed").toBeNull();
-      }
-    },
-  );
+      },
+    );
+  });
 });

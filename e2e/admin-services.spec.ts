@@ -355,12 +355,21 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await expect(editor).toHaveCount(0);
   });
 
+  /** SV-6's scratch feature: removed in a hook, which a body timeout does not skip (J3). */
+  const sv6Features: string[] = [];
+  test.afterEach(async ({ page }) => {
+    if (sv6Features.length === 0) return;
+    await page.unroute("**/rest/v1/rpc/admin_ai_features*");
+    for (const feature of sv6Features.splice(0)) await dropScratch(feature);
+  });
+
   test("SV-6 the AI editor saves a price through the second factor, keeps the switch and budget it was not asked to change, and shows the saved price when reopened uf:A27.4", async ({
     page,
   }) => {
     const feature = scratchFeature();
     const price = 20;
     const next = 19;
+    sv6Features.push(feature);
     await seedScratch(feature, { price, budget: 1500, unit: "character" });
     const before = await readScratch(feature);
     // G27: the list's door leaves a scratch feature out, so its answer is passed through with
@@ -401,26 +410,21 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
         })
         .toBe(value);
     };
-    try {
-      const editor = await openEditor();
-      if (before.enabled) await expect(editor.getByTestId("ai-editor-on")).toBeChecked();
-      else await expect(editor.getByTestId("ai-editor-on")).not.toBeChecked();
-      await expect(editor.getByTestId("ai-editor-price")).toHaveValue(String(price));
-      await editor.getByTestId("ai-editor-cancel").click();
+    const editor = await openEditor();
+    if (before.enabled) await expect(editor.getByTestId("ai-editor-on")).toBeChecked();
+    else await expect(editor.getByTestId("ai-editor-on")).not.toBeChecked();
+    await expect(editor.getByTestId("ai-editor-price")).toHaveValue(String(price));
+    await editor.getByTestId("ai-editor-cancel").click();
 
-      await save(next);
-      const saved = await readScratch(feature);
-      expect(saved.enabled, "the save switched the feature").toBe(before.enabled);
-      expect(saved.monthly_budget_cents, "the save dropped the budget").toBe(
-        before.monthly_budget_cents,
-      );
-      const reopened = await openEditor();
-      await expect(reopened.getByTestId("ai-editor-price")).toHaveValue(String(next));
-      await reopened.getByTestId("ai-editor-cancel").click();
-    } finally {
-      await page.unroute("**/rest/v1/rpc/admin_ai_features*");
-      await dropScratch(feature);
-    }
+    await save(next);
+    const saved = await readScratch(feature);
+    expect(saved.enabled, "the save switched the feature").toBe(before.enabled);
+    expect(saved.monthly_budget_cents, "the save dropped the budget").toBe(
+      before.monthly_budget_cents,
+    );
+    const reopened = await openEditor();
+    await expect(reopened.getByTestId("ai-editor-price")).toHaveValue(String(next));
+    await reopened.getByTestId("ai-editor-cancel").click();
   });
 
   test("SV-5 the spend by day: the last 30 days of the seven features, newest first; the page shows it under the table", async ({

@@ -379,10 +379,17 @@ test.describe("U4b translations console", () => {
     }
   });
 
+  /** TR-43's scratch key: removed in a hook, which a body timeout does not skip (J3). */
+  const tr43Keys: string[] = [];
+  test.afterEach(async () => {
+    for (const key of tr43Keys.splice(0)) await reapScratchKey(key);
+  });
+
   test("TR-43 a string's context note saves on the key for every language, and Clear takes a saved translation back to untranslated uf:A14.4 uf:A14.5", async ({
     page,
   }) => {
     const key = scratchKey("tr43");
+    tr43Keys.push(key);
     await seedScratchKey(key, "Context source");
     const supabase = adminClient();
     const row = async (lang: string) => {
@@ -395,45 +402,41 @@ test.describe("U4b translations console", () => {
       if (error) throw new Error(`[e2e:u4b] TR-43 row read failed: ${error.message}`);
       return data;
     };
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
 
-      const note = `Shown on the ${key} button`;
-      await expect(expansionControl(page, id, "string-context-value")).toHaveText(
-        en["admin.translations.editor.contextNone"],
-      );
-      await expansionControl(page, id, "string-context").fill(note);
-      await expansionControl(page, id, "string-context-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-context-value")).toHaveText(note, {
-        timeout: 20000,
-      });
-      await expect.poll(async () => (await row("en")).context, { timeout: 20000 }).toBe(note);
+    const note = `Shown on the ${key} button`;
+    await expect(expansionControl(page, id, "string-context-value")).toHaveText(
+      en["admin.translations.editor.contextNone"],
+    );
+    await expansionControl(page, id, "string-context").fill(note);
+    await expansionControl(page, id, "string-context-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-context-value")).toHaveText(note, {
+      timeout: 20000,
+    });
+    await expect.poll(async () => (await row("en")).context, { timeout: 20000 }).toBe(note);
 
-      await expansionControl(page, id, "string-input").fill("የሙከራ ምንጭ");
-      await expansionControl(page, id, "string-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
-      await expect.poll(async () => (await row("am")).value, { timeout: 20000 }).toBe("የሙከራ ምንጭ");
+    await expansionControl(page, id, "string-input").fill("የሙከራ ምንጭ");
+    await expansionControl(page, id, "string-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
+    await expect.poll(async () => (await row("am")).value, { timeout: 20000 }).toBe("የሙከራ ምንጭ");
 
-      await expansionControl(page, id, "string-clear").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(async () => row("am"), { timeout: 20000 })
-        .toMatchObject({ value: null, status: "untranslated" });
-      await expect(expansionControl(page, id, "string-provenance")).toHaveText(
-        en["admin.translations.provenance.none"],
-        { timeout: 20000 },
-      );
-      expect((await row("en")).context, "Clear touched the key's note").toBe(note);
-    } finally {
-      await reapScratchKey(key);
-    }
+    await expansionControl(page, id, "string-clear").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(async () => row("am"), { timeout: 20000 })
+      .toMatchObject({ value: null, status: "untranslated" });
+    await expect(expansionControl(page, id, "string-provenance")).toHaveText(
+      en["admin.translations.provenance.none"],
+      { timeout: 20000 },
+    );
+    expect((await row("en")).context, "Clear touched the key's note").toBe(note);
   });
 
   test("TR-9 the Amharic runtime still renders after the DB bundle merge", async ({ page }) => {
