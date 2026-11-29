@@ -58,7 +58,7 @@ function directive(policy: string, name: string): string[] {
 function unnamedInlineScripts(html: string, policy: string): string[] {
   const nonce = /'nonce-([^']+)'/.exec(policy)?.[1] ?? "";
   const unnamed: string[] = [];
-  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
     const attributes = match[1] ?? "";
     const text = match[2] ?? "";
     if (/\bsrc=/.test(attributes)) continue;
