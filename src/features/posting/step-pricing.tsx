@@ -257,9 +257,15 @@ export function StepPricing({
         onChange({ priceCurrency: last }, false);
         return;
       }
-      const home = await readSellerHome();
-      if (home.currencyCode !== null) {
-        onChange({ priceCurrency: home.currencyCode }, false);
+      // INC-1263 — a failed home read is no hint either: one line, the chain goes on.
+      let homeCurrency: string | null = null;
+      try {
+        homeCurrency = (await readSellerHome()).currencyCode;
+      } catch (error) {
+        console.error("[client-error] seller home", readerFailure(error).class);
+      }
+      if (homeCurrency !== null) {
+        onChange({ priceCurrency: homeCurrency }, false);
         return;
       }
       const guessed = await readGuessCurrency();
