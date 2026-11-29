@@ -54,20 +54,31 @@ function directive(policy: string, name: string): string[] {
   return found === undefined ? [] : found.slice(name.length + 1).split(" ");
 }
 
-/** Every inline script of a page's HTML the policy does not name: no nonce, no hash. */
-function unnamedInlineScripts(html: string, policy: string): string[] {
+/**
+ * Every inline script of a page's HTML the policy does not name: no nonce, no hash. The HTML is
+ * read by the browser's own parser (`DOMParser` builds a document and runs nothing), never by a
+ * pattern, so a tag written in any case or with any spacing is found as the browser finds it.
+ */
+async function unnamedInlineScripts(page: Page, html: string, policy: string): Promise<string[]> {
   const nonce = /'nonce-([^']+)'/.exec(policy)?.[1] ?? "";
+  const scripts = await page.evaluate((markup) => {
+    const parsed = new DOMParser().parseFromString(markup, "text/html");
+    return Array.from(parsed.querySelectorAll("script"), (script) => ({
+      src: script.hasAttribute("src"),
+      type: script.getAttribute("type") ?? "",
+      nonce: script.getAttribute("nonce") ?? "",
+      text: script.textContent ?? "",
+    }));
+  }, html);
   const unnamed: string[] = [];
-  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
-    const attributes = match[1] ?? "";
-    const text = match[2] ?? "";
-    if (/\bsrc=/.test(attributes)) continue;
+  for (const script of scripts) {
+    if (script.src) continue;
     // a data block (the ad's structured data) is never run, so the policy does not judge it
-    if (/\btype="application\/ld\+json"/.test(attributes)) continue;
-    if (nonce !== "" && attributes.includes(`nonce="${nonce}"`)) continue;
-    const hash = `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+    if (script.type === "application/ld+json") continue;
+    if (nonce !== "" && script.nonce === nonce) continue;
+    const hash = `'sha256-${createHash("sha256").update(script.text).digest("base64")}'`;
     if (policy.includes(hash)) continue;
-    unnamed.push(text.slice(0, 80));
+    unnamed.push(script.text.slice(0, 80));
   }
   return unnamed;
 }
@@ -114,7 +125,7 @@ test.describe("SECURITY HEADERS — every response (cursor bundle C1, fix A)", (
     expect(policy).not.toMatch(/(^|[\s;])\*(?=[\s;]|$)/);
     expect(policy).not.toContain("'unsafe-eval'");
     expect(
-      unnamedInlineScripts(await first.text(), policy),
+      await unnamedInlineScripts(page, await first.text(), policy),
       "inline scripts the policy refuses",
     ).toEqual([]);
 
@@ -124,7 +135,11 @@ test.describe("SECURITY HEADERS — every response (cursor bundle C1, fix A)", (
     expect(second.headers()["x-request-id"]).not.toBe(headers["x-request-id"]);
     expect(second.headers()["content-security-policy"]).not.toBe(policy);
     expect(
-      unnamedInlineScripts(await second.text(), second.headers()["content-security-policy"] ?? ""),
+      await unnamedInlineScripts(
+        page,
+        await second.text(),
+        second.headers()["content-security-policy"] ?? "",
+      ),
     ).toEqual([]);
 
     // a route's answer is not a page: every header, and a closed policy
