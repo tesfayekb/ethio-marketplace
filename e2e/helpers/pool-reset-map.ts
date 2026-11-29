@@ -58,6 +58,7 @@ export const POOL_EXEMPT_TABLES = {
   listing_photo_reviews:
     "decided_by is attribution on a photo's review; the account's own reviews cascade with its photos and listings (bundle 16 turn 4a)",
   listing_policy: "updated_by is attribution on the global renew setting row (bundle 16)",
+  pause_switches: "changed_by is attribution on a global incident-pause row (cursor bundle C2a)",
   listing_packages:
     "created_by / updated_by are attribution on a global package row (turn P-1, created_by in P-1b)",
   level_overrides:

@@ -129,3 +129,6 @@ reviewerOnly | a door open to one standing only (owner, reviewer, service, enfor
 serviceOnly | a door open to one standing only (owner, reviewer, service, enforcement): the caller's request is not one it may make
 nothingChanged | the request changes nothing: the caller changes it
 nothingToReview | the request changes nothing: the caller changes it
+paused | a door staff closed for now (an incident pause): the caller retries later
+unknownPlace | a value from a short list the caller sent, not a row it named
+unknownSeller | a value from a short list the caller sent, not a row it named

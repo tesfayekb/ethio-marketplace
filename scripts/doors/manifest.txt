@@ -54,6 +54,7 @@ admin_get_user(uuid) | staff-reader | authenticated | profiles:view | - | - | - 
 admin_import_translations(text,jsonb) | staff | authenticated | translations:update | row | import_commit | translation.import | global | staff | badValue,baseLocked,permissionDenied,tooManyRows,unknownKey | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_job_health(text) | staff-reader | authenticated | services:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_job_resume(text) | staff | authenticated | services:manage | row | staff_config | job.resumed | global | staff | badValue | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
+admin_jobs_health() | staff-reader | authenticated | services:view | - | - | - | global | - | - | cursor-bundle-c2a: no country argument or country-bearing target row read by name; global is the stricter reading (every registry job's health, no per-market row)
 admin_language_delete_preview(text) | staff-reader | authenticated | translations:manage | - | - | - | global | - | badLanguage | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_legal_documents() | staff-reader | authenticated | legal:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_legal_settings() | staff-reader | authenticated | legal:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
@@ -135,6 +136,7 @@ admin_set_legal_settings(jsonb) | staff | authenticated | legal:edit | row | sta
 admin_set_listing_policy(boolean,integer) | staff | authenticated | listings:enforce | row | staff_config | manual | global | staff | badValue | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_set_listing_tier(uuid,text,text,text,integer) | staff | authenticated | listings:enforce | row | staff_moderation | manual | global | staff | badDays,badValue,listingNotFound,listingRemoved,noteRequired,noteTooLong,nothingChanged,ownListing | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_set_location_active(uuid,boolean) | staff | authenticated | locations:update | row | staff_config | - | row:locations.country_code | staff | badCoordinates,badSlug,crossCountry,levelMismatch,locationMissing,missingCoordinates,parentInactive,parentMissing,rootMustBeCountry | -
+admin_set_pause(text,boolean) | staff | authenticated | services:manage | row | staff_config | pause.set | global | staff | badValue | cursor-bundle-c2a: no country argument or country-bearing target row read by name; global is the stricter reading (an incident pause is not a market's)
 admin_set_primary_pointer(uuid) | staff | authenticated | categories:restructure | row | staff_config | category.pointer_home | global | staff | parentInactive,unknownPointer | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_set_role_permission(uuid,uuid,boolean) | staff | authenticated | roles:update | row | staff_config | role.permission_change | global | staff | corePermission,permissionReserved,systemRole,unknownPermission,unknownRole | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_set_translation_status(text,text,text) | staff | authenticated | translations:approve | row | staff_translation | translation.status | global | staff | badValue,permissionDenied,translationFlagged,unknownTranslation | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
@@ -168,7 +170,7 @@ clear_seller_place() | owner | authenticated | - | - | draft | - | - | account |
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,residencyUnknown | -
 edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,renewFirst,streetTooLong | -
 end_impersonation(uuid) | owner | authenticated | - | - | account_pref | impersonation.end | - | account | noActiveSession | -
-feed_page(uuid,uuid,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+feed_page(uuid,uuid,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownCategory,unknownPlace | -
 get_active_impersonation() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_attribute_options_version_read(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_attribute_options(uuid) | owner | authenticated | - | - | options_read | - | - | helper | attributeNotFound | a signed-in read that spends options_read: owner class for the dial it already spends (acceptance helper: it writes only the meter)
@@ -209,27 +211,30 @@ my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - 
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 price_unit_labels() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 promote_options(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | listingNotFound,listingNotPlaced,marketNotSet | P-2 (b) M-2a (DEC-349): the seller's Promote sheet in one read — every candidate level's availability by set_listing_level's own reads and country rule
 public_listing(text) | public-door | anon,authenticated | - | - | listing_read | - | - | helper | - | -
-publish_listing(uuid,uuid[],text) | owner | authenticated | - | - | post | - | - | checks | illegalTransition,listingNotPlaced,notYourListing | -
+publish_listing(uuid,uuid[],text) | owner | authenticated | - | - | post | - | - | checks | illegalTransition,listingNotPlaced,notYourListing,paused | -
 remove_listing_photo(uuid,uuid) | owner | authenticated | - | - | photo_remove | - | - | takedown | notYourListing,photoGone | -
 remove_own_password() | owner | authenticated | - | - | password_remove | account.password_removed | - | account | lastSignInMethod | -
-renew_listing(uuid,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | notYourListing | -
+renew_listing(uuid,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | notYourListing,paused | -
 report_listing(text,text,text) | owner | authenticated | - | - | report | - | - | signal | alreadyReported,badReason,listingNotAvailable,noteTooLong,ownListing | -
 resume_listing(uuid) | owner | authenticated | - | - | revise | - | - | guarded | badValue,enforcementOnly,illegalTransition,listingNotFound,notPaused,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,serviceOnly,severeRemove,severeRestore | -
-reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,listingNotAvailable | -
+reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,listingNotAvailable,paused | -
 revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_config | role.revoke | global | staff | roleReserved,unknownRole | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -
 save_seller_place(uuid) | owner | authenticated | - | - | draft | - | - | account | notYourListing | -
-seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownSeller | -
 set_cover_photo(uuid,uuid) | owner | authenticated | - | - | revise | - | - | guarded | notYourListing,photoGone | -
 set_listing_level(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,enforcementOnly,illegalTransition,levelNotAvailable,listingNotFound,listingNotPlaced,lowerLevel,notLive,notOffered,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,sameLevel,seasonEnded,serviceOnly,severeRemove,severeRestore,unknownLevel | -
 set_listing_photos_soon(uuid,boolean) | owner | authenticated | - | - | draft | - | - | guarded | notYourListing,photosSoonNotEditable | -
 set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | owner | authenticated | - | - | revise | - | - | guarded | badLatitude,badLongitude,badPrecision,badZoom,contactInNote,directionsTooLong,notYourListing,pinNotEditable,streetTooLong | -
 set_listing_reach(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | creditsNotAvailable,includedReach,listingNotPlaced,lowerReach,notLive,notOffered,notYourListing,sameReach,unknownReach | -
 set_listing_reserved(uuid,boolean) | owner | authenticated | - | - | revise | - | - | guarded | badValue,notLive,notYourListing | -
+sitemap_listing_count() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+sitemap_listing_page(uuid,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 sold_cutoff() | helper | anon,authenticated | - | - | - | - | - | - | - | policy listing_locations_public_read, listing_photos_public_read, listings_public_read
 sold_visible_days() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | owner | authenticated | - | - | draft | - | - | draft | badValue,listingNotFound,notADraft,notYourListing | -

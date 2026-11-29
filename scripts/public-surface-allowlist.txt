@@ -145,6 +145,9 @@ admin_name_check_summary | authenticated | Foundations turn N1a (INC-977): staff
 admin_name_check_list | authenticated | Foundations turn N1b-3 M2 (INC-977): the staff queue of held seller names; listings:view checked inside before any read; names, checked text and the model's reason only with profiles:view as well
 admin_name_check_clear | authenticated | Foundations turn N1b-3 M2 (INC-977): staff clear a held seller name; profiles:update then step-up inside before the capture; stale text writes nothing; audits name_check.cleared
 admin_job_health | authenticated | Foundations turn N1b-3 M3 (INC-977): a scheduled job's last run, unanswered dispatch and pause for staff; services:view checked inside before any read; counts and codes only, no name
+admin_jobs_health | authenticated | Cursor bundle C2a Part B: every scheduled job's health (last run, unanswered dispatch, pause, overdue) for staff; services:view checked inside before any read; counts and codes only, no name
+admin_set_pause | authenticated | Cursor bundle C2a Part C: staff pause or resume sign-ups, posting or contact reveals; services:manage then step-up inside before the write; audited pause.set with old and new
+pause_state | anon,authenticated | Cursor bundle C2a Part C: which incident pauses are on — three booleans (signups, posting, reveals), no actor and no time — so a screen says closed for now without a refusal first
 admin_job_resume | authenticated | Foundations turn N1b-3 M3 (INC-977): staff resume a paused job; services:manage then step-up inside before the capture; no pause writes nothing; audits job.resumed
 get_ui_bundle_parts | anon,authenticated | turn D1 (INC-1023): the marketplace is public; returns only approved rows of a public or base language, split into written and copied, as get_ui_bundle does
 get_category_tree_version | anon,authenticated | Read-only hash of category timestamps/counts and pointer ordering; no catalogue rows returned. (DEC-310 legacy surface)
@@ -243,3 +246,6 @@ my_permission_answer | authenticated | DEC-465: the staff route's one question a
 admin_error_groups | authenticated | cursor-bundle-8b part 1 (DEC-474 Part F): a staff reader on door_context, never a table read; errors:view in the global form; the error groups of a window, at most 200
 admin_error_occurrences | authenticated | cursor-bundle-8b part 1 (DEC-474 Part F): a staff reader on door_context, never a table read; errors:view in the global form; one group's reports, a keyset page of at most 100
 admin_error_stats | authenticated | cursor-bundle-8b part 1 (DEC-474 Part F): a staff reader on door_context, never a table read; errors:view in the global form; a window's counts per day and its top ten pages, browsers and versions
+admin_get_translator_scope | authenticated | Cursor bundle C2a Part D: staff read of one person's translator eligibility and languages; translations:manage checked inside before any read; redeclared whole, its grant restated
+sitemap_listing_count | anon,authenticated | Cursor bundle C2a Part E: one number — how many ads a signed-out visitor can open — so the sitemap index names its files
+sitemap_listing_page | anon,authenticated | Cursor bundle C2a Part E: id, public_id, title and updated_at of the ads a signed-out visitor can open, keyset by id, at most 5000 a call; what public_listing already shows

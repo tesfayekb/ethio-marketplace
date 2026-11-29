@@ -42,3 +42,7 @@ filter-off-helper legal_scheduled(text,character) | one country's scheduled lega
 filter-off-helper save_posting_identity(text,text,text,text,text,jsonb,character) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper suggest_seller_aliases(text,text,text,uuid) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+grant-without-caller admin_jobs_health() | its caller is Lovable L5's jobs page and menu alert, built after this lane; the line goes with the caller | 2026-12-31
+grant-without-caller admin_set_pause(text,boolean) | its caller is Lovable L5's pause screens, built after this lane; the line goes with the caller | 2026-12-31
+grant-without-caller sitemap_listing_count() | its caller is the ads' sitemap route (step 5 of this lane, after the apply); the line goes with the route | 2026-12-31
+grant-without-caller sitemap_listing_page(uuid,integer) | its caller is the ads' sitemap route (step 5 of this lane, after the apply); the line goes with the route | 2026-12-31
