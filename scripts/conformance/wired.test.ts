@@ -715,6 +715,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
     ).toContain("CF-PAUSE-5");
+    // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
+    // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
+    // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/scheduled-jobs.test.ts"), "utf8"),
+    ).toContain("CF-JOBS-4");
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {
