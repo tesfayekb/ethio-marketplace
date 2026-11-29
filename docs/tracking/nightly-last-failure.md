@@ -1,11 +1,11 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-last E2E run 46165967766 passed
+last E2E run 46284857268 passed
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46165967766
-- Commit: `6493ccfff2eb2d89a9d4e8c2ac481abf261161a0`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46284857268
+- Commit: `cbb0c1f5b961759906ed3d120b5dd8eac5a00bf7`
 - Attempt: 1
-- Written (UTC): 2026-11-28T16:40:01.876Z
+- Written (UTC): 2026-11-29T16:40:16.001Z
 - Post-test warnings: 3
 - Flaky (passed on retry, DEC-030, non-gating): 0
 - Errors outside any test (INC-589): none
@@ -32,7 +32,7 @@ Results read: nightly · unavailable: none
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| nightly | 2026-11-28T16:36:19.264Z | 3.7 min |
+| nightly | 2026-11-29T16:36:31.163Z | 3.7 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
@@ -42,4 +42,4 @@ Results read: nightly · unavailable: none
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `auth-resend-exhaustion.spec.ts` › A-3: three resends exhaust the per-visit limit | nightly-mobile-360 | 203.4 s |
+| `auth-resend-exhaustion.spec.ts` › A-3: three resends exhaust the per-visit limit | nightly-mobile-360 | 203.7 s |
