@@ -391,12 +391,8 @@ export function AdminListingsPage() {
             moved.current.add(id);
           } catch (error) {
             if (isStepUpRequiredError(error)) throw error;
-            const message =
-              error !== null && typeof error === "object" && "message" in error
-                ? String((error as { message: unknown }).message)
-                : "";
-            refused.push(moveErrorText(message, t, language));
-            if (doorCode(message).code === "rateLimited") break;
+            refused.push(moveErrorText(error, t, language));
+            if (doorCode(error).code === "rateLimited") break;
           }
         }
       });

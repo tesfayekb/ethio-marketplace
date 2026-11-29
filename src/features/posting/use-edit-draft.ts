@@ -517,11 +517,7 @@ export function useEditDraft(
             setSaveState("idle");
             return false;
           }
-          const message =
-            error !== null && typeof error === "object" && "message" in error
-              ? String((error as { message: unknown }).message)
-              : "";
-          setProblem(abort ?? editErrorKey(message));
+          setProblem(abort ?? editErrorKey(error));
         } else setProblem("myListings.error.failed");
         setSaveState("unsaved");
         return false;

@@ -122,11 +122,7 @@ export function ListingPhotos({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      setAllowProblem({ id: row.id, key: abort ?? photoAllowErrorKey(message) });
+      setAllowProblem({ id: row.id, key: abort ?? photoAllowErrorKey(error) });
       return;
     }
     setAllowing(null);
@@ -151,11 +147,7 @@ export function ListingPhotos({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      setRefusal(t(abort ?? photoRemoveErrorKey(message)));
+      setRefusal(t(abort ?? photoRemoveErrorKey(error)));
       return;
     }
     setBusy(false);

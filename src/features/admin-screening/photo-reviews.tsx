@@ -84,11 +84,7 @@ export function PhotoReviews({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      setProblem({ id: row.photoId, key: abort ?? photoAllowErrorKey(message) });
+      setProblem({ id: row.photoId, key: abort ?? photoAllowErrorKey(error) });
       return;
     }
     setBusy(null);
