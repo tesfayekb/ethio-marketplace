@@ -680,9 +680,6 @@ describe("defineRoute — the one boundary (B4)", () => {
     `src/server/imports/route.ts::key | a relay: a nested door's translation key, matched against DOOR_KEY before it is answered | permanent`,
     `src/server/imports/route.ts::gate.error | a relay: the import gate's file-law word, a code each (IMPORT_WORDS lists them, IMD-6 judges them) | permanent`,
     `src/server/imports/gate.ts::law.error | a relay: exportScopeLaw's two refusals, the codes unknownFamily and badScope | permanent`,
-    `src/routes/api/admin/categories/generate-image.ts::word | a sentence passed by name (an AI feature is off), found by RT-23's name reading in cursor-bundle-8c-3b; no screen reads it, its code is owed | 2026-12-31`,
-    `src/routes/api/admin/categories/suggest-icon.ts::word | a sentence passed by name (an AI feature is off), found by RT-23's name reading in cursor-bundle-8c-3b; no screen reads it, its code is owed | 2026-12-31`,
-    `src/routes/api/translate.ts::word | a sentence passed by name (machine translation is off), found by RT-23's name reading in cursor-bundle-8c-3b; no screen reads it, its code is owed | 2026-12-31`,
   ];
   /** What is wrong with one allowance line's reason and until (empty when the line is right). */
   const lineProblems = (key: string, reason: string, until: string, today: string): string[] => [

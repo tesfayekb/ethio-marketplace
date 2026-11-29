@@ -111,7 +111,8 @@ describe("category image staff boundary", () => {
       const response = await post();
       expect(response.status).toBe(status);
       expect(await response.json()).toEqual({
-        error: `AI feature category_images is off (${word})`,
+        error: reason === "unavailable" ? "providerUnavailable" : "featureOff",
+        why: word,
         stage: "switched-off",
       });
     }

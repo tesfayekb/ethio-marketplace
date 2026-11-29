@@ -18,10 +18,10 @@ function failure(answer: Exclude<AiAnswer<OutputOf<"category_image">>, { ok: tru
     answer.reason === "unavailable"
   ) {
     const reason = answer.reason === "featureOff" ? "staff" : answer.reason;
-    const word = `AI feature category_images is off (${reason})`;
+    // INC-1361 — a code, never a sentence: the switch's state travels as `why`.
     return reason === "unavailable"
-      ? refused(word, 503, { stage: "switched-off" })
-      : clientError(word, 409, { stage: "switched-off" });
+      ? refused("providerUnavailable", 503, { stage: "switched-off", why: reason })
+      : clientError("featureOff", 409, { stage: "switched-off", why: reason });
   }
   const status = "status" in answer ? answer.status : undefined;
   logRouteError(PATH, `image_generate_failed stage=model-call ${answer.reason}`);

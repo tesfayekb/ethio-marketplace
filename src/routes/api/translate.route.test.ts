@@ -247,7 +247,10 @@ describe("POST /api/translate on defineRoute and aiCall (Foundations turn 19)", 
       state.gate = gate;
       expect(await post({ target_lang: "am", items: items(150) })).toEqual({
         status,
-        body: { error: `machine translation is switched off (${reason})` },
+        body:
+          status === 503
+            ? { error: "providerUnavailable", why: "unavailable" }
+            : { error: "featureOff", why: reason },
       });
     }
     expect(writes()).toEqual([]);
