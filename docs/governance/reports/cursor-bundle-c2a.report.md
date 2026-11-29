@@ -4,7 +4,7 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 2 MINOR · on e44c5b7
 (The full-lane review, run on `d6fef552a` before ruling 3: `Review: READY · 0 BLOCKER · 2 MAJOR · 20 MINOR · on d6fef55`; its findings are in §10 and stand, because ruling 3's commit is two lines and the reviewer of `e44c5b7` read only that diff.)
 
 CI on the base: `5763308b2` — SUCCESS (run 46240488503, read from `origin/ci-evidence`, `docs/tracking/ci-status.md` at the commit that names it).
-CI on this pull request: the run of `e44c5b7ef` is pending at the time of writing (§11); "every check green" is not claimed until it completes.
+CI on this pull request: every check green on `e44c5b7ef`'s code tree — run 46269172825 on `02e99c16d` SUCCESS (§11); the one earlier red, run 46267383259's `UFA-71` timeout, is INC-1394, not this lane.
 
 ## 1. Done / not done, by part and step
 
@@ -244,6 +244,7 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - **Ruling 3 (stop 3).** SCOPE gained two files for these edits only: `scripts/acceptance-doors-allowlist.txt` (one line) and `e2e/ad-page-doors.spec.ts` (AP-34's three assertions). Saved as `docs/governance/briefs/cursor-bundle-c2a-ruling-3.md` by scripted copy; its sha256 `a51c4d48fe9e028486092753f1556b8e3a478b75629af4978b7459746c31a915` equals the value in the ruling's folder `expected.txt` (the supervisor's carrier file, `shasum -a 256 -c` OK). The two files' sums after the edits equal the ruling's (`4bcbe52c…7940`, `7ad26061…26ba`); prettier clean on the spec. Commit `e44c5b7ef`, the last code commit.
 - **The two misses (ruling 3 item 1), recorded as the ruling words them**: the brief's census items named the readers of `functionRefusalCode` by name, not the readers of the folded message across `e2e/` (my STEP 1 census of the old `<function>: <code>` form covered `src/`, `scripts/` and the migrations, not `e2e/`); and the brief's lists item did not name the acceptance allowance a new write door joins (my census of lists did not include `scripts/acceptance-doors-allowlist.txt`, a guard that has no local half, INC-1393). Both reached CI as reds (§11).
 - **The reviewer of `e44c5b7`** named 2 MINORs, both about this report: its header review line (updated here) and the ruling file's sha256 provenance (stated above). The `e44c5b7` review read only the two-file diff; the full-lane review's findings (M1, M2 and m1–m20 above) are unchanged and still open.
+- **Ruling 4 (stop 4).** Saved as `docs/governance/briefs/cursor-bundle-c2a-ruling-4.md` by scripted copy; its sha256 `201ecf2906025f8a3859c765b7b8eb9150880eb05442bb0c6578e7cca043cb61` equals the folder's `expected.txt`. The ruling changes no code: run 46267383259's one red (UFA-71) is INC-1394, not re-run; the run my stop-4 push started (46269172825) is the second reading and is green (§11).
 - **My five ceilings of `9bf706c6f` no longer exist** (the write-back removed them; on the merged tree L3's ceilings on dev already hold those pages). Three other pages got new ceilings from the supervisor's measurements (§5). Entry JS 209.5 against its 210 ceiling, outside the band (the ruling's number; mine on the pre-merge tree was 209.4).
 - **The judge's four reasons corrected** (§7). INC-1387's text is replaced by ruling 2's (§14).
 - **Commit subjects over 72 characters** (rule 00 step 4): `d6fef552a` and `89a5876b0` carry the subjects ruling 2 dictates; earlier ones are listed by the reviewer (m7). I do not rewrite pushed history.
@@ -282,8 +283,16 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - Ruling 2 PART 1's push `89a5876b0`: its run 46258317966 is CANCELLED ("Lanes: ran — no proven code tree"), superseded by the Update branch's push; the ruling says its page-budget red is expected and nobody re-runs it.
 - `d6fef552a` and its report commit `8b7c353ff` (PR `MERGEABLE`): run 46259876655 — FAILURE, class: this lane's own code (rule 40). Passed: everything except `Lane smoke on temporary Supabase`, `Lane 12 on temporary Supabase` and the `E2E (Playwright, ethio-staging)` verdict; the first-paint bundle budget PASSED (ruling 2's three ceilings hold). Cause 1 (smoke): the acceptance-doors guard, `Acceptance-doors guard FAIL: admin_set_pause(text,boolean): missing acceptance check and allowance` — fixed by the allowance line in `e44c5b7ef`. Cause 2 (Lane 12): AP-34 expected `"seller_feed_page: unknownSeller"` and received `"unknownSeller"` (`e2e/ad-page-doors.spec.ts:1102`), in both projects — fixed by the three assertions in `e44c5b7ef`. Both were stopped at (stop report 3) and ruled (ruling 3). The smoke lane stops at the first failing guard, so the guards after it had not run on this tree; ruling 3 item 4 read three of them on ethio-staging (the supervisor's reading: public-surface and security lints, the performance advisor, outbound calls), and the live door guard and the live seller-name judge are for this push's CI.
 - The earlier run 46258356137 on `d169b71a8` (the Update branch merge, before ruling 2's ceilings): FAILURE — the page budget (expected, the ruling said so) and Lane 12 (the same AP-34 cause). Not re-run.
-- The final code commit `e44c5b7ef`: its run is read after this report's push; the result is added by the closing report commit, or reported in the chat when it is a red I stop at.
-- CI result: pending at the time of writing; the report commit is not re-judged (rule 60).
+- Run 46267383259 on `cad2a3fc7` (code tree `e44c5b7ef`): FAILURE with one red job of 43, `Component tests` — `UFA-71` in `src/features/admin-monetisation/monetisation-page-states.test.tsx` "Test timed out in 5000ms" (`Test Files 1 failed | 785 passed (786)`); the smoke lane (9m34s), Lane 12, the E2E verdict, the bundle budget and every other job passed. Class: not this lane and not infrastructure — a timing margin dev already has (ruling 4 item 1: UFA-71 alone takes 2.5–2.8 s at `e44c5b7ef` and 2.6–2.7 s at dev's `f450a9ed0`; in dev's own green run 46251683127 its file took 5,697 ms; this lane's `src/` changes touch nothing it draws). Recorded as INC-1394 (§14). Not re-run (ruling 4 item 2).
+- The second reading, run 46269172825 on `02e99c16d` (my stop-4 report's push; its code is `e44c5b7ef`'s; every job ran because no green run proved the tree): SUCCESS. `ci-status.md` on `origin/ci-evidence` for `branches/cursor/bundle-c2a`, first six lines, with the two-step check (the file's commit `02e99c16d9b16f28ac6086ef552e477467837dc8` equals `origin/cursor/bundle-c2a`'s head; the conclusion is SUCCESS):
+  - `# CI Status (auto-generated — do not edit by hand)`
+  - `- Commit: 02e99c16d9b16f28ac6086ef552e477467837dc8 (short 02e99c1)`
+  - `- Conclusion: **SUCCESS**`
+  - `- Completed (UTC): 2026-11-29T14:02:25Z`
+  - `- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46269172825`
+  - `- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-b9ce2fc848e0… (1 read: 46267383259 not green)`
+  `gh pr checks 134` at the same time: 43 pass, 2 skipping (the Lovable branch guard and Promote), 0 fail; its `Component tests` job passed (8m31s).
+- Every check is green on the last code commit `e44c5b7ef` (judged by run 46269172825 on `02e99c16d`, whose tree differs from it by the reports only). The report commit that follows changes records only and runs no lane.
 
 ## 12. Limits
 
@@ -293,6 +302,7 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - The three new ceilings' numbers are the supervisor's measurements; I did not rebuild the merge to re-measure them. `bun run checks` on the final tree passes the page-budget check on them.
 - The reviewer's findings other than M1 and M2 are its reading of the diff; I did not re-run each.
 - The two MAJORs need migrations; I apply none, so they are open.
+- UFA-71 timed out once in CI (run 46267383259) and passed in the next run (46269172825); I did not cause or re-run either reading. It is a timing margin dev already has (INC-1394), not proven fixed.
 - Logs read: the local runs named above, `gh pr view` / `gh pr checks`, the ci-evidence status files. Not read: run 46245980582's log. Read in part: run 46259876655 (the failed smoke job and Lane 12 evidence).
 
 ## 13. Findings
@@ -319,6 +329,8 @@ INC — "INC-1390 (the supervisor's record) — a paused contact reveal shows 'f
 INC — "INC-1392 (the supervisor's record) — the ads' sitemap reads the database on every request (read: src/routes/sitemap-ads[.]xml.ts:53), behind only an HTTP cache header (read: src/routes/sitemap-ads[.]xml.ts:34): public-path database work is version-cached by the code laws, and versionCache needs a version source (read: src/server/version-cache.ts:7) that listings do not have yet (Cursor bundle C2a, report §13). Class: public-path database work outside versionCache. Owner: the before-launch list (G71)."
 
 INC — "INC-1393 (the supervisor's record) — the acceptance-doors guard runs only on CI's temporary backend, against the live catalogue (read: .github/workflows/local-backend-proof.yml:616), so a new write door without its allowance line passes every local check and is first refused by the smoke lane (Cursor bundle C2a, admin_set_pause). Class: a guard with no local half (mechanism: scripts/check-acceptance-doors.ts). Owner: lane C3's test-and-CI part — the guard's static half over the migrations' last declarations, run by bun run checks."
+
+INC — "INC-1394 (the supervisor's record) — UFA-71 (product prices: paging, search and the Columns panel on a two-page price table) takes about 2.6 s alone and about 5 s in CI's full run, at vitest's 5 s default, and timed out once in run 46267383259 on Cursor bundle C2a, whose diff does not touch it (read: src/features/admin-monetisation/monetisation-page-states.test.tsx:160). Class: a component test with no time budget of its own near the default timeout (mechanism: none yet). Owner: Lovable L5 for the test; lane C3's test-and-CI part for a duration census in CI."
 
 changelog — C2a — jobs registry and runs, incident pauses, feed refusals in the shell's shape, translator eligibility through the role cores, the ads' sitemap, the browser-hosts census, the env-print hook, the real-row allowances judged.
 
