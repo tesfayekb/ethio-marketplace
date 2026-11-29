@@ -384,7 +384,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
         continue;
       }
       const trigger =
-        /^CREATE\s+(?:OR\s+REPLACE\s+)?(?:CONSTRAINT\s+)?TRIGGER\s+"?([A-Za-z_]\w*)"?\s+(.*?)\s+ON\s+(?:public\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?\s+(.*?)\s+EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+(?:public\.)?"?([A-Za-z_]\w*)"?/is.exec(
+        /^CREATE\s+(?:OR\s+REPLACE\s+)?(?:CONSTRAINT\s+)?TRIGGER\s+"?([A-Za-z_]\w*)"?\s+(.*?)\s+ON\s+(?:public\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?\s+(.*?)\s+EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+(?:public\.)?"?([A-Za-z_]\w*)"?\s*(.*)$/is.exec(
           statement,
         );
       if (trigger !== null) {
@@ -396,7 +396,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
           table,
           name: trigger[1] ?? "",
           fn: trigger[5] ?? "",
-          text: `${trigger[2] ?? ""} ${trigger[4] ?? ""}`,
+          text: `${trigger[2] ?? ""} ${trigger[4] ?? ""} ${trigger[6] ?? ""}`,
         });
         continue;
       }
