@@ -1,5 +1,5 @@
 import { priceLine as sharedPriceLine } from "./price-line";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/brand/spinner";
 import { listingPath } from "@/features/ad-page/address";
@@ -39,9 +39,8 @@ import { entityName } from "@/i18n/entity";
 import { drawCatalog } from "@/i18n";
 import { useCatalogScope } from "./catalog-scope";
 import { EDIT_REASONS } from "@/features/admin-listings/edit-listing";
-import { resilientLazy } from "@/lib/resilient-lazy";
-import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import type { EditActor } from "./edit-step-changes";
+import type { ReasonNoteProps } from "@/features/admin-listings/reason-note";
 
 import { formatCommission } from "./price-basis";
 import { NegotiableBadge } from "@/components/marketplace/listing-card";
@@ -83,23 +82,6 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  *  3 THE PREVIEW IS THE DRAFT. Nothing is fetched to render it beyond the
  *    attribute DEFINITIONS (to label the facts) — see `listing-preview.tsx`.
  */
-
-const ReasonNote = resilientLazy(
-  () => import("@/features/admin-listings/reason-note").then((mod) => mod.ReasonNote),
-  "the reason note",
-  ReasonNoteUnavailable,
-  { inPlace: true },
-);
-
-function ReasonNoteUnavailable() {
-  return (
-    <LoadFailedHere
-      testid="post-edit-reason-failed"
-      refreshTestid="post-edit-reason-retry"
-      className="items-start text-start"
-    />
-  );
-}
 
 const FIELD_STEPS: Record<string, number> = {
   category_id: 1,
@@ -218,6 +200,8 @@ export function StepReview({
     actor: EditActor;
     reason: { reason: string; note: string };
     onReason: (reason: { reason: string; note: string }) => void;
+    /** L4 ruling 3 — staff's reason block, handed in by the staff route; the posting form never imports staff code. */
+    reasonNote?: ComponentType<ReasonNoteProps> | null;
     onDone: () => void;
     /** Bundle 17 turn 3 (D188) — from Screening: Approve and Reject beside Done. */
     onDecide?: ((next: "active" | "rejected") => void) | null;
@@ -599,8 +583,8 @@ export function StepReview({
           className="space-y-2 rounded-md border border-border p-3"
           data-testid="post-edit-reason-box"
         >
-          <Suspense fallback={null}>
-            <ReasonNote
+          {edit.reasonNote != null ? (
+            <edit.reasonNote
               testid="post-edit"
               reasons={EDIT_REASONS}
               reason={edit.reason.reason}
@@ -608,7 +592,7 @@ export function StepReview({
               onReason={(value) => edit.onReason({ reason: value, note: edit.reason.note })}
               onNote={(value) => edit.onReason({ reason: edit.reason.reason, note: value })}
             />
-          </Suspense>
+          ) : null}
           {reasonMissing && (
             <p className="text-xs text-muted-foreground" data-testid="post-edit-reason-needed">
               {t("admin.listings.move.pickReason")}

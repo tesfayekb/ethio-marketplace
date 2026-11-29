@@ -8,7 +8,16 @@ import {
 } from "@/features/admin-listings/use-admin-listing";
 import { readerFailure } from "@/lib/reader-failure";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
+import type { ReasonNoteProps } from "@/features/admin-listings/reason-note";
 
 import { useFormGate } from "@/components/forms/use-form-gate";
 import { FormLayout } from "@/components/layout/form-layout";
@@ -178,6 +187,7 @@ export function EditWizard({
   guard,
   onDone,
   onDecide = null,
+  reasonNote = null,
 }: {
   listingId: string;
   actor: EditActor;
@@ -187,6 +197,8 @@ export function EditWizard({
   onDone: () => void;
   /** Bundle 17 turn 3 (D188) — from Screening: Approve and Reject on the Review. */
   onDecide?: ((next: "active" | "rejected") => void) | null;
+  /** L4 ruling 3 — staff's reason block, handed in by the staff route (the posting form imports no staff code). */
+  reasonNote?: ComponentType<ReasonNoteProps> | null;
 }) {
   const navigate = useNavigate();
   // Bundle 22 turn 4 — a seller edit's legal refusal (acceptanceRequired, certificationRequired).
@@ -209,6 +221,7 @@ export function EditWizard({
       edit={draft}
       onDone={onDone}
       onDecide={onDecide}
+      reasonNote={reasonNote}
       routeListingId={listingId}
     />
   );
@@ -220,6 +233,7 @@ function WizardShell({
   edit,
   onDone,
   onDecide = null,
+  reasonNote = null,
   routeListingId,
 }: {
   draft: UseDraft;
@@ -228,6 +242,8 @@ function WizardShell({
   edit: UseEditDraft | null;
   onDone: (() => void) | null;
   onDecide?: ((next: "active" | "rejected") => void) | null;
+  /** L4 ruling 3 — staff's reason block, from EditWizard's caller; null when posting or a seller edits. */
+  reasonNote?: ComponentType<ReasonNoteProps> | null;
   /** The id the route opened with (a resume, or the edit's ad); null on a fresh /post. */
   routeListingId: string | null;
 }) {
@@ -1749,6 +1765,7 @@ function WizardShell({
                                     actor: edit.actor,
                                     reason: edit.reason,
                                     onReason: edit.setReason,
+                                    reasonNote,
                                     onDone,
                                     onDecide,
                                   }

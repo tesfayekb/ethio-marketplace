@@ -21,6 +21,7 @@ import {
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { ReasonNote } from "@/features/admin-listings/reason-note";
 import { EditWizard } from "@/features/posting/wizard";
 import { useI18n, type MessageKey } from "@/i18n";
 import { useMayCall } from "@/features/permissions/use-may-call";
@@ -120,6 +121,7 @@ function AdminListingEditRoute() {
             guard={guard}
             onDone={done}
             onDecide={mayReview ? (next) => setAsking(next) : null}
+            reasonNote={ReasonNote}
           />
           {problem !== null ? (
             <p

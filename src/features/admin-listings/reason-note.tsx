@@ -15,15 +15,7 @@ import { NOTE_MAX } from "./move-reasons";
  * Testids, from `testid`: the reasons `<testid>-reason-<reason>`, the note
  * `<testid>-note` (its field `<testid>-note-field`).
  */
-export function ReasonNote({
-  testid,
-  reasons,
-  reason,
-  note,
-  onReason,
-  onNote,
-  problem = null,
-}: {
+export type ReasonNoteProps = {
   testid: string;
   reasons: readonly string[];
   reason: string;
@@ -32,7 +24,17 @@ export function ReasonNote({
   onNote: (note: string) => void;
   /** Cross-field rules keep their dialog line; the affected answer names it. */
   problem?: MessageKey | null;
-}) {
+};
+
+export function ReasonNote({
+  testid,
+  reasons,
+  reason,
+  note,
+  onReason,
+  onNote,
+  problem = null,
+}: ReasonNoteProps) {
   const { t } = useI18n();
   return (
     <>
