@@ -1,77 +1,124 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# L4 — touch size, the form kit's states, names and structure (plan only)
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Branch `lovable/next`. The workspace is at `f450a9ed0`. CI's last completed run is 46251683127 on `f450a9e`: SUCCESS (lanes skipped; the code tree was proven by 46250054274 on `5d1128a`).
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Decisions for the ruling (each blocks a part)
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+1. **Existing test edits (Part B).** Two existing tests read the old roles:
+   - `src/features/admin-listings/tier-dialog.test.tsx` :95 and :189 read `aria-pressed`. On a radio they become `aria-checked`.
+   - `src/components/shell/filter-select.test.tsx` :204 and :210 use `getByRole("button")` to find the list trigger. That becomes `getByRole("combobox")`.
+   Neither assertion is weakened. Do I edit these four lines, or STOP?
+2. **Touch-size conflicts with measured geometry (Part A).** These three need an allowance, or the browser test must change (Cursor's):
+   - The place notice's Switch and Keep buttons: `location-selector.tsx` :354 and :363 are `h-8` inside an `h-8 overflow-hidden` strip. `e2e/shell.spec.ts` :3104 holds the notice to ≤ 34 px.
+   - The location track segments (`BAND_SEGMENT`, `location-selector.tsx` :88): `e2e/sage-bands.spec.ts` :243, :244, :267, :354, :383 and :434 fix the row at 40, the track at 34 and the segment at 28 (D260).
+   - The panel switcher: `panel-header.tsx` :67 is `h-8` in the 40 px band (`e2e/sage-bands.spec.ts` :100 to :111).
+   My recommendation: three allowance lines naming D260 and PN-1, until 2027-04-24. Otherwise this is a STOP for Cursor.
+3. **Radix radio group on staff pages (Part B).** Form (a) for the two groups uses the project's `@radix-ui/react-radio-group` for arrow keys and roving focus, so I don't hand-build focus. It joins the downloads of the move, photo-removal, reject and level dialogs. You measure them.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+## Part A — touch size at the primitives
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+Primitive classes:
+- `button-variants.ts`:
+  - `default`: `h-11 md:pointer-fine:h-9 px-4 py-2`
+  - `sm`: `h-11 md:pointer-fine:h-8 rounded-md px-3 text-xs`
+  - `lg`: `h-11 md:pointer-fine:h-10 …` (also under 11 today)
+  - `icon`: `size-11 md:pointer-fine:size-9` (as `icon-button.tsx` :29)
+- `input.tsx` :12: `h-11 md:pointer-fine:h-9`.
+- `checkbox.tsx` (a 16 px box) and `radio-group.tsx` item (16 px): today they **fail** unless a label wraps them. Fix: Switch's own form, a pressable `after:` area of 44 px (`relative after:absolute after:-inset-3.5 after:content-[''] md:pointer-fine:after:-inset-1`). The visible box and the layout stay the same.
+- `switch.tsx`: **meets** the rule (`after:-inset-x-1 -inset-y-3` gives 44 × 44).
+- `textarea.tsx`: **meets** it (min 60 px).
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+Self-drawn (`bare`) buttons, 120 in total. 103 already hold `min-h-11` or `h-11`, directly or through a named class (`CONTROL_LOOK`, `ITEM_CORE`, `LIST_ROW`, `navButtonClass`, `primary/secondary/danger*ButtonClass`, `tile*`, `move*`, `add*`, `small*`, `toolButtonClass`, `rowClass`, `crumbClass`, `arrowClass`, `ITEM`). Verdict: control, meets. The rest, with their verdicts:
+- Fix: `app-header.tsx` :71, the search close (`h-10 w-9`) → `size-11 md:pointer-fine:h-10 md:pointer-fine:w-9`.
+- Fix: `app-header.tsx` :199, `ICON_BUTTON` `w-9` (icon-only, 36 px wide) → `w-11 md:pointer-fine:w-9`.
+- Fix: `date-field.tsx` :121 (`h-10`) and :141 (`size-10`) → 11, each with its `md:pointer-fine:` partner.
+- Fix: `filter-choices.tsx` :50, the chips (`h-10`) → `h-11 md:pointer-fine:h-10`.
+- Fix: `location-form-fields.tsx` :229, the alias remove inside a Badge, icon-only with no size → a 44 px `after:` hit area, so the badge's layout is unchanged.
+- Fix: `wizard.tsx` :1210, the category chip's Change (`text-xs`, standalone) → `min-h-11`.
+- Exempt: `step-specifications.tsx` :1813, help "more" inside running text (WCAG 2.5.8 inline). Allowance line.
+- Measure in the build: `app-rail.tsx` :958, the strip item (`h-full min-h-0`). It meets the rule if the strip is ≥ 44 px; otherwise it gets an allowance line, named in the report.
+- Decision 2: `location-selector.tsx` :354 and :363, and `panel-header.tsx` :67.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+Other overrides under 11 without a partner are the ticks and radios at `size-5` / `h-5 w-5`:
+- `report-ad-dialog.tsx` :123, `ai-feature-form.tsx` :134, `monetisation-dialogs.tsx` :178, `legal-publish-dialog.tsx` :92 and :120, `step-photos.tsx` :961, `step-pricing.tsx` :673, `step-where.tsx` :391 and :2016: each sits in a `Field layout="choice"` whose label is `min-h-11` (field.tsx :147).
+- `step-specifications.tsx` :1486 and :1665: inside a `min-h-11` label.
+Verdict: the pressable area is the label, so these meet the rule. The census exempts them by kind (a checkbox or radio input inside a choice Field or a `min-h-11` label).
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+Phone rows the taller controls change (36 → 44): the DataTable toolbars (`data-table.tsx`, `columns-button.tsx`, `filter-chips.tsx`, `filter-text.tsx`); row-card actions at `sm` (`listings-page.tsx` :736 and :746, `screening-page.tsx` :475, :807 and :815, `my-listings-page.tsx` :823, `saved-page.tsx` :135); the calendar's month arrows (`calendar.tsx` :157); the translations bars (ai-bulk, approve, transfer, pseudo, data-scope); the legal version, editor and facts rows; `map-pin-dropper.tsx`, `photo-editor.tsx` and `background-dialog.tsx` tool rows; `listing-detail.tsx` (3, public ad page); `account-overview.tsx`; `user-detail.tsx`, `role-detail.tsx` and `roles-list.tsx`; every `<Input>` form (96 sites in 44 files). Each row that holds several controls is checked at 360 px in the build, and every wrap is reported.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+Browser tests that measure a size this part touches:
+- `house-style.spec.ts` :121 to :130 already expects 44 / 36: unchanged.
+- `phone-frame.spec.ts` :142 expects ≥ 44 in the top and bottom bars: helped by the header fixes.
+- `shell.spec.ts` :622 (footer ≤ 130 at 360): the footer draws no primitive Button, so it is unchanged.
+- `post-wizard-bundle2.spec.ts` :81, `my-listings-ad.spec.ts` :120 and `post-wizard-place.spec.ts` :85 measure widths only: unchanged.
+- The row tests at ≤ 41 / 48 px (`shell.spec.ts` :1072, :1344, :1556, :1567; `submenu*.spec.ts`; `menu-rows.spec.ts`) measure menu rows, not primitives: unchanged.
+- The STOP candidates are Decision 2 only.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+Census `src/components/ui/touch-size.census.test.ts` (TSZ):
+- It reads the cva sizes in `button-variants.ts` and, in every non-test `src/**/*.tsx`, each opening tag of a pressable kind: `Button`/`button` (bare included), `input` (not hidden), `select`, `NativeSelect`, `IconButton`, `Checkbox`, `RadioGroupItem`, `PickerOption`.
+- It reads class text from literals, `cn(...)` and template strings, plus same-file and imported string constants, one level deep.
+- It refuses `h-`, `size-` or `min-h-` under 11, and `w-` under 11 on an icon-only control, when there is no `md:pointer-fine:` partner and no `min-h-11`.
+- Allowlist lines: `file#<text> | reason | until`.
+- TSZ-1: the primitives. TSZ-2: the tree is clean. TSZ-3: a planted short control under `node_modules/.cache/TSZ/`, removed in `finally`.
+- Tests beside the primitives: `button.test.tsx` gains TSZ-4 (default, `sm`, `lg` and `icon` classes). `input`, `checkbox` and `radio-group` tests gain TSZ-5 to TSZ-7.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+## Part B — a state only where the role takes it
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+Every `{...control}` site (199, read by script) and its role:
+- textbox: Input 73, `Input` date / datetime 5, Textarea 11, PasswordInput 8, `input` email / text 6.
+- combobox: NativeSelect 42.
+- checkbox: Checkbox 12, `input` checkbox 2.
+- switch: Switch 5.
+- radio: `input` radio 2, RadioGroupItem 1 (axe 4.13 allows `aria-required` on radio).
+- **Wrong role:**
+  - `reason-note.tsx` :50 (`div role="group"`)
+  - `tier-dialog.tsx` :126 (`div role="group"`)
+  - `select-list.tsx` :148 (a `Button`, role button)
+  - `location-dialogs.tsx` :203 (a `<p>`, the fixed parent)
+- `reason-note.tsx` :82 and `tier-dialog.tsx` :185 are Textarea and Input: correct.
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+The fix at the mechanism:
+- `FilterChoices` gains an optional `control: FieldControl`. When it is given, the choices are a radio group (Radix `RadioGroup`), which takes `aria-required`, `aria-invalid` and `aria-describedby`; each chip is a radio, so `aria-checked` replaces `aria-pressed`. The chip test ids and looks stay. The two sites drop their wrapper and pass `control` (their problem-state `aria-invalid` and `aria-describedby` move onto it).
+- `select-list.tsx` trigger: `role="combobox"`, with `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls` kept (the ARIA 1.2 select-only combobox).
+- `location-dialogs.tsx` :203 spreads `id` only.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Why at the mechanism: Field stays one shape, every control kind declares its role, and the census refuses a kind it cannot resolve.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+Census `src/components/forms/control-role.census.test.ts` (CRC):
+- It resolves each `{...control}` site's tag: an explicit `role=` wins; otherwise the kind table above.
+- It refuses a role that does not take `aria-required` (the table is axe 4.13's `allowedAttrs`, copied).
+- CRC-1: the tree. CRC-2: a planted `div role="group"` at run time.
+- `field.test.tsx` gains CRC-3 to CRC-7: each kind (textbox, combobox, checkbox, radio group, select-list combobox) rendered in Field, asserting that its role takes every state it carries. These are red first for the radio group and the combobox.
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+## Part C — names and structure
+
+- **Review list**, `step-review.tsx` :629 to :666: each row becomes one `<div>` holding the `<dt>` and `<dd>`s directly. The Edit button moves into a last `<dd>`, placed by grid (`grid grid-cols-[minmax(0,1fr)_auto]`, Edit `col-start-2 row-start-1 row-span-full`), so the layout stays the same. RVL-1 (red first): `getAllByRole("term")` and `getAllByRole("definition")` are the row's direct children; there is no `div > div > dt`.
+- **Still map**, `map-preview.tsx` :130: `role="img"` with the same `aria-label`. It has no dragging, zoom or keyboard and no focusable child. MPR-1.
+- **Large map**, `map-large.tsx` :101: `role="group"` with the same label, so its zoom controls and pin stay reachable. MPR-2.
+- **Empty list**, `select-list-body.tsx` :181: the "None" line moves out of the listbox into a `<p>` right after it, linked by the listbox's `aria-describedby`. The words stay the same. ELB-1 (red first): no non-option child inside the listbox, and the caption is shown.
+
+## Files by part
+
+- **A:** `button-variants.ts`, `input.tsx`, `checkbox.tsx`, `radio-group.tsx`, `app-header.tsx`, `date-field.tsx`, `filter-choices.tsx` (chip height only), `location-form-fields.tsx`, `wizard.tsx`; the census and the four primitive tests.
+- **B:** `filter-choices.tsx`, `reason-note.tsx`, `tier-dialog.tsx`, `select-list.tsx`, `location-dialogs.tsx`, `field.test.tsx`, the census, and (Decision 1) `tier-dialog.test.tsx` and `filter-select.test.tsx`.
+- **C:** `step-review.tsx`, `map-preview.tsx`, `map-large.tsx`, `select-list-body.tsx`, and their tests (`step-review.test.tsx`, `map-preview.test.tsx`, `map-large.test.tsx`, `select-list.test.tsx`).
+
+## First downloads
+
+- Every page grows by class text: `button-variants.ts` and `input.tsx` are on every page's first download, so every public page, a few dozen bytes of JS plus new CSS utilities (`md:pointer-fine:h-8`, `-h-10`, `after:-inset-3.5`).
+- The `/` ad page also carries `listing-detail`.
+- Staff pages that draw the four dialogs gain the Radix radio chunk: `/admin/listings`, `/admin/listings/$listingId`, `/admin/screening` and `/my-listings` (the level sheet).
+- You measure; I write no ceiling.
+
+## Test ids (checked free in src, e2e and scripts)
+
+TSZ-1 to TSZ-7, CRC-1 to CRC-7, RVL-1, MPR-1 and MPR-2, ELB-1. `SLE` was taken by `e2e/i18n-layers.spec.ts`, so I use ELB.
+
+## Strings
+
+None.
+
+## Findings (not built)
+
+- Leaflet's zoom buttons in the large map are 30 px (outside CSS).
+- The ARIA 1.2 spec puts `aria-required` on radiogroup, not radio. axe allows it on radio, so the three radio sites stay.
