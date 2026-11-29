@@ -30,20 +30,47 @@ export function ok(
   return response;
 }
 
-/** The one strong-ETag answer; a comma-separated list is compared tag by tag. */
-export function conditional(
-  request: Request,
-  init: { etag: string; body: unknown; cache: string; vary?: string },
-): Response {
+/** Whether the request's `If-None-Match` (a comma-separated list, compared tag by tag) holds `etag`. */
+function holdsTag(request: Request, etag: string): boolean {
   const tags =
     request.headers
       .get("If-None-Match")
       ?.split(",")
       .map((tag) => tag.trim()) ?? [];
-  if (tags.includes(init.etag)) return notModified(init.etag, init.cache, init.vary);
+  return tags.includes(etag);
+}
+
+/** The one strong-ETag answer; a comma-separated list is compared tag by tag. */
+export function conditional(
+  request: Request,
+  init: { etag: string; body: unknown; cache: string; vary?: string },
+): Response {
+  if (holdsTag(request, init.etag)) return notModified(init.etag, init.cache, init.vary);
   return ok(init.body, {
     cache: init.cache,
     headers: { ETag: init.etag, Vary: init.vary ?? "Accept-Encoding" },
+  });
+}
+
+/**
+ * Cursor bundle C1, fix F (INC-848) — THE ONE XML ANSWER: a document as `application/xml`, with
+ * the strong ETag, the cache line and the variation `conditional` carries, and the same 304 for a
+ * matching `If-None-Match`. Nosniff, as the other text answers.
+ */
+export function xml(
+  request: Request,
+  init: { etag: string; body: string; cache: string; vary?: string },
+): Response {
+  if (holdsTag(request, init.etag)) return notModified(init.etag, init.cache, init.vary);
+  return new Response(init.body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": init.cache,
+      ETag: init.etag,
+      Vary: init.vary ?? "Accept-Encoding",
+    },
   });
 }
 

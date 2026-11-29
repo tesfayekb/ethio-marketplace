@@ -16,6 +16,7 @@ import {
   serverError,
   stepUpRequired,
   verdict,
+  xml,
 } from "@/server/answer";
 
 const reports = vi.hoisted(() => ({ report: vi.fn(() => Promise.resolve(true)) }));
@@ -382,5 +383,27 @@ describe("download", () => {
         "invalid download filename",
       );
     }
+  });
+});
+
+describe("xml (cursor bundle C1, fix F)", () => {
+  it("ANS-18 answers a document as application/xml with its tag, cache and nosniff, and a matching tag as the one 304", async () => {
+    const init = { etag: '"x-1"', body: "<a/>", cache: "public, max-age=60" };
+    const out = xml(new Request("https://example.test/x.xml"), init);
+    expect(out.status).toBe(200);
+    expect(out.headers.get("content-type")).toBe("application/xml; charset=utf-8");
+    expect(out.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(out.headers.get("cache-control")).toBe("public, max-age=60");
+    expect(out.headers.get("etag")).toBe('"x-1"');
+    expect(out.headers.get("vary")).toBe("Accept-Encoding");
+    expect(await out.text()).toBe("<a/>");
+    // a list of tags is read tag by tag, as conditional does
+    const held = xml(
+      new Request("https://example.test/x.xml", { headers: { "If-None-Match": '"y", "x-1"' } }),
+      init,
+    );
+    expect(held.status).toBe(304);
+    expect(held.body).toBeNull();
+    expect(held.headers.get("etag")).toBe('"x-1"');
   });
 });
