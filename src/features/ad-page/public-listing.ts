@@ -161,6 +161,8 @@ export function adPageView(doc: PublicListingDoc, language: string): ListingDeta
       displayOrder: photo.display_order,
       paths: photo.paths,
       storagePath: null,
+      width: photo.width,
+      height: photo.height,
     })),
     illustrationUrl: doc.category?.illustration_url ?? null,
     photosSoon: doc.photos_soon,
