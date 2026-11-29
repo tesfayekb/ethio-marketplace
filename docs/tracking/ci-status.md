@@ -1,28 +1,28 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `4c288b0a1bad88c77f5abb6004b49b1f42a6170c` (short `4c288b0`)
+- Commit: `5763308b2934e902072a0ea299441fc66f3f333f` (short `5763308`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-11-29T06:36:08Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46233343641
-- Lanes: skipped — the code tree was proven by run 46230442948 (pull_request, lovable/next, head c104daf)
+- Completed (UTC): 2026-11-29T08:10:08Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46240488503
+- Lanes: skipped — the code tree was proven by run 46238498075 (pull_request, cursor/bundle-c1, head e3c5037)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Listing-write seam guard (with self-test) | success |
-| Import gate guard (with self-test) | success |
-| Migration linter (with self-test) | success |
-| Scope (docs-only push, DEC-365) | success |
 | i18n used-on map is fresh (U4i ②) | success |
-| Build, typecheck, lint | success |
-| Hardcoded string scan (enforcing) | success |
-| E2E preflight (migration parity, staging) | success |
+| Listing-write seam guard (with self-test) | success |
 | Component tests | success |
 | Gitleaks secrets scan | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Hardcoded string scan (enforcing) | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| E2E preflight (migration parity, staging) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Scope (docs-only push, DEC-365) | success |
+| Import gate guard (with self-test) | success |
+| Build, typecheck, lint | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Migration linter (with self-test) | success |
 | Semgrep (enforcing on ERROR) | success |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
