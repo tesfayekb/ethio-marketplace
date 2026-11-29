@@ -24,8 +24,8 @@ import type { RequestScope } from "@/server/request-scope";
  * `default-src 'none'; frame-ancestors 'none'`; for an HTML answer the page's own sources below.
  *
  * Never `*`, never `'unsafe-eval'`, never `'unsafe-inline'` in `script-src` (cursor bundle C1,
- * ruling 1, DEC-521; `style-src` keeps it, by design). Server-only hosts (the translation, model, photo and
- * geocoding providers) are not a browser's sources and stay out.
+ * ruling 1, DEC-521; `style-src` keeps it, by design). Server-only hosts (the translation, model,
+ * photo and geocoding providers) are not a browser's sources and stay out.
  */
 
 /** The map's tile hosts a browser fetches from (the three src/routes/api/map/tiles.ts names). */
