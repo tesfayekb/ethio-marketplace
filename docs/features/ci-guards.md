@@ -1768,3 +1768,15 @@ files of Lovable's lane and sit on `dialogs-allowlist.txt` until INC-1249.
 - **MGR-14** and `check-migrations.sh`'s Part G self-test (scripts/conformance/migration-guards.test.ts): the tree's own run of the real-row allowlist refuses a line with no reason, an end other than `permanent (landed file)`, a file stamped after `20261129081400` and a stale line; the file's 51 lines each end `permanent (landed file)`.
 - **DOORS-24** (scripts/doors/check-doors.test.ts) and the door judge's `permission-join-off-core` kind (twenty-four kinds in the self-test).
 - **CF-ENVHOOK-1…6** (scripts/conformance/env-print-hook.test.ts): the `beforeShellExecution` hook refuses a command that prints an environment (INC-1377).
+
+### Cursor bundle C2b: markets, the schema template, one deleter for photo files, the visible-ad rule
+
+Every census below reads the migrations' last state (`scripts/conformance/schema-state.ts` replays tables, columns, keys, indexes, policies and triggers; `migration-reader.ts` gives the last declaration of each function) and is called from `wired.test.ts`.
+
+- **CF-MARKETS-1…5** (markets.test.ts): `public.markets` has its columns and is born closed; `market_partition`, `admin_markets` and `admin_set_market` are granted as designed with their manifest and public-surface lines; no function body or source file outside `src/server/media/` names a storage partition by literal (`markets-allowlist.txt`).
+- **CF-MARKET-COLUMNS-1…4** (market-columns.test.ts): every public column named `…country_code`, and `scope_country`, has its line in `market-columns.txt`; a `market` column references `markets` and carries the `market_row_check` trigger.
+- **CF-SCHEMA-TEMPLATE-1…3** (schema-template.test.ts): every table created from the floor (this lane's first migration) has row-level security, its grant lines, `created_at`, `updated_at` with the trigger, its country columns classed and, with a person column, its pool-reset-map line.
+- **CF-SQL-LOCALE-1…2** (sql-locale.test.ts): no function body outside `is_country_code` and `language_code` holds `[A-Z]{2}` or a quoted language, country or currency code (`sql-locale-allowlist.txt`).
+- **CF-FK-INDEX-1…5** (fk-index.test.ts): every public foreign key has an index; no role has two permissive policies for an action; no policy or body outside `listing_is_public` writes the visible-ad rule (`fk-index-allowlist.txt`); every caller passes `(SELECT public.sold_cutoff())` as the third argument; the rule's body calls no function.
+- **CF-STORAGE-DELETE-1…3** (storage-delete.test.ts): no file outside the storage-purge job and the adapter calls `deleteObject` or the storage API's remove; the AFTER DELETE trigger on `listing_photos` exists (`storage-delete-allowlist.txt`).
+- **CF-PAUSE-6…9** (pause-switches.test.ts, widening CF-PAUSE-1…5): the posting switch governs every function whose last declaration writes `'screening'` into a listing's status (found by the census), asked after the gate and before the first write, in the plain form or conditioned on the body's review flag; `door_refused`'s gate codes hold `paused`; `transition_listing_core`'s move into screening holds its staff refusal.

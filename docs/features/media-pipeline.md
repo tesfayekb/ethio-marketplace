@@ -181,6 +181,10 @@ REQ-036's acceptance is `e2e/photo-pipeline.spec.ts`:
   the row AND the objects; POST makes a photo the cover. PP-9 the seller's hourly
   ceiling → `rateLimited` with `resets_at`.
 
+## The partition comes from the market registry (cursor bundle C2b, Part A)
+
+The partition of a new object is the uploader's market's `markets.storage_partition`, read through `market_partition(country)` (`src/server/media/market-partition.ts`, cached 60 s); a country that is no market refuses `unknownCountry` (404) before any byte is stored. A partition is a registry-shaped name (`^[a-z][a-z0-9-]{1,31}$`, `isPartition`), no longer one of a fixed list; a stored reference with no partition is the `default` one (`objectRefsOf`, and its SQL twin `photo_file_refs`). Files are deleted by one deleter, the `storage-purge` job (`docs/features/scheduled-jobs.md`): the replace and remove routes queue, they delete nothing.
+
 ## INC-220 — the storage policies key on the segment AFTER the partition
 
 The object key is `<partition>/<uid>/<listing>/<photo>/<variant>` (DEC-075), so
