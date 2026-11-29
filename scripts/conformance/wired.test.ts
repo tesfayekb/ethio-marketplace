@@ -699,6 +699,15 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
     ).toContain("src/routes/admin.legal_.edit.tsx");
+    // env-print-hook.test.ts CF-ENVHOOK-1…6 (cursor bundle C2a, Part A, INC-1377) is discovered by the same
+    // glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook named in
+    // .cursor/hooks.json (failClosed), from one table of commands refused and allowed.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/env-print-hook.test.ts"), "utf8"),
+    ).toContain("CF-ENVHOOK-6");
+    expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
+      ".cursor/hooks/refuse-env-print.ts",
+    );
   });
 
   it("CF-WIRED-2 a basename no caller names is reported", () => {
