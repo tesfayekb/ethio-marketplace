@@ -404,9 +404,14 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
             <ul className="grid gap-0.5">
               {results.map((result) => (
                 <li key={`${result.label}:${result.lat}:${result.lng}`}>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
-                    className={cn(LIST_ROW, LIST_ROW_WRAP, "cursor-pointer")}
+                    className={cn(
+                      "justify-normal rounded-none font-[number:inherit] h-auto hover:bg-transparent hover:text-popover-foreground",
+                      cn(LIST_ROW, LIST_ROW_WRAP, "cursor-pointer"),
+                    )}
                     data-testid="post-pin-result"
                     onClick={() => {
                       setResults([]);
@@ -417,7 +422,7 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
                     }}
                   >
                     <span>{result.label}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

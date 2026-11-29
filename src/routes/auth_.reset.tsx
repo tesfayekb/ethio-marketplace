@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
 import { passwordPairProblem } from "@/features/auth/password-pair";
@@ -166,13 +168,18 @@ function ResetScreen() {
             {t("auth.resetOthersStillSignedIn")}
           </p>
         ) : null}
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           onClick={() => void landAfterSignIn({ navigate, href: "/", client })}
-          className={`${primaryButtonClass} mt-6`}
+          className={cn(
+            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+            `${primaryButtonClass} mt-6`,
+          )}
         >
           {t("auth.continue")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -191,13 +198,18 @@ function ResetScreen() {
       <main className="mx-auto w-full max-w-sm px-4 py-10">
         <h1 className="text-xl font-semibold text-foreground">{t("auth.resetLinkInvalid")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetLinkInvalidBody")}</p>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           onClick={() => void navigate({ to: "/auth", search: { view: "forgot" } })}
-          className={`${secondaryButtonClass} mt-6`}
+          className={cn(
+            "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
+            `${secondaryButtonClass} mt-6`,
+          )}
         >
           {t("auth.resetTitle")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -268,9 +280,18 @@ function ResetScreen() {
           </p>
         ) : null}
 
-        <button type="submit" disabled={busy} className={primaryButtonClass}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="submit"
+          disabled={busy}
+          className={cn(
+            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+            primaryButtonClass,
+          )}
+        >
           {busy ? t("auth.working") : t("auth.resetSubmit")}
-        </button>
+        </Button>
       </form>
     </main>
   );

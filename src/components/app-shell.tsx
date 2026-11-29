@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -1026,14 +1027,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="text-sm text-foreground">
             {t("session.idleWarning").replace("{s}", String(warningSecondsLeft))}
           </p>
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="session-stay-signed-in"
             onClick={extend}
-            className="min-h-11 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-primary hover:text-primary-foreground min-h-11 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("session.staySignedIn")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {/* U0k — the post-expiry notice, shown on the marketplace after the reset. */}
@@ -1049,14 +1052,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           <p className="text-sm text-foreground">{t(sessionNotice)}</p>
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="session-notice-dismiss"
             onClick={() => setSessionNotice(null)}
-            className="min-h-11 rounded-md px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 rounded-md px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("common.dismiss")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {/* U0g/L3 — the footer is a SIBLING BELOW the grid, not a third grid row.
@@ -1103,16 +1108,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 MENU_WIDTH,
               )}
             >
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="rail-collapse-toggle"
                 aria-pressed={collapsed === true}
                 aria-label={collapsed ? t("shell.expandRail") : t("shell.collapseRail")}
                 onClick={toggle}
-                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+                className="gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] px-0 py-0 [&_svg]:size-6 hidden h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
               >
                 <Menu className="h-6 w-6" aria-hidden="true" />
-              </button>
+              </Button>
               <Link
                 to="/"
                 aria-label={t("app.name")}

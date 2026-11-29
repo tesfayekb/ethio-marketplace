@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   useEffect,
   useId,
@@ -204,26 +206,36 @@ export function PhotoGallery({
           </span>
           {several ? (
             <>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="gallery-previous"
                 aria-label={t("post.gallery.previous")}
-                className={`${arrowClass} start-2`}
+                className={cn(
+                  "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
+                  `${arrowClass} start-2`,
+                )}
                 disabled={at === 0}
                 onClick={() => go(at - 1)}
               >
                 <span aria-hidden="true">‹</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="gallery-next"
                 aria-label={t("post.gallery.next")}
-                className={`${arrowClass} end-2`}
+                className={cn(
+                  "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
+                  `${arrowClass} end-2`,
+                )}
                 disabled={at === total - 1}
                 onClick={() => go(at + 1)}
               >
                 <span aria-hidden="true">›</span>
-              </button>
+              </Button>
               <span
                 data-testid="gallery-count"
                 className="absolute bottom-2 end-2 rounded-full bg-foreground/70 px-2 py-0.5 text-xs font-medium text-background"
@@ -414,26 +426,36 @@ function Viewer({
             />
             {total > 1 ? (
               <>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   data-testid="gallery-viewer-previous"
                   aria-label={t("post.gallery.previous")}
-                  className={`${arrowClass} start-2`}
+                  className={cn(
+                    "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
+                    `${arrowClass} start-2`,
+                  )}
                   disabled={at === 0}
                   onClick={() => onGo(at - 1)}
                 >
                   <span aria-hidden="true">‹</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   data-testid="gallery-viewer-next"
                   aria-label={t("post.gallery.next")}
-                  className={`${arrowClass} end-2`}
+                  className={cn(
+                    "gap-0 whitespace-normal font-[number:inherit] px-0 py-0 hover:bg-card/92 hover:text-foreground",
+                    `${arrowClass} end-2`,
+                  )}
                   disabled={at === total - 1}
                   onClick={() => onGo(at + 1)}
                 >
                   <span aria-hidden="true">›</span>
-                </button>
+                </Button>
               </>
             ) : null}
           </div>

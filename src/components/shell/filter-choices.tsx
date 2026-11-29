@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 import { useId } from "react";
 
@@ -46,22 +47,27 @@ export function FilterChoices({
         {options.map((option) => {
           const chosen = option.value === value;
           return (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={option.value === "" ? "all" : option.value}
               type="button"
               aria-pressed={chosen}
               data-testid={`${testid}-${option.value === "" ? "all" : option.value}`}
               onClick={() => onChange(option.value)}
               className={cn(
-                "inline-flex h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                chosen
-                  ? "border-primary bg-primary font-semibold text-primary-foreground shadow-tile-on"
-                  : "border-input bg-card font-medium text-foreground shadow-xs hover:bg-accent",
+                "justify-normal whitespace-normal font-[number:inherit] py-0",
+                cn(
+                  "inline-flex h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  chosen
+                    ? "border-primary bg-primary font-semibold text-primary-foreground shadow-tile-on hover:bg-primary hover:text-primary-foreground"
+                    : "border-input bg-card font-medium text-foreground shadow-xs hover:bg-accent hover:text-foreground",
+                ),
               )}
             >
               {chosen ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
               <span className="min-w-0 truncate">{option.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

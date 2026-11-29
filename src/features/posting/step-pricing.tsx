@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -413,16 +415,21 @@ export function StepPricing({
         </legend>
         <div className="flex flex-wrap gap-2">
           {modes.map((mode) => (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={mode}
               type="button"
               data-testid={`post-price-mode-${mode}`}
               aria-pressed={values.priceMode === mode}
-              className={`min-h-11 rounded-md border px-4 text-sm font-medium ${
-                values.priceMode === mode
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-input text-foreground hover:bg-accent"
-              }`}
+              className={cn(
+                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-primary",
+                `min-h-11 rounded-md border px-4 text-sm font-medium ${
+                  values.priceMode === mode
+                    ? "border-primary bg-primary text-primary-foreground hover:text-primary-foreground"
+                    : "border-input text-foreground hover:bg-accent hover:text-foreground"
+                }`,
+              )}
               onClick={() =>
                 onChange(
                   // A mode without a price clears the amount: the door refuses an
@@ -435,7 +442,7 @@ export function StepPricing({
               }
             >
               {t(ownValue(MODE_KEYS, mode) ?? "post.price.modeLabel")}
-            </button>
+            </Button>
           ))}
         </div>
         {!priceEnabled && (
@@ -538,10 +545,12 @@ export function StepPricing({
                       every ISO currency — never a hidden capability. */}
                   {moreHidden && (
                     <li>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="default"
                         type="button"
                         data-testid="post-price-currency-more"
-                        className="flex min-h-11 w-full items-center px-3 text-start text-sm text-muted-foreground"
+                        className="justify-normal gap-0 whitespace-normal rounded-none font-[number:inherit] h-auto py-0 hover:bg-transparent hover:text-muted-foreground flex min-h-11 w-full items-center px-3 text-start text-sm text-muted-foreground"
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => {
                           setShowAll(true);
@@ -549,7 +558,7 @@ export function StepPricing({
                         }}
                       >
                         {t("post.price.moreCurrencies")}
-                      </button>
+                      </Button>
                     </li>
                   )}
                 </ul>

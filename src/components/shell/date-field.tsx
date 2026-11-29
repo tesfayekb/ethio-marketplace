@@ -138,7 +138,9 @@ export function DateField({
           </span>
         </button>
         {clearable && selected ? (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid={`${testid}-clear`}
             aria-label={t("prim.date.clear")}
@@ -146,10 +148,10 @@ export function DateField({
               onChange("");
               setOpen(false);
             }}
-            className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] px-0 py-0 flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X aria-hidden="true" className="size-4" />
-          </button>
+          </Button>
         ) : null}
       </div>
       {open ? (

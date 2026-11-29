@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
@@ -67,14 +68,19 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
           }}
           className={cn(SEARCH_FIELD, "pe-10 text-sm")}
         />
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           aria-label={t("shell.searchClose")}
           onClick={onClose}
-          className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex h-10 w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
+          className={cn(
+            "gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] px-0 py-0 hover:bg-transparent",
+            `${PRESSED.button} absolute end-1 top-1/2 inline-flex h-10 w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`,
+          )}
         >
           <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
       </label>
     </form>
   );
@@ -120,16 +126,21 @@ export function AppHeader() {
         )}
       >
         {/* One ☰: below 768 it opens the phone menu; from 768 the corner folds the rail. */}
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           aria-label={t(navOpen ? "shell.closeMenu" : "shell.openMenu")}
           aria-expanded={navOpen}
           aria-controls="rail-menu"
-          className={`${PRESSED.button} inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
+          className={cn(
+            "gap-0 whitespace-normal rounded-none text-[length:inherit] font-[number:inherit] px-0 py-0 hover:text-muted-foreground [&_svg]:size-6",
+            `${PRESSED.button} inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`,
+          )}
           onClick={() => setNavOpen(!navOpen)}
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
-        </button>
+        </Button>
         {/* The wordmark — never icon-only in the bar; the icon-only variant is
             reserved for the collapsed rail. md+ shows it in the corner cell. */}
         <Link
@@ -193,16 +204,21 @@ export function AppHeader() {
           )}
         >
           {/* Phones only: the icon that opens the full-width row below. */}
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             aria-label={t("shell.searchLabel")}
             aria-expanded={searchOpen}
             data-testid="search-toggle"
-            className={cn(ICON_BUTTON, "md:hidden")}
+            className={cn(
+              "gap-0 whitespace-normal text-[length:inherit] font-[number:inherit] h-auto px-0 py-0 hover:text-foreground",
+              cn(ICON_BUTTON, "md:hidden"),
+            )}
             onClick={() => setSearchOpen(!searchOpen)}
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </Button>
           <LanguageSwitcher className={CONTROL_LOOK} />
           <ThemeToggle className={ICON_BUTTON} />
           {/*
@@ -217,14 +233,19 @@ export function AppHeader() {
           {auth.isAuthenticated && !signingOut ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={t("shell.accountMenu")}
                   data-testid="account-menu"
                   className={cn(
-                    "inline-flex min-w-0 shrink-0 items-center gap-2 px-1.5 text-sm",
-                    CONTROL_LOOK,
-                    OPEN_CONTROL,
+                    "justify-normal whitespace-normal font-[number:inherit] h-auto py-0 hover:text-foreground",
+                    cn(
+                      "inline-flex min-w-0 shrink-0 items-center gap-2 px-1.5 text-sm",
+                      CONTROL_LOOK,
+                      OPEN_CONTROL,
+                    ),
                   )}
                 >
                   <Avatar className="h-7 w-7">
@@ -235,7 +256,7 @@ export function AppHeader() {
                   <span className="hidden max-w-[10rem] md:inline">
                     <CutText text={user?.displayName ?? t("shell.accountMenu")} />
                   </span>
-                </button>
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel data-testid="account-menu-identity">

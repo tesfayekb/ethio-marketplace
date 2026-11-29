@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
@@ -405,20 +407,23 @@ export function StepDetails({
               >
                 {entry.description}
               </p>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="post-assist-use"
                 data-index={index}
-                className={
+                className={cn(
+                  "justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
                   "inline-flex min-h-11 items-center rounded-md border border-input px-4 " +
-                  "text-sm font-medium text-foreground hover:bg-muted"
-                }
+                    "text-sm font-medium text-foreground hover:bg-muted",
+                )}
                 onClick={() =>
                   onChange({ title: entry.title, description: entry.description }, true)
                 }
               >
                 {t("post.assist.use")}
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -426,15 +431,18 @@ export function StepDetails({
 
       <div className="space-y-2">
         {assistHidden ? null : (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="post-assist"
             data-state={assisting ? "working" : history.length > 0 ? "done" : "idle"}
             disabled={assisting || categoryId === null || spent}
-            className={
+            className={cn(
+              "justify-normal whitespace-normal h-auto py-0 hover:text-foreground",
               "inline-flex min-h-11 items-center gap-2 rounded-md border border-input px-4 text-sm " +
-              "font-medium text-foreground hover:bg-muted disabled:opacity-60"
-            }
+                "font-medium text-foreground hover:bg-muted disabled:opacity-60",
+            )}
             onClick={() => void assist()}
           >
             <Sparkles
@@ -449,7 +457,7 @@ export function StepDetails({
                   ? t("post.assist.action")
                   : t("post.assist.again")}
             </span>
-          </button>
+          </Button>
         )}
         <p className="text-xs text-muted-foreground">{t("post.assist.hint")}</p>
         {history.length > 0 && (

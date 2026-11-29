@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { useLabelRoom } from "@/components/ui/use-label-room";
 import { CutText } from "@/components/ui/cut-text";
 import { useEffect, useRef, useState } from "react";
@@ -94,12 +96,17 @@ function HitButton({
   const scope = useCatalogScope();
   const line = useMatchLine(node.id, matches, lang, scope);
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="default"
       type="button"
       data-testid="post-category-hit"
       data-category={node.id}
       aria-current={selected ? "true" : undefined}
-      className={`${rowClass} ${selected ? rowSelected : ""} flex-col items-start gap-0`}
+      className={cn(
+        "justify-normal whitespace-normal font-[number:inherit] h-auto",
+        `${rowClass} ${selected ? rowSelected : ""} flex-col items-start gap-0`,
+      )}
       onClick={onChoose}
     >
       <span className="flex items-center gap-2 font-medium">
@@ -114,7 +121,7 @@ function HitButton({
             .replace("{option}", line.option)}
         </span>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -269,7 +276,9 @@ export function StepCategory({
             if (chip === undefined) return null;
             const chipLabel = label(chip);
             return (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={id}
                 type="button"
                 data-testid="post-category-recent"
@@ -277,19 +286,20 @@ export function StepCategory({
                 aria-pressed={id === selectedId ? "true" : "false"}
                 aria-label={chipLabel}
                 title={chipLabel}
-                className={
+                className={cn(
+                  "inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto py-0",
                   "min-h-11 max-w-[45%] shrink rounded-full border px-3 md:px-4 text-sm " +
-                  (id === selectedId
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-input bg-background text-foreground")
-                }
+                    (id === selectedId
+                      ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+                      : "border-input bg-background text-foreground hover:bg-background hover:text-foreground"),
+                )}
                 onClick={() => {
                   onCursor(tree.parentOf.get(id) ?? null);
                   onChoose(id);
                 }}
               >
                 <CutText text={chipLabel} />
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -334,14 +344,16 @@ export function StepCategory({
         >
           <span className="text-muted-foreground">{t("post.category.currentChoice")}</span>
           <span className="font-medium">{chosenPath.map((step) => label(step)).join(" › ")}</span>
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="post-category-keep"
-            className="min-h-11 px-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto py-0 hover:bg-transparent hover:text-primary min-h-11 px-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => onCursor(tree.parentOf.get(selectedId) ?? null)}
           >
             {t("post.category.keepIt")}
-          </button>
+          </Button>
         </p>
       )}
 
@@ -413,31 +425,41 @@ export function StepCategory({
               data-testid="post-browse-trail"
               aria-label={t("post.category.trailLabel")}
             >
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="post-browse-crumb"
                 data-category=""
-                className={crumbClass}
+                className={cn(
+                  "inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto",
+                  crumbClass,
+                )}
                 disabled={cursor === null}
                 onClick={() => onCursor(null)}
               >
                 {t("post.category.allRoots")}
-              </button>
+              </Button>
               {trail.map((node) => (
                 <span key={node.id} className="flex items-center gap-1">
                   <span aria-hidden="true" className="text-xs text-muted-foreground">
                     ›
                   </span>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     data-testid="post-browse-crumb"
                     data-category={node.id}
-                    className={crumbClass}
+                    className={cn(
+                      "inline-block items-stretch justify-normal gap-0 whitespace-normal font-[number:inherit] h-auto",
+                      crumbClass,
+                    )}
                     disabled={node.id === cursor}
                     onClick={() => onCursor(node.id)}
                   >
                     {label(node)}
-                  </button>
+                  </Button>
                 </span>
               ))}
             </nav>
@@ -449,14 +471,19 @@ export function StepCategory({
                 const folder = childrenOf(tree, node.id).length > 0;
                 return (
                   <li key={node.id}>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="default"
                       type="button"
                       data-testid={folder ? "post-browse-folder" : "post-browse-leaf"}
                       data-category={node.id}
                       disabled={!folder && !postable}
                       aria-current={node.id === selectedId ? "true" : undefined}
                       data-on-path={chosenIds.has(node.id) ? "1" : undefined}
-                      className={`${rowClass} ${chosenIds.has(node.id) ? rowSelected : ""}`}
+                      className={cn(
+                        "justify-normal whitespace-normal font-[number:inherit] h-auto",
+                        `${rowClass} ${chosenIds.has(node.id) ? rowSelected : ""}`,
+                      )}
                       onClick={() => {
                         if (folder) onCursor(node.id);
                         else onChoose(node.id);
@@ -470,7 +497,7 @@ export function StepCategory({
                         </span>
                       )}
                       {folder && <span className="sr-only">{t("post.category.folder")}</span>}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Crop, RotateCcw, RotateCw } from "lucide-react";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { Button } from "@/components/ui/button";
@@ -319,26 +320,36 @@ export function PhotoEditor({
 
           {source !== null && (
             <div className="flex justify-center gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="post-photo-editor-left"
-                className={toolButtonClass}
+                className={cn(
+                  "whitespace-normal h-auto py-0 hover:text-foreground",
+                  toolButtonClass,
+                )}
                 disabled={busy}
                 onClick={() => rotate("left")}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 {t("post.photos.editor.rotateLeft")}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="post-photo-editor-right"
-                className={toolButtonClass}
+                className={cn(
+                  "whitespace-normal h-auto py-0 hover:text-foreground",
+                  toolButtonClass,
+                )}
                 disabled={busy}
                 onClick={() => rotate("right")}
               >
                 <RotateCw className="h-4 w-4" aria-hidden="true" />
                 {t("post.photos.editor.rotateRight")}
-              </button>
+              </Button>
             </div>
           )}
 

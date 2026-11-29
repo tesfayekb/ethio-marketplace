@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
@@ -95,13 +97,18 @@ function AuthCallback() {
       <main className="mx-auto w-full max-w-sm px-4 py-10">
         <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           onClick={() => void landAfterSignIn({ navigate, href: target, client })}
-          className={`${primaryButtonClass} mt-6`}
+          className={cn(
+            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+            `${primaryButtonClass} mt-6`,
+          )}
         >
           {t("auth.continue")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -119,13 +126,18 @@ function AuthCallback() {
       <main className="mx-auto w-full max-w-sm px-4 py-10">
         <h1 className="text-xl font-semibold text-foreground">{t("auth.noSessionTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.noSessionBody")}</p>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           onClick={() => void navigate({ to: "/auth", search: {} })}
-          className={`${primaryButtonClass} mt-6`}
+          className={cn(
+            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+            `${primaryButtonClass} mt-6`,
+          )}
         >
           {t("auth.backToSignIn")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -135,13 +147,18 @@ function AuthCallback() {
       <h1 className="text-xl font-semibold text-foreground">{t("auth.linkInvalid")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t("auth.linkInvalidBody")}</p>
 
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         onClick={() => void navigate({ to: "/auth", search: {} })}
-        className={`${primaryButtonClass} mt-6`}
+        className={cn(
+          "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+          `${primaryButtonClass} mt-6`,
+        )}
       >
         {t("auth.backToSignIn")}
-      </button>
+      </Button>
     </main>
   );
 }

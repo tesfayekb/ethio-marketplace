@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { formatCountryName } from "@/lib/reader-locale";
 import { CutText } from "@/components/ui/cut-text";
 import {
@@ -1019,17 +1021,19 @@ function WizardShell({
                         data-step={entry.step}
                       >
                         {reachable ? (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="default"
                             type="button"
                             data-testid={`post-step-list-go-${entry.step}`}
-                            className="grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md px-1 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="justify-normal whitespace-normal text-[length:inherit] font-[number:inherit] h-auto py-0 hover:text-inherit grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md px-1 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => {
                               if (!current) draft.goTo(entry.step);
                             }}
                           >
                             {badge}
                             <CutText className="text-foreground" text={t(entry.nameKey)} />
-                          </button>
+                          </Button>
                         ) : (
                           <span className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 px-1">
                             {badge}
@@ -1177,14 +1181,16 @@ function WizardShell({
                     </p>
                   )}
                   {!submitted && draft.saveState === "unsaved" && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="default"
                       type="button"
                       data-testid="post-save-retry"
-                      className="min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
+                      className="inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-transparent hover:text-foreground min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
                       onClick={draft.retry}
                     >
                       {t("post.action.retry")}
-                    </button>
+                    </Button>
                   )}
                 </header>
 
@@ -1201,14 +1207,16 @@ function WizardShell({
                         .join(" › ")}
                     </span>
                     {!submitted && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="default"
                         type="button"
                         data-testid="post-category-chip-change"
-                        className="text-xs font-medium text-primary underline"
+                        className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto px-0 py-0 hover:bg-transparent hover:text-primary text-xs font-medium text-primary underline"
                         onClick={() => draft.goTo(1)}
                       >
                         {t("post.category.change")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -1240,9 +1248,11 @@ function WizardShell({
                                   : entityName("category", chosenCategory, entities),
                             })}
                           </span>
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="default"
                             type="button"
-                            className="min-h-11 font-medium text-primary underline"
+                            className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-primary min-h-11 font-medium text-primary underline"
                             data-testid="post-category-reset-undo"
                             onClick={() => {
                               const snapshot = resetOffer;
@@ -1255,15 +1265,17 @@ function WizardShell({
                             }}
                           >
                             {t("post.specs.resetUndo")}
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="default"
                             type="button"
-                            className="min-h-11 font-medium text-primary underline"
+                            className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-primary min-h-11 font-medium text-primary underline"
                             data-testid="post-category-changed-dismiss"
                             onClick={() => setNoticeDismissed(true)}
                           >
                             {t("post.category.changedDismiss")}
-                          </button>
+                          </Button>
                         </p>
                       )}
                       {photosNeedRecheck && draft.step === 2 && (
@@ -1315,13 +1327,18 @@ function WizardShell({
                           />
                         ) : null}
                         <div className="flex gap-2">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="default"
                             type="button"
                             data-testid="post-back"
                             /* U6-C1-R3b-1 STEP 3 — SECONDARY TOKENS, not a bare
                            outline: on the card the old transparent Back read as
                            disabled next to the filled Next. */
-                            className={`${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`}
+                            className={cn(
+                              "gap-0 whitespace-normal h-auto py-0 hover:text-secondary-foreground",
+                              `${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`,
+                            )}
                             disabled={
                               photosSendingNow ||
                               (draft.step === 1 &&
@@ -1353,7 +1370,7 @@ function WizardShell({
                             }}
                           >
                             {t("post.action.back")}
-                          </button>
+                          </Button>
                           {/*
                            * U6-C1-R3b-1 STEP 2a — THE WAY BACK FROM AN EDIT. `Next`
                            * already returns to review, but a seller who decides the
@@ -1363,10 +1380,15 @@ function WizardShell({
                            * card beside Next and has to be readable there.
                            */}
                           {returnToReview && draft.step < TOTAL_STEPS ? (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="default"
                               type="button"
                               data-testid="post-back-to-review"
-                              className={`${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`}
+                              className={cn(
+                                "gap-0 whitespace-normal h-auto py-0 hover:text-secondary-foreground",
+                                `${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`,
+                              )}
                               disabled={photosSendingNow}
                               onClick={() => {
                                 if (edit === null) setReturnToReview(false);
@@ -1375,16 +1397,21 @@ function WizardShell({
                               }}
                             >
                               {t("post.action.backToReview")}
-                            </button>
+                            </Button>
                           ) : null}
                           {draft.step < TOTAL_STEPS ? (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="default"
                               type="button"
                               data-testid="post-next"
                               /* INC-671 — a closed Next keeps full-contrast text: the secondary
                              tokens (grey, dark text), never a dimmed primary, which failed
                              the colour-contrast audit (A11Y-2, run 963). */
-                              className={`${navButtonClass} bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60 data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80`}
+                              className={cn(
+                                "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+                                `${navButtonClass} bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60 data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80`,
+                              )}
                               /* U6-C1-R3a-2 — STEP 1 HAS ONE ANSWER and it is a leaf:
                              with none chosen there is nothing to send, so Next is
                              closed and says why underneath. D193 — every later
@@ -1423,7 +1450,7 @@ function WizardShell({
                               }}
                             >
                               {edit === null ? t("post.action.next") : t("myListings.editBox.save")}
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
                         {/* D58 — a Next whose save never reached the door says so HERE. */}

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import type { Certification } from "@/features/my-listings/my-listing";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
@@ -720,35 +722,50 @@ export function StepPhotos({
         <div className="flex gap-2">
           {/* Only a failure to REACH a verdict is retryable (PP-10). */}
           {item.state === "failed" && item.reading == null && item.file !== null && (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               data-testid="post-photo-retry"
-              className={tileButtonClass}
+              className={cn(
+                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
+                tileButtonClass,
+              )}
               onClick={() => {
                 if (item.file) void send(item.localId, item.file, 1);
               }}
             >
               {t("post.photos.retry")}
-            </button>
+            </Button>
           )}
           {item.photoId !== null && item.photoId !== coverId && (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               data-testid="post-photo-makecover"
-              className={tileButtonClass}
+              className={cn(
+                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
+                tileButtonClass,
+              )}
               onClick={() => void makeCover(item.photoId as string, item.localId)}
             >
               {t("post.photos.makeCover")}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="post-photo-remove"
-            className={tileDangerClass}
+            className={cn(
+              "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
+              tileDangerClass,
+            )}
             onClick={() => void remove(item)}
           >
             {t("post.photos.remove")}
-          </button>
+          </Button>
         </div>
         {atPlace && moveRow(item.photoId as string, index)}
       </li>
@@ -790,25 +807,35 @@ export function StepPhotos({
         )}
         <div className="flex gap-2">
           {row.id !== coverId && (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               data-testid="post-photo-makecover"
-              className={tileButtonClass}
+              className={cn(
+                "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-foreground",
+                tileButtonClass,
+              )}
               disabled={rowBusy.has(row.id)}
               onClick={() => void coverStored(row.id)}
             >
               {t("post.photos.makeCover")}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="post-photo-remove"
-            className={tileDangerClass}
+            className={cn(
+              "inline-block items-stretch justify-normal gap-0 whitespace-normal h-auto py-0 hover:text-destructive",
+              tileDangerClass,
+            )}
             disabled={rowBusy.has(row.id)}
             onClick={() => void removeStored(row.id)}
           >
             {t("post.photos.remove")}
-          </button>
+          </Button>
         </div>
         {moveRow(row.id, index)}
       </li>
@@ -827,10 +854,12 @@ export function StepPhotos({
     const editUrl = photoUrl({ id: photoId }, ["cover"], storedLinks);
     return (
       <div className="grid grid-cols-2 gap-2" data-testid="post-photo-tools">
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="post-photo-earlier"
-          className={moveButtonClass}
+          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
           aria-label={t("post.photos.moveUp")}
           title={t("post.photos.moveUp")}
           disabled={busyRow || index === 0}
@@ -838,11 +867,13 @@ export function StepPhotos({
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span className="truncate">{t("post.photos.earlierShort")}</span>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="post-photo-later"
-          className={moveButtonClass}
+          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
           aria-label={t("post.photos.moveDown")}
           title={t("post.photos.moveDown")}
           disabled={busyRow || index === photos.length - 1}
@@ -850,11 +881,13 @@ export function StepPhotos({
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
           <span className="truncate">{t("post.photos.laterShort")}</span>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="post-photo-edit"
-          className={moveButtonClass}
+          className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
           aria-label={t("post.photos.edit")}
           title={t("post.photos.edit")}
           disabled={busyRow || editUrl === null || editSaving}
@@ -864,12 +897,14 @@ export function StepPhotos({
         >
           <Crop className="h-4 w-4" aria-hidden="true" />
           <span className="truncate">{t("post.photos.editShort")}</span>
-        </button>
+        </Button>
         {photoId === coverId && (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             data-testid="post-photo-background"
-            className={moveButtonClass}
+            className={cn("whitespace-normal h-auto py-0 hover:text-foreground", moveButtonClass)}
             aria-label={t("post.photos.background")}
             title={t("post.photos.background")}
             disabled={busyRow || editSaving || listingId === null}
@@ -877,7 +912,7 @@ export function StepPhotos({
           >
             <Eraser className="h-4 w-4" aria-hidden="true" />
             <span className="truncate">{t("post.photos.backgroundShort")}</span>
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -1017,15 +1052,20 @@ export function StepPhotos({
             event.target.value = "";
           }}
         />
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="post-photos-add"
-          className={addButtonClass}
+          className={cn(
+            "gap-0 whitespace-normal h-auto py-0 hover:text-primary-foreground",
+            addButtonClass,
+          )}
           disabled={waitForStatement || busy || listingId === null || total >= MAX_PHOTOS}
           onClick={() => inputRef.current?.click()}
         >
           {t("post.photos.add")}
-        </button>
+        </Button>
         {waitForStatement ? (
           <p className="text-xs text-muted-foreground" data-testid="post-photos-certify-wait">
             {t("legal.certify.photosWait")}

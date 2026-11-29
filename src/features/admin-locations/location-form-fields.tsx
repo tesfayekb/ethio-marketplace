@@ -226,9 +226,11 @@ export function LocationFormFields({
               {values.aliases.map((entry, index) => (
                 <Badge key={entry} variant="outline" data-testid={`location-alias-chip-${index}`}>
                   <span className="min-w-0 break-words">{entry}</span>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
-                    className="ms-1"
+                    className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none text-[length:inherit] font-[number:inherit] h-auto px-0 py-0 hover:bg-transparent hover:text-inherit ms-1"
                     aria-label={t("admin.locations.field.aliasRemove")}
                     data-testid={`location-alias-remove-${index}`}
                     onClick={() =>
@@ -236,7 +238,7 @@ export function LocationFormFields({
                     }
                   >
                     {"\u00d7"}
-                  </button>
+                  </Button>
                 </Badge>
               ))}
             </span>

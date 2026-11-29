@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { ComponentProps } from "react";
 
 import { Field as FormField } from "@/components/forms/field";
@@ -86,12 +87,14 @@ export function RefusalSummary({
             owner === null ? "" : t(STEPS[owner - 1]?.nameKey ?? "post.step.category");
           return (
             <li key={entry.field}>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 data-testid="post-refusal-summary-field"
                 data-field={entry.field}
                 data-step={owner ?? ""}
-                className="min-h-11 text-sm font-medium text-destructive underline"
+                className="inline-block items-stretch justify-normal gap-0 whitespace-normal rounded-none h-auto px-0 py-0 hover:bg-transparent hover:text-destructive min-h-11 text-sm font-medium text-destructive underline"
                 onClick={() => {
                   if (elsewhere && onGoTo !== undefined) {
                     onGoTo(owner);
@@ -106,7 +109,7 @@ export function RefusalSummary({
                       label: entry.label,
                     })
                   : entry.label}
-              </button>
+              </Button>
             </li>
           );
         })}

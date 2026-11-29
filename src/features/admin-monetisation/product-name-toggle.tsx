@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 
 import { useI18n } from "@/i18n";
@@ -30,13 +31,15 @@ export function ProductNameToggle({
       <span className="min-w-0 break-words font-medium text-foreground" data-testid={`${id}-name`}>
         {name}
       </span>
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         data-testid={`${id}-open`}
         aria-expanded={open}
         aria-controls={`${id}-details`}
         onClick={onToggle}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 md:pointer-fine:min-h-9"
+        className="justify-normal whitespace-normal h-auto py-0 hover:bg-transparent hover:text-primary inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 md:pointer-fine:min-h-9"
       >
         {t(
           level
@@ -47,7 +50,7 @@ export function ProductNameToggle({
           aria-hidden="true"
           className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")}
         />
-      </button>
+      </Button>
     </span>
   );
 }

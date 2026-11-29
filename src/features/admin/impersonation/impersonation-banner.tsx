@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 
 import { VIEW_AS_BAR_CLASS } from "@/components/shell/view-as-bar-look";
@@ -50,15 +51,17 @@ export function ImpersonationBanner() {
         >
           {t("impersonation.open")}
         </Link>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="impersonation-banner-end"
           disabled={end.isPending}
           onClick={() => end.mutate(session.id)}
-          className="inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="justify-normal gap-0 whitespace-normal h-auto py-0 hover:bg-background hover:text-foreground inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("impersonation.endNow")}
-        </button>
+        </Button>
         {unreached ? (
           <FailureNotice
             error={end.error}

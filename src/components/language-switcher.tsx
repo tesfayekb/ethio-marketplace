@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { compareCodes } from "@/lib/reader-locale";
 import { CutText } from "@/components/ui/cut-text";
 import { ChevronDown, Globe } from "lucide-react";
@@ -48,16 +49,21 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           data-testid="language-switcher"
           aria-label={t("language.label")}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium",
-            "text-muted-foreground hover:bg-muted hover:text-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            OPEN_CONTROL,
-            className,
+            "justify-normal whitespace-normal h-auto py-0",
+            cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium",
+              "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              OPEN_CONTROL,
+              className,
+            ),
           )}
         >
           {/* TWO labels, one visible at a time. They are marked so a test (or
@@ -71,7 +77,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             {fullLabel}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {/* D237 — one choice per device: the pick stars (localStorage + cookie,
