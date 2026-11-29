@@ -721,6 +721,14 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/scheduled-jobs.test.ts"), "utf8"),
     ).toContain("CF-JOBS-4");
+    // markets.test.ts CF-MARKETS-1…5 (cursor bundle C2b, Part A) is discovered by the same glob; it reads the
+    // migrations' last state through schema-state.ts: public.markets has its columns and is born closed (row-level
+    // security, four deny policies, no browser grant), market_partition / admin_markets / admin_set_market are
+    // granted as designed with their manifest and public-surface lines, and no function body or source file outside
+    // src/server/media/ names a storage partition by literal (its allowlist: markets-allowlist.txt).
+    expect(readFileSync(join(ROOT, "scripts/conformance/markets.test.ts"), "utf8")).toContain(
+      "CF-MARKETS-5",
+    );
     // browser-hosts.test.ts CF-HOSTS-1…4 (cursor bundle C2a, Part F, INC-1378) is discovered by the same glob;
     // it reads the policy src/server/security-headers.ts builds against every https/http literal of the
     // browser-side files of src/ (browser-hosts.ts), the allowlist browser-hosts-allowlist.txt holding the

@@ -15,6 +15,7 @@ import { spend } from "@/server/dials";
 import { defineRoute, type RouteContext } from "@/server/route";
 
 import { PHOTO_OPEN_STATUSES, photoOutcome, type PhotoReview } from "@/server/media/hold";
+import { marketPartitionFor } from "@/server/media/market-partition";
 import { screenPhotoPolicy, type PolicyVerdict } from "@/server/media/policy";
 import {
   deleteObject,
@@ -87,8 +88,6 @@ import { errorText } from "@/lib/error-text";
  */
 
 const PATH = "/api/upload/photo";
-const PARTITION: Partition = "default";
-
 const VARIANTS = ["cover", "mid", "card", "thumb"] as const;
 type Variant = (typeof VARIANTS)[number];
 
@@ -183,13 +182,30 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   const language = typeof languageField === "string" ? languageField : undefined;
 
   // 3 — ownership, as the caller: `listings_seller_read` is the authority (F3).
-  const own = await ownListing(supabase, userId, listingId, "id, status, title, category_id");
+  const own = await ownListing(
+    supabase,
+    userId,
+    listingId,
+    "id, status, title, category_id, home_country_code",
+  );
   if ("error" in own) return serverError(PATH, `listing read: ${own.error.message}`);
   const listing = own.row;
   if (listing === null) return refusalAt("listingId", "notYourListing", 404);
   if (!PHOTO_OPEN_STATUSES.has(String(listing["status"]))) {
     return refusalAt("status", "listingNotOpenForPhotos", 409);
   }
+
+  // C2b (Part A) — the ad's market names the partition its files are stored on. An ad whose country
+  // is not a market is refused here, by name, before any dial is spent or byte is screened: never a
+  // default partition.
+  const country = listing["home_country_code"];
+  let partition: Partition | null = null;
+  try {
+    if (typeof country === "string") partition = await marketPartitionFor(country);
+  } catch (error) {
+    return serverError(PATH, `market partition: ${errorText(error)}`);
+  }
+  if (partition === null) return refusalAt("country", "unknownCountry", 404);
 
   if (listing["status"] !== "draft") {
     const { data, error, status } = await supabase.rpc("my_listing_certification", {
@@ -388,16 +404,16 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
       const image = stripped[variant];
       if (image === undefined) continue;
       const key = objectKey(
-        PARTITION,
+        partition,
         userId,
         listingId,
         photoId,
         variant,
         EXTENSION[image.format],
       );
-      await putObject(supabaseAdmin, PARTITION, key, image.bytes, CONTENT_TYPE[image.format]);
-      put.push({ partition: PARTITION, key });
-      paths[variant] = { partition: PARTITION, key };
+      await putObject(supabaseAdmin, partition, key, image.bytes, CONTENT_TYPE[image.format]);
+      put.push({ partition, key });
+      paths[variant] = { partition, key };
     }
     // `original` is what the row's legacy `storage_path` column carries; the
     // cover IS the original here, because the strip never re-encodes.

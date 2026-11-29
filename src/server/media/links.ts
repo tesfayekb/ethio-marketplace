@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import { gateRefusal, ReaderError, readFailed } from "@/lib/reader-failure";
-import { readLinks, type Partition } from "./storage";
+import { isPartition, readLinks, type Partition } from "./storage";
 
 /**
  * INC-588 / D151 — WHO GETS A PHOTO'S LINK, AND FOR HOW LONG.
@@ -33,8 +33,6 @@ export const READ_VARIANTS = ["card", "thumb", "mid", "cover"] as const;
 /** A request names at most this many photos (a listing holds at most ten). */
 export const MAX_LINK_PHOTOS = 30;
 
-const PARTITIONS: readonly Partition[] = ["default"];
-
 export interface PhotoRowForLinks {
   id: string;
   paths: unknown;
@@ -47,7 +45,7 @@ export interface VariantRef {
   key: string;
 }
 
-/** The signable variants of one stored photo; a bare string or an unknown partition is skipped. */
+/** The signable variants of one stored photo; a bare string or a partition outside the registry's shape is skipped. */
 export function variantRefs(paths: unknown): VariantRef[] {
   if (paths === null || typeof paths !== "object" || Array.isArray(paths)) return [];
   const record = paths as Record<string, unknown>;
@@ -57,9 +55,8 @@ export function variantRefs(paths: unknown): VariantRef[] {
     if (ref === null || typeof ref !== "object") continue;
     const { partition, key } = ref as { partition?: unknown; key?: unknown };
     if (typeof key !== "string" || key === "") continue;
-    const known = PARTITIONS.find((name) => name === partition);
-    if (known === undefined) continue;
-    refs.push({ variant, partition: known, key });
+    if (!isPartition(partition)) continue;
+    refs.push({ variant, partition, key });
   }
   return refs;
 }
@@ -193,7 +190,7 @@ export async function signPhotoRows(
       refs: variantRefs(row.paths).filter((ref) => variants.includes(ref.variant)),
     }));
   const out: Record<string, Record<string, string>> = {};
-  for (const partition of PARTITIONS) {
+  for (const partition of new Set(wanted.flatMap((row) => row.refs.map((ref) => ref.partition)))) {
     const keys = wanted.flatMap((row) =>
       row.refs.filter((ref) => ref.partition === partition).map((ref) => ref.key),
     );

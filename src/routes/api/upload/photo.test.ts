@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const LISTING = "11111111-1111-4111-8111-111111111111";
+/** A scratch market code for the ad (the registry is mocked). */
+const COUNTRY = "XA";
 
 const state = {
   signedIn: true,
@@ -21,6 +23,10 @@ const state = {
   photos: 0,
   cap: { data: null as unknown, error: null as { message: string } | null },
   adminCalls: [] as Array<[string, unknown]>,
+  /** C2b — the registry's answer for the ad's country: a partition, or null (not a market). */
+  partition: "test-region" as string | null,
+  partitionCountries: [] as string[],
+  partitionFails: false,
 };
 
 vi.mock("@/server/supabase/user-client", () => {
@@ -77,6 +83,13 @@ vi.mock("@/server/supabase/user-client", () => {
 vi.mock("@/server/catalog-find.server", () => ({
   clientAddress: () => "203.0.113.9",
   hashAddress: (address: string) => `hashed:${address}`,
+}));
+vi.mock("@/server/media/market-partition", () => ({
+  marketPartitionFor: async (country: string) => {
+    state.partitionCountries.push(country);
+    if (state.partitionFails) throw new Error("market_partition: boom");
+    return state.partition;
+  },
 }));
 vi.mock("@/server/media/storage", () => ({
   objectKey: () => "k",
@@ -160,11 +173,20 @@ beforeEach(() => {
   state.photos = 0;
   state.cap = { data: null, error: null };
   state.adminCalls = [];
+  state.partition = "test-region";
+  state.partitionCountries = [];
+  state.partitionFails = false;
 });
 
 /** A draft of the caller's holding `photos`, its level's cap answering `cap`. */
 function draftWith(photos: number, cap: typeof state.cap) {
-  state.listing = { id: LISTING, status: "draft", title: "t", category_id: null };
+  state.listing = {
+    id: LISTING,
+    status: "draft",
+    title: "t",
+    category_id: null,
+    home_country_code: COUNTRY,
+  };
   state.photos = photos;
   state.cap = cap;
 }
@@ -292,6 +314,55 @@ describe("/api/upload/photo — the ad's level cap (P-2 (c), D311)", () => {
     });
     expect(response.status).toBe(500);
     expect(state.screens).toBe(0);
+    expect(state.storage).toBe(0);
+  });
+});
+
+describe("/api/upload/photo — the ad's market names the partition (C2b, Part A)", () => {
+  it("UPH-10 an ad whose country is not a market is refused by name before the cap, the screen or any storage call", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.partition = null;
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "country", reason: "unknownCountry" }],
+    });
+    expect(state.partitionCountries).toEqual([COUNTRY]);
+    expect(state.adminCalls).toEqual([]);
+    // The route's own hourly and daily dials ran before the body (defineRoute); the draft week's dial did not.
+    expect(state.rateCalls).toEqual(["upload", "upload:day"]);
+    expect(state.screens).toBe(0);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-11 an ad with no country on its row is refused the same way, and the registry is not asked", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.listing = { id: LISTING, status: "draft", title: "t", category_id: null };
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(await response.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "country", reason: "unknownCountry" }],
+    });
+    expect(state.partitionCountries).toEqual([]);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-12 a registry read that fails answers 500 and stores nothing", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.partitionFails = true;
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(500);
+    expect(state.adminCalls).toEqual([]);
     expect(state.storage).toBe(0);
   });
 });
