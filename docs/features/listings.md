@@ -126,15 +126,19 @@ reduced reach through `transition_listing`, which writes the `state` revision
 
 `listings`:
 
-- `listings_public_read` — SELECT TO `anon, authenticated` USING `status = 'active'`.
-- `listings_seller_read` — SELECT TO `authenticated` USING `auth.uid() = seller_id`
-  (a seller sees their own drafts, expired and sold rows).
+- `listings_public_read` — SELECT TO `anon` USING `listing_is_public(status, sold_at,
+  (SELECT sold_cutoff()))`: an active ad, or a sold one inside its shown days.
+- `listings_member_read` — SELECT TO `authenticated` USING the same rule OR
+  `(SELECT auth.uid()) = seller_id` (a seller sees their own drafts, expired and
+  sold rows). One read policy per role (cursor bundle C2b, Part E).
 - No write policy, `GRANT SELECT` only.
 
 `listing_photos`:
 
-- `listing_photos_public_read` — `exif_stripped` **and** an active parent listing.
-- `listing_photos_seller_read` — the parent listing is the caller's.
+- `listing_photos_public_read` — TO `anon`: `exif_stripped`, not `unscreened`, **and** a
+  parent listing that `listing_is_public` admits.
+- `listing_photos_member_read` — TO `authenticated`: the same, OR the parent listing
+  is the caller's.
 - No write policy, `GRANT SELECT` only.
 
 ## Photo storage
@@ -557,7 +561,7 @@ documented in `docs/features/media-pipeline.md`. What belongs to a listing:
 
 - `POST /api/upload/photo` — multipart (`listingId`, `cover`, `card`, `thumb`).
   Rate dial first, then ownership READ AS THE CALLER through
-  `listings_seller_read` (403 `notYourListing`), then the status gate (409
+  `listings_member_read` (403 `notYourListing`), then the status gate (409
   `listingNotOpenForPhotos` outside `draft`/`active`/`reduced`/`rejected`/
   `held`/`expired`), then the cap (`tooManyPhotos`), then per-variant size,
   strip, dimension and self-check refusals, then the policy pass on the cover,

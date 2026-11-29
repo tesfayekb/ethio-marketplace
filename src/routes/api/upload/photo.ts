@@ -176,7 +176,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   }
   const language = typeof languageField === "string" ? languageField : undefined;
 
-  // 3 — ownership, as the caller: `listings_seller_read` is the authority (F3).
+  // 3 — ownership, as the caller: `listings_member_read` is the authority (F3).
   const own = await ownListing(
     supabase,
     userId,

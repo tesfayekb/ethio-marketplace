@@ -12,9 +12,10 @@ import { isPartition, readLinks, type Partition } from "./storage";
  * private (the operator's choice of 2026-10-13: links that expire, D151). A
  * reader therefore asks for links: the CALLER's own client reads the photo
  * rows first, so `listing_photos`' policies decide whose rows come back — the
- * seller's own (`listing_photos_seller_read`) and anyone's for an active
+ * seller's own (`listing_photos_member_read`) and anyone's for an active
  * listing's stripped photos, and a sold one's for 30 days after it sold
- * (`listing_photos_public_read`, bundle 16 turn 3c). Staff read the others through
+ * (`listing_photos_public_read` and `listing_photos_member_read`, through
+ * `listing_is_public`). Staff read the others through
  * the door `admin_photo_link_rows` (INC-1242; below). Only then does the service
  * client sign the keys of the rows that came back. Nobody is shown a photo
  * they could not already read; only stripped rows are signed, as the

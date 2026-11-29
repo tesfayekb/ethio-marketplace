@@ -119,7 +119,7 @@ first-of-kind; `PP-1` is the smoke proof). In order:
 
 1. `consume_rate_limit('upload', userId, RATE_LIMIT_UPLOAD_PER_HOUR, '1 hour')`
    → `{ field: 'rate', reason: 'rateLimited', detail: resets_at }`.
-2. OWNERSHIP AS THE CALLER: the listing is read through `listings_seller_read`,
+2. OWNERSHIP AS THE CALLER: the listing is read through `listings_member_read`,
    so "not there" is `403 notYourListing`; a status that may not gain photos is
    `409 listingNotOpenForPhotos` (`draft`, `active`, `reduced`, `rejected`,
    `held`, `expired` may).
