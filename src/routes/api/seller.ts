@@ -4,8 +4,8 @@ import { z } from "zod";
 import { cursor, encodeCursor } from "@/lib/schemas/cursor";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { refusalCode } from "@/lib/refusal";
 import { clientError, ok, readFailure, serverError } from "@/server/answer";
-import { functionRefusalCode } from "@/server/function-refusal";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { log } from "@/server/log";
 
@@ -58,7 +58,7 @@ async function handler(
   if (took > 5000) log.warn("[slow-rpc]", "seller_feed_page", took);
 
   if (error) {
-    const refused = functionRefusalCode(error.message ?? "", "seller_feed_page");
+    const refused = refusalCode(error);
     if (refused === "unknownSeller") return clientError("unknownSeller", 404);
     const bad = refused === null ? undefined : ownValue(BAD, refused);
     if (bad !== undefined) return clientError(bad, 400);

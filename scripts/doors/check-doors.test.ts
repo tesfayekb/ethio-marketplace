@@ -9,6 +9,7 @@ import { placeOf } from "../conformance/kit";
 
 import { GRANT_DROPPED_FLOOR, catalogueOf, splitTopLevel, triggerEventsOf } from "./catalogue";
 import {
+  OWNER_LINE,
   PLANTED_CALLEE_LINE,
   PLANTED_COMPUTED_FILE,
   PLANTED_HELPER_LINE,
@@ -1205,6 +1206,57 @@ describe("check-doors (CF-DOORS)", () => {
       expect(rows.find((candidate) => candidate.name === "loc_import_plan")?.computed).toBe(true);
     },
   );
+
+  it("DOORS-23 a browser-callable body that joins user_roles to role_permissions itself fires permission-join-off-core; a body that asks the role core, or names one table, does not (cursor bundle C2a)", () => {
+    const fired = (body: string) =>
+      judge(
+        [
+          {
+            key: "e2e_planted_owner(uuid)",
+            name: "e2e_planted_owner",
+            body,
+            volatility: "v",
+            definer: true,
+            anon: false,
+            authenticated: true,
+            trigger: false,
+            where: "planted",
+          },
+        ],
+        parseManifest(OWNER_LINE),
+      )
+        .filter((finding) => finding.kind === "permission-join-off-core")
+        .map((finding) => finding.key);
+    const body = (read: string) =>
+      `BEGIN v_ctx := public.door_context('owner', NULL, NULL, 'draft'); ${read} RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
+    // The planted bypass: the join itself.
+    expect(
+      fired(
+        body(
+          "PERFORM 1 FROM public.user_roles ur JOIN public.role_permissions rp ON rp.role_id = ur.role_id;",
+        ),
+      ),
+    ).toEqual(["e2e_planted_owner(uuid)"]);
+    // The role core, and a body that names one of the two tables, are clean.
+    expect(fired(body("PERFORM public.has_permission_core(auth.uid(), 'a', 'b');"))).toEqual([]);
+    expect(fired(body("PERFORM 1 FROM public.user_roles WHERE user_id = auth.uid();"))).toEqual([]);
+    // An allowlist line keeps it; a stale one fails (kit grammar).
+    const finding = {
+      kind: "permission-join-off-core" as const,
+      key: "e2e_planted_owner(uuid)",
+      what: "planted",
+      where: "planted",
+    };
+    const dir = mkdtempSync(join(tmpdir(), "doors-join-"));
+    try {
+      const list = join(dir, "allow.txt");
+      writeFileSync(list, `permission-join-off-core ${finding.key} | planted | INC-1387\n`);
+      expect(allow([finding], list)).toEqual([]);
+      expect(() => allow([], list)).toThrow(/stale allowance/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   it(
     "DOORS-4 the repository's tree reconciles: every browser-callable function has its line, every line its door",

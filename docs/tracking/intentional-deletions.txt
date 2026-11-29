@@ -164,3 +164,5 @@ src/components/ui/alert.tsx
 src/components/ui/table.tsx
 src/components/ui/scroll-area.tsx
 src/components/ui/skeleton.tsx
+src/server/function-refusal.ts
+src/server/function-refusal.test.ts
