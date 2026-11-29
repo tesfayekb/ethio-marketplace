@@ -1,9 +1,9 @@
 # CURSOR BUNDLE C2a — report
-Base: 5763308b2 · Final commit: 9bf706c6f · Brief: docs/governance/briefs/cursor-bundle-c2a.md (sha256 051378b80ed8aa9a9befd647e66b9f62f15c1c0962f0f7b08f9ef6b952772b37)
-Review: READY · 0 BLOCKER · 2 MAJOR · 3 MINOR · on 9bf706c
+Base: 5763308b2 · Final commit: d6fef552a · Brief: docs/governance/briefs/cursor-bundle-c2a.md (sha256 051378b80ed8aa9a9befd647e66b9f62f15c1c0962f0f7b08f9ef6b952772b37)
+Review: READY · 0 BLOCKER · 2 MAJOR · 20 MINOR · on d6fef55
 
 CI on the base: `5763308b2` — SUCCESS (run 46240488503, read from `origin/ci-evidence`, `docs/tracking/ci-status.md` at the commit that names it).
-CI on this pull request: NOT RUN on `9bf706c6f` — the pull request is `CONFLICTING` with `origin/dev` (`f450a9ed0`), so GitHub starts no `pull_request` CI for it (see §11). This report is therefore written before any green; "every check green" is not claimed.
+CI on this pull request: the run of `d6fef552a` is pending at the time of writing (§11); "every check green" is not claimed until it completes.
 
 ## 1. Done / not done, by part and step
 
@@ -18,16 +18,17 @@ CI on this pull request: NOT RUN on `9bf706c6f` — the pull request is `CONFLIC
 | E — the ads' sitemap | done: migration 5; `sitemap-ads[.]xml` route, index names the ads' files (`b0c43d4dc`) |
 | F — browser hosts against the policy | done (`8c48846ac`) |
 | G — real-row allowances judged | done (`2d5005340`) |
-| STEP 6 — checks | done on the tree before the ceilings commit; bundle check and budget tests rerun after it (§5) |
+| Ruling 2 | PART 1 `89a5876b0` (page budget file written back to dev), the operator's Update branch (`d169b71a8`, merge of dev `f450a9ed0`), PART 2 `d6fef552a` (three ceilings measured on the merge; the judge's four reasons corrected) |
+| STEP 6 — checks | done on the final tree `d6fef552a` (§5) |
 | STEP 7 — browser tests | none run: the turn adds or changes no `e2e/` test id (the one `e2e/` file is `pool-reset-map.ts`, a migration's EXEMPT line) |
-| STEP 8 — push, report, CI green | pushed; report written; **CI green not reached** (§11) |
+| STEP 8 — push, report, CI green | pushed; report written; CI result in §11 |
 | Operator line "turn on Before User Created" | not needed: the hook was already on both projects (ruling 1, item 1) |
 
 The walk line that proves the pause (for the operator's walk; the pause screens arrive with Lovable L5, so until then the switch is set through the staff door itself): on ethio-staging, as a staff member holding `services:manage` with a fresh second factor, call `admin_set_pause('signups', true)`; open a new account with a fresh address — the form shows "Opening new accounts is closed for now. Try again a little later."; call `admin_set_pause('signups', false)` and the same sign-up goes through. The same two calls with `'posting'` prove publish and renew (the post refusal word), with `'reveals'` the contact reveal (see §6: that word does not reach the visitor).
 
 ## 2. Files changed
 
-`git diff --name-only 5763308b2` (69 files; `69 files changed, 5371 insertions(+), 202 deletions(-)`):
+Base of this section: dev `f450a9ed0`, not the brief's `5763308b2`. After ruling 2 the operator's Update branch merged dev into this pull request, so the lane's own diff is read against the merge's dev parent (the 40 files L3 changed on dev are no longer part of it). `git diff --name-only f450a9ed0` (72 files):
 
 ```
 .cursor/hooks.json
@@ -39,9 +40,12 @@ docs/features/feed-engine.md
 docs/features/routes.md
 docs/features/scheduled-jobs.md
 docs/governance/briefs/cursor-bundle-c2a-ruling-1.md
+docs/governance/briefs/cursor-bundle-c2a-ruling-2.md
 docs/governance/briefs/cursor-bundle-c2a-types.patch
 docs/governance/briefs/cursor-bundle-c2a.md
+docs/governance/reports/cursor-bundle-c2a.report.md
 docs/governance/reports/cursor-bundle-c2a.stop-1.md
+docs/governance/reports/cursor-bundle-c2a.stop-2.md
 docs/tracking/intentional-deletions.txt
 e2e/helpers/pool-reset-map.ts
 roadmap.md
@@ -101,7 +105,7 @@ supabase/migrations/20261129081300_dbd6ac0b-3f7e-4e51-a9c4-7d1e6b2a8f90.sql
 supabase/migrations/20261129081400_5b0e8c3a-6f21-4d7b-9a14-c3e2d0b7f815.sql
 ```
 
-New files (the `A` lines of `git diff --name-status 5763308b2`): the hook and its test, the three new censuses (`browser-hosts`, `pause-switches`, `scheduled-jobs`) with tests and the browser-hosts allowlist, `seller-page.test.ts`, `sitemap-ads[.]xml.ts`, the five migrations, the brief, ruling and types patch, stop report 1. Deleted: `src/server/function-refusal.ts` and its test (declared: `[intentional-delete]` in `cd4e59709` and two lines in `docs/tracking/intentional-deletions.txt`).
+New files (the `A` lines of `git diff --name-status f450a9ed0`): the hook and its test, the three new censuses (`browser-hosts`, `pause-switches`, `scheduled-jobs`) with tests and the browser-hosts allowlist, `seller-page.test.ts`, `sitemap-ads[.]xml.ts`, the five migrations, the brief, rulings 1 and 2, the types patch, stop reports 1 and 2 and this report. Deleted: `src/server/function-refusal.ts` and its test (declared: `[intentional-delete]` in `cd4e59709` and two lines in `docs/tracking/intentional-deletions.txt`).
 
 ## 3. Behaviour contract
 
@@ -145,9 +149,18 @@ The STEP 1 census with its file:line answers is in `docs/governance/reports/curs
 - `bun run typecheck` — green. `bun run lint` — green.
 - `bunx vitest run scripts --maxWorkers=2` — 162 files, 924 passed, 1 skipped.
 - `src` unit tests of the touched areas — 226 files, 1606 passed.
-- `bun run checks` — fast line `checks (fast): 25 PASS · 0 FAIL · 763s`; last line:
-  `checks: 36 PASS · 0 FAIL · 26 NOT RUN · 847s`
-  NOT RUN: the e2e artifact lanes, promote, the bundle-budget install, the semgrep SARIF upload (they need a backend, a browser or GitHub). It ran before the ceilings-only commit `9bf706c6f`; after it `node scripts/check-bundle-size.mjs` and the budget tests were rerun and pass.
+- `bun run checks` on the final code tree `d6fef552a` (the lane merged with dev `f450a9ed0`, ruling 2's ceilings) — fast line `checks (fast): 25 PASS · 0 FAIL · 803s`; last line:
+  `checks: 36 PASS · 0 FAIL · 26 NOT RUN · 881s`
+  NOT RUN, by name: the scope lane-decision steps, actionlint and gitleaks (pinned linux/x64 binaries; this machine is darwin/arm64), the four "Install dependencies" steps (already installed), dependency-audit's Audit (the advisory service is not reachable), e2e-preflight (compares migrations with ethio-staging), the e2e artifact steps, promote, the semgrep SARIF upload and its warning. (The earlier run on the pre-merge tree: `36 PASS · 0 FAIL · 26 NOT RUN · 847s`.)
+- First-download ceilings, ruling 2 item 6 (measured by the supervisor on `b780a2e45` merged with dev `f450a9ed0`, against dev's own build; `bun run checks` above includes the page-budget check with and without the local allowance, and passes on these lines):
+
+  | page | dev | merge | growth | ceiling |
+  |---|---|---|---|---|
+  | /admin | 218.540 | 218.649 | +0.109 | 219 → 220 |
+  | /admin/listings_/$listingId_/edit | 424.588 | 424.760 | +0.172 | 425 → 426 |
+  | /dev/style | 268.584 | 268.703 | +0.119 | 269 → 270 |
+
+  Cause by chunk (from the ruling): `shared-shell.js` +84 B gzipped on every page (the three pause words in `en-base.ts`); `index.js` +18 B (the ads' sitemap route in `routeTree.gen.ts`); `use-may-call.js` +12 B on the staff pages (the new doors in `door-permissions.generated.ts`); on the edit page `my-listing.js` +16 B and `posting-service.js` +13 B (the `paused` words); the rest renamed chunk addresses, under ten bytes each. My five ceilings of `9bf706c6f` are gone: L3's ceilings on dev already hold those pages on the merged tree. I did not re-measure the three pages myself; the numbers are the supervisor's.
 - `bash scripts/check-migrations.sh` — green, "Real-row proof guard OK".
 - `bun scripts/brief/check-go.ts` at `aee70260b` — "no finding".
 - Test ids added: `env-print-hook.test.ts` (hook self-test and positive control); `scheduled-jobs.test.ts`; `pause-switches.test.ts`; `browser-hosts.test.ts` CF-HOSTS-1…4; `check-doors.test.ts` DOORS-24; `migration-guards.test.ts` MGR-14 (MGR-13 changed to expect `problems: []`); `seller-page.test.ts` SPE-1, SPE-2; `sitemap.test.ts` SMP-6…SMP-9 (SMP-1 and SMP-5 re-pointed to the three files); `feed.test.ts`/`seller.test.ts` re-pointed to `refusalCode`; the word tests of the three refusal maps and `auth-error-key.test.ts`.
@@ -169,7 +182,7 @@ The STEP 1 census with its file:line answers is in `docs/governance/reports/curs
 | File | Before → after | Lines |
 |---|---|---|
 | `scripts/migration-real-row-allowlist.txt` | 52 → 51 | every line ends `permanent (landed file)`; one stale line removed (`20261029092611…` `UPDATE public.alias_history`), found by the new judge |
-| `scripts/doors/check-doors-allowlist.txt` | 35 → 41 | +4 `permission-join-off-core …` (until INC-1387); +2 `grant-without-caller admin_jobs_health()` and `admin_set_pause(text,boolean)` (until 2026-12-31, their callers are L5's screens); two `grant-without-caller sitemap_listing_*` lines were added by the stop and removed with the route |
+| `scripts/doors/check-doors-allowlist.txt` | 35 → 41 | +4 `permission-join-off-core …` (until INC-1387; the block's two comment lines and four lines were replaced whole by ruling 2 item 7, keeping the keys and `until`: `admin_delete_role` refuses a role that still has rows in `user_roles`, `admin_get_role` and `admin_list_roles_detailed` read a role's own member count and grants for the role editor, `get_my_permissions` walks the hierarchy itself through `get_role_hierarchy` — the four "decide by the join itself" reasons were wrong); +2 `grant-without-caller admin_jobs_health()` and `admin_set_pause(text,boolean)` (until 2026-12-31, their callers are L5's screens); two `grant-without-caller sitemap_listing_*` lines were added by the stop and removed with the route |
 | `scripts/conformance/door-words-allowlist.txt` | 30 → 32 | `door feed_page`, `door seller_feed_page` (permanent: the servers read the door's code through `refusalCode`, no typed family) |
 | `scripts/conformance/browser-hosts-allowlist.txt` | new, 12 | `file#host \| reason \| permanent`: t.me, wa.me, schema.org, google.com, facebook.com, the youtube placeholders, lovable.dev, localhost, ethio.invalid |
 | `scripts/public-surface-allowlist.txt` | 240 → 246 | `admin_jobs_health`, `admin_set_pause`, `pause_state`, `admin_get_translator_scope`, `sitemap_listing_count`, `sitemap_listing_page` |
@@ -209,49 +222,84 @@ The supervisor applied the five files on ethio-staging and read them back (rulin
 - **Three `paused` word-map fixes**: `ad-page-refusals.ts`, `refusal-text.ts` and `my-listing.ts` each gained a `paused` entry to close the three typecheck errors the regenerated door codes cause (INC-1389). `my-listing.ts` and `auth-error-key.ts` (`SIGNUPS_PAUSED`) are outside the brief's named files; the ruling named the three maps and told me to name this here.
 - **The stop commit `4f4a3438f` does not typecheck** (the same three maps; ruling 1 says so). My stop report named DW-2 only. This report's gate, `bun run checks`, ran on the later tree.
 - **Intermediate commit `f298facb8` does not typecheck either**: converting `pause-switches.ts` and `scheduled-jobs.ts` to the `pattern` helper put the cron expression's string alternation into a standalone regex (TS1533, an invalid backreference); `649c1f33d` inlines it and typechecks. No pushed commit between them carries a claim of green.
-- **The judge lists four, not seven** (§4). The ruling's "seven" premise is wrong on the real tree for three bodies; the allowlist has four lines and INC-1387 still names seven for the before-launch list.
+- **The judge lists four, not seven** (§4). The ruling's "seven" premise is wrong on the real tree for three bodies; the allowlist has four lines. Ruling 2 then corrected the premise itself: the supervisor's INC-1387 text of ruling 1 was written from my STEP 1 list without reading the bodies; the corrected INC-1387 (§14) names only `get_my_permissions` as a repeated walk.
 - **Feed and seller servers: `door-words` allowlist lines instead of typed `DoorFamily` entries** (two permanent lines), because the servers read the code only to choose 404/400 and hand the rest to `readFailure`.
 - **`PLAN_FILES` of the browser-hosts census includes `src/routes/api/map/tiles.ts`**, the one server file that names the tile origins.
 - **The sitemap readers are SECURITY DEFINER** (ruling decision 3), and translator eligibility uses `has_permission_scoped_core(…, 'filter')`, not `has_permission_core` (ruling decision 2).
 - **The ads route uses `as never` for `p_after`** (the argument is `uuid | undefined`; the generated type is `string`) with the precedent in `src/routes/api/feed.ts`; a MINOR in the review.
 - **Ruling decision 5** (a deactivated signed-in caller now refused by the feed functions) accepted and described in §3.
-- **Five page ceilings raised** by DEC-296's form (`ceilingForLocal`), in `9bf706c6f`, cause on each line: `/$name` 227→228, `/account_/legal_/$versionId` 213→214, `/admin/roles_/$roleId` 285→286, `/admin/users_/$userId` 304→305, `/legal/$kind` 214→215. Measured against a base build (a copy under `/tmp/ethio-scratch/cursor-bundle-c2a/base`, the operator's to remove): all 52 pages grew +0.1 to +0.2 KiB. The cause is one chunk: `shared-shell`, 98,682 → 98,959 raw bytes (+277 B), which carries the three English base words. The entry `index` chunk is the same raw size (497,287 B); its hash changed only because the shell chunk's hash is an import. Entry JS 209.3 → 209.4 KiB of its 210 ceiling.
-- **`origin/dev` moved** to `f450a9ed0` (Lovable L3, merge #135). Of the 40 files that changed on `dev` since the base, one is also in this diff: `scripts/route-budgets.mjs`. `git merge-tree` reports a content conflict there. Per rule 00 I did not merge or rebase. The supervisor rules (§11).
+- **Ruling 2 (stop 2).** No re-land and no new branch: PART 1 wrote `scripts/route-budgets.mjs` back to dev's version (`git show origin/dev:…`, sha256 `44f13a0c…` checked, `origin/dev` = `f450a9ed0` checked) in `89a5876b0`, together with the ruling's scripted copy (sha256 `b3ec091d…` and the folder's four sums checked); the operator's Update branch merged dev (`d169b71a8`, taken by `merge --ff-only`; `merge-base --is-ancestor f450a9ed0 HEAD` succeeds; `scripts/route-budgets.mjs` still `44f13a0c…`). PART 2: `node apply-ruling-2.mjs` printed the two expected sums (`f43b69ae…` for `scripts/route-budgets.mjs`, `73209c95…` for `scripts/doors/check-doors-allowlist.txt`); those two files alone are `d6fef552a`, the last code commit.
+- **My five ceilings of `9bf706c6f` no longer exist** (the write-back removed them; on the merged tree L3's ceilings on dev already hold those pages). Three other pages got new ceilings from the supervisor's measurements (§5). Entry JS 209.5 against its 210 ceiling, outside the band (the ruling's number; mine on the pre-merge tree was 209.4).
+- **The judge's four reasons corrected** (§7). INC-1387's text is replaced by ruling 2's (§14).
+- **Commit subjects over 72 characters** (rule 00 step 4): `d6fef552a` and `89a5876b0` carry the subjects ruling 2 dictates; earlier ones are listed by the reviewer (m7). I do not rewrite pushed history.
+- **The reviewer's findings** (run in the foreground on `d6fef552a`, reading `git diff f450a9ed0..HEAD`; I verified M1 and M2 against the migration texts, the rest is the reviewer's reading, not re-run by me). Ruling 2 says `d6fef552a` is the last code commit, so each is raised, none fixed in this turn:
+
+  | # | Severity | Finding | Disposition |
+  |---|---|---|---|
+  | M1 | MAJOR | `edit_my_listing` (`supabase/migrations/20261115204100_67fc3a41-…sql:210`, `status = CASE WHEN v_review THEN 'screening' …`) can put an ad into screening while posting is paused; it is not in the posting pause (`GOVERNED` in `scripts/conformance/pause-switches.ts`). Stop report 1 (line 6 of its census) said it "does not create or renew a public ad": the census was incomplete. | Raised for the supervisor: a follow-up migration (a stop; I apply nothing) adding the check and the census row, or a ruling that edits stay outside the pause. |
+  | M2 | MAJOR | The paused refusal comes after `door_context`, which spends the caller's rate dial (e.g. `contact_reveal`); the brief says "before any write or dial". Disclosed only in migration 3's header (lines 19–20), not in my report, and no proof asserts the dial after a paused call. | Raised as a departure: a retried paused reveal counts against the dial. Fix needs a migration (door order or a dial that skips a paused refusal) and a sentinel proof; for the supervisor. |
+  | m1 | MINOR | The reveal-pause word is unreachable (`ad-page-refusals.ts` maps `paused` to `failed`; `listing-detail.tsx:1555`). | INC-1390 (lane L5). |
+  | m2 | MINOR | The ads' sitemap is not version-cached; page `n` walks `10·n` reads of 5000 rows (not `n`, as my §13 said earlier). | INC-1392; the correction is in §13. |
+  | m3 | MINOR | `as never` on `p_after` in `src/routes/sitemap-ads[.]xml.ts` (generated type non-nullable). | Raised; precedent in `feed.ts`. |
+  | m4 | MINOR | Commits `4f4a3438f` and `f298facb8` do not typecheck. | Named above; INC-1389. |
+  | m5 | MINOR | One transient RBL-2 failure. | §12: it passed three runs in a row, and the final tree's `bun run checks` passes. Cause unknown. |
+  | m6 | MINOR | The judge lists four bodies, not seven. | Departure above; INC-1387 corrected. |
+  | m7 | MINOR | Seven commit subjects over 72 characters. | Not rewritten (published history). |
+  | m8 | MINOR | The browser-hosts census treats every `LOADING` directive alike and hard-codes `PLAN_FILES`. | Raised. |
+  | m9 | MINOR | `GOVERNED` in the pause census is hand-written, and `doorProblems` checks the position after `door_context(`, not before the first write (how M1 passed). | Raised with M1. |
+  | m10 | MINOR | SMP-7's invisible-ad assertion is weak; ADRF-2 proves a path with no consumer yet (m1). | Raised. |
+  | m11 | MINOR | The sitemap readers are granted to `authenticated` as well as anon (brief: anon). | Raised; the public-surface line names both. |
+  | m12 | MINOR | The `unknownPlace`/`unknownSeller` reasons in `refusal-classes.txt` sit beside `unknownCategory`/`unknownCountry`, which `REFUSAL_STATUS` treats as 404. | Raised; ruling 1 accepted the 400 table. |
+  | m13 | MINOR | The comment above `NOT_FOUND` in `src/routes/api/feed.ts` still names the old `<function>: <code>` form. | Raised (a comment). |
+  | m14 | MINOR | Migration 3 holds four concerns in one file over 25 KB. | Noted. |
+  | m15 | MINOR | The `signupsPaused` fixture is authored, not in `PROVIDER_ERRORS`; the OAuth path never reaches `toErrorKey`. | Raised. |
+  | m16 | MINOR | `door_context('public')` inside the two feed functions: cost unmeasured. | Raised. |
+  | m17 | MINOR | `scripts/conformance/migration-reader.ts` is in no scope list (it carries the `--real-row-split` mode Part G needs). | Named here as a departure. |
+  | m18 | MINOR | `ALLOWANCE_CEILING = "20261129081400"` is hard-coded in the migration guard. | Raised (a new late file needs a ruling by design). |
+  | m19 | MINOR | The env-print hook does not refuse `~/.config/gh` reads or `gh auth token`, `launchctl getenv`, `python -c`/`node -e` forms. | Raised for lane C3 beside INC-1389. |
+  | m20 | MINOR | Evidence gaps: no run of the root-route check was shown to the reviewer; i18n usage maps not shown; assertion-shape changes not all listed. | Covered here: `bun run checks` includes the root-route-names and i18n-usage-map jobs (PASS, §5), and `bun run i18n:usage` changed no file. |
 
 ## 11. CI
 
 - Base `5763308b2`: SUCCESS, run 46240488503 (`docs/tracking/ci-status.md` on `origin/ci-evidence` at `8895afdca`: "Commit `5763308b2934e902072a0ea299441fc66f3f333f` … Conclusion **SUCCESS** … Lanes: skipped — the code tree was proven by run 46238498075 (pull_request, cursor/bundle-c1, head e3c5037)"). Two-step SHA check: the file's commit line equals the base sha.
 - Reds of an earlier turn: none (the base was green).
-- This pull request's own runs: the only CI run on the branch is run 46245980582 on the stop commit `4f4a3438f` — FAILURE, "skipped: draft pull request" lanes (`branches/cursor/bundle-c2a/ci-status.md`). I did not read its log; ruling 1 names its cause (the three missing `paused` words, DW-2), which `7f5aaeb2a` and `cd4e59709` fix. That run is not this tree's proof.
-- `9bf706c6f` (pushed, PR #134 ready): `gh pr view 134` reports `mergeable: CONFLICTING`; the checks that exist are CodeQL's three analyses and the Lovable branch guard (skipped). No CI run was created for the head, because GitHub does not run `pull_request` workflows on a pull request that cannot merge. I re-ran nothing and pushed nothing to obtain a run.
-- **The fix is the supervisor's RE-LAND ruling (rule 00 §Git)**: the conflict is `scripts/route-budgets.mjs` only (the five ceilings). Because `dev` also gained L3's code (shared files such as the door and i18n lists could interact), the ceilings must be re-measured on the re-landed tree (rule 10 §Speed) — my numbers in §10 are against the old base.
+- The stop commit `4f4a3438f`: run 46245980582 — FAILURE, "skipped: draft pull request" lanes. I did not read its log; ruling 1 names its cause (three missing `paused` words, DW-2), fixed by `7f5aaeb2a` and `cd4e59709`. Not this tree's proof.
+- Ruling 2 PART 1's push `89a5876b0`: its run 46258317966 is CANCELLED ("Lanes: ran — no proven code tree"), superseded by the Update branch's push; the ruling says its page-budget red is expected and nobody re-runs it.
+- The final code commit `d6fef552a` (PR #134 `MERGEABLE` at head `d169b71a8` before it): its run is read after this report's push, below the line "CI result".
+- CI result: pending at the time of writing; the report commit is not re-judged (rule 60).
 
 ## 12. Limits
 
-- No CI result for `9bf706c6f` (§11). Nothing here claims "every check green".
-- No browser test ran: the turn adds no test id; CI would run the lanes.
-- The pause is proven by the migrations' own proofs (`db:proof`, 570/570) and by unit tests, not by a walk on ethio-staging or ethio-prod; the walk line is in §1.
-- `route-budgets.test.ts` RBL-2 failed once and then passed three times; I did not find the cause.
-- `bun run checks` ran before the ceilings commit; only the bundle check and the budget tests were rerun after it (the rest cannot be affected by a ceiling line).
-- All numbers and ceilings in §10 were measured against the base build at `5763308b2`, not against a tree merged with `dev`.
-- Logs read: the local runs named above, `gh pr view` / `gh pr checks`, the ci-evidence status files. Not read: the failing run 46245980582's log.
+- No browser test ran: the turn adds no test id; CI runs the lanes.
+- The pause is proven by the migrations' own proofs (`db:proof`, 570/570) and by unit tests, not by a walk; the walk line is in §1.
+- `route-budgets.test.ts` RBL-2 failed once (pre-merge tree) and then passed three times; I did not find the cause. It passes in `bun run checks` on the final tree.
+- The three new ceilings' numbers are the supervisor's measurements; I did not rebuild the merge to re-measure them. `bun run checks` on the final tree passes the page-budget check on them.
+- The reviewer's findings other than M1 and M2 are its reading of the diff; I did not re-run each.
+- The two MAJORs need migrations; I apply none, so they are open.
+- Logs read: the local runs named above, `gh pr view` / `gh pr checks`, the ci-evidence status files. Not read: run 46245980582's log.
 
 ## 13. Findings
 
-- **The reveal-pause word is unreachable** — `src/features/posting/preview/listing-detail.tsx:1555` and `src/features/ad-page/contact.ts` map no `paused` reason, so a paused reveal shows `adPage.contact.failed`; `adPage.contact.paused` is shipped and unused (outside this lane's scope; one line each).
-- **The ads' sitemap database work is not version-cached** — `src/routes/sitemap-ads[.]xml.ts`: no listings version key exists; it relies on `Cache-Control: public, max-age=3600`; page `n` walks `n` keyset reads of 5000 rows. Fine at launch size; a listings version key would make it `versionCache`d (rule 10, "public-path database work is version-cached").
-- **INC-1387** (the three bodies the judge does not see) and **INC-1388** (the visibility rule written four times) — recorded in §14 as assigned.
-- The hook's one-time dashboard step is not needed (ruling 1); nothing else met.
+- **M1 — `edit_my_listing` is outside the posting pause** (`supabase/migrations/20261115204100_67fc3a41-…sql:210`; `scripts/conformance/pause-switches.ts` `GOVERNED`); needs a migration. Raised, open.
+- **M2 — a paused refusal still spends the caller's dial** (migration 3, `publish_listing`/`renew_listing`/`reveal_listing_contact` after `door_context`); needs a migration. Raised, open.
+- **The reveal-pause word is unreachable** — INC-1390: `src/features/posting/preview/listing-detail.tsx:1555`, `src/features/ad-page/contact.ts`, `ad-page-refusals.ts:54,109`.
+- **The ads' sitemap reads the database on every request** — INC-1392: `src/routes/sitemap-ads[.]xml.ts:34,53`. Correction to my earlier report: page `n` walks `10·n` reads of 5000 rows, not `n`; a late page may need many subrequests, and a conditional GET pays the full walk.
+- **INC-1387 and INC-1388** — in §14 as ruling 2 words them (INC-1387's earlier text was wrong).
+- The hook's one-time dashboard step is not needed (ruling 1); the hook's gaps are the reviewer's m19.
 
 ## 14. Records
 
 DEC — the pause switches and the jobs registry are incident controls: three staff-set switches (`signups`, `posting`, `reveals`) read by the governed doors, and a registry of scheduled jobs (`scheduled_jobs`) whose runs `job_run` records, so a late job (`overdue`) is visible to staff through `admin_jobs_health()`; the sign-up pause is the existing `hook_before_user_created`, redeclared whole, because Auth holds one function per hook slot.
 
-INC — "INC-1387 (the supervisor's record) — seven function bodies decide a permission by joining user_roles to role_permissions directly instead of through the role cores (Cursor bundle C2a, STEP 1's list: get_my_permissions, admin_list_roles_detailed, admin_get_role, user_has_translation_permission, admin_commit_attribute_import, admin_undo_attribute_import, admin_delete_role), so a permission a role inherits from a parent role is missed — INC-1298's class. No role has a parent today, so none answers wrongly yet. Class: a permission question answered outside the role cores (mechanism: has_permission_core and has_permission_scoped_core; guard: the door judge's rule from C2a Part D). Owner: the before-launch list (G71)."
+INC — "INC-1387 (the supervisor's record; corrected by ruling 2) — the role cores' grant walk, user_roles joined to role_permissions through get_role_hierarchy (read: supabase/migrations/20261125151400_ecbd4912-36c3-445a-8e87-fdd9be29801a.sql:62), is written again in get_my_permissions, which lists the caller's grants for the menus (read: supabase/migrations/20261106051800_f3b8d2a1-6c4e-4d7b-9a1f-5e2c8b0d4a04.sql:76); it walks the hierarchy too, so it answers the same today, but a rule the core gains reaches it only if it is changed beside it. The door judge's rule permission-join-off-core (C2a Part D) flags any browser-callable body whose last declaration names both tables, so it also flags admin_list_roles_detailed, admin_get_role and admin_delete_role, which read a role's own members and grants and decide no person's permission (read: supabase/migrations/20261114070800_d66e79e1-b11c-44ab-9310-f43c84d86d67.sql:157, :195; supabase/migrations/20261114070500_49f4b94e-d1ee-4c15-ba74-e341ec6dd872.sql:136). user_has_translation_permission joins without the hierarchy, but no body calls it and no browser role executes it (read: supabase/migrations/20261114114600_c82190dd-d206-4a98-91c8-0d4d71d5a953.sql:242); the two attribute-import functions join the tables only in their proofs (read: supabase/migrations/20261115022900_05efbf28-d8b4-444f-a835-65083f5302df.sql:467). Class: one permission rule written in more than one body (mechanism: has_permission_core and has_permission_scoped_core; guard: the judge's rule, which reads 'names both tables' and so carries the role-editor readers as exceptions). Owner: the before-launch list (G71): get_my_permissions onto the cores, the rule narrowed to a body that decides the caller's permission, the unused function dropped."
 
-INC — "INC-1388 (the supervisor's record) — the rule for an ad a signed-out visitor may open is written four times: the policy listings_public_read, public_listing, sitemap_listing_page and sitemap_listing_count (Cursor bundle C2a, file 5). Class: one visibility rule (mechanism: NONE YET — one SQL predicate the four call). Owner: the before-launch list (G71)."
+INC — "INC-1388 (the supervisor's record) — the rule for an ad a signed-out visitor may open is written four times: the policy listings_public_read (read: supabase/migrations/20261019223105_fee22f72-e321-4aa2-9f6a-9c2a066e9e7a.sql:22), public_listing (read: supabase/migrations/20261117040800_ffe4d0a8-1079-418d-ae51-f4bf552fd0e9.sql:43), sitemap_listing_page and sitemap_listing_count (read: supabase/migrations/20261129081400_5b0e8c3a-6f21-4d7b-9a14-c3e2d0b7f815.sql:42, :59). Class: one visibility rule (mechanism: NONE YET — one SQL predicate the four call). Owner: the before-launch list (G71)."
 
-INC — "INC-1389 (the supervisor's record) — the C2a migration stop was pushed without `bun run checks`, and its commit does not typecheck: three refusal-word maps lack a word for the new `paused` code, which the regenerated door codes require. Its report named only DW-2 as red. Class: a push that skips the gate (AGENTS.md, DEC-374). Owner: lane C3, a check in Cursor's shell hook that refuses `git push` without a passing `bun run checks` for the tree."
+INC — "INC-1389 (the supervisor's record) — the C2a migration stop was pushed without `bun run checks` (read: AGENTS.md:26), and its commit does not typecheck: three refusal-word maps lack a word for the new `paused` code, which the regenerated door codes require. Its report named only DW-2 as red. Nothing on Cursor's side refuses such a push: its one shell hook judges only environment-printing commands (read: .cursor/hooks.json:6). Class: a push that skips the gate (AGENTS.md, DEC-374). Owner: lane C3, a check in Cursor's shell hook that refuses `git push` without a passing `bun run checks` for the tree."
+
+INC — "INC-1390 (the supervisor's record) — a paused contact reveal shows 'failed', not its own words: contactRefusal answers failed for every code but its four (read: src/features/ad-page/ad-page-refusals.ts:109), and the buyer page's contact block has no paused branch (read: src/features/posting/preview/listing-detail.tsx:1555), so adPage.contact.paused (read: src/features/ad-page/ad-page-refusals.ts:54) ships unread (Cursor bundle C2a, report §13). Class: a refusal word its reader cannot reach. Owner: lane L5, with the pause screens."
+
+INC — "INC-1392 (the supervisor's record) — the ads' sitemap reads the database on every request (read: src/routes/sitemap-ads[.]xml.ts:53), behind only an HTTP cache header (read: src/routes/sitemap-ads[.]xml.ts:34): public-path database work is version-cached by the code laws, and versionCache needs a version source (read: src/server/version-cache.ts:7) that listings do not have yet (Cursor bundle C2a, report §13). Class: public-path database work outside versionCache. Owner: the before-launch list (G71)."
 
 changelog — C2a — jobs registry and runs, incident pauses, feed refusals in the shell's shape, translator eligibility through the role cores, the ads' sitemap, the browser-hosts census, the env-print hook, the real-row allowances judged.
 
