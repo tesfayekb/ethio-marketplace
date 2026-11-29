@@ -1,11 +1,11 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46259876655
-- Commit: `645fc889089d2d558ee0a735baf0c1fa28b08492`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46261606468
+- Commit: `05c0375c9418065eb1cb95ddf890a7201f30f11f`
 - Attempt: 1
 - Repeat: nothing to repeat
-- Measured lane spread (DEC-375 b): mean 502 s, largest 655 s (lane 12, +30 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights
-- Written (UTC): 2026-11-29T12:16:09.746Z
+- Measured lane spread (DEC-375 b): mean 496 s, largest 647 s (lane 1, +30 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights
+- Written (UTC): 2026-11-29T12:36:27.370Z
 - Passed: 2711 · Skipped: 404 · Failed: 2
 - Gating failures: 2 · STAGING-SINK (INC-1175, still gating): 0
 - Flaky (passed on retry, DEC-030, non-gating): 0
@@ -129,154 +129,154 @@ Results read: email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| email | 2026-11-29T12:03:54.434Z | 0.4 min |
-| webkit | 2026-11-29T12:02:52.763Z | 12.0 min |
-| shard 1 | 2026-11-29T12:02:33.470Z | 8.4 min |
-| shard 2 | 2026-11-29T12:03:05.748Z | 10.1 min |
-| shard 3 | 2026-11-29T12:02:27.551Z | 8.0 min |
-| shard 4 | 2026-11-29T12:02:36.913Z | 7.3 min |
-| shard 5 | 2026-11-29T12:03:04.531Z | 8.7 min |
-| shard 6 | 2026-11-29T12:02:19.389Z | 7.3 min |
-| shard 7 | 2026-11-29T12:02:58.032Z | 7.7 min |
-| shard 8 | 2026-11-29T12:02:45.319Z | 7.3 min |
-| shard 9 | 2026-11-29T12:03:34.851Z | 10.1 min |
-| shard 10 | 2026-11-29T12:05:28.034Z | 8.1 min |
-| shard 11 | 2026-11-29T12:02:53.971Z | 7.1 min |
-| shard 12 | 2026-11-29T12:04:44.017Z | 10.9 min |
-| shard 13 | 2026-11-29T12:04:44.107Z | 8.3 min |
-| shard 14 | 2026-11-29T12:02:53.913Z | 6.8 min |
-| shard 15 | 2026-11-29T12:03:12.451Z | 9.4 min |
-| shard 16 | 2026-11-29T12:02:47.357Z | 8.4 min |
+| email | 2026-11-29T12:22:44.545Z | 0.4 min |
+| webkit | 2026-11-29T12:22:51.793Z | 12.1 min |
+| shard 1 | 2026-11-29T12:25:12.854Z | 10.8 min |
+| shard 2 | 2026-11-29T12:22:12.442Z | 9.5 min |
+| shard 3 | 2026-11-29T12:22:33.325Z | 8.0 min |
+| shard 4 | 2026-11-29T12:22:15.218Z | 7.3 min |
+| shard 5 | 2026-11-29T12:22:45.074Z | 7.8 min |
+| shard 6 | 2026-11-29T12:22:14.154Z | 7.6 min |
+| shard 7 | 2026-11-29T12:22:21.405Z | 6.8 min |
+| shard 8 | 2026-11-29T12:25:23.221Z | 8.7 min |
+| shard 9 | 2026-11-29T12:22:43.118Z | 8.0 min |
+| shard 10 | 2026-11-29T12:22:30.527Z | 7.5 min |
+| shard 11 | 2026-11-29T12:22:16.533Z | 6.7 min |
+| shard 12 | 2026-11-29T12:23:05.406Z | 10.4 min |
+| shard 13 | 2026-11-29T12:22:37.387Z | 9.4 min |
+| shard 14 | 2026-11-29T12:23:35.869Z | 8.2 min |
+| shard 15 | 2026-11-29T12:22:33.705Z | 8.3 min |
+| shard 16 | 2026-11-29T12:22:41.519Z | 7.6 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
-| `failure-crawl-admin-content.spec.ts` | 22 | 10.0 min | shard 2 |
-| `shell.spec.ts` | 234 | 9.7 min | shard 1 |
-| `admin-translations-console.spec.ts` | 46 | 7.7 min | shard 9 |
-| `failure-crawl-member-listings.spec.ts` | 10 | 7.4 min | shard 3 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 7.4 min | shard 5 |
+| `shell.spec.ts` | 234 | 10.9 min | shard 1 |
+| `failure-crawl-admin-content.spec.ts` | 22 | 9.4 min | shard 2 |
 | `admin-listings.spec.ts` | 82 | 7.4 min | webkit, shard 12 |
+| `failure-crawl-member-listings.spec.ts` | 10 | 7.4 min | shard 3 |
+| `failure-crawl-admin-catalog.spec.ts` | 18 | 7.2 min | shard 5 |
 | `failure-crawl-admin-people.spec.ts` | 14 | 7.1 min | shard 4 |
-| `auth-signout.spec.ts` | 48 | 6.7 min | webkit, shard 10 |
-| `import-security.spec.ts` | 36 | 6.6 min | shard 15 |
-| `admin-roles.spec.ts` | 30 | 6.0 min | shard 7 |
-| `admin-attributes-library.spec.ts` | 42 | 6.0 min | shard 6 |
-| `dialogs.spec.ts` | 36 | 5.9 min | webkit, shard 13 |
-| `photo-pipeline.spec.ts` | 74 | 5.7 min | webkit, shard 12 |
+| `admin-translations-console.spec.ts` | 46 | 6.5 min | shard 9 |
+| `post-wizard-specs.spec.ts` | 82 | 6.3 min | shard 8 |
+| `admin-attributes-library.spec.ts` | 42 | 6.2 min | shard 6 |
+| `dialogs.spec.ts` | 36 | 6.1 min | webkit, shard 13 |
+| `ad-page.spec.ts` | 104 | 5.9 min | webkit, shard 1 |
+| `auth-signout.spec.ts` | 48 | 5.9 min | webkit, shard 10 |
+| `admin-locations.spec.ts` | 46 | 5.9 min | shard 13 |
+| `admin-roles.spec.ts` | 30 | 5.7 min | shard 7 |
 | `admin-screening.spec.ts` | 64 | 5.6 min | webkit, shard 11 |
-| `post-wizard-place.spec.ts` | 40 | 5.4 min | shard 15 |
-| `admin-locations.spec.ts` | 46 | 5.4 min | shard 13 |
-| `feed-screens.spec.ts` | 42 | 5.3 min | webkit, shard 16 |
-| `admin-categories-console.spec.ts` | 34 | 4.9 min | shard 16 |
-| `post-wizard-bundle2.spec.ts` | 70 | 4.8 min | shard 13 |
-| `ad-page.spec.ts` | 104 | 4.7 min | webkit, shard 1 |
-| `post-wizard-specs.spec.ts` | 82 | 4.6 min | shard 8 |
-| `post-wizard-category.spec.ts` | 54 | 4.3 min | webkit, shard 9 |
-| `choice-lists.spec.ts` | 96 | 4.3 min | shard 9 |
-| `admin-users.spec.ts` | 28 | 4.3 min | shard 10 |
-| `admin-attributes-links.spec.ts` | 34 | 4.1 min | shard 14 |
-| `legal-admin.spec.ts` | 48 | 4.0 min | shard 12 |
-| `post-wizard-where.spec.ts` | 32 | 4.0 min | shard 11 |
-| `viewing-place.spec.ts` | 22 | 4.0 min | shard 8 |
-| `admin-attributes-editor.spec.ts` | 36 | 3.9 min | shard 5 |
+| `post-wizard-bundle2.spec.ts` | 70 | 5.5 min | shard 13 |
+| `feed-screens.spec.ts` | 42 | 5.4 min | webkit, shard 16 |
+| `photo-pipeline.spec.ts` | 74 | 5.3 min | webkit, shard 12 |
+| `admin-attributes-links.spec.ts` | 34 | 4.7 min | shard 14 |
+| `post-wizard-place.spec.ts` | 40 | 4.6 min | shard 15 |
+| `import-security.spec.ts` | 36 | 4.6 min | shard 15 |
+| `admin-categories-console.spec.ts` | 34 | 4.6 min | shard 16 |
+| `mfa-stepup.spec.ts` | 28 | 4.3 min | webkit, shard 14 |
+| `viewing-place.spec.ts` | 22 | 4.2 min | shard 8 |
+| `admin-users.spec.ts` | 28 | 3.9 min | shard 10 |
 | `admin-categories-lifecycle.spec.ts` | 52 | 3.7 min | shard 6 |
-| `mfa-stepup.spec.ts` | 28 | 3.5 min | webkit, shard 14 |
-| `my-listings-ad.spec.ts` | 38 | 3.5 min | shard 3 |
-| `admin-monetisation.spec.ts` | 30 | 3.3 min | shard 15 |
-| `post-wizard-pricing.spec.ts` | 52 | 3.1 min | shard 4 |
-| `sage-bands.spec.ts` | 76 | 2.9 min | shard 16 |
-| `post-wizard-resets.spec.ts` | 34 | 2.9 min | shard 2 |
-| `posting-routes.spec.ts` | 80 | 2.8 min | shard 7 |
-| `failure-crawl-public.spec.ts` | 26 | 2.7 min | shard 11 |
-| `admin-attributes-safety.spec.ts` | 18 | 2.6 min | shard 14 |
-| `admin-audit.spec.ts` | 18 | 2.5 min | shard 7 |
-| `legal-certify.spec.ts` | 48 | 2.5 min | shard 5 |
-| `sage-ad-page.spec.ts` | 34 | 2.5 min | webkit, shard 8 |
+| `legal-admin.spec.ts` | 48 | 3.6 min | shard 12 |
+| `post-wizard-where.spec.ts` | 32 | 3.5 min | shard 11 |
+| `admin-attributes-editor.spec.ts` | 36 | 3.5 min | shard 5 |
+| `post-wizard-category.spec.ts` | 54 | 3.4 min | webkit, shard 9 |
+| `choice-lists.spec.ts` | 96 | 3.3 min | shard 9 |
+| `my-listings-ad.spec.ts` | 38 | 3.2 min | shard 3 |
+| `admin-monetisation.spec.ts` | 30 | 3.1 min | shard 15 |
+| `sage-ad-page.spec.ts` | 34 | 3.0 min | webkit, shard 8 |
+| `post-wizard-pricing.spec.ts` | 52 | 3.0 min | shard 4 |
+| `admin-attributes-safety.spec.ts` | 18 | 2.9 min | shard 14 |
+| `sage-bands.spec.ts` | 76 | 2.8 min | shard 16 |
+| `failure-crawl-public.spec.ts` | 26 | 2.6 min | shard 11 |
+| `post-wizard-resets.spec.ts` | 34 | 2.4 min | shard 2 |
+| `failure-crawl-member-account.spec.ts` | 16 | 2.4 min | shard 8 |
+| `posting-routes.spec.ts` | 80 | 2.3 min | shard 7 |
+| `admin-audit.spec.ts` | 18 | 2.2 min | shard 7 |
 | `admin-translations-data.spec.ts` | 10 | 2.2 min | shard 10 |
 | `failure-crawl-member-public.spec.ts` | 14 | 2.2 min | shard 12 |
+| `admin-countries.spec.ts` | 18 | 2.1 min | shard 6 |
+| `admin-attributes-import.spec.ts` | 40 | 2.1 min | shard 14 |
 | `admin-translations-governance.spec.ts` | 10 | 2.0 min | shard 3 |
-| `admin-countries.spec.ts` | 18 | 2.0 min | shard 6 |
-| `failure-crawl-member-account.spec.ts` | 16 | 1.9 min | shard 8 |
-| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 4 |
-| `admin-guides.spec.ts` | 14 | 1.7 min | shard 7 |
-| `admin-attributes-import.spec.ts` | 40 | 1.6 min | shard 14 |
-| `sage-tiers.spec.ts` | 52 | 1.6 min | webkit, shard 11 |
-| `admin-shell.spec.ts` | 12 | 1.4 min | shard 13 |
-| `my-listings-page.spec.ts` | 24 | 1.4 min | webkit, shard 5 |
-| `phone-frame.spec.ts` | 18 | 1.3 min | shard 15 |
-| `my-listings-promote.spec.ts` | 10 | 1.3 min | shard 16 |
-| `admin-categories-images.spec.ts` | 4 | 1.2 min | webkit, shard 11 |
+| `legal-certify.spec.ts` | 48 | 1.9 min | shard 5 |
+| `admin-categories-home.spec.ts` | 10 | 1.7 min | shard 4 |
+| `admin-shell.spec.ts` | 12 | 1.6 min | shard 13 |
+| `sage-tiers.spec.ts` | 52 | 1.5 min | webkit, shard 11 |
+| `admin-guides.spec.ts` | 14 | 1.5 min | shard 7 |
+| `admin-categories-images.spec.ts` | 4 | 1.3 min | webkit, shard 11 |
 | `one-line-slots-admin.spec.ts` | 10 | 1.2 min | shard 6 |
-| `press.spec.ts` | 22 | 1.2 min | shard 10 |
-| `user-guides.spec.ts` | 18 | 1.1 min | shard 2 |
-| `name-check-queue.spec.ts` | 6 | 1.1 min | shard 9 |
-| `i18n-sign-in-language.spec.ts` | 12 | 0.9 min | shard 5 |
+| `my-listings-promote.spec.ts` | 10 | 1.1 min | shard 16 |
+| `phone-frame.spec.ts` | 18 | 1.1 min | shard 15 |
+| `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 5 |
+| `sage-cards.spec.ts` | 40 | 1.0 min | webkit, shard 14 |
+| `press.spec.ts` | 22 | 1.0 min | shard 10 |
+| `posting-routes-catalog.spec.ts` | 18 | 0.9 min | shard 1 |
+| `name-check-queue.spec.ts` | 6 | 0.9 min | shard 9 |
+| `locations-tree.spec.ts` | 8 | 0.9 min | shard 1 |
 | `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 3 |
-| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 14 |
 | `staff-gate.spec.ts` | 6 | 0.9 min | shard 4 |
-| `supabase-door.spec.ts` | 12 | 0.8 min | shard 9 |
-| `legal-doors.spec.ts` | 32 | 0.8 min | shard 2 |
+| `user-guides.spec.ts` | 18 | 0.8 min | shard 2 |
+| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 5 |
+| `sage-shell.spec.ts` | 80 | 0.8 min | shard 6 |
+| `post-wizard-removed.spec.ts` | 4 | 0.8 min | shard 8 |
 | `ad-page-doors.spec.ts` | 30 | 0.7 min | shard 12 |
-| `sage-shell.spec.ts` | 80 | 0.7 min | shard 6 |
-| `admin-services.spec.ts` | 12 | 0.7 min | shard 7 |
-| `locations-tree.spec.ts` | 8 | 0.7 min | shard 1 |
-| `house-style.spec.ts` | 18 | 0.7 min | shard 4 |
-| `my-listings-levels.spec.ts` | 28 | 0.7 min | shard 16 |
-| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 8 |
-| `settings.spec.ts` | 16 | 0.7 min | shard 10 |
+| `house-style.spec.ts` | 18 | 0.6 min | shard 4 |
+| `i18n-coverage.spec.ts` | 14 | 0.6 min | shard 1 |
+| `supabase-door.spec.ts` | 12 | 0.6 min | shard 9 |
+| `legal-doors.spec.ts` | 32 | 0.6 min | shard 2 |
+| `admin-services.spec.ts` | 12 | 0.6 min | shard 7 |
 | `my-listings-doors.spec.ts` | 28 | 0.6 min | shard 15 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.6 min | shard 1 |
-| `legal-pages.spec.ts` | 14 | 0.6 min | shard 9 |
-| `breadcrumbs.spec.ts` | 6 | 0.6 min | shard 15 |
+| `settings.spec.ts` | 16 | 0.6 min | shard 10 |
+| `my-listings-levels.spec.ts` | 28 | 0.6 min | shard 16 |
+| `legal-accept.spec.ts` | 12 | 0.5 min | shard 13 |
 | `layout.spec.ts` | 18 | 0.5 min | webkit, shard 7 |
-| `primitives-law.spec.ts` | 24 | 0.5 min | shard 5 |
-| `post-wizard-finder.spec.ts` | 8 | 0.5 min | shard 3 |
-| `legal-accept.spec.ts` | 12 | 0.4 min | shard 13 |
-| `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 16 |
-| `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 1 |
-| `one-line-slots.spec.ts` | 10 | 0.4 min | shard 10 |
+| `auth-caller-gates.spec.ts` | 8 | 0.5 min | shard 8 |
+| `posting-routes-dials.spec.ts` | 14 | 0.4 min | shard 14 |
+| `post-wizard-finder.spec.ts` | 8 | 0.4 min | shard 3 |
+| `breadcrumbs.spec.ts` | 6 | 0.4 min | shard 15 |
+| `legal-pages.spec.ts` | 14 | 0.4 min | shard 9 |
+| `primitives-law.spec.ts` | 24 | 0.4 min | shard 5 |
 | `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 4 |
-| `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 8 |
 | `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 6 |
-| `shell-bands.spec.ts` | 14 | 0.4 min | shard 2 |
-| `auth-signup.spec.ts` | 6 | 0.3 min | email |
-| `posting-routes-dials.spec.ts` | 14 | 0.3 min | shard 14 |
-| `security-headers.spec.ts` | 6 | 0.3 min | shard 7 |
-| `page-head.spec.ts` | 4 | 0.3 min | shard 3 |
-| `rbac.spec.ts` | 6 | 0.3 min | shard 15 |
-| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 16 |
+| `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 16 |
+| `one-line-slots.spec.ts` | 10 | 0.4 min | shard 10 |
 | `admin-errors.spec.ts` | 4 | 0.3 min | shard 13 |
+| `auth-reset.spec.ts` | 7 | 0.3 min | shard 8 |
+| `auth-signup.spec.ts` | 6 | 0.3 min | email |
+| `page-head.spec.ts` | 4 | 0.3 min | shard 3 |
+| `shell-bands.spec.ts` | 14 | 0.3 min | shard 2 |
 | `auth-signin-errors.spec.ts` | 6 | 0.3 min | shard 12 |
-| `legal-history.spec.ts` | 6 | 0.3 min | shard 10 |
-| `feed-index.spec.ts` | 30 | 0.2 min | shard 5 |
-| `auth-reset.spec.ts` | 7 | 0.2 min | shard 8 |
-| `feed-route.spec.ts` | 22 | 0.2 min | shard 5 |
-| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 9 |
-| `category-nav.spec.ts` | 10 | 0.2 min | shard 13 |
-| `shell-table-law.spec.ts` | 2 | 0.2 min | shard 9 |
+| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 16 |
+| `security-headers.spec.ts` | 6 | 0.3 min | shard 7 |
 | `submenu.spec.ts` | 10 | 0.2 min | shard 11 |
+| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 1 |
+| `category-nav.spec.ts` | 10 | 0.2 min | shard 13 |
+| `rbac.spec.ts` | 6 | 0.2 min | shard 15 |
+| `legal-history.spec.ts` | 6 | 0.2 min | shard 10 |
+| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 14 |
 | `account-saved.spec.ts` | 4 | 0.2 min | shard 6 |
+| `feed-index.spec.ts` | 30 | 0.2 min | shard 5 |
+| `feed-route.spec.ts` | 22 | 0.2 min | shard 5 |
+| `overlay-shift.spec.ts` | 6 | 0.2 min | shard 1 |
+| `shell-table-law.spec.ts` | 2 | 0.2 min | shard 9 |
 | `overlays.spec.ts` | 8 | 0.2 min | shard 11 |
+| `admin-ai-calls.spec.ts` | 2 | 0.1 min | shard 9 |
 | `door-refusals.spec.ts` | 14 | 0.1 min | shard 3 |
-| `posting-routes-identity.spec.ts` | 4 | 0.1 min | shard 1 |
-| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 2 |
-| `post-wizard-recent.spec.ts` | 2 | 0.1 min | shard 14 |
 | `menu-rows.spec.ts` | 2 | 0.1 min | shard 4 |
-| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 2 |
 | `category-image-routes.spec.ts` | 12 | 0.1 min | shard 6 |
+| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 2 |
 | `error-reports.spec.ts` | 4 | 0.1 min | shard 12 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 15 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 1 |
-| `auth-callback.spec.ts` | 4 | 0.1 min | shard 4 |
 | `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 13 |
-| `dark-cards.spec.ts` | 4 | 0.1 min | shard 7 |
+| `locale-format.spec.ts` | 2 | 0.1 min | shard 15 |
+| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 2 |
+| `auth-callback.spec.ts` | 4 | 0.1 min | shard 4 |
+| `offline.spec.ts` | 2 | 0.1 min | shard 8 |
 | `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 16 |
+| `dark-cards.spec.ts` | 4 | 0.1 min | shard 7 |
 | `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 3 |
 | `submenu-touch.spec.ts` | 6 | 0.1 min | shard 10 |
-| `auth-google.spec.ts` | 2 | 0.1 min | shard 15 |
-| `offline.spec.ts` | 2 | 0.0 min | shard 8 |
-| `i18n-bundle.spec.ts` | 2 | 0.0 min | shard 11 |
 | `fonts.spec.ts` | 2 | 0.0 min | shard 14 |
+| `auth-google.spec.ts` | 2 | 0.0 min | shard 15 |
+| `i18n-bundle.spec.ts` | 2 | 0.0 min | shard 11 |
 | `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 10 |
 | `submenu-look.spec.ts` | 2 | 0.0 min | shard 8 |
 | `geo.spec.ts` | 10 | 0.0 min | shard 16 |
@@ -286,21 +286,21 @@ Results read: email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 286.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 129.4 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 111.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 103.7 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 85.9 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 71.5 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 70.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 68.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 68.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 67.8 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 59.1 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 56.8 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 56.4 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-55 /admin/locations as staff: loads clean and says every failed read | mobile-360 | 54.6 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-79 /admin/errors as staff: loads clean and says every failed read | mobile-360 | 53.0 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 283.6 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 125.6 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 109.5 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 103.8 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 85.6 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 68.8 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 68.2 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 67.3 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 66.8 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 66.7 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 58.8 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 58.8 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 57.4 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-55 /admin/locations as staff: loads clean and says every failed read | mobile-360 | 53.7 s |
+| `import-security.spec.ts` › @private-identity IG-3 categories: a changed file cannot be committed and previews are rate limited | mobile-360 | 48.8 s |
 
 ## Post-test errors: email
 
@@ -309,7 +309,7 @@ email: every test's verdict stands — these lines were printed OUTSIDE any test
 ```text
 [e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-email
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-email
 ```
 
 ## Post-test errors: webkit
@@ -319,7 +319,7 @@ webkit: every test's verdict stands — these lines were printed OUTSIDE any tes
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 4 user(s) owned by process 46259876655-local-webkit
+[e2e:teardown] deleted 4 user(s) owned by process 46261606468-local-webkit
 ```
 
 ## Post-test errors: shard 1
@@ -329,7 +329,7 @@ shard 1: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 7 (pool 4, fresh 3)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-1
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-1
 ```
 
 ## Post-test errors: shard 2
@@ -339,7 +339,7 @@ shard 2: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 5 (pool 3, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-2
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-2
 ```
 
 ## Post-test errors: shard 3
@@ -349,7 +349,7 @@ shard 3: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-3
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-3
 ```
 
 ## Post-test errors: shard 4
@@ -359,7 +359,7 @@ shard 4: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 7 (pool 2, fresh 5)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 46259876655-local-4
+[e2e:teardown] deleted 5 user(s) owned by process 46261606468-local-4
 ```
 
 ## Post-test errors: shard 5
@@ -367,9 +367,9 @@ shard 4: every test's verdict stands — these lines were printed OUTSIDE any te
 shard 5: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
 
 ```text
-[e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
+[e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 46259876655-local-5
+[e2e:teardown] deleted 5 user(s) owned by process 46261606468-local-5
 ```
 
 ## Post-test errors: shard 6
@@ -379,7 +379,7 @@ shard 6: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-6
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-6
 ```
 
 ## Post-test errors: shard 7
@@ -389,7 +389,7 @@ shard 7: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 19 (pool 4, fresh 15)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 46259876655-local-7
+[e2e:teardown] deleted 15 user(s) owned by process 46261606468-local-7
 ```
 
 ## Post-test errors: shard 8
@@ -399,7 +399,7 @@ shard 8: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 46259876655-local-8
+[e2e:teardown] deleted 7 user(s) owned by process 46261606468-local-8
 ```
 
 ## Post-test errors: shard 9
@@ -409,7 +409,7 @@ shard 9: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 11 (pool 3, fresh 8)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 9 user(s) owned by process 46259876655-local-9
+[e2e:teardown] deleted 9 user(s) owned by process 46261606468-local-9
 ```
 
 ## Post-test errors: shard 10
@@ -419,7 +419,7 @@ shard 10: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 12 (pool 4, fresh 8)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 46259876655-local-10
+[e2e:teardown] deleted 23 user(s) owned by process 46261606468-local-10
 ```
 
 ## Post-test errors: shard 11
@@ -429,7 +429,7 @@ shard 11: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 46259876655-local-11
+[e2e:teardown] deleted 3 user(s) owned by process 46261606468-local-11
 ```
 
 ## Post-test errors: shard 12
@@ -439,7 +439,7 @@ shard 12: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 15 (pool 4, fresh 11)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 17 user(s) owned by process 46259876655-local-12
+[e2e:teardown] deleted 17 user(s) owned by process 46261606468-local-12
 ```
 
 ## Post-test errors: shard 13
@@ -449,7 +449,7 @@ shard 13: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 10 (pool 4, fresh 6)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 46259876655-local-13
+[e2e:teardown] deleted 7 user(s) owned by process 46261606468-local-13
 ```
 
 ## Post-test errors: shard 14
@@ -459,7 +459,7 @@ shard 14: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 34 (pool 4, fresh 30)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 47 user(s) owned by process 46259876655-local-14
+[e2e:teardown] deleted 47 user(s) owned by process 46261606468-local-14
 ```
 
 ## Post-test errors: shard 15
@@ -469,7 +469,7 @@ shard 15: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 27 (pool 4, fresh 23)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 46259876655-local-15
+[e2e:teardown] deleted 23 user(s) owned by process 46261606468-local-15
 ```
 
 ## Post-test errors: shard 16
@@ -479,7 +479,7 @@ shard 16: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 46259876655-local-16
+[e2e:teardown] deleted 15 user(s) owned by process 46261606468-local-16
 ```
 
 ## Server errors: smoke
