@@ -1,77 +1,77 @@
-# L2 — one button, one loading state, one ad view, footer actions, gallery widths
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Base read: `lovable/next = dev c20e38de1`. Plan only; build after the ruling, from the dev that holds 8c-3c.
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## Part 1 — One button (INC-899)
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-Command: `git grep -c "<button" HEAD -- 'src/*.tsx' ':!src/components/ui/*' ':!*.test.tsx'` on c20e38de1 → **128 in 36 files** (same as yours):
-app-shell 3 · language-switcher 1 · searchable-picker 1 · shell/app-header 4 · shell/app-rail 4 · shell/bottom-bar 1 · shell/data-table 1 · shell/date-field 2 · shell/filter-choices 1 · shell/impersonation-notice 2 · shell/location-selector 1 · shell/panel-header 1 · shell/panel-tabs 1 · shell/theme-toggle 1 · admin-locations/location-form-fields 1 · admin-monetisation/product-name-toggle 1 · admin/impersonation/impersonation-banner 1 · posting/catalog-words 1 · posting/field 1 · posting/map/map-pin-dropper 1 · posting/phone-number-field 1 · posting/photo-editor 2 · posting/preview/photo-gallery 6 · posting/step-category 6 · step-details 2 · step-photos 10 · step-pricing 2 · step-review 7 · step-specifications 5 · step-where 9 · step-who 7 · wizard 8 · routes/auth 12 · auth_.callback 3 · auth_.reset 3 · settings 15.
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-Variant rule (draws as today): each button's existing classes are kept as `className` on `Button variant="ghost"` (no fill) or `variant="link"` (text links), `size` = `touch` where the class already sets ≥44 px, otherwise the size whose height matches; `type` stays explicit. A per-line table (file:line → variant/size) is produced in the build commit message's body and the report, from the census output; no visual change accepted — any button whose base classes Button cannot neutralise becomes a STOP item.
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-Not-a-button candidates (allowlist lines `key | reason | until`):
-- `searchable-picker.tsx:52` — `role="option"`, a listbox row.
-- `shell/panel-tabs.tsx:67` — `role="tab"`.
-- `shell/date-field.tsx:121,141` — field trigger styled as an input / its clear.
-- `shell/location-selector.tsx:86` — field trigger styled as an input.
-- `posting/phone-number-field.tsx:206` — country-code field trigger.
-- `posting/field.tsx:89` — field-level control inside the Field primitive (read at build; allowlist only if it is an input-styled trigger).
-- `shell/filter-choices.tsx:49` — chip toggle (`aria-pressed`) inside a filter; read at build.
-- `posting/photo-editor.tsx` crop/photo hit areas and `photo-gallery.tsx` thumbs/swipe surfaces, if they are image hit-areas rather than buttons styled as buttons.
-- `step-review.tsx` / `step-*` choice tiles that carry `role="radio"`-style semantics, if any (census decides).
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-Mechanism guard: `src/components/ui/button.census.test.ts` (RBC-1 no raw `<button` outside `src/components/ui/` except allowlist; RBC-2 planted raw button is refused; RBC-3 stale/expired allowlist line fails).
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-Tests that find a control by tag (by `querySelector("button")` etc.), kept byte for byte, named here: `shell/block-guide.test.tsx`, `shell/columns-button.test.tsx`, `ui/dialog-parts.test.tsx`, `admin-monetisation/monetisation-page.test.tsx`. Button still renders `<button>`, so they hold.
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-Files: the 36 above (minus allowlisted lines) + the census test. `src/routes/auth*.tsx` are screen files (not `src/features/auth/`) — confirm in the ruling they are in scope.
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-## Part 2 — One loading state
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-Inventory (rg of `<Spinner`, `<Skeleton`, `animate-pulse`, `t("…loading…")` in `.tsx`, tests excluded): **98 sites in 72 files**. Key families:
-- Spinner: `marketplace/feed.tsx:238,250,319`, `shell/guide-sheet.tsx:105`, `shell/strings-layer-gate.tsx:54`, `posting/step-review.tsx:535` (an inline "checking" spinner on a button — an action's busy state, not a screen's loading; allowlist).
-- Skeleton + sr-only: `shell/chart-frame.tsx:109`, `shell/detail-panel.tsx:48`, `shell/stat-card.tsx:66`; hand pulse `shell/app-rail.tsx:700,706`.
-- Text `<p>{t("…loading")}</p>`: account-overview:135, saved-page:92, admin-ai (ai-calls:141, ai-page:254, ai-spend-days:80), admin-attributes (589, 757, dialog 281), admin-categories (1109, dialogs 918, image 246), admin-countries (345, verbs 225), admin-errors (155, 48), admin-listings (listing-page 218,1037; listing-photos 97; listing-settings 173; listings-page 672; tier-dialog 157), admin-locations 452, admin-monetisation (180, 367), admin-screening (name-checks 233, photo-changes 109, photo-reviews 119, screening-page 745), audit 343, impersonation-view 287, legal (editor-form 168, editor 25, page 42/325, version-view 51/191, user-legal-card 45), roles (detail 34, list 236), translations (data-scope 251, delete-language 122, history-drawer 136, language-picker 56, languages-page 653), shell/location-selector 279, and the rest of the 98 listed in the build's census output.
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
 
-Mechanism proposed: `src/components/ui/loading-state.tsx` — `LoadingState({ label, shape })`, `role="status"`, sr-only translated label, `shape` = `"line" | "block" | "rows" | "spinner"` drawn from `Skeleton`/`Spinner`; `FeedFallback` and the Skeleton-based `detail-panel`/`stat-card`/`chart-frame` stay as sized shapes and are its named shaped callers (they already hold the box). Labels stay the existing keys — no new strings.
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
 
-Guard: `src/components/ui/loading-state.census.test.ts` (LST-1 no `<Spinner`/`<Skeleton`/`animate-pulse`/`t("…loading")` paragraph outside the mechanism and its allowlist; LST-2 planted one refused; LST-3 stale line fails).
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
 
-Out of my lane, allowlisted with reason: `src/features/auth/**` loading sites (none found by the rg in auth; will re-check), `admin.listings_.$listingId_.edit.tsx` (C1's). Note: `listing-page.tsx`/`screening-page.tsx` are in scope here unless the ruling says Cursor still holds them.
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
 
-Risk named: this touches ~72 files; screen tests asserting `getByText("Loading…")` keep passing because the sr-only label keeps the words; any test using `role="status"` counts differently — census at build, STOP if an assertion would change.
+## Turns
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
 
-## Part 3 — One ad view (D232)
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
 
-Mounts of `<ListingDetail`: `routes/l.$slug.tsx:291`, `my-listings/my-listing-page.tsx:696`, `admin-listings/listing-page.tsx:589`, `posting/preview/preview-sheet.tsx:63`. No other screen mounts it. Other screens drawing ad sections by themselves (gallery, price/title block, seller card, specifications): rg for `PhotoGallery`, `SellerCard`, spec-list parts outside `posting/preview/` finds none beyond the cards in the feed (a card is not the ad view). Confirmed at build by the census itself.
-Guard: `src/features/posting/preview/listing-detail.census.test.ts` (ADV-1 the four mounts exactly; ADV-2 the ad's section parts are imported only by `listing-detail.tsx`; ADV-3 planted screen importing a section is refused). No screen move expected.
-
-## Part 4 — Footer holds only actions (INC-1265)
-
-`<PanelFooter` sites (32): toolbar-panel:87 (`{foot}` prop — the census follows to callers' `foot`), category-modal:81 (`{footer}` prop, same), report-ad-dialog:160, name-checks:340, screening-page:900, screening-reject-dialog:102, legal-editor-form:416, legal-page:480, legal-publish-dialog:163, ai-bulk-bar:349, approve-bar:163, delete-language-dialog:178, pseudo-bar:122, auth/mfa/step-up-dialog:127 (read only), certify-confirm:83, my-listing-page:859, my-listings-page:891, promote-sheet:133, background-dialog:227, category-move-dialog:45, map-pin-dropper:595, photo-editor:357, listing-detail:1432, photo-gallery:442, preview-sheet:69, admin.listings_.$listingId_.edit:146 (C1's — read only), dev.style:668,738,789,819,881,1378.
-The children seen are `Button`, `AlertDialogCancel`, `AlertDialogAction`, conditionals of those. The build lists each footer's children in the report; any footer holding text is a finding (not moved unless the ruling says).
-Guard: `src/components/ui/dialog-parts-footer.census.test.ts` (PFC-1 every footer's JSX children are actions: Button, AlertDialogAction/Cancel, Link with `buttonVariants`, spacer `<span aria-hidden>`; prop-fed footers checked at their callers; PFC-2 planted footer with `<p>` refused; PFC-3 allowlist hygiene).
-
-## Part 5 — Gallery widths (INC-1122)
-
-`photo-gallery.tsx:274` `srcSetOf` writes `480w / 960w / 1600w` by long edge. `listing_photos` has `width`, `height` (migration 20260917113152, lines 35–36; `types.ts` Row).
-Source: `galleryPhotos(rows, links)` in `src/features/posting/photo-links.ts:76`, fed by `view.photos` in `listing-detail.tsx:329`. Change: `GalleryPhoto` gains `width/height: number | null`; `srcSetOf` uses `round(variantLongEdge × width / max(width,height))`; unknown dimensions keep today's values.
-Unconfirmed and a precondition: whether the ad readers (public listing JSON, owner and staff readers) return `width`/`height` in each photo row. If they do not, the source is SQL / `src/server` (Cursor's) and Part 5 STOPs with that finding. `photo-links.ts` is `src/features/posting/` — in scope.
-Tests: `photo-gallery.test.tsx` new cases GSW-1 portrait (3000×4000 → `360w, 720w`) and GSW-2 landscape (4000×3000 → `480w, 960w`); PP-23 untouched.
-
-## Test ids (checked free in src/, e2e/, scripts/ on c20e38de1)
-RBC-1..3, LST-1..3, PFC-1..3, GSW-1..2 free. `ADC-` is taken once, so Part 3 uses ADV-1..3 (verify free at build).
-
-## First download
-Part 1 grows every public page that draws a moved button (header, rail, bottom bar, auth, settings, wizard) by Button's import where absent — `/`, `/c/$slug`, `/l/$slug`, `/auth`, `/settings`, `/post`. Part 2 grows pages using `LoadingState` (`/`, `/c/$slug`, admin pages). Part 5 grows `/l/$slug` by bytes only. You measure and give ceiling lines.
-
-## New strings
-None.
-
-## Build
-One commit per part, checks after each, write-back last from the ruling's base.
-
-## Questions for the ruling
-1. `src/routes/auth.tsx`, `auth_.callback.tsx`, `auth_.reset.tsx` in Part 1 scope?
-2. Part 2's breadth (72 files) in this task, or a staged subset?
-3. Part 5 if the readers do not return dimensions: stop, or ship with fallback only?
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
