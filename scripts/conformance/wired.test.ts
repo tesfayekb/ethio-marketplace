@@ -708,13 +708,15 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
       ".cursor/hooks/refuse-env-print.ts",
     );
-    // pause-switches.test.ts CF-PAUSE-1…5 (cursor bundle C2a, Part C) is discovered by the same glob; it
-    // reads the migrations' last declarations through pause-switches.ts: each governed door refuses
-    // paused:<switch> after its gate, the sign-up hook reads the signups switch first, its grants and
-    // scripts/ci/local-backend-config.toml turn it on for Auth alone.
+    // pause-switches.test.ts CF-PAUSE-1…9 (cursor bundle C2a, Part C; widened by C2b, Part G) is discovered by the
+    // same glob; it reads the migrations' last declarations through pause-switches.ts: each governed door refuses
+    // paused:<switch> after its gate and before its first write (every function that writes 'screening' into a
+    // listing's status is found by the census and governed by the posting switch), door_refused's gate codes hold
+    // paused, transition_listing_core's move into screening holds its staff refusal, the sign-up hook reads the
+    // signups switch first, its grants and scripts/ci/local-backend-config.toml turn it on for Auth alone.
     expect(
       readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
-    ).toContain("CF-PAUSE-5");
+    ).toContain("CF-PAUSE-9");
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.

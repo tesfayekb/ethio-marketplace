@@ -16,9 +16,14 @@ import { walkFiles } from "./kit";
  * hook on. A switch the table allows that no door, hook or census line governs is a finding.
  */
 
-/** The doors each switch governs (STEP 1's census of the owner doors that make an ad newly visible). */
+/**
+ * The doors each switch governs (STEP 1's census of the owner doors that make an ad newly visible).
+ * The posting switch governs every function whose last declaration writes `'screening'` into a
+ * listing's status (`screeningWriters`, found by the census itself) beside `renew_listing`, which puts
+ * an ad live without review (cursor bundle C2b, Part G: INC-1395, INC-1396, INC-1397).
+ */
 export const GOVERNED: Readonly<Record<string, readonly string[]>> = {
-  posting: ["publish_listing", "renew_listing"],
+  posting: ["publish_listing", "edit_my_listing", "renew_listing"],
   reveals: ["reveal_listing_contact"],
 };
 
@@ -36,17 +41,86 @@ export function switchNames(sql: string): string[] {
   return [...(match[1] ?? "").matchAll(/'([a-z]+)'/g)].map((entry) => entry[1] ?? "");
 }
 
-/** A governed door's body: the switch's check, after `door_context`, with `paused` and the switch refused. */
+/** The first statement of a body that writes: an INSERT, UPDATE or DELETE of a table, or the legal certification. */
+const FIRST_WRITE =
+  /\b(?:INSERT\s+INTO|UPDATE\s+(?:public\.)?\w+\s+(?:\w+\s+)?SET|DELETE\s+FROM)\b|PERFORM\s+public\.legal_certify\(/;
+
+/**
+ * A governed door's body: the switch's check, after `door_context` and before the body's first write,
+ * with `paused` and the switch refused — in the plain form, or conditioned on the body's own review
+ * flag (`IF v_review AND (public.pause_state() ->> 'posting')::boolean THEN …`).
+ */
 export function doorProblems(fn: string, body: string, switchName: string): string[] {
   const gate = body.indexOf("door_context(");
   const ask =
-    pattern`IF\\s*\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)`.exec(
+    pattern`IF\\s*(?:v_[a-z_]+\\s+AND\\s+)?\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)`.exec(
       body,
     );
   if (gate < 0) return [`${fn}: no door_context gate`];
   if (ask === null) return [`${fn}: does not refuse paused:${switchName}`];
   if (ask.index < gate) return [`${fn}: asks the ${switchName} switch before its gate`];
+  const write = FIRST_WRITE.exec(body);
+  if (write !== null && write.index < ask.index)
+    return [`${fn}: asks the ${switchName} switch after its first write`];
   return [];
+}
+
+/** The expression a `SET` list assigns to `column`, up to the next comma at the top level. */
+function assignmentOf(setList: string, column: string): string | null {
+  const at = pattern`(?:^|[\\s,])${column}\\s*=\\s*`.exec(setList);
+  if (at === null) return null;
+  let depth = 0;
+  const from = at.index + at[0].length;
+  for (let i = from; i < setList.length; i += 1) {
+    const ch = setList[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth -= 1;
+    else if (ch === "," && depth === 0) return setList.slice(from, i);
+  }
+  return setList.slice(from);
+}
+
+/**
+ * The functions whose last declaration writes `'screening'` into a listing's status: an UPDATE of
+ * `listings` whose SET assigns the status an expression naming it, or an INSERT into `listings` that
+ * does. A body that only compares or reads the status is not a writer.
+ */
+export function screeningWriters(bodies: Map<string, string>): string[] {
+  const writers: string[] = [];
+  for (const [fn, body] of bodies)
+    for (const statement of body.split(";")) {
+      const update = /\bUPDATE\s+(?:public\.)?listings\b(?:\s+\w+)?\s+SET\b([\s\S]*)$/i.exec(
+        statement,
+      );
+      const set = update?.[1]?.split(/\bWHERE\b/i)[0] ?? "";
+      const status = update === null ? null : assignmentOf(set, "status");
+      const insert = /\bINSERT\s+INTO\s+(?:public\.)?listings\b[\s\S]*'screening'/i.test(statement);
+      if ((status?.includes("'screening'") ?? false) || insert) {
+        writers.push(fn);
+        break;
+      }
+    }
+  return writers.sort();
+}
+
+/** `door_refused`'s gate codes — the codes whose refusal counts no dial — hold `paused` (INC-1396). */
+export function gateCodeProblems(body: string): string[] {
+  const list = /v_code\s+NOT\s+IN\s*\(([^)]*)\)/.exec(body)?.[1];
+  if (list === undefined) return ["door_refused: its gate codes are not read"];
+  return /'paused'/.test(list) ? [] : ["door_refused: its gate codes lack paused"];
+}
+
+/**
+ * `transition_listing_core`'s move into screening is staff's: once the move is legal, a caller who is
+ * not the service role and holds neither review nor enforcement is refused `reviewerOnly`, and a
+ * staff caller on their own ad `ownListing` (INC-1397).
+ */
+export function screeningRefusalProblems(body: string): string[] {
+  const staff =
+    /ELSIF\s+p_new_status\s*=\s*'screening'\s+THEN[\s\S]*?IF\s+v_ok\s+AND\s+NOT\s+v_service\s+THEN\s+IF\s+NOT\s*\(\s*v_reviewer\s+OR\s+v_enforcer\s*\)\s+THEN\s+PERFORM\s+public\.door_refuse\('reviewerOnly',\s*v_row\.status\s*\|\|\s*'-screening'\)\s*;\s*END\s+IF\s*;\s*IF\s+v_owner\s+THEN\s+PERFORM\s+public\.door_refuse\('ownListing'\)/;
+  return staff.test(body)
+    ? []
+    : ["transition_listing_core: its move into screening holds no staff refusal"];
 }
 
 /** The hook's body: the sign-up switch is the first thing it reads, and it answers `signupsPaused` at 403. */
@@ -128,6 +202,17 @@ export function pauseFindings(root: string): string[] {
       if (body === undefined) problems.push(`${fn}: no declaration`);
       else problems.push(...doorProblems(fn, body, switchName));
     }
+  const bodies = new Map<string, string>();
+  for (const [fn, declaration] of last) bodies.set(fn, declaration.body);
+  for (const fn of screeningWriters(bodies))
+    if (!(GOVERNED["posting"] ?? []).includes(fn))
+      problems.push(`${fn}: writes 'screening' into a listing's status and asks no posting switch`);
+  const refused = last.get("door_refused")?.body;
+  if (refused === undefined) problems.push("door_refused: no declaration");
+  else problems.push(...gateCodeProblems(refused));
+  const core = last.get("transition_listing_core")?.body;
+  if (core === undefined) problems.push("transition_listing_core: no declaration");
+  else problems.push(...screeningRefusalProblems(core));
   const hook = last.get(SIGNUPS_HOOK)?.body;
   if (hook === undefined) problems.push(`${SIGNUPS_HOOK}: no declaration`);
   else problems.push(...hookProblems(hook));

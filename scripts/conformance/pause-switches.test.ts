@@ -5,10 +5,13 @@ import { TREE_SCAN_MS } from "./kit";
 import {
   configProblems,
   doorProblems,
+  gateCodeProblems,
   GOVERNED,
   hookGrantProblems,
   hookProblems,
   pauseFindings,
+  screeningRefusalProblems,
+  screeningWriters,
   switchNames,
 } from "./pause-switches";
 
@@ -57,8 +60,9 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     "CF-PAUSE-1 the tree: every switch has its check, the hook is closed to the browser and on locally",
     () => {
       expect(pauseFindings(process.cwd())).toEqual([]);
-      // The census is not blind: three switches, three governed doors.
+      // The census is not blind: three switches, four governed doors (C2b, Part G: edit_my_listing joins).
       expect(Object.values(GOVERNED).flat().sort()).toEqual([
+        "edit_my_listing",
         "publish_listing",
         "renew_listing",
         "reveal_listing_contact",
@@ -131,5 +135,124 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
         "CREATE TABLE public.pause_switches (\n  switch text NOT NULL PRIMARY KEY CHECK (switch IN ('signups', 'posting', 'reveals', 'planted')),\n  paused boolean\n);",
       ),
     ).toEqual(["signups", "posting", "reveals", "planted"]);
+  });
+
+  it("CF-PAUSE-6 a body that writes 'screening' into a listing's status and asks no switch is named; a comparison is no writer", () => {
+    const publish = [
+      "BEGIN",
+      "  PERFORM public.door_context('owner', NULL, NULL, 'post');",
+      "  UPDATE public.listings SET status = 'screening', title = p_title WHERE id = p_id;",
+      "END",
+    ].join("\n");
+    const edit =
+      "BEGIN UPDATE public.listings l SET title = p_title, status = CASE WHEN v_review THEN 'screening' ELSE l.status END, clock = 1 WHERE l.id = p_id; END";
+    const insert = "BEGIN INSERT INTO public.listings (id, status) VALUES (p_id, 'screening'); END";
+    const reads = [
+      "BEGIN IF v_row.status <> 'screening' THEN RETURN 1; END IF; END",
+      "BEGIN UPDATE public.listings SET title = 'x' WHERE status = 'screening'; END",
+      "BEGIN UPDATE public.other SET status = 'screening' WHERE id = p_id; END",
+      "BEGIN UPDATE public.listings SET note = 'screening', status = p_status WHERE id = p_id; END",
+    ];
+    const bodies = new Map([
+      ["publish_planted", publish],
+      ["edit_planted", edit],
+      ["insert_planted", insert],
+      ...reads.map((body, at): [string, string] => [`reader_${String(at)}`, body]),
+    ]);
+    expect(screeningWriters(bodies)).toEqual(["edit_planted", "insert_planted", "publish_planted"]);
+    // The tree's writers are the governed doors: the census finds publish and edit by what they write.
+    expect(
+      screeningWriters(
+        new Map([
+          ["publish_listing", publish],
+          ["edit_my_listing", edit],
+        ]),
+      ),
+    ).toEqual(["edit_my_listing", "publish_listing"]);
+  });
+
+  it("CF-PAUSE-7 a check after the body's first write is named; the plain form and the form conditioned on the review flag are not", () => {
+    const door = (ask: string, write: string, extra = "") =>
+      [
+        "BEGIN",
+        "  PERFORM public.door_context('owner', NULL, NULL, 'revise');",
+        "  SELECT * INTO v_prev FROM public.listings WHERE id = p_id FOR UPDATE;",
+        extra,
+        ask,
+        write,
+        "END",
+      ].join("\n");
+    const plain =
+      "  IF (public.pause_state() ->> 'posting')::boolean THEN PERFORM public.door_refuse('paused', 'posting'); END IF;";
+    const flagged =
+      "  IF v_review AND (public.pause_state() ->> 'posting')::boolean THEN PERFORM public.door_refuse('paused', 'posting'); END IF;";
+    const write = "  UPDATE public.listings SET title = p_title WHERE id = p_id;";
+    expect(doorProblems("edit_my_listing", door(plain, write), "posting")).toEqual([]);
+    expect(doorProblems("edit_my_listing", door(flagged, write), "posting")).toEqual([]);
+    // The check after the first write (an UPDATE, an INSERT, a DELETE or the legal certification).
+    for (const first of [
+      write,
+      "  INSERT INTO public.listing_locations (listing_id) VALUES (p_id);",
+      "  DELETE FROM public.listing_locations WHERE listing_id = p_id;",
+      "  PERFORM public.legal_certify(v_uid, p_id, 'edit', p_certified, p_language);",
+    ])
+      expect(doorProblems("edit_my_listing", door(plain, "", first), "posting")).toEqual([
+        "edit_my_listing: asks the posting switch after its first write",
+      ]);
+    // A condition that is not the body's own review flag is no check.
+    expect(
+      doorProblems(
+        "edit_my_listing",
+        door(flagged.replace("v_review AND ", "now() > 0 AND "), write),
+        "posting",
+      ),
+    ).toEqual(["edit_my_listing: does not refuse paused:posting"]);
+  });
+
+  it("CF-PAUSE-8 a door_refused whose gate codes lack paused is named", () => {
+    const refused = (codes: string) =>
+      `BEGIN IF p_dial IS NOT NULL AND auth.uid() IS NOT NULL AND v_code NOT IN (${codes}) THEN PERFORM public.rate_gate(p_dial); END IF; END`;
+    expect(gateCodeProblems(refused("'notSignedIn', 'rateLimited', 'paused'"))).toEqual([]);
+    expect(gateCodeProblems(refused("'notSignedIn', 'rateLimited'"))).toEqual([
+      "door_refused: its gate codes lack paused",
+    ]);
+    expect(gateCodeProblems("BEGIN RETURN 1; END")).toEqual([
+      "door_refused: its gate codes are not read",
+    ]);
+  });
+
+  it("CF-PAUSE-9 the state machine's move into screening without its staff refusal is named", () => {
+    const core = (refusal: string) =>
+      [
+        "BEGIN",
+        "  ELSIF p_new_status = 'screening' THEN",
+        "    v_ok := v_row.status IN ('draft','active');",
+        refusal,
+        "  ELSIF p_new_status IN ('sold','expired') THEN",
+        "    v_ok := true;",
+        "END",
+      ].join("\n");
+    const staff = [
+      "    IF v_ok AND NOT v_service THEN",
+      "      IF NOT (v_reviewer OR v_enforcer) THEN",
+      "        PERFORM public.door_refuse('reviewerOnly', v_row.status || '-screening');",
+      "      END IF;",
+      "      IF v_owner THEN",
+      "        PERFORM public.door_refuse('ownListing');",
+      "      END IF;",
+      "    END IF;",
+    ].join("\n");
+    expect(screeningRefusalProblems(core(staff))).toEqual([]);
+    const missing = "transition_listing_core: its move into screening holds no staff refusal";
+    expect(screeningRefusalProblems(core(""))).toEqual([missing]);
+    expect(
+      screeningRefusalProblems(core(staff.replace("v_reviewer OR v_enforcer", "v_reviewer"))),
+    ).toEqual([missing]);
+    expect(screeningRefusalProblems(core(staff.replace("'-screening'", "'-other'")))).toEqual([
+      missing,
+    ]);
+    expect(
+      screeningRefusalProblems(core(staff.replace("IF v_owner THEN", "IF false THEN"))),
+    ).toEqual([missing]);
   });
 });
