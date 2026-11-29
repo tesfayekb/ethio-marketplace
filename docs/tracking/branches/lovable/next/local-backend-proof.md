@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `9cea92db4ecc96e2e80c5a1a5f3f720383177473`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46206913085
+- Commit: `1bd9a2a84ff7e92db2cf3659bbac46780c9b8dd7`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46207346834
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | not run | 69 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| email | 248 | 87 | applied 565/565 | 6 | 0 | 0 | 0 | 6 |
-| webkit | not run | 68 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 1 | not run | 60 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 2 | not run | 66 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 3 | not run | 80 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 4 | not run | 88 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 5 | not run | 68 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 6 | not run | 65 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 7 | not run | 67 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 8 | not run | 68 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 9 | not run | 67 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 10 | not run | 66 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 11 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
-| 12 | not run | 68 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 13 | not run | 86 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 14 | not run | 74 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 15 | not run | 69 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| 16 | not run | 56 | applied 565/565 | 0 | 0 | 0 | 0 | 0 |
-| repeat | no evidence (job did not finish) | — | — | — | — | — | — | — |
-| TOTAL | — | — | — | 6 | 0 | 0 | 0 | 6 |
+| smoke | 470 | 68 | applied 565/565 | 40 | 0 | 0 | 16 | 56 |
+| email | 242 | 90 | applied 565/565 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 747 | 67 | applied 565/565 | 80 | 0 | 0 | 24 | 104 |
+| 1 | 639 | 68 | applied 565/565 | 219 | 0 | 0 | 78 | 297 |
+| 2 | 758 | 57 | applied 565/565 | 70 | 0 | 0 | 16 | 86 |
+| 3 | 609 | 60 | applied 565/565 | 118 | 0 | 0 | 14 | 132 |
+| 4 | 627 | 67 | applied 565/565 | 73 | 0 | 0 | 15 | 88 |
+| 5 | 697 | 87 | applied 565/565 | 122 | 0 | 0 | 38 | 160 |
+| 6 | 673 | 71 | applied 565/565 | 105 | 0 | 0 | 11 | 116 |
+| 7 | 609 | 66 | applied 565/565 | 205 | 0 | 1 | 124 | 330 |
+| 8 | 705 | 76 | applied 565/565 | 163 | 0 | 0 | 9 | 172 |
+| 9 | 780 | 89 | applied 565/565 | 131 | 0 | 0 | 9 | 140 |
+| 10 | 556 | 68 | applied 565/565 | 203 | 0 | 0 | 29 | 232 |
+| 11 | 652 | 67 | applied 565/565 | 265 | 0 | 0 | 11 | 276 |
+| 12 | 693 | 76 | applied 565/565 | 157 | 0 | 0 | 7 | 164 |
+| 13 | 669 | 78 | applied 565/565 | 159 | 0 | 0 | 1 | 160 |
+| 14 | 634 | 66 | applied 565/565 | 202 | 0 | 0 | 2 | 204 |
+| 15 | 563 | 66 | applied 565/565 | 174 | 0 | 0 | 14 | 188 |
+| 16 | 767 | 89 | applied 565/565 | 208 | 0 | 0 | 2 | 210 |
+| repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
+| TOTAL | — | — | — | 2700 | 0 | 1 | 420 | 3121 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: email 248 s
-- Repeat lane (DEC-283): no evidence
-- Database session samples during each start (INC-944): smoke 8, email 11, webkit 7, 1 6, 2 7, 3 10, 4 12, 5 7, 6 7, 7 7, 8 7, 9 7, 10 7, 11 not run, 12 7, 13 11, 14 9, 15 8, 16 6
-- Lane plan (DEC-375 b): 16 lanes over 127 files, weights from run 46189080027 (2026-11-28), docs/tracking/branches/lovable/next/lane-weights.json at evidence d50877c96 (run 46189080027; 0 of 7 files unread); mean 898 s, largest 899 s (+0 %); alone: none; unweighed (median 51 s): none; repeat budget 899 s; planned/test seconds: 1 898/not run, 2 899/not run, 3 899/not run, 4 899/not run, 5 898/not run, 6 898/not run, 7 898/not run, 8 898/not run, 9 ?/not run, 10 898/not run, 11 ?/not run, 12 899/not run, 13 ?/not run, 14 899/not run, 15 898/not run, 16 898/not run
+- Slowest lane: 9 780 s
+- Repeat lane (DEC-283): Repeat: nothing to repeat
+- Database session samples during each start (INC-944): smoke 7, email 12, webkit 7, 1 7, 2 6, 3 6, 4 7, 5 12, 6 8, 7 7, 8 9, 9 12, 10 7, 11 7, 12 9, 13 10, 14 7, 15 7, 16 12, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 127 files, weights from run 46189080027 (2026-11-28), docs/tracking/branches/lovable/next/lane-weights.json at evidence b170a0fde (run 46189080027; 0 of 7 files unread); mean 898 s, largest 899 s (+0 %); alone: none; unweighed (median 51 s): none; repeat budget 899 s; planned/test seconds: 1 898/454, 2 899/598, 3 899/440, 4 899/466, 5 898/489, 6 898/485, 7 898/429, 8 898/491, 9 898/577, 10 898/402, 11 898/469, 12 899/491, 13 898/469, 14 899/452, 15 898/375, 16 898/558
 - Teardown:
-  - smoke: not found
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 46206913085-local-email
-  - webkit: not found
-  - 1: not found
-  - 2: not found
-  - 3: not found
-  - 4: not found
-  - 5: not found
-  - 6: not found
-  - 7: not found
-  - 8: not found
-  - 9: not found
-  - 10: not found
-  - 11: not found
-  - 12: not found
-  - 13: not found
-  - 14: not found
-  - 15: not found
-  - 16: not found
-  - repeat: no evidence
+  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46207346834-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 46207346834-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46207346834-local-webkit
+  - 1: [e2e:teardown] deleted 5 user(s) owned by process 46207346834-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46207346834-local-2
+  - 3: [e2e:teardown] deleted 5 user(s) owned by process 46207346834-local-3
+  - 4: [e2e:teardown] deleted 3 user(s) owned by process 46207346834-local-4
+  - 5: [e2e:teardown] deleted 11 user(s) owned by process 46207346834-local-5
+  - 6: [e2e:teardown] deleted 6 user(s) owned by process 46207346834-local-6
+  - 7: [e2e:teardown] deleted 3 user(s) owned by process 46207346834-local-7
+  - 8: [e2e:teardown] deleted 9 user(s) owned by process 46207346834-local-8
+  - 9: [e2e:teardown] deleted 47 user(s) owned by process 46207346834-local-9
+  - 10: [e2e:teardown] deleted 3 user(s) owned by process 46207346834-local-10
+  - 11: [e2e:teardown] deleted 5 user(s) owned by process 46207346834-local-11
+  - 12: [e2e:teardown] deleted 23 user(s) owned by process 46207346834-local-12
+  - 13: [e2e:teardown] deleted 35 user(s) owned by process 46207346834-local-13
+  - 14: [e2e:teardown] deleted 7 user(s) owned by process 46207346834-local-14
+  - 15: [e2e:teardown] deleted 11 user(s) owned by process 46207346834-local-15
+  - 16: [e2e:teardown] deleted 9 user(s) owned by process 46207346834-local-16
+  - repeat: not found
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,187 +78,7 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane smoke
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane webkit
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 1
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 2
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 3
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 4
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 5
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 6
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
 ## Lane 7
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 8
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 9
-- Step failure:
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
-  update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
-  Setting up fonts-unifont (1:15.1.01-1build1) ...
-  Setting up xfonts-utils (1:7.7+6build3) ...
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  No services need to be restarted.
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-- No JSON results; smoke skipped
-
-## Lane 10
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 11
-- Step failure:
-Step backend: outcome cancelled
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-- No JSON results; smoke skipped
-
-## Lane 11
-## Migration/start failure
-Last migration line: Applying migration 20261115021400_e6e74b07-1ee3-4c3d-b12f-9ad8684eead4.sql...
-Cause:
-```text
-no ERROR/SQLSTATE line in the log
-```
-Server record (DEC-340): not captured (the apply did not begin)
-Statement:
-```text
-no statement echo in the log
-```
-Last 20 lines:
-```text
-Applying migration 20261114070400_7102c888-3b97-4325-b985-2b978069b94e.sql...
-Applying migration 20261114070500_49f4b94e-d1ee-4c15-ba74-e341ec6dd872.sql...
-Applying migration 20261114070600_76ce28de-461b-4151-9abf-0a7d50636feb.sql...
-Applying migration 20261114070700_e30e4335-cc03-424b-9516-ab275a8801e1.sql...
-Applying migration 20261114070800_d66e79e1-b11c-44ab-9310-f43c84d86d67.sql...
-Applying migration 20261114070900_21a900de-2b3f-4734-9cc4-363614d826ee.sql...
-Applying migration 20261114113500_1dd7586c-5155-4362-9ac6-c0dc51f5f822.sql...
-Applying migration 20261114113600_c0e4a4ff-376e-4a62-ab9a-25d6f2a8a0fb.sql...
-Applying migration 20261114113700_607adce0-991b-45c1-acef-22f458b534dc.sql...
-Applying migration 20261114113800_d7031bb9-7f2e-4fbb-bf54-6f5e5870ba13.sql...
-Applying migration 20261114113900_a501b0a5-9fcf-43c1-a389-d140de5bdf92.sql...
-Applying migration 20261114114000_337ffc64-88cc-4dc7-91a4-bb8c9c004293.sql...
-Applying migration 20261114114100_c2dc755f-2fd5-4da6-acd2-d9bd4ee5193d.sql...
-Applying migration 20261114114200_0165890e-7570-4489-a6ca-c4799a469b3c.sql...
-Applying migration 20261114114300_a0caf727-f58a-419d-9480-1ff877dc1e67.sql...
-Applying migration 20261114114400_6eff6f7d-471f-4392-bb50-ae2dd53fa274.sql...
-Applying migration 20261114114500_fedfce7d-18b0-409e-9ba2-d7f465ce3d2b.sql...
-Applying migration 20261114114600_c82190dd-d206-4a98-91c8-0d4d71d5a953.sql...
-Applying migration 20261114130400_5624a06f-712b-40f7-9ee6-b54df2c85364.sql...
-Applying migration 20261115021400_e6e74b07-1ee3-4c3d-b12f-9ad8684eead4.sql...
-```
-
-## Lane 12
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 13
-- Step failure:
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
-  update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
-  Setting up fonts-unifont (1:15.1.01-1build1) ...
-  Setting up xfonts-utils (1:7.7+6build3) ...
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  No services need to be restarted.
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-- No JSON results; smoke skipped
-
-## Lane 14
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 15
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 16
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
+- choice-lists.spec.ts / choice lists at 1440, dark / CL-E10 the account menu's parts equal the other lists' (1440, dark) / desktop-1280 — Error: expect(locator).toBeVisible() failed
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
