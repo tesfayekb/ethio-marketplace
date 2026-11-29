@@ -127,7 +127,7 @@ export function DateField({
           onClick={() => setOpen((current) => !current)}
           onFocus={startCalendar}
           onPointerDown={startCalendar}
-          className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-background px-3 text-start text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-11 md:pointer-fine:h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-background px-3 text-start text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <span
@@ -147,7 +147,7 @@ export function DateField({
               onChange("");
               setOpen(false);
             }}
-            className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-11 md:pointer-fine:size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X aria-hidden="true" className="size-4" />
           </Button>

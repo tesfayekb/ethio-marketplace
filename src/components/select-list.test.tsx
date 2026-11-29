@@ -1,5 +1,5 @@
 import { loadSelectList } from "@/components/select-list-loader";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SelectList } from "./select-list";
@@ -169,6 +169,25 @@ it("LSP-U11 a controlled row's list stays open when focus falls to its panel or 
 });
 
 // The existing choice assertions run after the intent-fetched module has arrived.
+it("ELB-1 the empty caption describes the list from outside it, and is never a selectable choice", () => {
+  const answer = draw();
+  const search = screen.getByRole("combobox", { name: "Search" });
+  fireEvent.change(search, { target: { value: "no matching choice" } });
+  const list = screen.getByRole("listbox", { name: "Choose" });
+  const caption = screen.getByText("None");
+  expect(list).not.toContainElement(caption);
+  expect(caption.tagName).toBe("P");
+  expect(list).toHaveAccessibleDescription("None");
+  expect(list.children).toHaveLength(0);
+  expect(within(list).queryAllByRole("option")).toHaveLength(0);
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(answer).not.toHaveBeenCalled();
+  fireEvent.change(search, { target: { value: "" } });
+  expect(screen.queryByText("None")).not.toBeInTheDocument();
+  expect(list).not.toHaveAttribute("aria-describedby");
+  expect(within(list).getAllByRole("option")).toHaveLength(12);
+});
+
 beforeEach(async () => {
   await loadSelectList();
 });

@@ -151,16 +151,13 @@ export function SelectList({
       variant="outline"
       id={id}
       type="button"
+      role="combobox"
       data-testid={testId}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={listId}
-      aria-labelledby={labelId === undefined ? undefined : `${labelId} ${id}`}
-      aria-label={
-        labelId === undefined && label !== undefined
-          ? `${label}: ${chosen.length === 0 ? placeholder : chosen.join(", ")}`
-          : undefined
-      }
+      aria-labelledby={labelId}
+      aria-label={labelId === undefined ? label : undefined}
       className={cn(
         "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md border border-input px-3 text-start text-sm md:pointer-fine:min-h-9",
         DIALOG_FIELD,

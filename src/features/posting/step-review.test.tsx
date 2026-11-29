@@ -1,6 +1,6 @@
 import { am } from "@/i18n/locales/am";
 import { readFailed } from "@/lib/reader-failure";
-import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,6 +18,13 @@ const state = vi.hoisted(() => ({
   identityFailure: null as unknown,
   identityReads: 0,
   publish: vi.fn(),
+  reasonLoads: 0,
+}));
+vi.mock("@/features/admin-listings/reason-note", () => ({
+  get ReasonNote() {
+    state.reasonLoads += 1;
+    throw new TypeError("the review step imports no staff code (L4 ruling 3)");
+  },
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -55,6 +62,7 @@ vi.mock("@/features/legal/legal-reader", () => ({
   myListingCertification: async () => ({ statements: [], acceptance_pending: false }),
 }));
 
+import { EDIT_REASONS } from "@/features/admin-listings/edit-listing";
 import { StepReview } from "./step-review";
 
 state.publish.mockResolvedValue({ ok: true });
@@ -381,4 +389,65 @@ it("UFW-45 the review screen uses the Amharic catalogue uf:S7s8.11", async () =>
   } finally {
     state.amharic = false;
   }
+});
+
+it("RVL-1 each drawn review term and definition belongs directly to its dl row, including the Edit definition", async () => {
+  await drawReview();
+  const rows = screen.getAllByTestId("post-review-section");
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row.parentElement?.tagName).toBe("DL");
+    const terms = within(row).getAllByRole("term");
+    const definitions = within(row).getAllByRole("definition");
+    expect(terms).toHaveLength(1);
+    expect(row.firstElementChild).toBe(terms[0]);
+    for (const element of [...terms, ...definitions]) expect(element.parentElement).toBe(row);
+    expect([...row.children].map((child) => child.tagName)).toEqual([
+      "DT",
+      ...definitions.map(() => "DD"),
+    ]);
+    const edit = within(row).queryByRole("button", { name: en["post.review.edit"] });
+    if (edit !== null) {
+      expect(edit.parentElement?.tagName).toBe("DD");
+      expect(edit.parentElement?.parentElement).toBe(row);
+    }
+  }
+});
+
+it("L4 the review step imports no staff code: the seller's review loads none, and staff's reason block is the one its caller hands in", async () => {
+  await drawReview();
+  expect(screen.queryByTestId("post-edit-reason-box")).toBeNull();
+  expect(state.reasonLoads).toBe(0);
+  cleanup();
+  const handed = vi.fn((props: { testid: string; reasons: readonly string[] }) => (
+    <p data-testid="handed-reason-note">{`${props.testid}:${props.reasons.join(",")}`}</p>
+  ));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <StepReview
+        listingId="uf-review"
+        categoryPath=""
+        tier={null}
+        values={values}
+        photos={[]}
+        illustrationUrl={null}
+        expiryDays={null}
+        refusals={[]}
+        onChangeExpiry={vi.fn()}
+        onGoTo={vi.fn()}
+        maxPhotos={null}
+        edit={{
+          actor: "admin",
+          reason: { reason: "", note: "" },
+          onReason: vi.fn(),
+          reasonNote: handed,
+          onDone: vi.fn(),
+        }}
+      />
+    </QueryClientProvider>,
+  );
+  const note = await screen.findByTestId("handed-reason-note");
+  expect(screen.getByTestId("post-edit-reason-box")).toContainElement(note);
+  expect(note).toHaveTextContent(`post-edit:${EDIT_REASONS.join(",")}`);
+  expect(state.reasonLoads).toBe(0);
 });

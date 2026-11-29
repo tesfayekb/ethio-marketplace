@@ -157,7 +157,8 @@ afterEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
 });
-it("UFA-71 product prices search by scope and currency, Columns toggle and next, previous and page size change rows uf:A25.7", async () => {
+/** INC-1394 — UFA-71's three checks in three tests, each drawing the 26-row price table once (row A25.7). */
+async function openFeaturedPrices() {
   state.list.mockResolvedValue({
     ...consoleData,
     prices: Array.from({ length: 26 }, (_, n) => price(n + 1)),
@@ -168,6 +169,10 @@ it("UFA-71 product prices search by scope and currency, Columns toggle and next,
   fireEvent.click(within(levelTable).getByTestId("product-featured-open"));
   const frame = within(levelTable).getByTestId("product-featured-prices");
   const table = within(frame).getByRole("table");
+  return { frame, table };
+}
+it("UFA-71 product prices next, previous and page size change rows uf:A25.7", async () => {
+  const { frame, table } = await openFeaturedPrices();
   expect(within(table).getByTestId("price-p1")).toBeVisible();
   expect(within(table).queryByTestId("price-p26")).toBeNull();
   fireEvent.click(within(frame).getByTestId("product-featured-prices-pagination-next"));
@@ -178,6 +183,12 @@ it("UFA-71 product prices search by scope and currency, Columns toggle and next,
     target: { value: "50" },
   });
   expect(within(table).getByTestId("price-p26")).toBeVisible();
+});
+it("UFA-86 product prices search by scope and currency uf:A25.7", async () => {
+  const { frame, table } = await openFeaturedPrices();
+  fireEvent.change(within(frame).getByTestId("product-featured-prices-pagination-size"), {
+    target: { value: "50" },
+  });
   const search = within(frame).getByRole("textbox", {
     name: en["admin.monetisation.prices.searchLabel"],
   });
@@ -188,6 +199,9 @@ it("UFA-71 product prices search by scope and currency, Columns toggle and next,
   expect(within(table).getByTestId("price-p26")).toBeVisible();
   fireEvent.change(search, { target: { value: "USD" } });
   expect(within(table).getByTestId("price-p1")).toBeVisible();
+});
+it("UFA-87 product prices Columns toggle hides a column uf:A25.7", async () => {
+  const { frame, table } = await openFeaturedPrices();
   fireEvent.click(within(frame).getByTestId("product-featured-prices-columns"));
   const panel = await screen.findByRole("dialog");
   for (const key of [

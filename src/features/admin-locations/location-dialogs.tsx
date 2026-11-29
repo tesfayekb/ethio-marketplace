@@ -200,7 +200,7 @@ export function LocationCreateDialog({
       >
         {(control) =>
           fixed ? (
-            <p {...control} data-testid="location-create-parent" className="text-sm">
+            <p id={control.id} data-testid="location-create-parent" className="text-sm">
               {parent?.path ?? "—"}
             </p>
           ) : (

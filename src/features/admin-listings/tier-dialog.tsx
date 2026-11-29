@@ -4,7 +4,7 @@ import { Field } from "@/components/forms/field";
 import { useState } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
-import { FilterChoices } from "@/components/shell/filter-choices";
+import { FieldChoices } from "@/components/shell/field-choices";
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -122,35 +122,31 @@ export function TierDialog({
           layout="inline"
         >
           {(control) => (
-            <div
-              {...control}
-              role="group"
-              aria-invalid={
-                problem === "admin.listings.level.error.same" ||
-                problem === "admin.listings.level.error.unknown" ||
-                undefined
-              }
-              aria-describedby={
-                problem === "admin.listings.level.error.same" ||
-                problem === "admin.listings.level.error.unknown"
-                  ? "listings-tier-problem"
-                  : undefined
-              }
-            >
-              <FilterChoices
-                testid="listings-tier-pick"
-                label={t("admin.listings.filter.level")}
-                value={tier}
-                onChange={(value) => {
-                  setTier(value);
-                  setProblem(null);
-                }}
-                options={levels.rows.map((row) => ({
-                  value: row.key,
-                  label: levelNameOf(row, language) ?? t("admin.listings.level.unknown"),
-                }))}
-              />
-            </div>
+            <FieldChoices
+              control={{
+                ...control,
+                "aria-invalid":
+                  problem === "admin.listings.level.error.same" ||
+                  problem === "admin.listings.level.error.unknown" ||
+                  undefined,
+                "aria-describedby":
+                  problem === "admin.listings.level.error.same" ||
+                  problem === "admin.listings.level.error.unknown"
+                    ? "listings-tier-problem"
+                    : undefined,
+              }}
+              testid="listings-tier-pick"
+              label={t("admin.listings.filter.level")}
+              value={tier}
+              onChange={(value) => {
+                setTier(value);
+                setProblem(null);
+              }}
+              options={levels.rows.map((row) => ({
+                value: row.key,
+                label: levelNameOf(row, language) ?? t("admin.listings.level.unknown"),
+              }))}
+            />
           )}
         </Field>
         {levels.isLoading ? (

@@ -1,5 +1,5 @@
 import { priceLine as sharedPriceLine } from "./price-line";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/brand/spinner";
 import { listingPath } from "@/features/ad-page/address";
@@ -39,8 +39,8 @@ import { entityName } from "@/i18n/entity";
 import { drawCatalog } from "@/i18n";
 import { useCatalogScope } from "./catalog-scope";
 import { EDIT_REASONS } from "@/features/admin-listings/edit-listing";
-import { ReasonNote } from "@/features/admin-listings/reason-note";
 import type { EditActor } from "./edit-step-changes";
+import type { ReasonNoteProps } from "@/features/admin-listings/reason-note";
 
 import { formatCommission } from "./price-basis";
 import { NegotiableBadge } from "@/components/marketplace/listing-card";
@@ -200,6 +200,8 @@ export function StepReview({
     actor: EditActor;
     reason: { reason: string; note: string };
     onReason: (reason: { reason: string; note: string }) => void;
+    /** L4 ruling 3 — staff's reason block, handed in by the staff route; the posting form never imports staff code. */
+    reasonNote?: ComponentType<ReasonNoteProps> | null;
     onDone: () => void;
     /** Bundle 17 turn 3 (D188) — from Screening: Approve and Reject beside Done. */
     onDecide?: ((next: "active" | "rejected") => void) | null;
@@ -581,14 +583,16 @@ export function StepReview({
           className="space-y-2 rounded-md border border-border p-3"
           data-testid="post-edit-reason-box"
         >
-          <ReasonNote
-            testid="post-edit"
-            reasons={EDIT_REASONS}
-            reason={edit.reason.reason}
-            note={edit.reason.note}
-            onReason={(value) => edit.onReason({ reason: value, note: edit.reason.note })}
-            onNote={(value) => edit.onReason({ reason: edit.reason.reason, note: value })}
-          />
+          {edit.reasonNote != null ? (
+            <edit.reasonNote
+              testid="post-edit"
+              reasons={EDIT_REASONS}
+              reason={edit.reason.reason}
+              note={edit.reason.note}
+              onReason={(value) => edit.onReason({ reason: value, note: edit.reason.note })}
+              onNote={(value) => edit.onReason({ reason: edit.reason.reason, note: value })}
+            />
+          ) : null}
           {reasonMissing && (
             <p className="text-xs text-muted-foreground" data-testid="post-edit-reason-needed">
               {t("admin.listings.move.pickReason")}
@@ -630,58 +634,63 @@ export function StepReview({
           {sections.map((section) => (
             <div
               key={section.step}
-              className="flex items-start justify-between gap-3 p-3"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 p-3"
               data-testid="post-review-section"
               data-step={section.step}
             >
-              <div className="min-w-0 space-y-1">
-                <dt className="text-xs font-medium text-muted-foreground">{t(section.nameKey)}</dt>
-                {section.seller === true && identity !== null && (
-                  <dd data-testid="post-review-seller">
-                    <SellerLine
-                      alias={identity.alias}
-                      businessName={
-                        identity.sellerType === "business" ? (identity.businessName ?? null) : null
-                      }
-                      previousAlias={line?.previousAlias ?? null}
-                      memberSince={line?.memberSince ?? null}
-                      testId="post-review-seller"
-                    />
-                    <SellerReviewNotice
-                      underReview={line?.underReview === true}
-                      testId="post-review-seller-review"
-                    />
-                  </dd>
-                )}
-                <dd className="break-words text-sm text-foreground" data-testid="post-review-value">
-                  {section.value === "" ? t("post.review.notGiven") : section.value}
+              <dt className="col-start-1 min-w-0 text-xs font-medium text-muted-foreground">
+                {t(section.nameKey)}
+              </dt>
+              {section.seller === true && identity !== null && (
+                <dd className="col-start-1 min-w-0" data-testid="post-review-seller">
+                  <SellerLine
+                    alias={identity.alias}
+                    businessName={
+                      identity.sellerType === "business" ? (identity.businessName ?? null) : null
+                    }
+                    previousAlias={line?.previousAlias ?? null}
+                    memberSince={line?.memberSince ?? null}
+                    testId="post-review-seller"
+                  />
+                  <SellerReviewNotice
+                    underReview={line?.underReview === true}
+                    testId="post-review-seller-review"
+                  />
                 </dd>
-                {section.negotiable === true && (
-                  <dd>
-                    <NegotiableBadge />
-                  </dd>
-                )}
-                {section.sub !== undefined && section.sub !== "" && (
-                  <dd
-                    className="break-words text-xs text-muted-foreground"
-                    data-testid="post-review-basis"
-                  >
-                    {section.sub}
-                  </dd>
-                )}
-              </div>
-              {lockedSteps.includes(section.step) ? null : (
-                <Button
-                  bare
-                  type="button"
-                  data-testid="post-review-edit"
-                  data-step={section.step}
-                  className="min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
-                  disabled={reasonMissing}
-                  onClick={() => onGoTo(section.step)}
+              )}
+              <dd
+                className="col-start-1 min-w-0 break-words text-sm text-foreground"
+                data-testid="post-review-value"
+              >
+                {section.value === "" ? t("post.review.notGiven") : section.value}
+              </dd>
+              {section.negotiable === true && (
+                <dd className="col-start-1 min-w-0">
+                  <NegotiableBadge />
+                </dd>
+              )}
+              {section.sub !== undefined && section.sub !== "" && (
+                <dd
+                  className="col-start-1 min-w-0 break-words text-xs text-muted-foreground"
+                  data-testid="post-review-basis"
                 >
-                  {t("post.review.edit")}
-                </Button>
+                  {section.sub}
+                </dd>
+              )}
+              {lockedSteps.includes(section.step) ? null : (
+                <dd className="col-start-2 row-start-1 row-span-full">
+                  <Button
+                    bare
+                    type="button"
+                    data-testid="post-review-edit"
+                    data-step={section.step}
+                    className="min-h-11 shrink-0 text-xs font-medium text-primary underline disabled:opacity-60"
+                    disabled={reasonMissing}
+                    onClick={() => onGoTo(section.step)}
+                  >
+                    {t("post.review.edit")}
+                  </Button>
+                </dd>
               )}
             </div>
           ))}

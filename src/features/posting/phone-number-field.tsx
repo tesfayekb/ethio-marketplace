@@ -218,7 +218,7 @@ export function PhoneNumberField({
                   code: shownCode,
                 })}`
           }
-          className="flex w-24 shrink-0 items-center gap-1 rounded-s-md ps-3 pe-2 text-base text-foreground focus-visible:outline-none"
+          className="flex min-h-11 w-24 shrink-0 items-center gap-1 rounded-s-md ps-3 pe-2 text-base text-foreground focus-visible:outline-none"
           onClick={() => (open ? close(false) : setOpen(true))}
         >
           <span aria-hidden="true">{shownIso === "" ? "" : flagOf(shownIso)}</span>

@@ -97,6 +97,7 @@ export function MapLarge({
         ref={boxRef}
         data-testid="listing-map-large"
         data-precision={approx ? "approx" : "exact"}
+        role="group"
         className="isolate min-h-48 w-full flex-1 touch-none overflow-hidden rounded-md border border-border"
         aria-label={t(
           audience === "buyer"

@@ -1,5 +1,5 @@
 import { Field } from "@/components/forms/field";
-import { FilterChoices } from "@/components/shell/filter-choices";
+import { FieldChoices } from "@/components/shell/field-choices";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, type MessageKey } from "@/i18n";
 
@@ -15,15 +15,7 @@ import { NOTE_MAX } from "./move-reasons";
  * Testids, from `testid`: the reasons `<testid>-reason-<reason>`, the note
  * `<testid>-note` (its field `<testid>-note-field`).
  */
-export function ReasonNote({
-  testid,
-  reasons,
-  reason,
-  note,
-  onReason,
-  onNote,
-  problem = null,
-}: {
+export type ReasonNoteProps = {
   testid: string;
   reasons: readonly string[];
   reason: string;
@@ -32,7 +24,17 @@ export function ReasonNote({
   onNote: (note: string) => void;
   /** Cross-field rules keep their dialog line; the affected answer names it. */
   problem?: MessageKey | null;
-}) {
+};
+
+export function ReasonNote({
+  testid,
+  reasons,
+  reason,
+  note,
+  onReason,
+  onNote,
+  problem = null,
+}: ReasonNoteProps) {
   const { t } = useI18n();
   return (
     <>
@@ -46,25 +48,22 @@ export function ReasonNote({
         layout="inline"
       >
         {(control) => (
-          <div
-            {...control}
-            role="group"
-            aria-invalid={problem === "admin.listings.move.pickReason" || undefined}
-            aria-describedby={
-              problem === "admin.listings.move.pickReason" ? `${testid}-problem` : undefined
-            }
-          >
-            <FilterChoices
-              testid={`${testid}-reason`}
-              label={t("admin.listings.move.reason")}
-              value={reason}
-              onChange={onReason}
-              options={reasons.map((value) => ({
-                value,
-                label: t(`admin.listings.reason.${value}` as MessageKey),
-              }))}
-            />
-          </div>
+          <FieldChoices
+            control={{
+              ...control,
+              "aria-invalid": problem === "admin.listings.move.pickReason" || undefined,
+              "aria-describedby":
+                problem === "admin.listings.move.pickReason" ? `${testid}-problem` : undefined,
+            }}
+            testid={`${testid}-reason`}
+            label={t("admin.listings.move.reason")}
+            value={reason}
+            onChange={onReason}
+            options={reasons.map((value) => ({
+              value,
+              label: t(`admin.listings.reason.${value}` as MessageKey),
+            }))}
+          />
         )}
       </Field>
       <Field

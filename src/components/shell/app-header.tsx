@@ -27,7 +27,7 @@ import { SignInLink } from "@/components/shell/sign-in-link";
 
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
  *  shared with the dialog's close button since turn S6-1). */
-const ICON_BUTTON = `inline-flex w-9 shrink-0 items-center justify-center ${CONTROL_LOOK}`;
+const ICON_BUTTON = `inline-flex w-11 md:pointer-fine:w-9 shrink-0 items-center justify-center ${CONTROL_LOOK}`;
 const SEARCH_ICON =
   "pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-leaf-ink";
 
@@ -73,7 +73,7 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
           type="button"
           aria-label={t("shell.searchClose")}
           onClick={onClose}
-          className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex h-10 w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
+          className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex size-11 md:pointer-fine:h-10 md:pointer-fine:w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>

@@ -370,6 +370,9 @@ export const enAdmin = {
   "admin.listings.level.error.unknown": "Unknown level.",
   "admin.listings.empty": "No listing matches these filters.",
   "admin.listings.action.viewAsSeller": "View as seller",
+  "admin.listings.move.reason": "Reason",
+  "admin.listings.move.note": "Note for the seller",
+  "admin.listings.move.noteHint": "Required when the reason is Other; at most 500 characters.",
   "admin.listings.move.remove.title": "Remove this listing?",
   "admin.listings.move.remove.titleMany": "Remove {count} listings?",
   "admin.listings.move.remove.hint":

@@ -229,7 +229,7 @@ export function LocationFormFields({
                   <Button
                     bare
                     type="button"
-                    className="ms-1"
+                    className="relative ms-1 inline-flex size-4 items-center justify-center after:absolute after:-inset-3.5 after:content-[''] md:pointer-fine:after:-inset-1"
                     aria-label={t("admin.locations.field.aliasRemove")}
                     data-testid={`location-alias-remove-${index}`}
                     onClick={() =>
