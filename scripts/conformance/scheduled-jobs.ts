@@ -20,8 +20,6 @@ export type Job = { kind: string; every: number };
 /** The tables whose `job` column once held a literal list in a CHECK (job_runs_job_check and its two siblings). */
 export const LISTED_TABLES: readonly string[] = ["job_runs", "job_leases", "job_pauses"];
 
-const STRING = /'((?:[^']|'')*)'|\$([A-Za-z_]*)\$([\s\S]*?)\$\4\$/;
-
 /** The schedule's interval in seconds, for the three shapes the jobs use (every N minutes, hourly, daily). */
 export function everySeconds(schedule: string): number | null {
   const parts = schedule.trim().split(/\s+/);
@@ -39,7 +37,7 @@ export function cronState(files: ReadonlyArray<{ name: string; sql: string }>): 
   const state = new Map<string, Cron>();
   const events = flaggedPattern(
     "g",
-  )`cron\\.schedule\\(\\s*'([a-z0-9-]+)'\\s*,\\s*'([^']*)'\\s*,\\s*${STRING}\\s*\\)|cron\\.unschedule\\(\\s*'([a-z0-9-]+)'\\s*\\)`;
+  )`cron\\.schedule\\(\\s*'([a-z0-9-]+)'\\s*,\\s*'([^']*)'\\s*,\\s*(?:'((?:[^']|'')*)'|\\$([A-Za-z_]*)\\$([\\s\\S]*?)\\$\\4\\$)\\s*\\)|cron\\.unschedule\\(\\s*'([a-z0-9-]+)'\\s*\\)`;
   for (const file of files) {
     for (const match of sqlCodeOf(file.sql).matchAll(events)) {
       const unscheduled = match[6];
