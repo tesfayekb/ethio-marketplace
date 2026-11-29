@@ -1,57 +1,57 @@
 # Local backend proof (non-gating)
 
-- Commit: `641fbbf0f7e1417cae8280a732d57ce1cce5bb20`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46250054274
+- Commit: `bc0768ae3c26c4149a4cac4f301b2b80ef2afc73`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46285536313
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 573 | 88 | applied 565/565 | 41 | 0 | 0 | 17 | 58 |
-| email | 197 | 67 | applied 565/565 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 853 | 68 | applied 565/565 | 82 | 0 | 0 | 24 | 106 |
-| 1 | 618 | 67 | applied 565/565 | 229 | 0 | 0 | 69 | 298 |
-| 2 | 815 | 66 | applied 565/565 | 77 | 0 | 0 | 13 | 90 |
-| 3 | 622 | 57 | applied 565/565 | 144 | 0 | 0 | 62 | 206 |
-| 4 | 753 | 86 | applied 565/565 | 79 | 0 | 0 | 13 | 92 |
-| 5 | 690 | 70 | applied 565/565 | 109 | 0 | 0 | 69 | 178 |
-| 6 | 728 | 73 | applied 565/565 | 186 | 0 | 0 | 2 | 188 |
-| 7 | 691 | 61 | applied 565/565 | 157 | 0 | 0 | 13 | 170 |
-| 8 | 662 | 72 | applied 565/565 | 162 | 0 | 0 | 12 | 174 |
-| 9 | 795 | 87 | applied 565/565 | 181 | 0 | 0 | 7 | 188 |
-| 10 | 611 | 68 | applied 565/565 | 145 | 0 | 0 | 3 | 148 |
-| 11 | 577 | 67 | applied 565/565 | 251 | 0 | 0 | 14 | 265 |
-| 12 | 618 | 69 | applied 565/565 | 222 | 0 | 0 | 4 | 226 |
-| 13 | 791 | 87 | applied 565/565 | 205 | 0 | 0 | 21 | 226 |
-| 14 | 624 | 60 | applied 565/565 | 132 | 0 | 0 | 10 | 142 |
-| 15 | 755 | 76 | applied 565/565 | 181 | 0 | 1 | 60 | 242 |
-| 16 | 635 | 57 | applied 565/565 | 164 | 0 | 0 | 8 | 172 |
+| smoke | 471 | 69 | applied 570/570 | 41 | 0 | 0 | 17 | 58 |
+| email | 189 | 61 | applied 570/570 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 887 | 68 | applied 570/570 | 80 | 2 | 0 | 24 | 106 |
+| 1 | 599 | 57 | applied 570/570 | 243 | 0 | 0 | 89 | 332 |
+| 2 | 859 | 88 | applied 570/570 | 96 | 0 | 1 | 13 | 110 |
+| 3 | 655 | 71 | applied 570/570 | 95 | 0 | 0 | 29 | 124 |
+| 4 | 711 | 85 | applied 570/570 | 109 | 0 | 0 | 55 | 164 |
+| 5 | 634 | 61 | applied 570/570 | 158 | 0 | 0 | 14 | 172 |
+| 6 | 620 | 59 | applied 570/570 | 161 | 0 | 0 | 9 | 170 |
+| 7 | 568 | 57 | applied 570/570 | 134 | 0 | 0 | 74 | 208 |
+| 8 | 735 | 87 | applied 570/570 | 130 | 0 | 0 | 0 | 130 |
+| 9 | 579 | 67 | applied 570/570 | 201 | 0 | 0 | 3 | 204 |
+| 10 | 651 | 66 | applied 570/570 | 147 | 0 | 0 | 8 | 155 |
+| 11 | 692 | 70 | applied 570/570 | 178 | 0 | 0 | 0 | 178 |
+| 12 | 664 | 64 | applied 570/570 | 195 | 2 | 0 | 15 | 212 |
+| 13 | 729 | 92 | applied 570/570 | 138 | 0 | 0 | 14 | 152 |
+| 14 | 637 | 67 | applied 570/570 | 222 | 0 | 0 | 46 | 268 |
+| 15 | 883 | 88 | applied 570/570 | 185 | 0 | 0 | 3 | 188 |
+| 16 | 585 | 68 | applied 570/570 | 230 | 0 | 0 | 8 | 238 |
 | repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 2753 | 0 | 1 | 421 | 3175 |
+| TOTAL | — | — | — | 2749 | 4 | 1 | 421 | 3175 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: webkit 853 s
+- Slowest lane: webkit 887 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
-- Database session samples during each start (INC-944): smoke 12, email 7, webkit 7, 1 7, 2 7, 3 6, 4 11, 5 8, 6 9, 7 6, 8 9, 9 11, 10 7, 11 7, 12 7, 13 12, 14 6, 15 9, 16 6, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 130 files, weights from run 46238498075 (2026-11-29), docs/tracking/branches/cursor/bundle-c1/lane-weights.json at evidence 1161c9b25 (run 46238498075; 0 of 9 files unread); mean 926 s, largest 927 s (+0 %); alone: none; unweighed (median 48 s): none; repeat budget 927 s; planned/test seconds: 1 926/447, 2 926/633, 3 927/467, 4 925/541, 5 927/490, 6 926/544, 7 926/524, 8 927/473, 9 926/589, 10 926/433, 11 926/422, 12 926/439, 13 925/579, 14 926/464, 15 926/546, 16 926/475
+- Database session samples during each start (INC-944): smoke 8, email 6, webkit 7, 1 6, 2 12, 3 8, 4 11, 5 6, 6 6, 7 6, 8 12, 9 7, 10 7, 11 8, 12 7, 13 12, 14 7, 15 12, 16 7, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 130 files, weights from run 46269172825 (2026-11-29), docs/tracking/branches/cursor/bundle-c2a/lane-weights.json at evidence b98b61a46 (run 46269172825; 0 of 10 files unread); mean 903 s, largest 905 s (+0 %); alone: none; unweighed (median 49 s): none; repeat budget 905 s; planned/test seconds: 1 903/441, 2 905/653, 3 904/464, 4 903/513, 5 903/469, 6 903/458, 7 904/416, 8 903/522, 9 903/421, 10 903/489, 11 903/505, 12 903/493, 13 903/507, 14 903/479, 15 903/678, 16 903/424
 - Teardown:
-  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46250054274-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46250054274-local-webkit
-  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-1
-  - 2: [e2e:teardown] deleted 11 user(s) owned by process 46250054274-local-2
-  - 3: [e2e:teardown] deleted 7 user(s) owned by process 46250054274-local-3
-  - 4: [e2e:teardown] deleted 5 user(s) owned by process 46250054274-local-4
-  - 5: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-5
-  - 6: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-6
-  - 7: [e2e:teardown] deleted 5 user(s) owned by process 46250054274-local-7
-  - 8: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-8
-  - 9: [e2e:teardown] deleted 9 user(s) owned by process 46250054274-local-9
-  - 10: [e2e:teardown] deleted 43 user(s) owned by process 46250054274-local-10
-  - 11: [e2e:teardown] deleted 11 user(s) owned by process 46250054274-local-11
-  - 12: [e2e:teardown] deleted 5 user(s) owned by process 46250054274-local-12
-  - 13: [e2e:teardown] deleted 49 user(s) owned by process 46250054274-local-13
-  - 14: [e2e:teardown] deleted 13 user(s) owned by process 46250054274-local-14
-  - 15: [e2e:teardown] deleted 15 user(s) owned by process 46250054274-local-15
-  - 16: [e2e:teardown] deleted 3 user(s) owned by process 46250054274-local-16
+  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46285536313-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46285536313-local-webkit
+  - 1: [e2e:teardown] deleted 7 user(s) owned by process 46285536313-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-2
+  - 3: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-3
+  - 4: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-4
+  - 5: [e2e:teardown] deleted 5 user(s) owned by process 46285536313-local-5
+  - 6: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-6
+  - 7: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-7
+  - 8: [e2e:teardown] deleted 17 user(s) owned by process 46285536313-local-8
+  - 9: [e2e:teardown] deleted 5 user(s) owned by process 46285536313-local-9
+  - 10: [e2e:teardown] deleted 7 user(s) owned by process 46285536313-local-10
+  - 11: [e2e:teardown] deleted 27 user(s) owned by process 46285536313-local-11
+  - 12: [e2e:teardown] deleted 3 user(s) owned by process 46285536313-local-12
+  - 13: [e2e:teardown] deleted 15 user(s) owned by process 46285536313-local-13
+  - 14: [e2e:teardown] deleted 9 user(s) owned by process 46285536313-local-14
+  - 15: [e2e:teardown] deleted 31 user(s) owned by process 46285536313-local-15
+  - 16: [e2e:teardown] deleted 47 user(s) owned by process 46285536313-local-16
   - repeat: not found
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
@@ -66,7 +66,7 @@
 - fixture 20260927045939: home country ET for the three plain accounts
 - fixture 20260929201600: the sub-city Bole under Addis Ababa
 - Parity:
-RLS on 92 of 92 public tables
+RLS on 94 of 94 public tables
 Default grants in public: postgres | f | {postgres=X/postgres}; postgres | r | {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}; postgres | S | {postgres=rwU/postgres,service_role=rwU/postgres}; supabase_admin | f | {postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}; supabase_admin | r | {postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}; supabase_admin | S | {postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}
 - Status:
 certutil: present
@@ -78,7 +78,21 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane 15
-- choice-lists.spec.ts / choice lists at 360, light / CL-E4 the row-actions menu (360, light) / mobile-360 — Error: Timeout 10000ms exceeded while waiting on the predicate
+## Lane webkit
+- Step failure:
+Step smoke: outcome failure
+  
+- dialogs.spec.ts / a Filters panel in rows (Lovable bundle 3) / DLG-E12 a filter row's list opens in the panel's flow under its row with its choices in view above the footer; one press opens another row's list; Escape closes the list, then the panel / webkit-1280 — Error: expect(locator).toHaveAccessibleName(expected) failed
+- dialogs.spec.ts / a Filters panel in rows (Lovable bundle 3) / DLG-E12 a filter row's list opens in the panel's flow under its row with its choices in view above the footer; one press opens another row's list; Escape closes the list, then the panel / webkit-390 — Error: expect(locator).toHaveAccessibleName(expected) failed
+
+## Lane 2
+- admin-guides.spec.ts / Admin › the Guide on every block (P-1c, D313) / AG-1 every admin section draws; every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not / mobile-360 — Error: [e2e:ag] AG-1 /admin/errors did not draw
+
+## Lane 12
+- Step failure:
+Step smoke: outcome failure
+  
+- dialogs.spec.ts / a Filters panel in rows (Lovable bundle 3) / DLG-E12 a filter row's list opens in the panel's flow under its row with its choices in view above the footer; one press opens another row's list; Escape closes the list, then the panel / mobile-360 — Error: expect(locator).toHaveAccessibleName(expected) failed
+- dialogs.spec.ts / a Filters panel in rows (Lovable bundle 3) / DLG-E12 a filter row's list opens in the panel's flow under its row with its choices in view above the footer; one press opens another row's list; Escape closes the list, then the panel / desktop-1280 — Error: expect(locator).toHaveAccessibleName(expected) failed
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
