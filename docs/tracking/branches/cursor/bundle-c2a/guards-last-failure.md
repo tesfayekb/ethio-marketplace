@@ -1,91 +1,13 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46258356137
-- Commit: `d169b71a8c20e3de6a35e9d101179135dfaaac44`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46259876655
+- Commit: `8b7c353ff65480837b095f0e903fe4b6c2115ef9`
 - Attempt: 1
-- Written (UTC): 2026-11-29T11:58:15.428Z
+- Written (UTC): 2026-11-29T12:17:00.769Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
-
-## First-paint bundle budget (gzipped ceiling) — failure
-
-### Evidence lines
-
-```text
-dist/client/assets/use-retry-failed-DSh9biGe.js                    0.54 kB │ gzip:   0.37 kB
-node_modules/.nitro/vite/services/ssr/assets/use-retry-failed-DN4zVKvS.js                         1.45 kB │ gzip:   0.78 kB
-[warn] `inlineDynamicImports` option is ignored because the `codeSplitting` option is specified.
-dist/server/_ssr/use-retry-failed-DN4zVKvS.mjs                    1.68 kB │ gzip:   0.89 kB
-NEAR band failed (DEC-296):
-##[error]Process completed with exit code 1.
-```
-
-### Tail (last 60 lines)
-
-```text
-    244.4 / 245 KiB  /admin/errors_/$group
-    219.3 / 220 KiB  /admin/images
-    248.8 / 250 KiB  /admin/impersonation_/$sessionId
-    296.2 / 297 KiB  /admin/legal
-    292.3 / 293 KiB  /admin/legal_/$versionId
-    296.0 / 297 KiB  /admin/legal_/edit
-    341.2 / 342 KiB  /admin/listings
-    341.9 / 343 KiB  /admin/listings_/$listingId
-    424.8 / 425 KiB  /admin/listings_/$listingId_/edit
-    282.6 / 283 KiB  /admin/locations
-    325.0 / 326 KiB  /admin/monetisation
-    323.4 / 324 KiB  /admin/places
-    306.4 / 307 KiB  /admin/roles
-    286.2 / 287 KiB  /admin/roles_/$roleId
-    362.1 / 363 KiB  /admin/screening
-    321.5 / 322 KiB  /admin/translations
-    322.8 / 324 KiB  /admin/translations_/$lang
-    304.4 / 305 KiB  /admin/users
-    304.0 / 305 KiB  /admin/users_/$userId
-    225.2 / 226 KiB  /auth
-    210.9 / 212 KiB  /auth_/callback
-    218.3 / 219 KiB  /auth_/reset
-    229.0 / 230 KiB  /c/$slug
-    233.1 / 234 KiB  /dev/primitives
-    268.7 / 269 KiB  /dev/style
-    209.8 / 211 KiB  /dev/tall
-    254.9 / 256 KiB  /l/$slug
-    213.8 / 215 KiB  /legal/$kind
-    219.5 / 220 KiB  /legal/accept
-    215.2 / 216 KiB  /legal/publishing
-    316.5 / 317 KiB  /my-listings
-    326.9 / 328 KiB  /my-listings_/$listingId
-    412.1 / 413 KiB  /my-listings_/$listingId_/edit
-    412.1 / 413 KiB  /post
-    412.1 / 413 KiB  /post_/$listingId
-    213.6 / 214 KiB  /privacy
-    284.5 / 285 KiB  /settings
-    213.6 / 214 KiB  /terms
-Tier flag: card pages only (CF-TIER-3) — ok
-
-NEAR band failed (DEC-296):
-  /admin/listings_/$listingId_/edit: 424.8 KiB sits within the NEAR band (0.3 KiB) of its ceiling of 425 KiB — DEC-296: set it to ceilingFor(size) = 426
-  /dev/style: 268.7 KiB sits within the NEAR band (0.3 KiB) of its ceiling of 269 KiB — DEC-296: set it to ceilingFor(size) = 270
-##[error]Process completed with exit code 1.
-Post job cleanup.
-[command]/usr/bin/git version
-git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/d8068f5b-4183-4ef8-9b7b-dae207cd70b0' before making global git config changes
-Adding repository directory to the temporary git global config as a safe directory
-[command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
-[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-http.https://github.com/.extraheader
-[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-Cleaning up orphan processes
-
-```
 
 ## E2E (Playwright, ethio-staging) — failure
 
@@ -143,7 +65,7 @@ publish-evidence: published docs/tracking/branches/cursor/bundle-c2a/e2e-last-fa
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-a47b00056f91… (1 read: 46258317966 not green)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d24ea9dd64de… (0 read)
   EVIDENCE_REF: cursor/bundle-c2a
 ##[endgroup]
 lanes=failure
@@ -152,7 +74,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/926e0213-2191-4ad0-b46b-a53a930282b8' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/30206f42-526d-4512-9d50-baf3a397320c' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
