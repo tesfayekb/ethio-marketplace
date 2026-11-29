@@ -38,7 +38,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
 >(({ className, inset, children, ...props }, ref) => (
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
-    className={cn(LIST_ROW, "data-[state=open]:bg-nav-pill", inset && "pl-8", className)}
+    className={cn(LIST_ROW, "data-[state=open]:bg-nav-pill", inset && "ps-8", className)}
     {...props}
   >
     {children}

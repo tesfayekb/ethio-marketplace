@@ -22,6 +22,17 @@ import { NegotiableBadge } from "@/components/marketplace/negotiable-badge";
 
 export { NegotiableBadge };
 
+/** INC-945 — the card's size classes, shared with FeedFallback so both draw one box (K1). */
+export const CARD_PICTURE_FRAME = "relative border-b border-card-rule";
+export const CARD_BODY =
+  "flex flex-1 flex-col gap-1 px-[7px] py-[6px] md:@max-[11rem]:px-[9px] md:@max-[11rem]:py-[8px] @min-[11rem]:gap-2 @min-[11rem]:px-[14px] @min-[11rem]:pt-[13px] @min-[11rem]:pb-[14px]";
+export const CARD_TITLE_LINE =
+  "min-w-0 text-xs font-semibold leading-4 text-foreground @min-[11rem]:text-sm @min-[11rem]:leading-5";
+export const CARD_PRICE_LINE =
+  "flex min-h-[3.625rem] flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold leading-4 text-foreground md:@max-[11rem]:text-[13px] @min-[11rem]:min-h-[2.75rem] @min-[11rem]:gap-x-2 @min-[11rem]:text-base @min-[11rem]:leading-5";
+export const CARD_PLACE_LINE =
+  "mt-auto box-content flex min-h-[2lh] min-w-0 flex-wrap content-start items-center gap-x-1 border-t pt-[6px] text-xs leading-4 @min-[11rem]:min-h-[1lh] @min-[11rem]:flex-nowrap @min-[11rem]:pt-[9px]";
+
 export function ListingCard({
   listing,
   photoUrl = null,
@@ -122,7 +133,7 @@ export function ListingCard({
         an hour); otherwise the category's picture from the public tree (bundle
         4 step 14), never a broken image.
       */}
-      <div className="relative border-b border-card-rule">
+      <div className={CARD_PICTURE_FRAME}>
         <ListingPicture
           photoUrl={photoUrl}
           categoryUrl={nearestCategoryPicture(tree, listing.categoryId)}
@@ -139,12 +150,12 @@ export function ListingCard({
       </div>
 
       {/* D123 — below 11rem (three or four a row) the card is compact. */}
-      <div className="flex flex-1 flex-col gap-1 px-[7px] py-[6px] md:@max-[11rem]:px-[9px] md:@max-[11rem]:py-[8px] @min-[11rem]:gap-2 @min-[11rem]:px-[14px] @min-[11rem]:pt-[13px] @min-[11rem]:pb-[14px]">
-        <h3 className="min-w-0 text-xs font-semibold leading-4 text-foreground @min-[11rem]:text-sm @min-[11rem]:leading-5">
+      <div className={CARD_BODY}>
+        <h3 className={CARD_TITLE_LINE}>
           <CutText text={listing.title} />
         </h3>
 
-        <p className="flex min-h-[3.625rem] flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold leading-4 text-foreground md:@max-[11rem]:text-[13px] @min-[11rem]:min-h-[2.75rem] @min-[11rem]:gap-x-2 @min-[11rem]:text-base @min-[11rem]:leading-5">
+        <p className={CARD_PRICE_LINE}>
           {wasPrice !== null ? (
             <span
               data-testid="listing-card-price-was"
@@ -160,13 +171,7 @@ export function ListingCard({
           {listing.priceNegotiable ? <NegotiableBadge /> : null}
         </p>
 
-        <p
-          data-testid="listing-card-place"
-          className={cn(
-            "mt-auto box-content flex min-h-[2lh] min-w-0 flex-wrap content-start items-center gap-x-1 border-t pt-[6px] text-xs leading-4 @min-[11rem]:min-h-[1lh] @min-[11rem]:flex-nowrap @min-[11rem]:pt-[9px]",
-            look.place,
-          )}
-        >
+        <p data-testid="listing-card-place" className={cn(CARD_PLACE_LINE, look.place)}>
           {locationName ? (
             <span className="flex min-w-0 flex-1 items-center gap-1">
               <MapPin

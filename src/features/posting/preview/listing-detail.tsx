@@ -317,6 +317,10 @@ export function ListingDetail(view: ListingDetailView) {
   const scope = useCatalogScope();
   const tree = useCountryTree(view.country);
   const nodes: TreeNode[] = tree.loadedCountry === view.country ? tree.nodes : [];
+  // INC-947 — a draft's view names its places from the tree after the first paint: until the tree
+  // lands, the place lines hold their own height so nothing below moves when the names arrive.
+  const placesPending =
+    view.placeList === undefined && view.coverage.length > 0 && tree.loadedCountry !== view.country;
   const look = adPageLookOf(view.look);
 
   // INC-588 / D151 — every stored photo, through links that expire; D161 — each
@@ -840,6 +844,13 @@ export function ListingDetail(view: ListingDetailView) {
                 </p>
               ))}
               <div className="flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+                {placesPending && (
+                  <span
+                    data-testid="listing-detail-places-pending"
+                    aria-hidden="true"
+                    className="inline-flex min-h-11 items-center"
+                  />
+                )}
                 {places.length > 0 &&
                   (placesMaps === null ? (
                     <span className="inline-flex min-h-11 items-center">
@@ -1239,6 +1250,13 @@ export function ListingDetail(view: ListingDetailView) {
               </h3>
               {places.length > 0 && (
                 <p className="text-sm text-muted-foreground">{places.join(", ")}</p>
+              )}
+              {placesPending && (
+                <p
+                  data-testid="listing-detail-location-pending"
+                  aria-hidden="true"
+                  className="min-h-5 text-sm"
+                />
               )}
               {/* Step 10 (P4) — directions above the location details, as text (F2). */}
               {(view.directions || view.streetAddress) && (
