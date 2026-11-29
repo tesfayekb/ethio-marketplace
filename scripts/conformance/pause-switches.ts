@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { flaggedPattern, pattern } from "../lib/pattern";
 import { join } from "node:path";
 
 import { lastDeclarations } from "./migration-reader";
@@ -38,9 +39,10 @@ export function switchNames(sql: string): string[] {
 /** A governed door's body: the switch's check, after `door_context`, with `paused` and the switch refused. */
 export function doorProblems(fn: string, body: string, switchName: string): string[] {
   const gate = body.indexOf("door_context(");
-  const ask = new RegExp(
-    `IF\\s*\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)`,
-  ).exec(body);
+  const ask =
+    pattern`IF\\s*\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)`.exec(
+      body,
+    );
   if (gate < 0) return [`${fn}: no door_context gate`];
   if (ask === null) return [`${fn}: does not refuse paused:${switchName}`];
   if (ask.index < gate) return [`${fn}: asks the ${switchName} switch before its gate`];
@@ -62,17 +64,24 @@ export function hookProblems(body: string): string[] {
 
 /** The hook's last REVOKE and last GRANT across the migrations: closed to the browser, open to Auth's role. */
 export function hookGrantProblems(sql: string): string[] {
-  const name = `public\\.${SIGNUPS_HOOK}\\(jsonb\\)`;
   const revokes = [
-    ...sql.matchAll(new RegExp(`REVOKE[^;]*ON FUNCTION ${name}\\s+FROM\\s+([^;]*);`, "g")),
+    ...sql.matchAll(
+      flaggedPattern(
+        "g",
+      )`REVOKE[^;]*ON FUNCTION public\\.${SIGNUPS_HOOK}\\(jsonb\\)\\s+FROM\\s+([^;]*);`,
+    ),
   ];
   const grants = [
-    ...sql.matchAll(new RegExp(`GRANT[^;]*ON FUNCTION ${name}\\s+TO\\s+([^;]*);`, "g")),
+    ...sql.matchAll(
+      flaggedPattern(
+        "g",
+      )`GRANT[^;]*ON FUNCTION public\\.${SIGNUPS_HOOK}\\(jsonb\\)\\s+TO\\s+([^;]*);`,
+    ),
   ];
   const problems: string[] = [];
   const revoked = revokes.at(-1)?.[1] ?? "";
   for (const role of ["PUBLIC", "anon", "authenticated"])
-    if (!new RegExp(`\\b${role}\\b`).test(revoked))
+    if (!pattern`\\b${role}\\b`.test(revoked))
       problems.push(`the hook is not revoked from ${role}`);
   const granted = (grants.at(-1)?.[1] ?? "").split(",").map((role) => role.trim());
   if (granted.length !== 1 || granted[0] !== "supabase_auth_admin")
@@ -89,7 +98,7 @@ export function configProblems(toml: string): string[] {
   if (!/^enabled\s*=\s*true\s*$/m.test(block))
     problems.push("[auth.hook.before_user_created] is not enabled");
   if (
-    !new RegExp(`^uri\\s*=\\s*"pg-functions://postgres/public/${SIGNUPS_HOOK}"\\s*$`, "m").test(
+    !flaggedPattern("m")`^uri\\s*=\\s*"pg-functions://postgres/public/${SIGNUPS_HOOK}"\\s*$`.test(
       block,
     )
   )

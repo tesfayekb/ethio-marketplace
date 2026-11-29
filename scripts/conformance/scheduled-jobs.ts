@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { flaggedPattern, pattern } from "../lib/pattern";
 import { basename, join } from "node:path";
 
 import { walkFiles } from "./kit";
@@ -19,7 +20,7 @@ export type Job = { kind: string; every: number };
 /** The tables whose `job` column once held a literal list in a CHECK (job_runs_job_check and its two siblings). */
 export const LISTED_TABLES: readonly string[] = ["job_runs", "job_leases", "job_pauses"];
 
-const STRING = "'((?:[^']|'')*)'|\\$([A-Za-z_]*)\\$([\\s\\S]*?)\\$\\4\\$";
+const STRING = /'((?:[^']|'')*)'|\$([A-Za-z_]*)\$([\s\S]*?)\$\4\$/;
 
 /** The schedule's interval in seconds, for the three shapes the jobs use (every N minutes, hourly, daily). */
 export function everySeconds(schedule: string): number | null {
@@ -36,10 +37,9 @@ export function everySeconds(schedule: string): number | null {
 /** Each cron job's last state across the migrations: `cron.schedule` sets it, `cron.unschedule` removes it. */
 export function cronState(files: ReadonlyArray<{ name: string; sql: string }>): Map<string, Cron> {
   const state = new Map<string, Cron>();
-  const events = new RegExp(
-    `cron\\.schedule\\(\\s*'([a-z0-9-]+)'\\s*,\\s*'([^']*)'\\s*,\\s*(?:${STRING})\\s*\\)|cron\\.unschedule\\(\\s*'([a-z0-9-]+)'\\s*\\)`,
+  const events = flaggedPattern(
     "g",
-  );
+  )`cron\\.schedule\\(\\s*'([a-z0-9-]+)'\\s*,\\s*'([^']*)'\\s*,\\s*${STRING}\\s*\\)|cron\\.unschedule\\(\\s*'([a-z0-9-]+)'\\s*\\)`;
   for (const file of files) {
     for (const match of sqlCodeOf(file.sql).matchAll(events)) {
       const unscheduled = match[6];
@@ -79,18 +79,19 @@ export function listedTables(files: ReadonlyArray<{ name: string; sql: string }>
   for (const file of files) {
     const code = functionCodeOf(file.sql);
     for (const table of LISTED_TABLES) {
-      const create = new RegExp(
-        `CREATE TABLE (?:IF NOT EXISTS )?public\\.${table}\\s*\\(([\\s\\S]*?)\\n\\);`,
-      ).exec(code);
+      const create =
+        pattern`CREATE TABLE (?:IF NOT EXISTS )?public\\.${table}\\s*\\(([\\s\\S]*?)\\n\\);`.exec(
+          code,
+        );
       if (create !== null && /CHECK\s*\(\s*job\s+IN\s*\(\s*'/.test(create[1] ?? ""))
         listed.add(table);
       if (
-        new RegExp(
-          `ALTER TABLE public\\.${table}\\s+ADD CONSTRAINT\\s+\\w+\\s+CHECK\\s*\\(\\s*job\\s+IN\\s*\\(\\s*'`,
-        ).test(code)
+        pattern`ALTER TABLE public\\.${table}\\s+ADD CONSTRAINT\\s+\\w+\\s+CHECK\\s*\\(\\s*job\\s+IN\\s*\\(\\s*'`.test(
+          code,
+        )
       )
         listed.add(table);
-      if (new RegExp(`DROP CONSTRAINT\\s+${table}_job_check\\b`).test(code)) listed.delete(table);
+      if (pattern`DROP CONSTRAINT\\s+${table}_job_check\\b`.test(code)) listed.delete(table);
     }
   }
   return [...listed].sort();

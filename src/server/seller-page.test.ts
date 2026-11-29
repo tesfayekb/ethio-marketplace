@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
+
 const rpc = vi.fn();
 vi.mock("@/server/supabase/user-client", () => ({
   anonymousClient: () => ({ rpc: (...args: unknown[]) => rpc(...args) }),
@@ -33,7 +35,7 @@ describe("sellerExists", () => {
     expect(rpc).not.toHaveBeenCalled();
     rpc.mockResolvedValue({ data: null, error: { message: "seller_feed_page: unknownSeller" } });
     await expect(sellerExists("nobody")).rejects.toThrow("seller_feed_page");
-    rpc.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
-    await expect(sellerExists("nobody")).rejects.toThrow("Failed to fetch");
+    rpc.mockResolvedValue({ data: null, error: { message: PROVIDER_ERRORS.TypeError.message } });
+    await expect(sellerExists("nobody")).rejects.toThrow(PROVIDER_ERRORS.TypeError.message);
   });
 });

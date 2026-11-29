@@ -1207,7 +1207,7 @@ describe("check-doors (CF-DOORS)", () => {
     },
   );
 
-  it("DOORS-23 a browser-callable body that joins user_roles to role_permissions itself fires permission-join-off-core; a body that asks the role core, or names one table, does not (cursor bundle C2a)", () => {
+  it("DOORS-24 a browser-callable body that joins user_roles to role_permissions itself fires permission-join-off-core; a body that asks the role core, or names one table, does not (cursor bundle C2a)", () => {
     const fired = (body: string) =>
       judge(
         [
