@@ -28,7 +28,11 @@ import type { RequestScope } from "@/server/request-scope";
  * photo and geocoding providers) are not a browser's sources and stay out.
  */
 
-/** The map's tile hosts a browser fetches from (the three src/routes/api/map/tiles.ts names). */
+/**
+ * The map's tile hosts (the three src/routes/api/map/tiles.ts names): the browser draws the tiles
+ * from them (`img-src`) and reads a failed tile's status from them (`connect-src`,
+ * src/features/posting/map/leaflet.ts, `watchTiles`).
+ */
 export const TILE_ORIGINS: readonly string[] = [
   "https://static-map-tiles-api.arcgis.com",
   "https://ibasemaps-api.arcgis.com",
@@ -80,7 +84,7 @@ function pagePolicy(nonce: string, databaseOrigin: string | null): string {
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", ...database, ...TILE_ORIGINS]],
     ["font-src", ["'self'"]],
-    ["connect-src", ["'self'", ...database, ...database.map(socketOrigin)]],
+    ["connect-src", ["'self'", ...database, ...database.map(socketOrigin), ...TILE_ORIGINS]],
     ["media-src", ["'self'", "blob:"]],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],

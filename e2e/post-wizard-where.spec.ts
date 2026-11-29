@@ -674,7 +674,7 @@ test.describe("POSTING WIZARD — where the ad is shown (W6b-1)", () => {
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
       "base64",
     );
-    await page.route("https://e2e-tiles.invalid/**", (route) =>
+    await page.route("https://static-map-tiles-api.arcgis.com/e2e-tiles/**", (route) =>
       route.fulfill({
         status: 200,
         contentType: "image/png",
@@ -685,7 +685,10 @@ test.describe("POSTING WIZARD — where the ad is shown (W6b-1)", () => {
     const plan = {
       provider: "esri",
       street: [
-        { url: "https://e2e-tiles.invalid/{z}/{x}/{y}.png", attribution: "Powered by <a>Esri</a>" },
+        {
+          url: "https://static-map-tiles-api.arcgis.com/e2e-tiles/{z}/{x}/{y}.png",
+          attribution: "Powered by <a>Esri</a>",
+        },
       ],
     };
     await page.route("**/api/map/tiles", (route) =>

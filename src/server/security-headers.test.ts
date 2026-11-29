@@ -64,6 +64,7 @@ describe("the headers one answer carries (fix A)", () => {
       "'self'",
       "https://project.example.test",
       "wss://project.example.test",
+      ...TILE_ORIGINS,
     ]);
     expect(directive(policy, "img-src")).toEqual([
       "'self'",
@@ -123,13 +124,14 @@ describe("the headers one answer carries (fix A)", () => {
       "'self'",
       "http://127.0.0.1:54321",
       "ws://127.0.0.1:54321",
+      ...TILE_ORIGINS,
     ]);
     expect(directive(local, "img-src")).toContain("http://127.0.0.1:54321");
 
     vi.stubEnv("VITE_SUPABASE_URL", "");
     vi.stubEnv("SUPABASE_URL", "");
     const none = withSecurityHeaders(page(), scope).headers.get("content-security-policy") ?? "";
-    expect(directive(none, "connect-src")).toEqual(["'self'"]);
+    expect(directive(none, "connect-src")).toEqual(["'self'", ...TILE_ORIGINS]);
   });
 
   it("SHD-6 no policy has a wildcard source, 'unsafe-eval' or an 'unsafe-inline' script source; a bodiless answer stays bodiless, a stream is passed on unread, an upgrade untouched", async () => {
