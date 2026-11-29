@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { UserRound } from "lucide-react";
 import { useState } from "react";
@@ -248,9 +249,10 @@ export function AdminUsersList() {
         cardLead={() => <UserRound />}
         loading={isLoading || !keptReady}
         loadingState={
-          <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-            {t("admin.users.loading")}
-          </p>
+          <LoadingState
+            label={t("admin.users.loading")}
+            className="text-sm text-muted-foreground"
+          />
         }
         error={error}
         retry={retryFailed}

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
 import { PageCard } from "@/components/shell/page-card";
 import { useAdminShell } from "@/features/admin/admin-context";
@@ -42,7 +43,7 @@ export function UserLegalCard({ userId }: { userId: string }) {
     <PageCard testid="user-legal-card" className="space-y-3">
       <h2 className="text-sm font-semibold">{t("admin.users.legal.title")}</h2>
       {history.isPending ? (
-        <p role="status">{t("common.loading")}</p>
+        <LoadingState label={t("common.loading")} />
       ) : history.error ? (
         <FailureNotice
           error={history.error}

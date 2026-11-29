@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { Field } from "@/components/forms/field";
 import { useState } from "react";
@@ -153,9 +154,11 @@ export function TierDialog({
           )}
         </Field>
         {levels.isLoading ? (
-          <p data-testid="listings-tier-levels-loading" className="text-sm text-muted-foreground">
-            {t("common.loading")}
-          </p>
+          <LoadingState
+            label={t("common.loading")}
+            testid="listings-tier-levels-loading"
+            className="text-sm text-muted-foreground"
+          />
         ) : levels.error !== null ? (
           <FailureNotice
             error={levels.error}

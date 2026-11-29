@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import type { MessageKey } from "@/i18n";
 import { useTableFilters, filterOn } from "@/components/shell/table-filters";
@@ -1105,9 +1106,10 @@ export function AdminCategoriesPage() {
             caption={t("admin.categories.caption")}
             loading={isLoading}
             loadingState={
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("admin.categories.loading")}
-              </p>
+              <LoadingState
+                label={t("admin.categories.loading")}
+                className="text-sm text-muted-foreground"
+              />
             }
             error={error}
             retry={retryFailed}

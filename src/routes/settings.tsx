@@ -1,3 +1,6 @@
+import { LoadingState } from "@/components/ui/loading-state";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { CutText } from "@/components/ui/cut-text";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -492,7 +495,10 @@ function SettingsScreen() {
           ) : null}
 
           {identities === null ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+            <LoadingState
+              label={t("common.loading")}
+              className="mt-3 text-sm text-muted-foreground"
+            />
           ) : (
             <ul className="mt-3 flex flex-col gap-3">
               {identities.map((identity) => (
@@ -528,7 +534,10 @@ function SettingsScreen() {
           ) : null}
 
           {passwordPresent === null && !passwordStateErrorKey ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+            <LoadingState
+              label={t("common.loading")}
+              className="mt-3 text-sm text-muted-foreground"
+            />
           ) : null}
 
           {passwordPresent !== null ? (
@@ -547,7 +556,8 @@ function SettingsScreen() {
                 </span>
               </div>
               {passwordPresent ? (
-                <button
+                <Button
+                  bare
                   type="button"
                   onClick={() => {
                     reset();
@@ -555,10 +565,10 @@ function SettingsScreen() {
                   }}
                   disabled={busy || !canRemovePassword}
                   title={canRemovePassword ? undefined : t("settings.lastMethodGuard")}
-                  className={dangerOutlineClass}
+                  className={cn(dangerOutlineClass, "disabled:pointer-events-auto")}
                 >
                   {t("settings.removePassword")}
-                </button>
+                </Button>
               ) : null}
             </div>
           ) : null}
@@ -594,15 +604,17 @@ function SettingsScreen() {
                 )}
               </Field>
               {messageAt("removePassword")}
-              <button
+              <Button
+                bare
                 type="button"
                 onClick={() => void handleRemovePassword()}
                 disabled={busy || removePasswordCurrent === ""}
                 className={dangerButtonClass}
               >
                 {busy ? t("auth.working") : t("settings.removePasswordConfirmYes")}
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 onClick={() => {
                   setConfirmingRemovePassword(false);
@@ -612,7 +624,7 @@ function SettingsScreen() {
                 className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -643,7 +655,10 @@ function SettingsScreen() {
 
           {mfa.factors === null ? (
             mfa.readFailed ? null : (
-              <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+              <LoadingState
+                label={t("common.loading")}
+                className="mt-3 text-sm text-muted-foreground"
+              />
             )
           ) : (
             <p data-testid="mfa-status" className="mt-3 text-sm font-medium text-foreground">
@@ -672,7 +687,8 @@ function SettingsScreen() {
                   {t("mfa.addedOn").replace("{when}", relativeTime(factor.createdAt, language))}
                 </span>
               </div>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="mfa-remove"
                 onClick={() => {
@@ -683,7 +699,7 @@ function SettingsScreen() {
                 className={dangerOutlineClass}
               >
                 {t("mfa.remove")}
-              </button>
+              </Button>
             </div>
           ))}
 
@@ -713,7 +729,8 @@ function SettingsScreen() {
                   />
                 )}
               </Field>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="mfa-remove-confirm"
                 disabled={mfa.busy || removeCode.trim() === ""}
@@ -728,15 +745,16 @@ function SettingsScreen() {
                 className={dangerButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.removeConfirmYes")}
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 onClick={() => setRemovingFactorId(null)}
                 disabled={mfa.busy}
                 className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -750,7 +768,8 @@ function SettingsScreen() {
               <p role="status" className="text-sm text-foreground">
                 {t("mfa.setupInProgress")}
               </p>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="mfa-start-again"
                 disabled={mfa.busy}
@@ -758,7 +777,7 @@ function SettingsScreen() {
                 className={primaryButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.startAgain")}
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -766,7 +785,8 @@ function SettingsScreen() {
           mfa.factors !== null &&
           mfa.factors.length === 0 &&
           !mfa.unfinished ? (
-            <button
+            <Button
+              bare
               type="button"
               data-testid="mfa-enroll"
               disabled={mfa.busy}
@@ -774,7 +794,7 @@ function SettingsScreen() {
               className={`${primaryButtonClass} mt-4`}
             >
               {mfa.busy ? t("auth.working") : t("mfa.enroll")}
-            </button>
+            </Button>
           ) : null}
 
           {mfa.pending ? (
@@ -832,7 +852,8 @@ function SettingsScreen() {
                   />
                 )}
               </Field>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="mfa-verify"
                 disabled={mfa.busy || enrollCode.trim() === ""}
@@ -844,8 +865,9 @@ function SettingsScreen() {
                 className={primaryButtonClass}
               >
                 {mfa.busy ? t("auth.working") : t("mfa.verifyActivate")}
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 onClick={() => {
                   setEnrollCode("");
@@ -855,7 +877,7 @@ function SettingsScreen() {
                 className={secondaryButtonClass}
               >
                 {t("settings.cancel")}
-              </button>
+              </Button>
             </div>
           ) : null}
         </Section>
@@ -952,9 +974,9 @@ function SettingsScreen() {
               )}
             </Field>
             {messageAt("password")}
-            <button type="submit" disabled={busy} className={primaryButtonClass}>
+            <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
               {busy ? t("auth.working") : t("settings.changePassword")}
-            </button>
+            </Button>
           </form>
 
           <form noValidate onSubmit={handleChangeEmail} className="mt-8 flex flex-col gap-3">
@@ -1002,34 +1024,37 @@ function SettingsScreen() {
               </p>
             ) : null}
             {messageAt("email")}
-            <button type="submit" disabled={busy} className={secondaryButtonClass}>
+            <Button bare type="submit" disabled={busy} className={secondaryButtonClass}>
               {busy ? t("auth.working") : t("settings.changeEmail")}
-            </button>
+            </Button>
           </form>
 
           <div data-testid="settings-devices" className="mt-8 flex flex-col gap-3">
             {confirmingSignOutOthers ? (
               <>
                 <p className="text-sm text-foreground">{t("settings.signOutOthersConfirm")}</p>
-                <button
+                <Button
+                  bare
                   type="button"
                   onClick={() => void handleSignOutOthers()}
                   disabled={busy}
                   className={primaryButtonClass}
                 >
                   {busy ? t("auth.working") : t("settings.signOutOthersConfirmYes")}
-                </button>
-                <button
+                </Button>
+                <Button
+                  bare
                   type="button"
                   onClick={() => setConfirmingSignOutOthers(false)}
                   disabled={busy}
                   className={secondaryButtonClass}
                 >
                   {t("settings.cancel")}
-                </button>
+                </Button>
               </>
             ) : (
-              <button
+              <Button
+                bare
                 type="button"
                 onClick={() => {
                   reset();
@@ -1039,7 +1064,7 @@ function SettingsScreen() {
                 className={secondaryButtonClass}
               >
                 {t("settings.signOutOthers")}
-              </button>
+              </Button>
             )}
             {messageAt("devices")}
           </div>

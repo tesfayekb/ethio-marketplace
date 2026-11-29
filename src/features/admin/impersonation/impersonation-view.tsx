@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 
@@ -284,7 +285,9 @@ export function ImpersonationView({ sessionId }: { sessionId: string }) {
           />
         }
         loading={listings.isLoading || !paging.ready}
-        loadingState={<p className="text-sm text-muted-foreground">{t("prim.state.loading")}</p>}
+        loadingState={
+          <LoadingState label={t("prim.state.loading")} className="text-sm text-muted-foreground" />
+        }
         error={listings.error}
         retry={() => void listings.refetch()}
         emptyState={

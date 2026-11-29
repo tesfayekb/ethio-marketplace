@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { Picture } from "@/components/ui/picture";
 import { photoUrl } from "@/features/posting/photo-links";
@@ -742,7 +743,7 @@ export function AdminScreeningPage({
               cardUntil="lg"
               cardLead={() => <ImageIcon />}
               loading={query.isLoading || !keptReady}
-              loadingState={<p className="text-sm">{t("common.loading")}</p>}
+              loadingState={<LoadingState label={t("common.loading")} className="text-sm" />}
               error={query.error}
               retry={() => void query.refetch()}
               errorState={<span>{t(decisionRefusalKey(query.error))}</span>}

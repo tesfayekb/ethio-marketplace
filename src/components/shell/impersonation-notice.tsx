@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 import { LoadFailedHere } from "@/components/shell/on-demand-notice";
@@ -102,14 +103,15 @@ export function ImpersonationNotice() {
             className={ON_BAR}
             text={t(failure?.key ?? DOOR_REFUSED_KEY)}
           />
-          <button
+          <Button
+            bare
             type="button"
             data-testid="impersonation-notice-refresh"
             onClick={refreshPage}
             className="inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("common.refreshPage")}
-          </button>
+          </Button>
         </span>
       ) : outcome === "unreached" ? (
         <FailureNotice
@@ -121,7 +123,8 @@ export function ImpersonationNotice() {
           className={ON_BAR}
         />
       ) : outcome === "none" ? null : (
-        <button
+        <Button
+          bare
           type="button"
           data-testid="impersonation-banner-end"
           disabled={outcome === "ending"}
@@ -129,7 +132,7 @@ export function ImpersonationNotice() {
           className="inline-flex min-h-11 items-center rounded-md bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("impersonation.endNow")}
-        </button>
+        </Button>
       )}
     </div>
   );

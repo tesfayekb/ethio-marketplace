@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { compareCodes } from "@/lib/reader-locale";
 import { CutText } from "@/components/ui/cut-text";
 import { ChevronDown, Globe } from "lucide-react";
@@ -48,7 +49,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
+          bare
           type="button"
           data-testid="language-switcher"
           aria-label={t("language.label")}
@@ -71,7 +73,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             {fullLabel}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {/* D237 — one choice per device: the pick stars (localStorage + cookie,

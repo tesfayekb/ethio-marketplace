@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
@@ -67,14 +68,15 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
           }}
           className={cn(SEARCH_FIELD, "pe-10 text-sm")}
         />
-        <button
+        <Button
+          bare
           type="button"
           aria-label={t("shell.searchClose")}
           onClick={onClose}
           className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex h-10 w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
         >
           <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
       </label>
     </form>
   );
@@ -120,7 +122,8 @@ export function AppHeader() {
         )}
       >
         {/* One ☰: below 768 it opens the phone menu; from 768 the corner folds the rail. */}
-        <button
+        <Button
+          bare
           type="button"
           aria-label={t(navOpen ? "shell.closeMenu" : "shell.openMenu")}
           aria-expanded={navOpen}
@@ -129,7 +132,7 @@ export function AppHeader() {
           onClick={() => setNavOpen(!navOpen)}
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
-        </button>
+        </Button>
         {/* The wordmark — never icon-only in the bar; the icon-only variant is
             reserved for the collapsed rail. md+ shows it in the corner cell. */}
         <Link
@@ -193,7 +196,8 @@ export function AppHeader() {
           )}
         >
           {/* Phones only: the icon that opens the full-width row below. */}
-          <button
+          <Button
+            bare
             type="button"
             aria-label={t("shell.searchLabel")}
             aria-expanded={searchOpen}
@@ -202,7 +206,7 @@ export function AppHeader() {
             onClick={() => setSearchOpen(!searchOpen)}
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </Button>
           <LanguageSwitcher className={CONTROL_LOOK} />
           <ThemeToggle className={ICON_BUTTON} />
           {/*
@@ -217,7 +221,8 @@ export function AppHeader() {
           {auth.isAuthenticated && !signingOut ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button
+                <Button
+                  bare
                   type="button"
                   aria-label={t("shell.accountMenu")}
                   data-testid="account-menu"
@@ -235,7 +240,7 @@ export function AppHeader() {
                   <span className="hidden max-w-[10rem] md:inline">
                     <CutText text={user?.displayName ?? t("shell.accountMenu")} />
                   </span>
-                </button>
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel data-testid="account-menu-identity">

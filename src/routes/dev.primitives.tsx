@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -447,7 +448,12 @@ function PrimitivesFixture() {
           rowHref={(row) => ({ to: "/c/$slug", params: { slug: row.id } })}
           caption={"Primitives fixture table"}
           loading={loading}
-          loadingState={<p className="text-sm text-muted-foreground">{t("prim.state.loading")}</p>}
+          loadingState={
+            <LoadingState
+              label={t("prim.state.loading")}
+              className="text-sm text-muted-foreground"
+            />
+          }
           error={error}
           errorState={<p className="text-sm text-destructive">{t("prim.state.error")}</p>}
           emptyState={<p className="text-sm text-muted-foreground">{t("prim.state.empty")}</p>}

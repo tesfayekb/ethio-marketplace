@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { PanelHeader, PanelBody } from "@/components/ui/dialog-parts-facade";
 import { Suspense, useRef, type ReactNode, type RefObject } from "react";
 
@@ -102,7 +103,7 @@ export function GuideSheetContent({
           <Suspense
             fallback={
               <div className="flex justify-center py-12">
-                <Spinner label={t("common.loading")} />
+                <LoadingState shape="spinner" label={t("common.loading")} />
               </div>
             }
           >

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useEffect, useRef, useState } from "react";
 
 import { PageShell } from "@/components/layout/page-shell";
@@ -84,7 +85,7 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
   if (isLoading || seller === null) {
     return (
       <PageShell as="main" width="wide">
-        <p data-testid="seller-page-loading">{t("feed.loading")}</p>
+        <LoadingState label={t("feed.loading")} testid="seller-page-loading" />
       </PageShell>
     );
   }
@@ -143,7 +144,7 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
           onRetry={retry}
         />
       ) : isLoadingMore ? (
-        <p className="mt-4 text-sm text-muted-foreground">{t("feed.loading")}</p>
+        <LoadingState label={t("feed.loading")} className="mt-4 text-sm text-muted-foreground" />
       ) : hasMore && noObserver ? (
         <Button
           type="button"

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useId, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import {
@@ -108,9 +109,7 @@ export function PromoteSheet({
         <PanelBody>
           {subjectTitle === undefined ? null : <PanelSubject title={subjectTitle} />}
           {query.isPending ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t("common.loading")}
-            </p>
+            <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
           ) : query.isError ? (
             <FailureNotice
               error={query.error}

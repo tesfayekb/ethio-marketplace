@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -152,7 +153,9 @@ function Reports({ group, back }: { group: string; back: Back }) {
         rowTestId={(row) => `errors-report-${row.id}`}
         caption={t("admin.errors.reports.title")}
         loading={query.isPending}
-        loadingState={<p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+        loadingState={
+          <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
+        }
         error={query.error}
         retry={() => void query.refetch()}
         errorState={<p className="text-sm text-destructive">{t("admin.errors.read.reports")}</p>}

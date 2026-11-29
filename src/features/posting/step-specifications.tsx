@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/ui/loading-state";
+import { Button } from "@/components/ui/button";
 import {
   Fragment,
   useCallback,
@@ -1217,7 +1219,7 @@ export function StepSpecifications({
             onRetry={retrySchema}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">{t("post.loading")}</p>
+          <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />
         )}
         {around.node}
       </div>
@@ -1236,7 +1238,7 @@ export function StepSpecifications({
   }
 
   if (schema === null) {
-    return <p className="text-sm text-muted-foreground">{t("post.loading")}</p>;
+    return <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />;
   }
 
   const drawnRows = asked.filter((def) => drawn(def.attrKey));
@@ -1562,7 +1564,8 @@ export function StepSpecifications({
                 {colourOptions.map(({ option, swatch }) => {
                   const label = optionLabel(option, def.attributeId, entities, catalogScope);
                   return (
-                    <button
+                    <Button
+                      bare
                       key={option.value}
                       type="button"
                       data-testid="post-attr-swatch"
@@ -1609,7 +1612,7 @@ export function StepSpecifications({
                               : undefined
                         }
                       />
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -1757,7 +1760,8 @@ export function StepSpecifications({
                 data-attr={def.attrKey}
               >
                 <span>{t("post.specs.modelDiffers")}</span>
-                <button
+                <Button
+                  bare
                   type="button"
                   className="min-h-11 text-start font-medium text-primary underline"
                   data-testid="post-attr-use-model"
@@ -1768,7 +1772,7 @@ export function StepSpecifications({
                   }}
                 >
                   {t("post.specs.useModelValue")}
-                </button>
+                </Button>
               </p>
             )}
 
@@ -1806,7 +1810,8 @@ export function StepSpecifications({
                 {help.rest !== "" && (
                   <>
                     {" "}
-                    <button
+                    <Button
+                      bare
                       type="button"
                       className="font-medium text-primary underline"
                       data-testid="post-attr-help-more"
@@ -1821,7 +1826,7 @@ export function StepSpecifications({
                       }
                     >
                       {t("post.specs.helpMoreMark")}
-                    </button>
+                    </Button>
                     {helpOpen[def.attrKey] === true && (
                       <span data-testid="post-attr-help-rest">
                         {" "}
@@ -1912,7 +1917,8 @@ export function StepSpecifications({
           data-testid="post-specs-reset"
         >
           <span>{fill(t("post.specs.resetForModel"), { model: undoOffer.model })}</span>
-          <button
+          <Button
+            bare
             type="button"
             className="min-h-11 font-medium text-primary underline"
             data-testid="post-specs-reset-undo"
@@ -1940,7 +1946,7 @@ export function StepSpecifications({
             }}
           >
             {t("post.specs.resetUndo")}
-          </button>
+          </Button>
         </p>
       )}
 

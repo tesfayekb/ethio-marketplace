@@ -293,6 +293,12 @@ export interface DraftPhotoRow {
    * only); null once decided or when the photo was never held back.
    */
   review?: PhotoReviewMark | null;
+  /**
+   * INC-1122 — the stored photo's own pixel size, where the reader's rows carry it (the public ad
+   * reader does); absent or null keeps the gallery's long-edge widths.
+   */
+  width?: number | null;
+  height?: number | null;
 }
 
 /** D178 — the labels of a photo kept hidden for a person. */

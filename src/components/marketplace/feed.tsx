@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { OneLineSlot } from "@/components/ui/one-line-slot";
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { cn } from "@/lib/utils";
@@ -235,7 +236,7 @@ export function Feed() {
   } else if (isLoading && !showHeld) {
     body = (
       <div className="flex justify-center py-12">
-        <Spinner label={t("feed.loading")} />
+        <LoadingState shape="spinner" label={t("feed.loading")} />
       </div>
     );
   } else if (error) {
@@ -247,7 +248,7 @@ export function Feed() {
     // The category's name is still loading: the card waits for it.
     body = (
       <div className="flex justify-center py-12">
-        <Spinner label={t("feed.loading")} />
+        <LoadingState shape="spinner" label={t("feed.loading")} />
       </div>
     );
   } else {
@@ -316,7 +317,7 @@ export function Feed() {
                 onRetry={retry}
               />
             ) : isLoadingMore ? (
-              <Spinner label={t("feed.loading")} />
+              <LoadingState shape="spinner" label={t("feed.loading")} />
             ) : noObserver ? (
               // D3 — without IntersectionObserver the next page is one press away.
               <Button

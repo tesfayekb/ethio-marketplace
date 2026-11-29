@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
 
 import { useTheme } from "@/providers/theme-context";
@@ -14,7 +15,8 @@ export function ThemeToggle({ className }: { className?: string }) {
   const { toggle } = useTheme();
 
   return (
-    <button
+    <Button
+      bare
       type="button"
       onClick={toggle}
       aria-label={t("shell.themeToggle")}
@@ -26,7 +28,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     >
       <Sun className="h-4 w-4 dark:hidden" aria-hidden="true" />
       <Moon className="hidden h-4 w-4 dark:block" aria-hidden="true" />
-    </button>
+    </Button>
   );
 }
 

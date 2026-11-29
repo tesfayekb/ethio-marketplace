@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { ComponentProps } from "react";
 
 import { Field as FormField } from "@/components/forms/field";
@@ -86,7 +87,8 @@ export function RefusalSummary({
             owner === null ? "" : t(STEPS[owner - 1]?.nameKey ?? "post.step.category");
           return (
             <li key={entry.field}>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-refusal-summary-field"
                 data-field={entry.field}
@@ -106,7 +108,7 @@ export function RefusalSummary({
                       label: entry.label,
                     })
                   : entry.label}
-              </button>
+              </Button>
             </li>
           );
         })}

@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/ui/loading-state";
+import { Button } from "@/components/ui/button";
 import { useLabelRoom } from "@/components/ui/use-label-room";
 import { CutText } from "@/components/ui/cut-text";
 import { useEffect, useRef, useState } from "react";
@@ -94,7 +96,8 @@ function HitButton({
   const scope = useCatalogScope();
   const line = useMatchLine(node.id, matches, lang, scope);
   return (
-    <button
+    <Button
+      bare
       type="button"
       data-testid="post-category-hit"
       data-category={node.id}
@@ -114,7 +117,7 @@ function HitButton({
             .replace("{option}", line.option)}
         </span>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -244,7 +247,7 @@ export function StepCategory({
   }
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("post.loading")}</p>;
+    return <LoadingState label={t("post.loading")} className="text-sm text-muted-foreground" />;
   }
 
   if (tree.nodes.length === 0) {
@@ -269,7 +272,8 @@ export function StepCategory({
             if (chip === undefined) return null;
             const chipLabel = label(chip);
             return (
-              <button
+              <Button
+                bare
                 key={id}
                 type="button"
                 data-testid="post-category-recent"
@@ -289,7 +293,7 @@ export function StepCategory({
                 }}
               >
                 <CutText text={chipLabel} />
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -334,14 +338,15 @@ export function StepCategory({
         >
           <span className="text-muted-foreground">{t("post.category.currentChoice")}</span>
           <span className="font-medium">{chosenPath.map((step) => label(step)).join(" › ")}</span>
-          <button
+          <Button
+            bare
             type="button"
             data-testid="post-category-keep"
             className="min-h-11 px-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => onCursor(tree.parentOf.get(selectedId) ?? null)}
           >
             {t("post.category.keepIt")}
-          </button>
+          </Button>
         </p>
       )}
 
@@ -413,7 +418,8 @@ export function StepCategory({
               data-testid="post-browse-trail"
               aria-label={t("post.category.trailLabel")}
             >
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-browse-crumb"
                 data-category=""
@@ -422,13 +428,14 @@ export function StepCategory({
                 onClick={() => onCursor(null)}
               >
                 {t("post.category.allRoots")}
-              </button>
+              </Button>
               {trail.map((node) => (
                 <span key={node.id} className="flex items-center gap-1">
                   <span aria-hidden="true" className="text-xs text-muted-foreground">
                     ›
                   </span>
-                  <button
+                  <Button
+                    bare
                     type="button"
                     data-testid="post-browse-crumb"
                     data-category={node.id}
@@ -437,7 +444,7 @@ export function StepCategory({
                     onClick={() => onCursor(node.id)}
                   >
                     {label(node)}
-                  </button>
+                  </Button>
                 </span>
               ))}
             </nav>
@@ -449,7 +456,8 @@ export function StepCategory({
                 const folder = childrenOf(tree, node.id).length > 0;
                 return (
                   <li key={node.id}>
-                    <button
+                    <Button
+                      bare
                       type="button"
                       data-testid={folder ? "post-browse-folder" : "post-browse-leaf"}
                       data-category={node.id}
@@ -470,7 +478,7 @@ export function StepCategory({
                         </span>
                       )}
                       {folder && <span className="sr-only">{t("post.category.folder")}</span>}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}

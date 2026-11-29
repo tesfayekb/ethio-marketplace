@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
 import { validDocument } from "./legal-service";
 import { LegalEditorForm } from "./legal-editor-form";
@@ -22,7 +23,7 @@ export function LegalEditor({ kind, country }: { kind: string; country?: string 
   return (
     <div className="min-w-0 space-y-4">
       {documents.isPending || settings.isPending || (sourceId && source.isPending) ? (
-        <p role="status">{t("common.loading")}</p>
+        <LoadingState label={t("common.loading")} />
       ) : null}
       {documents.error || settings.error || source.error ? (
         <FailureNotice

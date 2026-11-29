@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useQueryClient } from "@tanstack/react-query";
@@ -93,9 +94,7 @@ export function ListingPhotos({
   if (photos.isLoading) {
     return (
       <PageCard testid={testid} className="min-w-0" aria-busy="true">
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
       </PageCard>
     );
   }

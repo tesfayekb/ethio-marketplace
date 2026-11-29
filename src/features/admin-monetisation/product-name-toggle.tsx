@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 
 import { useI18n } from "@/i18n";
@@ -30,7 +31,8 @@ export function ProductNameToggle({
       <span className="min-w-0 break-words font-medium text-foreground" data-testid={`${id}-name`}>
         {name}
       </span>
-      <button
+      <Button
+        bare
         type="button"
         data-testid={`${id}-open`}
         aria-expanded={open}
@@ -47,7 +49,7 @@ export function ProductNameToggle({
           aria-hidden="true"
           className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")}
         />
-      </button>
+      </Button>
     </span>
   );
 }

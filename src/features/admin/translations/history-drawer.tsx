@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { PanelHeader, PanelBody } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
 
@@ -129,12 +130,11 @@ export function HistoryDrawer({
           </PanelHeader>
           <PanelBody end>
             {history.isLoading ? (
-              <p
+              <LoadingState
+                label={t("admin.translations.history.loading")}
                 className="text-sm text-muted-foreground"
-                data-testid={`history-loading-${testId}`}
-              >
-                {t("admin.translations.history.loading")}
-              </p>
+                testid={`history-loading-${testId}`}
+              />
             ) : history.error ? (
               <FailureNotice
                 error={history.error}

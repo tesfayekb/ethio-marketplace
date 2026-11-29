@@ -404,7 +404,8 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
             <ul className="grid gap-0.5">
               {results.map((result) => (
                 <li key={`${result.label}:${result.lat}:${result.lng}`}>
-                  <button
+                  <Button
+                    bare
                     type="button"
                     className={cn(LIST_ROW, LIST_ROW_WRAP, "cursor-pointer")}
                     data-testid="post-pin-result"
@@ -417,7 +418,7 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
                     }}
                   >
                     <span>{result.label}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   useEffect,
   useId,
@@ -204,7 +205,8 @@ export function PhotoGallery({
           </span>
           {several ? (
             <>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="gallery-previous"
                 aria-label={t("post.gallery.previous")}
@@ -213,8 +215,9 @@ export function PhotoGallery({
                 onClick={() => go(at - 1)}
               >
                 <span aria-hidden="true">‹</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 data-testid="gallery-next"
                 aria-label={t("post.gallery.next")}
@@ -223,7 +226,7 @@ export function PhotoGallery({
                 onClick={() => go(at + 1)}
               >
                 <span aria-hidden="true">›</span>
-              </button>
+              </Button>
               <span
                 data-testid="gallery-count"
                 className="absolute bottom-2 end-2 rounded-full bg-foreground/70 px-2 py-0.5 text-xs font-medium text-background"
@@ -272,9 +275,23 @@ export function PhotoGallery({
  * the full size is never fetched for the page when a middle size exists.
  */
 function srcSetOf(photo: GalleryPhoto): string | undefined {
-  if (photo.middle !== null) return `${photo.main} 480w, ${photo.middle} 960w`;
-  if (photo.large !== null) return `${photo.main} 480w, ${photo.large} 1600w`;
+  const wide = (longEdge: number) => variantWidth(photo, longEdge);
+  if (photo.middle !== null) return `${photo.main} ${wide(480)}w, ${photo.middle} ${wide(960)}w`;
+  if (photo.large !== null) return `${photo.main} ${wide(480)}w, ${photo.large} ${wide(1600)}w`;
   return undefined;
+}
+
+/**
+ * INC-1122 — a variant's real width. Each variant is stored by its long edge (480, 960, up to
+ * 1600 px, never larger than the photo), so a portrait's variant is narrower than its long edge;
+ * declaring the long edge as the width made the browser pick a file smaller than the slot needs.
+ * With the photo's stored size the width is the long edge scaled to the photo's shape; without
+ * it, the long edge as before.
+ */
+function variantWidth(photo: GalleryPhoto, longEdge: number): number {
+  if (photo.width === undefined || photo.height === undefined) return longEdge;
+  const long = Math.max(photo.width, photo.height);
+  return Math.round((Math.min(longEdge, long) * photo.width) / long);
 }
 
 function Thumbs({
@@ -414,7 +431,8 @@ function Viewer({
             />
             {total > 1 ? (
               <>
-                <button
+                <Button
+                  bare
                   type="button"
                   data-testid="gallery-viewer-previous"
                   aria-label={t("post.gallery.previous")}
@@ -423,8 +441,9 @@ function Viewer({
                   onClick={() => onGo(at - 1)}
                 >
                   <span aria-hidden="true">‹</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  bare
                   type="button"
                   data-testid="gallery-viewer-next"
                   aria-label={t("post.gallery.next")}
@@ -433,7 +452,7 @@ function Viewer({
                   onClick={() => onGo(at + 1)}
                 >
                   <span aria-hidden="true">›</span>
-                </button>
+                </Button>
               </>
             ) : null}
           </div>

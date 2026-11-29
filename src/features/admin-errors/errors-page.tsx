@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -45,7 +46,9 @@ export function AdminErrorsPage({
   const timeFmt = dateFormatter("dayTimeNumeric", language);
   const unknown = t("admin.errors.unknown");
   const num = (value: number) => <span className="tabular-nums">{count.format(value)}</span>;
-  const loadingState = <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+  const loadingState = (
+    <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
+  );
   const empty = <p className="text-sm text-muted-foreground">{t("admin.errors.empty")}</p>;
   const statsFailed = <p className="text-sm text-destructive">{t("admin.errors.read.stats")}</p>;
   const retryStats = () => void stats.refetch();

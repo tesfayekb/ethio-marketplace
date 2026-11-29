@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -132,7 +133,9 @@ export function AccountOverview() {
         title={t("account.overview.title")}
         guide={<PageGuide spec={GUIDE} title={t("account.overview.title")} parts={GUIDE_PARTS} />}
       />
-      {loading ? <p className="mt-4 text-sm text-muted-foreground">{t("common.loading")}</p> : null}
+      {loading ? (
+        <LoadingState label={t("common.loading")} className="mt-4 text-sm text-muted-foreground" />
+      ) : null}
       {state.error ? (
         <FailureNotice
           error={failure}

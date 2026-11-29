@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useMemo, useState } from "react";
@@ -222,7 +223,9 @@ export function CountryRailOrderDialog({
         </p>
       ) : null}
 
-      {roots.isLoading ? <p className="text-sm">{t("admin.countries.loading")}</p> : null}
+      {roots.isLoading ? (
+        <LoadingState label={t("admin.countries.loading")} className="text-sm" />
+      ) : null}
       {roots.error ? (
         // D54 — a failed read is never drawn as an empty roster.
         <FailureNotice

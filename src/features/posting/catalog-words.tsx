@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { catalogPieces } from "@/i18n";
 
 import { useCatalogScope } from "./catalog-scope";
@@ -19,7 +20,8 @@ export function CatalogWords({ text }: { text: string }) {
             {piece.path}
           </span>
         ) : (
-          <button
+          <Button
+            bare
             key={index}
             type="button"
             data-testid="post-category-pointer"
@@ -28,7 +30,7 @@ export function CatalogWords({ text }: { text: string }) {
             onClick={() => scope.moveTo?.(piece.slug)}
           >
             {piece.path}
-          </button>
+          </Button>
         ),
       )}
     </>

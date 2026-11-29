@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import {
   Suspense,
   useCallback,
@@ -360,7 +361,8 @@ export function CountryBox({
     regions.filter((node) => !takenRegions.includes(node.id)).length > pendingRegions;
   const empty = !rows.some((row) => placeOf(row) !== null);
   const addRegionButton = room.region && code !== null && nodes.length > 0 && regionsLeft && (
-    <button
+    <Button
+      bare
       type="button"
       data-testid="post-where-add-region"
       data-country={code}
@@ -368,7 +370,7 @@ export function CountryBox({
       onClick={() => onAddRegion(code)}
     >
       {t("post.where.addRegion")}
-    </button>
+    </Button>
   );
 
   const tickLine = (row: Row, onRemoveRow: (() => void) | null) => (
@@ -399,7 +401,8 @@ export function CountryBox({
         )}
       </Field>
       {onRemoveRow !== null && (
-        <button
+        <Button
+          bare
           type="button"
           data-testid="post-where-remove"
           data-id={placeOf(row) ?? ""}
@@ -407,7 +410,7 @@ export function CountryBox({
           onClick={onRemoveRow}
         >
           {t("post.where.removePlace")}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -494,7 +497,8 @@ export function CountryBox({
 
               {/* W6b-1 R2 — a pending region box can be taken back out whole. */}
               {group.region === null && regions.length > 0 && canRemove && !hasPrimary && (
-                <button
+                <Button
+                  bare
                   type="button"
                   data-testid="post-where-remove"
                   data-id=""
@@ -502,7 +506,7 @@ export function CountryBox({
                   onClick={() => group.rows.forEach((row) => onRemove(row.key))}
                 >
                   {t("post.where.removePlace")}
-                </button>
+                </Button>
               )}
 
               {/* W6b-1 R2 — a city box appears only after its region is chosen. */}
@@ -671,7 +675,8 @@ export function CountryBox({
                         subLeft &&
                         cityGroup.rows.every((row) => row.subCity !== null) && (
                           <div className="flex justify-end">
-                            <button
+                            <Button
+                              bare
                               type="button"
                               data-testid="post-where-add-subcity"
                               data-city={cityGroup.city ?? ""}
@@ -679,7 +684,7 @@ export function CountryBox({
                               onClick={() => onAddSubCity(head)}
                             >
                               {t("post.where.addSubCity")}
-                            </button>
+                            </Button>
                           </div>
                         )}
                       {/* Bundle 2 P3 — the marker on its own lower line, Remove at its end. */}
@@ -691,7 +696,8 @@ export function CountryBox({
               {/* J — "+ Add city" at the right end, under the last city line. */}
               {room.city && (group.region !== null || regions.length === 0) && citiesLeft && (
                 <div className="flex justify-end">
-                  <button
+                  <Button
+                    bare
                     type="button"
                     data-testid="post-where-add-city"
                     data-region={group.region ?? ""}
@@ -699,7 +705,7 @@ export function CountryBox({
                     onClick={() => onAddCity(code, group.region)}
                   >
                     {t("post.where.addCity")}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -1594,7 +1600,10 @@ export function StepWhere({
       >
         {(field) =>
           markets.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t("post.where.marketLoading")}</p>
+            <LoadingState
+              label={t("post.where.marketLoading")}
+              className="text-sm text-muted-foreground"
+            />
           ) : markets.failed ? (
             <FailureNotice
               error={markets.failure}
@@ -1654,7 +1663,10 @@ export function StepWhere({
         </p>
       )}
       {tree.isLoading && (
-        <p className="text-sm text-muted-foreground">{t("post.where.treeLoading")}</p>
+        <LoadingState
+          label={t("post.where.treeLoading")}
+          className="text-sm text-muted-foreground"
+        />
       )}
       {tree.failed && (
         <FailureNotice
@@ -1744,14 +1756,15 @@ export function StepWhere({
           ))}
 
           {countryRoom && countriesLeft && (
-            <button
+            <Button
+              bare
               type="button"
               data-testid="post-where-add-country"
               className={addClass}
               onClick={onAddCountry}
             >
               {t("post.where.addCountry")}
-            </button>
+            </Button>
           )}
 
           {coverageRefusal !== null && (
@@ -1811,7 +1824,8 @@ export function StepWhere({
                 })}
               </span>
             )}
-            <button
+            <Button
+              bare
               type="button"
               className="min-h-11 px-1 text-xs font-medium text-foreground underline underline-offset-2"
               aria-expanded={planOpen}
@@ -1819,7 +1833,7 @@ export function StepWhere({
               data-testid="post-where-plan-toggle"
             >
               {t(planOpen ? "post.where.planHide" : "post.where.planDetails")}
-            </button>
+            </Button>
           </p>
           {planOpen && (
             <div className="space-y-1" data-testid="post-where-plan-details">
@@ -1898,7 +1912,8 @@ export function StepWhere({
                   {t("post.pin.fromLastPost")}
                 </p>
               )}
-              <button
+              <Button
+                bare
                 type="button"
                 className="min-h-11 rounded-md border border-input px-3 py-2 text-sm text-foreground"
                 aria-haspopup="dialog"
@@ -1909,9 +1924,10 @@ export function StepWhere({
                 data-testid="post-where-pin-open"
               >
                 {t(pin === null ? "post.pin.open" : "post.pin.change")}
-              </button>
+              </Button>
               {pin !== null && (
-                <button
+                <Button
+                  bare
                   type="button"
                   className="min-h-11 rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
                   onClick={() => {
@@ -1948,7 +1964,7 @@ export function StepWhere({
                   data-testid="post-pin-remove"
                 >
                   {t("post.pin.remove")}
-                </button>
+                </Button>
               )}
             </div>
             {/* K — after Save, the small map exactly as buyers see it. */}

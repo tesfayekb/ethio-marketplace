@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -116,7 +117,7 @@ export function PhotoReviews({
         <p className="text-xs text-muted-foreground">{t("admin.screening.reviews.hint")}</p>
       </div>
 
-      {reviews.isLoading ? <p className="text-sm">{t("common.loading")}</p> : null}
+      {reviews.isLoading ? <LoadingState label={t("common.loading")} className="text-sm" /> : null}
       {reviews.error ? (
         <FailureNotice
           error={reviews.error}

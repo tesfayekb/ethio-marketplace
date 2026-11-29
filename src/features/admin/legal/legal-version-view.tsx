@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
 import { Link } from "@tanstack/react-router";
@@ -48,7 +49,7 @@ function CompareText({
 }) {
   const { t } = useI18n();
   const previous = useLegalVersion(previousId);
-  if (previous.isPending) return <p role="status">{t("common.loading")}</p>;
+  if (previous.isPending) return <LoadingState label={t("common.loading")} />;
   if (previous.error)
     return (
       <FailureNotice
@@ -188,7 +189,7 @@ export function LegalVersionView({
       {(guard) => (
         <div data-testid="legal-version-view" className="min-w-0 space-y-4">
           {version.isPending || documents.isPending ? (
-            <p role="status">{t("common.loading")}</p>
+            <LoadingState label={t("common.loading")} />
           ) : null}
           {unknown ? (
             <p data-testid="legal-version-not-found">{t("admin.legal.notFound")}</p>

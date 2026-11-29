@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { collatorFor } from "@/lib/reader-locale";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -719,14 +720,15 @@ export function StepWho({
             {identity.alias}
           </p>
           <p className="text-xs text-muted-foreground">{t("post.who.savedHint")}</p>
-          <button
+          <Button
+            bare
             type="button"
             data-testid="post-who-edit"
             className={smallButtonClass}
             onClick={() => setEditing(true)}
           >
             {t("post.who.edit")}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -734,9 +736,11 @@ export function StepWho({
           being read: the read's answer would overwrite what was typed. The
           read-failed path keeps its boxes. */}
       {identityPending && (
-        <p className="text-sm text-muted-foreground" data-testid="post-who-identity-loading">
-          {t("post.who.identityLoading")}
-        </p>
+        <LoadingState
+          label={t("post.who.identityLoading")}
+          className="text-sm text-muted-foreground"
+          testid="post-who-identity-loading"
+        />
       )}
 
       {(editing || identityFailed) && (
@@ -966,7 +970,8 @@ export function StepWho({
               >
                 <span>{t("post.who.aliasSuggestions")}</span>
                 {suggestions.map((name) => (
-                  <button
+                  <Button
+                    bare
                     key={name}
                     type="button"
                     data-testid="post-who-alias-suggestion"
@@ -979,7 +984,7 @@ export function StepWho({
                     }}
                   >
                     {name}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -1049,7 +1054,8 @@ export function StepWho({
           const current = channelOf(contactPref, channel);
           if (channel === "phone2" && !phone2Open && current.value === "" && !current.show) {
             return (
-              <button
+              <Button
+                bare
                 key={channel}
                 type="button"
                 className={smallButtonClass}
@@ -1057,7 +1063,7 @@ export function StepWho({
                 onClick={() => setPhone2Open(true)}
               >
                 {t("post.who.addPhone2")}
-              </button>
+              </Button>
             );
           }
           /**
@@ -1222,7 +1228,8 @@ export function StepWho({
               ))}
             </NativeSelect>
             {countryLocked && !countryChanging && (
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-who-country-change"
                 className={smallButtonClass}
@@ -1232,17 +1239,18 @@ export function StepWho({
                 }}
               >
                 {t("post.who.countryChange")}
-              </button>
+              </Button>
             )}
             {(!countryLocked || countryChanging) && country !== "" && !countryConfirming && (
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-who-country-confirm"
                 className="min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
                 onClick={() => setCountryConfirming(true)}
               >
                 {t("post.who.countryConfirm")}
-              </button>
+              </Button>
             )}
             {countryConfirming && (
               <div
@@ -1253,22 +1261,24 @@ export function StepWho({
                   {fill(t("post.who.countryConfirmTitle"), { country: countryName })}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <Button
+                    bare
                     type="button"
                     data-testid="post-who-country-yes"
                     className="min-h-11 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
                     onClick={() => void doConfirmCountry()}
                   >
                     {t("post.who.countryConfirmYes")}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    bare
                     type="button"
                     data-testid="post-who-country-go"
                     className={smallButtonClass}
                     onClick={() => setCountryConfirming(false)}
                   >
                     {t("post.who.countryConfirmGo")}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

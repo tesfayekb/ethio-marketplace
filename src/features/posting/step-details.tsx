@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
@@ -405,7 +406,8 @@ export function StepDetails({
               >
                 {entry.description}
               </p>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-assist-use"
                 data-index={index}
@@ -418,7 +420,7 @@ export function StepDetails({
                 }
               >
                 {t("post.assist.use")}
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -426,7 +428,8 @@ export function StepDetails({
 
       <div className="space-y-2">
         {assistHidden ? null : (
-          <button
+          <Button
+            bare
             type="button"
             data-testid="post-assist"
             data-state={assisting ? "working" : history.length > 0 ? "done" : "idle"}
@@ -449,7 +452,7 @@ export function StepDetails({
                   ? t("post.assist.action")
                   : t("post.assist.again")}
             </span>
-          </button>
+          </Button>
         )}
         <p className="text-xs text-muted-foreground">{t("post.assist.hint")}</p>
         {history.length > 0 && (

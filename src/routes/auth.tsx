@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
 import { passwordPairProblem } from "@/features/auth/password-pair";
@@ -484,7 +485,8 @@ function AuthScreen() {
               </p>
             ) : null}
 
-            <button
+            <Button
+              bare
               type="submit"
               disabled={busy || cooldown > 0 || resetLimitReached}
               className={primaryButtonClass}
@@ -494,16 +496,17 @@ function AuthScreen() {
                 : cooldown > 0
                   ? t("auth.resendCooldown").replace("{s}", String(cooldown))
                   : t("auth.resetSend")}
-            </button>
+            </Button>
           </form>
 
-          <button
+          <Button
+            bare
             type="button"
             onClick={() => void navigate({ to: "/auth", search: {} })}
             className={`${secondaryButtonClass} mt-4`}
           >
             {t("auth.backToSignIn")}
-          </button>
+          </Button>
         </PageCard>
       </PageShell>
     );
@@ -515,13 +518,14 @@ function AuthScreen() {
         <PageCard>
           <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedInline")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
-          <button
+          <Button
+            bare
             type="button"
             onClick={() => void navigate({ to: "/" })}
             className={`${primaryButtonClass} mt-6`}
           >
             {t("auth.continue")}
-          </button>
+          </Button>
         </PageCard>
       </PageShell>
     );
@@ -566,14 +570,15 @@ function AuthScreen() {
           {/* D-005: exactly one primary resend + one secondary sign-in action;
             cold load (no stored email) offers only the back-to-sign-in path. */}
           {pendingEmail ? (
-            <button
+            <Button
+              bare
               type="button"
               onClick={() => void handleResend(pendingEmail)}
               disabled={busy || cooldown > 0 || limitReached}
               className={`${primaryButtonClass} mt-6`}
             >
               {resendLabel}
-            </button>
+            </Button>
           ) : null}
 
           {pendingEmail ? (
@@ -581,7 +586,8 @@ function AuthScreen() {
               <p className="text-center text-sm text-muted-foreground">
                 {t("auth.alreadyConfirmedPrompt")}
               </p>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="auth-already-confirmed"
                 onClick={() => void handleAlreadyConfirmed()}
@@ -589,16 +595,17 @@ function AuthScreen() {
                 className={`${secondaryButtonClass} mt-2`}
               >
                 {t("auth.signIn")}
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
+            <Button
+              bare
               type="button"
               onClick={() => void navigate({ to: "/auth", search: {} })}
               className={`${secondaryButtonClass} mt-6`}
             >
               {t("auth.backToSignIn")}
-            </button>
+            </Button>
           )}
         </PageCard>
       </PageShell>
@@ -731,7 +738,8 @@ function AuthScreen() {
             </p>
           ) : null}
           {canResend ? (
-            <button
+            <Button
+              bare
               type="button"
               onClick={() => void handleResend(email.trim())}
               disabled={busy || cooldown > 0 || resendCount >= MAX_RESENDS_PER_VISIT}
@@ -740,22 +748,24 @@ function AuthScreen() {
               {cooldown > 0
                 ? t("auth.resendCooldown").replace("{s}", String(cooldown))
                 : t("auth.resend")}
-            </button>
+            </Button>
           ) : null}
 
-          <button
+          <Button
+            bare
             type="submit"
             disabled={busy}
             data-closed={!isSignIn && !agreed ? "1" : undefined}
             className={`${primaryButtonClass} data-[closed=1]:border data-[closed=1]:border-input data-[closed=1]:bg-secondary data-[closed=1]:text-secondary-foreground data-[closed=1]:hover:bg-secondary/80`}
           >
             {busy ? t("auth.working") : isSignIn ? t("auth.signInButton") : t("auth.signUpButton")}
-          </button>
+          </Button>
         </form>
 
         {/* P1-g: the recovery entry point, sign-in view only. */}
         {isSignIn ? (
-          <button
+          <Button
+            bare
             type="button"
             onClick={() => {
               setErrorKey(null);
@@ -765,14 +775,15 @@ function AuthScreen() {
             className="mt-4 min-h-11 w-full rounded-md text-sm font-medium text-primary underline underline-offset-4"
           >
             {t("auth.forgotPassword")}
-          </button>
+          </Button>
         ) : null}
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2">
           <p className="text-sm text-muted-foreground">
             {isSignIn ? t("auth.toggleToSignUpPrompt") : t("auth.toggleToSignInPrompt")}
           </p>
-          <button
+          <Button
+            bare
             type="button"
             data-testid="auth-toggle-view"
             onClick={() => {
@@ -784,7 +795,7 @@ function AuthScreen() {
             className="min-h-11 rounded-md px-2 text-sm font-medium text-primary underline underline-offset-4"
           >
             {isSignIn ? t("auth.createAccount") : t("auth.signIn")}
-          </button>
+          </Button>
         </div>
 
         {/* P1-d: real Google door below the email form (mobile-first order).
@@ -794,21 +805,23 @@ function AuthScreen() {
             {t("auth.orSeparator")}
           </h2>
           <div className="mt-3 flex flex-col gap-2">
-            <button
+            <Button
+              bare
               type="button"
               onClick={() => void handleGoogle()}
               disabled={busy}
               className={secondaryButtonClass}
             >
               {t("auth.continueWithGoogle")}
-            </button>
-            <button
+            </Button>
+            <Button
+              bare
               type="button"
               disabled
               className="min-h-11 w-full rounded-md border border-dashed border-border px-4 text-sm text-muted-foreground"
             >
               {t("auth.telegramSlot")}
-            </button>
+            </Button>
           </div>
         </section>
       </PageCard>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CURRENT_PILL } from "@/components/shell/band-row";
 import { CutText } from "@/components/ui/cut-text";
 import { Link } from "@tanstack/react-router";
@@ -124,7 +125,8 @@ export function BottomBar() {
       </Link>
       {signedIn ? (
         // The bar uses the short label, as Post does. The panel's name stays panel.myListings.
-        <button
+        <Button
+          bare
           type="button"
           data-testid="bottom-bar-my-listings"
           data-tick=""
@@ -134,7 +136,7 @@ export function BottomBar() {
           className={cn(ITEM, tone(myListings))}
         >
           <ItemBody icon={ClipboardList} label={t("panel.myListingsShort")} current={myListings} />
-        </button>
+        </Button>
       ) : null}
       <Link
         to="/post"

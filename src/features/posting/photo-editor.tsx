@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Crop, RotateCcw, RotateCw } from "lucide-react";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { Button } from "@/components/ui/button";
@@ -249,9 +250,11 @@ export function PhotoEditor({
         </PanelHeader>
         <PanelBody>
           {phase === "loading" && (
-            <p className="text-sm text-muted-foreground" data-testid="post-photo-editor-loading">
-              {t("common.loading")}
-            </p>
+            <LoadingState
+              label={t("common.loading")}
+              className="text-sm text-muted-foreground"
+              testid="post-photo-editor-loading"
+            />
           )}
           {phase === "failed" && (
             <FailureNotice
@@ -319,7 +322,8 @@ export function PhotoEditor({
 
           {source !== null && (
             <div className="flex justify-center gap-2">
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-photo-editor-left"
                 className={toolButtonClass}
@@ -328,8 +332,9 @@ export function PhotoEditor({
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 {t("post.photos.editor.rotateLeft")}
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 data-testid="post-photo-editor-right"
                 className={toolButtonClass}
@@ -338,7 +343,7 @@ export function PhotoEditor({
               >
                 <RotateCw className="h-4 w-4" aria-hidden="true" />
                 {t("post.photos.editor.rotateRight")}
-              </button>
+              </Button>
             </div>
           )}
 

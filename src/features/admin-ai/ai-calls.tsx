@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
@@ -138,7 +139,7 @@ export function AiCalls() {
         caption={t("admin.ai.log.title")}
         cardUntil="lg"
         loading={query.isLoading}
-        loadingState={<p>{t("admin.ai.log.loading")}</p>}
+        loadingState={<LoadingState label={t("admin.ai.log.loading")} />}
         error={query.error}
         retry={() => void query.refetch()}
         errorState={<span>{t("admin.ai.log.error")}</span>}

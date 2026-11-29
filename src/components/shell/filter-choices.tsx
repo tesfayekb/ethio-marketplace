@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 import { useId } from "react";
 
@@ -46,7 +47,8 @@ export function FilterChoices({
         {options.map((option) => {
           const chosen = option.value === value;
           return (
-            <button
+            <Button
+              bare
               key={option.value === "" ? "all" : option.value}
               type="button"
               aria-pressed={chosen}
@@ -61,7 +63,7 @@ export function FilterChoices({
             >
               {chosen ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
               <span className="min-w-0 truncate">{option.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

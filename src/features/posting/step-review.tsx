@@ -671,7 +671,8 @@ export function StepReview({
                 )}
               </div>
               {lockedSteps.includes(section.step) ? null : (
-                <button
+                <Button
+                  bare
                   type="button"
                   data-testid="post-review-edit"
                   data-step={section.step}
@@ -680,7 +681,7 @@ export function StepReview({
                   onClick={() => onGoTo(section.step)}
                 >
                   {t("post.review.edit")}
-                </button>
+                </Button>
               )}
             </div>
           ))}
@@ -714,14 +715,15 @@ export function StepReview({
        * The panel above is a check-list; this opens the DETAIL, rendered by the
        * very components U7 will mount on the public page.
        */}
-      <button
+      <Button
+        bare
         type="button"
         data-testid="post-preview-open"
         className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
         onClick={() => setPreviewOpen(true)}
       >
         {t("post.review.previewAsBuyer")}
-      </button>
+      </Button>
 
       {previewOpen && (
         <PreviewSheet
@@ -871,7 +873,8 @@ export function StepReview({
               {t(draftRefusalKey(refusal.reason))}
             </p>
             {step !== null && (
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-review-fix"
                 data-step={step}
@@ -879,7 +882,7 @@ export function StepReview({
                 onClick={() => onGoTo(step)}
               >
                 {fill(t("post.review.fixStep"), { step })}
-              </button>
+              </Button>
             )}
           </div>
         );
@@ -887,34 +890,37 @@ export function StepReview({
 
       {edit !== null && (
         <div className="flex flex-col gap-2 sm:flex-row" data-testid="post-edit-actions">
-          <button
+          <Button
+            bare
             type="button"
             data-testid="post-edit-done"
             className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
             onClick={edit.onDone}
           >
             {t("post.edit.done")}
-          </button>
+          </Button>
           {/* Bundle 17 turn 3 (D188: "after the edit we can approve or reject") — from
               Screening the decision is at hand here, as in the preview; each asks first. */}
           {edit.onDecide !== undefined && edit.onDecide !== null && (
             <>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid="post-edit-approve"
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground"
                 onClick={() => edit.onDecide?.("active")}
               >
                 {t("admin.screening.approve")}
-              </button>
-              <button
+              </Button>
+              <Button
+                bare
                 type="button"
                 data-testid="post-edit-reject"
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground"
                 onClick={() => edit.onDecide?.("rejected")}
               >
                 {t("admin.screening.reject")}
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -932,7 +938,8 @@ export function StepReview({
               {t("post.review.statement")}
             </p>
           ) : null}
-          <button
+          <Button
+            bare
             type="button"
             data-testid="post-publish"
             /* Bundle 22 turn 32 (D231, DEC-236) — drawn closed while the certification is unticked, never
@@ -977,7 +984,7 @@ export function StepReview({
             }}
           >
             {publishing ? t("post.review.publishing") : t("post.review.publish")}
-          </button>
+          </Button>
         </>
       )}
     </div>

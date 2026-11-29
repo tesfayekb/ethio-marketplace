@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Settings } from "lucide-react";
@@ -169,9 +170,7 @@ export function ListingSettings({
                 onRetry={() => void query.refetch()}
               />
             ) : shown === null ? (
-              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
+              <LoadingState label={t("common.loading")} className="text-sm text-muted-foreground" />
             ) : (
               <>
                 <div className="flex min-h-11 items-center justify-between gap-3">

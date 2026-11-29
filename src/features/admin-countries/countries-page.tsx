@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { COUNTRY_REFUSALS } from "./country-refusals";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
@@ -342,7 +343,7 @@ export function AdminCountriesPage() {
             cardUntil="lg"
             cardLead={() => <Globe />}
             loading={query.isLoading}
-            loadingState={<p className="text-sm">{t("admin.countries.loading")}</p>}
+            loadingState={<LoadingState label={t("admin.countries.loading")} className="text-sm" />}
             error={query.error}
             retry={() => void query.refetch()}
             errorState={

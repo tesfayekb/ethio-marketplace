@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/ui/loading-state";
+import { Button } from "@/components/ui/button";
 import { formatCountryName } from "@/lib/reader-locale";
 import { CutText } from "@/components/ui/cut-text";
 import {
@@ -872,9 +874,11 @@ function WizardShell({
     return (
       <PageShell as="main" width="narrow">
         <PageCard>
-          <p data-testid="post-loading" className="text-sm text-muted-foreground">
-            {t("post.loading")}
-          </p>
+          <LoadingState
+            label={t("post.loading")}
+            testid="post-loading"
+            className="text-sm text-muted-foreground"
+          />
         </PageCard>
       </PageShell>
     );
@@ -1019,7 +1023,8 @@ function WizardShell({
                         data-step={entry.step}
                       >
                         {reachable ? (
-                          <button
+                          <Button
+                            bare
                             type="button"
                             data-testid={`post-step-list-go-${entry.step}`}
                             className="grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md px-1 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -1029,7 +1034,7 @@ function WizardShell({
                           >
                             {badge}
                             <CutText className="text-foreground" text={t(entry.nameKey)} />
-                          </button>
+                          </Button>
                         ) : (
                           <span className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 px-1">
                             {badge}
@@ -1177,14 +1182,15 @@ function WizardShell({
                     </p>
                   )}
                   {!submitted && draft.saveState === "unsaved" && (
-                    <button
+                    <Button
+                      bare
                       type="button"
                       data-testid="post-save-retry"
                       className="min-h-11 rounded-md border border-input px-3 text-xs font-medium text-foreground"
                       onClick={draft.retry}
                     >
                       {t("post.action.retry")}
-                    </button>
+                    </Button>
                   )}
                 </header>
 
@@ -1201,14 +1207,15 @@ function WizardShell({
                         .join(" › ")}
                     </span>
                     {!submitted && (
-                      <button
+                      <Button
+                        bare
                         type="button"
                         data-testid="post-category-chip-change"
                         className="text-xs font-medium text-primary underline"
                         onClick={() => draft.goTo(1)}
                       >
                         {t("post.category.change")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -1240,7 +1247,8 @@ function WizardShell({
                                   : entityName("category", chosenCategory, entities),
                             })}
                           </span>
-                          <button
+                          <Button
+                            bare
                             type="button"
                             className="min-h-11 font-medium text-primary underline"
                             data-testid="post-category-reset-undo"
@@ -1255,15 +1263,16 @@ function WizardShell({
                             }}
                           >
                             {t("post.specs.resetUndo")}
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            bare
                             type="button"
                             className="min-h-11 font-medium text-primary underline"
                             data-testid="post-category-changed-dismiss"
                             onClick={() => setNoticeDismissed(true)}
                           >
                             {t("post.category.changedDismiss")}
-                          </button>
+                          </Button>
                         </p>
                       )}
                       {photosNeedRecheck && draft.step === 2 && (
@@ -1315,7 +1324,8 @@ function WizardShell({
                           />
                         ) : null}
                         <div className="flex gap-2">
-                          <button
+                          <Button
+                            bare
                             type="button"
                             data-testid="post-back"
                             /* U6-C1-R3b-1 STEP 3 — SECONDARY TOKENS, not a bare
@@ -1353,7 +1363,7 @@ function WizardShell({
                             }}
                           >
                             {t("post.action.back")}
-                          </button>
+                          </Button>
                           {/*
                            * U6-C1-R3b-1 STEP 2a — THE WAY BACK FROM AN EDIT. `Next`
                            * already returns to review, but a seller who decides the
@@ -1363,7 +1373,8 @@ function WizardShell({
                            * card beside Next and has to be readable there.
                            */}
                           {returnToReview && draft.step < TOTAL_STEPS ? (
-                            <button
+                            <Button
+                              bare
                               type="button"
                               data-testid="post-back-to-review"
                               className={`${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`}
@@ -1375,10 +1386,11 @@ function WizardShell({
                               }}
                             >
                               {t("post.action.backToReview")}
-                            </button>
+                            </Button>
                           ) : null}
                           {draft.step < TOTAL_STEPS ? (
-                            <button
+                            <Button
+                              bare
                               type="button"
                               data-testid="post-next"
                               /* INC-671 — a closed Next keeps full-contrast text: the secondary
@@ -1423,7 +1435,7 @@ function WizardShell({
                               }}
                             >
                               {edit === null ? t("post.action.next") : t("myListings.editBox.save")}
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
                         {/* D58 — a Next whose save never reached the door says so HERE. */}
@@ -1487,9 +1499,11 @@ function WizardShell({
                 >
                   <div data-span="full" className="min-w-0 space-y-4">
                     {draft.loading ? (
-                      <p data-testid="post-loading" className="text-sm text-muted-foreground">
-                        {t("post.loading")}
-                      </p>
+                      <LoadingState
+                        label={t("post.loading")}
+                        testid="post-loading"
+                        className="text-sm text-muted-foreground"
+                      />
                     ) : (
                       <section
                         data-testid={`post-step-${draft.step}`}

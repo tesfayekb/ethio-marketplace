@@ -327,3 +327,33 @@ describe("PhotoGallery — the middle size (D162)", () => {
     );
   });
 });
+
+describe("PhotoGallery — each size's real width (INC-1122)", () => {
+  it("GSW-1 a portrait photo declares its variants' real widths, narrower than their long edges", () => {
+    const portrait: GalleryPhoto = {
+      ...photo("p1"),
+      middle: link("p1", "mid"),
+      width: 3000,
+      height: 4000,
+    };
+    render(<PhotoGallery photos={[portrait]} />);
+    expect(mainImage()).toHaveAttribute(
+      "srcset",
+      `${link("p1", "card")} 360w, ${link("p1", "mid")} 720w`,
+    );
+  });
+
+  it("GSW-2 a landscape photo declares its long edges as its widths", () => {
+    const landscape: GalleryPhoto = {
+      ...photo("p1"),
+      middle: link("p1", "mid"),
+      width: 4000,
+      height: 3000,
+    };
+    render(<PhotoGallery photos={[landscape]} />);
+    expect(mainImage()).toHaveAttribute(
+      "srcset",
+      `${link("p1", "card")} 480w, ${link("p1", "mid")} 960w`,
+    );
+  });
+});

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
 import { passwordPairProblem } from "@/features/auth/password-pair";
@@ -166,13 +167,14 @@ function ResetScreen() {
             {t("auth.resetOthersStillSignedIn")}
           </p>
         ) : null}
-        <button
+        <Button
+          bare
           type="button"
           onClick={() => void landAfterSignIn({ navigate, href: "/", client })}
           className={`${primaryButtonClass} mt-6`}
         >
           {t("auth.continue")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -191,13 +193,14 @@ function ResetScreen() {
       <main className="mx-auto w-full max-w-sm px-4 py-10">
         <h1 className="text-xl font-semibold text-foreground">{t("auth.resetLinkInvalid")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetLinkInvalidBody")}</p>
-        <button
+        <Button
+          bare
           type="button"
           onClick={() => void navigate({ to: "/auth", search: { view: "forgot" } })}
           className={`${secondaryButtonClass} mt-6`}
         >
           {t("auth.resetTitle")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -268,9 +271,9 @@ function ResetScreen() {
           </p>
         ) : null}
 
-        <button type="submit" disabled={busy} className={primaryButtonClass}>
+        <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
           {busy ? t("auth.working") : t("auth.resetSubmit")}
-        </button>
+        </Button>
       </form>
     </main>
   );

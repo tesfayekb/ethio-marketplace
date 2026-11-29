@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -413,7 +414,8 @@ export function StepPricing({
         </legend>
         <div className="flex flex-wrap gap-2">
           {modes.map((mode) => (
-            <button
+            <Button
+              bare
               key={mode}
               type="button"
               data-testid={`post-price-mode-${mode}`}
@@ -435,7 +437,7 @@ export function StepPricing({
               }
             >
               {t(ownValue(MODE_KEYS, mode) ?? "post.price.modeLabel")}
-            </button>
+            </Button>
           ))}
         </div>
         {!priceEnabled && (
@@ -538,7 +540,8 @@ export function StepPricing({
                       every ISO currency — never a hidden capability. */}
                   {moreHidden && (
                     <li>
-                      <button
+                      <Button
+                        bare
                         type="button"
                         data-testid="post-price-currency-more"
                         className="flex min-h-11 w-full items-center px-3 text-start text-sm text-muted-foreground"
@@ -549,7 +552,7 @@ export function StepPricing({
                         }}
                       >
                         {t("post.price.moreCurrencies")}
-                      </button>
+                      </Button>
                     </li>
                   )}
                 </ul>

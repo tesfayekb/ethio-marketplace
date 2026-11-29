@@ -329,7 +329,8 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
               multiplied by every mapped row. */}
           <WithTooltip label={node.label}>
             <CollapsibleTrigger asChild>
-              <button
+              <Button
+                bare
                 type="button"
                 data-testid={strip ? "strip-submenu-trigger" : "rail-submenu-trigger"}
                 aria-expanded={open}
@@ -353,7 +354,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
                     )}
                   />
                 ) : null}
-              </button>
+              </Button>
             </CollapsibleTrigger>
           </WithTooltip>
 
@@ -416,7 +417,8 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
     return (
       <li className={cn(compact && (hasChildren ? "flex flex-1 flex-col" : COMPACT_ROW))}>
         <WithTooltip label={node.label}>
-          <button
+          <Button
+            bare
             type="button"
             onClick={node.onSelect}
             data-testid={testid}
@@ -431,7 +433,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             )}
           >
             {inner}
-          </button>
+          </Button>
         </WithTooltip>
       </li>
     );
@@ -490,7 +492,8 @@ function StripBack() {
   // The menu's "‹" row's own words: where the tap goes (the parent, or the main menu).
   const name = parent ? entityName("category", parent, entities) : t("shell.mainMenu");
   return (
-    <button
+    <Button
+      bare
       type="button"
       data-testid="strip-back"
       aria-label={name}
@@ -505,7 +508,7 @@ function StripBack() {
       <span className={cn(ITEM_TILE, ITEM_TILE_SM)}>
         <Icon className={ITEM_TILE_ICON_SM} aria-hidden="true" />
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -952,7 +955,8 @@ function RailFoot({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="mt-auto flex flex-col gap-0.5 border-t border-border px-2 pt-2 rail-icons:px-1">
       <WithTooltip label={t("auth.signOut")}>
-        <button
+        <Button
+          bare
           type="button"
           data-testid={strip ? "strip-sign-out" : "rail-sign-out"}
           aria-label={t("auth.signOut")}
@@ -970,7 +974,7 @@ function RailFoot({ onNavigate }: { onNavigate: () => void }) {
             className={cn(HIDE_WHEN_COLLAPSED, strip && "sr-only")}
             text={t("auth.signOut")}
           />
-        </button>
+        </Button>
       </WithTooltip>
     </div>
   );

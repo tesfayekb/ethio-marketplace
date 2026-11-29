@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import {
   PanelHeader,
   PanelBody,
@@ -39,7 +40,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
 function InForceText({ id }: { id: string }) {
   const { t, language } = useI18n();
   const version = useLegalVersion(id);
-  if (version.isPending) return <p role="status">{t("common.loading")}</p>;
+  if (version.isPending) return <LoadingState label={t("common.loading")} />;
   if (version.error)
     return (
       <FailureNotice
@@ -322,7 +323,7 @@ export function LegalPage() {
             </p>
           ) : null}
           {documents.isPending || settings.isPending ? (
-            <p role="status">{t("common.loading")}</p>
+            <LoadingState label={t("common.loading")} />
           ) : null}
           {documents.error || settings.error || countries.error ? (
             <FailureNotice

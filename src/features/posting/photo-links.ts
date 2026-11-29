@@ -71,6 +71,9 @@ export interface GalleryPhoto {
    * not fit): it waits for a person, not for the ad's approval. Present only when true.
    */
   inReview?: true;
+  /** INC-1122 — the stored photo's pixel size, when its row carries it; the srcset's real widths. */
+  width?: number;
+  height?: number;
 }
 
 export function galleryPhotos(
@@ -78,6 +81,8 @@ export function galleryPhotos(
     id: string;
     unscreened?: boolean;
     review?: { label: string } | null;
+    width?: number | null;
+    height?: number | null;
   }[],
   links: PhotoLinks | undefined,
 ): GalleryPhoto[] {
@@ -91,6 +96,9 @@ export function galleryPhotos(
         middle: photoUrl(row, ["mid"], links),
         large: photoUrl(row, ["cover"], links),
         thumb: photoUrl(row, ["thumb"], links) ?? main,
+        ...(row.width != null && row.height != null && row.width > 0 && row.height > 0
+          ? { width: row.width, height: row.height }
+          : {}),
         ...(row.unscreened === true ? { unscreened: true as const } : {}),
         ...(row.unscreened === true && row.review != null && row.review.label !== "held"
           ? { inReview: true as const }

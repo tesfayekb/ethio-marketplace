@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -30,9 +31,7 @@ export function AdminRoleDetailPage({ roleId }: { roleId: string }) {
   if (isLoading) {
     return (
       <PageCard>
-        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-          {t("admin.roles.loading")}
-        </p>
+        <LoadingState label={t("admin.roles.loading")} className="text-sm text-muted-foreground" />
       </PageCard>
     );
   }

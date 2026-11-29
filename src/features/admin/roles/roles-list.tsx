@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -232,9 +233,10 @@ export function AdminRolesList() {
         }
         loading={isLoading}
         loadingState={
-          <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-            {t("admin.roles.loading")}
-          </p>
+          <LoadingState
+            label={t("admin.roles.loading")}
+            className="text-sm text-muted-foreground"
+          />
         }
         error={error}
         retry={retryFailed}

@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
@@ -88,9 +89,7 @@ export function SavedPage() {
         guide={<PageGuide spec={GUIDE} title={t("nav.saved")} parts={GUIDE_PARTS} />}
       />
       {query.isPending && (
-        <p role="status" className="mt-4 text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
+        <LoadingState label={t("common.loading")} className="mt-4 text-sm text-muted-foreground" />
       )}
       {query.isError && (
         <FailureNotice

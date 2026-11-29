@@ -1041,7 +1041,8 @@ export function DataTable<T>({
                     }
                   >
                     {column.sortable && onSort ? (
-                      <button
+                      <Button
+                        bare
                         type="button"
                         className={cn(
                           "min-h-11 max-w-full text-start underline-offset-4 hover:underline",
@@ -1050,7 +1051,7 @@ export function DataTable<T>({
                         onClick={() => onSort(column.key)}
                       >
                         {column.header}
-                      </button>
+                      </Button>
                     ) : (
                       column.header
                     )}

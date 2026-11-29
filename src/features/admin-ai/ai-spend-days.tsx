@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useId, useState } from "react";
 
@@ -77,7 +78,7 @@ export function AiSpendDays() {
         </Field>
       </div>
 
-      {query.isLoading ? <p className="text-sm">{t("common.loading")}</p> : null}
+      {query.isLoading ? <LoadingState label={t("common.loading")} className="text-sm" /> : null}
       {query.error ? (
         <FailureNotice
           error={query.error}
