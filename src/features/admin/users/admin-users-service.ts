@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
+import { readFailed } from "@/lib/reader-failure";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal } from "@/lib/refusal";
 
@@ -86,7 +87,7 @@ export async function listUsers({
     p_limit: limit,
     p_offset: offset,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const rows = data ?? [];
   return {
     users: rows.map((row) => ({
@@ -104,7 +105,7 @@ export async function listUsers({
 
 export async function getUser(userId: string): Promise<AdminUserDetail | null> {
   const { data, error } = await supabase.rpc("admin_get_user", { p_user_id: userId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const row = (data ?? [])[0];
   if (!row) return null;
   return {
@@ -135,7 +136,7 @@ export async function setAccountStatus(input: {
     p_status: input.status,
     p_reason: input.reason ?? "",
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 export async function listUserActivity(userId: string, limit = 50): Promise<AdminActivityRow[]> {
@@ -143,7 +144,7 @@ export async function listUserActivity(userId: string, limit = 50): Promise<Admi
     p_user_id: userId,
     p_limit: limit,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return (data ?? []).map((row) => ({
     id: row.id,
     actorId: row.actor_id ?? null,
@@ -157,7 +158,7 @@ export async function listUserActivity(userId: string, limit = 50): Promise<Admi
 
 export async function listRoles(): Promise<AdminRoleRow[]> {
   const { data, error } = await supabase.rpc("admin_list_roles");
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return (data ?? []).map((row) => ({
     name: row.name,
     displayName: row.display_name ?? null,
@@ -171,7 +172,7 @@ export async function assignRole(userId: string, roleName: string): Promise<void
     p_target_user: userId,
     p_role_name: roleName,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 export async function revokeRole(userId: string, roleName: string): Promise<void> {
@@ -179,7 +180,7 @@ export async function revokeRole(userId: string, roleName: string): Promise<void
     p_target_user: userId,
     p_role_name: roleName,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 /* ---------------------------------------------------------------------------
@@ -203,7 +204,7 @@ export async function listCountries(): Promise<CountryOption[]> {
     .select("code, name_en")
     .eq("is_active", true)
     .order("name_en");
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return (data ?? []).map((row) => ({ code: row.code, nameEn: row.name_en }));
 }
 
@@ -236,7 +237,7 @@ export async function updateProfile(input: UpdateProfileInput): Promise<void> {
     p_home_country_code: input.homeCountryCode ?? undefined,
     p_reason: input.reason ?? undefined,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 /**

@@ -236,7 +236,7 @@ export async function editAdminListing(
     p_reason: reason,
     ...(note.trim() === "" ? {} : { p_note: note.trim() }),
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return editAnswerOf(data);
 }
 
@@ -257,7 +257,7 @@ export async function undoAdminListingEdit(
     p_at: at,
     ...(note.trim() === "" ? {} : { p_note: note.trim() }),
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   return editAnswerOf(data);
 }
 
@@ -285,7 +285,7 @@ export async function setAdminListingTier(
     ...(note.trim() === "" ? {} : { p_note: note.trim() }),
     ...(days === null ? {} : { p_days: days }),
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const answer = object(data);
   if (answer["ok"] !== true || typeof answer["status"] !== "string")
     throw new Error("admin_set_listing_tier: malformed answer");

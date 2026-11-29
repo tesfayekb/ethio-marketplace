@@ -1,4 +1,5 @@
 import { rpc } from "@/lib/supabase-door";
+import { readFailed } from "@/lib/reader-failure";
 import { errorText } from "@/lib/error-text";
 import { splitRefusal } from "@/lib/refusal";
 
@@ -66,7 +67,7 @@ export async function beginImpersonation(input: {
     p_target: input.targetId,
     p_reason: input.reason,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const session = startedSession(data);
   if (session === null) throw new Error("begin_impersonation returned no session");
   return session;
@@ -74,12 +75,12 @@ export async function beginImpersonation(input: {
 
 export async function endImpersonation(sessionId: string): Promise<void> {
   const { error } = await rpc("end_impersonation", { p_session: sessionId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
 }
 
 export async function getActiveImpersonation(): Promise<ActiveImpersonation | null> {
   const { data, error } = await rpc("get_active_impersonation");
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const row = (data ?? [])[0];
   if (!row) return null;
   return {
@@ -92,7 +93,7 @@ export async function getActiveImpersonation(): Promise<ActiveImpersonation | nu
 
 export async function getImpersonatedProfile(sessionId: string): Promise<ImpersonatedProfile> {
   const { data, error } = await rpc("impersonated_get_profile", { p_session: sessionId });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const row = (data ?? [])[0];
   if (!row) throw new Error("impersonated_get_profile returned no row");
   return {
@@ -115,7 +116,7 @@ export async function listImpersonatedListings(
     p_limit: limit,
     p_offset: offset,
   });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const rows = data ?? [];
   return {
     rows: rows.map((row) => ({

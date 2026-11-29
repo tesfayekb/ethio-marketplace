@@ -107,11 +107,7 @@ export function ListingSettings({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
-      const message =
-        error !== null && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "";
-      setProblem(t(abort ?? settingsErrorKey(message)));
+      setProblem(t(abort ?? settingsErrorKey(error)));
       return;
     }
     setBusy(false);
