@@ -10,7 +10,7 @@ e2e/admin-attributes-safety.spec.ts (2) | non-null assertions written before the
 e2e/admin-categories-console.spec.ts (10) | non-null assertions written before the platform rule was enforced | INC-932
 e2e/admin-categories-home.spec.ts (7) | non-null assertions written before the platform rule was enforced | INC-932
 e2e/admin-categories-images.spec.ts (6) | non-null assertions written before the platform rule was enforced | INC-932
-e2e/admin-categories-lifecycle.spec.ts (29) | non-null assertions written before the platform rule was enforced | INC-932
+e2e/admin-categories-lifecycle.spec.ts (28) | non-null assertions written before the platform rule was enforced | INC-932
 e2e/admin-countries.spec.ts (2) | non-null assertions written before the platform rule was enforced | INC-932
 e2e/admin-listings.spec.ts (7) | non-null assertions written before the platform rule was enforced | INC-932
 e2e/admin-locations.spec.ts (18) | non-null assertions written before the platform rule was enforced | INC-932
