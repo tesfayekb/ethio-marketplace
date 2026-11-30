@@ -3,5 +3,3 @@
 # The brief counted six sites (three policies, public_listing, sitemap_listing_page, sitemap_listing_count); the census of the last
 # declarations finds these nine more, each reading (SELECT public.sold_cutoff()) once per statement as the rule does. Moving them onto
 # listing_is_public is a whole redeclaration of each (rule 30), outside this lane's files: reported in §13 as its own item.
-function#feed_index_check | calls listing_is_public (cursor bundle C3a part A); holdsRule still reads the body's own 'active' and 'sold' literals with the call's sold_cutoff() argument as the rule; the guard's fix (holdsRule ignoring the rule's own call) is outside C3a's files, reported in its stop report | 2026-12-31
-function#seller_feed_page | calls listing_is_public (cursor bundle C3a part A); holdsRule still reads the body's own 'active' and 'sold' literals with the call's sold_cutoff() argument as the rule; the guard's fix (holdsRule ignoring the rule's own call) is outside C3a's files, reported in its stop report | 2026-12-31

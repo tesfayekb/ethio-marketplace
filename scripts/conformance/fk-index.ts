@@ -70,9 +70,19 @@ export function duplicatePolicies(state: SchemaState): string[] {
     .sort();
 }
 
-/** True when the text writes the visible-ad rule: an active ad, or a sold one after the cut-off. */
+/**
+ * True when the text writes the visible-ad rule (an active ad, or a sold one after the cut-off) or its sold half or
+ * reverse itself: a sold ad judged against its `sold_at` and the cut-off. The rule's own calls,
+ * `listing_is_public(status, sold_at, (SELECT public.sold_cutoff()))`, are taken out first, so a body that calls the rule
+ * and also names a status for another purpose (a count of sold ads, a sold ad's place in an order) is not a writer of the
+ * rule (cursor bundle C3a ruling 1: `feed_index_check` and `seller_feed_page` after Part A).
+ */
 export function holdsRule(text: string): boolean {
-  return /sold_cutoff/i.test(text) && /'active'/.test(text) && /'sold'/.test(text);
+  const own = text.replace(
+    /(?:public\.)?listing_is_public\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi,
+    " ",
+  );
+  return /sold_cutoff/i.test(own) && /'sold'/.test(own) && /\bsold_at\b/i.test(own);
 }
 
 /** The arguments of every call of `listing_is_public(` in `text`, split at the top level. */
