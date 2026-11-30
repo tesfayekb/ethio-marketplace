@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ComponentType } from "react";
 
 import { useShell } from "@/components/shell-context";
 import type { NavAlertId, NavAlertStates, NavItem } from "@/config/panels.types";
@@ -68,6 +68,8 @@ export type AdminNavLayer = {
   readonly groups: readonly AdminNavGroup[];
   /** The menu's alerts (src/features/admin/nav-alerts.ts). */
   readonly useNavAlerts: (enabled: boolean, permissions: readonly string[]) => NavAlertStates;
+  /** The ☰'s marks below 768 (src/features/admin/menu-button-marks.tsx), in the layer's chunk. */
+  readonly MenuMarks: ComponentType<{ id: string }>;
 };
 
 /** The section that owns a pathname (its own path or a page below it), or null. */

@@ -23,10 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANELS, categoryIcon, visibleItems } from "@/config/panels";
+import { FailedMark } from "@/components/shell/failed-mark";
 import type { FailureKind } from "@/components/shell/failure-reason";
 import type { NavAlertStates, NavItem } from "@/config/panels.types";
 import {
-  ALERT_FAILED_MARK,
   NAV_ALERT_FAILED_LABEL,
   NAV_ALERT_LABELS,
   useAdminNav,
@@ -233,12 +233,10 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             />
           ) : null}
           {node.alertFailed ? (
-            <span
-              aria-hidden="true"
-              data-testid="rail-alert-failed"
-              data-failure-reason={node.alertFailed.reason}
-              data-failure-class={node.alertFailed.diagnostic}
-              className={ALERT_FAILED_MARK}
+            <FailedMark
+              testId="rail-alert-failed"
+              reason={node.alertFailed.reason}
+              diagnostic={node.alertFailed.diagnostic}
             />
           ) : null}
         </span>

@@ -15,7 +15,11 @@ import { failureReasonOf } from "@/test/failure-reason";
  */
 const state = vi.hoisted(() => ({
   language: "en" as "en" | "am",
-  layer: null as null | { useNavAlerts: () => ReadonlyMap<string, unknown> },
+  layer: null as null | {
+    useNavAlerts: () => ReadonlyMap<string, unknown>;
+    MenuMarks: (props: { id: string }) => ReactNode;
+  },
+  marks: new Map<string, unknown>() as ReadonlyMap<string, unknown>,
 }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({
@@ -48,14 +52,17 @@ vi.mock("@/components/shell/admin-nav-layer", async (original) => ({
   ...(await original<typeof import("@/components/shell/admin-nav-layer")>()),
   useAdminNav: () => state.layer,
 }));
+vi.mock("@/features/admin/nav-alerts", () => ({ useNavAlerts: () => state.marks }));
 vi.mock("@/components/language-switcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/components/shell/theme-toggle", () => ({ ThemeToggle: () => null }));
 vi.mock("@/components/brand/logo", () => ({ Logo: () => null }));
 
 const { AppHeader } = await import("./app-header");
+const { MenuButtonMarks } = await import("@/features/admin/menu-button-marks");
 
 const withMarks = (marks: [string, unknown][]) => {
-  state.layer = { useNavAlerts: () => new Map(marks) };
+  state.marks = new Map(marks);
+  state.layer = { useNavAlerts: () => state.marks, MenuMarks: MenuButtonMarks };
 };
 
 describe("the ☰'s marks", () => {

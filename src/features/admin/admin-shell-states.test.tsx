@@ -81,6 +81,7 @@ vi.mock("@/components/shell/admin-nav-layer", async (original) => {
       sections: [],
       groups: [],
       useNavAlerts: () => state.alerts,
+      MenuMarks: () => null,
     }),
   };
 });
