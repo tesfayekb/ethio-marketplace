@@ -1,72 +1,77 @@
-# L5 part 1 — incident pauses, scheduled jobs, paused contact reveal
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Branch lovable/next, base b14c5eaa4. Dev CI read first: 67e2f4e53 SUCCESS (run 46319221479); last E2E run 46325005019 on b14c5eaa4 ran no lanes (tree proven by 46323453371).
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## Findings from the read (no build)
-- Part C is narrower than the task states: `CONTACT_REFUSALS.words.paused` already maps to `adPage.contact.paused` (ad-page-refusals.ts :54); the defect is only `contactRefusal` (:109) never returning `paused`, and the refusal line in listing-detail.tsx :1555–1561 having no branch for it.
-- Posting census: `publish_listing` reaches `post.refusal.postingPaused` through the posting family (refusal-text.ts :55, read by step-review.tsx via `refusalFor`); `renew_listing` reaches it through `actionErrorKey` (my-listing.ts :349, proven by my-listing.test.ts :365). Neither needs a fix; the build proves publish with one rendered assertion before claiming it.
-- Sign-up paused words (src/features/auth/): reported as a finding only; I will read what it shows in the build turn and report it.
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-## Part A — Incident pauses page
-Files
-- src/features/admin/sections.ts: section `pauses`, path `/admin/pauses`, permission `services:view`, group `services`, after `ai`.
-- src/features/admin/rail-items.ts: icon `pauses: PauseCircle` (lucide, already a dependency).
-- src/routes/admin.pauses.tsx: in the form of admin.errors.tsx (pageHead, noindex), body only.
-- src/features/admin-pauses/pauses-service.ts: `fetchPauseState()` via `rpc("pause_state")`, strict shape check, `readFailure`/`ReaderError` on error or bad shape; `setPause(switch, paused)` via `admin_set_pause`, returns `changed`; refusals through `readRefusal` with a family whose `badValue` reads the generic line.
-- src/features/admin-pauses/use-pauses.ts: query under `[AUTH_DERIVED_ROOT, "admin", "pauses"]`.
-- src/features/admin-pauses/pauses-page.tsx: under `<StepUpGate>`, its guard passed to each set.
-- src/features/admin-pauses/pause-confirm.tsx: AlertDialog shown before turning a pause ON (turning off needs no confirmation).
-- Tests: pauses-service.test.ts, pauses-page.test.tsx, pauses-page-states.test.tsx (loading, failed read + Retry, each switch on and off, `changed:false`, each refusal's words, read-only without `services:manage`), sections.test.ts line for the new section.
-Layout
-- 360 px: title + one line of body, then three stacked CARD_SURFACE rows, each: switch name (bold), its one-line effect, the shared Switch at the end of the row (44 px target). Notices land in the shell's notice dock.
-- 1280 px: the same three rows in one column capped at the page's reading width (max-w-2xl); no table (three fixed rows, not server data).
-Words (English, new keys, base layer unless the layer census asks admin)
-- admin.section.pauses.title "Incident pauses"; admin.section.pauses.body "Stop sign-ups, posting or contact reveals for everyone during an incident."
-- admin.pauses.signups.name "Sign-ups" / .help "New accounts cannot be created."
-- admin.pauses.posting.name "Posting" / .help "Sellers cannot publish or renew ads."
-- admin.pauses.reveals.name "Contact reveals" / .help "Buyers cannot see sellers' contacts."
-- admin.pauses.confirm.title "Pause {name}?"; admin.pauses.confirm.body "This stops it for everyone until you turn it back on."; admin.pauses.confirm.action "Pause now"
-- admin.pauses.done.on "{name} paused."; admin.pauses.done.off "{name} back on."; admin.pauses.unchanged "Nothing changed — it was already set."
-- admin.pauses.error "The pauses could not be loaded."; admin.pauses.readOnly "You can see the pauses but not change them."
-Test ids: admin-pauses-page, admin-pause-row-{switch}, admin-pause-switch-{switch}, admin-pause-confirm, admin-pauses-error.
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-## Part B — Scheduled jobs page and menu mark
-One mechanism: the job-health reader and its words move to src/lib/job-health.ts (two features read them): `JOB_OUTCOMES`, `PAUSE_REASONS`, `OUTCOME_KEY`, `PAUSE_KEY`, `JobLine`, `jobLineOf(entry)` (the single-entry parse, unchanged behaviour), `jobsHealthOf(raw)` (array parse for `admin_jobs_health`, adds `overdue`), `jobNeedsAttention(entry)`. use-name-checks.ts keeps `useJobLine`/`resumeJob` and re-imports from the lib; job-line.tsx keeps its sentence and Resume and its test ids.
-Files
-- src/lib/job-health.ts + job-health.test.ts (moved assertions plus array/attention cases).
-- src/features/admin-screening/use-name-checks.ts, job-line.tsx (imports only).
-- src/features/admin/sections.ts: section `jobs`, path `/admin/jobs`, `services:view`, group `services`, `alert: "jobsAttention"`.
-- src/features/admin/rail-items.ts: `jobs: Timer`.
-- src/config/panels.types.ts: `NavAlertId = "legalReview" | "jobsAttention"`.
-- src/components/shell/admin-nav-layer.ts: `jobsAttention: "admin.nav.alert.jobsAttention"`.
-- src/features/admin/nav-alerts.ts: second query, key `[AUTH_DERIVED_ROOT,"admin","jobs","attention"]`, enabled only when the caller holds `permissionOf({door:"admin_jobs_health"})`, staleTime 5 min; failed read stays a failed query; resume re-reads it via `refreshAfterWrite`.
-- src/routes/admin.jobs.tsx; src/features/admin-jobs/jobs-service.ts, use-jobs.ts, jobs-page.tsx (DataTable under StepUpGate, Resume through `admin_job_resume` with `p_job`).
-- Tests: jobs-page.test.tsx, jobs-page-states.test.tsx, nav-alerts.test.ts additions.
-Table (DataTable, cardUntil "lg")
-- job (priority 1): name via `ownValue(JOB_NAME_KEY, job)`; an unmapped job shows its identifier (no invented name).
-- state (1): Late / Not answered / Paused (reason, since) / OK.
-- last run (2): outcome words + finished time via formatLocale.
-- action (1): Resume, only when paused and `mayCall("admin_job_resume")`.
-Words: admin.section.jobs.title "Scheduled jobs"; .body "Each job's last run, and any that are late, unanswered or paused."; admin.jobs.col.job/state/last "Job"/"State"/"Last run"; admin.jobs.state.ok "Running", .overdue "Late", .unanswered "Sent, not answered", .paused "Paused: {reason} since {time}"; admin.jobs.never "Not run yet"; admin.jobs.error "The jobs could not be loaded."; admin.jobs.action.resume "Resume"; admin.nav.alert.jobsAttention "Needs attention"; one name key per registered job, admin.jobs.name.<job>, listed from the registry in the build.
-Test ids: admin-jobs-page, admin-jobs-table, admin-job-row-{job}, admin-job-row-resume, admin-jobs-error.
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-## Part C — paused contact reveal
-- ad-page-refusals.ts: `ContactRefusal` gains `paused`; `contactRefusal` returns it for the paused key.
-- listing-detail.tsx :1555: a `paused` branch drawing `adPage.contact.paused`.
-- Red-first: ad-page-refusals.test.ts (`contactRefusal("paused:reveals")` → `paused`) and a listing-detail test (refusal line text), each shown failing on base code, not committed.
-- No new string.
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-## Censuses and guards to meet
-admin-tables / DataTable (C7), list-action-labels, destructive-red (Pause now uses destructive), switch-doors (each switch names `admin_set_pause`), menu-rows / submenu / nav, door-permissions, door-words, refusal-readers, user-facing manifest (supervisor adds rows), strings-layers, page-head, signed-in-routes, on-demand-failure, touch-size and control-role (L4), failure-notice, loading-state. New under src/: job-health.census.test.ts — no file outside src/lib defines OUTCOME_KEY/PAUSE_KEY or parses `admin_job(s)_health`.
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-## First download
-- Entry grows by two route stubs and heads (`/admin/pauses`, `/admin/jobs`), two register lines, two icons, the new base words, the second alert key. Every page that draws the admin entry grows a little; `/admin/screening` changes by the moved module only. Two new pages need ceiling lines. Supervisor measures (DEC-390).
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-## Browser tests
-No e2e file reads these test ids, routes or `contactRefusal`; `admin-job-line` and `admin-job-resume` stay. No STOP found; rechecked by rg in the build.
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-## Not in this part
-Market readiness page; sign-up paused words (finding); check-doors-allowlist lines 45–46 (after CG, exact ruling).
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-## Technical write-back
-Final action: restore package.json, bun.lock, src/integrations/supabase/** and .lovable/plan.md from the ruled base, commit, paste `git diff --name-only <base>`.
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
+
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+
+## Turns
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
+
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
