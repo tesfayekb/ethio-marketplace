@@ -1767,7 +1767,7 @@ files of Lovable's lane and sit on `dialogs-allowlist.txt` until INC-1249.
 - **CF-HOSTS-1…4** (scripts/conformance/browser-hosts.test.ts, planted on a new tile host in a browser file, a policy host nothing names, a host listed for images alone and a comment): every `http(s)` literal of a browser-side file is a host the policy lists or has a line in `browser-hosts-allowlist.txt`; every policy host is named; images and fetches agree. Caller: `wired.test.ts`.
 - **MGR-14** and `check-migrations.sh`'s Part G self-test (scripts/conformance/migration-guards.test.ts): the tree's own run of the real-row allowlist refuses a line with no reason, an end other than `permanent (landed file)`, a file stamped after `20261129081400` and a stale line; the file's 51 lines each end `permanent (landed file)`.
 - **DOORS-24** (scripts/doors/check-doors.test.ts) and the door judge's `permission-join-off-core` kind (twenty-four kinds in the self-test).
-- **CF-ENVHOOK-1…6** (scripts/conformance/env-print-hook.test.ts): the `beforeShellExecution` hook refuses a command that prints an environment (INC-1377).
+- **CF-ENVHOOK-1…7** (scripts/conformance/env-print-hook.test.ts): the `beforeShellExecution` hook refuses a command that prints an environment (INC-1377) and, from C3a, every family of rule 50's never-run list (DEC-527); CF-ENVHOOK-7: each family has refused rows, and its message names rule 50 and repeats no command text.
 
 ### Cursor bundle C2b: markets, the schema template, one deleter for photo files, the visible-ad rule
 

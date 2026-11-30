@@ -10,9 +10,23 @@
  * Refused: `env` / `printenv` with no command after them, `export` and `declare`/`typeset` that
  * list, `set` alone, `compgen -v`, `ps` with environment options, a read of a process's
  * `environ`, an expansion of a variable whose name holds KEY, SECRET, TOKEN, PASSWORD or
- * SERVICE_ROLE, and a read of `.env`, `.env.*` or `~/.ethio-e2e.env`. Everything else passes. The one
- * expansion that passes is rule 50's own check of whether a value is set: `[ -n "$NAME" ]`
- * (or `-z`, `test`, `[[ ]]`) as a whole command, which prints nothing.
+ * SERVICE_ROLE, and a read of `.env`, `.env.*` or `~/.ethio-e2e.env`. The one expansion that passes
+ * is rule 50's own check of whether a value is set: `[ -n "$NAME" ]` (or `-z`, `test`, `[[ ]]`) as a
+ * whole command, which prints nothing.
+ *
+ * DEC-527 — the hook also refuses every family of rule 50's "What you may never run" list and of
+ * rule 00 §Git, in every run mode (a refusal is final): a push to anything but the lane's own
+ * `cursor/…` branch, or a forced, deleted, mirrored, all-branch or tag push; the other forbidden
+ * git forms (rebase, pull, cherry-pick, `reset --hard`, `commit --amend`, any merge but the
+ * fast-forward of the lane's own branch, branch and tag deletion, tag creation, `checkout`,
+ * `restore`, a switch that does not make a new `cursor/…` branch, `git -c`, `git -C`); the
+ * writing, review and administration forms of `gh`; a database client or address; a package
+ * change; a recursive forced delete outside build output and /tmp; a download, a pipe into a
+ * shell, a code string (`-c`, `-e`, `eval`) or code read from stdin by an interpreter; a direct
+ * browser-test run; and the `claude` program. The allowed twins pass (the push of the lane's
+ * branch, `gh pr create` and the other reads, `bun run db:proof`, a plain `bun install`, the
+ * project's scripts). Everything else passes. The hook judges the command typed, not what a
+ * script it names runs.
  */
 import { readFileSync } from "node:fs";
 
@@ -28,11 +42,21 @@ export type RefusalRule =
   | "process-environ"
   | "secret-expansion"
   | "env-file-read"
+  | "git-push"
+  | "git-forbidden"
+  | "gh-forbidden"
+  | "database-client"
+  | "package-change"
+  | "recursive-delete"
+  | "download"
+  | "code-string"
+  | "playwright-direct"
+  | "claude-program"
   | "unreadable";
 
 /** A word of a command: its text with quotes removed, and the part a shell would expand. */
 type Word = { text: string; expands: string };
-type Segment = { words: Word[]; heredoc?: { body: string; quoted: boolean } };
+type Segment = { words: Word[]; piped?: boolean; heredoc?: { body: string; quoted: boolean } };
 
 const SECRET_NAME = /KEY|SECRET|TOKEN|PASSWORD|SERVICE_ROLE/i;
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
@@ -173,6 +197,8 @@ function lex(command: string): { segments: Segment[]; nested: string[]; ok: bool
       pendingHeredoc = { delimiter, quoted: quote !== "", segment: current };
       i = j;
     } else if (c === "\n") {
+      // A line break right after a pipe still pipes into the next line's command.
+      const carriesPipe = current.piped === true && words.length === 0 && !inWord;
       endWord();
       if (pendingHeredoc) {
         const lines: string[] = [];
@@ -198,8 +224,14 @@ function lex(command: string): { segments: Segment[]; nested: string[]; ok: bool
         i = k;
       } else {
         endSegment();
+        if (carriesPipe) current.piped = true;
         i += 1;
       }
+    } else if (c === "|" && command[i + 1] !== "|" && command[i - 1] !== "|") {
+      // A single pipe (also `|&`): the next segment reads this one's output.
+      endSegment();
+      current.piped = true;
+      i += command[i + 1] === "&" ? 2 : 1;
     } else if (c === ";" || c === "|" || c === "&" || c === "(" || c === ")") {
       // `>&2` and `2>&1` are redirections, not operators.
       if (c === "&" && (command[i - 1] === ">" || command[i + 1] === ">")) {
@@ -277,10 +309,235 @@ function psPrintsEnvironment(args: string[]): boolean {
   return false;
 }
 
+// ---- DEC-527: rule 50's never-run list, one function per family ----
+
+const isFlag = (arg: string) => arg.startsWith("-") && arg !== "-" && arg !== "--";
+const positionals = (args: string[]) => args.filter((arg) => !isFlag(arg));
+/** A short-option cluster (`-fd`) that holds one of `letters`. */
+const clusterHas = (arg: string, letters: string) =>
+  /^-[A-Za-z]+$/.test(arg) && [...arg.slice(1)].some((letter) => letters.includes(letter));
+const POSTGRES_ADDRESS = /(?:^|=)postgres(?:ql)?:\/\//i;
+const BUILD_OUTPUT =
+  /^(?:\.\/)?(?:dist|\.output|coverage|test-results|playwright-report|node_modules\/\.cache)(?:\/.*)?$/;
+const UNDER_TMP = /^\/(?:private\/)?tmp\/.+$/;
+
+/** A push is allowed only to the lane's own `cursor/…` branch, named in the command, unforced. */
+function judgePush(args: string[]): RefusalRule | null {
+  const values = new Set(["--repo", "-o", "--push-option", "--receive-pack", "--exec"]);
+  const operands: string[] = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i] ?? "";
+    if (values.has(arg)) i += 1;
+    else if (arg.startsWith("--")) {
+      if (/^--(?:force|force-with-lease|force-if-includes|delete|mirror|all|tags)(?:=|$)/.test(arg))
+        return "git-push";
+    } else if (isFlag(arg)) {
+      if (clusterHas(arg, "fd")) return "git-push";
+    } else operands.push(arg);
+  }
+  const refspecs = operands.slice(1);
+  if (refspecs.length === 0) return "git-push";
+  for (const spec of refspecs) {
+    if (spec.startsWith("+") || spec.startsWith(":")) return "git-push";
+    const destination = (spec.includes(":") ? spec.slice(spec.lastIndexOf(":") + 1) : spec).replace(
+      /^refs\/heads\//,
+      "",
+    );
+    if (!destination.startsWith("cursor/")) return "git-push";
+  }
+  return null;
+}
+
+function judgeGit(args: string[]): RefusalRule | null {
+  const valueOptions = new Set(["--git-dir", "--work-tree", "--namespace", "--super-prefix"]);
+  let at = 0;
+  while (at < args.length && isFlag(args[at] ?? "")) {
+    const flag = args[at] ?? "";
+    if (flag === "-c" || flag === "-C" || flag.startsWith("--config-env")) return "git-forbidden";
+    at += valueOptions.has(flag) ? 2 : 1;
+  }
+  const sub = args[at] ?? "";
+  const rest = args.slice(at + 1);
+  switch (sub) {
+    case "push":
+      return judgePush(rest);
+    case "rebase":
+    case "pull":
+    case "cherry-pick":
+    case "checkout":
+    case "restore":
+      return "git-forbidden";
+    case "reset":
+      return rest.includes("--hard") ? "git-forbidden" : null;
+    case "commit":
+      return rest.includes("--amend") ? "git-forbidden" : null;
+    case "merge": {
+      const flags = rest.filter(isFlag);
+      const operands = positionals(rest);
+      return flags.length === 1 &&
+        flags[0] === "--ff-only" &&
+        operands.length === 1 &&
+        (operands[0] ?? "").startsWith("origin/cursor/")
+        ? null
+        : "git-forbidden";
+    }
+    case "branch":
+      return rest.some((arg) => arg === "--delete" || clusterHas(arg, "dD"))
+        ? "git-forbidden"
+        : null;
+    case "tag":
+      return rest.some((arg) => arg === "--delete" || clusterHas(arg, "d")) ||
+        (positionals(rest).length > 0 && !rest.some((arg) => arg === "-l" || arg === "--list"))
+        ? "git-forbidden"
+        : null;
+    case "switch":
+      // Rule 00's one form: a NEW `cursor/…` branch, from a remote ref.
+      return (rest[0] === "-c" || rest[0] === "--create") &&
+        (rest[1] ?? "").startsWith("cursor/") &&
+        (rest.length === 2 || (rest.length === 3 && (rest[2] ?? "").startsWith("origin/")))
+        ? null
+        : "git-forbidden";
+    default:
+      return null;
+  }
+}
+
+function judgeGh(args: string[]): RefusalRule | null {
+  const [group = "", action = ""] = positionals(args);
+  if (group === "secret" || group === "workflow" || group === "repo" || group === "release")
+    return "gh-forbidden";
+  if (group === "pr") return ["merge", "close", "review"].includes(action) ? "gh-forbidden" : null;
+  if (group === "run") return action === "cancel" || action === "delete" ? "gh-forbidden" : null;
+  if (group === "api") {
+    for (let i = 0; i < args.length; i += 1) {
+      const arg = args[i] ?? "";
+      if (arg === "-X" || arg === "--method") {
+        if ((args[i + 1] ?? "").toUpperCase() !== "GET") return "gh-forbidden";
+      } else if (/^--method=/.test(arg)) {
+        if (arg.slice(9).toUpperCase() !== "GET") return "gh-forbidden";
+      } else if (/^-X./.test(arg)) {
+        if (arg.slice(2).toUpperCase() !== "GET") return "gh-forbidden";
+      } else if (
+        /^(?:-[fF]|--field|--raw-field|--input)(?:=|$)/.test(arg) ||
+        /^-[fF][^-]/.test(arg)
+      ) {
+        return "gh-forbidden";
+      }
+    }
+  }
+  return null;
+}
+
+/** `bun`, `npm`, `yarn`, `pnpm`: the forms that add, remove or update a package. */
+function judgePackageManager(program: string, args: string[]): RefusalRule | null {
+  const [sub = "", ...more] = positionals(args);
+  const operands = more.length > 0;
+  if (program === "bun") {
+    if (["add", "remove", "rm", "update"].includes(sub)) return "package-change";
+    return (sub === "install" || sub === "i") && operands ? "package-change" : null;
+  }
+  if (program === "npm") {
+    if (["uninstall", "remove", "rm", "un", "update", "up", "upgrade"].includes(sub))
+      return "package-change";
+    return ["install", "i", "add"].includes(sub) && operands ? "package-change" : null;
+  }
+  if (program === "yarn")
+    return ["add", "remove", "upgrade", "up"].includes(sub) ? "package-change" : null;
+  if (["add", "remove", "rm", "update", "up", "upgrade"].includes(sub)) return "package-change";
+  return (sub === "install" || sub === "i") && operands ? "package-change" : null;
+}
+
+/** `rm` with a recursive and a forced flag: only build output and a path under /tmp pass. */
+function judgeRemoval(words: Word[]): RefusalRule | null {
+  let recursive = false;
+  let force = false;
+  let ended = false;
+  const operands: Word[] = [];
+  for (const word of words) {
+    const arg = word.text;
+    if (!ended && arg === "--") ended = true;
+    else if (!ended && arg.startsWith("--")) {
+      if (arg === "--recursive") recursive = true;
+      if (arg === "--force") force = true;
+    } else if (!ended && isFlag(arg)) {
+      if (clusterHas(arg, "rR")) recursive = true;
+      if (clusterHas(arg, "f")) force = true;
+    } else operands.push(word);
+  }
+  if (!recursive || !force) return null;
+  const safe = (word: Word) =>
+    !word.expands.includes("$") &&
+    !word.text.includes("..") &&
+    (BUILD_OUTPUT.test(word.text) || UNDER_TMP.test(word.text));
+  return operands.length > 0 && operands.every(safe) ? null : "recursive-delete";
+}
+
+/** An interpreter run on code in a string (`-c`, `-e`, `-p`) or code read from stdin. */
+function judgeInterpreter(program: string, args: string[], segment: Segment): RefusalRule | null {
+  // A redirection ends the interpreter's own arguments; what it reads from is standard input.
+  const redirect = args.findIndex((arg) => arg === "<" || /^<[^<]/.test(arg));
+  const own = redirect === -1 ? args : args.slice(0, redirect);
+  const flags: string[] = [];
+  for (const arg of own) {
+    if (!isFlag(arg)) break;
+    flags.push(arg);
+  }
+  const codeFlag = /^python/.test(program) ? "c" : "ep";
+  if (flags.some((flag) => /^--(?:eval|print)$/.test(flag) || clusterHas(flag, codeFlag)))
+    return "code-string";
+  const script = positionals(own)[0];
+  const stdin =
+    segment.heredoc !== undefined || segment.piped === true || own.includes("-") || redirect !== -1;
+  return (script === undefined || script === "-") && stdin ? "code-string" : null;
+}
+
+/** `playwright test`, plain or through a package runner: the project's e2e scripts are the way. */
+function judgePlaywright(program: string, args: string[]): RefusalRule | null {
+  const named = ["npx", "bunx", "pnpx"].includes(program)
+    ? positionals(args)
+    : ["bun", "npm", "pnpm", "yarn"].includes(program)
+      ? positionals(args).filter(
+          (arg, at) => !(at === 0 && ["x", "exec", "dlx", "run"].includes(arg)),
+        )
+      : program === "playwright"
+        ? ["playwright", ...positionals(args)]
+        : [];
+  return baseOf(named[0] ?? "") === "playwright" && named[1] === "test"
+    ? "playwright-direct"
+    : null;
+}
+
+/** Rule 50's list by program: the families that need only the program and its arguments. */
+function judgeListed(
+  program: string,
+  words: Word[],
+  args: string[],
+  segment: Segment,
+): RefusalRule | null {
+  if (["supabase", "psql", "pg_dump"].includes(program)) return "database-client";
+  if (program === "curl" || program === "wget") return "download";
+  if (program === "claude") return "claude-program";
+  if (program === "git") return judgeGit(args);
+  if (program === "gh") return judgeGh(args);
+  if (program === "rm") return judgeRemoval(words.slice(1));
+  if (/^python[\d.]*$/.test(program) || program === "node" || program === "bun")
+    return judgeInterpreter(program, args, segment) ?? judgeListedPackage(program, args);
+  return judgeListedPackage(program, args);
+}
+
+function judgeListedPackage(program: string, args: string[]): RefusalRule | null {
+  if (["bun", "npm", "yarn", "pnpm"].includes(program)) {
+    const rule = judgePackageManager(program, args);
+    if (rule) return rule;
+  }
+  return judgePlaywright(program, args);
+}
+
 function judgeSegment(segment: Segment, depth: number): RefusalRule | null {
   const words = segment.words;
   if (words.some((word) => namesEnvFile(word.text))) return "env-file-read";
   if (!isSetTest(words) && secretExpansion(words)) return "secret-expansion";
+  if (words.some((word) => POSTGRES_ADDRESS.test(word.text))) return "database-client";
   let at = 0;
   while (at < words.length) {
     const text = words[at]?.text ?? "";
@@ -305,9 +562,9 @@ function judgeSegment(segment: Segment, depth: number): RefusalRule | null {
       program === "eval" ? 0 : args.findIndex((a) => /^-[A-Za-z]*c[A-Za-z]*$/.test(a)) + 1;
     if (flag > 0 || program === "eval") {
       const code = program === "eval" ? args.join(" ") : (args[flag] ?? "");
-      return judgeText(code, depth + 1);
+      return judgeText(code, depth + 1) ?? "code-string";
     }
-    return null;
+    return segment.piped === true ? "code-string" : null;
   }
   switch (program) {
     case "env": {
@@ -320,7 +577,7 @@ function judgeSegment(segment: Segment, depth: number): RefusalRule | null {
       }
       if (i >= args.length) return "env-listing";
       const inner = args.slice(i).map((text) => ({ text, expands: "" }));
-      return judgeSegment({ words: inner }, depth + 1);
+      return judgeSegment({ words: inner, piped: segment.piped }, depth + 1);
     }
     case "printenv": {
       const names = args.filter((arg) => !arg.startsWith("-"));
@@ -343,7 +600,7 @@ function judgeSegment(segment: Segment, depth: number): RefusalRule | null {
     case "ps":
       return psPrintsEnvironment(args) ? "ps-environment" : null;
     default:
-      return null;
+      return judgeListed(program, words.slice(at), args, segment);
   }
 }
 
@@ -369,6 +626,32 @@ export function judgeCommand(command: string): Verdict {
   return rule ? { refused: true, rule } : { refused: false };
 }
 
+/**
+ * DEC-527 — what each family of rule 50's list says when it refuses. A fixed text per rule: it names
+ * rule 50 and says what is allowed instead, and never repeats a word of the command it refused.
+ */
+const LIST_REFUSALS: Partial<Record<RefusalRule, string>> = {
+  "git-push":
+    "a push goes only to this lane's own cursor/… branch, named in the command, and is never forced, deleted, mirrored, sent for all branches or for tags.",
+  "git-forbidden":
+    "rebase, pull, cherry-pick, a hard reset, an amended commit, a merge other than the fast-forward of this lane's own branch, branch or tag deletion, a tag, checkout, restore, a switch that does not make a new cursor/… branch, and a git option that sets configuration or the folder are never run.",
+  "gh-forbidden":
+    "the GitHub CLI opens or updates this lane's own pull request and reads; it never merges, closes or reviews, writes through the API, or touches secrets, workflows, repositories or releases, and never cancels or deletes a run.",
+  "database-client":
+    "a database client, a dump or a database address is never run; the one command that talks to a database is the project's own local proof script.",
+  "package-change":
+    "adding, removing or updating a package is a turn of its own, never part of another.",
+  "recursive-delete":
+    "a forced recursive delete runs only on build output or a path under the temporary folder.",
+  download:
+    "a download from the network is never run by hand; the project's own scripts fetch their pinned tools.",
+  "code-string":
+    "code handed to an interpreter as a string, through eval, through a pipe into a shell or on standard input never runs; put the code in a file and run the file.",
+  "playwright-direct":
+    "browser tests start only through the project's e2e scripts, never by calling the test runner directly.",
+  "claude-program": "the other executor's program is never started from here.",
+};
+
 /** The hook's answer for a verdict; the agent message never repeats the command. */
 export function hookAnswer(verdict: Verdict): {
   permission: "allow" | "deny";
@@ -376,6 +659,13 @@ export function hookAnswer(verdict: Verdict): {
   agent_message?: string;
 } {
   if (!verdict.refused) return { permission: "allow" };
+  const listed = LIST_REFUSALS[verdict.rule];
+  if (listed !== undefined)
+    return {
+      permission: "deny",
+      user_message: "Refused: this command is on rule 50's never-run list (rule 50, DEC-527).",
+      agent_message: `Refused by rule 50 (${verdict.rule}): ${listed} A refusal is final: do not look for another way to do the same thing.`,
+    };
   return {
     permission: "deny",
     user_message:
