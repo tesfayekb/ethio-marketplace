@@ -340,6 +340,19 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // CF-LVB-26 (cursor bundle C4, INC-1398 and INC-1372): the rulebooks, the server's entry, the staff
     // gate and a server route outside api/ refuse.
     expect(lovableGuardTests).toContain("CF-LVB-26");
+    // e2e-ai-keys.test.ts CF-E2E-AI-1, 2 and e2e-scratch-removal.test.ts CF-E2E-FINALLY-1, 2 (cursor
+    // bundle C4, INC-1369 and INC-1367) are discovered by test:unit's scripts/**/*.test.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-ai-keys.test.ts"), "utf8")).toContain(
+      "CF-E2E-AI-2",
+    );
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/e2e-scratch-removal.test.ts"), "utf8"),
+    ).toContain("CF-E2E-FINALLY-2");
+    // e2e-spec-size.test.ts CF-E2E-SIZE-1, 2 (cursor bundle C4, INC-1364) likewise; its limit is read
+    // from rule 20's sentence.
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-spec-size.test.ts"), "utf8")).toContain(
+      "CF-E2E-SIZE-2",
+    );
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.
     expect(readFileSync(join(ROOT, "scripts/check-datatable-minwidth.sh"), "utf8")).toContain(

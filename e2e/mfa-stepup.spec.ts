@@ -405,6 +405,12 @@ test.describe("FIX-SCAN-1 step-up abort", () => {
  * image specs answer a prompt silently).
  */
 test.describe("INC-1234 one step-up, one prompt", () => {
+  /** INC-1367: the scratch category is removed in a hook, which a body timeout does not skip (J3). */
+  const scratchSlugs: string[] = [];
+  test.afterEach(async () => {
+    for (const slug of scratchSlugs.splice(0)) await destroyCategory(slug);
+  });
+
   test(
     "MF-9 one code covers a category's creation and its picture step",
     { tag: "@private-identity" },
@@ -439,44 +445,41 @@ test.describe("INC-1234 one step-up, one prompt", () => {
       // A fresh password sign-in is aal1: the staff screen opens only after its code is asked and given.
       await switchUser(page, user.email, user.password);
       const slug = scratchSlug();
-      try {
-        // Cursor bundle 6 (DEC-434) — the ONE prompt is the gate's: the code panel in place of the
-        // screen. No step-up modal opens after it, for the create or the picture step.
-        await gotoReady(page, "/admin/categories");
-        await expect(page.getByTestId("admin-factor-code-panel")).toBeVisible({ timeout: 20000 });
-        await afterTotpStep(spentStep);
-        await page.getByTestId("admin-factor-code").fill(totp(secret));
-        await page.getByTestId("admin-factor-submit").click();
-        await expect(page.getByTestId("category-create-open")).toBeVisible({ timeout: 20000 });
-        await expectAal2(page);
-        expect(await opened(), "the gate's code did not open a modal").toBe(0);
+      scratchSlugs.push(slug);
+      // Cursor bundle 6 (DEC-434) — the ONE prompt is the gate's: the code panel in place of the
+      // screen. No step-up modal opens after it, for the create or the picture step.
+      await gotoReady(page, "/admin/categories");
+      await expect(page.getByTestId("admin-factor-code-panel")).toBeVisible({ timeout: 20000 });
+      await afterTotpStep(spentStep);
+      await page.getByTestId("admin-factor-code").fill(totp(secret));
+      await page.getByTestId("admin-factor-submit").click();
+      await expect(page.getByTestId("category-create-open")).toBeVisible({ timeout: 20000 });
+      await expectAal2(page);
+      expect(await opened(), "the gate's code did not open a modal").toBe(0);
 
-        await page.getByTestId("category-create-open").click();
-        await page.getByTestId("category-create-name").fill(slug);
-        await expect(page.getByTestId("category-create-slug-preview")).toHaveText(slug);
-        await page.getByTestId("category-create-submit").click();
-        const modal = page.getByTestId("step-up-modal");
-        await expect(page.getByTestId("category-editor-image")).toBeVisible({ timeout: 20000 });
-        expect(await opened(), "the create asked again").toBe(0);
+      await page.getByTestId("category-create-open").click();
+      await page.getByTestId("category-create-name").fill(slug);
+      await expect(page.getByTestId("category-create-slug-preview")).toHaveText(slug);
+      await page.getByTestId("category-create-submit").click();
+      const modal = page.getByTestId("step-up-modal");
+      await expect(page.getByTestId("category-editor-image")).toBeVisible({ timeout: 20000 });
+      expect(await opened(), "the create asked again").toBe(0);
 
-        await page.getByTestId("category-image-generate").click();
-        await expect(page.getByTestId("category-image-assets")).toBeVisible({ timeout: 60000 });
-        await page.getByTestId("category-image-accept").click();
-        // The accept ends by its toast or its badge — or, had the gate asked again, by a modal.
-        await expect
-          .poll(
-            async () =>
-              (await page.getByTestId("category-image-accept-toast").count()) > 0 ||
-              (await page.getByTestId("category-image-accepted-badge").count()) > 0 ||
-              (await modal.count()) > 0,
-            { timeout: 30000 },
-          )
-          .toBe(true);
-        expect(await opened(), "the picture step asked again").toBe(0);
-        await expect(modal).toHaveCount(0);
-      } finally {
-        await destroyCategory(slug);
-      }
+      await page.getByTestId("category-image-generate").click();
+      await expect(page.getByTestId("category-image-assets")).toBeVisible({ timeout: 60000 });
+      await page.getByTestId("category-image-accept").click();
+      // The accept ends by its toast or its badge — or, had the gate asked again, by a modal.
+      await expect
+        .poll(
+          async () =>
+            (await page.getByTestId("category-image-accept-toast").count()) > 0 ||
+            (await page.getByTestId("category-image-accepted-badge").count()) > 0 ||
+            (await modal.count()) > 0,
+          { timeout: 30000 },
+        )
+        .toBe(true);
+      expect(await opened(), "the picture step asked again").toBe(0);
+      await expect(modal).toHaveCount(0);
     },
   );
 });

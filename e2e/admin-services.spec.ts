@@ -31,12 +31,18 @@ import { adminClient } from "./helpers/users";
  *
  * G27: no real switch row is changed. Every change is made on a scratch feature named
  * e2e-sv-…, which no code path names and the admin list leaves out; it is deleted in
- * `finally` (its day rows cascade; audit rows are append-only and stay).
+ * the file's afterEach (its day rows cascade; audit rows are append-only and stay).
  * SV-6 the editor saves a scratch feature's price through the second factor; the list's answer
  *      is passed through with that feature's stored row added, since the door leaves it out.
  */
 
 const TWIN_BOUNDARY = 1024;
+
+/**
+ * INC-1369 — a refused call names a scratch key, never a real one: a door that stopped refusing
+ * would then write nothing on the switches every lane shares (CF-E2E-AI-1).
+ */
+const NO_SUCH_FEATURE = "e2e-sv-no-such-feature";
 
 /** The six features of turn 1 and background removal (bundle 13 turn 12, D155b). */
 const SEVEN = [
@@ -77,10 +83,17 @@ function scratchFeature(): string {
   return `e2e-sv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/**
+ * INC-1367 — every scratch feature a test seeds is named here the moment it is made and removed by
+ * the file's afterEach, which a body timeout does not skip (J3); no test removes one in a finally.
+ */
+const scratchFeatures: string[] = [];
+
 async function seedScratch(
   feature: string,
   row: { price: number; budget: number | null; unit?: "call" | "character" },
 ) {
+  scratchFeatures.push(feature);
   const { error } = await adminClient()
     .from("ai_features")
     .insert({
@@ -159,7 +172,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     expect(days.error).toBe("permissionDenied");
 
     const set = await pageDoor(page, "admin_set_ai_feature", {
-      p_feature: "writing_helper",
+      p_feature: NO_SUCH_FEATURE,
       p_enabled: false,
       p_monthly_budget_cents: null,
       p_unit_cost_microusd: 3000,
@@ -170,7 +183,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const gate = await pageDoor(page, "ai_feature_gate", { p_feature: "writing_helper" });
     expect(gate.error ?? "").toContain("permission denied");
     const spend = await pageDoor(page, "ai_record_spend", {
-      p_feature: "writing_helper",
+      p_feature: NO_SUCH_FEATURE,
       p_units: 1,
     });
     expect(spend.error ?? "").toContain("permission denied");
@@ -186,64 +199,60 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
   }) => {
     const feature = scratchFeature();
     await seedScratch(feature, { price: 1000, budget: null });
-    try {
-      const admin = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin");
+    const admin = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin");
 
-      const list = await pageDoor(page, "admin_ai_features", {});
-      expect(list.error).toBeNull();
-      const rows = list.data as { feature: string; unit: string; on: boolean }[];
-      // The seven features, and never a test's scratch row.
-      expect(rows.map((row) => row.feature).sort()).toEqual(SEVEN);
-      expect(rows.find((row) => row.feature === "translations")?.unit).toBe("character");
-      expect(rows.find((row) => row.feature === "photo_screen")?.on).toBe(true);
+    const list = await pageDoor(page, "admin_ai_features", {});
+    expect(list.error).toBeNull();
+    const rows = list.data as { feature: string; unit: string; on: boolean }[];
+    // The seven features, and never a test's scratch row.
+    expect(rows.map((row) => row.feature).sort()).toEqual(SEVEN);
+    expect(rows.find((row) => row.feature === "translations")?.unit).toBe("character");
+    expect(rows.find((row) => row.feature === "photo_screen")?.on).toBe(true);
 
-      const refused = async (args: Record<string, unknown>) =>
-        (
-          await pageDoor(page, "admin_set_ai_feature", {
-            p_feature: feature,
-            p_enabled: true,
-            p_monthly_budget_cents: null,
-            p_unit_cost_microusd: 1000,
-            ...args,
-          })
-        ).error;
-      // Bundle 13 turn 6 — photo screening may be switched off (new photos are held for
-      // staff), so its refusal is gone; the real row is never switched by a test (G27).
-      expect(await refused({ p_feature: "e2e-sv-no-such-feature" })).toBe("unknownFeature");
-      expect(await refused({ p_monthly_budget_cents: -1 })).toBe("badValue:budget");
-      expect(await refused({ p_unit_cost_microusd: -1 })).toBe("badValue:unitCost");
+    const refused = async (args: Record<string, unknown>) =>
+      (
+        await pageDoor(page, "admin_set_ai_feature", {
+          p_feature: feature,
+          p_enabled: true,
+          p_monthly_budget_cents: null,
+          p_unit_cost_microusd: 1000,
+          ...args,
+        })
+      ).error;
+    // Bundle 13 turn 6 — photo screening may be switched off (new photos are held for
+    // staff), so its refusal is gone; the real row is never switched by a test (G27).
+    expect(await refused({ p_feature: "e2e-sv-no-such-feature" })).toBe("unknownFeature");
+    expect(await refused({ p_monthly_budget_cents: -1 })).toBe("badValue:budget");
+    expect(await refused({ p_unit_cost_microusd: -1 })).toBe("badValue:unitCost");
 
-      const off = await pageDoor(page, "admin_set_ai_feature", {
-        p_feature: feature,
-        p_enabled: false,
-        p_monthly_budget_cents: 500,
-        p_unit_cost_microusd: 1234,
-      });
-      expect(off.error).toBeNull();
-      let row = await readScratch(feature);
-      expect(row.enabled).toBe(false);
-      expect(row.off_reason).toBe("staff");
-      expect(row.monthly_budget_cents).toBe(500);
-      expect(row.unit_cost_microusd).toBe(1234);
-      expect(row.updated_by).toBe(admin.user.id);
+    const off = await pageDoor(page, "admin_set_ai_feature", {
+      p_feature: feature,
+      p_enabled: false,
+      p_monthly_budget_cents: 500,
+      p_unit_cost_microusd: 1234,
+    });
+    expect(off.error).toBeNull();
+    let row = await readScratch(feature);
+    expect(row.enabled).toBe(false);
+    expect(row.off_reason).toBe("staff");
+    expect(row.monthly_budget_cents).toBe(500);
+    expect(row.unit_cost_microusd).toBe(1234);
+    expect(row.updated_by).toBe(admin.user.id);
 
-      const on = await pageDoor(page, "admin_set_ai_feature", {
-        p_feature: feature,
-        p_enabled: true,
-        p_monthly_budget_cents: null,
-        p_unit_cost_microusd: 1234,
-      });
-      expect(on.error).toBeNull();
-      row = await readScratch(feature);
-      expect(row.enabled).toBe(true);
-      expect(row.off_reason).toBeNull();
-      expect(row.monthly_budget_cents).toBeNull();
+    const on = await pageDoor(page, "admin_set_ai_feature", {
+      p_feature: feature,
+      p_enabled: true,
+      p_monthly_budget_cents: null,
+      p_unit_cost_microusd: 1234,
+    });
+    expect(on.error).toBeNull();
+    row = await readScratch(feature);
+    expect(row.enabled).toBe(true);
+    expect(row.off_reason).toBeNull();
+    expect(row.monthly_budget_cents).toBeNull();
 
-      expect(await auditActions(feature)).toEqual(["ai.feature_set", "ai.feature_set"]);
-    } finally {
-      await dropScratch(feature);
-    }
+    expect(await auditActions(feature)).toEqual(["ai.feature_set", "ai.feature_set"]);
   });
 
   test("SV-3 the meter on the app's own connection: today's row, the alerts and off at the budget", async () => {
@@ -251,56 +260,52 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     // A price of 1,000 millionths of a dollar a unit and a budget of 1 cent (10,000).
     await seedScratch(feature, { price: 1000, budget: 1 });
     const service = adminClient();
-    try {
-      const gate = async () => {
-        const { data, error } = await service.rpc("ai_feature_gate", { p_feature: feature });
-        expect(error).toBeNull();
-        return data as { on: boolean; off_reason: string | null };
-      };
-      const spend = async (units: number) => {
-        const { data, error } = await service.rpc("ai_record_spend", {
-          p_feature: feature,
-          p_units: units,
-        });
-        expect(error).toBeNull();
-        return data as { on: boolean; alert_level: number; spent_microusd: number };
-      };
+    const gate = async () => {
+      const { data, error } = await service.rpc("ai_feature_gate", { p_feature: feature });
+      expect(error).toBeNull();
+      return data as { on: boolean; off_reason: string | null };
+    };
+    const spend = async (units: number) => {
+      const { data, error } = await service.rpc("ai_record_spend", {
+        p_feature: feature,
+        p_units: units,
+      });
+      expect(error).toBeNull();
+      return data as { on: boolean; alert_level: number; spent_microusd: number };
+    };
 
-      expect(await gate()).toMatchObject({ on: true, off_reason: null });
-      expect(await spend(5)).toMatchObject({ on: true, alert_level: 0, spent_microusd: 5000 });
-      expect(await spend(3)).toMatchObject({ on: true, alert_level: 80, spent_microusd: 8000 });
-      expect(await spend(2)).toMatchObject({ on: false, alert_level: 100, spent_microusd: 10000 });
-      expect(await gate()).toMatchObject({ on: false, off_reason: "budget" });
+    expect(await gate()).toMatchObject({ on: true, off_reason: null });
+    expect(await spend(5)).toMatchObject({ on: true, alert_level: 0, spent_microusd: 5000 });
+    expect(await spend(3)).toMatchObject({ on: true, alert_level: 80, spent_microusd: 8000 });
+    expect(await spend(2)).toMatchObject({ on: false, alert_level: 100, spent_microusd: 10000 });
+    expect(await gate()).toMatchObject({ on: false, off_reason: "budget" });
 
-      const { data: days, error: daysError } = await service
-        .from("ai_spend_days")
-        .select("calls, units, cost_microusd")
-        .eq("feature", feature);
-      expect(daysError).toBeNull();
-      // Summed over the feature's day rows: a run that crosses UTC midnight has two.
-      const total = (days ?? []).reduce(
-        (sum, day) => ({
-          calls: sum.calls + day.calls,
-          units: sum.units + day.units,
-          cost: sum.cost + day.cost_microusd,
-        }),
-        { calls: 0, units: 0, cost: 0 },
-      );
-      expect(total).toEqual({ calls: 3, units: 10, cost: 10000 });
+    const { data: days, error: daysError } = await service
+      .from("ai_spend_days")
+      .select("calls, units, cost_microusd")
+      .eq("feature", feature);
+    expect(daysError).toBeNull();
+    // Summed over the feature's day rows: a run that crosses UTC midnight has two.
+    const total = (days ?? []).reduce(
+      (sum, day) => ({
+        calls: sum.calls + day.calls,
+        units: sum.units + day.units,
+        cost: sum.cost + day.cost_microusd,
+      }),
+      { calls: 0, units: 0, cost: 0 },
+    );
+    expect(total).toEqual({ calls: 3, units: 10, cost: 10000 });
 
-      expect(await auditActions(feature)).toEqual([
-        "ai.budget_alert",
-        "ai.budget_alert",
-        "ai.budget_off",
-      ]);
+    expect(await auditActions(feature)).toEqual([
+      "ai.budget_alert",
+      "ai.budget_alert",
+      "ai.budget_off",
+    ]);
 
-      const bad = await service.rpc("ai_record_spend", { p_feature: feature, p_units: -1 });
-      expect(bad.error?.message).toBe("badValue:units");
-      const unknown = await service.rpc("ai_feature_gate", { p_feature: "e2e-sv-no-such-feature" });
-      expect(unknown.error?.message).toBe("unknownFeature");
-    } finally {
-      await dropScratch(feature);
-    }
+    const bad = await service.rpc("ai_record_spend", { p_feature: feature, p_units: -1 });
+    expect(bad.error?.message).toBe("badValue:units");
+    const unknown = await service.rpc("ai_feature_gate", { p_feature: "e2e-sv-no-such-feature" });
+    expect(unknown.error?.message).toBe("unknownFeature");
   });
 
   /**
@@ -355,12 +360,11 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await expect(editor).toHaveCount(0);
   });
 
-  /** SV-6's scratch feature: removed in a hook, which a body timeout does not skip (J3). */
-  const sv6Features: string[] = [];
+  /** The scratch features of every test above: removed in a hook, which a body timeout does not skip (J3). */
   test.afterEach(async ({ page }) => {
-    if (sv6Features.length === 0) return;
+    if (scratchFeatures.length === 0) return;
     await page.unroute("**/rest/v1/rpc/admin_ai_features*");
-    for (const feature of sv6Features.splice(0)) await dropScratch(feature);
+    for (const feature of scratchFeatures.splice(0)) await dropScratch(feature);
   });
 
   test("SV-6 the AI editor saves a price through the second factor, keeps the switch and budget it was not asked to change, and shows the saved price when reopened uf:A27.4", async ({
@@ -369,7 +373,6 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const feature = scratchFeature();
     const price = 20;
     const next = 19;
-    sv6Features.push(feature);
     await seedScratch(feature, { price, budget: 1500, unit: "character" });
     const before = await readScratch(feature);
     // G27: the list's door leaves a scratch feature out, so its answer is passed through with
