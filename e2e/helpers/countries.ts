@@ -73,9 +73,13 @@ export async function seedCountry(code: string) {
     .from("markets")
     .insert({ country_code: code, status: "planned" });
   if (market.error) {
-    // The country row must not outlive a failed seed (J3): a reaper-only leak is a loud one.
-    await adminClient().from("countries").delete().eq("code", code);
-    throw new Error(`[e2e:l2c] seeding the market of ${code} failed: ${market.error.message}`);
+    // The country row must not outlive a failed seed (J3): the failure names both steps.
+    const undone = await adminClient().from("countries").delete().eq("code", code);
+    const left =
+      undone.error === null ? "" : `; removing its country failed: ${undone.error.message}`;
+    throw new Error(
+      `[e2e:l2c] seeding the market of ${code} failed: ${market.error.message}${left}`,
+    );
   }
 }
 
