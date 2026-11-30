@@ -1265,6 +1265,80 @@ describe("check-doors (CF-DOORS)", () => {
     }
   });
 
+  // The planted bodies of DOORS-25 and DOORS-26 are the shapes the tree holds: the role editor's reads of one
+  // role's rows (admin_get_role, admin_list_roles_detailed, admin_delete_role) and get_my_permissions' old walk.
+  const joinFired = (body: string) =>
+    judge(
+      [
+        {
+          key: "e2e_planted_owner(uuid)",
+          name: "e2e_planted_owner",
+          body,
+          volatility: "v",
+          definer: true,
+          anon: false,
+          authenticated: true,
+          trigger: false,
+          where: "planted",
+        },
+      ],
+      parseManifest(OWNER_LINE),
+    )
+      .filter((finding) => finding.kind === "permission-join-off-core")
+      .map((finding) => finding.key);
+  const joinBody = (read: string) =>
+    `BEGIN v_ctx := public.door_context('owner', NULL, NULL, 'draft'); ${read} RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
+
+  it("DOORS-25 a role editor's read of one role's own members and grants, matched by role_id with no caller, does not fire permission-join-off-core (cursor bundle C4, INC-1387)", () => {
+    // The role's own member count and its own grants (admin_list_roles_detailed, admin_get_role).
+    expect(
+      joinFired(
+        joinBody(
+          "PERFORM (SELECT count(*) FROM public.user_roles ur WHERE ur.role_id = p_role_id), (SELECT count(*) FROM public.role_permissions rp WHERE rp.role_id = p_role_id);",
+        ),
+      ),
+    ).toEqual([]);
+    // The role's delete: members refuse it, its own grants go (admin_delete_role).
+    expect(
+      joinFired(
+        joinBody(
+          "IF EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.role_id = p_role_id) THEN RETURN NULL; END IF; DELETE FROM public.role_permissions WHERE role_id = p_role_id;",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("DOORS-26 a body that walks get_role_hierarchy for the caller, or ties user_roles to role_permissions for a person, fires permission-join-off-core (cursor bundle C4, INC-1387)", () => {
+    // The old get_my_permissions: the caller's roles through the hierarchy.
+    expect(
+      joinFired(
+        joinBody(
+          "PERFORM 1 FROM public.user_roles ur JOIN public.role_permissions rp ON rp.role_id IN (SELECT public.get_role_hierarchy(ur.role_id)) WHERE ur.user_id = v_ctx.uid;",
+        ),
+      ),
+    ).toEqual(["e2e_planted_owner(uuid)"]);
+    // The hierarchy walk alone decides it, caller named or not.
+    expect(
+      joinFired(
+        joinBody(
+          "PERFORM (SELECT count(*) FROM public.user_roles), (SELECT count(*) FROM public.role_permissions rp WHERE rp.role_id IN (SELECT public.get_role_hierarchy(p_role_id)));",
+        ),
+      ),
+    ).toEqual(["e2e_planted_owner(uuid)"]);
+    // A person named on the role table: the caller's grants by their own join.
+    expect(
+      joinFired(
+        joinBody(
+          "PERFORM 1 FROM public.user_roles ur, public.role_permissions rp WHERE ur.user_id = auth.uid() AND rp.role_id = ur.role_id;",
+        ),
+      ),
+    ).toEqual(["e2e_planted_owner(uuid)"]);
+    // The role core is the answer, never a finding.
+    expect(joinFired(joinBody("PERFORM public.has_permission_core(v_ctx.uid, 'a', 'b');"))).toEqual(
+      [],
+    );
+  });
+
   it(
     "DOORS-4 the repository's tree reconciles: every browser-callable function has its line, every line its door",
     { timeout: TREE_READ_MS },
