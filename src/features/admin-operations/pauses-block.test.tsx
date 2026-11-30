@@ -113,7 +113,10 @@ describe("OPS-P the incident pauses", () => {
   });
 
   it("OPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again", async () => {
-    answer({ data: null, error: { message: "boom", code: "500" } });
+    answer({
+      data: null,
+      error: { message: "rateLimited", code: "P0001" },
+    });
     draw();
     const failure = await screen.findByTestId("admin-operations-pauses-error");
     expect(failure).toHaveTextContent(word("admin.operations.pauses.error"));

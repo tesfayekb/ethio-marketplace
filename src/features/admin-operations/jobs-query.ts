@@ -37,7 +37,7 @@ export type ResumeAnswer = "done" | "notPaused";
 /** `admin_job_resume` (services:manage → step-up). A refusal is thrown as the door raised it. */
 export async function resumeJob(job: string): Promise<ResumeAnswer> {
   const { data, error } = await rpc("admin_job_resume", { p_job: job });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const answer = data as { ok?: unknown; reason?: unknown } | null;
   if (answer?.ok === true) return "done";
   if (answer?.ok === false && answer.reason === "notPaused") return "notPaused";

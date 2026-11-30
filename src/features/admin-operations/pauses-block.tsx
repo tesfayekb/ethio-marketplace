@@ -6,6 +6,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { LoadingState } from "@/components/ui/loading-state";
+import { Field } from "@/components/forms/field";
 import { Switch } from "@/components/ui/switch";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -122,27 +123,30 @@ export function PausesBlock({
                 key={name}
                 data-testid={`admin-operations-pause-${name}`}
                 data-state={on ? "on" : "off"}
-                className={cn(
-                  CARD_SURFACE,
-                  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4",
-                )}
+                className={cn(CARD_SURFACE, "min-w-0 p-4")}
               >
-                <div className="min-w-0">
-                  <p className="font-medium break-words">{nameOf(name)}</p>
-                  <p className="text-sm text-muted-foreground break-words">
-                    {t(PAUSE_WORDS[name].help)}
-                  </p>
-                </div>
-                <Switch
-                  data-testid={`admin-operations-pause-switch-${name}`}
-                  aria-label={nameOf(name)}
-                  checked={on}
-                  disabled={!editable || busy}
-                  onCheckedChange={(next) => {
-                    if (next) setAsking(name);
-                    else void send(name, false);
-                  }}
-                />
+                <Field
+                  id={`admin-operations-pause-${name}-switch`}
+                  label={nameOf(name)}
+                  hint={t(PAUSE_WORDS[name].help)}
+                  required={false}
+                  refusal={null}
+                  layout="inline"
+                >
+                  {(control) => (
+                    <Switch
+                      id={control.id}
+                      aria-describedby={control["aria-describedby"]}
+                      data-testid={`admin-operations-pause-switch-${name}`}
+                      checked={on}
+                      disabled={!editable || busy}
+                      onCheckedChange={(next) => {
+                        if (next) setAsking(name);
+                        else void send(name, false);
+                      }}
+                    />
+                  )}
+                </Field>
               </li>
             );
           })}

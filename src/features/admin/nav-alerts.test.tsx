@@ -141,7 +141,10 @@ describe("NAV-ALERT-J the jobs' mark (L5, D6, D7)", () => {
   });
 
   it("NAV-ALERT-J4 a failed read is a failed query, never an answer of no mark", async () => {
-    door.rpc.mockResolvedValue({ data: null, error: { message: "boom", code: "500" } });
+    door.rpc.mockResolvedValue({
+      data: null,
+      error: { message: "rateLimited", code: "P0001" },
+    });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>

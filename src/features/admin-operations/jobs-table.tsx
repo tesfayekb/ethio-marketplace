@@ -1,8 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { TableActions } from "@/components/shell/table-actions";
+import { TableToolbar } from "@/components/shell/table-toolbar";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -20,6 +28,10 @@ import { JOBS_HEALTH_KEY, resumeJob, useJobsHealth } from "./jobs-query";
 import { PAUSE_REFUSALS } from "./pauses-service";
 
 type Notice = { text: string; tone: "done" | "error" } | null;
+
+const PAGE_SIZE_STORAGE_KEY = "ethio.admin.operations.jobs.pageSize";
+const TABLE_ID = "admin-operations-jobs";
+const LOCKED = ["job", "action"];
 
 /**
  * L5 Part B (D5) — THE SCHEDULED JOBS: one DataTable row per registered job, in the door's order:
@@ -45,6 +57,9 @@ export function JobsTable({
   const jobs = useJobsHealth(mayRead);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } =
+    useKeptPage(PAGE_SIZE_STORAGE_KEY);
+  const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
 
   const when = (iso: string) => dateFormatter("dayTimeNumeric", language).format(new Date(iso));
   const nameOf = (job: string) => {
@@ -101,7 +116,7 @@ export function JobsTable({
     await refreshAfterWrite(queryClient, { queryKey: JOBS_HEALTH_KEY });
   };
 
-  const columns: DataTableColumn<JobHealth>[] = [
+  const allColumns: DataTableColumn<JobHealth>[] = [
     {
       key: "job",
       header: t("admin.operations.jobs.col.job"),
@@ -124,7 +139,29 @@ export function JobsTable({
       priority: "secondary",
       size: "text",
     },
+    {
+      key: "action",
+      header: t("admin.screening.job.action.resume"),
+      cell: (row) =>
+        row.paused !== null && mayResume ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="touch"
+            disabled={busy !== null}
+            data-testid={`admin-operations-job-resume-${row.job}`}
+            onClick={() => void resume(row.job)}
+          >
+            {t("admin.screening.job.action.resume")}
+          </Button>
+        ) : null,
+      priority: "primary",
+      size: "control",
+      card: "foot",
+    },
   ];
+  const columns = visibleColumns(allColumns, hidden, LOCKED);
+  const rows = jobs.data ?? [];
 
   return (
     <section data-testid="admin-operations-jobs" className="min-w-0 space-y-3">
@@ -135,7 +172,7 @@ export function JobsTable({
       />
       <DataTable<JobHealth>
         columns={columns}
-        rows={jobs.data ?? []}
+        rows={rows}
         rowKey={(row) => row.job}
         rowTestId={(row) => `admin-operations-job-${row.job}`}
         caption={t("admin.operations.jobs.title")}
@@ -159,20 +196,38 @@ export function JobsTable({
             {t("admin.operations.jobs.error")}
           </p>
         }
-        emptyState={<p className="text-sm text-muted-foreground">{t("common.empty")}</p>}
-        rowActions={(row) =>
-          row.paused !== null && mayResume ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="touch"
-              disabled={busy !== null}
-              data-testid={`admin-operations-job-resume-${row.job}`}
-              onClick={() => void resume(row.job)}
-            >
-              {t("admin.screening.job.action.resume")}
-            </Button>
-          ) : null
+        emptyState={null}
+        toolbar={
+          <TableToolbar
+            testid="admin-operations-jobs-toolbar"
+            columns={
+              <ColumnsButton
+                testid="admin-operations-jobs-columns"
+                columns={allColumns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
+        page={page}
+        pageSize={pageSize}
+        pagination={
+          <DataTablePagination
+            testid="admin-operations-jobs-pagination"
+            offset={page * pageSize}
+            pageSize={pageSize}
+            total={rows.length}
+            onPrevious={() => setPage((current) => Math.max(0, current - 1))}
+            onNext={() => setPage((current) => current + 1)}
+            onPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSize={setPageSize}
+          />
         }
       />
       <ActionMessage

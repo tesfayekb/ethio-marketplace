@@ -78,7 +78,7 @@ export function usePauses() {
 /** Turns one switch; answers whether anything changed. A refusal is thrown as the door raised it. */
 export async function setPause(name: PauseSwitch, paused: boolean): Promise<boolean> {
   const { data, error } = await rpc("admin_set_pause", { p_switch: name, p_paused: paused });
-  if (error) throw error;
+  if (error) throw readFailed(error);
   const answer = data as { ok?: unknown; changed?: unknown } | null;
   if (answer?.ok === true && typeof answer.changed === "boolean") return answer.changed;
   throw malformed("admin_set_pause");
