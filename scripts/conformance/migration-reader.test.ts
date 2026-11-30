@@ -142,6 +142,45 @@ describe("a proof sends no random digits through a door as text (INC-1202)", () 
   });
 });
 
+describe("a proof's listing text carries no random digits (INC-1414)", () => {
+  // The shape of 20261129145400's proof: the title is the tag, the tag is the draw, the row is
+  // inserted by column list, and a staff edit later re-reads the stored title.
+  const listing = (
+    tag: string,
+    columns = "id, title, description",
+    values = "gen_random_uuid(), v_tag || ' live', 'scratch'",
+  ) =>
+    "DO $proof$\nDECLARE\n  v_hex text := replace(gen_random_uuid()::text, '-', '');\n  v_tag text;\nBEGIN\n" +
+    `  v_tag := 'e2e-mig-c2b5-' || ${tag};\n` +
+    `  INSERT INTO public.listings (${columns})\n  VALUES (${values});\nEND $proof$;\n`;
+
+  it("MGR-15 red on the landed line 182 (digits kept), green on the corrected line (digits mapped to letters)", () => {
+    expect(randomTexts(listing("substr(v_hex, 1, 10)"))).toEqual([{ line: 8 }]);
+    expect(
+      randomTexts(listing("translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop')")),
+    ).toEqual([]);
+  });
+
+  it("MGR-15b judges each row of a multi-row VALUES by its column's place, and a description as well as a title", () => {
+    const rows =
+      "(gen_random_uuid(), v_tag || ' a', 'fixed text'),\n  (gen_random_uuid(), 'fixed title', v_tag),\n  (gen_random_uuid(), 'fixed title', 'fixed text')";
+    expect(randomTexts(listing("substr(v_hex, 1, 10)", "id, title, description", rows))).toEqual([
+      { line: 8 },
+      { line: 9 },
+    ]);
+  });
+
+  it("MGR-15c reads neither a draw in a column that is not title or description, a literal title, nor another table", () => {
+    expect(
+      randomTexts(
+        listing("substr(v_hex, 1, 10)", "id, slug, title", "v_tag, v_tag, 'fixed title'"),
+      ),
+    ).toEqual([]);
+    const roles = listing("substr(v_hex, 1, 10)").replace("public.listings", "public.roles");
+    expect(randomTexts(roles)).toEqual([]);
+  });
+});
+
 describe("the reader knows what the migrations dropped (DEC-357)", () => {
   it("MGR-5 a dropped function or table is dropped; one re-created after its drop, or never dropped, is not", () => {
     const root = tree({

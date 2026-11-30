@@ -100,7 +100,7 @@ Details: `docs/features/security-scanning.md`.
   a hand-listed name the reader can read again fails MGR-6. A census of
   bodies skips a computed function by name with its reason; the seller-name law
   judges it live on the smoke lane (DEC-359, `docs/features/hidden-seller-name.md`).
-- Random-text guard (INC-1202, DEC-406, floor `RANDOM_TEXT_FLOOR=20261118160000`):
+- Random-text guard (INC-1202, DEC-406, INC-1414, floor `RANDOM_TEXT_FLOOR=20261115000000`):
   the reader's `randomTexts` (MGR-8), run as `migration-reader.ts --random-text`,
   refuses a proof line that sends a random draw's digits through a door as a
   title, a description or a name — a `jsonb_build_object` pair keyed `'title'`,
@@ -108,6 +108,12 @@ Details: `docs/features/security-scanning.md`.
   whose value holds `gen_random_uuid()`, `uuid_generate_v4()`, `md5(…)`,
   `random()`, `gen_random_bytes(…)`, `to_hex(…)` or a variable assigned by `:=`
   from one; `translate(…, '0123456789', '<no digit>')` maps the digits away.
+  INC-1414 adds the value list of `INSERT INTO listings (…) VALUES (…)`: a
+  `title` or `description` whose value holds a draw is refused by its column's
+  place in the list (MGR-15) — a staff edit re-reads the stored text through
+  `attr_contact_like`, so the insert is the draw's door. The landed proofs the
+  judge found (39 files) were corrected in place under DEC-345, one `v_tag` line
+  each.
   Not judged: positional arguments, `SELECT … INTO`, a bare `=`. Self-test
   fixtures: `scripts/fixtures/bad-random-text-proof-example.sql` (four lines
   refused) and `good-random-text-proof-example.sql` (passes); the law is

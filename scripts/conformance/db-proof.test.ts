@@ -624,7 +624,7 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
     ]);
   });
 
-  it("CF-DBP-11 turn-migrations.sh names the files added or changed against a base, not the deleted, and refuses an unreadable base (D3)", () => {
+  it("CF-DBP-11 turn-migrations.sh names the files added or changed at or after the base's newest version, not the deleted nor a landed file corrected in place, and refuses an unreadable base (D3, INC-1414)", () => {
     const dir = mkdtempSync(join(tmpdir(), "turn-migrations-"));
     try {
       const env = {
@@ -641,18 +641,21 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
       sh("mkdir -p scripts/ci supabase/migrations");
       writeFileSync(join(dir, "scripts/ci/turn-migrations.sh"), readFileSync(TURN_FILES, "utf8"));
       sh(
-        "printf a > supabase/migrations/20260101000000_old.sql; printf b > supabase/migrations/20260102000000_kept.sql; printf c > supabase/migrations/20260103000000_gone.sql",
+        "printf a > supabase/migrations/20260101000000_old.sql; printf b > supabase/migrations/20260102000000_kept.sql; printf c > supabase/migrations/20260103000000_gone.sql; printf t > supabase/migrations/20260105000000_tip.sql",
       );
       sh("git init -q . && git add -A && git commit -q -m base");
       const base = run("git", ["rev-parse", "HEAD"]).stdout.trim();
       sh(
-        "printf b2 > supabase/migrations/20260102000000_kept.sql; printf n > supabase/migrations/20260104000000_new.sql; rm supabase/migrations/20260103000000_gone.sql; git add -A",
+        "printf b2 > supabase/migrations/20260102000000_kept.sql; printf t2 > supabase/migrations/20260105000000_tip.sql; printf e > supabase/migrations/20260104000000_early.sql; printf n > supabase/migrations/20260106000000_new.sql; rm supabase/migrations/20260103000000_gone.sql; git add -A",
       );
       const named = run("bash", ["scripts/ci/turn-migrations.sh", base]);
       expect([named.status, named.stdout]).toEqual([
         0,
-        "20260102000000_kept.sql\n20260104000000_new.sql\n",
+        "20260104000000_early.sql\n20260105000000_tip.sql\n20260106000000_new.sql\n",
       ]);
+      // INC-1414: 20260102000000_kept.sql changed too, but it sorts before the base's newest version — a
+      // landed file corrected in place is no late apply, so it is not named. An ADDED file is named
+      // wherever it sorts (20260104000000_early.sql), so a new file is never left out of the shaped proof.
       const unreadable = run("bash", ["scripts/ci/turn-migrations.sh", "0".repeat(40)]);
       expect([unreadable.status, unreadable.stdout]).toEqual([1, ""]);
       expect(run("bash", ["scripts/ci/turn-migrations.sh"]).status).toBe(2);
