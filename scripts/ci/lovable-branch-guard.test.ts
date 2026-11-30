@@ -370,24 +370,77 @@ describe("a Lovable branch's pull request changes only screen files (DEC-394)", 
     ]);
     expect(renamedAway.code).toBe(1);
     expect(renamedAway.out).toContain(
-      `${FORMS_ALLOWLIST} — renamed to docs/old-list.txt: scripts/** — the guards and tools (DEC-386; the three exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)`,
+      `${FORMS_ALLOWLIST} — renamed to docs/old-list.txt: scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)`,
     );
 
     // Nothing else under scripts/ takes the exception, with a removal-only patch or not.
     const scriptsRule =
-      "scripts/** — the guards and tools (DEC-386; the three exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)";
+      "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)";
     for (const path of [
-      "scripts/conformance/kit.ts",
       "scripts/doors/manifest.txt",
       "scripts/conformance/nested/x-allowlist.txt",
-      "scripts/conformance/forms-allowlist.txt.bak",
-      "scripts/conformance/allowlist.txt",
       "scripts/forms-allowlist.txt",
     ]) {
       const result = run([[modified(path, REMOVED_ONLY)]]);
       expect(result.code, path).toBe(1);
       expect(result.out, path).toContain(`${path} — modified: ${scriptsRule}`);
     }
+  });
+
+  it("CF-LVB-25 the checks and lists under scripts/conformance/ and the crawl's page table may change; a door's waiting allowance may only lose lines; the judges stay closed (DEC-529)", () => {
+    // A census, its test, a manifest and a new file under scripts/conformance/ pass, in any status.
+    const open = run([
+      [
+        modified("scripts/conformance/kit.ts"),
+        modified("scripts/conformance/user-facing-manifest.txt", "@@ -9 +9,2 @@\n a\n+b"),
+        {
+          filename: "scripts/conformance/new-census.test.ts",
+          status: "added",
+          patch: "@@ -0,0 +1 @@\n+x",
+        },
+        modified("scripts/conformance/forms-allowlist.txt.bak"),
+        modified("scripts/conformance/allowlist.txt"),
+        modified("e2e/helpers/crawl-pages.ts"),
+      ],
+    ]);
+    expect(open.code, open.out).toBe(0);
+    // A conformance allowlist keeps DEC-396's rule: an added line still refuses.
+    const added = run([
+      [modified(FORMS_ALLOWLIST, `@@ -14,2 +14,3 @@\n ${KEPT_A}\n+${GONE_B}\n ${KEPT_D}`)],
+    ]);
+    expect(added.code).toBe(1);
+    expect(added.out).toContain(NOT_REMOVAL(FORMS_ALLOWLIST));
+    // The door check's allowlist takes the same rule: removed lines only (INC-1403).
+    const doors = "scripts/doors/check-doors-allowlist.txt";
+    expect(run([[modified(doors, REMOVED_ONLY)]]).code).toBe(0);
+    const doorAdded = run([[modified(doors, `${REMOVED_ONLY}\n+${GONE_B}`)]]);
+    expect(doorAdded.code).toBe(1);
+    expect(doorAdded.out).toContain(NOT_REMOVAL(doors));
+    for (const status of ["added", "renamed", "removed"]) {
+      const result = run([[{ filename: doors, status, patch: REMOVED_ONLY }]]);
+      expect(result.code, status).toBe(1);
+      expect(result.out, status).toContain(
+        `${doors} — ${status}; a Lovable branch may only remove lines of an existing allowlist — DEC-396`,
+      );
+    }
+    // The judges and the tools stay closed: this script, CI's scripts, the GO checker, the door
+    // manifest, the migration linter and every other e2e helper.
+    for (const path of [
+      "scripts/ci/lovable-branch-guard.sh",
+      "scripts/ci/turn-checks.ts",
+      "scripts/brief/check-go.ts",
+      "scripts/doors/manifest.txt",
+      "scripts/check-migrations.sh",
+    ]) {
+      const result = run([[modified(path)]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(`${path} — modified: scripts/** — the guards and tools`);
+    }
+    const helper = run([[modified("e2e/helpers/ui.ts")]]);
+    expect(helper.code).toBe(1);
+    expect(helper.out).toContain(
+      "e2e/helpers/ui.ts — modified: e2e/helpers/** — e2e helpers (DEC-386)",
+    );
   });
 });
 

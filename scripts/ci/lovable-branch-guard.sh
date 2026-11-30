@@ -25,6 +25,14 @@
 # `-` lines pass; an added or changed line, a rename, a new or deleted allowlist file refuses, and so
 # does any other file under scripts/ (kit.ts, scripts/doors/manifest.txt, …).
 #
+# DEC-529 (the operator, 2026-11-29) opens the checks and lists to a Lovable branch: every file under
+# scripts/conformance/** may be added, changed or removed (a census, its test, a manifest), and so may
+# the crawl's page table, e2e/helpers/crawl-pages.ts (a new page's row). An allowlist directly under
+# scripts/conformance/ keeps DEC-396's rule (removed lines only), and scripts/doors/check-doors-allowlist.txt
+# takes it too: a Lovable caller retires its door's `grant-without-caller` line (INC-1403). Everything
+# else under scripts/ stays closed: this script and scripts/ci/**, scripts/brief/**, the door manifest,
+# the migration and database tools, and every other e2e helper.
+#
 # A fourth exception, DEC-425 (cursor-bundle-3): the stylesheet's limit line of
 # scripts/check-bundle-size.mjs (`css:` in its BUDGET_KIB block) is admitted as DEC-390 admits a
 # page's ceiling line of scripts/route-budgets.mjs: its number may move, with ONE added comment line
@@ -111,6 +119,7 @@ readonly RECORDS_ENTRY='^([0-9a-f]{64})  ([A-Za-z0-9._/-]+)$'
 is_allowlist() {
   case "$1" in
     scripts/conformance/*-allowlist.txt) [[ "${1#scripts/conformance/}" != */* ]] ;;
+    scripts/doors/check-doors-allowlist.txt) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -135,7 +144,10 @@ rule_for() {
     src/routes/api/*) echo "src/routes/api/** — server routes (DEC-386)" ;;
     src/integrations/supabase/*) echo "src/integrations/supabase/** — the platform's client (INC-1168, DEC-386)" ;;
     .github/*) echo ".github/** — workflows (DEC-386)" ;;
-    scripts/*) echo "scripts/** — the guards and tools (DEC-386; the three exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
+    scripts/conformance/*-allowlist.txt) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
+    scripts/conformance/*) echo "" ;;
+    scripts/*) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
+    e2e/helpers/crawl-pages.ts) echo "" ;;
     e2e/helpers/*) echo "e2e/helpers/** — e2e helpers (DEC-386)" ;;
     e2e/global-setup.ts | e2e/global-teardown.ts | e2e/fixtures.ts) echo "$1 — e2e global setup (DEC-386)" ;;
     package.json | bun.lock) echo "$1 — dependencies (DEC-386)" ;;
