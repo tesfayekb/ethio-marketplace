@@ -4,7 +4,7 @@ import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
 import { Link } from "@tanstack/react-router";
 import { LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -23,6 +23,13 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
+import {
+  ALERT_FAILED_MARK,
+  NAV_ALERT_FAILED_LABEL,
+  NAV_ALERT_LABELS,
+  useAdminNav,
+  type AdminNavLayer,
+} from "@/components/shell/admin-nav-layer";
 import { SignInLink } from "@/components/shell/sign-in-link";
 
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
@@ -83,6 +90,46 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
 }
 
 /**
+ * L5 part 2 (INC-1407, ruling 3 decision 1) — the ☰'s marks below 768, where the menu is closed:
+ * the grey marker when any mark's read failed, otherwise the red dot when any is raised; their
+ * words a visually hidden line the ☰ names by `aria-describedby` (its own name stays). Drawn only
+ * while the admin navigation layer is in, from the layer's own `useNavAlerts` (the rail's read).
+ */
+function MenuButtonMarks({ layer, id }: { layer: AdminNavLayer; id: string }) {
+  const { t } = useI18n();
+  const { auth } = useShell();
+  const marks = [...layer.useNavAlerts(true, auth.permissions)];
+  const unchecked = marks.flatMap(([, mark]) => (mark.state === "raised" ? [] : [mark]))[0];
+  const raised = marks.filter(([, mark]) => mark.state === "raised").map(([alert]) => alert);
+  const words =
+    unchecked !== undefined
+      ? t(NAV_ALERT_FAILED_LABEL)
+      : raised.map((alert) => t(NAV_ALERT_LABELS[alert])).join(", ");
+  return (
+    <>
+      {unchecked !== undefined ? (
+        <span
+          aria-hidden="true"
+          data-testid="menu-alert-failed"
+          data-failure-reason={unchecked.reason}
+          data-failure-class={unchecked.diagnostic}
+          className={ALERT_FAILED_MARK}
+        />
+      ) : raised.length > 0 ? (
+        <span
+          aria-hidden="true"
+          data-testid="menu-alert"
+          className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive"
+        />
+      ) : null}
+      <span id={id} className="sr-only">
+        {words}
+      </span>
+    </>
+  );
+}
+
+/**
  * The top bar — band 1.
  *
  * TWO presentations, one markup, split at `md` (768px):
@@ -111,6 +158,8 @@ export function AppHeader() {
     searchOpen,
     setSearchOpen,
   } = useShell();
+  const adminNav = useAdminNav();
+  const marksId = useId();
 
   return (
     <div className="w-full min-w-0 md:h-full">
@@ -128,10 +177,12 @@ export function AppHeader() {
           aria-label={t(navOpen ? "shell.closeMenu" : "shell.openMenu")}
           aria-expanded={navOpen}
           aria-controls="rail-menu"
-          className={`${PRESSED.button} inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
+          aria-describedby={adminNav === null ? undefined : marksId}
+          className={`${PRESSED.button} relative inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
           onClick={() => setNavOpen(!navOpen)}
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
+          {adminNav === null ? null : <MenuButtonMarks layer={adminNav} id={marksId} />}
         </Button>
         {/* The wordmark — never icon-only in the bar; the icon-only variant is
             reserved for the collapsed rail. md+ shows it in the corner cell. */}

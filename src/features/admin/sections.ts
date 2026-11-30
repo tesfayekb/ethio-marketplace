@@ -189,6 +189,7 @@ export const ADMIN_SECTIONS = [
     titleKey: "admin.section.operations.title",
     bodyKey: "admin.section.operations.body",
     group: "services",
+    alert: "jobsAttention",
   },
 ] as const satisfies readonly AdminSectionShape[];
 

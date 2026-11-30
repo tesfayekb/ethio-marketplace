@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * UF-2 (DEC-493) — the staff rail: the legal section's menu alert (A1.6) and the rail's words in
@@ -13,7 +14,8 @@ import { ownValue } from "@/lib/own-key";
  */
 const state = vi.hoisted(() => ({
   language: "en" as "en" | "am",
-  alerts: new Set<string>(),
+  alerts: new Map<string, unknown>(),
+  navOpen: false,
   permissions: [] as string[],
   items: [] as readonly unknown[],
 }));
@@ -57,7 +59,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({
-    navOpen: false,
+    navOpen: state.navOpen,
     setNavOpen: vi.fn(),
     user: { id: "u-1", displayName: "Staff" },
     auth: { isAuthenticated: true, permissions: state.permissions },
@@ -102,7 +104,8 @@ const LEGAL = (() => {
 describe("the staff rail (UF-2)", () => {
   beforeEach(() => {
     state.language = "en";
-    state.alerts = new Set();
+    state.alerts = new Map();
+    state.navOpen = false;
     state.permissions = ALL;
   });
 
@@ -112,7 +115,7 @@ describe("the staff rail (UF-2)", () => {
     const alertWords = en["admin.nav.alert.legalReview"];
     expect(rail().queryAllByRole("link", { name: new RegExp(alertWords) })).toHaveLength(0);
     unmount();
-    state.alerts = new Set(["legalReview"]);
+    state.alerts = new Map([["legalReview", { state: "raised" }]]);
     render(<AppRail />);
     const marked = rail().getAllByRole("link", {
       name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${alertWords}`,
@@ -122,7 +125,7 @@ describe("the staff rail (UF-2)", () => {
 
   it("UFA-2 the staff rail's words are the Amharic catalogue's, none English uf:A1.7", () => {
     state.language = "am";
-    state.alerts = new Set(["legalReview"]);
+    state.alerts = new Map([["legalReview", { state: "raised" }]]);
     render(<AppRail />);
     const rail = screen.getByTestId("app-rail");
     const keys = ADMIN_NAV_ITEMS.map((item) => item.labelKey);
@@ -139,5 +142,55 @@ describe("the staff rail (UF-2)", () => {
       within(rail).getAllByRole("link", { name: new RegExp(am["admin.nav.alert.legalReview"]) })
         .length,
     ).toBeGreaterThan(0);
+  });
+
+  it("RAIL-AF-1 a failed read draws the grey marker with its reason and the failed words, never the red dot uf:A1.8", async () => {
+    state.alerts = new Map([
+      ["legalReview", { state: "failed", reason: "server", diagnostic: "server 503" }],
+    ]);
+    render(<AppRail />);
+    const rail = within(screen.getByTestId("app-rail"));
+    const item = rail.getAllByRole("link", {
+      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${en["admin.nav.alert.failed"]}`,
+    })[0];
+    if (item === undefined) throw new Error("no failed legal entry");
+    expect(item).toHaveAttribute("data-alert-failed", "true");
+    expect(item).not.toHaveAttribute("data-alert");
+    const marker = within(item).getByTestId("rail-alert-failed");
+    expect(await failureReasonOf(marker)).toBe("server");
+    expect(marker.className).not.toMatch(/destructive/);
+    expect(within(item).queryByTestId("rail-alert")).toBeNull();
+    expect(
+      rail.queryAllByRole("link", { name: new RegExp(en["admin.nav.alert.legalReview"]) }),
+    ).toHaveLength(0);
+  });
+
+  it("RAIL-AF-2 a raised mark draws as today: the red dot, data-alert and its words uf:A1.6", () => {
+    state.alerts = new Map([["legalReview", { state: "raised" }]]);
+    render(<AppRail />);
+    const rail = within(screen.getByTestId("app-rail"));
+    const item = rail.getAllByRole("link", {
+      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${en["admin.nav.alert.legalReview"]}`,
+    })[0];
+    if (item === undefined) throw new Error("no raised legal entry");
+    expect(item).toHaveAttribute("data-alert", "true");
+    expect(item).not.toHaveAttribute("data-alert-failed");
+    expect(within(item).getByTestId("rail-alert")).toBeInTheDocument();
+    expect(within(item).queryByTestId("rail-alert-failed")).toBeNull();
+  });
+
+  it("RAIL-AF-3 the phone menu's row draws the same failed marker and words, in Amharic too uf:A1.8", async () => {
+    state.language = "am";
+    state.navOpen = true;
+    state.alerts = new Map([
+      ["legalReview", { state: "failed", reason: "network", diagnostic: "network" }],
+    ]);
+    render(<AppRail />);
+    const menu = within(within(await screen.findByRole("dialog")).getByTestId("rail-scroll"));
+    const item = menu.getAllByRole("link", {
+      name: `${ownValue(am, LEGAL.labelKey) ?? LEGAL.labelKey} — ${am["admin.nav.alert.failed"]}`,
+    })[0];
+    if (item === undefined) throw new Error("no failed legal row");
+    expect(await failureReasonOf(within(item).getByTestId("rail-alert-failed"))).toBe("network");
   });
 });

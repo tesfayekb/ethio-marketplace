@@ -7,13 +7,14 @@ import { walkFiles } from "../../scripts/conformance/kit";
  * L5 (D4) — ONE JOB READER. A job's outcome and pause words and the reading of a job-health door's
  * answer live only in src/lib/job-health.ts: no other source file under src/ declares
  * `OUTCOME_KEY`, `PAUSE_KEY`, `JOB_OUTCOMES`, `PAUSE_REASONS`, `jobLineOf` or `jobsHealthOf`, and
- * no file but the two services that call the doors names `admin_job_health` or `admin_jobs_health`
+ * no file but the two services that call the doors (the screening line's and the shared jobs read,
+ * src/lib/jobs-health-query.ts) names `admin_job_health` or `admin_jobs_health`
  * in a call (tests and generated maps excluded).
  */
 const HOME = "src/lib/job-health.ts";
 const CALLERS = new Set([
   "src/features/admin-screening/use-name-checks.ts",
-  "src/features/admin-operations/jobs-query.ts",
+  "src/lib/jobs-health-query.ts",
 ]);
 const DECLARED =
   /\b(?:const|function|let|type)\s+(OUTCOME_KEY|PAUSE_KEY|JOB_OUTCOMES|PAUSE_REASONS|jobLineOf|jobsHealthOf)\b/g;
@@ -47,8 +48,6 @@ describe("one reader of a job's health (L5, D4)", () => {
       "src/features/x/read.ts: calls admin_jobs_health",
     ]);
     expect(findings(HOME, "export const PAUSE_KEY = {};")).toEqual([]);
-    expect(
-      findings("src/features/admin-operations/jobs-query.ts", 'rpc("admin_jobs_health")'),
-    ).toEqual([]);
+    expect(findings("src/lib/jobs-health-query.ts", 'rpc("admin_jobs_health")')).toEqual([]);
   });
 });

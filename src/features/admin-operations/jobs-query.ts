@@ -1,31 +1,18 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-import { jobsHealthOf, type JobHealth } from "@/lib/job-health";
+import { jobsHealthQuery } from "@/lib/jobs-health-query";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
-import { OPERATIONS_KEY } from "./pauses-service";
-
 /**
- * L5 Part B (D6) — ONE READ of `admin_jobs_health` (services:view) for the jobs table. Five
- * minutes fresh; Retry and Resume read it again. (The menu's mark over this read waits for the
- * menu to say a failed check: INC-1407.)
+ * L5 Part B (D6) — the jobs table's read of `admin_jobs_health` (services:view): the menu's mark
+ * shares its key and its query function (src/lib/jobs-health-query.ts), so one read serves both.
+ * Retry and Resume read it again.
  */
-export const JOBS_HEALTH_KEY = [...OPERATIONS_KEY, "jobs"] as const;
-
-export async function fetchJobsHealth(): Promise<JobHealth[]> {
-  const { data, error } = await rpc("admin_jobs_health");
-  if (error) throw readFailed(error);
-  return jobsHealthOf(data);
-}
+export { JOBS_HEALTH_KEY } from "@/lib/jobs-health-query";
 
 export function jobsHealthOptions(enabled: boolean) {
-  return queryOptions({
-    queryKey: JOBS_HEALTH_KEY,
-    queryFn: fetchJobsHealth,
-    enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  return queryOptions({ ...jobsHealthQuery(), enabled });
 }
 
 export function useJobsHealth(enabled: boolean) {

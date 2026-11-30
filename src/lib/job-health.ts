@@ -132,3 +132,8 @@ export function jobsHealthOf(raw: unknown): JobHealth[] {
   }
   return raw.map((entry) => entryOf(entry, "admin_jobs_health", true));
 }
+
+/** A job needs attention when it is late, sent but not answered, or paused (the menu's mark). */
+export function jobNeedsAttention(entry: JobHealth): boolean {
+  return entry.overdue || entry.dispatchedUnclaimed || entry.paused !== null;
+}

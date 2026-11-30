@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ReaderError } from "@/lib/reader-failure";
 
-import { jobLineOf, jobsHealthOf } from "./job-health";
+import { jobLineOf, jobNeedsAttention, jobsHealthOf, type JobHealth } from "./job-health";
 
 /** L5 (D4) — the shared job reader: the list door's answer, read whole or refused whole. */
 const entry = (fields: Record<string, unknown>) => ({
@@ -69,6 +69,22 @@ describe("JBH — the jobs' health", () => {
     ]) {
       expect(() => jobsHealthOf(bad)).toThrow(ReaderError);
     }
+  });
+
+  it("JBH-3 a job needs attention when late, sent but unanswered, or paused; never otherwise", () => {
+    const base: JobHealth = {
+      job: "x",
+      last: null,
+      dispatchedUnclaimed: false,
+      paused: null,
+      overdue: false,
+    };
+    expect(jobNeedsAttention(base)).toBe(false);
+    expect(jobNeedsAttention({ ...base, overdue: true })).toBe(true);
+    expect(jobNeedsAttention({ ...base, dispatchedUnclaimed: true })).toBe(true);
+    expect(
+      jobNeedsAttention({ ...base, paused: { reason: "credits", since: "2026-11-29T09:00:00Z" } }),
+    ).toBe(true);
   });
 
   it("JBH-4 the one-job line still names only its own job", () => {

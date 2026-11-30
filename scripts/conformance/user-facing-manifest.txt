@@ -368,8 +368,9 @@ A1.2 | A-7 | Deep link to a section
 A1.3 | - | Permission read fails
 A1.4 | A-5,IN-1 | Rail items and groups (Categories group with sub-items)
 A1.5 | A-4 | Admin tab from the marketplace
-A1.6 | - | Menu alert (`legalReview`)
+A1.6 | NAV-ALERT-5,NAV-ALERT-9,RAIL-AF-2 | Menu alerts raised (`legalReview`, `jobsAttention`): the red dot `rail-alert`, `data-alert`, the item's label with `admin.nav.alert.legalReview` / `admin.nav.alert.jobsAttention`; below 768 the ☰'s red dot `menu-alert` and its described words
 A1.7 | - | Amharic; 360 / 768 / 1280
+A1.8 | NAV-ALERT-6,NAV-ALERT-7,NAV-ALERT-10,RAIL-AF-1,RAIL-AF-3,RAIL-AF-4 | A menu alert's read fails: the grey marker `rail-alert-failed` with `data-failure-reason` on the item and `data-alert-failed`, its label with `admin.nav.alert.failed` "Could not be checked" / "መፈተሽ አልተቻለም"; below 768 the ☰'s marker `menu-alert-failed` with `data-failure-reason` and its described words; never drawn as no alert
 screen A2 | /admin/ | Screen A2 — dashboard: `src/routes/admin.index.tsx` (73 lines)
 A2.1 | A-6 | Title `admin.landing.title`, body `admin.landing.body` (:43, :64)
 A2.2 | A-7 | Access notice `admin-access-notice` (:45-53)

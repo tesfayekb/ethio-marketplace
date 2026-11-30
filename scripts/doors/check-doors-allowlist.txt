@@ -43,10 +43,8 @@ filter-off-helper admin_set_market(text,jsonb) | the one subject the door acts o
 filter-off-helper save_posting_identity(text,text,text,text,text,jsonb,character) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper suggest_seller_aliases(text,text,text,uuid) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
-grant-without-caller admin_jobs_health() | its caller is Lovable L5's jobs page and menu alert, built after this lane; the line goes with the caller | 2026-12-31
 grant-without-caller admin_markets() | its caller is Lovable L5's readiness page, built after this lane; the line goes with the caller | 2026-12-31
 grant-without-caller admin_set_market(text,jsonb) | its caller is Lovable L5's readiness page, built after this lane; the line goes with the caller | 2026-12-31
-grant-without-caller admin_set_pause(text,boolean) | its caller is Lovable L5's pause screens, built after this lane; the line goes with the caller | 2026-12-31
 # cursor bundle C2a: `permission-join-off-core` — a browser-callable body whose last declaration names both user_roles and
 # role_permissions (INC-1387). get_my_permissions writes the role cores' grant walk again; the three role-editor readers read a role's own members and grants, not a person's permission.
 permission-join-off-core admin_delete_role(uuid) | refuses a role that still has members and deletes the role's own grants; it decides no person's permission; the line goes when the rule is narrowed | INC-1387

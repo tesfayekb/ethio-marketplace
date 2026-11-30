@@ -1,3 +1,4 @@
+import type { FailureKind } from "@/components/shell/failure-reason";
 import type { LucideIcon } from "lucide-react";
 
 import type { MessageKey } from "@/i18n";
@@ -13,7 +14,23 @@ export type PanelId = "marketplace" | "my-listings" | "account" | "admin";
 export type Permission = string;
 
 /** Bundle 22 turn 20 (DEC-219) — the admin menu's alerts. */
-export type NavAlertId = "legalReview";
+export type NavAlertId = "legalReview" | "jobsAttention";
+
+/**
+ * INC-1407 — a mark's state: raised (the server said yes) or failed (the read failed or answered out
+ * of shape, with the reader's failure class). A mark the server said no to, or whose question is not
+ * asked, is absent from the map; a failed read is never drawn as absent, nor as raised.
+ */
+export type NavAlertMark =
+  | { readonly state: "raised" }
+  | {
+      readonly state: "failed";
+      /** The notice's own reading of the failure (`data-failure-reason`, `data-failure-class`). */
+      readonly reason: FailureKind;
+      readonly diagnostic: string;
+    };
+
+export type NavAlertStates = ReadonlyMap<NavAlertId, NavAlertMark>;
 
 export interface NavItem {
   id: string;

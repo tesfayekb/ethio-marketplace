@@ -37,3 +37,13 @@ Resume. Two blocks, each reading alone and failing alone.
 
 `contactRefusal` answers `paused` for `paused:reveals`, and the ad page's contact block draws
 `adPage.contact.paused`. Publish and renew already draw `post.refusal.postingPaused`.
+
+## The menu's jobs mark (L5 part 2, INC-1407)
+
+The Operations entry carries `jobsAttention`: raised when any job is late, sent but unanswered,
+or paused. It reads `admin_jobs_health` for the door's permission holder through the key and
+query function in `src/lib/jobs-health-query.ts`, which the jobs table also uses, so one read
+serves both. Every menu mark is raised, failed or absent (`NavAlertStates`); a failed read draws
+the grey marker `rail-alert-failed` with `data-failure-reason` and the words
+`admin.nav.alert.failed`, never "no alert". Below 768 the ☰ carries the marks
+(`menu-alert`, `menu-alert-failed`), its words as its description.

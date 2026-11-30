@@ -23,8 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANELS, categoryIcon, visibleItems } from "@/config/panels";
-import type { NavAlertId, NavItem } from "@/config/panels.types";
+import type { FailureKind } from "@/components/shell/failure-reason";
+import type { NavAlertStates, NavItem } from "@/config/panels.types";
 import {
+  ALERT_FAILED_MARK,
+  NAV_ALERT_FAILED_LABEL,
   NAV_ALERT_LABELS,
   useAdminNav,
   type AdminNavLayer,
@@ -167,6 +170,8 @@ type RailNode = {
   /** A visual cluster with always-present sub-items; its header may own a page. */
   group?: boolean; /** Bundle 22 turn 20 (DEC-219) — the server says this section needs attention: a dot on its icon. */
   alert?: boolean;
+  /** INC-1407 — the mark's read failed: its reader's failure class, drawn as the grey marker. */
+  alertFailed?: { readonly reason: FailureKind; readonly diagnostic: string };
 };
 
 /**
@@ -227,6 +232,15 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
               className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive"
             />
           ) : null}
+          {node.alertFailed ? (
+            <span
+              aria-hidden="true"
+              data-testid="rail-alert-failed"
+              data-failure-reason={node.alertFailed.reason}
+              data-failure-class={node.alertFailed.diagnostic}
+              className={ALERT_FAILED_MARK}
+            />
+          ) : null}
         </span>
       ) : null}
       <CutText className={cn(hide, strip && "sr-only")} text={node.label} />
@@ -241,6 +255,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
         <span
           data-testid={testid}
           data-alert={node.alert ? "true" : undefined}
+          data-alert-failed={node.alertFailed ? "true" : undefined}
           aria-label={node.accessibleLabel ?? node.label}
           aria-current={node.ancestorActive ? "true" : node.active ? "page" : undefined}
           style={pad}
@@ -284,6 +299,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             onClick={node.onSelect}
             data-testid={testid}
             data-alert={node.alert ? "true" : undefined}
+            data-alert-failed={node.alertFailed ? "true" : undefined}
             aria-label={node.accessibleLabel ?? node.label}
             aria-current={node.active ? "page" : containsActive(node) ? "true" : undefined}
             style={pad}
@@ -295,6 +311,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
           <div
             data-testid={testid}
             data-alert={node.alert ? "true" : undefined}
+            data-alert-failed={node.alertFailed ? "true" : undefined}
             aria-label={node.accessibleLabel ?? node.label}
             aria-current={containsActive(node) ? "true" : undefined}
             style={pad}
@@ -391,6 +408,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             }}
             data-testid={testid}
             data-alert={node.alert ? "true" : undefined}
+            data-alert-failed={node.alertFailed ? "true" : undefined}
             aria-current={node.ancestorActive ? "true" : node.active ? "page" : undefined}
             aria-label={node.accessibleLabel ?? node.label}
             style={pad}
@@ -423,6 +441,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             onClick={node.onSelect}
             data-testid={testid}
             data-alert={node.alert ? "true" : undefined}
+            data-alert-failed={node.alertFailed ? "true" : undefined}
             aria-current={node.active ? "true" : undefined}
             aria-label={node.accessibleLabel ?? node.label}
             style={pad}
@@ -448,6 +467,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
           style={pad}
           data-testid={testid}
           data-alert={node.alert ? "true" : undefined}
+          data-alert-failed={node.alertFailed ? "true" : undefined}
           className={cn(itemBase, "text-muted-foreground", compactClass)}
           aria-disabled="true"
           aria-label={node.accessibleLabel ?? node.label}
@@ -747,7 +767,7 @@ export function CategoryNav({ onNavigate }: { onNavigate: () => void }) {
 }
 
 const NO_ITEMS: readonly NavItem[] = [];
-const NO_ALERTS: ReadonlySet<NavAlertId> = new Set();
+const NO_ALERTS: NavAlertStates = new Map();
 
 /**
  * Non-Marketplace rails: config items, sectioned and/or nested. INC-1042 (housekeeping
@@ -780,7 +800,7 @@ function PanelMenuNav({
   onNavigate,
 }: {
   items: readonly NavItem[];
-  alerts?: ReadonlySet<NavAlertId>;
+  alerts?: NavAlertStates;
   onNavigate: () => void;
 }) {
   const variant = useContext(RailVariantContext);
@@ -825,13 +845,19 @@ function PanelMenuNav({
       : (item.children ?? []).map(pageOf).find((page) => page !== undefined);
 
   const toNode = (item: NavItem): RailNode => {
+    const mark = item.alert === undefined ? undefined : alerts.get(item.alert);
     const alert =
-      item.alert && alerts.has(item.alert)
-        ? {
-            alert: true,
-            accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_LABELS[item.alert])}`,
-          }
-        : {};
+      item.alert === undefined || mark === undefined
+        ? {}
+        : mark.state === "raised"
+          ? {
+              alert: true,
+              accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_LABELS[item.alert])}`,
+            }
+          : {
+              alertFailed: { reason: mark.reason, diagnostic: mark.diagnostic },
+              accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_FAILED_LABEL)}`,
+            };
     if (opensPanel(item)) {
       const page = pageOf(item);
       return {
