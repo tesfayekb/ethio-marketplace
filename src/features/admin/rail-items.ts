@@ -1,4 +1,5 @@
 import {
+  Activity,
   BadgeDollarSign,
   Bug,
   ClipboardCheck,
@@ -61,6 +62,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   monetisation: Coins,
   listings: List,
   ai: Sparkles,
+  // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
+  operations: Activity,
 };
 
 /**

@@ -182,6 +182,14 @@ export const ADMIN_SECTIONS = [
     bodyKey: "admin.section.ai.body",
     group: "services",
   },
+  {
+    id: "operations",
+    path: "/admin/operations",
+    permission: "services:view",
+    titleKey: "admin.section.operations.title",
+    bodyKey: "admin.section.operations.body",
+    group: "services",
+  },
 ] as const satisfies readonly AdminSectionShape[];
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
