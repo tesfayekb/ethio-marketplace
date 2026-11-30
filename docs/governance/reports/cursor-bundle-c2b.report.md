@@ -291,7 +291,7 @@ none. Ruling 3 and ruling 4 write none; file 6's apply on ethio-staging is the s
 
 ## A11. CI
 - Base: `branches/cursor/bundle-c2b/ci-status.md` read at the start of this turn: commit `f98bf690cc4ec4cb67b23677c061743225c57702`, Conclusion FAILURE, completed 2026-11-30T01:50:32Z, run https://github.com/tesfayekb/ethio-marketplace/actions/runs/46334999439; its reds (lanes 4, 7, 11, 14 and webkit) are INC-1405 and INC-1406, fixed here, and PP-25's third cause (ruling 4).
-- The run on this push: pending when this addendum was written; its verdict is added in the records-only commit that follows a green run (rule 00 step 10).
+- This pull request's run on b9db2d432 (the addendum's commit, code tree of af9a13a19): https://github.com/tesfayekb/ethio-marketplace/actions/runs/46349327808, `branches/cursor/bundle-c2b/ci-status.md`: Conclusion **SUCCESS**, completed 2026-11-30T04:07:02Z, commit b9db2d432ef794694eef245df54c32bfb00146a7 (matches). Every job green, among them Build/typecheck/lint, Component tests, the 16 numbered lanes plus smoke, email, webkit and repeat on temporary Supabase (the lanes that were red on f98bf690c: 4, 7, 11, 14 and webkit), the E2E preflight, the bundle budget, Gitleaks, Semgrep and CodeQL. No red in this run, so no re-run.
 
 ## A12. Limits
 - The browser runs are on ethio-staging, not on CI's temporary backend (where INC-1405 and INC-1406 showed): CI's lanes are the proof there. The legal specs seed scratch markets the same way on both.
