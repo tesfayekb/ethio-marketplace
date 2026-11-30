@@ -36,9 +36,11 @@ import { cliPin } from "../ci/cli-pin";
  *      everything older applies, the reference rows production holds are planted by the library's
  *      plant_reference_rows (a published global terms, privacy and publishing version; every pause
  *      switch set with its `since` and `changed_by`), and the turn's files apply last.
- *   8. Cursor bundle C4, D3 (CF-DBP-10, CF-DBP-11): CI's start step proves the same shape — it names the
- *      change's migration files by scripts/ci/turn-migrations.sh (the one definition db:proof also
- *      reads), holds them out, applies, plants the rows, restores them and applies again.
+ *   8. Cursor bundle C4, D3 (CF-DBP-10, CF-DBP-11): the change's migration files are named by
+ *      scripts/ci/turn-migrations.sh, the one definition db:proof reads. CI's lanes do NOT plant the
+ *      reference rows: a lane's database serves browser tests, and the planted published legal versions
+ *      put every signed-in user on /legal/accept (the first CI run of this turn, every lane red). The
+ *      shaped proof is db:proof's; a CI job with a database of its own is the open item.
  *   9. Cursor bundle C4, D2 (CF-DBP-12): the acceptance check's live half is the library's one
  *      acceptance_doors_check, run by CI's smoke step and by db:proof before its PASS line.
  */
@@ -274,32 +276,20 @@ export function shapedPassFindings(dbProof: Source, library: Source): Finding[] 
 }
 
 /**
- * Rule 8 (cursor bundle C4, D3): CI's start step proves the migrations against production's shape as
- * `db:proof --shaped` does — the change's files are named against the base the event gives, held out
- * while everything older applies, the reference rows are planted, and the files apply last.
+ * Rule 8 (cursor bundle C4, D3): a backend lane's start step applies the migrations plainly — it never
+ * plants the reference rows (plant_reference_rows publishes global legal versions, which hold every
+ * user at the acceptance screen of the lane's browser tests).
  */
-export function ciShapedFindings(workflow: Source): Finding[] {
+export function ciPlainApplyFindings(workflow: Source): Finding[] {
   const start = proofStep(workflow, START_STEP);
   const text = start?.text ?? "";
   const findings: Finding[] = [];
-  const add = (what: string) =>
-    findings.push({ file: workflow.file, line: start?.line ?? 0, what });
-  if (
-    !text.includes("CHANGED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}")
-  )
-    add("the start step does not read the change's base from the event");
-  const named = text.indexOf('bash scripts/ci/turn-migrations.sh "$CHANGED_BASE"');
-  const held = text.indexOf('mv ".ci-local/supabase/migrations/$name" "$turn_held/$name"');
-  const apply = text.indexOf("migration up --local");
-  const plant = text.indexOf("plant_reference_rows ||", apply);
-  const back = text.indexOf('mv "$turn_held"/*.sql .ci-local/supabase/migrations/', plant);
-  const restore = text.indexOf("restore_background_work\n", back);
-  if (
-    !(named >= 0 && named < held && held < apply && apply < plant && plant < back && back < restore)
-  )
-    add(
-      "the start step is not: name the change's files, hold them, apply, plant, restore them, apply",
-    );
+  if (/plant_reference_rows|turn_held/.test(text))
+    findings.push({
+      file: workflow.file,
+      line: start?.line ?? 0,
+      what: "the lanes' start step plants reference rows: the lane's browser tests would meet them",
+    });
   return findings;
 }
 
@@ -592,35 +582,20 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
     ]);
   });
 
-  it("CF-DBP-10 CI's backend lanes prove the shape too: the change's files apply last, the rows planted between (D3, INC-1399)", () => {
+  it("CF-DBP-10 CI's backend lanes apply plainly: no reference rows are planted where browser tests run (D3)", () => {
     const workflow = read(WORKFLOW);
-    expect(report(ciShapedFindings(workflow))).toBe("");
-    const wanted = [
-      "the start step is not: name the change's files, hold them, apply, plant, restore them, apply",
-    ];
-    for (const [from, to] of [
-      ["plant_reference_rows ||", "true ||"],
-      ['mv ".ci-local/supabase/migrations/$name" "$turn_held/$name"', "true"],
-      ['mv "$turn_held"/*.sql .ci-local/supabase/migrations/', "true"],
-      ['bash scripts/ci/turn-migrations.sh "$CHANGED_BASE"', "true"],
-    ] as const) {
-      const planted = { file: WORKFLOW, text: workflow.text.replace(from, to) };
-      expect(
-        ciShapedFindings(planted).map((f) => f.what),
-        from,
-      ).toEqual(wanted);
-    }
-    const unbased = {
+    expect(report(ciPlainApplyFindings(workflow))).toBe("");
+    const planted = {
       file: WORKFLOW,
       text: workflow.text.replace(
-        "CHANGED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}",
-        "CHANGED_BASE: ''",
+        "restore_background_work\n",
+        "plant_reference_rows\n          restore_background_work\n",
       ),
     };
-    expect(ciShapedFindings(unbased).map((f) => f.what)).toEqual([
-      "the start step does not read the change's base from the event",
+    expect(ciPlainApplyFindings(planted).map((f) => f.what)).toEqual([
+      "the lanes' start step plants reference rows: the lane's browser tests would meet them",
     ]);
-    // The one definition of "the change's files": CI's step and db:proof both read turn-migrations.sh.
+    // The one definition of "the change's files" is db:proof's, through turn-migrations.sh.
     expect(read(DB_PROOF).text).toContain("bash scripts/ci/turn-migrations.sh origin/dev");
   });
 

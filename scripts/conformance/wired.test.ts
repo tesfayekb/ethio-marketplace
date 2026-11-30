@@ -577,9 +577,9 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/lockfile-hosts.test.ts"), "utf8"),
     ).toContain("CF-LOCK-3");
-    // db-proof.test.ts CF-DBP-10…12 (cursor bundle C4, D3 and D2): CI's backend lanes apply the change's
-    // files after the reference rows (scripts/ci/turn-migrations.sh is named by the workflow and by
-    // db-proof.sh), and the acceptance check's live half is one library function for both.
+    // db-proof.test.ts CF-DBP-10…12 (cursor bundle C4, D3 and D2): CI's backend lanes apply plainly (no
+    // reference rows where browser tests run), scripts/ci/turn-migrations.sh is db:proof's one definition of
+    // the change's files, and the acceptance check's live half is one library function for both.
     expect(readFileSync(join(ROOT, "scripts/conformance/db-proof.test.ts"), "utf8")).toContain(
       "CF-DBP-12",
     );

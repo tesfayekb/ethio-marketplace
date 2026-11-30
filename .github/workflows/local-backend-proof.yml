@@ -397,9 +397,6 @@ jobs:
         if: matrix.lane != 'repeat' || env.REPEAT_SPECS != ''
         id: backend
         timeout-minutes: 15
-        env:
-          # D3 (INC-1399, cursor bundle C4): the base the change is judged against, as the changed-test step reads it.
-          CHANGED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           begin=$(date +%s)
           # DEC-313 (INC-1028) — the CLI starts every service on a working copy with no migrations; the
@@ -500,38 +497,6 @@ jobs:
           # (DEC-343), in scripts/ci/local-backend-db.sh; this step keeps their order.
           source scripts/ci/local-backend-db.sh
           hold_background_work
-          # D3 (INC-1399, cursor bundle C4) — PRODUCTION'S SHAPE, as `bun run db:proof --shaped` proves it: when
-          # this push or pull request adds or changes a migration file (scripts/ci/turn-migrations.sh, against
-          # CHANGED_BASE), everything older applies first, the reference rows production holds and a bare backend
-          # lacks are planted (plant_reference_rows), and the change's files apply last. An event with no base (a
-          # manual run) is one plain apply, said in the status; a base that cannot be read fails the step.
-          turn_names=""
-          case "$CHANGED_BASE" in
-            "" | 0000000000000000000000000000000000000000)
-              echo "Shaped apply (INC-1399): this event names no base; one plain apply" >> local-backend-status.txt
-              ;;
-            *)
-              if ! bash scripts/ci/with-deadline.sh 120 2 -- git fetch --no-tags --depth=1 origin "$CHANGED_BASE"; then
-                echo "shaped apply (INC-1399): the base $CHANGED_BASE could not be fetched" >> local-backend-failure.txt
-                exit 1
-              fi
-              if ! turn_names=$(bash scripts/ci/turn-migrations.sh "$CHANGED_BASE"); then
-                echo "shaped apply (INC-1399): the base's migration files could not be compared" >> local-backend-failure.txt
-                exit 1
-              fi
-              ;;
-          esac
-          passes=1
-          turn_held="$RUNNER_TEMP/turn-held"
-          rm -rf "$turn_held"
-          mkdir -p "$turn_held"
-          for name in $turn_names; do
-            # A file the working copy leaves out (prepare-local-backend.sh's skipped one) is applied nowhere.
-            [ -f ".ci-local/supabase/migrations/$name" ] || continue
-            mv ".ci-local/supabase/migrations/$name" "$turn_held/$name"
-            passes=2
-          done
-          echo "Shaped apply (INC-1399): $passes pass(es); $(find "$turn_held" -name '*.sql' | wc -l | tr -d ' ') file(s) of this change apply last" >> local-backend-status.txt
           # INC-944 — while the migrations apply, the database's busy sessions are sampled every 5 seconds
           # (time, pid, application, backend, state, wait, the first 120 characters of the query): a failed
           # apply then names the other session from the last sample, and CF-CI-START-1 classifies it.
@@ -548,42 +513,30 @@ jobs:
             done
           ) > /dev/null 2>&1 &
           sampler=$!
-          pass=1
-          while [ "$pass" -le "$passes" ]; do
-            # DEC-340 — the apply's start, in the form `docker logs --since` reads, so a failed apply's
-            # capture holds only the database's records written while the migrations ran.
-            apply_began=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-            set +e
-            supabase migration up --local --workdir .ci-local >> local-backend-start.log 2>&1
-            result=$?
-            set -e
-            if [ "$result" -ne 0 ]; then
-              kill "$sampler" 2>/dev/null || true
-              echo "START_SECONDS=$(( $(date +%s) - begin ))" >> "$GITHUB_ENV"
-              echo "START_SAMPLES=$(cat "$samples/count" 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
-              # DEC-340 (INC-1051) — the database server's own error record, captured raw under $RUNNER_TEMP by
-              # db_error_capture (scripts/ci/local-backend-db.sh); the evidence step redacts it and
-              # scripts/ci/start-failure-excerpt.mjs cuts the one record.
-              {
-                echo "Database sessions at the last sample (INC-944; time | pid | application | backend | state | wait | query):"
-                if [ -s "$samples/last" ]; then cat "$samples/last"; else echo "none sampled ($(head -c 200 "$samples/err" 2>/dev/null || echo 'the database never answered'))"; fi
-              } >> local-backend-start.log 2>&1
-              # CF-CI-START-1: one line naming who else was active when the apply failed.
-              bun scripts/ci/classify-start-failure.ts local-backend-start.log "$samples/last" | tee -a local-backend-start.log >> local-backend-failure.txt || true
-              # DEC-340: the capture can never fail the step; a failure of its own is one line of evidence.
-              db_error_capture "$RUNNER_TEMP/db-error-capture" "$apply_began" "$DATABASE_CONTAINER" || echo "db-error-capture: exit $? (DEC-340)" >> local-backend-failure.txt
-              exit "$result"
-            fi
-            if [ "$pass" -lt "$passes" ]; then
-              # D3: between the passes, the rows production holds (INC-1399), then the change's files back.
-              plant_reference_rows || { kill "$sampler" 2>/dev/null || true; exit 1; }
-              mv "$turn_held"/*.sql .ci-local/supabase/migrations/
-            fi
-            pass=$((pass + 1))
-          done
+          # DEC-340 — the apply's start, in the form `docker logs --since` reads, so a failed apply's
+          # capture holds only the database's records written while the migrations ran.
+          apply_began=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          set +e
+          supabase migration up --local --workdir .ci-local >> local-backend-start.log 2>&1
+          result=$?
+          set -e
           kill "$sampler" 2>/dev/null || true
           echo "START_SECONDS=$(( $(date +%s) - begin ))" >> "$GITHUB_ENV"
           echo "START_SAMPLES=$(cat "$samples/count" 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
+          # DEC-340 (INC-1051) — the database server's own error record, captured raw under $RUNNER_TEMP by
+          # db_error_capture (scripts/ci/local-backend-db.sh); the evidence step redacts it and
+          # scripts/ci/start-failure-excerpt.mjs cuts the one record.
+          if [ "$result" -ne 0 ]; then
+            {
+              echo "Database sessions at the last sample (INC-944; time | pid | application | backend | state | wait | query):"
+              if [ -s "$samples/last" ]; then cat "$samples/last"; else echo "none sampled ($(head -c 200 "$samples/err" 2>/dev/null || echo 'the database never answered'))"; fi
+            } >> local-backend-start.log 2>&1
+            # CF-CI-START-1: one line naming who else was active when the apply failed.
+            bun scripts/ci/classify-start-failure.ts local-backend-start.log "$samples/last" | tee -a local-backend-start.log >> local-backend-failure.txt || true
+            # DEC-340: the capture can never fail the step; a failure of its own is one line of evidence.
+            db_error_capture "$RUNNER_TEMP/db-error-capture" "$apply_began" "$DATABASE_CONTAINER" || echo "db-error-capture: exit $? (DEC-340)" >> local-backend-failure.txt
+            exit "$result"
+          fi
           restore_background_work
           # Verify every repository migration version against the local ledger.
           ledger_check .ci-local local-backend-migrations.txt
