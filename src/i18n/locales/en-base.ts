@@ -56,6 +56,8 @@ export const enBase = {
   "common.refreshPage": "Refresh page",
   "common.goHome": "Go home",
   "common.tryAgain": "Try again",
+  "offline.title": "You are offline",
+  "offline.body": "Check your connection and try again.",
   "error.pageNotFound": "Page not found",
   "error.pageNotFoundBody": "The page you're looking for doesn't exist or has been moved.",
   "error.pageFailed": "This page didn't load",

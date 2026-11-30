@@ -6,6 +6,7 @@ import {
   ERROR_REPORTS_PATH,
   type Device,
 } from "@/lib/error-clean";
+import { APP_VERSION } from "@/lib/app-version";
 import type { BrowserFailure } from "@/lib/error-report";
 import { errorStack, errorText } from "@/lib/error-text";
 import { callRoute } from "@/lib/route-client";
@@ -72,8 +73,9 @@ export function buildReport(failure: BrowserFailure, page: Page): ErrorReport {
     path: cleanPath(page.pathname),
     ...describeAgent(page.agent),
     language: LANGUAGE.test(page.language) ? page.language : null,
-    // ACT-034 — no build exposes its commit yet: OPEN, never invented.
-    appVersion: null,
+    // ACT-034 — the build's own version (src/lib/app-version.ts), the same string the
+    // service worker's caches carry; null only when the build defined none.
+    appVersion: APP_VERSION,
   };
 }
 

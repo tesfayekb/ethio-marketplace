@@ -33,14 +33,14 @@ describe("bundle 4 step 10 — the one price line", () => {
   ];
   for (const [name, patch, expected] of rows) {
     it(name, () => {
-      expect(priceLine({ ...base, ...patch }, t, "—")).toBe(expected);
+      expect(priceLine({ ...base, ...patch }, t, "—", "en")).toBe(expected);
     });
   }
   it("the amount alone is the one money formatter's text in every language (DEC-349)", () => {
     for (const language of ["en", "am"]) {
       expect(priceLine(base, t, "—", language)).toBe(moneyText(4100, "ETB", language));
     }
-    expect(priceLine({ ...base, currency: null }, t, "—")).toBe("4,100");
+    expect(priceLine({ ...base, currency: null }, t, "—", "en")).toBe("4,100");
   });
 });
 

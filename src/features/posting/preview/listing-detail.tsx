@@ -382,6 +382,8 @@ export function ListingDetail(view: ListingDetailView) {
     },
     t,
     t("post.review.noPrice"),
+    // INC-1412 — the reader's language, never the fallback.
+    language,
   );
 
   // DEC-196 — the sign-in return scrolls the seller card into view, highlights

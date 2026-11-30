@@ -48,6 +48,7 @@ describe("own-key lookups (Part H1)", () => {
       { mode: "fixed", amount: 5, currency: "ETB", period: "constructor", unit: null } as never,
       t as never,
       "-",
+      "en",
     );
     expect(line).toBe("5 ETB");
   });
