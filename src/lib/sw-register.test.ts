@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { startAppWorker, WORKER_PATH } from "./sw-register";
+import { type AppWindow, startAppWorker, WORKER_PATH } from "./sw-register";
 
 function fakeWindow(search: string, framed = false) {
   const unregister = vi.fn(async () => true);
@@ -10,17 +10,23 @@ function fakeWindow(search: string, framed = false) {
     active: { scriptURL: "https://ethio.test/firebase-messaging-sw.js" },
     unregister: vi.fn(async () => true),
   };
-  const win = {
+  const frame: { self: unknown; top: unknown } = { self: null, top: null };
+  const win: AppWindow = {
+    get self() {
+      return frame.self;
+    },
+    get top() {
+      return frame.top;
+    },
     location: { search },
     navigator: {
-      userAgent: "test",
       serviceWorker: { register, getRegistrations: async () => [ours, other] },
     },
     addEventListener: vi.fn(),
-  } as Record<string, unknown>;
-  win["self"] = win;
-  win["top"] = framed ? {} : win;
-  return { win: win as unknown as Window, register, unregister, otherUnregister: other.unregister };
+  };
+  frame.self = win;
+  frame.top = framed ? {} : win;
+  return { win, register, unregister, otherUnregister: other.unregister };
 }
 
 describe("REQ-039 the service worker's registrar", () => {

@@ -92,6 +92,7 @@ export const ROUTES_WITHOUT_GUIDE: readonly { stem: RegExp; reason: string }[] =
   { stem: /^account_\.legal(?:_|$)/, reason: "legal texts drawn by LegalText, not a page to work" },
   { stem: /^legal\./, reason: "legal texts drawn by LegalText, not a page to work" },
   { stem: /^(?:privacy|terms)$/, reason: "legal texts drawn by LegalText, not a page to work" },
+  { stem: /^offline$/, reason: "the offline answer: one line and Try again, never a page to work" },
 ];
 
 /** The route path a route file's stem names (`index` → `/`, `account_.saved` → `/account/saved`). */

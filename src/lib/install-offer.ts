@@ -52,7 +52,9 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
-export function listenForInstallOffer(win: Window): void {
+export function listenForInstallOffer(win: {
+  addEventListener(type: string, listener: (event: Event) => void): void;
+}): void {
   if (listening) return;
   listening = true;
   win.addEventListener("beforeinstallprompt", (event) => {

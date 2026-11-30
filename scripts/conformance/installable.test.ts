@@ -139,10 +139,13 @@ describe("REQ-039 the installable app", () => {
     expect(background).not.toBeNull();
     expect(manifest.theme_color?.toUpperCase()).toBe(primary);
     expect(manifest.background_color?.toUpperCase()).toBe(background);
-    const meta = /name:\s*"theme-color",\s*content:\s*"(#[0-9A-Fa-f]{6})"/.exec(
-      read("src/routes/__root.tsx"),
+    expect(read("src/routes/__root.tsx")).toMatch(
+      /name:\s*"theme-color",\s*content:\s*BRAND_GREEN\b/,
     );
-    expect(meta?.[1]?.toUpperCase()).toBe(primary);
+    const brand = /export const BRAND_GREEN = "(#[0-9A-Fa-f]{6})"/.exec(
+      read("src/lib/brand-mark.ts"),
+    );
+    expect(brand?.[1]?.toUpperCase()).toBe(primary);
   });
 
   it("SWC-3 every cache the worker opens is named by its build's version; activate drops the rest", async () => {

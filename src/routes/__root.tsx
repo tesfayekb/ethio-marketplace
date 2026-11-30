@@ -43,6 +43,7 @@ import {
   type CategoryTreeSeed,
 } from "@/features/categories/category-tree";
 import { NoInputSchema } from "@/lib/schemas/server-fns";
+import { BRAND_GREEN } from "@/lib/brand-mark";
 
 /**
  * U4h — HEAD-COMPOSITION CENSUS (stated, per the task).
@@ -362,7 +363,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@ethio_market" },
       // REQ-039 (Lovable L7) — the installed app's bar: the hex of `--primary`'s own comment
       // (src/styles.css); the census scripts/conformance/installable.test.ts holds them equal.
-      { name: "theme-color", content: "#1E5A43" },
+      { name: "theme-color", content: BRAND_GREEN },
     ],
     links: [
       {

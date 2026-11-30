@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { ComponentType } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { am } from "@/i18n/locales/am";
@@ -23,8 +22,10 @@ vi.mock("@/i18n", async (original) => {
 
 async function page() {
   const { Route } = await import("@/routes/offline");
-  const options = (Route as unknown as { options: Record<string, unknown> }).options;
-  return options as { component: ComponentType; head: () => { meta: Record<string, string>[] } };
+  const { component, head } = Route.options;
+  if (component === undefined || head === undefined) throw new Error("offline route options");
+  // The page's head reads nothing of its context, so none is built here.
+  return { component, head: async () => await head(undefined as never) };
 }
 
 describe("REQ-039 the offline page", () => {
@@ -43,6 +44,6 @@ describe("REQ-039 the offline page", () => {
   });
   it("OFP-2 the offline page is never indexed", async () => {
     const { head } = await page();
-    expect(head().meta).toContainEqual({ name: "robots", content: "noindex" });
+    expect((await head()).meta).toContainEqual({ name: "robots", content: "noindex" });
   });
 });

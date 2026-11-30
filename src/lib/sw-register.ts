@@ -13,36 +13,65 @@ export const WORKER_PATH = "/sw.js";
 
 export type WorkerOutcome = "registered" | "refused";
 
-function refusedHere(win: Window, production: boolean): boolean {
+type WorkerScript = { readonly scriptURL: string } | null;
+type WorkerRegistration = {
+  readonly active: WorkerScript;
+  readonly waiting?: WorkerScript;
+  readonly installing?: WorkerScript;
+  unregister(): Promise<boolean>;
+};
+
+/** The fields of the page's window the registrar reads, and no more. */
+export type AppWindow = {
+  readonly self: unknown;
+  readonly top: unknown;
+  readonly location: { readonly search: string };
+  readonly navigator: {
+    readonly serviceWorker?: {
+      register(url: string, options: { scope: string }): Promise<unknown>;
+      getRegistrations(): Promise<readonly WorkerRegistration[]>;
+    };
+  };
+  addEventListener(type: string, listener: (event: Event) => void): void;
+};
+
+function refusedHere(win: AppWindow, production: boolean): boolean {
   if (!production) return true;
   if (win.self !== win.top) return true;
   return new URLSearchParams(win.location.search).get("sw") === "off";
 }
 
-async function removeOurWorkers(win: Window): Promise<void> {
-  const registrations = await win.navigator.serviceWorker.getRegistrations();
+async function removeOurWorkers(
+  container: NonNullable<AppWindow["navigator"]["serviceWorker"]>,
+): Promise<void> {
+  const registrations = await container.getRegistrations();
   await Promise.all(
     registrations
       .filter((registration) => {
         const script = registration.active ?? registration.waiting ?? registration.installing;
-        return script !== null && new URL(script.scriptURL).pathname === WORKER_PATH;
+        return (
+          script !== null &&
+          script !== undefined &&
+          new URL(script.scriptURL).pathname === WORKER_PATH
+        );
       })
       .map((registration) => registration.unregister()),
   );
 }
 
 export async function startAppWorker(
-  win: Window,
+  win: AppWindow,
   production: boolean = import.meta.env.PROD,
   version: string | null = APP_VERSION,
 ): Promise<WorkerOutcome> {
   listenForInstallOffer(win);
-  if (!("serviceWorker" in win.navigator)) return "refused";
+  const container = win.navigator.serviceWorker;
+  if (container === undefined) return "refused";
   if (refusedHere(win, production) || version === null) {
-    await removeOurWorkers(win);
+    await removeOurWorkers(container);
     return "refused";
   }
-  await win.navigator.serviceWorker.register(`${WORKER_PATH}?v=${encodeURIComponent(version)}`, {
+  await container.register(`${WORKER_PATH}?v=${encodeURIComponent(version)}`, {
     scope: "/",
   });
   return "registered";
