@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `5d9e627684b03974f2bb477b2d77d489d52a9ffa`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46422573149
+- Commit: `c6a1bfc76bcbe0480fdf3dc6897c28fcffbbdf36`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46433673420
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 547 | 71 | applied 579/579 | 41 | 0 | 0 | 17 | 58 |
-| email | 218 | 61 | applied 579/579 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 1126 | 90 | applied 579/579 | 82 | 0 | 0 | 24 | 106 |
-| 1 | 955 | 83 | applied 579/579 | 96 | 0 | 0 | 12 | 108 |
-| 2 | 751 | 60 | applied 579/579 | 280 | 0 | 0 | 70 | 350 |
-| 3 | 737 | 58 | applied 579/579 | 121 | 0 | 0 | 83 | 204 |
-| 4 | 724 | 79 | applied 579/579 | 173 | 0 | 0 | 17 | 190 |
-| 5 | 861 | 88 | applied 579/579 | 74 | 0 | 0 | 24 | 98 |
-| 6 | 722 | 74 | applied 579/579 | 125 | 0 | 0 | 50 | 175 |
-| 7 | 832 | 87 | applied 579/579 | 258 | 0 | 0 | 12 | 270 |
-| 8 | 747 | 78 | applied 579/579 | 131 | 0 | 0 | 3 | 134 |
-| 9 | 685 | 68 | applied 579/579 | 115 | 0 | 0 | 7 | 122 |
-| 10 | 619 | 68 | applied 579/579 | 209 | 0 | 0 | 3 | 212 |
-| 11 | 784 | 91 | applied 579/579 | 110 | 0 | 0 | 14 | 124 |
-| 12 | 856 | 77 | applied 579/579 | 213 | 0 | 0 | 5 | 218 |
-| 13 | 661 | 69 | applied 579/579 | 129 | 0 | 0 | 1 | 130 |
-| 14 | 849 | 89 | applied 579/579 | 215 | 0 | 0 | 9 | 224 |
-| 15 | 642 | 67 | applied 579/579 | 210 | 0 | 0 | 46 | 256 |
-| 16 | 825 | 89 | applied 579/579 | 167 | 0 | 0 | 25 | 192 |
-| repeat | 961 | 70 | applied 579/579 | 125 | 1 | 0 | 10 | 136 |
-| TOTAL | — | — | — | 2880 | 1 | 0 | 432 | 3313 |
+| smoke | 481 | 70 | applied 579/579 | 41 | 0 | 0 | 17 | 58 |
+| email | 189 | 70 | applied 579/579 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 931 | 62 | applied 579/579 | 82 | 0 | 0 | 24 | 106 |
+| 1 | 851 | 69 | applied 579/579 | 96 | 0 | 0 | 12 | 108 |
+| 2 | 777 | 74 | applied 579/579 | 280 | 0 | 0 | 70 | 350 |
+| 3 | 706 | 56 | applied 579/579 | 121 | 0 | 0 | 83 | 204 |
+| 4 | 596 | 68 | applied 579/579 | 173 | 0 | 0 | 17 | 190 |
+| 5 | 762 | 71 | applied 579/579 | 74 | 0 | 0 | 24 | 98 |
+| 6 | 687 | 71 | applied 579/579 | 125 | 0 | 0 | 50 | 175 |
+| 7 | 813 | 89 | applied 579/579 | 258 | 0 | 0 | 12 | 270 |
+| 8 | 595 | 58 | applied 579/579 | 131 | 0 | 0 | 3 | 134 |
+| 9 | 635 | 69 | applied 579/579 | 115 | 0 | 0 | 7 | 122 |
+| 10 | 582 | 69 | applied 579/579 | 209 | 0 | 0 | 3 | 212 |
+| 11 | 745 | 89 | applied 579/579 | 110 | 0 | 0 | 14 | 124 |
+| 12 | 885 | 89 | applied 579/579 | 213 | 0 | 0 | 5 | 218 |
+| 13 | not run | 69 | not confirmed; backend failure | 0 | 0 | 0 | 0 | 0 |
+| 14 | 646 | 68 | applied 579/579 | 215 | 0 | 0 | 9 | 224 |
+| 15 | 858 | 87 | applied 579/579 | 210 | 0 | 0 | 46 | 256 |
+| 16 | 645 | 68 | applied 579/579 | 167 | 0 | 0 | 25 | 192 |
+| repeat | 1109 | 68 | applied 579/579 | 250 | 0 | 0 | 10 | 260 |
+| TOTAL | — | — | — | 2876 | 0 | 0 | 431 | 3307 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: webkit 1126 s
-- Repeat lane (DEC-283): Repeat cost: weights from run 46417432924 (2026-11-30), docs/tracking/branches/cursor/bundle-c4/lane-weights.json at evidence 3242d2bcb (run 46417432924; 0 of 15 files unread); mean 10.5 s a repeated test, 347.6 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.3 s; Repeat: each 2 on both projects; 33 tests selected, 33 repeated; budget 960 s at 10.5 s a test; directly changed: 5 of 5 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 1 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 2 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 8, email 6, webkit 12, 1 11, 2 6, 3 6, 4 10, 5 11, 6 9, 7 11, 8 10, 9 7, 10 7, 11 12, 12 10, 13 7, 14 12, 15 7, 16 12, repeat 8
-- Lane plan (DEC-375 b): 16 lanes over 130 files, weights from run 46417432924 (2026-11-30), docs/tracking/branches/cursor/bundle-c4/lane-weights.json at evidence 3242d2bcb (run 46417432924; 0 of 15 files unread); mean 958 s, largest 960 s (+0 %); alone: none; unweighed (median 48 s): none; repeat budget 960 s; planned/test seconds: 1 959/723, 2 958/554, 3 958/531, 4 958/491, 5 958/609, 6 960/504, 7 958/579, 8 958/515, 9 958/473, 10 959/401, 11 957/537, 12 959/628, 13 957/472, 14 958/615, 15 957/451, 16 959/590
+- Slowest lane: repeat 1109 s
+- Repeat lane (DEC-283): Not repeated: e2e/ad-page.spec.ts (41 tests); Not repeated: e2e/admin-attributes-editor.spec.ts (18 tests); Not repeated: e2e/admin-attributes-import.spec.ts (20 tests); Not repeated: e2e/admin-attributes-library.spec.ts (21 tests); Not repeated: e2e/admin-attributes-links.spec.ts (17 tests); Not repeated: e2e/admin-attributes-safety.spec.ts (9 tests); Not repeated: e2e/admin-audit.spec.ts (9 tests); Not repeated: e2e/admin-categories-console.spec.ts (17 tests); Not repeated: e2e/admin-categories-home.spec.ts (5 tests); Not repeated: e2e/admin-categories-images.spec.ts (2 tests); Not repeated: e2e/admin-categories-lifecycle.spec.ts (26 tests); Not repeated: e2e/admin-countries.spec.ts (10 tests); Not repeated: e2e/admin-guides.spec.ts (7 tests); Not repeated: e2e/admin-listings.spec.ts (40 tests); Not repeated: e2e/admin-locations.spec.ts (23 tests); Not repeated: e2e/admin-monetisation.spec.ts (17 tests); Not repeated: e2e/admin-roles.spec.ts (15 tests); Not repeated: e2e/admin-screening-reject.spec.ts (5 tests); Not repeated: e2e/admin-screening.spec.ts (30 tests); Not repeated: e2e/admin-shell.spec.ts (6 tests); Not repeated: e2e/admin-translations-console.spec.ts (24 tests); Not repeated: e2e/admin-translations-data.spec.ts (5 tests); Not repeated: e2e/admin-translations-governance.spec.ts (12 tests); Not repeated: e2e/admin-users.spec.ts (14 tests); Not repeated: e2e/auth-caller-gates.spec.ts (4 tests); Not repeated: e2e/auth-reset.spec.ts (7 tests); Not repeated: e2e/auth-signin-errors.spec.ts (6 tests); Not repeated: e2e/auth-signout.spec.ts (23 tests); Not repeated: e2e/breadcrumbs.spec.ts (3 tests); Not repeated: e2e/category-image-routes.spec.ts (6 tests); Not repeated: e2e/category-nav.spec.ts (5 tests); Not repeated: e2e/choice-lists.spec.ts (48 tests); Not repeated: e2e/dialogs.spec.ts (12 tests); Not repeated: e2e/door-refusals.spec.ts (7 tests); Not repeated: e2e/failure-crawl-admin-catalog.spec.ts (9 tests); Not repeated: e2e/failure-crawl-admin-content.spec.ts (12 tests); Not repeated: e2e/failure-crawl-admin-people.spec.ts (7 tests); Not repeated: e2e/failure-crawl-member-account.spec.ts (8 tests); Not repeated: e2e/failure-crawl-member-listings.spec.ts (5 tests); Not repeated: e2e/failure-crawl-member-public.spec.ts (7 tests); Not repeated: e2e/failure-crawl-public.spec.ts (13 tests); Not repeated: e2e/feed-index.spec.ts (15 tests); Not repeated: e2e/feed-route.spec.ts (11 tests); Not repeated: e2e/feed-screens.spec.ts (19 tests); Not repeated: e2e/house-style.spec.ts (9 tests); Not repeated: e2e/i18n-coverage.spec.ts (7 tests); Not repeated: e2e/i18n-layers.spec.ts (3 tests); Not repeated: e2e/import-security.spec.ts (18 tests); Not repeated: e2e/layout.spec.ts (5 tests); Not repeated: e2e/legal-accept.spec.ts (6 tests); Not repeated: e2e/legal-admin.spec.ts (24 tests); Not repeated: e2e/legal-certify.spec.ts (24 tests); Not repeated: e2e/legal-doors.spec.ts (17 tests); Not repeated: e2e/legal-history.spec.ts (3 tests); Not repeated: e2e/legal-pages.spec.ts (7 tests); Not repeated: e2e/locale-format.spec.ts (1 tests); Not repeated: e2e/locations-tree.spec.ts (4 tests); Not repeated: e2e/menu-rows.spec.ts (3 tests); Not repeated: e2e/my-listings-ad.spec.ts (19 tests); Not repeated: e2e/my-listings-doors.spec.ts (14 tests); Not repeated: e2e/my-listings-levels.spec.ts (14 tests); Not repeated: e2e/my-listings-page.spec.ts (11 tests); Not repeated: e2e/my-listings-promote.spec.ts (5 tests); Not repeated: e2e/name-check-queue.spec.ts (4 tests); Not repeated: e2e/offline.spec.ts (1 tests); Not repeated: e2e/on-demand-failure.spec.ts (1 tests); Not repeated: e2e/one-line-slots-admin.spec.ts (5 tests); Not repeated: e2e/overlay-shift.spec.ts (3 tests); Not repeated: e2e/overlays.spec.ts (4 tests); Not repeated: e2e/page-head.spec.ts (2 tests); Not repeated: e2e/phone-frame.spec.ts (9 tests); Not repeated: e2e/photo-pipeline.spec.ts (35 tests); Not repeated: e2e/post-wizard-bundle2.spec.ts (35 tests); Not repeated: e2e/post-wizard-category.spec.ts (25 tests); Not repeated: e2e/post-wizard-details.spec.ts (4 tests); Not repeated: e2e/post-wizard-finder.spec.ts (4 tests); Not repeated: e2e/post-wizard-place.spec.ts (20 tests); Not repeated: e2e/post-wizard-pricing.spec.ts (26 tests); Not repeated: e2e/post-wizard-recent.spec.ts (1 tests); Not repeated: e2e/post-wizard-removed.spec.ts (2 tests); Not repeated: e2e/post-wizard-resets.spec.ts (17 tests); Not repeated: e2e/post-wizard-session.spec.ts (2 tests); Not repeated: e2e/post-wizard-specs.spec.ts (41 tests); Not repeated: e2e/post-wizard-units.spec.ts (2 tests); Not repeated: e2e/post-wizard-where.spec.ts (16 tests); Not repeated: e2e/posting-routes-catalog.spec.ts (9 tests); Not repeated: e2e/posting-routes-dials.spec.ts (7 tests); Not repeated: e2e/posting-routes-identity.spec.ts (2 tests); Not repeated: e2e/posting-routes.spec.ts (40 tests); Not repeated: e2e/press.spec.ts (11 tests); Not repeated: e2e/primitives-law.spec.ts (12 tests); Not repeated: e2e/rail-first-paint.spec.ts (2 tests); Not repeated: e2e/rbac.spec.ts (3 tests); Not repeated: e2e/sage-ad-page.spec.ts (10 tests); Not repeated: e2e/sage-bands.spec.ts (38 tests); Not repeated: e2e/sage-cards.spec.ts (14 tests); Not repeated: e2e/sage-shell.spec.ts (40 tests); Not repeated: e2e/sage-tiers.spec.ts (20 tests); Not repeated: e2e/security-headers.spec.ts (3 tests); Not repeated: e2e/seller-name-hidden.spec.ts (1 tests); Not repeated: e2e/settings.spec.ts (16 tests); Not repeated: e2e/shell-bands.spec.ts (6 tests); Not repeated: e2e/shell-table-law.spec.ts (1 tests); Not repeated: e2e/shell.spec.ts (117 tests); Not repeated: e2e/smoke-auth-i18n.spec.ts (1 tests); Not repeated: e2e/staff-gate.spec.ts (3 tests); Not repeated: e2e/submenu-look.spec.ts (6 tests); Not repeated: e2e/submenu-touch.spec.ts (4 tests); Not repeated: e2e/submenu.spec.ts (7 tests); Not repeated: e2e/supabase-door.spec.ts (6 tests); Not repeated: e2e/user-guides.spec.ts (9 tests); Not repeated: e2e/viewing-place.spec.ts (11 tests); Repeat cost: weights from run 46417432924 (2026-11-30), docs/tracking/branches/cursor/bundle-c4/lane-weights.json at evidence 1baed79f6 (run 46417432924; 0 of 15 files unread); mean 7.2 s a repeated test, 479.2 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.3 s; Repeat: each 2 on both projects; 1539 tests selected, 67 repeated; budget 960 s at 7.2 s a test; directly changed: 5 of 5 repeated; importers of a changed helper: 11 of 123; Repeat in WebKit (DEC-371): 1 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 2 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
+- Database session samples during each start (INC-944): smoke 8, email 7, webkit 6, 1 7, 2 9, 3 6, 4 7, 5 8, 6 8, 7 12, 8 6, 9 8, 10 7, 11 12, 12 12, 13 7, 14 7, 15 11, 16 7, repeat 7
+- Lane plan (DEC-375 b): 16 lanes over 130 files, weights from run 46417432924 (2026-11-30), docs/tracking/branches/cursor/bundle-c4/lane-weights.json at evidence 1baed79f6 (run 46417432924; 0 of 15 files unread); mean 958 s, largest 960 s (+0 %); alone: none; unweighed (median 48 s): none; repeat budget 960 s; planned/test seconds: 1 959/661, 2 958/588, 3 958/527, 4 958/395, 5 958/573, 6 960/493, 7 958/605, 8 958/443, 9 958/468, 10 959/399, 11 957/536, 12 959/676, 13 ?/not run, 14 958/459, 15 957/619, 16 959/460
 - Teardown:
-  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46422573149-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46422573149-local-webkit
-  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-1
-  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-2
-  - 3: [e2e:teardown] deleted 13 user(s) owned by process 46422573149-local-3
-  - 4: [e2e:teardown] deleted 9 user(s) owned by process 46422573149-local-4
-  - 5: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-5
-  - 6: [e2e:teardown] deleted 9 user(s) owned by process 46422573149-local-6
-  - 7: [e2e:teardown] deleted 5 user(s) owned by process 46422573149-local-7
-  - 8: [e2e:teardown] deleted 5 user(s) owned by process 46422573149-local-8
-  - 9: [e2e:teardown] deleted 23 user(s) owned by process 46422573149-local-9
-  - 10: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-10
-  - 11: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-11
-  - 12: [e2e:teardown] deleted 13 user(s) owned by process 46422573149-local-12
-  - 13: [e2e:teardown] deleted 61 user(s) owned by process 46422573149-local-13
-  - 14: [e2e:teardown] deleted 3 user(s) owned by process 46422573149-local-14
-  - 15: [e2e:teardown] deleted 23 user(s) owned by process 46422573149-local-15
-  - 16: [e2e:teardown] deleted 9 user(s) owned by process 46422573149-local-16
-  - repeat: [e2e:teardown] deleted 2 user(s) owned by process 46422573149-local-repeat
+  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46433673420-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46433673420-local-webkit
+  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-2
+  - 3: [e2e:teardown] deleted 13 user(s) owned by process 46433673420-local-3
+  - 4: [e2e:teardown] deleted 9 user(s) owned by process 46433673420-local-4
+  - 5: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-5
+  - 6: [e2e:teardown] deleted 9 user(s) owned by process 46433673420-local-6
+  - 7: [e2e:teardown] deleted 5 user(s) owned by process 46433673420-local-7
+  - 8: [e2e:teardown] deleted 5 user(s) owned by process 46433673420-local-8
+  - 9: [e2e:teardown] deleted 23 user(s) owned by process 46433673420-local-9
+  - 10: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-10
+  - 11: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-11
+  - 12: [e2e:teardown] deleted 13 user(s) owned by process 46433673420-local-12
+  - 13: not found
+  - 14: [e2e:teardown] deleted 3 user(s) owned by process 46433673420-local-14
+  - 15: [e2e:teardown] deleted 23 user(s) owned by process 46433673420-local-15
+  - 16: [e2e:teardown] deleted 9 user(s) owned by process 46433673420-local-16
+  - repeat: [e2e:teardown] deleted 2 user(s) owned by process 46433673420-local-repeat
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,10 +78,75 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane repeat
+## Lane 13
 - Step failure:
-Step smoke: outcome failure
-  repeat-cap: failed
-- mfa-stepup.spec.ts / U1f step-up authentication / MF-1 enroll: QR + secret shown, a generated code activates the factor / webkit-1280 — Error: expect(locator).toHaveValue(expected) failed
+start failed in 20261129145400_139b3206-b788-468c-b6b0-e44125c65a20 stmt 23; cron jobs: 0 (scheduler present); appliers: 1; autovacuum: 0; other sessions: 0
+Step backend: outcome failure
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 13
+## Migration/start failure
+Last migration line: Applying migration 20261129145400_139b3206-b788-468c-b6b0-e44125c65a20.sql...
+Cause:
+```text
+ERROR: cursor-bundle-c2b file 5 proof (c): the staff edit answered {"ok": false, "refusals": [{"field": "title", "reason": "contactInText"}]} (SQLSTATE P0001)
+```
+Server record (DEC-340, stream):
+```text
+172.18.0.1 2026-11-30 14:00:27.104 UTC [274] postgres@postgres ERROR:  cursor-bundle-c2b file 5 proof (c): the staff edit answered {"ok": false, "refusals": [{"field": "title", "reason": "contactInText"}]}
+172.18.0.1 2026-11-30 14:00:27.104 UTC [274] postgres@postgres CONTEXT:  PL/pgSQL function inline_code_block line 200 at RAISE
+172.18.0.1 2026-11-30 14:00:27.104 UTC [274] postgres@postgres STATEMENT:  -- ------------------------------------------------------------ PROOFS (scratch rows only, rolled back by the sentinel)
+(330 statement lines dropped)
+```
+Statement:
+```text
+At statement: 23
+-- ------------------------------------------------------------ PROOFS (scratch rows only, rolled back by the sentinel)
+--   (a) the queue: its columns and defaults, closed (no browser grant, RLS, four deny policies), its checks and its unique key.
+--   (b) photo_file_refs: a truth table over the shapes objectRefsOf reads (none, empty, wrong types, a duplicate key, a partition
+--       that is not a string, storage_path inside and beside the paths).
+--   (c) the trigger: a staff edit that removes photos through admin_edit_listing queues exactly the removed photos' files (red on
+--       the base, where no trigger exists), a direct delete queues its files, a file already queued is not queued twice and its row
+--       is untouched, an ad's deletion cascades into its photos' files, a partition the paths name is kept.
+--   (d) the backfill statement, against a scratch bucket: an old unreferenced file is queued as orphan; an old file a photo row
+--       names by paths or by storage_path, and a young unreferenced one, are not.
+--   (e) the catalog: the trigger (after, delete, each row, enabled), the two functions' flags and grants, the registry row and
+(311 lines omitted)
+  PERFORM set_config('request.jwt.claims', '{}', true);
+  PERFORM set_config('response.status', '', true);
+  IF EXISTS (SELECT 1 FROM public.countries WHERE code = v_code)
+     OR EXISTS (SELECT 1 FROM public.storage_purges WHERE key LIKE v_tag || '%' OR bucket = v_bucket)
+     OR EXISTS (SELECT 1 FROM storage.buckets WHERE id = v_bucket)
+     OR EXISTS (SELECT 1 FROM public.roles WHERE name LIKE v_tag || '%') THEN
+    RAISE EXCEPTION 'cursor-bundle-c2b file 5 proof: the rollback left a scratch row';
+  END IF;
+END
+$proof$
+```
+Last 20 lines:
+```text
+  END;
+  PERFORM set_config('request.jwt.claims', '{}', true);
+  PERFORM set_config('response.status', '', true);
+  IF EXISTS (SELECT 1 FROM public.countries WHERE code = v_code)
+     OR EXISTS (SELECT 1 FROM public.storage_purges WHERE key LIKE v_tag || '%' OR bucket = v_bucket)
+     OR EXISTS (SELECT 1 FROM storage.buckets WHERE id = v_bucket)
+     OR EXISTS (SELECT 1 FROM public.roles WHERE name LIKE v_tag || '%') THEN
+    RAISE EXCEPTION 'cursor-bundle-c2b file 5 proof: the rollback left a scratch row';
+  END IF;
+END
+$proof$
+Try rerunning the command with --debug to troubleshoot the error.
+Database sessions at the last sample (INC-944; time | pid | application | backend | state | wait | query):
+14:00:24 | 274 | @effect/sql-pg | client backend | active | : | -- ------------------------------------------------------------ PROOFS (scratch rows only, rolled back by the sentinel) 
+14:00:24 | 208 | pg_cron scheduler | pg_cron launcher |  | Extension:Extension | 
+14:00:24 | 209 |  | logical replication launcher |  | Activity:LogicalLauncherMain | 
+14:00:24 | 202 |  | checkpointer |  | Activity:CheckpointerMain | 
+14:00:24 | 203 |  | background writer |  | Activity:BgwriterMain | 
+14:00:24 | 205 |  | walwriter |  | Activity:WalWriterMain | 
+start failed in 20261129145400_139b3206-b788-468c-b6b0-e44125c65a20 stmt 23; cron jobs: 0 (scheduler present); appliers: 1; autovacuum: 0; other sessions: 0
+```
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
