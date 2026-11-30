@@ -436,4 +436,16 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.errors.reports.guide.how":
     "በ«ቀጣይ» እና «ቀዳሚ» ገጽ በገጽ ይመልከቱ። ሪፖርት ስም፣ ኢሜይል ወይም አድራሻ አይይዝም፤ እዚህ ምንም ሊቀየር አይችልም።",
   "admin.errors.reports.guide.next": "ወደ ሁሉም የስህተት ቡድኖች ይመለሱ።",
+  // Lovable L5 (ruling 2) — the scheduled jobs table of Admin › Operations.
+  "admin.operations.jobs.guide.what":
+    "ጣቢያው በራሱ ደጋግሞ የሚሠራው እያንዳንዱ መደበኛ ሥራ — ማጽዳቶች፣ የሻጭ ስም ፍተሻዎች፣ የማስታወቂያ ጊዜ ማብቂያ — በጊዜው መሆኑን እና የመጨረሻው ዙሩ እንዴት እንዳበቃ ጨምሮ።",
+  "admin.operations.jobs.guide.col.job": "ሥራው የሚሠራው ነገር።",
+  "admin.operations.jobs.guide.col.state":
+    "«በጊዜው»፤ አንድ ዙር ሲዘገይ «ዘግይቷል»፤ ዙር ተጀምሮ ጣቢያው ገና ካልመለሰ «ተልኳል፤ መልስ አልተገኘም»፤ ወይም «ቆሟል» ከጊዜው እና ከምክንያቱ ጋር።",
+  "admin.operations.jobs.guide.col.last":
+    "የመጨረሻው ዙር እንዴት እና መቼ እንዳበቃ። «ገና አልተሠራም» ማለት ሥራው አንድም ጊዜ አልተሠራም ማለት ነው።",
+  "admin.operations.jobs.guide.col.action": "«ቀጥል»፣ በቆመ ሥራ ላይ፣ አገልግሎቶቹን ማስተዳደር ለሚችሉ ሠራተኞች።",
+  "admin.operations.jobs.guide.how":
+    "እዚህ ሥራ አይጨመርም፣ አይወገድምም፤ ሥራዎቹ የጣቢያው አካል ናቸው። የሰው ሰራሽ አስተውሎትን የሚጠቀም ሥራ አቅራቢው ሲመልሰው ራሱን ያቆማል — ክሬዲቱ ሲያልቅ፣ ጥያቄውን ሳይቀበል ሲቀር ወይም እንድንቀንስ ሲጠይቅ። «ቀጥል» ሥራው በሚቀጥለው ዙሩ እንደገና እንዲሠራ ያደርጋል፤ የማረጋገጫ ኮድዎን ይጠይቃል። «ዘግይቷል» እና «ተልኳል፤ መልስ አልተገኘም» እዚህ አይስተካከሉም፤ በጣቢያው ራሱ ላይ ያለ ችግርን ያመለክታሉ።",
+  "admin.operations.jobs.guide.next": "የእያንዳንዱን የሰው ሰራሽ አስተውሎት አገልግሎት ማብሪያ፣ በጀት እና ወጪ ይመልከቱ።",
 };

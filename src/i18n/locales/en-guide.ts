@@ -486,4 +486,17 @@ export const enGuide = {
   "admin.errors.reports.guide.how":
     "Page through with Next and Previous. A report holds no name, e-mail or address, and nothing here can be changed.",
   "admin.errors.reports.guide.next": "Go back to all error groups.",
+  // Lovable L5 (ruling 2) — the scheduled jobs table of Admin › Operations.
+  "admin.operations.jobs.guide.what":
+    "Every job the site runs by itself, again and again — the clean-ups, the seller-name checks, the end of an ad's time — with whether it is on time and how its last run ended.",
+  "admin.operations.jobs.guide.col.job": "What the job does.",
+  "admin.operations.jobs.guide.col.state":
+    "On time; Late when a run is overdue; Sent, not answered when a run was started and the site has not answered; or Paused, with the time and the reason.",
+  "admin.operations.jobs.guide.col.last":
+    "How the last run ended and when. Not run yet means the job has never run.",
+  "admin.operations.jobs.guide.col.action":
+    "Resume, on a paused job, for staff who may manage the services.",
+  "admin.operations.jobs.guide.how":
+    "No job is added or removed here: the jobs are part of the site. A job that uses AI pauses itself when the AI provider turns it away — its credits ran out, it refused the request or it asked us to slow down. Resume lets the job run again at its next turn and asks for your second factor. Late and Sent, not answered cannot be set right here: they point to a fault in the site itself.",
+  "admin.operations.jobs.guide.next": "See each AI service's switch, budget and spending.",
 } as const;

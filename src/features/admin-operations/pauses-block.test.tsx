@@ -201,23 +201,31 @@ describe("OPS-P the incident pauses", () => {
     expect(toggle("admin.operations.pauses.signups.name")).toHaveAttribute("aria-checked", "true");
   });
 
-  it.each([
-    ["permissionDenied", "failure.noAccess"],
-    ["stepUpRequired", "failure.stepUp"],
-    ["rateLimited", "admin.error.rateLimited"],
-    ["badValue:switch", "failure.refused"],
-  ])("OPS-P8 a set refused %s draws its words; the switch stays as read", async (code, key) => {
-    answer({ data: { ...OFF, posting: true }, error: null }, () => ({
-      data: null,
-      error: { message: code, code: "P0001" },
-    }));
-    draw();
-    await screen.findAllByRole("switch");
-    fireEvent.click(toggle("admin.operations.pauses.posting.name"));
-    expect(await screen.findByTestId("admin-operations-pauses-notice")).toHaveTextContent(
-      word(key),
-    );
-    expect(toggle("admin.operations.pauses.posting.name")).toHaveAttribute("aria-checked", "true");
+  // One titled test over the four codes, so the user-facing list's title reader (scripts/test-ids.ts,
+  // which reads `it(` titles, not `it.each`) finds OPS-P8 (L5 ruling 2).
+  it("OPS-P8 a set refused for permission, the second factor, the rate limit or a bad value draws its words; the switch stays as read", async () => {
+    for (const [code, key] of [
+      ["permissionDenied", "failure.noAccess"],
+      ["stepUpRequired", "failure.stepUp"],
+      ["rateLimited", "admin.error.rateLimited"],
+      ["badValue:switch", "failure.refused"],
+    ] as const) {
+      answer({ data: { ...OFF, posting: true }, error: null }, () => ({
+        data: null,
+        error: { message: code, code: "P0001" },
+      }));
+      draw();
+      await screen.findAllByRole("switch");
+      fireEvent.click(toggle("admin.operations.pauses.posting.name"));
+      expect(await screen.findByTestId("admin-operations-pauses-notice"), code).toHaveTextContent(
+        word(key),
+      );
+      expect(toggle("admin.operations.pauses.posting.name"), code).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      cleanup();
+    }
   });
 
   it("OPS-P9 without services:manage the switches are read-only, said so, and nothing is sent", async () => {

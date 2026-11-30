@@ -407,7 +407,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "price.contact": "ለዋጋ ያግኙ",
   "price.commission": "{percent}% ኮሚሽን",
   "admin.nav.alert.legalReview": "ግምገማ ደርሷል",
-  "admin.nav.alert.jobsAttention": "ትኩረት ይፈልጋል",
   "admin.section.users.title": "ተጠቃሚዎች",
   "admin.section.users.body": "የተጠቃሚ አስተዳደር በU1 ይመጣል።",
   "admin.section.roles.title": "ሚናዎች እና ፈቃዶች",

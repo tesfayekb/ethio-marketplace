@@ -1,10 +1,8 @@
 import type { NavAlertId } from "@/config/panels.types";
 import { useQuery } from "@tanstack/react-query";
-import { jobsHealthOptions } from "@/features/admin-operations/jobs-query";
 import { readSessionLevel } from "@/features/auth/mfa/session-level";
 import { permissionOf } from "@/features/permissions/use-may-call";
 import { rpc } from "@/lib/supabase-door";
-import { jobNeedsAttention, type JobHealth } from "@/lib/job-health";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 /** The menu mark's query key, under the admin legal key so a legal write re-reads it. */
@@ -17,12 +15,6 @@ export const LEGAL_REVIEW_OVERDUE_KEY = [
 
 /** The permission the overdue-review door asks, the manifest's (INC-1281, DEC-484). */
 const REVIEW_ASKS = permissionOf({ door: "legal_review_overdue" });
-
-/** L5 (D6, D7) — the permission the jobs' health door asks; the mark is read only for its holder. */
-const JOBS_ASK = permissionOf({ door: "admin_jobs_health" });
-
-/** The mark's selection over the operations page's own read (one call, never a second). */
-const anyNeedsAttention = (jobs: JobHealth[]): boolean => jobs.some(jobNeedsAttention);
 
 /**
  * The admin menu's alerts: each is one server boolean (never a count); the server decides.
@@ -51,20 +43,8 @@ export function useNavAlerts(
       return data;
     },
   });
-  // L5 (D7) — `jobsAttention`: any job late, sent but unanswered, or paused. A failed read stays a
-  // failed query, drawn as the legal mark's failed read is (no mark is cached as an answer).
-  const jobs = useQuery({
-    ...jobsHealthOptions(enabled && (JOBS_ASK === null || permissions.includes(JOBS_ASK))),
-    select: anyNeedsAttention,
-  });
-  const legalOn = legal.data === true;
-  const jobsOn = jobs.data === true;
-  if (legalOn && jobsOn) return BOTH;
-  if (legalOn) return LEGAL_REVIEW;
-  return jobsOn ? JOBS_ATTENTION : NONE;
+  return legal.data === true ? LEGAL_REVIEW : NONE;
 }
 
 const NONE: ReadonlySet<NavAlertId> = new Set();
 const LEGAL_REVIEW: ReadonlySet<NavAlertId> = new Set(["legalReview"]);
-const JOBS_ATTENTION: ReadonlySet<NavAlertId> = new Set(["jobsAttention"]);
-const BOTH: ReadonlySet<NavAlertId> = new Set(["legalReview", "jobsAttention"]);

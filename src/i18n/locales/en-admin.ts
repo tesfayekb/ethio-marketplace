@@ -535,6 +535,7 @@ export const enAdmin = {
   "admin.operations.jobs.last": "{outcome}, {time}",
   "admin.operations.jobs.never": "Not run yet",
   "admin.operations.jobs.error": "The jobs could not be loaded.",
+  "admin.operations.jobs.empty": "No scheduled jobs.",
   "admin.operations.jobs.resume.done": "The job will run again at its next turn.",
   "admin.operations.jobs.resume.notPaused": "The job was not paused, so nothing changed.",
   "admin.operations.jobs.name.ai_calls_prune": "AI call log clean-up",

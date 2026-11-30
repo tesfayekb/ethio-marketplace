@@ -267,4 +267,21 @@ describe("OPS-J within the row", () => {
     );
     expect(within(row("ai-calls-prune") as HTMLElement).queryByRole("button")).toBeNull();
   });
+
+  it("OPS-J11 an answered empty list says so; a read that never ran says nothing", async () => {
+    answer({ data: [], error: null });
+    draw();
+    expect(await screen.findByTestId("admin-operations-jobs-empty")).toHaveTextContent(
+      word("admin.operations.jobs.empty"),
+    );
+    cleanup();
+
+    // Without the reader's permission the jobs are not read: no rows, and no claim of an empty list.
+    state.permissions = [];
+    state.rpc.mockReset();
+    draw();
+    expect(await screen.findByTestId("admin-operations-jobs")).toBeInTheDocument();
+    expect(reads()).toBe(0);
+    expect(screen.queryByTestId("admin-operations-jobs-empty")).toBeNull();
+  });
 });

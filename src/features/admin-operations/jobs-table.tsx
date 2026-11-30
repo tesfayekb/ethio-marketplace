@@ -176,6 +176,7 @@ export function JobsTable({
         rowKey={(row) => row.job}
         rowTestId={(row) => `admin-operations-job-${row.job}`}
         caption={t("admin.operations.jobs.title")}
+        guide={{ prefix: "admin.operations.jobs", next: { section: "ai" } }}
         cardUntil="lg"
         loading={jobs.isLoading}
         loadingState={
@@ -196,7 +197,14 @@ export function JobsTable({
             {t("admin.operations.jobs.error")}
           </p>
         }
-        emptyState={null}
+        emptyState={
+          // Only a read that answered says the list is empty; a read that never ran says nothing.
+          jobs.data === undefined ? null : (
+            <p className="text-muted-foreground" data-testid="admin-operations-jobs-empty">
+              {t("admin.operations.jobs.empty")}
+            </p>
+          )
+        }
         toolbar={
           <TableToolbar
             testid="admin-operations-jobs-toolbar"

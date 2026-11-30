@@ -7,9 +7,9 @@ import { rpc } from "@/lib/supabase-door";
 import { OPERATIONS_KEY } from "./pauses-service";
 
 /**
- * L5 Part B (D6) — ONE READ of `admin_jobs_health` (services:view): the jobs table and the admin
- * menu's mark observe this same query; the mark is a selection over it, never a second call. Five
- * minutes fresh, as the legal mark; Retry and Resume read it again.
+ * L5 Part B (D6) — ONE READ of `admin_jobs_health` (services:view) for the jobs table. Five
+ * minutes fresh; Retry and Resume read it again. (The menu's mark over this read waits for the
+ * menu to say a failed check: INC-1407.)
  */
 export const JOBS_HEALTH_KEY = [...OPERATIONS_KEY, "jobs"] as const;
 

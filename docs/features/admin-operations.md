@@ -21,16 +21,17 @@ Resume. Two blocks, each reading alone and failing alone.
 ## The scheduled jobs (Part B)
 
 - The shared reader is `src/lib/job-health.ts` (`JOB_OUTCOMES`, `PAUSE_REASONS`, `OUTCOME_KEY`,
-  `PAUSE_KEY`, `JobLine`, `jobLineOf`, `jobsHealthOf`, `jobNeedsAttention`), also read by the
+  `PAUSE_KEY`, `JobLine`, `jobLineOf`, `jobsHealthOf`), also read by the
   screening page's job line; `src/lib/job-health.census.test.ts` refuses a second copy.
 - One read of `admin_jobs_health` (`jobs-query.ts`, five minutes fresh) feeds the `DataTable`
   (`cardUntil="lg"`, a row per job in the door's order: job, state, last run, Resume on a paused
-  row for `admin_job_resume`) and the menu's mark.
+  row for `admin_job_resume`). Its Guide (`admin.operations.jobs.guide.*`) leads to the AI
+  services; an answered empty list says `admin.operations.jobs.empty`.
 - A job's name comes from `job-names.ts` through `ownValue`; a job the map does not hold shows its
   identifier.
-- The menu's mark `jobsAttention` (`NavAlertId`, `NAV_ALERT_LABELS`, `useNavAlerts`) is a selection
-  over that same query, raised when any job is late, sent but unanswered, or paused; read only for
-  the holder of the door's permission; a failed read stays a failed query.
+- No menu mark yet (INC-1407): the admin menu draws nothing when a mark's read fails, so a mark
+  over the jobs would be a watchdog that can sleep unseen. It comes with the menu saying a failed
+  check, for the legal mark too.
 
 ## A paused contact reveal (Part C, INC-1390)
 

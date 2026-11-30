@@ -3,8 +3,8 @@ import { ReaderError } from "@/lib/reader-failure";
 
 /**
  * L5 (D4) — THE ONE READER OF A SCHEDULED JOB'S HEALTH, shared by the screening page's job line
- * (`admin_job_health`, one job) and the operations page and its menu mark (`admin_jobs_health`,
- * every registered job). It judges the door's answer alone: an answer out of shape is a typed
+ * (`admin_job_health`, one job) and the operations page's table (`admin_jobs_health`, every
+ * registered job). It judges the door's answer alone: an answer out of shape is a typed
  * `ReaderError` (malformed), never a healthy line and never an empty table. The outcomes and pause
  * reasons are exactly the ones the `job_runs` and `job_pauses` CHECKs allow.
  * Guard: job-health.census.test.ts (no second copy of these words or readers under src/).
@@ -131,9 +131,4 @@ export function jobsHealthOf(raw: unknown): JobHealth[] {
     });
   }
   return raw.map((entry) => entryOf(entry, "admin_jobs_health", true));
-}
-
-/** A job needs attention when it is late, sent but not answered, or paused (the menu's mark). */
-export function jobNeedsAttention(entry: JobHealth): boolean {
-  return entry.overdue || entry.dispatchedUnclaimed || entry.paused !== null;
 }

@@ -429,7 +429,6 @@ export const enBase = {
   "price.contact": "Contact for price",
   "price.commission": "{percent}% commission",
   "admin.nav.alert.legalReview": "Review due",
-  "admin.nav.alert.jobsAttention": "Needs attention",
   "admin.section.users.title": "Users",
   "admin.section.users.body": "User management arrives in U1.",
   "admin.section.roles.title": "Roles & Permissions",

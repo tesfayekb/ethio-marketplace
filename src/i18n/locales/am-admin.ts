@@ -518,6 +518,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.operations.jobs.last": "{outcome}፣ {time}",
   "admin.operations.jobs.never": "ገና አልተሠራም",
   "admin.operations.jobs.error": "ሥራዎቹን መጫን አልተቻለም።",
+  "admin.operations.jobs.empty": "መደበኛ ሥራዎች የሉም።",
   "admin.operations.jobs.resume.done": "ሥራው በሚቀጥለው ዙሩ እንደገና ይሠራል።",
   "admin.operations.jobs.resume.notPaused": "ሥራው አልቆመም ነበር፤ ስለዚህ ምንም አልተቀየረም።",
   "admin.operations.jobs.name.ai_calls_prune": "የሰው ሰራሽ አስተውሎት ጥሪዎች መዝገብ ማጽዳት",
