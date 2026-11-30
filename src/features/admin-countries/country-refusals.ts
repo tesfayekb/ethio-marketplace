@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useI18n, type MessageKey } from "@/i18n";
 import { PARSE_INVALID_KEY } from "@/lib/parse-input";
 import type { DoorFamily } from "@/lib/door-family";
+import { ownValue } from "@/lib/own-key";
 import { readRefusal, refusalText } from "@/lib/refusal";
 import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
 
@@ -41,7 +42,8 @@ export const COUNTRY_REFUSALS = {
     | "admin_upsert_country"
     | "admin_set_country_active"
     | "admin_set_country_root_order"
-    | "admin_export_locations";
+    | "admin_export_locations"
+    | "admin_set_market";
   also: { forbidden: "route"; required: "formGate"; badType: "parser" };
   unreachable: Record<
     | "badCoordinates"
@@ -57,6 +59,19 @@ export const COUNTRY_REFUSALS = {
 }>;
 
 /**
+ * L5 part 3 — `admin_set_market`'s `badValue:<key>` names the field it refused; each has its words.
+ * `badValue:country` (the row check) keeps the family's line above.
+ */
+export const MARKET_VALUE_WORDS: Readonly<Record<string, MessageKey>> = {
+  status: "admin.countries.error.badValue.status",
+  legal_entity: "admin.countries.error.badValue.legal_entity",
+  default_language: "admin.countries.error.badValue.default_language",
+  time_zone: "admin.countries.error.badValue.time_zone",
+  changes: "admin.countries.error.badValue.changes",
+  key: "admin.countries.error.badValue.changes",
+};
+
+/**
  * A markets screen's refusal state: `fail` reads a door's refusal through the one reader with this
  * family's words; a cancelled step-up says nothing. `render` shows a client-side check's own key.
  */
@@ -66,6 +81,15 @@ export function useCountryRefusal() {
   const clear = () => setMessage(null);
   const fail = (error: unknown) => {
     const read = readRefusal(error, COUNTRY_REFUSALS, has);
+    // L5 part 3 — the reader's own tail of `badValue:<key>` picks the field's words.
+    const field =
+      read.branch === "family" && read.key === COUNTRY_REFUSALS.words.badValue && read.tail
+        ? ownValue(MARKET_VALUE_WORDS, read.tail.trim())
+        : undefined;
+    if (field !== undefined) {
+      setMessage(t(field));
+      return;
+    }
     setMessage(read.silent ? null : refusalText(read, t, undefined, language));
   };
   const render = (key: MessageKey) => setMessage(t(key));

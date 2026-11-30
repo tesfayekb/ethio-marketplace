@@ -29,7 +29,11 @@ import { CountryEditorDialog } from "./country-editor";
 import { ImportCountriesDialog } from "./country-import-dialog";
 import { CountryVerbBar } from "./country-verb-bar";
 import { CountryActiveDialog, CountryRailOrderDialog } from "./country-verb-dialogs";
-import { ADMIN_COUNTRIES_KEY, useAdminCountries } from "./use-countries";
+import { ADMIN_COUNTRIES_KEY, useAdminCountries, useAdminMarkets } from "./use-countries";
+import { CountryMarketPart } from "./country-market-part";
+import { marketSummary, type MarketRow } from "./market-readiness";
+import { FailureNotice } from "@/components/shell/failure-notice";
+import { ownValue } from "@/lib/own-key";
 import { useMayCall } from "@/features/permissions/use-may-call";
 
 /**
@@ -80,7 +84,17 @@ export function AdminCountriesPage() {
   const mayImport = mayCall({ route: "/api/admin/locations/import", method: "POST" });
   const mayExport = mayCall({ route: "/api/admin/locations/export", method: "GET" });
 
+  // L5 part 3 — the market column and part are drawn only when the reader is allowed; the
+  // verbs and Save only when the door is too. A disallowed read is never drawn as a failure.
+  const mayMarkets = mayCall({ door: "admin_markets" });
+  const mayMarketWrite = mayCall({ door: "admin_set_market" });
+
   const query = useAdminCountries();
+  const markets = useAdminMarkets({ enabled: mayMarkets });
+  const marketByCode = useMemo<Readonly<Record<string, MarketRow>>>(
+    () => Object.fromEntries((markets.data ?? []).map((row) => [row.countryCode, row])),
+    [markets.data],
+  );
   const [search, setSearch] = useState("");
   // Bundle 11 C1 — the page and its size kept in this browser, one hook for every table.
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } =
@@ -173,6 +187,34 @@ export function AdminCountriesPage() {
         />
       ),
     },
+    ...(mayMarkets
+      ? [
+          {
+            key: "market",
+            header: t("admin.countries.col.market"),
+            priority: COUNTRY_COLUMN_PRIORITIES.market,
+            size: "short",
+            cell: (row: CountryRow) => {
+              if (markets.data === undefined) return <span className="text-sm">—</span>;
+              const market = ownValue(marketByCode, row.code);
+              const summary = market === undefined ? null : marketSummary(market);
+              return (
+                <span className="text-sm" data-testid={`country-${row.code}-market`}>
+                  {summary === null || summary.status === null
+                    ? t("admin.countries.market.none")
+                    : `${t(`admin.countries.market.status.${summary.status}` as MessageKey)} · ${t(
+                        "admin.countries.market.passed",
+                      )
+                        .split("{passed}")
+                        .join(String(summary.passed))
+                        .split("{total}")
+                        .join(String(summary.total))}`}
+                </span>
+              );
+            },
+          } satisfies DataTableColumn<CountryRow>,
+        ]
+      : []),
     {
       key: "places",
       header: t("admin.countries.col.places"),
@@ -288,6 +330,14 @@ export function AdminCountriesPage() {
     <StepUpGate>
       {(guard) => (
         <div data-testid="admin-section-countries" className="min-w-0 space-y-4">
+          {mayMarkets && markets.error ? (
+            // D54 — a failed market read is said; the countries still draw.
+            <FailureNotice
+              error={markets.error}
+              testid="country-markets-failed"
+              onRetry={() => void markets.refetch()}
+            />
+          ) : null}
           <TableActions testid="country-header" title={t("admin.section.countries.title")}>
             <div
               data-testid="country-transfer"
@@ -425,6 +475,20 @@ export function AdminCountriesPage() {
               guard={guard}
               openedBy={dialog.kind === "editor" ? dialog.openedBy : "row-click"}
               onClose={close}
+              marketPart={
+                mayMarkets && markets.data !== undefined ? (
+                  <CountryMarketPart
+                    key={(() => {
+                      const market = ownValue(marketByCode, selected.code);
+                      return `${market?.status ?? ""}|${market?.legalEntity ?? ""}|${market?.defaultLanguage ?? ""}|${market?.timeZone ?? ""}`;
+                    })()}
+                    row={selected}
+                    market={ownValue(marketByCode, selected.code)}
+                    mayWrite={mayMarketWrite}
+                    guard={guard}
+                  />
+                ) : null
+              }
               verbBar={
                 <CountryVerbBar
                   row={selected}

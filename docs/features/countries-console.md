@@ -157,3 +157,23 @@ The page's heading ("Countries") leads the header row, whose actions are icon ti
 - Bundle 11 G3c (INC-558's class, G29 — an admin control that sends values computed from a read (a whole record, an ordered list, a set), or opens a form seeded from it, waits while that read is re-reading or a write keyed to it is in flight (`useSettling`, src/lib/use-settling.ts)): Edit and Rail order (the row's menu and the editor's verb bar) wait while the countries read settles — the editor sends the whole record, the rail order opens on the market's stored order.
   The rail-order dialog reads the root categories fresh each time it opens and again when a save is refused notARoot, so a root removed meanwhile drops out of the list (INC-814).
   Closing a market that role grants still point at is refused scopedRolesExist and the dialog offers the force-close choice; it reads the refusal with errorText, so the choice appears for the door's own answer (INC-815).
+
+## The market part (Lovable L5, part 3)
+
+Each country's market readiness, on the same console.
+
+- **Read:** `admin_markets()` (`countries:view`, global), one read under the console's cache
+  namespace (`useAdminMarkets`, `src/features/admin-countries/use-countries.ts`), parsed by
+  `parseMarkets` (`market-readiness.ts`); an answer out of shape is a typed malformed failure.
+  Keyed by country code and read through `ownValue`.
+- **Column:** "Market open · 9 of 9", "Market planned · 6 of 9", "Market paused · …", "No market".
+  Drawn only when `mayCall` allows `admin_markets`; a failed read draws the failure notice
+  (`country-markets-failed`) above the table, and the countries still draw.
+- **Editor market part** (`country-market-part.tsx`): the status, the reader's nine checks
+  (Ready / Missing), legal entity, default language (the page-wide public-language store,
+  `publicLanguages` from `useI18n`) and time zone (`Intl.supportedValuesOf("timeZone")`, the stored value kept).
+  Save market sends only changed keys (cleared → null); Open market, Pause market and Plan
+  market send only `status`. Open confirms naming the missing checks; Pause confirms in red.
+  An inactive country with no market is read-only. Verbs and Save need `admin_set_market`.
+- **Refusals:** through `useCountryRefusal`; `badValue:<key>` names its field
+  (`MARKET_VALUE_WORDS`, `country-refusals.ts`).

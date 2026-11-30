@@ -10,13 +10,19 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { CountryRow } from "./countries-service";
 import type { CategoryRow } from "@/features/admin-categories/categories-service";
-const state = vi.hoisted(() => ({ list: vi.fn(), roots: vi.fn(), guard: vi.fn() }));
+const state = vi.hoisted(() => ({
+  list: vi.fn(),
+  roots: vi.fn(),
+  guard: vi.fn(),
+  markets: vi.fn(),
+  permissions: ["countries:view"] as string[],
+}));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
-  usePermissions: () => ({ permissions: ["countries:view"], loading: false, error: null }),
+  usePermissions: () => ({ permissions: state.permissions, loading: false, error: null }),
 }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) => children(state.guard),
@@ -24,6 +30,7 @@ vi.mock("@/features/auth/mfa/step-up-gate", () => ({
 vi.mock("./countries-service", async (original) => ({
   ...(await original<typeof import("./countries-service")>()),
   listCountries: state.list,
+  listMarkets: state.markets,
 }));
 vi.mock("@/features/admin-categories/categories-service", async (original) => ({
   ...(await original<typeof import("@/features/admin-categories/categories-service")>()),
@@ -93,6 +100,8 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.list.mockResolvedValue([]);
+  state.markets.mockResolvedValue([]);
+  state.permissions = ["countries:view"];
   state.roots.mockResolvedValue([root]);
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
 });
@@ -148,4 +157,68 @@ it("UFA-70 countries roster shows loading, failure with its words and Retry to t
     en["admin.countries.empty"],
   );
   expect(state.list).toHaveBeenCalledTimes(calls + 1);
+});
+
+const checks = (missing: string[]) =>
+  [
+    "market",
+    "open",
+    "currency",
+    "language",
+    "timeZone",
+    "legalEntity",
+    "marketSettings",
+    "places",
+    "legal",
+  ].map((key) => ({ key, ok: !missing.includes(key) }));
+const marketOf = (code: string, status: string | null, missing: string[] = []) => ({
+  countryCode: code,
+  status,
+  legalEntity: null,
+  defaultLanguage: null,
+  timeZone: null,
+  checks: checks(missing),
+});
+it("MKC-1 the market column says each status and how many checks pass, or No market uf:A23.12", async () => {
+  state.list.mockResolvedValue([
+    country,
+    { ...country, code: "KE", nameEn: "Kenya" },
+    { ...country, code: "ER", nameEn: "Eritrea" },
+    { ...country, code: "SO", nameEn: "Somalia" },
+  ]);
+  state.markets.mockResolvedValue([
+    marketOf("ET", "open"),
+    marketOf("KE", "planned", ["open", "legal", "places"]),
+    marketOf("ER", "paused", ["open"]),
+    marketOf("SO", null, ["market", "open"]),
+  ]);
+  draw();
+  expect((await screen.findAllByTestId("country-ET-market"))[0]).toHaveTextContent(
+    "Market open · 9 of 9",
+  );
+  expect(screen.getAllByTestId("country-KE-market")[0]).toHaveTextContent(
+    "Market planned · 6 of 9",
+  );
+  expect(screen.getAllByTestId("country-ER-market")[0]).toHaveTextContent("Market paused · 8 of 9");
+  expect(screen.getAllByTestId("country-SO-market")[0]).toHaveTextContent("No market");
+});
+it("MKC-2 a failed market read is the failure notice with Retry; the countries still draw uf:A23.12", async () => {
+  state.list.mockResolvedValue([country]);
+  state.markets.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  draw();
+  const alert = await screen.findByTestId("country-markets-failed");
+  expect(alert).toHaveTextContent(en["failure.network"]);
+  expect(screen.getAllByText("Ethiopia").length).toBeGreaterThan(0);
+  expect(screen.queryByTestId("country-ET-market")).toBeNull();
+  fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
+  expect((await screen.findAllByTestId("country-ET-market"))[0]).toHaveTextContent("No market");
+});
+it("MKC-3 a staff member the reader does not allow sees no market column and no failure uf:A23.12", async () => {
+  state.permissions = [];
+  state.list.mockResolvedValue([country]);
+  draw();
+  expect((await screen.findAllByText("Ethiopia")).length).toBeGreaterThan(0);
+  expect(screen.queryByText(en["admin.countries.col.market"])).toBeNull();
+  expect(screen.queryByTestId("country-markets-failed")).toBeNull();
+  expect(state.markets).not.toHaveBeenCalled();
 });
