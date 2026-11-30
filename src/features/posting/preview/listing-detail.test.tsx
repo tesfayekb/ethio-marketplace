@@ -1180,3 +1180,23 @@ describe("UF-1 the ad page's map", () => {
     }
   });
 });
+
+it("LDP-1 a reveal refused because staff paused reveals draws the paused words (INC-1390)", () => {
+  render(
+    <ListingDetail
+      {...BASE}
+      actor="buyer"
+      contact={{
+        viewer: "signedIn",
+        signInTo: { to: "/auth", search: { return: "/l/scratch#contact" } },
+        state: { kind: "refused", reason: "paused" },
+        onReveal: () => {},
+        onSignInTap: vi.fn(),
+        whatsappText: "I'm interested in your ethio.com ad: /l/scratch",
+      }}
+    />,
+  );
+  const line = screen.getByTestId("listing-contact-refusal");
+  expect(line).toHaveTextContent(en["adPage.contact.paused"]);
+  expect(line).not.toHaveTextContent(en["adPage.contact.failed"]);
+});

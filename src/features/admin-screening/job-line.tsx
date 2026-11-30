@@ -10,7 +10,9 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
-import { OUTCOME_KEY, PAUSE_KEY, resumeJob, useJobLine, type JobLine } from "./use-name-checks";
+import { OUTCOME_KEY, PAUSE_KEY, type JobLine } from "@/lib/job-health";
+
+import { resumeJob, useJobLine } from "./use-name-checks";
 import { ADMIN_SCREENING_KEY } from "./use-screening";
 
 /**

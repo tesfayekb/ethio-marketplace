@@ -1,5 +1,6 @@
 import { provideAdminNav, type AdminNavLayer } from "@/components/shell/admin-nav-layer";
 
+import { MenuButtonMarks } from "./menu-button-marks";
 import { useNavAlerts } from "./nav-alerts";
 import { ADMIN_NAV_ITEMS } from "./rail-items";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, groupForSection } from "./sections";
@@ -20,6 +21,7 @@ export const ADMIN_NAV_LAYER: AdminNavLayer = {
   })),
   groups: Object.values(ADMIN_GROUPS),
   useNavAlerts,
+  MenuMarks: MenuButtonMarks,
 };
 
 // The router runs the admin layout's chunk before it draws an admin page, so the shell

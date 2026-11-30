@@ -1378,8 +1378,8 @@ once it is on dev; the check's name is `Lovable branch guard (DEC-413)`.
   removed lines only (DEC-396, which amends DEC-390): the form kit's wave 3 retires the CF-FORM-1
   lines its own change makes stale, as pull request #48 did, and removing an allowance narrows,
   never widens. An added or changed line, a rename, a new or a deleted allowlist file refuses;
-  `scripts/doors/manifest.txt`, `scripts/conformance/kit.ts` and every other file under `scripts/`
-  stay refused under `scripts/**`.
+  `scripts/doors/manifest.txt` and every other file under `scripts/` outside `scripts/conformance/`
+  stay refused under `scripts/**` (DEC-529, below, opens that folder).
 - **The stylesheet's limit line (DEC-425, cursor-bundle-3):** `scripts/check-bundle-size.mjs` is
   admitted as `scripts/route-budgets.mjs` is: its `css:` number (the `BUDGET_KIB` block) may move,
   with ONE added comment line in DEC-296's form in the block above the two limits. The changed
@@ -1392,8 +1392,8 @@ was <old>.`), agreeing with the two css lines. The comment's line must fall afte
   removed, a second or a two-limit comment, a comment that disagrees with the lines, a rename, a
   new or a deleted file, a patch it cannot read, or a base file with no block to place the change
   in refuses with DEC-425 named. A patchless file is read from git as DEC-398 reads the ceilings
-  file. The `scripts/*` rule's refusal text and the tests that pin it say "the three exceptions"
-  and name DEC-425 (and DEC-468, below).
+  file. The `scripts/*` rule's refusal text and the tests that pin it say "the exceptions" and
+  name DEC-529, DEC-425 (and DEC-468, below).
 - **The entry's limit line (DEC-468, cursor-bundle-6):** the same exception takes the `js:` number
   of the same block on the same terms: exactly one removed and one added `  js: <n>,` line and at
   most one added DEC-296 comment naming JS (`JS (local|CI) <size> KiB`, one `<old> → <new> =
@@ -1403,6 +1403,16 @@ ceilingFor(Local)?(<size>); was <old>.`), agreeing with the js lines, above the 
   comment for one limit, a second or an unpaired limit line and every other changed line refuse,
   with DEC-425 and DEC-468 named together. CF-LVB-21 and CF-LVB-22 pin it; the `scripts/*` rule's
   refusal text names the entry's limit line beside the stylesheet's.
+- **The checks and lists (DEC-529, Lovable L5):** the operator's decision of 2026-11-29 moves the
+  checks a screen change must satisfy to the branch that makes the change. Every file under
+  `scripts/conformance/**` passes in any status (a census, its test, a manifest such as
+  `user-facing-manifest.txt`), and so does the crawl's page table, `e2e/helpers/crawl-pages.ts`.
+  A conformance allowlist keeps DEC-396's rule, removed lines only, and
+  `scripts/doors/check-doors-allowlist.txt` takes the same rule: a Lovable caller retires its
+  door's `grant-without-caller` line, which goes stale the moment the caller exists (INC-1403).
+  Everything else under `scripts/` stays refused (this script and `scripts/ci/**`,
+  `scripts/brief/**`, the door manifest, the migration tools), and so does every other e2e
+  helper. CF-LVB-25 pins it; CF-LVB-12 keeps the refusals that stand.
 - **A patchless exception file (DEC-398, INC-1185):** GitHub's files API leaves `patch` out of an
   entry whose diff is too large to carry — pull request #55's nine changed ceiling lines of about
   4 KB each — and out of a binary one (the REST page "List pull requests files" documents the

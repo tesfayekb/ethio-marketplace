@@ -1,8 +1,11 @@
-import type { NavAlertId } from "@/config/panels.types";
-import { useQuery } from "@tanstack/react-query";
+import { useFailureKind, type FailureReading } from "@/components/shell/failure-reason";
+import type { NavAlertId, NavAlertMark, NavAlertStates } from "@/config/panels.types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { readSessionLevel } from "@/features/auth/mfa/session-level";
 import { permissionOf } from "@/features/permissions/use-may-call";
 import { rpc } from "@/lib/supabase-door";
+import { jobNeedsAttention, type JobHealth } from "@/lib/job-health";
+import { jobsHealthQuery } from "@/lib/jobs-health-query";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 /** The menu mark's query key, under the admin legal key so a legal write re-reads it. */
@@ -16,6 +19,15 @@ export const LEGAL_REVIEW_OVERDUE_KEY = [
 /** The permission the overdue-review door asks, the manifest's (INC-1281, DEC-484). */
 const REVIEW_ASKS = permissionOf({ door: "legal_review_overdue" });
 
+/** L5 (D6, D7) — the permission the jobs' health door asks; the mark is read only for its holder. */
+const JOBS_ASK = permissionOf({ door: "admin_jobs_health" });
+
+/** The mark's selection over the jobs table's own read (one call, never a second). */
+const anyNeedsAttention = (jobs: JobHealth[]): boolean => jobs.some(jobNeedsAttention);
+
+const asks = (permission: string | null, held: readonly string[]) =>
+  permission === null || held.includes(permission);
+
 /**
  * The admin menu's alerts: each is one server boolean (never a count); the server decides.
  * `legalReview` is read only for a caller holding the permission its door asks AND only when the held session is aal2
@@ -23,13 +35,10 @@ const REVIEW_ASKS = permissionOf({ door: "legal_review_overdue" });
  * its staleTime is 0, so the permission re-read after the factor asks it afresh). A level that could not be
  * read is unknown: the query fails and is retried.
  */
-export function useNavAlerts(
-  enabled: boolean,
-  permissions: readonly string[],
-): ReadonlySet<NavAlertId> {
+export function useNavAlerts(enabled: boolean, permissions: readonly string[]): NavAlertStates {
   const legal = useQuery({
     queryKey: LEGAL_REVIEW_OVERDUE_KEY,
-    enabled: enabled && (REVIEW_ASKS === null || permissions.includes(REVIEW_ASKS)),
+    enabled: enabled && asks(REVIEW_ASKS, permissions),
     staleTime: (query) => (query.state.data === null ? 0 : 5 * 60 * 1000),
     queryFn: async () => {
       // INC-1291 — the level from the session's token (no database client in the menu's download);
@@ -43,8 +52,40 @@ export function useNavAlerts(
       return data;
     },
   });
-  return legal.data === true ? LEGAL_REVIEW : NONE;
+  // L5 (D7) — `jobsAttention`: any job late, sent but unanswered, or paused; the same key and
+  // function as the jobs table, so one read serves both.
+  const jobs = useQuery({
+    ...jobsHealthQuery(),
+    enabled: enabled && asks(JOBS_ASK, permissions),
+    select: anyNeedsAttention,
+  });
+  // INC-1407 — a failed read is read as the failure notice reads it (at once, again once the
+  // reader arrives), so its marker carries the notice's reason.
+  const legalReading = useFailureKind(legal.error);
+  const jobsReading = useFailureKind(jobs.error);
+  const legalMark = markOf(legal, legalReading);
+  const jobsMark = markOf(jobs, jobsReading);
+  if (legalMark === null && jobsMark === null) return NONE;
+  const marks = new Map<NavAlertId, NavAlertMark>();
+  if (legalMark !== null) marks.set("legalReview", legalMark);
+  if (jobsMark !== null) marks.set("jobsAttention", jobsMark);
+  return marks;
 }
 
-const NONE: ReadonlySet<NavAlertId> = new Set();
-const LEGAL_REVIEW: ReadonlySet<NavAlertId> = new Set(["legalReview"]);
+const RAISED: NavAlertMark = { state: "raised" };
+
+/**
+ * INC-1407 — a read's mark: a failed query is `failed` with its reader's class (never absent,
+ * never raised); `true` is raised; `false`, `null` (not asked at aal1) or a query not enabled is
+ * absent. While a retry runs after a failure the query stays in error, so the failed mark stands.
+ */
+function markOf(
+  query: UseQueryResult<boolean | null>,
+  reading: FailureReading,
+): NavAlertMark | null {
+  if (query.isError)
+    return { state: "failed", reason: reading.kind, diagnostic: reading.diagnostic };
+  return query.data === true ? RAISED : null;
+}
+
+const NONE: NavAlertStates = new Map();

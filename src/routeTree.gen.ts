@@ -37,6 +37,7 @@ import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminMonetisationRouteImport } from './routes/admin.monetisation'
+import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPlacesRouteImport } from './routes/admin.places'
 import { Route as AdminRolesRouteImport } from './routes/admin.roles'
@@ -243,6 +244,11 @@ const AdminLocationsRoute = AdminLocationsRouteImport.update({
 const AdminMonetisationRoute = AdminMonetisationRouteImport.update({
   id: '/monetisation',
   path: '/monetisation',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOperationsRoute = AdminOperationsRouteImport.update({
+  id: '/operations',
+  path: '/operations',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPackagesRoute = AdminPackagesRouteImport.update({
@@ -618,6 +624,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
@@ -714,6 +721,7 @@ export interface FileRoutesByTo {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
@@ -812,6 +820,7 @@ export interface FileRoutesById {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
@@ -911,6 +920,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
@@ -1007,6 +1017,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
@@ -1104,6 +1115,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
@@ -1436,6 +1448,13 @@ declare module '@tanstack/react-router' {
       path: '/monetisation'
       fullPath: '/admin/monetisation'
       preLoaderRoute: typeof AdminMonetisationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/operations': {
+      id: '/admin/operations'
+      path: '/operations'
+      fullPath: '/admin/operations'
+      preLoaderRoute: typeof AdminOperationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/packages': {
@@ -1923,6 +1942,7 @@ interface AdminRouteChildren {
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
   AdminMonetisationRoute: typeof AdminMonetisationRoute
+  AdminOperationsRoute: typeof AdminOperationsRoute
   AdminPackagesRoute: typeof AdminPackagesRoute
   AdminPlacesRoute: typeof AdminPlacesRoute
   AdminRolesRoute: typeof AdminRolesRoute
@@ -1954,6 +1974,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsRoute: AdminListingsRoute,
   AdminLocationsRoute: AdminLocationsRoute,
   AdminMonetisationRoute: AdminMonetisationRoute,
+  AdminOperationsRoute: AdminOperationsRoute,
   AdminPackagesRoute: AdminPackagesRoute,
   AdminPlacesRoute: AdminPlacesRoute,
   AdminRolesRoute: AdminRolesRoute,

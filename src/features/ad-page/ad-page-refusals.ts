@@ -103,6 +103,7 @@ export type ContactRefusal =
   | "rateLimited"
   | "listingNotAvailable"
   | "acceptanceRequired"
+  | "paused"
   | "failed";
 
 /** A reveal refused: an error from the shell or one of the two answers the body returns. */
@@ -111,6 +112,8 @@ export function contactRefusal(failure: unknown): ContactRefusal {
   if (code === "listingNotAvailable" || code === "acceptanceRequired") return code;
   const key = readRefusal(failure, CONTACT_REFUSALS).key;
   if (key === CONTACT_REFUSALS.words.sellersCapReached) return "sellersCapReached";
+  // INC-1390 (L5 Part C) — staff paused contact reveals (`paused:reveals`): its own words.
+  if (key === CONTACT_REFUSALS.words.paused) return "paused";
   return key === CONTACT_REFUSALS.words.rateLimited ? "rateLimited" : "failed";
 }
 

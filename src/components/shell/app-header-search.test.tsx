@@ -26,6 +26,11 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/language-switcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/components/shell/theme-toggle", () => ({ ThemeToggle: () => null }));
 vi.mock("@/components/shell/sign-in-link", () => ({ SignInLink: () => null }));
+// L5 part 2 — the ☰'s marks read the admin navigation layer's store; no layer here.
+vi.mock("@/components/shell/admin-nav-layer", async (original) => ({
+  ...(await original<typeof import("@/components/shell/admin-nav-layer")>()),
+  useAdminNav: () => null,
+}));
 vi.mock("@/components/brand/logo", () => ({ Logo: () => null }));
 
 const { AppHeader, SearchRow } = await import("./app-header");

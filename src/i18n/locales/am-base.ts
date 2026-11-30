@@ -407,6 +407,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "price.contact": "ለዋጋ ያግኙ",
   "price.commission": "{percent}% ኮሚሽን",
   "admin.nav.alert.legalReview": "ግምገማ ደርሷል",
+  "admin.nav.alert.jobsAttention": "ትኩረት ይፈልጋል",
+  "admin.nav.alert.failed": "መፈተሽ አልተቻለም",
   "admin.section.users.title": "ተጠቃሚዎች",
   "admin.section.users.body": "የተጠቃሚ አስተዳደር በU1 ይመጣል።",
   "admin.section.roles.title": "ሚናዎች እና ፈቃዶች",
@@ -475,6 +477,9 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.nav.group.services": "ሰው ሰራሽ አስተውሎት እና አገልግሎቶች",
   "admin.section.ai.title": "ሰው ሰራሽ አስተውሎት",
   "admin.section.ai.body": "የእያንዳንዱ የሰው ሰራሽ አስተውሎት አገልግሎት ሁኔታ፣ ወርሃዊ በጀት እና ወጪ።",
+  "admin.section.operations.title": "የጣቢያ አሠራር",
+  "admin.section.operations.body":
+    "በችግር ጊዜ አካውንት መክፈትን፣ ማስታወቂያ መለጠፍን ወይም ግንኙነት ማሳየትን ያቁሙ፤ የእያንዳንዱን መደበኛ ሥራ የመጨረሻ ዙር ይመልከቱ።",
   "admin.section.listings.title": "ሁሉም ማስታወቂያዎች",
   "admin.section.listings.body": "ከረቂቆች በስተቀር በጣቢያው ላይ ያሉ ማስታወቂያዎች በሙሉ፦ ሻጩ፣ ቦታው፣ ዋጋውና ሁኔታው።",
   "admin.listings.status.expired": "ጊዜው ያለፈ",

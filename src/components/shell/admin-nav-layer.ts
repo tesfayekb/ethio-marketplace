@@ -1,8 +1,8 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ComponentType } from "react";
 
 import { useShell } from "@/components/shell-context";
-import type { NavAlertId, NavItem } from "@/config/panels.types";
+import type { NavAlertId, NavAlertStates, NavItem } from "@/config/panels.types";
 import type { MessageKey } from "@/i18n";
 
 /**
@@ -37,7 +37,18 @@ declare module "@tanstack/react-router" {
  */
 export const NAV_ALERT_LABELS: Readonly<Record<NavAlertId, MessageKey>> = {
   legalReview: "admin.nav.alert.legalReview",
+  jobsAttention: "admin.nav.alert.jobsAttention",
 };
+
+/** INC-1407 — the words a mark whose read failed adds to its entry's name (a base key, as above). */
+export const NAV_ALERT_FAILED_LABEL: MessageKey = "admin.nav.alert.failed";
+
+/**
+ * INC-1407 — the failed mark's marker: a hollow grey diamond, never the raised mark's red dot; the
+ * rail's tile, the phone menu's row and the ☰ draw this one shape.
+ */
+export const ALERT_FAILED_MARK =
+  "absolute -end-1 -top-1 h-2.5 w-2.5 rotate-45 border-2 border-muted-foreground bg-background";
 
 /** A menu group, as the crumbs show it: its name, and its own page when it has one. */
 export type AdminNavGroup = { readonly titleKey: MessageKey; readonly path?: string };
@@ -56,10 +67,9 @@ export type AdminNavLayer = {
   readonly sections: readonly AdminNavSection[];
   readonly groups: readonly AdminNavGroup[];
   /** The menu's alerts (src/features/admin/nav-alerts.ts). */
-  readonly useNavAlerts: (
-    enabled: boolean,
-    permissions: readonly string[],
-  ) => ReadonlySet<NavAlertId>;
+  readonly useNavAlerts: (enabled: boolean, permissions: readonly string[]) => NavAlertStates;
+  /** The ☰'s marks below 768 (src/features/admin/menu-button-marks.tsx), in the layer's chunk. */
+  readonly MenuMarks: ComponentType<{ id: string }>;
 };
 
 /** The section that owns a pathname (its own path or a page below it), or null. */

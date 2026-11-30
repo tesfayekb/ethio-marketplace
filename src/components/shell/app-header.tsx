@@ -4,7 +4,7 @@ import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
 import { Link } from "@tanstack/react-router";
 import { LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -23,6 +23,7 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
+import { useAdminNav } from "@/components/shell/admin-nav-layer";
 import { SignInLink } from "@/components/shell/sign-in-link";
 
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
@@ -111,6 +112,8 @@ export function AppHeader() {
     searchOpen,
     setSearchOpen,
   } = useShell();
+  const adminNav = useAdminNav();
+  const marksId = useId();
 
   return (
     <div className="w-full min-w-0 md:h-full">
@@ -128,10 +131,12 @@ export function AppHeader() {
           aria-label={t(navOpen ? "shell.closeMenu" : "shell.openMenu")}
           aria-expanded={navOpen}
           aria-controls="rail-menu"
-          className={`${PRESSED.button} inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
+          aria-describedby={adminNav === null ? undefined : marksId}
+          className={`${PRESSED.button} relative inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
           onClick={() => setNavOpen(!navOpen)}
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
+          {adminNav === null ? null : <adminNav.MenuMarks id={marksId} />}
         </Button>
         {/* The wordmark — never icon-only in the bar; the icon-only variant is
             reserved for the collapsed rail. md+ shows it in the corner cell. */}

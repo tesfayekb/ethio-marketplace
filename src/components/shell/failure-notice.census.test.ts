@@ -10,7 +10,8 @@ import { walkFiles } from "../../../scripts/conformance/kit";
  * src/routes and src/components that draws a query's or an action's failure draws it through
  * `<FailureNotice` (failure-notice.tsx) or a shared outlet that does (DataTable with `retry=`,
  * StatCard `failed` with `onRetry=`, DetailPanel / ChartFrame `error=` with `onRetry=`, FieldSelect
- * with `read=`). A
+ * with `read=`, and FailedMark — a menu mark's wordless marker, its words the entry's own name,
+ * INC-1407). A
  * failure's class or status, or an error's raw text, is never drawn as words.
  *
  * It MISSES: an error renamed to any other name (`problem`, `phase`) and drawn; a catch → helper
@@ -28,7 +29,7 @@ export const FAILURE_BRANCH =
   /\.isError\b|\.error\s*(?:\?\s|&&|\)\s*(?:return|\{))|\bif\s*\(\s*\w+\.error\s*\)|===\s*["']failed["']|\bfailed\s*\?\s*\(/;
 /** A shared outlet that draws the notice. */
 export const OUTLET =
-  /<(?:FailureNotice|DataTable|StatCard|DetailPanel|ChartFrame|LoadFailedHere)\b/;
+  /<(?:FailureNotice|DataTable|StatCard|DetailPanel|ChartFrame|LoadFailedHere|FailedMark)\b/;
 /** Raw diagnostics drawn as words (always red). */
 export const RAW = [
   /(?<![=$])\{[^{}\n]*\b\w*[Ff]ailure\w*\s*\.\s*(?:class|status)\b[^{}\n]*\}/,
@@ -539,5 +540,18 @@ describe("failure notice census (DEC-464)", () => {
           : [`${key}: until "${until}" is not a live date up to ${BRANCH_UNTIL}`]),
     ]);
     expect(problems).toEqual([]);
+  });
+  it("FNC-7 the failed mark is a wordless marker, drawn only by the menu (INC-1407)", () => {
+    const own = readFileSync("src/components/shell/failed-mark.tsx", "utf8");
+    expect(own).toMatch(/aria-hidden="true"/);
+    expect(own).not.toMatch(/\bt\(|\{children\}|useI18n/);
+    const users = walkFiles(ROOTS, { ext: ["tsx"], skipTests: true })
+      .map((path) => relative(process.cwd(), path))
+      .filter((path) => /<FailedMark\b/.test(readFileSync(path, "utf8")))
+      .sort();
+    expect(users).toEqual([
+      "src/components/shell/app-rail.tsx",
+      "src/features/admin/menu-button-marks.tsx",
+    ]);
   });
 });

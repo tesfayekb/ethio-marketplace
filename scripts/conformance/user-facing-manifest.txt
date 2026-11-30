@@ -36,7 +36,7 @@ S2.4 | AP-26,SAI-1,SAI-9 | Save signed out: Link with label `adPage.save.signIn`
 S2.5 | - | Save refusal `listing-save-refusal` (listing-detail.tsx:797-804): `adPage.save.rateLimited` / `…rateLimitedWhen`, `adPage.save.failed` "The ad could not be saved — try again." (en:211-212, am:192-193)
 S2.6 | AP-23,AP-9,RI-1,RI-5 | Contact signed out: `adPage.contact.link` "Contact seller" / "ሻጩን ያግኙ" (en:206, am:187), listing-detail.tsx:1453
 S2.7 | AP-19,AP-20,AP-21,AP-22,AP-23,AP-26 | Show contact `adPage.contact.show` "Show contact" / "ግንኙነት አሳይ" (en:200, am:181), listing-detail.tsx:1482
-S2.8 | - | Contact refusal `listing-contact-refusal` (listing-detail.tsx:1534-1540): `adPage.contact.sellersCap`, `adPage.contact.rateLimited` (+When), `adPage.contact.failed` (en:201-204, am:182-185)
+S2.8 | - | Contact refusal `listing-contact-refusal` (listing-detail.tsx:1534-1540): `adPage.contact.sellersCap`, `adPage.contact.rateLimited` (+When), `adPage.contact.failed` (en:201-204, am:182-185); `adPage.contact.paused` when staff paused showing contacts (INC-1390: ADRF-3, LDP-1)
 S2.9 | - | Contact `acceptanceRequired` (SQL :62)
 S2.10 | AP-30,AP-57,DLG-E13,DLG-E7 | Share `adPage.share.open` "Share" / "አጋራ" (en:232, am:213), share-ad.tsx:56
 S2.11 | - | QR download `listing-share-qr-download` (share-ad-dialog.tsx:163)
@@ -368,8 +368,9 @@ A1.2 | A-7 | Deep link to a section
 A1.3 | - | Permission read fails
 A1.4 | A-5,IN-1 | Rail items and groups (Categories group with sub-items)
 A1.5 | A-4 | Admin tab from the marketplace
-A1.6 | - | Menu alert (`legalReview`)
+A1.6 | NAV-ALERT-5,NAV-ALERT-9,RAIL-AF-2 | Menu alerts raised (`legalReview`, `jobsAttention`): the red dot `rail-alert`, `data-alert`, the item's label with `admin.nav.alert.legalReview` / `admin.nav.alert.jobsAttention`; below 768 the ☰'s red dot `menu-alert` and its described words
 A1.7 | - | Amharic; 360 / 768 / 1280
+A1.8 | NAV-ALERT-6,NAV-ALERT-7,NAV-ALERT-10,RAIL-AF-1,RAIL-AF-3,RAIL-AF-4 | A menu alert's read fails: the grey marker `rail-alert-failed` with `data-failure-reason` on the item and `data-alert-failed`, its label with `admin.nav.alert.failed` "Could not be checked" / "መፈተሽ አልተቻለም"; below 768 the ☰'s marker `menu-alert-failed` with `data-failure-reason` and its described words; never drawn as no alert
 screen A2 | /admin/ | Screen A2 — dashboard: `src/routes/admin.index.tsx` (73 lines)
 A2.1 | A-6 | Title `admin.landing.title`, body `admin.landing.body` (:43, :64)
 A2.2 | A-7 | Access notice `admin-access-notice` (:45-53)
@@ -633,3 +634,14 @@ A29.2 | ERB-1,ERR-1 | Reports table (`admin.errors.reports.title`): when, messag
 A29.3 | ERR-2 | A group key not of the doors' shape: `admin.errors.group.notFound` (`errors-group-not-found`), no read
 A29.4 | ERR-3 | A message or path holding markup: drawn as text
 A29.5 | ERR-4 | The reports read's loading, empty (`admin.errors.reports.empty`) and failed (`admin.errors.read.reports`) states
+screen A30 | /admin/operations | Screen A30 — Operations: `admin.operations.tsx` → admin-operations/operations-page.tsx (rows by the supervisor, Lovable L5, DEC-529)
+A30.1 | OPS-P1,OPS-P2,OPS-P3 | Pauses block (`admin.operations.pauses.title`): three rows, each its name, one line of what it stops and its switch in the state read; loading; its read failing alone (`admin.operations.pauses.error`, Retry)
+A30.2 | OPS-P4,OPS-P5 | Turning a pause on: the confirmation (`admin.operations.pauses.confirm.title`, `.body`, `.action` in red, Cancel); confirmed, `admin_set_pause` then `admin.operations.pauses.done.on`; Cancel sends nothing
+A30.3 | OPS-P6 | Turning a pause off: no confirmation, `admin_set_pause` then `admin.operations.pauses.done.off`
+A30.4 | OPS-P7 | The door answers `changed: false`: `admin.operations.pauses.unchanged`, the switch as read
+A30.5 | OPS-P8 | A refused set (no permission, the second factor, the rate limit, `badValue`): the refusal reader's words, the switch as it was
+A30.6 | OPS-P9,OPS-P10 | Without `services:manage`: the switches read-only with `admin.operations.pauses.readOnly`, nothing sent; an errored permission read drawn as an error, never as read-only
+A30.7 | OPS-J1 | Jobs table (`admin.operations.jobs.title`): one row per job, its name (a job with no name shows its identifier), its state (`admin.operations.jobs.state.ok`, `.overdue`, `.unanswered`, or `admin.screening.job.paused` with its reason and time) and its last run (`admin.operations.jobs.last`, `admin.operations.jobs.never`, `admin.screening.job.notConfigured`)
+A30.8 | OPS-J2,OPS-J3,OPS-J4,OPS-J11 | Jobs table loading; its read failing alone or out of shape (`admin.operations.jobs.error`, Retry); an answered empty list (`admin.operations.jobs.empty`), never for a read that did not run
+A30.9 | OPS-J5,OPS-J6,OPS-J7,OPS-J8,OPS-J10 | Resume on a paused row, only with `services:manage`: `admin_job_resume` then `admin.operations.jobs.resume.done` or `.notPaused`; a refusal's words
+A30.10 | OPS-P11,OPS-J9 | Amharic: the section's, the pauses' and the jobs' words from the catalogue

@@ -338,6 +338,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.monetisation.markets",
         "admin.monetisation.productPrices",
         "admin.monetisation.reach",
+        "admin.operations.jobs",
         "admin.roles",
         "admin.screening",
         "admin.screening.names",

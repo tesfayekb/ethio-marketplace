@@ -140,3 +140,9 @@ describe("L22c — the ad page's rate sentences say when", () => {
     >();
   });
 });
+
+it("ADRF-3 a reveal refused while staff paused reveals is its own answer, never the general failure (INC-1390)", () => {
+  for (const message of ["paused", "paused:reveals"]) {
+    expect(contactRefusal({ message })).toBe("paused");
+  }
+});

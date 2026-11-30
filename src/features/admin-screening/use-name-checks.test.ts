@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { ReaderError } from "@/lib/reader-failure";
 
-import { jobLineOf, nameQueuePageOf } from "./use-name-checks";
+import { jobLineOf } from "@/lib/job-health";
+
+import { nameQueuePageOf } from "./use-name-checks";
 
 /** N1b-3c (INC-977) — the queue's and the job line's readers judge the door's answer alone. */
 const shown = {
