@@ -23,6 +23,37 @@ export function moduleKey(id, root) {
   return clean;
 }
 
+/**
+ * DEC-531 — WHAT THE SERVER RUNS. The server environments' own record, written beside the client's
+ * (`dist/`, never under `dist/client/` or `dist/server/`, which are served or deployed): the
+ * `ssr` build and the `nitro` build (which carries the dependencies the deployed worker bundles)
+ * each write their chunks as `{ "<environment>/<chunk file>": [<module key>, …] }` into one file,
+ * so a chunk name two environments share stays two entries. scripts/check-build-only.ts reads this
+ * record beside the client's to prove a build-only audit hold (scripts/audit-exceptions.txt).
+ */
+export const SERVER_ENVIRONMENTS = ["ssr", "nitro"];
+
+/** The Vite plugin: in the server environments' builds, write the server record (above). */
+export function serverModulesPlugin({ file, root }) {
+  const record = {};
+  return {
+    name: "ethio:server-modules",
+    apply: "build",
+    applyToEnvironment: (environment) => SERVER_ENVIRONMENTS.includes(environment.name),
+    generateBundle(_options, bundle) {
+      const environment = this.environment?.name ?? "server";
+      for (const [name, chunk] of Object.entries(bundle)) {
+        if (chunk.type !== "chunk") continue;
+        record[`${environment}/${name}`] = Object.keys(chunk.modules)
+          .map((id) => moduleKey(id, root))
+          .sort();
+      }
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(record));
+    },
+  };
+}
+
 /** The Vite plugin: in the client environment's build, write `{ <chunk file>: [<module key>, …] }`. */
 export function chunkModulesPlugin({ file, root }) {
   return {

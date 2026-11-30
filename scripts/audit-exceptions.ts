@@ -10,10 +10,19 @@ import { pathToFileURL } from "node:url";
  * A line is four cells, `GHSA id | reason | until YYYY-MM-DD | DEC-n` (G55's allowlist form with
  * the decision named). The expiry is at most EXCEPTION_CEILING_DAYS after the day the gate runs:
  * a line is written the day it is decided, so a longer date is a line that outlives its decision.
+ *
+ * DEC-531 — A BUILD-ONLY HOLD. A line may carry a fifth cell, `build-only <package>`: the advisory
+ * is in a package the built site neither downloads nor runs (a build and test tool). Such a line's
+ * expiry may run up to BUILD_ONLY_CEILING_DAYS after the day the gate runs, and every other rule
+ * stands (a DEC, an expiry, a well-formed id). The longer hold is valid only while the build proves
+ * the package absent: scripts/check-build-only.ts, a step of the job that builds, reads the build's
+ * module records and fails naming the package and the chunk that holds it. The gate itself does not
+ * build, so the proof is a separate step on every push.
  */
 
 export const AUDIT_EXCEPTIONS_FILE = "scripts/audit-exceptions.txt";
 export const EXCEPTION_CEILING_DAYS = 14;
+export const BUILD_ONLY_CEILING_DAYS = 62;
 
 export type AuditException = {
   id: string;
@@ -21,11 +30,14 @@ export type AuditException = {
   until: string;
   decision: string;
   line: number;
+  /** DEC-531: the package the build must prove absent (the fifth cell), when the line has one. */
+  buildOnly?: string;
 };
 
 const ADVISORY = /^GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/;
 const UNTIL = /^until (\d{4}-\d{2}-\d{2})$/;
 const DECISION = /^DEC-\d+$/;
+const BUILD_ONLY = /^build-only ((?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*)$/;
 
 function isoDay(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -48,9 +60,8 @@ export function parseExceptions(
 ): { exceptions: AuditException[]; problems: string[] } {
   const exceptions: AuditException[] = [];
   const problems: string[] = [];
-  const ceiling = isoDay(
-    new Date(new Date(`${today}T00:00:00Z`).getTime() + EXCEPTION_CEILING_DAYS * 86_400_000),
-  );
+  const dayLimit = (days: number): string =>
+    isoDay(new Date(new Date(`${today}T00:00:00Z`).getTime() + days * 86_400_000));
   const seen = new Set<string>();
   text.split(/\r?\n/).forEach((raw, index) => {
     if (!raw.trim() || raw.trim().startsWith("#")) return;
@@ -59,11 +70,18 @@ export function parseExceptions(
       problems.push(`${file}:${line} ${why}: ${raw.trim()}`);
     };
     const cells = raw.split("|").map((cell) => cell.trim());
-    if (cells.length !== 4 || cells.some((cell) => cell === "")) {
-      refuse("malformed (expected four non-empty cells: id | reason | until YYYY-MM-DD | DEC-n)");
+    if ((cells.length !== 4 && cells.length !== 5) || cells.some((cell) => cell === "")) {
+      refuse(
+        "malformed (expected four non-empty cells: id | reason | until YYYY-MM-DD | DEC-n, and for a build-only hold a fifth: build-only <package>)",
+      );
       return;
     }
-    const [id, reason, untilCell, decision] = cells;
+    const [id, reason, untilCell, decision, fifth] = cells;
+    const buildOnly = fifth === undefined ? undefined : BUILD_ONLY.exec(fifth)?.[1];
+    if (fifth !== undefined && buildOnly === undefined) {
+      refuse("malformed (the fifth cell is not `build-only <package>`)");
+      return;
+    }
     if (!ADVISORY.test(id)) {
       refuse("malformed (the id is not shaped GHSA-xxxx-xxxx-xxxx)");
       return;
@@ -82,8 +100,10 @@ export function parseExceptions(
       refuse(`expired (until ${until}, today ${today})`);
       return;
     }
+    const days = buildOnly === undefined ? EXCEPTION_CEILING_DAYS : BUILD_ONLY_CEILING_DAYS;
+    const ceiling = dayLimit(days);
     if (until > ceiling) {
-      refuse(`expiry beyond ${EXCEPTION_CEILING_DAYS} days (until ${until}, newest ${ceiling})`);
+      refuse(`expiry beyond ${days} days (until ${until}, newest ${ceiling})`);
       return;
     }
     if (seen.has(id)) {
@@ -91,7 +111,14 @@ export function parseExceptions(
       return;
     }
     seen.add(id);
-    exceptions.push({ id, reason, until, decision, line });
+    exceptions.push({
+      id,
+      reason,
+      until,
+      decision,
+      line,
+      ...(buildOnly === undefined ? {} : { buildOnly }),
+    });
   });
   return { exceptions, problems };
 }
@@ -113,7 +140,7 @@ export function main(argv: string[], today = isoDay(new Date())): number {
   }
   for (const exception of exceptions) {
     console.error(
-      `::warning::${exception.id} is held out of the audit until ${exception.until} (${exception.decision}): ${exception.reason}`,
+      `::warning::${exception.id} is held out of the audit until ${exception.until} (${exception.decision}${exception.buildOnly === undefined ? "" : `, build-only ${exception.buildOnly}`}): ${exception.reason}`,
     );
     console.log(exception.id);
   }

@@ -5,5 +5,10 @@
 #   - `until` is at most 14 days after the day the gate runs; an expired line fails the gate;
 #   - the DEC is the operator's decision; a line without one fails the gate;
 #   - a malformed line fails the gate; a renewal is a new line under a new DEC.
+# A build-only hold (DEC-531) carries a fifth cell, `build-only <package>`: GHSA id | reason | until YYYY-MM-DD | DEC-n | build-only <package>
+#   - its `until` may be up to 62 days after the day the gate runs; every other rule above stands;
+#   - it is valid only while the build proves the package absent from what visitors download and what the server runs:
+#     scripts/check-build-only.ts, a step of ci.yml's `build-and-check`, reads the build's module records
+#     (dist/.chunk-modules.json and dist/.chunk-modules-server.json) and fails naming the package and the chunk.
 # The line is removed in the package turn that applies the patch.
-GHSA-fc5q-39xc-vjpf | picomatch <= 4.0.7: ReDoS through single-branch repeated extglobs; no patched version; a build and test tool only, reading patterns the repository writes; not in the built app | until 2026-12-11 | DEC-495
+GHSA-fc5q-39xc-vjpf | picomatch <= 4.0.7: ReDoS through single-branch repeated extglobs; no patched version; a build and test tool only, reading patterns the repository writes | until 2027-01-31 | DEC-531 | build-only picomatch

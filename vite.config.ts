@@ -9,7 +9,11 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-import { chunkModulesPlugin, moduleKey } from "./scripts/chunk-modules-plugin.mjs";
+import {
+  chunkModulesPlugin,
+  moduleKey,
+  serverModulesPlugin,
+} from "./scripts/chunk-modules-plugin.mjs";
 import { usageMapPlugin } from "./scripts/i18n-usage-map";
 import { sharedShellOwns } from "./scripts/route-budgets.mjs";
 
@@ -118,6 +122,12 @@ export default defineConfig({
     plugins: [
       chunkModulesPlugin({
         file: resolve(PROJECT_ROOT, "dist", ".chunk-modules.json"),
+        root: PROJECT_ROOT,
+      }),
+      // DEC-531 — and which modules the server builds hold, in a second record beside it, for the
+      // build-only audit hold's proof (scripts/check-build-only.ts).
+      serverModulesPlugin({
+        file: resolve(PROJECT_ROOT, "dist", ".chunk-modules-server.json"),
         root: PROJECT_ROOT,
       }),
       // INC-1295 — the strings' usage map is built, never committed: the client build emits
