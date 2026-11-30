@@ -429,6 +429,7 @@ export const enBase = {
   "price.contact": "Contact for price",
   "price.commission": "{percent}% commission",
   "admin.nav.alert.legalReview": "Review due",
+  "admin.nav.alert.jobsAttention": "Needs attention",
   "admin.section.users.title": "Users",
   "admin.section.users.body": "User management arrives in U1.",
   "admin.section.roles.title": "Roles & Permissions",
@@ -502,6 +503,9 @@ export const enBase = {
   "admin.nav.group.services": "AI & services",
   "admin.section.ai.title": "AI",
   "admin.section.ai.body": "Each AI feature's switch, monthly budget and spend.",
+  "admin.section.operations.title": "Operations",
+  "admin.section.operations.body":
+    "Pause sign-ups, posting or contact reveals during an incident, and see each scheduled job's last run.",
   "admin.section.listings.title": "All listings",
   "admin.section.listings.body":
     "Every listing on the site except drafts: its seller, place, price and state.",
