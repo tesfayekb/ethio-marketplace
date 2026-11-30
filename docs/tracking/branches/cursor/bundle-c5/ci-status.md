@@ -1,30 +1,29 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `de8ecdc1e48c9549b566e130204b1df5c60c3dee` (short `de8ecdc`)
-- Conclusion: **SUCCESS**
-- Completed (UTC): 2026-11-30T21:43:26Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46518120489
-- Lanes: skipped: draft pull request
+- Commit: `54573d6d922a6c604736a8d6613a2eac3d7dd3a9` (short `54573d6`)
+- Conclusion: **CANCELLED**
+- Completed (UTC): 2026-11-30T22:10:13Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46524251737
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| i18n used-on map is fresh (U4i ②) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Scope (docs-only push, DEC-365) | success |
-| Migration linter (with self-test) | success |
-| Build, typecheck, lint | success |
-| Listing-write seam guard (with self-test) | success |
-| Import gate guard (with self-test) | success |
-| E2E preflight (migration parity, staging) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Gitleaks secrets scan | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Hardcoded string scan (enforcing) | success |
-| Component tests | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| E2E (Playwright, ethio-staging) | success |
+| Migration linter (with self-test) | cancelled |
+| Scope (docs-only push, DEC-365) | cancelled |
+| Dependency vulnerability audit (enforcing on high/critical) | cancelled |
+| Semgrep (enforcing on ERROR) | cancelled |
+| Import gate guard (with self-test) | cancelled |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | cancelled |
+| i18n used-on map is fresh (U4i ②) | cancelled |
+| Build, typecheck, lint | cancelled |
+| Listing-write seam guard (with self-test) | cancelled |
+| E2E preflight (migration parity, staging) | cancelled |
+| Marketplace weight guard (no heavy deps on the first-paint path) | cancelled |
+| Gitleaks secrets scan | cancelled |
+| Hardcoded string scan (enforcing) | cancelled |
+| Component tests | cancelled |
+| E2E (Playwright, ethio-staging) | failure |
+| First-paint bundle budget (gzipped ceiling) | cancelled |
 | E2E lanes | skipped |
-| First-paint bundle budget (gzipped ceiling) | skipped |
-| Promote to main (fast-forward on green) | skipped |
+| Promote to main (fast-forward on green) | cancelled |
