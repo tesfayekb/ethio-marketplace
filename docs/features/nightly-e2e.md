@@ -51,6 +51,23 @@ scheduled job that silently dies must be distinguishable from one that ran and
 passed; the heartbeat is what makes that distinction. That staleness rule is
 unchanged by anything below.
 
+### The status names every job (cursor bundle C3a, Part C, INC-1402)
+
+The heartbeat is no longer written inside the e2e job. A final job, `nightly-status`, `needs` every other job (`hour`,
+`nightly-e2e`, `cloudflare-parity-smoke`), runs under `always()` (but not on the schedule that is not the nightly's
+hour, DEC-277: `needs.hour.outputs.go != 'false'`, so the `hour` job's own failure still writes a FAILURE) and writes
+`nightly-status.md` with one line per job from that job's OWN result (`- Job hour: …`, `- Job nightly-e2e: …`,
+`- Job cloudflare-parity-smoke: …`) beside the gating failures and the lints' outcome. `- Conclusion: SUCCESS` only when
+every job's result is `success`; otherwise FAILURE (the STAGING-SINK line follows as before). Until then a night on which
+the parity job failed still read SUCCESS, because only the e2e job's steps were read. The e2e job hands the status job
+the reporter's file and the class file (artifact `nightly-evidence`; its gating count and lints outcome as job outputs);
+the parity job keeps its smoke log's error lines (a count and the first sixty, each cut at 300 characters) as artifact
+`nightly-evidence-parity`, and the status job appends them to `nightly-last-failure.md` under "Cloudflare parity smoke".
+The status job is the only one that holds `contents: write` and publishes to `ci-evidence`; it never reddens the run
+(the failed jobs already did; a failed publish is a warning). `scripts/e2e-failure-report.test.ts` EFR-7 reads the
+workflow: the status writer needs every other job, runs always and names each result. The workflow itself is proven by
+its next scheduled run (a nightly runs only on schedule or by hand).
+
 ### Outcome authority (INC-027)
 
 The job's conclusion is the **test step's** outcome and nothing else. "Run nightly

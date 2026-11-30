@@ -132,6 +132,20 @@ describe("keys, policies and the visible-ad rule (Cursor bundle C2b, Part E)", (
       "status = 'active' OR (status = 'sold' AND sold_at > (SELECT public.sold_cutoff()))";
     expect(holdsRule(rule)).toBe(true);
     expect(holdsRule("status = 'active'")).toBe(false);
+    // C3a ruling 1: the rule's own call is not a writing of the rule, even beside a status named for another purpose;
+    // the rule's reverse (a sold ad past its window) is one.
+    const called = "public.listing_is_public(l.status, l.sold_at, (SELECT public.sold_cutoff()))";
+    expect(
+      holdsRule(
+        `WHERE ${called} AND (SELECT count(*) FROM live WHERE status = 'sold') > 0 AND status = 'active'`,
+      ),
+    ).toBe(false);
+    expect(holdsRule(`WHERE ${called} AND ${rule}`)).toBe(true);
+    expect(
+      holdsRule(
+        "WHERE l.status = 'sold' AND (l.sold_at IS NULL OR l.sold_at <= (SELECT public.sold_cutoff()))",
+      ),
+    ).toBe(true);
     const policy = state(
       `${TABLES} ALTER TABLE public.children ENABLE ROW LEVEL SECURITY; CREATE POLICY p ON public.children FOR SELECT TO anon USING (${rule});`,
     );

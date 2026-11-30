@@ -104,4 +104,5 @@ never pipe a download into a shell.
   checksum, `bunx playwright install chromium` the browser — and you run those as named.)
 - Cursor itself: changing these rules, `.cursor/**`, `AGENTS.md`, `.github/workflows/**` or `.claude/**`
   unless SCOPE names the file.
+The `beforeShellExecution` hook (`.cursor/hooks/refuse-env-print.ts`) refuses these commands in every run mode; a refusal is final.
 A refusal is final: do not look for another way to do the same thing.
