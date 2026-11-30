@@ -149,33 +149,38 @@ describe("the reporter census (DEC-474 Part F)", () => {
     expect(honest).toEqual([]);
   });
 
-  it("ERCE-4 a planted 500 built outside serverError fails; a status on a thrown failure and the answer module's own pass", () => {
-    const planted = (path: string, text: string) =>
-      answerFindings(typedProgram(ROOT, { path, text }), ROOT, (file) => file === path);
-    expect(
-      planted(
-        "src/server/planted-500.ts",
-        `export function answer(): Response { return new Response("x", { status: 500 }); }
+  it(
+    "ERCE-4 a planted 500 built outside serverError fails; a status on a thrown failure and the answer module's own pass",
+    () => {
+      const planted = (path: string, text: string) =>
+        answerFindings(typedProgram(ROOT, { path, text }), ROOT, (file) => file === path);
+      expect(
+        planted(
+          "src/server/planted-500.ts",
+          `export function answer(): Response { return new Response("x", { status: 500 }); }
          export function json(): Response { return Response.json({ error: "x" }, { status: 500 }); }`,
-      ).map((f) => f.key),
-    ).toEqual(["500 src/server/planted-500.ts#answer", "500 src/server/planted-500.ts#json"]);
-    expect(
-      planted(
-        "src/server/planted-thrown.ts",
-        `export function fail(): never { throw Object.assign(new Error("x"), { status: 500 }); }`,
-      ),
-    ).toEqual([]);
-    expect(
-      answerFindings(
-        typedProgram(ROOT, {
-          path: ANSWER_HOME,
-          text: `export function serverError(): Response { return new Response("x", { status: 500 }); }`,
-        }),
-        ROOT,
-        (file) => file === ANSWER_HOME,
-      ),
-    ).toEqual([]);
-  });
+        ).map((f) => f.key),
+      ).toEqual(["500 src/server/planted-500.ts#answer", "500 src/server/planted-500.ts#json"]);
+      expect(
+        planted(
+          "src/server/planted-thrown.ts",
+          `export function fail(): never { throw Object.assign(new Error("x"), { status: 500 }); }`,
+        ),
+      ).toEqual([]);
+      expect(
+        answerFindings(
+          typedProgram(ROOT, {
+            path: ANSWER_HOME,
+            text: `export function serverError(): Response { return new Response("x", { status: 500 }); }`,
+          }),
+          ROOT,
+          (file) => file === ANSWER_HOME,
+        ),
+      ).toEqual([]);
+      // Timeout: type-checks the project's source tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("ERCE-5 a planted notice drawn with an error of null or undefined, or with a carried reading, fails (INC-1319); its error, a refusal by construction and a reading the file builds pass", () => {
     const path = "src/features/x/unseen.tsx";

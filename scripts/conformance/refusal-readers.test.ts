@@ -132,15 +132,20 @@ describe("a refusal is read one way (CF-REFUSAL-1, CF-REFUSAL-2)", () => {
     );
   });
 
-  it("CFRR-3 the client's status mirror is door_refusal_status's last declaration, in both directions", () => {
-    const declaration = lastDeclarations(ROOT).get("door_refusal_status");
-    expect(declaration, "a migration declares door_refusal_status").toBeDefined();
-    const table = tableOf(declaration ?? { body: "" });
-    const mirror = mirrorOf(readFileSync(MIRROR, "utf8"));
-    expect(table.rows.size).toBeGreaterThan(0);
-    expect(mirror.rows.size).toBeGreaterThan(0);
-    expect(statusDrift(mirror, table)).toEqual([]);
-  });
+  it(
+    "CFRR-3 the client's status mirror is door_refusal_status's last declaration, in both directions",
+    () => {
+      const declaration = lastDeclarations(ROOT).get("door_refusal_status");
+      expect(declaration, "a migration declares door_refusal_status").toBeDefined();
+      const table = tableOf(declaration ?? { body: "" });
+      const mirror = mirrorOf(readFileSync(MIRROR, "utf8"));
+      expect(table.rows.size).toBeGreaterThan(0);
+      expect(mirror.rows.size).toBeGreaterThan(0);
+      expect(statusDrift(mirror, table)).toEqual([]);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("CFRR-4 a planted drift in either direction, or in the fallback, is named", () => {
     const table = tableOf({
@@ -238,33 +243,43 @@ describe("the database holds the list of refusal codes; the client reads its mar
   const declarations = () => lastDeclarations(ROOT);
   const readerSource = () => readFileSync(MIRROR, "utf8");
 
-  it("CFRR-7 (a) the client's mark is the code door_refuse writes, in both of its branches; (b) every literal code the last declarations pass to door_refuse is classed auth or refused when it arrives marked; (c) every name in the three sets and in REFUSAL_STATUS is a literal some last declaration holds, and the fallback is inside the refused set", () => {
-    const decls = declarations();
-    // (a)
-    const refuse = refuseMarksOf(decls.get("door_refuse"));
-    expect(markDrift(clientMarkOf(readerSource()), refuse)).toEqual([]);
-    // (b)
-    const codes = refusedCodesOf(decls);
-    const table = tableOf(decls.get("door_refusal_status") ?? { body: "" });
-    expect(refuse.reader, "door_refuse writes a code").toBeDefined();
-    // The census is not blind: the gates' codes and a family's code are among those read.
-    expect([...codes.keys()]).toEqual(
-      expect.arrayContaining(["notSignedIn", "accountDeactivated", "permissionDenied", "badValue"]),
-    );
-    expect(
-      classDrift(
-        codes.keys(),
-        refuse.reader ?? "",
-        (code) => table.rows.get(code) ?? table.fallback ?? 0,
-        (error) => readerFailure(error).class,
-      ),
-    ).toEqual([]);
-    // (c)
-    expect(setDrift(readerSource(), decls)).toEqual([]);
-    // The read is not blind: each set holds names.
-    for (const set of READER_SETS)
-      expect(setOf(readerSource(), set).length, set).toBeGreaterThan(0);
-  });
+  it(
+    "CFRR-7 (a) the client's mark is the code door_refuse writes, in both of its branches; (b) every literal code the last declarations pass to door_refuse is classed auth or refused when it arrives marked; (c) every name in the three sets and in REFUSAL_STATUS is a literal some last declaration holds, and the fallback is inside the refused set",
+    () => {
+      const decls = declarations();
+      // (a)
+      const refuse = refuseMarksOf(decls.get("door_refuse"));
+      expect(markDrift(clientMarkOf(readerSource()), refuse)).toEqual([]);
+      // (b)
+      const codes = refusedCodesOf(decls);
+      const table = tableOf(decls.get("door_refusal_status") ?? { body: "" });
+      expect(refuse.reader, "door_refuse writes a code").toBeDefined();
+      // The census is not blind: the gates' codes and a family's code are among those read.
+      expect([...codes.keys()]).toEqual(
+        expect.arrayContaining([
+          "notSignedIn",
+          "accountDeactivated",
+          "permissionDenied",
+          "badValue",
+        ]),
+      );
+      expect(
+        classDrift(
+          codes.keys(),
+          refuse.reader ?? "",
+          (code) => table.rows.get(code) ?? table.fallback ?? 0,
+          (error) => readerFailure(error).class,
+        ),
+      ).toEqual([]);
+      // (c)
+      expect(setDrift(readerSource(), decls)).toEqual([]);
+      // The read is not blind: each set holds names.
+      for (const set of READER_SETS)
+        expect(setOf(readerSource(), set).length, set).toBeGreaterThan(0);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("CFRR-8 another mark, a marked code read as malformed and a name the database never raises are each named", () => {
     const refuse = refuseMarksOf({
@@ -384,26 +399,31 @@ describe("every refusal code has exactly one class (CF-REFUSAL-6, cursor-bundle-
   ]);
   const register = (text: string) => readClassRegister(text);
 
-  it("CFRR-10 every code a last declaration raises and every code the manifest lists is in exactly one class, and no register line is idle", () => {
-    const decls = lastDeclarations(ROOT);
-    const raised = [...refusedCodesOf(decls).keys()];
-    const tableRows = tableOf(decls.get("door_refusal_status") ?? { body: "" }).rows;
-    const manifest = parseManifest(readFileSync(MANIFEST, "utf8"));
-    expect(manifest.errors).toEqual([]);
-    const listed = [...manifest.lines.values()].flatMap((line) => line.codes);
-    // The census is not blind: the 226 raised codes, the manifest's codes, both new classes and the register are read.
-    expect(raised.length).toBeGreaterThan(200);
-    expect(listed.length).toBeGreaterThan(0);
-    expect([...tableRows.values()]).toEqual(expect.arrayContaining([404, 409]));
-    expect(
-      classFindings({
-        raised,
-        manifest: listed,
-        table: tableRows,
-        register: readClassRegister(readFileSync(CLASS_REGISTER, "utf8")),
-      }),
-    ).toEqual([]);
-  });
+  it(
+    "CFRR-10 every code a last declaration raises and every code the manifest lists is in exactly one class, and no register line is idle",
+    () => {
+      const decls = lastDeclarations(ROOT);
+      const raised = [...refusedCodesOf(decls).keys()];
+      const tableRows = tableOf(decls.get("door_refusal_status") ?? { body: "" }).rows;
+      const manifest = parseManifest(readFileSync(MANIFEST, "utf8"));
+      expect(manifest.errors).toEqual([]);
+      const listed = [...manifest.lines.values()].flatMap((line) => line.codes);
+      // The census is not blind: the 226 raised codes, the manifest's codes, both new classes and the register are read.
+      expect(raised.length).toBeGreaterThan(200);
+      expect(listed.length).toBeGreaterThan(0);
+      expect([...tableRows.values()]).toEqual(expect.arrayContaining([404, 409]));
+      expect(
+        classFindings({
+          raised,
+          manifest: listed,
+          table: tableRows,
+          register: readClassRegister(readFileSync(CLASS_REGISTER, "utf8")),
+        }),
+      ).toEqual([]);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("CFRR-11 a code in no class, in two classes, on two register lines, an idle register line and a family covering a 404 or 409 code are each named", () => {
     const lines = register(

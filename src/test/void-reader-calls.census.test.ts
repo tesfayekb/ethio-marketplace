@@ -3,7 +3,7 @@ import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../scripts/conformance/kit";
 
 /**
  * INC-849's prevention — A READER'S CALLER HANDLES ITS FAILURE. A call started with `void` of a
@@ -198,17 +198,22 @@ function wrappers(calls: VoidCall[]): string[] {
 }
 
 describe("a reader's void caller handles its failure (INC-849)", () => {
-  it("VDC-1 no void call of an imported reader that throws the typed failure goes without a rejection handler", () => {
-    const files = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true });
-    const calls = voidCalls(files);
-    const judged = calls.filter(({ target }) => target !== null);
-    console.log(
-      `[void-reader] files read: ${files.length}; void calls: ${calls.length}; of imported functions: ${judged.length}`,
-    );
-    for (const line of wrappers(calls)) console.log(`[void-reader] wrapper ${line}`);
-    expect(judged.length).toBeGreaterThan(0);
-    expect(unhandled(calls)).toEqual([]);
-  });
+  it(
+    "VDC-1 no void call of an imported reader that throws the typed failure goes without a rejection handler",
+    () => {
+      const files = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true });
+      const calls = voidCalls(files);
+      const judged = calls.filter(({ target }) => target !== null);
+      console.log(
+        `[void-reader] files read: ${files.length}; void calls: ${calls.length}; of imported functions: ${judged.length}`,
+      );
+      for (const line of wrappers(calls)) console.log(`[void-reader] wrapper ${line}`);
+      expect(judged.length).toBeGreaterThan(0);
+      expect(unhandled(calls)).toEqual([]);
+      // Timeout: reads the src tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("VDC-2 the census names a planted unhandled void call and passes each handled form", () => {
     const dir = "node_modules/.cache/vdc-2";
