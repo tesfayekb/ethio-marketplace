@@ -28,7 +28,8 @@ worker.
 - **Version (ACT-034):** `vite.config.ts` defines `import.meta.env.VITE_APP_VERSION` — the first 12
   characters of `GITHUB_SHA` on GitHub Actions, else the build's UTC stamp (`20261130T131500Z`);
   `src/lib/app-version.ts` keeps it only when it meets the error report's `appVersion` rule. The
-  error-report sender sends it; the worker's caches carry it.
+  error-report sender sends it; the worker's caches carry it. A Lovable publish exposes no commit to the build, so its
+  version is the UTC stamp.
 - **Guard:** `scripts/conformance/installable.test.ts` (SWC-1 to SWC-5) runs the worker in a vm and
   fails on a missing icon, colours that differ from the tokens, a cache not named by the version, or
   a handled `/api/`, sign-in-header, write or cross-origin request.
