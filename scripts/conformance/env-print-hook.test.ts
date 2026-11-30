@@ -2,7 +2,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { hookAnswer, judgeCommand, type RefusalRule } from "../../.cursor/hooks/refuse-env-print";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import {
+  hookAnswer,
+  judgeCommand,
+  readPackageTurn,
+  type RefusalRule,
+} from "../../.cursor/hooks/refuse-env-print";
 
 /**
  * INC-1377 — a command that prints an environment never runs (rule 50). One pure function
@@ -408,6 +415,54 @@ describe("a command that prints an environment is refused before it runs (INC-13
       }
     }
     expect(messages.size).toBe(families.length);
+  });
+
+  it("CF-ENVHOOK-8 a package turn's own brief lets its named packages change, nothing else (DEC-534)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "envhook-"));
+    try {
+      mkdirSync(join(dir, "docs/governance/briefs"), { recursive: true });
+      const write = (flags: string) => {
+        writeFileSync(
+          join(dir, "roadmap.md"),
+          "# Roadmap\n\nThe brief in force: docs/governance/briefs/pkg-turn.md (a package turn).\n",
+        );
+        writeFileSync(
+          join(dir, "docs/governance/briefs/pkg-turn.md"),
+          `PKG TURN\n\nFLAGS: ${flags}\n\nRemove \`recharts\` and \`@hookform/resolvers\`; pin \`@tanstack/react-router\`.\n`,
+        );
+      };
+      write("no-migration, no-new-string");
+      const turn = readPackageTurn(dir);
+      expect(turn).not.toBeNull();
+      for (const command of [
+        "bun remove recharts @hookform/resolvers",
+        "bun add @tanstack/react-router@1.170.46",
+        "bun install @tanstack/react-router@1.170.46",
+      ])
+        expect(judgeCommand(command, turn), command).toEqual({ refused: false });
+      for (const command of [
+        "bun remove recharts left-pad",
+        "bun add left-pad",
+        "bun update",
+        "bun update @tanstack/react-router",
+        "npm install recharts",
+        "yarn add recharts",
+      ])
+        expect(judgeCommand(command, turn), command).toEqual({
+          refused: true,
+          rule: "package-change",
+        });
+      // Positive control: the same commands with no turn, and in a turn whose brief forbids packages, refuse.
+      expect(judgeCommand("bun remove recharts").refused).toBe(true);
+      write("no-migration, no-package-change");
+      expect(readPackageTurn(dir)).toBeNull();
+      writeFileSync(join(dir, "roadmap.md"), "# Roadmap\n\nno brief named here\n");
+      expect(readPackageTurn(dir)).toBeNull();
+      rmSync(join(dir, "roadmap.md"));
+      expect(readPackageTurn(dir)).toBeNull();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   function runHook(stdin: string) {
