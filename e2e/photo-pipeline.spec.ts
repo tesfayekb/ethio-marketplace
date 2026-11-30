@@ -83,6 +83,23 @@ function wideJpeg(width: number, height: number): Buffer {
   return Buffer.from(jpeg.encode({ data, width, height }, 85).data);
 }
 
+/**
+ * C2b Part F — a deleted photo row's files are queued in `storage_purges` (reason `row_deleted`, by the
+ * AFTER DELETE trigger) and the `storage-purge` job deletes them every 300 seconds. A file is therefore
+ * either still queued, or already deleted by the job with its queue row; a file still stored with no
+ * queue row would never be deleted. Throws on a failed read.
+ */
+async function queuedOrGone(key: string): Promise<"queued" | "gone" | "stranded"> {
+  const { data, error } = await adminClient()
+    .from("storage_purges")
+    .select("reason")
+    .eq("bucket", "listing-photos")
+    .eq("key", key);
+  if (error) throw new Error(`[e2e] storage_purges read for ${key}: ${error.message}`);
+  if (data.some((row) => row.reason === "row_deleted")) return "queued";
+  return (await objectExists(key)) ? "stranded" : "gone";
+}
+
 /** The tile tests (PP-10) pick a real file from the device, as a seller does. */
 const FIXTURE = join(
   import.meta.dirname ?? new URL(".", import.meta.url).pathname,
@@ -372,7 +389,9 @@ test.describe("PHOTO PIPELINE", () => {
       "PP-8: the row is gone",
     ).toEqual([rows[0]!.id]);
     for (const key of keys) {
-      expect(await objectExists(key), `PP-8: ${key} must be gone from storage`).toBe(false);
+      expect(await queuedOrGone(key), `PP-8: ${key} is queued for deletion or deleted`).not.toBe(
+        "stranded",
+      );
     }
   });
 
@@ -1570,7 +1589,10 @@ test.describe("PHOTO PIPELINE", () => {
     expect(after[1]!.exif_stripped).toBe(true);
     expect(await coverOf(listingId), "PP-25: the cover moved").toBe(first.id);
     for (const key of oldKeys) {
-      expect(await objectExists(key), `PP-25: the old photo's ${key} is still stored`).toBe(false);
+      expect(
+        await queuedOrGone(key),
+        `PP-25: the old photo's ${key} is queued for deletion or deleted`,
+      ).not.toBe("stranded");
     }
 
     // The cover, edited: the new photo is first, and it is the cover.
