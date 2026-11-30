@@ -6,11 +6,14 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 import {
   listCountries,
+  listMarkets,
+  setMarket,
   setCountryActive,
   setCountryRootOrder,
   upsertCountry,
   type UpsertCountryInput,
 } from "./countries-service";
+import type { MarketFieldChanges, MarketStatus } from "./market-readiness";
 
 /**
  * LOCATIONS ERA L2b-C1 — the countries console's cache namespace. It starts at
@@ -24,6 +27,19 @@ export function useAdminCountries(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: [...ADMIN_COUNTRIES_KEY, "list"],
     queryFn: listCountries,
+    staleTime: 15_000,
+    enabled: options?.enabled ?? true,
+  });
+}
+
+/**
+ * L5 part 3 — every market's readiness, one read under the console's namespace so a country write
+ * refreshes it too; drawn only when `admin_markets` is allowed (`enabled`).
+ */
+export function useAdminMarkets(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: [...ADMIN_COUNTRIES_KEY, "markets"],
+    queryFn: listMarkets,
     staleTime: 15_000,
     enabled: options?.enabled ?? true,
   });
@@ -89,6 +105,15 @@ export function useSetCountryRootOrder() {
     // INC-558's class — the page's editors are seeded from this read (useSettling).
     mutationKey: ADMIN_COUNTRIES_KEY,
     mutationFn: (input: { code: string; categoryIds: string[] }) => setCountryRootOrder(input),
+    onSettled: invalidate,
+  });
+}
+
+export function useSetMarket() {
+  const invalidate = useInvalidateCountries();
+  return useMutation({
+    mutationFn: (input: { code: string; changes: MarketFieldChanges | { status: MarketStatus } }) =>
+      setMarket(input),
     onSettled: invalidate,
   });
 }

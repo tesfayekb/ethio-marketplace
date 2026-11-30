@@ -2,6 +2,13 @@ import { readFailed } from "@/lib/reader-failure";
 import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/supabase-door";
 
+import {
+  parseMarkets,
+  type MarketFieldChanges,
+  type MarketRow,
+  type MarketStatus,
+} from "./market-readiness";
+
 /**
  * LOCATIONS ERA L2b-C1 — THE COUNTRIES CONSOLE CLIENT SEAM.
  *
@@ -113,6 +120,31 @@ export async function setCountryRootOrder(input: {
   if (error) throw readFailed(error);
 }
 
+/**
+ * L5 part 3 — every market's readiness (`admin_markets()`, `countries:view`, global), out of shape
+ * refused as a typed failure by `parseMarkets`.
+ */
+export async function listMarkets(): Promise<MarketRow[]> {
+  const { data, error } = await supabase.rpc("admin_markets");
+  if (error) throw readFailed(error);
+  return parseMarkets(data);
+}
+
+/**
+ * L5 part 3 — a market's status or fields (`admin_set_market`, `countries:update`, step-up, scoped
+ * to the row's country): only the keys given are sent; the door is the authority on each value.
+ */
+export async function setMarket(input: {
+  code: string;
+  changes: MarketFieldChanges | { status: MarketStatus };
+}): Promise<void> {
+  const { error } = await rpc("admin_set_market", {
+    p_country: input.code,
+    p_changes: input.changes,
+  });
+  if (error) throw readFailed(error);
+}
+
 /* -------------------------------- sieve ---------------------------------- */
 
 export interface CountryFilter {
@@ -136,6 +168,7 @@ export function filterCountries(rows: CountryRow[], filter: CountryFilter): Coun
 export const COUNTRY_COLUMN_PRIORITIES = {
   name: "primary",
   status: "primary",
+  market: "secondary",
   places: "secondary",
   units: "secondary",
   rail: "detail",

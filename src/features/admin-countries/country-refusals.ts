@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useI18n, type MessageKey } from "@/i18n";
 import { PARSE_INVALID_KEY } from "@/lib/parse-input";
 import type { DoorFamily } from "@/lib/door-family";
-import { readRefusal, refusalText } from "@/lib/refusal";
+import { ownValue } from "@/lib/own-key";
+import { readRefusal, refusalCode, refusalText } from "@/lib/refusal";
+import { splitRefusal } from "@/lib/refusal-split";
 import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
 
 /**
@@ -41,7 +43,8 @@ export const COUNTRY_REFUSALS = {
     | "admin_upsert_country"
     | "admin_set_country_active"
     | "admin_set_country_root_order"
-    | "admin_export_locations";
+    | "admin_export_locations"
+    | "admin_set_market";
   also: { forbidden: "route"; required: "formGate"; badType: "parser" };
   unreachable: Record<
     | "badCoordinates"
@@ -57,6 +60,30 @@ export const COUNTRY_REFUSALS = {
 }>;
 
 /**
+ * L5 part 3 — `admin_set_market`'s `badValue:<key>` names the field it refused; each has its words.
+ * `badValue:country` (the row check) keeps the family's line above.
+ */
+export const MARKET_VALUE_WORDS: Readonly<Record<string, MessageKey>> = {
+  status: "admin.countries.error.badValue.status",
+  legal_entity: "admin.countries.error.badValue.legal_entity",
+  default_language: "admin.countries.error.badValue.default_language",
+  time_zone: "admin.countries.error.badValue.time_zone",
+  changes: "admin.countries.error.badValue.changes",
+  key: "admin.countries.error.badValue.changes",
+};
+
+/** The field words of a `badValue:<key>` refusal, or undefined for any other refusal. */
+export function marketValueWords(error: unknown): MessageKey | undefined {
+  if (refusalCode(error) !== "badValue") return undefined;
+  const record =
+    typeof error === "object" && error !== null ? (error as { message?: unknown }) : {};
+  const text =
+    typeof error === "string" ? error : typeof record.message === "string" ? record.message : "";
+  const tail = splitRefusal(text.trim()).tail?.trim();
+  return tail === undefined ? undefined : ownValue(MARKET_VALUE_WORDS, tail);
+}
+
+/**
  * A markets screen's refusal state: `fail` reads a door's refusal through the one reader with this
  * family's words; a cancelled step-up says nothing. `render` shows a client-side check's own key.
  */
@@ -65,6 +92,11 @@ export function useCountryRefusal() {
   const [message, setMessage] = useState<string | null>(null);
   const clear = () => setMessage(null);
   const fail = (error: unknown) => {
+    const field = marketValueWords(error);
+    if (field !== undefined) {
+      setMessage(t(field));
+      return;
+    }
     const read = readRefusal(error, COUNTRY_REFUSALS, has);
     setMessage(read.silent ? null : refusalText(read, t, undefined, language));
   };

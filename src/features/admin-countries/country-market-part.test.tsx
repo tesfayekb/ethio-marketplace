@@ -1,0 +1,202 @@
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { am } from "@/i18n/locales/am";
+import { en } from "@/i18n/locales/en";
+import { ownValue } from "@/lib/own-key";
+
+const state = vi.hoisted(() => ({
+  mutateAsync: vi.fn(),
+  lang: "en" as "en" | "am",
+  languages: {
+    data: [
+      { code: "am", nameEn: "Amharic", enabledPublic: true },
+      { code: "om", nameEn: "Afaan Oromo", enabledPublic: false },
+    ] as unknown[] | undefined,
+    isLoading: false,
+    error: null as unknown,
+    refetch: vi.fn(),
+  },
+}));
+vi.mock("@/i18n", async (original) => ({
+  ...(await original<typeof import("@/i18n")>()),
+  useI18n: () => ({
+    t: (key: string) => ownValue(state.lang === "am" ? am : en, key) ?? key,
+    has: () => false,
+    language: state.lang,
+  }),
+}));
+vi.mock("./use-countries", () => ({
+  useSetMarket: () => ({ mutateAsync: state.mutateAsync, isPending: false }),
+}));
+vi.mock("@/features/admin/translations/use-translations", () => ({
+  useLanguages: () => state.languages,
+}));
+
+import { CountryMarketPart } from "./country-market-part";
+import type { CountryRow } from "./countries-service";
+import { MARKET_CHECKS, type MarketRow, type MarketStatus } from "./market-readiness";
+
+const ROW = { code: "ET", nameEn: "Ethiopia", isActive: true } as unknown as CountryRow;
+const guard = vi.fn(((action) => Promise.resolve(action())) as GuardFn);
+const market = (status: MarketStatus | null, missing: string[] = []): MarketRow => ({
+  countryCode: "ET",
+  status,
+  legalEntity: "Ethio PLC",
+  defaultLanguage: null,
+  timeZone: null,
+  checks: MARKET_CHECKS.map((key) => ({ key, ok: !missing.includes(key) })),
+});
+const draw = (m: MarketRow | undefined, row = ROW, mayWrite = true) =>
+  render(
+    <CountryMarketPart
+      row={row}
+      market={m}
+      mayWrite={mayWrite}
+      guard={guard as unknown as GuardFn}
+    />,
+  );
+const click = async (id: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByTestId(id));
+  });
+};
+const refused = (message: string) => ({ message, code: "P0D01", details: "", hint: "" });
+
+beforeEach(() => {
+  state.mutateAsync.mockReset();
+  state.mutateAsync.mockResolvedValue(undefined);
+  state.lang = "en";
+  guard.mockClear();
+});
+afterEach(cleanup);
+
+describe("the country editor's market part (L5 part 3)", () => {
+  it("MKP-1 each status has its words; every check is a row with Ready or Missing uf:A23.13", () => {
+    for (const [status, key] of [
+      [null, "admin.countries.market.none"],
+      ["planned", "admin.countries.market.status.planned"],
+      ["open", "admin.countries.market.status.open"],
+      ["paused", "admin.countries.market.status.paused"],
+    ] as const) {
+      draw(market(status, ["legal", "places"]));
+      expect(screen.getByTestId("country-market-status")).toHaveTextContent(
+        ownValue(en, key) ?? "",
+      );
+      cleanup();
+    }
+    draw(market("open", ["legal"]));
+    const legal = screen.getByTestId("country-market-check-legal");
+    expect(legal).toHaveTextContent(en["admin.countries.market.check.legal"]);
+    expect(legal).toHaveTextContent(en["admin.countries.market.missing"]);
+    expect(screen.getByTestId("country-market-check-currency")).toHaveTextContent(
+      en["admin.countries.market.ok"],
+    );
+    expect(
+      within(screen.getByTestId("country-market-checks")).getAllByRole("listitem"),
+    ).toHaveLength(9);
+    cleanup();
+    state.lang = "am";
+    draw(market("paused"));
+    expect(screen.getByTestId("country-market-status")).toHaveTextContent(
+      am["admin.countries.market.status.paused"],
+    );
+  });
+
+  it("MKP-2 Save market is disabled until a field changes, then sends only the changed key uf:A23.13", async () => {
+    draw(market("planned"));
+    const save = screen.getByRole("button", { name: en["admin.countries.market.save"] });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByTestId("country-market-entity"), {
+      target: { value: "" },
+    });
+    expect(save).toBeEnabled();
+    await click("country-market-save");
+    expect(state.mutateAsync).toHaveBeenCalledWith({ code: "ET", changes: { legal_entity: null } });
+    expect(guard).toHaveBeenCalledTimes(1);
+  });
+
+  it("MKP-3 Open names the missing checks before it sends only status uf:A23.14", async () => {
+    draw(market("planned", ["timeZone", "legal"]));
+    await click("country-market-open");
+    expect(state.mutateAsync).not.toHaveBeenCalled();
+    const missing = screen.getByTestId("country-market-confirm-missing");
+    expect(missing).toHaveTextContent(en["admin.countries.market.check.timeZone"]);
+    expect(missing).toHaveTextContent(en["admin.countries.market.check.legal"]);
+    expect(missing).not.toHaveTextContent(en["admin.countries.market.check.currency"]);
+    expect(screen.getByText(en["admin.countries.market.confirmOpen"])).toBeVisible();
+    await click("country-market-confirm-open");
+    expect(state.mutateAsync).toHaveBeenCalledWith({ code: "ET", changes: { status: "open" } });
+  });
+
+  it("MKP-4 Pause confirms in red with the country's name; Plan sends at once uf:A23.14", async () => {
+    draw(market("open"));
+    expect(screen.queryByTestId("country-market-open")).toBeNull();
+    await click("country-market-pause");
+    expect(screen.getByText("Pause the market in Ethiopia?")).toBeVisible();
+    const confirm = screen.getByTestId("country-market-confirm-pause");
+    expect(confirm.className).toContain("destructive");
+    await click("country-market-confirm-pause");
+    expect(state.mutateAsync).toHaveBeenLastCalledWith({
+      code: "ET",
+      changes: { status: "paused" },
+    });
+    cleanup();
+    draw(market("paused"));
+    expect(screen.getByTestId("country-market-plan").className).not.toContain("destructive");
+    await click("country-market-plan");
+    expect(state.mutateAsync).toHaveBeenLastCalledWith({
+      code: "ET",
+      changes: { status: "planned" },
+    });
+  });
+
+  it("MKP-5 an inactive country with no market is read-only with its help line; no verb or Save uf:A23.13", () => {
+    draw(undefined, { ...ROW, isActive: false } as CountryRow);
+    expect(screen.getByTestId("country-market-inactive")).toHaveTextContent(
+      en["admin.countries.market.help.inactive"],
+    );
+    expect(screen.queryByTestId("country-market-verbs")).toBeNull();
+    cleanup();
+    draw(market("open"), ROW, false);
+    expect(screen.queryByTestId("country-market-verbs")).toBeNull();
+  });
+
+  it("MKP-6 the language offers only enabled public languages and sends its code uf:A23.13", async () => {
+    draw(market("planned"));
+    fireEvent.click(screen.getByTestId("country-market-language"));
+    fireEvent.click(await screen.findByTestId("country-market-language-am"));
+    expect(screen.queryByTestId("country-market-language-om")).toBeNull();
+    await click("country-market-save");
+    expect(state.mutateAsync).toHaveBeenCalledWith({
+      code: "ET",
+      changes: { default_language: "am" },
+    });
+  });
+
+  it("MKP-7 each badValue:<key> refusal names its field; the shell's codes keep their words uf:A23.15", async () => {
+    const cases = [
+      ["badValue:status", "admin.countries.error.badValue.status"],
+      ["badValue:legal_entity", "admin.countries.error.badValue.legal_entity"],
+      ["badValue:default_language", "admin.countries.error.badValue.default_language"],
+      ["badValue:time_zone", "admin.countries.error.badValue.time_zone"],
+      ["badValue:changes", "admin.countries.error.badValue.changes"],
+      ["badValue:key", "admin.countries.error.badValue.changes"],
+      ["badValue:country", "admin.countries.error.unknownCountry"],
+      ["badCountryCode", "admin.countries.error.badCountryCode"],
+      ["unknownCountry", "admin.countries.error.unknownCountry"],
+      ["permissionDenied:countries:update", "admin.countries.error.denied"],
+    ] as const;
+    for (const [code, key] of cases) {
+      state.mutateAsync.mockRejectedValueOnce(refused(code));
+      draw(market("paused"));
+      await click("country-market-plan");
+      expect([code, screen.getByTestId("country-market-error").textContent]).toEqual([
+        code,
+        ownValue(en, key),
+      ]);
+      cleanup();
+    }
+  });
+});

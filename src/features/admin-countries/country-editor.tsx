@@ -33,12 +33,15 @@ export function CountryEditorDialog({
   row,
   guard,
   verbBar,
+  marketPart = null,
   openedBy,
   onClose,
 }: {
   row: CountryRow;
   guard: GuardFn;
   verbBar: ReactNode;
+  /** L5 part 3 — the market's fields and checks, drawn only when `admin_markets` is allowed. */
+  marketPart?: ReactNode;
   openedBy: string;
   onClose: () => void;
 }) {
@@ -126,6 +129,7 @@ export function CountryEditorDialog({
       <CountryDialogAlert message={message} />
 
       {verbBar}
+      {marketPart}
     </CategoryModal>
   );
 }

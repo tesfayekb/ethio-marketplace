@@ -592,6 +592,10 @@ A23.8 | - | Export, scope (CN:283-301); G:52 (`unknownCountry` :66); export.ts:6
 A23.9 | CO-7 | Import dialog (country-import-dialog.tsx:62-79); doors as A22 row 10
 A23.10 | - | Loading / empty / failed (CN:333-342)
 A23.11 | CO-8 | Amharic; 360
+A23.12 | MKC-1,MKC-2,MKC-3 | Market column `country-<code>-market` (status and checks passed, or No market); `admin_markets` failed read `country-markets-failed` with Retry; drawn only when `admin_markets` is allowed (CN)
+A23.13 | MKP-1,MKP-2,MKP-5,MKP-6 | Editor market part `country-market`: status, checks list, legal entity, default language, time zone, Save market (country-market-part.tsx); read-only for an inactive country with no market
+A23.14 | MKP-3,MKP-4 | Open market (confirmation names missing checks), Pause market (destructive confirmation), Plan market; each sends only `status` to `admin_set_market`
+A23.15 | MKP-7 | `admin_set_market` refusals: `badValue:<status|legal_entity|default_language|time_zone|changes|key|country>`, `badCountryCode`, `unknownCountry`, the shell's codes (country-refusals.ts)
 screen A24 | /admin/coverage | Screen A24 — Coverage: `admin.coverage.tsx` (redirect)
 A24.1 | MON-3 | `beforeLoad` redirects to `/admin/monetisation` (admin.coverage.tsx:8-12); nothing drawn
 screen A25 | /admin/monetisation | Screen A25 — Monetisation: `admin.monetisation.tsx` → admin-monetisation/monetisation-page.tsx (MP)
