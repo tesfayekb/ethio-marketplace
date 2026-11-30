@@ -1,77 +1,65 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# L5 part 2 — menu marks say a failed check (INC-1407); the jobs mark returns
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Base lovable/next 60075ae14. Dev CI b14c5ea: SUCCESS (ci-status, e2e-last-failure and guards-last-failure read; no failed job).
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## (a) Files
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+Changed
+- src/config/panels.types.ts — `NavAlertId = "legalReview" | "jobsAttention"`; new `NavAlertState`.
+- src/features/admin/nav-alerts.ts — returns a state per mark; adds the jobs read.
+- src/features/admin/nav-alerts.test.tsx — NAV-ALERT-1..4 kept (assertions read through the new return shape, same strength); new NAV-ALERT-5..12.
+- src/components/shell/admin-nav-layer.ts — `NAV_ALERT_LABELS` gains `jobsAttention`; the layer's `useNavAlerts` type returns `NavAlertStates`.
+- src/components/shell/app-rail.tsx — `toNode` maps raised/failed; `RailNode` gains `alertFailed`; the failed marker beside the dot (tile and every row form, lines 243/286/297/393/425/450); `NO_ALERTS` becomes an empty states map.
+- src/components/shell/app-rail.test.tsx (existing rail tests) — RAIL-AF-1..3.
+- src/features/admin/admin-shell-states.test.tsx — its `useNavAlerts` stub returns the new shape (no assertion changes).
+- src/features/admin/sections.ts — Operations: `alert: "jobsAttention"`.
+- src/features/admin/rail-items.test.ts — asserts the Operations item carries `jobsAttention` (as in the earlier build).
+- src/lib/job-health.ts + job-health.test.ts — `jobNeedsAttention` back, JBH-3 back as in the build.
+- src/lib/jobs-health-query.ts (new) — the one key + query function; src/features/admin-operations/jobs-query.ts imports it (JOBS_HEALTH_KEY, fetchJobsHealth move out; `jobsHealthOptions` stays and spreads it). jobs-table.test.tsx unchanged.
+- src/lib/jobs-health-query.test.ts (new) — JHQ-1: menu hook and `useJobsHealth` mounted together, rpc counted once.
+- src/i18n/locales/en-base.ts, am-base.ts — `admin.nav.alert.failed` and `admin.nav.alert.jobsAttention`, supplied text byte for byte.
+- scripts/conformance/failure-crawl-allowlist.txt — line 63 removed (only removal).
+- docs/features/admin-operations.md — the mark paragraph; i18n maps regenerated (not committed).
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+## (b) Shapes
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+```text
+type NavAlertState = "raised" | "failed";          // absent = not in the map
+type NavAlertStates = ReadonlyMap<NavAlertId, NavAlertState>;
+```
+- legal: not enabled (no permission) or answer `null` (aal1) → absent; `true` → raised; `false` → absent; `isError` (level unreadable, rpc error, out of shape) → failed. While retrying with data from before, the last state stands until the query errors.
+- jobs: enabled only with `permissionOf({ door: "admin_jobs_health" })`; `data.some(jobNeedsAttention)` → raised; error/malformed (`jobsHealthOf` throws ReaderError) → failed.
+- Query key + fn live in `src/lib/jobs-health-query.ts`: `JOBS_HEALTH_KEY = [AUTH_DERIVED_ROOT,"admin","operations","jobs"]` (unchanged value; `OPERATIONS_KEY` imports stay so Retry/Resume invalidation keeps working), `fetchJobsHealth`, `JOBS_HEALTH_STALE = 5 min`. Retry is the query's default; no timer.
+- Marker (failed), on the same icon box as the dot:
+```tsx
+<span aria-hidden="true" data-testid="rail-alert-failed" data-failure-reason={reason}
+  className="absolute -end-1 -top-1 h-2.5 w-2.5 rotate-45 border-2 border-muted-foreground bg-background" />
+```
+  A hollow grey diamond (token colours, not red), one shape for tile/strip/phone row. `reason` = the ReaderError class (`readFailure` reading kind, as FailureNotice uses). The item carries `data-alert-failed="true"` and `aria-label "<section> — Could not be checked"`. `data-alert="true"` and `rail-alert` only for raised — the two e2e lines (legal-admin.spec.ts 855, 864) unchanged.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+## (c) Weight (item 5)
+The menu reaches the jobs read through `src/lib/jobs-health-query.ts` + `jobsHealthOf`/`jobNeedsAttention` from `src/lib/job-health.ts`, never `src/features/admin-operations/**`. job-health.ts imports only a type and `reader-failure` (already in the menu's chunk via nav-alerts), ~5.6 KB raw, est. ~1.3 KiB gzip with its words maps; the menu needs only `jobsHealthOf` and `jobNeedsAttention`, which tree-shake from `OUTCOME_KEY`/`PAUSE_KEY` when exported separately. Recommendation: static import (gain est. under 1 KiB to the admin nav layer chunk); `loadOnce` would add a second round-trip before the mark can say anything, and the query fn already runs after paint. Supervisor measures and supplies limits.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+## (d) Readers (rg -n "useNavAlerts|NavAlertId|NAV_ALERT_LABELS|rail-alert|data-alert" src e2e scripts)
+```text
+e2e/legal-admin.spec.ts:855, :864 (data-alert, rail-alert — raised only, unchanged)
+scripts/conformance/failure-crawl-allowlist.txt:63
+src/config/panels.types.ts:16, :57
+src/components/shell/app-rail.tsx:26, 28, 226, 243, 286, 297, 393, 425, 450, 750, 756, 773, 783, 832
+src/components/shell/admin-nav-layer.ts:5, 38, 59, 62
+src/features/admin/nav-layer.ts:3, 22
+src/features/admin/nav-alerts.ts:1, 26, 29, 49, 50
+src/features/admin/nav-alerts.test.tsx:17, 27, 69
+src/features/admin/admin-shell-states.test.tsx:81
+src/features/admin/sections.ts:2, 31
+```
+Free ids (rg across src/e2e/scripts, zero hits): NAV-ALERT-5..12, RAIL-AF-1..3, JHQ-1, testid `rail-alert-failed`. JBH-3 is free (removed in ruling 2).
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+Tests: NAV-ALERT-5 legal raised; 6 legal failed (rpc error); 7 legal failed (out of shape); 8 legal absent (false); 9 jobs raised; 10 jobs failed (malformed → ReaderError); 11 jobs absent (all ok); 12 jobs not asked without the permission (rpc never called). Legal at aal1 = NAV-ALERT-1 kept. RAIL-AF-1 failed marker + `data-failure-reason` + label, no `rail-alert`; RAIL-AF-2 raised as today; RAIL-AF-3 phone menu row draws the same marker. JHQ-1 one read.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
-
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
-
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
-
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
-
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
-
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
-
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
-
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+## (e) Conflicts and questions
+1. `src/config/panels.types.ts` and `src/components/shell/**`, `src/lib/**` are in my ROLE; no NEVER path touched. `scripts/conformance/failure-crawl-allowlist.txt` is a removal under scripts/conformance named by this task — needs the ruling to name it.
+2. `data-failure-reason` on a decorative `aria-hidden` span: the failure crawl reads the attribute in the DOM, so this works; confirm the crawl accepts a non-notice element (it reads by attribute; `src/test/failure-reason.ts` reads any element).
+3. Whether the item itself (not only the marker) should carry `data-failure-reason`; I propose the marker only, so one element per failure.
+4. A new testid `rail-alert-failed` and two new base keys: user-facing manifest rows needed from the supervisor (J1).
+5. Admin nav layer page limits: measured by the supervisor after the build.
