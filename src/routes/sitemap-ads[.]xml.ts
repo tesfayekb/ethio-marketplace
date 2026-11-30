@@ -11,6 +11,7 @@ import {
   digestEtag,
   type AdEntry,
 } from "@/server/sitemap";
+import { versionCache } from "@/server/version-cache";
 import { readFailed } from "@/lib/reader-failure";
 
 /**
@@ -59,33 +60,59 @@ async function readAds(
   return read.data;
 }
 
+/**
+ * INC-1392 — the held pages (public-path database work is version-cached). No ads version exists in
+ * the database, so a page's version is the window it was read in: one read of the count and of the
+ * page's keyset walk per page per window, however many crawlers ask. The held value is the entries,
+ * never the document: every address is built on the request's own origin. A page past the last is
+ * never held (the count answers it each time), a failed read is never held (versionCache drops it),
+ * and four pages bound the memory (50,000 entries each).
+ */
+const WINDOW_MS = 300_000;
+const HELD = versionCache<number, { ads: AdEntry[] }>({ ttlMs: 0, max: 4 });
+
 async function handler(
   ctx: RouteContext<unknown, unknown, z.infer<typeof AdsQuery>>,
 ): Promise<Response> {
   const supabase = ctx.supabase;
   if (supabase === null) throw new Error("anonymous client missing");
   const page = ctx.query.page ?? 1;
+  let beyond = false;
   try {
-    const counted = await supabase.rpc("sitemap_listing_count");
-    if (counted.error) throw readFailed(counted.error, counted.status);
-    if (typeof counted.data !== "number")
-      throw new Error("sitemap_listing_count answered no number");
-    if (page > adsFileCount(counted.data)) return clientError("noSuchPage", 404);
-    const first = (page - 1) * ADS_PER_FILE;
-    const last = first + ADS_PER_FILE;
-    const ads: AdEntry[] = [];
-    let after: string | null = null;
-    // The count bounds the walk, so no read comes back empty.
-    for (let seen = 0; seen < Math.min(last, counted.data); seen += ADS_READ_SIZE) {
-      const rows: AdRow[] = await readAds(supabase, after);
-      for (const [at, row] of rows.entries())
-        if (seen + at >= first)
-          ads.push({ title: row.title, publicId: row.public_id, updatedAt: row.updated_at });
-      const tail = rows[rows.length - 1];
-      if (tail === undefined || rows.length < ADS_READ_SIZE) break;
-      after = tail.id;
+    const held = await HELD.get(
+      page,
+      async () => String(Math.floor(Date.now() / WINDOW_MS)),
+      async () => {
+        const counted = await supabase.rpc("sitemap_listing_count");
+        if (counted.error) throw readFailed(counted.error, counted.status);
+        if (typeof counted.data !== "number")
+          throw new Error("sitemap_listing_count answered no number");
+        if (page > adsFileCount(counted.data)) {
+          beyond = true;
+          return null;
+        }
+        const first = (page - 1) * ADS_PER_FILE;
+        const last = first + ADS_PER_FILE;
+        const ads: AdEntry[] = [];
+        let after: string | null = null;
+        // The count bounds the walk, so no read comes back empty.
+        for (let seen = 0; seen < Math.min(last, counted.data); seen += ADS_READ_SIZE) {
+          const rows: AdRow[] = await readAds(supabase, after);
+          for (const [at, row] of rows.entries())
+            if (seen + at >= first)
+              ads.push({ title: row.title, publicId: row.public_id, updatedAt: row.updated_at });
+          const tail = rows[rows.length - 1];
+          if (tail === undefined || rows.length < ADS_READ_SIZE) break;
+          after = tail.id;
+        }
+        return { ads };
+      },
+    );
+    if (held === null) {
+      if (beyond) return clientError("noSuchPage", 404);
+      throw new Error("the held ads page answered nothing");
     }
-    const body = adsUrlSetXml(new URL(ctx.request.url).origin, ads);
+    const body = adsUrlSetXml(new URL(ctx.request.url).origin, held.value.ads);
     return xml(ctx.request, { etag: digestEtag("sitemap-ads", body), body, cache: CACHE });
   } catch (error) {
     return readFailure(PATH, "sitemap ads read", error);

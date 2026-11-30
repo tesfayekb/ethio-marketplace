@@ -123,9 +123,20 @@ const LANGUAGE_GATE_TIMEOUT_MS = 1500;
 const getFirstFeedPage = createServerFn({ method: "GET" })
   .validator(NoInputSchema)
   .handler(async (): Promise<FirstFeedPage | null> => {
-    const rawArea = getCookie(AREA_COOKIE) ?? null;
-    const { readFirstFeedPage } = await import("../server/first-screen");
-    return readFirstFeedPage(getRequest(), rawArea && AREA_SHAPE.test(rawArea) ? rawArea : null);
+    // Server-only (cursor bundle C4, INC-1376): the handler's failure is one `[first-screen]` line
+    // through the one server logger, with the request's id, and the answer is null.
+    const { log } = await import("../server/log");
+    try {
+      const rawArea = getCookie(AREA_COOKIE) ?? null;
+      const { readFirstFeedPage } = await import("../server/first-screen");
+      return await readFirstFeedPage(
+        getRequest(),
+        rawArea && AREA_SHAPE.test(rawArea) ? rawArea : null,
+      );
+    } catch (error: unknown) {
+      log.warn("[first-screen] the first page was not handed over:", errorText(error));
+      return null;
+    }
   });
 
 /** INC-974 — the rail's categories for the first paint (awaited, deadline-bound), or null. */
@@ -133,11 +144,12 @@ const getFirstCategoryTree = createServerFn({ method: "GET" })
   .validator(NoInputSchema)
   .handler(async (): Promise<CategoryTreeSeed | null> => {
     // Server-only: the read, its deadline and its log lines never ship to the browser (ruling 2b).
+    const { log } = await import("../server/log");
     try {
       const { readFirstCategoryTree } = await import("../server/first-screen");
       return await readFirstCategoryTree(getRequest());
     } catch (error: unknown) {
-      console.warn("[first-screen] the rail's categories were not handed over:", errorText(error));
+      log.warn("[first-screen] the rail's categories were not handed over:", errorText(error));
       return null;
     }
   });
@@ -150,19 +162,20 @@ type RootData = SsrLangContext & {
   firstFeed: HeldFirstPage | null;
 };
 
-/** Never a rejection: a failed hand-over is one [first-screen] line and the browser reads the feed. */
+/**
+ * A failed hand-over is one [first-screen] line (the handler's, through the server logger) and the
+ * browser reads the feed. The handler answers null on any failure of its own; a rejection that
+ * reaches here anyway travels to the browser, whose HeldFirstPage logs it and settles on null.
+ */
 function startFirstFeedPage(): HeldFirstPage {
-  return new HeldFirstPage(
-    getFirstFeedPage().catch((error: unknown) => {
-      console.warn("[first-screen] the first page was not handed over:", errorText(error));
-      return null;
-    }),
-  );
+  return new HeldFirstPage(getFirstFeedPage());
 }
 
 const getSsrLangContext = createServerFn({ method: "GET" })
   .validator(NoInputSchema)
   .handler(async (): Promise<SsrLangContext> => {
+    // Server-only (cursor bundle C4, INC-1376): this handler's lines go through the one server logger.
+    const { log } = await import("../server/log");
     const url = getRequestUrl();
     const raw = getCookie(LANGUAGE_STAR_COOKIE) ?? null;
     const star = raw && CODE_SHAPE.test(raw) ? raw : null;
@@ -178,7 +191,7 @@ const getSsrLangContext = createServerFn({ method: "GET" })
       const { geoGuess } = await import("../server/geo/guess");
       geo = geoGuess(getRequest());
     } catch (error) {
-      console.error("[ssr-error] /__root geo guess threw", errorText(error));
+      log.error("[ssr-error] /__root geo guess threw", errorText(error));
     }
 
     // Turn 34c-2 — the project's address and key through the door (CF-PROJECT-1): the same
@@ -198,10 +211,10 @@ const getSsrLangContext = createServerFn({ method: "GET" })
           const rows = (await response.json()) as Array<{ code: string; rtl: boolean }>;
           if (Array.isArray(rows)) languages = rows;
         } else {
-          console.error("[ssr-error] /__root gate fetch failed", response.status);
+          log.error("[ssr-error] /__root gate fetch failed", response.status);
         }
       } catch (error) {
-        console.error("[ssr-error] /__root gate fetch threw", errorText(error));
+        log.error("[ssr-error] /__root gate fetch threw", errorText(error));
       }
     }
 

@@ -331,4 +331,45 @@ describe("the sitemap routes (INC-848)", () => {
     expect(failed.status).toBe(503);
     expect(failed.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
   });
+
+  it("SMP-10 an ads page is read once a window however many ask, each origin builds its own addresses, a new window reads again, and a failed or past-the-last page is never held (INC-1392)", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-11-30T10:00:00Z"));
+      state.ads = Array.from({ length: 60_000 }, (_, at) => adOf(at));
+      const get = await loadGet("ads");
+      const first = await ask(get, "https://ethio.test/sitemap-ads.xml?page=1");
+      expect(first.status).toBe(200);
+      const cold = { counts: state.countCalls, pages: state.pageCalls.length };
+      expect(cold).toEqual({ counts: 1, pages: 10 });
+      // Same window: the same page, from this origin and from another, reads nothing.
+      const again = await ask(get, "https://ethio.test/sitemap-ads.xml?page=1");
+      const other = await ask(get, "http://other.test/sitemap-ads.xml?page=1");
+      expect(again.headers.get("ETag")).toBe(first.headers.get("ETag"));
+      expect(await again.text()).toBe(await first.clone().text());
+      expect(await other.text()).toContain(
+        `<loc>http://other.test${listingPath("ad 0", publicIdOf(0))}</loc>`,
+      );
+      expect({ counts: state.countCalls, pages: state.pageCalls.length }).toEqual(cold);
+      // Another page is its own entry.
+      await ask(get, "https://ethio.test/sitemap-ads.xml?page=2");
+      expect(state.countCalls).toBe(2);
+      // A page past the last answers 404 from the count every time and holds nothing.
+      for (let again = 0; again < 2; again += 1)
+        expect((await ask(get, "https://ethio.test/sitemap-ads.xml?page=3")).status).toBe(404);
+      expect(state.countCalls).toBe(4);
+      // The next window reads the page again.
+      vi.setSystemTime(new Date("2026-11-30T10:06:00Z"));
+      await ask(get, "https://ethio.test/sitemap-ads.xml?page=1");
+      expect(state.countCalls).toBe(5);
+      // A failed read is answered as a failure and holds nothing: the next good read answers the file.
+      vi.setSystemTime(new Date("2026-11-30T10:12:00Z"));
+      state.pageError = { message: PROVIDER_ERRORS.TypeError.message };
+      expect((await ask(get, "https://ethio.test/sitemap-ads.xml?page=1")).status).toBe(503);
+      state.pageError = null;
+      expect((await ask(get, "https://ethio.test/sitemap-ads.xml?page=1")).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
