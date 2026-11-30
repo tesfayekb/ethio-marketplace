@@ -11,6 +11,7 @@ get_attribute_options_version_read | public: a catalogue version string; no pers
 get_posting_schema | public: a category's posting schema (catalogue data), dial schema_read | DEC-471
 has_permission | delegates: has_permission_core compares p_user_id with auth.uid() | DEC-471
 listing_contact_refusals_read | public: a pure check of the argument the caller passed; reads no row | DEC-471
+listing_is_public | public: a pure check of a status and a date the caller already holds; no row read | DEC-471
 sold_cutoff | public: a date computed from a setting; no row | DEC-471
 suggest_seller_aliases | public: alias suggestions from the category name and the caller's words; no person's row | DEC-471
 translation_scope_ok_read | public: a pure check of the caller's translator scope | DEC-471

@@ -1,0 +1,14 @@
+# CF-FK-INDEX-3 (cursor bundle C2b, Part E; INC-1388, INC-1400) — a function body outside listing_is_public that writes the visible-ad rule
+# (an active ad, or a sold one after sold_cutoff()) itself. Grammar: function#<name> | reason | until; stale or expired lines fail.
+# The brief counted six sites (three policies, public_listing, sitemap_listing_page, sitemap_listing_count); the census of the last
+# declarations finds these nine more, each reading (SELECT public.sold_cutoff()) once per statement as the rule does. Moving them onto
+# listing_is_public is a whole redeclaration of each (rule 30), outside this lane's files: reported in §13 as its own item.
+function#count_listing_share | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#count_listing_view | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#feed_index_check | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#feed_index_refresh | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#feed_page | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#my_saved_listings | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#report_listing | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#save_listing | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31
+function#seller_feed_page | writes the visible-ad rule with the cut-off read once per statement; move onto listing_is_public is its own migration (reported, cursor bundle C2b §13) | 2026-12-31

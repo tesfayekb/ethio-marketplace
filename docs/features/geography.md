@@ -207,6 +207,10 @@ partition column**, like `countries`. Personal-data tables carry
 in the US browsing Ethiopia must be able to read Ethiopia's locations — partitioning
 this table would break exactly the cross-border read the product is built for.
 
+## Markets (cursor bundle C2b, Part A and B)
+
+`markets` (service-only, one row per market: `status` planned/open/paused, `data_region`, `storage_partition`, `legal_entity`, `default_language`, `time_zone`, `opened_at`) is where everything that differs by market is read from. Staff read it through `admin_markets()` (one element per market and per active country without a row, each with its `checks`) and change it through `admin_set_market` (`badCountryCode`, `unknownCountry`, `badValue:<key>`; null clears the three nullable fields; a row only for an active country; no change writes nothing). The seven per-market columns (`market_settings`, `package_prices`, `level_overrides`, `category_country_exclusions`, `country_root_order`, `legal_documents` country columns and `user_roles.scope_country`) reference `markets(country_code)` and carry `market_row_check`, which refuses `badValue:country` for a country with no row. `is_country_code(text)` and `language_code('base' | 'pair')` are the one place SQL names the shape of a country or language code.
+
 ## Names
 
 `name_en` + `name_am` columns, mirroring the `countries` pattern, with Amharic

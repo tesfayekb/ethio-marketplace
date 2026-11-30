@@ -236,7 +236,13 @@ const REACH_REFUSALS = {
     ...REACH_REFUSAL_KEY,
   },
   generic: DOOR_REFUSED_KEY,
-} as const satisfies DoorFamily<{ doors: "set_listing_reach" }>;
+} as const satisfies DoorFamily<{
+  doors: "set_listing_reach";
+  unreachable: Record<
+    "badValue",
+    "the reach door writes only its ad's own columns and a price's use count, never a price's market column, so the market row check does not fire"
+  >;
+}>;
 
 function refusalKeyOf(code: string, kind: PromoteKind): MessageKey | undefined {
   return (

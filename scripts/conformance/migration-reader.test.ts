@@ -8,6 +8,7 @@ import {
   declarationsOf,
   droppedObjects,
   dropsOf,
+  functionDropsOf,
   lastDeclarations,
   randomTexts,
   spanningLiterals,
@@ -164,6 +165,33 @@ describe("the reader knows what the migrations dropped (DEC-357)", () => {
     ]);
     expect([...droppedObjects(root)].sort()).toEqual(["gone", "gone_table"]);
     expect([...lastDeclarations(root).keys()].sort()).toEqual(["back", "kept"]);
+  });
+});
+
+describe("a drop names a signature (C2b, file 6)", () => {
+  it("MGR-5b a DROP of one form leaves another form of the name declared and live; a DROP with no list, or the same count, removes it", () => {
+    const two = "CREATE FUNCTION public.rule(p_a text, p_b timestamptz)";
+    const three = "CREATE FUNCTION public.rule(p_a text, p_b timestamptz, p_c numeric(10, 2))";
+    const body = "\nRETURNS boolean\nLANGUAGE sql\nAS $function$ SELECT true $function$;\n";
+    const dropTwo = "DROP FUNCTION public.rule(text, timestamptz);\n";
+    // The three-argument form is declared first in its file, then the two-argument form is dropped.
+    const kept = tree({
+      "001_a.sql": two + body,
+      "002_b.sql": three + body + dropTwo,
+    });
+    expect([...lastDeclarations(kept).keys()]).toEqual(["rule"]);
+    expect(lastDeclarations(kept).get("rule")?.header).toContain("p_c numeric(10, 2)");
+    expect([...droppedObjects(kept)]).toEqual([]);
+    // The same count removes it, and so does a drop with no list.
+    const gone = tree({ "001_a.sql": two + body, "002_b.sql": dropTwo });
+    expect([...lastDeclarations(gone).keys()]).toEqual([]);
+    expect([...droppedObjects(gone)]).toEqual(["rule"]);
+    const bare = tree({ "001_a.sql": three + body, "002_b.sql": "DROP FUNCTION public.rule;\n" });
+    expect([...lastDeclarations(bare).keys()]).toEqual([]);
+    expect([...droppedObjects(bare)]).toEqual(["rule"]);
+    // Planted: the old reader's answer (a drop by name alone) would have emptied `kept`.
+    expect(functionDropsOf(dropTwo)).toEqual([{ name: "rule", offset: 0, arity: 2 }]);
+    expect(functionDropsOf("DROP FUNCTION public.rule();")[0]?.arity).toBe(0);
   });
 });
 

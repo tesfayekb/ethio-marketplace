@@ -24,6 +24,7 @@ import { adminClient, leaseUser } from "./helpers/users";
 import { levelAboveBaseline, updateListingRow } from "./helpers/listing-seed";
 import { doorAnswer } from "./helpers/door-answer";
 import { destroyLegalChain, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
+import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { SCRATCH_KEY } from "./helpers/scratch";
 import { errorText } from "../src/lib/error-text";
 
@@ -54,6 +55,8 @@ type Scratch = {
   photoListings: { sellerId: string; listingId: string }[];
   /** Scratch package_prices rows (LG-33): removed before the listings they priced. */
   prices: string[];
+  /** Scratch markets (LG-15): a country document names a market; removed after its documents. */
+  markets: string[];
 };
 function scratch(): Scratch {
   return {
@@ -65,6 +68,7 @@ function scratch(): Scratch {
     reveals: [],
     prices: [],
     photoListings: [],
+    markets: [],
   };
 }
 async function destroy(s: Scratch) {
@@ -106,6 +110,14 @@ async function destroy(s: Scratch) {
   } catch (error) {
     failures.push(errorText(error));
   }
+  // The documents are gone, so the markets they named can go (J3: destroyCountry throws on failure).
+  for (const code of s.markets) {
+    try {
+      await destroyCountry(code);
+    } catch (error) {
+      failures.push(errorText(error));
+    }
+  }
   for (const seller of s.sellers) await destroyListingsOf(seller);
   for (const slug of s.categories) await destroyPostableCategory(slug);
   if (failures.length > 0) throw new Error(`[e2e:certify] cleanup failed: ${failures.join("; ")}`);
@@ -134,6 +146,17 @@ async function seedDocument(s: Scratch, kind: string, country: string | null, bo
 
 async function assertRevealCleanup(error: { message: string } | null) {
   if (error) throw new Error(`[e2e:certify] reveal cleanup: ${error.message}`);
+}
+
+/**
+ * A scratch market for a country document that is not the ad's (LG-15): `legal_documents` is keyed to
+ * `markets` (cursor bundle C2b, Part B), so a real country that is no market there cannot name one.
+ */
+async function scratchMarketCode(s: Scratch): Promise<string> {
+  const code = await scratchCountryCode();
+  await seedCountry(code);
+  s.markets.push(code);
+  return code;
 }
 
 /** LG-21 — a new in-force version of this test's own document. */
@@ -395,7 +418,7 @@ test.describe("Legal certification", () => {
     const kind = `e2e-pub-${hex(listingId)}`;
     const global = await seedDocument(s, kind, null, "Global statement");
     const et = await seedDocument(s, kind, "ET", "Ethiopia statement");
-    await seedDocument(s, kind, "KE", "Kenya statement");
+    await seedDocument(s, kind, await scratchMarketCode(s), "Another country statement");
 
     const me = await asPerson(seller);
     const answer = await me.rpc("my_listing_certification", { p_listing_id: listingId });

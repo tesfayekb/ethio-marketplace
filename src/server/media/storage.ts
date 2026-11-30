@@ -29,7 +29,19 @@ import type { Database } from "@/integrations/supabase/types";
  * that matches on the stored path, not on the prefix.
  */
 
-export type Partition = "default";
+/**
+ * C2b (Part A) — a partition is the registry's string (`markets.storage_partition`, read by
+ * `market_partition`, src/server/media/market-partition.ts): the shape its column checks, never a
+ * closed list in code. The storage adapter is the only code that names one (CF-MARKETS).
+ */
+export type Partition = string;
+
+/** `markets.storage_partition`'s own check: a lower-case word of 2 to 32 characters. */
+export const PARTITION_SHAPE = /^[a-z][a-z0-9-]{1,31}$/;
+
+export function isPartition(value: unknown): value is Partition {
+  return typeof value === "string" && PARTITION_SHAPE.test(value);
+}
 
 export type MediaProvider = "supabase" | "r2";
 
@@ -49,6 +61,7 @@ function serverEnv(name: string): string {
 }
 
 export function storageTargetFor(partition: Partition): StorageTarget {
+  if (!isPartition(partition)) throw new Error("storage: a partition outside the registry's shape");
   const provider = serverEnv("MEDIA_PROVIDER").trim() === "r2" ? "r2" : "supabase";
   if (provider === "r2") {
     return {
@@ -95,9 +108,8 @@ export function objectRefsOf(paths: unknown, storagePath: unknown): ObjectRef[] 
       const row = value as Record<string, unknown>;
       const key = typeof row["key"] === "string" ? row["key"] : "";
       if (key === "") continue;
-      const partition = (
-        typeof row["partition"] === "string" ? row["partition"] : "default"
-      ) as Partition;
+      const partition: Partition =
+        typeof row["partition"] === "string" ? row["partition"] : "default";
       refs.set(key, { partition, key });
     }
   }

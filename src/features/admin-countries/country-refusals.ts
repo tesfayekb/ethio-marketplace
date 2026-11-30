@@ -25,6 +25,8 @@ export const COUNTRY_REFUSALS = {
     badCurrency: "admin.countries.error.badCurrency",
     nameRequired: "admin.countries.error.nameRequired",
     unknownCountry: "admin.countries.error.unknownCountry",
+    // C2b — the row check on a per-market row: a country that is not a market (`badValue:country`).
+    badValue: "admin.countries.error.unknownCountry",
     scopedRolesExist: "admin.countries.error.scopedRolesExist",
     duplicateCategory: "admin.countries.error.duplicateCategory",
     notARoot: "admin.countries.error.notARoot",
