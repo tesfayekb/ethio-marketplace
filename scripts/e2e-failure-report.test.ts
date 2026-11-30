@@ -149,6 +149,33 @@ describe("the nightly's verdict without its serial run (DEC-393, INC-1175)", () 
     );
   });
 
+  it("EFR-7 the nightly's status writer needs every other job, runs always and names each one's own result (INC-1402)", () => {
+    const jobsText = NIGHTLY_YML.slice(NIGHTLY_YML.indexOf("\njobs:\n"));
+    const jobs = [...jobsText.matchAll(/^ {2}([a-z][a-z0-9-]*):$/gm)].map(
+      (match) => match[1] ?? "",
+    );
+    const writer = "nightly-status";
+    expect(jobs).toContain(writer);
+    const others = jobs.filter((job) => job !== writer);
+    expect(others).toEqual(["hour", "nightly-e2e", "cloudflare-parity-smoke"]);
+    const block = jobsText.slice(jobsText.indexOf(`\n  ${writer}:\n`));
+    const needs = (/^ {4}needs: \[([^\]]*)\]$/m.exec(block)?.[1] ?? "")
+      .split(",")
+      .map((job) => job.trim());
+    expect([...needs].sort()).toEqual([...others].sort());
+    expect(block).toMatch(/^ {4}if: \$\{\{ always\(\) /m);
+    for (const job of others) expect(block).toContain(`needs.${job}.result`);
+    // Success only when every job succeeded: the conclusion is decided by the results, one test per job.
+    expect(block).toMatch(/for RESULT in "\$RESULT_HOUR" "\$RESULT_E2E" "\$RESULT_PARITY"/);
+    expect(block).toMatch(/\[ "\$RESULT" = "success" \] \|\| ALL=FAILURE/);
+    // The writer is the only job that publishes, and the only one that holds write.
+    const publishes = [...NIGHTLY_YML.matchAll(/^\s+bash scripts\/publish-evidence\.sh /gm)];
+    expect(publishes).toHaveLength(1);
+    expect(block).toContain("bash scripts/publish-evidence.sh");
+    expect(jobsText.split("contents: write")).toHaveLength(2);
+    expect(block).toContain("contents: write");
+  });
+
   it("EFR-5 the serial pass's cap line is its own clause, never a counted test run (INC-1232)", () => {
     const real = readFileSync("scripts/fixtures/local-backend-repeat.43144538685.txt", "utf8");
     const meta = (repeatSelection: string) => ({
