@@ -106,7 +106,7 @@ vi.mock("./use-legal", () => ({
     ),
 }));
 
-import { LEGAL_EDITOR_ACTS } from "./legal-editor-acts";
+import { LEGAL_EDITOR_ACTS } from "@/features/permissions/legal-editor-acts";
 import { LegalEditorForm } from "./legal-editor-form";
 import { LegalPage } from "./legal-page";
 import { LegalVersionView } from "./legal-version-view";

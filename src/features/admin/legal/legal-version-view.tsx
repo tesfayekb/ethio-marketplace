@@ -32,7 +32,7 @@ import { isUnknownVersion } from "./unknown-version";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { LEGAL_EDITOR_ACTS } from "./legal-editor-acts";
+import { LEGAL_EDITOR_ACTS } from "@/features/permissions/legal-editor-acts";
 
 /** Bundle 22 turn 13 — Compare: this version's text against the previous version's, line by line. */
 function CompareText({

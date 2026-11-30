@@ -736,13 +736,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "e2e/security-headers.spec.ts"), "utf8")).toContain("CSP-3");
     // route-acts.test.ts CF-RAC-1…2 (cursor bundle C1, fix C, INC-1363) is discovered by the same
     // glob; it fails when an admin `.edit.tsx` page declares no acts (staticData.acts), allowlist
-    // route-acts-allowlist.txt (the legal editor, INC-1370).
+    // route-acts-allowlist.txt (empty since Lovable L8: the legal editor declares its acts, INC-1370).
     expect(readFileSync(join(ROOT, "scripts/conformance/route-acts.test.ts"), "utf8")).toContain(
       "CF-RAC-2",
     );
     expect(
       readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
-    ).toContain("src/routes/admin.legal_.edit.tsx");
+    ).toContain("# CF-RAC-1");
     // env-print-hook.test.ts CF-ENVHOOK-1…7 (cursor bundle C2a, Part A, INC-1377; C3a, Part B, DEC-527) is discovered by the same
     // glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook named in
     // .cursor/hooks.json (failClosed), from one table of commands refused and allowed.

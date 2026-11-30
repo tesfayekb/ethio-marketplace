@@ -1,7 +1,7 @@
 import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalEditor } from "@/features/admin/legal/legal-editor";
-import { LEGAL_EDITOR_ACTS } from "@/features/admin/legal/legal-editor-acts";
+import { LEGAL_EDITOR_ACTS } from "@/features/permissions/legal-editor-acts";
 export const Route = createFileRoute("/admin/legal_/edit")({
   validateSearch: (search: Record<string, unknown>): { kind: string; country?: string } => ({
     kind: typeof search.kind === "string" ? search.kind : "",
