@@ -7,9 +7,11 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import type { CountryRow } from "@/features/admin-countries/countries-service";
+import type { MarketRow } from "@/features/admin-countries/market-readiness";
 import type { LocationRow } from "@/features/admin-locations/locations-service";
 const state = vi.hoisted(() => ({
   countries: vi.fn(),
+  markets: vi.fn(),
   places: vi.fn(),
   permissions: ["countries:view", "locations:view"],
   language: "en",
@@ -47,6 +49,7 @@ vi.mock("@/features/permissions/usePermissions", () => ({
 vi.mock("@/features/admin-countries/countries-service", async (original) => ({
   ...(await original<typeof import("@/features/admin-countries/countries-service")>()),
   listCountries: state.countries,
+  listMarkets: state.markets,
 }));
 vi.mock("@/features/admin-locations/locations-service", async (original) => ({
   ...(await original<typeof import("@/features/admin-locations/locations-service")>()),
@@ -104,6 +107,7 @@ beforeEach(() => {
   state.language = "en";
   state.permissions = ["countries:view", "locations:view"];
   state.countries.mockResolvedValue([country, { ...country, code: "KE", isActive: false }]);
+  state.markets.mockResolvedValue([market("ET", "open")]);
   state.places.mockResolvedValue([
     place,
     { ...place, id: "region", level: "region", isActive: false },
@@ -112,21 +116,45 @@ beforeEach(() => {
   ]);
 });
 afterEach(() => cleanup());
-it("UFA-62 Markets tile shows open and closed counts only with the countries read permission uf:A21.2", async () => {
+const market = (countryCode: string, status: MarketRow["status"]): MarketRow => ({
+  countryCode,
+  status,
+  legalEntity: null,
+  defaultLanguage: null,
+  timeZone: null,
+  checks: [],
+});
+it("OVM-1 Markets tile counts the market registry's open, planned and paused markets uf:A21.2", async () => {
+  state.markets.mockResolvedValue([
+    market("ET", "open"),
+    market("ER", "open"),
+    market("KE", "planned"),
+    market("US", "paused"),
+    market("SO", null),
+  ]);
   draw();
   const tile = await screen.findByTestId("overview-stat-markets");
   expect(tile).toHaveTextContent(en["admin.overview.markets"]);
-  expect(tile).toHaveTextContent("1 · 1");
-  expect(tile).toHaveTextContent(en["admin.overview.markets.caption"]);
-  expect(state.countries).toHaveBeenCalledTimes(1);
-  cleanup();
-  state.countries.mockClear();
+  expect(tile).toHaveTextContent("2 · 1 · 1");
+  expect(tile).toHaveTextContent(en["admin.overview.markets.caption.markets"]);
+  expect(state.markets).toHaveBeenCalledTimes(1);
+  expect(state.countries).not.toHaveBeenCalled();
+});
+it("OVM-2 without the markets read permission the tile is not drawn and the read never runs uf:A21.2", async () => {
   state.permissions = ["locations:view"];
   draw();
   await screen.findByTestId("overview-stat-places");
-  expect(state.countries).not.toHaveBeenCalled();
+  expect(state.markets).not.toHaveBeenCalled();
   expect(screen.queryByTestId("overview-stat-markets")).toBeNull();
   expect(screen.queryByTestId("overview-stat-markets-loading")).toBeNull();
+});
+it("OVM-3 Amharic caption names the three statuses uf:A21.2", async () => {
+  state.language = "am";
+  state.markets.mockResolvedValue([market("ET", "paused")]);
+  draw();
+  const tile = await screen.findByTestId("overview-stat-markets");
+  expect(tile).toHaveTextContent("0 · 0 · 1");
+  expect(tile).toHaveTextContent(am["admin.overview.markets.caption.markets"]);
 });
 it("UFA-63 Places tile excludes country anchors and shows active, total and every level count uf:A21.3", async () => {
   draw();
@@ -139,7 +167,7 @@ it("UFA-63 Places tile excludes country anchors and shows active, total and ever
   expect(state.places).toHaveBeenCalledWith("");
 });
 it("UFA-64 both overview tiles show loading, network failure without numbers and Retry their own read uf:A21.4", async () => {
-  state.countries.mockReturnValueOnce(new Promise(() => {}));
+  state.markets.mockReturnValueOnce(new Promise(() => {}));
   state.places.mockReturnValueOnce(new Promise(() => {}));
   draw();
   for (const id of ["markets", "places"])
@@ -148,13 +176,13 @@ it("UFA-64 both overview tiles show loading, network failure without numbers and
     );
   cleanup();
   for (const id of ["markets", "places"]) {
-    state.countries.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    state.markets.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     state.places.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     draw();
     const alert = await screen.findByTestId(`overview-stat-${id}-failed`);
     expect(alert).toHaveTextContent(en["failure.network"]);
     expect(alert).not.toHaveTextContent(/\d/);
-    const read = id === "markets" ? state.countries : state.places;
+    const read = id === "markets" ? state.markets : state.places;
     const calls = read.mock.calls.length;
     fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
     await screen.findByTestId(`overview-stat-${id}`);

@@ -357,3 +357,10 @@ describe("the console's bundle read (INC-1023, turn D2)", () => {
     expect(db.calls).toEqual(["get_ui_bundle_parts"]);
   });
 });
+
+it("AIOFF-1 machine translation switched off reads its own words, never the general line (INC-1373) uf:A14.13", () => {
+  expect(translationRefusalKey(new Error("featureOff"))).toBe(
+    "admin.translations.error.featureOff",
+  );
+  expect(serverMessage(new Error("featureOff"))).toBeNull();
+});

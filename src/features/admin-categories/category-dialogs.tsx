@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
+import { refusalCode } from "@/lib/refusal";
 import { useSettling } from "@/lib/use-settling";
 
 import { suggestCategoryIcon } from "./category-images-service";
@@ -135,6 +136,8 @@ export function CategoryEditorDialog({
   const [busy, setBusy] = useState(false);
   /** Bundle 2 step 18 — the suggestion fell back to the default icon. */
   const [iconFallback, setIconFallback] = useState(false);
+  /** INC-1373 — the icon suggestion answered `featureOff`: its own words under the icon field. */
+  const [iconOff, setIconOff] = useState(false);
   const [form, setForm] = useState<CategoryFormValues>(() =>
     category === null
       ? emptyCategoryForm()
@@ -201,8 +204,10 @@ export function CategoryEditorDialog({
           patch({ icon: suggested.icon });
           setIconFallback(suggested.fallback);
         })
-        .catch(() => {
-          /* no fallback value: save-time applies Package if still empty. */
+        .catch((error: unknown) => {
+          // INC-1373 — a switched-off tool is said in its own words; any other failure keeps the
+          // save-time default (Package when still empty).
+          if (refusalCode(error) === "featureOff") setIconOff(true);
         });
     }, 300);
   };
@@ -335,11 +340,15 @@ export function CategoryEditorDialog({
             positionEndLabel={positionEndLabel}
             positionCaption={positionCaption}
             gate={gate}
-            refusals={categoryRefusals(gate, parsed)}
+            refusals={{
+              ...categoryRefusals(gate, parsed),
+              ...(iconOff ? { icon: { field: "icon", reason: "featureOff" } } : {}),
+            }}
             onChange={(next) => {
               if (next.icon !== undefined) {
                 iconTouched.current = true;
                 setIconFallback(false);
+                setIconOff(false);
               }
               patch(next);
             }}

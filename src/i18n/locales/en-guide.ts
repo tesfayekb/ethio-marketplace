@@ -188,7 +188,8 @@ export const enGuide = {
   "saved.guide.next": "Find more ads",
   "settings.guide.what": "How you sign in and keep your account safe.",
   "settings.guide.part.identity": "The e-mail and name on your account.",
-  "settings.guide.part.methods": "Password and Google: add or remove a way to sign in.",
+  "settings.guide.part.signIn":
+    "Password: add or remove your password. A linked account is shown and can be removed.",
   "settings.guide.part.mfa":
     "A code from your phone each time you sign in — strongly advised for sellers.",
   "settings.guide.part.security": "Where you are signed in; sign out of a lost device here.",

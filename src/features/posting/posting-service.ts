@@ -319,7 +319,7 @@ export interface PhotoReviewMark {
  * Bundle 16 turn 4b — and its review (D178).
  */
 export const PHOTO_ROW_SELECT =
-  "id,display_order,paths,storage_path,unscreened,warning:listing_photo_warnings(codes),review:listing_photo_reviews(label,code,evidence,decided_at)";
+  "id,display_order,paths,storage_path,unscreened,width,height,warning:listing_photo_warnings(codes),review:listing_photo_reviews(label,code,evidence,decided_at)";
 
 /**
  * Bundle 16 turn 4b (D178) — an embedded `listing_photo_reviews` row, read as an
@@ -483,6 +483,9 @@ export function photoRowOf(row: {
   paths: unknown;
   storage_path: string | null;
   unscreened: boolean | null;
+  /** INC-1375 — the stored photo's pixel size (the owner's read); absent from the staff's door. */
+  width?: number | null;
+  height?: number | null;
   warning: unknown;
   review: unknown;
 }): DraftPhotoRow {
@@ -494,6 +497,7 @@ export function photoRowOf(row: {
     unscreened: row.unscreened === true,
     warnings: photoWarningsOf(row.warning),
     review: photoReviewOf(row.review),
+    ...(row.width != null && row.height != null ? { width: row.width, height: row.height } : {}),
   };
 }
 

@@ -77,3 +77,9 @@ describe("the picture surface's failure line (F1-4a)", () => {
     );
   });
 });
+
+it("AIOFF-3 picture generation switched off says its own words, not the step's general line (INC-1373) uf:A18.17", () => {
+  const { result } = renderHook(() => useImageFailure());
+  act(() => result.current.fail(new CategoryImageError("featureOff", 409, "switched-off")));
+  expect(result.current.message).toBe("admin.categories.error.imageFeatureOff");
+});

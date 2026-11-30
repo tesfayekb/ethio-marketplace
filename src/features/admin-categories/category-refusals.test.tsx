@@ -40,6 +40,7 @@ describe("the categories console's refusals (F1-4a, DEC-333)", () => {
       ["badValue", "admin.categories.error.windowOrder"],
       ["required", "post.refusal.required"],
       ["badType", "post.refusal.badType"],
+      ["featureOff", "admin.categories.error.imageFeatureOff"],
     ];
     expect(Object.keys(CATEGORY_REFUSALS.words).sort()).toEqual(words.map(([code]) => code).sort());
     for (const [code, key] of words) {

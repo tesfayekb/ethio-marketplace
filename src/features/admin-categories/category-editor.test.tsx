@@ -11,6 +11,9 @@ const update = vi.fn((_input: unknown) => Promise.resolve());
 const retire = vi.fn((_input: unknown) => Promise.resolve());
 const addPointer = vi.fn((_input: unknown) => Promise.resolve());
 const remove = vi.fn((_input: unknown) => Promise.resolve());
+const suggest = vi.fn(
+  (_input: unknown): Promise<{ icon: string; fallback: boolean }> => new Promise(() => {}),
+);
 const idle = (mutateAsync: (input: unknown) => Promise<unknown>) => ({
   mutateAsync,
   isPending: false,
@@ -22,7 +25,7 @@ vi.mock("@/i18n", () => ({
 vi.mock("@/lib/use-settling", () => ({ useSettling: () => false }));
 vi.mock("./category-image-dialog", () => ({ CategoryImagePanel: () => null }));
 vi.mock("./category-images-service", () => ({
-  suggestCategoryIcon: () => new Promise(() => {}),
+  suggestCategoryIcon: (input: unknown) => suggest(input),
 }));
 vi.mock("./use-categories", () => ({
   ADMIN_CATEGORIES_KEY: ["admin-categories"],
@@ -301,4 +304,18 @@ it("KFC-8 Countries select preserves the stored set and sends the replacement se
 // The existing choice assertions run after the intent-fetched module has arrived.
 beforeEach(async () => {
   await loadSelectList();
+});
+
+it("AIOFF-2 the icon suggestion switched off says its own words under the icon field (INC-1373) uf:A18.16", async () => {
+  suggest.mockRejectedValueOnce(new Error("featureOff"));
+  mountEditor(null);
+  const name = await waitFor(() => screen.getByTestId("category-create-name"));
+  fireEvent.change(name, { target: { value: "Cars" } });
+  fireEvent.blur(name);
+  await waitFor(() => expect(suggest).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  await waitFor(() =>
+    expect(refusalOf("category-create-icon")?.textContent).toBe(
+      "admin.categories.error.iconFeatureOff",
+    ),
+  );
 });

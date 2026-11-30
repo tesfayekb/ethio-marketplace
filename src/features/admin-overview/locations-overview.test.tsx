@@ -19,7 +19,7 @@ vi.mock("@/features/permissions/usePermissions", async () => {
   };
 });
 vi.mock("@/features/admin-countries/use-countries", () => ({
-  useAdminCountries: reads.countries,
+  useAdminMarkets: reads.countries,
 }));
 vi.mock("@/features/admin-locations/use-locations", () => ({ useAdminLocations: reads.places }));
 import { LocationsOverview } from "./locations-overview";
@@ -41,7 +41,7 @@ it("CNT-U2 the overview's two tiles draw no number for a failed read, and draw i
     expect(screen.queryByTestId(id)).toBeNull();
   }
   reads.countries.mockReturnValue({
-    data: [{ isActive: true }, { isActive: false }],
+    data: [{ status: "open" }, { status: "planned" }, { status: null }],
     isLoading: false,
     isError: false,
     error: null,
@@ -55,6 +55,6 @@ it("CNT-U2 the overview's two tiles draw no number for a failed read, and draw i
     refetch: vi.fn(),
   });
   rerender(<LocationsOverview />);
-  expect(screen.getByTestId("overview-stat-markets")).toHaveTextContent("1 · 1");
+  expect(screen.getByTestId("overview-stat-markets")).toHaveTextContent("1 · 1 · 0");
   expect(screen.getByTestId("overview-stat-places")).toHaveTextContent("1 · 1");
 });

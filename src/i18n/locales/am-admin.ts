@@ -70,7 +70,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.overview.stats": "የአካባቢ ድምሮች",
   "admin.overview.links": "የአካባቢ ክፍሎች",
   "admin.overview.markets": "ገበያዎች",
-  "admin.overview.markets.caption": "ክፍት · ዝግ",
+  "admin.overview.markets.caption.markets": "ክፍት · የታቀደ · የቆመ",
   "admin.overview.places": "ቦታዎች",
   "admin.overview.places.caption": "ንቁ · ጠቅላላ",
   // U1 — Users section (admin).
@@ -2194,6 +2194,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.categories.error.reassignTargetInvalid":
     "ለዝርዝሮቹ የመረጡት ምድብ ጠፍቷል ወይም ዝርዝሮችን አይቀበልም። ሌላ ይምረጡ።",
   "admin.categories.error.windowOrder": "“የሚታይ እስከ” ከ“የሚታይ ከ” በኋላ መሆን አለበት።",
+  "admin.categories.error.iconFeatureOff": "የምልክት ጥቆማዎች ለጊዜው ጠፍተዋል።",
+  "admin.categories.error.imageFeatureOff": "ሥዕል መሥራት ለጊዜው ጠፍቷል።",
   "admin.roles.readOnlyNote": "የዚህን ሚና ፈቃዶች ማየት ይችላሉ፤ ግን መለወጥ አይችሉም።",
   "admin.errors.window.label": "የጊዜ ክልል",
   "admin.errors.window.1": "ባለፈው ቀን",
