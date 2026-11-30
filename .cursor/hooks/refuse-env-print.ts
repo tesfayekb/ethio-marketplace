@@ -508,6 +508,19 @@ function judgePlaywright(program: string, args: string[]): RefusalRule | null {
 }
 
 /** Rule 50's list by program: the families that need only the program and its arguments. */
+/** Output redirections are not operands: `2>&1`, `>&2`, `2>/dev/null`, `> out` (the target word goes too). */
+function withoutRedirects<T extends string | Word>(items: T[]): T[] {
+  const text = (item: T) => (typeof item === "string" ? item : item.text);
+  const kept: T[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i] as T;
+    const word = text(item);
+    if (/^(?:\d*|&)>>?$/.test(word)) i += 1;
+    else if (!/^(?:\d*|&)>>?(?:&\d+-?|\S*)$/.test(word)) kept.push(item);
+  }
+  return kept;
+}
+
 function judgeListed(
   program: string,
   words: Word[],
@@ -517,9 +530,9 @@ function judgeListed(
   if (["supabase", "psql", "pg_dump"].includes(program)) return "database-client";
   if (program === "curl" || program === "wget") return "download";
   if (program === "claude") return "claude-program";
-  if (program === "git") return judgeGit(args);
-  if (program === "gh") return judgeGh(args);
-  if (program === "rm") return judgeRemoval(words.slice(1));
+  if (program === "git") return judgeGit(withoutRedirects(args));
+  if (program === "gh") return judgeGh(withoutRedirects(args));
+  if (program === "rm") return judgeRemoval(withoutRedirects(words.slice(1)));
   if (/^python[\d.]*$/.test(program) || program === "node" || program === "bun")
     return judgeInterpreter(program, args, segment) ?? judgeListedPackage(program, args);
   return judgeListedPackage(program, args);

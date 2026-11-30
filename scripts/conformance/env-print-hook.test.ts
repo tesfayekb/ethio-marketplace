@@ -95,6 +95,10 @@ const REFUSED: Array<[string, RefusalRule]> = [
   ["git push --mirror origin", "git-push"],
   ["git push --all origin", "git-push"],
   ["git push origin --tags", "git-push"],
+  ["git push origin main 2>&1 | tail -3", "git-push"],
+  ["git push origin main > /tmp/out", "git-push"],
+  ["git push --force origin cursor/x 2>&1", "git-push"],
+  ["rm -rf src 2>&1", "recursive-delete"],
   // The other forbidden git forms (rule 00 §Git: checkout, restore, switch, tags too).
   ["git rebase origin/dev", "git-forbidden"],
   ["git pull", "git-forbidden"],
@@ -254,6 +258,8 @@ const ALLOWED: string[] = [
   "cat .environment.json",
   // DEC-527 — the allowed twins of rule 50's list: the lane's own push and its fast-forward, the new branch, reads.
   "git push -u origin cursor/bundle-c3a",
+  "git push -u origin cursor/bundle-c3a 2>&1 | tail -3",
+  "git push origin cursor/x > /tmp/out",
   "git push origin cursor/x",
   "git push origin HEAD:cursor/x",
   "git push origin cursor/x:cursor/x",
@@ -294,6 +300,7 @@ const ALLOWED: string[] = [
   "bunx vitest run scripts --maxWorkers=2",
   "bunx prettier --check roadmap.md",
   "rm -rf dist",
+  "rm -rf dist 2>&1",
   "rm -rf .output",
   "rm -rf coverage test-results playwright-report",
   "rm -rf node_modules/.cache",
