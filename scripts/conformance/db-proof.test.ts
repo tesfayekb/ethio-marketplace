@@ -31,6 +31,11 @@ import { cliPin } from "../ci/cli-pin";
  *   6. Housekeeping turn 3 (ruling 1 Q16): the checks' cache root is one constant — db:proof reads
  *      scripts/ci/checks-cache.ts's CHECKS_CACHE through `bun -e` and never spells the root itself; an
  *      empty ETHIO_CHECKS_CACHE is unset in both.
+ *   7. INC-1399 (cursor bundle C3a, Part D): when the turn adds or changes a migration file, db:proof runs
+ *      twice, each pass ending in its own line — the pass above, then `--shaped`: on a fresh stack
+ *      everything older applies, the reference rows production holds are planted by the library's
+ *      plant_reference_rows (a published global terms, privacy and publishing version; every pause
+ *      switch set with its `since` and `changed_by`), and the turn's files apply last.
  */
 
 const WORKFLOW = ".github/workflows/local-backend-proof.yml";
@@ -52,7 +57,7 @@ const FIXTURE_TEXT = [
 ];
 /** Text only the shared database steps carry. */
 const DATABASE_TEXT = [
-  /\b(?:admin_sql|hold_background_work|restore_background_work|db_error_capture|ledger_check)\s*\(\)/,
+  /\b(?:admin_sql|hold_background_work|restore_background_work|db_error_capture|ledger_check|plant_reference_rows)\s*\(\)/,
   /alter system set cron\.launch_active_jobs/,
 ];
 const ORDER = [
@@ -219,6 +224,46 @@ export function wrapperFindings(dbProof: Source, wrapper: Source): Finding[] {
     add(wrapper.file, "the wrapper resolves docker through PATH");
   if (commands.some((c) => /\bexec\b/.test(c) && !/\bexec "\$real"/.test(c)))
     add(wrapper.file, "the wrapper runs something other than the real docker");
+  return findings;
+}
+
+/** Rule 7 (INC-1399): the second pass's place and the rows it plants. */
+export function shapedPassFindings(dbProof: Source, library: Source): Finding[] {
+  const findings: Finding[] = [];
+  const add = (what: string) => findings.push({ file: dbProof.file, line: 0, what });
+  const text = dbProof.text;
+  const first = text.indexOf('echo "db:proof PASS$pass_name');
+  const child = text.indexOf("bash scripts/db-proof.sh --shaped");
+  if (first < 0 || child < first)
+    add("the default run does not run the --shaped pass after its own PASS line");
+  const hold = text.indexOf('mv "$WC/supabase/migrations/$name" "$turn_held/$name"');
+  const one = text.indexOf("\n  apply_pending\n", hold);
+  const plant = text.indexOf("plant_reference_rows ||", hold);
+  const back = text.indexOf('mv "$turn_held"/*.sql', hold);
+  const two = text.indexOf("\n  apply_pending\n", back);
+  if (!(hold >= 0 && hold < one && one < plant && plant < back && back < two))
+    add("the shaped pass is not: hold the turn's files, apply, plant, restore them, apply");
+  if (!text.includes("git diff --name-only --diff-filter=AM origin/dev -- supabase/migrations"))
+    add("the turn's files are not named against origin/dev");
+  const after = text.indexOf('rm -f "$STATE/applied.manifest"', first);
+  if (after < 0) add("the shaped pass leaves a record that the stack is clean");
+  const lib = library.text;
+  const start = lib.indexOf("plant_reference_rows() {");
+  const body = start < 0 ? "" : lib.slice(start);
+  for (const need of [
+    "ARRAY['terms', 'privacy', 'publishing']",
+    "d.country_code IS NULL",
+    "SET status = 'published'",
+    "UPDATE public.pause_switches SET paused = v_was, since = now(), changed_by = v_uid",
+    "'legal.published'",
+    "'pause.set'",
+  ])
+    if (!body.includes(need))
+      findings.push({
+        file: library.file,
+        line: 0,
+        what: `plant_reference_rows lacks \`${need}\``,
+      });
   return findings;
 }
 
@@ -445,5 +490,46 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
     }
     expect(checksCacheRoot("", "/h")).toBe("/h/.cache/ethio-checks");
     expect(checksCacheRoot("/x", "/h")).toBe("/x");
+  });
+
+  it("CF-DBP-9 the production-shaped pass: after the first PASS, the turn's files last, the rows planted between (INC-1399)", () => {
+    const dbProof = read(DB_PROOF);
+    const library = read(LIBRARY);
+    expect(report(shapedPassFindings(dbProof, library))).toBe("");
+    const unplanted = {
+      file: DB_PROOF,
+      text: dbProof.text.replace("  plant_reference_rows ||", "  true ||"),
+    };
+    expect(shapedPassFindings(unplanted, library).map((f) => f.what)).toEqual([
+      "the shaped pass is not: hold the turn's files, apply, plant, restore them, apply",
+    ]);
+    const single = {
+      file: DB_PROOF,
+      text: dbProof.text.replace("bash scripts/db-proof.sh --shaped", "true"),
+    };
+    expect(shapedPassFindings(single, library).map((f) => f.what)).toEqual([
+      "the default run does not run the --shaped pass after its own PASS line",
+    ]);
+    const unheld = {
+      file: DB_PROOF,
+      text: dbProof.text.replace('mv "$WC/supabase/migrations/$name" "$turn_held/$name"', "true"),
+    };
+    expect(shapedPassFindings(unheld, library).map((f) => f.what)).toEqual([
+      "the shaped pass is not: hold the turn's files, apply, plant, restore them, apply",
+    ]);
+    const unset = {
+      file: LIBRARY,
+      text: library.text.replace("since = now(), changed_by = v_uid", "changed_by = v_uid"),
+    };
+    expect(shapedPassFindings(dbProof, unset).map((f) => f.what)).toEqual([
+      "plant_reference_rows lacks `UPDATE public.pause_switches SET paused = v_was, since = now(), changed_by = v_uid`",
+    ]);
+    const bare = {
+      file: LIBRARY,
+      text: library.text.replace("ARRAY['terms', 'privacy', 'publishing']", "ARRAY['terms']"),
+    };
+    expect(shapedPassFindings(dbProof, bare).map((f) => f.what)).toEqual([
+      "plant_reference_rows lacks `ARRAY['terms', 'privacy', 'publishing']`",
+    ]);
   });
 });

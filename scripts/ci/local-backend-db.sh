@@ -116,3 +116,84 @@ if missing:
     fail('repository migration versions missing from local ledger: ' + ', '.join(missing))
 PY
 }
+
+# INC-1399 (cursor bundle C3a, Part D) — THE REFERENCE ROWS PRODUCTION HOLDS AND A BARE STACK LACKS.
+# A published global terms, privacy and publishing version, and every pause switch set once with its
+# `since` and `changed_by` written. Each is planted by the SQL the app's own door writes —
+# admin_save_legal_draft's document and draft, admin_publish_legal_version's publishing update and
+# audit line, admin_set_pause's update and audit line — as the database's superuser, under a scratch
+# staff-shaped account (an e2e-mig address that exists only on this temporary backend). Never a real row;
+# nothing here reads production. Called by scripts/db-proof.sh's production-shaped pass, between the
+# applies of the files older than the turn's and the turn's own.
+plant_reference_rows() {
+  local sql counts
+  sql=$(cat <<'SQL'
+DO $plant$
+DECLARE
+  v_hex   text := replace(gen_random_uuid()::text, '-', '');
+  v_uid   uuid := gen_random_uuid();
+  v_kind  text;
+  v_doc   uuid;
+  v_ver   uuid;
+  v_n     integer;
+  v_label text;
+  v_snap  jsonb;
+  v_sw    text;
+  v_was   boolean;
+BEGIN
+  -- The scratch actor: the account insert makes its profile, as for every other scratch caller.
+  INSERT INTO auth.users (id, email, raw_user_meta_data, aud, role, created_at, updated_at)
+  VALUES (v_uid, 'e2e-mig-shaped-' || substr(v_hex, 1, 10) || '@example.invalid', '{}'::jsonb,
+          'authenticated', 'authenticated', now(), now());
+  SELECT to_jsonb(s) - 'id' - 'updated_at' - 'updated_by' INTO v_snap FROM public.legal_settings s WHERE s.id;
+  FOREACH v_kind IN ARRAY ARRAY['terms', 'privacy', 'publishing'] LOOP
+    -- admin_save_legal_draft: the global document of the kind, then its one draft.
+    SELECT d.id INTO v_doc FROM public.legal_documents d WHERE d.kind = v_kind AND d.country_code IS NULL;
+    IF v_doc IS NULL THEN
+      INSERT INTO public.legal_documents (kind, country_code) VALUES (v_kind, NULL) RETURNING id INTO v_doc;
+    END IF;
+    v_label := 'e2e-mig-shaped-' || substr(v_hex, 1, 10);
+    SELECT v.id INTO v_ver FROM public.legal_versions v WHERE v.document_id = v_doc AND v.status = 'draft';
+    IF v_ver IS NOT NULL THEN
+      UPDATE public.legal_versions
+         SET label = v_label, body_en = 'e2e-mig shaped ' || v_kind, body_am = 'e2e-mig shaped ' || v_kind,
+             changelog = 'e2e-mig shaped'
+       WHERE id = v_ver;
+    ELSE
+      SELECT coalesce(max(v.version), 0) + 1 INTO v_n FROM public.legal_versions v WHERE v.document_id = v_doc;
+      INSERT INTO public.legal_versions (document_id, version, label, body_en, body_am, changelog, created_by)
+      VALUES (v_doc, v_n, v_label, 'e2e-mig shaped ' || v_kind, 'e2e-mig shaped ' || v_kind, 'e2e-mig shaped', v_uid)
+      RETURNING id INTO v_ver;
+    END IF;
+    -- admin_publish_legal_version: the publishing update and its audit line (not material: in force at once).
+    UPDATE public.legal_versions
+       SET status = 'published', material = false, effective_at = now(), published_at = now(),
+           published_by = v_uid, settings_snapshot = v_snap
+     WHERE id = v_ver;
+    INSERT INTO public.audit_log (actor_id, action, entity_type, entity_id, meta)
+    VALUES (v_uid, 'legal.published', 'legal_version', v_ver::text,
+            jsonb_build_object('document_id', v_doc, 'label', v_label, 'material', false));
+    v_doc := NULL;
+    v_ver := NULL;
+  END LOOP;
+  -- admin_set_pause: each switch paused (its update and audit line), then resumed (the same two).
+  FOR v_sw IN SELECT s.switch FROM public.pause_switches s ORDER BY s.switch LOOP
+    FOREACH v_was IN ARRAY ARRAY[true, false] LOOP
+      UPDATE public.pause_switches SET paused = v_was, since = now(), changed_by = v_uid WHERE switch = v_sw;
+      INSERT INTO public.audit_log (actor_id, action, entity_type, entity_id, meta)
+      VALUES (v_uid, 'pause.set', 'pause', v_sw, jsonb_build_object('new', jsonb_build_object('paused', v_was)));
+    END LOOP;
+  END LOOP;
+END $plant$;
+SQL
+)
+  admin_sql "$sql" > /dev/null || {
+    echo "plant (INC-1399): the reference rows could not be planted" >> "$LOCAL_BACKEND_FAILURE"
+    return 1
+  }
+  counts=$(admin_sql "select (select count(*) from public.legal_versions v join public.legal_documents d on d.id = v.document_id where v.status = 'published' and d.country_code is null and d.kind in ('terms', 'privacy', 'publishing')) || ' published global versions, ' || (select count(*) from public.pause_switches where since is not null and changed_by is not null and not paused) || ' switches set'") || {
+    echo "plant (INC-1399): the planted rows could not be read back" >> "$LOCAL_BACKEND_FAILURE"
+    return 1
+  }
+  echo "planted (INC-1399): $counts" >> "$LOCAL_BACKEND_STATUS"
+}

@@ -12,6 +12,12 @@
 # The stack stays up: a re-run applies only files newer than the last applied one; anything else
 # (an applied file changed or gone, a file sorting before the last applied, a changed config) runs
 # fresh, its reason first. --stop stops the stack and keeps its data; --fresh wipes it first.
+# INC-1399: when this turn adds or changes a migration file (against origin/dev), the run has TWO passes,
+# each ending in its own line: the pass above, then --shaped — a fresh stack where everything older
+# applies, the reference rows production holds and a bare stack lacks are planted (a published global
+# terms, privacy and publishing version; every pause switch set once — plant_reference_rows in
+# scripts/ci/local-backend-db.sh, the app's own door SQL), and the turn's files apply last. --shaped
+# alone runs only that pass. It leaves planted rows, so the next run starts fresh.
 # The last line is the verdict: "db:proof PASS — …", "db:proof FAIL — …" or "db:proof NOT RUN — …".
 # Never printed or read: the stack's keys (the start log under the state folder holds them).
 set -uo pipefail
@@ -51,11 +57,21 @@ case "${1:-}" in
   "") ;;
   --fresh) mode=fresh ;;
   --stop) mode=stop ;;
+  --shaped) mode=shaped ;;
   *)
-    echo "usage: bun run db:proof [--fresh | --stop]" >&2
+    echo "usage: bun run db:proof [--fresh | --stop | --shaped]" >&2
     exit 2
     ;;
 esac
+
+# INC-1399 (cursor bundle C3a, Part D) — the names of the migration files this turn adds or changes,
+# against origin/dev, one per line. A deleted file is not a turn file; a file untracked counts.
+turn_files() {
+  git rev-parse --verify -q origin/dev > /dev/null || return 1
+  { git diff --name-only --diff-filter=AM origin/dev -- supabase/migrations
+    git ls-files --others --exclude-standard -- supabase/migrations
+  } | sed 's#.*/##' | sort -u
+}
 
 # The pins, read from CI's workflow (one source); the checksums from the release's checksums.txt,
 # matched by GitHub's own asset digests (scripts/conformance/db-proof.test.ts holds the workflow's
@@ -141,6 +157,15 @@ if [ "$mode" = stop ]; then
   exit 0
 fi
 
+# INC-1399: the turn's files, named before anything starts; the production-shaped pass applies them
+# last. No origin/dev here means they cannot be named: the second pass could not run (NOT RUN).
+turn_known=yes
+turn_names=$(turn_files) || turn_known=no
+if [ "$mode" = shaped ]; then
+  [ "$turn_known" = yes ] || not_run "origin/dev is not a ref here: this turn's files cannot be named, so the production-shaped pass could not run"
+  [ -n "$turn_names" ] || not_run "this turn adds or changes no migration file: the production-shaped pass has nothing to apply last"
+fi
+
 # The working copy, prepared the one way CI prepares it, into a new folder beside the running one.
 next="$STATE/next"
 rm -rf "$next"
@@ -155,7 +180,9 @@ manifest "$next" > "$STATE/next.manifest"
 
 # Warm or fresh: the reason comes first, in one line.
 reason=""
-if [ "$mode" = fresh ]; then
+if [ "$mode" = shaped ]; then
+  reason="the production-shaped pass starts from nothing"
+elif [ "$mode" = fresh ]; then
   reason="asked (--fresh)"
 elif ! has_data; then
   reason="no stack on this computer yet"
@@ -277,19 +304,21 @@ PY
 }
 
 hold_background_work || failed "the background work could not be held: $(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
-apply_began=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-timeout --kill-after=15 "$APPLY_SECONDS_MAX" "$cli" migration up --local --workdir "$WC" > "$STATE/apply.log" 2>&1
-result=$?
-if [ "$result" -ne 0 ]; then
-  rm -rf "$STATE/capture"
-  db_error_capture "$STATE/capture" "$apply_began" "$DATABASE_CONTAINER" ||
-    echo "db-error-capture: exit $? (DEC-340)" >> "$LOCAL_BACKEND_FAILURE"
-  record_applied
-  # The stack stays up for the next run; its held settings go back (not judged after a failure).
-  restore_background_work > /dev/null 2>&1 || true
-  node scripts/ci/start-failure-excerpt.mjs "$STATE/apply.log" "$STATE/capture" > "$STATE/excerpt.json"
-  # The excerpt on the terminal; the verdict (the file, the server record's channel) for the last line.
-  python3 - "$STATE/excerpt.json" "$result" "$STATE/verdict.txt" << 'PY'
+# One apply of what is pending in the working copy; a failure ends the run with its excerpt.
+apply_pending() {
+  apply_began=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  timeout --kill-after=15 "$APPLY_SECONDS_MAX" "$cli" migration up --local --workdir "$WC" > "$STATE/apply.log" 2>&1
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    rm -rf "$STATE/capture"
+    db_error_capture "$STATE/capture" "$apply_began" "$DATABASE_CONTAINER" ||
+      echo "db-error-capture: exit $? (DEC-340)" >> "$LOCAL_BACKEND_FAILURE"
+    record_applied
+    # The stack stays up for the next run; its held settings go back (not judged after a failure).
+    restore_background_work > /dev/null 2>&1 || true
+    node scripts/ci/start-failure-excerpt.mjs "$STATE/apply.log" "$STATE/capture" > "$STATE/excerpt.json"
+    # The excerpt on the terminal; the verdict (the file, the server record's channel) for the last line.
+    python3 - "$STATE/excerpt.json" "$result" "$STATE/verdict.txt" << 'PY'
 import json, re, sys
 excerpt = json.load(open(sys.argv[1]))
 print('\n'.join(excerpt['section']))
@@ -301,11 +330,50 @@ what = 'ran past its deadline' if int(sys.argv[2]) in (124, 137) else 'failed'
 open(sys.argv[3], 'w').write((match[1] if match else 'no migration reached') + ' ' + what
                              + ' (server record: ' + (channel[1] if channel else 'none') + ')')
 PY
-  verdict=$(cat "$STATE/verdict.txt" 2> /dev/null || echo "the apply failed (exit $result); the excerpt could not be read")
-  if grep -qi 'no space left on device' "$STATE/apply.log"; then verdict="$verdict; Docker's disk is full"; fi
-  failed "$verdict"
+    verdict=$(cat "$STATE/verdict.txt" 2> /dev/null || echo "the apply failed (exit $result); the excerpt could not be read")
+    if grep -qi 'no space left on device' "$STATE/apply.log"; then verdict="$verdict; Docker's disk is full"; fi
+    failed "$verdict"
+  fi
+}
+
+pass_name=""
+pass_note=""
+if [ "$mode" = shaped ]; then
+  pass_name=" (production-shaped)"
+  pass_note=", the turn's $(printf '%s\n' "$turn_names" | wc -l | tr -d ' ') file(s) applied after the reference rows were planted"
+  # INC-1399: the turn's files wait outside the working copy while everything older applies, then the
+  # rows production holds are planted (scripts/ci/local-backend-db.sh), then the turn's files apply last.
+  turn_held="$STATE/turn-held"
+  rm -rf "$turn_held"
+  mkdir -p "$turn_held"
+  for name in $turn_names; do
+    [ -f "$WC/supabase/migrations/$name" ] || failed "the turn's file $name is not in the working copy"
+    mv "$WC/supabase/migrations/$name" "$turn_held/$name"
+  done
+  apply_pending
+  plant_reference_rows || failed "the reference rows could not be planted: $(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
+  say "$(tail -n 1 "$LOCAL_BACKEND_STATUS")"
+  mv "$turn_held"/*.sql "$WC/supabase/migrations/"
+  apply_pending
+else
+  apply_pending
 fi
 restore_background_work || failed "$(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
 ledger_check "$WC" "$STATE/ledger.txt" 2> /dev/null || failed "$(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
 record_applied
-echo "db:proof PASS — $(cat "$STATE/ledger.txt"), CLI $version, $start_kind, $(($(date +%s) - began)) s"
+echo "db:proof PASS$pass_name — $(cat "$STATE/ledger.txt")$pass_note, CLI $version, $start_kind, $(($(date +%s) - began)) s"
+if [ "$mode" = shaped ]; then
+  # The stack now holds the planted rows: no later run may take it for the clean one.
+  rm -f "$STATE/applied.manifest"
+  exit 0
+fi
+# INC-1399: the same files again, on a fresh stack, after the rows production holds are planted.
+[ "$turn_known" = yes ] || not_run "origin/dev is not a ref here: this turn's files cannot be named, so the production-shaped pass could not run"
+if [ -z "$turn_names" ]; then
+  say "this turn adds or changes no migration file: the production-shaped pass has nothing to apply last"
+  exit 0
+fi
+rm -rf "$STATE/lock"
+trap - EXIT
+bash scripts/db-proof.sh --shaped
+exit $?
