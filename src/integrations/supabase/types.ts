@@ -704,8 +704,8 @@ export type Database = {
             foreignKeyName: "category_country_exclusions_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
         ]
       }
@@ -893,8 +893,8 @@ export type Database = {
             foreignKeyName: "country_root_order_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
         ]
       }
@@ -1515,8 +1515,8 @@ export type Database = {
             foreignKeyName: "legal_documents_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
         ]
       }
@@ -1898,8 +1898,8 @@ export type Database = {
             foreignKeyName: "level_overrides_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
           {
             foreignKeyName: "level_overrides_created_by_fkey"
@@ -2971,8 +2971,8 @@ export type Database = {
             foreignKeyName: "market_settings_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: true
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
           {
             foreignKeyName: "market_settings_created_by_fkey"
@@ -2994,6 +2994,70 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      markets: {
+        Row: {
+          changed_by: string | null
+          country_code: string
+          created_at: string
+          data_region: string
+          default_language: string | null
+          legal_entity: string | null
+          opened_at: string | null
+          status: string
+          storage_partition: string
+          time_zone: string | null
+          updated_at: string
+        }
+        Insert: {
+          changed_by?: string | null
+          country_code: string
+          created_at?: string
+          data_region?: string
+          default_language?: string | null
+          legal_entity?: string | null
+          opened_at?: string | null
+          status: string
+          storage_partition?: string
+          time_zone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          changed_by?: string | null
+          country_code?: string
+          created_at?: string
+          data_region?: string
+          default_language?: string | null
+          legal_entity?: string | null
+          opened_at?: string | null
+          status?: string
+          storage_partition?: string
+          time_zone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "markets_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "markets_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: true
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "markets_default_language_fkey"
+            columns: ["default_language"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -3174,8 +3238,8 @@ export type Database = {
             foreignKeyName: "package_prices_country_code_fkey"
             columns: ["country_code"]
             isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["code"]
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
           {
             foreignKeyName: "package_prices_created_by_fkey"
@@ -4009,6 +4073,42 @@ export type Database = {
         }
         Relationships: []
       }
+      storage_purges: {
+        Row: {
+          attempts: number
+          bucket: string
+          created_at: string
+          id: string
+          key: string
+          last_error: string | null
+          partition: string
+          reason: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          bucket?: string
+          created_at?: string
+          id?: string
+          key: string
+          last_error?: string | null
+          partition?: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          bucket?: string
+          created_at?: string
+          id?: string
+          key?: string
+          last_error?: string | null
+          partition?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       translator_languages: {
         Row: {
           created_at: string
@@ -4221,6 +4321,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "roles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_scope_country_fkey"
+            columns: ["scope_country"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
           },
         ]
       }
@@ -5091,6 +5198,7 @@ export type Database = {
         Args: { p_document_id: string; p_note: string }
         Returns: Json
       }
+      admin_markets: { Args: never; Returns: Json }
       admin_merge_attributes: {
         Args: { p_sources: string[]; p_target: string }
         Returns: Json
@@ -5460,6 +5568,10 @@ export type Database = {
       }
       admin_set_location_active: {
         Args: { p_active: boolean; p_id: string }
+        Returns: Json
+      }
+      admin_set_market: {
+        Args: { p_changes: Json; p_country: string }
         Returns: Json
       }
       admin_set_pause: {
@@ -6227,6 +6339,7 @@ export type Database = {
         Returns: Json
       }
       import_sanitize: { Args: { p_payload: Json }; Returns: Json }
+      is_country_code: { Args: { p_code: string }; Returns: boolean }
       is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
       job_call: { Args: { p_job: string }; Returns: Json }
       job_health_core: {
@@ -6327,6 +6440,10 @@ export type Database = {
       }
       listing_group_of: { Args: { p_status: string }; Returns: string }
       listing_history: { Args: { p_listing_id: string }; Returns: Json }
+      listing_is_public: {
+        Args: { p_cutoff: string; p_sold_at: string; p_status: string }
+        Returns: boolean
+      }
       listing_photo_cap: { Args: { p_listing: string }; Returns: number }
       listing_photo_review_label: {
         Args: { p_review: Json; p_unscreened: boolean }
@@ -6374,6 +6491,7 @@ export type Database = {
         Returns: number
       }
       mark_sold: { Args: { p_listing_id: string }; Returns: Json }
+      market_partition: { Args: { p_country: string }; Returns: string }
       market_settings_for: {
         Args: { p_country_code: string }
         Returns: {
@@ -6486,6 +6604,13 @@ export type Database = {
           p_window: string
         }
         Returns: Json
+      }
+      photo_file_refs: {
+        Args: { p_paths: Json; p_storage_path: string }
+        Returns: {
+          file_key: string
+          file_partition: string
+        }[]
       }
       place_is_shown: { Args: { p_id: string }; Returns: boolean }
       price_basis_conflict: {

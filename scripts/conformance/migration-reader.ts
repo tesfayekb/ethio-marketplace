@@ -299,6 +299,58 @@ export function dropsOf(sql: string): Drop[] {
   return drops.sort((a, b) => a.offset - b.offset);
 }
 
+/**
+ * How many arguments a parenthesised list holds (`open` is the offset of its `(`); commas inside nested
+ * parentheses and brackets (`numeric(10, 2)`, `ARRAY[a, b]`) are not separators, and `()` holds none.
+ */
+function argumentCountAt(code: string, open: number): number {
+  let depth = 0;
+  let count = 1;
+  let any = false;
+  for (let at = open; at < code.length; at += 1) {
+    const ch = code[at] ?? "";
+    if (ch === "(" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "]") {
+      depth -= 1;
+      if (depth === 0) return any ? count : 0;
+    } else if (ch === "," && depth === 1) count += 1;
+    else if (depth >= 1 && !/\s/.test(ch)) any = true;
+  }
+  return any ? count : 0;
+}
+
+/** The number of arguments a declaration's header names (`CREATE … FUNCTION name(<arguments>) …`). */
+export function headerArity(header: string): number {
+  const open = header.indexOf("(");
+  return open === -1 ? 0 : argumentCountAt(header, open);
+}
+
+/**
+ * A function drop with the number of arguments its list names (C2b, file 6: a function is dropped by its
+ * signature, and the file that declares a three-argument form drops the two-argument one in the same file).
+ * `arity` is undefined when the DROP names no list; such a drop removes the name whatever its forms.
+ */
+export type FunctionDrop = { name: string; offset: number; arity: number | undefined };
+
+/** Every function a file drops (outside DO blocks), with the arity of the dropped form when its list is written. */
+export function functionDropsOf(sql: string): FunctionDrop[] {
+  const code = functionCodeOf(sql);
+  return Array.from(code.matchAll(DROP_FUNCTION), (match) => {
+    const end = (match.index ?? 0) + match[0].length;
+    const open = /^\s*\(/.exec(code.slice(end));
+    return {
+      name: (match[1] ?? "").toLowerCase(),
+      offset: match.index ?? 0,
+      arity: open === null ? undefined : argumentCountAt(code, end + open[0].length - 1),
+    };
+  });
+}
+
+/** Whether a drop removes the declaration it meets: no list written, or the same number of arguments. */
+function dropMatches(drop: FunctionDrop, header: string): boolean {
+  return drop.arity === undefined || drop.arity === headerArity(header);
+}
+
 /** Every table a file creates (outside DO blocks), with the offset of the CREATE. */
 export function tableCreatesOf(sql: string): Array<{ name: string; offset: number }> {
   return Array.from(functionCodeOf(sql).matchAll(CREATE_TABLE), (match) => ({
@@ -319,26 +371,35 @@ function migrationFiles(root: string): string[] {
  */
 export function droppedObjects(root: string): Set<string> {
   const state = new Map<string, "live" | "dropped">();
+  // The arity of each function's last declaration: a drop that names another form leaves the name live.
+  const arities = new Map<string, number>();
   for (const file of migrationFiles(root)) {
     const sql = readFileSync(file, "utf8");
-    const events: Array<{ key: string; offset: number; to: "live" | "dropped" }> = [
+    const events: Array<{ offset: number; apply: () => void }> = [
       ...declarationsOf(sql).map((d) => ({
-        key: `function:${d.fn}`,
         offset: d.offset,
-        to: "live" as const,
+        apply: () => {
+          state.set(`function:${d.fn}`, "live");
+          arities.set(d.fn, headerArity(d.header));
+        },
       })),
       ...tableCreatesOf(sql).map((t) => ({
-        key: `table:${t.name}`,
         offset: t.offset,
-        to: "live" as const,
+        apply: () => state.set(`table:${t.name}`, "live"),
       })),
-      ...dropsOf(sql).map((d) => ({
-        key: `${d.kind}:${d.name}`,
+      ...functionDropsOf(sql).map((d) => ({
         offset: d.offset,
-        to: "dropped" as const,
+        apply: () => {
+          const arity = arities.get(d.name);
+          if (d.arity === undefined || arity === undefined || d.arity === arity)
+            state.set(`function:${d.name}`, "dropped");
+        },
       })),
+      ...dropsOf(sql)
+        .filter((d) => d.kind === "table")
+        .map((d) => ({ offset: d.offset, apply: () => state.set(`table:${d.name}`, "dropped") })),
     ];
-    events.sort((a, b) => a.offset - b.offset).forEach((event) => state.set(event.key, event.to));
+    events.sort((a, b) => a.offset - b.offset).forEach((event) => event.apply());
   }
   const name = (key: string) => key.slice(key.indexOf(":") + 1);
   const live = new Set([...state].filter(([, to]) => to === "live").map(([key]) => name(key)));
@@ -426,9 +487,14 @@ function readLastEvents(root: string): Map<string, LastDeclaration> {
           }),
       });
     }
-    for (const drop of dropsOf(sql)) {
-      if (drop.kind === "function")
-        events.push({ offset: drop.offset, apply: () => last.delete(drop.name) });
+    for (const drop of functionDropsOf(sql)) {
+      events.push({
+        offset: drop.offset,
+        apply: () => {
+          const current = last.get(drop.name);
+          if (current !== undefined && dropMatches(drop, current.header)) last.delete(drop.name);
+        },
+      });
     }
     events.sort((a, b) => a.offset - b.offset).forEach((event) => event.apply());
   }

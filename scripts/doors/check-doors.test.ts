@@ -613,9 +613,16 @@ describe("check-doors (CF-DOORS)", () => {
       ]);
       expect(fired("invoker-chain")).toEqual([]);
       expect(reasonPolicies("policy a_read, b_read")).toEqual(["a_read", "b_read"]);
-      // The tree: the two helper lines left after F1-7a hold by their policies.
+      // The tree: the helper lines left after F1-7a hold by their policies. C2b (file 6): the three public and the three
+      // member read policies call listing_is_public (the one visible-ad rule) and pass it (SELECT sold_cutoff()), so both
+      // helpers are named by the same six policies.
       const tree = declaredPolicyCalls(ROOT);
       expect(tree("listings_public_read", "sold_cutoff")).toBe(true);
+      expect(tree("listings_public_read", "listing_is_public")).toBe(true);
+      expect(tree("listings_member_read", "listing_is_public")).toBe(true);
+      expect(tree("listing_photos_public_read", "listing_is_public")).toBe(true);
+      expect(tree("listing_photos_member_read", "sold_cutoff")).toBe(true);
+      expect(tree("listing_locations_member_read", "listing_is_public")).toBe(true);
       expect(tree("category_assets_public_read", "has_permission")).toBe(true);
       expect(tree("user_roles_read", "has_permission")).toBe(false);
       expect(tree("listings_public_read", "has_permission")).toBe(false);

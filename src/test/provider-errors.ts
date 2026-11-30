@@ -235,6 +235,18 @@ export const PROVIDER_ERRORS = {
     source: `${STORAGE}src/http/error-handler.ts:91`,
     body: '{"statusCode":"500","error":"Internal","message":"Internal Server Error","code":"InternalError"}',
   },
+  /**
+   * cursor-bundle-c2b ruling 3 (INC-1405) — a read as the caller that names a column outside the
+   * role's column grant: Postgres refuses the whole read (the text is the server log of CI run
+   * 46334999439, the upload route's `listing read:`), PostgREST answers 403 for a signed-in role and
+   * 401 for anon (the line that maps 42501).
+   */
+  "42501": {
+    code: "42501",
+    message: "permission denied for table listings",
+    status: 403,
+    source: `${POSTGREST}src/library/PostgREST/Error.hs:591`,
+  },
   "upstream unavailable": {
     code: "upstream unavailable",
     message: "upstream unavailable",

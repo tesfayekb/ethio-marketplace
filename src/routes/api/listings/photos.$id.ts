@@ -7,11 +7,8 @@ import { uuid } from "@/lib/schemas/primitives";
 import { verdict } from "@/server/answer";
 import { doorCall } from "@/server/door";
 import { ownListing } from "@/server/listings/own-listing";
-import { deleteObject, objectRefsOf } from "@/server/media/storage";
 import { DIALS } from "@/lib/dials";
 import { defineRoute, type RateSpec } from "@/server/route";
-import { logRouteError } from "@/server/supabase/user-client";
-import { errorText } from "@/lib/error-text";
 
 /**
  * U6-B1 — THE PHOTO'S OWN ROUTE.
@@ -29,7 +26,8 @@ import { errorText } from "@/lib/error-text";
  * The doors (`remove_listing_photo`, `set_cover_photo`, `move_listing_photo`) are
  * the authority: each checks `seller_id = auth.uid()` itself, and each is called
  * AS THE CALLER.
- * Storage cleanup runs only after the caller-scoped door has answered ok.
+ * The photo's files are not deleted here: the row's deletion queues them (the trigger on
+ * `listing_photos`, C2b Part F) and the `storage-purge` job deletes them.
  * Foundations turn 3: on defineRoute.
  */
 
@@ -52,7 +50,7 @@ async function ownedPhoto(supabase: SupabaseClient<Database>, photoId: string, u
   // seller): public photo visibility is not ownership.
   const { data, error } = await supabase
     .from("listing_photos")
-    .select("id, listing_id, paths, storage_path")
+    .select("id, listing_id")
     .eq("id", photoId)
     .maybeSingle();
   if (error) throw new Error(`photo read: ${error.message}`);
@@ -95,41 +93,15 @@ export const Route = createFileRoute("/api/listings/photos/$id")({
           const photoId = (params as z.infer<typeof PhotoParams>).id;
           const photo = await ownedPhoto(supabase!, photoId, userId!);
           if (!photo) return notYours();
-          let removed = false;
-          const answer = await doorCall(
+          return doorCall(
             PATH,
-            async () => {
-              const result = await supabase!.rpc("remove_listing_photo", {
+            () =>
+              supabase!.rpc("remove_listing_photo", {
                 p_listing_id: photo.listing_id,
                 p_photo_id: photoId,
-              });
-              const data = result.data as unknown;
-              removed =
-                result.error === null &&
-                data !== null &&
-                typeof data === "object" &&
-                !Array.isArray(data) &&
-                (data as Record<string, unknown>)["ok"] === true;
-              return result;
-            },
+              }),
             { raw: true },
           );
-          // INC-830 — storage cleanup only after the door's ok.
-          if (removed) {
-            const supabaseAdmin = await import("@/integrations/supabase/client.server").then(
-              (module) => module.supabaseAdmin,
-            );
-            for (const ref of objectRefsOf(photo.paths, photo.storage_path)) {
-              try {
-                await deleteObject(supabaseAdmin, ref.partition, ref.key);
-              } catch (error) {
-                // The door has completed the removal; log each cleanup failure without
-                // turning that completed action into a refusal (the upload replace order).
-                logRouteError(PATH, `object delete ${ref.key}: ${errorText(error)}`);
-              }
-            }
-          }
-          return answer;
         },
       }),
       POST: defineRoute({

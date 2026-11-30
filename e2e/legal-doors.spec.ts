@@ -12,6 +12,7 @@ import {
   seedLegalDocument,
   seedLegalVersion,
 } from "./helpers/legal-scratch";
+import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient, leaseUser } from "./helpers/users";
 import type { Json } from "../src/integrations/supabase/types";
@@ -118,6 +119,20 @@ async function seedFixture(
 /** The fixtures this test seeded; afterEach destroys them, newest first (J3). */
 const seeded: Fixture[] = [];
 const scratchLanguages = new Set<string>();
+/** The scratch markets this test seeded; afterEach destroys them after their documents (J3). */
+const scratchMarkets: string[] = [];
+
+/**
+ * A country document needs a country that is a market (cursor bundle C2b, Part B: `legal_documents`
+ * is keyed to `markets`): a scratch market seeded through `seedCountry`, never a real country that
+ * is no market on a fresh backend.
+ */
+async function scratchMarketCode(): Promise<string> {
+  const code = await scratchCountryCode();
+  await seedCountry(code);
+  scratchMarkets.push(code);
+  return code;
+}
 
 /** Cleanup order (J3): acceptances and notices, then versions, then documents; throws on any failure. */
 async function destroyFixture(fixture: Fixture) {
@@ -171,6 +186,14 @@ test.describe("Legal doors", () => {
       const result = await adminClient().from("languages").delete().eq("code", code);
       if (result.error) failures.push(`language ${code}: ${result.error.message}`);
       else scratchLanguages.delete(code);
+    }
+    // The documents are gone, so the markets they named can go (J3: destroyCountry throws on failure).
+    for (const code of scratchMarkets.splice(0)) {
+      try {
+        await destroyCountry(code);
+      } catch (error) {
+        failures.push(errorText(error));
+      }
     }
     if (failures.length > 0) throw new Error(failures.join("; "));
   });
@@ -345,7 +368,7 @@ test.describe("Legal doors", () => {
 
     // The service role's cleanup DELETE of a published SCRATCH row is the one allowed path
     // (destroyFixture proves it in afterEach; here it is proven against a throwaway row).
-    const extra = await seedFixture(kind, "DE");
+    const extra = await seedFixture(kind, await scratchMarketCode());
     fixture.countryDocumentId = extra.documentId;
     fixture.countryPublishedId = extra.publishedId;
     const deleted = await deleteLegalVersions("legal", [extra.publishedId]);
@@ -481,7 +504,7 @@ test.describe("Legal doors", () => {
     expect(notInForce.error).toContain("notInForce");
 
     // A country document for another home country is refused.
-    const country = await seedFixture(kind, "DE");
+    const country = await seedFixture(kind, await scratchMarketCode());
     fixture.countryDocumentId = country.documentId;
     fixture.countryPublishedId = country.publishedId;
     const notApplicable = await caller.rpc("accept_legal", {
@@ -600,7 +623,8 @@ test.describe("Legal doors", () => {
     expect(relisted.data, "only the material version already in force is returned").toHaveLength(1);
 
     // A country document applies only to a matching home country.
-    const country = await seedFixture(kind, "DE");
+    const countryCode = await scratchMarketCode();
+    const country = await seedFixture(kind, countryCode);
     fixture.countryDocumentId = country.documentId;
     fixture.countryPublishedId = country.publishedId;
     const notMine = await caller.rpc("my_legal_status", { p_kinds: [`${RUN_TAG}-none`] });
@@ -615,7 +639,7 @@ test.describe("Legal doors", () => {
     fixture.homeReset = { userId: person.id, code: previousHome.data.home_country_code };
     const home = await supabase
       .from("profiles")
-      .update({ home_country_code: "DE" })
+      .update({ home_country_code: countryCode })
       .eq("user_id", person.id);
     expect(home.error).toBeNull();
     const mine = await caller.rpc("my_legal_status", { p_kinds: [kind] });

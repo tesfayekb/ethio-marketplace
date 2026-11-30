@@ -66,6 +66,21 @@ export async function seedCountry(code: string) {
       display_order: 0,
     });
   if (error) throw new Error(`[e2e:l2c] seeding ${code} failed: ${error.message}`);
+  // A scratch country is a scratch MARKET (cursor bundle C2b, Part B): every per-market
+  // column is keyed to `markets`, so a row written for it needs the registry row —
+  // planned, on the default partition. The country's delete removes it (the cascade).
+  const market = await adminClient()
+    .from("markets")
+    .insert({ country_code: code, status: "planned" });
+  if (market.error) {
+    // The country row must not outlive a failed seed (J3): the failure names both steps.
+    const undone = await adminClient().from("countries").delete().eq("code", code);
+    const left =
+      undone.error === null ? "" : `; removing its country failed: ${undone.error.message}`;
+    throw new Error(
+      `[e2e:l2c] seeding the market of ${code} failed: ${market.error.message}${left}`,
+    );
+  }
 }
 
 /** The roster keeps cards through `lg`, exactly as the places roster does. */

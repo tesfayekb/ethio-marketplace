@@ -15,15 +15,10 @@ import { spend } from "@/server/dials";
 import { defineRoute, type RouteContext } from "@/server/route";
 
 import { PHOTO_OPEN_STATUSES, photoOutcome, type PhotoReview } from "@/server/media/hold";
+import { marketPartitionFor } from "@/server/media/market-partition";
+import { queueOrphans } from "@/server/media/purge-queue";
 import { screenPhotoPolicy, type PolicyVerdict } from "@/server/media/policy";
-import {
-  deleteObject,
-  objectKey,
-  objectRefsOf,
-  putObject,
-  type ObjectRef,
-  type Partition,
-} from "@/server/media/storage";
+import { objectKey, putObject, type ObjectRef, type Partition } from "@/server/media/storage";
 import { assertStripped, StripError, stripImage, type StrippedImage } from "@/server/media/strip";
 import { envDial, logRouteError } from "@/server/supabase/user-client";
 import { errorText } from "@/lib/error-text";
@@ -79,16 +74,15 @@ import { errorText } from "@/lib/error-text";
  *                            `replace_listing_photo` (service-only), which puts
  *                            the new photo at the old one's place and deletes
  *                            the old row in one transaction; the old photo's
- *                            objects are deleted after it (a failure there is
- *                            logged by name: the row is already gone)
+ *                            objects are queued by the row's deletion and the
+ *                            storage-purge job deletes them (C2b Part F)
  *
- * NO ORPHANS. Every put is recorded, and any failure after the first put deletes
- * what was put before the refusal is returned.
+ * NO ORPHANS. Every put is recorded, and any failure after the first put queues
+ * what was put (as an orphan, for the storage-purge job) before the refusal is
+ * returned: this route deletes no file itself.
  */
 
 const PATH = "/api/upload/photo";
-const PARTITION: Partition = "default";
-
 const VARIANTS = ["cover", "mid", "card", "thumb"] as const;
 type Variant = (typeof VARIANTS)[number];
 
@@ -144,6 +138,19 @@ async function listingPhotoCap(listingId: string): Promise<number | null> {
   return cap.data;
 }
 
+/**
+ * INC-1405 — the ad's country, read by the service client: `home_country_code` is outside the
+ * columns the browser roles may select, so the seller's own read cannot name it. Called only after
+ * the caller's read answered the row.
+ */
+function listingCountry(ctx: RouteContext, listingId: string) {
+  return ctx
+    .service()
+    .then((service) =>
+      service.from("listings").select("home_country_code").eq("id", listingId).maybeSingle(),
+    );
+}
+
 /** One refusal in the posting verdict (the shape `refusal()` answered before). */
 const refusal = (field: string, reason: string, detail?: string) =>
   answerVerdict([{ field, reason, ...(detail === undefined ? {} : { detail }) }]);
@@ -182,7 +189,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   }
   const language = typeof languageField === "string" ? languageField : undefined;
 
-  // 3 — ownership, as the caller: `listings_seller_read` is the authority (F3).
+  // 3 — ownership, as the caller: `listings_member_read` is the authority (F3).
   const own = await ownListing(supabase, userId, listingId, "id, status, title, category_id");
   if ("error" in own) return serverError(PATH, `listing read: ${own.error.message}`);
   const listing = own.row;
@@ -190,6 +197,27 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   if (!PHOTO_OPEN_STATUSES.has(String(listing["status"]))) {
     return refusalAt("status", "listingNotOpenForPhotos", 409);
   }
+
+  // C2b (Part A) — the ad's market names the partition its files are stored on. An ad whose country
+  // is not a market is refused here, by name, before any dial is spent or byte is screened: never a
+  // default partition. The country is outside the seller's column grant (INC-1405), so it is read by
+  // the service client, by the id of the row the caller's own read has just answered.
+  let home: Awaited<ReturnType<typeof listingCountry>>;
+  try {
+    home = await listingCountry(ctx, listingId);
+  } catch (error) {
+    return serverError(PATH, `listing country read: ${errorText(error)}`);
+  }
+  if (home.error) return serverError(PATH, `listing country read: ${home.error.message}`);
+  if (home.data === null) return refusalAt("listingId", "notYourListing", 404);
+  const country = home.data.home_country_code;
+  let partition: Partition | null = null;
+  try {
+    if (typeof country === "string") partition = await marketPartitionFor(country);
+  } catch (error) {
+    return serverError(PATH, `market partition: ${errorText(error)}`);
+  }
+  if (partition === null) return refusalAt("country", "unknownCountry", 404);
 
   if (listing["status"] !== "draft") {
     const { data, error, status } = await supabase.rpc("my_listing_certification", {
@@ -247,11 +275,11 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
 
   // 4 — the cap; or, for an edit (D154 B2), the photo it replaces, read AS THE
   // CALLER: a photo that is not on this listing, or not the caller's, is gone.
-  let replaced: { paths: unknown; storage_path: unknown } | null = null;
+  let replaced = false;
   if (replaces !== "") {
     const { data: old, error: oldError } = await supabase
       .from("listing_photos")
-      .select("id, listing_id, paths, storage_path")
+      .select("id, listing_id")
       .eq("id", replaces)
       .maybeSingle();
     if (oldError) {
@@ -260,7 +288,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
     if (!old || old.listing_id !== listingId) {
       return refusalAt("replaces", "photoGone", 404);
     }
-    replaced = { paths: old.paths, storage_path: old.storage_path };
+    replaced = true;
   } else {
     const { count, error: countError } = await supabase
       .from("listing_photos")
@@ -373,13 +401,16 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   const put: ObjectRef[] = [];
   const paths: Record<string, ObjectRef> = {};
 
+  // C2b (Part F) — the files put before a refusal have no photo row to queue them, so the route
+  // queues them itself as orphans; the storage-purge job is the one deleter.
   const rollback = async () => {
-    for (const ref of put) {
-      try {
-        await deleteObject(supabaseAdmin, ref.partition, ref.key);
-      } catch (error) {
-        logRouteError(PATH, `rollback of ${ref.key} failed: ${errorText(error)}`);
-      }
+    try {
+      await queueOrphans(supabaseAdmin, put);
+    } catch (error) {
+      logRouteError(
+        PATH,
+        `rollback queue of ${String(put.length)} files failed: ${errorText(error)}`,
+      );
     }
   };
 
@@ -388,16 +419,16 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
       const image = stripped[variant];
       if (image === undefined) continue;
       const key = objectKey(
-        PARTITION,
+        partition,
         userId,
         listingId,
         photoId,
         variant,
         EXTENSION[image.format],
       );
-      await putObject(supabaseAdmin, PARTITION, key, image.bytes, CONTENT_TYPE[image.format]);
-      put.push({ partition: PARTITION, key });
-      paths[variant] = { partition: PARTITION, key };
+      await putObject(supabaseAdmin, partition, key, image.bytes, CONTENT_TYPE[image.format]);
+      put.push({ partition, key });
+      paths[variant] = { partition, key };
     }
     // `original` is what the row's legacy `storage_path` column carries; the
     // cover IS the original here, because the strip never re-encodes.
@@ -431,14 +462,13 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
           }),
     };
     // D154 B2 — an edit takes the old photo's place in one transaction.
-    const door = replaced === null ? "register_listing_photo" : "replace_listing_photo";
-    const result =
-      replaced === null
-        ? await supabaseAdmin.rpc("register_listing_photo", stored)
-        : await supabaseAdmin.rpc("replace_listing_photo", {
-            ...stored,
-            p_old_photo_id: replaces,
-          });
+    const door = replaced ? "replace_listing_photo" : "register_listing_photo";
+    const result = replaced
+      ? await supabaseAdmin.rpc("replace_listing_photo", {
+          ...stored,
+          p_old_photo_id: replaces,
+        })
+      : await supabaseAdmin.rpc("register_listing_photo", stored);
     const { data, error, status } = result;
     if (error) {
       // The objects just written go BEFORE the answer: doorCall answers, it never throws.
@@ -448,18 +478,6 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
         return upstreamUnavailable(PATH, door, status);
       }
       return doorCall(PATH, async () => result, { raw: true });
-    }
-
-    // D154 B2 — the old photo's row is gone; its objects go now. A failure is
-    // named in the log (F4) and does not undo the edit: the new photo is stored.
-    if (replaced !== null) {
-      for (const ref of objectRefsOf(replaced.paths, replaced.storage_path)) {
-        try {
-          await deleteObject(supabaseAdmin, ref.partition, ref.key);
-        } catch (deleteError) {
-          logRouteError(PATH, `replaced object delete ${ref.key}: ${String(deleteError)}`);
-        }
-      }
     }
 
     return ok({
@@ -482,7 +500,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
                 ...(review.code === undefined ? {} : { code: review.code }),
               },
             }),
-      ...(replaced === null ? {} : { replaced: replaces }),
+      ...(replaced ? { replaced: replaces } : {}),
       ...(data && typeof data === "object" ? { door: data } : {}),
     });
   } catch (error) {

@@ -33,8 +33,8 @@ export { shapeDeal, shapePostingSchema } from "./schema-shape";
  * counts always comes back from here.
  *
  * READS are a different matter: a seller's own draft and its photos are read
- * straight through the browser client, because `listings_seller_read` and
- * `listing_photos_seller_read` already scope them to `auth.uid()`. That is RLS
+ * straight through the browser client, because `listings_member_read` and
+ * `listing_photos_member_read` already scope them to `auth.uid()`. That is RLS
  * doing its job, not a bypass, and it costs no route.
  */
 

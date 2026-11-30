@@ -1,0 +1,3 @@
+# CF-MARKETS-1 (cursor bundle C2b, Part A) — a function body or a file outside src/server/media/ that names a storage partition by
+# literal. Grammar: function#<name> | reason | until, or file#<path> | reason | until.
+function#photo_file_refs | the SQL twin of objectRefsOf (src/server/media/storage.ts): a stored file reference that names no partition is a legacy one on the partition the adapter always used, the one the markets' seed holds; it reads files already stored, it never chooses where a file goes | DEC-252

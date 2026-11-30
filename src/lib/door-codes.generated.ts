@@ -38,7 +38,7 @@ export type DoorCodeMap = {
   readonly admin_attribute_option_coverage: never;
   readonly admin_audit_facets: never;
   readonly admin_audit_stats: never;
-  readonly admin_clear_level_override: "overrideNotFound";
+  readonly admin_clear_level_override: "badValue" | "overrideNotFound";
   readonly admin_commit_attribute_import:
     | "badValue"
     | "baseLocked"
@@ -88,6 +88,7 @@ export type DoorCodeMap = {
     | "deleteHasLinks"
     | "unknownAttribute";
   readonly admin_delete_category:
+    | "badValue"
     | "deleteActive"
     | "deleteHasChildren"
     | "deleteHasListings"
@@ -125,6 +126,7 @@ export type DoorCodeMap = {
   readonly admin_edit_package_price:
     | "badAmount"
     | "badCreditCost"
+    | "badValue"
     | "badWindow"
     | "overlappingWindow"
     | "permissionDenied"
@@ -135,6 +137,7 @@ export type DoorCodeMap = {
     | "unknownCountry"
     | "unknownCurrency";
   readonly admin_end_package_price:
+    | "badValue"
     | "badWindow"
     | "overlappingWindow"
     | "permissionDenied"
@@ -205,6 +208,7 @@ export type DoorCodeMap = {
     | "unknownEntity";
   readonly admin_machine_translation: "baseLocked" | "permissionDenied" | "unknownKey";
   readonly admin_mark_legal_reviewed: "badValue" | "nothingToReview";
+  readonly admin_markets: never;
   readonly admin_merge_attributes:
     | "mergeAcrossDependency"
     | "mergeHasHolders"
@@ -311,6 +315,7 @@ export type DoorCodeMap = {
   readonly admin_save_level_override:
     | "badDays"
     | "badPhotos"
+    | "badValue"
     | "emptyOverride"
     | "notMainCategory"
     | "unknownCountry"
@@ -330,12 +335,14 @@ export type DoorCodeMap = {
   readonly admin_save_market_settings:
     | "badFreeAds"
     | "badLaunch"
+    | "badValue"
     | "launchRequired"
     | "unknownCountry"
     | "unknownReach";
   readonly admin_save_package_price:
     | "badAmount"
     | "badCreditCost"
+    | "badValue"
     | "badWindow"
     | "overlappingWindow"
     | "unknownCategory"
@@ -363,9 +370,10 @@ export type DoorCodeMap = {
     | "rootMustBeCountry"
     | "scopedRolesExist"
     | "unknownCountry";
-  readonly admin_set_country_exclusions: "permissionDenied" | "unknownCategory";
+  readonly admin_set_country_exclusions: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_country_root_order:
     | "badCountryCode"
+    | "badValue"
     | "duplicateCategory"
     | "notARoot"
     | "unknownCountry";
@@ -402,6 +410,7 @@ export type DoorCodeMap = {
     | "parentInactive"
     | "parentMissing"
     | "rootMustBeCountry";
+  readonly admin_set_market: "badCountryCode" | "badValue" | "unknownCountry";
   readonly admin_set_pause: "badValue";
   readonly admin_set_primary_pointer: "parentInactive" | "unknownPointer";
   readonly admin_set_role_permission:
@@ -456,6 +465,7 @@ export type DoorCodeMap = {
   readonly admin_undo_location_import:
     | "badCoordinates"
     | "badSlug"
+    | "badValue"
     | "batchAlreadyUndone"
     | "crossCountry"
     | "levelMismatch"
@@ -533,7 +543,12 @@ export type DoorCodeMap = {
   readonly admin_user_activity: never;
   readonly admin_user_legal_history: "unknownUser";
   readonly admin_warned_listings: "badSize";
-  readonly assign_role: "badCountryCode" | "roleReserved" | "unknownRole" | "unknownUser";
+  readonly assign_role:
+    | "badCountryCode"
+    | "badValue"
+    | "roleReserved"
+    | "unknownRole"
+    | "unknownUser";
   readonly base_languages: never;
   readonly begin_impersonation:
     | "badLength"
@@ -557,6 +572,7 @@ export type DoorCodeMap = {
     | "notEditable"
     | "notYourListing"
     | "nothingChanged"
+    | "paused"
     | "renewFirst"
     | "streetTooLong";
   readonly end_impersonation: "noActiveSession";
@@ -584,6 +600,7 @@ export type DoorCodeMap = {
   readonly listing_contact_refusals_read: never;
   readonly listing_counts: "notSignedIn" | "notYourListing";
   readonly listing_history: "notSignedIn" | "notYourListing";
+  readonly listing_is_public: never;
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";
@@ -630,7 +647,7 @@ export type DoorCodeMap = {
     | "severeRemove"
     | "severeRestore";
   readonly reveal_listing_contact: "acceptanceRequired" | "listingNotAvailable" | "paused";
-  readonly revoke_role: "roleReserved" | "unknownRole";
+  readonly revoke_role: "badValue" | "roleReserved" | "unknownRole";
   readonly save_listing: "listingNotAvailable" | "ownListing";
   readonly save_posting_identity: never;
   readonly save_seller_place: "notYourListing";
@@ -670,6 +687,7 @@ export type DoorCodeMap = {
     | "pinNotEditable"
     | "streetTooLong";
   readonly set_listing_reach:
+    | "badValue"
     | "creditsNotAvailable"
     | "includedReach"
     | "listingNotPlaced"

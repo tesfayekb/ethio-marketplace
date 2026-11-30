@@ -167,12 +167,14 @@ import { errorText } from "../src/lib/error-text";
       const supabase = adminClient();
 
       // Seed the dependents the cascade must take with it.
-      const { data: country } = await supabase.from("countries").select("code").limit(1).single();
-      await supabase.from("category_country_exclusions").insert({
+      // C2b: the exclusion's country is keyed to `markets`; ET is a market the migrations seed (a
+      // real country, only named by a scratch row that the category's delete takes with it).
+      const excluded = await supabase.from("category_country_exclusions").insert({
         category_id: id,
-        country_code: country!.code,
+        country_code: "ET",
         created_by: "00000000-0000-0000-0000-000000000000",
       });
+      expect(excluded.error, "CT-13 the exclusion seed").toBeNull();
       await supabase.from("entity_translations").insert({
         entity_type: "category",
         entity_id: id,

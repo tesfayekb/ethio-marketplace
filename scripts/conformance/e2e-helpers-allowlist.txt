@@ -33,7 +33,7 @@ e2e/admin-attributes-editor.spec.ts drops-error (7) | reads an answer's data and
 e2e/admin-attributes-import.spec.ts drops-error (15) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
 e2e/admin-attributes-library.spec.ts drops-error (6) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
 e2e/admin-attributes-links.spec.ts drops-error (20) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
-e2e/admin-categories-lifecycle.spec.ts drops-error (15) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
+e2e/admin-categories-lifecycle.spec.ts drops-error (14) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
 e2e/admin-listings.spec.ts drops-error (14) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
 e2e/admin-locations.spec.ts drops-error (2) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245
 e2e/admin-roles.spec.ts drops-error (4) | reads an answer's data and never its error; until the tests-and-CI turn gives each read its error | INC-1245

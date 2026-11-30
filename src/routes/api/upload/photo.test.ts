@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { providerError } from "@/test/provider-errors";
+
 /**
  * Foundations turn 4 (DEC-237) — THE UPLOAD ON defineRoute (C4). The form path's
  * first consumer: a multipart Request built from a FormData reaches the handler
@@ -7,6 +9,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const LISTING = "11111111-1111-4111-8111-111111111111";
+/** A scratch market code for the ad (the registry is mocked). */
+const COUNTRY = "XA";
 
 const state = {
   signedIn: true,
@@ -18,9 +22,25 @@ const state = {
   screens: 0,
   /** The caller's listing row; `null` keeps every read refused (UPH-1…5). */
   listing: null as Record<string, unknown> | null,
+  /** INC-1405 — the caller's read answers no row (a listing that is not theirs). */
+  notMine: false,
+  /** The data API's refusal of a column outside the browser roles' grant (captured, the fixture's). */
+  grantRefusal: providerError("42501"),
+  /** Every column list the caller's client was asked to select from `listings`. */
+  callerSelects: [] as string[],
+  /** The service client's read of the ad's country, and the reads it was asked for. */
+  country: {
+    data: null as { home_country_code: string | null } | null,
+    error: null as { message: string } | null,
+  },
+  serviceReads: [] as string[],
   photos: 0,
   cap: { data: null as unknown, error: null as { message: string } | null },
   adminCalls: [] as Array<[string, unknown]>,
+  /** C2b — the registry's answer for the ad's country: a partition, or null (not a market). */
+  partition: "test-region" as string | null,
+  partitionCountries: [] as string[],
+  partitionFails: false,
 };
 
 vi.mock("@/server/supabase/user-client", () => {
@@ -41,8 +61,20 @@ vi.mock("@/server/supabase/user-client", () => {
                 const listing = state.listing;
                 if (listing === null) throw new Error("UPH: no read is expected");
                 if (table === "listings") {
-                  const single = { maybeSingle: async () => ({ data: listing, error: null }) };
-                  return { select: () => ({ eq: () => ({ eq: () => single }) }) };
+                  return {
+                    // INC-1405 — `authenticated` holds `listings` column by column: a select that
+                    // names `home_country_code` is refused whole, as PostgREST answers it.
+                    select: (columns: string) => {
+                      state.callerSelects.push(columns);
+                      const single = {
+                        maybeSingle: async () =>
+                          columns.split(",").some((name) => name.trim() === "home_country_code")
+                            ? { data: null, error: state.grantRefusal }
+                            : { data: state.notMine ? null : listing, error: null },
+                      };
+                      return { eq: () => ({ eq: () => single }) };
+                    },
+                  };
                 }
                 if (table === "listing_photos") {
                   return {
@@ -78,6 +110,13 @@ vi.mock("@/server/catalog-find.server", () => ({
   clientAddress: () => "203.0.113.9",
   hashAddress: (address: string) => `hashed:${address}`,
 }));
+vi.mock("@/server/media/market-partition", () => ({
+  marketPartitionFor: async (country: string) => {
+    state.partitionCountries.push(country);
+    if (state.partitionFails) throw new Error("market_partition: boom");
+    return state.partition;
+  },
+}));
 vi.mock("@/server/media/storage", () => ({
   objectKey: () => "k",
   objectRefsOf: () => [],
@@ -97,6 +136,12 @@ vi.mock("@/server/media/policy", () => ({
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    from: (table: string) => ({
+      select: (columns: string) => {
+        state.serviceReads.push(`${table}.${columns}`);
+        return { eq: () => ({ maybeSingle: async () => state.country }) };
+      },
+    }),
     rpc: async (name: string, args: unknown) => {
       state.adminCalls.push([name, args]);
       return state.cap;
@@ -157,14 +202,27 @@ beforeEach(() => {
   state.storage = 0;
   state.screens = 0;
   state.listing = null;
+  state.notMine = false;
+  state.callerSelects = [];
+  state.country = { data: null, error: null };
+  state.serviceReads = [];
   state.photos = 0;
   state.cap = { data: null, error: null };
   state.adminCalls = [];
+  state.partition = "test-region";
+  state.partitionCountries = [];
+  state.partitionFails = false;
 });
 
 /** A draft of the caller's holding `photos`, its level's cap answering `cap`. */
 function draftWith(photos: number, cap: typeof state.cap) {
-  state.listing = { id: LISTING, status: "draft", title: "t", category_id: null };
+  state.listing = {
+    id: LISTING,
+    status: "draft",
+    title: "t",
+    category_id: null,
+  };
+  state.country = { data: { home_country_code: COUNTRY }, error: null };
   state.photos = photos;
   state.cap = cap;
 }
@@ -291,6 +349,111 @@ describe("/api/upload/photo — the ad's level cap (P-2 (c), D311)", () => {
       params: {},
     });
     expect(response.status).toBe(500);
+    expect(state.screens).toBe(0);
+    expect(state.storage).toBe(0);
+  });
+});
+
+describe("/api/upload/photo — the ad's market names the partition (C2b, Part A)", () => {
+  it("UPH-10 an ad whose country is not a market is refused by name before the cap, the screen or any storage call", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.partition = null;
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "country", reason: "unknownCountry" }],
+    });
+    expect(state.partitionCountries).toEqual([COUNTRY]);
+    expect(state.adminCalls).toEqual([]);
+    // The route's own hourly and daily dials ran before the body (defineRoute); the draft week's dial did not.
+    expect(state.rateCalls).toEqual(["upload", "upload:day"]);
+    expect(state.screens).toBe(0);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-11 an ad with no country on its row is refused the same way, and the registry is not asked", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.country = { data: { home_country_code: null }, error: null };
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(await response.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "country", reason: "unknownCountry" }],
+    });
+    expect(state.partitionCountries).toEqual([]);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-12 a registry read that fails answers 500 and stores nothing", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.partitionFails = true;
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(500);
+    expect(state.adminCalls).toEqual([]);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-13 the caller's read names no column outside the grant; the ad's country is read by the service, by id, after it", async () => {
+    draftWith(0, { data: 4, error: null });
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(200);
+    expect(state.callerSelects).toEqual(["id, status, title, category_id"]);
+    expect(state.serviceReads).toEqual(["listings.home_country_code"]);
+    expect(state.partitionCountries).toEqual([COUNTRY]);
+  });
+
+  it("UPH-14 a listing that is not the caller's is refused before the service reads anything", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.notMine = true;
+    const response = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "listingId", reason: "notYourListing" }],
+    });
+    expect(state.serviceReads).toEqual([]);
+    expect(state.partitionCountries).toEqual([]);
+    expect(state.adminCalls).toEqual([]);
+    expect(state.screens).toBe(0);
+    expect(state.storage).toBe(0);
+  });
+
+  it("UPH-15 a service read of the country that fails answers 500, and one that finds no row answers notYourListing", async () => {
+    draftWith(0, { data: 4, error: null });
+    state.country = { data: null, error: providerError("PGRST000") };
+    const failed = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(failed.status).toBe(500);
+    expect(state.partitionCountries).toEqual([]);
+    state.country = { data: null, error: null };
+    const absent = await POST({
+      request: await countedUpload(formOf({ listingId: LISTING })),
+      params: {},
+    });
+    expect(absent.status).toBe(404);
+    expect(await absent.json()).toEqual({
+      ok: false,
+      refusals: [{ field: "listingId", reason: "notYourListing" }],
+    });
+    expect(state.partitionCountries).toEqual([]);
+    expect(state.adminCalls).toEqual([]);
     expect(state.screens).toBe(0);
     expect(state.storage).toBe(0);
   });

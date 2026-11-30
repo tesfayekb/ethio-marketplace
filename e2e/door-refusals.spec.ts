@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { scratchCountryCode } from "./helpers/countries";
+import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { inOneWindow } from "./helpers/rate-window";
 import { bearerClient, passwordGrant } from "./helpers/session";
 import { staffSession } from "./helpers/staff-factor";
@@ -39,6 +39,7 @@ const DOOR_CODE_STATE = "P0D01";
 const freshIds: string[] = [];
 const leasedIds: string[] = [];
 const grantedRoleIds: Array<{ userId: string; roleName: string }> = [];
+const seededCountries: string[] = [];
 
 async function fresh() {
   const user = await createUser({ confirmed: true });
@@ -67,14 +68,19 @@ async function grantScopedRole(userId: string, roleName: string, country: string
   grantedRoleIds.push({ userId, roleName });
 }
 
-/** Two distinct user-assigned country codes (no countries row is needed: user_roles has no key to it). */
+/**
+ * Two distinct scratch markets (cursor bundle C2b): `user_roles.scope_country` is keyed to `markets`,
+ * so each code is seeded through `seedCountry` and removed in the spec's `afterEach` (J3).
+ */
 async function twoScratchCountries(): Promise<[string, string]> {
   const first = await scratchCountryCode();
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const second = await scratchCountryCode();
-    if (second !== first) return [first, second];
-  }
-  throw new Error("[DRF] could not pick two distinct scratch country codes");
+  await seedCountry(first);
+  seededCountries.push(first);
+  // `first` now stands in `countries`, so the next draw is another code.
+  const second = await scratchCountryCode();
+  await seedCountry(second);
+  seededCountries.push(second);
+  return [first, second];
 }
 
 async function dialCount(userId: string, action: string): Promise<number> {
@@ -110,6 +116,8 @@ test.afterEach(async () => {
     if (removed.error) throw new Error(`[DRF] role cleanup: ${removed.error.message}`);
   }
   grantedRoleIds.length = 0;
+  for (const code of seededCountries) await destroyCountry(code);
+  seededCountries.length = 0;
   for (const id of [...freshIds, ...leasedIds]) {
     const meters = await admin.from("rate_limits").delete().eq("key", id);
     if (meters.error) throw new Error(`[DRF] rate cleanup: ${meters.error.message}`);

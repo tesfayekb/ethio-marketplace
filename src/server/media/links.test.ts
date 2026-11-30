@@ -55,9 +55,15 @@ describe("photo links (INC-588)", () => {
     ]);
   });
 
-  it("LK-2 a bare key, an unknown partition, an empty key and a non-object give nothing", () => {
+  it("LK-2 a bare key, a partition outside the registry's shape, an empty key and a non-object give nothing", () => {
     expect(variantRefs({ card: "default/u/l/p/card.webp" })).toEqual([]);
-    expect(variantRefs({ card: { partition: "eu", key: "k" } })).toEqual([]);
+    expect(variantRefs({ card: { partition: "EU", key: "k" } })).toEqual([]);
+    expect(variantRefs({ card: { partition: "a b", key: "k" } })).toEqual([]);
+    expect(variantRefs({ card: { partition: undefined, key: "k" } })).toEqual([]);
+    // C2b: a partition the registry names (its column's shape) is signable, not a closed list.
+    expect(variantRefs({ card: { partition: "eu-west", key: "k" } })).toEqual([
+      { variant: "card", partition: "eu-west", key: "k" },
+    ]);
     expect(variantRefs({ card: { partition: "default", key: "" } })).toEqual([]);
     expect(variantRefs(null)).toEqual([]);
     expect(variantRefs(["card"])).toEqual([]);

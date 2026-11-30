@@ -708,19 +708,65 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
       ".cursor/hooks/refuse-env-print.ts",
     );
-    // pause-switches.test.ts CF-PAUSE-1…5 (cursor bundle C2a, Part C) is discovered by the same glob; it
-    // reads the migrations' last declarations through pause-switches.ts: each governed door refuses
-    // paused:<switch> after its gate, the sign-up hook reads the signups switch first, its grants and
-    // scripts/ci/local-backend-config.toml turn it on for Auth alone.
+    // pause-switches.test.ts CF-PAUSE-1…9 (cursor bundle C2a, Part C; widened by C2b, Part G) is discovered by the
+    // same glob; it reads the migrations' last declarations through pause-switches.ts: each governed door refuses
+    // paused:<switch> after its gate and before its first write (every function that writes 'screening' into a
+    // listing's status is found by the census and governed by the posting switch), door_refused's gate codes hold
+    // paused, transition_listing_core's move into screening holds its staff refusal, the sign-up hook reads the
+    // signups switch first, its grants and scripts/ci/local-backend-config.toml turn it on for Auth alone.
     expect(
       readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
-    ).toContain("CF-PAUSE-5");
+    ).toContain("CF-PAUSE-9");
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.
     expect(
       readFileSync(join(ROOT, "scripts/conformance/scheduled-jobs.test.ts"), "utf8"),
     ).toContain("CF-JOBS-4");
+    // markets.test.ts CF-MARKETS-1…5 (cursor bundle C2b, Part A) is discovered by the same glob; it reads the
+    // migrations' last state through schema-state.ts: public.markets has its columns and is born closed (row-level
+    // security, four deny policies, no browser grant), market_partition / admin_markets / admin_set_market are
+    // granted as designed with their manifest and public-surface lines, and no function body or source file outside
+    // src/server/media/ names a storage partition by literal (its allowlist: markets-allowlist.txt).
+    expect(readFileSync(join(ROOT, "scripts/conformance/markets.test.ts"), "utf8")).toContain(
+      "CF-MARKETS-5",
+    );
+    // market-columns.test.ts CF-MARKET-COLUMNS-1…4 (cursor bundle C2b, Part B) is discovered by the same glob; it
+    // reads the migrations' last state through schema-state.ts: every public column named …country_code, or
+    // scope_country, has its line in market-columns.txt, and a market column references markets and carries the
+    // market_row_check trigger.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/market-columns.test.ts"), "utf8"),
+    ).toContain("CF-MARKET-COLUMNS-4");
+    // schema-template.test.ts CF-SCHEMA-TEMPLATE-1…3 (cursor bundle C2b, Part C) is discovered by the same glob; it
+    // reads the migrations' last state through schema-state.ts: every public table created from the floor (this
+    // lane's first migration) has row-level security, its grant lines, created_at, updated_at with the
+    // update_updated_at_column trigger, its country columns classed and, with a person column, its pool-reset-map line.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/schema-template.test.ts"), "utf8"),
+    ).toContain("CF-SCHEMA-TEMPLATE-3");
+    // sql-locale.test.ts CF-SQL-LOCALE-1…2 (cursor bundle C2b, Part D, INC-954) is discovered by the same glob; it
+    // reads the migrations' last declarations through migration-reader.ts: no function body outside is_country_code
+    // and language_code holds [A-Z]{2} or a quoted language, country or currency code (its allowlist:
+    // sql-locale-allowlist.txt).
+    expect(readFileSync(join(ROOT, "scripts/conformance/sql-locale.test.ts"), "utf8")).toContain(
+      "CF-SQL-LOCALE-2",
+    );
+    // fk-index.test.ts CF-FK-INDEX-1…5 (cursor bundle C2b, Part E; INC-1388, INC-1400) is discovered by the same glob;
+    // it reads the migrations' last state through schema-state.ts and migration-reader.ts: every public foreign key
+    // has an index, no role has two permissive policies for an action, no policy or body outside listing_is_public
+    // writes the visible-ad rule (its allowlist: fk-index-allowlist.txt), every caller passes
+    // (SELECT public.sold_cutoff()) as the third argument, and the rule's body calls no function.
+    expect(readFileSync(join(ROOT, "scripts/conformance/fk-index.test.ts"), "utf8")).toContain(
+      "CF-FK-INDEX-5",
+    );
+    // storage-delete.test.ts CF-STORAGE-DELETE-1…3 (cursor bundle C2b, Part F, INC-1167) is discovered by the
+    // same glob; it reads src/ and scripts/ through storage-delete.ts: no file outside the storage-purge job (and
+    // the adapter that defines the operation) calls deleteObject or the storage API's remove, and the AFTER DELETE
+    // trigger on listing_photos exists (its allowlist: storage-delete-allowlist.txt).
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/storage-delete.test.ts"), "utf8"),
+    ).toContain("CF-STORAGE-DELETE-3");
     // browser-hosts.test.ts CF-HOSTS-1…4 (cursor bundle C2a, Part F, INC-1378) is discovered by the same glob;
     // it reads the policy src/server/security-headers.ts builds against every https/http literal of the
     // browser-side files of src/ (browser-hosts.ts), the allowlist browser-hosts-allowlist.txt holding the
