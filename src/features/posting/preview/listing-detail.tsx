@@ -1558,7 +1558,9 @@ function BuyerContact({
               ? rateText("contact", state.until, t, language)
               : state.reason === "listingNotAvailable"
                 ? t("failure.gone")
-                : t("adPage.contact.failed")}
+                : state.reason === "paused"
+                  ? t("adPage.contact.paused")
+                  : t("adPage.contact.failed")}
         </p>
       )}
     </div>
