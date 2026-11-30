@@ -361,7 +361,7 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
       LAWS_CHANGED_UNITS.key,
       "component-tests › Component tests (vitest + RTL + jsdom)",
       // INC-1394: reads the report the step before it writes, so it is NOT RUN with the tests
-      "component-tests › Slow component tests (INC-1394)",
+      "component-tests › Slow component tests (INC-1394, DEC-535)",
     ]);
     // Planted: a `bun run` script that reaches a test runner, and the runner's own marked step.
     const planted = (run: string, tests?: boolean): Step => ({

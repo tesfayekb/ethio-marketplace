@@ -6,9 +6,15 @@
  * component-test job writes vitest's own JSON report (`--reporter=json --outputFile.json=<path>`,
  * beside the reporter the job uses today) and runs this file on it.
  *
- * THE LIMIT: a test FAILS this check when its measured time is MORE than half
- * (LIMIT_FRACTION = 0.5) of the timeout it runs under. HOW IT MEASURES: the `duration` in
- * milliseconds vitest's report gives each test (its own run, its hooks included).
+ * THE TWO LIMITS (DEC-535, cursor bundle C5 ruling 3): a test FAILS this check when its measured
+ * time is MORE than FAIL_FRACTION = 0.8 of the timeout it runs under (the test INC-1394 names: one
+ * that passes only because it finished just inside its timeout); a test past WARN_FRACTION = 0.5
+ * and not past 0.8 is REPORTED (one `::warning` line each, one summary line) and does not fail.
+ * The numbers come from two CI runs of ONE code tree: run 46524254177 named no test past half of
+ * its timeout and run 46526045270 named twelve, vitest taking 13 min 9 s against 8 min 11 s — a
+ * wall-clock gate at half of a timeout follows the runner, so half cannot be the gate. HOW IT
+ * MEASURES: the `duration` in milliseconds vitest's report gives each test (its own run, its
+ * hooks included).
  *
  * THE TIMEOUT A TEST RUNS UNDER (ruling 2): vitest's JSON report carries none, so it is read per
  * test from the test's file. The script finds the `it` / `test` call whose title literal equals
@@ -25,15 +31,17 @@
  * `it` / `test` / `describe` / `suite` and `vi.setConfig` are. A report entry that carries its own
  * `timeout` (a later vitest may) wins over all of these.
  *
- * A test over its limit and named in scripts/conformance/slow-tests-allowlist.txt
+ * A test past the FAIL limit and named in scripts/conformance/slow-tests-allowlist.txt
  * (`<file> > <name> | <its milliseconds and limit> | <until>`, read by kit.ts's allowlist reader;
  * a line is stale only when its test is no longer in the report, never because a run came in under
- * the limit) is named as allowed and does not fail. A report that cannot be read, has a shape this
+ * the limit) is named as allowed and does not fail; the allowlist is read for the FAIL limit only,
+ * a warning needs no line. A report that cannot be read, has a shape this
  * file does not know, holds no timed test, names a test file that cannot be read, or has a
  * declaration this file cannot evaluate is a failure of its own (exit 2), never a pass.
  *
- * Usage: `bun scripts/ci/slow-tests.ts <report.json> [allowlist]` — exit 0 (every test under its
- * limit or allowed), 1 (a test over: file, name and milliseconds named), 2 (the report is unusable).
+ * Usage: `bun scripts/ci/slow-tests.ts <report.json> [allowlist]` — exit 0 (no test past the FAIL
+ * limit, or each allowed; the warned ones printed), 1 (a test past it: file, name and milliseconds
+ * named), 2 (the report is unusable).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
@@ -43,8 +51,10 @@ import ts from "typescript";
 import { errorText } from "../../src/lib/error-text";
 import { readAllowlist, visitTs } from "../conformance/kit";
 
-/** A test is slow when it runs past this fraction of its timeout. */
-export const LIMIT_FRACTION = 0.5;
+/** A test FAILS the step when it runs past this fraction of its timeout (DEC-535). */
+export const FAIL_FRACTION = 0.8;
+/** A test past this fraction and not past FAIL_FRACTION is warned about, never failed (DEC-535). */
+export const WARN_FRACTION = 0.5;
 /**
  * Vitest's own default `testTimeout` where vitest.config.ts sets none: 5_000 ms, 15_000 ms only
  * with the browser mode on (https://vitest.dev/config/testtimeout; node_modules/vitest's config
@@ -125,9 +135,14 @@ export function configuredTimeout(file = "vitest.config.ts", text?: string): num
   return held.value !== undefined && held.value > 0 ? held.value : VITEST_DEFAULT_TIMEOUT_MS;
 }
 
-/** The limit, in milliseconds, of a test that runs under `timeout`. */
-export function limitFor(timeout: number): number {
-  return timeout * LIMIT_FRACTION;
+/** The FAIL limit, in milliseconds, of a test that runs under `timeout`. */
+export function failLimitFor(timeout: number): number {
+  return timeout * FAIL_FRACTION;
+}
+
+/** The WARN limit, in milliseconds, of a test that runs under `timeout`. */
+export function warnLimitFor(timeout: number): number {
+  return timeout * WARN_FRACTION;
 }
 
 const TEST_ROOTS: ReadonlySet<string> = new Set(["it", "test"]);
@@ -412,9 +427,16 @@ export function timedTests(
   return timed;
 }
 
-/** The tests past their limit, slowest first. */
+/** The tests past their FAIL limit, slowest first. */
 export function slowOnes(timed: readonly Timed[]): Timed[] {
-  return timed.filter((t) => t.ms > limitFor(t.timeout)).sort((a, b) => b.ms - a.ms);
+  return timed.filter((t) => t.ms > failLimitFor(t.timeout)).sort((a, b) => b.ms - a.ms);
+}
+
+/** The tests past their WARN limit and not past their FAIL limit, slowest first. */
+export function warnedOnes(timed: readonly Timed[]): Timed[] {
+  return timed
+    .filter((t) => t.ms > warnLimitFor(t.timeout) && t.ms <= failLimitFor(t.timeout))
+    .sort((a, b) => b.ms - a.ms);
 }
 
 /** A test's allowlist key: its file and its name, as the line writes them. */
@@ -424,7 +446,17 @@ export function keyOf(t: Pick<Timed, "file" | "name">): string {
 
 /** One finding's text: file, name and milliseconds, with the limit and where the timeout came from. */
 export function describeSlow(t: Timed): string {
-  return `${t.file} › ${t.name}: ${Math.round(t.ms)} ms, over ${limitFor(t.timeout)} ms (half of its ${t.timeout} ms timeout, from ${t.source})`;
+  return `${t.file} › ${t.name}: ${Math.round(t.ms)} ms, over ${failLimitFor(t.timeout)} ms (${FAIL_FRACTION} of its ${t.timeout} ms timeout, from ${t.source})`;
+}
+
+/** A warning line (GitHub's annotation): file, name, milliseconds and the timeout it runs under. */
+export function warningLine(t: Timed): string {
+  const message =
+    `${t.name}: ${Math.round(t.ms)} ms of its ${t.timeout} ms timeout (past ${WARN_FRACTION}, from ${t.source})`
+      .replace(/%/g, "%25")
+      .replace(/\r/g, "%0D")
+      .replace(/\n/g, "%0A");
+  return `::warning file=${t.file},title=slow component test::${message}`;
 }
 
 /** The whole check on a report's text: its output lines and its exit code. */
@@ -462,12 +494,14 @@ export function check(
   }
   const slow = slowOnes(timed);
   const failing = slow.filter((t) => !allowed.has(keyOf(t)));
+  const warned = warnedOnes(timed);
   const lines = [
     ...failing.map((t) => `slow test: ${describeSlow(t)}`),
     ...slow
       .filter((t) => allowed.has(keyOf(t)))
       .map((t) => `slow test, allowed: ${describeSlow(t)}`),
-    `slow-tests: ${timed.length} tests timed, ${failing.length} over half of their timeout, ${slow.length - failing.length} of the over allowed (configured ${options.configured} ms)`,
+    ...warned.map(warningLine),
+    `slow-tests: ${timed.length} tests timed, ${failing.length} past ${FAIL_FRACTION} of their timeout (fail), ${slow.length - failing.length} of the past allowed, ${warned.length} past ${WARN_FRACTION} (warned) (configured ${options.configured} ms)`,
   ];
   return { code: failing.length === 0 ? 0 : 1, lines };
 }

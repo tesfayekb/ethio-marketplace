@@ -6,20 +6,24 @@ import { describe, expect, it } from "vitest";
 import { allowanceLines } from "../conformance/kit";
 import {
   ALLOWLIST,
-  LIMIT_FRACTION,
+  FAIL_FRACTION,
   VITEST_DEFAULT_TIMEOUT_MS,
+  WARN_FRACTION,
   check,
   configuredTimeout,
   declaredTimeout,
+  failLimitFor,
   KIT,
   kitNumbers,
-  limitFor,
+  warnLimitFor,
+  warningLine,
 } from "./slow-tests";
 
 /**
  * INC-1394's prevention (cursor bundle C5, Part B) — scripts/ci/slow-tests.ts.
- * - CF-SLOW-1: a report with one test over half of its timeout and one under — fails, naming the
- *   file, the name and the milliseconds of the first, never the second; the edge is "more than".
+ * - CF-SLOW-1 (DEC-535, ruling 3): a result past 0.8 of its timeout fails the step, naming file, name
+ *   and milliseconds; one past 0.5 and not past 0.8 passes and prints its `::warning`; one under both
+ *   prints none; each edge is "more than".
  * - CF-SLOW-2: the timeout a test runs under is read from ITS OWN call (ruling 2): a literal, a named
  *   constant (kit.ts's TREE_SCAN_MS), a product or sum; else its describe, setConfig, the configured one;
  *   the title twice or built → the file's largest; an unreadable declaration → exit 2; the report's own wins.
@@ -28,8 +32,8 @@ import {
  *   stale, and a line allows only its own test.
  * - CF-SLOW-4: an unusable report (not JSON, no list, no timed test, an unreadable test file, a
  *   duration that is no number) is exit 2, never a pass.
- * - CF-SLOW-5: the command line — exit 1 and the finding on stderr; exit 0 under the limit; 2 for no
- *   report.
+ * - CF-SLOW-5: the command line — exit 1 and the finding on stderr past 0.8; exit 0 with the warning
+ *   on stdout in the warn band and with none under both; 2 for no report.
  * - CF-SLOW-6: the real allowlist is read through the kit; every line names a test file that exists.
  * - CF-SLOW-7: the component-test job writes vitest's JSON report and runs the check right after.
  *
@@ -95,28 +99,60 @@ function dayFromNow(days: number): string {
 }
 
 describe("no component test runs near its timeout (INC-1394)", () => {
-  it("CF-SLOW-1 the real report's slow test fails and is named with its milliseconds; the fast one passes; the edge is more than half", () => {
-    expect(LIMIT_FRACTION).toBe(0.5);
+  it("CF-SLOW-1 past 0.8 of the timeout fails and is named with its milliseconds; between 0.5 and 0.8 passes with one warning; under 0.5 prints no warning; each edge is 'more than'", () => {
+    expect([FAIL_FRACTION, WARN_FRACTION]).toEqual([0.8, 0.5]);
     expect(configuredTimeout()).toBe(VITEST_DEFAULT_TIMEOUT_MS);
     expect(
       configuredTimeout("vitest.config.ts", "export default { test: { testTimeout: 12_000 } };"),
     ).toBe(12000);
-    const over = run(report());
-    expect(over.code).toBe(1);
-    expect(over.lines).toEqual([
-      `slow test: sample.test.ts › ${SLOW_NAME}: 3002 ms, over 2500 ms (half of its 5000 ms timeout, from configured)`,
-      "slow-tests: 2 tests timed, 1 over half of their timeout, 0 of the over allowed (configured 5000 ms)",
-    ]);
-    expect(over.lines.join("\n")).not.toContain("answers at once");
-    const under = run(report({ slow: 2000 }));
-    expect([under.code, under.lines]).toEqual([
+    const summary = (fail: number, warned: number) =>
+      `slow-tests: 2 tests timed, ${fail} past 0.8 of their timeout (fail), 0 of the past allowed, ${warned} past 0.5 (warned) (configured 5000 ms)`;
+
+    // the real report's slow test (3002 ms of 5000) is in the warn band: the step passes and warns
+    const warned = run(report());
+    expect([warned.code, warned.lines]).toEqual([
       0,
       [
-        "slow-tests: 2 tests timed, 0 over half of their timeout, 0 of the over allowed (configured 5000 ms)",
+        `::warning file=sample.test.ts,title=slow component test::${SLOW_NAME}: 3002 ms of its 5000 ms timeout (past 0.5, from configured)`,
+        summary(0, 1),
       ],
     ]);
-    expect(run(report({ slow: limitFor(5000) })).code).toBe(0);
-    expect(run(report({ slow: limitFor(5000) + 0.5 })).code).toBe(1);
+    expect(warned.lines.join("\n")).not.toContain("answers at once");
+
+    // past the fail limit: the step fails, naming file, test and milliseconds; the fast one never
+    const failed = run(report({ slow: 4500 }));
+    expect([failed.code, failed.lines]).toEqual([
+      1,
+      [
+        `slow test: sample.test.ts › ${SLOW_NAME}: 4500 ms, over 4000 ms (0.8 of its 5000 ms timeout, from configured)`,
+        summary(1, 0),
+      ],
+    ]);
+    expect(failed.lines.join("\n")).not.toContain("answers at once");
+
+    // under both limits: no warning
+    const under = run(report({ slow: 2000 }));
+    expect([under.code, under.lines]).toEqual([0, [summary(0, 0)]]);
+
+    // the edges: more than 0.8 fails, exactly 0.8 warns; more than 0.5 warns, exactly 0.5 does not
+    expect(run(report({ slow: failLimitFor(5000) })).code).toBe(0);
+    expect(run(report({ slow: failLimitFor(5000) })).lines).toHaveLength(2);
+    expect(run(report({ slow: failLimitFor(5000) + 0.5 })).code).toBe(1);
+    expect(run(report({ slow: warnLimitFor(5000) })).lines).toEqual([summary(0, 0)]);
+    expect(run(report({ slow: warnLimitFor(5000) + 0.5 })).lines).toHaveLength(2);
+
+    // a name with a percent sign or a line break is escaped for the annotation
+    expect(
+      warningLine({
+        file: "a.test.ts",
+        name: "100% a\nb",
+        ms: 3000,
+        timeout: 5000,
+        source: "configured",
+      }),
+    ).toBe(
+      "::warning file=a.test.ts,title=slow component test::100%25 a%0Ab: 3000 ms of its 5000 ms timeout (past 0.5, from configured)",
+    );
   });
 
   it("CF-SLOW-2 each test's timeout is read from its own call: a literal, a named constant, a product; a describe's, setConfig's, the configured one when it declares none", () => {
@@ -155,26 +191,28 @@ describe("no component test runs near its timeout (INC-1394)", () => {
       const answer = run(report({ slow: slowMs }), { read: plant(body) });
       return [answer.code, answer.lines[0]];
     };
-    const over = (ms: number, limit: number, from: string) =>
-      `slow test: sample.test.ts › ${SLOW_NAME}: ${ms} ms, over ${limit} ms (half of its ${limit * 2} ms timeout, from ${from})`;
+    const over = (ms: number, timeout: number, from: string) =>
+      `slow test: sample.test.ts › ${SLOW_NAME}: ${ms} ms, over ${failLimitFor(timeout)} ms (0.8 of its ${timeout} ms timeout, from ${from})`;
+    // a call's timeout T: exactly 0.8 T passes; one millisecond more fails, naming T and where it came from
+    const edge = (body: string, timeout: number, from: string) => {
+      const limit = failLimitFor(timeout);
+      expect(verdict(body, limit)[0]).toBe(0);
+      expect(verdict(body, limit + 1)).toEqual([1, over(limit + 1, timeout, from)]);
+    };
 
     // a literal, with its separators
     const literal = slowCall(`it("${SLOW_NAME}", () => {}, 60_000);`);
-    expect(verdict(literal, 30000)[0]).toBe(0);
-    expect(verdict(literal, 31000)).toEqual([1, over(31000, 30000, "own call")]);
+    edge(literal, 60000, "own call");
 
     // a named constant: kit.ts's TREE_SCAN_MS, imported from it
     const named = KIT_IMPORT + slowCall(`it("${SLOW_NAME}", () => {}, TREE_SCAN_MS);`);
-    expect(verdict(named, 15000)[0]).toBe(0);
-    expect(verdict(named, 15001)).toEqual([1, over(15001, 15000, "own call")]);
+    edge(named, 30000, "own call");
 
     // a product of it, and a file's own constants in a sum and a product
     const product = KIT_IMPORT + slowCall(`it("${SLOW_NAME}", () => {}, TREE_SCAN_MS * 2);`);
-    expect(verdict(product, 30000)[0]).toBe(0);
-    expect(verdict(product, 30001)).toEqual([1, over(30001, 30000, "own call")]);
+    edge(product, 60000, "own call");
     const own = `const STEP = 10_000;\n${slowCall(`it("${SLOW_NAME}", () => {}, STEP * 2 + 5_000);`)}`;
-    expect(verdict(own, 12500)[0]).toBe(0);
-    expect(verdict(own, 12501)).toEqual([1, over(12501, 12500, "own call")]);
+    edge(own, 25000, "own call");
 
     // the same name from another module is no kit number: a finding, never a guess
     const foreign =
@@ -196,15 +234,13 @@ describe("no component test runs near its timeout (INC-1394)", () => {
 
     // the test's OWN call, not the file's largest: a sibling's 60 s does not widen this test's 5 s
     const sibling = `it("answers at once", () => {}, 60_000);\nit("${SLOW_NAME}", () => {});\n`;
-    expect(verdict(sibling, 3002)).toEqual([1, over(3002, 2500, "configured")]);
+    edge(sibling, 5000, "configured");
 
     // the title twice, or no literal title: the file's largest stands
     const twice = `it("${SLOW_NAME}", () => {});\nit("${SLOW_NAME}", () => {}, 60_000);\n`;
-    expect(verdict(twice, 30000)[0]).toBe(0);
-    expect(verdict(twice, 31000)).toEqual([1, over(31000, 30000, "file's largest")]);
+    edge(twice, 60000, "file's largest");
     const built = slowCall("it(`${SLOW_NAME}`, () => {}, 60_000);");
-    expect(verdict(built, 30000)[0]).toBe(0);
-    expect(verdict(built, 31000)).toEqual([1, over(31000, 30000, "file's largest")]);
+    edge(built, 60000, "file's largest");
 
     // a describe's timeout (its options or its third argument), the innermost first
     const grouped = [
@@ -216,16 +252,13 @@ describe("no component test runs near its timeout (INC-1394)", () => {
       "}, 40_000);",
       "",
     ].join("\n");
-    expect(verdict(grouped, 10000)[0]).toBe(0);
-    expect(verdict(grouped, 10001)).toEqual([1, over(10001, 10000, "describe")]);
+    edge(grouped, 20000, "describe");
     const outer = `it("answers at once", () => {});\ndescribe("g", () => {\n  it("${SLOW_NAME}", () => {});\n}, 40_000);\n`;
-    expect(verdict(outer, 20000)[0]).toBe(0);
-    expect(verdict(outer, 20001)).toEqual([1, over(20001, 20000, "describe")]);
+    edge(outer, 40000, "describe");
 
     // vi.setConfig's testTimeout when the call and its groups declare none
     const config = `vi.setConfig({ testTimeout: 12_000 });\n${slowCall(`it("${SLOW_NAME}", () => {});`)}`;
-    expect(verdict(config, 6000)[0]).toBe(0);
-    expect(verdict(config, 6001)).toEqual([1, over(6001, 6000, "setConfig")]);
+    edge(config, 12000, "setConfig");
 
     // its own call beats its group, the group beats setConfig
     const ranked = [
@@ -236,21 +269,20 @@ describe("no component test runs near its timeout (INC-1394)", () => {
       "}, 40_000);",
       "",
     ].join("\n");
-    expect(verdict(ranked, 4000)[0]).toBe(0);
-    expect(verdict(ranked, 4001)).toEqual([1, over(4001, 4000, "own call")]);
+    edge(ranked, 8000, "own call");
 
     // a process deadline and a Testing Library wait are not the test's timeout
     const spawned = slowCall(
       `it("${SLOW_NAME}", async () => { spawnSync("x", [], { timeout: 30_000 }); await waitFor(() => 1, { timeout: 9_000 }); });`,
     );
-    expect(verdict(spawned, 3002)).toEqual([1, over(3002, 2500, "configured")]);
+    expect(verdict(spawned, 4001)).toEqual([1, over(4001, 5000, "configured")]);
 
     // the report's own timeout wins over all of them
     const reported = run(report({ slowTimeout: 20000 }));
     expect(reported.code).toBe(0);
-    const reportedOver = run(report({ slow: 11000, slowTimeout: 20000 }));
+    const reportedOver = run(report({ slow: 16001, slowTimeout: 20000 }));
     expect(reportedOver.lines[0]).toContain(
-      "over 10000 ms (half of its 20000 ms timeout, from report)",
+      "over 16000 ms (0.8 of its 20000 ms timeout, from report)",
     );
   });
 
@@ -263,39 +295,41 @@ describe("no component test runs near its timeout (INC-1394)", () => {
       };
       const key = `sample.test.ts > ${SLOW_NAME}`;
       const near = dayFromNow(30);
-      const allowed = run(report(), {
-        allowlist: write([`${key} | 3002 ms, limit 2500 ms | ${near}`]),
+      const allowed = run(report({ slow: 4500 }), {
+        allowlist: write([`${key} | 4500 ms, limit 4000 ms | ${near}`]),
       });
       expect(allowed.code).toBe(0);
       expect(allowed.lines[0]).toContain("slow test, allowed: sample.test.ts");
-      expect(allowed.lines[1]).toContain("0 over half of their timeout, 1 of the over allowed");
+      expect(allowed.lines[1]).toContain(
+        "0 past 0.8 of their timeout (fail), 1 of the past allowed, 0 past 0.5 (warned)",
+      );
 
       // the other test is slow too: only its own line allows a test
-      const both = run(report({ fast: 4000 }), {
-        allowlist: write([`${key} | 3002 ms, limit 2500 ms | ${near}`]),
+      const both = run(report({ slow: 4500, fast: 4500 }), {
+        allowlist: write([`${key} | 4500 ms, limit 4000 ms | ${near}`]),
       });
       expect(both.code).toBe(1);
       expect(both.lines.filter((line) => line.startsWith("slow test: "))).toEqual([
-        "slow test: sample.test.ts › answers at once: 4000 ms, over 2500 ms (half of its 5000 ms timeout, from configured)",
+        "slow test: sample.test.ts › answers at once: 4500 ms, over 4000 ms (0.8 of its 5000 ms timeout, from configured)",
       ]);
 
       // a test that came in under its limit this time leaves its line standing
       const under = run(report({ slow: 100 }), {
-        allowlist: write([`${key} | 3002 ms, limit 2500 ms | ${near}`]),
+        allowlist: write([`${key} | 4500 ms, limit 4000 ms | ${near}`]),
       });
       expect(under.code).toBe(0);
 
       // the test is gone from the report: the line is stale
       const gone = run(report(), {
         allowlist: write([
-          `sample.test.ts > a test no longer there | 3000 ms, limit 2500 ms | ${near}`,
+          `sample.test.ts > a test no longer there | 4500 ms, limit 4000 ms | ${near}`,
         ]),
       });
       expect([gone.code, gone.lines[0]]).toEqual([2, expect.stringContaining("stale allowance")]);
 
       // a line past its date fails the step
       const ended = run(report(), {
-        allowlist: write([`${key} | 3002 ms, limit 2500 ms | 2020-01-01`]),
+        allowlist: write([`${key} | 4500 ms, limit 4000 ms | 2020-01-01`]),
       });
       expect([ended.code, ended.lines[0]]).toEqual([
         2,
@@ -354,15 +388,21 @@ describe("no component test runs near its timeout (INC-1394)", () => {
           encoding: "utf8",
           timeout: 60_000,
         });
-      const over = go(planted(REAL), empty);
+      const over = go(planted(REAL.replace(SLOW_DURATION, "4500")), empty);
       expect(over.status, over.stderr).toBe(1);
       expect(over.stderr).toContain(
-        `slow test: ${sample} › ${SLOW_NAME}: 3002 ms, over 2500 ms (half of its 5000 ms timeout, from configured)`,
+        `slow test: ${sample} › ${SLOW_NAME}: 4500 ms, over 4000 ms (0.8 of its 5000 ms timeout, from configured)`,
+      );
+      // the real report as vitest wrote it: in the warn band, so the step passes and warns
+      const warned = go(planted(REAL), empty);
+      expect(warned.status, warned.stderr).toBe(0);
+      expect(warned.stdout).toContain(
+        `::warning file=${sample},title=slow component test::${SLOW_NAME}: 3002 ms of its 5000 ms timeout (past 0.5, from configured)`,
       );
       const under = go(planted(REAL.replace(SLOW_DURATION, "2000")), empty);
       expect([under.status, under.stdout.trim()], under.stderr).toEqual([
         0,
-        "slow-tests: 2 tests timed, 0 over half of their timeout, 0 of the over allowed (configured 5000 ms)",
+        "slow-tests: 2 tests timed, 0 past 0.8 of their timeout (fail), 0 of the past allowed, 0 past 0.5 (warned) (configured 5000 ms)",
       ]);
       expect(go().status).toBe(2);
       expect(go(join(dir, "missing.json")).status).toBe(2);

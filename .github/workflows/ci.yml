@@ -245,9 +245,10 @@ jobs:
       # INC-1394 (cursor bundle C5) — vitest also writes its JSON report, which the next step reads.
       - name: Component tests (vitest + RTL + jsdom)
         run: bun run test:unit -- --reporter=default --reporter=json --outputFile.json="${RUNNER_TEMP:-/tmp}/vitest-report.json"
-      # INC-1394 — no component test runs past half of its timeout (scripts/ci/slow-tests.ts,
-      # CF-SLOW-1…7); a test named in scripts/conformance/slow-tests-allowlist.txt is allowed until its date.
-      - name: Slow component tests (INC-1394)
+      # INC-1394, DEC-535 — a component test past 0.8 of its timeout fails this step, one past 0.5 is a
+      # warning (scripts/ci/slow-tests.ts, CF-SLOW-1…7); a test past 0.8 named in
+      # scripts/conformance/slow-tests-allowlist.txt is allowed until its date.
+      - name: Slow component tests (INC-1394, DEC-535)
         timeout-minutes: 2
         run: bun scripts/ci/slow-tests.ts "${RUNNER_TEMP:-/tmp}/vitest-report.json"
       # INC-1306 (cursor bundle 8a) — a test file that passes warm in the whole suite and fails
