@@ -591,6 +591,14 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toContain(
       "bun scripts/ci/allowance-expiry.ts --self-test",
     );
+    // slow-tests.test.ts CF-SLOW-1…7 (cursor bundle C5, INC-1394): ci.yml's component-test job writes
+    // vitest's JSON report and runs scripts/ci/slow-tests.ts on it in the next step.
+    expect(readFileSync(join(ROOT, "scripts/ci/slow-tests.test.ts"), "utf8")).toContain(
+      "CF-SLOW-7",
+    );
+    expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toContain(
+      'bun scripts/ci/slow-tests.ts "${RUNNER_TEMP:-/tmp}/vitest-report.json"',
+    );
     // pattern-sites.test.ts CF-PATTERN-4 and scripts/lib/pattern.test.ts CF-PATTERN-1…3
     // (housekeeping turn 2 Part D, INC-1102) are discovered by test:unit's scripts/**/*.test.ts;
     // the census reads scripts/ and pattern-sites-allowlist.txt.

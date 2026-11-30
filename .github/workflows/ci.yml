@@ -242,8 +242,14 @@ jobs:
       - name: Install dependencies
         timeout-minutes: 12
         run: bash scripts/ci/with-deadline.sh 300 2 -- bun install --frozen-lockfile
+      # INC-1394 (cursor bundle C5) — vitest also writes its JSON report, which the next step reads.
       - name: Component tests (vitest + RTL + jsdom)
-        run: bun run test:unit
+        run: bun run test:unit -- --reporter=default --reporter=json --outputFile.json="${RUNNER_TEMP:-/tmp}/vitest-report.json"
+      # INC-1394 — no component test runs past half of its timeout (scripts/ci/slow-tests.ts,
+      # CF-SLOW-1…7); a test named in scripts/conformance/slow-tests-allowlist.txt is allowed until its date.
+      - name: Slow component tests (INC-1394)
+        timeout-minutes: 2
+        run: bun scripts/ci/slow-tests.ts "${RUNNER_TEMP:-/tmp}/vitest-report.json"
       # INC-1306 (cursor bundle 8a) — a test file that passes warm in the whole suite and fails
       # alone does not reach dev: each test file this push changes runs in its own process,
       # against the pull request's base or dev's previous head; an unreadable base fails loudly
