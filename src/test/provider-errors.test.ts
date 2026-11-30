@@ -124,4 +124,12 @@ describe("PROVIDER_ERRORS (INC-1278 b)", () => {
       ).not.toBeNull();
     }
   });
+
+  it("PEF-7 the data API's refusal of a column outside the grant is the captured text, as a signed-in role gets it", () => {
+    expect(providerError("42501")).toEqual({
+      message: "permission denied for table listings",
+      code: "42501",
+      status: 403,
+    });
+  });
 });

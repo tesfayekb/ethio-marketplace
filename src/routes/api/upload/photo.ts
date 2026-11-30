@@ -138,6 +138,19 @@ async function listingPhotoCap(listingId: string): Promise<number | null> {
   return cap.data;
 }
 
+/**
+ * INC-1405 — the ad's country, read by the service client: `home_country_code` is outside the
+ * columns the browser roles may select, so the seller's own read cannot name it. Called only after
+ * the caller's read answered the row.
+ */
+function listingCountry(ctx: RouteContext, listingId: string) {
+  return ctx
+    .service()
+    .then((service) =>
+      service.from("listings").select("home_country_code").eq("id", listingId).maybeSingle(),
+    );
+}
+
 /** One refusal in the posting verdict (the shape `refusal()` answered before). */
 const refusal = (field: string, reason: string, detail?: string) =>
   answerVerdict([{ field, reason, ...(detail === undefined ? {} : { detail }) }]);
@@ -177,12 +190,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   const language = typeof languageField === "string" ? languageField : undefined;
 
   // 3 — ownership, as the caller: `listings_member_read` is the authority (F3).
-  const own = await ownListing(
-    supabase,
-    userId,
-    listingId,
-    "id, status, title, category_id, home_country_code",
-  );
+  const own = await ownListing(supabase, userId, listingId, "id, status, title, category_id");
   if ("error" in own) return serverError(PATH, `listing read: ${own.error.message}`);
   const listing = own.row;
   if (listing === null) return refusalAt("listingId", "notYourListing", 404);
@@ -192,8 +200,17 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
 
   // C2b (Part A) — the ad's market names the partition its files are stored on. An ad whose country
   // is not a market is refused here, by name, before any dial is spent or byte is screened: never a
-  // default partition.
-  const country = listing["home_country_code"];
+  // default partition. The country is outside the seller's column grant (INC-1405), so it is read by
+  // the service client, by the id of the row the caller's own read has just answered.
+  let home: Awaited<ReturnType<typeof listingCountry>>;
+  try {
+    home = await listingCountry(ctx, listingId);
+  } catch (error) {
+    return serverError(PATH, `listing country read: ${errorText(error)}`);
+  }
+  if (home.error) return serverError(PATH, `listing country read: ${home.error.message}`);
+  if (home.data === null) return refusalAt("listingId", "notYourListing", 404);
+  const country = home.data.home_country_code;
   let partition: Partition | null = null;
   try {
     if (typeof country === "string") partition = await marketPartitionFor(country);
