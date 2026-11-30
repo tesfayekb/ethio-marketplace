@@ -329,8 +329,10 @@ export const ENTRY_CLOSURE = {
   ],
   index: ["the client entry: the shell, the router tree and every route stub (266 modules)"],
   "jsx-runtime": ["React's JSX runtime"],
-  link: ["TanStack Router's Link and the path helpers"],
-  "not-found": ["TanStack Router's notFound"],
+  link: ["TanStack Router's Link (the react-router and router-core link modules)"],
+  matchContext: [
+    "TanStack Router's match context with router-core's route-tree, path, not-found, load and invariant modules and the history package (18 modules; router-core 1.171.39 gathers into one chunk what 1.171.34 cut into root, not-found, utils and the path helpers: cursor bundle C3b part A, DEC-533)",
+  ],
   onlineManager: [
     "query-core's onlineManager and subscribable (0.9 KiB): read by the shell's offline line, the retry hook and the failure notice's kind, so the bundler cuts them from the read path (INC-1286, INC-1288)",
   ],
@@ -341,16 +343,14 @@ export const ENTRY_CLOSURE = {
   react: ["React itself"],
   "react-dom": ["react-dom's index and production body"],
   "rolldown-runtime": ["the bundler's runtime helpers"],
-  root: ["TanStack Router's root route"],
   "shared-shell": [
     "DEC-362's group: the repository's own modules every page needs and a lazy chunk also imports (SHARED_SHELL_MODULES)",
   ],
-  useMatch: ["TanStack Router's useMatch and its match context"],
+  useMatch: [
+    "TanStack Router's useMatch with TanStack Store's useSelector and the use-sync-external-store shims (6 modules)",
+  ],
   useQuery: ["query-core's read path and react-query's provider and useQuery (20 modules)"],
   useRouter: ["TanStack Router's router context and useRouter"],
-  useSelector: [
-    "TanStack Store's useSelector and the use-sync-external-store shims, with the router's utils",
-  ],
-  utils: ["TanStack Router's utils and the redirect helper"],
+  utils: ["TanStack Router's react-router utils"],
   x: ["the close icon, drawn by the notices"],
 };

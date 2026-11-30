@@ -55,9 +55,9 @@
     "@supabase/supabase-js": "^2.110.9",
     "@tailwindcss/vite": "^4.2.1",
     "@tanstack/react-query": "^5.101.1",
-    "@tanstack/react-router": "1.170.41",
-    "@tanstack/react-start": "1.168.60",
-    "@tanstack/router-plugin": "1.168.42",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.170.0",
+    "@tanstack/router-plugin": "1.170.0",
     "@types/pngjs": "^6.0.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -119,5 +119,8 @@
     "source-map-js": ">=1.2.2",
     "shell-quote": ">=1.11.0",
     "launch-editor": "^2.14.2"
+  },
+  "patchedDependencies": {
+    "@tanstack/react-router@1.170.46": "patches/@tanstack%2Freact-router@1.170.46.patch"
   }
 }
