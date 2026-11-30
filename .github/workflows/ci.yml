@@ -202,6 +202,11 @@ jobs:
           bun run scripts/check-root-routes.ts
       - name: Build
         run: bun run build
+      # DEC-531: a build-only audit hold (a fifth cell of scripts/audit-exceptions.txt) stands only
+      # while this build holds none of that package, in the client's or the server's module record;
+      # the dependency gate does not build, so the proof is here, on every push.
+      - name: Build-only audit holds are absent from the build (DEC-531)
+        run: bun scripts/check-build-only.ts
       - name: Bundle report
         run: |
           echo "=== Client JS bundle report ==="

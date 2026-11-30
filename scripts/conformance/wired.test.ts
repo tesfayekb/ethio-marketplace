@@ -368,6 +368,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/stale-reload.test.ts"), "utf8")).toContain(
       "CF-STALE-2",
     );
+    // unused-deps.test.ts CF-DEPS-1…3 (cursor bundle C3b part B, DEC-532) is discovered by
+    // test:unit's scripts/**/*.test.ts; its allowlist is unused-deps-allowlist.txt.
+    expect(readFileSync(join(ROOT, "scripts/conformance/unused-deps.test.ts"), "utf8")).toContain(
+      "CF-DEPS-3",
+    );
     // vendor-seams.test.ts VS-1…3 is discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/vendor-seams.test.ts"), "utf8")).toContain(
       "VS-3",
@@ -572,10 +577,10 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/e2e-failure-report.test.ts"), "utf8")).toContain(
       "EFR-1",
     );
-    // audit-gate.test.ts AGX-1…10 (the picomatch advisory, DEC-405) is discovered by test:unit's
-    // scripts/**/*.test.ts; ci.yml's dependency-audit job runs scripts/audit-gate.sh, which reads
+    // audit-gate.test.ts AGX-1…15 (the picomatch advisory, DEC-405; the build-only hold, DEC-531) is discovered by test:unit's
+    // scripts/**/*.test.ts; check-build-only.ts runs in ci.yml build-and-check (AGX-15); ci.yml's dependency-audit job runs scripts/audit-gate.sh, which reads
     // scripts/audit-exceptions.txt through scripts/audit-exceptions.ts.
-    expect(readFileSync(join(ROOT, "scripts/audit-gate.test.ts"), "utf8")).toContain("AGX-10");
+    expect(readFileSync(join(ROOT, "scripts/audit-gate.test.ts"), "utf8")).toContain("AGX-15");
     expect(readFileSync(join(ROOT, "scripts/audit-gate.sh"), "utf8")).toContain(
       "scripts/audit-exceptions.ts",
     );

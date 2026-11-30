@@ -1,0 +1,38 @@
+diff --git a/dist/cjs/lazyRouteComponent.cjs b/dist/cjs/lazyRouteComponent.cjs
+index b2a3d8b8ab098d94c610cfbc00dc025557c13af9..9dd5ed57c79f82e0140dfc674e0af946c5fb300f 100644
+--- a/dist/cjs/lazyRouteComponent.cjs
++++ b/dist/cjs/lazyRouteComponent.cjs
+@@ -36,14 +36,6 @@ function lazyRouteComponent(importer, exportName) {
+ 	};
+ 	const lazyComp = function Lazy(props) {
+ 		if (error) {
+-			if ((0, _tanstack_router_core.isModuleNotFoundError)(error) && !(_tanstack_router_core_isServer.isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
+-				const storageKey = `tanstack_router_reload:${error.message}`;
+-				if (!sessionStorage.getItem(storageKey)) {
+-					sessionStorage.setItem(storageKey, "1");
+-					window.location.reload();
+-					throw new Promise(() => {});
+-				}
+-			}
+ 			throw error;
+ 		}
+ 		if (!comp) {
+diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
+index 7788648a35e73af6625769575ec15596b4abe2ee..d8871edd351d4f77f579f2f714a085751da2fec4 100644
+--- a/dist/esm/lazyRouteComponent.js
++++ b/dist/esm/lazyRouteComponent.js
+@@ -34,14 +34,6 @@ function lazyRouteComponent(importer, exportName) {
+ 	};
+ 	const lazyComp = function Lazy(props) {
+ 		if (error) {
+-			if (isModuleNotFoundError(error) && !(isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
+-				const storageKey = `tanstack_router_reload:${error.message}`;
+-				if (!sessionStorage.getItem(storageKey)) {
+-					sessionStorage.setItem(storageKey, "1");
+-					window.location.reload();
+-					throw new Promise(() => {});
+-				}
+-			}
+ 			throw error;
+ 		}
+ 		if (!comp) {

@@ -1,0 +1,8 @@
+# CF-DEPS-1 (cursor bundle C3b, part B, DEC-532): a package.json dependency no file imports and no imported package's types name (scripts/conformance/unused-deps.test.ts). <package> | <reason> | <until>
+@tailwindcss/vite | a build plugin the config preset (@lovable.dev/vite-tanstack-config) imports by name at build time; its peer, so vite.config.ts never names it | DEC-532
+vite-tsconfig-paths | a build plugin the config preset imports by name at build time; its peer, so vite.config.ts never names it | DEC-532
+nitro | the server build the config preset drives (its optional peer); vite.config.ts configures it by the `nitro` key and never imports it | DEC-532
+@tanstack/router-plugin | the Start plugin (@tanstack/react-start's start-plugin-core) loads it; the root pin holds its version beside the router's | DEC-532
+date-fns | react-day-picker needs it; the root pin holds the one copy | DEC-532
+eslint-config-prettier | loaded by eslint-plugin-prettier/recommended, which eslint.config.js imports; its peer | DEC-532
+jsdom | the component tests' environment, named by the string `environment: "jsdom"` in vitest.config.ts; vitest's peer | DEC-532
