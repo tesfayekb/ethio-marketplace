@@ -2,6 +2,9 @@
 Base: cbb0c1f5b (`dev`) · Final commit: cf78b62c7 · Brief: docs/governance/briefs/cursor-bundle-c2b.md (sha256 90056bd4accfa1338925947df1132905d397f6cabea458a48de33b152a5cd82f); ruling 1: docs/governance/briefs/cursor-bundle-c2b-ruling-1.md (sha256 ddfebc4ab210eeae9dabe09a498efc8e3d8c23f701c57dcc2d0c2408709c8a51)
 Review: READY · 0 BLOCKER · 1 MAJOR · 2 MINOR · on cf78b62
 
+Addendum (rulings 3 and 4, at the end of this file; base f98bf690c, final code commit af9a13a19): it supersedes §5's "Browser check: not run", §10, §11 and §12 where it says so. Briefs: docs/governance/briefs/cursor-bundle-c2b-ruling-3.md (sha256 2b5fcdb10f674d8d49605e2839909449ff14d8c85018523ec93309fd16bb26c6), docs/governance/briefs/cursor-bundle-c2b-ruling-4.md (sha256 0bfa6187c3580caa67bbbb173e4661b257a7891f45fad680c1bcda309cdd0c52).
+Review (addendum): READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on af9a13a
+
 The MAJOR is the browser check not run (§12); the two MINORs are the nine provisional rule-holder lines and the rollback departure (§10, §13).
 
 ## 1. Done / not done, by part and step
@@ -204,3 +207,112 @@ db:proof last lines on the final migrations (file 6 in place, file 1 corrected):
 - changelog — Cursor bundle C2b: a market registry (`markets`) every per-market row names, with its readiness reader and staff door; every foreign key has its index and each table one read policy per role; the visible-ad rule is written once and its cut-off read once per statement; a stored photo file never outlives its row (a queue and a job delete it); a seller's ad enters review only through Publish and Edit, both closed by the posting pause, and a pause's refusal costs no dial.
 - roadmap — tick the C2b line after the operator applies file 6 on ethio-staging and CI is green; the supervisor writes any new line for the nine rule-holder bodies.
 - slip — the browser check did not run locally: ethio-staging lacked file 6 at the time of the check.
+
+---
+
+# Addendum — rulings 3 and 4 (cursor-bundle-c2b, base f98bf690c)
+
+Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on af9a13a
+
+The three MINORs are in §A13 (a spec-local helper, what PP-8 and PP-25 now prove, a stale doc line fixed).
+
+## A1. Done / not done
+- Ruling 3 item 1 (upload route): the ownership read names `id, status, title, category_id`; after the status check `listingCountry` reads `home_country_code` through `ctx.service()` by the listing's id; a failed read answers `serverError`, no row answers 404 `listingId`/`notYourListing`; `marketPartitionFor` and `unknownCountry` stay as built, before any dial or byte. The caller's mocked client in `photo.test.ts` refuses a select naming `home_country_code` with the provider fixture's `42501`.
+- Ruling 3 item 2 (`own-listing.ts`): `OWNER_READABLE_COLUMNS` (36 columns, compared with the ruling's list by script: equal), `columnsOutsideGrant`; `ownListing` throws before its read, naming the column.
+- Ruling 3 item 3 (the legal specs' country): LG-3, LG-4, LG-5 and LG-15 seed a scratch market through `seedCountry` and destroy it in `afterEach` after its documents; CT-13 names `ET`. Census in A4.
+- Ruling 4 item 1: the diff of ruling 4 applied by script (`git apply`) to `e2e/photo-pipeline.spec.ts`; sha256 of the file after: `f2d1898ca013765e708f921d628b5d102899d71b69bc99915184a0f7977d3d2f` (the ruling's value: equal). PP-8 and PP-25 read the deletion queue through the spec-local `queuedOrGone`.
+- Ruling 4 item 2 and ruling 3 item 4: the owed browser run, A5.
+- Ruling 3 item 5 / ruling 4 item 3: `bun run checks` once on the final code tree (A5), this addendum, one push, #137 out of draft. No migration, no new string, no package change.
+- Not done: nothing the rulings name is left.
+
+## A2. Files changed
+`git diff --name-only f98bf690c` (16 files):
+```
+docs/features/routes.md
+docs/governance/briefs/cursor-bundle-c2b-ruling-3.md
+docs/governance/briefs/cursor-bundle-c2b-ruling-4.md
+docs/governance/reports/cursor-bundle-c2b.stop-3.md
+e2e/admin-categories-lifecycle.spec.ts
+e2e/legal-certify.spec.ts
+e2e/legal-doors.spec.ts
+e2e/photo-pipeline.spec.ts
+scripts/conformance/e2e-helpers-allowlist.txt
+scripts/conformance/non-null-allowlist.txt
+src/routes/api/upload/photo.test.ts
+src/routes/api/upload/photo.ts
+src/server/listings/own-listing.test.ts
+src/server/listings/own-listing.ts
+src/test/provider-errors.test.ts
+src/test/provider-errors.ts
+```
+This report is the seventeenth file. New files: the two rulings and `cursor-bundle-c2b.stop-3.md`. `docs/features/routes.md` is the standing allowance (`ownListing`'s column set, the upload route's service country read, and photos.$id's and the upload route's storage line, which still said the route deleted files after the door: C2b's own omission).
+
+## A3. Behaviour contract
+- `POST /api/upload/photo`: before (f98bf690c): the caller's read named `home_country_code`, which the browser roles may not select, so every call answered 500 `listing read: permission denied for table listings` on a backend where the grant holds. After: the caller's read names `id, status, title, category_id`; the order is unchanged (caller → dials → ownership → status → the ad's market → …); the one new step is the service client's read of the country by the id the caller's read answered; a failed read is 500, no row is 404 `listingId`/`notYourListing` (as an absent listing). Every other answer is as before.
+- `ownListing(supabase, userId, listingId, columns)`: before: any column list; after: throws `ownListing: "<column>" is outside the owner-readable columns of listings` before any read, on a column outside `OWNER_READABLE_COLUMNS`. The four callers' lists are inside the set (OL-6).
+- No other route, door or screen changed.
+
+## A4. Censuses
+- Ruling 3 item 3, writers under `e2e/` of the seven columns file 4 checks (rg over `from("<table>").insert|upsert|update`, then door and REST writers); the whole census is in `docs/governance/reports/cursor-bundle-c2b.stop-3.md` ("Item 3"). Summary: a market on a fresh backend is `ET`, `US` and every scratch market `seedCountry` makes. Writers whose country is no market there: `legal-doors.spec.ts` LG-3 (`DE`), LG-4 (`DE`), LG-5 (`DE`), `legal-certify.spec.ts` LG-15 (`KE`): changed to scratch markets. CT-13 (`admin-categories-lifecycle.spec.ts`) named the first row of `countries` with no order: changed to `ET` with its insert's error read. All other writers name `null`, `ET` or a scratch market.
+- Ruling 4's census, `rg -n "objectExists\(|objectsUnder|purgeListingObjects|storage\.from" e2e/`: the deleted-file assertions are PP-8 and PP-25, both changed; `photo-pipeline.spec.ts` lines 359, 416, 433 and 1637 assert files that stay (read, unchanged).
+
+## A5. Tests
+- Ids added: UPH-13, UPH-14, UPH-15 (`src/routes/api/upload/photo.test.ts`), OL-4, OL-5, OL-6 (`own-listing.test.ts`), PEF-7 (`src/test/provider-errors.test.ts`). Ids checked unique by TI-1 (`scripts/test-ids.test.ts`; OL-3 belongs to `one-line.test.ts`, so these start at OL-4). Changed shape: the route test's caller mock (it refuses a select that names `home_country_code`, and the listing row no longer carries the country; the service client's `from(...).select(...)` is mocked); UPH-6, 7, 8, 10, 11 keep their assertions' text (their setup moves the country from the caller's row to the service read). PP-8 and PP-25: one assertion each (ruling 4's diff).
+- Red-first: with `f98bf690c`'s route and the new test file, `Tests  8 failed | 7 passed (15)` (UPH-6, 7, 8, 10, 11, 13, 14, 15); green after, `Tests  15 passed (15)`. OL-6 red on the base route (`home_country_code`). PP-25 red on the tree before ruling 4's edit, in both projects (stop 3's failure body: `the old photo's …/cover.webp is still stored`), green after.
+- `bun run typecheck`: pass. `bun run lint`: pass. `bunx vitest run scripts --maxWorkers=2`: `Test Files  168 passed (168)`, `Tests  951 passed | 1 skipped (952)`. `bunx vitest run src --maxWorkers=2`: `Test Files  628 passed (628)`, `Tests  3933 passed (3933)`.
+- `bun run checks` on the final code tree (before the docs-only edit of `routes.md` and this addendum, prettier-checked alone): fast line `checks (fast): 25 PASS · 0 FAIL · 762s — laws-first, scope, build-and-check, component-tests, secrets-scan, migration-lint, i18n-usage-map, string-scan, import-gate, listing-write-seam, browse-path-guard, marketplace-weight, dependency-audit, e2e-preflight, e2e, promote; slow steps follow (build, budget, semgrep)`; last line `checks: 36 PASS · 0 FAIL · 26 NOT RUN · 849s`. NOT RUN, named: scope's two tree-index steps (Actions API artifacts), actionlint and gitleaks (pinned linux/x64 binaries; this machine is darwin/arm64), every `Install dependencies` (already installed), dependency-audit's audit (the advisory service is unreachable), e2e-preflight's four steps (staging credentials the script never holds), the six e2e artifact and verdict steps, the four promote steps (CI alone promotes), the two Semgrep SARIF steps.
+- Browser runs (`bun run e2e:local`, ethio-staging with file 6 applied, `mobile-360` and `desktop-1280`, 0 retries, 2 workers):
+  - by id, `PP-8|PP-12|PP-25|PW-4|SC-21|PR-50|LG-19|DRF-5|DRF-6`: `18 passed (2.7m)`, exit 0; `[ssr-error]` lines: 0.
+  - `e2e/photo-pipeline.spec.ts` whole and alone: `1 skipped`, `69 passed (7.9m)`, exit 0; `[ssr-error]` lines: 0.
+  - `e2e/legal-doors.spec.ts`, `e2e/legal-certify.spec.ts`, `e2e/admin-categories-lifecycle.spec.ts` whole (ruling 3, ran before ruling 4; no later edit touched them): `1 skipped`, `133 passed (10.9m)`, exit 0; `[ssr-error]` by path: `/api/admin/categories/import` ×4 (`badHeader` ×2, `wrongFile` ×2: the category-import refusal tests; no other path). The skip is LGC-4 in `mobile-360`, by its own declaration.
+  - Ruling 3's first by-id run (before ruling 4): 14 passed, 2 failed (PP-25 in both projects); a first start of that run was killed with the shell that started it after 4 of 16 tests and was not counted.
+- J-audit (e2e/** changed: `legal-doors`, `legal-certify`, `admin-categories-lifecycle`, `photo-pipeline`): no `.first()`, no `waitForTimeout`, no `.only`, no timeout raised (read over the diff); scratch markets are made through `seedCountry` and removed in `afterEach` by `destroyCountry`, which throws on failure (J1, J3); CT-13's exclusion row names a scratch category and goes with it; no real country is given a market row or made active.
+
+## A6. K2 — siblings
+- Greps run: `rg -n "home_country_code" src/routes src/server` (non-test): the upload route's service read and comments, `identity.ts:199` (a door argument, not a table read); no other read as the caller names it. Ruling 3's own census (every read in `src/` of a table granted column by column names only granted columns) is the supervisor's and was not repeated.
+- `e2e/helpers/photos.ts:331` `objectExists` and the spec-local `queuedOrGone` (`photo-pipeline.spec.ts`, ruling 4's diff) are two helpers for a stored file's state in `e2e/`; one is the other's reader. Left as ruled.
+
+## A7. Allowlists and guards
+- `scripts/conformance/non-null-allowlist.txt:13` (`e2e/admin-categories-lifecycle.spec.ts`) 29 → 28; `scripts/conformance/e2e-helpers-allowlist.txt:36` (the same file's `drops-error`) 15 → 14. Both only fell (CT-13). No line added; CF-PROVERR-1 needed none (the fixture entry carries the mocked errors).
+- Guards run: CF-NN-1, CF-HELPERS, CF-PROVERR-1, TI-1 (inside the laws run above, green).
+
+## A8. Strings
+none new (the rulings say no new string; `bun run i18n:usage` ran inside `bun run checks`, i18n-usage-map PASS).
+
+## A9. Migrations
+none. Ruling 3 and ruling 4 write none; file 6's apply on ethio-staging is the supervisor's, read by them (mark `20261130000000`).
+
+## A10. Departures
+- UPH-13, UPH-14, UPH-15 where ruling 3 asked for one test: UPH-14 is the ruled one; the ruling keeps all three (ruling 4 decision 3).
+- CT-13 changed (names `ET`, reads the insert's error) and its two allowlist counts lowered: kept by ruling 4 decision 3.
+- `e2e/photo-pipeline.spec.ts` changed by ruling 4's exact diff (PP-8, PP-25; the file joined the list by ruling 4 decision 2).
+- The fixture entry `42501` carries no `body`: the response body was not captured (no command I may run reads it); its message is CI's server-log text of run 46334999439 and its source line is the PostgREST file at tag v16.4 (`Error.hs:591`).
+- Rulings in the turn: ruling 3 (items 1–5), ruling 4 (items 1–3, decisions 1–3). A STOP (stop 3) between them: `docs/governance/reports/cursor-bundle-c2b.stop-3.md`.
+
+## A11. CI
+- Base: `branches/cursor/bundle-c2b/ci-status.md` read at the start of this turn: commit `f98bf690cc4ec4cb67b23677c061743225c57702`, Conclusion FAILURE, completed 2026-11-30T01:50:32Z, run https://github.com/tesfayekb/ethio-marketplace/actions/runs/46334999439; its reds (lanes 4, 7, 11, 14 and webkit) are INC-1405 and INC-1406, fixed here, and PP-25's third cause (ruling 4).
+- The run on this push: pending when this addendum was written; its verdict is added in the records-only commit that follows a green run (rule 00 step 10).
+
+## A12. Limits
+- The browser runs are on ethio-staging, not on CI's temporary backend (where INC-1405 and INC-1406 showed): CI's lanes are the proof there. The legal specs seed scratch markets the same way on both.
+- PP-8 and PP-25 now prove that a deleted photo's file is queued (reason `row_deleted`) or already deleted, not that the job deleted it: the deletion by the job is proven by SPG-1…8 (unit) only; no browser test runs the job.
+- No `body` for the `42501` entry (A10); the status 403 is read from the source, not captured from a response.
+- Not run locally: the pinned actionlint, gitleaks, the dependency advisory and the staging preflight (named in A5).
+- The ethio-staging marks, bodies and policies were read by the supervisor; I read none of them.
+
+## A13. Findings
+- MINOR: `queuedOrGone` is spec-local while `objectExists` lives in `e2e/helpers/photos.ts` (ruled diff; A6).
+- MINOR: PP-8 and PP-25 no longer prove a stored file's removal in a browser (A12): the one test of the job's deletion is a unit test.
+- MINOR: `docs/features/routes.md` still said that photos.$id deleted storage after the door: fixed in this change (A2), a C2b omission.
+- OL-6 reads the callers' source with a regular expression for one literal column list per caller: a caller that builds its list as a variable fails the test loudly (it asserts exactly one match), so the next caller to do so extends the test.
+- Class of this turn's reds: a changed contract without the census of every test and every read that depended on it (INC-1405 the grant, INC-1406 the writers, the PP-8/PP-25 INC below).
+
+## A14. Records
+- "INC-1405 (the supervisor's record) — C2b's upload route named home_country_code in its ownership read made as the caller, and every photo upload answered 500 on CI's temporary backends: the server log's `listing read: permission denied for table listings` (run 46334999439; photo-pipeline, post-wizard-category, legal-certify, admin-screening and posting-routes). Cause: listings is granted to the browser roles column by column and home_country_code is outside the grant (read: src/routes/api/upload/photo.ts:180; read: supabase/migrations/20261003215007_b9aa66a4-fa1e-4ef5-910b-31bbfc65b211.sql:188); the route's unit tests answer from a mocked client, which knows no grant. Class: a read made as the caller names a column outside the role's column grant (INC-537's class, its second time; mechanism: ownListing). Fixed in C2b ruling 3 item 1; prevention: item 2 — ownListing refuses a column outside the owner-readable set, in the unit run."
+- "INC-1406 (the supervisor's record) — C2b's row check on the per-market columns refuses the legal specs' seeds on a fresh backend: LG-3, LG-4, LG-5 and LG-15 seed a legal document for a country that is no market there, and the insert answers badValue:country (read: e2e/helpers/legal-scratch.ts:57; read: e2e/legal-doors.spec.ts:90; read: e2e/legal-certify.spec.ts:116). Cause: the lane's census of browser-test writers read seedCountry's callers, not every writer of the checked columns. Class: a new row check without the census of every test writer of the checked columns. Fixed in C2b ruling 3 item 3; prevention: the lanes on temporary backends, which found it, and the owed run by id before a final report (S888)."
+- "S891 (the supervisor's record, ruling 4) — ruling 3's owed list and file list were drawn from the two causes CI's run had shown; C2b's own report already said \"a replaced photo's old files are no longer deleted by the upload route\", and the e2e tests that assert the old deletion were not grepped. Class: a behaviour change whose report names it, without the census of every browser assertion of the old behaviour (S875's class)."
+- register row — `OWNER_READABLE_COLUMNS` and `columnsOutsideGrant` (`src/server/listings/own-listing.ts`): the columns a seller's own read of `listings` may name, the columns `authenticated` holds; `ownListing` refuses any other before it reads; guard OL-4…OL-6 (`src/server/listings/own-listing.test.ts`, which reads the four callers' column lists).
+- INC — C2b Part F moved every photo file's deletion to a queue and a job, and the browser specs PP-8 (`e2e/photo-pipeline.spec.ts`) and PP-25 asserted an object gone when the answer returns (red on ruling 3's owed run; changed by ruling 4 to read the queue); class: a changed contract without the census of every test that asserts the old one (mechanism: `storage_purges` and the `storage-purge` job).
+- changelog — C2b follow-up: a seller's own read of a listing names only the columns the browser roles may select, and the photo upload reads the ad's country as the service; the legal specs seed their country documents for scratch markets; the photo specs read the deletion queue.
+- roadmap — unchanged from the first report's line (tick after file 6 is applied on ethio-staging and CI is green).
+- slip — the by-id browser run owed since the first C2b report ran at ruling 3 and ruling 4; it found PP-25's third cause.
