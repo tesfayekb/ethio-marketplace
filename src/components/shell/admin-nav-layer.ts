@@ -37,6 +37,7 @@ declare module "@tanstack/react-router" {
  */
 export const NAV_ALERT_LABELS: Readonly<Record<NavAlertId, MessageKey>> = {
   legalReview: "admin.nav.alert.legalReview",
+  jobsAttention: "admin.nav.alert.jobsAttention",
 };
 
 /** A menu group, as the crumbs show it: its name, and its own page when it has one. */

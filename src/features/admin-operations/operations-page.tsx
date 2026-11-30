@@ -3,6 +3,7 @@ import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 
+import { JobsTable } from "./jobs-table";
 import { PausesBlock } from "./pauses-block";
 
 /**
@@ -24,6 +25,11 @@ export function AdminOperationsPage() {
             mayManage={mayCall({ door: "admin_set_pause" })}
             permissionsLoading={loading}
             permissionsError={error}
+          />
+          <JobsTable
+            guard={guard}
+            mayRead={!loading && mayCall({ door: "admin_jobs_health" })}
+            mayResume={mayCall({ door: "admin_job_resume" })}
           />
         </div>
       )}

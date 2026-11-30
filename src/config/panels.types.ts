@@ -13,7 +13,7 @@ export type PanelId = "marketplace" | "my-listings" | "account" | "admin";
 export type Permission = string;
 
 /** Bundle 22 turn 20 (DEC-219) — the admin menu's alerts. */
-export type NavAlertId = "legalReview";
+export type NavAlertId = "legalReview" | "jobsAttention";
 
 export interface NavItem {
   id: string;

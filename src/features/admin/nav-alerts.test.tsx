@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * NAV-ALERT-1..4 (DEC-461, INC-1266, DEC-484) — the legal-review mark asks the server only when the held session
@@ -91,4 +91,67 @@ it("NAV-ALERT-4 the switch is the permission the door's manifest line asks, neve
   const held = render([asks]);
   await waitFor(() => expect(held.result.current.has("legalReview")).toBe(true));
   expect(door.rpc).toHaveBeenCalledWith("legal_review_overdue");
+});
+
+describe("NAV-ALERT-J the jobs' mark (L5, D6, D7)", () => {
+  const entry = (fields: Record<string, unknown>) => ({
+    job: "ai-calls-prune",
+    last: null,
+    dispatched_unclaimed: false,
+    paused: null,
+    overdue: false,
+    ...fields,
+  });
+  const JOBS = permissionOf({ door: "admin_jobs_health" }) ?? "services:view";
+
+  it.each([
+    ["late", { overdue: true }],
+    [
+      "unanswered",
+      {
+        dispatched_unclaimed: true,
+        last: {
+          outcome: "dispatched",
+          reason: null,
+          started_at: "2026-11-29T10:00:00Z",
+          finished_at: null,
+        },
+      },
+    ],
+    ["paused", { paused: { reason: "policy", since: "2026-11-29T09:00:00Z" } }],
+  ])("NAV-ALERT-J1 a %s job raises the mark", async (_name, fields) => {
+    door.rpc.mockResolvedValue({ data: [entry({}), entry({ job: "b", ...fields })], error: null });
+    const view = render([JOBS]);
+    await waitFor(() => expect(view.result.current.has("jobsAttention")).toBe(true));
+    expect(door.rpc).toHaveBeenCalledWith("admin_jobs_health");
+  });
+
+  it("NAV-ALERT-J2 every job on time raises no mark", async () => {
+    door.rpc.mockResolvedValue({ data: [entry({})], error: null });
+    const view = render([JOBS]);
+    await waitFor(() => expect(door.rpc).toHaveBeenCalledWith("admin_jobs_health"));
+    expect(view.result.current.has("jobsAttention")).toBe(false);
+  });
+
+  it("NAV-ALERT-J3 without the permission the jobs are not read", async () => {
+    door.level.mockResolvedValue(AAL1);
+    render(["legal:view"]);
+    await waitFor(() => expect(door.level).toHaveBeenCalled());
+    expect(door.rpc).not.toHaveBeenCalledWith("admin_jobs_health");
+  });
+
+  it("NAV-ALERT-J4 a failed read is a failed query, never an answer of no mark", async () => {
+    door.rpc.mockResolvedValue({ data: null, error: { message: "boom", code: "500" } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const view = renderHook(() => useNavAlerts(true, [JOBS]), { wrapper });
+    await waitFor(() =>
+      expect(client.getQueryState(["auth-derived", "admin", "operations", "jobs"])?.status).toBe(
+        "error",
+      ),
+    );
+    expect(view.result.current.has("jobsAttention")).toBe(false);
+  });
 });
