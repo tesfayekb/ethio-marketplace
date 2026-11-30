@@ -7,4 +7,5 @@
  * drawn at this angle (the ribbon was −45° until then).
  */
 export const WATERMARK_ANGLE = -30;
-export const WATERMARK_COLOR = "#1E5A43";
+export const BRAND_GREEN = "#1E5A43";
+export const WATERMARK_COLOR = BRAND_GREEN;

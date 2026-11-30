@@ -53,6 +53,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "common.refreshPage": "ገጹን ያድሱ",
   "common.goHome": "ወደ መነሻ ይሂዱ",
   "common.tryAgain": "እንደገና ይሞክሩ",
+  "offline.title": "ከመስመር ውጭ ነዎት",
+  "offline.body": "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
   "error.pageNotFound": "ገጹ አልተገኘም",
   "error.pageNotFoundBody": "የሚፈልጉት ገጽ የለም ወይም ተዛውሯል።",
   "error.pageFailed": "ይህ ገጽ አልተጫነም",

@@ -363,6 +363,14 @@ S18.18 | UFM-27 | Page Guide button (PageGuide, settings.tsx:417; parts settings
 S18.19 | UFM-28,UFM-29 | This device: `settings.tapTick.label` "Vibrate on tap" (en-member:36), only where the device can vibrate; settings.tsx:1064-1096
 S18.20 | UFM-30 | The live guard: the person signed out anywhere, the page leaves for SIGN_OUT_LANDING; settings.tsx:187-190
 S18.21 | SBE-6 | The sign-in code did not load on the settings page
+S18.22 | INST-1 | App part: the browser offers installation, `settings.app.install.help` and Install `settings.app.install.action` `settings-app-install`, which shows the browser's prompt (install-control.tsx, REQ-039)
+S18.23 | INST-2,INST-10 | Installed (an accepted prompt, `appinstalled` or opened from the home screen): no App part drawn
+S18.24 | INST-3 | Dismissed: the spent prompt is gone until the browser offers again
+S18.25 | INST-4 | Not offered: no App part drawn
+S18.26 | INST-5 | Telegram's or Facebook's in-app browser: `settings.app.inApp.hint` `settings-app-inApp`
+S18.27 | INST-6 | An iPhone: `settings.app.ios.hint` `settings-app-ios`
+screen S19 | /offline | Screen 19 — the offline page: `src/routes/offline.tsx`, the service worker's answer when a page's network read fails (public/sw.js, REQ-039)
+S19.1 | OFP-1,OFP-2 | `offline.title`, `offline.body` and Try again `common.tryAgain` `offline-try-again`, which reads the page afresh; never indexed
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
 A1.2 | A-7 | Deep link to a section

@@ -15,6 +15,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as MyListingsRouteImport } from './routes/my-listings'
+import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PostRouteImport } from './routes/post'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -134,6 +135,11 @@ const AuthRoute = AuthRouteImport.update({
 const MyListingsRoute = MyListingsRouteImport.update({
   id: '/my-listings',
   path: '/my-listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfflineRoute = OfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostRoute = PostRouteImport.update({
@@ -603,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/my-listings': typeof MyListingsRoute
+  '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
@@ -700,6 +707,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/my-listings': typeof MyListingsRoute
+  '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
@@ -799,6 +807,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/my-listings': typeof MyListingsRoute
+  '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
   '/privacy': typeof PrivacyRoute
   '/settings': typeof SettingsRoute
@@ -899,6 +908,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/my-listings'
+    | '/offline'
     | '/post'
     | '/privacy'
     | '/settings'
@@ -996,6 +1006,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/my-listings'
+    | '/offline'
     | '/post'
     | '/privacy'
     | '/settings'
@@ -1094,6 +1105,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/my-listings'
+    | '/offline'
     | '/post'
     | '/privacy'
     | '/settings'
@@ -1193,6 +1205,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   MyListingsRoute: typeof MyListingsRoute
+  OfflineRoute: typeof OfflineRoute
   PostRoute: typeof PostRoute
   PrivacyRoute: typeof PrivacyRoute
   SettingsRoute: typeof SettingsRoute
@@ -1294,6 +1307,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings'
       fullPath: '/my-listings'
       preLoaderRoute: typeof MyListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offline': {
+      id: '/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof OfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post': {
@@ -2029,6 +2049,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   MyListingsRoute: MyListingsRoute,
+  OfflineRoute: OfflineRoute,
   PostRoute: PostRoute,
   PrivacyRoute: PrivacyRoute,
   SettingsRoute: SettingsRoute,

@@ -38,7 +38,7 @@ export function priceLine(
   input: PriceLineInput,
   t: (key: MessageKey) => string,
   empty: string,
-  language?: string,
+  language: string,
 ): string {
   if (input.mode === "commission") {
     return input.bp === null

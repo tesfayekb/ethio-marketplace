@@ -30,7 +30,8 @@ import { ThemeProvider, THEME_INIT_SCRIPT } from "../providers/theme-provider";
 import type { GeoAnswer } from "../server/geo/guess";
 import { reportBrowserFailure } from "@/lib/error-report";
 import { errorText } from "@/lib/error-text";
-import { refreshPage } from "@/lib/on-demand-failure";
+import { refreshPage, reportOnDemandFailure } from "@/lib/on-demand-failure";
+import { loadOnce } from "@/lib/load-once";
 import { projectEnv } from "@/lib/supabase-door";
 import { Button } from "@/components/ui/button";
 import { firstReadLinks, type FirstReadLink } from "@/lib/first-reads";
@@ -42,6 +43,7 @@ import {
   type CategoryTreeSeed,
 } from "@/features/categories/category-tree";
 import { NoInputSchema } from "@/lib/schemas/server-fns";
+import { BRAND_GREEN } from "@/lib/brand-mark";
 
 /**
  * U4h — HEAD-COMPOSITION CENSUS (stated, per the task).
@@ -372,6 +374,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@ethio_market" },
+      // REQ-039 (Lovable L7) — the installed app's bar: the hex of `--primary`'s own comment
+      // (src/styles.css); the census scripts/conformance/installable.test.ts holds them equal.
+      { name: "theme-color", content: BRAND_GREEN },
     ],
     links: [
       {
@@ -381,6 +386,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // D234 S4 — the reads every page makes start with the page (src/lib/first-reads.ts).
       ...(loaderData?.firstReads ?? []),
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // REQ-039 (Lovable L7) — the installable app: its manifest and the iPhone's home-screen icon.
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       // DEC-262 — no web font: the page draws with the device's own fonts
       // (src/styles.css --font-sans), so nothing waits on a font server.
       // DEC-195 — an early connection to the photo server's origin (the
@@ -446,6 +454,20 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** REQ-039 (Lovable L7) — the service worker's registrar, fetched once, after the first paint. */
+const appWorker = loadOnce(() => import("@/lib/sw-register"));
+
+/** Runs `work` once the page has painted and the browser is idle; returns its cancel. */
+function afterFirstPaint(work: () => void): () => void {
+  const idle = window.requestIdleCallback;
+  if (typeof idle === "function") {
+    const handle = idle(work, { timeout: 4000 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(work, 1500);
+  return () => window.clearTimeout(handle);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // INC-974 — the rail's first-paint seed, from this request's loader data (never module state).
@@ -458,7 +480,16 @@ function RootComponent() {
     const uninstallStaleChunk = reloadOnStaleChunk(window);
     // D263/D270 (DEC-317) — the one press listener: a press shows the raised look at once.
     const uninstallPress = installPress(document);
+    // REQ-039 (Lovable L7) — the service worker and the install offer, after the first paint and
+    // off its download (loadOnce); a failed download or registration is said (INC-911).
+    const cancelWorker = afterFirstPaint(() => {
+      appWorker
+        .load()
+        .then((module) => module.startAppWorker(window))
+        .catch((error: unknown) => reportOnDemandFailure("app worker", error));
+    });
     return () => {
+      cancelWorker();
       uninstallPress();
       uninstallModality();
       uninstallStaleChunk();

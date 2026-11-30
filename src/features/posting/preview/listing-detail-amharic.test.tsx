@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
+import { priceLine } from "../price-line";
 import { ListingDetail, type ListingDetailView } from "./listing-detail";
 
 vi.mock("@/i18n", async (original) => {
@@ -43,6 +44,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 // LD-18 renders the real PhotoGallery, so this file mocks no gallery.
+// INC-1412 — the real price line, watched: PLN-1 reads the language it is given.
+vi.mock("../price-line", async (original) => {
+  const real = await original<typeof import("../price-line")>();
+  return { ...real, priceLine: vi.fn(real.priceLine) };
+});
 vi.mock("../map/map-preview", () => ({ MapPreview: () => null }));
 vi.mock("../map/map-large", () => ({ MapLarge: () => null }));
 
@@ -116,5 +122,25 @@ describe("UF-1 the ad page in Amharic", () => {
     for (const key of [...keys, "adPage.counts.unavailable"] as const) {
       if (am[key] !== en[key]) expect(text).not.toContain(en[key]);
     }
+  });
+});
+
+/** INC-1412 (Lovable L7) — the ad view's price line is told the reader's language. */
+describe("INC-1412 the ad view's price line", () => {
+  it("PLN-1 the price line is given the reader's language, never left to the fallback", () => {
+    vi.mocked(priceLine).mockClear();
+    const { unmount } = render(
+      <ListingDetail
+        {...BASE}
+        priceMode="fixed"
+        priceAmount={4100}
+        priceCurrency="ETB"
+        counts={null}
+      />,
+    );
+    const calls = vi.mocked(priceLine).mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.map((call) => call[3])).toEqual(calls.map(() => "am"));
+    unmount();
   });
 });

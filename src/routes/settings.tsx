@@ -15,6 +15,7 @@ import { useFormGate } from "@/components/forms/use-form-gate";
 import { ContentGrid } from "@/components/layout/content-grid";
 import { useShell } from "@/components/shell-context";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { InstallControl } from "@/components/shell/install-control";
 import { ActionMessage } from "@/components/ui/action-message";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
@@ -1071,6 +1072,8 @@ function SettingsScreen() {
         </Section>
 
         <ThisDeviceSection />
+        {/* REQ-039 (Lovable L7) — the App part: the one Install control and its hints. */}
+        <InstallControl />
       </ContentGrid>
     </PageShell>
   );

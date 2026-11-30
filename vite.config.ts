@@ -37,6 +37,22 @@ import { sharedShellOwns } from "./scripts/route-budgets.mjs";
 const NITRO_PRESET = process.env["NITRO_PRESET"] ?? "cloudflare-module";
 
 /**
+ * ACT-034 (Lovable L7) — THE BUILD'S ONE VERSION. The commit when the builder exposes one
+ * (GitHub Actions: GITHUB_SHA, its first 12 characters), else the build's UTC time stamp
+ * (`20261130T131500Z`). Shaped to the error report's rule (src/lib/schemas/error-report.ts,
+ * `appVersion`: ^[0-9A-Za-z._-]{1,40}$); the error-report sender sends it and the service
+ * worker's caches are named by it (src/lib/app-version.ts, public/sw.js).
+ */
+const APP_VERSION = (() => {
+  const commit = (process.env["GITHUB_SHA"] ?? "").replace(/[^0-9A-Za-z]/g, "").slice(0, 12);
+  if (commit !== "") return commit;
+  return new Date()
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z$/, "Z");
+})();
+
+/**
  * DEC-362 (housekeeping turn 1b, INC-1097) — THE FIRST-PAINT CLOSURE IS CHUNKED BY A
  * RULE. Before this, the bundler put a module every page needs into the entry, into
  * another shared chunk, or into a chunk of its own by which modules happened to reference
@@ -162,6 +178,8 @@ export default defineConfig({
       // A normal build leaves it "", so `isE2E` is false and every instrument
       // is dead code — the shipped bundle is unchanged.
       "import.meta.env.VITE_E2E": JSON.stringify(process.env["VITE_E2E"] ?? ""),
+      // ACT-034 — the build's one version (APP_VERSION above).
+      "import.meta.env.VITE_APP_VERSION": JSON.stringify(APP_VERSION),
     },
   },
 });
