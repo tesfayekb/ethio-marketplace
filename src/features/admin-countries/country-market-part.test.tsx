@@ -38,8 +38,26 @@ import { CountryMarketPart } from "./country-market-part";
 import type { CountryRow } from "./countries-service";
 import { MARKET_CHECKS, type MarketRow, type MarketStatus } from "./market-readiness";
 
-const ROW = { code: "ET", nameEn: "Ethiopia", isActive: true } as unknown as CountryRow;
-const guard = vi.fn(((action) => Promise.resolve(action())) as GuardFn);
+const ROW: CountryRow = {
+  code: "ET",
+  nameEn: "Ethiopia",
+  isActive: true,
+  unitSystem: "metric",
+  currencyCode: "ETB",
+  displayOrder: 1,
+  updatedAt: "",
+  anchorId: null,
+  anchorActive: false,
+  placeCount: 0,
+  activePlaceCount: 0,
+  scopedRoleCount: 0,
+  rootOrder: [],
+};
+const guardCalls = vi.fn();
+const guard: GuardFn = async (action) => {
+  guardCalls();
+  return action();
+};
 const market = (status: MarketStatus | null, missing: string[] = []): MarketRow => ({
   countryCode: "ET",
   status,
@@ -49,14 +67,7 @@ const market = (status: MarketStatus | null, missing: string[] = []): MarketRow 
   checks: MARKET_CHECKS.map((key) => ({ key, ok: !missing.includes(key) })),
 });
 const draw = (m: MarketRow | undefined, row = ROW, mayWrite = true) =>
-  render(
-    <CountryMarketPart
-      row={row}
-      market={m}
-      mayWrite={mayWrite}
-      guard={guard as unknown as GuardFn}
-    />,
-  );
+  render(<CountryMarketPart row={row} market={m} mayWrite={mayWrite} guard={guard} />);
 const click = async (id: string) => {
   await act(async () => {
     fireEvent.click(screen.getByTestId(id));
@@ -68,7 +79,7 @@ beforeEach(() => {
   state.mutateAsync.mockReset();
   state.mutateAsync.mockResolvedValue(undefined);
   state.lang = "en";
-  guard.mockClear();
+  guardCalls.mockClear();
 });
 afterEach(cleanup);
 
@@ -114,7 +125,7 @@ describe("the country editor's market part (L5 part 3)", () => {
     expect(save).toBeEnabled();
     await click("country-market-save");
     expect(state.mutateAsync).toHaveBeenCalledWith({ code: "ET", changes: { legal_entity: null } });
-    expect(guard).toHaveBeenCalledTimes(1);
+    expect(guardCalls).toHaveBeenCalledTimes(1);
   });
 
   it("MKP-3 Open names the missing checks before it sends only status uf:A23.14", async () => {
@@ -153,7 +164,7 @@ describe("the country editor's market part (L5 part 3)", () => {
   });
 
   it("MKP-5 an inactive country with no market is read-only with its help line; no verb or Save uf:A23.13", () => {
-    draw(undefined, { ...ROW, isActive: false } as CountryRow);
+    draw(undefined, { ...ROW, isActive: false });
     expect(screen.getByTestId("country-market-inactive")).toHaveTextContent(
       en["admin.countries.market.help.inactive"],
     );
