@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -441,6 +441,56 @@ describe("a Lovable branch's pull request changes only screen files (DEC-394)", 
     expect(helper.out).toContain(
       "e2e/helpers/ui.ts — modified: e2e/helpers/** — e2e helpers (DEC-386)",
     );
+  });
+
+  it("CF-LVB-26 the executors' rulebooks, the server's entry, the staff gate and a server route outside api/ refuse; a screen, a nested admin screen and a route's test do not (INC-1398, INC-1372)", () => {
+    const table: [string, string][] = [
+      ["AGENTS.md", "AGENTS.md — the executors' rules (INC-1398)"],
+      ["CLAUDE.md", "CLAUDE.md — the executors' rules (INC-1398)"],
+      [".cursor/rules/10-code-laws.mdc", ".cursor/** and .claude/** — the executors' rules"],
+      [".cursor/hooks/refuse-env-print.ts", ".cursor/** and .claude/** — the executors' rules"],
+      [".claude/hooks/land.ts", ".cursor/** and .claude/** — the executors' rules"],
+      ["src/server.ts", "src/server.ts — the server's entry (INC-1372, INC-1398)"],
+      ["src/routes/admin.tsx", "src/routes/admin.tsx — the staff gate (INC-1372, INC-1398)"],
+      [
+        "src/routes/sitemap-planted[.]xml.ts",
+        "src/routes/*.ts — a server route outside api/ (INC-1372, INC-1398)",
+      ],
+      [
+        "src/routes/l.$id.planted[.]jpg.ts",
+        "src/routes/*.ts — a server route outside api/ (INC-1372, INC-1398)",
+      ],
+    ];
+    for (const [path, rule] of table) {
+      const result = run([[modified(path)]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(`${path} — modified: ${rule}`);
+    }
+    // A screen, a staff sub-screen (only the gate itself is closed) and a route's test stay open.
+    const open = run([
+      [
+        modified("src/routes/index.tsx"),
+        modified("src/routes/admin.users.tsx"),
+        modified("src/routes/admin.index.tsx"),
+        modified("src/routes/sitemap.test.ts"),
+        modified("src/routes/l.photo.test.ts"),
+        modified("src/routes/root-error.test.tsx"),
+        modified("src/server-notes.md"),
+      ],
+    ]);
+    expect(open.code, open.out).toBe(0);
+    // The tree: every file of src/routes/ outside api/ that declares server handlers is refused. A `.tsx`
+    // screen that declares them would slip the path rule, and this fails on it.
+    const outsideApi = readdirSync("src/routes", { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !/\.test\.tsx?$/.test(entry.name))
+      .map((entry) => `src/routes/${entry.name}`)
+      .filter((path) => /server:\s*\{|handlers:/.test(readFileSync(path, "utf8")));
+    expect(outsideApi.length, "the five server routes outside api/ today").toBe(5);
+    for (const path of outsideApi) {
+      const result = run([[modified(path)]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(`${path} — modified: src/routes/*.ts — a server route`);
+    }
   });
 });
 

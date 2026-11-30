@@ -19,6 +19,13 @@
 #   scripts/route-budgets.mjs your change grows (DEC-390)."
 # and the platform's own paths (INC-1168): src/integrations/supabase/**, .lovable/**.
 #
+# INC-1398 and INC-1372 (cursor bundle C4): the guard also refuses what the same Knowledge forbids
+# and the path table did not name — the executors' rulebooks (AGENTS.md, CLAUDE.md, .cursor/**,
+# .claude/**), the server's entry (src/server.ts), the staff gate (src/routes/admin.tsx) and a
+# server route outside src/routes/api/ (a `.ts` file directly under src/routes/ that is not a test:
+# the sitemaps, the ad's photo and QR). A `.tsx` route that declares server handlers would slip the
+# path rule, so the guard's test reads src/routes/ and fails on any such file the rule does not refuse.
+#
 # A third exception, DEC-396 (amends DEC-390): a conformance allowlist (scripts/conformance/
 # <name>-allowlist.txt, directly under that folder) may LOSE lines — the form kit's wave 3 retires the
 # CF-FORM-1 lines its own change makes stale. Removing an allowance narrows, never widens, so only
@@ -142,6 +149,15 @@ rule_for() {
     src/lib/supabase-door.ts) echo "src/lib/supabase-door.ts — sign-in code (DEC-386)" ;;
     src/server/*) echo "src/server/** — server code (DEC-386)" ;;
     src/routes/api/*) echo "src/routes/api/** — server routes (DEC-386)" ;;
+    src/server.ts) echo "src/server.ts — the server's entry (INC-1372, INC-1398)" ;;
+    src/routes/admin.tsx) echo "src/routes/admin.tsx — the staff gate (INC-1372, INC-1398)" ;;
+    # A server route outside api/: a route file with no screen in it (a `.ts`, never a `.tsx`) that is
+    # not a test. Today's: the three sitemaps, the ad's photo and the ad's QR (the guard's test reads
+    # the tree and refuses any file of src/routes/ that declares server handlers and is not named here).
+    src/routes/*.test.ts) echo "" ;;
+    src/routes/*.ts) echo "src/routes/*.ts — a server route outside api/ (INC-1372, INC-1398)" ;;
+    AGENTS.md | CLAUDE.md) echo "$1 — the executors' rules (INC-1398)" ;;
+    .cursor/* | .claude/*) echo ".cursor/** and .claude/** — the executors' rules (INC-1398)" ;;
     src/integrations/supabase/*) echo "src/integrations/supabase/** — the platform's client (INC-1168, DEC-386)" ;;
     .github/*) echo ".github/** — workflows (DEC-386)" ;;
     scripts/conformance/*-allowlist.txt) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;

@@ -333,6 +333,9 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     );
     expect(lovableGuardTests).toContain("CF-LVB-23");
     expect(lovableGuardTests).toContain("CF-LVB-24");
+    // CF-LVB-26 (cursor bundle C4, INC-1398 and INC-1372): the rulebooks, the server's entry, the staff
+    // gate and a server route outside api/ refuse.
+    expect(lovableGuardTests).toContain("CF-LVB-26");
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.
     expect(readFileSync(join(ROOT, "scripts/check-datatable-minwidth.sh"), "utf8")).toContain(
