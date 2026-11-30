@@ -1,4 +1,5 @@
 import { APP_VERSION } from "@/lib/app-version";
+import { isE2E } from "@/lib/env-flags";
 import { listenForInstallOffer } from "@/lib/install-offer";
 
 /**
@@ -6,7 +7,8 @@ import { listenForInstallOffer } from "@/lib/install-offer";
  * (src/routes/__root.tsx, through loadOnce). Registers `/sw.js?v=<the build's version>` (its caches
  * are named by it, public/sw.js) and starts the install offer's listeners
  * (src/lib/install-offer.ts). Refused — and any registration of /sw.js removed — in development,
- * inside a frame (the editor's preview) and with `?sw=off`; a build with no version registers
+ * inside a frame (the editor's preview), with `?sw=off` and in the E2E build (`isE2E`: a worker's
+ * fetches never reach Playwright's route stubs, INC-1415); a build with no version registers
  * nothing. A failed registration rejects: the caller reports it (src/lib/on-demand-failure.ts).
  */
 export const WORKER_PATH = "/sw.js";
@@ -61,7 +63,7 @@ async function removeOurWorkers(
 
 export async function startAppWorker(
   win: AppWindow,
-  production: boolean = import.meta.env.PROD,
+  production: boolean = import.meta.env.PROD && !isE2E,
   version: string | null = APP_VERSION,
 ): Promise<WorkerOutcome> {
   listenForInstallOffer(win);

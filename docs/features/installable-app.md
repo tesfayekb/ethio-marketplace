@@ -15,7 +15,8 @@ worker.
   the root fetches after the first paint through `loadOnce`; a failed download or registration is
   reported through `reportOnDemandFailure` (the shell's one notice). Refused, and our `/sw.js`
   registration removed, in development, inside a frame (the editor's preview) and with `?sw=off`.
-  Caches are named `ethio-shell-<version>` and `ethio-assets-<version>`; activate deletes every other
+  The E2E build (`isE2E`) is refused as development is, so its fetches reach Playwright's route
+  stubs (INC-1415). Caches are named `ethio-shell-<version>` and `ethio-assets-<version>`; activate deletes every other
   `ethio-` cache. Install stores `/offline` and the built files it names; built files (`/assets/`)
   are cache-first; pages are network-first and never stored, answered by `/offline` when the network
   fails. Never handled: `/api/`, a non-GET, another origin, a request with an Authorization header.

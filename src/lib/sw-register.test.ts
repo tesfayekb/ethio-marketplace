@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type AppWindow, startAppWorker, WORKER_PATH } from "./sw-register";
 
+vi.mock("@/lib/env-flags", () => ({ isE2E: true }));
+
 function fakeWindow(search: string, framed = false) {
   const unregister = vi.fn(async () => true);
   const register = vi.fn(async () => ({}));
@@ -55,5 +57,11 @@ describe("REQ-039 the service worker's registrar", () => {
     const failing = fakeWindow("");
     failing.register.mockRejectedValueOnce(new Error("denied"));
     await expect(startAppWorker(failing.win, true, "abc123")).rejects.toThrow("denied");
+  });
+  it("SWG-4 the E2E build refuses registration and removes an existing worker", async () => {
+    const { win, register, unregister } = fakeWindow("");
+    await expect(startAppWorker(win)).resolves.toBe("refused");
+    expect(register).not.toHaveBeenCalled();
+    expect(unregister).toHaveBeenCalled();
   });
 });
