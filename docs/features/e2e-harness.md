@@ -184,7 +184,11 @@ The fill sequence now targets that cold-start window explicitly:
   React has attached its props to the email input before filling;
 - `fillUntilStable` clears and fills each field, checks the value immediately, waits 150 ms,
   and checks it again; a hydration-cleared value is retried up to five times with named errors;
-- both email and password are asserted together immediately before submit;
+- both email and password are asserted together immediately before submit; the e-mail check is
+  `expectValueHeld` (`e2e/helpers/value-drift.ts`, INC-1413): the same assertion and timeout, and
+  `watchValue` has recorded every write to the field since before the fill, so a failure carries one
+  `[value-drift]` line (lengths, the first index that differs, same node, focus, the write trail —
+  never a value). `describeValueDrift` is judged by `src/test/value-drift.test.ts`;
 - submit uses the anchored `getByRole('button', { name: /^sign in$/i })`, which cannot match
   the "create an account" toggle or the disabled OAuth slots.
 
