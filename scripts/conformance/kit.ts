@@ -96,14 +96,19 @@ export function entryOfList(node: ts.Node, property: string): boolean {
 }
 
 export type Allowance = { key: string; reason: string; until: string; line: number };
-/** `permanent: true` lets a census accept `permanent` as a line's until (it never expires). */
-export function readAllowlist(
+/**
+ * THE ONE PARSER of an allowlist's `key | reason | until` lines (cursor bundle C4, D4: the
+ * allowance warning reads the same lines through it). Each line is judged here — three non-empty
+ * cells, an `until` that is a real date, `permanent` (when the census allows it) or an `INC-n` /
+ * `DEC-n`, and not expired — and a bad line throws with its file, line and text. Duplicates and
+ * stale keys are the census's (readAllowlist). `expired: "keep"` lets a date in the past through
+ * (the warning lists what ends; the census refuses what has ended).
+ */
+export function allowanceLines(
   path: string,
-  found: Iterable<string>,
-  options: { permanent?: boolean } = {},
-): Map<string, Allowance> {
-  const keys = new Set(found);
-  const allowances = new Map<string, Allowance>();
+  options: { permanent?: boolean; expired?: "fail" | "keep" } = {},
+): Array<Allowance & { text: string }> {
+  const rows: Array<Allowance & { text: string }> = [];
   readFileSync(path, "utf8")
     .split(/\r?\n/)
     .forEach((text, index) => {
@@ -119,14 +124,32 @@ export function readAllowlist(
         const date = new Date(`${until}T00:00:00Z`);
         if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== until)
           fail("invalid until");
-        if (until < new Date().toISOString().slice(0, 10)) fail("expired allowance");
+        if (options.expired !== "keep" && until < new Date().toISOString().slice(0, 10))
+          fail("expired allowance");
       } else if (until === "permanent") {
         if (options.permanent !== true) fail("invalid until");
       } else if (!/^(?:INC|DEC)-\d+$/.test(until)) fail("invalid until");
-      if (allowances.has(key)) fail("duplicate key");
-      if (!keys.has(key)) fail("stale allowance");
-      allowances.set(key, { key, reason, until, line });
+      rows.push({ key, reason, until, line, text });
     });
+  return rows;
+}
+
+/** `permanent: true` lets a census accept `permanent` as a line's until (it never expires). */
+export function readAllowlist(
+  path: string,
+  found: Iterable<string>,
+  options: { permanent?: boolean } = {},
+): Map<string, Allowance> {
+  const keys = new Set(found);
+  const allowances = new Map<string, Allowance>();
+  for (const { text, ...row } of allowanceLines(path, options)) {
+    const fail = (message: string): never => {
+      throw new Error(`${path}:${row.line} ${message}: ${text}`);
+    };
+    if (allowances.has(row.key)) fail("duplicate key");
+    if (!keys.has(row.key)) fail("stale allowance");
+    allowances.set(row.key, row);
+  }
   return allowances;
 }
 

@@ -18,6 +18,8 @@
 # terms, privacy and publishing version; every pause switch set once — plant_reference_rows in
 # scripts/ci/local-backend-db.sh, the app's own door SQL), and the turn's files apply last. --shaped
 # alone runs only that pass. It leaves planted rows, so the next run starts fresh.
+# INC-1393: after the ledger check and before the PASS line, both passes run the acceptance check's live
+# half (the library function, scripts/ci/local-backend-db.sh, CI's own) on the stack's catalogue.
 # The last line is the verdict: "db:proof PASS — …", "db:proof FAIL — …" or "db:proof NOT RUN — …".
 # Never printed or read: the stack's keys (the start log under the state folder holds them).
 set -uo pipefail
@@ -67,10 +69,12 @@ esac
 # INC-1399 (cursor bundle C3a, Part D) — the names of the migration files this turn adds or changes,
 # against origin/dev, one per line. A deleted file is not a turn file; a file untracked counts.
 turn_files() {
-  git rev-parse --verify -q origin/dev > /dev/null || return 1
-  { git diff --name-only --diff-filter=AM origin/dev -- supabase/migrations
-    git ls-files --others --exclude-standard -- supabase/migrations
-  } | sed 's#.*/##' | sort -u
+  # D3 (cursor bundle C4): the committed half is scripts/ci/turn-migrations.sh's, the one CI's lanes read too.
+  local committed
+  committed=$(bash scripts/ci/turn-migrations.sh origin/dev) || return 1
+  { printf '%s\n' "$committed"
+    git ls-files --others --exclude-standard -- supabase/migrations | sed 's#.*/##'
+  } | sed '/^$/d' | sort -u
 }
 
 # The pins, read from CI's workflow (one source); the checksums from the release's checksums.txt,
@@ -361,7 +365,14 @@ fi
 restore_background_work || failed "$(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
 ledger_check "$WC" "$STATE/ledger.txt" 2> /dev/null || failed "$(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
 record_applied
-echo "db:proof PASS$pass_name — $(cat "$STATE/ledger.txt")$pass_note, CLI $version, $start_kind, $(($(date +%s) - began)) s"
+# INC-1393 (cursor bundle C4, D2): the acceptance check's live half, CI's own function, against this stack's
+# catalogue once the migrations are in. A refusal ends the run with the guard's lines.
+acceptance_doors_check "$STATE/acceptance-doors.tsv" > "$STATE/acceptance.log" 2>&1 || {
+  tail -n 12 "$STATE/acceptance.log"
+  failed "the acceptance check refused this stack's catalogue (scripts/check-acceptance-doors.ts, DEC-215)"
+}
+acceptance=$(sed -n 's/^Acceptance-doors guard OK (\([0-9]* write doors\).*$/\1/p' "$STATE/acceptance.log")
+echo "db:proof PASS$pass_name — $(cat "$STATE/ledger.txt")$pass_note, acceptance check OK (${acceptance:-no summary line}), CLI $version, $start_kind, $(($(date +%s) - began)) s"
 if [ "$mode" = shaped ]; then
   # The stack now holds the planted rows: no later run may take it for the clean one.
   rm -f "$STATE/applied.manifest"

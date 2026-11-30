@@ -1145,10 +1145,15 @@ export function allSsrLines(text: string | null): string[] {
  * DEC-083 — a message's census key: the text after `[ssr-error]`, minus the
  * route path prefix, with every UUID, number and quoted value replaced, so one
  * door refusal counts as one message however many rows provoked it.
+ * INC-1371 (cursor bundle C4): the server logger's `[req <id>]` prefix (src/server/log.ts) names one
+ * request, so it is dropped wherever it stands — before the tag, or right after it — before the
+ * route path prefix is removed and before anything is compared: two requests' copies of one line
+ * are one message.
  */
 export function normaliseSsr(line: string): string {
   const at = line.indexOf("[ssr-error]");
   let message = (at === -1 ? line : line.slice(at + "[ssr-error]".length)).trim();
+  message = message.replace(/\[req [^\]\s]*\]\s*/g, "").trim();
   message = message.replace(/ ×\d+$/, "");
   message = message.replace(/^\/\S*\s*/, "");
   message = message.replace(

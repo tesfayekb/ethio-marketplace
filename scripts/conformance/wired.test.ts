@@ -559,6 +559,25 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/lockfile-hosts.test.ts"), "utf8"),
     ).toContain("CF-LOCK-2");
+    // CF-LOCK-3 (cursor bundle C4, INC-1410): the same file runs scripts/restore-lock-addresses.ts
+    // on a planted Bun-written lock — it fails CF-LOCK-1's empty-address finding before and passes after.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/lockfile-hosts.test.ts"), "utf8"),
+    ).toContain("CF-LOCK-3");
+    // db-proof.test.ts CF-DBP-10…12 (cursor bundle C4, D3 and D2): CI's backend lanes apply the change's
+    // files after the reference rows (scripts/ci/turn-migrations.sh is named by the workflow and by
+    // db-proof.sh), and the acceptance check's live half is one library function for both.
+    expect(readFileSync(join(ROOT, "scripts/conformance/db-proof.test.ts"), "utf8")).toContain(
+      "CF-DBP-12",
+    );
+    // allowance-expiry.test.ts CF-EXPIRY-1…3 (cursor bundle C4, DEC-512): scripts/ci/allowance-expiry.ts
+    // is run by ci.yml's build job with its self-test first.
+    expect(readFileSync(join(ROOT, "scripts/ci/allowance-expiry.test.ts"), "utf8")).toContain(
+      "CF-EXPIRY-3",
+    );
+    expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toContain(
+      "bun scripts/ci/allowance-expiry.ts --self-test",
+    );
     // pattern-sites.test.ts CF-PATTERN-4 and scripts/lib/pattern.test.ts CF-PATTERN-1…3
     // (housekeeping turn 2 Part D, INC-1102) are discovered by test:unit's scripts/**/*.test.ts;
     // the census reads scripts/ and pattern-sites-allowlist.txt.
