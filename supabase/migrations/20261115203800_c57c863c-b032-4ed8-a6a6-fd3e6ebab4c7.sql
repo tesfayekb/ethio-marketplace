@@ -187,7 +187,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  v_tag := 'e2e-mig-f15a9-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-f15a9-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);

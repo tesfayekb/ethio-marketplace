@@ -145,7 +145,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  v_tag := 'e2e-mig-b7ac-' || substr(v_hex, 1, 8);
+  v_tag := 'e2e-mig-b7ac-' || translate(substr(v_hex, 1, 8), '0123456789', 'ghijklmnop');
   BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);
     IF EXISTS (SELECT 1 FROM public.countries WHERE code = v_code) THEN

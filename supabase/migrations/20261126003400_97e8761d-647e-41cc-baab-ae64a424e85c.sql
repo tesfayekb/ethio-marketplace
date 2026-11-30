@@ -174,7 +174,7 @@ BEGIN
     RAISE EXCEPTION 'cursor-bundle-7b part 1 proof (a): the kind check is missing';
   END IF;
 
-  v_tag := 'e2e-mig-b7b1-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-b7b1-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   v_cs := json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_sess::text)::text;
   v_cc := json_build_object('sub', v_c::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_sess3::text)::text;

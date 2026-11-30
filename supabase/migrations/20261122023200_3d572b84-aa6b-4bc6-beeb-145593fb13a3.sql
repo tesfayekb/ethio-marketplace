@@ -352,7 +352,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  v_tag := 'e2e-mig-b2a-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-b2a-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);
     IF EXISTS (SELECT 1 FROM public.countries WHERE code IN (v_code, v_code2, 'XQ')) THEN

@@ -49,7 +49,7 @@ END $pre$;
 DO $census$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
-  v_tag     text := 'e2e-mig-c2b6-' || substr(v_hex, 1, 10);
+  v_tag     text := 'e2e-mig-c2b6-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_code    character(2) := 'XZ';
   v_o       uuid := gen_random_uuid();
   v_m       uuid := gen_random_uuid();
@@ -282,7 +282,7 @@ DROP FUNCTION public.listing_is_public(text, timestamptz);
 DO $census$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
-  v_tag     text := 'e2e-mig-c2b6-' || substr(v_hex, 1, 10);
+  v_tag     text := 'e2e-mig-c2b6-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_code    character(2) := 'XZ';
   v_o       uuid := gen_random_uuid();
   v_m       uuid := gen_random_uuid();

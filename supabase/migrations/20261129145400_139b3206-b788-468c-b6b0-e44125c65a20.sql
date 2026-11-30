@@ -179,7 +179,7 @@ DECLARE
   v_want    text;
   v_n       bigint;
 BEGIN
-  v_tag := 'e2e-mig-c2b5-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-c2b5-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_bucket := 'e2e-mig-c2b5b-' || substr(v_hex, 11, 10);
   v_k1o := v_tag || '/k1/original.webp';
   v_k1t := v_tag || '/k1/thumb.webp';

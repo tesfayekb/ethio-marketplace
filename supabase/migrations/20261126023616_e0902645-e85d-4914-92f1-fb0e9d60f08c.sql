@@ -318,7 +318,7 @@ BEGIN
     RAISE EXCEPTION 'cursor-bundle-7b my-listings proof (a): the my_listing body differs from this file';
   END IF;
 
-  v_tag := 'e2e-mig-b7b2-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-b7b2-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   v_ca := json_build_object('sub', v_a::text, 'role', 'authenticated')::text;
   BEGIN
