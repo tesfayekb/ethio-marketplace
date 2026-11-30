@@ -698,6 +698,7 @@ export function StepReview({
       </div>
 
       <ListingPreview
+        tier={tier}
         illustrationUrl={illustrationUrl}
         photosSoon={photosSoon}
         title={values.title}

@@ -72,7 +72,7 @@ export const enAdmin = {
   "admin.overview.stats": "Location totals",
   "admin.overview.links": "Location sections",
   "admin.overview.markets": "Markets",
-  "admin.overview.markets.caption": "Open · closed",
+  "admin.overview.markets.caption.markets": "Open · planned · paused",
   "admin.overview.places": "Places",
   "admin.overview.places.caption": "Active · total",
   // U1 — Users section (admin).
@@ -2343,6 +2343,8 @@ export const enAdmin = {
   "admin.categories.error.reassignTargetInvalid":
     "The category you chose for the listings is switched off or does not take listings. Choose another.",
   "admin.categories.error.windowOrder": "“Visible until” must be later than “Visible from”.",
+  "admin.categories.error.iconFeatureOff": "Icon suggestions are switched off for now.",
+  "admin.categories.error.imageFeatureOff": "Picture generation is switched off for now.",
   "admin.roles.readOnlyNote": "You can view this role's permissions but not change them.",
   "admin.errors.window.label": "Time window",
   "admin.errors.window.1": "Last day",

@@ -132,7 +132,7 @@ function providerLabelKey(provider: string): MessageKey {
 const GUIDE: BlockGuideSpec = { prefix: "settings", next: { to: "/account" } };
 const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "identity" },
-  { key: "methods" },
+  { key: "signIn" },
   { key: "mfa" },
   { key: "security" },
   { key: "device" },

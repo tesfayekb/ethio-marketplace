@@ -13,7 +13,7 @@ import { useI18n } from "@/i18n";
 
 import { activeParentOptions, deriveSlugPreview, type CategoryNode } from "./categories-service";
 import type { CategoryFormRefusals } from "./category-form-values";
-import { CATEGORY_REFUSALS } from "./category-refusals";
+import { CATEGORY_ICON_REFUSALS, CATEGORY_REFUSALS } from "./category-refusals";
 
 /**
  * C5k PART B — THE SHARED CATEGORY FORM.
@@ -165,7 +165,7 @@ export function CategoryFormFields({
           ) : undefined
         }
         refusal={refusalOf("icon")}
-        family={CATEGORY_REFUSALS}
+        family={CATEGORY_ICON_REFUSALS}
       >
         {(control) => (
           <span className="flex items-center gap-2">

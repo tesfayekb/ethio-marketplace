@@ -470,6 +470,8 @@ export const TRANSLATION_REFUSALS = {
     unknownTarget: GENERIC,
     emptyValue: GENERIC,
     writerFailed: GENERIC,
+    // INC-1373 — the machine translation switched off (the translate route's `featureOff`).
+    featureOff: "admin.translations.error.featureOff",
   },
   sentences: [[/step-up required/i, "admin.translations.error.stepUp"]],
   generic: GENERIC,
@@ -517,6 +519,7 @@ export const TRANSLATION_REFUSALS = {
     unknownTarget: "route";
     emptyValue: "route";
     writerFailed: "route";
+    featureOff: "route";
   };
 }> & {
   words: Readonly<Record<TranslateReason, MessageKey>>;

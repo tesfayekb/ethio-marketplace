@@ -478,7 +478,6 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   // U6-C2b — ደረጃ 8፦ ማረጋገጥና ማውጣት።
   "post.review.notGiven": "አልተሰጠም",
   "post.review.why": "ገዢ የሚያየው ይህ ነው። ይፈትሹ፣ ከዚያ ያውጡ።",
-  "post.review.channels": "{count} የሚያገኙዎት መንገዶች",
   "post.review.publish": "አውጣ",
   "post.review.publishing": "በማውጣት ላይ…",
   "post.review.fixStep": "ደረጃ {step} ይክፈቱ",

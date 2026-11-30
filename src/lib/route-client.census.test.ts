@@ -4,7 +4,7 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { visitTs, walkFiles } from "../../scripts/conformance/kit";
-import { readStaticJson } from "./route-client";
+import { readStaticJson } from "./static-json";
 
 /**
  * INC-1142 — THE BROWSER REACHES OUR OWN ORIGIN ONLY THROUGH src/lib/route-client.ts (register

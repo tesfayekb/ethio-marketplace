@@ -11,32 +11,8 @@ import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
  * replaced a console key reads that key's words; a code without words draws the console's generic
  * line, and the type below names each one with its reason. A count travels as the code's tail.
  */
-export const CATEGORY_REFUSALS = {
-  when: ADMIN_WHEN,
-  words: {
-    rateLimited: RATE_LIMITED_KEY,
-    catchallParent: "admin.categories.error.catchallParent",
-    reassignRequired: "admin.categories.error.reassignRequired",
-    deleteActive: "admin.categories.error.delete_active",
-    deleteSlugMismatch: "admin.categories.error.delete_slug_mismatch",
-    deleteHasListings: "admin.categories.error.delete_has_listings",
-    deleteHasChildren: "admin.categories.error.delete_has_children",
-    acceptNoImage: "admin.categories.error.acceptNoImage",
-    // INC-1280 (10a-2, D50 categories part; D55 the export's codes).
-    unknownCategory: "admin.categories.error.unknownCategory",
-    unknownPointer: "admin.categories.error.unknownPointer",
-    parentInactive: "admin.categories.error.parentInactive",
-    // INC-1307 — the owed words (badValue reaches this console only as badValue:visible_until).
-    slugTaken: "admin.categories.error.slugTaken",
-    reassignTargetInvalid: "admin.categories.error.reassignTargetInvalid",
-    badValue: "admin.categories.error.windowOrder",
-    forbidden: "admin.ai.error.denied",
-    // DEC-339 — the console's own Fields: the gate's blank and the parser's unreadable number.
-    required: "post.refusal.required",
-    badType: PARSE_INVALID_KEY,
-  },
-  generic: "admin.categories.error.saveFailed",
-} as const satisfies DoorFamily<{
+/** The categories console's doors and codes, shared by its two word lists below. */
+type CategoryDeclaration = {
   doors:
     | "admin_create_category"
     | "admin_update_category"
@@ -56,7 +32,7 @@ export const CATEGORY_REFUSALS = {
     | "admin_preview_category_import"
     | "admin_commit_category_import"
     | "admin_undo_category_import";
-  also: { forbidden: "route"; required: "formGate"; badType: "parser" };
+  also: { forbidden: "route"; required: "formGate"; badType: "parser"; featureOff: "route" };
   unreachable: {
     unknownBatch: "handled elsewhere: the import dialog words it with its shared import words";
     unknownParent: "the commit's plan, read in the same transaction, refuses the same row first";
@@ -67,7 +43,46 @@ export const CATEGORY_REFUSALS = {
     alreadyActive: "Reactivate is drawn on a retired row alone: only someone else's reactivation first meets it";
     importRunning: "another import of this console is still running: the general line asks to try again";
   };
-}>;
+};
+
+export const CATEGORY_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    rateLimited: RATE_LIMITED_KEY,
+    catchallParent: "admin.categories.error.catchallParent",
+    reassignRequired: "admin.categories.error.reassignRequired",
+    deleteActive: "admin.categories.error.delete_active",
+    deleteSlugMismatch: "admin.categories.error.delete_slug_mismatch",
+    deleteHasListings: "admin.categories.error.delete_has_listings",
+    deleteHasChildren: "admin.categories.error.delete_has_children",
+    acceptNoImage: "admin.categories.error.acceptNoImage",
+    // INC-1280 (10a-2, D50 categories part; D55 the export's codes).
+    unknownCategory: "admin.categories.error.unknownCategory",
+    unknownPointer: "admin.categories.error.unknownPointer",
+    parentInactive: "admin.categories.error.parentInactive",
+    // INC-1307 — the owed words (badValue reaches this console only as badValue:visible_until).
+    slugTaken: "admin.categories.error.slugTaken",
+    reassignTargetInvalid: "admin.categories.error.reassignTargetInvalid",
+    badValue: "admin.categories.error.windowOrder",
+    // INC-1373 — the picture tool switched off (generate-image's `featureOff`); the icon
+    // suggestion's own words are CATEGORY_ICON_REFUSALS' below.
+    featureOff: "admin.categories.error.imageFeatureOff",
+    forbidden: "admin.ai.error.denied",
+    // DEC-339 — the console's own Fields: the gate's blank and the parser's unreadable number.
+    required: "post.refusal.required",
+    badType: PARSE_INVALID_KEY,
+  },
+  generic: "admin.categories.error.saveFailed",
+} as const satisfies DoorFamily<CategoryDeclaration>;
+
+/**
+ * INC-1373 — the icon field's words: the console's family, with the icon suggestion's own words for
+ * its tool switched off (suggest-icon's `featureOff`).
+ */
+export const CATEGORY_ICON_REFUSALS = {
+  ...CATEGORY_REFUSALS,
+  words: { ...CATEGORY_REFUSALS.words, featureOff: "admin.categories.error.iconFeatureOff" },
+} as const satisfies DoorFamily<CategoryDeclaration>;
 
 /**
  * A categories screen's refusal state: `fail` reads a door's refusal through the one reader, with

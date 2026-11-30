@@ -165,7 +165,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "saved.guide.next": "ተጨማሪ ማስታወቂያዎችን ያግኙ",
   "settings.guide.what": "እንዴት እንደሚገቡ እና መለያዎን ደህንነቱ እንደተጠበቀ እንደሚያቆዩ።",
   "settings.guide.part.identity": "በመለያዎ ላይ ያለው ኢሜይል እና ስም።",
-  "settings.guide.part.methods": "የይለፍ ቃል እና Google፦ የመግቢያ መንገድ ይጨምሩ ወይም ያስወግዱ።",
+  "settings.guide.part.signIn": "የይለፍ ቃል፦ የይለፍ ቃልዎን ይጨምሩ ወይም ያስወግዱ። የተገናኘ መለያ ይታያል፤ ሊያስወግዱትም ይችላሉ።",
   "settings.guide.part.mfa": "በገቡ ቁጥር ከስልክዎ የሚመጣ ኮድ — ለሻጮች በጥብቅ ይመከራል።",
   "settings.guide.part.security": "የት እንደገቡ፤ የጠፋ መሣሪያን ከዚህ ያስወጡ።",
   "settings.guide.part.device": "የዚህ መሣሪያ ቋንቋ እና ቅንብሮች።",

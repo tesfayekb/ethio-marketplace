@@ -144,7 +144,7 @@ function mockFindings(files: string[], texts: Map<string, string> = new Map()): 
 const domain = walkFiles(["src"], {
   ext: ["ts", "tsx"],
   skipTests: true,
-  skip: /^src\/(?:server\/|routes\/|integrations\/|lib\/route-client\.ts$)/,
+  skip: /^src\/(?:server\/|routes\/|integrations\/|lib\/(?:route-client|static-json)\.ts$)/,
 });
 const census = findings(domain);
 const allowances = readAllowlist(

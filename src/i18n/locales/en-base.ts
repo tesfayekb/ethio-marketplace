@@ -513,6 +513,7 @@ export const enBase = {
   "admin.listings.status.expired": "Expired",
   "admin.listings.status.removed": "Removed",
   "admin.translations.error.stepUp": "This action needs two-factor verification.",
+  "admin.translations.error.featureOff": "Machine translation is switched off for now.",
   "admin.translations.error.scope": "You are not assigned to this language.",
   "admin.translations.error.coverage":
     "This language cannot be published until every key is approved.",
@@ -701,6 +702,7 @@ export const enBase = {
   "post.refusal.aliasImitatesBrand": "That name looks like {name}. Please choose another.",
   "post.refusal.assistBudgetSpent": "You have used all the writing tries for this listing.",
   "post.refusal.featureOff": "The writing help is switched off for now.",
+  "post.review.channels": "{count} ways to reach you",
   "post.where.addBack": "Add it back",
   "post.where.addAnother": "Add another place",
   "post.seller.previously": "Previously {name}",

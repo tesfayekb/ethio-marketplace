@@ -1067,6 +1067,7 @@ function WizardShell({
               </Section>
               {draft.step >= 4 && draft.step < 8 ? (
                 <ListingPreview
+                  tier={draft.tier}
                   title={draft.values.title}
                   description={draft.values.description}
                   priceMode={draft.values.priceMode}

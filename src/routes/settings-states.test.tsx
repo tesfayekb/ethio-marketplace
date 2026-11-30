@@ -167,6 +167,15 @@ describe("Cursor 8c-3c — the settings page's states", () => {
     expect(screen.getByTestId("settings-guide-next")).toHaveAttribute("href", "/account");
   });
 
+  it("SGG-1 the settings guide's sign-in part names the password and a linked account, not Google (INC-1368) uf:S18.18", async () => {
+    await drawn();
+    fireEvent.click(screen.getByRole("button", { name: en["prim.guide.open"] }));
+    const part = await screen.findByTestId("settings-guide-part-signIn");
+    expect(part).toHaveTextContent(en["settings.guide.part.signIn"]);
+    expect(part).not.toHaveTextContent("Google");
+    expect(screen.queryByTestId("settings-guide-part-methods")).toBeNull();
+  });
+
   it("UFM-28 a device that can vibrate shows This device's tap tick, on by default; turning it off is kept on the device uf:S18.19", async () => {
     vi.stubGlobal("navigator", { ...globalThis.navigator, vibrate: () => true });
     await drawn();

@@ -499,7 +499,6 @@ export const enMember = {
   // U6-C2b — step 8: review and publish.
   "post.review.notGiven": "Not given",
   "post.review.why": "This is what a buyer will see. Check it, then publish.",
-  "post.review.channels": "{count} ways to reach you",
   "post.review.publish": "Publish",
   "post.review.publishing": "Publishing…",
   "post.review.fixStep": "Open step {step}",

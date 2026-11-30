@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { readFailed } from "@/lib/reader-failure";
-import { readStaticJson } from "@/lib/route-client";
+import { readStaticJson } from "@/lib/static-json";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 

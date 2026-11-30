@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import { useAdminCountries } from "@/features/admin-countries/use-countries";
+import { useAdminMarkets } from "@/features/admin-countries/use-countries";
 import { useAdminLocations } from "@/features/admin-locations/use-locations";
 import { useAdminShell } from "@/features/admin/admin-context";
 import { useI18n } from "@/i18n";
@@ -34,17 +34,19 @@ export function LocationsOverview() {
   const { permissions } = useAdminShell();
   const { mayCall } = useMayCall();
   const maySeePlaces = mayCall({ door: "admin_list_locations" });
-  const maySeeCountries = mayCall({ door: "admin_list_countries" });
-  const countries = useAdminCountries({ enabled: maySeeCountries });
+  // L6 item 9 — the Markets tile counts the market registry's statuses (`admin_markets`).
+  const maySeeMarkets = mayCall({ door: "admin_markets" });
+  const markets = useAdminMarkets({ enabled: maySeeMarkets });
   const places = useAdminLocations("", { enabled: maySeePlaces });
 
   const marketStats = useMemo(() => {
-    const rows = countries.data ?? [];
+    const rows = markets.data ?? [];
     return {
-      open: rows.filter((row) => row.isActive).length,
-      closed: rows.filter((row) => !row.isActive).length,
+      open: rows.filter((row) => row.status === "open").length,
+      planned: rows.filter((row) => row.status === "planned").length,
+      paused: rows.filter((row) => row.status === "paused").length,
     };
-  }, [countries.data]);
+  }, [markets.data]);
   const placeStats = useMemo(() => {
     const rows = (places.data ?? []).filter((row) => row.level !== "country");
     const levels = ["region", "city", "sub_city"] as const;
@@ -72,16 +74,16 @@ export function LocationsOverview() {
         aria-label={t("admin.overview.stats")}
       >
         {/* D52 — a tile is drawn only when its read may run: never a 0 that was never read. */}
-        {maySeeCountries ? (
+        {maySeeMarkets ? (
           <StatCard
             testid="overview-stat-markets"
-            loading={countries.isLoading}
-            failed={countries.isError}
-            onRetry={() => void countries.refetch()}
+            loading={markets.isLoading}
+            failed={markets.isError}
+            onRetry={() => void markets.refetch()}
             label={t("admin.overview.markets")}
-            value={`${marketStats.open} · ${marketStats.closed}`}
-            hint={t("admin.overview.markets.caption")}
-            error={countries.error}
+            value={`${marketStats.open} · ${marketStats.planned} · ${marketStats.paused}`}
+            hint={t("admin.overview.markets.caption.markets")}
+            error={markets.error}
           />
         ) : null}
         {maySeePlaces ? (

@@ -1,5 +1,6 @@
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { rateText } from "@/features/ad-page/ad-page-refusals";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { logOnDemandFailure } from "@/lib/on-demand-failure";
 import { loadOnce } from "@/lib/load-once";
 import { resilientLazy } from "@/lib/resilient-lazy";
@@ -233,6 +234,13 @@ export interface ListingDetailView {
   illustrationUrl: string | null;
   /** Step 15 — the seller ticked "Photos coming soon". */
   photosSoon?: boolean;
+  /**
+   * INC-1374 — the wizard's and the review step's card: the same ad, drawn short (cover, title,
+   * price, deal, places, description, facts, channels) from this view's own lines.
+   */
+  compact?: boolean;
+  /** INC-1374 — definitions for the size and terms lines only (defaults to `definitions`). */
+  dealDefinitions?: AttrDef[];
   /** D158 — staff's preview (Admin › Screening) marks a photo held while photo screening was off. */
   markUnscreened?: boolean;
   /** D180 — the ad's status word as the gold ribbon on its picture (the seller's ad page); absent elsewhere. */
@@ -319,8 +327,21 @@ export function ListingDetail(view: ListingDetailView) {
   const nodes: TreeNode[] = tree.loadedCountry === view.country ? tree.nodes : [];
   // INC-947 — a draft's view names its places from the tree after the first paint: until the tree
   // lands, the place lines hold their own height so nothing below moves when the names arrive.
+  // INC-1365 — a failed tree read is said through the one failure notice, never a held blank.
+  const placesFailed = view.placeList === undefined && view.coverage.length > 0 && tree.failed;
   const placesPending =
-    view.placeList === undefined && view.coverage.length > 0 && tree.loadedCountry !== view.country;
+    view.placeList === undefined &&
+    view.coverage.length > 0 &&
+    !tree.failed &&
+    tree.loadedCountry !== view.country;
+  const placesNotice = placesFailed ? (
+    <FailureNotice
+      testid="listing-detail-places-failed"
+      error={tree.failure}
+      onRetry={tree.retry}
+      size="line"
+    />
+  ) : null;
   const look = adPageLookOf(view.look);
 
   // INC-588 / D151 — every stored photo, through links that expire; D161 — each
@@ -341,7 +362,7 @@ export function ListingDetail(view: ListingDetailView) {
   const dealText = dealLines({
     deal: view.deal ?? null,
     attributes: view.attributes,
-    definitions: view.definitions,
+    definitions: view.dealDefinitions ?? view.definitions,
     attributeOptions: view.attributeOptions,
     unit: view.basisLabel ?? null,
     language,
@@ -654,6 +675,82 @@ export function ListingDetail(view: ListingDetailView) {
     location: showLocation,
   });
 
+  if (view.compact === true) {
+    const cover = images[0]?.main ?? null;
+    return (
+      <div
+        className="space-y-3 rounded-md border border-border p-3"
+        data-testid="post-review-preview"
+      >
+        <ListingPicture
+          photoUrl={cover}
+          categoryUrl={view.illustrationUrl}
+          photosSoon={view.photosSoon === true}
+          hasPhoto={view.photos.length > 0}
+          boxTestId={cover !== null ? "post-review-cover-box" : "post-review-nophoto"}
+          rounded="rounded-sm"
+          crop
+        />
+        <h3 className="text-base font-semibold text-foreground" data-testid="post-review-title">
+          {view.title === "" ? t("post.review.noTitle") : view.title}
+        </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-foreground" data-testid="post-review-price">
+            {priceLine}
+          </p>
+          {view.priceNegotiable === true && <NegotiableBadge />}
+        </div>
+        {dealText.size !== null && (
+          <p className="text-sm text-muted-foreground" data-testid="post-review-deal-size">
+            {dealText.size}
+          </p>
+        )}
+        {dealText.terms.map((line) => (
+          <p
+            key={line}
+            className="text-sm text-muted-foreground"
+            data-testid="post-review-deal-term"
+          >
+            {line}
+          </p>
+        ))}
+        {placesNotice}
+        {places.length > 0 && (
+          <p className="text-sm text-muted-foreground" data-testid="post-review-places">
+            {places.join(", ")}
+          </p>
+        )}
+        {view.description !== "" && (
+          <p
+            className="whitespace-pre-line text-sm text-muted-foreground"
+            data-testid="post-review-description"
+          >
+            {view.description}
+          </p>
+        )}
+        {view.definitions.length > 0 && (
+          <dl className="space-y-1 text-sm" data-testid="post-review-specs">
+            {facts.map((definition) => (
+              <div key={definition.attrKey} className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{factLabel(definition)}</dt>
+                <dd
+                  className="text-foreground"
+                  data-testid="post-review-spec"
+                  data-key={definition.attrKey}
+                >
+                  {factValue(definition)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <p className="text-xs text-muted-foreground" data-testid="post-review-channels">
+          {fill(t("post.review.channels"), { count: channels.length + 1 })}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <article
       ref={articleRef}
@@ -851,6 +948,7 @@ export function ListingDetail(view: ListingDetailView) {
                     className="inline-flex min-h-11 items-center"
                   />
                 )}
+                {placesNotice}
                 {places.length > 0 &&
                   (placesMaps === null ? (
                     <span className="inline-flex min-h-11 items-center">

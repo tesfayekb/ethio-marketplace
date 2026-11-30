@@ -261,6 +261,7 @@ S9.10 | MLA-3,MLA-4 | Visibility, dates, sold days (:621-659)
 S9.11 | - | As buyers see it, identity failed + raw class (:667-671)
 S9.12 | ML-9,MLA-2 | History lines (:767-792) / empty `myListings.history.empty`
 S9.13 | - | Amharic; 360 / 768
+S9.14 | ADPF-1 | The ad view's place names fail to load: FailureNotice `listing-detail-places-failed` with Retry (listing-detail.tsx, INC-1365)
 screen S10 | /my-listings/$listingId/edit | Screen 10 — edit: `src/routes/my-listings_.$listingId_.edit.tsx` (59 lines)
 S10.1 | MLA-13,MLA-14 | Opens on Review; Category has no Edit
 S10.2 | MLA-13,MLA-15 | Next reads `myListings.editBox.save`; Done `myListings.editBox.done` / `doneReview` (wizard.tsx:1117-1118, :1384)
@@ -499,6 +500,7 @@ A14.9 | - | Export CSV / XLIFF; Import; Undo import (transfer-bar.tsx:157-244)
 A14.10 | TR-14,TR-24,TR-26,TR-34,TR-42 | Data scope rows: save / AI / approve / clear; approve all; coverage (data-scope.tsx:182-593)
 A14.11 | - | Loading / failed / empty (P:423-438)
 A14.12 | - | Amharic; 360
+A14.13 | AIOFF-1 | Machine translation switched off: `admin.translations.error.featureOff` (translations-service.ts, INC-1373)
 screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/legal/legal-page.tsx (P), legal-facts-card.tsx (C)
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)
@@ -540,6 +542,8 @@ A18.12 | CT-19,CT-21,CT-22,CT-28 | Import dialog: file, preview, confirm, undo, 
 A18.13 | CT-18 | Export `category-export`; `admin_export_categories` M304:31 (`unknownCategory` :44); export.ts:40-41 (`forbidden`, `unknownCategory`)
 A18.14 | - | Loading / empty / failed (CP:1080-1098); paths dialog (CD:907-916)
 A18.15 | CT-8 | Amharic; 360
+A18.16 | AIOFF-2 | Icon suggestion switched off: `admin.categories.error.iconFeatureOff` under the icon field (category-dialogs.tsx, INC-1373)
+A18.17 | AIOFF-3 | Picture generation switched off: `admin.categories.error.imageFeatureOff` (use-image-failure.ts, INC-1373)
 screen A19 | /admin/attributes | Screen A19 — Attributes: `admin.attributes.tsx` → admin-attributes/attributes-page.tsx (AP), attribute-dialogs.tsx (AD)
 A19.1 | AT-17,AT-9 | Library rows, options, coverage, used by, inherited (AP:245-392, :538-566); `admin_list_attributes` M232:102
 A19.2 | - | Coverage column; `admin_attribute_option_coverage` M232:171
@@ -562,7 +566,7 @@ A20.1 | - | Placeholder `admin-section-images`: `admin.comingSoon` "Not built ye
 A20.2 | - | No controls, door or states (section-page.tsx:15-31)
 screen A21 | /admin/locations | Screen A21 — Locations overview: `admin.locations.tsx` → admin-overview/locations-overview.tsx (LO)
 A21.1 | OV-1 | Heading `admin-overview-locations` (LO:60-65)
-A21.2 | - | Markets tile `overview-stat-markets` (LO:39-45, :72-79); read enabled with `countries:view` (:35-36)
+A21.2 | OVM-1,OVM-2,OVM-3 | Markets tile `overview-stat-markets`: the market registry's open · planned · paused, caption `admin.overview.markets.caption.markets` (LO:39-48, :73-84); read enabled with `admin_markets` (:36-38)
 A21.3 | - | Places tile `overview-stat-places`, levels (LO:46-57, :81-98)
 A21.4 | - | Tile loading / failed / Retry (stat-card.tsx:60-81; LO:74-85)
 A21.5 | - | Links `overview-link-locations`, `overview-link-countries` (LO:101-115)

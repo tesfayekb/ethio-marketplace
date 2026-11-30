@@ -14,6 +14,7 @@ import { walkFiles } from "../../../../scripts/conformance/kit";
 export const MOUNTS = [
   "src/features/admin-listings/listing-page.tsx",
   "src/features/my-listings/my-listing-page.tsx",
+  "src/features/posting/listing-preview.tsx",
   "src/features/posting/preview/preview-sheet.tsx",
   "src/routes/l.$slug.tsx",
 ] as const;
@@ -31,7 +32,6 @@ const HOME = "src/features/posting/preview/listing-detail.tsx";
 
 /** `file | reason | until`: a screen that draws an ad's sections by itself, owed a move. */
 export const AD_VIEW_ALLOWLIST = `
-src/features/posting/listing-preview.tsx | the wizard's and the review step's preview card draws the title, price, cover and deal lines by itself; its move onto ListingDetail is INC-1374 | INC-1374
 `;
 
 /** Whether the text mounts ListingDetail. */
@@ -70,7 +70,7 @@ function sources(): Map<string, string> {
 }
 
 describe("every place that shows an ad draws it through ListingDetail (D232)", () => {
-  it("ADV-1 ListingDetail is mounted by exactly the four screens", () => {
+  it("ADV-1 ListingDetail is mounted by exactly the five screens", () => {
     const found = [...sources()].filter(([, text]) => mountsDetail(text)).map(([path]) => path);
     expect(found.sort()).toEqual([...MOUNTS].sort());
   });
