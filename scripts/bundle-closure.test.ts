@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -20,6 +28,7 @@ import {
   mustStayLazyViolation,
   pageRouteIds,
   parseChunkModules,
+  readChunkModules,
   PUBLIC_MUST_STAY_LAZY,
   readRouteManifest,
   routePreloads,
@@ -27,6 +36,7 @@ import {
   staticImportsOf,
 } from "./bundle-closure.mjs";
 import { ceilingFor } from "./budget-band.mjs";
+import { CLIENT_RECORD } from "./client-record.mjs";
 import { readAllowlist } from "./conformance/kit";
 import { ENTRY_CLOSURE, SHARED_SHELL_MODULES } from "./route-budgets.mjs";
 
@@ -479,5 +489,32 @@ describe("the entry carries no admin code (INC-1042)", () => {
     expect(MUST_STAY_LAZY_MODULES).toContain(
       "src/features/permissions/door-permissions.generated.ts",
     );
+  });
+
+  it("BC-REC-1 the client record has one path: the writer's, the size check's and the build-only audit's are the one constant; a missing record reads as absent, a bad shape is refused", () => {
+    expect(CLIENT_RECORD).toBe("dist/.chunk-modules.json");
+    // The writer (vite.config.ts) spells the same file: its folder and its name, each once.
+    const writer = readFileSync("vite.config.ts", "utf8");
+    expect(writer).toContain(`resolve(PROJECT_ROOT, "dist", "${CLIENT_RECORD.split("/").pop()}")`);
+    expect(CLIENT_RECORD.startsWith("dist/")).toBe(true);
+    // The two other readers take it from client-record.mjs and spell no path of their own.
+    for (const reader of ["scripts/check-bundle-size.mjs", "scripts/check-build-only.ts"]) {
+      const text = readFileSync(reader, "utf8");
+      expect(text, reader).toContain("client-record.mjs");
+      expect(text.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ""), reader).not.toContain(
+        ".chunk-modules.json",
+      );
+    }
+    const root = mkdtempSync(join(tmpdir(), "client-record-"));
+    try {
+      expect(readChunkModules(root)).toBeNull();
+      mkdirSync(join(root, "dist"), { recursive: true });
+      writeFileSync(join(root, CLIENT_RECORD), '{"a-AAAAAAAA.js":["src/a.ts"]}');
+      expect(readChunkModules(root)).toEqual({ "a-AAAAAAAA.js": ["src/a.ts"] });
+      writeFileSync(join(root, CLIENT_RECORD), "[]");
+      expect(() => readChunkModules(root)).toThrow("not an object");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -16,6 +16,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ceilingFor } from "./budget-band.mjs";
+import { CLIENT_RECORD } from "./client-record.mjs";
 
 // `import "./x.js"`, `import { a } from "./x.js"` and `export … from "./x.js"`;
 // a dynamic `import("./x.js")` has a parenthesis before its quote and never matches.
@@ -259,6 +260,12 @@ export function parseChunkModules(text) {
     );
   if (!shaped) throw new Error("chunk-modules record: not an object of module-key lists");
   return record;
+}
+
+/** The client record at its one path (client-record.mjs), parsed; null when the build did not write it. */
+export function readChunkModules(root = ".") {
+  const file = join(root, CLIENT_RECORD);
+  return existsSync(file) ? parseChunkModules(readFileSync(file, "utf8")) : null;
 }
 
 /**
