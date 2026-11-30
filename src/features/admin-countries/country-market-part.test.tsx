@@ -9,15 +9,10 @@ import { ownValue } from "@/lib/own-key";
 const state = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   lang: "en" as "en" | "am",
-  languages: {
-    data: [
-      { code: "am", nameEn: "Amharic", enabledPublic: true },
-      { code: "om", nameEn: "Afaan Oromo", enabledPublic: false },
-    ] as unknown[] | undefined,
-    isLoading: false,
-    error: null as unknown,
-    refetch: vi.fn(),
-  },
+  publicLanguages: [
+    { code: "en", name_en: "English", name_native: "English", rtl: false, sort: 0 },
+    { code: "am", name_en: "Amharic", name_native: "አማርኛ", rtl: false, sort: 1 },
+  ],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -25,13 +20,11 @@ vi.mock("@/i18n", async (original) => ({
     t: (key: string) => ownValue(state.lang === "am" ? am : en, key) ?? key,
     has: () => false,
     language: state.lang,
+    publicLanguages: state.publicLanguages,
   }),
 }));
 vi.mock("./use-countries", () => ({
   useSetMarket: () => ({ mutateAsync: state.mutateAsync, isPending: false }),
-}));
-vi.mock("@/features/admin/translations/use-translations", () => ({
-  useLanguages: () => state.languages,
 }));
 
 import { CountryMarketPart } from "./country-market-part";

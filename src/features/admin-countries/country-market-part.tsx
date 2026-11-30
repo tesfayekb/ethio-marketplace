@@ -5,7 +5,6 @@ import { Field } from "@/components/forms/field";
 import { FieldSelect } from "@/components/forms/field-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLanguages } from "@/features/admin/translations/use-translations";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n, type MessageKey } from "@/i18n";
 
@@ -48,10 +47,9 @@ export function CountryMarketPart({
   mayWrite: boolean;
   guard: GuardFn;
 }) {
-  const { t } = useI18n();
+  const { t, publicLanguages } = useI18n();
   const setMarket = useSetMarket();
   const { message, clear, fail } = useCountryRefusal();
-  const languages = useLanguages();
   const stored = useMemo(() => marketFieldsOf(market), [market]);
   const [form, setForm] = useState<MarketFields>(stored);
   const [confirm, setConfirm] = useState<"open" | "pause" | null>(null);
@@ -62,9 +60,10 @@ export function CountryMarketPart({
   const changed = Object.keys(changes).length > 0;
   const missing = market === undefined ? [] : missingChecks(market);
 
-  const languageOptions = (languages.data ?? [])
-    .filter((language) => language.enabledPublic)
-    .map((language) => ({ value: language.code, label: language.nameEn }));
+  const languageOptions = publicLanguages.map((language) => ({
+    value: language.code,
+    label: language.name_en,
+  }));
   const zones = timeZoneChoices(form.timeZone, supportedTimeZones()).map((zone) => ({
     value: zone,
     label: zone,
@@ -185,12 +184,6 @@ export function CountryMarketPart({
         options={languageOptions}
         value={form.defaultLanguage === "" ? [] : [form.defaultLanguage]}
         onChange={(next) => setForm((prev) => ({ ...prev, defaultLanguage: next[0] ?? "" }))}
-        read={{
-          isLoading: languages.isLoading,
-          error: languages.error,
-          onRetry: () => void languages.refetch(),
-        }}
-        statusTestId="country-market-language-status"
       />
       <FieldSelect
         id="country-market-timezone"

@@ -304,6 +304,8 @@ export const enGuide = {
   "admin.countries.guide.col.rail":
     "How many main categories this market orders for itself; 0 follows the global order.",
   "admin.countries.guide.col.roles": "How many staff role grants are limited to this country.",
+  "admin.countries.guide.col.market":
+    "The market's status and how many of its readiness checks pass.",
   "admin.countries.guide.col.updated": "When the row last changed.",
   "admin.countries.guide.how":
     "Edit sets the name, the units and the currency; Rail order sets this market's order of main categories. Open and Close switch the market — opening it also activates its anchor place; both ask for your second factor. Closing a country with staff roles limited to it asks you to confirm; the grants are kept. Countries are added by importing the markets file, never one by one; Download countries gives you that file.",
