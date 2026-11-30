@@ -127,7 +127,7 @@ reduced reach through `transition_listing`, which writes the `state` revision
 `listings`:
 
 - `listings_public_read` — SELECT TO `anon` USING `listing_is_public(status, sold_at,
-  (SELECT sold_cutoff()))`: an active ad, or a sold one inside its shown days.
+(SELECT sold_cutoff()))`: an active ad, or a sold one inside its shown days.
 - `listings_member_read` — SELECT TO `authenticated` USING the same rule OR
   `(SELECT auth.uid()) = seller_id` (a seller sees their own drafts, expired and
   sold rows). One read policy per role (cursor bundle C2b, Part E).
