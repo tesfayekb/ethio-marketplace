@@ -8,6 +8,7 @@
 check_seller_alias | public: answers whether an alias is free to the caller; no person's row returned | DEC-471
 get_attribute_options | public: an attribute's option list (catalogue data), dial options_read | DEC-471
 get_attribute_options_version_read | public: a catalogue version string; no person's data | DEC-471
+get_my_permissions | delegates: has_permission_core compares p_user_id with auth.uid(); the door asks it for the gate's v_ctx.uid (cursor bundle C4, INC-1387) | DEC-471
 get_posting_schema | public: a category's posting schema (catalogue data), dial schema_read | DEC-471
 has_permission | delegates: has_permission_core compares p_user_id with auth.uid() | DEC-471
 listing_contact_refusals_read | public: a pure check of the argument the caller passed; reads no row | DEC-471

@@ -217,7 +217,7 @@ BEGIN
     RAISE EXCEPTION 'F1-6a part 7 proof (a): a door''s body differs from this file';
   END IF;
 
-  v_tag := 'e2e-mig-f16a7-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-f16a7-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   v_cs := json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_sess::text)::text;
   BEGIN

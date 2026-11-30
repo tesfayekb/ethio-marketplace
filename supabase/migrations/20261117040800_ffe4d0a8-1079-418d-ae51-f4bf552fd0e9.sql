@@ -93,7 +93,7 @@ BEGIN
     RAISE EXCEPTION 'F1-5b part 6 proof (a): public_listing''s body differs from this file';
   END IF;
 
-  v_tag := 'e2e-mig-f15b6-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-f15b6-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);

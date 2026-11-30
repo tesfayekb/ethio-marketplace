@@ -73,8 +73,14 @@ async function starCookie(page: Page): Promise<string | undefined> {
   return cookies.find((c) => c.name === STAR_COOKIE)?.value;
 }
 
+/** INC-1367: a leased seller's scratch listings are removed in the hook, after the languages are restored (J3). */
+const leasedTargets: string[] = [];
 test.afterEach(async () => {
-  await restoreAccountLanguages();
+  try {
+    await restoreAccountLanguages();
+  } finally {
+    for (const id of leasedTargets.splice(0)) await destroyListingsOf(id);
+  }
 });
 
 test.describe("D239 — the account's language at sign-in", () => {
@@ -180,23 +186,20 @@ test.describe("D239 — the account's language at sign-in", () => {
       const { secret, user: staff } = await signInJobSuperAdmin(page);
       await setAccountLanguage(page, staff.id, "am");
       const target = await leaseSeller();
+      leasedTargets.push(target.id);
       await seedAccountLanguage(target.id, "en");
-      try {
-        await gotoReady(page, `/admin/users/${target.id}`);
-        await page.getByTestId("impersonation-reason").fill("e2e support ticket 1234");
-        await page.getByTestId("impersonation-begin").click();
-        await stepUpIfPrompted(page, secret);
-        await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
-        await expect(page.locator("html")).toHaveAttribute("lang", "am");
+      await gotoReady(page, `/admin/users/${target.id}`);
+      await page.getByTestId("impersonation-reason").fill("e2e support ticket 1234");
+      await page.getByTestId("impersonation-begin").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+      await expect(page.locator("html")).toHaveAttribute("lang", "am");
 
-        await page.getByTestId("impersonation-banner-end").click();
-        await expect(page.getByTestId("impersonation-banner")).toHaveCount(0, { timeout: 20000 });
-        await expect(page.locator("html")).toHaveAttribute("lang", "am");
-        expect(await page.evaluate((k) => window.localStorage.getItem(k), STAR_KEY)).toBe("am");
-        expect(await accountLanguage(target.id)).toBe("en");
-      } finally {
-        await destroyListingsOf(target.id);
-      }
+      await page.getByTestId("impersonation-banner-end").click();
+      await expect(page.getByTestId("impersonation-banner")).toHaveCount(0, { timeout: 20000 });
+      await expect(page.locator("html")).toHaveAttribute("lang", "am");
+      expect(await page.evaluate((k) => window.localStorage.getItem(k), STAR_KEY)).toBe("am");
+      expect(await accountLanguage(target.id)).toBe("en");
     },
   );
 });

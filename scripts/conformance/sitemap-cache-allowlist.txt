@@ -1,0 +1,2 @@
+# CF-SITEMAP-CACHE-1 (cursor bundle C4, INC-1392): a sitemap route that reads the database without versionCache. key | reason | until
+src/routes/sitemap[.]xml.ts | the index reads one number (sitemap_listing_count) a request and holds nothing; caching it is its own item (the report's §13), the brief names the ads' file only | 2027-01-31

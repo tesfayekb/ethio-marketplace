@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { emptyAddressEntries, restoreAddresses } from "../restore-lock-addresses";
 import { readAllowlist, report } from "./kit";
 
 /**
@@ -11,6 +12,10 @@ import { readAllowlist, report } from "./kit";
  *   lockfile-hosts-allowlist.txt, keyed by the host (`host | reason | until`). Empty at birth.
  * - CF-LOCK-2: the self-test — a planted lockfile text with one private-cache URL fails by that
  *   line; a registry URL passes.
+ * - CF-LOCK-3 (cursor bundle C4, INC-1410): an entry with no address is a finding of CF-LOCK-1 (Bun
+ *   leaves the address out when it rewrites the lock after `bun add`, `bun remove` or `bun patch`);
+ *   `bun scripts/restore-lock-addresses.ts` puts them back, and a Bun-written lock fails CF-LOCK-1
+ *   before the step and passes after it.
  */
 
 type Finding = { file: string; line: number; what: string; host: string };
@@ -50,6 +55,16 @@ describe("one install everywhere: the lockfile's addresses are the public regist
     console.log(`[lockfile-hosts] urls: ${urls}, findings: ${findings.length}`);
     expect(urls).toBeGreaterThan(0);
     expect(report(findings.filter((f) => !allowances.has(f.host)))).toBe("");
+    // INC-1410: and no entry stands without its address.
+    expect(
+      report(
+        emptyAddressEntries(text).map((entry) => ({
+          file: LOCKFILE,
+          line: entry.line,
+          what: `${entry.spec} has no address (run bun scripts/restore-lock-addresses.ts)`,
+        })),
+      ),
+    ).toBe("");
   });
 
   it("CF-LOCK-2 a planted private-cache URL fails by its line; a registry URL passes", () => {
@@ -70,5 +85,42 @@ describe("one install everywhere: the lockfile's addresses are the public regist
     ]);
     expect(report(findings)).toContain("planted.lock:5 https://europe-west1-npm.pkg.dev");
     expect(hostFindings('"https://registry.npmjs.org/a/-/a-1.0.0.tgz"', "ok.lock")).toEqual([]);
+  });
+
+  it("CF-LOCK-3 a lock Bun wrote without addresses fails CF-LOCK-1 by its entries and passes after the restore step; a new version takes the registry's spelling", () => {
+    const entry = (key: string, spec: string, address: string) =>
+      `    "${key}": ["${spec}", "${address}", {}, "sha512-AA=="],`;
+    const lines = (...entries: string[]) =>
+      ["{", '  "lockfileVersion": 1,', '  "packages": {', ...entries, "  }", "}"].join("\n");
+    // The committed lock: two entries with their addresses (one under a scope).
+    const base = lines(
+      entry("a", "a@1.0.0", "https://registry.npmjs.org/a/-/a-1.0.0.tgz"),
+      entry("@s/b", "@s/b@2.0.0", "https://registry.npmjs.org/@s/b/-/b-2.0.0.tgz"),
+    );
+    // After `bun add c`: Bun leaves every default-registry address out, the new entry's too.
+    const written = lines(
+      entry("a", "a@1.0.0", ""),
+      entry("@s/b", "@s/b@2.0.0", ""),
+      entry("c", "c@3.0.0", ""),
+    );
+    expect(emptyAddressEntries(written).map((found) => [found.line, found.spec])).toEqual([
+      [4, "a@1.0.0"],
+      [5, "@s/b@2.0.0"],
+      [6, "c@3.0.0"],
+    ]);
+    expect(emptyAddressEntries(base)).toEqual([]);
+    const restored = restoreAddresses(base, written);
+    expect(emptyAddressEntries(restored.text)).toEqual([]);
+    expect(hostFindings(restored.text, "restored.lock")).toEqual([]);
+    expect(restored.text).toBe(
+      lines(
+        entry("a", "a@1.0.0", "https://registry.npmjs.org/a/-/a-1.0.0.tgz"),
+        entry("@s/b", "@s/b@2.0.0", "https://registry.npmjs.org/@s/b/-/b-2.0.0.tgz"),
+        entry("c", "c@3.0.0", "https://registry.npmjs.org/c/-/c-3.0.0.tgz"),
+      ),
+    );
+    expect([restored.fromBase, restored.derived, restored.differs]).toEqual([2, 1, 0]);
+    // The step is idempotent: a restored lock is left as it is.
+    expect(restoreAddresses(base, restored.text).text).toBe(restored.text);
   });
 });

@@ -9,6 +9,8 @@ import {
   selfTestFailureLines,
   STAGING_SINK_LABEL,
   stagingSinkSample,
+  normaliseSsr,
+  ssrCensus,
   TIME_CAP_LINE,
 } from "./e2e-failure-report";
 
@@ -198,6 +200,54 @@ describe("the nightly's verdict without its serial run (DEC-393, INC-1175)", () 
     // per-test lines alone read as before.
     expect(repeatLines(meta(`${real}${perTest}`))).toEqual([
       `${head}; the time cap left 2 test runs`,
+    ]);
+  });
+
+  it("EFR-8 two requests' copies of one server line are one message, the request prefix wherever it stands (INC-1371)", () => {
+    const first = "3f9a1c20-b7d4-4e85-9a31-0c5d8e2f7a64";
+    const second = "81b2c3d4-e5f6-4718-a9b0-c1d2e3f40516";
+    const at = (id: string) => [
+      `[req ${id}] [ssr-error] /l serverEnv`,
+      `[ssr-error] [req ${id}] /l serverEnv`,
+      `[req ${id.slice(0, 16).replaceAll("-", "")}] [ssr-error] /l serverEnv`,
+    ];
+    // Every spelling of the line, from two requests, reads as the same key as the line with no prefix.
+    for (const [one, other] of at(first).map((line, i) => [line, at(second)[i] ?? ""])) {
+      expect(normaliseSsr(one)).toBe("serverEnv");
+      expect(normaliseSsr(other)).toBe("serverEnv");
+    }
+    expect(normaliseSsr("[ssr-error] /l serverEnv")).toBe("serverEnv");
+    // The census counts them as one row of four, not two rows of two or four of one.
+    const rows = ssrCensus(
+      [
+        {
+          label: "lane-a",
+          ssrAll: [...at(first), `[req ${second}] [ssr-error] /l serverEnv`],
+        },
+        { label: "lane-b", ssrAll: [`[ssr-error] [req ${second}] /l serverEnv`] },
+      ],
+      [],
+    );
+    expect(rows.map((row) => [row.message, row.count, row.sources])).toEqual([
+      ["serverEnv", 5, ["lane-a", "lane-b"]],
+    ]);
+    // A line with no tag keeps no prefix either, and a different message stays its own row.
+    expect(normaliseSsr(`[req ${first}] catalog_find_refresh: boom`)).toBe(
+      "catalog_find_refresh: boom",
+    );
+    expect(
+      ssrCensus(
+        [
+          {
+            label: "x",
+            ssrAll: [`[req ${first}] [ssr-error] /l serverEnv`, "[ssr-error] /l other"],
+          },
+        ],
+        [],
+      ).map((row) => [row.message, row.count]),
+    ).toEqual([
+      ["other", 1],
+      ["serverEnv", 1],
     ]);
   });
 });

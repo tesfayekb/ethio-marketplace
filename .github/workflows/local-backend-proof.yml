@@ -613,14 +613,9 @@ jobs:
         id: acceptance-doors-guard
         if: matrix.lane == 'smoke' && (matrix.lane != 'repeat' || env.REPEAT_SPECS != '')
         run: |
-          docker exec "$DATABASE_CONTAINER" psql -U postgres -d postgres -At -F $'\t' -c "select p.oid::regprocedure::text as fn, p.provolatile, pg_get_functiondef(p.oid) ~ 'legal_acceptance_pending\(|legal_certify\(' as checks from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype) and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e') and has_function_privilege('authenticated', p.oid, 'EXECUTE') order by 1;" > "$RUNNER_TEMP/acceptance-doors.tsv"
-          bun scripts/check-acceptance-doors.ts "$RUNNER_TEMP/acceptance-doors.tsv"
-          guard_count=$(docker exec "$DATABASE_CONTAINER" psql -U postgres -d postgres -Atc "select count(*) from pg_trigger where tgname = 'acceptance_guard' and not tgisinternal and tgenabled = 'O' and tgrelid in ('public.listings'::regclass, 'public.listing_photos'::regclass, 'public.profiles'::regclass)")
-          echo "$guard_count"
-          if [ "$guard_count" != 3 ]; then
-            echo "::error::the acceptance_guard triggers are not all there (DEC-216)"
-            exit 1
-          fi
+          # INC-1393 (cursor bundle C4): the check's live half is one function, shared with db:proof.
+          source scripts/ci/local-backend-db.sh
+          acceptance_doors_check "$RUNNER_TEMP/acceptance-doors.tsv"
       # INC-846 (turn 31): the step's first run read function_executable_by_anon 28 on the temporary
       # backend against the baseline 19 read from ethio-staging; the difference was named (the backend's
       # default-privilege fixture, fixed on 53aa4e76) and the step has matched the baseline on every run

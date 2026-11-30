@@ -1008,7 +1008,9 @@ echo "Spanning-literal guard OK (floor $SPANNING_LITERAL_FLOOR)."
 # migration at or after RANDOM_TEXT_FLOOR no proof sends a random draw's digits
 # through a door as a title, a description or a name
 # (scripts/conformance/migration-reader.ts randomTexts).
-RANDOM_TEXT_FLOOR="${RANDOM_TEXT_FLOOR:-20261118160000}"
+# INC-1414: the floor is the first file the listing-insert judge finds anything in (every file from
+# there on was corrected in place under DEC-345; the older files hold no hit).
+RANDOM_TEXT_FLOOR="${RANDOM_TEXT_FLOOR:-20261115000000}"
 
 random_texts() {
   bun "$MIGRATION_READER" --random-text "$@"

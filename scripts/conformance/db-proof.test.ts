@@ -36,12 +36,20 @@ import { cliPin } from "../ci/cli-pin";
  *      everything older applies, the reference rows production holds are planted by the library's
  *      plant_reference_rows (a published global terms, privacy and publishing version; every pause
  *      switch set with its `since` and `changed_by`), and the turn's files apply last.
+ *   8. Cursor bundle C4, D3 (CF-DBP-10, CF-DBP-11): the change's migration files are named by
+ *      scripts/ci/turn-migrations.sh, the one definition db:proof reads. CI's lanes do NOT plant the
+ *      reference rows: a lane's database serves browser tests, and the planted published legal versions
+ *      put every signed-in user on /legal/accept (the first CI run of this turn, every lane red). The
+ *      shaped proof is db:proof's; a CI job with a database of its own is the open item.
+ *   9. Cursor bundle C4, D2 (CF-DBP-12): the acceptance check's live half is the library's one
+ *      acceptance_doors_check, run by CI's smoke step and by db:proof before its PASS line.
  */
 
 const WORKFLOW = ".github/workflows/local-backend-proof.yml";
 const PREPARE = "scripts/ci/prepare-local-backend.sh";
 const LIBRARY = "scripts/ci/local-backend-db.sh";
 const DB_PROOF = "scripts/db-proof.sh";
+const TURN_FILES = "scripts/ci/turn-migrations.sh";
 const PORTS = "scripts/db-proof-ports.sh";
 const PORTS_REFUSAL =
   "the stack's ports are open beyond this computer — the docker wrapper did not reach every mapping (has the pinned CLI's argument form changed?); nothing applied";
@@ -243,8 +251,8 @@ export function shapedPassFindings(dbProof: Source, library: Source): Finding[] 
   const two = text.indexOf("\n  apply_pending\n", back);
   if (!(hold >= 0 && hold < one && one < plant && plant < back && back < two))
     add("the shaped pass is not: hold the turn's files, apply, plant, restore them, apply");
-  if (!text.includes("git diff --name-only --diff-filter=AM origin/dev -- supabase/migrations"))
-    add("the turn's files are not named against origin/dev");
+  if (!text.includes("bash scripts/ci/turn-migrations.sh origin/dev"))
+    add("the turn's files are not named against origin/dev by scripts/ci/turn-migrations.sh");
   const after = text.indexOf('rm -f "$STATE/applied.manifest"', first);
   if (after < 0) add("the shaped pass leaves a record that the stack is clean");
   const lib = library.text;
@@ -264,6 +272,49 @@ export function shapedPassFindings(dbProof: Source, library: Source): Finding[] 
         line: 0,
         what: `plant_reference_rows lacks \`${need}\``,
       });
+  return findings;
+}
+
+/**
+ * Rule 8 (cursor bundle C4, D3): a backend lane's start step applies the migrations plainly — it never
+ * plants the reference rows (plant_reference_rows publishes global legal versions, which hold every
+ * user at the acceptance screen of the lane's browser tests).
+ */
+export function ciPlainApplyFindings(workflow: Source): Finding[] {
+  const start = proofStep(workflow, START_STEP);
+  const text = start?.text ?? "";
+  const findings: Finding[] = [];
+  if (/plant_reference_rows|turn_held/.test(text))
+    findings.push({
+      file: workflow.file,
+      line: start?.line ?? 0,
+      what: "the lanes' start step plants reference rows: the lane's browser tests would meet them",
+    });
+  return findings;
+}
+
+/**
+ * Rule 9 (cursor bundle C4, D2, INC-1393): the acceptance check's live half is the library's one
+ * function; CI's smoke step and db:proof (after the ledger check, before its PASS line) call it, and
+ * no other file carries the catalogue's query.
+ */
+export function acceptanceFindings(dbProof: Source, workflow: Source, library: Source): Finding[] {
+  const findings: Finding[] = [];
+  const add = (file: string, what: string) => findings.push({ file, line: 0, what });
+  const call = "acceptance_doors_check ";
+  const ledger = dbProof.text.indexOf("ledger_check ");
+  const used = dbProof.text.indexOf(call, ledger);
+  const pass = dbProof.text.indexOf('echo "db:proof PASS$pass_name', used);
+  if (!(ledger >= 0 && ledger < used && used < pass))
+    add(dbProof.file, "db:proof does not run acceptance_doors_check after the ledger check");
+  if (!library.text.includes("acceptance_doors_check() {"))
+    add(library.file, "the library does not define acceptance_doors_check");
+  const step = workflow.text.indexOf("name: Acceptance-doors guard");
+  const stepText = step < 0 ? "" : workflow.text.slice(step, step + 700);
+  if (!stepText.includes(call)) add(workflow.file, "the smoke lane's step does not call it");
+  const query = "pg_get_functiondef(p.oid) ~ 'legal_acceptance_pending";
+  for (const source of [dbProof, workflow])
+    if (source.text.includes(query)) add(source.file, "the acceptance catalogue's query is inline");
   return findings;
 }
 
@@ -351,9 +402,7 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
     ]);
     const late = {
       file: DB_PROOF,
-      text: dbProof.text
-        .replace(check, "")
-        .replace("record_applied\necho", `record_applied\n${check}echo`),
+      text: dbProof.text.replace(check, "").replace("acceptance=$(sed", `${check}acceptance=$(sed`),
     };
     expect(portCheckFindings(late).map((f) => f.what)).toEqual([
       "the port check runs after the holds or `migration up`",
@@ -462,7 +511,7 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
       file: DB_PROOF,
       text: dbProof.text
         .replace("REAL_DOCKER=$(command -v docker)\n", "")
-        .replace("record_applied\necho", "record_applied\nREAL_DOCKER=$(command -v docker)\necho"),
+        .replace("acceptance=$(sed", "REAL_DOCKER=$(command -v docker)\nacceptance=$(sed"),
     };
     expect(wrapperFindings(late, wrapper).map((f) => f.what)).toEqual([
       "the real docker or the wrapper is set up after the start",
@@ -531,5 +580,87 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
     expect(shapedPassFindings(dbProof, bare).map((f) => f.what)).toEqual([
       "plant_reference_rows lacks `ARRAY['terms', 'privacy', 'publishing']`",
     ]);
+  });
+
+  it("CF-DBP-10 CI's backend lanes apply plainly: no reference rows are planted where browser tests run (D3)", () => {
+    const workflow = read(WORKFLOW);
+    expect(report(ciPlainApplyFindings(workflow))).toBe("");
+    const planted = {
+      file: WORKFLOW,
+      text: workflow.text.replace(
+        "restore_background_work\n",
+        "plant_reference_rows\n          restore_background_work\n",
+      ),
+    };
+    expect(ciPlainApplyFindings(planted).map((f) => f.what)).toEqual([
+      "the lanes' start step plants reference rows: the lane's browser tests would meet them",
+    ]);
+    // The one definition of "the change's files" is db:proof's, through turn-migrations.sh.
+    expect(read(DB_PROOF).text).toContain("bash scripts/ci/turn-migrations.sh origin/dev");
+  });
+
+  it("CF-DBP-12 the acceptance check's live half runs on the proof stack and in CI by one function (D2, INC-1393)", () => {
+    const dbProof = read(DB_PROOF);
+    const workflow = read(WORKFLOW);
+    const library = read(LIBRARY);
+    expect(report(acceptanceFindings(dbProof, workflow, library))).toBe("");
+    const skipped = {
+      file: DB_PROOF,
+      text: dbProof.text.replace("acceptance_doors_check ", "true "),
+    };
+    expect(acceptanceFindings(skipped, workflow, library).map((f) => f.what)).toEqual([
+      "db:proof does not run acceptance_doors_check after the ledger check",
+    ]);
+    const inline = {
+      file: WORKFLOW,
+      text: workflow.text.replace(
+        "acceptance_doors_check ",
+        'echo "pg_get_functiondef(p.oid) ~ \'legal_acceptance_pending("; true ',
+      ),
+    };
+    expect(acceptanceFindings(dbProof, inline, library).map((f) => f.what)).toEqual([
+      "the smoke lane's step does not call it",
+      "the acceptance catalogue's query is inline",
+    ]);
+  });
+
+  it("CF-DBP-11 turn-migrations.sh names the files added or changed at or after the base's newest version, not the deleted nor a landed file corrected in place, and refuses an unreadable base (D3, INC-1414)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "turn-migrations-"));
+    try {
+      const env = {
+        PATH: process.env["PATH"] ?? "",
+        HOME: dir,
+        GIT_AUTHOR_NAME: "t",
+        GIT_AUTHOR_EMAIL: "t@example.invalid",
+        GIT_COMMITTER_NAME: "t",
+        GIT_COMMITTER_EMAIL: "t@example.invalid",
+      };
+      const run = (command: string, args: string[]) =>
+        spawnSync(command, args, { cwd: dir, encoding: "utf8", env, timeout: 20_000 });
+      const sh = (script: string) => run("bash", ["-c", script]);
+      sh("mkdir -p scripts/ci supabase/migrations");
+      writeFileSync(join(dir, "scripts/ci/turn-migrations.sh"), readFileSync(TURN_FILES, "utf8"));
+      sh(
+        "printf a > supabase/migrations/20260101000000_old.sql; printf b > supabase/migrations/20260102000000_kept.sql; printf c > supabase/migrations/20260103000000_gone.sql; printf t > supabase/migrations/20260105000000_tip.sql",
+      );
+      sh("git init -q . && git add -A && git commit -q -m base");
+      const base = run("git", ["rev-parse", "HEAD"]).stdout.trim();
+      sh(
+        "printf b2 > supabase/migrations/20260102000000_kept.sql; printf t2 > supabase/migrations/20260105000000_tip.sql; printf e > supabase/migrations/20260104000000_early.sql; printf n > supabase/migrations/20260106000000_new.sql; rm supabase/migrations/20260103000000_gone.sql; git add -A",
+      );
+      const named = run("bash", ["scripts/ci/turn-migrations.sh", base]);
+      expect([named.status, named.stdout]).toEqual([
+        0,
+        "20260104000000_early.sql\n20260105000000_tip.sql\n20260106000000_new.sql\n",
+      ]);
+      // INC-1414: 20260102000000_kept.sql changed too, but it sorts before the base's newest version — a
+      // landed file corrected in place is no late apply, so it is not named. An ADDED file is named
+      // wherever it sorts (20260104000000_early.sql), so a new file is never left out of the shaped proof.
+      const unreadable = run("bash", ["scripts/ci/turn-migrations.sh", "0".repeat(40)]);
+      expect([unreadable.status, unreadable.stdout]).toEqual([1, ""]);
+      expect(run("bash", ["scripts/ci/turn-migrations.sh"]).status).toBe(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

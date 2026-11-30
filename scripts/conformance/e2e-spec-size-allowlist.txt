@@ -1,0 +1,12 @@
+# A file's key is <file>#<tests>: the count only falls (a stale line fails); a file at or under the limit has no line.
+# key | reason | until
+e2e/ad-page.spec.ts#41 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/admin-categories-lifecycle.spec.ts#26 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/admin-listings.spec.ts#40 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/admin-screening.spec.ts#30 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/photo-pipeline.spec.ts#35 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/post-wizard-bundle2.spec.ts#35 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/post-wizard-pricing.spec.ts#26 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/post-wizard-specs.spec.ts#39 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/posting-routes.spec.ts#40 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
+e2e/shell.spec.ts#113 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31

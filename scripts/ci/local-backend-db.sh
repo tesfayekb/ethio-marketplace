@@ -197,3 +197,22 @@ SQL
   }
   echo "planted (INC-1399): $counts" >> "$LOCAL_BACKEND_STATUS"
 }
+
+# DEC-215 / DEC-216 / INC-1393 (cursor bundle C4, D2) — THE ACCEPTANCE CHECK'S LIVE HALF, ONE COPY FOR CI'S
+# SMOKE LANE AND db:proof. The live catalogue (every browser-callable function of public: volatility and
+# whether its body names legal_acceptance_pending( or legal_certify( — the census, never a hand-count) is
+# written to <catalogue-file>, scripts/check-acceptance-doors.ts judges it against
+# scripts/acceptance-doors-allowlist.txt, and the three acceptance_guard triggers (listings, listing_photos,
+# profiles) must be enabled. A refusal prints the guard's own lines and returns 1.
+# Usage (from the repository root): acceptance_doors_check <catalogue-file>
+acceptance_doors_check() {
+  local guard_count
+  docker exec "$DATABASE_CONTAINER" psql -U postgres -d postgres -At -F $'\t' -c "select p.oid::regprocedure::text as fn, p.provolatile, pg_get_functiondef(p.oid) ~ 'legal_acceptance_pending\(|legal_certify\(' as checks from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype) and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e') and has_function_privilege('authenticated', p.oid, 'EXECUTE') order by 1;" > "$1" || return 1
+  bun scripts/check-acceptance-doors.ts "$1" || return 1
+  guard_count=$(docker exec "$DATABASE_CONTAINER" psql -U postgres -d postgres -Atc "select count(*) from pg_trigger where tgname = 'acceptance_guard' and not tgisinternal and tgenabled = 'O' and tgrelid in ('public.listings'::regclass, 'public.listing_photos'::regclass, 'public.profiles'::regclass)") || return 1
+  echo "$guard_count"
+  if [ "$guard_count" != 3 ]; then
+    echo "::error::the acceptance_guard triggers are not all there (DEC-216)"
+    return 1
+  fi
+}

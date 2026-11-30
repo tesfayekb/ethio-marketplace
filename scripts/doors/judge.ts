@@ -62,11 +62,13 @@ import { browserCallable, type DoorRow } from "./rows";
  *                          a scalar argument, or a local comparison, on a list door; the arguments that are
  *                          no list filter (a value a door writes, a download's scope, the public feed's
  *                          own category) stand on an allowlist line with a reason and an until;
- * - permission-join-off-core a browser-callable function whose last declaration decides a permission
- *                          by joining `user_roles` to `role_permissions` itself instead of asking the
- *                          role cores (`has_permission_core`, `has_permission_scoped_core`): a permission
- *                          a role inherits from a parent role is missed (cursor bundle C2a, INC-1298's
- *                          class; the standing ones stand on allowlist lines until INC-1387);
+ * - permission-join-off-core a browser-callable function whose last declaration decides a person's
+ *                          permission by joining `user_roles` to `role_permissions` itself instead of
+ *                          asking the role cores (`has_permission_core`, `has_permission_scoped_core`):
+ *                          a permission a role inherits from a parent role is missed (cursor bundle C2a,
+ *                          INC-1298's class). A role editor's read of one role's own members and grants
+ *                          (`role_id` matched to the role, no caller, no hierarchy walk) is no permission
+ *                          decision and does not fire (cursor bundle C4, INC-1387);
  * - open-rule-undeclared / open-rule-gone / open-rule-computed / open-rule-grants
  *                          the four kinds of scripts/doors/open-rules.txt (open-rules.ts,
  *                          cursor-bundle-1 item 6, INC-1166): a standing `USING (true)` /
@@ -422,12 +424,21 @@ export function filterArgumentsOff(row: DoorRow): string[] {
 }
 
 /**
- * A body that joins the grants itself (cursor bundle C2a, INC-1298's class): it names both tables a
- * role core walks, `user_roles` and `role_permissions`. The cores are not browser-callable, so they
- * are never judged; a browser-callable body that names both decides a permission without them.
+ * A body that decides a person's permission itself (cursor bundle C2a, INC-1298's class; narrowed by
+ * cursor bundle C4, INC-1387): it names both tables a role core walks, `user_roles` and
+ * `role_permissions`, AND reads them for a person — it walks `get_role_hierarchy`, names a person
+ * (`user_id`, `auth.uid()`), or ties one table's `role_id` to the other's. A role editor's read of one
+ * role's own rows (`role_id` matched to the role, no caller) decides no person's permission. The
+ * cores are not browser-callable, so they are never judged.
  */
 export function joinsGrantsItself(body: string): boolean {
-  return /\buser_roles\b/.test(body) && /\brole_permissions\b/.test(body);
+  if (!/\buser_roles\b/.test(body) || !/\brole_permissions\b/.test(body)) return false;
+  return (
+    /\bget_role_hierarchy\b/.test(body) ||
+    /\buser_id\b/.test(body) ||
+    /\bauth\s*\.\s*uid\s*\(/.test(body) ||
+    /\b\w+\s*\.\s*role_id\s*=\s*\w+\s*\.\s*role_id\b/.test(body)
+  );
 }
 
 const PUBLIC_DATA = "public-data";

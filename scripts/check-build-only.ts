@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { AUDIT_EXCEPTIONS_FILE, parseExceptions } from "./audit-exceptions";
+import { AUDIT_EXCEPTIONS_FILE, parseExceptions, type AuditException } from "./audit-exceptions";
+import { CLIENT_RECORD } from "./client-record.mjs";
 
 /**
  * DEC-531 — THE ABSENCE STEP of a build-only audit hold. A line of scripts/audit-exceptions.txt that
@@ -19,8 +20,19 @@ import { AUDIT_EXCEPTIONS_FILE, parseExceptions } from "./audit-exceptions";
  * from silence. The dependency gate (scripts/audit-gate.sh) does not build, so it cannot run this.
  */
 
-export const CLIENT_RECORD = "dist/.chunk-modules.json";
+// The client record's path is client-record.mjs's one spelling (cursor bundle C4, E5).
+export { CLIENT_RECORD };
 export const SERVER_RECORD = "dist/.chunk-modules-server.json";
+
+/** An exception held build-only: its package is named, so a reader never defaults it. */
+export type BuildOnlyHold = AuditException & { buildOnly: string };
+
+/** The holds among `exceptions` that carry a build-only package. */
+export function buildOnlyHolds(exceptions: AuditException[]): BuildOnlyHold[] {
+  return exceptions.flatMap((exception) =>
+    exception.buildOnly === undefined ? [] : [{ ...exception, buildOnly: exception.buildOnly }],
+  );
+}
 
 export type ModuleRecord = { name: string; path: string; text: string | undefined };
 
@@ -54,7 +66,7 @@ function parseRecord(text: string): Record<string, string[]> | undefined {
  */
 export function absenceProblems(lines: string, today: string, records: ModuleRecord[]): string[] {
   const { exceptions, problems } = parseExceptions(lines, today);
-  const holds = exceptions.filter((exception) => exception.buildOnly !== undefined);
+  const holds = buildOnlyHolds(exceptions);
   const out = [...problems];
   if (holds.length === 0) return out;
   for (const { name, path, text } of records) {
@@ -66,7 +78,7 @@ export function absenceProblems(lines: string, today: string, records: ModuleRec
       continue;
     }
     for (const hold of holds) {
-      const pkg = hold.buildOnly ?? "";
+      const pkg = hold.buildOnly;
       for (const chunk of chunksHolding(record, pkg))
         out.push(
           `${hold.id} is held build-only for ${pkg}, but the ${name} build holds node_modules/${pkg}/ in chunk ${chunk}: the hold's reason is gone, so the advisory must be patched or the line removed (DEC-531)`,
@@ -93,12 +105,12 @@ export function main(root = ".", today = new Date().toISOString().slice(0, 10)):
     for (const problem of problems) console.error(`::error::${problem}`);
     return 1;
   }
-  const holds = parseExceptions(list, today).exceptions.filter((e) => e.buildOnly !== undefined);
+  const holds = buildOnlyHolds(parseExceptions(list, today).exceptions);
   console.log(
     holds.length === 0
       ? "No build-only audit holds."
       : `Build-only audit holds proven absent from the client and server records: ${holds
-          .map((hold) => `${hold.id} (${hold.buildOnly ?? ""})`)
+          .map((hold) => `${hold.id} (${hold.buildOnly})`)
           .join(", ")}.`,
   );
   return 0;

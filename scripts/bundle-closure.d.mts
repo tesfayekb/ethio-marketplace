@@ -14,6 +14,7 @@ export function carriedViolation(
   markers?: readonly string[],
 ): Carried | null;
 export function mustStayLazyViolation(closureNames: readonly string[]): string | null;
+export function readChunkModules(root?: string): Record<string, string[]> | null;
 export function readRouteManifest(serverDir: string): Promise<RouteManifest>;
 export function routePreloads(routes: RouteManifest, routeId: string): string[];
 export const PUBLIC_MUST_STAY_LAZY: string[];

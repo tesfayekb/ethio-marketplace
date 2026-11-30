@@ -17,6 +17,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { basename, dirname, join, extname } from "node:path";
 import { gzipSync } from "node:zlib";
+import { CLIENT_RECORD } from "./client-record.mjs";
 
 import {
   closureListViolations,
@@ -27,7 +28,7 @@ import {
   entryChunks,
   judgeRouteBudgets,
   moduleCensus,
-  parseChunkModules,
+  readChunkModules,
   carriedViolation,
   mustStayLazyViolation,
   pageRouteIds,
@@ -180,14 +181,13 @@ for (const entry of jsEntries) {
 // DEC-362: the shared-shell group's modules are one list; the build's own record of which
 // modules each chunk holds (scripts/chunk-modules-plugin.mjs, beside — never inside — the
 // client output) is checked against it, both ways.
-const chunkModulesFile = join(dirname(buildDir), ".chunk-modules.json");
-if (!existsSync(chunkModulesFile)) {
+const chunkModules = readChunkModules();
+if (chunkModules === null) {
   console.error(
-    `Bundle budget: ${chunkModulesFile} is missing — the build's chunk-modules plugin writes it; the module census (DEC-362) cannot run.`,
+    `Bundle budget: ${CLIENT_RECORD} is missing — the build's chunk-modules plugin writes it; the module census (DEC-362) cannot run.`,
   );
   process.exit(1);
 }
-const chunkModules = parseChunkModules(readFileSync(chunkModulesFile, "utf8"));
 const censusFailures = moduleCensus({
   record: chunkModules,
   listed: SHARED_SHELL_MODULES.map(([path]) => path),

@@ -144,27 +144,28 @@ test("OLS-4 a category heading beside the star stays one line", async ({ page })
   }
 });
 
+/** INC-1367: the scratch seller and ad are removed in a hook, which a body timeout does not skip (J3). */
+const fixtures = adPageFixtures();
+test.afterEach(async () => {
+  await fixtures.cleanup();
+});
+
 test("OLS-5 an ad's section tabs, and its ribbon and tier tag when drawn, fit", async ({
   page,
 }) => {
-  const fixtures = adPageFixtures();
-  try {
-    const seller = await fixtures.scratchSeller();
-    const row = await fixtures.seed(seller, "active", { pin: true });
-    await updateListingRow(row.id, { tier: "premium" }, { tag: "ols" });
-    const path = listingPath(row.title, await fixtures.publicIdOf(row.id));
-    await gotoReady(page, path);
-    await expect(page.getByTestId("listing-section-nav")).toBeVisible({ timeout: 15000 });
-    const languages = await publicLanguages(page);
-    for (const mode of MODES) {
-      await ensureMode(page, mode);
-      for (const language of languages) {
-        await switchLanguage(page, language);
-        await expect(page.getByTestId("listing-detail-tier-tag")).toBeVisible();
-        await expectFits(page, `ad ${mode} ${language}`);
-      }
+  const seller = await fixtures.scratchSeller();
+  const row = await fixtures.seed(seller, "active", { pin: true });
+  await updateListingRow(row.id, { tier: "premium" }, { tag: "ols" });
+  const path = listingPath(row.title, await fixtures.publicIdOf(row.id));
+  await gotoReady(page, path);
+  await expect(page.getByTestId("listing-section-nav")).toBeVisible({ timeout: 15000 });
+  const languages = await publicLanguages(page);
+  for (const mode of MODES) {
+    await ensureMode(page, mode);
+    for (const language of languages) {
+      await switchLanguage(page, language);
+      await expect(page.getByTestId("listing-detail-tier-tag")).toBeVisible();
+      await expectFits(page, `ad ${mode} ${language}`);
     }
-  } finally {
-    await fixtures.cleanup();
   }
 });

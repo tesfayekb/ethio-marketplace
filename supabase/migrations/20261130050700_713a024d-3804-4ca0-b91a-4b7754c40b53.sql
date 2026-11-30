@@ -68,7 +68,7 @@ END $shape$;
 DO $census$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
-  v_tag     text := 'e2e-mig-c3a-' || substr(v_hex, 1, 10);
+  v_tag     text := 'e2e-mig-c3a-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_alias   text := 'e2e_mig_c3a_' || substr(v_hex, 1, 10);
   v_code    character(2) := 'XZ';
   v_cur     character(3) := 'XTS';
@@ -978,7 +978,7 @@ GRANT EXECUTE ON FUNCTION public.report_listing(text, text, text) TO authenticat
 DO $census$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
-  v_tag     text := 'e2e-mig-c3a-' || substr(v_hex, 1, 10);
+  v_tag     text := 'e2e-mig-c3a-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_alias   text := 'e2e_mig_c3a_' || substr(v_hex, 1, 10);
   v_code    character(2) := 'XZ';
   v_cur     character(3) := 'XTS';

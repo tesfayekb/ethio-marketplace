@@ -340,7 +340,7 @@ BEGIN
     RAISE EXCEPTION 'F1-6a part 10 proof (a): a body differs from this file';
   END IF;
 
-  v_tag := 'e2e-mig-f16a10-' || substr(v_hex, 1, 10);
+  v_tag := 'e2e-mig-f16a10-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   v_cs := json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_sess::text)::text;
   v_ce := json_build_object('sub', v_e::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_sess2::text)::text;

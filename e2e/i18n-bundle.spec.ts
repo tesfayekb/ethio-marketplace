@@ -12,7 +12,7 @@ import { adminClient } from "./helpers/users";
  * against `/api/i18n/:lang`, so nothing here depends on fake mode.
  *
  * J-LAWS: the scratch language is namespaced run x shard x worker x project
- * (J1) and deleted in `finally` together with its rows (J3); DB truth is read
+ * (J1) and deleted in `afterEach` together with its rows (J3); DB truth is read
  * back with the service client (J4); every row is seeded BEFORE the first GET
  * (J7); every poll is bounded well inside the test budget and dumps the values
  * it saw when it gives up (J4 dump law).
@@ -73,6 +73,12 @@ async function cleanup(code: string, key: string) {
 }
 
 test.describe("STAB-I18N · cached translation bundle", () => {
+  /** INC-1367: a scratch language and its key are named when made and removed in a hook (J3). */
+  const scratch: Array<{ code: string; key: string }> = [];
+  test.afterEach(async () => {
+    for (const entry of scratch.splice(0)) await cleanup(entry.code, entry.key);
+  });
+
   test(
     "IB-1 repeated GETs are identical, validated, and 304 on If-None-Match",
     {
@@ -86,31 +92,28 @@ test.describe("STAB-I18N · cached translation bundle", () => {
       });
       const code = scratchLang();
       const key = `e2e.bundle.${code}`;
+      scratch.push({ code, key });
       await ensureLanguage(code, true);
       await seedApproved(code, key, "seeded value");
-      try {
-        const first = await request.get(`/api/i18n/${code}`);
-        expect(first.status(), "first GET").toBe(200);
-        const firstEtag = first.headers()["etag"];
-        expect(firstEtag, "first response carries a strong validator").toBeTruthy();
-        expect(firstEtag?.startsWith("W/")).toBe(false);
-        const firstBody = (await first.json()) as BundlePayload;
-        expect(firstBody.lang).toBe(code);
-        expect(firstBody.bundle.copied[key]).toBe("seeded value");
+      const first = await request.get(`/api/i18n/${code}`);
+      expect(first.status(), "first GET").toBe(200);
+      const firstEtag = first.headers()["etag"];
+      expect(firstEtag, "first response carries a strong validator").toBeTruthy();
+      expect(firstEtag?.startsWith("W/")).toBe(false);
+      const firstBody = (await first.json()) as BundlePayload;
+      expect(firstBody.lang).toBe(code);
+      expect(firstBody.bundle.copied[key]).toBe("seeded value");
 
-        const second = await request.get(`/api/i18n/${code}`);
-        expect(second.status(), "second GET").toBe(200);
-        expect(second.headers()["etag"], "ETag is stable across identical data").toBe(firstEtag);
-        const secondBody = (await second.json()) as BundlePayload;
-        expect(secondBody, "the cached body is byte-equal").toEqual(firstBody);
+      const second = await request.get(`/api/i18n/${code}`);
+      expect(second.status(), "second GET").toBe(200);
+      expect(second.headers()["etag"], "ETag is stable across identical data").toBe(firstEtag);
+      const secondBody = (await second.json()) as BundlePayload;
+      expect(secondBody, "the cached body is byte-equal").toEqual(firstBody);
 
-        const conditional = await request.get(`/api/i18n/${code}`, {
-          headers: { "If-None-Match": firstEtag ?? "" },
-        });
-        expect(conditional.status(), "If-None-Match is honoured").toBe(304);
-      } finally {
-        await cleanup(code, key);
-      }
+      const conditional = await request.get(`/api/i18n/${code}`, {
+        headers: { "If-None-Match": firstEtag ?? "" },
+      });
+      expect(conditional.status(), "If-None-Match is honoured").toBe(304);
     },
   );
 
@@ -128,47 +131,44 @@ test.describe("STAB-I18N · cached translation bundle", () => {
       test.setTimeout(150_000); // two bounded TTL windows (15s each) + seeding.
       const code = scratchLang();
       const key = `e2e.bundle.pub.${code}`;
+      scratch.push({ code, key });
       await ensureLanguage(code, false);
       await seedApproved(code, key, "published value");
-      try {
-        const unpublished = await request.get(`/api/i18n/${code}`);
-        expect(unpublished.status()).toBe(200);
-        const beforeEtag = unpublished.headers()["etag"];
-        const beforeBody = (await unpublished.json()) as BundlePayload;
-        expect(
-          beforeBody.bundle.copied[key],
-          "an unpublished language serves no rows",
-        ).toBeUndefined();
+      const unpublished = await request.get(`/api/i18n/${code}`);
+      expect(unpublished.status()).toBe(200);
+      const beforeEtag = unpublished.headers()["etag"];
+      const beforeBody = (await unpublished.json()) as BundlePayload;
+      expect(
+        beforeBody.bundle.copied[key],
+        "an unpublished language serves no rows",
+      ).toBeUndefined();
 
-        await ensureLanguage(code, true);
-        const { data: published, error } = await adminClient()
-          .from("languages")
-          .select("enabled_public")
-          .eq("code", code)
-          .maybeSingle();
-        if (error) throw new Error(`[e2e:stab-i18n] publish read-back failed: ${error.message}`);
-        expect(published?.enabled_public, "DB truth: the language is published").toBe(true);
+      await ensureLanguage(code, true);
+      const { data: published, error } = await adminClient()
+        .from("languages")
+        .select("enabled_public")
+        .eq("code", code)
+        .maybeSingle();
+      if (error) throw new Error(`[e2e:stab-i18n] publish read-back failed: ${error.message}`);
+      expect(published?.enabled_public, "DB truth: the language is published").toBe(true);
 
-        const deadline = Date.now() + VERSION_POLL_MS;
-        let lastEtag = beforeEtag;
-        let lastBody: BundlePayload | null = null;
-        while (Date.now() < deadline) {
-          const response = await request.get(`/api/i18n/${code}`);
-          expect(response.status()).toBe(200);
-          lastEtag = response.headers()["etag"];
-          lastBody = (await response.json()) as BundlePayload;
-          if (lastBody.bundle.copied[key] === "published value") break;
-          await new Promise((resolve) => setTimeout(resolve, 2_000));
-        }
-        expect(
-          lastBody?.bundle.copied[key],
-          `bundle after publish (etag before=${beforeEtag} after=${lastEtag}, ` +
-            `payload=${JSON.stringify(lastBody)})`,
-        ).toBe("published value");
-        expect(lastEtag, "the validator moved with the publication version").not.toBe(beforeEtag);
-      } finally {
-        await cleanup(code, key);
+      const deadline = Date.now() + VERSION_POLL_MS;
+      let lastEtag = beforeEtag;
+      let lastBody: BundlePayload | null = null;
+      while (Date.now() < deadline) {
+        const response = await request.get(`/api/i18n/${code}`);
+        expect(response.status()).toBe(200);
+        lastEtag = response.headers()["etag"];
+        lastBody = (await response.json()) as BundlePayload;
+        if (lastBody.bundle.copied[key] === "published value") break;
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
       }
+      expect(
+        lastBody?.bundle.copied[key],
+        `bundle after publish (etag before=${beforeEtag} after=${lastEtag}, ` +
+          `payload=${JSON.stringify(lastBody)})`,
+      ).toBe("published value");
+      expect(lastEtag, "the validator moved with the publication version").not.toBe(beforeEtag);
     },
   );
   /**

@@ -142,6 +142,9 @@ const TYPE_WORD =
 const DOOR_TEXT_KEY = /^'(?:title|description|name)'$/i;
 const DOOR_TEXT_ARGUMENT = /\bp_(?:title|description|name)\s*=>/gi;
 const LETTERS_ONLY = /^'[^0-9']*'$/;
+const INSERT_COLUMNS = /\bINSERT\s+INTO\s+(?:public\.)?"?listings"?\s*\(/gi;
+const VALUES_AFTER = /^\s*(?:OVERRIDING\s+(?:SYSTEM|USER)\s+VALUE\s+)?VALUES\s*/i;
+const DOOR_TEXT_COLUMN = /^(?:title|description)$/;
 
 /**
  * Every line where a `DO` block (a proof) sends a random draw's digits through
@@ -154,8 +157,11 @@ const LETTERS_ONLY = /^'[^0-9']*'$/;
  * `md5(…)`, `random()`, `gen_random_bytes(…)`, `to_hex(…)` — or a variable
  * assigned by `:=` (declared or in the body) from one, followed to a fixed
  * point. A `translate(…, '0123456789', '<no digit>')` maps the digits to
- * letters, and its value is no draw. Not judged: positional arguments (the
- * file cannot name their parameter), `SELECT … INTO`, and a bare `=`.
+ * letters, and its value is no draw. INC-1414: also the `title` and `description`
+ * values of an `INSERT INTO listings (…) VALUES (…)`, found by their place in
+ * the column list (a staff edit re-reads the stored text through
+ * `attr_contact_like`). Not judged: positional arguments of a call (the file
+ * cannot name their parameter), `SELECT … INTO`, and a bare `=`.
  */
 export function randomTexts(sql: string): Array<{ line: number }> {
   const code = sqlCodeOf(sql);
@@ -219,6 +225,33 @@ export function randomTexts(sql: string): Array<{ line: number }> {
         const tail = `(${statement.text.slice((named.index ?? 0) + named[0].length)}`;
         const [valueFrom, valueTo] = argumentsAt(tail, 0).args[0] ?? [0, 0];
         if (holdsDraw(tail.slice(valueFrom, valueTo))) lines.add(lineAt(at(named.index ?? 0)));
+      }
+      // INC-1414: a listing a proof inserts is read by the door that later answers for it (a
+      // staff edit re-reads the stored title and description through attr_contact_like), so an
+      // INSERT INTO listings' `title` and `description` values are judged by their column's place.
+      for (const insert of statement.text.matchAll(INSERT_COLUMNS)) {
+        const open = (insert.index ?? 0) + insert[0].length - 1;
+        const columns = argumentsAt(statement.text, open);
+        const names = columns.args.map(([from, to]) =>
+          statement.text.slice(from, to).trim().replace(/^"|"$/g, "").toLowerCase(),
+        );
+        const rows = VALUES_AFTER.exec(statement.text.slice(columns.end));
+        if (rows === null) continue;
+        let cursor = columns.end + rows[0].length;
+        while (statement.text[cursor] === "(") {
+          const row = argumentsAt(statement.text, cursor);
+          row.args.forEach(([from, to], place) => {
+            const column = names[place];
+            if (
+              column !== undefined &&
+              DOOR_TEXT_COLUMN.test(column) &&
+              holdsDraw(statement.text.slice(from, to))
+            )
+              lines.add(lineAt(at(from)));
+          });
+          cursor = row.end;
+          while (/[\s,]/.test(statement.text[cursor] ?? "")) cursor += 1;
+        }
       }
     }
   }
@@ -608,7 +641,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       else
         for (const { line } of randomTexts(sql))
           console.log(
-            `${file}:${line}: a proof sends a random draw's digits through a door as a title, a description or a name — map them: translate(…, '0123456789', 'ghijkmnopr') (INC-1202)`,
+            `${file}:${line}: a proof sends a random draw's digits through a door as a title, a description or a name (a call's argument, or a listing's inserted text) — map them: translate(…, '0123456789', 'ghijkmnopr') (INC-1202)`,
           );
     }
 }

@@ -282,6 +282,10 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/route-status.test.ts"), "utf8")).toContain(
       "CF-ROUTE-STATUS-2",
     );
+    // sitemap-cache.test.ts CF-SITEMAP-CACHE-1…2 (cursor bundle C4, INC-1392) is discovered by the same glob.
+    expect(readFileSync(join(ROOT, "scripts/conformance/sitemap-cache.test.ts"), "utf8")).toContain(
+      "CF-SITEMAP-CACHE-2",
+    );
     // failure-crawl.test.ts CF-CRAWL-1 CFC-1…5 (cursor bundle 8a, DEC-459 c) runs failure-crawl.ts's
     // page-coverage census against scripts/conformance/failure-crawl-allowlist.txt; discovered by
     // the same glob.
@@ -333,6 +337,22 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     );
     expect(lovableGuardTests).toContain("CF-LVB-23");
     expect(lovableGuardTests).toContain("CF-LVB-24");
+    // CF-LVB-26 (cursor bundle C4, INC-1398 and INC-1372): the rulebooks, the server's entry, the staff
+    // gate and a server route outside api/ refuse.
+    expect(lovableGuardTests).toContain("CF-LVB-26");
+    // e2e-ai-keys.test.ts CF-E2E-AI-1, 2 and e2e-scratch-removal.test.ts CF-E2E-FINALLY-1, 2 (cursor
+    // bundle C4, INC-1369 and INC-1367) are discovered by test:unit's scripts/**/*.test.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-ai-keys.test.ts"), "utf8")).toContain(
+      "CF-E2E-AI-2",
+    );
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/e2e-scratch-removal.test.ts"), "utf8"),
+    ).toContain("CF-E2E-FINALLY-2");
+    // e2e-spec-size.test.ts CF-E2E-SIZE-1, 2 (cursor bundle C4, INC-1364) likewise; its limit is read
+    // from rule 20's sentence.
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-spec-size.test.ts"), "utf8")).toContain(
+      "CF-E2E-SIZE-2",
+    );
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.
     expect(readFileSync(join(ROOT, "scripts/check-datatable-minwidth.sh"), "utf8")).toContain(
@@ -552,6 +572,25 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/lockfile-hosts.test.ts"), "utf8"),
     ).toContain("CF-LOCK-2");
+    // CF-LOCK-3 (cursor bundle C4, INC-1410): the same file runs scripts/restore-lock-addresses.ts
+    // on a planted Bun-written lock — it fails CF-LOCK-1's empty-address finding before and passes after.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/lockfile-hosts.test.ts"), "utf8"),
+    ).toContain("CF-LOCK-3");
+    // db-proof.test.ts CF-DBP-10…12 (cursor bundle C4, D3 and D2): CI's backend lanes apply plainly (no
+    // reference rows where browser tests run), scripts/ci/turn-migrations.sh is db:proof's one definition of
+    // the change's files, and the acceptance check's live half is one library function for both.
+    expect(readFileSync(join(ROOT, "scripts/conformance/db-proof.test.ts"), "utf8")).toContain(
+      "CF-DBP-12",
+    );
+    // allowance-expiry.test.ts CF-EXPIRY-1…3 (cursor bundle C4, DEC-512): scripts/ci/allowance-expiry.ts
+    // is run by ci.yml's build job with its self-test first.
+    expect(readFileSync(join(ROOT, "scripts/ci/allowance-expiry.test.ts"), "utf8")).toContain(
+      "CF-EXPIRY-3",
+    );
+    expect(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8")).toContain(
+      "bun scripts/ci/allowance-expiry.ts --self-test",
+    );
     // pattern-sites.test.ts CF-PATTERN-4 and scripts/lib/pattern.test.ts CF-PATTERN-1…3
     // (housekeeping turn 2 Part D, INC-1102) are discovered by test:unit's scripts/**/*.test.ts;
     // the census reads scripts/ and pattern-sites-allowlist.txt.

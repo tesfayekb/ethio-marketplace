@@ -11,7 +11,8 @@ import { currentRequestId } from "@/server/request-scope";
  *
  * No secret, request body or personal datum enters a line (rule 50); the id is random.
  * scripts/conformance/server-log.test.ts refuses a console call elsewhere in src/server/,
- * src/routes/api/ and src/server.ts.
+ * src/routes/api/, src/server.ts and the root route's server functions (src/routes/__root.tsx,
+ * which imports this writer inside each handler so it never enters a browser chunk).
  */
 type Level = "error" | "warn" | "info";
 

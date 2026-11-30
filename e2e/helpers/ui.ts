@@ -26,6 +26,7 @@ import {
 } from "./session";
 import { inBrowserClient } from "./browser-client";
 import { totp, totpStep } from "./totp";
+import { expectValueHeld, watchValue } from "./value-drift";
 import { errorText } from "../../src/lib/error-text";
 import { flaggedPattern, type PatternTag } from "../../scripts/lib/pattern";
 
@@ -592,10 +593,12 @@ export async function signIn(
     throw new Error(`${errorText(error)}\n[auth-dump] ${dump}`);
   }
 
+  // INC-1413: the trail of every write to the e-mail field starts before it is filled.
+  await watchValue(emailInput);
   await fillUntilStable(emailInput, email, "email");
   await fillUntilStable(passwordInput, password, "password");
 
-  await expect(emailInput).toHaveValue(email);
+  await expectValueHeld(emailInput, email, "email");
   await expect(passwordInput).toHaveValue(password);
 
   await submit.click();

@@ -223,7 +223,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  v_tag := 'e2e-mig-cb4p2f2-' || substr(v_hex, 1, 8);
+  v_tag := 'e2e-mig-cb4p2f2-' || translate(substr(v_hex, 1, 8), '0123456789', 'ghijklmnop');
   v_r0 := 'e2e_mig_r0_' || substr(v_hex, 11, 8);
   v_r1 := 'e2e_mig_r1_' || substr(v_hex, 11, 8);
   BEGIN
