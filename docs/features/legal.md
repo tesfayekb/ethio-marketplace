@@ -99,6 +99,7 @@ document stays absent while a material version is ahead, and returns when a mate
 - `/admin/legal/edit`: validated kind and country, draft or published-body prefill, bilingual write/preview,
   name and staff-only change log (`legal-field-*`, `legal-tab-*`, `legal-mode-*`, `legal-preview`).
   Save/discard/publish use the existing step-up gate; changed or unsaved drafts cannot publish.
+  INC-1370 (Lovable L8): the editor opens only for a viewer who may save a draft or publish one (its route declares both doors, `legal-editor-acts.ts`); Edit draft follows the same pair, New version and Add country follow saving.
   The editor form is separate from its data-loading wrapper. Fields lock throughout a save, including
   step-up; saved feedback is shown only while current values match the submitted snapshot.
   Publish and discard feedback is carried to the Legal page in validated navigation search.

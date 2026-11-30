@@ -80,8 +80,8 @@ function unexcused(findings: Finding[], allowlist: string): Finding[] {
 describe("a staff edit page names its acts (INC-1363)", () => {
   it("CF-RAC-1 every admin edit page declares acts, or its file carries an allowlist line", () => {
     const findings = actsFindings(process.cwd());
-    // the one page left open is the legal editor (INC-1370); the listing editor declares its act
-    expect(findings.map(({ file }) => file)).toEqual(["src/routes/admin.legal_.edit.tsx"]);
+    // every edit page declares its acts: the listing editor its one, the legal editor its two (INC-1370)
+    expect(findings.map(({ file }) => file)).toEqual([]);
     expect(report(unexcused(findings, ALLOWLIST))).toBe("");
   });
 

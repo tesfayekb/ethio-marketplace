@@ -483,7 +483,7 @@ export function photoRowOf(row: {
   paths: unknown;
   storage_path: string | null;
   unscreened: boolean | null;
-  /** INC-1375 — the stored photo's pixel size (the owner's read); absent from the staff's door. */
+  /** INC-1375 — the stored photo's pixel size; kept only when both are present. */
   width?: number | null;
   height?: number | null;
   warning: unknown;
@@ -532,10 +532,20 @@ export function parseStaffPhotos(value: unknown): DraftPhotoRow[] | null {
         unscreened: row["unscreened"],
         warning: row["warning"],
         review: row["review"],
+        width: pixelsOf(row["width"]),
+        height: pixelsOf(row["height"]),
       }),
     );
   }
   return rows;
+}
+
+/**
+ * INC-1375 (staff half) — a stored size the door answers: a positive whole number, else nothing.
+ * Never a refusal, so the read keeps working on a database that does not answer sizes yet.
+ */
+function pixelsOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
 }
 
 /** A typed failure on a refusal or an answer out of shape; never an empty list for either. */

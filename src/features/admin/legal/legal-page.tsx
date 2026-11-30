@@ -35,6 +35,7 @@ import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { LEGAL_EDITOR_ACTS } from "./legal-editor-acts";
 
 /** Bundle 22 turn 13 — the text in force, read in place (its facts as frozen at publishing). */
 function InForceText({ id }: { id: string }) {
@@ -74,6 +75,8 @@ export function LegalPage() {
   const [reading, setReading] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Record<string, string>>({});
   const mayEdit = mayCall({ door: "admin_save_legal_draft" });
+  // INC-1370 — Edit draft opens the editor, which admits a viewer who may save or publish.
+  const mayOpenDraft = LEGAL_EDITOR_ACTS.some((act) => mayCall(act));
   // INC-1310 — Mark reviewed is switched by the door it calls (DEC-507).
   const mayMarkReviewed = mayCall({ door: "admin_mark_legal_reviewed" });
   const writes = useLegalWrites();
@@ -260,7 +263,7 @@ export function LegalPage() {
                       </>
                     ) : null}
                   </>
-                ) : mayEdit ? (
+                ) : mayOpenDraft ? (
                   editorLink(doc.kind, doc.country_code, "legal-edit-draft", true)
                 ) : null}
               </div>
