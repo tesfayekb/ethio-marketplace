@@ -100,7 +100,8 @@ None (FLAG no-migration; no `supabase/` path in the diff).
 
 ## 11. CI
 Base: see the line under the title. Reds of earlier turns fixed here: none (the base's run is green).
-This pull request's own run of the last code commit `8412d246b24b558432848d26e82ab6d27d19674f`: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46576666797 — `gh pr checks 153` after `--watch`: 43 pass, 0 fail, 2 skipping (the Lovable branch guard, which does not apply to a cursor branch, and Promote to main). All sixteen E2E lanes, the smoke, email, webkit and repeat lanes pass. No red, so no class, no fix commit and no re-run. (The branch's `ci-status.md` under `branches/` was not yet on ci-evidence when read; the verdict above is the pull request's own checks.)
+This pull request's own run of the last code commit `8412d246b24b558432848d26e82ab6d27d19674f`: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46576666797 — `gh pr checks 153` after `--watch`: 43 pass, 0 fail, 2 skipping (the Lovable branch guard, which does not apply to a cursor branch, and Promote to main). All sixteen E2E lanes, the smoke, email, webkit and repeat lanes pass. No red on the code commit, so no class, no fix commit and no re-run.
+The records-only commit `cursor-bundle-c7: report` (b7ad13dbc) then ran with one red: `Dependency vulnerability audit` (run 46579197976, job 142409193383): `bun audit` reports 1 critical (`cross-spawn >=7.0.0 <7.1.0`, reached through `eslint › cross-spawn`, the advisory GHSA-ghv9-86vm-4v8m, a Windows-only command-injection advisory) — new since the code commit's run an hour before, which passed the same job on the same lockfile. Class (rule 40): a dependency advisory published against an unchanged lockfile — not infrastructure (so no re-run), and not a path this turn changed (the diff holds no package, lockfile or `src/` path). This lane may not change a package (FLAG no-package-change; rule 00: a package change is its own turn); it is named under Limits, and the supervisor rules (a held-out line with a DEC, as DEC-531 did for picomatch, or a lockfile turn). (The branch's `ci-status.md` under `branches/` was not yet on ci-evidence when read; the verdict above is the pull request's own checks.)
 
 ## 12. Limits
 - LGA-21's 11-27 and 11-28 desktop entries: the attempts' bodies were read (run 45935486979 shard 7, run 46152482494 shard 2): the in-force card's visibility assertion failed and the only record is one `net::ERR_FAILED` client-error note, with no step list and no trace (those runs predate C6's kept traces). The cause cannot be named from what exists; the positive control is 16 of 16 local passes, which does not prove the flake gone. INC-1420 is PART. If it repeats, the next run's kept trace is the evidence to read.
@@ -108,6 +109,7 @@ This pull request's own run of the last code commit `8412d246b24b558432848d26e82
 - The ledger runs' commits are not in the clone, so "fixed before this run" was read from the GitHub compare and the run's time.
 - NOT RUN in `bun run checks`: listed in §5.
 - Process listing: one `pgrep -fl` during the turn printed a local test process's environment, which held the E2E staging keys, into this chat's tool output. The values were not used, written anywhere or read back; the operator may wish to rotate the staging service-role and publishable keys.
+- CI's `Dependency vulnerability audit` is red on the report commit for a new critical advisory in the eslint dev chain (`cross-spawn`), unrelated to this diff; not fixed here (§11). "Every check green" therefore holds for the code commit `8412d246b` and not for the pull request's head.
 - Scratch under `/tmp/ethio-scratch/cursor-bundle-c7/` (CI logs, run results, the scratch spec, local run logs): named here; removal is the operator's.
 
 ## 13. Findings
@@ -115,6 +117,7 @@ This pull request's own run of the last code commit `8412d246b24b558432848d26e82
 - No screen defect lay behind any flake read in this lane; none is named for Lovable.
 - AG-1 (INC-1382) and FCR-34 (INC-1383) remain Lovable's, as the brief says; their ledger counts in the window: AG-1 5, FCR-34 3.
 - `e2e/phone-frame.spec.ts:93`, `e2e/helpers/crawl-pages.ts:47` — see §6 (a guard blind spot, by design).
+- A new critical advisory (GHSA-ghv9-86vm-4v8m, `cross-spawn`, via `eslint`) turns the dependency audit red on every branch whose lockfile carries it; `docs/features/dependency-audit.md` holds the rulings; a ruling or a lockfile turn is the supervisor's.
 
 ## 14. Records
 INC — INC-1420 (LGA-21): PART. One entry (the factor challenge 500, 2026-11-26) is the staff sign-in's, fixed by `b1ec003a4`; one (a 60 s timeout, 2026-11-25) predates `4d68f24cf` and is attributed to the sign-in chain without a step list; the two desktop entries (card not visible, a `net::ERR_FAILED` note, no trace) have no provable cause; the positive control is 16 of 16 local passes. Stays open until a run with a kept trace shows or does not show it again.
