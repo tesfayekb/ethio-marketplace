@@ -6,7 +6,8 @@ import { leaseUser } from "./helpers/users";
 /**
  * BND-E1…E4 (D258), BAR-E1 (D256), FTE-E1 (D257) — Foundations turn R1d-c.
  * D258: every band row (the panel tabs, the breadcrumb row, the location row, the menu's
- * band) is 40 px, rule line included (BAND_ROW, band-row.ts); the menu's band sits flush under
+ * band) is 44 px for touch and 40 px with a fine pointer from 768 px, rule line included
+ * (BAND_ROW, band-row.ts); the menu's band sits flush under
  * the top bar; the menu's first row starts on the band boundary beside it.
  * D256: one gap and one inset across the top bar (bar-spacing.ts). D257: the footer's four
  * blocks share the middle column evenly.
@@ -37,10 +38,12 @@ for (const pointer of ["fine", "coarse"] as const) {
   test.describe(`D258 band rows, ${pointer} pointer`, () => {
     test.use(pointer === "coarse" ? { hasTouch: true } : {});
     for (const signedIn of [false, true]) {
-      test(`BND-E1 every band row is 40 px and the menu starts on its boundary (${signedIn ? "signed in" : "signed out"})`, async ({
+      test(`BND-E1 every band row is ${pointer === "coarse" ? 44 : 40} px and the menu starts on its boundary (${signedIn ? "signed in" : "signed out"})`, async ({
         page,
       }, testInfo) => {
         test.skip(testInfo.project.name !== "desktop-1280", "the menu's band is from 768 px");
+        // INC-1391: from 768 px a band row is 40 px with a fine pointer and 44 px with a coarse one.
+        const rowH = pointer === "coarse" ? 44 : 40;
         if (signedIn) {
           const user = await leaseUser();
           await signIn(page, user.email, user.password);
@@ -64,14 +67,19 @@ for (const pointer of ["fine", "coarse"] as const) {
             );
             if (signedIn) expect(ids).toContain("panel-tabs");
             for (const row of rows)
-              expect(Math.abs(row.h - 40), `${label}: ${row.id} is 40 px`).toBeLessThanOrEqual(1);
+              expect(
+                Math.abs(row.h - rowH),
+                `${label}: ${row.id} is ${rowH} px`,
+              ).toBeLessThanOrEqual(1);
             const bar = await box(page, "shell-band");
             const band = await box(page, "panel-header");
             expect(
               Math.abs(band.y - (bar.y + bar.height)),
               `${label}: band flush`,
             ).toBeLessThanOrEqual(1);
-            expect(Math.abs(band.height - 40), `${label}: band 40 px`).toBeLessThanOrEqual(1);
+            expect(Math.abs(band.height - rowH), `${label}: band ${rowH} px`).toBeLessThanOrEqual(
+              1,
+            );
             // The sub-band row beside the band: the tabs signed in, the breadcrumb signed out.
             const beside = await box(page, signedIn ? "panel-tabs" : "shell-breadcrumb-row");
             const first = await box(page, "rail-home");
@@ -87,7 +95,7 @@ for (const pointer of ["fine", "coarse"] as const) {
   });
 }
 
-test("BND-E2 at 360 the breadcrumb and location rows are 40 px; the phone menu has no band", async ({
+test("BND-E2 at 360 the breadcrumb and location rows are 44 px; the phone menu has no band", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-360", "phone widths");
@@ -96,7 +104,8 @@ test("BND-E2 at 360 the breadcrumb and location rows are 40 px; the phone menu h
   expect(rows.map((row) => row.id)).toEqual(
     expect.arrayContaining(["shell-breadcrumb-row", "location-row"]),
   );
-  for (const row of rows) expect(Math.abs(row.h - 40), `${row.id} is 40 px`).toBeLessThanOrEqual(1);
+  // INC-1391: below 768 px a band row is the 44 px touch size with any pointer.
+  for (const row of rows) expect(Math.abs(row.h - 44), `${row.id} is 44 px`).toBeLessThanOrEqual(1);
 });
 
 test(

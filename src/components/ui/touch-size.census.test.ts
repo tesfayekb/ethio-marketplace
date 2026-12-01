@@ -27,18 +27,13 @@ import { walkFiles } from "../../../scripts/conformance/kit";
  * fails. TSZ-3 proves the census on inputs planted at run time under node_modules/.cache/TSZ/.
  */
 export const TOUCH_ALLOWLIST = `
-src/components/shell/location-selector.tsx#data-testid="place-notice-switch" | D214: the place notice strip is h-8 and overflow-hidden, held at most 34 px by e2e/shell.spec.ts :3104; 32 px meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/location-selector.tsx#data-testid="place-notice-keep" | D214: the place notice strip is h-8 and overflow-hidden, held at most 34 px by e2e/shell.spec.ts :3104; 32 px meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/location-selector.tsx#BAND_SEGMENT, | D258/D260: the band segment is 28 px in the 34 px track of the 40 px overflow-hidden location row, measured by e2e/sage-bands.spec.ts :243 to :434 and e2e/shell.spec.ts :2746, :2802; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/panel-header.tsx#data-testid="panel-header-switcher" | D260: the panel switcher is 32 px in the 40 px band, measured by e2e/sage-bands.spec.ts :111; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/panel-tabs.tsx#role="tab" | D258/D260: the panel tabs are band segments (BAND_SEGMENT, 28 px) in the 40 px band, measured by e2e/sage-bands.spec.ts :243 to :434; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/app-rail.tsx#activeOptions={MENU_LINK_ACTIVE} | DEC-288/INC-1010: a compact (strip or phone menu) rail row is 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/app-rail.tsx#strip-submenu-trigger | DEC-288/INC-1010: a compact rail head is 32 to 40 px (COMPACT_HEAD), held by e2e/shell.spec.ts :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/app-rail.tsx#onClick={node.onSelect} | DEC-288/INC-1010: a compact rail row fills its item by flex (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/app-rail.tsx#"strip-sign-out" | DEC-288/INC-1010: the strip sign-out fills the compact rail row (h-full min-h-0), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
-src/components/shell/app-rail.tsx#data-testid="rail-menu-back" | DEC-288/INC-1010: the compact back row fills COMPACT_ROW (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | INC-1391
+src/components/shell/app-rail.tsx#activeOptions={MENU_LINK_ACTIVE} | DEC-288/INC-1010: a compact (strip or phone menu) rail row is 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
+src/components/shell/app-rail.tsx#strip-submenu-trigger | DEC-288/INC-1010: a compact rail head is 32 to 40 px (COMPACT_HEAD), held by e2e/shell.spec.ts :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
+src/components/shell/app-rail.tsx#onClick={node.onSelect} | DEC-288/INC-1010: a compact rail row fills its item by flex (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344; meets WCAG 2.5.8's 24 px | DEC-537
+src/components/shell/app-rail.tsx#"strip-sign-out" | DEC-288/INC-1010: the strip sign-out fills the compact rail row (h-full min-h-0), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
+src/components/shell/app-rail.tsx#data-testid="rail-menu-back" | DEC-288/INC-1010: the compact back row fills COMPACT_ROW (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
 src/features/posting/step-specifications.tsx#data-testid="post-attr-open" | drawn by controlClass() (src/components/forms/control-class.ts :13, FIELD_LOOK form: min-h-11), a call the census does not read | 2027-04-24
-src/features/posting/step-specifications.tsx#data-testid="post-attr-help-more" | a link inside running help text: WCAG 2.5.8's inline exception | INC-1391
+src/features/posting/step-specifications.tsx#data-testid="post-attr-help-more" | a link inside running help text: WCAG 2.5.8's inline exception | DEC-537
 `;
 
 const PRESSED_TAGS = new Set([

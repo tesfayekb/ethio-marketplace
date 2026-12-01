@@ -80,7 +80,7 @@ export function bandFindings(files: File[]): Finding[] {
   for (const file of files) {
     if (file.name === BAND_HOME) continue;
     const code = codeOf(file.text);
-    if (/\bconst BAND_ROW\s*=/.test(code) || /h-10 min-h-10 max-h-10/.test(code))
+    if (/\bconst BAND_ROW\s*=/.test(code) || /h-11 min-h-11 max-h-11/.test(code))
       findings.push({
         file: file.name,
         line: 1,
@@ -183,12 +183,12 @@ describe("CF-BAND-1 one height for every band row", () => {
     const findings = bandFindings([
       {
         name: "src/components/shell/panel-tabs.tsx",
-        text: '<div data-band-row="" className={cn("flex h-11", BAND_ROW)}>',
+        text: '<div data-band-row="" className={cn("flex h-10", BAND_ROW)}>',
       },
       { name: "src/components/shell/location-selector.tsx", text: '<div className="h-8" />' },
       {
         name: "src/components/planted.tsx",
-        text: 'export const BAND_ROW = "h-10 min-h-10 max-h-10";',
+        text: 'export const BAND_ROW = "h-11 min-h-11 max-h-11";',
       },
     ]);
     expect(findings.map((f) => `${f.file} ${f.what}`)).toEqual([

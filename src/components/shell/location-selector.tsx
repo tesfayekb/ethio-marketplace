@@ -348,7 +348,7 @@ export function PlaceNotice() {
     <div
       data-testid="place-notice"
       role="status"
-      className="flex h-8 min-w-0 flex-nowrap items-center gap-2 overflow-hidden bg-warning-soft px-2 text-sm text-warning md:px-4"
+      className="flex h-11 md:pointer-fine:h-8 min-w-0 flex-nowrap items-center gap-2 overflow-hidden bg-warning-soft px-2 text-sm text-warning md:px-4"
     >
       <CutText className="min-w-0 flex-1" text={t("location.noticeAsk").replace("{place}", name)} />
       <Button
@@ -356,7 +356,7 @@ export function PlaceNotice() {
         size="sm"
         data-testid="place-notice-switch"
         onClick={switchTo}
-        className="h-8 shrink-0 px-1 font-semibold text-warning underline"
+        className="h-11 md:pointer-fine:h-8 shrink-0 px-1 font-semibold text-warning underline"
       >
         {t("location.noticeSwitch")}
       </Button>
@@ -365,7 +365,7 @@ export function PlaceNotice() {
         size="sm"
         data-testid="place-notice-keep"
         onClick={keep}
-        className="h-8 shrink-0 px-1 text-warning"
+        className="h-11 md:pointer-fine:h-8 shrink-0 px-1 text-warning"
       >
         {t("location.noticeKeep")}
       </Button>

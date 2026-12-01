@@ -69,7 +69,7 @@ export function PanelHeader({ className }: { className?: string }) {
             type="button"
             data-testid="panel-header-switcher"
             aria-label={t("shell.switchPanel")}
-            className={`flex h-8 w-full items-center gap-2 rounded-md px-1 text-start text-base font-semibold text-foreground hover:bg-sidebar-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${OPEN_CONTROL}`}
+            className={`flex h-11 md:pointer-fine:h-8 w-full items-center gap-2 rounded-md px-1 text-start text-base font-semibold text-foreground hover:bg-sidebar-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${OPEN_CONTROL}`}
           >
             <span data-testid="panel-header-title" className={BAND_LOOK.heading}>
               <CutText text={label} />
