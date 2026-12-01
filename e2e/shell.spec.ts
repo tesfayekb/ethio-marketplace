@@ -183,6 +183,15 @@ async function railLaw(page: Page) {
 }
 
 test.describe("app shell", () => {
+  const fences: { id: string }[] = [];
+
+  test.afterEach(async () => {
+    const supabase = adminClient();
+    for (const fence of fences.splice(0)) {
+      await supabase.from("categories").delete().eq("id", fence.id);
+    }
+  });
+
   test("LB-1 bands and bars lift without hard borders", async ({ page }, testInfo) => {
     await gotoReady(page, "/");
     await expect(page.getByTestId("shell-band")).not.toHaveCSS("box-shadow", "none");
@@ -259,27 +268,24 @@ test.describe("app shell", () => {
     if (fenceError || !fence) {
       throw new Error(`[e2e:shell] seeding the fence category failed: ${fenceError?.message}`);
     }
-    try {
-      await gotoReady(page, `/c/${fenceSlug}`);
-      const container = page.getByTestId("feed-container");
-      const invite = container.getByTestId("feed-invite");
-      await expect(invite).toBeVisible({ timeout: 20000 });
-      await expect(invite).toHaveAttribute("data-at", "alone");
-      await expect(container.locator("li")).toHaveCount(1);
-      await expect(container.locator("li").getByTestId("feed-invite")).toHaveCount(1);
-      await expect(invite.getByTestId("feed-invite-text")).toHaveText(
-        en["feed.invite.noneCategory"].replace("{category}", fenceSlug),
-      );
-      const href = await invite.getByTestId("feed-invite-post").getAttribute("href");
-      if (href === null) throw new Error("D215: the invitation's link has no address");
-      const search = new URL(href, "http://x").searchParams;
-      expect(search.get("category")).toBe(fence.id);
-      expect(search.has("place")).toBe(false);
-      await expect(page.getByTestId("feed-empty")).toHaveCount(0);
-      await expect(page.getByText(en["feed.emptyTitle"], { exact: true })).toHaveCount(0);
-    } finally {
-      await supabase.from("categories").delete().eq("id", fence.id);
-    }
+    fences.push(fence);
+    await gotoReady(page, `/c/${fenceSlug}`);
+    const container = page.getByTestId("feed-container");
+    const invite = container.getByTestId("feed-invite");
+    await expect(invite).toBeVisible({ timeout: 20000 });
+    await expect(invite).toHaveAttribute("data-at", "alone");
+    await expect(container.locator("li")).toHaveCount(1);
+    await expect(container.locator("li").getByTestId("feed-invite")).toHaveCount(1);
+    await expect(invite.getByTestId("feed-invite-text")).toHaveText(
+      en["feed.invite.noneCategory"].replace("{category}", fenceSlug),
+    );
+    const href = await invite.getByTestId("feed-invite-post").getAttribute("href");
+    if (href === null) throw new Error("D215: the invitation's link has no address");
+    const search = new URL(href, "http://x").searchParams;
+    expect(search.get("category")).toBe(fence.id);
+    expect(search.has("place")).toBe(false);
+    await expect(page.getByTestId("feed-empty")).toHaveCount(0);
+    await expect(page.getByText(en["feed.emptyTitle"], { exact: true })).toHaveCount(0);
   });
 
   test("language toggle renders Amharic (Ge'ez path)", async ({ page }) => {
@@ -476,53 +482,50 @@ test.describe("app shell", () => {
     if (fenceError || !fence) {
       throw new Error(`[e2e:shell] seeding the fence category failed: ${fenceError?.message}`);
     }
-    try {
-      await gotoReady(page, `/c/${fenceSlug}`);
-      const main = page.locator("main#main");
-      const container = page.getByTestId("feed-container");
-      const invite = page.getByTestId("feed-invite");
-      // INC-282 (product) — measure only once the feed's inputs have settled.
-      await expect(page.locator('[data-testid="feed-container"][data-ready="1"]')).toBeAttached({
-        timeout: 20000,
-      });
-      await expect(invite).toBeVisible({ timeout: 20000 });
-      // Pre-committed rule: once shown, the invitation is not swapped out.
-      const shownAt = Date.now();
-      await expect
-        .poll(
-          async () => {
-            if ((await invite.count()) === 0) return "detached";
-            return Date.now() - shownAt >= 2000 ? "held" : "waiting";
-          },
-          {
-            timeout: 5000,
-            intervals: [200],
-            message: "INC-282: the invitation detached after it rendered",
-          },
-        )
-        .toBe("held");
-      /** INC-282 — a null box names the state instead of throwing a TypeError. */
-      const boxOf = async (locator: typeof main, name: string) => {
-        await expect(locator).toBeVisible();
-        const b = await locator.boundingBox();
-        if (!b) throw new Error(`INC-282: ${name} had no box (detached or hidden)`);
-        return b;
-      };
-      const mainBox = await boxOf(main, "main#main");
-      const box = await boxOf(container, "feed-container");
-      const left = box.x - mainBox.x;
-      const right = mainBox.x + mainBox.width - (box.x + box.width);
-      expect(Math.abs(left - right), "feed container gutters are unequal").toBeLessThanOrEqual(1);
+    fences.push(fence);
+    await gotoReady(page, `/c/${fenceSlug}`);
+    const main = page.locator("main#main");
+    const container = page.getByTestId("feed-container");
+    const invite = page.getByTestId("feed-invite");
+    // INC-282 (product) — measure only once the feed's inputs have settled.
+    await expect(page.locator('[data-testid="feed-container"][data-ready="1"]')).toBeAttached({
+      timeout: 20000,
+    });
+    await expect(invite).toBeVisible({ timeout: 20000 });
+    // Pre-committed rule: once shown, the invitation is not swapped out.
+    const shownAt = Date.now();
+    await expect
+      .poll(
+        async () => {
+          if ((await invite.count()) === 0) return "detached";
+          return Date.now() - shownAt >= 2000 ? "held" : "waiting";
+        },
+        {
+          timeout: 5000,
+          intervals: [200],
+          message: "INC-282: the invitation detached after it rendered",
+        },
+      )
+      .toBe("held");
+    /** INC-282 — a null box names the state instead of throwing a TypeError. */
+    const boxOf = async (locator: typeof main, name: string) => {
+      await expect(locator).toBeVisible();
+      const b = await locator.boundingBox();
+      if (!b) throw new Error(`INC-282: ${name} had no box (detached or hidden)`);
+      return b;
+    };
+    const mainBox = await boxOf(main, "main#main");
+    const box = await boxOf(container, "feed-container");
+    const left = box.x - mainBox.x;
+    const right = mainBox.x + mainBox.width - (box.x + box.width);
+    expect(Math.abs(left - right), "feed container gutters are unequal").toBeLessThanOrEqual(1);
 
-      // D215 — the invitation stands in the grid's first cell.
-      const card = await boxOf(invite, "feed-invite");
-      expect(
-        Math.abs(card.x - box.x),
-        "the invitation is not in the grid's first cell",
-      ).toBeLessThanOrEqual(1);
-    } finally {
-      await supabase.from("categories").delete().eq("id", fence.id);
-    }
+    // D215 — the invitation stands in the grid's first cell.
+    const card = await boxOf(invite, "feed-invite");
+    expect(
+      Math.abs(card.x - box.x),
+      "the invitation is not in the grid's first cell",
+    ).toBeLessThanOrEqual(1);
   });
 
   test("the feed still loads when the market tree cannot be fetched (INC-282)", async ({
@@ -2607,6 +2610,8 @@ test.describe("L4b location picker", () => {
    */
   const seededMarkets = new Set<string>();
   const seededChains = new Set<string>();
+  const scratchLocations: string[] = [];
+  const scratchMarkets: string[] = [];
   async function seedChain() {
     const chain = await seedScratchChain("ET");
     seededChains.add(chain.region.slug);
@@ -2620,6 +2625,8 @@ test.describe("L4b location picker", () => {
   }
 
   test.afterEach(async () => {
+    for (const slug of scratchLocations.splice(0)) await destroyLocation(slug);
+    for (const code of scratchMarkets.splice(0)) await destroyCountry(code);
     const codes = [...seededMarkets];
     seededMarkets.clear();
     for (const code of codes) await destroyCountry(code);
@@ -2638,64 +2645,55 @@ test.describe("L4b location picker", () => {
 
   test("LS-1 the cascade reaches a sub-city", async ({ page }) => {
     const chain = await seedScratchChain("ET");
-    try {
-      const ethiopia = await marketName(page, "ET");
-      await waitForTreeSlug(page, "ET", chain.subCity.slug);
-      await gotoReady(page, "/");
-      await pick(page, "country", ethiopia);
-      await pick(page, "region", chain.region.name_en!);
-      await pick(page, "city", chain.city.name_en!);
-      // The FOURTH step exists exactly because a sub-city does.
-      await expect(page.getByTestId("location-level-subCity")).toBeVisible();
-      await pick(page, "subCity", chain.subCity.name_en!);
-      await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(4);
-    } finally {
-      await destroyLocation(chain.region.slug);
-    }
+    scratchLocations.push(chain.region.slug);
+    const ethiopia = await marketName(page, "ET");
+    await waitForTreeSlug(page, "ET", chain.subCity.slug);
+    await gotoReady(page, "/");
+    await pick(page, "country", ethiopia);
+    await pick(page, "region", chain.region.name_en!);
+    await pick(page, "city", chain.city.name_en!);
+    // The FOURTH step exists exactly because a sub-city does.
+    await expect(page.getByTestId("location-level-subCity")).toBeVisible();
+    await pick(page, "subCity", chain.subCity.name_en!);
+    await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(4);
   });
 
   test("LS-2 a pick is remembered; Any area is remembered as everywhere", async ({ page }) => {
     const chain = await seedScratchChain("ET");
-    try {
-      const ethiopia = await marketName(page, "ET");
-      await waitForTreeSlug(page, "ET", chain.subCity.slug);
-      await gotoReady(page, "/");
-      await pick(page, "country", ethiopia);
-      await pick(page, "region", chain.region.name_en!);
-      await pick(page, "city", chain.city.name_en!);
+    scratchLocations.push(chain.region.slug);
+    const ethiopia = await marketName(page, "ET");
+    await waitForTreeSlug(page, "ET", chain.subCity.slug);
+    await gotoReady(page, "/");
+    await pick(page, "country", ethiopia);
+    await pick(page, "region", chain.region.name_en!);
+    await pick(page, "city", chain.city.name_en!);
 
+    await expect
+      .poll(async () => await page.evaluate("document.cookie"), { timeout: 5000 })
+      .toContain("ethio_area=ET:");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(chain.city.name_en!)),
+    );
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "chosen");
+
+    await page.getByTestId("location-level-country").click();
+    await page.getByRole("menuitemradio", { name: en["location.anyArea"], exact: true }).click();
+    const everywhere = async () => {
       await expect
-        .poll(async () => await page.evaluate("document.cookie"), { timeout: 5000 })
-        .toContain("ethio_area=ET:");
-
-      await page.reload({ waitUntil: "domcontentloaded" });
-      await waitForHydration(page);
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(chain.city.name_en!)),
-      );
+        .poll(() => page.evaluate(() => document.cookie), { timeout: 5000 })
+        .toMatch(/ethio_area=everywhere:\d+/);
+      expect(await page.evaluate(() => document.cookie)).not.toContain("ethio_area=ET:");
+      await expect(page.getByTestId("location-level-country")).toHaveText(en["location.country"]);
+      await expect(page.getByTestId("location-level-region")).toHaveCount(0);
       await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "chosen");
-
-      await page.getByTestId("location-level-country").click();
-      await page.getByRole("menuitemradio", { name: en["location.anyArea"], exact: true }).click();
-      const everywhere = async () => {
-        await expect
-          .poll(() => page.evaluate(() => document.cookie), { timeout: 5000 })
-          .toMatch(/ethio_area=everywhere:\d+/);
-        expect(await page.evaluate(() => document.cookie)).not.toContain("ethio_area=ET:");
-        await expect(page.getByTestId("location-level-country")).toHaveText(en["location.country"]);
-        await expect(page.getByTestId("location-level-region")).toHaveCount(0);
-        await expect(page.getByTestId("location-row")).toHaveAttribute(
-          "data-area-source",
-          "chosen",
-        );
-      };
-      await everywhere();
-      await page.reload({ waitUntil: "domcontentloaded" });
-      await waitForHydration(page);
-      await everywhere();
-    } finally {
-      await destroyLocation(chain.region.slug);
-    }
+    };
+    await everywhere();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+    await everywhere();
   });
 
   test("EV-1 a guessed country never overrides Any area", async ({ page }) => {
@@ -2955,6 +2953,7 @@ test.describe("L4b location picker", () => {
   test("LS-6 the nearest curated metro wins by geometry", async ({ page }) => {
     const point = guessPoint(test.info().project.name, test.info().workerIndex);
     const fixture = await seedGuessFixture("ET", point);
+    scratchLocations.push(fixture.region.slug);
     await page.context().setExtraHTTPHeaders({
       "cf-ipcountry": "ET",
       "cf-iplatitude": String(point.lat),
@@ -2962,110 +2961,93 @@ test.describe("L4b location picker", () => {
       // A city NAME that matches nothing: geometry alone must decide.
       "cf-ipcity": "Somewhere Else",
     });
-    try {
-      await waitForTreeSlug(page, "ET", fixture.city.slug);
-      await gotoReady(page, "/");
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(fixture.cityName)),
-      );
-      await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
-      expect(await page.evaluate("document.cookie")).not.toContain("ethio_area=");
-    } finally {
-      await destroyLocation(fixture.region.slug);
-    }
+    await waitForTreeSlug(page, "ET", fixture.city.slug);
+    await gotoReady(page, "/");
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(fixture.cityName)),
+    );
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
+    expect(await page.evaluate("document.cookie")).not.toContain("ethio_area=");
   });
 
   test("LS-7 a region code alone selects the region", async ({ page }) => {
     const point = guessPoint(test.info().project.name, test.info().workerIndex);
     const fixture = await seedGuessFixture("ET", point);
+    scratchLocations.push(fixture.region.slug);
     await page
       .context()
       .setExtraHTTPHeaders({ "cf-ipcountry": "ET", "cf-region-code": fixture.regionCode });
-    try {
-      await waitForTreeSlug(page, "ET", fixture.region.slug);
-      await gotoReady(page, "/");
-      await expect(page.getByTestId("location-level-region")).toHaveText(
-        new RegExp(escapeRe(fixture.region.name_en!)),
-      );
-      // L4b-3: the region is what the GUESS resolved, and the auto-select law
-      // then deepens into the region's ONLY city, which the selected box names.
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(fixture.cityName)),
-      );
-      await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
-    } finally {
-      await destroyLocation(fixture.region.slug);
-    }
+    await waitForTreeSlug(page, "ET", fixture.region.slug);
+    await gotoReady(page, "/");
+    await expect(page.getByTestId("location-level-region")).toHaveText(
+      new RegExp(escapeRe(fixture.region.name_en!)),
+    );
+    // L4b-3: the region is what the GUESS resolved, and the auto-select law
+    // then deepens into the region's ONLY city, which the selected box names.
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(fixture.cityName)),
+    );
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
   });
 
   test("LS-8 a city name alone selects that city", async ({ page }) => {
     const point = guessPoint(test.info().project.name, test.info().workerIndex);
     const fixture = await seedGuessFixture("ET", point);
+    scratchLocations.push(fixture.region.slug);
     await page
       .context()
       .setExtraHTTPHeaders({ "cf-ipcountry": "ET", "cf-ipcity": fixture.cityName });
-    try {
-      await waitForTreeSlug(page, "ET", fixture.city.slug);
-      await gotoReady(page, "/");
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(fixture.cityName)),
-      );
-      await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
-    } finally {
-      await destroyLocation(fixture.region.slug);
-    }
+    await waitForTreeSlug(page, "ET", fixture.city.slug);
+    await gotoReady(page, "/");
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(fixture.cityName)),
+    );
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
   });
 
   test("LS-9 coordinates far from every metro stop at the market", async ({ page }) => {
     const point = guessPoint(test.info().project.name, test.info().workerIndex);
     const fixture = await seedGuessFixture("ET", point);
+    scratchLocations.push(fixture.region.slug);
     await page.context().setExtraHTTPHeaders({
       "cf-ipcountry": "ET",
       "cf-iplatitude": "0.0001",
       "cf-iplongitude": "0.0001",
     });
-    try {
-      const ethiopia = await marketName(page, "ET");
-      await waitForTreeSlug(page, "ET", fixture.city.slug);
-      await gotoReady(page, "/");
-      await expect(page.getByTestId("location-level-country")).toHaveText(
-        new RegExp(escapeRe(ethiopia)),
-      );
-      await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(2);
-      await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
-    } finally {
-      await destroyLocation(fixture.region.slug);
-    }
+    const ethiopia = await marketName(page, "ET");
+    await waitForTreeSlug(page, "ET", fixture.city.slug);
+    await gotoReady(page, "/");
+    await expect(page.getByTestId("location-level-country")).toHaveText(
+      new RegExp(escapeRe(ethiopia)),
+    );
+    await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(2);
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "guess");
   });
 
   test("LS-10 a saved area beats the deepest guess", async ({ page, baseURL }) => {
     const point = guessPoint(test.info().project.name, test.info().workerIndex);
     const fixture = await seedGuessFixture("ET", point);
     const chain = await seedScratchChain("ET");
+    scratchLocations.push(chain.region.slug, fixture.region.slug);
     await page.context().setExtraHTTPHeaders({
       "cf-ipcountry": "ET",
       "cf-iplatitude": String(point.lat),
       "cf-iplongitude": String(point.lng),
       "cf-ipcity": fixture.cityName,
     });
-    try {
-      await waitForTreeSlug(page, "ET", chain.city.slug);
-      await page.context().addCookies([
-        {
-          name: "ethio_area",
-          value: `ET:${chain.city.id}`,
-          url: baseURL!,
-        },
-      ]);
-      await gotoReady(page, "/");
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(chain.city.name_en!)),
-      );
-      await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "chosen");
-    } finally {
-      await destroyLocation(chain.region.slug);
-      await destroyLocation(fixture.region.slug);
-    }
+    await waitForTreeSlug(page, "ET", chain.city.slug);
+    await page.context().addCookies([
+      {
+        name: "ethio_area",
+        value: `ET:${chain.city.id}`,
+        url: baseURL!,
+      },
+    ]);
+    await gotoReady(page, "/");
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(chain.city.name_en!)),
+    );
+    await expect(page.getByTestId("location-row")).toHaveAttribute("data-area-source", "chosen");
   });
 
   test("PN-1 an old own choice offers an unrelated same-market place, Keep and Switch", async ({
@@ -3221,154 +3203,149 @@ test.describe("L4b location picker", () => {
     // per project and no reference row may be mutated by a spec (J3).
     const first = await seedMarket();
     const second = await seedMarket();
-    try {
-      // INC-218 — THE BUDGET WAS THE BUG, AND IT WAS ONLY HALF FIXED. Three
-      // long waits still summed past the three-minute budget under a loaded
-      // machine — a 40 s open-market poll plus two 30 s tree polls — so the
-      // TEST timeout fired before any expect could name a step. Every wait here
-      // is now bounded at 20 s (the routes cache 15 s, so nothing honest needs
-      // longer) and every one of them says what it wanted and what was visible.
-      // U6-C1-R2 — THE ORDER IS THE FIX (J7). Seed through the service client,
-      // then wait on the ROUTES from the request context — never from a loaded
-      // page, which would prime the browser's own 5-minute cache with the stale
-      // answer the app then reuses — and only THEN open the page.
-      await waitForOpenMarket(page, first.code, OPEN_MARKET_LS11_MS);
-      await waitForOpenMarket(page, second.code, OPEN_MARKET_LS11_MS);
-      await waitForTreeSlug(page, first.code, first.region.slug);
-      await waitForTreeSlug(page, second.code, second.region.slug);
-      // U6-C1-R3a — A FRESH BROWSER CONTEXT, NOT A FRESH PAGE. The HTTP cache of
-      // /api/locations lives per CONTEXT: the polls above are the very requests
-      // whose early answers the app would then reuse, so the page that does the
-      // picking is opened in a context that has never asked those routes.
-      const ui = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
-      const uiPage = await ui.newPage();
-      await gotoReady(uiPage, "/");
+    scratchMarkets.push(first.code, second.code);
+    // INC-218 — THE BUDGET WAS THE BUG, AND IT WAS ONLY HALF FIXED. Three
+    // long waits still summed past the three-minute budget under a loaded
+    // machine — a 40 s open-market poll plus two 30 s tree polls — so the
+    // TEST timeout fired before any expect could name a step. Every wait here
+    // is now bounded at 20 s (the routes cache 15 s, so nothing honest needs
+    // longer) and every one of them says what it wanted and what was visible.
+    // U6-C1-R2 — THE ORDER IS THE FIX (J7). Seed through the service client,
+    // then wait on the ROUTES from the request context — never from a loaded
+    // page, which would prime the browser's own 5-minute cache with the stale
+    // answer the app then reuses — and only THEN open the page.
+    await waitForOpenMarket(page, first.code, OPEN_MARKET_LS11_MS);
+    await waitForOpenMarket(page, second.code, OPEN_MARKET_LS11_MS);
+    await waitForTreeSlug(page, first.code, first.region.slug);
+    await waitForTreeSlug(page, second.code, second.region.slug);
+    // U6-C1-R3a — A FRESH BROWSER CONTEXT, NOT A FRESH PAGE. The HTTP cache of
+    // /api/locations lives per CONTEXT: the polls above are the very requests
+    // whose early answers the app would then reuse, so the page that does the
+    // picking is opened in a context that has never asked those routes.
+    const ui = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
+    const uiPage = await ui.newPage();
+    await gotoReady(uiPage, "/");
 
-      const firstName = await marketName(uiPage, first.code);
-      const secondName = await marketName(uiPage, second.code);
-      // The country trigger is re-rendered by the auto-select pass that follows a
-      // pick, so a single click can open and immediately close the menu. The
-      // OPEN is therefore retried until the wanted item is on screen; the pick
-      // itself is still one real click on that item (no assertion relaxed).
-      const pickCountry = async (name: string) => {
-        const item = uiPage.getByRole("menuitemradio", { name, exact: true });
-        const trigger = uiPage.getByTestId("location-level-country");
-        // The whole open-and-pick is bounded: six attempts of at most 3 s each,
-        // and the refusal names the option wanted and the options on screen.
-        /**
-         * R-EVID STEP 2 — THE INSTRUMENTED REFUSAL MUST ALWAYS FIRE. In run
-         * 35501302989 (desktop-1280, so not the mobile sheet) the dump below
-         * never printed: Playwright's own `locator.click` timeout threw out of
-         * the loop first, and the report carried only "locator.click: Timeout
-         * 10000ms exceeded" plus a footer snapshot. Both clicks are therefore
-         * BOUNDED ATTEMPTS — a lost click is one spent attempt, never an escape
-         * from the loop — so the six opens always end in the evidence below.
-         */
-        const attempt_ = async (action: Promise<void>) =>
-          action.then(() => true).catch(() => false);
-        for (let attempt = 0; attempt < 6; attempt += 1) {
-          if (!(await attempt_(trigger.click({ timeout: 10000 })))) continue;
-          const opened = await item
-            .waitFor({ state: "visible", timeout: 3000 })
-            .then(() => true)
-            .catch(() => false);
-          if (opened) {
-            if (!(await attempt_(item.click({ timeout: 10000 })))) continue;
-            await expect(trigger, {
-              message: `LS-11 step 2: the country control never named ${name} after the pick (it read "${await trigger.innerText()}")`,
-            }).toHaveText(new RegExp(escapeRe(name)), { timeout: 20000 });
-            return;
-          }
+    const firstName = await marketName(uiPage, first.code);
+    const secondName = await marketName(uiPage, second.code);
+    // The country trigger is re-rendered by the auto-select pass that follows a
+    // pick, so a single click can open and immediately close the menu. The
+    // OPEN is therefore retried until the wanted item is on screen; the pick
+    // itself is still one real click on that item (no assertion relaxed).
+    const pickCountry = async (name: string) => {
+      const item = uiPage.getByRole("menuitemradio", { name, exact: true });
+      const trigger = uiPage.getByTestId("location-level-country");
+      // The whole open-and-pick is bounded: six attempts of at most 3 s each,
+      // and the refusal names the option wanted and the options on screen.
+      /**
+       * R-EVID STEP 2 — THE INSTRUMENTED REFUSAL MUST ALWAYS FIRE. In run
+       * 35501302989 (desktop-1280, so not the mobile sheet) the dump below
+       * never printed: Playwright's own `locator.click` timeout threw out of
+       * the loop first, and the report carried only "locator.click: Timeout
+       * 10000ms exceeded" plus a footer snapshot. Both clicks are therefore
+       * BOUNDED ATTEMPTS — a lost click is one spent attempt, never an escape
+       * from the loop — so the six opens always end in the evidence below.
+       */
+      const attempt_ = async (action: Promise<void>) => action.then(() => true).catch(() => false);
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        if (!(await attempt_(trigger.click({ timeout: 10000 })))) continue;
+        const opened = await item
+          .waitFor({ state: "visible", timeout: 3000 })
+          .then(() => true)
+          .catch(() => false);
+        if (opened) {
+          if (!(await attempt_(item.click({ timeout: 10000 })))) continue;
+          await expect(trigger, {
+            message: `LS-11 step 2: the country control never named ${name} after the pick (it read "${await trigger.innerText()}")`,
+          }).toHaveText(new RegExp(escapeRe(name)), { timeout: 20000 });
+          return;
         }
-        /**
-         * INC-218 — THE REFUSAL IS THE EVIDENCE (R3b-2 STEP 1). Three attempts
-         * closed this as a budget problem and it came back, so the refusal now
-         * carries everything needed to tell the two hypotheses apart without
-         * another run: what the menu held (in the DOM, and of those what was
-         * visible), and what the BROWSER'S OWN read of `/api/locations` — the
-         * very request the app makes, through the same HTTP cache — answered.
-         *
-         *   the code is in the browser's body but not in the DOM → the app
-         *   rendered from a DIFFERENT, older answer (a cache seam);
-         *   the item is in the DOM but never visible → the sheet clips it.
-         */
-        const offered = await uiPage.getByRole("menuitemradio").allInnerTexts();
-        const inDom = await item.count();
-        const read = await uiPage.evaluate<{
-          status: number;
-          length: number;
-          codes: string[];
-          error?: string;
-        }>(async () => {
-          try {
-            const response = await fetch("/api/locations", {
-              headers: { accept: "application/json" },
-            });
-            const text = await response.text();
-            const parsed = JSON.parse(text) as { countries?: { code?: string }[] };
-            return {
-              status: response.status,
-              length: text.length,
-              codes: (parsed.countries ?? []).map((row) => String(row.code ?? "")),
-            };
-          } catch (error) {
-            return { status: 0, length: 0, codes: [] as string[], error: String(error) };
-          }
-        });
-        throw new Error(
-          [
-            `LS-11 step 2: the country menu never offered ${name} in six opens.`,
-            `menu items in the DOM (${offered.length}): ${offered.join(" | ") || "(none)"}`,
-            `the wanted item's DOM count: ${inDom}`,
-            `browser /api/locations: status ${read.status}, body ${read.length} bytes, ${read.codes.length} codes: ${read.codes.join(",") || "(none)"}`,
-            `the scratch market ${first.code}/${second.code} in that body: ${String(
-              read.codes.includes(first.code),
-            )}/${String(read.codes.includes(second.code))}`,
-          ].join("\n"),
-        );
-      };
+      }
+      /**
+       * INC-218 — THE REFUSAL IS THE EVIDENCE (R3b-2 STEP 1). Three attempts
+       * closed this as a budget problem and it came back, so the refusal now
+       * carries everything needed to tell the two hypotheses apart without
+       * another run: what the menu held (in the DOM, and of those what was
+       * visible), and what the BROWSER'S OWN read of `/api/locations` — the
+       * very request the app makes, through the same HTTP cache — answered.
+       *
+       *   the code is in the browser's body but not in the DOM → the app
+       *   rendered from a DIFFERENT, older answer (a cache seam);
+       *   the item is in the DOM but never visible → the sheet clips it.
+       */
+      const offered = await uiPage.getByRole("menuitemradio").allInnerTexts();
+      const inDom = await item.count();
+      const read = await uiPage.evaluate<{
+        status: number;
+        length: number;
+        codes: string[];
+        error?: string;
+      }>(async () => {
+        try {
+          const response = await fetch("/api/locations", {
+            headers: { accept: "application/json" },
+          });
+          const text = await response.text();
+          const parsed = JSON.parse(text) as { countries?: { code?: string }[] };
+          return {
+            status: response.status,
+            length: text.length,
+            codes: (parsed.countries ?? []).map((row) => String(row.code ?? "")),
+          };
+        } catch (error) {
+          return { status: 0, length: 0, codes: [] as string[], error: String(error) };
+        }
+      });
+      throw new Error(
+        [
+          `LS-11 step 2: the country menu never offered ${name} in six opens.`,
+          `menu items in the DOM (${offered.length}): ${offered.join(" | ") || "(none)"}`,
+          `the wanted item's DOM count: ${inDom}`,
+          `browser /api/locations: status ${read.status}, body ${read.length} bytes, ${read.codes.length} codes: ${read.codes.join(",") || "(none)"}`,
+          `the scratch market ${first.code}/${second.code} in that body: ${String(
+            read.codes.includes(first.code),
+          )}/${String(read.codes.includes(second.code))}`,
+        ].join("\n"),
+      );
+    };
 
-      await pickCountry(firstName);
-      await expect(uiPage.getByTestId("location-level-region"), {
-        message: `LS-11 step 3: the first market's region ${first.region.name_en!} never appeared after picking ${firstName}`,
-      }).toHaveText(new RegExp(escapeRe(first.region.name_en!)), { timeout: 20000 });
+    await pickCountry(firstName);
+    await expect(uiPage.getByTestId("location-level-region"), {
+      message: `LS-11 step 3: the first market's region ${first.region.name_en!} never appeared after picking ${firstName}`,
+    }).toHaveText(new RegExp(escapeRe(first.region.name_en!)), { timeout: 20000 });
 
-      // NO reload between the two picks — this is the whole point of the test.
-      await pickCountry(secondName);
-      await expect(uiPage.getByTestId("location-level-region"), {
-        message: `LS-11 step 4: the second market's region ${second.region.name_en!} never replaced the first market's tree after picking ${secondName} (INC-211)`,
-      }).toHaveText(new RegExp(escapeRe(second.region.name_en!)), { timeout: 20000 });
+    // NO reload between the two picks — this is the whole point of the test.
+    await pickCountry(secondName);
+    await expect(uiPage.getByTestId("location-level-region"), {
+      message: `LS-11 step 4: the second market's region ${second.region.name_en!} never replaced the first market's tree after picking ${secondName} (INC-211)`,
+    }).toHaveText(new RegExp(escapeRe(second.region.name_en!)), { timeout: 20000 });
 
-      const savedArea = async () => {
-        const cookie = String(await uiPage.evaluate("document.cookie"));
-        return decodeURIComponent(/ethio_area=([^;]+)/.exec(cookie)?.[1] ?? "");
-      };
-      let cookieSeen = "";
-      await expect
-        .poll(
-          async () => {
-            cookieSeen = await savedArea();
-            return cookieSeen;
-          },
-          {
-            timeout: 20000,
-            message: `LS-11 step 5: the saved-area cookie never named the picked market ${second.code} within 20 s`,
-          },
-        )
-        // D106 — the saved area carries the pick's time after the place.
-        .toMatch(new RegExp(`^${second.code}:[0-9a-f-]{36}:\\d+$`));
-      // DB truth (J4): the saved node belongs to the market that was PICKED,
-      // never to the one just left (INC-211).
-      const node = await readLocationById(cookieSeen.split(":")[1]!);
-      expect(
-        node?.country_code,
-        `LS-11 step 6: the saved node ${cookieSeen} belongs to another market`,
-      ).toBe(second.code);
-      await ui.close();
-    } finally {
-      await destroyCountry(first.code);
-      await destroyCountry(second.code);
-    }
+    const savedArea = async () => {
+      const cookie = String(await uiPage.evaluate("document.cookie"));
+      return decodeURIComponent(/ethio_area=([^;]+)/.exec(cookie)?.[1] ?? "");
+    };
+    let cookieSeen = "";
+    await expect
+      .poll(
+        async () => {
+          cookieSeen = await savedArea();
+          return cookieSeen;
+        },
+        {
+          timeout: 20000,
+          message: `LS-11 step 5: the saved-area cookie never named the picked market ${second.code} within 20 s`,
+        },
+      )
+      // D106 — the saved area carries the pick's time after the place.
+      .toMatch(new RegExp(`^${second.code}:[0-9a-f-]{36}:\\d+$`));
+    // DB truth (J4): the saved node belongs to the market that was PICKED,
+    // never to the one just left (INC-211).
+    const node = await readLocationById(cookieSeen.split(":")[1]!);
+    expect(
+      node?.country_code,
+      `LS-11 step 6: the saved node ${cookieSeen} belongs to another market`,
+    ).toBe(second.code);
+    await ui.close();
   });
 
   /**
@@ -3381,62 +3358,56 @@ test.describe("L4b location picker", () => {
     page,
   }) => {
     const market = await seedMarket();
-    try {
-      await waitForOpenMarket(page, market.code);
-      await waitForTreeSlug(page, market.code, market.city.slug);
-      await gotoReady(page, "/");
-      const marketLabel = await marketName(page, market.code);
-      await pick(page, "country", marketLabel);
+    scratchMarkets.push(market.code);
+    await waitForOpenMarket(page, market.code);
+    await waitForTreeSlug(page, market.code, market.city.slug);
+    await gotoReady(page, "/");
+    const marketLabel = await marketName(page, market.code);
+    await pick(page, "country", marketLabel);
 
-      // The region AND the city are reached with no further click.
-      await expect(page.getByTestId("location-level-region")).toHaveText(
-        new RegExp(escapeRe(market.region.name_en!)),
-      );
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(market.city.name_en!)),
-      );
-      // The deepest control IS the name of the chosen area (INC-041 — the row
-      // never renders a second copy of it), and no deeper level exists.
-      await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(3);
+    // The region AND the city are reached with no further click.
+    await expect(page.getByTestId("location-level-region")).toHaveText(
+      new RegExp(escapeRe(market.region.name_en!)),
+    );
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(market.city.name_en!)),
+    );
+    // The deepest control IS the name of the chosen area (INC-041 — the row
+    // never renders a second copy of it), and no deeper level exists.
+    await expect(page.locator("[data-testid^='location-level-']")).toHaveCount(3);
 
-      // Each single option is still OFFERED, so the resolution is changeable.
-      for (const [level, name] of [
-        ["region", market.region.name_en!],
-        ["city", market.city.name_en!],
-      ] as const) {
-        await page.getByTestId(`location-level-${level}`).click();
-        await expect(page.getByRole("menuitemradio", { name, exact: true })).toBeVisible();
-        await page.keyboard.press("Escape");
-      }
-    } finally {
-      await destroyCountry(market.code);
+    // Each single option is still OFFERED, so the resolution is changeable.
+    for (const [level, name] of [
+      ["region", market.region.name_en!],
+      ["city", market.city.name_en!],
+    ] as const) {
+      await page.getByTestId(`location-level-${level}`).click();
+      await expect(page.getByRole("menuitemradio", { name, exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
     }
   });
 
   /** L4b-3 — TWO options are a CHOICE: the walk stops at the region. */
   test("LS-13 a second city stops the auto-select at the region", async ({ page }) => {
     const market = await seedMarket();
-    try {
-      const secondCity = await market.addCity();
-      await waitForOpenMarket(page, market.code);
-      await waitForTreeSlug(page, market.code, secondCity.slug);
-      await gotoReady(page, "/");
-      const marketLabel = await marketName(page, market.code);
-      await pick(page, "country", marketLabel);
+    scratchMarkets.push(market.code);
+    const secondCity = await market.addCity();
+    await waitForOpenMarket(page, market.code);
+    await waitForTreeSlug(page, market.code, secondCity.slug);
+    await gotoReady(page, "/");
+    const marketLabel = await marketName(page, market.code);
+    await pick(page, "country", marketLabel);
 
-      await expect(page.getByTestId("location-level-region")).toHaveText(
-        new RegExp(escapeRe(market.region.name_en!)),
-      );
-      // The city step renders (its parent is chosen) but names NOTHING yet.
-      await expect(page.getByTestId("location-level-city")).toHaveText(
-        new RegExp(escapeRe(en["location.city"])),
-      );
-      await page.getByTestId("location-level-city").click();
-      for (const name of [market.city.name_en!, secondCity.name_en!]) {
-        await expect(page.getByRole("menuitemradio", { name, exact: true })).toBeVisible();
-      }
-    } finally {
-      await destroyCountry(market.code);
+    await expect(page.getByTestId("location-level-region")).toHaveText(
+      new RegExp(escapeRe(market.region.name_en!)),
+    );
+    // The city step renders (its parent is chosen) but names NOTHING yet.
+    await expect(page.getByTestId("location-level-city")).toHaveText(
+      new RegExp(escapeRe(en["location.city"])),
+    );
+    await page.getByTestId("location-level-city").click();
+    for (const name of [market.city.name_en!, secondCity.name_en!]) {
+      await expect(page.getByRole("menuitemradio", { name, exact: true })).toBeVisible();
     }
   });
 });
@@ -3721,6 +3692,12 @@ function readPeek(page: Page): Promise<PeekRecord> {
 }
 
 test.describe("in-place category menu (bundle 21 turn 5)", () => {
+  const scratchBranches: { r: string; b: string; l: string }[] = [];
+
+  test.afterEach(async () => {
+    for (const { r, b, l } of scratchBranches.splice(0)) await reapBranch({ r, b, l });
+  });
+
   /**
    * INC-738 — a three-level SCRATCH branch (root › branch › leaf): the real
    * catalogue may hold no such shape (smartphones was retired 2026-09-03), and
@@ -3766,56 +3743,53 @@ test.describe("in-place category menu (bundle 21 turn 5)", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile-360");
     const { r, b, l } = await seedBranch();
-    try {
-      await gotoReady(page, "/");
-      await page.getByTestId(`strip-category-${r}`).click();
-      // INC-739 — the strip tap opens the menu (D205): read it directly, settled.
-      const menu = page.getByTestId("rail-menu");
-      await expect(menu).toBeVisible();
-      await settled(page);
-      // eslint-disable-next-line no-restricted-syntax -- C2f.3: the menu has one responsive instance and this selects its first real control
-      await expect(menu.getByTestId("rail-scroll").locator("a, button").first()).toBeVisible({
-        timeout: 10000,
-      });
-      await expect(menu.getByTestId("rail-menu-back")).toHaveCount(0);
-      await menu.getByTestId(`rail-category-${r}`).click();
-      await expect(page).toHaveURL(new RegExp(`/c/${r}$`));
-      await expect(menu).toBeVisible();
-      await expect(menu.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
-      const root = menu.getByTestId(`rail-category-${r}`);
-      const branch = menu.getByTestId(`rail-category-${b}`);
-      await expect(root).toHaveAttribute("aria-current", "page");
-      await expect(branch).toBeVisible();
-      const rootIcon = await root.locator(":scope > span:first-child > svg").boundingBox();
-      const childIcon = await branch.locator(":scope > span:first-child > svg").boundingBox();
-      if (!rootIcon || !childIcon) throw new Error("SC-1 missing category glyphs");
-      expect(childIcon.x - rootIcon.x).toBeGreaterThanOrEqual(14);
-      await branch.click();
-      await expect(page).toHaveURL(new RegExp(`/c/${b}$`));
-      await expect(menu.getByTestId("rail-menu-back")).toHaveText(r);
-      await menu.getByTestId(`rail-category-${l}`).click();
-      await expect(page).toHaveURL(new RegExp(`/c/${l}$`));
-      await expect(menu).toBeHidden({ timeout: 2000 });
-      // G38 (D255, R1d-c; was the strip's root marked): the strip shows the leaf's level.
-      await expect(page.getByTestId(`strip-category-${l}`)).toHaveAttribute("aria-current", "page");
-      await expect(page.getByTestId("strip-back")).toBeVisible();
-      // D246 (R1c; replaces "reopens at the main list", G38): the menu reopens at the
-      // leaf's level, the leaf marked and in view; back moves up without navigating.
-      const reopened = await openRailScope(page);
-      await expect(reopened.getByTestId("rail-menu-back")).toHaveText(r);
-      const leaf = reopened.getByTestId(`rail-category-${l}`);
-      await expect(leaf).toHaveAttribute("aria-current", "page");
-      await expect(leaf).toBeInViewport();
-      const url = page.url();
-      await reopened.getByTestId("rail-menu-back").click();
-      await expect(reopened.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
-      await reopened.getByTestId("rail-menu-back").click();
-      await expect(reopened.getByTestId("rail-menu-back")).toHaveCount(0);
-      await expect(reopened.getByTestId(`rail-category-${r}`)).toBeVisible();
-      await expect(page).toHaveURL(url);
-    } finally {
-      await reapBranch({ r, b, l });
-    }
+    scratchBranches.push({ r, b, l });
+    await gotoReady(page, "/");
+    await page.getByTestId(`strip-category-${r}`).click();
+    // INC-739 — the strip tap opens the menu (D205): read it directly, settled.
+    const menu = page.getByTestId("rail-menu");
+    await expect(menu).toBeVisible();
+    await settled(page);
+    // eslint-disable-next-line no-restricted-syntax -- C2f.3: the menu has one responsive instance and this selects its first real control
+    await expect(menu.getByTestId("rail-scroll").locator("a, button").first()).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(menu.getByTestId("rail-menu-back")).toHaveCount(0);
+    await menu.getByTestId(`rail-category-${r}`).click();
+    await expect(page).toHaveURL(new RegExp(`/c/${r}$`));
+    await expect(menu).toBeVisible();
+    await expect(menu.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
+    const root = menu.getByTestId(`rail-category-${r}`);
+    const branch = menu.getByTestId(`rail-category-${b}`);
+    await expect(root).toHaveAttribute("aria-current", "page");
+    await expect(branch).toBeVisible();
+    const rootIcon = await root.locator(":scope > span:first-child > svg").boundingBox();
+    const childIcon = await branch.locator(":scope > span:first-child > svg").boundingBox();
+    if (!rootIcon || !childIcon) throw new Error("SC-1 missing category glyphs");
+    expect(childIcon.x - rootIcon.x).toBeGreaterThanOrEqual(14);
+    await branch.click();
+    await expect(page).toHaveURL(new RegExp(`/c/${b}$`));
+    await expect(menu.getByTestId("rail-menu-back")).toHaveText(r);
+    await menu.getByTestId(`rail-category-${l}`).click();
+    await expect(page).toHaveURL(new RegExp(`/c/${l}$`));
+    await expect(menu).toBeHidden({ timeout: 2000 });
+    // G38 (D255, R1d-c; was the strip's root marked): the strip shows the leaf's level.
+    await expect(page.getByTestId(`strip-category-${l}`)).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("strip-back")).toBeVisible();
+    // D246 (R1c; replaces "reopens at the main list", G38): the menu reopens at the
+    // leaf's level, the leaf marked and in view; back moves up without navigating.
+    const reopened = await openRailScope(page);
+    await expect(reopened.getByTestId("rail-menu-back")).toHaveText(r);
+    const leaf = reopened.getByTestId(`rail-category-${l}`);
+    await expect(leaf).toHaveAttribute("aria-current", "page");
+    await expect(leaf).toBeInViewport();
+    const url = page.url();
+    await reopened.getByTestId("rail-menu-back").click();
+    await expect(reopened.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
+    await reopened.getByTestId("rail-menu-back").click();
+    await expect(reopened.getByTestId("rail-menu-back")).toHaveCount(0);
+    await expect(reopened.getByTestId(`rail-category-${r}`)).toBeVisible();
+    await expect(page).toHaveURL(url);
   });
 
   test("B21SC-6 SC-6 the phone menu opens at the current page's level; the peek shows the same (D246)", async ({
@@ -3823,30 +3797,27 @@ test.describe("in-place category menu (bundle 21 turn 5)", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile-360");
     const { r, b, l } = await seedBranch();
-    try {
-      await gotoReady(page, `/c/${l}`);
-      const menu = await openRailScope(page);
-      await expect(menu.getByTestId("rail-menu-back")).toHaveText(r);
-      const leaf = menu.getByTestId(`rail-category-${l}`);
-      await expect(leaf).toHaveAttribute("aria-current", "page");
-      await expect(leaf).toBeInViewport();
-      await expect(menu.getByTestId(`rail-category-${b}`)).toBeVisible();
-      const url = page.url();
-      await menu.getByTestId("rail-menu-back").click();
-      await expect(menu.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
-      await expect(page).toHaveURL(url);
-      // The D243 peek on a reload takes the same opening path, so the same level.
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("rail-menu")).toBeHidden();
-      await watchPeek(page);
-      await page.reload();
-      await waitForHydration(page);
-      await expect(page.getByTestId("rail-menu").getByTestId("rail-menu-back")).toHaveText(r, {
-        timeout: 3000,
-      });
-    } finally {
-      await reapBranch({ r, b, l });
-    }
+    scratchBranches.push({ r, b, l });
+    await gotoReady(page, `/c/${l}`);
+    const menu = await openRailScope(page);
+    await expect(menu.getByTestId("rail-menu-back")).toHaveText(r);
+    const leaf = menu.getByTestId(`rail-category-${l}`);
+    await expect(leaf).toHaveAttribute("aria-current", "page");
+    await expect(leaf).toBeInViewport();
+    await expect(menu.getByTestId(`rail-category-${b}`)).toBeVisible();
+    const url = page.url();
+    await menu.getByTestId("rail-menu-back").click();
+    await expect(menu.getByTestId("rail-menu-back")).toHaveText(en["shell.mainMenu"]);
+    await expect(page).toHaveURL(url);
+    // The D243 peek on a reload takes the same opening path, so the same level.
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("rail-menu")).toBeHidden();
+    await watchPeek(page);
+    await page.reload();
+    await waitForHydration(page);
+    await expect(page.getByTestId("rail-menu").getByTestId("rail-menu-back")).toHaveText(r, {
+      timeout: 3000,
+    });
   });
 
   test("B21SC-7 SC-7 on a leaf's page the opened panels mark the leaf and its ancestor (D246)", async ({
@@ -3854,20 +3825,17 @@ test.describe("in-place category menu (bundle 21 turn 5)", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1280");
     const { r, b, l } = await seedBranch();
-    try {
-      await gotoReady(page, `/c/${l}`);
-      const rail = await openRailScope(page);
-      const opener = rail.getByTestId(`rail-category-${r}`);
-      await expect(opener).toHaveAttribute("aria-current", "true");
-      await opener.scrollIntoViewIfNeeded();
-      await opener.hover();
-      const branch = page.getByTestId("submenu-panel").getByTestId(`rail-category-${b}`);
-      await expect(branch).toHaveAttribute("aria-current", "true");
-      await branch.hover();
-      await expect(page.getByTestId(`rail-category-${l}`)).toHaveAttribute("aria-current", "page");
-    } finally {
-      await reapBranch({ r, b, l });
-    }
+    scratchBranches.push({ r, b, l });
+    await gotoReady(page, `/c/${l}`);
+    const rail = await openRailScope(page);
+    const opener = rail.getByTestId(`rail-category-${r}`);
+    await expect(opener).toHaveAttribute("aria-current", "true");
+    await opener.scrollIntoViewIfNeeded();
+    await opener.hover();
+    const branch = page.getByTestId("submenu-panel").getByTestId(`rail-category-${b}`);
+    await expect(branch).toHaveAttribute("aria-current", "true");
+    await branch.hover();
+    await expect(page.getByTestId(`rail-category-${l}`)).toHaveAttribute("aria-current", "page");
   });
 
   test("B21SC-2 SC-2 the persistent rail keeps the main rows; sub-items open beside it (DEC-288)", async ({
@@ -3875,63 +3843,59 @@ test.describe("in-place category menu (bundle 21 turn 5)", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1280");
     const { r, b, l } = await seedBranch();
-    try {
-      await gotoReady(page, `/c/${r}`);
-      const rail = await openRailScope(page);
-      await expect(rail.getByTestId("rail-category-skeleton")).toHaveCount(0);
-      const root = rail.getByTestId(`rail-category-${r}`);
-      await expect(root).toHaveAttribute("aria-current", "page");
-      // DEC-288 — no in-place drilling and no ‹ Main Menu row on the persistent rail.
-      await expect(rail.getByTestId("rail-menu-back")).toHaveCount(0);
-      await expect(rail.getByTestId(`rail-category-${b}`)).toHaveCount(0);
-      await root.hover();
-      const second = page.locator('[data-testid="submenu-panel"][data-level="2"]');
-      await expect(second).toBeVisible();
-      await expect(root).toHaveAttribute("aria-expanded", "true");
-      const branch = second.getByTestId(`rail-category-${b}`);
-      const railBox = await rail.boundingBox();
-      const rootBox = await root.boundingBox();
-      const branchBox = await branch.boundingBox();
-      const secondBox = await second.boundingBox();
-      if (!railBox || !rootBox || !branchBox || !secondBox)
-        throw new Error("SC-2 a box is missing");
-      expect(
-        Math.abs(branchBox.y - rootBox.y),
-        "SC-2 the first row is level with its opener",
-      ).toBeLessThanOrEqual(1);
-      expect(secondBox.x, "SC-2 the panel opens beside the rail").toBeGreaterThanOrEqual(
-        railBox.x + railBox.width - 1,
-      );
-      await branch.hover();
-      const third = page.locator('[data-testid="submenu-panel"][data-level="3"]');
-      await expect(third).toBeVisible();
-      const leaf = third.getByTestId(`rail-category-${l}`);
-      const leafBox = await leaf.boundingBox();
-      const thirdBox = await third.boundingBox();
-      const branchNow = await branch.boundingBox();
-      if (!leafBox || !thirdBox || !branchNow) throw new Error("SC-2 a third-level box is missing");
-      expect(
-        Math.abs(leafBox.y - branchNow.y),
-        "SC-2 the third level is level with its opener",
-      ).toBeLessThanOrEqual(1);
-      expect(thirdBox.x, "SC-2 the third level opens beside the second").toBeGreaterThanOrEqual(
-        secondBox.x + secondBox.width - 1,
-      );
-      await leaf.click();
-      await expect(page).toHaveURL(new RegExp(`/c/${l}$`));
-      await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
-      await expect(root).toHaveAttribute("aria-current", "true");
-      await page.getByTestId("rail-collapse-toggle").click();
-      await expect(page.locator("html")).toHaveAttribute("data-rail", "collapsed");
-      await root.hover();
-      await expect(page.getByTestId("submenu-header")).toHaveText(r);
-      await page.mouse.move(900, 700);
-      await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
-      await page.getByTestId("rail-collapse-toggle").click();
-      await expect(page.locator("html")).toHaveAttribute("data-rail", "expanded");
-    } finally {
-      await reapBranch({ r, b, l });
-    }
+    scratchBranches.push({ r, b, l });
+    await gotoReady(page, `/c/${r}`);
+    const rail = await openRailScope(page);
+    await expect(rail.getByTestId("rail-category-skeleton")).toHaveCount(0);
+    const root = rail.getByTestId(`rail-category-${r}`);
+    await expect(root).toHaveAttribute("aria-current", "page");
+    // DEC-288 — no in-place drilling and no ‹ Main Menu row on the persistent rail.
+    await expect(rail.getByTestId("rail-menu-back")).toHaveCount(0);
+    await expect(rail.getByTestId(`rail-category-${b}`)).toHaveCount(0);
+    await root.hover();
+    const second = page.locator('[data-testid="submenu-panel"][data-level="2"]');
+    await expect(second).toBeVisible();
+    await expect(root).toHaveAttribute("aria-expanded", "true");
+    const branch = second.getByTestId(`rail-category-${b}`);
+    const railBox = await rail.boundingBox();
+    const rootBox = await root.boundingBox();
+    const branchBox = await branch.boundingBox();
+    const secondBox = await second.boundingBox();
+    if (!railBox || !rootBox || !branchBox || !secondBox) throw new Error("SC-2 a box is missing");
+    expect(
+      Math.abs(branchBox.y - rootBox.y),
+      "SC-2 the first row is level with its opener",
+    ).toBeLessThanOrEqual(1);
+    expect(secondBox.x, "SC-2 the panel opens beside the rail").toBeGreaterThanOrEqual(
+      railBox.x + railBox.width - 1,
+    );
+    await branch.hover();
+    const third = page.locator('[data-testid="submenu-panel"][data-level="3"]');
+    await expect(third).toBeVisible();
+    const leaf = third.getByTestId(`rail-category-${l}`);
+    const leafBox = await leaf.boundingBox();
+    const thirdBox = await third.boundingBox();
+    const branchNow = await branch.boundingBox();
+    if (!leafBox || !thirdBox || !branchNow) throw new Error("SC-2 a third-level box is missing");
+    expect(
+      Math.abs(leafBox.y - branchNow.y),
+      "SC-2 the third level is level with its opener",
+    ).toBeLessThanOrEqual(1);
+    expect(thirdBox.x, "SC-2 the third level opens beside the second").toBeGreaterThanOrEqual(
+      secondBox.x + secondBox.width - 1,
+    );
+    await leaf.click();
+    await expect(page).toHaveURL(new RegExp(`/c/${l}$`));
+    await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+    await expect(root).toHaveAttribute("aria-current", "true");
+    await page.getByTestId("rail-collapse-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-rail", "collapsed");
+    await root.hover();
+    await expect(page.getByTestId("submenu-header")).toHaveText(r);
+    await page.mouse.move(900, 700);
+    await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+    await page.getByTestId("rail-collapse-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-rail", "expanded");
   });
 
   test("PK-1 the forced peek opens without focus, folds, and shows again on every load", async ({

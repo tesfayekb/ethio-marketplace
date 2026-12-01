@@ -88,6 +88,17 @@ async function anchorId(): Promise<string> {
 }
 
 test.describe("L1c · public per-country location tree", () => {
+  const scratchRows: { regionId: string | null; cityId: string | null }[] = [];
+
+  test.afterEach(async () => {
+    const supabase = adminClient();
+    for (const { cityId, regionId } of scratchRows.splice(0)) {
+      // Child first: the ancestry guard refuses orphaning a live child.
+      if (cityId) await supabase.from("locations").delete().eq("id", cityId);
+      if (regionId) await supabase.from("locations").delete().eq("id", regionId);
+    }
+  });
+
   test("LR-1 the open market answers, anchor first, and honours If-None-Match", async ({
     request,
   }) => {
@@ -138,109 +149,110 @@ test.describe("L1c · public per-country location tree", () => {
     const citySlug = attemptSlug("city", tag);
     let regionId: string | null = null;
     let cityId: string | null = null;
+    const scratch = { regionId, cityId } as {
+      regionId: string | null;
+      cityId: string | null;
+    };
+    scratchRows.push(scratch);
 
-    try {
-      const { data: region, error: regionError } = await supabase
-        .from("locations")
-        .insert({
-          country_code: "ET",
-          level: "region",
-          slug: regionSlug,
-          name_en: "E2E L1c Region",
-          parent_id: anchor,
-          is_active: true,
-        })
-        .select("id")
-        .single();
-      if (regionError || !region) {
-        throw new Error(`[e2e:l1c] seeding the region failed: ${regionError?.message ?? "no row"}`);
-      }
-      regionId = region.id;
-
-      const { data: city, error: cityError } = await supabase
-        .from("locations")
-        .insert({
-          country_code: "ET",
-          level: "city",
-          slug: citySlug,
-          name_en: "E2E L1c City",
-          parent_id: regionId,
-          center_lat: 9.02,
-          center_lng: 38.75,
-          is_active: true,
-        })
-        .select("id")
-        .single();
-      if (cityError || !city) {
-        throw new Error(`[e2e:l1c] seeding the city failed: ${cityError?.message ?? "no row"}`);
-      }
-      cityId = city.id;
-
-      // J7 — seeded before the first navigate/GET, and polled on truth: the
-      // route caches a version for 15s, so the seeded rows appear on a bounded
-      // poll rather than an unbounded assumption.
-      const seededDeadline = Date.now() + VERSION_POLL_MS;
-      let seen: TreePayload | null = null;
-      while (Date.now() < seededDeadline) {
-        const response = await request.get("/api/locations/ET");
-        expect(response.status()).toBe(200);
-        seen = (await response.json()) as TreePayload;
-        if (seen.nodes.some((node) => node["slug"] === citySlug)) break;
-        await new Promise((resolve) => setTimeout(resolve, 2_000));
-      }
-      const seededCity = seen?.nodes.find((node) => node["slug"] === citySlug);
-      expect(
-        seededCity,
-        `the seeded city is visible (slugs=${JSON.stringify(seen?.nodes.map((n) => n["slug"]))})`,
-      ).toBeTruthy();
-      expect(
-        seen?.nodes.some((node) => node["slug"] === regionSlug),
-        "the seeded region is visible",
-      ).toBe(true);
-      expect(seededCity?.["region_id"], "the city carries its region's id").toBe(regionId);
-      const versionBefore = seen?.version;
-
-      const { error: retireError } = await supabase
-        .from("locations")
-        .update({ is_active: false })
-        .eq("id", regionId);
-      if (retireError) throw new Error(`[e2e:l1c] retiring failed: ${retireError.message}`);
-
-      const { data: cityRow, error: cityReadError } = await supabase
-        .from("locations")
-        .select("is_active")
-        .eq("id", cityId)
-        .maybeSingle();
-      if (cityReadError) throw new Error(`[e2e:l1c] city read-back: ${cityReadError.message}`);
-      expect(cityRow?.is_active, "DB truth: the city's own row is still active").toBe(true);
-
-      const retiredDeadline = Date.now() + VERSION_POLL_MS;
-      let after: TreePayload | null = null;
-      while (Date.now() < retiredDeadline) {
-        const response = await request.get("/api/locations/ET");
-        expect(response.status()).toBe(200);
-        after = (await response.json()) as TreePayload;
-        if (after.version !== versionBefore) break;
-        await new Promise((resolve) => setTimeout(resolve, 2_000));
-      }
-      expect(
-        after?.version,
-        `the version moved after the retire (before=${versionBefore} after=${after?.version})`,
-      ).not.toBe(versionBefore);
-      expect(
-        after?.nodes.some((node) => node["slug"] === citySlug),
-        `the city is hidden under a retired region ` +
-          `(slugs=${JSON.stringify(after?.nodes.map((n) => n["slug"]))})`,
-      ).toBe(false);
-      expect(
-        after?.nodes.some((node) => node["slug"] === regionSlug),
-        "the retired region is hidden too",
-      ).toBe(false);
-    } finally {
-      // Child first: the ancestry guard refuses orphaning a live child.
-      if (cityId) await supabase.from("locations").delete().eq("id", cityId);
-      if (regionId) await supabase.from("locations").delete().eq("id", regionId);
+    const { data: region, error: regionError } = await supabase
+      .from("locations")
+      .insert({
+        country_code: "ET",
+        level: "region",
+        slug: regionSlug,
+        name_en: "E2E L1c Region",
+        parent_id: anchor,
+        is_active: true,
+      })
+      .select("id")
+      .single();
+    if (regionError || !region) {
+      throw new Error(`[e2e:l1c] seeding the region failed: ${regionError?.message ?? "no row"}`);
     }
+    regionId = region.id;
+    scratch.regionId = regionId;
+
+    const { data: city, error: cityError } = await supabase
+      .from("locations")
+      .insert({
+        country_code: "ET",
+        level: "city",
+        slug: citySlug,
+        name_en: "E2E L1c City",
+        parent_id: regionId,
+        center_lat: 9.02,
+        center_lng: 38.75,
+        is_active: true,
+      })
+      .select("id")
+      .single();
+    if (cityError || !city) {
+      throw new Error(`[e2e:l1c] seeding the city failed: ${cityError?.message ?? "no row"}`);
+    }
+    cityId = city.id;
+    scratch.cityId = cityId;
+
+    // J7 — seeded before the first navigate/GET, and polled on truth: the
+    // route caches a version for 15s, so the seeded rows appear on a bounded
+    // poll rather than an unbounded assumption.
+    const seededDeadline = Date.now() + VERSION_POLL_MS;
+    let seen: TreePayload | null = null;
+    while (Date.now() < seededDeadline) {
+      const response = await request.get("/api/locations/ET");
+      expect(response.status()).toBe(200);
+      seen = (await response.json()) as TreePayload;
+      if (seen.nodes.some((node) => node["slug"] === citySlug)) break;
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+    }
+    const seededCity = seen?.nodes.find((node) => node["slug"] === citySlug);
+    expect(
+      seededCity,
+      `the seeded city is visible (slugs=${JSON.stringify(seen?.nodes.map((n) => n["slug"]))})`,
+    ).toBeTruthy();
+    expect(
+      seen?.nodes.some((node) => node["slug"] === regionSlug),
+      "the seeded region is visible",
+    ).toBe(true);
+    expect(seededCity?.["region_id"], "the city carries its region's id").toBe(regionId);
+    const versionBefore = seen?.version;
+
+    const { error: retireError } = await supabase
+      .from("locations")
+      .update({ is_active: false })
+      .eq("id", regionId);
+    if (retireError) throw new Error(`[e2e:l1c] retiring failed: ${retireError.message}`);
+
+    const { data: cityRow, error: cityReadError } = await supabase
+      .from("locations")
+      .select("is_active")
+      .eq("id", cityId)
+      .maybeSingle();
+    if (cityReadError) throw new Error(`[e2e:l1c] city read-back: ${cityReadError.message}`);
+    expect(cityRow?.is_active, "DB truth: the city's own row is still active").toBe(true);
+
+    const retiredDeadline = Date.now() + VERSION_POLL_MS;
+    let after: TreePayload | null = null;
+    while (Date.now() < retiredDeadline) {
+      const response = await request.get("/api/locations/ET");
+      expect(response.status()).toBe(200);
+      after = (await response.json()) as TreePayload;
+      if (after.version !== versionBefore) break;
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+    }
+    expect(
+      after?.version,
+      `the version moved after the retire (before=${versionBefore} after=${after?.version})`,
+    ).not.toBe(versionBefore);
+    expect(
+      after?.nodes.some((node) => node["slug"] === citySlug),
+      `the city is hidden under a retired region ` +
+        `(slugs=${JSON.stringify(after?.nodes.map((n) => n["slug"]))})`,
+    ).toBe(false);
+    expect(
+      after?.nodes.some((node) => node["slug"] === regionSlug),
+      "the retired region is hidden too",
+    ).toBe(false);
   });
 
   test("LR-4 the payload carries the eleven read fields and nothing else", async ({ request }) => {

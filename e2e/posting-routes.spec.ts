@@ -66,8 +66,24 @@ test.describe("POSTING ROUTES", () => {
   const specs: string[] = [];
   const places: string[] = [];
   const branches: string[][] = [];
+  const draftOverrides: { id: string }[] = [];
+  const serverCounters: string[] = [];
+  const photoRemovals: { id: string }[] = [];
+  const draftPhotos: { user: { id: string }; listingId: string }[] = [];
+  const storagePhotos: { folder: string; name: string }[] = [];
 
   test.afterEach(async () => {
+    const admin = adminClient();
+    for (const { folder, name } of storagePhotos.splice(0)) {
+      const listed = await admin.storage.from("listing-photos").list(folder);
+      if ((listed.data ?? []).some((entry) => entry.name === name)) {
+        await admin.storage.from("listing-photos").remove([`${folder}/${name}`]);
+      }
+    }
+    for (const { user, listingId } of draftPhotos) {
+      await purgeListingObjects(user.id, listingId);
+      await destroyListingsOf(user.id);
+    }
     // J3 — an afterEach hook survives a body timeout; a `finally` inside the body
     // does not, and that is how markets leaked in INC-218.
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
@@ -77,6 +93,35 @@ test.describe("POSTING ROUTES", () => {
     await destroySpecSet(specs.splice(0));
     for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
     for (const slug of categories.splice(0)) await destroyPostableCategory(slug);
+    for (const user of draftOverrides.splice(0)) {
+      const removed = await admin
+        .from("rate_overrides")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("action", "draft");
+      // J3 — a failed cleanup is loud, never silent.
+      expect(removed.error, "PR-7 override cleanup").toBeNull();
+    }
+    for (const key of serverCounters.splice(0)) {
+      const removed = await admin.from("rate_limits").delete().eq("key", key);
+      expect(removed.error, "PR-20 cleanup").toBeNull();
+    }
+    for (const user of photoRemovals.splice(0)) {
+      const removed = await admin
+        .from("rate_limits")
+        .delete()
+        .eq("key", user.id)
+        .in("action", ["photo-remove", "photo-remove:day"]);
+      expect(removed.error, "PR-49 cleanup").toBeNull();
+    }
+    for (const { user } of draftPhotos.splice(0)) {
+      const cleared = await admin
+        .from("rate_limits")
+        .delete()
+        .eq("key", user.id)
+        .eq("action", "upload:draft-week");
+      expect(cleared.error, "PR-50 counter cleanup").toBeNull();
+    }
   });
 
   async function seller(
@@ -532,50 +577,41 @@ test.describe("POSTING ROUTES", () => {
     // removed in finally, and walks the ceiling with a BOUND.
     const ceiling = 3;
     const admin = adminClient();
+    draftOverrides.push(user);
     const lowered = await admin
       .from("rate_overrides")
       .upsert({ user_id: user.id, action: "draft", max_count: ceiling });
     if (lowered.error) throw new Error(`PR-7 override: ${lowered.error.message}`);
-    try {
-      // INC-617 — the draft dial counts in clock-hour windows.
-      await inOneWindow(3600, 30_000, "PR-7");
-      let refusal: Record<string, unknown> | null = null;
-      for (let attempt = 0; attempt < ceiling + 2; attempt += 1) {
-        const answer = await postRoute(
-          page,
-          DRAFT,
-          { step: 1, categoryId: cat.id },
-          { token, country: "ET" },
-        );
-        expect(answer.status).toBe(200);
-        const rate = reasonsOf(answer.payload).find((entry) => entry.reason === "rateLimited");
-        if (rate) {
-          refusal = answer.payload;
-          break;
-        }
+    // INC-617 — the draft dial counts in clock-hour windows.
+    await inOneWindow(3600, 30_000, "PR-7");
+    let refusal: Record<string, unknown> | null = null;
+    for (let attempt = 0; attempt < ceiling + 2; attempt += 1) {
+      const answer = await postRoute(
+        page,
+        DRAFT,
+        { step: 1, categoryId: cat.id },
+        { token, country: "ET" },
+      );
+      expect(answer.status).toBe(200);
+      const rate = reasonsOf(answer.payload).find((entry) => entry.reason === "rateLimited");
+      if (rate) {
+        refusal = answer.payload;
+        break;
       }
-      expect(refusal, `the dial never refused within ${ceiling + 2} calls`).not.toBeNull();
-      const entry = (Array.isArray(refusal!["refusals"]) ? refusal!["refusals"][0] : {}) as Record<
-        string,
-        unknown
-      >;
-      expect(entry["field"]).toBe("door");
-      expect(entry["reason"]).toBe("rateLimited");
-      // INC-1170 (F1-7a) — the refusal names WHEN it lifts, so a client can say so (C4/F4): the
-      // gate's detail is an instant still to come.
-      expect(
-        Date.parse(String(entry["detail"] ?? "")),
-        `PR-7: the reset time — ${JSON.stringify(refusal)}`,
-      ).toBeGreaterThan(Date.now());
-    } finally {
-      const removed = await admin
-        .from("rate_overrides")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("action", "draft");
-      // J3 — a failed cleanup is loud, never silent.
-      expect(removed.error, "PR-7 override cleanup").toBeNull();
     }
+    expect(refusal, `the dial never refused within ${ceiling + 2} calls`).not.toBeNull();
+    const entry = (Array.isArray(refusal!["refusals"]) ? refusal!["refusals"][0] : {}) as Record<
+      string,
+      unknown
+    >;
+    expect(entry["field"]).toBe("door");
+    expect(entry["reason"]).toBe("rateLimited");
+    // INC-1170 (F1-7a) — the refusal names WHEN it lifts, so a client can say so (C4/F4): the
+    // gate's detail is an instant still to come.
+    expect(
+      Date.parse(String(entry["detail"] ?? "")),
+      `PR-7: the reset time — ${JSON.stringify(refusal)}`,
+    ).toBeGreaterThan(Date.now());
   });
 
   test("PR-8 no bearer is 401 on every posting route", async ({ page }) => {
@@ -913,18 +949,14 @@ test.describe("POSTING ROUTES", () => {
     // Positive control: the server-only client reaches the same counter.
     const admin = adminClient();
     const key = `e2e-pr20-${rand()}`;
-    try {
-      const counted = await admin.rpc("consume_rate_limit", {
-        p_action: "e2e-pr20",
-        p_key: key,
-        p_limit: 1,
-        p_window: "1 hour",
-      });
-      expect(counted.error, "PR-20: the server could not count").toBeNull();
-    } finally {
-      const removed = await admin.from("rate_limits").delete().eq("key", key);
-      expect(removed.error, "PR-20 cleanup").toBeNull();
-    }
+    serverCounters.push(key);
+    const counted = await admin.rpc("consume_rate_limit", {
+      p_action: "e2e-pr20",
+      p_key: key,
+      p_limit: 1,
+      p_window: "1 hour",
+    });
+    expect(counted.error, "PR-20: the server could not count").toBeNull();
   });
 
   test("PR-21 step 7: private columns are owner-only, through my_listing_private", async ({
@@ -1235,22 +1267,16 @@ test.describe("POSTING ROUTES", () => {
     const name = `pr47-${rand()}.webp`;
     const folder = `e2e/${user.id}`;
     const admin = adminClient();
-    try {
-      const uploaded = await asSeller.storage
-        .from("listing-photos")
-        .upload(`${folder}/${name}`, new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0]), {
-          contentType: "image/webp",
-        });
-      expect(uploaded.error, "PR-47: a seller's own client stored a photo").not.toBeNull();
-      const listed = await admin.storage.from("listing-photos").list(folder);
-      expect(listed.error, "PR-47: listing the folder failed").toBeNull();
-      expect((listed.data ?? []).map((entry) => entry.name)).not.toContain(name);
-    } finally {
-      const listed = await admin.storage.from("listing-photos").list(folder);
-      if ((listed.data ?? []).some((entry) => entry.name === name)) {
-        await admin.storage.from("listing-photos").remove([`${folder}/${name}`]);
-      }
-    }
+    storagePhotos.push({ folder, name });
+    const uploaded = await asSeller.storage
+      .from("listing-photos")
+      .upload(`${folder}/${name}`, new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0]), {
+        contentType: "image/webp",
+      });
+    expect(uploaded.error, "PR-47: a seller's own client stored a photo").not.toBeNull();
+    const listed = await admin.storage.from("listing-photos").list(folder);
+    expect(listed.error, "PR-47: listing the folder failed").toBeNull();
+    expect((listed.data ?? []).map((entry) => entry.name)).not.toContain(name);
   });
 
   test("PR-48 the writing helper spends only its caller's own listing's tries", async ({
@@ -1290,42 +1316,34 @@ test.describe("POSTING ROUTES", () => {
     const target = `/api/listings/photos/${crypto.randomUUID()}`;
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
     await inOneWindow(3600, 30_000, "PR-49");
-    try {
-      const first = await page.request.delete(target, { headers });
-      const firstBody = (await first.json().catch(() => ({}))) as Record<string, unknown>;
-      expect(first.status(), JSON.stringify(firstBody)).toBe(404);
-      expect(reasonsOf(firstBody).map((entry) => entry.reason)).toContain("notYourListing");
+    photoRemovals.push(user);
+    const first = await page.request.delete(target, { headers });
+    const firstBody = (await first.json().catch(() => ({}))) as Record<string, unknown>;
+    expect(first.status(), JSON.stringify(firstBody)).toBe(404);
+    expect(reasonsOf(firstBody).map((entry) => entry.reason)).toContain("notYourListing");
 
-      let remaining = -1;
-      for (let call = 0; call < 30 && remaining !== 0; call += 1) {
-        const counted = await admin.rpc("consume_rate_limit", {
-          p_action: "photo-remove",
-          p_key: user.id,
-          p_limit: 30,
-          p_window: "1 hour",
-        });
-        expect(counted.error, "PR-49: the server could not count").toBeNull();
-        remaining = Number((counted.data as Record<string, unknown> | null)?.["remaining"] ?? -1);
-      }
-      expect(remaining, "PR-49: the hour's removals were not spent").toBe(0);
-
-      const limited = await page.request.delete(target, { headers });
-      const limitedBody = (await limited.json().catch(() => ({}))) as Record<string, unknown>;
-      const refusals = (
-        Array.isArray(limitedBody["refusals"]) ? limitedBody["refusals"] : []
-      ) as Record<string, unknown>[];
-      const refusal = refusals.find((entry) => entry["reason"] === "rateLimited");
-      expect(refusal, JSON.stringify(limitedBody)).toBeDefined();
-      expect(refusal?.["field"]).toBe("photos");
-      expect(String(refusal?.["detail"] ?? ""), "PR-49: no reset time").not.toBe("");
-    } finally {
-      const removed = await admin
-        .from("rate_limits")
-        .delete()
-        .eq("key", user.id)
-        .in("action", ["photo-remove", "photo-remove:day"]);
-      expect(removed.error, "PR-49 cleanup").toBeNull();
+    let remaining = -1;
+    for (let call = 0; call < 30 && remaining !== 0; call += 1) {
+      const counted = await admin.rpc("consume_rate_limit", {
+        p_action: "photo-remove",
+        p_key: user.id,
+        p_limit: 30,
+        p_window: "1 hour",
+      });
+      expect(counted.error, "PR-49: the server could not count").toBeNull();
+      remaining = Number((counted.data as Record<string, unknown> | null)?.["remaining"] ?? -1);
     }
+    expect(remaining, "PR-49: the hour's removals were not spent").toBe(0);
+
+    const limited = await page.request.delete(target, { headers });
+    const limitedBody = (await limited.json().catch(() => ({}))) as Record<string, unknown>;
+    const refusals = (
+      Array.isArray(limitedBody["refusals"]) ? limitedBody["refusals"] : []
+    ) as Record<string, unknown>[];
+    const refusal = refusals.find((entry) => entry["reason"] === "rateLimited");
+    expect(refusal, JSON.stringify(limitedBody)).toBeDefined();
+    expect(refusal?.["field"]).toBe("photos");
+    expect(String(refusal?.["detail"] ?? ""), "PR-49: no reset time").not.toBe("");
   });
 
   test("PR-50 photos on drafts stop past 50 in 7 days with no ad submitted, and come back once one is (D185)", async ({
@@ -1344,56 +1362,44 @@ test.describe("POSTING ROUTES", () => {
     const listingId = String(draft.payload["listing_id"] ?? "");
     expect(listingId, "PR-50: the draft door made no listing").not.toBe("");
     await inOneWindow(604800, 20_000, "PR-50");
-    try {
-      const windowStart = new Date(
-        Math.floor(Date.now() / 604_800_000) * 604_800_000,
-      ).toISOString();
-      const filled = await admin
-        .from("rate_limits")
-        .upsert(
-          { key: user.id, action: "upload:draft-week", window_start: windowStart, count: 50 },
-          { onConflict: "key,action,window_start" },
-        );
-      expect(filled.error, "PR-50: the week's counter could not be set").toBeNull();
-
-      const stopped = await uploadPhoto(page, { listingId, token, cover: { name: "gps.jpg" } });
-      expect(reasons(stopped.payload), JSON.stringify(stopped.payload)).toContainEqual({
-        field: "photos",
-        reason: "publishFirst",
-      });
-
-      const chain = await seedScratchChain("ET");
-      places.push(chain.region.slug);
-      // D318 — the one seeder (listing-seed.ts): the seller's free slots are read first.
-      await seedListingRow(
-        {
-          seller_id: user.id,
-          category_id: cat.id,
-          location_id: chain.city.id,
-          title: `e2e pr50 ${rand()}`,
-          description: "e2e pr50 submitted ad",
-          home_country_code: "ET",
-          status: "screening",
-          published_first_at: new Date().toISOString(),
-        },
-        { tag: "pr50" },
+    draftPhotos.push({ user, listingId });
+    const windowStart = new Date(Math.floor(Date.now() / 604_800_000) * 604_800_000).toISOString();
+    const filled = await admin
+      .from("rate_limits")
+      .upsert(
+        { key: user.id, action: "upload:draft-week", window_start: windowStart, count: 50 },
+        { onConflict: "key,action,window_start" },
       );
+    expect(filled.error, "PR-50: the week's counter could not be set").toBeNull();
 
-      const stored = await uploadPhoto(page, { listingId, token, cover: { name: "gps.jpg" } });
-      expect(
-        reasons(stored.payload).map((entry) => entry.reason),
-        JSON.stringify(stored.payload),
-      ).not.toContain("publishFirst");
-    } finally {
-      const cleared = await admin
-        .from("rate_limits")
-        .delete()
-        .eq("key", user.id)
-        .eq("action", "upload:draft-week");
-      expect(cleared.error, "PR-50 counter cleanup").toBeNull();
-      await purgeListingObjects(user.id, listingId);
-      await destroyListingsOf(user.id);
-    }
+    const stopped = await uploadPhoto(page, { listingId, token, cover: { name: "gps.jpg" } });
+    expect(reasons(stopped.payload), JSON.stringify(stopped.payload)).toContainEqual({
+      field: "photos",
+      reason: "publishFirst",
+    });
+
+    const chain = await seedScratchChain("ET");
+    places.push(chain.region.slug);
+    // D318 — the one seeder (listing-seed.ts): the seller's free slots are read first.
+    await seedListingRow(
+      {
+        seller_id: user.id,
+        category_id: cat.id,
+        location_id: chain.city.id,
+        title: `e2e pr50 ${rand()}`,
+        description: "e2e pr50 submitted ad",
+        home_country_code: "ET",
+        status: "screening",
+        published_first_at: new Date().toISOString(),
+      },
+      { tag: "pr50" },
+    );
+
+    const stored = await uploadPhoto(page, { listingId, token, cover: { name: "gps.jpg" } });
+    expect(
+      reasons(stored.payload).map((entry) => entry.reason),
+      JSON.stringify(stored.payload),
+    ).not.toContain("publishFirst");
   });
   test.describe("D189 deactivated seller", () => {
     const sellers: string[] = [];

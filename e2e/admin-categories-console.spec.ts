@@ -103,6 +103,18 @@ async function secondaryParentNames(slug: string): Promise<string[]> {
 }
 
 test.describe("C2 categories console", () => {
+  const scratchCategories: string[] = [];
+  const scratchListings: string[] = [];
+
+  test.afterEach(async () => {
+    for (const listingId of scratchListings.splice(0)) {
+      if (listingId) await adminClient().from("listings").delete().eq("id", listingId);
+    }
+    for (const slug of scratchCategories.splice(0)) {
+      if (slug) await destroyCategory(slug);
+    }
+  });
+
   test("CT-1 gating: a plain user is refused; the section renders for an admin", async ({
     page,
   }) => {
@@ -198,76 +210,67 @@ test.describe("C2 categories console", () => {
     let parentId = "";
     let childId = "";
     let retiredId = "";
-    try {
-      // J7 — seed BEFORE navigating; the console must render the fixture.
-      parentId = await seed(parentSlug, null);
-      childId = await seed(childSlug, parentId);
-      retiredId = await seed(retiredSlug, parentId);
-      const { error: retireError } = await supabase
-        .from("categories")
-        .update({ is_active: false })
-        .eq("id", retiredId);
-      if (retireError) throw new Error(`[e2e:ct-31] retiring failed: ${retireError.message}`);
+    scratchCategories.push(retiredSlug, childSlug, parentSlug);
+    // J7 — seed BEFORE navigating; the console must render the fixture.
+    parentId = await seed(parentSlug, null);
+    childId = await seed(childSlug, parentId);
+    retiredId = await seed(retiredSlug, parentId);
+    const { error: retireError } = await supabase
+      .from("categories")
+      .update({ is_active: false })
+      .eq("id", retiredId);
+    if (retireError) throw new Error(`[e2e:ct-31] retiring failed: ${retireError.message}`);
 
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, parentSlug);
-      // G28 (INC-383) — the roster is scoped to this test's own three rows; a
-      // scratch root sorts after every real root, so it is never on page one.
-      await page.getByTestId("category-search").fill(`e2e-cat-${stamp}`);
-      await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, parentSlug);
+    // G28 (INC-383) — the roster is scoped to this test's own three rows; a
+    // scratch root sorts after every real root, so it is never on page one.
+    await page.getByTestId("category-search").fill(`e2e-cat-${stamp}`);
+    await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
 
-      // (a) the child is listed AFTER its parent, one level deeper, and says
-      //     which parent it hangs under — the grouping, by structure.
-      const values = await filter
-        .locator("option")
-        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("value")));
-      const parentIndex = values.indexOf(parentId);
-      const childIndex = values.indexOf(childId);
-      expect(parentIndex, await optionDump("the parent option is absent")).toBeGreaterThan(-1);
-      expect(childIndex, await optionDump("the child option is absent")).toBeGreaterThan(
-        parentIndex,
-      );
-      const childOption = filter.locator(`option[value="${childId}"]`);
-      expect(
-        await childOption.getAttribute("data-depth"),
-        await optionDump("the child's depth"),
-      ).toBe("1");
-      expect(
-        await childOption.getAttribute("data-parent-id"),
-        await optionDump("the child's parent"),
-      ).toBe(parentId);
+    // (a) the child is listed AFTER its parent, one level deeper, and says
+    //     which parent it hangs under — the grouping, by structure.
+    const values = await filter
+      .locator("option")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("value")));
+    const parentIndex = values.indexOf(parentId);
+    const childIndex = values.indexOf(childId);
+    expect(parentIndex, await optionDump("the parent option is absent")).toBeGreaterThan(-1);
+    expect(childIndex, await optionDump("the child option is absent")).toBeGreaterThan(parentIndex);
+    const childOption = filter.locator(`option[value="${childId}"]`);
+    expect(
+      await childOption.getAttribute("data-depth"),
+      await optionDump("the child's depth"),
+    ).toBe("1");
+    expect(
+      await childOption.getAttribute("data-parent-id"),
+      await optionDump("the child's parent"),
+    ).toBe(parentId);
 
-      // (b) the retired child is marked.
-      expect(
-        await filter.locator(`option[value="${retiredId}"]`).getAttribute("data-retired"),
-        await optionDump("the retired marker"),
-      ).toBe("true");
+    // (b) the retired child is marked.
+    expect(
+      await filter.locator(`option[value="${retiredId}"]`).getAttribute("data-retired"),
+      await optionDump("the retired marker"),
+    ).toBe("true");
 
-      // (c) scoping: a subcategory shows itself alone.
-      await filter.selectOption(childId);
-      await expect(categoryRow(page, childSlug)).toBeVisible({ timeout: 20000 });
-      expect(await categoryRow(page, parentSlug).count(), await optionDump("scoped to C1")).toBe(0);
-      expect(await categoryRow(page, retiredSlug).count(), await optionDump("scoped to C1")).toBe(
-        0,
-      );
+    // (c) scoping: a subcategory shows itself alone.
+    await filter.selectOption(childId);
+    await expect(categoryRow(page, childSlug)).toBeVisible({ timeout: 20000 });
+    expect(await categoryRow(page, parentSlug).count(), await optionDump("scoped to C1")).toBe(0);
+    expect(await categoryRow(page, retiredSlug).count(), await optionDump("scoped to C1")).toBe(0);
 
-      // (d) the parent shows the whole subtree.
-      await filter.selectOption(parentId);
-      await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
-      await expect(categoryRow(page, childSlug)).toBeVisible();
-      await expect(categoryRow(page, retiredSlug)).toBeVisible();
+    // (d) the parent shows the whole subtree.
+    await filter.selectOption(parentId);
+    await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
+    await expect(categoryRow(page, childSlug)).toBeVisible();
+    await expect(categoryRow(page, retiredSlug)).toBeVisible();
 
-      // (e) the default option restores the full roster.
-      await filter.selectOption("");
-      await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
-      await expect(categoryRow(page, childSlug)).toBeVisible();
-      await expect(categoryRow(page, retiredSlug)).toBeVisible();
-    } finally {
-      await destroyCategory(retiredSlug);
-      await destroyCategory(childSlug);
-      await destroyCategory(parentSlug);
-    }
+    // (e) the default option restores the full roster.
+    await filter.selectOption("");
+    await expect(categoryRow(page, parentSlug)).toBeVisible({ timeout: 20000 });
+    await expect(categoryRow(page, childSlug)).toBeVisible();
+    await expect(categoryRow(page, retiredSlug)).toBeVisible();
   });
 
   test("CT-3 create + edit: a scratch category is born and renamed through step-up", async ({
@@ -276,96 +279,87 @@ test.describe("C2 categories console", () => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      expect((await readCategory(slug))?.name_en).toBe(slug);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    expect((await readCategory(slug))?.name_en).toBe(slug);
 
-      await action(page, slug, "edit").click();
-      await page.getByTestId("category-edit-name").fill(`E2E renamed ${slug}`);
-      await page.getByTestId("category-edit-submit").click();
-      // INC-210 — the rename either lands or the gate opens; both are awaited.
-      await awaitGuardedOutcome(
-        page,
-        secret,
-        {
-          poll: async () => (await readCategory(slug))?.name_en === `E2E renamed ${slug}`,
-          describe: `CT-3: categories.name_en = "E2E renamed ${slug}"`,
-        },
-        { timeout: 30000 },
-      );
+    await action(page, slug, "edit").click();
+    await page.getByTestId("category-edit-name").fill(`E2E renamed ${slug}`);
+    await page.getByTestId("category-edit-submit").click();
+    // INC-210 — the rename either lands or the gate opens; both are awaited.
+    await awaitGuardedOutcome(
+      page,
+      secret,
+      {
+        poll: async () => (await readCategory(slug))?.name_en === `E2E renamed ${slug}`,
+        describe: `CT-3: categories.name_en = "E2E renamed ${slug}"`,
+      },
+      { timeout: 30000 },
+    );
 
-      await expect
-        .poll(async () => (await readCategory(slug))?.name_en, { timeout: 20000 })
-        .toBe(`E2E renamed ${slug}`);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    await expect
+      .poll(async () => (await readCategory(slug))?.name_en, { timeout: 20000 })
+      .toBe(`E2E renamed ${slug}`);
   });
 
   test("CT-4 visibility window: a future window is stored as DB truth", async ({ page }) => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      await openEditor(page, slug);
-      await action(page, slug, "window").click();
-      await page.getByTestId("category-window-from").fill("2030-01-01T00:00");
-      await page.getByTestId("category-window-submit").click();
-      await stepUpIfPrompted(page, secret);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    await openEditor(page, slug);
+    await action(page, slug, "window").click();
+    await page.getByTestId("category-window-from").fill("2030-01-01T00:00");
+    await page.getByTestId("category-window-submit").click();
+    await stepUpIfPrompted(page, secret);
 
-      await expect
-        .poll(async () => Boolean((await readCategory(slug))?.visible_from), { timeout: 20000 })
-        .toBe(true);
+    await expect
+      .poll(async () => Boolean((await readCategory(slug))?.visible_from), { timeout: 20000 })
+      .toBe(true);
 
-      /**
-       * UX-2 PART 3 — the roster tells the truth about a future window: the
-       * row is not live in browse, so it reads Scheduled, not Active.
-       */
-      await gotoReady(page, "/admin/categories");
-      await page.getByTestId("category-search").fill(slug);
-      const line = categoryRow(page, slug);
-      await expect(line).toBeVisible({ timeout: 20000 });
-      await expect(line.getByText(en["admin.categories.badge.scheduled"])).toBeVisible();
-      await expect(line.getByText(en["admin.categories.badge.active"])).toHaveCount(0);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    /**
+     * UX-2 PART 3 — the roster tells the truth about a future window: the
+     * row is not live in browse, so it reads Scheduled, not Active.
+     */
+    await gotoReady(page, "/admin/categories");
+    await page.getByTestId("category-search").fill(slug);
+    const line = categoryRow(page, slug);
+    await expect(line).toBeVisible({ timeout: 20000 });
+    await expect(line.getByText(en["admin.categories.badge.scheduled"])).toBeVisible();
+    await expect(line.getByText(en["admin.categories.badge.active"])).toHaveCount(0);
   });
 
   test("CT-5 exclusions: saving a country set writes the exclusion rows", async ({ page }) => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      await openEditor(page, slug);
-      await action(page, slug, "exclusions").click();
-      await chooseInList(page, "category-exclusion", "ET", { multiple: true });
-      await expect(page.getByTestId("category-exclusion-ET")).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
-      await page.getByTestId("category-exclusions-submit").click();
-      await stepUpIfPrompted(page, secret);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    await openEditor(page, slug);
+    await action(page, slug, "exclusions").click();
+    await chooseInList(page, "category-exclusion", "ET", { multiple: true });
+    await expect(page.getByTestId("category-exclusion-ET")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.getByTestId("category-exclusions-submit").click();
+    await stepUpIfPrompted(page, secret);
 
-      const id = (await readCategory(slug))?.id;
-      await expect
-        .poll(
-          async () => {
-            const { data, error } = await adminClient()
-              .from("category_country_exclusions")
-              .select("country_code")
-              .eq("category_id", id!);
-            if (error) throw new Error(`CT-5 the exclusions read failed: ${error.message}`);
-            return (data ?? []).map((row) => row.country_code);
-          },
-          { timeout: 20000 },
-        )
-        .toEqual(["ET"]);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    const id = (await readCategory(slug))?.id;
+    await expect
+      .poll(
+        async () => {
+          const { data, error } = await adminClient()
+            .from("category_country_exclusions")
+            .select("country_code")
+            .eq("category_id", id!);
+          if (error) throw new Error(`CT-5 the exclusions read failed: ${error.message}`);
+          return (data ?? []).map((row) => row.country_code);
+        },
+        { timeout: 20000 },
+      )
+      .toEqual(["ET"]);
   });
 
   test("CT-6 retirement: a retired category leaves the active tree and keeps its listings home", async ({
@@ -376,91 +370,87 @@ test.describe("C2 categories console", () => {
     let slug = "";
     let targetSlug = "";
     let listingId = "";
-    try {
-      slug = await createViaUi(page, secret);
-      /**
-       * C2-CT6-IDENTITY (INC-151) — the test owns its reassign target. It is
-       * created with the same existing UI helper (edge included), held by slug,
-       * and selected by that identity — never by index or by "first".
-       */
-      targetSlug = await createViaUi(page, secret);
-      const scratch = await readCategory(slug);
-      const target = await readCategory(targetSlug);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    /**
+     * C2-CT6-IDENTITY (INC-151) — the test owns its reassign target. It is
+     * created with the same existing UI helper (edge included), held by slug,
+     * and selected by that identity — never by index or by "first".
+     */
+    targetSlug = await createViaUi(page, secret);
+    scratchCategories.push(targetSlug);
+    const scratch = await readCategory(slug);
+    const target = await readCategory(targetSlug);
 
-      /**
-       * C2-CLOSE Part B (J7) — SEED BEFORE NAVIGATE. The dialog only offers
-       * the reassign picker when the category HOLDS active listings, so the
-       * fixture writes one `status: 'active'` listing with every required
-       * column and only THEN loads the console, which reads the count.
-       */
-      listingId = await seedActiveListing(scratch!.id, user.id);
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, slug);
-      await openEditor(page, slug);
-      await action(page, slug, "retire").click();
-      await expect(page.getByTestId("category-retire-dialog")).toBeVisible({ timeout: 20000 });
-      // The picker is present and its label carries the live count.
-      await expect(page.getByTestId("category-retire-dialog")).toContainText(
-        en["admin.categories.retire.reassignCount"].replace("{count}", "1"),
-      );
-      await expect(page.getByTestId("category-retire-target")).toBeVisible();
-      // INC-151: select by the target's identity (slug == name_en == option label).
-      await page.getByTestId("category-retire-target").selectOption({ label: targetSlug });
-      await page.getByTestId("category-retire-submit").click();
-      await stepUpIfPrompted(page, secret);
+    /**
+     * C2-CLOSE Part B (J7) — SEED BEFORE NAVIGATE. The dialog only offers
+     * the reassign picker when the category HOLDS active listings, so the
+     * fixture writes one `status: 'active'` listing with every required
+     * column and only THEN loads the console, which reads the count.
+     */
+    listingId = await seedActiveListing(scratch!.id, user.id);
+    scratchListings.push(listingId);
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, slug);
+    await openEditor(page, slug);
+    await action(page, slug, "retire").click();
+    await expect(page.getByTestId("category-retire-dialog")).toBeVisible({ timeout: 20000 });
+    // The picker is present and its label carries the live count.
+    await expect(page.getByTestId("category-retire-dialog")).toContainText(
+      en["admin.categories.retire.reassignCount"].replace("{count}", "1"),
+    );
+    await expect(page.getByTestId("category-retire-target")).toBeVisible();
+    // INC-151: select by the target's identity (slug == name_en == option label).
+    await page.getByTestId("category-retire-target").selectOption({ label: targetSlug });
+    await page.getByTestId("category-retire-submit").click();
+    await stepUpIfPrompted(page, secret);
 
-      /**
-       * C2-SETTLE PART B — the completed sub-verb returned to the OPEN editor;
-       * it is dismissed and GONE before any findRow/roster assertion below, so
-       * a later openEditor can never be swallowed by the kind guard.
-       *
-       * CT6-ESCAPE (INC-160) — bounded dismissal after the retire return-path.
-       */
-      let firstEscapeDump = "";
-      const closedOnFirstPress =
-        await test.step("CT-6 dismiss editor · Escape press 1", async () => {
-          await page.keyboard.press("Escape");
-          try {
-            await expect
-              .poll(async () => page.getByTestId("category-edit-dialog").count(), {
-                timeout: 5000,
-              })
-              .toBe(0);
-            return true;
-          } catch {
-            firstEscapeDump = await dialogDump(page, "CT-6 retire first Escape failed");
-            return false;
-          }
-        });
-      if (!closedOnFirstPress) {
-        await test.step("CT-6 dismiss editor · Escape press 2", async () => {
-          await page.keyboard.press("Escape");
-          await expect
-            .poll(async () => page.getByTestId("category-edit-dialog").count(), {
-              timeout: 10000,
-              message: `CT-6 retire second Escape failed — ${firstEscapeDump}`,
-            })
-            .toBe(0);
-        });
+    /**
+     * C2-SETTLE PART B — the completed sub-verb returned to the OPEN editor;
+     * it is dismissed and GONE before any findRow/roster assertion below, so
+     * a later openEditor can never be swallowed by the kind guard.
+     *
+     * CT6-ESCAPE (INC-160) — bounded dismissal after the retire return-path.
+     */
+    let firstEscapeDump = "";
+    const closedOnFirstPress = await test.step("CT-6 dismiss editor · Escape press 1", async () => {
+      await page.keyboard.press("Escape");
+      try {
+        await expect
+          .poll(async () => page.getByTestId("category-edit-dialog").count(), {
+            timeout: 5000,
+          })
+          .toBe(0);
+        return true;
+      } catch {
+        firstEscapeDump = await dialogDump(page, "CT-6 retire first Escape failed");
+        return false;
       }
-
-      await expect
-        .poll(async () => (await readCategory(slug))?.is_active, { timeout: 20000 })
-        .toBe(false);
-      // The listing kept a home: it now lands under the EXACT target category.
-      await expect
-        .poll(async () => (await readListing(listingId))?.category_id, { timeout: 20000 })
-        .toBe(target!.id);
-      // The row stays in the console (retired ≠ deleted) but reads as retired.
-      await findRow(page, slug);
-      await openEditor(page, slug);
-      await expect(action(page, slug, "reactivate")).toBeVisible({ timeout: 20000 });
-      await expect(action(page, slug, "retire")).toHaveCount(0);
-    } finally {
-      if (listingId) await adminClient().from("listings").delete().eq("id", listingId);
-      if (slug) await destroyCategory(slug);
-      if (targetSlug) await destroyCategory(targetSlug);
+    });
+    if (!closedOnFirstPress) {
+      await test.step("CT-6 dismiss editor · Escape press 2", async () => {
+        await page.keyboard.press("Escape");
+        await expect
+          .poll(async () => page.getByTestId("category-edit-dialog").count(), {
+            timeout: 10000,
+            message: `CT-6 retire second Escape failed — ${firstEscapeDump}`,
+          })
+          .toBe(0);
+      });
     }
+
+    await expect
+      .poll(async () => (await readCategory(slug))?.is_active, { timeout: 20000 })
+      .toBe(false);
+    // The listing kept a home: it now lands under the EXACT target category.
+    await expect
+      .poll(async () => (await readListing(listingId))?.category_id, { timeout: 20000 })
+      .toBe(target!.id);
+    // The row stays in the console (retired ≠ deleted) but reads as retired.
+    await findRow(page, slug);
+    await openEditor(page, slug);
+    await expect(action(page, slug, "reactivate")).toBeVisible({ timeout: 20000 });
+    await expect(action(page, slug, "retire")).toHaveCount(0);
   });
 
   test("CT-7 step-up: the server refuses the write until AAL2 is proven", async ({ page }) => {
@@ -475,12 +465,9 @@ test.describe("C2 categories console", () => {
     const secret = await enrollAndStepUp(page);
 
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      expect((await readCategory(slug))?.slug).toBe(slug);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    expect((await readCategory(slug))?.slug).toBe(slug);
   });
 
   /**
@@ -493,37 +480,34 @@ test.describe("C2 categories console", () => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      const id = (await readCategory(slug))?.id;
-      const before = await readPointers(id!);
-      expect(before.length).toBeGreaterThan(0);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    const id = (await readCategory(slug))?.id;
+    const before = await readPointers(id!);
+    expect(before.length).toBeGreaterThan(0);
 
-      // A second super admin with NO enrolled factor. Cursor bundle 6 (DEC-434): the subject keeps the
-      // password sign-in (aal1), and the answer is now the gate's setup panel in place of the console:
-      // there is no pointer to move.
-      const weak = await leaseUser();
-      await grantRole(weak.id, "super_admin");
-      await switchUser(page, weak.email, weak.password);
-      await gotoReady(page, "/admin/categories");
-      await expect(page.getByTestId("admin-factor-setup")).toBeVisible({ timeout: 20000 });
-      await expect(page.getByTestId("category-search")).toHaveCount(0);
+    // A second super admin with NO enrolled factor. Cursor bundle 6 (DEC-434): the subject keeps the
+    // password sign-in (aal1), and the answer is now the gate's setup panel in place of the console:
+    // there is no pointer to move.
+    const weak = await leaseUser();
+    await grantRole(weak.id, "super_admin");
+    await switchUser(page, weak.email, weak.password);
+    await gotoReady(page, "/admin/categories");
+    await expect(page.getByTestId("admin-factor-setup")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("category-search")).toHaveCount(0);
 
-      // Poll DB truth for the whole window: the parent set must stay
-      // byte-identical for every sample, never "eventually correct".
-      const expected = before.map((row) => row.parent_id);
-      await expect
-        .poll(
-          async () => {
-            const after = await readPointers(id!);
-            return after.map((row) => row.parent_id);
-          },
-          { timeout: 5000, intervals: [500, 500, 500, 500, 500] },
-        )
-        .toEqual(expected);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    // Poll DB truth for the whole window: the parent set must stay
+    // byte-identical for every sample, never "eventually correct".
+    const expected = before.map((row) => row.parent_id);
+    await expect
+      .poll(
+        async () => {
+          const after = await readPointers(id!);
+          return after.map((row) => row.parent_id);
+        },
+        { timeout: 5000, intervals: [500, 500, 500, 500, 500] },
+      )
+      .toEqual(expected);
   });
 
   /**
@@ -540,57 +524,54 @@ test.describe("C2 categories console", () => {
     bandOnly(page, "desktop");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
 
-      for (const width of [360, 768, 1024, 1240]) {
-        await page.setViewportSize({ width, height: 800 });
-        await gotoReady(page, "/admin/categories");
-        const cardTwin = isCardTwin(page, TWIN_BOUNDARY);
-        const twin = cardTwin ? page.getByTestId("data-table-cards") : page.getByRole("table");
-        await expect(twin).toBeVisible({ timeout: 20000 });
-        await page.getByTestId("category-search").fill(slug);
-        await expect(
-          cardTwin
-            ? page.getByTestId(`category-row-${slug}-card`)
-            : page.getByTestId(`category-row-${slug}`),
-        ).toBeVisible({ timeout: 20000 });
+    for (const width of [360, 768, 1024, 1240]) {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoReady(page, "/admin/categories");
+      const cardTwin = isCardTwin(page, TWIN_BOUNDARY);
+      const twin = cardTwin ? page.getByTestId("data-table-cards") : page.getByRole("table");
+      await expect(twin).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("category-search").fill(slug);
+      await expect(
+        cardTwin
+          ? page.getByTestId(`category-row-${slug}-card`)
+          : page.getByTestId(`category-row-${slug}`),
+      ).toBeVisible({ timeout: 20000 });
 
-        const doc = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-        }));
-        expect(
-          doc.scrollWidth,
-          `${await geometryDump(page, `page @ ${width}`)} — the page scrolls sideways`,
-        ).toBeLessThanOrEqual(doc.clientWidth + 1);
-        await expectNoHorizontalOverflow(page);
+      const doc = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(
+        doc.scrollWidth,
+        `${await geometryDump(page, `page @ ${width}`)} — the page scrolls sideways`,
+      ).toBeLessThanOrEqual(doc.clientWidth + 1);
+      await expectNoHorizontalOverflow(page);
 
-        // J5 — the measurement reads the VISIBLE twin only, through the shared
-        // twin-aware helper; never a hand-rolled prefix that can match both.
-        await openEditor(page, slug);
+      // J5 — the measurement reads the VISIBLE twin only, through the shared
+      // twin-aware helper; never a hand-rolled prefix that can match both.
+      await openEditor(page, slug);
 
-        for (const verb of ["window", "exclusions", "pointer", "up", "down", "retire"]) {
-          const button = action(page, slug, verb);
-          await expect(button, `${verb} missing at ${width}`).toBeVisible();
-          await expect(button).toBeInViewport();
-          await expect(button).toBeEnabled();
-          const box = await button.boundingBox();
-          expect(box!.height, `${verb} target at ${width}`).toBeGreaterThanOrEqual(43);
-        }
-        const dialog = await page
-          .getByTestId("category-edit-dialog")
-          .evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-        expect(
-          dialog.scrollWidth,
-          `${await geometryDump(page, `dialog @ ${width}`)} — the dialog scrolls sideways`,
-        ).toBeLessThanOrEqual(dialog.clientWidth + 1);
-        await expectNoHorizontalOverflow(page);
-        await page.keyboard.press("Escape");
-        await expect(page.getByTestId("category-edit-dialog")).toBeHidden();
+      for (const verb of ["window", "exclusions", "pointer", "up", "down", "retire"]) {
+        const button = action(page, slug, verb);
+        await expect(button, `${verb} missing at ${width}`).toBeVisible();
+        await expect(button).toBeInViewport();
+        await expect(button).toBeEnabled();
+        const box = await button.boundingBox();
+        expect(box!.height, `${verb} target at ${width}`).toBeGreaterThanOrEqual(43);
       }
-    } finally {
-      if (slug) await destroyCategory(slug);
+      const dialog = await page
+        .getByTestId("category-edit-dialog")
+        .evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+      expect(
+        dialog.scrollWidth,
+        `${await geometryDump(page, `dialog @ ${width}`)} — the dialog scrolls sideways`,
+      ).toBeLessThanOrEqual(dialog.clientWidth + 1);
+      await expectNoHorizontalOverflow(page);
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("category-edit-dialog")).toBeHidden();
     }
 
     // 1440 — the table twin, detail columns present, scroller inert.
@@ -688,23 +669,20 @@ test.describe("C2 categories console", () => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      // Retire the scratch node through DB truth, then re-read the picker.
-      const scratch = await readCategory(slug);
-      expect(scratch).toBeTruthy();
-      await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    // Retire the scratch node through DB truth, then re-read the picker.
+    const scratch = await readCategory(slug);
+    expect(scratch).toBeTruthy();
+    await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
 
-      await page.reload();
-      await waitForHydration(page);
-      await page.getByTestId("category-create-open").click();
-      const options = page.getByTestId("category-create-parent").locator("option");
-      await expect(options.filter({ hasText: slug })).toHaveCount(0);
-      // Active options render their whole path, so a nested node shows "›".
-      await expect(options.filter({ hasText: "›" })).not.toHaveCount(0);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    await page.reload();
+    await waitForHydration(page);
+    await page.getByTestId("category-create-open").click();
+    const options = page.getByTestId("category-create-parent").locator("option");
+    await expect(options.filter({ hasText: slug })).toHaveCount(0);
+    // Active options render their whole path, so a nested node shows "›".
+    await expect(options.filter({ hasText: "›" })).not.toHaveCount(0);
   });
 
   /**
@@ -952,125 +930,118 @@ test.describe("C2 categories console", () => {
       return `[CT-32 ${slug}] ${JSON.stringify({ row, nameAm, parents })}`;
     }
 
-    try {
-      const rootId = await seed(rootSlug, null);
-      const idA = await seed(slugA, rootId);
-      await seed(slugB, rootId);
-      const secondId = await seed(secondSlug, null);
-      const emptyId = await seed(emptySlug, null);
-      const { error: retireEmpty } = await supabase
-        .from("categories")
-        .update({ is_active: false })
-        .eq("id", emptyId);
-      if (retireEmpty)
-        throw new Error(`[e2e:ct-32] retiring the root failed: ${retireEmpty.message}`);
+    scratchCategories.push(emptySlug, secondSlug, slugB, slugA, rootSlug);
+    const rootId = await seed(rootSlug, null);
+    const idA = await seed(slugA, rootId);
+    await seed(slugB, rootId);
+    const secondId = await seed(secondSlug, null);
+    const emptyId = await seed(emptySlug, null);
+    const { error: retireEmpty } = await supabase
+      .from("categories")
+      .update({ is_active: false })
+      .eq("id", emptyId);
+    if (retireEmpty)
+      throw new Error(`[e2e:ct-32] retiring the root failed: ${retireEmpty.message}`);
 
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, rootSlug);
-      const token = await inBrowserClient(page, async (client) => {
-        const { data, error } = await client.auth.getSession();
-        if (error) throw new Error(`CT-32 the session read failed: ${error.message}`);
-        return data.session?.access_token ?? "";
-      });
-      expect(token, "CT-32 the page carries no bearer").not.toBe("");
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, rootSlug);
+    const token = await inBrowserClient(page, async (client) => {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw new Error(`CT-32 the session read failed: ${error.message}`);
+      return data.session?.access_token ?? "";
+    });
+    expect(token, "CT-32 the page carries no bearer").not.toBe("");
 
-      // (a) A is retired THROUGH THE ROUTE — the same door the operator uses.
-      const retireFile = file([line({ category_slug: slugA, name_en: slugA }, "retire")]);
-      const retirePreview = await importPost(token, { mode: "preview", categories: retireFile });
-      expect(retirePreview.status, JSON.stringify(retirePreview.payload)).toBe(200);
-      expect(
-        (retirePreview.payload["counts"] as Record<string, number>)["retires"],
-        JSON.stringify(retirePreview.payload),
-      ).toBe(1);
-      const retired = await importPost(token, {
-        mode: "commit",
-        categories: retireFile,
-        digest: retirePreview.payload["digest"],
-      });
-      expect(retired.status, JSON.stringify(retired.payload)).toBe(200);
-      expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(false);
+    // (a) A is retired THROUGH THE ROUTE — the same door the operator uses.
+    const retireFile = file([line({ category_slug: slugA, name_en: slugA }, "retire")]);
+    const retirePreview = await importPost(token, { mode: "preview", categories: retireFile });
+    expect(retirePreview.status, JSON.stringify(retirePreview.payload)).toBe(200);
+    expect(
+      (retirePreview.payload["counts"] as Record<string, number>)["retires"],
+      JSON.stringify(retirePreview.payload),
+    ).toBe(1);
+    const retired = await importPost(token, {
+      mode: "commit",
+      categories: retireFile,
+      digest: retirePreview.payload["digest"],
+    });
+    expect(retired.status, JSON.stringify(retired.payload)).toBe(200);
+    expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(false);
 
-      // (b) One row: reactivate A, rename it in Amharic, hang it under R2 too.
-      const actionFile = file([
-        line(
-          {
-            category_slug: slugA,
-            name_en: slugA,
-            name_am: newAmharic,
-            secondary_parents: secondSlug,
-          },
-          "reactivate",
-        ),
-      ]);
-      const preview = await importPost(token, { mode: "preview", categories: actionFile });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      const previewDump = JSON.stringify(preview.payload);
-      // COUNTED ONCE: a reactivation carrying cells is not also a change.
-      expect(counts["reactivations"], previewDump).toBe(1);
-      expect(counts["changes"], previewDump).toBe(0);
-      expect(counts["refusals"], previewDump).toBe(0);
-      const items = (preview.payload["items"] as { slug?: string; detail?: string }[]) ?? [];
-      const detail = items.find((item) => item.slug === slugA)?.detail ?? "";
-      expect(detail, previewDump).toContain("name_am");
-      expect(detail, previewDump).toContain("secondary_parents");
+    // (b) One row: reactivate A, rename it in Amharic, hang it under R2 too.
+    const actionFile = file([
+      line(
+        {
+          category_slug: slugA,
+          name_en: slugA,
+          name_am: newAmharic,
+          secondary_parents: secondSlug,
+        },
+        "reactivate",
+      ),
+    ]);
+    const preview = await importPost(token, { mode: "preview", categories: actionFile });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    const previewDump = JSON.stringify(preview.payload);
+    // COUNTED ONCE: a reactivation carrying cells is not also a change.
+    expect(counts["reactivations"], previewDump).toBe(1);
+    expect(counts["changes"], previewDump).toBe(0);
+    expect(counts["refusals"], previewDump).toBe(0);
+    const items = (preview.payload["items"] as { slug?: string; detail?: string }[]) ?? [];
+    const detail = items.find((item) => item.slug === slugA)?.detail ?? "";
+    expect(detail, previewDump).toContain("name_am");
+    expect(detail, previewDump).toContain("secondary_parents");
 
-      const commit = await importPost(token, {
-        mode: "commit",
-        categories: actionFile,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId, JSON.stringify(commit.payload)).toBeTruthy();
+    const commit = await importPost(token, {
+      mode: "commit",
+      categories: actionFile,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId, JSON.stringify(commit.payload)).toBeTruthy();
 
-      // (c) ALL THREE landed together (J4 — DB truth).
-      expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(true);
-      expect(await amharicNameOf(idA), await truthOf(slugA)).toBe(newAmharic);
-      expect(
-        (await readPointers(idA)).map((row) => row.parent_id),
-        await truthOf(slugA),
-      ).toContain(secondId);
+    // (c) ALL THREE landed together (J4 — DB truth).
+    expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(true);
+    expect(await amharicNameOf(idA), await truthOf(slugA)).toBe(newAmharic);
+    expect(
+      (await readPointers(idA)).map((row) => row.parent_id),
+      await truthOf(slugA),
+    ).toContain(secondId);
 
-      // (d) UNDO takes all three back.
-      const undo = await importPost(token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(false);
-      expect(await amharicNameOf(idA), await truthOf(slugA)).toBeNull();
-      expect(
-        (await readPointers(idA)).map((row) => row.parent_id),
-        await truthOf(slugA),
-      ).not.toContain(secondId);
+    // (d) UNDO takes all three back.
+    const undo = await importPost(token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect((await readCategory(slugA))?.is_active, await truthOf(slugA)).toBe(false);
+    expect(await amharicNameOf(idA), await truthOf(slugA)).toBeNull();
+    expect(
+      (await readPointers(idA)).map((row) => row.parent_id),
+      await truthOf(slugA),
+    ).not.toContain(secondId);
 
-      // (e) INC-198 — an EMPTY, retired ROOT is deleted, and undo brings it back.
-      const deleteFile = file([line({ category_slug: emptySlug, name_en: emptySlug }, "delete")]);
-      const deletePreview = await importPost(token, { mode: "preview", categories: deleteFile });
-      expect(deletePreview.status, JSON.stringify(deletePreview.payload)).toBe(200);
-      const deleteCounts = deletePreview.payload["counts"] as Record<string, number>;
-      expect(deleteCounts["deletes"], JSON.stringify(deletePreview.payload)).toBe(1);
-      expect(deleteCounts["refusals"], JSON.stringify(deletePreview.payload)).toBe(0);
-      const deleted = await importPost(token, {
-        mode: "commit",
-        categories: deleteFile,
-        digest: deletePreview.payload["digest"],
-      });
-      expect(deleted.status, JSON.stringify(deleted.payload)).toBe(200);
-      expect(await readCategory(emptySlug), await truthOf(emptySlug)).toBeNull();
+    // (e) INC-198 — an EMPTY, retired ROOT is deleted, and undo brings it back.
+    const deleteFile = file([line({ category_slug: emptySlug, name_en: emptySlug }, "delete")]);
+    const deletePreview = await importPost(token, { mode: "preview", categories: deleteFile });
+    expect(deletePreview.status, JSON.stringify(deletePreview.payload)).toBe(200);
+    const deleteCounts = deletePreview.payload["counts"] as Record<string, number>;
+    expect(deleteCounts["deletes"], JSON.stringify(deletePreview.payload)).toBe(1);
+    expect(deleteCounts["refusals"], JSON.stringify(deletePreview.payload)).toBe(0);
+    const deleted = await importPost(token, {
+      mode: "commit",
+      categories: deleteFile,
+      digest: deletePreview.payload["digest"],
+    });
+    expect(deleted.status, JSON.stringify(deleted.payload)).toBe(200);
+    expect(await readCategory(emptySlug), await truthOf(emptySlug)).toBeNull();
 
-      const deleteUndo = await importPost(token, {
-        mode: "undo",
-        batchId: deleted.payload["batch_id"],
-      });
-      expect(deleteUndo.status, JSON.stringify(deleteUndo.payload)).toBe(200);
-      expect(await readCategory(emptySlug), await truthOf(emptySlug)).not.toBeNull();
-    } finally {
-      await destroyCategory(emptySlug);
-      await destroyCategory(secondSlug);
-      await destroyCategory(slugB);
-      await destroyCategory(slugA);
-      await destroyCategory(rootSlug);
-    }
+    const deleteUndo = await importPost(token, {
+      mode: "undo",
+      batchId: deleted.payload["batch_id"],
+    });
+    expect(deleteUndo.status, JSON.stringify(deleteUndo.payload)).toBe(200);
+    expect(await readCategory(emptySlug), await truthOf(emptySlug)).not.toBeNull();
   });
 
   /**
@@ -1086,52 +1057,49 @@ test.describe("C2 categories console", () => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, slug);
-      await expect(action(page, slug, "edit")).toBeVisible();
-      // INC-542 — Edit, Delete and the three-dots stay inside their own cell.
-      await expectActionsInsideCell(actionsOf(page, slug));
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, slug);
+    await expect(action(page, slug, "edit")).toBeVisible();
+    // INC-542 — Edit, Delete and the three-dots stay inside their own cell.
+    await expectActionsInsideCell(actionsOf(page, slug));
 
-      // Active: Delete is off; the menu offers Retire, never Reactivate.
-      await expect(deleteButton(page, slug)).toBeDisabled();
-      await actionsOf(page, slug).getByTestId(`category-actions-${slug}-more`).click();
-      for (const item of ["window", "exclusions", "attributes", "pointer", "retire"]) {
-        await expect(page.getByTestId(`category-actions-${slug}-more-${item}`)).toBeVisible();
-      }
-      await expect(page.getByTestId(`category-actions-${slug}-more-reactivate`)).toHaveCount(0);
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId(`category-actions-${slug}-menu`)).toHaveCount(0);
-
-      // Visibility from the row: its own dialog; Escape returns to the table.
-      await rowMenu(page, slug, "window");
-      await expect(page.getByTestId("category-window-dialog")).toBeVisible({ timeout: 20000 });
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("category-window-dialog")).toHaveCount(0);
-      await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
-      // INC-539 — the page still takes a click after a dialog opened from the menu.
-      await page.getByTestId("category-search").click();
-      await actionsOf(page, slug).getByTestId(`category-actions-${slug}-more`).click();
-      await expect(page.getByTestId(`category-actions-${slug}-menu`)).toBeVisible();
-      await page.keyboard.press("Escape");
-
-      // Retired: Delete is on and opens the typed-slug dialog; Cancel returns
-      // to the table and nothing is deleted.
-      const scratch = await readCategory(slug);
-      await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
-      await page.reload();
-      await waitForHydration(page);
-      await findRow(page, slug);
-      await expect(deleteButton(page, slug)).toBeEnabled({ timeout: 20000 });
-      await deleteButton(page, slug).click();
-      await expect(page.getByTestId("category-delete-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("category-dialog-cancel").click();
-      await expect(page.getByTestId("category-delete-dialog")).toHaveCount(0);
-      await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
-      expect(await readCategory(slug)).toBeTruthy();
-    } finally {
-      if (slug) await destroyCategory(slug);
+    // Active: Delete is off; the menu offers Retire, never Reactivate.
+    await expect(deleteButton(page, slug)).toBeDisabled();
+    await actionsOf(page, slug).getByTestId(`category-actions-${slug}-more`).click();
+    for (const item of ["window", "exclusions", "attributes", "pointer", "retire"]) {
+      await expect(page.getByTestId(`category-actions-${slug}-more-${item}`)).toBeVisible();
     }
+    await expect(page.getByTestId(`category-actions-${slug}-more-reactivate`)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId(`category-actions-${slug}-menu`)).toHaveCount(0);
+
+    // Visibility from the row: its own dialog; Escape returns to the table.
+    await rowMenu(page, slug, "window");
+    await expect(page.getByTestId("category-window-dialog")).toBeVisible({ timeout: 20000 });
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("category-window-dialog")).toHaveCount(0);
+    await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
+    // INC-539 — the page still takes a click after a dialog opened from the menu.
+    await page.getByTestId("category-search").click();
+    await actionsOf(page, slug).getByTestId(`category-actions-${slug}-more`).click();
+    await expect(page.getByTestId(`category-actions-${slug}-menu`)).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Retired: Delete is on and opens the typed-slug dialog; Cancel returns
+    // to the table and nothing is deleted.
+    const scratch = await readCategory(slug);
+    await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
+    await page.reload();
+    await waitForHydration(page);
+    await findRow(page, slug);
+    await expect(deleteButton(page, slug)).toBeEnabled({ timeout: 20000 });
+    await deleteButton(page, slug).click();
+    await expect(page.getByTestId("category-delete-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("category-dialog-cancel").click();
+    await expect(page.getByTestId("category-delete-dialog")).toHaveCount(0);
+    await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
+    expect(await readCategory(slug)).toBeTruthy();
   });
 });

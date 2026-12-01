@@ -112,6 +112,12 @@ async function actionBoxes(page: import("@playwright/test").Page) {
 }
 
 test.describe("L2a locations console", () => {
+  const scratchPlaces: string[] = [];
+
+  test.afterEach(async () => {
+    for (const slug of scratchPlaces.splice(0)) await destroyLocation(slug);
+  });
+
   test("LT-1 gating: a plain user is refused; the roster, its toolbar and the header's actions render for an admin", async ({
     page,
   }) => {
@@ -178,74 +184,71 @@ test.describe("L2a locations console", () => {
     const slug = scratchSlug("lt2");
     const alias = `${slug}-alias`;
 
-    try {
-      // Seed BEFORE navigating (J7): a retired scratch city with an alias.
-      const { error } = await adminClient()
-        .from("locations")
-        .insert({
-          parent_id: region.id,
-          level: "city",
-          country_code: "ET",
-          name_en: slug,
-          slug,
-          aliases: [alias],
-          center_lat: 9.03,
-          center_lng: 38.74,
-          is_active: false,
-        });
-      if (error) throw new Error(`[e2e:l2a] seeding LT-2 failed: ${error.message}`);
-
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      await expect(locationRow(page, `${ANCHOR}/${region.slug}`)).toBeVisible({ timeout: 20000 });
-      await expect(locationRow(page, ANCHOR)).toHaveCount(0);
-
-      // (i) the primitive's own scroller does not scroll sideways …
-      const scroller = await page.evaluate(() => {
-        const node = document.querySelector('[data-testid="data-table-scroller"]');
-        return node === null
-          ? null
-          : { scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
+    scratchPlaces.push(slug);
+    // Seed BEFORE navigating (J7): a retired scratch city with an alias.
+    const { error } = await adminClient()
+      .from("locations")
+      .insert({
+        parent_id: region.id,
+        level: "city",
+        country_code: "ET",
+        name_en: slug,
+        slug,
+        aliases: [alias],
+        center_lat: 9.03,
+        center_lng: 38.74,
+        is_active: false,
       });
-      if (scroller !== null) {
-        expect(
-          scroller.scrollWidth,
-          `roster scroller overflows\n${await geometryDump(page, "LT-2 scroller")}`,
-        ).toBeLessThanOrEqual(scroller.clientWidth);
-      }
-      // (ii) … every action button lies inside the viewport …
-      const { width, boxes } = await actionBoxes(page);
-      expect(boxes.length, "no edit button rendered").toBeGreaterThan(0);
-      for (const box of boxes) {
-        expect(
-          box.left,
-          `edit button starts off-screen\n${await geometryDump(page, "LT-2 box")}`,
-        ).toBeGreaterThanOrEqual(0);
-        expect(
-          box.right,
-          `edit button ends off-screen\n${await geometryDump(page, "LT-2 box")}`,
-        ).toBeLessThanOrEqual(width);
-      }
-      // (iii) … and the page itself never scrolls sideways.
-      await expectNoHorizontalOverflow(page);
+    if (error) throw new Error(`[e2e:l2a] seeding LT-2 failed: ${error.message}`);
 
-      // Search matches name, slug AND alias — now a client sieve over one read.
-      await page.getByTestId("location-search").fill(alias);
-      await expect(locationRow(page, `${ANCHOR}/${region.slug}/${slug}`)).toBeVisible({
-        timeout: 20000,
-      });
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    await expect(locationRow(page, `${ANCHOR}/${region.slug}`)).toBeVisible({ timeout: 20000 });
+    await expect(locationRow(page, ANCHOR)).toHaveCount(0);
 
-      // The level filter scopes to regions: the scratch city drops out.
-      await page.getByTestId("location-search").fill("");
-      await chooseFilter(page, "location-filters", "location-level-filter", "region");
-      await expect(locationRow(page, `${ANCHOR}/${region.slug}/${slug}`)).toHaveCount(0);
-      await expect(page.getByTestId("location-chips-chip-level")).toBeVisible();
-      await expectNoHorizontalOverflow(page);
-
-      expect(secret).not.toBe("");
-    } finally {
-      await destroyLocation(slug);
+    // (i) the primitive's own scroller does not scroll sideways …
+    const scroller = await page.evaluate(() => {
+      const node = document.querySelector('[data-testid="data-table-scroller"]');
+      return node === null
+        ? null
+        : { scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
+    });
+    if (scroller !== null) {
+      expect(
+        scroller.scrollWidth,
+        `roster scroller overflows\n${await geometryDump(page, "LT-2 scroller")}`,
+      ).toBeLessThanOrEqual(scroller.clientWidth);
     }
+    // (ii) … every action button lies inside the viewport …
+    const { width, boxes } = await actionBoxes(page);
+    expect(boxes.length, "no edit button rendered").toBeGreaterThan(0);
+    for (const box of boxes) {
+      expect(
+        box.left,
+        `edit button starts off-screen\n${await geometryDump(page, "LT-2 box")}`,
+      ).toBeGreaterThanOrEqual(0);
+      expect(
+        box.right,
+        `edit button ends off-screen\n${await geometryDump(page, "LT-2 box")}`,
+      ).toBeLessThanOrEqual(width);
+    }
+    // (iii) … and the page itself never scrolls sideways.
+    await expectNoHorizontalOverflow(page);
+
+    // Search matches name, slug AND alias — now a client sieve over one read.
+    await page.getByTestId("location-search").fill(alias);
+    await expect(locationRow(page, `${ANCHOR}/${region.slug}/${slug}`)).toBeVisible({
+      timeout: 20000,
+    });
+
+    // The level filter scopes to regions: the scratch city drops out.
+    await page.getByTestId("location-search").fill("");
+    await chooseFilter(page, "location-filters", "location-level-filter", "region");
+    await expect(locationRow(page, `${ANCHOR}/${region.slug}/${slug}`)).toHaveCount(0);
+    await expect(page.getByTestId("location-chips-chip-level")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    expect(secret).not.toBe("");
   });
 
   test("LT-3 create chain: region → city → sub-city are born retired with their ancestry filled, and activate top-down", async ({
@@ -256,106 +259,101 @@ test.describe("L2a locations console", () => {
     const citySlug = scratchSlug("lt3c");
     const subSlug = scratchSlug("lt3s");
 
-    try {
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      await expect(locationRow(page, ANCHOR)).toHaveCount(0);
+    scratchPlaces.push(regionSlug);
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    await expect(locationRow(page, ANCHOR)).toHaveCount(0);
 
-      // A region under the hidden ET anchor, through the header's parent picker.
-      await page.getByTestId("location-create-open").click();
-      await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
-      await expect(page.getByTestId("location-create-parent")).toHaveValue(
-        (await anchorOf("ET")).id,
-      );
-      await page.getByTestId("location-create-name").fill(regionSlug);
-      await page.getByTestId("location-create-submit").click();
-      // INC-210 — the born-retired confirmation or the gate, whichever comes.
-      await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
-      await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-create-close").click();
+    // A region under the hidden ET anchor, through the header's parent picker.
+    await page.getByTestId("location-create-open").click();
+    await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("location-create-parent")).toHaveValue((await anchorOf("ET")).id);
+    await page.getByTestId("location-create-name").fill(regionSlug);
+    await page.getByTestId("location-create-submit").click();
+    // INC-210 — the born-retired confirmation or the gate, whichever comes.
+    await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
+    await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-create-close").click();
 
-      const region = await readLocation(regionSlug);
-      expect(region?.level).toBe("region");
-      expect(region?.is_active).toBe(false);
+    const region = await readLocation(regionSlug);
+    expect(region?.level).toBe("region");
+    expect(region?.is_active).toBe(false);
 
-      // A city under it — the dialog refuses without coordinates first.
-      const regionKey = `${ANCHOR}/${regionSlug}`;
-      await openVerb(page, regionKey, "create-child", regionSlug);
-      await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-create-name").fill(citySlug);
-      await page.getByTestId("location-create-submit").click();
-      await expect(
-        page.locator('[data-testid="form-field-refusal"][data-field="location-create-lat"]'),
-      ).toBeVisible({ timeout: 20000 });
-      await expect(
-        page.locator('[data-testid="form-field-refusal"][data-field="location-create-lng"]'),
-      ).toBeVisible();
-      expect(await readLocation(citySlug)).toBeNull();
+    // A city under it — the dialog refuses without coordinates first.
+    const regionKey = `${ANCHOR}/${regionSlug}`;
+    await openVerb(page, regionKey, "create-child", regionSlug);
+    await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-create-name").fill(citySlug);
+    await page.getByTestId("location-create-submit").click();
+    await expect(
+      page.locator('[data-testid="form-field-refusal"][data-field="location-create-lat"]'),
+    ).toBeVisible({ timeout: 20000 });
+    await expect(
+      page.locator('[data-testid="form-field-refusal"][data-field="location-create-lng"]'),
+    ).toBeVisible();
+    expect(await readLocation(citySlug)).toBeNull();
 
-      await page.getByTestId("location-create-lat").fill("9.03");
-      await page.getByTestId("location-create-lng").fill("38.74");
-      await page.getByTestId("location-create-submit").click();
-      // INC-210 — the born-retired confirmation or the gate, whichever comes.
-      await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
-      await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-create-close").click();
+    await page.getByTestId("location-create-lat").fill("9.03");
+    await page.getByTestId("location-create-lng").fill("38.74");
+    await page.getByTestId("location-create-submit").click();
+    // INC-210 — the born-retired confirmation or the gate, whichever comes.
+    await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
+    await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-create-close").click();
 
-      const city = await readLocation(citySlug);
-      expect(city?.level).toBe("city");
-      expect(city?.is_active).toBe(false);
-      // The ancestry trigger fills the columns; the console never sends them.
-      expect(city?.region_id).toBe(region?.id);
+    const city = await readLocation(citySlug);
+    expect(city?.level).toBe("city");
+    expect(city?.is_active).toBe(false);
+    // The ancestry trigger fills the columns; the console never sends them.
+    expect(city?.region_id).toBe(region?.id);
 
-      // A sub-city under the city.
-      const cityKey = `${regionKey}/${citySlug}`;
-      await openVerb(page, cityKey, "create-child", citySlug);
-      await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-create-name").fill(subSlug);
-      await page.getByTestId("location-create-lat").fill("9.04");
-      await page.getByTestId("location-create-lng").fill("38.75");
-      await page.getByTestId("location-create-submit").click();
-      // INC-210 — the born-retired confirmation or the gate, whichever comes.
-      await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
-      await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-create-close").click();
+    // A sub-city under the city.
+    const cityKey = `${regionKey}/${citySlug}`;
+    await openVerb(page, cityKey, "create-child", citySlug);
+    await expect(page.getByTestId("location-create-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-create-name").fill(subSlug);
+    await page.getByTestId("location-create-lat").fill("9.04");
+    await page.getByTestId("location-create-lng").fill("38.75");
+    await page.getByTestId("location-create-submit").click();
+    // INC-210 — the born-retired confirmation or the gate, whichever comes.
+    await awaitGuardedOutcome(page, secret, page.getByTestId("location-create-retired"));
+    await expect(page.getByTestId("location-create-retired")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-create-close").click();
 
-      const sub = await readLocation(subSlug);
-      expect(sub?.level).toBe("sub_city");
-      expect(sub?.region_id).toBe(region?.id);
-      expect(sub?.city_id).toBe(city?.id);
-      // The sub-city is the floor: its editor offers no create-child verb.
-      await findRow(page, `${cityKey}/${subSlug}`, subSlug);
-      await openEditor(page, `${cityKey}/${subSlug}`);
-      await expect(verb(page, "create-child")).toHaveCount(0);
-      await page.getByTestId("location-dialog-cancel").click();
+    const sub = await readLocation(subSlug);
+    expect(sub?.level).toBe("sub_city");
+    expect(sub?.region_id).toBe(region?.id);
+    expect(sub?.city_id).toBe(city?.id);
+    // The sub-city is the floor: its editor offers no create-child verb.
+    await findRow(page, `${cityKey}/${subSlug}`, subSlug);
+    await openEditor(page, `${cityKey}/${subSlug}`);
+    await expect(verb(page, "create-child")).toHaveCount(0);
+    await page.getByTestId("location-dialog-cancel").click();
 
-      // BOTTOM-UP IS REFUSED: the city cannot activate while its region is retired.
-      await openVerb(page, cityKey, "activate", citySlug);
+    // BOTTOM-UP IS REFUSED: the city cannot activate while its region is retired.
+    await openVerb(page, cityKey, "activate", citySlug);
+    await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-active-submit").click();
+    await awaitGuardedOutcome(page, secret, page.getByTestId("location-dialog-error"));
+    await expect(page.getByTestId("location-dialog-error")).toBeVisible({ timeout: 20000 });
+    expect((await readLocation(citySlug))?.is_active).toBe(false);
+    await page.getByTestId("location-dialog-cancel").click();
+
+    // TOP-DOWN SUCCEEDS.
+    for (const [key, slug] of [
+      [regionKey, regionSlug],
+      [cityKey, citySlug],
+    ] as const) {
+      await openVerb(page, key, "activate", slug);
       await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
       await page.getByTestId("location-active-submit").click();
-      await awaitGuardedOutcome(page, secret, page.getByTestId("location-dialog-error"));
-      await expect(page.getByTestId("location-dialog-error")).toBeVisible({ timeout: 20000 });
-      expect((await readLocation(citySlug))?.is_active).toBe(false);
-      await page.getByTestId("location-dialog-cancel").click();
-
-      // TOP-DOWN SUCCEEDS.
-      for (const [key, slug] of [
-        [regionKey, regionSlug],
-        [cityKey, citySlug],
-      ] as const) {
-        await openVerb(page, key, "activate", slug);
-        await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
-        await page.getByTestId("location-active-submit").click();
-        await stepUpIfPrompted(page, secret);
-        await expect
-          .poll(async () => (await readLocation(slug))?.is_active, {
-            timeout: 15000,
-            intervals: [500, 500, 1000, 1000],
-          })
-          .toBe(true);
-      }
-    } finally {
-      await destroyLocation(regionSlug);
+      await stepUpIfPrompted(page, secret);
+      await expect
+        .poll(async () => (await readLocation(slug))?.is_active, {
+          timeout: 15000,
+          intervals: [500, 500, 1000, 1000],
+        })
+        .toBe(true);
     }
   });
 
@@ -368,69 +366,66 @@ test.describe("L2a locations console", () => {
     const regionSlug = scratchSlug("lt4r");
     const citySlug = scratchSlug("lt4c");
 
-    try {
-      const supabase = adminClient();
-      const anchor = await anchorOf("ET");
-      const { data: region, error: regionError } = await supabase
-        .from("locations")
-        .insert({
-          parent_id: anchor.id,
-          level: "region",
-          country_code: "ET",
-          name_en: regionSlug,
-          slug: regionSlug,
-          is_active: true,
-        })
-        .select("id")
-        .single();
-      if (regionError || !region) {
-        throw new Error(`[e2e:l2a] seeding LT-4 region failed: ${regionError?.message ?? "none"}`);
-      }
-      const { error: cityError } = await supabase.from("locations").insert({
-        parent_id: region.id,
-        level: "city",
+    scratchPlaces.push(regionSlug);
+    const supabase = adminClient();
+    const anchor = await anchorOf("ET");
+    const { data: region, error: regionError } = await supabase
+      .from("locations")
+      .insert({
+        parent_id: anchor.id,
+        level: "region",
         country_code: "ET",
-        name_en: citySlug,
-        slug: citySlug,
-        center_lat: 9.03,
-        center_lng: 38.74,
+        name_en: regionSlug,
+        slug: regionSlug,
         is_active: true,
-      });
-      if (cityError) throw new Error(`[e2e:l2a] seeding LT-4 city failed: ${cityError.message}`);
-
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      // The public route caches a country for its version TTL, so a freshly
-      // seeded branch appears on the far side of it: poll for the branch FIRST,
-      // then read the version the retire has to move (J7).
-      await expect
-        .poll(() => treeSlugs(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
-        .toContain(citySlug);
-      const before = await treeVersion(page, "ET");
-
-      const regionKey = `${ANCHOR}/${regionSlug}`;
-      await openVerb(page, regionKey, "retire", regionSlug);
-      await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-active-submit").click();
-      await stepUpIfPrompted(page, secret);
-
-      await expect
-        .poll(() => treeVersion(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
-        .not.toBe(before);
-      expect(await treeSlugs(page, "ET")).not.toContain(citySlug);
-      // The city's OWN row never changed: the path rule hid it, not its state.
-      expect((await readLocation(citySlug))?.is_active).toBe(true);
-
-      // Re-activating the region brings the branch back.
-      await openVerb(page, regionKey, "activate", regionSlug);
-      await page.getByTestId("location-active-submit").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(() => treeSlugs(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
-        .toContain(citySlug);
-    } finally {
-      await destroyLocation(regionSlug);
+      })
+      .select("id")
+      .single();
+    if (regionError || !region) {
+      throw new Error(`[e2e:l2a] seeding LT-4 region failed: ${regionError?.message ?? "none"}`);
     }
+    const { error: cityError } = await supabase.from("locations").insert({
+      parent_id: region.id,
+      level: "city",
+      country_code: "ET",
+      name_en: citySlug,
+      slug: citySlug,
+      center_lat: 9.03,
+      center_lng: 38.74,
+      is_active: true,
+    });
+    if (cityError) throw new Error(`[e2e:l2a] seeding LT-4 city failed: ${cityError.message}`);
+
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    // The public route caches a country for its version TTL, so a freshly
+    // seeded branch appears on the far side of it: poll for the branch FIRST,
+    // then read the version the retire has to move (J7).
+    await expect
+      .poll(() => treeSlugs(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
+      .toContain(citySlug);
+    const before = await treeVersion(page, "ET");
+
+    const regionKey = `${ANCHOR}/${regionSlug}`;
+    await openVerb(page, regionKey, "retire", regionSlug);
+    await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-active-submit").click();
+    await stepUpIfPrompted(page, secret);
+
+    await expect
+      .poll(() => treeVersion(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
+      .not.toBe(before);
+    expect(await treeSlugs(page, "ET")).not.toContain(citySlug);
+    // The city's OWN row never changed: the path rule hid it, not its state.
+    expect((await readLocation(citySlug))?.is_active).toBe(true);
+
+    // Re-activating the region brings the branch back.
+    await openVerb(page, regionKey, "activate", regionSlug);
+    await page.getByTestId("location-active-submit").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(() => treeSlugs(page, "ET"), { timeout: 30000, intervals: [500, 1000, 2000, 3000] })
+      .toContain(citySlug);
   });
 
   test("LT-5 delete guard: a parent is refused, then the chain deletes deepest-first with the typed address", async ({
@@ -440,77 +435,74 @@ test.describe("L2a locations console", () => {
     const regionSlug = scratchSlug("lt5r");
     const citySlug = scratchSlug("lt5c");
 
-    try {
-      const supabase = adminClient();
-      const anchor = await anchorOf("ET");
-      const { data: region } = await supabase
-        .from("locations")
-        .insert({
-          parent_id: anchor.id,
-          level: "region",
-          country_code: "ET",
-          name_en: regionSlug,
-          slug: regionSlug,
-          is_active: false,
-        })
-        .select("id")
-        .single();
-      await supabase.from("locations").insert({
-        parent_id: region!.id,
-        level: "city",
+    scratchPlaces.push(regionSlug);
+    const supabase = adminClient();
+    const anchor = await anchorOf("ET");
+    const { data: region } = await supabase
+      .from("locations")
+      .insert({
+        parent_id: anchor.id,
+        level: "region",
         country_code: "ET",
-        name_en: citySlug,
-        slug: citySlug,
-        center_lat: 9.03,
-        center_lng: 38.74,
+        name_en: regionSlug,
+        slug: regionSlug,
         is_active: false,
-      });
+      })
+      .select("id")
+      .single();
+    await supabase.from("locations").insert({
+      parent_id: region!.id,
+      level: "city",
+      country_code: "ET",
+      name_en: citySlug,
+      slug: citySlug,
+      center_lat: 9.03,
+      center_lng: 38.74,
+      is_active: false,
+    });
 
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      const regionKey = `${ANCHOR}/${regionSlug}`;
-      const cityKey = `${regionKey}/${citySlug}`;
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    const regionKey = `${ANCHOR}/${regionSlug}`;
+    const cityKey = `${regionKey}/${citySlug}`;
 
-      // The parent's delete verb is disabled while a child stands, and the bar
-      // says WHY in words (F4) rather than only in a tooltip. Bundle 11 B1 —
-      // the row's red Delete reads the same rule: off for the parent.
-      await findRow(page, regionKey, regionSlug);
-      await expect(deleteButton(page, regionKey)).toBeDisabled();
-      await openEditor(page, regionKey);
-      await expect(verb(page, "delete")).toBeDisabled();
-      await expect(page.getByTestId("location-verb-error")).toBeVisible();
-      await page.getByTestId("location-dialog-cancel").click();
+    // The parent's delete verb is disabled while a child stands, and the bar
+    // says WHY in words (F4) rather than only in a tooltip. Bundle 11 B1 —
+    // the row's red Delete reads the same rule: off for the parent.
+    await findRow(page, regionKey, regionSlug);
+    await expect(deleteButton(page, regionKey)).toBeDisabled();
+    await openEditor(page, regionKey);
+    await expect(verb(page, "delete")).toBeDisabled();
+    await expect(page.getByTestId("location-verb-error")).toBeVisible();
+    await page.getByTestId("location-dialog-cancel").click();
 
-      // The leaf deletes with its typed address; the confirming button is red.
-      await openVerb(page, cityKey, "delete", citySlug);
-      await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-delete-confirm").fill(citySlug);
-      await expect
-        .poll(async () => isRedFill(await fillOf(page.getByTestId("location-delete-submit"))), {
-          message: "LT-5: the delete confirmation is not red",
-        })
-        .toBe(true);
-      await page.getByTestId("location-delete-submit").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(() => readLocation(citySlug), { timeout: 20000, intervals: [500, 1000, 1000] })
-        .toBeNull();
+    // The leaf deletes with its typed address; the confirming button is red.
+    await openVerb(page, cityKey, "delete", citySlug);
+    await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-delete-confirm").fill(citySlug);
+    await expect
+      .poll(async () => isRedFill(await fillOf(page.getByTestId("location-delete-submit"))), {
+        message: "LT-5: the delete confirmation is not red",
+      })
+      .toBe(true);
+    await page.getByTestId("location-delete-submit").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(() => readLocation(citySlug), { timeout: 20000, intervals: [500, 1000, 1000] })
+      .toBeNull();
 
-      // Now the region is a leaf too: the row's red Delete is on, and opens the
-      // same dialog.
-      await findRow(page, regionKey, regionSlug);
-      await expect(deleteButton(page, regionKey)).toBeEnabled({ timeout: 20000 });
-      await deleteButton(page, regionKey).click();
-      await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-delete-confirm").fill(regionSlug);
-      await page.getByTestId("location-delete-submit").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(() => readLocation(regionSlug), { timeout: 20000, intervals: [500, 1000, 1000] })
-        .toBeNull();
-    } finally {
-      await destroyLocation(regionSlug);
-    }
+    // Now the region is a leaf too: the row's red Delete is on, and opens the
+    // same dialog.
+    await findRow(page, regionKey, regionSlug);
+    await expect(deleteButton(page, regionKey)).toBeEnabled({ timeout: 20000 });
+    await deleteButton(page, regionKey).click();
+    await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-delete-confirm").fill(regionSlug);
+    await page.getByTestId("location-delete-submit").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(() => readLocation(regionSlug), { timeout: 20000, intervals: [500, 1000, 1000] })
+      .toBeNull();
   });
 
   // Turn C5 (INC-563): LT-6 enrols a factor on its own leased account, so it
@@ -523,90 +515,86 @@ test.describe("L2a locations console", () => {
       const regionB = scratchSlug("lt6b");
       const citySlug = scratchSlug("lt6c");
 
-      try {
-        const supabase = adminClient();
-        const anchor = await anchorOf("ET");
-        const rows = [regionA, regionB].map((slug) => ({
-          parent_id: anchor.id,
-          level: "region",
-          country_code: "ET",
-          name_en: slug,
-          slug,
-          is_active: false,
-        }));
-        const { data: regions, error: regionError } = await supabase
-          .from("locations")
-          .insert(rows)
-          .select("id, slug");
-        if (regionError || !regions) {
-          throw new Error(`[e2e:l2a] seeding LT-6 failed: ${regionError?.message ?? "none"}`);
-        }
-        const first = regions.find((row) => row.slug === regionA);
-        const second = regions.find((row) => row.slug === regionB);
-        const { data: city } = await supabase
-          .from("locations")
-          .insert({
-            parent_id: first!.id,
-            level: "city",
-            country_code: "ET",
-            name_en: citySlug,
-            slug: citySlug,
-            center_lat: 9.03,
-            center_lng: 38.74,
-            is_active: false,
-          })
-          .select("id")
-          .single();
-
-        // A super admin with NO enrolled factor: the gate can never be satisfied,
-        // so the server refuses and DB truth stays byte-identical (F5).
-        const weak = await leaseUser();
-        await grantRole(weak.id, "super_admin");
-        await switchUser(page, weak.email, weak.password);
-        // Cursor bundle 6 (DEC-434) — the subject keeps the password sign-in (aal1); with no factor the
-        // screen is the gate's setup panel, so there is no market to pick and no row to move.
-        await gotoReady(page, "/admin/places");
-        await expect(page.getByTestId("admin-factor-setup")).toBeVisible({ timeout: 20000 });
-        await expect(page.getByTestId("location-country-filter")).toHaveCount(0);
-
-        const cityKey = `${ANCHOR}/${regionA}/${citySlug}`;
-        await expect
-          .poll(async () => (await readLocation(citySlug))?.parent_id, {
-            timeout: 5000,
-            intervals: [500, 500, 500, 500, 500],
-          })
-          .toBe(first!.id);
-
-        // Prove the factor; the same move now succeeds and the ancestry follows.
-        const secret = await enrollAndStepUp(page);
-        await gotoReady(page, "/admin/places");
-        await selectMarket(page, "ET");
-        await openVerb(page, cityKey, "move", citySlug);
-        await expect(page.getByTestId("location-move-dialog")).toBeVisible({ timeout: 20000 });
-        await page.getByTestId("location-move-parent").selectOption(second!.id);
-        await page.getByTestId("location-move-submit").click();
-        await awaitGuardedOutcome(
-          page,
-          secret,
-          {
-            poll: async () => (await readLocation(citySlug))?.parent_id === second!.id,
-            describe: `LT-6: locations.parent_id = ${second!.id}`,
-          },
-          { timeout: 30000 },
-        );
-
-        await expect
-          .poll(async () => (await readLocation(citySlug))?.parent_id, {
-            timeout: 20000,
-            intervals: [500, 1000, 1000, 2000],
-          })
-          .toBe(second!.id);
-        expect((await readLocation(citySlug))?.region_id).toBe(second!.id);
-        expect(city?.id).toBeTruthy();
-      } finally {
-        await destroyLocation(regionA);
-        await destroyLocation(regionB);
+      scratchPlaces.push(regionA, regionB);
+      const supabase = adminClient();
+      const anchor = await anchorOf("ET");
+      const rows = [regionA, regionB].map((slug) => ({
+        parent_id: anchor.id,
+        level: "region",
+        country_code: "ET",
+        name_en: slug,
+        slug,
+        is_active: false,
+      }));
+      const { data: regions, error: regionError } = await supabase
+        .from("locations")
+        .insert(rows)
+        .select("id, slug");
+      if (regionError || !regions) {
+        throw new Error(`[e2e:l2a] seeding LT-6 failed: ${regionError?.message ?? "none"}`);
       }
+      const first = regions.find((row) => row.slug === regionA);
+      const second = regions.find((row) => row.slug === regionB);
+      const { data: city } = await supabase
+        .from("locations")
+        .insert({
+          parent_id: first!.id,
+          level: "city",
+          country_code: "ET",
+          name_en: citySlug,
+          slug: citySlug,
+          center_lat: 9.03,
+          center_lng: 38.74,
+          is_active: false,
+        })
+        .select("id")
+        .single();
+
+      // A super admin with NO enrolled factor: the gate can never be satisfied,
+      // so the server refuses and DB truth stays byte-identical (F5).
+      const weak = await leaseUser();
+      await grantRole(weak.id, "super_admin");
+      await switchUser(page, weak.email, weak.password);
+      // Cursor bundle 6 (DEC-434) — the subject keeps the password sign-in (aal1); with no factor the
+      // screen is the gate's setup panel, so there is no market to pick and no row to move.
+      await gotoReady(page, "/admin/places");
+      await expect(page.getByTestId("admin-factor-setup")).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId("location-country-filter")).toHaveCount(0);
+
+      const cityKey = `${ANCHOR}/${regionA}/${citySlug}`;
+      await expect
+        .poll(async () => (await readLocation(citySlug))?.parent_id, {
+          timeout: 5000,
+          intervals: [500, 500, 500, 500, 500],
+        })
+        .toBe(first!.id);
+
+      // Prove the factor; the same move now succeeds and the ancestry follows.
+      const secret = await enrollAndStepUp(page);
+      await gotoReady(page, "/admin/places");
+      await selectMarket(page, "ET");
+      await openVerb(page, cityKey, "move", citySlug);
+      await expect(page.getByTestId("location-move-dialog")).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("location-move-parent").selectOption(second!.id);
+      await page.getByTestId("location-move-submit").click();
+      await awaitGuardedOutcome(
+        page,
+        secret,
+        {
+          poll: async () => (await readLocation(citySlug))?.parent_id === second!.id,
+          describe: `LT-6: locations.parent_id = ${second!.id}`,
+        },
+        { timeout: 30000 },
+      );
+
+      await expect
+        .poll(async () => (await readLocation(citySlug))?.parent_id, {
+          timeout: 20000,
+          intervals: [500, 1000, 1000, 2000],
+        })
+        .toBe(second!.id);
+      expect((await readLocation(citySlug))?.region_id).toBe(second!.id);
+      expect(city?.id).toBeTruthy();
     },
   );
 
@@ -624,125 +612,106 @@ test.describe("L2a locations console", () => {
       `${ANCHOR}/${regionSlug}/${citySlug}/${subSlug}`,
     ];
 
-    try {
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      await expect(locationRow(page, ANCHOR)).toHaveCount(0);
-      await page.getByTestId("location-import").click();
-      await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
+    scratchPlaces.push(regionSlug);
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    await expect(locationRow(page, ANCHOR)).toHaveCount(0);
+    await page.getByTestId("location-import").click();
+    await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
 
-      const creates = csv([
-        ["", keys[0]!, regionSlug, "", "", "", "0", "", "", "true", "", "", "", "", "activate"],
-        [
-          "",
-          keys[1]!,
-          citySlug,
-          amharic,
-          "",
-          "",
-          "0",
-          "9.03",
-          "38.74",
-          "true",
-          "",
-          "",
-          "",
-          "",
-          "activate",
-        ],
-        [
-          "",
-          keys[2]!,
-          subSlug,
-          "",
-          "",
-          "",
-          "0",
-          "9.04",
-          "38.75",
-          "true",
-          "",
-          "",
-          "",
-          "",
-          "activate",
-        ],
-      ]);
-      await uploadLocations(page, creates);
-      await page.getByTestId("location-import-preview").click();
-      await expect(page.getByTestId("location-import-counts")).toContainText("3", {
-        timeout: 30000,
-      });
-      await expect(page.getByTestId("location-import-refusals")).toHaveCount(0);
+    const creates = csv([
+      ["", keys[0]!, regionSlug, "", "", "", "0", "", "", "true", "", "", "", "", "activate"],
+      [
+        "",
+        keys[1]!,
+        citySlug,
+        amharic,
+        "",
+        "",
+        "0",
+        "9.03",
+        "38.74",
+        "true",
+        "",
+        "",
+        "",
+        "",
+        "activate",
+      ],
+      ["", keys[2]!, subSlug, "", "", "", "0", "9.04", "38.75", "true", "", "", "", "", "activate"],
+    ]);
+    await uploadLocations(page, creates);
+    await page.getByTestId("location-import-preview").click();
+    await expect(page.getByTestId("location-import-counts")).toContainText("3", {
+      timeout: 30000,
+    });
+    await expect(page.getByTestId("location-import-refusals")).toHaveCount(0);
 
-      await page.getByTestId("location-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
+    await page.getByTestId("location-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
 
-      const created = await Promise.all(
-        [regionSlug, citySlug, subSlug].map((slug) => readLocation(slug)),
-      );
-      for (const row of created) {
-        expect(row?.source).toBe("import");
-        expect(row?.is_active).toBe(true);
-      }
-      const cityTranslations = await readLocationTranslations(created[1]!.id);
-      expect(cityTranslations.some((entry) => entry.value === amharic)).toBe(true);
-      await page.getByTestId("location-import-close").click();
-
-      // The export echoes the three rows it just wrote.
-      const download = page.waitForEvent("download");
-      await page.getByTestId("location-export-locations").click();
-      const stream = await (await download).createReadStream();
-      const chunks: Buffer[] = [];
-      for await (const chunk of stream) chunks.push(Buffer.from(chunk));
-      const exported = Buffer.concat(chunks).toString("utf-8");
-      for (const key of keys) expect(exported).toContain(key);
-      expect(exported).toContain(amharic);
-
-      // The same three rows, deleted deepest-first in the file.
-      const before = created.map((row) => row!.id);
-      await page.getByTestId("location-import").click();
-      await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
-      await uploadLocations(
-        page,
-        csv(
-          [...keys]
-            .reverse()
-            .map((key) => ["", key, "", "", "", "", "", "", "", "", "", "", "", "", "delete"]),
-        ),
-      );
-      await page.getByTestId("location-import-preview").click();
-      await expect(page.getByTestId("location-import-counts")).toContainText("3", {
-        timeout: 30000,
-      });
-      await page.getByTestId("location-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
-      expect(await readLocation(subSlug)).toBeNull();
-
-      /**
-       * INC-201 through the route: the undo returns the deleted rows
-       * PARENTS-FIRST, so a nested chain restores with its ORIGINAL ids instead
-       * of failing on a missing parent.
-       */
-      await page.getByTestId("location-import-undo").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("location-import-undone")).toBeVisible({ timeout: 30000 });
-      const restored = await Promise.all(
-        [regionSlug, citySlug, subSlug].map((slug) => readLocation(slug)),
-      );
-      expect(restored.map((row) => row?.id)).toEqual(before);
-      const restoredTranslations = await readLocationTranslations(restored[1]!.id);
-      expect(restoredTranslations.some((entry) => entry.value === amharic)).toBe(true);
-
-      // A second undo of the same batch is refused by name.
-      await page.getByTestId("location-import-close").click();
-      await page.getByTestId("location-search").fill(regionSlug);
-      await expect(locationRow(page, `${ANCHOR}/${regionSlug}`)).toBeVisible();
-    } finally {
-      await destroyLocation(regionSlug);
+    const created = await Promise.all(
+      [regionSlug, citySlug, subSlug].map((slug) => readLocation(slug)),
+    );
+    for (const row of created) {
+      expect(row?.source).toBe("import");
+      expect(row?.is_active).toBe(true);
     }
+    const cityTranslations = await readLocationTranslations(created[1]!.id);
+    expect(cityTranslations.some((entry) => entry.value === amharic)).toBe(true);
+    await page.getByTestId("location-import-close").click();
+
+    // The export echoes the three rows it just wrote.
+    const download = page.waitForEvent("download");
+    await page.getByTestId("location-export-locations").click();
+    const stream = await (await download).createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const exported = Buffer.concat(chunks).toString("utf-8");
+    for (const key of keys) expect(exported).toContain(key);
+    expect(exported).toContain(amharic);
+
+    // The same three rows, deleted deepest-first in the file.
+    const before = created.map((row) => row!.id);
+    await page.getByTestId("location-import").click();
+    await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
+    await uploadLocations(
+      page,
+      csv(
+        [...keys]
+          .reverse()
+          .map((key) => ["", key, "", "", "", "", "", "", "", "", "", "", "", "", "delete"]),
+      ),
+    );
+    await page.getByTestId("location-import-preview").click();
+    await expect(page.getByTestId("location-import-counts")).toContainText("3", {
+      timeout: 30000,
+    });
+    await page.getByTestId("location-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
+    expect(await readLocation(subSlug)).toBeNull();
+
+    /**
+     * INC-201 through the route: the undo returns the deleted rows
+     * PARENTS-FIRST, so a nested chain restores with its ORIGINAL ids instead
+     * of failing on a missing parent.
+     */
+    await page.getByTestId("location-import-undo").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("location-import-undone")).toBeVisible({ timeout: 30000 });
+    const restored = await Promise.all(
+      [regionSlug, citySlug, subSlug].map((slug) => readLocation(slug)),
+    );
+    expect(restored.map((row) => row?.id)).toEqual(before);
+    const restoredTranslations = await readLocationTranslations(restored[1]!.id);
+    expect(restoredTranslations.some((entry) => entry.value === amharic)).toBe(true);
+
+    // A second undo of the same batch is refused by name.
+    await page.getByTestId("location-import-close").click();
+    await page.getByTestId("location-search").fill(regionSlug);
+    await expect(locationRow(page, `${ANCHOR}/${regionSlug}`)).toBeVisible();
   });
 
   /**
@@ -756,52 +725,49 @@ test.describe("L2a locations console", () => {
     const { secret } = await signInJobSuperAdmin(page);
     const slug = scratchSlug("lt15");
     const word = scratchFoldWord();
-    try {
-      expect(await nameFoldPresent("place", word), "LT-15 the scratch word pre-exists").toBe(false);
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      await page.getByTestId("location-import").click();
-      await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
-      await uploadLocations(
-        page,
-        csv([
-          [
-            "",
-            `${ANCHOR}/${slug}`,
-            word,
-            "",
-            "",
-            "",
-            "0",
-            "",
-            "",
-            "true",
-            "",
-            "",
-            "",
-            "",
-            "activate",
-          ],
-        ]),
-      );
-      await page.getByTestId("location-import-preview").click();
-      await expect(page.getByTestId("location-import-counts")).toContainText("1", {
-        timeout: 30000,
-      });
-      await page.getByTestId("location-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
-      expect(await readLocation(slug), "LT-15 the commit created no row").not.toBeNull();
-      expect(await nameFoldPresent("place", word), "LT-15 not protected after commit").toBe(true);
+    scratchPlaces.push(slug);
+    expect(await nameFoldPresent("place", word), "LT-15 the scratch word pre-exists").toBe(false);
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    await page.getByTestId("location-import").click();
+    await expect(page.getByTestId("location-import-dialog")).toBeVisible({ timeout: 20000 });
+    await uploadLocations(
+      page,
+      csv([
+        [
+          "",
+          `${ANCHOR}/${slug}`,
+          word,
+          "",
+          "",
+          "",
+          "0",
+          "",
+          "",
+          "true",
+          "",
+          "",
+          "",
+          "",
+          "activate",
+        ],
+      ]),
+    );
+    await page.getByTestId("location-import-preview").click();
+    await expect(page.getByTestId("location-import-counts")).toContainText("1", {
+      timeout: 30000,
+    });
+    await page.getByTestId("location-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("location-import-applied")).toBeVisible({ timeout: 30000 });
+    expect(await readLocation(slug), "LT-15 the commit created no row").not.toBeNull();
+    expect(await nameFoldPresent("place", word), "LT-15 not protected after commit").toBe(true);
 
-      await page.getByTestId("location-import-undo").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("location-import-undone")).toBeVisible({ timeout: 30000 });
-      expect(await readLocation(slug), "LT-15 the undo left the row").toBeNull();
-      expect(await nameFoldPresent("place", word), "LT-15 still protected after undo").toBe(false);
-    } finally {
-      await destroyLocation(slug);
-    }
+    await page.getByTestId("location-import-undo").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("location-import-undone")).toBeVisible({ timeout: 30000 });
+    expect(await readLocation(slug), "LT-15 the undo left the row").toBeNull();
+    expect(await nameFoldPresent("place", word), "LT-15 still protected after undo").toBe(false);
   });
 
   test("LT-7b the editor round-trips a row without dropping a stored field", async ({ page }) => {
@@ -809,45 +775,42 @@ test.describe("L2a locations console", () => {
     const region = await regionUnder("ET");
     const slug = scratchSlug("lt7b");
 
-    try {
-      const { error } = await adminClient()
-        .from("locations")
-        .insert({
-          parent_id: region.id,
-          level: "city",
-          country_code: "ET",
-          name_en: slug,
-          slug,
-          aliases: [`${slug}-a`, `${slug}-b`],
-          display_order: 7,
-          center_lat: 9.03,
-          center_lng: 38.74,
-          is_active: false,
-        });
-      if (error) throw new Error(`[e2e:l2a] seeding LT-7b failed: ${error.message}`);
+    scratchPlaces.push(slug);
+    const { error } = await adminClient()
+      .from("locations")
+      .insert({
+        parent_id: region.id,
+        level: "city",
+        country_code: "ET",
+        name_en: slug,
+        slug,
+        aliases: [`${slug}-a`, `${slug}-b`],
+        display_order: 7,
+        center_lat: 9.03,
+        center_lng: 38.74,
+        is_active: false,
+      });
+    if (error) throw new Error(`[e2e:l2a] seeding LT-7b failed: ${error.message}`);
 
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      const key = `${ANCHOR}/${region.slug}/${slug}`;
-      await findRow(page, key, slug);
-      await openEditor(page, key);
-      await page.getByTestId("location-editor-save").click();
-      await stepUpIfPrompted(page, secret);
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    const key = `${ANCHOR}/${region.slug}/${slug}`;
+    await findRow(page, key, slug);
+    await openEditor(page, key);
+    await page.getByTestId("location-editor-save").click();
+    await stepUpIfPrompted(page, secret);
 
-      // INC-188 — a save must not drop a field the editor did not change.
-      await expect
-        .poll(async () => (await readLocation(slug))?.aliases?.length, {
-          timeout: 20000,
-          intervals: [500, 1000, 1000],
-        })
-        .toBe(2);
-      const row = await readLocation(slug);
-      expect(row?.display_order).toBe(7);
-      expect(Number(row?.center_lat)).toBeCloseTo(9.03, 2);
-      expect(Number(row?.center_lng)).toBeCloseTo(38.74, 2);
-    } finally {
-      await destroyLocation(slug);
-    }
+    // INC-188 — a save must not drop a field the editor did not change.
+    await expect
+      .poll(async () => (await readLocation(slug))?.aliases?.length, {
+        timeout: 20000,
+        intervals: [500, 1000, 1000],
+      })
+      .toBe(2);
+    const row = await readLocation(slug);
+    expect(row?.display_order).toBe(7);
+    expect(Number(row?.center_lat)).toBeCloseTo(9.03, 2);
+    expect(Number(row?.center_lng)).toBeCloseTo(38.74, 2);
   });
 
   test("LT-8 verb reachability: every verb and the save button are inside the viewport (CT-8 mirror)", async ({
@@ -857,53 +820,50 @@ test.describe("L2a locations console", () => {
     const region = await regionUnder("ET");
     const slug = scratchSlug("lt8");
 
-    try {
-      const { error } = await adminClient().from("locations").insert({
-        parent_id: region.id,
-        level: "city",
-        country_code: "ET",
-        name_en: slug,
-        slug,
-        center_lat: 9.03,
-        center_lng: 38.74,
-        is_active: false,
-      });
-      if (error) throw new Error(`[e2e:l2a] seeding LT-8 failed: ${error.message}`);
+    scratchPlaces.push(slug);
+    const { error } = await adminClient().from("locations").insert({
+      parent_id: region.id,
+      level: "city",
+      country_code: "ET",
+      name_en: slug,
+      slug,
+      center_lat: 9.03,
+      center_lng: 38.74,
+      is_active: false,
+    });
+    if (error) throw new Error(`[e2e:l2a] seeding LT-8 failed: ${error.message}`);
 
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      const cityKey = `${ANCHOR}/${region.slug}/${slug}`;
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    const cityKey = `${ANCHOR}/${region.slug}/${slug}`;
 
-      for (const key of [`${ANCHOR}/${region.slug}`, cityKey]) {
-        await findRow(page, key, key === cityKey ? slug : region.slug);
-        await openEditor(page, key);
-        const bar = page.getByTestId("location-verb-bar");
-        await expect(bar).toBeVisible();
-        const count = await bar.getByRole("button").count();
-        expect(count, `no verb rendered for ${key}`).toBeGreaterThan(0);
+    for (const key of [`${ANCHOR}/${region.slug}`, cityKey]) {
+      await findRow(page, key, key === cityKey ? slug : region.slug);
+      await openEditor(page, key);
+      const bar = page.getByTestId("location-verb-bar");
+      await expect(bar).toBeVisible();
+      const count = await bar.getByRole("button").count();
+      expect(count, `no verb rendered for ${key}`).toBeGreaterThan(0);
 
-        const width = await page.evaluate(() => document.documentElement.clientWidth);
-        for (let index = 0; index < count; index += 1) {
-          const box = await bar.getByRole("button").nth(index).boundingBox();
-          expect(box, `verb ${index} of ${key} has no box`).not.toBeNull();
-          expect(
-            Math.round(box!.x),
-            `verb ${index} of ${key} starts off-screen\n${await geometryDump(page, "LT-8")}`,
-          ).toBeGreaterThanOrEqual(0);
-          expect(
-            Math.round(box!.x + box!.width),
-            `verb ${index} of ${key} ends off-screen\n${await geometryDump(page, "LT-8")}`,
-          ).toBeLessThanOrEqual(width);
-        }
-        await expect(page.getByTestId("location-editor-save")).toBeVisible();
-        await expectNoHorizontalOverflow(page);
-        await page.getByTestId("location-dialog-cancel").click();
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      for (let index = 0; index < count; index += 1) {
+        const box = await bar.getByRole("button").nth(index).boundingBox();
+        expect(box, `verb ${index} of ${key} has no box`).not.toBeNull();
+        expect(
+          Math.round(box!.x),
+          `verb ${index} of ${key} starts off-screen\n${await geometryDump(page, "LT-8")}`,
+        ).toBeGreaterThanOrEqual(0);
+        expect(
+          Math.round(box!.x + box!.width),
+          `verb ${index} of ${key} ends off-screen\n${await geometryDump(page, "LT-8")}`,
+        ).toBeLessThanOrEqual(width);
       }
-
-      expect(secret).not.toBe("");
-    } finally {
-      await destroyLocation(slug);
+      await expect(page.getByTestId("location-editor-save")).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await page.getByTestId("location-dialog-cancel").click();
     }
+
+    expect(secret).not.toBe("");
   });
 
   test("LT-9a roster shape, table twin: the edit icon sits in the end column with pagination", async ({
@@ -964,41 +924,38 @@ test.describe("L2a locations console", () => {
     const region = await regionUnder("ET");
     const slug = scratchSlug("lt10");
 
-    try {
-      const { error } = await adminClient().from("locations").insert({
-        parent_id: region.id,
-        level: "city",
-        country_code: "ET",
-        name_en: slug,
-        slug,
-        center_lat: 9.03,
-        center_lng: 38.74,
-        is_active: false,
-      });
-      if (error) throw new Error(`[e2e:l2a] seeding LT-10 failed: ${error.message}`);
+    scratchPlaces.push(slug);
+    const { error } = await adminClient().from("locations").insert({
+      parent_id: region.id,
+      level: "city",
+      country_code: "ET",
+      name_en: slug,
+      slug,
+      center_lat: 9.03,
+      center_lng: 38.74,
+      is_active: false,
+    });
+    if (error) throw new Error(`[e2e:l2a] seeding LT-10 failed: ${error.message}`);
 
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      const key = `${ANCHOR}/${region.slug}/${slug}`;
-      const row = await findRow(page, key, slug);
-      // Tone is STRUCTURE: never a colour class and never an English word (J5).
-      await expect(row.getByTestId(`location-${key.replace(/\//g, "__")}-status`)).toHaveAttribute(
-        "data-tone",
-        "destructive",
-      );
-      await expect(row.getByTestId(`location-${key.replace(/\//g, "__")}-level`)).toHaveAttribute(
-        "data-tone",
-        "outline",
-      );
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    const key = `${ANCHOR}/${region.slug}/${slug}`;
+    const row = await findRow(page, key, slug);
+    // Tone is STRUCTURE: never a colour class and never an English word (J5).
+    await expect(row.getByTestId(`location-${key.replace(/\//g, "__")}-status`)).toHaveAttribute(
+      "data-tone",
+      "destructive",
+    );
+    await expect(row.getByTestId(`location-${key.replace(/\//g, "__")}-level`)).toHaveAttribute(
+      "data-tone",
+      "outline",
+    );
 
-      const regionKey = `${ANCHOR}/${region.slug}`;
-      const activeRow = await findRow(page, regionKey, region.slug);
-      await expect(
-        activeRow.getByTestId(`location-${regionKey.replace(/\//g, "__")}-status`),
-      ).toHaveAttribute("data-tone", "secondary");
-    } finally {
-      await destroyLocation(slug);
-    }
+    const regionKey = `${ANCHOR}/${region.slug}`;
+    const activeRow = await findRow(page, regionKey, region.slug);
+    await expect(
+      activeRow.getByTestId(`location-${regionKey.replace(/\//g, "__")}-status`),
+    ).toHaveAttribute("data-tone", "secondary");
   });
 
   test("LT-11 one read per country: filtering costs no request, switching the market costs exactly one", async ({
@@ -1215,56 +1172,53 @@ test.describe("L2a locations console", () => {
     const region = await regionUnder("ET");
     const slug = scratchSlug("lt16");
 
-    try {
-      // Seed BEFORE navigating (J7): a retired scratch city, free to delete.
-      const { error } = await adminClient().from("locations").insert({
-        parent_id: region.id,
-        level: "city",
-        country_code: "ET",
-        name_en: slug,
-        slug,
-        center_lat: 9.03,
-        center_lng: 38.74,
-        is_active: false,
-      });
-      if (error) throw new Error(`[e2e:l2a] seeding LT-16 failed: ${error.message}`);
+    scratchPlaces.push(slug);
+    // Seed BEFORE navigating (J7): a retired scratch city, free to delete.
+    const { error } = await adminClient().from("locations").insert({
+      parent_id: region.id,
+      level: "city",
+      country_code: "ET",
+      name_en: slug,
+      slug,
+      center_lat: 9.03,
+      center_lng: 38.74,
+      is_active: false,
+    });
+    if (error) throw new Error(`[e2e:l2a] seeding LT-16 failed: ${error.message}`);
 
-      await gotoReady(page, "/admin/places");
-      await selectMarket(page, "ET");
-      const key = `${ANCHOR}/${region.slug}/${slug}`;
-      await findRow(page, key, slug);
-      await expect(editButton(page, key)).toBeVisible();
-      // INC-542 — Edit, Delete and the three-dots stay inside their own cell.
-      await expectActionsInsideCell(actionsOf(page, key));
+    await gotoReady(page, "/admin/places");
+    await selectMarket(page, "ET");
+    const key = `${ANCHOR}/${region.slug}/${slug}`;
+    await findRow(page, key, slug);
+    await expect(editButton(page, key)).toBeVisible();
+    // INC-542 — Edit, Delete and the three-dots stay inside their own cell.
+    await expectActionsInsideCell(actionsOf(page, key));
 
-      // The menu carries the verb bar's verbs for this row: a city can hold a
-      // sub-city, this one is retired, and it can move and be reordered.
-      const id = `location-actions-${key.replace(/\//g, "__")}`;
-      await actionsOf(page, key).getByTestId(`${id}-more`).click();
-      for (const item of ["create-child", "activate", "move", "reorder"]) {
-        await expect(page.getByTestId(`${id}-more-${item}`)).toBeVisible();
-      }
-      await expect(page.getByTestId(`${id}-more-retire`)).toHaveCount(0);
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId(`${id}-menu`)).toHaveCount(0);
-
-      // Activate opens the same dialog the verb bar opens; Cancel changes nothing.
-      await rowMenu(page, key, "activate");
-      await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-dialog-cancel").click();
-      await expect(page.getByTestId("location-active-dialog")).toHaveCount(0);
-      expect((await readLocation(slug))?.is_active).toBe(false);
-
-      // The red Delete is on for a free leaf and opens the delete dialog.
-      await expect(deleteButton(page, key)).toBeEnabled();
-      await deleteButton(page, key).click();
-      await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("location-dialog-cancel").click();
-      await expect(page.getByTestId("location-delete-dialog")).toHaveCount(0);
-      expect(await readLocation(slug)).not.toBeNull();
-    } finally {
-      await destroyLocation(slug);
+    // The menu carries the verb bar's verbs for this row: a city can hold a
+    // sub-city, this one is retired, and it can move and be reordered.
+    const id = `location-actions-${key.replace(/\//g, "__")}`;
+    await actionsOf(page, key).getByTestId(`${id}-more`).click();
+    for (const item of ["create-child", "activate", "move", "reorder"]) {
+      await expect(page.getByTestId(`${id}-more-${item}`)).toBeVisible();
     }
+    await expect(page.getByTestId(`${id}-more-retire`)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId(`${id}-menu`)).toHaveCount(0);
+
+    // Activate opens the same dialog the verb bar opens; Cancel changes nothing.
+    await rowMenu(page, key, "activate");
+    await expect(page.getByTestId("location-active-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-dialog-cancel").click();
+    await expect(page.getByTestId("location-active-dialog")).toHaveCount(0);
+    expect((await readLocation(slug))?.is_active).toBe(false);
+
+    // The red Delete is on for a free leaf and opens the delete dialog.
+    await expect(deleteButton(page, key)).toBeEnabled();
+    await deleteButton(page, key).click();
+    await expect(page.getByTestId("location-delete-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("location-dialog-cancel").click();
+    await expect(page.getByTestId("location-delete-dialog")).toHaveCount(0);
+    expect(await readLocation(slug)).not.toBeNull();
   });
 
   test("OV-1 overview totals, links and group breadcrumbs", async ({ page }) => {

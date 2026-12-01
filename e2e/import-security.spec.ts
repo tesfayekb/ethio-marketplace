@@ -308,6 +308,67 @@ async function bearerOf(page: import("@playwright/test").Page): Promise<string> 
 
 for (const family of FAMILIES) {
   test.describe(`IMPORT-GATE ${family.id}`, () => {
+    const categoryRows: { childSlug: string; rootSlug: string; retiredSlug: string }[] = [];
+    const attributeRows: {
+      targetKey: string;
+      numberKey: string;
+      sharedNumberKey: string;
+      selfKey: string;
+      depKey: string;
+      allowedSharedKey: string;
+      allowedNowhereKey: string;
+      boundsSharedKey: string;
+      boundsNowhereKey: string;
+      slugA: string;
+      slugB: string;
+    }[] = [];
+
+    test.afterEach(async () => {
+      for (const { childSlug, rootSlug, retiredSlug } of categoryRows.splice(0)) {
+        await destroyCategory(childSlug);
+        await destroyCategory(rootSlug);
+        await destroyCategory(retiredSlug);
+      }
+      const supabase = adminClient();
+      for (const {
+        targetKey,
+        numberKey,
+        sharedNumberKey,
+        selfKey,
+        depKey,
+        allowedSharedKey,
+        allowedNowhereKey,
+        boundsSharedKey,
+        boundsNowhereKey,
+        slugA,
+        slugB,
+      } of attributeRows.splice(0)) {
+        for (const key of [
+          targetKey,
+          numberKey,
+          sharedNumberKey,
+          selfKey,
+          depKey,
+          allowedSharedKey,
+          allowedNowhereKey,
+          boundsSharedKey,
+          boundsNowhereKey,
+        ]) {
+          const { data: row } = await supabase
+            .from("attributes")
+            .select("id")
+            .eq("attr_key", key)
+            .maybeSingle();
+          if (row) {
+            await supabase.from("category_attribute_links").delete().eq("attribute_id", row.id);
+            await supabase.from("attributes").delete().eq("id", row.id);
+          }
+        }
+        await destroyCategory(slugA);
+        await destroyCategory(slugB);
+      }
+    });
+
     /** The raw sender: IG-3's limit loop alone uses it (the 429 is its assertion). */
     async function rawPost(
       page: import("@playwright/test").Page,
@@ -515,89 +576,82 @@ for (const family of FAMILIES) {
         /** The header carries `action`; the row is the family's own, plus it. */
         const actionFile = (rows: string[]) =>
           `${family.header},action\r\n${rows.join("\r\n")}\r\n`;
-        try {
-          const { data: seeded, error: seedError } = await supabase
-            .from("categories")
-            .insert([
-              { slug: retiredSlug, name_en: retiredSlug, is_active: false },
-              { slug: rootSlug, name_en: rootSlug, is_active: false },
-              { slug: childSlug, name_en: childSlug, is_active: false },
-            ])
-            .select("id, slug");
-          if (seedError || !seeded) {
-            throw new Error(`IG-2 categories seed failed: ${seedError?.message}`);
-          }
-          const idOf = (slug: string) => seeded.find((row) => row.slug === slug)!.id;
-          const { error: pointerError } = await supabase.from("category_tree_pointers").insert([
-            { parent_id: null, child_id: idOf(rootSlug), display_order: 2_000_000 },
-            { parent_id: idOf(rootSlug), child_id: idOf(childSlug), display_order: 0 },
-          ]);
-          if (pointerError) {
-            throw new Error(`IG-2 categories pointers failed: ${pointerError.message}`);
-          }
-
-          // (k) is_active = true on a RETIRED category, with no action.
-          const mismatch = await post(page, token, {
-            [family.field]: file([
-              family.row({ category_slug: retiredSlug, name_en: retiredSlug }),
-            ]),
-          });
-          expect(mismatch.status, JSON.stringify(mismatch.payload)).toBe(200);
-          const mismatchRefusals =
-            (mismatch.payload["refusals"] as { reason: string; detail?: string }[]) ?? [];
-          const mismatchDump = JSON.stringify(mismatch.payload);
-          const named = mismatchRefusals.find((entry) => entry.reason === "statusNeedsAction");
-          expect(named, `IG-2 (k) ${mismatchDump}`).toBeTruthy();
-          expect(named?.detail ?? "", `IG-2 (k) ${mismatchDump}`).toContain("stored=false");
-          expect(named?.detail ?? "", `IG-2 (k) ${mismatchDump}`).toContain("requested=true");
-
-          // (l) a delete for a root a RETIRED child still hangs under.
-          const blocked = await post(page, token, {
-            [family.field]: actionFile([
-              `${family.row({ category_slug: rootSlug, name_en: rootSlug })},delete`,
-            ]),
-          });
-          expect(blocked.status, JSON.stringify(blocked.payload)).toBe(200);
-          const blockedRefusals =
-            (blocked.payload["refusals"] as { reason: string; detail?: string }[]) ?? [];
-          const blockedDump = JSON.stringify(blocked.payload);
-          const held = blockedRefusals.find((entry) => entry.reason === "hasChildren");
-          expect(held, `IG-2 (l) ${blockedDump}`).toBeTruthy();
-          expect(held?.detail ?? "", `IG-2 (l) ${blockedDump}`).toContain(childSlug);
-
-          // (m) a delete for a slug that is not there: UNCHANGED, and it says so.
-          const absent = await post(page, token, {
-            [family.field]: actionFile([
-              `${family.row({ category_slug: goneSlug, name_en: goneSlug })},delete`,
-            ]),
-          });
-          expect(absent.status, JSON.stringify(absent.payload)).toBe(200);
-          const absentDump = JSON.stringify(absent.payload);
-          expect(absent.payload["refusals"], `IG-2 (m) ${absentDump}`).toEqual([]);
-          const absentCounts = (absent.payload["counts"] as Record<string, number>) ?? {};
-          expect(absentCounts["unchanged"], `IG-2 (m) ${absentDump}`).toBe(1);
-          expect(absentCounts["deletes"] ?? 0, `IG-2 (m) ${absentDump}`).toBe(0);
-          const absentItems =
-            (absent.payload["items"] as { slug?: string; op?: string; detail?: string }[]) ?? [];
-          expect(
-            absentItems.some(
-              (item) =>
-                item.slug === goneSlug && item.op === "noop" && item.detail === "alreadyDeleted",
-            ),
-            `IG-2 (m) ${absentDump}`,
-          ).toBe(true);
-
-          // The previews wrote nothing: the absent slug is still absent (F5).
-          const { data: written } = await supabase
-            .from("categories")
-            .select("slug")
-            .eq("slug", goneSlug);
-          expect(written ?? [], `IG-2 a preview wrote a category: ${absentDump}`).toHaveLength(0);
-        } finally {
-          await destroyCategory(childSlug);
-          await destroyCategory(rootSlug);
-          await destroyCategory(retiredSlug);
+        categoryRows.push({ childSlug, rootSlug, retiredSlug });
+        const { data: seeded, error: seedError } = await supabase
+          .from("categories")
+          .insert([
+            { slug: retiredSlug, name_en: retiredSlug, is_active: false },
+            { slug: rootSlug, name_en: rootSlug, is_active: false },
+            { slug: childSlug, name_en: childSlug, is_active: false },
+          ])
+          .select("id, slug");
+        if (seedError || !seeded) {
+          throw new Error(`IG-2 categories seed failed: ${seedError?.message}`);
         }
+        const idOf = (slug: string) => seeded.find((row) => row.slug === slug)!.id;
+        const { error: pointerError } = await supabase.from("category_tree_pointers").insert([
+          { parent_id: null, child_id: idOf(rootSlug), display_order: 2_000_000 },
+          { parent_id: idOf(rootSlug), child_id: idOf(childSlug), display_order: 0 },
+        ]);
+        if (pointerError) {
+          throw new Error(`IG-2 categories pointers failed: ${pointerError.message}`);
+        }
+
+        // (k) is_active = true on a RETIRED category, with no action.
+        const mismatch = await post(page, token, {
+          [family.field]: file([family.row({ category_slug: retiredSlug, name_en: retiredSlug })]),
+        });
+        expect(mismatch.status, JSON.stringify(mismatch.payload)).toBe(200);
+        const mismatchRefusals =
+          (mismatch.payload["refusals"] as { reason: string; detail?: string }[]) ?? [];
+        const mismatchDump = JSON.stringify(mismatch.payload);
+        const named = mismatchRefusals.find((entry) => entry.reason === "statusNeedsAction");
+        expect(named, `IG-2 (k) ${mismatchDump}`).toBeTruthy();
+        expect(named?.detail ?? "", `IG-2 (k) ${mismatchDump}`).toContain("stored=false");
+        expect(named?.detail ?? "", `IG-2 (k) ${mismatchDump}`).toContain("requested=true");
+
+        // (l) a delete for a root a RETIRED child still hangs under.
+        const blocked = await post(page, token, {
+          [family.field]: actionFile([
+            `${family.row({ category_slug: rootSlug, name_en: rootSlug })},delete`,
+          ]),
+        });
+        expect(blocked.status, JSON.stringify(blocked.payload)).toBe(200);
+        const blockedRefusals =
+          (blocked.payload["refusals"] as { reason: string; detail?: string }[]) ?? [];
+        const blockedDump = JSON.stringify(blocked.payload);
+        const held = blockedRefusals.find((entry) => entry.reason === "hasChildren");
+        expect(held, `IG-2 (l) ${blockedDump}`).toBeTruthy();
+        expect(held?.detail ?? "", `IG-2 (l) ${blockedDump}`).toContain(childSlug);
+
+        // (m) a delete for a slug that is not there: UNCHANGED, and it says so.
+        const absent = await post(page, token, {
+          [family.field]: actionFile([
+            `${family.row({ category_slug: goneSlug, name_en: goneSlug })},delete`,
+          ]),
+        });
+        expect(absent.status, JSON.stringify(absent.payload)).toBe(200);
+        const absentDump = JSON.stringify(absent.payload);
+        expect(absent.payload["refusals"], `IG-2 (m) ${absentDump}`).toEqual([]);
+        const absentCounts = (absent.payload["counts"] as Record<string, number>) ?? {};
+        expect(absentCounts["unchanged"], `IG-2 (m) ${absentDump}`).toBe(1);
+        expect(absentCounts["deletes"] ?? 0, `IG-2 (m) ${absentDump}`).toBe(0);
+        const absentItems =
+          (absent.payload["items"] as { slug?: string; op?: string; detail?: string }[]) ?? [];
+        expect(
+          absentItems.some(
+            (item) =>
+              item.slug === goneSlug && item.op === "noop" && item.detail === "alreadyDeleted",
+          ),
+          `IG-2 (m) ${absentDump}`,
+        ).toBe(true);
+
+        // The previews wrote nothing: the absent slug is still absent (F5).
+        const { data: written } = await supabase
+          .from("categories")
+          .select("slug")
+          .eq("slug", goneSlug);
+        expect(written ?? [], `IG-2 a preview wrote a category: ${absentDump}`).toHaveLength(0);
       }
 
       if (family.id === "attributes") {
@@ -628,166 +682,150 @@ for (const family of FAMILIES) {
             type: "single_select",
             options: opts([{ value: "a", bounds: { [target]: { min: 1 } } }]),
           });
-        try {
-          const { data: seeded, error: seedError } = await supabase
-            .from("attributes")
-            .insert([
-              {
-                attr_key: targetKey,
-                name_en: targetKey,
-                attr_type: "single_select",
-                options: [{ value: "x" }, { value: "y" }, { value: "z" }],
-              },
-              { attr_key: numberKey, name_en: numberKey, attr_type: "number" },
-              { attr_key: sharedNumberKey, name_en: sharedNumberKey, attr_type: "number" },
-            ])
-            .select("id, attr_key");
-          if (seedError || !seeded) throw new Error(`IG-2 seed failed: ${seedError?.message}`);
-          const target = seeded.find((row) => row.attr_key === targetKey);
-          const sharedNumber = seeded.find((row) => row.attr_key === sharedNumberKey);
-          if (!target || !sharedNumber) throw new Error("IG-2 seeded targets missing");
+        attributeRows.push({
+          targetKey,
+          numberKey,
+          sharedNumberKey,
+          selfKey,
+          depKey,
+          allowedSharedKey,
+          allowedNowhereKey,
+          boundsSharedKey,
+          boundsNowhereKey,
+          slugA,
+          slugB,
+        });
+        const { data: seeded, error: seedError } = await supabase
+          .from("attributes")
+          .insert([
+            {
+              attr_key: targetKey,
+              name_en: targetKey,
+              attr_type: "single_select",
+              options: [{ value: "x" }, { value: "y" }, { value: "z" }],
+            },
+            { attr_key: numberKey, name_en: numberKey, attr_type: "number" },
+            { attr_key: sharedNumberKey, name_en: sharedNumberKey, attr_type: "number" },
+          ])
+          .select("id, attr_key");
+        if (seedError || !seeded) throw new Error(`IG-2 seed failed: ${seedError?.message}`);
+        const target = seeded.find((row) => row.attr_key === targetKey);
+        const sharedNumber = seeded.find((row) => row.attr_key === sharedNumberKey);
+        if (!target || !sharedNumber) throw new Error("IG-2 seeded targets missing");
 
-          const { data: cats, error: catError } = await supabase
-            .from("categories")
-            .insert([
-              { slug: slugA, name_en: slugA, is_active: true, allow_listings: true },
-              { slug: slugB, name_en: slugB, is_active: true, allow_listings: true },
-            ])
-            .select("id, slug");
-          if (catError || !cats) throw new Error(`IG-2 categories failed: ${catError?.message}`);
-          const catA = cats.find((row) => row.slug === slugA)!;
-          // Each positive target is used at ONE of its owner's two categories only.
-          const { error: linkError } = await supabase.from("category_attribute_links").insert([
-            { category_id: catA.id, attribute_id: target.id, display_order: 0 },
-            { category_id: catA.id, attribute_id: sharedNumber.id, display_order: 1 },
-          ]);
-          if (linkError) throw new Error(`IG-2 link failed: ${linkError.message}`);
-          // (h) needs a LIVE dependent: the parent walk anchors on live rows
-          // (DEC-057 L2-mig), so the dependent is seeded, not created in-file.
-          const { error: depError } = await supabase.from("attributes").insert({
-            attr_key: depKey,
-            name_en: depKey,
-            attr_type: "single_select",
-            options: [{ value: "a" }, { value: "b" }],
-            depends_on: target.id,
-          });
-          if (depError) throw new Error(`IG-2 dependent failed: ${depError.message}`);
+        const { data: cats, error: catError } = await supabase
+          .from("categories")
+          .insert([
+            { slug: slugA, name_en: slugA, is_active: true, allow_listings: true },
+            { slug: slugB, name_en: slugB, is_active: true, allow_listings: true },
+          ])
+          .select("id, slug");
+        if (catError || !cats) throw new Error(`IG-2 categories failed: ${catError?.message}`);
+        const catA = cats.find((row) => row.slug === slugA)!;
+        // Each positive target is used at ONE of its owner's two categories only.
+        const { error: linkError } = await supabase.from("category_attribute_links").insert([
+          { category_id: catA.id, attribute_id: target.id, display_order: 0 },
+          { category_id: catA.id, attribute_id: sharedNumber.id, display_order: 1 },
+        ]);
+        if (linkError) throw new Error(`IG-2 link failed: ${linkError.message}`);
+        // (h) needs a LIVE dependent: the parent walk anchors on live rows
+        // (DEC-057 L2-mig), so the dependent is seeded, not created in-file.
+        const { error: depError } = await supabase.from("attributes").insert({
+          attr_key: depKey,
+          name_en: depKey,
+          attr_type: "single_select",
+          options: [{ value: "a" }, { value: "b" }],
+          depends_on: target.id,
+        });
+        if (depError) throw new Error(`IG-2 dependent failed: ${depError.message}`);
 
-          const rows = [
-            // (a) `allowed` is not a set of attributes at all — the gate's own.
-            allowedRow(`e2e_attr_${rand()}`, []),
-            // (b) a value list that is not a list — the gate's own.
-            allowedRow(`e2e_attr_${rand()}`, { [targetKey]: "x" }),
-            // (c) six targets.
-            allowedRow(`e2e_attr_${rand()}`, {
-              [targetKey]: ["x"],
-              t2: ["x"],
-              t3: ["x"],
-              t4: ["x"],
-              t5: ["x"],
-              t6: ["x"],
-            }),
-            // (d) an empty list.
-            allowedRow(`e2e_attr_${rand()}`, { [targetKey]: [] }),
-            // (e) the same value twice.
-            allowedRow(`e2e_attr_${rand()}`, { [targetKey]: ["x", "x"] }),
-            // (f) a target that is a number definition.
-            allowedRow(`e2e_attr_${rand()}`, { [numberKey]: ["1"] }),
-            // (g) the owner targeting ITSELF.
-            allowedRow(selfKey, { [selfKey]: ["b"] }),
-            // (h) a dependent targeting its own `depends_on` parent.
-            allowedRow(depKey, { [targetKey]: ["x"] }, targetKey),
-            // (i) a value the target does not offer.
-            allowedRow(`e2e_attr_${rand()}`, { [targetKey]: ["q"] }),
-            // (j) target linked in NONE of the owner's categories: refused.
-            allowedRow(allowedNowhereKey, { [targetKey]: ["x"] }),
-            // (k) target linked in ONE of the owner's two categories: accepted.
-            allowedRow(allowedSharedKey, { [targetKey]: ["x"] }),
-            // (l) number target linked in NONE of the owner's categories: refused.
-            boundsRow(boundsNowhereKey, sharedNumberKey),
-            // (m) number target linked in ONE of the owner's two categories: accepted.
-            boundsRow(boundsSharedKey, sharedNumberKey),
-          ];
-          const links =
-            "category_path,category_slug,attribute_key,is_required,is_filterable,card_rank,origin\r\n" +
-            `${slugB},${slugB},${allowedNowhereKey},false,false,,${slugB}\r\n` +
-            `${slugA},${slugA},${allowedSharedKey},false,false,,${slugA}\r\n` +
-            `${slugB},${slugB},${allowedSharedKey},false,false,,${slugB}\r\n` +
-            `${slugB},${slugB},${boundsNowhereKey},false,false,,${slugB}\r\n` +
-            `${slugA},${slugA},${boundsSharedKey},false,false,,${slugA}\r\n` +
-            `${slugB},${slugB},${boundsSharedKey},false,false,,${slugB}\r\n`;
+        const rows = [
+          // (a) `allowed` is not a set of attributes at all — the gate's own.
+          allowedRow(`e2e_attr_${rand()}`, []),
+          // (b) a value list that is not a list — the gate's own.
+          allowedRow(`e2e_attr_${rand()}`, { [targetKey]: "x" }),
+          // (c) six targets.
+          allowedRow(`e2e_attr_${rand()}`, {
+            [targetKey]: ["x"],
+            t2: ["x"],
+            t3: ["x"],
+            t4: ["x"],
+            t5: ["x"],
+            t6: ["x"],
+          }),
+          // (d) an empty list.
+          allowedRow(`e2e_attr_${rand()}`, { [targetKey]: [] }),
+          // (e) the same value twice.
+          allowedRow(`e2e_attr_${rand()}`, { [targetKey]: ["x", "x"] }),
+          // (f) a target that is a number definition.
+          allowedRow(`e2e_attr_${rand()}`, { [numberKey]: ["1"] }),
+          // (g) the owner targeting ITSELF.
+          allowedRow(selfKey, { [selfKey]: ["b"] }),
+          // (h) a dependent targeting its own `depends_on` parent.
+          allowedRow(depKey, { [targetKey]: ["x"] }, targetKey),
+          // (i) a value the target does not offer.
+          allowedRow(`e2e_attr_${rand()}`, { [targetKey]: ["q"] }),
+          // (j) target linked in NONE of the owner's categories: refused.
+          allowedRow(allowedNowhereKey, { [targetKey]: ["x"] }),
+          // (k) target linked in ONE of the owner's two categories: accepted.
+          allowedRow(allowedSharedKey, { [targetKey]: ["x"] }),
+          // (l) number target linked in NONE of the owner's categories: refused.
+          boundsRow(boundsNowhereKey, sharedNumberKey),
+          // (m) number target linked in ONE of the owner's two categories: accepted.
+          boundsRow(boundsSharedKey, sharedNumberKey),
+        ];
+        const links =
+          "category_path,category_slug,attribute_key,is_required,is_filterable,card_rank,origin\r\n" +
+          `${slugB},${slugB},${allowedNowhereKey},false,false,,${slugB}\r\n` +
+          `${slugA},${slugA},${allowedSharedKey},false,false,,${slugA}\r\n` +
+          `${slugB},${slugB},${allowedSharedKey},false,false,,${slugB}\r\n` +
+          `${slugB},${slugB},${boundsNowhereKey},false,false,,${slugB}\r\n` +
+          `${slugA},${slugA},${boundsSharedKey},false,false,,${slugA}\r\n` +
+          `${slugB},${slugB},${boundsSharedKey},false,false,,${slugB}\r\n`;
 
-          const answer = await post(page, token, { [family.field]: file(rows), links });
-          expect(answer.status, JSON.stringify(answer.payload)).toBe(200);
-          const refusals =
-            (answer.payload["refusals"] as { reason: string; detail?: string; row: number }[]) ??
-            [];
-          const dump = JSON.stringify(refusals);
-          const named = (reason: string, detail: string) =>
-            refusals.some(
-              (entry) => entry.reason === reason && (entry.detail ?? "").includes(detail),
-            );
-
-          expect(named("optionShape", "allowedNotObject"), `IG-2 (a) ${dump}`).toBe(true);
-          expect(named("optionShape", "allowedValuesNotArray"), `IG-2 (b) ${dump}`).toBe(true);
-          expect(named("badOption", "allowedTooMany"), `IG-2 (c) ${dump}`).toBe(true);
-          expect(named("badOption", `allowedEmpty:${targetKey}`), `IG-2 (d) ${dump}`).toBe(true);
-          expect(named("badOption", `allowedDuplicate:${targetKey}`), `IG-2 (e) ${dump}`).toBe(
-            true,
+        const answer = await post(page, token, { [family.field]: file(rows), links });
+        expect(answer.status, JSON.stringify(answer.payload)).toBe(200);
+        const refusals =
+          (answer.payload["refusals"] as { reason: string; detail?: string; row: number }[]) ?? [];
+        const dump = JSON.stringify(refusals);
+        const named = (reason: string, detail: string) =>
+          refusals.some(
+            (entry) => entry.reason === reason && (entry.detail ?? "").includes(detail),
           );
-          expect(named("allowedTargetNotSelect", numberKey), `IG-2 (f) ${dump}`).toBe(true);
-          expect(named("allowedTargetCircular", selfKey), `IG-2 (g) ${dump}`).toBe(true);
-          expect(named("allowedTargetCircular", depKey), `IG-2 (h) ${dump}`).toBe(true);
-          expect(named("allowedUnknownValue", "q"), `IG-2 (i) ${dump}`).toBe(true);
-          expect(named("allowedTargetNotColinked", targetKey), `IG-2 (j) ${dump}`).toBe(true);
-          expect(
-            refusals.some((entry) => entry.row === 12),
-            `IG-2 (k) ${dump}`,
-          ).toBe(false);
-          expect(named("boundsTargetNotColinked", sharedNumberKey), `IG-2 (l) ${dump}`).toBe(true);
-          expect(
-            refusals.some((entry) => entry.row === 14),
-            `IG-2 (m) ${dump}`,
-          ).toBe(false);
-          for (const refusal of refusals) expect(refusal.row, dump).toBeGreaterThan(1);
 
-          // The preview wrote nothing: not one of these owners exists (F5).
-          const { data: written } = await supabase
-            .from("attributes")
-            .select("attr_key")
-            .in("attr_key", [
-              selfKey,
-              allowedSharedKey,
-              allowedNowhereKey,
-              boundsSharedKey,
-              boundsNowhereKey,
-            ]);
-          expect(written ?? [], `IG-2 the preview wrote a definition: ${dump}`).toHaveLength(0);
-        } finally {
-          for (const key of [
-            targetKey,
-            numberKey,
-            sharedNumberKey,
+        expect(named("optionShape", "allowedNotObject"), `IG-2 (a) ${dump}`).toBe(true);
+        expect(named("optionShape", "allowedValuesNotArray"), `IG-2 (b) ${dump}`).toBe(true);
+        expect(named("badOption", "allowedTooMany"), `IG-2 (c) ${dump}`).toBe(true);
+        expect(named("badOption", `allowedEmpty:${targetKey}`), `IG-2 (d) ${dump}`).toBe(true);
+        expect(named("badOption", `allowedDuplicate:${targetKey}`), `IG-2 (e) ${dump}`).toBe(true);
+        expect(named("allowedTargetNotSelect", numberKey), `IG-2 (f) ${dump}`).toBe(true);
+        expect(named("allowedTargetCircular", selfKey), `IG-2 (g) ${dump}`).toBe(true);
+        expect(named("allowedTargetCircular", depKey), `IG-2 (h) ${dump}`).toBe(true);
+        expect(named("allowedUnknownValue", "q"), `IG-2 (i) ${dump}`).toBe(true);
+        expect(named("allowedTargetNotColinked", targetKey), `IG-2 (j) ${dump}`).toBe(true);
+        expect(
+          refusals.some((entry) => entry.row === 12),
+          `IG-2 (k) ${dump}`,
+        ).toBe(false);
+        expect(named("boundsTargetNotColinked", sharedNumberKey), `IG-2 (l) ${dump}`).toBe(true);
+        expect(
+          refusals.some((entry) => entry.row === 14),
+          `IG-2 (m) ${dump}`,
+        ).toBe(false);
+        for (const refusal of refusals) expect(refusal.row, dump).toBeGreaterThan(1);
+
+        // The preview wrote nothing: not one of these owners exists (F5).
+        const { data: written } = await supabase
+          .from("attributes")
+          .select("attr_key")
+          .in("attr_key", [
             selfKey,
-            depKey,
             allowedSharedKey,
             allowedNowhereKey,
             boundsSharedKey,
             boundsNowhereKey,
-          ]) {
-            const { data: row } = await supabase
-              .from("attributes")
-              .select("id")
-              .eq("attr_key", key)
-              .maybeSingle();
-            if (row) {
-              await supabase.from("category_attribute_links").delete().eq("attribute_id", row.id);
-              await supabase.from("attributes").delete().eq("id", row.id);
-            }
-          }
-          await destroyCategory(slugA);
-          await destroyCategory(slugB);
-        }
+          ]);
+        expect(written ?? [], `IG-2 the preview wrote a definition: ${dump}`).toHaveLength(0);
       }
     });
 

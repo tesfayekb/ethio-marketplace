@@ -37,6 +37,86 @@ import {
  */
 
 test.describe("C3 attributes console", () => {
+  const categoryFirst: { slug: string; keys: string[] }[] = [];
+  const attributeFirst: { slug: string; key: string }[] = [];
+  const freeAndUsed: { slug: string; free: string; used: string }[] = [];
+  const childRows: {
+    childId: string | null;
+    key: string;
+    childSlug: string;
+    parentSlug: string;
+  }[] = [];
+  const orderedRows: { keys: string[]; slug: string }[] = [];
+  const conditionRows: { parentKey: string; childKey: string; slug: string }[] = [];
+  const linksOnly: { key: string; slug: string }[] = [];
+  const leaves: Awaited<ReturnType<typeof seedTwoPairLeaf>>[] = [];
+  const attributeKeys: string[] = [];
+
+  test.afterEach(async () => {
+    const supabase = adminClient();
+    for (const { slug, keys } of categoryFirst.splice(0)) {
+      if (slug) await destroyCategory(slug);
+      for (const key of keys) await destroyAttribute(key);
+    }
+    for (const { slug, key } of attributeFirst.splice(0)) {
+      await destroyAttribute(key);
+      await destroyCategory(slug);
+    }
+    for (const { slug, free, used } of freeAndUsed.splice(0)) {
+      await destroyCategory(slug);
+      await destroyAttribute(free);
+      await destroyAttribute(used);
+    }
+    for (const { childId, key, childSlug, parentSlug } of childRows.splice(0)) {
+      if (childId !== null) {
+        await supabase.from("category_tree_pointers").delete().eq("child_id", childId);
+      }
+      await destroyAttribute(key);
+      await destroyCategory(childSlug);
+      await destroyCategory(parentSlug);
+    }
+    for (const { keys, slug } of orderedRows.splice(0)) {
+      for (const key of keys) {
+        const { data: attribute } = await supabase
+          .from("attributes")
+          .select("id")
+          .eq("attr_key", key)
+          .maybeSingle();
+        if (attribute) {
+          await supabase.from("category_attribute_links").delete().eq("attribute_id", attribute.id);
+        }
+      }
+      await destroyCategory(slug);
+      for (const key of keys) await destroyAttribute(key);
+    }
+    for (const { parentKey, childKey, slug } of conditionRows.splice(0)) {
+      for (const key of [parentKey, childKey]) {
+        const { data: attribute } = await supabase
+          .from("attributes")
+          .select("id")
+          .eq("attr_key", key)
+          .maybeSingle();
+        if (attribute) {
+          await supabase.from("category_attribute_links").delete().eq("attribute_id", attribute.id);
+        }
+      }
+      await destroyCategory(slug);
+      for (const key of [parentKey, childKey]) await destroyAttribute(key);
+    }
+    for (const { key, slug } of linksOnly.splice(0)) {
+      const { data: row } = await supabase
+        .from("attributes")
+        .select("id")
+        .eq("attr_key", key)
+        .maybeSingle();
+      if (row) await supabase.from("category_attribute_links").delete().eq("attribute_id", row.id);
+      await destroyCategory(slug);
+      await destroyAttribute(key);
+    }
+    for (const leaf of leaves.splice(0)) await leaf.destroy();
+    for (const key of attributeKeys.splice(0)) await destroyAttribute(key);
+  });
+
   /* --------------------------- IE-2: the import --------------------------- */
 
   /**
@@ -189,66 +269,62 @@ test.describe("C3 attributes console", () => {
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-imp-${rand()}`;
     const amharic = "ቀለም";
-    try {
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
-        .select("id")
-        .single();
-      expect(category, "AT-29 the scratch category was not created").toBeTruthy();
+    categoryFirst.push({ slug, keys: [key] });
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    expect(category, "AT-29 the scratch category was not created").toBeTruthy();
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      const definitions = `${DEF_HEADER}\r\n${v2(`${key},${key},${cell(amharic)},text,,,,0`)}\r\n`;
-      const links = `${LINK_HEADER}\r\n${slug},${slug},${key},false,false,,${slug}\r\n`;
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const definitions = `${DEF_HEADER}\r\n${v2(`${key},${key},${cell(amharic)},text,,,,0`)}\r\n`;
+    const links = `${LINK_HEADER}\r\n${slug},${slug},${key},false,false,,${slug}\r\n`;
 
-      const preview = await importPost(page, token, { mode: "preview", definitions, links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect((preview.payload["counts"] as Record<string, number>).adds).toBe(2);
-      // The am cell is editable now: it is never reported as an ignored column.
-      expect(
-        (preview.payload["ignored"] as unknown[] | undefined) ?? [],
-        `AT-29 label_am was reported ignored: ${JSON.stringify(preview.payload["ignored"])}`,
-      ).toHaveLength(0);
+    const preview = await importPost(page, token, { mode: "preview", definitions, links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect((preview.payload["counts"] as Record<string, number>).adds).toBe(2);
+    // The am cell is editable now: it is never reported as an ignored column.
+    expect(
+      (preview.payload["ignored"] as unknown[] | undefined) ?? [],
+      `AT-29 label_am was reported ignored: ${JSON.stringify(preview.payload["ignored"])}`,
+    ).toHaveLength(0);
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        definitions,
-        links,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      definitions,
+      links,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
 
-      const created = await readAttribute(key);
-      expect(created, "AT-29 the definition was not created").toBeTruthy();
+    const created = await readAttribute(key);
+    expect(created, "AT-29 the definition was not created").toBeTruthy();
 
-      const rows = await readAmRow(created!.id);
-      expect(rows, "AT-29 no am row reached entity_translations").toHaveLength(1);
-      expect(rows[0]?.value).toBe(amharic);
-      expect(rows[0]?.status, "AT-29 the import must never approve a translation").toBe("edited");
-      expect(rows[0]?.machine, "AT-29 the row must be human").toBe(false);
+    const rows = await readAmRow(created!.id);
+    expect(rows, "AT-29 no am row reached entity_translations").toHaveLength(1);
+    expect(rows[0]?.value).toBe(amharic);
+    expect(rows[0]?.status, "AT-29 the import must never approve a translation").toBe("edited");
+    expect(rows[0]?.machine, "AT-29 the row must be human").toBe(false);
 
-      // SILENCE — the same definition with an EMPTY am cell is not a change,
-      // and it deletes nothing.
-      const blank = `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,1`)}\r\n`;
-      const silent = await importPost(page, token, { mode: "preview", definitions: blank });
-      expect(silent.status, JSON.stringify(silent.payload)).toBe(200);
-      expect(
-        (silent.payload["counts"] as Record<string, number>).changes,
-        `AT-29 a blank am cell read as a change: ${JSON.stringify(silent.payload["counts"])}`,
-      ).toBe(0);
-      expect(await readAmRow(created!.id), "AT-29 a preview wrote").toHaveLength(1);
+    // SILENCE — the same definition with an EMPTY am cell is not a change,
+    // and it deletes nothing.
+    const blank = `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,1`)}\r\n`;
+    const silent = await importPost(page, token, { mode: "preview", definitions: blank });
+    expect(silent.status, JSON.stringify(silent.payload)).toBe(200);
+    expect(
+      (silent.payload["counts"] as Record<string, number>).changes,
+      `AT-29 a blank am cell read as a change: ${JSON.stringify(silent.payload["counts"])}`,
+    ).toBe(0);
+    expect(await readAmRow(created!.id), "AT-29 a preview wrote").toHaveLength(1);
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await readAttribute(key), "AT-29 undo left the definition behind").toBeFalsy();
-      expect(await readAmRow(created!.id), "AT-29 undo left the am row behind").toHaveLength(0);
-    } finally {
-      await destroyCategory(slug);
-      await destroyAttribute(key);
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await readAttribute(key), "AT-29 undo left the definition behind").toBeFalsy();
+    expect(await readAmRow(created!.id), "AT-29 undo left the am row behind").toHaveLength(0);
   });
 
   /**
@@ -268,87 +344,82 @@ test.describe("C3 attributes console", () => {
     const used = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-imp-${rand()}`;
     const amharic = "መጠን";
-    try {
-      const { data: freeRow } = await supabase
-        .from("attributes")
-        .insert({ attr_key: free, name_en: free, attr_type: "text" })
-        .select("id")
-        .single();
-      const { data: usedRow } = await supabase
-        .from("attributes")
-        .insert({ attr_key: used, name_en: used, attr_type: "text" })
-        .select("id")
-        .single();
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
-        .select("id")
-        .single();
-      await supabase.from("category_attribute_links").insert({
-        category_id: category!.id,
-        attribute_id: usedRow!.id,
-        is_required: false,
-        is_filterable: false,
-      });
-      // An APPROVED am row on the free definition: Undo must bring it back
-      // exactly as it stood, status included.
-      await supabase.from("entity_translations").insert({
-        entity_type: "attribute",
-        entity_id: freeRow!.id,
-        field: "label",
-        lang_code: "am",
-        value: amharic,
-        status: "approved",
-        machine: false,
-      });
+    freeAndUsed.push({ slug, free, used });
+    const { data: freeRow } = await supabase
+      .from("attributes")
+      .insert({ attr_key: free, name_en: free, attr_type: "text" })
+      .select("id")
+      .single();
+    const { data: usedRow } = await supabase
+      .from("attributes")
+      .insert({ attr_key: used, name_en: used, attr_type: "text" })
+      .select("id")
+      .single();
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    await supabase.from("category_attribute_links").insert({
+      category_id: category!.id,
+      attribute_id: usedRow!.id,
+      is_required: false,
+      is_filterable: false,
+    });
+    // An APPROVED am row on the free definition: Undo must bring it back
+    // exactly as it stood, status included.
+    await supabase.from("entity_translations").insert({
+      entity_type: "attribute",
+      entity_id: freeRow!.id,
+      field: "label",
+      lang_code: "am",
+      value: amharic,
+      status: "approved",
+      machine: false,
+    });
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      const header = `${DEF_HEADER},action`;
-      const definitions =
-        `${header}\r\n` +
-        `${v2(`${free},${free},${cell(amharic)},text,,,,0,delete`)}\r\n` +
-        `${v2(`${used},${used},,text,,,,1,delete`)}\r\n`;
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const header = `${DEF_HEADER},action`;
+    const definitions =
+      `${header}\r\n` +
+      `${v2(`${free},${free},${cell(amharic)},text,,,,0,delete`)}\r\n` +
+      `${v2(`${used},${used},,text,,,,1,delete`)}\r\n`;
 
-      const preview = await importPost(page, token, { mode: "preview", definitions });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      expect(counts.deletes, JSON.stringify(counts)).toBe(1);
-      expect(counts.refusals, JSON.stringify(counts)).toBe(1);
+    const preview = await importPost(page, token, { mode: "preview", definitions });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    expect(counts.deletes, JSON.stringify(counts)).toBe(1);
+    expect(counts.refusals, JSON.stringify(counts)).toBe(1);
 
-      const refusals = preview.payload["refusals"] as Record<string, unknown>[];
-      const blast = refusals.find((row) => row["reason"] === "blastRadius");
-      expect(blast, `AT-30 no blast-radius refusal: ${JSON.stringify(refusals)}`).toBeTruthy();
-      expect(blast?.["key"]).toBe(used);
-      // The refusal NAMES the category it judged (IE-4b), never a bare count.
-      expect(blast?.["detail"], "AT-30 the refusal did not name the category").toContain(slug);
-      expect(blast?.["categories"]).toEqual([slug]);
+    const refusals = preview.payload["refusals"] as Record<string, unknown>[];
+    const blast = refusals.find((row) => row["reason"] === "blastRadius");
+    expect(blast, `AT-30 no blast-radius refusal: ${JSON.stringify(refusals)}`).toBeTruthy();
+    expect(blast?.["key"]).toBe(used);
+    // The refusal NAMES the category it judged (IE-4b), never a bare count.
+    expect(blast?.["detail"], "AT-30 the refusal did not name the category").toContain(slug);
+    expect(blast?.["categories"]).toEqual([slug]);
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        definitions,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      definitions,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
 
-      expect(await readAttribute(free), "AT-30 the unlinked delete did not apply").toBeFalsy();
-      expect(await readAttribute(used), "AT-30 a refused row was applied").toBeTruthy();
+    expect(await readAttribute(free), "AT-30 the unlinked delete did not apply").toBeFalsy();
+    expect(await readAttribute(used), "AT-30 a refused row was applied").toBeTruthy();
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      const restored = await readAttribute(free);
-      expect(restored, "AT-30 undo did not restore the definition").toBeTruthy();
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    const restored = await readAttribute(free);
+    expect(restored, "AT-30 undo did not restore the definition").toBeTruthy();
 
-      const rows = await readAmRow(restored!.id);
-      expect(rows, "AT-30 undo did not restore the am row").toHaveLength(1);
-      expect(rows[0]?.value).toBe(amharic);
-      expect(rows[0]?.status, "AT-30 undo demoted an approved translation").toBe("approved");
-    } finally {
-      await destroyCategory(slug);
-      await destroyAttribute(free);
-      await destroyAttribute(used);
-    }
+    const rows = await readAmRow(restored!.id);
+    expect(rows, "AT-30 undo did not restore the am row").toHaveLength(1);
+    expect(rows[0]?.value).toBe(amharic);
+    expect(rows[0]?.status, "AT-30 undo demoted an approved translation").toBe("approved");
   });
 
   /**
@@ -366,81 +437,77 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-imp-${rand()}`;
-    try {
-      const { data: attribute } = await supabase
-        .from("attributes")
-        .insert({ attr_key: key, name_en: key, attr_type: "text" })
-        .select("id")
-        .single();
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
-        .select("id")
-        .single();
-      await supabase.from("category_attribute_links").insert({
-        category_id: category!.id,
-        attribute_id: attribute!.id,
-        is_required: false,
-        is_filterable: false,
-      });
+    categoryFirst.push({ slug, keys: [key] });
+    const { data: attribute } = await supabase
+      .from("attributes")
+      .insert({ attr_key: key, name_en: key, attr_type: "text" })
+      .select("id")
+      .single();
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    await supabase.from("category_attribute_links").insert({
+      category_id: category!.id,
+      attribute_id: attribute!.id,
+      is_required: false,
+      is_filterable: false,
+    });
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
 
-      const defHeader = `${DEF_HEADER},action`;
-      const linkHeader = `${LINK_HEADER},action`;
-      const definitions = `${defHeader}\r\n${v2(`${key},${key},,text,,,,1,delete`)}\r\n`;
+    const defHeader = `${DEF_HEADER},action`;
+    const linkHeader = `${LINK_HEADER},action`;
+    const definitions = `${defHeader}\r\n${v2(`${key},${key},,text,,,,1,delete`)}\r\n`;
 
-      // (a) THE SURVIVING LINK REFUSES THE DELETE — no unlink in the file.
-      const refusedPreview = await importPost(page, token, { mode: "preview", definitions });
-      expect(refusedPreview.status, JSON.stringify(refusedPreview.payload)).toBe(200);
-      const refusedCounts = refusedPreview.payload["counts"] as Record<string, number>;
-      expect(refusedCounts.deletes, JSON.stringify(refusedCounts)).toBe(0);
-      expect(refusedCounts.refusals, JSON.stringify(refusedCounts)).toBe(1);
-      const refusals = refusedPreview.payload["refusals"] as Record<string, unknown>[];
-      const blast = refusals.find((row) => row["reason"] === "blastRadius");
-      expect(blast, `AT-37 no blast-radius refusal: ${JSON.stringify(refusals)}`).toBeTruthy();
-      expect(blast?.["detail"], "AT-37 the refusal did not name the category").toContain(slug);
+    // (a) THE SURVIVING LINK REFUSES THE DELETE — no unlink in the file.
+    const refusedPreview = await importPost(page, token, { mode: "preview", definitions });
+    expect(refusedPreview.status, JSON.stringify(refusedPreview.payload)).toBe(200);
+    const refusedCounts = refusedPreview.payload["counts"] as Record<string, number>;
+    expect(refusedCounts.deletes, JSON.stringify(refusedCounts)).toBe(0);
+    expect(refusedCounts.refusals, JSON.stringify(refusedCounts)).toBe(1);
+    const refusals = refusedPreview.payload["refusals"] as Record<string, unknown>[];
+    const blast = refusals.find((row) => row["reason"] === "blastRadius");
+    expect(blast, `AT-37 no blast-radius refusal: ${JSON.stringify(refusals)}`).toBeTruthy();
+    expect(blast?.["detail"], "AT-37 the refusal did not name the category").toContain(slug);
 
-      // (b) THE SAME DELETE, with the file removing the link in the same pass.
-      const links = `${linkHeader}\r\n${slug},${slug},${key},false,false,,${slug},unlink\r\n`;
-      const preview = await importPost(page, token, { mode: "preview", definitions, links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      expect(
-        {
-          unlinks: counts.unlinks,
-          deletes: counts.deletes,
-          refusals: counts.refusals,
-        },
-        `AT-37 the plan did not order the unlink before the delete: ${JSON.stringify(counts)}`,
-      ).toEqual({ unlinks: 1, deletes: 1, refusals: 0 });
+    // (b) THE SAME DELETE, with the file removing the link in the same pass.
+    const links = `${linkHeader}\r\n${slug},${slug},${key},false,false,,${slug},unlink\r\n`;
+    const preview = await importPost(page, token, { mode: "preview", definitions, links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    expect(
+      {
+        unlinks: counts.unlinks,
+        deletes: counts.deletes,
+        refusals: counts.refusals,
+      },
+      `AT-37 the plan did not order the unlink before the delete: ${JSON.stringify(counts)}`,
+    ).toEqual({ unlinks: 1, deletes: 1, refusals: 0 });
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        definitions,
-        links,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      definitions,
+      links,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
 
-      expect(await readAttribute(key), "AT-37 the definition survived the delete").toBeFalsy();
-      expect(await readLinks(category!.id), "AT-37 the link survived the unlink").toHaveLength(0);
+    expect(await readAttribute(key), "AT-37 the definition survived the delete").toBeFalsy();
+    expect(await readLinks(category!.id), "AT-37 the link survived the unlink").toHaveLength(0);
 
-      // UNDO REVERSES THE ORDER: the definition comes back first, so the link
-      // it carried has an attribute to point at.
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(undo.payload["conflicted"], JSON.stringify(undo.payload)).toBe(0);
+    // UNDO REVERSES THE ORDER: the definition comes back first, so the link
+    // it carried has an attribute to point at.
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(undo.payload["conflicted"], JSON.stringify(undo.payload)).toBe(0);
 
-      expect(await readAttribute(key), "AT-37 undo did not restore the definition").toBeTruthy();
-      expect(await readLinks(category!.id), "AT-37 undo did not restore the link").toHaveLength(1);
-    } finally {
-      await destroyCategory(slug);
-      await destroyAttribute(key);
-    }
+    expect(await readAttribute(key), "AT-37 undo did not restore the definition").toBeTruthy();
+    expect(await readLinks(category!.id), "AT-37 undo did not restore the link").toHaveLength(1);
   });
 
   /**
@@ -460,83 +527,81 @@ test.describe("C3 attributes console", () => {
     const parentSlug = `e2e-cat-ie6-${stamp}-p`;
     const childSlug = `e2e-cat-ie6-${stamp}-c`;
     let childId: string | null = null;
-    try {
-      const { data: attribute } = await supabase
-        .from("attributes")
-        .insert({ attr_key: key, name_en: key, attr_type: "text" })
-        .select("id")
-        .single();
-      const { data: cats, error: catError } = await supabase
-        .from("categories")
-        .insert([
-          { slug: parentSlug, name_en: parentSlug, is_active: true, allow_listings: true },
-          { slug: childSlug, name_en: childSlug, is_active: true, allow_listings: true },
-        ])
-        .select("id, slug");
-      if (catError || !cats) throw new Error(`AT-38 categories failed: ${catError?.message}`);
-      const parent = cats.find((row) => row.slug === parentSlug)!;
-      const child = cats.find((row) => row.slug === childSlug)!;
-      childId = child.id;
-      // The child's ONLY pointer is the parent, so the parent is primary (INH-1).
-      const { error: pointerError } = await supabase.from("category_tree_pointers").insert([
-        { parent_id: null, child_id: parent.id, display_order: 2_000_904 },
-        { parent_id: parent.id, child_id: child.id, display_order: 1 },
-      ]);
-      if (pointerError) throw new Error(`AT-38 pointer failed: ${pointerError.message}`);
-      const { error: linkError } = await supabase.from("category_attribute_links").insert({
-        category_id: parent.id,
-        attribute_id: attribute!.id,
-        is_required: false,
-        is_filterable: false,
-      });
-      if (linkError) throw new Error(`AT-38 link failed: ${linkError.message}`);
+    const scratch: { childId: string | null; key: string; childSlug: string; parentSlug: string } =
+      {
+        childId,
+        key,
+        childSlug,
+        parentSlug,
+      };
+    childRows.push(scratch);
+    const { data: attribute } = await supabase
+      .from("attributes")
+      .insert({ attr_key: key, name_en: key, attr_type: "text" })
+      .select("id")
+      .single();
+    const { data: cats, error: catError } = await supabase
+      .from("categories")
+      .insert([
+        { slug: parentSlug, name_en: parentSlug, is_active: true, allow_listings: true },
+        { slug: childSlug, name_en: childSlug, is_active: true, allow_listings: true },
+      ])
+      .select("id, slug");
+    if (catError || !cats) throw new Error(`AT-38 categories failed: ${catError?.message}`);
+    const parent = cats.find((row) => row.slug === parentSlug)!;
+    const child = cats.find((row) => row.slug === childSlug)!;
+    childId = child.id;
+    scratch.childId = childId;
+    // The child's ONLY pointer is the parent, so the parent is primary (INH-1).
+    const { error: pointerError } = await supabase.from("category_tree_pointers").insert([
+      { parent_id: null, child_id: parent.id, display_order: 2_000_904 },
+      { parent_id: parent.id, child_id: child.id, display_order: 1 },
+    ]);
+    if (pointerError) throw new Error(`AT-38 pointer failed: ${pointerError.message}`);
+    const { error: linkError } = await supabase.from("category_attribute_links").insert({
+      category_id: parent.id,
+      attribute_id: attribute!.id,
+      is_required: false,
+      is_filterable: false,
+    });
+    if (linkError) throw new Error(`AT-38 link failed: ${linkError.message}`);
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
 
-      // Row 2 is the inherited ECHO the export writes; row 3 is the new DIRECT row.
-      const links =
-        `${LINK_HEADER}\r\n` +
-        `${parentSlug} / ${childSlug},${childSlug},${key},false,false,,${parentSlug}\r\n` +
-        `${parentSlug} / ${childSlug},${childSlug},${key},true,false,,\r\n`;
+    // Row 2 is the inherited ECHO the export writes; row 3 is the new DIRECT row.
+    const links =
+      `${LINK_HEADER}\r\n` +
+      `${parentSlug} / ${childSlug},${childSlug},${key},false,false,,${parentSlug}\r\n` +
+      `${parentSlug} / ${childSlug},${childSlug},${key},true,false,,\r\n`;
 
-      const preview = await importPost(page, token, { mode: "preview", links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      expect(
-        { adds: counts.adds, refusals: counts.refusals },
-        `AT-38 the echo collided with the direct row: ${JSON.stringify(preview.payload["refusals"])}`,
-      ).toEqual({ adds: 1, refusals: 0 });
+    const preview = await importPost(page, token, { mode: "preview", links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    expect(
+      { adds: counts.adds, refusals: counts.refusals },
+      `AT-38 the echo collided with the direct row: ${JSON.stringify(preview.payload["refusals"])}`,
+    ).toEqual({ adds: 1, refusals: 0 });
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        links,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      links,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
 
-      // NEAREST WINS: the child now holds a DIRECT link of its own.
-      const childLinks = await readLinks(child.id);
-      expect(childLinks, "AT-38 the direct row was not written at the child").toHaveLength(1);
-      expect(childLinks[0]?.is_required, "AT-38 the direct row's values were not applied").toBe(
-        true,
-      );
+    // NEAREST WINS: the child now holds a DIRECT link of its own.
+    const childLinks = await readLinks(child.id);
+    expect(childLinks, "AT-38 the direct row was not written at the child").toHaveLength(1);
+    expect(childLinks[0]?.is_required, "AT-38 the direct row's values were not applied").toBe(true);
 
-      // The console reads the same set: a direct row, never an inherited badge.
-      await gotoReady(page, `/admin/attributes?category=${childSlug}`);
-      await expect(page.getByTestId("attribute-category-clear")).toBeVisible({ timeout: 30000 });
-      await expect(
-        librarySurface(page).getByTestId(`attribute-inherited-${key}`),
-        await dialogDump(page, "AT-38 the direct link still rendered as inherited"),
-      ).toHaveCount(0);
-    } finally {
-      if (childId !== null) {
-        await supabase.from("category_tree_pointers").delete().eq("child_id", childId);
-      }
-      await destroyAttribute(key);
-      await destroyCategory(childSlug);
-      await destroyCategory(parentSlug);
-    }
+    // The console reads the same set: a direct row, never an inherited badge.
+    await gotoReady(page, `/admin/attributes?category=${childSlug}`);
+    await expect(page.getByTestId("attribute-category-clear")).toBeVisible({ timeout: 30000 });
+    await expect(
+      librarySurface(page).getByTestId(`attribute-inherited-${key}`),
+      await dialogDump(page, "AT-38 the direct link still rendered as inherited"),
+    ).toHaveCount(0);
   });
 
   /**
@@ -552,45 +617,41 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-ie6-${rand()}`;
-    try {
-      const { data: attribute } = await supabase
-        .from("attributes")
-        .insert({ attr_key: key, name_en: key, attr_type: "text" })
-        .select("id")
-        .single();
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
-        .select("id")
-        .single();
-      await supabase.from("category_attribute_links").insert({
-        category_id: category!.id,
-        attribute_id: attribute!.id,
-        is_required: false,
-        is_filterable: false,
-      });
+    attributeFirst.push({ slug, key });
+    const { data: attribute } = await supabase
+      .from("attributes")
+      .insert({ attr_key: key, name_en: key, attr_type: "text" })
+      .select("id")
+      .single();
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    await supabase.from("category_attribute_links").insert({
+      category_id: category!.id,
+      attribute_id: attribute!.id,
+      is_required: false,
+      is_filterable: false,
+    });
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
 
-      // Both files leave every derived column blank: the live rows exist, so
-      // truth is present and a naive comparison WOULD have reported them.
-      const definitions = `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,`)}\r\n`;
-      const links = `${LINK_HEADER}\r\n,${slug},${key},false,false,,\r\n`;
+    // Both files leave every derived column blank: the live rows exist, so
+    // truth is present and a naive comparison WOULD have reported them.
+    const definitions = `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,`)}\r\n`;
+    const links = `${LINK_HEADER}\r\n,${slug},${key},false,false,,\r\n`;
 
-      const preview = await importPost(page, token, { mode: "preview", definitions, links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const ignored = (preview.payload["ignored"] ?? []) as unknown[];
-      expect(
-        ignored,
-        `AT-39 an empty read-only cell was reported as an edit: ${JSON.stringify(ignored)}`,
-      ).toHaveLength(0);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      expect(counts.refusals, JSON.stringify(counts)).toBe(0);
-    } finally {
-      await destroyAttribute(key);
-      await destroyCategory(slug);
-    }
+    const preview = await importPost(page, token, { mode: "preview", definitions, links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const ignored = (preview.payload["ignored"] ?? []) as unknown[];
+    expect(
+      ignored,
+      `AT-39 an empty read-only cell was reported as an edit: ${JSON.stringify(ignored)}`,
+    ).toHaveLength(0);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    expect(counts.refusals, JSON.stringify(counts)).toBe(0);
   });
 
   /**
@@ -607,69 +668,65 @@ test.describe("C3 attributes console", () => {
     const { secret } = await signInJobSuperAdmin(page);
     const key = `e2e_attr_${rand()}`;
     let slug = "";
-    try {
-      await seedAttribute(key);
-      slug = await createViaUi(page, secret);
-      const scratch = await readCategory(slug);
+    const cleanup = { slug, keys: [key] };
+    categoryFirst.push(cleanup);
+    await seedAttribute(key);
+    slug = await createViaUi(page, secret);
+    cleanup.slug = slug;
+    const scratch = await readCategory(slug);
 
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, slug);
-      await openEditor(page, slug);
-      await action(page, slug, "attributes").click();
-      await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({ timeout: 20000 });
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, slug);
+    await openEditor(page, slug);
+    await action(page, slug, "attributes").click();
+    await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({ timeout: 20000 });
 
-      await page.getByTestId("category-attribute-search").fill(key);
-      await page
-        .getByTestId("category-attribute-picker")
-        .selectOption({ label: `${key} (${key})` });
-      await page.getByTestId("category-attribute-add").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(async () => (await readLinks(scratch!.id)).length, { timeout: 20000 })
-        .toBe(1);
+    await page.getByTestId("category-attribute-search").fill(key);
+    await page.getByTestId("category-attribute-picker").selectOption({ label: `${key} (${key})` });
+    await page.getByTestId("category-attribute-add").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(async () => (await readLinks(scratch!.id)).length, { timeout: 20000 })
+      .toBe(1);
 
-      // Put the attribute on the card, then read the row that must survive.
-      await page.getByTestId(`category-attribute-card-${key}`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(async () => (await readLinks(scratch!.id))[0]?.card_rank ?? null, { timeout: 20000 })
-        .not.toBeNull();
-      const before = (await readLinks(scratch!.id))[0]!;
+    // Put the attribute on the card, then read the row that must survive.
+    await page.getByTestId(`category-attribute-card-${key}`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(async () => (await readLinks(scratch!.id))[0]?.card_rank ?? null, { timeout: 20000 })
+      .not.toBeNull();
+    const before = (await readLinks(scratch!.id))[0]!;
 
-      // THE TOGGLE.
-      await page.getByTestId(`category-attribute-required-${key}`).click();
-      await stepUpIfPrompted(page, secret);
-      // UX-2 PART 5 — the atomic write announces itself beside the toggle.
-      await expect(
-        page.getByTestId(`category-attribute-required-saved-${key}`),
-        "AT-42 the toggle never reported Saved",
-      ).toBeVisible({ timeout: 20000 });
-      await expect
-        .poll(async () => (await readLinks(scratch!.id))[0]?.is_required ?? null, {
-          timeout: 20000,
-          message: await dialogDump(page, "AT-42 the toggle never landed"),
-        })
-        .toBe(!before.is_required);
+    // THE TOGGLE.
+    await page.getByTestId(`category-attribute-required-${key}`).click();
+    await stepUpIfPrompted(page, secret);
+    // UX-2 PART 5 — the atomic write announces itself beside the toggle.
+    await expect(
+      page.getByTestId(`category-attribute-required-saved-${key}`),
+      "AT-42 the toggle never reported Saved",
+    ).toBeVisible({ timeout: 20000 });
+    await expect
+      .poll(async () => (await readLinks(scratch!.id))[0]?.is_required ?? null, {
+        timeout: 20000,
+        message: await dialogDump(page, "AT-42 the toggle never landed"),
+      })
+      .toBe(!before.is_required);
 
-      const after = (await readLinks(scratch!.id))[0]!;
-      expect(after.id, "AT-42 the same link row was updated").toBe(before.id);
-      expect(after.card_rank, "AT-42 the card rank survived the toggle").toBe(before.card_rank);
-      expect(after.display_order).toBe(before.display_order);
+    const after = (await readLinks(scratch!.id))[0]!;
+    expect(after.id, "AT-42 the same link row was updated").toBe(before.id);
+    expect(after.card_rank, "AT-42 the card rank survived the toggle").toBe(before.card_rank);
+    expect(after.display_order).toBe(before.display_order);
 
-      // A FORCED FAILURE leaves the link intact — one write, so nothing to lose.
-      await page.route("**/rest/v1/rpc/admin_update_attribute_link", (route) => route.abort());
-      await page.getByTestId(`category-attribute-required-${key}`).click();
-      await page.waitForTimeout(1500); // eslint-disable-line no-restricted-syntax -- DEC-027: proving a NON-event (no write) needs a settle window
-      await page.unroute("**/rest/v1/rpc/admin_update_attribute_link");
-      const failed = await readLinks(scratch!.id);
-      expect(failed.length, "AT-42 the link survived the failure").toBe(1);
-      expect(failed[0]!.id).toBe(before.id);
-      expect(failed[0]!.card_rank).toBe(before.card_rank);
-      expect(failed[0]!.is_required).toBe(after.is_required);
-    } finally {
-      if (slug) await destroyCategory(slug);
-      await destroyAttribute(key);
-    }
+    // A FORCED FAILURE leaves the link intact — one write, so nothing to lose.
+    await page.route("**/rest/v1/rpc/admin_update_attribute_link", (route) => route.abort());
+    await page.getByTestId(`category-attribute-required-${key}`).click();
+    await page.waitForTimeout(1500); // eslint-disable-line no-restricted-syntax -- DEC-027: proving a NON-event (no write) needs a settle window
+    await page.unroute("**/rest/v1/rpc/admin_update_attribute_link");
+    const failed = await readLinks(scratch!.id);
+    expect(failed.length, "AT-42 the link survived the failure").toBe(1);
+    expect(failed[0]!.id).toBe(before.id);
+    expect(failed[0]!.card_rank).toBe(before.card_rank);
+    expect(failed[0]!.is_required).toBe(after.is_required);
   });
 
   /**
@@ -691,10 +748,13 @@ test.describe("C3 attributes console", () => {
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));
     let slug = "";
+    const cleanup = { slug, keys: [first, second] };
+    categoryFirst.push(cleanup);
     try {
       const firstId = await seedAttribute(first);
       const secondId = await seedAttribute(second);
       slug = await createViaUi(page, secret);
+      cleanup.slug = slug;
       const scratch = await readCategory(slug);
       const { error } = await adminClient()
         .from("category_attribute_links")
@@ -763,9 +823,6 @@ test.describe("C3 attributes console", () => {
     } finally {
       release();
       await page.unroute(door).catch(() => undefined);
-      if (slug) await destroyCategory(slug);
-      await destroyAttribute(first);
-      await destroyAttribute(second);
     }
   });
 
@@ -787,91 +844,85 @@ test.describe("C3 attributes console", () => {
     const key = `e2e_attr_${rand()}`;
     const values = [`${key}_one`, `${key}_two`];
     let slug = "";
-    try {
-      const seeded = await supabase.from("attributes").insert({
-        attr_key: key,
-        name_en: key,
-        attr_type: "single_select",
-        options: values.map((value) => ({ value, label_en: value, active: true })),
-      });
-      if (seeded.error) throw new Error(`AT-59 seeding the definition: ${seeded.error.message}`);
+    const cleanup = { slug, keys: [key] };
+    categoryFirst.push(cleanup);
+    const seeded = await supabase.from("attributes").insert({
+      attr_key: key,
+      name_en: key,
+      attr_type: "single_select",
+      options: values.map((value) => ({ value, label_en: value, active: true })),
+    });
+    if (seeded.error) throw new Error(`AT-59 seeding the definition: ${seeded.error.message}`);
 
-      slug = await createViaUi(page, secret);
-      const scratch = await readCategory(slug);
+    slug = await createViaUi(page, secret);
+    cleanup.slug = slug;
+    const scratch = await readCategory(slug);
 
-      await gotoReady(page, "/admin/categories");
-      await findRow(page, slug);
-      await openEditor(page, slug);
-      await action(page, slug, "attributes").click();
-      await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({ timeout: 20_000 });
+    await gotoReady(page, "/admin/categories");
+    await findRow(page, slug);
+    await openEditor(page, slug);
+    await action(page, slug, "attributes").click();
+    await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({ timeout: 20_000 });
 
-      await page.getByTestId("category-attribute-search").fill(key);
-      await page
-        .getByTestId("category-attribute-picker")
-        .selectOption({ label: `${key} (${key})` });
-      await page.getByTestId("category-attribute-add").click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(async () => (await readLinks(scratch!.id)).length, { timeout: 20_000 })
-        .toBe(1);
+    await page.getByTestId("category-attribute-search").fill(key);
+    await page.getByTestId("category-attribute-picker").selectOption({ label: `${key} (${key})` });
+    await page.getByTestId("category-attribute-add").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(async () => (await readLinks(scratch!.id)).length, { timeout: 20_000 })
+      .toBe(1);
 
-      /** The one cell this test writes, read as DB truth (J4). */
-      const allowedOf = async (): Promise<unknown> => {
-        const { data } = await adminClient()
-          .from("category_attribute_links")
-          .select("allowed_options")
-          .eq("category_id", scratch!.id)
-          .limit(1);
-        return (data ?? [])[0]?.allowed_options ?? null;
-      };
+    /** The one cell this test writes, read as DB truth (J4). */
+    const allowedOf = async (): Promise<unknown> => {
+      const { data } = await adminClient()
+        .from("category_attribute_links")
+        .select("allowed_options")
+        .eq("category_id", scratch!.id)
+        .limit(1);
+      return (data ?? [])[0]?.allowed_options ?? null;
+    };
 
-      const save = page.getByTestId(`category-attribute-save-allowed-${key}`);
-      // 1 — NOTHING TO SAVE: the cell matches what is stored.
-      await expect(save, "AT-59 Save was offered with no change").toBeDisabled({
+    const save = page.getByTestId(`category-attribute-save-allowed-${key}`);
+    // 1 — NOTHING TO SAVE: the cell matches what is stored.
+    await expect(save, "AT-59 Save was offered with no change").toBeDisabled({
+      timeout: 20_000,
+    });
+
+    // 2 — A CHANGE ENABLES IT, and the door's acceptance is announced.
+    await page.getByTestId(`category-attribute-allowed-${key}-${values[0]}`).click();
+    await expect(save, "AT-59 Save stayed disabled after a change").toBeEnabled({
+      timeout: 20_000,
+    });
+    await save.click();
+    await stepUpIfPrompted(page, secret);
+    await expect(
+      page.getByTestId(`category-attribute-cell-saved-allowed-${key}`),
+      "AT-59 the cell never reported Saved",
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(save, "AT-59 Save stayed enabled after a clean save").toBeDisabled({
+      timeout: 20_000,
+    });
+    await expect
+      .poll(allowedOf, {
         timeout: 20_000,
-      });
+        message: await dialogDump(page, "AT-59 the allowed options never landed"),
+      })
+      .toEqual([values[0]]);
 
-      // 2 — A CHANGE ENABLES IT, and the door's acceptance is announced.
-      await page.getByTestId(`category-attribute-allowed-${key}-${values[0]}`).click();
-      await expect(save, "AT-59 Save stayed disabled after a change").toBeEnabled({
-        timeout: 20_000,
-      });
-      await save.click();
-      await stepUpIfPrompted(page, secret);
-      await expect(
-        page.getByTestId(`category-attribute-cell-saved-allowed-${key}`),
-        "AT-59 the cell never reported Saved",
-      ).toBeVisible({ timeout: 20_000 });
-      await expect(save, "AT-59 Save stayed enabled after a clean save").toBeDisabled({
-        timeout: 20_000,
-      });
-      await expect
-        .poll(allowedOf, {
-          timeout: 20_000,
-          message: await dialogDump(page, "AT-59 the allowed options never landed"),
-        })
-        .toEqual([values[0]]);
-
-      // 3 — A REFUSED WRITE SAYS SO, in the cell that asked for it.
-      await page.route("**/rest/v1/rpc/admin_update_attribute_link", (route) => route.abort());
-      await page.getByTestId(`category-attribute-allowed-${key}-${values[1]}`).click();
-      await expect(save, "AT-59 Save stayed disabled before the failing write").toBeEnabled({
-        timeout: 20_000,
-      });
-      await save.click();
-      await expect(
-        page.getByTestId(`category-attribute-cell-error-allowed-${key}`),
-        "AT-59 a refused write reported no failure in the cell",
-      ).toBeVisible({ timeout: 20_000 });
-      await page.unroute("**/rest/v1/rpc/admin_update_attribute_link");
-      // DB TRUTH (J4): the refusal wrote nothing.
-      expect(await allowedOf(), "AT-59 a refused write changed the stored cell").toEqual([
-        values[0],
-      ]);
-    } finally {
-      if (slug) await destroyCategory(slug);
-      await destroyAttribute(key);
-    }
+    // 3 — A REFUSED WRITE SAYS SO, in the cell that asked for it.
+    await page.route("**/rest/v1/rpc/admin_update_attribute_link", (route) => route.abort());
+    await page.getByTestId(`category-attribute-allowed-${key}-${values[1]}`).click();
+    await expect(save, "AT-59 Save stayed disabled before the failing write").toBeEnabled({
+      timeout: 20_000,
+    });
+    await save.click();
+    await expect(
+      page.getByTestId(`category-attribute-cell-error-allowed-${key}`),
+      "AT-59 a refused write reported no failure in the cell",
+    ).toBeVisible({ timeout: 20_000 });
+    await page.unroute("**/rest/v1/rpc/admin_update_attribute_link");
+    // DB TRUTH (J4): the refusal wrote nothing.
+    expect(await allowedOf(), "AT-59 a refused write changed the stored cell").toEqual([values[0]]);
   });
 
   /**
@@ -892,122 +943,106 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const keys = [`e2e_attr_${rand()}`, `e2e_attr_${rand()}`, `e2e_attr_${rand()}`];
     const slug = `e2e-cat-order-${rand()}`;
-    try {
-      const ids: string[] = [];
-      for (const key of keys) {
-        const { data, error } = await supabase
-          .from("attributes")
-          .insert({ attr_key: key, name_en: key, attr_type: "text" })
-          .select("id")
-          .single();
-        if (error) throw new Error(`AT-60 seeding ${key}: ${error.message}`);
-        ids.push(data!.id);
-      }
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
+    orderedRows.push({ keys, slug });
+    const ids: string[] = [];
+    for (const key of keys) {
+      const { data, error } = await supabase
+        .from("attributes")
+        .insert({ attr_key: key, name_en: key, attr_type: "text" })
         .select("id")
         .single();
-      for (const [index, attributeId] of ids.entries()) {
-        const inserted = await supabase.from("category_attribute_links").insert({
-          category_id: category!.id,
-          attribute_id: attributeId,
-          is_required: false,
-          is_filterable: false,
-          display_order: index,
-        });
-        if (inserted.error) throw new Error(`AT-60 seeding a link: ${inserted.error.message}`);
-      }
-
-      /** The ORDER the posting read reports, scratch keys only (J6). */
-      const orderOf = async (): Promise<string[]> => {
-        const { data } = await supabase.rpc("get_posting_schema", {
-          p_category_id: category!.id,
-        });
-        const payload = (data ?? {}) as Record<string, unknown>;
-        const rows = Array.isArray(payload["attributes"])
-          ? (payload["attributes"] as Record<string, unknown>[])
-          : [];
-        return rows.map((row) => String(row["attr_key"] ?? "")).filter((key) => keys.includes(key));
-      };
-      expect(await orderOf(), "AT-60 the seeded order is not the read's order").toEqual(keys);
-
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      /**
-       * The trailing cells, in the FILE's own order (the gate's `optionalFrom`)
-       * and the database's: `allowed_options`, `default_value`, `visible_when`,
-       * then `display_order` (R-GATE — the condition cell is a file cell now).
-       */
-      const header = `${LINK_HEADER},allowed_options,default_value,visible_when,display_order`;
-      const row = (key: string, order: string) =>
-        `${slug},${slug},${key},false,false,,${slug},,,,${order}`;
-      // THE NEW ORDER: third, first, second.
-      const links =
-        `${header}\r\n` +
-        `${row(keys[0]!, "1")}\r\n` +
-        `${row(keys[1]!, "2")}\r\n` +
-        `${row(keys[2]!, "0")}\r\n`;
-
-      const preview = await importPost(page, token, { mode: "preview", links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect(
-        (preview.payload["counts"] as Record<string, number>).changes,
-        `AT-60 the order was not planned as a change: ${JSON.stringify(preview.payload)}`,
-      ).toBe(3);
-      expect((preview.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
-
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        links,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-
-      // DB TRUTH (J4), then the read the wizard uses.
-      await expect
-        .poll(orderOf, { timeout: 30_000, message: "AT-60 the posting read kept the old order" })
-        .toEqual([keys[2], keys[0], keys[1]]);
-
-      // A BLANK CELL CHANGES NOTHING.
-      const blank = `${header}\r\n${slug},${slug},${keys[0]},false,false,,${slug},,,,\r\n`;
-      const quiet = await importPost(page, token, { mode: "preview", links: blank });
-      expect(quiet.status, JSON.stringify(quiet.payload)).toBe(200);
-      expect(
-        (quiet.payload["counts"] as Record<string, number>).changes,
-        `AT-60 a blank order cell planned a change: ${JSON.stringify(quiet.payload)}`,
-      ).toBe(0);
-
-      /**
-       * A NON-INTEGER IS REFUSED BY NAME, never rounded (F4). The GATE judges the
-       * cell's shape before the RPC ever sees it, so the verdict is the gate's
-       * `badNumber` naming `display_order`; the RPC's own `badDisplayOrder` is
-       * what a shape-legal value the door still rejects would read.
-       */
-      const hostile = `${header}\r\n${slug},${slug},${keys[0]},false,false,,${slug},,,,1.5\r\n`;
-      const refused = await importPost(page, token, { mode: "preview", links: hostile });
-      expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
-      const refusals = (refused.payload["refusals"] ?? []) as Record<string, unknown>[];
-      expect(
-        refusals.map(
-          (entry) => `${String(entry["reason"] ?? "")}:${String(entry["detail"] ?? "")}`,
-        ),
-        `AT-60 a non-integer order was not refused by name: ${JSON.stringify(refused.payload)}`,
-      ).toContain("badNumber:display_order");
-    } finally {
-      for (const key of keys) {
-        const { data: attribute } = await supabase
-          .from("attributes")
-          .select("id")
-          .eq("attr_key", key)
-          .maybeSingle();
-        if (attribute) {
-          await supabase.from("category_attribute_links").delete().eq("attribute_id", attribute.id);
-        }
-      }
-      await destroyCategory(slug);
-      for (const key of keys) await destroyAttribute(key);
+      if (error) throw new Error(`AT-60 seeding ${key}: ${error.message}`);
+      ids.push(data!.id);
     }
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    for (const [index, attributeId] of ids.entries()) {
+      const inserted = await supabase.from("category_attribute_links").insert({
+        category_id: category!.id,
+        attribute_id: attributeId,
+        is_required: false,
+        is_filterable: false,
+        display_order: index,
+      });
+      if (inserted.error) throw new Error(`AT-60 seeding a link: ${inserted.error.message}`);
+    }
+
+    /** The ORDER the posting read reports, scratch keys only (J6). */
+    const orderOf = async (): Promise<string[]> => {
+      const { data } = await supabase.rpc("get_posting_schema", {
+        p_category_id: category!.id,
+      });
+      const payload = (data ?? {}) as Record<string, unknown>;
+      const rows = Array.isArray(payload["attributes"])
+        ? (payload["attributes"] as Record<string, unknown>[])
+        : [];
+      return rows.map((row) => String(row["attr_key"] ?? "")).filter((key) => keys.includes(key));
+    };
+    expect(await orderOf(), "AT-60 the seeded order is not the read's order").toEqual(keys);
+
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    /**
+     * The trailing cells, in the FILE's own order (the gate's `optionalFrom`)
+     * and the database's: `allowed_options`, `default_value`, `visible_when`,
+     * then `display_order` (R-GATE — the condition cell is a file cell now).
+     */
+    const header = `${LINK_HEADER},allowed_options,default_value,visible_when,display_order`;
+    const row = (key: string, order: string) =>
+      `${slug},${slug},${key},false,false,,${slug},,,,${order}`;
+    // THE NEW ORDER: third, first, second.
+    const links =
+      `${header}\r\n` +
+      `${row(keys[0]!, "1")}\r\n` +
+      `${row(keys[1]!, "2")}\r\n` +
+      `${row(keys[2]!, "0")}\r\n`;
+
+    const preview = await importPost(page, token, { mode: "preview", links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect(
+      (preview.payload["counts"] as Record<string, number>).changes,
+      `AT-60 the order was not planned as a change: ${JSON.stringify(preview.payload)}`,
+    ).toBe(3);
+    expect((preview.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
+
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      links,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+
+    // DB TRUTH (J4), then the read the wizard uses.
+    await expect
+      .poll(orderOf, { timeout: 30_000, message: "AT-60 the posting read kept the old order" })
+      .toEqual([keys[2], keys[0], keys[1]]);
+
+    // A BLANK CELL CHANGES NOTHING.
+    const blank = `${header}\r\n${slug},${slug},${keys[0]},false,false,,${slug},,,,\r\n`;
+    const quiet = await importPost(page, token, { mode: "preview", links: blank });
+    expect(quiet.status, JSON.stringify(quiet.payload)).toBe(200);
+    expect(
+      (quiet.payload["counts"] as Record<string, number>).changes,
+      `AT-60 a blank order cell planned a change: ${JSON.stringify(quiet.payload)}`,
+    ).toBe(0);
+
+    /**
+     * A NON-INTEGER IS REFUSED BY NAME, never rounded (F4). The GATE judges the
+     * cell's shape before the RPC ever sees it, so the verdict is the gate's
+     * `badNumber` naming `display_order`; the RPC's own `badDisplayOrder` is
+     * what a shape-legal value the door still rejects would read.
+     */
+    const hostile = `${header}\r\n${slug},${slug},${keys[0]},false,false,,${slug},,,,1.5\r\n`;
+    const refused = await importPost(page, token, { mode: "preview", links: hostile });
+    expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
+    const refusals = (refused.payload["refusals"] ?? []) as Record<string, unknown>[];
+    expect(
+      refusals.map((entry) => `${String(entry["reason"] ?? "")}:${String(entry["detail"] ?? "")}`),
+      `AT-60 a non-integer order was not refused by name: ${JSON.stringify(refused.payload)}`,
+    ).toContain("badNumber:display_order");
   });
 
   /**
@@ -1031,114 +1066,99 @@ test.describe("C3 attributes console", () => {
     const parentKey = `e2e_attr_${rand()}`;
     const childKey = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-cond-${rand()}`;
-    try {
-      const { data: parent, error: parentError } = await supabase
-        .from("attributes")
-        .insert({
-          attr_key: parentKey,
-          name_en: parentKey,
-          attr_type: "single_select",
-          options: [
-            { value: "saloon", label_en: "Saloon" },
-            { value: "pickup", label_en: "Pickup" },
-          ],
-        })
-        .select("id")
-        .single();
-      if (parentError) throw new Error(`AT-62 seeding the sibling: ${parentError.message}`);
-      const { data: child, error: childError } = await supabase
-        .from("attributes")
-        .insert({ attr_key: childKey, name_en: childKey, attr_type: "text" })
-        .select("id")
-        .single();
-      if (childError) throw new Error(`AT-62 seeding the conditioned row: ${childError.message}`);
+    conditionRows.push({ parentKey, childKey, slug });
+    const { data: parent, error: parentError } = await supabase
+      .from("attributes")
+      .insert({
+        attr_key: parentKey,
+        name_en: parentKey,
+        attr_type: "single_select",
+        options: [
+          { value: "saloon", label_en: "Saloon" },
+          { value: "pickup", label_en: "Pickup" },
+        ],
+      })
+      .select("id")
+      .single();
+    if (parentError) throw new Error(`AT-62 seeding the sibling: ${parentError.message}`);
+    const { data: child, error: childError } = await supabase
+      .from("attributes")
+      .insert({ attr_key: childKey, name_en: childKey, attr_type: "text" })
+      .select("id")
+      .single();
+    if (childError) throw new Error(`AT-62 seeding the conditioned row: ${childError.message}`);
 
-      const { data: category, error: categoryError } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug, is_active: true, allow_listings: true })
-        .select("id")
-        .single();
-      if (categoryError) throw new Error(`AT-62 seeding the category: ${categoryError.message}`);
-      const pointed = await supabase
-        .from("category_tree_pointers")
-        .insert({ parent_id: null, child_id: category!.id, display_order: 2_000_941 });
-      if (pointed.error) throw new Error(`AT-62 seeding the pointer: ${pointed.error.message}`);
+    const { data: category, error: categoryError } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug, is_active: true, allow_listings: true })
+      .select("id")
+      .single();
+    if (categoryError) throw new Error(`AT-62 seeding the category: ${categoryError.message}`);
+    const pointed = await supabase
+      .from("category_tree_pointers")
+      .insert({ parent_id: null, child_id: category!.id, display_order: 2_000_941 });
+    if (pointed.error) throw new Error(`AT-62 seeding the pointer: ${pointed.error.message}`);
 
-      const linked = await supabase.from("category_attribute_links").insert([
-        {
-          category_id: category!.id,
-          attribute_id: parent!.id,
-          is_required: false,
-          is_filterable: false,
-          display_order: 0,
-        },
-        {
-          category_id: category!.id,
-          attribute_id: child!.id,
-          is_required: false,
-          is_filterable: false,
-          display_order: 7,
-          visible_when: { key: parentKey, in: ["pickup"] },
-        },
-      ]);
-      if (linked.error) throw new Error(`AT-62 seeding the links: ${linked.error.message}`);
+    const linked = await supabase.from("category_attribute_links").insert([
+      {
+        category_id: category!.id,
+        attribute_id: parent!.id,
+        is_required: false,
+        is_filterable: false,
+        display_order: 0,
+      },
+      {
+        category_id: category!.id,
+        attribute_id: child!.id,
+        is_required: false,
+        is_filterable: false,
+        display_order: 7,
+        visible_when: { key: parentKey, in: ["pickup"] },
+      },
+    ]);
+    if (linked.error) throw new Error(`AT-62 seeding the links: ${linked.error.message}`);
 
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      const headers = { Authorization: `Bearer ${token}` };
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const headers = { Authorization: `Bearer ${token}` };
 
-      // THE REAL ROUTE, scoped to this scratch leaf alone (J6).
-      const response = await page.request.get(
-        `/api/admin/attributes/export?file=links&scope=${slug}`,
-        { headers },
-      );
-      expect(response.status(), "AT-62 the scoped links export failed").toBe(200);
-      const links = await response.text();
+    // THE REAL ROUTE, scoped to this scratch leaf alone (J6).
+    const response = await page.request.get(
+      `/api/admin/attributes/export?file=links&scope=${slug}`,
+      { headers },
+    );
+    expect(response.status(), "AT-62 the scoped links export failed").toBe(200);
+    const links = await response.text();
 
-      // THE FILE STATES BOTH CELLS, in the database's own order.
-      const header = links.slice(1).split("\r\n")[0] ?? "";
-      expect(header, `AT-62 the export header omitted a cell: ${header}`).toContain(
-        "default_value,visible_when,display_order",
-      );
-      const childRow = links.split("\r\n").find((line) => line.includes(childKey)) ?? "";
-      expect(childRow, `AT-62 the export did not echo the condition: ${childRow}`).toContain(
-        `${parentKey}=pickup`,
-      );
-      expect(
-        childRow,
-        `AT-62 the export did not echo the order (then the empty fact cell)`,
-      ).toMatch(/,7,$/);
+    // THE FILE STATES BOTH CELLS, in the database's own order.
+    const header = links.slice(1).split("\r\n")[0] ?? "";
+    expect(header, `AT-62 the export header omitted a cell: ${header}`).toContain(
+      "default_value,visible_when,display_order",
+    );
+    const childRow = links.split("\r\n").find((line) => line.includes(childKey)) ?? "";
+    expect(childRow, `AT-62 the export did not echo the condition: ${childRow}`).toContain(
+      `${parentKey}=pickup`,
+    );
+    expect(childRow, `AT-62 the export did not echo the order (then the empty fact cell)`).toMatch(
+      /,7,$/,
+    );
 
-      // AND THE ROUND TRIP IS A NO-OP (IE-2b).
-      const preview = await importPost(page, token, { mode: "preview", links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const counts = preview.payload["counts"] as Record<string, number>;
-      expect(
-        (preview.payload["refusals"] ?? []) as unknown[],
-        `AT-62 the round trip was refused: ${JSON.stringify(preview.payload)}`,
-      ).toHaveLength(0);
-      expect(
-        [counts.adds, counts.changes],
-        `AT-62 the round trip was not a no-op: ${JSON.stringify(preview.payload)}`,
-      ).toEqual([0, 0]);
-      expect(
-        counts.unchanged,
-        `AT-62 the round trip read nothing: ${JSON.stringify(preview.payload)}`,
-      ).toBe(2);
-    } finally {
-      for (const key of [parentKey, childKey]) {
-        const { data: attribute } = await supabase
-          .from("attributes")
-          .select("id")
-          .eq("attr_key", key)
-          .maybeSingle();
-        if (attribute) {
-          await supabase.from("category_attribute_links").delete().eq("attribute_id", attribute.id);
-        }
-      }
-      await destroyCategory(slug);
-      for (const key of [parentKey, childKey]) await destroyAttribute(key);
-    }
+    // AND THE ROUND TRIP IS A NO-OP (IE-2b).
+    const preview = await importPost(page, token, { mode: "preview", links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const counts = preview.payload["counts"] as Record<string, number>;
+    expect(
+      (preview.payload["refusals"] ?? []) as unknown[],
+      `AT-62 the round trip was refused: ${JSON.stringify(preview.payload)}`,
+    ).toHaveLength(0);
+    expect(
+      [counts.adds, counts.changes],
+      `AT-62 the round trip was not a no-op: ${JSON.stringify(preview.payload)}`,
+    ).toEqual([0, 0]);
+    expect(
+      counts.unchanged,
+      `AT-62 the round trip read nothing: ${JSON.stringify(preview.payload)}`,
+    ).toBe(2);
   });
 
   /**
@@ -1157,84 +1177,74 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-linksonly-${rand()}`;
-    try {
-      const { data: attribute, error } = await supabase
-        .from("attributes")
-        .insert({ attr_key: key, name_en: key, attr_type: "text" })
-        .select("id")
-        .single();
-      if (error) throw new Error(`AT-61 seeding the definition: ${error.message}`);
-      const { data: category } = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug })
-        .select("id")
-        .single();
-      const linked = await supabase.from("category_attribute_links").insert({
-        category_id: category!.id,
-        attribute_id: attribute!.id,
-        is_required: false,
-        is_filterable: false,
-      });
-      if (linked.error) throw new Error(`AT-61 seeding the link: ${linked.error.message}`);
+    linksOnly.push({ key, slug });
+    const { data: attribute, error } = await supabase
+      .from("attributes")
+      .insert({ attr_key: key, name_en: key, attr_type: "text" })
+      .select("id")
+      .single();
+    if (error) throw new Error(`AT-61 seeding the definition: ${error.message}`);
+    const { data: category } = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    const linked = await supabase.from("category_attribute_links").insert({
+      category_id: category!.id,
+      attribute_id: attribute!.id,
+      is_required: false,
+      is_filterable: false,
+    });
+    if (linked.error) throw new Error(`AT-61 seeding the link: ${linked.error.message}`);
 
-      await gotoReady(page, "/admin/attributes");
-      await page.getByTestId("attribute-import").click();
-      await expect(page.getByTestId("attribute-import-dialog")).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByTestId("attribute-import-preview")).toBeDisabled();
+    await gotoReady(page, "/admin/attributes");
+    await page.getByTestId("attribute-import").click();
+    await expect(page.getByTestId("attribute-import-dialog")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("attribute-import-preview")).toBeDisabled();
 
-      // THE LINKS FILE ALONE opens Preview.
-      await attachCsv(
-        page,
-        "attribute-import-links",
-        "links.csv",
-        `${LINK_HEADER}\r\n${slug},${slug},${key},true,false,,${slug}\r\n`,
-      );
-      await expect(page.getByTestId("attribute-import-links-chosen")).toHaveText("links.csv");
-      await expect(
-        page.getByTestId("attribute-import-preview"),
-        "AT-61 Preview refused a links-only file",
-      ).toBeEnabled();
-      // The definitions slot stands empty — and says so, rather than naming a file.
-      await expect(page.getByTestId("attribute-import-definitions-chosen")).not.toHaveText(
-        "definitions.csv",
-      );
+    // THE LINKS FILE ALONE opens Preview.
+    await attachCsv(
+      page,
+      "attribute-import-links",
+      "links.csv",
+      `${LINK_HEADER}\r\n${slug},${slug},${key},true,false,,${slug}\r\n`,
+    );
+    await expect(page.getByTestId("attribute-import-links-chosen")).toHaveText("links.csv");
+    await expect(
+      page.getByTestId("attribute-import-preview"),
+      "AT-61 Preview refused a links-only file",
+    ).toBeEnabled();
+    // The definitions slot stands empty — and says so, rather than naming a file.
+    await expect(page.getByTestId("attribute-import-definitions-chosen")).not.toHaveText(
+      "definitions.csv",
+    );
 
-      await page.getByTestId("attribute-import-preview").click();
-      await expect(page.getByTestId("attribute-import-counts")).toBeVisible({ timeout: 120_000 });
-      await expect(page.getByTestId("attribute-import-refusals")).toHaveCount(0);
+    await page.getByTestId("attribute-import-preview").click();
+    await expect(page.getByTestId("attribute-import-counts")).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByTestId("attribute-import-refusals")).toHaveCount(0);
 
-      await page.getByTestId("attribute-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("attribute-import-applied")).toBeVisible({ timeout: 120_000 });
+    await page.getByTestId("attribute-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("attribute-import-applied")).toBeVisible({ timeout: 120_000 });
 
-      // DB TRUTH (J4): the links-only run landed its one change.
-      await expect
-        .poll(
-          async () => {
-            const { data } = await adminClient()
-              .from("category_attribute_links")
-              .select("is_required")
-              .eq("category_id", category!.id)
-              .eq("attribute_id", attribute!.id)
-              .maybeSingle();
-            return data?.is_required ?? null;
-          },
-          { timeout: 30_000, message: "AT-61 the links-only commit wrote nothing" },
-        )
-        .toBe(true);
+    // DB TRUTH (J4): the links-only run landed its one change.
+    await expect
+      .poll(
+        async () => {
+          const { data } = await adminClient()
+            .from("category_attribute_links")
+            .select("is_required")
+            .eq("category_id", category!.id)
+            .eq("attribute_id", attribute!.id)
+            .maybeSingle();
+          return data?.is_required ?? null;
+        },
+        { timeout: 30_000, message: "AT-61 the links-only commit wrote nothing" },
+      )
+      .toBe(true);
 
-      await page.getByTestId("attribute-import-close").click();
-      await expect(page.getByTestId("attribute-import-dialog")).toHaveCount(0);
-    } finally {
-      const { data: row } = await supabase
-        .from("attributes")
-        .select("id")
-        .eq("attr_key", key)
-        .maybeSingle();
-      if (row) await supabase.from("category_attribute_links").delete().eq("attribute_id", row.id);
-      await destroyCategory(slug);
-      await destroyAttribute(key);
-    }
+    await page.getByTestId("attribute-import-close").click();
+    await expect(page.getByTestId("attribute-import-dialog")).toHaveCount(0);
   });
 
   /**
@@ -1251,74 +1261,70 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-ie7-${rand()}`;
-    try {
-      await supabase.from("categories").insert({ slug, name_en: slug });
+    attributeFirst.push({ key, slug });
+    await supabase.from("categories").insert({ slug, name_en: slug });
 
-      await gotoReady(page, "/admin/attributes");
-      await page.getByTestId("attribute-import").click();
-      await expect(page.getByTestId("attribute-import-dialog")).toBeVisible({ timeout: 20000 });
+    await gotoReady(page, "/admin/attributes");
+    await page.getByTestId("attribute-import").click();
+    await expect(page.getByTestId("attribute-import-dialog")).toBeVisible({ timeout: 20000 });
 
-      /**
-       * READY — Preview waits for a file; Confirm is not rendered at all.
-       * C3-UX-8 — the links slot says in words that it is optional, so ONE file
-       * opens Preview (the route has always accepted a definitions-only run).
-       * U6-C1-R3b-3b STEP 3 — the DEFINITIONS slot is optional too now, because a
-       * links-only change (an order, a narrowing) needs no definitions file; the
-       * dialog still requires ONE of the two, asserted by the disabled Preview.
-       */
-      await expect(page.getByTestId("attribute-import-confirm")).toHaveCount(0);
-      await expect(page.getByTestId("attribute-import-definitions-choose")).toBeVisible();
-      await expect(page.getByTestId("attribute-import-links-optional")).toBeVisible();
-      await expect(page.getByTestId("attribute-import-definitions-optional")).toBeVisible();
-      await expect(page.getByTestId("attribute-import-preview")).toBeDisabled();
-      await attachCsv(
-        page,
-        "attribute-import-definitions",
-        "definitions.csv",
-        `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,`)}\r\n`,
-      );
-      await expect(page.getByTestId("attribute-import-definitions-chosen")).toHaveText(
-        "definitions.csv",
-      );
-      await expect(page.getByTestId("attribute-import-preview")).toBeEnabled();
-      await attachCsv(
-        page,
-        "attribute-import-links",
-        "links.csv",
-        `${LINK_HEADER}\r\n,${slug},${key},false,false,,\r\n`,
-      );
-      await expect(page.getByTestId("attribute-import-preview")).toBeEnabled();
+    /**
+     * READY — Preview waits for a file; Confirm is not rendered at all.
+     * C3-UX-8 — the links slot says in words that it is optional, so ONE file
+     * opens Preview (the route has always accepted a definitions-only run).
+     * U6-C1-R3b-3b STEP 3 — the DEFINITIONS slot is optional too now, because a
+     * links-only change (an order, a narrowing) needs no definitions file; the
+     * dialog still requires ONE of the two, asserted by the disabled Preview.
+     */
+    await expect(page.getByTestId("attribute-import-confirm")).toHaveCount(0);
+    await expect(page.getByTestId("attribute-import-definitions-choose")).toBeVisible();
+    await expect(page.getByTestId("attribute-import-links-optional")).toBeVisible();
+    await expect(page.getByTestId("attribute-import-definitions-optional")).toBeVisible();
+    await expect(page.getByTestId("attribute-import-preview")).toBeDisabled();
+    await attachCsv(
+      page,
+      "attribute-import-definitions",
+      "definitions.csv",
+      `${DEF_HEADER}\r\n${v2(`${key},${key},,text,,,,`)}\r\n`,
+    );
+    await expect(page.getByTestId("attribute-import-definitions-chosen")).toHaveText(
+      "definitions.csv",
+    );
+    await expect(page.getByTestId("attribute-import-preview")).toBeEnabled();
+    await attachCsv(
+      page,
+      "attribute-import-links",
+      "links.csv",
+      `${LINK_HEADER}\r\n,${slug},${key},false,false,,\r\n`,
+    );
+    await expect(page.getByTestId("attribute-import-preview")).toBeEnabled();
 
-      // PREVIEWED — the verdict, with both doors.
-      await page.getByTestId("attribute-import-preview").click();
-      await expect(page.getByTestId("attribute-import-counts")).toBeVisible({ timeout: 120_000 });
-      await expect(page.getByTestId("attribute-import-confirm")).toBeVisible();
-      await expect(page.getByTestId("attribute-import-discard")).toBeVisible();
+    // PREVIEWED — the verdict, with both doors.
+    await page.getByTestId("attribute-import-preview").click();
+    await expect(page.getByTestId("attribute-import-counts")).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByTestId("attribute-import-confirm")).toBeVisible();
+    await expect(page.getByTestId("attribute-import-discard")).toBeVisible();
 
-      // APPLIED — the banner, the counts, and exactly Undo + Close.
-      await page.getByTestId("attribute-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      const banner = page.getByTestId("attribute-import-applied");
-      await expect(banner).toBeVisible({ timeout: 120_000 });
-      await expect(banner).toContainText("2");
-      await expect(page.getByTestId("attribute-import-counts")).toBeVisible();
-      await expect(page.getByTestId("attribute-import-confirm")).toHaveCount(0);
-      await expect(page.getByTestId("attribute-import-discard")).toHaveCount(0);
-      await expect(page.getByTestId("attribute-import-close")).toBeVisible();
-      expect(await readAttribute(key), "AT-40 the commit wrote no definition").not.toBeNull();
+    // APPLIED — the banner, the counts, and exactly Undo + Close.
+    await page.getByTestId("attribute-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    const banner = page.getByTestId("attribute-import-applied");
+    await expect(banner).toBeVisible({ timeout: 120_000 });
+    await expect(banner).toContainText("2");
+    await expect(page.getByTestId("attribute-import-counts")).toBeVisible();
+    await expect(page.getByTestId("attribute-import-confirm")).toHaveCount(0);
+    await expect(page.getByTestId("attribute-import-discard")).toHaveCount(0);
+    await expect(page.getByTestId("attribute-import-close")).toBeVisible();
+    expect(await readAttribute(key), "AT-40 the commit wrote no definition").not.toBeNull();
 
-      // UNDO — DB truth, not a banner.
-      await page.getByTestId("attribute-import-undo").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("attribute-import-undone")).toBeVisible({ timeout: 120_000 });
-      await expect.poll(async () => await readAttribute(key), { timeout: 30000 }).toBeNull();
+    // UNDO — DB truth, not a banner.
+    await page.getByTestId("attribute-import-undo").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("attribute-import-undone")).toBeVisible({ timeout: 120_000 });
+    await expect.poll(async () => await readAttribute(key), { timeout: 30000 }).toBeNull();
 
-      await page.getByTestId("attribute-import-close").click();
-      await expect(page.getByTestId("attribute-import-dialog")).toHaveCount(0);
-    } finally {
-      await destroyAttribute(key);
-      await destroyCategory(slug);
-    }
+    await page.getByTestId("attribute-import-close").click();
+    await expect(page.getByTestId("attribute-import-dialog")).toHaveCount(0);
   });
 
   /* ---------------- INC-381: a condition with two pairs (step 26) --------------- */
@@ -1393,63 +1399,60 @@ test.describe("C3 attributes console", () => {
     bandOnly(page, "any");
     await signInJobSuperAdmin(page);
     const leaf = await seedTwoPairLeaf("AT-65");
-    try {
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      const header = `${LINK_HEADER},allowed_options,default_value,visible_when,display_order`;
-      const condition = `${leaf.k1}=a|b&${leaf.k2}=c|d`;
-      const links =
-        `${header}\r\n` +
-        `${leaf.slug},${leaf.slug},${leaf.child},false,false,,${leaf.slug},,,${condition},2\r\n`;
+    leaves.push(leaf);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const header = `${LINK_HEADER},allowed_options,default_value,visible_when,display_order`;
+    const condition = `${leaf.k1}=a|b&${leaf.k2}=c|d`;
+    const links =
+      `${header}\r\n` +
+      `${leaf.slug},${leaf.slug},${leaf.child},false,false,,${leaf.slug},,,${condition},2\r\n`;
 
-      const preview = await importPost(page, token, { mode: "preview", links });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect((preview.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
-      expect(
-        (preview.payload["counts"] as Record<string, number>).changes,
-        `AT-65 the condition was not planned as a change: ${JSON.stringify(preview.payload)}`,
-      ).toBe(1);
-      expect(await leaf.conditionOf(), "AT-65 a preview wrote").toBeNull();
+    const preview = await importPost(page, token, { mode: "preview", links });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect((preview.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
+    expect(
+      (preview.payload["counts"] as Record<string, number>).changes,
+      `AT-65 the condition was not planned as a change: ${JSON.stringify(preview.payload)}`,
+    ).toBe(1);
+    expect(await leaf.conditionOf(), "AT-65 a preview wrote").toBeNull();
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        links,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
-      const stored = {
-        key: leaf.k1,
-        in: ["a", "b"],
-        and: { key: leaf.k2, in: ["c", "d"] },
-      };
-      expect(await leaf.conditionOf(), "AT-65 the commit stored another shape").toEqual(stored);
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      links,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
+    const stored = {
+      key: leaf.k1,
+      in: ["a", "b"],
+      and: { key: leaf.k2, in: ["c", "d"] },
+    };
+    expect(await leaf.conditionOf(), "AT-65 the commit stored another shape").toEqual(stored);
 
-      const exported = await page.request.get(
-        `/api/admin/attributes/export?file=links&scope=${leaf.slug}`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      expect(exported.status(), "AT-65 the scoped links export failed").toBe(200);
-      const file = await exported.text();
-      const childRow = file.split("\r\n").find((line) => line.includes(leaf.child)) ?? "";
-      expect(childRow, `AT-65 the export wrote another text: ${childRow}`).toContain(condition);
+    const exported = await page.request.get(
+      `/api/admin/attributes/export?file=links&scope=${leaf.slug}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    expect(exported.status(), "AT-65 the scoped links export failed").toBe(200);
+    const file = await exported.text();
+    const childRow = file.split("\r\n").find((line) => line.includes(leaf.child)) ?? "";
+    expect(childRow, `AT-65 the export wrote another text: ${childRow}`).toContain(condition);
 
-      const again = await importPost(page, token, { mode: "preview", links: file });
-      expect(again.status, JSON.stringify(again.payload)).toBe(200);
-      expect((again.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
-      const counts = again.payload["counts"] as Record<string, number>;
-      expect(
-        [counts.adds, counts.changes],
-        `AT-65 the round trip was not a no-op: ${JSON.stringify(again.payload)}`,
-      ).toEqual([0, 0]);
+    const again = await importPost(page, token, { mode: "preview", links: file });
+    expect(again.status, JSON.stringify(again.payload)).toBe(200);
+    expect((again.payload["refusals"] ?? []) as unknown[]).toHaveLength(0);
+    const counts = again.payload["counts"] as Record<string, number>;
+    expect(
+      [counts.adds, counts.changes],
+      `AT-65 the round trip was not a no-op: ${JSON.stringify(again.payload)}`,
+    ).toEqual([0, 0]);
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await leaf.conditionOf(), "AT-65 undo kept the condition").toBeNull();
-    } finally {
-      await leaf.destroy();
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await leaf.conditionOf(), "AT-65 undo kept the condition").toBeNull();
   });
 
   /**
@@ -1461,48 +1464,45 @@ test.describe("C3 attributes console", () => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     const leaf = await seedTwoPairLeaf("AT-66");
-    try {
-      const open = async () => {
-        await gotoReady(page, "/admin/categories");
-        await findRow(page, leaf.slug);
-        await openEditor(page, leaf.slug);
-        await action(page, leaf.slug, "attributes").click();
-        await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({
-          timeout: 20_000,
-        });
-      };
-      await open();
-      const id = leaf.child;
-      await page.getByTestId(`category-attribute-condition-key-${id}`).selectOption(leaf.k1);
-      await page.getByTestId(`category-attribute-condition-${id}-a`).click();
-      // Turn 9b item 3 — the empty "And when" choice has its own words.
-      await expect(
-        page.getByTestId(`category-attribute-condition-and-key-${id}`).locator('option[value=""]'),
-      ).toHaveText(en["admin.attributes.link.andNone"]);
-      await page.getByTestId(`category-attribute-condition-and-key-${id}`).selectOption(leaf.k2);
-      await page.getByTestId(`category-attribute-condition-and-${id}-d`).click();
-      await page.getByTestId(`category-attribute-save-condition-${id}`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId(`category-attribute-cell-saved-condition-${id}`)).toBeVisible({
+    leaves.push(leaf);
+    const open = async () => {
+      await gotoReady(page, "/admin/categories");
+      await findRow(page, leaf.slug);
+      await openEditor(page, leaf.slug);
+      await action(page, leaf.slug, "attributes").click();
+      await expect(page.getByTestId("category-attributes-dialog")).toBeVisible({
         timeout: 20_000,
       });
-      await expect
-        .poll(leaf.conditionOf, { timeout: 20_000 })
-        .toEqual({ key: leaf.k1, in: ["a"], and: { key: leaf.k2, in: ["d"] } });
+    };
+    await open();
+    const id = leaf.child;
+    await page.getByTestId(`category-attribute-condition-key-${id}`).selectOption(leaf.k1);
+    await page.getByTestId(`category-attribute-condition-${id}-a`).click();
+    // Turn 9b item 3 — the empty "And when" choice has its own words.
+    await expect(
+      page.getByTestId(`category-attribute-condition-and-key-${id}`).locator('option[value=""]'),
+    ).toHaveText(en["admin.attributes.link.andNone"]);
+    await page.getByTestId(`category-attribute-condition-and-key-${id}`).selectOption(leaf.k2);
+    await page.getByTestId(`category-attribute-condition-and-${id}-d`).click();
+    await page.getByTestId(`category-attribute-save-condition-${id}`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId(`category-attribute-cell-saved-condition-${id}`)).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect
+      .poll(leaf.conditionOf, { timeout: 20_000 })
+      .toEqual({ key: leaf.k1, in: ["a"], and: { key: leaf.k2, in: ["d"] } });
 
-      await page.reload();
-      await open();
-      await expect(page.getByTestId(`category-attribute-condition-key-${id}`)).toHaveValue(leaf.k1);
-      await expect(page.getByTestId(`category-attribute-condition-${id}-a`)).toBeChecked();
-      await expect(page.getByTestId(`category-attribute-condition-and-key-${id}`)).toHaveValue(
-        leaf.k2,
-      );
-      await expect(page.getByTestId(`category-attribute-condition-and-${id}-d`)).toBeChecked();
-      await expect(page.getByTestId(`category-attribute-condition-and-${id}-c`)).not.toBeChecked();
-      await expect(page.getByTestId(`category-attribute-save-condition-${id}`)).toBeDisabled();
-    } finally {
-      await leaf.destroy();
-    }
+    await page.reload();
+    await open();
+    await expect(page.getByTestId(`category-attribute-condition-key-${id}`)).toHaveValue(leaf.k1);
+    await expect(page.getByTestId(`category-attribute-condition-${id}-a`)).toBeChecked();
+    await expect(page.getByTestId(`category-attribute-condition-and-key-${id}`)).toHaveValue(
+      leaf.k2,
+    );
+    await expect(page.getByTestId(`category-attribute-condition-and-${id}-d`)).toBeChecked();
+    await expect(page.getByTestId(`category-attribute-condition-and-${id}-c`)).not.toBeChecked();
+    await expect(page.getByTestId(`category-attribute-save-condition-${id}`)).toBeDisabled();
   });
   /**
    * AT-67 (step 28/29 census) — THE IMPORTER KEEPS A TOKEN AS WRITTEN. A scratch
@@ -1517,77 +1517,73 @@ test.describe("C3 attributes console", () => {
     const supabase = adminClient();
     const key = `e2e_attr_${rand()}`;
     const slug = `e2e-cat-tok-${rand()}`;
-    try {
-      const made = await supabase
-        .from("categories")
-        .insert({ slug, name_en: slug, is_active: true, allow_listings: true })
-        .select("id")
-        .single();
-      if (made.error) throw new Error(`AT-67 scratch category: ${made.error.message}`);
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      // Unique per test: the importer pairs an unseen key with a same-label row as a rename.
-      const label = `Plug ${key} used in {country}`;
-      const labelAm = `በ{country} የሚሠራ ${key} መሰኪያ`;
-      const help = `See {category:${slug}} for adapters.`;
-      const helpAm = `ለአስማሚዎች {category:${slug}} ይመልከቱ።`;
-      const options = "local=Made in {country}|import=Imported";
-      const definitions =
-        `${DEF_HEADER}\r\n` +
-        [
-          key,
-          cell(label),
-          cell(labelAm),
-          "single_select",
-          cell(options),
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          cell(help),
-          cell(helpAm),
-          "",
-          "0",
-        ].join(",") +
-        "\r\n";
-      const preview = await importPost(page, token, { mode: "preview", definitions });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect(
-        (preview.payload["refusals"] ?? []) as unknown[],
-        JSON.stringify(preview.payload),
-      ).toHaveLength(0);
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        definitions,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const { data: stored, error } = await supabase
-        .from("attributes")
-        .select("name_en, options, help_text_en, help_text_am")
-        .eq("attr_key", key)
-        .maybeSingle();
-      if (error) throw new Error(`AT-67 read-back: ${error.message}`);
-      if (stored === null) {
-        throw new Error(`AT-67 the commit stored nothing: ${JSON.stringify(commit.payload)}`);
-      }
-      expect(stored.name_en).toBe(label);
-      expect(stored.help_text_en).toBe(help);
-      expect(stored.help_text_am).toBe(helpAm);
-      expect(JSON.stringify(stored.options)).toContain("Made in {country}");
-      const undo = await importPost(page, token, {
-        mode: "undo",
-        batchId: commit.payload["batch_id"],
-      });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-    } finally {
-      await destroyAttribute(key);
-      await destroyCategory(slug);
+    attributeFirst.push({ key, slug });
+    const made = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug, is_active: true, allow_listings: true })
+      .select("id")
+      .single();
+    if (made.error) throw new Error(`AT-67 scratch category: ${made.error.message}`);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    // Unique per test: the importer pairs an unseen key with a same-label row as a rename.
+    const label = `Plug ${key} used in {country}`;
+    const labelAm = `በ{country} የሚሠራ ${key} መሰኪያ`;
+    const help = `See {category:${slug}} for adapters.`;
+    const helpAm = `ለአስማሚዎች {category:${slug}} ይመልከቱ።`;
+    const options = "local=Made in {country}|import=Imported";
+    const definitions =
+      `${DEF_HEADER}\r\n` +
+      [
+        key,
+        cell(label),
+        cell(labelAm),
+        "single_select",
+        cell(options),
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        cell(help),
+        cell(helpAm),
+        "",
+        "0",
+      ].join(",") +
+      "\r\n";
+    const preview = await importPost(page, token, { mode: "preview", definitions });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect(
+      (preview.payload["refusals"] ?? []) as unknown[],
+      JSON.stringify(preview.payload),
+    ).toHaveLength(0);
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      definitions,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const { data: stored, error } = await supabase
+      .from("attributes")
+      .select("name_en, options, help_text_en, help_text_am")
+      .eq("attr_key", key)
+      .maybeSingle();
+    if (error) throw new Error(`AT-67 read-back: ${error.message}`);
+    if (stored === null) {
+      throw new Error(`AT-67 the commit stored nothing: ${JSON.stringify(commit.payload)}`);
     }
+    expect(stored.name_en).toBe(label);
+    expect(stored.help_text_en).toBe(help);
+    expect(stored.help_text_am).toBe(helpAm);
+    expect(JSON.stringify(stored.options)).toContain("Made in {country}");
+    const undo = await importPost(page, token, {
+      mode: "undo",
+      batchId: commit.payload["batch_id"],
+    });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
   });
 
   /**
@@ -1601,45 +1597,42 @@ test.describe("C3 attributes console", () => {
     await signInJobSuperAdmin(page);
     const key = `e2e_attr_${rand()}`;
     const ghost = `e2e-cat-ghost-${rand()}`;
-    try {
-      await gotoReady(page, "/admin/attributes");
-      const token = await bearerOf(page);
-      const definitions =
-        `${DEF_HEADER}\r\n` +
-        [
-          key,
-          key,
-          "",
-          "text",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          cell(`Post cases under {category:${ghost}}.`),
-          "",
-          "",
-          "0",
-        ].join(",") +
-        "\r\n";
-      const preview = await importPost(page, token, { mode: "preview", definitions });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const refusals = (preview.payload["refusals"] ?? []) as Record<string, unknown>[];
-      const found = refusals.find((row) => row["detail"] === "unknownCategoryToken");
-      expect(
-        found,
-        `AT-68 no unknownCategoryToken refusal: ${JSON.stringify(refusals)}`,
-      ).toBeTruthy();
-      expect(found?.["cell"]).toBe("help_text_en");
-      expect(found?.["value"]).toBe(ghost);
-      expect(await readAttribute(key), "AT-68 a refused preview wrote").toBeFalsy();
-    } finally {
-      await destroyAttribute(key);
-    }
+    attributeKeys.push(key);
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const definitions =
+      `${DEF_HEADER}\r\n` +
+      [
+        key,
+        key,
+        "",
+        "text",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        cell(`Post cases under {category:${ghost}}.`),
+        "",
+        "",
+        "0",
+      ].join(",") +
+      "\r\n";
+    const preview = await importPost(page, token, { mode: "preview", definitions });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const refusals = (preview.payload["refusals"] ?? []) as Record<string, unknown>[];
+    const found = refusals.find((row) => row["detail"] === "unknownCategoryToken");
+    expect(
+      found,
+      `AT-68 no unknownCategoryToken refusal: ${JSON.stringify(refusals)}`,
+    ).toBeTruthy();
+    expect(found?.["cell"]).toBe("help_text_en");
+    expect(found?.["value"]).toBe(ghost);
+    expect(await readAttribute(key), "AT-68 a refused preview wrote").toBeFalsy();
   });
 
   test.describe("AT-84 key fact ranks", () => {

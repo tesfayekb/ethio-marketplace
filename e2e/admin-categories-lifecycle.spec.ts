@@ -39,6 +39,17 @@ import {
 } from "./helpers/categories";
 import { destroyAttribute } from "./helpers/admin-attributes";
 import { errorText } from "../src/lib/error-text";
+const scratchCategories: string[] = [];
+const madeCategories: string[] = [];
+const scratchAttributes: string[] = [];
+
+test.afterEach(async () => {
+  for (const slug of madeCategories.splice(0)) await destroyCategory(slug);
+  for (const slug of scratchCategories.splice(0)) {
+    if (slug) await destroyCategory(slug);
+  }
+  for (const key of scratchAttributes.splice(0)) await destroyAttribute(key);
+});
 /**
  * C2 — LIFECYCLE, STEP-UP AND DELETE (CT-12..CT-17).
  *
@@ -67,86 +78,79 @@ import { errorText } from "../src/lib/error-text";
     page.on("console", (message) => {
       if (message.type() === "error") clientErrors.push(`[client-error] ${message.text()}`);
     });
-    try {
-      slug = await createViaUi(page, secret);
-      const scratch = await readCategory(slug);
-      await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
-      await page.reload();
-      await waitForHydration(page);
-      await findRow(page, slug);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    const scratch = await readCategory(slug);
+    await adminClient().from("categories").update({ is_active: false }).eq("id", scratch!.id);
+    await page.reload();
+    await waitForHydration(page);
+    await findRow(page, slug);
 
-      const step = async (label: string, read: () => Promise<unknown>, expected: unknown) => {
-        try {
-          await expect.poll(read, { timeout: 15000, message: label }).toEqual(expected);
-        } catch {
-          throw new Error(`${label} — ${await lifecycleDump(page, slug, clientErrors)}`);
-        }
-      };
+    const step = async (label: string, read: () => Promise<unknown>, expected: unknown) => {
+      try {
+        await expect.poll(read, { timeout: 15000, message: label }).toEqual(expected);
+      } catch {
+        throw new Error(`${label} — ${await lifecycleDump(page, slug, clientErrors)}`);
+      }
+    };
 
-      await step(
-        "CT-12 the retired row is on the roster",
-        () => categoryRow(page, slug).count(),
-        1,
-      );
-      await step(
-        "CT-12 the row's Edit verb is clickable",
-        () => action(page, slug, "edit").isVisible(),
-        true,
-      );
-      await action(page, slug, "edit").click({ timeout: 15000 });
-      await step(
-        "CT-12 the editor's verb bar is open",
-        () => page.getByTestId("category-verb-bar").isVisible(),
-        true,
-      );
-      await step(
-        "CT-12 a retired row offers Reactivate",
-        () => action(page, slug, "reactivate").isVisible(),
-        true,
-      );
+    await step("CT-12 the retired row is on the roster", () => categoryRow(page, slug).count(), 1);
+    await step(
+      "CT-12 the row's Edit verb is clickable",
+      () => action(page, slug, "edit").isVisible(),
+      true,
+    );
+    await action(page, slug, "edit").click({ timeout: 15000 });
+    await step(
+      "CT-12 the editor's verb bar is open",
+      () => page.getByTestId("category-verb-bar").isVisible(),
+      true,
+    );
+    await step(
+      "CT-12 a retired row offers Reactivate",
+      () => action(page, slug, "reactivate").isVisible(),
+      true,
+    );
 
-      await action(page, slug, "reactivate").click({ timeout: 15000 });
-      await stepUpIfPrompted(page, secret);
+    await action(page, slug, "reactivate").click({ timeout: 15000 });
+    await stepUpIfPrompted(page, secret);
 
-      // DB truth, not the rendered badge (J4).
-      await step(
-        "CT-12 the row is active again in DB truth",
-        async () => (await readCategory(slug))?.is_active,
-        true,
-      );
+    // DB truth, not the rendered badge (J4).
+    await step(
+      "CT-12 the row is active again in DB truth",
+      async () => (await readCategory(slug))?.is_active,
+      true,
+    );
 
-      /**
-       * C2-CLOSE Part A — THE CLOSING TRUTH, SEARCH-ANCHORED. The editor is
-       * dismissed so the roster search (the only proven anchor, CT-2/INC-147)
-       * can narrow to the scratch row; the row IS on the roster, carries the
-       * Active badge — resolved through its accessible description, never raw
-       * English (J5) — and its editor offers Retire with Reactivate gone.
-       */
-      await page.keyboard.press("Escape");
-      await step(
-        "CT-12 the editor is dismissed before the roster search",
-        () => page.getByTestId("category-edit-dialog").count(),
-        0,
-      );
-      await findRow(page, slug);
-      const activeBadge = categoryRow(page, slug).locator(
-        `[aria-label="${en["admin.categories.badge.active"]}: ${en["admin.categories.tip.active"]}"]`,
-      );
-      await step("CT-12 the roster shows the row as Active", () => activeBadge.count(), 1);
-      await openEditor(page, slug);
-      await step(
-        "CT-12 an active row offers Retire",
-        () => action(page, slug, "retire").isVisible(),
-        true,
-      );
-      await step(
-        "CT-12 an active row no longer offers Reactivate",
-        () => action(page, slug, "reactivate").count(),
-        0,
-      );
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    /**
+     * C2-CLOSE Part A — THE CLOSING TRUTH, SEARCH-ANCHORED. The editor is
+     * dismissed so the roster search (the only proven anchor, CT-2/INC-147)
+     * can narrow to the scratch row; the row IS on the roster, carries the
+     * Active badge — resolved through its accessible description, never raw
+     * English (J5) — and its editor offers Retire with Reactivate gone.
+     */
+    await page.keyboard.press("Escape");
+    await step(
+      "CT-12 the editor is dismissed before the roster search",
+      () => page.getByTestId("category-edit-dialog").count(),
+      0,
+    );
+    await findRow(page, slug);
+    const activeBadge = categoryRow(page, slug).locator(
+      `[aria-label="${en["admin.categories.badge.active"]}: ${en["admin.categories.tip.active"]}"]`,
+    );
+    await step("CT-12 the roster shows the row as Active", () => activeBadge.count(), 1);
+    await openEditor(page, slug);
+    await step(
+      "CT-12 an active row offers Retire",
+      () => action(page, slug, "retire").isVisible(),
+      true,
+    );
+    await step(
+      "CT-12 an active row no longer offers Reactivate",
+      () => action(page, slug, "reactivate").count(),
+      0,
+    );
   });
 
   /**
@@ -160,72 +164,69 @@ import { errorText } from "../src/lib/error-text";
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      const scratch = await readCategory(slug);
-      const id = scratch!.id;
-      const supabase = adminClient();
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    const scratch = await readCategory(slug);
+    const id = scratch!.id;
+    const supabase = adminClient();
 
-      // Seed the dependents the cascade must take with it.
-      // C2b: the exclusion's country is keyed to `markets`; ET is a market the migrations seed (a
-      // real country, only named by a scratch row that the category's delete takes with it).
-      const excluded = await supabase.from("category_country_exclusions").insert({
-        category_id: id,
-        country_code: "ET",
-        created_by: "00000000-0000-0000-0000-000000000000",
-      });
-      expect(excluded.error, "CT-13 the exclusion seed").toBeNull();
-      await supabase.from("entity_translations").insert({
-        entity_type: "category",
-        entity_id: id,
-        field: "name",
-        lang_code: "am",
-        value: `e2e ${slug}`,
-        status: "machine",
-        machine: true,
-      });
-      await supabase.from("categories").update({ is_active: false }).eq("id", id);
+    // Seed the dependents the cascade must take with it.
+    // C2b: the exclusion's country is keyed to `markets`; ET is a market the migrations seed (a
+    // real country, only named by a scratch row that the category's delete takes with it).
+    const excluded = await supabase.from("category_country_exclusions").insert({
+      category_id: id,
+      country_code: "ET",
+      created_by: "00000000-0000-0000-0000-000000000000",
+    });
+    expect(excluded.error, "CT-13 the exclusion seed").toBeNull();
+    await supabase.from("entity_translations").insert({
+      entity_type: "category",
+      entity_id: id,
+      field: "name",
+      lang_code: "am",
+      value: `e2e ${slug}`,
+      status: "machine",
+      machine: true,
+    });
+    await supabase.from("categories").update({ is_active: false }).eq("id", id);
 
-      await page.reload();
-      await waitForHydration(page);
-      await findRow(page, slug);
+    await page.reload();
+    await waitForHydration(page);
+    await findRow(page, slug);
 
-      // Wrong slug: refused, nothing deleted.
-      await openEditor(page, slug);
-      await action(page, slug, "delete").click();
-      await page.getByTestId("category-delete-slug").fill(`${slug}-wrong`);
-      // Bundle 11 B2 (G29) — the button that confirms the destruction is red.
-      await expect
-        .poll(async () => isRedFill(await fillOf(page.getByTestId("category-delete-submit"))), {
-          message: "CT-13: the delete confirmation is not red",
-        })
-        .toBe(true);
-      await page.getByTestId("category-delete-submit").click();
-      await expect(page.getByTestId("category-dialog-error")).toBeVisible();
-      expect(await readCategory(slug)).toBeTruthy();
+    // Wrong slug: refused, nothing deleted.
+    await openEditor(page, slug);
+    await action(page, slug, "delete").click();
+    await page.getByTestId("category-delete-slug").fill(`${slug}-wrong`);
+    // Bundle 11 B2 (G29) — the button that confirms the destruction is red.
+    await expect
+      .poll(async () => isRedFill(await fillOf(page.getByTestId("category-delete-submit"))), {
+        message: "CT-13: the delete confirmation is not red",
+      })
+      .toBe(true);
+    await page.getByTestId("category-delete-submit").click();
+    await expect(page.getByTestId("category-dialog-error")).toBeVisible();
+    expect(await readCategory(slug)).toBeTruthy();
 
-      // Correct slug: the row and every dependent go.
-      await page.getByTestId("category-delete-slug").fill(slug);
-      await page.getByTestId("category-delete-submit").click();
-      await stepUpIfPrompted(page, secret);
+    // Correct slug: the row and every dependent go.
+    await page.getByTestId("category-delete-slug").fill(slug);
+    await page.getByTestId("category-delete-submit").click();
+    await stepUpIfPrompted(page, secret);
 
-      await expect.poll(async () => await readCategory(slug), { timeout: 20000 }).toBeNull();
-      await expect(categoryRow(page, slug)).toHaveCount(0);
-      expect((await readPointers(id)).length).toBe(0);
-      const { data: excl } = await supabase
-        .from("category_country_exclusions")
-        .select("country_code")
-        .eq("category_id", id);
-      expect(excl ?? []).toEqual([]);
-      const { data: translations } = await supabase
-        .from("entity_translations")
-        .select("field")
-        .eq("entity_type", "category")
-        .eq("entity_id", id);
-      expect(translations ?? []).toEqual([]);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    await expect.poll(async () => await readCategory(slug), { timeout: 20000 }).toBeNull();
+    await expect(categoryRow(page, slug)).toHaveCount(0);
+    expect((await readPointers(id)).length).toBe(0);
+    const { data: excl } = await supabase
+      .from("category_country_exclusions")
+      .select("country_code")
+      .eq("category_id", id);
+    expect(excl ?? []).toEqual([]);
+    const { data: translations } = await supabase
+      .from("entity_translations")
+      .select("field")
+      .eq("entity_type", "category")
+      .eq("entity_id", id);
+    expect(translations ?? []).toEqual([]);
   });
 
   /**
@@ -306,111 +307,108 @@ import { errorText } from "../src/lib/error-text";
       if (message.type() === "error") clientErrors.push(`[client-error] ${message.text()}`);
     });
 
-    try {
-      /**
-       * C2j / DEC-034 — FIXTURE INVARIANT: a seeded category ALWAYS gets its
-       * pointer edge in the same step. A row without an edge is an orphan by
-       * construction, and an orphan is not the thing these specs are about.
-       * The edge's order is the next free slot under the given parent.
-       */
-      const seed = async (slug: string, catchall: boolean, parent: string | null) => {
-        const { data, error } = await supabase
-          .from("categories")
-          // C2-SETTLE PART D — scratch rows are born publicly INVISIBLE (the
-          // epoch window); the admin roster is unaffected. CT-4 sets its own
-          // explicit window through the UI and is untouched.
-          .insert({
-            slug,
-            name_en: slug,
-            is_active: true,
-            is_catchall: catchall,
-            visible_until: new Date(0).toISOString(),
-          })
-          .select("id")
-          .single();
-        if (error) throw new Error(`[e2e:c2] seeding ${slug} failed: ${error.message}`);
-        const id = data.id as string;
+    scratchCategories.push(...slugs);
+    /**
+     * C2j / DEC-034 — FIXTURE INVARIANT: a seeded category ALWAYS gets its
+     * pointer edge in the same step. A row without an edge is an orphan by
+     * construction, and an orphan is not the thing these specs are about.
+     * The edge's order is the next free slot under the given parent.
+     */
+    const seed = async (slug: string, catchall: boolean, parent: string | null) => {
+      const { data, error } = await supabase
+        .from("categories")
+        // C2-SETTLE PART D — scratch rows are born publicly INVISIBLE (the
+        // epoch window); the admin roster is unaffected. CT-4 sets its own
+        // explicit window through the UI and is untouched.
+        .insert({
+          slug,
+          name_en: slug,
+          is_active: true,
+          is_catchall: catchall,
+          visible_until: new Date(0).toISOString(),
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(`[e2e:c2] seeding ${slug} failed: ${error.message}`);
+      const id = data.id as string;
 
-        let nextOrder = 2_000_000; // INC-383 — scratch roots sort after every real root
-        if (parent !== null) {
-          const existing = await supabase
-            .from("category_tree_pointers")
-            .select("display_order")
-            .eq("parent_id", parent)
-            .order("display_order", { ascending: false })
-            .limit(1);
-          if (existing.error)
-            throw new Error(`[e2e:c2] reading sibling order failed: ${existing.error.message}`);
-          nextOrder = (existing.data?.[0]?.display_order ?? -1) + 1;
-        }
-
-        const { error: pointerError } = await supabase
-          .from("category_tree_pointers")
-          .insert({ parent_id: parent, child_id: id, display_order: nextOrder });
-        if (pointerError)
-          throw new Error(`[e2e:c2] seeding pointer for ${slug} failed: ${pointerError.message}`);
-        return id;
-      };
-      const parentId = await seed(parentSlug, false, null);
-      const aId = await seed(aSlug, false, parentId);
-      const bId = await seed(bSlug, false, parentId);
-      const otherId = await seed(otherSlug, true, parentId);
-
-      // J7 — seed BEFORE navigate, and assert the seeded rows rendered before
-      // acting on any of them.
-      const { secret } = await signInJobSuperAdmin(page);
-      expect(secret, "the walk owns a proven factor").toBeTruthy();
-      await gotoReady(page, "/admin/categories");
-      await page.getByTestId("category-search").fill(parentSlug.slice(0, 18));
-      await expect(categoryRow(page, aSlug)).toBeVisible({ timeout: 20000 });
-      await expect(categoryRow(page, bSlug)).toBeVisible({ timeout: 20000 });
-
-      const orderOf = async (childId: string) => {
-        const { data, error } = await supabase
+      let nextOrder = 2_000_000; // INC-383 — scratch roots sort after every real root
+      if (parent !== null) {
+        const existing = await supabase
           .from("category_tree_pointers")
           .select("display_order")
-          .eq("parent_id", parentId)
-          .eq("child_id", childId)
-          .single();
-        if (error) throw new Error(`[e2e:c2] reading order failed: ${error.message}`);
-        return data.display_order as number;
-      };
-      expect(await orderOf(aId)).toBeLessThan(await orderOf(bId));
-
-      await openEditor(page, bSlug);
-      await action(page, bSlug, "up").click({ timeout: 15000 });
-
-      // The ABSENCE of the gate is the assertion: reorder is a plain update.
-      await expect(page.getByTestId("step-up-modal")).toHaveCount(0);
-
-      const dump = async (label: string) =>
-        `${label} — ${await lifecycleDump(page, bSlug, clientErrors)} orders=${JSON.stringify({
-          a: await orderOf(aId),
-          b: await orderOf(bId),
-          other: await orderOf(otherId),
-        })}`;
-
-      try {
-        await expect
-          .poll(async () => (await orderOf(bId)) < (await orderOf(aId)), {
-            timeout: 15000,
-            message: "CT-15 the order flipped",
-          })
-          .toBe(true);
-      } catch {
-        throw new Error(await dump("CT-15 the order did not flip"));
+          .eq("parent_id", parent)
+          .order("display_order", { ascending: false })
+          .limit(1);
+        if (existing.error)
+          throw new Error(`[e2e:c2] reading sibling order failed: ${existing.error.message}`);
+        nextOrder = (existing.data?.[0]?.display_order ?? -1) + 1;
       }
 
-      // The catch-all is pinned last by the server, whatever the operator sent.
-      expect(await orderOf(otherId)).toBeGreaterThan(await orderOf(aId));
-      expect(await orderOf(otherId)).toBeGreaterThan(await orderOf(bId));
+      const { error: pointerError } = await supabase
+        .from("category_tree_pointers")
+        .insert({ parent_id: parent, child_id: id, display_order: nextOrder });
+      if (pointerError)
+        throw new Error(`[e2e:c2] seeding pointer for ${slug} failed: ${pointerError.message}`);
+      return id;
+    };
+    const parentId = await seed(parentSlug, false, null);
+    const aId = await seed(aSlug, false, parentId);
+    const bId = await seed(bSlug, false, parentId);
+    const otherId = await seed(otherSlug, true, parentId);
 
-      // The step-up gate never opened at any point in the walk.
-      await expect(page.getByTestId("step-up-modal")).toHaveCount(0);
-      await expect(page.getByTestId("category-verb-error")).toHaveCount(0);
-    } finally {
-      for (const slug of slugs) await destroyCategory(slug);
+    // J7 — seed BEFORE navigate, and assert the seeded rows rendered before
+    // acting on any of them.
+    const { secret } = await signInJobSuperAdmin(page);
+    expect(secret, "the walk owns a proven factor").toBeTruthy();
+    await gotoReady(page, "/admin/categories");
+    await page.getByTestId("category-search").fill(parentSlug.slice(0, 18));
+    await expect(categoryRow(page, aSlug)).toBeVisible({ timeout: 20000 });
+    await expect(categoryRow(page, bSlug)).toBeVisible({ timeout: 20000 });
+
+    const orderOf = async (childId: string) => {
+      const { data, error } = await supabase
+        .from("category_tree_pointers")
+        .select("display_order")
+        .eq("parent_id", parentId)
+        .eq("child_id", childId)
+        .single();
+      if (error) throw new Error(`[e2e:c2] reading order failed: ${error.message}`);
+      return data.display_order as number;
+    };
+    expect(await orderOf(aId)).toBeLessThan(await orderOf(bId));
+
+    await openEditor(page, bSlug);
+    await action(page, bSlug, "up").click({ timeout: 15000 });
+
+    // The ABSENCE of the gate is the assertion: reorder is a plain update.
+    await expect(page.getByTestId("step-up-modal")).toHaveCount(0);
+
+    const dump = async (label: string) =>
+      `${label} — ${await lifecycleDump(page, bSlug, clientErrors)} orders=${JSON.stringify({
+        a: await orderOf(aId),
+        b: await orderOf(bId),
+        other: await orderOf(otherId),
+      })}`;
+
+    try {
+      await expect
+        .poll(async () => (await orderOf(bId)) < (await orderOf(aId)), {
+          timeout: 15000,
+          message: "CT-15 the order flipped",
+        })
+        .toBe(true);
+    } catch {
+      throw new Error(await dump("CT-15 the order did not flip"));
     }
+
+    // The catch-all is pinned last by the server, whatever the operator sent.
+    expect(await orderOf(otherId)).toBeGreaterThan(await orderOf(aId));
+    expect(await orderOf(otherId)).toBeGreaterThan(await orderOf(bId));
+
+    // The step-up gate never opened at any point in the walk.
+    await expect(page.getByTestId("step-up-modal")).toHaveCount(0);
+    await expect(page.getByTestId("category-verb-error")).toHaveCount(0);
   });
   /**
    * CT-44 (bundle 11, turn G3c — INC-558's class) — A MOVE WAITS FOR THE ROSTER.
@@ -434,6 +432,7 @@ import { errorText } from "../src/lib/error-text";
     const door = "**/rest/v1/rpc/admin_reorder_categories";
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));
+    scratchCategories.push(...slugs);
 
     try {
       /** CT-15's fixture invariant: a seeded category gets its pointer edge at once. */
@@ -514,7 +513,6 @@ import { errorText } from "../src/lib/error-text";
     } finally {
       release();
       await page.unroute(door).catch(() => undefined);
-      for (const slug of slugs) await destroyCategory(slug);
     }
   });
 
@@ -530,31 +528,28 @@ import { errorText } from "../src/lib/error-text";
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
-    try {
-      slug = await createViaUi(page, secret);
-      await openEditor(page, slug);
+    slug = await createViaUi(page, secret);
+    scratchCategories.push(slug);
+    await openEditor(page, slug);
 
-      await action(page, slug, "exclusions").click();
-      await expect(page.getByTestId("category-exclusions-dialog")).toBeVisible({ timeout: 20000 });
-      // The editor yields the surface while its sub-dialog is open.
-      await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
+    await action(page, slug, "exclusions").click();
+    await expect(page.getByTestId("category-exclusions-dialog")).toBeVisible({ timeout: 20000 });
+    // The editor yields the surface while its sub-dialog is open.
+    await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
 
-      await page
-        .getByTestId("category-exclusions-dialog")
-        .getByTestId("category-dialog-cancel")
-        .click();
-      // ... and comes straight back: the editor is open, the table is not the
-      // destination of a sub-dialog close.
-      await expect(page.getByTestId("category-exclusions-dialog")).toHaveCount(0);
-      await expect(page.getByTestId("category-edit-dialog")).toBeVisible({ timeout: 20000 });
-      await expect(page.getByTestId("category-verb-bar")).toBeVisible();
+    await page
+      .getByTestId("category-exclusions-dialog")
+      .getByTestId("category-dialog-cancel")
+      .click();
+    // ... and comes straight back: the editor is open, the table is not the
+    // destination of a sub-dialog close.
+    await expect(page.getByTestId("category-exclusions-dialog")).toHaveCount(0);
+    await expect(page.getByTestId("category-edit-dialog")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("category-verb-bar")).toBeVisible();
 
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
-      await findRow(page, slug);
-    } finally {
-      if (slug) await destroyCategory(slug);
-    }
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0);
+    await findRow(page, slug);
   });
 
   /**
@@ -593,217 +588,210 @@ import { errorText } from "../src/lib/error-text";
       if (error) throw new Error(`[e2e:c5l] reading order failed: ${error.message}`);
       return data.display_order as number;
     };
-    try {
-      // J7 — seed BEFORE navigate: a scratch parent holding two ACTIVE siblings.
-      // CT17-OPTIONS VERDICT — a ROOT needs its NULL-parent POINTER row. The
-      // roster's `edge` CTE only admits categories that have SOME pointer row;
-      // a pointer-less parent lands in the orphan tail, and its children (which
-      // do have an edge) are then unreachable from `walk` — absent from the
-      // roster entirely, so the position select renders zero sibling options.
-      const seed = async (seedSlug: string, parent: string | null) => {
-        const { data, error } = await supabase
-          .from("categories")
-          .insert({
-            slug: seedSlug,
-            name_en: seedSlug,
-            is_active: true,
-            is_catchall: false,
-            visible_until: new Date(0).toISOString(),
-          })
-          .select("id")
-          .single();
-        if (error) throw new Error(`[e2e:c5l] seeding ${seedSlug} failed: ${error.message}`);
-        const id = data.id as string;
-        const query = supabase
-          .from("category_tree_pointers")
-          .select("display_order")
-          .order("display_order", { ascending: false })
-          .limit(1);
-        const existing = await (parent === null
-          ? query.is("parent_id", null)
-          : query.eq("parent_id", parent));
-        // INC-383 — a scratch root never sorts ahead of a real root (≥ 2,000,000).
-        const nextOrder = Math.max(
-          parent === null ? 2_000_000 : 0,
-          (existing.data?.[0]?.display_order ?? -1) + 1,
-        );
-        const { error: pointerError } = await supabase
-          .from("category_tree_pointers")
-          .insert({ parent_id: parent, child_id: id, display_order: nextOrder });
-        if (pointerError)
-          throw new Error(`[e2e:c5l] seeding pointer failed: ${pointerError.message}`);
-        return id;
-      };
-
-      const parentId = await seed(parentSlug, null);
-      const aId = await seed(aSlug, parentId);
-      const bId = await seed(bSlug, parentId);
-
-      await gotoReady(page, "/admin/categories");
-      await page.getByTestId("category-create-open").click();
-
-      /**
-       * STAB-1 PART A — THE BOUNDED LAW. Every pre-Save interaction polls its
-       * control (≤15s) and names that control on a stall; post-Save awaits the
-       * unified dialog's Image surface bounded. No bare awaits in this block.
-       */
-      const step = async (label: string, run: () => Promise<void>) => {
-        try {
-          await run();
-        } catch (error) {
-          const reason = errorText(error);
-          throw new Error(`${label} — ${reason}\n${await dialogDump(page, `CT-17 ${label}`)}`);
-        }
-      };
-      const present = async (label: string, locator: Locator) => {
-        await step(label, async () => {
-          await expect
-            .poll(async () => locator.count(), { timeout: 15000, message: label })
-            .toBeGreaterThan(0);
-        });
-      };
-
-      // C5m PART C — a THIN create-mode case: the mode-specific truth only
-      // (icon hint, position options, chained exclusion + placement), then the
-      // shared editor surface the other CTs already assert.
-      await present("CT-17 the icon hint", page.getByTestId("category-create-icon-hint"));
-      await step("CT-17 name fill + blur", async () => {
-        await page.getByTestId("category-create-name").fill(slug);
-        await page.getByTestId("category-create-name").blur();
-      });
-      // The parent OPTION must be present before it can be selected.
-      await present(
-        "CT-17 the scratch parent option",
-        page.getByTestId("category-create-parent").locator(`option[value="${parentId}"]`),
+    scratchCategories.push(slug, aSlug, bSlug, parentSlug);
+    // J7 — seed BEFORE navigate: a scratch parent holding two ACTIVE siblings.
+    // CT17-OPTIONS VERDICT — a ROOT needs its NULL-parent POINTER row. The
+    // roster's `edge` CTE only admits categories that have SOME pointer row;
+    // a pointer-less parent lands in the orphan tail, and its children (which
+    // do have an edge) are then unreachable from `walk` — absent from the
+    // roster entirely, so the position select renders zero sibling options.
+    const seed = async (seedSlug: string, parent: string | null) => {
+      const { data, error } = await supabase
+        .from("categories")
+        .insert({
+          slug: seedSlug,
+          name_en: seedSlug,
+          is_active: true,
+          is_catchall: false,
+          visible_until: new Date(0).toISOString(),
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(`[e2e:c5l] seeding ${seedSlug} failed: ${error.message}`);
+      const id = data.id as string;
+      const query = supabase
+        .from("category_tree_pointers")
+        .select("display_order")
+        .order("display_order", { ascending: false })
+        .limit(1);
+      const existing = await (parent === null
+        ? query.is("parent_id", null)
+        : query.eq("parent_id", parent));
+      // INC-383 — a scratch root never sorts ahead of a real root (≥ 2,000,000).
+      const nextOrder = Math.max(
+        parent === null ? 2_000_000 : 0,
+        (existing.data?.[0]?.display_order ?? -1) + 1,
       );
-      await step("CT-17 parent select", async () => {
-        await page.getByTestId("category-create-parent").selectOption({ value: parentId });
-      });
-      // PART B — options are the ACTIVE children of the SELECTED parent.
-      await step("CT-17 position caption names the parent", async () => {
-        await expect(page.getByTestId("category-create-position-caption")).toContainText(
-          parentSlug,
-          { timeout: 15000 },
-        );
-      });
-      // The "Before <sibling>" OPTION is polled by its EXACT rendered label,
-      // then selected by that same label — never by index.
-      const beforeLabel = en["admin.categories.create.positionBefore"].replace("{name}", bSlug);
-      /**
-       * CT17-OPTIONS — the position dump convicts in ONE line: every rendered
-       * option label, service-client truth for both seeded siblings (id, the
-       * primary edge's parent_id, is_active, is_catchall), and the form's
-       * currently selected parentId.
-       */
-      const positionDump = async () => {
-        const labels = await page
-          .getByTestId("category-create-position")
-          .locator("option")
-          .allTextContents();
-        const truth: string[] = [];
-        for (const [name, id] of [
-          [aSlug, aId],
-          [bSlug, bId],
-        ] as const) {
-          const { data: row } = await supabase
-            .from("categories")
-            .select("id,is_active,is_catchall")
-            .eq("id", id)
-            .maybeSingle();
-          const { data: edges } = await supabase
-            .from("category_tree_pointers")
-            .select("parent_id,display_order")
-            .eq("child_id", id)
-            .order("display_order", { ascending: true });
-          truth.push(
-            `${name}: id=${id} parents=${JSON.stringify(edges ?? [])} is_active=${String(
-              row?.is_active,
-            )} is_catchall=${String(row?.is_catchall)}`,
-          );
-        }
-        const selectedParent = await page
-          .getByTestId("category-create-parent")
-          .inputValue()
-          .catch(() => "(unreadable)");
-        return [
-          `[CT-17 position] options=${JSON.stringify(labels)}`,
-          `[CT-17 position] expected=${JSON.stringify(beforeLabel)}`,
-          ...truth.map((line) => `[CT-17 position] ${line}`),
-          `[CT-17 position] form parentId=${selectedParent} (seeded parent ${parentId})`,
-        ].join("\n");
-      };
+      const { error: pointerError } = await supabase
+        .from("category_tree_pointers")
+        .insert({ parent_id: parent, child_id: id, display_order: nextOrder });
+      if (pointerError)
+        throw new Error(`[e2e:c5l] seeding pointer failed: ${pointerError.message}`);
+      return id;
+    };
+
+    const parentId = await seed(parentSlug, null);
+    const aId = await seed(aSlug, parentId);
+    const bId = await seed(bSlug, parentId);
+
+    await gotoReady(page, "/admin/categories");
+    await page.getByTestId("category-create-open").click();
+
+    /**
+     * STAB-1 PART A — THE BOUNDED LAW. Every pre-Save interaction polls its
+     * control (≤15s) and names that control on a stall; post-Save awaits the
+     * unified dialog's Image surface bounded. No bare awaits in this block.
+     */
+    const step = async (label: string, run: () => Promise<void>) => {
       try {
-        await present(
-          `CT-17 the "${beforeLabel}" position option`,
-          page.getByTestId("category-create-position").locator("option", { hasText: beforeLabel }),
-        );
-        await step("CT-17 position select by label", async () => {
-          await page.getByTestId("category-create-position").selectOption({ label: beforeLabel });
-        });
+        await run();
       } catch (error) {
         const reason = errorText(error);
-        throw new Error(`${reason}\n${await positionDump()}`);
+        throw new Error(`${label} — ${reason}\n${await dialogDump(page, `CT-17 ${label}`)}`);
       }
+    };
+    const present = async (label: string, locator: Locator) => {
+      await step(label, async () => {
+        await expect
+          .poll(async () => locator.count(), { timeout: 15000, message: label })
+          .toBeGreaterThan(0);
+      });
+    };
 
-      await step("CT-17 price off", () => page.getByTestId("category-create-price").click());
-      await step("CT-17 expiry fill", () => page.getByTestId("category-create-expiry").fill("45"));
-      await step("CT-17 window fill", () =>
-        page.getByTestId("category-create-visible-from").fill(fromLocal),
-      );
-      await step("CT-17 ET exclusion", async () => {
-        await chooseInList(page, "category-create-exclusion", "ET", { multiple: true });
-        await expect(page.getByTestId("category-create-exclusion-ET")).toHaveAttribute(
-          "aria-selected",
-          "true",
+    // C5m PART C — a THIN create-mode case: the mode-specific truth only
+    // (icon hint, position options, chained exclusion + placement), then the
+    // shared editor surface the other CTs already assert.
+    await present("CT-17 the icon hint", page.getByTestId("category-create-icon-hint"));
+    await step("CT-17 name fill + blur", async () => {
+      await page.getByTestId("category-create-name").fill(slug);
+      await page.getByTestId("category-create-name").blur();
+    });
+    // The parent OPTION must be present before it can be selected.
+    await present(
+      "CT-17 the scratch parent option",
+      page.getByTestId("category-create-parent").locator(`option[value="${parentId}"]`),
+    );
+    await step("CT-17 parent select", async () => {
+      await page.getByTestId("category-create-parent").selectOption({ value: parentId });
+    });
+    // PART B — options are the ACTIVE children of the SELECTED parent.
+    await step("CT-17 position caption names the parent", async () => {
+      await expect(page.getByTestId("category-create-position-caption")).toContainText(parentSlug, {
+        timeout: 15000,
+      });
+    });
+    // The "Before <sibling>" OPTION is polled by its EXACT rendered label,
+    // then selected by that same label — never by index.
+    const beforeLabel = en["admin.categories.create.positionBefore"].replace("{name}", bSlug);
+    /**
+     * CT17-OPTIONS — the position dump convicts in ONE line: every rendered
+     * option label, service-client truth for both seeded siblings (id, the
+     * primary edge's parent_id, is_active, is_catchall), and the form's
+     * currently selected parentId.
+     */
+    const positionDump = async () => {
+      const labels = await page
+        .getByTestId("category-create-position")
+        .locator("option")
+        .allTextContents();
+      const truth: string[] = [];
+      for (const [name, id] of [
+        [aSlug, aId],
+        [bSlug, bId],
+      ] as const) {
+        const { data: row } = await supabase
+          .from("categories")
+          .select("id,is_active,is_catchall")
+          .eq("id", id)
+          .maybeSingle();
+        const { data: edges } = await supabase
+          .from("category_tree_pointers")
+          .select("parent_id,display_order")
+          .eq("child_id", id)
+          .order("display_order", { ascending: true });
+        truth.push(
+          `${name}: id=${id} parents=${JSON.stringify(edges ?? [])} is_active=${String(
+            row?.is_active,
+          )} is_catchall=${String(row?.is_catchall)}`,
         );
+      }
+      const selectedParent = await page
+        .getByTestId("category-create-parent")
+        .inputValue()
+        .catch(() => "(unreadable)");
+      return [
+        `[CT-17 position] options=${JSON.stringify(labels)}`,
+        `[CT-17 position] expected=${JSON.stringify(beforeLabel)}`,
+        ...truth.map((line) => `[CT-17 position] ${line}`),
+        `[CT-17 position] form parentId=${selectedParent} (seeded parent ${parentId})`,
+      ].join("\n");
+    };
+    try {
+      await present(
+        `CT-17 the "${beforeLabel}" position option`,
+        page.getByTestId("category-create-position").locator("option", { hasText: beforeLabel }),
+      );
+      await step("CT-17 position select by label", async () => {
+        await page.getByTestId("category-create-position").selectOption({ label: beforeLabel });
       });
-
-      await step("CT-17 save", async () => {
-        await page.getByTestId("category-create-submit").click();
-        await stepUpIfPrompted(page, secret);
-      });
-
-      // The SAME dialog transitions in place to the image surface (bounded).
-      await step("CT-17 the dialog advances to the image surface", async () => {
-        await expect(page.getByTestId("category-editor-image")).toBeVisible({ timeout: 20000 });
-      });
-
-      // DB truth: the row, the chained exclusion, and the edge BETWEEN the
-      // two siblings it was placed before (a < new < b).
-      const created = await readCategory(slug);
-      expect(created?.price_enabled).toBe(false);
-      expect(created?.expiry_days).toBe(45);
-      expect(new Date(created?.visible_from ?? 0).getTime()).toBe(new Date(fromLocal).getTime());
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("category_country_exclusions")
-              .select("country_code")
-              .eq("category_id", created!.id);
-            return (data ?? []).map((row) => row.country_code);
-          },
-          { timeout: 20000 },
-        )
-        .toEqual(["ET"]);
-      const [orderA, orderNew, orderB] = [
-        await orderOf(parentId, aId),
-        await orderOf(parentId, created!.id),
-        await orderOf(parentId, bId),
-      ];
-      expect(orderNew).toBeGreaterThan(orderA);
-      expect(orderNew).toBeLessThan(orderB);
-
-      await step("CT-17 close leaves the dialog gone", async () => {
-        await page.getByTestId("category-editor-close").click();
-        await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0, { timeout: 20000 });
-      });
-    } finally {
-      await destroyCategory(slug);
-      await destroyCategory(aSlug);
-      await destroyCategory(bSlug);
-      await destroyCategory(parentSlug);
+    } catch (error) {
+      const reason = errorText(error);
+      throw new Error(`${reason}\n${await positionDump()}`);
     }
+
+    await step("CT-17 price off", () => page.getByTestId("category-create-price").click());
+    await step("CT-17 expiry fill", () => page.getByTestId("category-create-expiry").fill("45"));
+    await step("CT-17 window fill", () =>
+      page.getByTestId("category-create-visible-from").fill(fromLocal),
+    );
+    await step("CT-17 ET exclusion", async () => {
+      await chooseInList(page, "category-create-exclusion", "ET", { multiple: true });
+      await expect(page.getByTestId("category-create-exclusion-ET")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+
+    await step("CT-17 save", async () => {
+      await page.getByTestId("category-create-submit").click();
+      await stepUpIfPrompted(page, secret);
+    });
+
+    // The SAME dialog transitions in place to the image surface (bounded).
+    await step("CT-17 the dialog advances to the image surface", async () => {
+      await expect(page.getByTestId("category-editor-image")).toBeVisible({ timeout: 20000 });
+    });
+
+    // DB truth: the row, the chained exclusion, and the edge BETWEEN the
+    // two siblings it was placed before (a < new < b).
+    const created = await readCategory(slug);
+    expect(created?.price_enabled).toBe(false);
+    expect(created?.expiry_days).toBe(45);
+    expect(new Date(created?.visible_from ?? 0).getTime()).toBe(new Date(fromLocal).getTime());
+    await expect
+      .poll(
+        async () => {
+          const { data } = await supabase
+            .from("category_country_exclusions")
+            .select("country_code")
+            .eq("category_id", created!.id);
+          return (data ?? []).map((row) => row.country_code);
+        },
+        { timeout: 20000 },
+      )
+      .toEqual(["ET"]);
+    const [orderA, orderNew, orderB] = [
+      await orderOf(parentId, aId),
+      await orderOf(parentId, created!.id),
+      await orderOf(parentId, bId),
+    ];
+    expect(orderNew).toBeGreaterThan(orderA);
+    expect(orderNew).toBeLessThan(orderB);
+
+    await step("CT-17 close leaves the dialog gone", async () => {
+      await page.getByTestId("category-editor-close").click();
+      await expect(page.getByTestId("category-edit-dialog")).toHaveCount(0, { timeout: 20000 });
+    });
   });
 });
 
@@ -817,6 +805,11 @@ import { errorText } from "../src/lib/error-text";
  * client (J4), never the rendered badge.
  */
 test.describe("CAT-IE categories import/export", () => {
+  const scratchRoles: string[] = [];
+
+  test.afterEach(async () => {
+    for (const roleId of scratchRoles.splice(0)) await dropRole(roleId);
+  });
   const COLUMNS = [
     "category_path",
     "category_slug",
@@ -1118,65 +1111,60 @@ test.describe("CAT-IE categories import/export", () => {
     const parentSlug = scratchSlug();
     const childSlug = scratchSlug();
     const newSlug = scratchSlug();
-    try {
-      const parentId = await seedCategory(parentSlug, null);
-      await seedCategory(childSlug, parentId);
+    scratchCategories.push(newSlug, childSlug, parentSlug);
+    const parentId = await seedCategory(parentSlug, null);
+    await seedCategory(childSlug, parentId);
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      const renamed = `${childSlug}-renamed`;
-      const categories = file([
-        // INC-437 — the scratch root's CURRENT stored cells, read at build time.
-        await storedRootLine(parentSlug),
-        line({
-          category_slug: childSlug,
-          parent_slug: parentSlug,
-          name_en: renamed,
-          display_order: "0",
-        }),
-        line({
-          category_slug: newSlug,
-          parent_slug: parentSlug,
-          name_en: newSlug,
-          display_order: "1",
-        }),
-      ]);
+    const renamed = `${childSlug}-renamed`;
+    const categories = file([
+      // INC-437 — the scratch root's CURRENT stored cells, read at build time.
+      await storedRootLine(parentSlug),
+      line({
+        category_slug: childSlug,
+        parent_slug: parentSlug,
+        name_en: renamed,
+        display_order: "0",
+      }),
+      line({
+        category_slug: newSlug,
+        parent_slug: parentSlug,
+        name_en: newSlug,
+        display_order: "1",
+      }),
+    ]);
 
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      // INC-437 — the test's own rows' planned actions, never the file's totals.
-      const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
-      const opOf = (slug: string) => items.find((item) => item.slug === slug)?.op;
-      expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
-      expect(opOf(childSlug), JSON.stringify(items)).toBe("update");
-      expect(opOf(newSlug), JSON.stringify(items)).toBe("create");
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    // INC-437 — the test's own rows' planned actions, never the file's totals.
+    const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
+    const opOf = (slug: string) => items.find((item) => item.slug === slug)?.op;
+    expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
+    expect(opOf(childSlug), JSON.stringify(items)).toBe("update");
+    expect(opOf(newSlug), JSON.stringify(items)).toBe("create");
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
 
-      // DB TRUTH (J4), through the same reads the console uses.
-      const created = await readCategory(newSlug);
-      expect(created, "CT-19 the new child was not created").not.toBeNull();
-      const pointers = await readPointers(created!.id);
-      expect(pointers.map((pointer) => pointer.parent_id)).toEqual([parentId]);
-      expect((await readCategory(childSlug))?.name_en).toBe(renamed);
+    // DB TRUTH (J4), through the same reads the console uses.
+    const created = await readCategory(newSlug);
+    expect(created, "CT-19 the new child was not created").not.toBeNull();
+    const pointers = await readPointers(created!.id);
+    expect(pointers.map((pointer) => pointer.parent_id)).toEqual([parentId]);
+    expect((await readCategory(childSlug))?.name_en).toBe(renamed);
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await readCategory(newSlug), "CT-19 undo left the created child").toBeNull();
-      expect((await readCategory(childSlug))?.name_en).toBe(childSlug);
-    } finally {
-      await destroyCategory(newSlug);
-      await destroyCategory(childSlug);
-      await destroyCategory(parentSlug);
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await readCategory(newSlug), "CT-19 undo left the created child").toBeNull();
+    expect((await readCategory(childSlug))?.name_en).toBe(childSlug);
   });
 
   /**
@@ -1196,77 +1184,68 @@ test.describe("CAT-IE categories import/export", () => {
     const guestSlug = scratchSlug();
     const leafSlug = scratchSlug();
     const ghostSlug = scratchSlug();
-    try {
-      const rootId = await seedCategory(rootSlug, null);
-      const guestId = await seedCategory(guestSlug, null);
+    scratchCategories.push(leafSlug, guestSlug, rootSlug);
+    const rootId = await seedCategory(rootSlug, null);
+    const guestId = await seedCategory(guestSlug, null);
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      const categories = file([
-        await storedRootLine(rootSlug),
-        await storedRootLine(guestSlug),
-        line({
-          category_slug: leafSlug,
-          parent_slug: rootSlug,
-          name_en: leafSlug,
-          display_order: "0",
-          secondary_parents: guestSlug,
-        }),
-      ]);
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
-      expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
-      expect(items.find((item) => item.slug === leafSlug)?.op, JSON.stringify(items)).toBe(
-        "create",
-      );
+    const categories = file([
+      await storedRootLine(rootSlug),
+      await storedRootLine(guestSlug),
+      line({
+        category_slug: leafSlug,
+        parent_slug: rootSlug,
+        name_en: leafSlug,
+        display_order: "0",
+        secondary_parents: guestSlug,
+      }),
+    ]);
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
+    expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
+    expect(items.find((item) => item.slug === leafSlug)?.op, JSON.stringify(items)).toBe("create");
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
 
-      // DB TRUTH (J4): the primary pointer under the root, the guest under the second parent.
-      const created = await readCategory(leafSlug);
-      expect(created, "CT-36 the leaf was not created").not.toBeNull();
-      const parents = (await readPointers(created!.id)).map((pointer) => pointer.parent_id).sort();
-      expect(parents, "CT-36 the leaf's pointers").toEqual([rootId, guestId].sort());
+    // DB TRUTH (J4): the primary pointer under the root, the guest under the second parent.
+    const created = await readCategory(leafSlug);
+    expect(created, "CT-36 the leaf was not created").not.toBeNull();
+    const parents = (await readPointers(created!.id)).map((pointer) => pointer.parent_id).sort();
+    expect(parents, "CT-36 the leaf's pointers").toEqual([rootId, guestId].sort());
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await readCategory(leafSlug), "CT-36 undo left the leaf").toBeNull();
-      expect(await readPointers(created!.id), "CT-36 undo left a pointer").toEqual([]);
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await readCategory(leafSlug), "CT-36 undo left the leaf").toBeNull();
+    expect(await readPointers(created!.id), "CT-36 undo left a pointer").toEqual([]);
 
-      // An unknown guest is refused by the planner, naming the row and the slug.
-      const ghost = file([
-        await storedRootLine(rootSlug),
-        line({
-          category_slug: leafSlug,
-          parent_slug: rootSlug,
-          name_en: leafSlug,
-          display_order: "0",
-          secondary_parents: ghostSlug,
-        }),
-      ]);
-      const refused = await importPost(page, token, { mode: "preview", categories: ghost });
-      expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
-      const refusals = (refused.payload["refusals"] ?? []) as Record<string, unknown>[];
-      const named = refusals.find((refusal) => refusal["key"] === leafSlug);
-      expect(named?.["reason"], `CT-36 no refusal: ${JSON.stringify(refused.payload)}`).toBe(
-        "unknownParent",
-      );
-      expect(String(named?.["detail"] ?? ""), "CT-36 the refusal names no slug").toContain(
-        ghostSlug,
-      );
-    } finally {
-      await destroyCategory(leafSlug);
-      await destroyCategory(guestSlug);
-      await destroyCategory(rootSlug);
-    }
+    // An unknown guest is refused by the planner, naming the row and the slug.
+    const ghost = file([
+      await storedRootLine(rootSlug),
+      line({
+        category_slug: leafSlug,
+        parent_slug: rootSlug,
+        name_en: leafSlug,
+        display_order: "0",
+        secondary_parents: ghostSlug,
+      }),
+    ]);
+    const refused = await importPost(page, token, { mode: "preview", categories: ghost });
+    expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
+    const refusals = (refused.payload["refusals"] ?? []) as Record<string, unknown>[];
+    const named = refusals.find((refusal) => refusal["key"] === leafSlug);
+    expect(named?.["reason"], `CT-36 no refusal: ${JSON.stringify(refused.payload)}`).toBe(
+      "unknownParent",
+    );
+    expect(String(named?.["detail"] ?? ""), "CT-36 the refusal names no slug").toContain(ghostSlug);
   });
 
   /**
@@ -1285,73 +1264,66 @@ test.describe("CAT-IE categories import/export", () => {
 
     const aSlug = scratchSlug();
     const bSlug = scratchSlug();
-    const made: string[] = [];
-    try {
-      const aId = await seedCategory(aSlug, null);
-      const bId = await seedCategory(bSlug, aId);
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    const made = madeCategories;
+    scratchCategories.push(bSlug, aSlug);
+    const aId = await seedCategory(aSlug, null);
+    const bId = await seedCategory(bSlug, aId);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      for (let round = 1; round <= 4; round += 1) {
-        const xSlug = scratchSlug();
-        const cSlug = scratchSlug();
-        const gSlug = scratchSlug();
-        made.push(gSlug, cSlug, xSlug);
-        const bBefore = (await readPointers(bId)).map((pointer) => pointer.parent_id).sort();
-        const storedB = await readCategory(bSlug);
-        if (storedB === null) throw new Error(`[e2e:c2] ${bSlug} is not stored`);
+    for (let round = 1; round <= 4; round += 1) {
+      const xSlug = scratchSlug();
+      const cSlug = scratchSlug();
+      const gSlug = scratchSlug();
+      made.push(gSlug, cSlug, xSlug);
+      const bBefore = (await readPointers(bId)).map((pointer) => pointer.parent_id).sort();
+      const storedB = await readCategory(bSlug);
+      if (storedB === null) throw new Error(`[e2e:c2] ${bSlug} is not stored`);
 
-        const categories = file([
-          await storedRootLine(aSlug),
-          line({
-            category_slug: bSlug,
-            parent_slug: aSlug,
-            name_en: storedB.name_en,
-            display_order: String(storedB.display_order),
-          }),
-          line({ category_slug: xSlug, parent_slug: bSlug, name_en: xSlug, display_order: "0" }),
-          line({
-            category_slug: cSlug,
-            parent_slug: aSlug,
-            name_en: cSlug,
-            display_order: "1",
-            secondary_parents: xSlug,
-          }),
-          line({ category_slug: gSlug, parent_slug: cSlug, name_en: gSlug, display_order: "0" }),
-        ]);
+      const categories = file([
+        await storedRootLine(aSlug),
+        line({
+          category_slug: bSlug,
+          parent_slug: aSlug,
+          name_en: storedB.name_en,
+          display_order: String(storedB.display_order),
+        }),
+        line({ category_slug: xSlug, parent_slug: bSlug, name_en: xSlug, display_order: "0" }),
+        line({
+          category_slug: cSlug,
+          parent_slug: aSlug,
+          name_en: cSlug,
+          display_order: "1",
+          secondary_parents: xSlug,
+        }),
+        line({ category_slug: gSlug, parent_slug: cSlug, name_en: gSlug, display_order: "0" }),
+      ]);
 
-        const preview = await importPost(page, token, { mode: "preview", categories });
-        expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-        expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
-        const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
-        const creates = items.filter((item) => item.op === "create").map((item) => item.slug);
-        expect(creates.sort(), `CT-42 round ${round} creates`).toEqual(
-          [xSlug, cSlug, gSlug].sort(),
-        );
+      const preview = await importPost(page, token, { mode: "preview", categories });
+      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+      expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
+      const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
+      const creates = items.filter((item) => item.op === "create").map((item) => item.slug);
+      expect(creates.sort(), `CT-42 round ${round} creates`).toEqual([xSlug, cSlug, gSlug].sort());
 
-        const commit = await importPost(page, token, {
-          mode: "commit",
-          categories,
-          digest: preview.payload["digest"],
-        });
-        expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-        const batchId = commit.payload["batch_id"] as string;
-        expect(batchId).toBeTruthy();
+      const commit = await importPost(page, token, {
+        mode: "commit",
+        categories,
+        digest: preview.payload["digest"],
+      });
+      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+      const batchId = commit.payload["batch_id"] as string;
+      expect(batchId).toBeTruthy();
 
-        const undo = await importPost(page, token, { mode: "undo", batchId });
-        expect(undo.status, `CT-42 round ${round} undo: ${JSON.stringify(undo.payload)}`).toBe(200);
-        expect(await readCategory(xSlug), `CT-42 round ${round} left X`).toBeNull();
-        expect(await readCategory(cSlug), `CT-42 round ${round} left C`).toBeNull();
-        expect(await readCategory(gSlug), `CT-42 round ${round} left G`).toBeNull();
-        expect(await readCategory(aSlug), `CT-42 round ${round} removed a`).not.toBeNull();
-        expect(await readCategory(bSlug), `CT-42 round ${round} removed b`).not.toBeNull();
-        const bAfter = (await readPointers(bId)).map((pointer) => pointer.parent_id).sort();
-        expect(bAfter, `CT-42 round ${round} b's pointers`).toEqual(bBefore);
-      }
-    } finally {
-      for (const slug of made) await destroyCategory(slug);
-      await destroyCategory(bSlug);
-      await destroyCategory(aSlug);
+      const undo = await importPost(page, token, { mode: "undo", batchId });
+      expect(undo.status, `CT-42 round ${round} undo: ${JSON.stringify(undo.payload)}`).toBe(200);
+      expect(await readCategory(xSlug), `CT-42 round ${round} left X`).toBeNull();
+      expect(await readCategory(cSlug), `CT-42 round ${round} left C`).toBeNull();
+      expect(await readCategory(gSlug), `CT-42 round ${round} left G`).toBeNull();
+      expect(await readCategory(aSlug), `CT-42 round ${round} removed a`).not.toBeNull();
+      expect(await readCategory(bSlug), `CT-42 round ${round} removed b`).not.toBeNull();
+      const bAfter = (await readPointers(bId)).map((pointer) => pointer.parent_id).sort();
+      expect(bAfter, `CT-42 round ${round} b's pointers`).toEqual(bBefore);
     }
   });
 
@@ -1374,118 +1346,113 @@ test.describe("CAT-IE categories import/export", () => {
     const keyY = `e2e_attr_${rand()}`;
     const LINK_CELLS =
       "is_required, is_filterable, is_searchable, display_order, card_rank, allowed_options, default_value, visible_when, attribute_id";
-    try {
-      const rootId = await seedCategory(rootSlug, null);
-      const leafId = await seedCategory(leafSlug, rootId);
-      // A delete row is judged only for a retired category (deleteActive).
-      const { error: retireError } = await supabase
-        .from("categories")
-        .update({ is_active: false })
-        .eq("id", leafId);
-      if (retireError) throw new Error(`CT-37 retire failed: ${retireError.message}`);
-      const { data: attrs, error: attrError } = await supabase
-        .from("attributes")
-        .insert([
-          {
-            attr_key: keyX,
-            name_en: keyX,
-            attr_type: "single_select",
-            options: [
-              { value: "a", label_en: "a" },
-              { value: "b", label_en: "b" },
-            ],
-          },
-          { attr_key: keyY, name_en: keyY, attr_type: "number" },
-        ])
-        .select("id, attr_key");
-      if (attrError || !attrs) throw new Error(`CT-37 attributes failed: ${attrError?.message}`);
-      const idOf = (key: string) => attrs.find((row) => row.attr_key === key)!.id as string;
-      const { error: linkError } = await supabase.from("category_attribute_links").insert([
+    scratchCategories.push(leafSlug, rootSlug);
+    scratchAttributes.push(keyX, keyY);
+    const rootId = await seedCategory(rootSlug, null);
+    const leafId = await seedCategory(leafSlug, rootId);
+    // A delete row is judged only for a retired category (deleteActive).
+    const { error: retireError } = await supabase
+      .from("categories")
+      .update({ is_active: false })
+      .eq("id", leafId);
+    if (retireError) throw new Error(`CT-37 retire failed: ${retireError.message}`);
+    const { data: attrs, error: attrError } = await supabase
+      .from("attributes")
+      .insert([
         {
-          category_id: leafId,
-          attribute_id: idOf(keyX),
-          display_order: 1,
-          card_rank: 1,
-          is_required: true,
-          is_filterable: false,
-          allowed_options: ["a"],
-          default_value: "a",
-          visible_when: null,
+          attr_key: keyX,
+          name_en: keyX,
+          attr_type: "single_select",
+          options: [
+            { value: "a", label_en: "a" },
+            { value: "b", label_en: "b" },
+          ],
         },
-        {
-          category_id: leafId,
-          attribute_id: idOf(keyY),
-          display_order: 2,
-          card_rank: 2,
-          is_required: false,
-          is_filterable: true,
-          allowed_options: null,
-          default_value: null,
-          visible_when: { key: keyX, in: ["a"] },
-        },
-      ]);
-      if (linkError) throw new Error(`CT-37 links failed: ${linkError.message}`);
+        { attr_key: keyY, name_en: keyY, attr_type: "number" },
+      ])
+      .select("id, attr_key");
+    if (attrError || !attrs) throw new Error(`CT-37 attributes failed: ${attrError?.message}`);
+    const idOf = (key: string) => attrs.find((row) => row.attr_key === key)!.id as string;
+    const { error: linkError } = await supabase.from("category_attribute_links").insert([
+      {
+        category_id: leafId,
+        attribute_id: idOf(keyX),
+        display_order: 1,
+        card_rank: 1,
+        is_required: true,
+        is_filterable: false,
+        allowed_options: ["a"],
+        default_value: "a",
+        visible_when: null,
+      },
+      {
+        category_id: leafId,
+        attribute_id: idOf(keyY),
+        display_order: 2,
+        card_rank: 2,
+        is_required: false,
+        is_filterable: true,
+        allowed_options: null,
+        default_value: null,
+        visible_when: { key: keyX, in: ["a"] },
+      },
+    ]);
+    if (linkError) throw new Error(`CT-37 links failed: ${linkError.message}`);
 
-      const linksOf = async (categoryId: string) => {
-        const { data, error } = await supabase
-          .from("category_attribute_links")
-          .select(LINK_CELLS)
-          .eq("category_id", categoryId)
-          .order("display_order");
-        if (error) throw new Error(`CT-37 reading links failed: ${error.message}`);
-        return data ?? [];
-      };
-      const before = await linksOf(leafId);
-      expect(before, "CT-37 the seed").toHaveLength(2);
+    const linksOf = async (categoryId: string) => {
+      const { data, error } = await supabase
+        .from("category_attribute_links")
+        .select(LINK_CELLS)
+        .eq("category_id", categoryId)
+        .order("display_order");
+      if (error) throw new Error(`CT-37 reading links failed: ${error.message}`);
+      return data ?? [];
+    };
+    const before = await linksOf(leafId);
+    expect(before, "CT-37 the seed").toHaveLength(2);
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
-      const deleteLeaf = async () => {
-        const doomed = file([line({ category_slug: leafSlug, name_en: leafSlug }, "delete")], true);
-        const preview = await importPost(page, token, { mode: "preview", categories: doomed });
-        expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-        expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
-        const commit = await importPost(page, token, {
-          mode: "commit",
-          categories: doomed,
-          digest: preview.payload["digest"],
-        });
-        expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-        expect(await readCategory(leafSlug), "CT-37 the leaf was not deleted").toBeNull();
-        return commit.payload["batch_id"] as string;
-      };
-
-      // (a) delete → the links cascade away; undo → every captured cell is back.
-      const first = await deleteLeaf();
-      const undo = await importPost(page, token, { mode: "undo", batchId: first });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(undo.payload, "CT-37 the undo's answer").toMatchObject({
-        links_restored: 2,
-        links_skipped: [],
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
+    const deleteLeaf = async () => {
+      const doomed = file([line({ category_slug: leafSlug, name_en: leafSlug }, "delete")], true);
+      const preview = await importPost(page, token, { mode: "preview", categories: doomed });
+      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+      expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
+      const commit = await importPost(page, token, {
+        mode: "commit",
+        categories: doomed,
+        digest: preview.payload["digest"],
       });
-      const back = await readCategory(leafSlug);
-      expect(back, "CT-37 the undo did not restore the leaf").not.toBeNull();
-      expect(await linksOf(back!.id), "CT-37 the links did not come back as captured").toEqual(
-        before,
-      );
+      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+      expect(await readCategory(leafSlug), "CT-37 the leaf was not deleted").toBeNull();
+      return commit.payload["batch_id"] as string;
+    };
 
-      // (b) delete, then the second attribute is removed, then undo: it is named.
-      const second = await deleteLeaf();
-      await destroyAttribute(keyY);
-      const partial = await importPost(page, token, { mode: "undo", batchId: second });
-      expect(partial.status, JSON.stringify(partial.payload)).toBe(200);
-      expect(partial.payload, "CT-37 the partial undo's answer").toMatchObject({
-        links_restored: 1,
-        links_skipped: [keyY],
-      });
-      const again = await readCategory(leafSlug);
-      expect((await linksOf(again!.id)).map((row) => row.attribute_id)).toEqual([idOf(keyX)]);
-    } finally {
-      await destroyCategory(leafSlug);
-      await destroyCategory(rootSlug);
-      await destroyAttribute(keyX);
-      await destroyAttribute(keyY);
-    }
+    // (a) delete → the links cascade away; undo → every captured cell is back.
+    const first = await deleteLeaf();
+    const undo = await importPost(page, token, { mode: "undo", batchId: first });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(undo.payload, "CT-37 the undo's answer").toMatchObject({
+      links_restored: 2,
+      links_skipped: [],
+    });
+    const back = await readCategory(leafSlug);
+    expect(back, "CT-37 the undo did not restore the leaf").not.toBeNull();
+    expect(await linksOf(back!.id), "CT-37 the links did not come back as captured").toEqual(
+      before,
+    );
+
+    // (b) delete, then the second attribute is removed, then undo: it is named.
+    const second = await deleteLeaf();
+    await destroyAttribute(keyY);
+    const partial = await importPost(page, token, { mode: "undo", batchId: second });
+    expect(partial.status, JSON.stringify(partial.payload)).toBe(200);
+    expect(partial.payload, "CT-37 the partial undo's answer").toMatchObject({
+      links_restored: 1,
+      links_skipped: [keyY],
+    });
+    const again = await readCategory(leafSlug);
+    expect((await linksOf(again!.id)).map((row) => row.attribute_id)).toEqual([idOf(keyX)]);
   });
 
   /**
@@ -1503,43 +1470,35 @@ test.describe("CAT-IE categories import/export", () => {
     const parentSlug = scratchSlug();
     const slug = scratchSlug();
     const word = scratchFoldWord();
-    try {
-      await seedCategory(parentSlug, null);
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
-      expect(await nameFoldPresent("category", word), "CT-35 the scratch word pre-exists").toBe(
-        false,
-      );
+    scratchCategories.push(slug, parentSlug);
+    await seedCategory(parentSlug, null);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
+    expect(await nameFoldPresent("category", word), "CT-35 the scratch word pre-exists").toBe(
+      false,
+    );
 
-      // The import adds children only: a scratch root (its stored order kept)
-      // and one new child whose English name is the scratch word.
-      const categories = file([
-        await storedRootLine(parentSlug),
-        line({ category_slug: slug, parent_slug: parentSlug, name_en: word, display_order: "0" }),
-      ]);
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
-      expect(await nameFoldPresent("category", word), "CT-35 not protected after commit").toBe(
-        true,
-      );
+    // The import adds children only: a scratch root (its stored order kept)
+    // and one new child whose English name is the scratch word.
+    const categories = file([
+      await storedRootLine(parentSlug),
+      line({ category_slug: slug, parent_slug: parentSlug, name_en: word, display_order: "0" }),
+    ]);
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
+    expect(await nameFoldPresent("category", word), "CT-35 not protected after commit").toBe(true);
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await nameFoldPresent("category", word), "CT-35 still protected after undo").toBe(
-        false,
-      );
-    } finally {
-      await destroyCategory(slug);
-      await destroyCategory(parentSlug);
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await nameFoldPresent("category", word), "CT-35 still protected after undo").toBe(false);
   });
 
   /** CT-20 — retire and reactivate travel through the state machine, audited. */
@@ -1549,103 +1508,100 @@ test.describe("CAT-IE categories import/export", () => {
     await signInJobSuperAdmin(page);
 
     const slug = scratchSlug();
-    try {
-      const id = await seedCategory(slug, null);
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    scratchCategories.push(slug);
+    const id = await seedCategory(slug, null);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      /**
-       * INC-497 — the import's order pass renumbers every sibling of a row it
-       * places. This file once stated "0" for the scratch root, which put it
-       * before the real top-level categories and shifted every real one after
-       * the first; CT-18's round trip in the other project then read "15
-       * changed". The rows state no place now, and this proves the scratch root
-       * still sorts after every real top-level category.
-       */
-      const assertAfterEveryRealRoot = async (moment: string) => {
-        const supabase = adminClient();
-        const { data: roots, error: rootsError } = await supabase
-          .from("category_tree_pointers")
-          .select("child_id, display_order")
-          .is("parent_id", null);
-        if (rootsError) {
-          throw new Error(`[e2e:ct-20] reading the top level failed: ${rootsError.message}`);
-        }
-        const { data: named, error: namedError } = await supabase
-          .from("categories")
-          .select("id, slug")
-          .in(
-            "id",
-            (roots ?? []).map((root) => root.child_id as string),
-          );
-        if (namedError) {
-          throw new Error(`[e2e:ct-20] reading the top-level slugs failed: ${namedError.message}`);
-        }
-        const slugOf = new Map((named ?? []).map((row) => [row.id as string, row.slug as string]));
-        const own = (roots ?? []).find((root) => root.child_id === id)?.display_order as
-          | number
-          | undefined;
-        const realOrders = (roots ?? [])
-          .filter((root) => !(slugOf.get(root.child_id as string) ?? "e2e-").startsWith("e2e-"))
-          .map((root) => root.display_order as number);
-        expect(own, `CT-20 ${moment}: the scratch root has no top-level place`).toBeDefined();
-        expect(
-          realOrders.length,
-          `CT-20 ${moment}: no real top-level category was read`,
-        ).toBeGreaterThan(0);
-        expect(
-          own ?? -1,
-          `CT-20 ${moment}: the import placed the scratch root before a real top-level category (INC-497); real places ${realOrders.join(",")}`,
-        ).toBeGreaterThan(Math.max(...realOrders));
-      };
-      await assertAfterEveryRealRoot("seeded");
+    /**
+     * INC-497 — the import's order pass renumbers every sibling of a row it
+     * places. This file once stated "0" for the scratch root, which put it
+     * before the real top-level categories and shifted every real one after
+     * the first; CT-18's round trip in the other project then read "15
+     * changed". The rows state no place now, and this proves the scratch root
+     * still sorts after every real top-level category.
+     */
+    const assertAfterEveryRealRoot = async (moment: string) => {
+      const supabase = adminClient();
+      const { data: roots, error: rootsError } = await supabase
+        .from("category_tree_pointers")
+        .select("child_id, display_order")
+        .is("parent_id", null);
+      if (rootsError) {
+        throw new Error(`[e2e:ct-20] reading the top level failed: ${rootsError.message}`);
+      }
+      const { data: named, error: namedError } = await supabase
+        .from("categories")
+        .select("id, slug")
+        .in(
+          "id",
+          (roots ?? []).map((root) => root.child_id as string),
+        );
+      if (namedError) {
+        throw new Error(`[e2e:ct-20] reading the top-level slugs failed: ${namedError.message}`);
+      }
+      const slugOf = new Map((named ?? []).map((row) => [row.id as string, row.slug as string]));
+      const own = (roots ?? []).find((root) => root.child_id === id)?.display_order as
+        | number
+        | undefined;
+      const realOrders = (roots ?? [])
+        .filter((root) => !(slugOf.get(root.child_id as string) ?? "e2e-").startsWith("e2e-"))
+        .map((root) => root.display_order as number);
+      expect(own, `CT-20 ${moment}: the scratch root has no top-level place`).toBeDefined();
+      expect(
+        realOrders.length,
+        `CT-20 ${moment}: no real top-level category was read`,
+      ).toBeGreaterThan(0);
+      expect(
+        own ?? -1,
+        `CT-20 ${moment}: the import placed the scratch root before a real top-level category (INC-497); real places ${realOrders.join(",")}`,
+      ).toBeGreaterThan(Math.max(...realOrders));
+    };
+    await assertAfterEveryRealRoot("seeded");
 
-      // INC-497 — no display_order: the row keeps its stored place.
-      const rowValues = { category_slug: slug, name_en: slug };
-      const retireFile = file([line(rowValues, "retire")], true);
-      const retirePreview = await importPost(page, token, {
-        mode: "preview",
-        categories: retireFile,
-      });
-      expect(retirePreview.status, JSON.stringify(retirePreview.payload)).toBe(200);
-      expect((retirePreview.payload["counts"] as Record<string, number>).retires).toBe(1);
-      const retire = await importPost(page, token, {
-        mode: "commit",
-        categories: retireFile,
-        digest: retirePreview.payload["digest"],
-      });
-      expect(retire.status, JSON.stringify(retire.payload)).toBe(200);
-      expect((await readCategory(slug))?.is_active).toBe(false);
-      await assertAfterEveryRealRoot("after the retire");
+    // INC-497 — no display_order: the row keeps its stored place.
+    const rowValues = { category_slug: slug, name_en: slug };
+    const retireFile = file([line(rowValues, "retire")], true);
+    const retirePreview = await importPost(page, token, {
+      mode: "preview",
+      categories: retireFile,
+    });
+    expect(retirePreview.status, JSON.stringify(retirePreview.payload)).toBe(200);
+    expect((retirePreview.payload["counts"] as Record<string, number>).retires).toBe(1);
+    const retire = await importPost(page, token, {
+      mode: "commit",
+      categories: retireFile,
+      digest: retirePreview.payload["digest"],
+    });
+    expect(retire.status, JSON.stringify(retire.payload)).toBe(200);
+    expect((await readCategory(slug))?.is_active).toBe(false);
+    await assertAfterEveryRealRoot("after the retire");
 
-      const reactivateFile = file([line(rowValues, "reactivate")], true);
-      const reactivatePreview = await importPost(page, token, {
-        mode: "preview",
-        categories: reactivateFile,
-      });
-      expect(reactivatePreview.status).toBe(200);
-      const reactivate = await importPost(page, token, {
-        mode: "commit",
-        categories: reactivateFile,
-        digest: reactivatePreview.payload["digest"],
-      });
-      expect(reactivate.status, JSON.stringify(reactivate.payload)).toBe(200);
-      expect((await readCategory(slug))?.is_active).toBe(true);
-      await assertAfterEveryRealRoot("after the reactivate");
+    const reactivateFile = file([line(rowValues, "reactivate")], true);
+    const reactivatePreview = await importPost(page, token, {
+      mode: "preview",
+      categories: reactivateFile,
+    });
+    expect(reactivatePreview.status).toBe(200);
+    const reactivate = await importPost(page, token, {
+      mode: "commit",
+      categories: reactivateFile,
+      digest: reactivatePreview.payload["digest"],
+    });
+    expect(reactivate.status, JSON.stringify(reactivate.payload)).toBe(200);
+    expect((await readCategory(slug))?.is_active).toBe(true);
+    await assertAfterEveryRealRoot("after the reactivate");
 
-      // The doors audited both walks (F5 capture).
-      const { data: audits } = await adminClient()
-        .from("audit_log")
-        .select("action")
-        .eq("entity_id", id)
-        .in("action", ["category.retire", "category.reactivate"]);
-      expect((audits ?? []).map((entry) => entry.action).sort()).toEqual([
-        "category.reactivate",
-        "category.retire",
-      ]);
-    } finally {
-      await destroyCategory(slug);
-    }
+    // The doors audited both walks (F5 capture).
+    const { data: audits } = await adminClient()
+      .from("audit_log")
+      .select("action")
+      .eq("entity_id", id)
+      .in("action", ["category.retire", "category.reactivate"]);
+    expect((audits ?? []).map((entry) => entry.action).sort()).toEqual([
+      "category.reactivate",
+      "category.retire",
+    ]);
   });
 
   /** CT-21 — the refusal vocabulary; a preview writes nothing (F5). */
@@ -1657,78 +1613,77 @@ test.describe("CAT-IE categories import/export", () => {
     const parentSlug = scratchSlug();
     const childSlug = scratchSlug();
     const orphanSlug = scratchSlug();
-    try {
-      const parentId = await seedCategory(parentSlug, null);
-      await seedCategory(childSlug, parentId);
+    scratchCategories.push(
+      `${orphanSlug}-a`,
+      `${orphanSlug}-b`,
+      `${orphanSlug}-c`,
+      childSlug,
+      parentSlug,
+    );
+    const parentId = await seedCategory(parentSlug, null);
+    await seedCategory(childSlug, parentId);
 
-      const { data: catchall } = await adminClient()
-        .from("categories")
-        .select("slug")
-        .eq("is_catchall", true)
-        .limit(1)
-        .maybeSingle();
+    const { data: catchall } = await adminClient()
+      .from("categories")
+      .select("slug")
+      .eq("is_catchall", true)
+      .limit(1)
+      .maybeSingle();
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      // (a) a header that is not the export's is refused whole.
-      const badHeader = await importPost(page, token, {
-        mode: "preview",
-        categories: "slug,name\r\nfoo,bar\r\n",
-      });
-      expect(badHeader.status).toBe(400);
-      expect(badHeader.payload["error"]).toBe("badHeader");
+    // (a) a header that is not the export's is refused whole.
+    const badHeader = await importPost(page, token, {
+      mode: "preview",
+      categories: "slug,name\r\nfoo,bar\r\n",
+    });
+    expect(badHeader.status).toBe(400);
+    expect(badHeader.payload["error"]).toBe("badHeader");
 
-      const rows = [
-        // unknown parent
+    const rows = [
+      // unknown parent
+      line({
+        category_slug: `${orphanSlug}-a`,
+        parent_slug: `e2e-cat-nope-${rand()}`,
+        name_en: `${orphanSlug}-a`,
+      }),
+      // a cycle: the parent asks to hang under its own child
+      line({ category_slug: parentSlug, parent_slug: childSlug, name_en: parentSlug }),
+      // a formula cell
+      line({ category_slug: `${orphanSlug}-b`, parent_slug: parentSlug, name_en: "=SUM(1)" }),
+      // deleting a category that still has children
+      line({ category_slug: parentSlug, name_en: parentSlug }, "delete"),
+    ];
+    if (catchall?.slug) {
+      rows.splice(
+        1,
+        0,
         line({
-          category_slug: `${orphanSlug}-a`,
-          parent_slug: `e2e-cat-nope-${rand()}`,
-          name_en: `${orphanSlug}-a`,
+          category_slug: `${orphanSlug}-c`,
+          parent_slug: catchall.slug,
+          name_en: `${orphanSlug}-c`,
         }),
-        // a cycle: the parent asks to hang under its own child
-        line({ category_slug: parentSlug, parent_slug: childSlug, name_en: parentSlug }),
-        // a formula cell
-        line({ category_slug: `${orphanSlug}-b`, parent_slug: parentSlug, name_en: "=SUM(1)" }),
-        // deleting a category that still has children
-        line({ category_slug: parentSlug, name_en: parentSlug }, "delete"),
-      ];
-      if (catchall?.slug) {
-        rows.splice(
-          1,
-          0,
-          line({
-            category_slug: `${orphanSlug}-c`,
-            parent_slug: catchall.slug,
-            name_en: `${orphanSlug}-c`,
-          }),
-        );
-      }
-      // The duplicate parent row (cycle + delete) also proves duplicateSlug.
-      const preview = await importPost(page, token, {
-        mode: "preview",
-        categories: file(rows, true),
-      });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const reasons = (preview.payload["refusals"] as { reason: string }[]).map(
-        (entry) => entry.reason,
       );
-      expect(reasons, JSON.stringify(preview.payload["refusals"])).toEqual(
-        expect.arrayContaining(["unknownParent", "cycle", "formula", "duplicateSlug"]),
-      );
-      if (catchall?.slug) expect(reasons).toContain("catchallParent");
-
-      // PREVIEW WRITES NOTHING (F5).
-      expect(await readCategory(`${orphanSlug}-a`)).toBeNull();
-      expect(await readCategory(`${orphanSlug}-b`)).toBeNull();
-      expect((await readCategory(parentSlug))?.is_active).toBe(true);
-    } finally {
-      await destroyCategory(`${orphanSlug}-a`);
-      await destroyCategory(`${orphanSlug}-b`);
-      await destroyCategory(`${orphanSlug}-c`);
-      await destroyCategory(childSlug);
-      await destroyCategory(parentSlug);
     }
+    // The duplicate parent row (cycle + delete) also proves duplicateSlug.
+    const preview = await importPost(page, token, {
+      mode: "preview",
+      categories: file(rows, true),
+    });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const reasons = (preview.payload["refusals"] as { reason: string }[]).map(
+      (entry) => entry.reason,
+    );
+    expect(reasons, JSON.stringify(preview.payload["refusals"])).toEqual(
+      expect.arrayContaining(["unknownParent", "cycle", "formula", "duplicateSlug"]),
+    );
+    if (catchall?.slug) expect(reasons).toContain("catchallParent");
+
+    // PREVIEW WRITES NOTHING (F5).
+    expect(await readCategory(`${orphanSlug}-a`)).toBeNull();
+    expect(await readCategory(`${orphanSlug}-b`)).toBeNull();
+    expect((await readCategory(parentSlug))?.is_active).toBe(true);
   });
 
   /**
@@ -1744,40 +1699,35 @@ test.describe("CAT-IE categories import/export", () => {
     const parentSlug = scratchSlug();
     const ownSlug = scratchSlug();
     const badSlug = scratchSlug();
-    try {
-      await seedCategory(parentSlug, null);
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
-      const preview = await importPost(page, token, {
-        mode: "preview",
-        categories: file([
-          line({
-            category_slug: ownSlug,
-            parent_slug: parentSlug,
-            name_en: ownSlug,
-            capabilities: "map_pin|own_place",
-          }),
-          line({
-            category_slug: badSlug,
-            parent_slug: parentSlug,
-            name_en: badSlug,
-            capabilities: "bookable|fly",
-          }),
-        ]),
-      });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const refusals = preview.payload["refusals"] as { reason: string; detail?: unknown }[];
-      const bad = refusals.filter((entry) => entry.reason === "badCapability");
-      expect(bad, JSON.stringify(refusals)).toHaveLength(1);
-      expect(bad[0]?.detail, "CT-34: the unknown token was not named").toBe("fly");
-      // PREVIEW WRITES NOTHING (F5).
-      expect(await readCategory(ownSlug)).toBeNull();
-      expect(await readCategory(badSlug)).toBeNull();
-    } finally {
-      await destroyCategory(ownSlug);
-      await destroyCategory(badSlug);
-      await destroyCategory(parentSlug);
-    }
+    scratchCategories.push(ownSlug, badSlug, parentSlug);
+    await seedCategory(parentSlug, null);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
+    const preview = await importPost(page, token, {
+      mode: "preview",
+      categories: file([
+        line({
+          category_slug: ownSlug,
+          parent_slug: parentSlug,
+          name_en: ownSlug,
+          capabilities: "map_pin|own_place",
+        }),
+        line({
+          category_slug: badSlug,
+          parent_slug: parentSlug,
+          name_en: badSlug,
+          capabilities: "bookable|fly",
+        }),
+      ]),
+    });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const refusals = preview.payload["refusals"] as { reason: string; detail?: unknown }[];
+    const bad = refusals.filter((entry) => entry.reason === "badCapability");
+    expect(bad, JSON.stringify(refusals)).toHaveLength(1);
+    expect(bad[0]?.detail, "CT-34: the unknown token was not named").toBe("fly");
+    // PREVIEW WRITES NOTHING (F5).
+    expect(await readCategory(ownSlug)).toBeNull();
+    expect(await readCategory(badSlug)).toBeNull();
   });
 
   /**
@@ -1794,48 +1744,42 @@ test.describe("CAT-IE categories import/export", () => {
     const rentedSlug = scratchSlug();
     const filledSlug = scratchSlug();
     const badSlug = scratchSlug();
-    try {
-      await seedCategory(parentSlug, null);
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
-      const preview = await importPost(page, token, {
-        mode: "preview",
-        categories: file([
-          line({
-            category_slug: rentedSlug,
-            parent_slug: parentSlug,
-            name_en: rentedSlug,
-            capabilities: "rented",
-          }),
-          line({
-            category_slug: filledSlug,
-            parent_slug: parentSlug,
-            name_en: filledSlug,
-            capabilities: "filled|map_pin",
-          }),
-          line({
-            category_slug: badSlug,
-            parent_slug: parentSlug,
-            name_en: badSlug,
-            capabilities: "rentedx",
-          }),
-        ]),
-      });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const refusals = preview.payload["refusals"] as { reason: string; detail?: unknown }[];
-      const bad = refusals.filter((entry) => entry.reason === "badCapability");
-      expect(bad, JSON.stringify(refusals)).toHaveLength(1);
-      expect(bad[0]?.detail, "CT-46: the unknown token was not named").toBe("rentedx");
-      // PREVIEW WRITES NOTHING (F5).
-      expect(await readCategory(rentedSlug)).toBeNull();
-      expect(await readCategory(filledSlug)).toBeNull();
-      expect(await readCategory(badSlug)).toBeNull();
-    } finally {
-      await destroyCategory(rentedSlug);
-      await destroyCategory(filledSlug);
-      await destroyCategory(badSlug);
-      await destroyCategory(parentSlug);
-    }
+    scratchCategories.push(rentedSlug, filledSlug, badSlug, parentSlug);
+    await seedCategory(parentSlug, null);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
+    const preview = await importPost(page, token, {
+      mode: "preview",
+      categories: file([
+        line({
+          category_slug: rentedSlug,
+          parent_slug: parentSlug,
+          name_en: rentedSlug,
+          capabilities: "rented",
+        }),
+        line({
+          category_slug: filledSlug,
+          parent_slug: parentSlug,
+          name_en: filledSlug,
+          capabilities: "filled|map_pin",
+        }),
+        line({
+          category_slug: badSlug,
+          parent_slug: parentSlug,
+          name_en: badSlug,
+          capabilities: "rentedx",
+        }),
+      ]),
+    });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const refusals = preview.payload["refusals"] as { reason: string; detail?: unknown }[];
+    const bad = refusals.filter((entry) => entry.reason === "badCapability");
+    expect(bad, JSON.stringify(refusals)).toHaveLength(1);
+    expect(bad[0]?.detail, "CT-46: the unknown token was not named").toBe("rentedx");
+    // PREVIEW WRITES NOTHING (F5).
+    expect(await readCategory(rentedSlug)).toBeNull();
+    expect(await readCategory(filledSlug)).toBeNull();
+    expect(await readCategory(badSlug)).toBeNull();
   });
 
   async function dropRole(roleId: string) {
@@ -1851,42 +1795,38 @@ test.describe("CAT-IE categories import/export", () => {
   }) => {
     test.setTimeout(180_000);
     bandOnly(page, "any");
-    const reap: string[] = [];
-    try {
-      const viewer = await leaseUser();
-      await grantScratchRole(
-        viewer.id,
-        [
-          ["admin_panel", "access"],
-          ["categories", "view"],
-        ],
-        reap,
-      );
-      await signInStaff(page, viewer);
-      await gotoReady(page, "/admin/categories");
-      await expect(page.getByTestId("category-search")).toBeVisible({ timeout: 20000 });
-      await expect(page.getByTestId("category-import")).toHaveCount(0);
+    const reap = scratchRoles;
+    const viewer = await leaseUser();
+    await grantScratchRole(
+      viewer.id,
+      [
+        ["admin_panel", "access"],
+        ["categories", "view"],
+      ],
+      reap,
+    );
+    await signInStaff(page, viewer);
+    await gotoReady(page, "/admin/categories");
+    await expect(page.getByTestId("category-search")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("category-import")).toHaveCount(0);
 
-      const token = await bearerOf(page);
-      const slug = scratchSlug();
-      const categories = file([line({ category_slug: slug, name_en: slug })]);
-      const denied = await importPost(page, token, { mode: "preview", categories });
-      expect(denied.status, JSON.stringify(denied.payload)).toBe(403);
-      const deniedCommit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: "whatever",
-      });
-      expect(deniedCommit.status).toBe(403);
+    const token = await bearerOf(page);
+    const slug = scratchSlug();
+    const categories = file([line({ category_slug: slug, name_en: slug })]);
+    const denied = await importPost(page, token, { mode: "preview", categories });
+    expect(denied.status, JSON.stringify(denied.payload)).toBe(403);
+    const deniedCommit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: "whatever",
+    });
+    expect(deniedCommit.status).toBe(403);
 
-      // NO BEARER, NO DOOR.
-      const anonymous = await page.request.post("/api/admin/categories/import", {
-        data: { mode: "preview" },
-      });
-      expect(anonymous.status()).toBe(401);
-    } finally {
-      for (const roleId of reap) await dropRole(roleId);
-    }
+    // NO BEARER, NO DOOR.
+    const anonymous = await page.request.post("/api/admin/categories/import", {
+      data: { mode: "preview" },
+    });
+    expect(anonymous.status()).toBe(401);
   });
 
   /**
@@ -1902,85 +1842,81 @@ test.describe("CAT-IE categories import/export", () => {
   }) => {
     test.setTimeout(180_000);
     bandOnly(page, "any");
-    const reap: string[] = [];
+    const reap = scratchRoles;
     const slug = scratchSlug();
-    try {
-      const importer = await leaseUser();
-      await grantScratchRole(
-        importer.id,
-        [
-          ["admin_panel", "access"],
-          ["categories", "view"],
-          ["categories", "import"],
-        ],
-        reap,
-      );
-      // The subject is the aal1 session's refusal (a step-up-less importer): it keeps switchUser, as the
-      // staff helper's header says.
-      await switchUser(page, importer.email, importer.password);
-      await gotoReady(page, "/admin/categories");
-      // The account rule (D239) gives an account with no language the device's language once, at its
-      // first session start, and that save audits; after it the rule never writes the account again
-      // (INC-1290). Waiting for it puts it before the watermark, so the audit read from there stays whole.
-      await awaitSessionLanguage(importer.id);
+    scratchCategories.push(slug);
+    const importer = await leaseUser();
+    await grantScratchRole(
+      importer.id,
+      [
+        ["admin_panel", "access"],
+        ["categories", "view"],
+        ["categories", "import"],
+      ],
+      reap,
+    );
+    // The subject is the aal1 session's refusal (a step-up-less importer): it keeps switchUser, as the
+    // staff helper's header says.
+    await switchUser(page, importer.email, importer.password);
+    await gotoReady(page, "/admin/categories");
+    // The account rule (D239) gives an account with no language the device's language once, at its
+    // first session start, and that save audits; after it the rule never writes the account again
+    // (INC-1290). Waiting for it puts it before the watermark, so the audit read from there stays whole.
+    await awaitSessionLanguage(importer.id);
 
-      // A leased account carries the history of its earlier borrowers (audit rows keyed to it stay
-      // when its roles and sessions are reaped): the proof reads every row the importer gained from
-      // here on, so the net stays whole and the account's past is not the attempt's.
-      const seen = await adminClient()
-        .from("audit_log")
-        .select("created_at")
-        .eq("actor_id", importer.id)
-        .order("created_at", { ascending: false })
-        .limit(1);
-      expect(seen.error).toBeNull();
-      const watermark = seen.data?.[0]?.created_at ?? null;
-      const meterRows = async () => {
-        const read = await adminClient()
-          .from("rate_limits")
-          .select("action, count, window_start")
-          .eq("key", importer.id)
-          // The sign-in's account-language rule spends its own dial even when nothing changes: an
-          // unchanged call is still a call (cursor-bundle-7a ruling 1, decision 5). It is the one
-          // writer excluded from the meter.
-          .neq("action", "account_pref");
-        expect(read.error).toBeNull();
-        return (read.data ?? []).sort((x, y) => x.action.localeCompare(y.action));
-      };
-      const metersBefore = await meterRows();
+    // A leased account carries the history of its earlier borrowers (audit rows keyed to it stay
+    // when its roles and sessions are reaped): the proof reads every row the importer gained from
+    // here on, so the net stays whole and the account's past is not the attempt's.
+    const seen = await adminClient()
+      .from("audit_log")
+      .select("created_at")
+      .eq("actor_id", importer.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    expect(seen.error).toBeNull();
+    const watermark = seen.data?.[0]?.created_at ?? null;
+    const meterRows = async () => {
+      const read = await adminClient()
+        .from("rate_limits")
+        .select("action, count, window_start")
+        .eq("key", importer.id)
+        // The sign-in's account-language rule spends its own dial even when nothing changes: an
+        // unchanged call is still a call (cursor-bundle-7a ruling 1, decision 5). It is the one
+        // writer excluded from the meter.
+        .neq("action", "account_pref");
+      expect(read.error).toBeNull();
+      return (read.data ?? []).sort((x, y) => x.action.localeCompare(y.action));
+    };
+    const metersBefore = await meterRows();
 
-      const token = await bearerOf(page);
-      const categories = file([line({ category_slug: slug, name_en: slug })]);
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(428);
-      expect(preview.payload["code"]).toBe("P0009");
-      expect(preview.payload["error"]).toBe("step-up required: no verified factor");
+    const token = await bearerOf(page);
+    const categories = file([line({ category_slug: slug, name_en: slug })]);
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(428);
+    expect(preview.payload["code"]).toBe("P0009");
+    expect(preview.payload["error"]).toBe("step-up required: no verified factor");
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: "whatever",
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(428);
-      expect(commit.payload["code"]).toBe("P0009");
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: "whatever",
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(428);
+    expect(commit.payload["code"]).toBe("P0009");
 
-      // A refused attempt leaves NO trace (F5): no category, no audit row and no meter row keyed to the
-      // importer since the attempt began — except the one meter row a proven other writer leaves. The
-      // sign-in's account-language rule (D239) has two branches: its first, changing save audits and
-      // landed before the watermark (awaited above); its unchanged saves write no audit row (INC-1290)
-      // yet still spend the `account_pref` dial (cursor-bundle-7a ruling 1, decision 5). The audit read
-      // has no exclusion.
-      expect(await readCategory(slug)).toBeNull();
-      let gained = adminClient().from("audit_log").select("action").eq("actor_id", importer.id);
-      if (watermark !== null) gained = gained.gt("created_at", watermark);
-      const audit = await gained;
-      expect(audit.error).toBeNull();
-      expect(audit.data ?? []).toEqual([]);
-      expect(await meterRows()).toEqual(metersBefore);
-    } finally {
-      await destroyCategory(slug);
-      for (const roleId of reap) await dropRole(roleId);
-    }
+    // A refused attempt leaves NO trace (F5): no category, no audit row and no meter row keyed to the
+    // importer since the attempt began — except the one meter row a proven other writer leaves. The
+    // sign-in's account-language rule (D239) has two branches: its first, changing save audits and
+    // landed before the watermark (awaited above); its unchanged saves write no audit row (INC-1290)
+    // yet still spend the `account_pref` dial (cursor-bundle-7a ruling 1, decision 5). The audit read
+    // has no exclusion.
+    expect(await readCategory(slug)).toBeNull();
+    let gained = adminClient().from("audit_log").select("action").eq("actor_id", importer.id);
+    if (watermark !== null) gained = gained.gt("created_at", watermark);
+    const audit = await gained;
+    expect(audit.error).toBeNull();
+    expect(audit.data ?? []).toEqual([]);
+    expect(await meterRows()).toEqual(metersBefore);
   });
   /**
    * CT-24 — GUIDED REFUSALS (IE-3). A row that keeps the name but changes the
@@ -2000,117 +1936,116 @@ test.describe("CAT-IE categories import/export", () => {
     const otherSlug = `${scratchSlug()}-o`;
     const renamedSlug = `${childSlug}-renamed`;
     const operatorSlug = `${scratchSlug()}-op`;
-    try {
-      const parentId = await seedCategory(parentSlug, null);
-      const childId = await seedCategory(childSlug, parentId);
+    scratchCategories.push(
+      operatorSlug,
+      grandchildSlug,
+      childSlug,
+      renamedSlug,
+      otherSlug,
+      parentSlug,
+    );
+    const parentId = await seedCategory(parentSlug, null);
+    const childId = await seedCategory(childSlug, parentId);
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      // (a) the rename attempt: a NEW address carrying the existing name.
-      const renameFile = file([
-        line({ category_slug: renamedSlug, parent_slug: parentSlug, name_en: childSlug }),
-      ]);
-      const rename = await importPost(page, token, { mode: "preview", categories: renameFile });
-      expect(rename.status, JSON.stringify(rename.payload)).toBe(200);
-      const refusals = rename.payload["refusals"] as { reason: string; detail?: string }[];
-      expect(refusals.map((entry) => entry.reason)).toContain("slugRename");
-      expect(
-        refusals.find((entry) => entry.reason === "slugRename")?.detail,
-        `CT-24 the refusal did not name the old address: ${JSON.stringify(refusals)}`,
-      ).toBe(childSlug);
-      expect(await readCategory(renamedSlug)).toBeNull();
+    // (a) the rename attempt: a NEW address carrying the existing name.
+    const renameFile = file([
+      line({ category_slug: renamedSlug, parent_slug: parentSlug, name_en: childSlug }),
+    ]);
+    const rename = await importPost(page, token, { mode: "preview", categories: renameFile });
+    expect(rename.status, JSON.stringify(rename.payload)).toBe(200);
+    const refusals = rename.payload["refusals"] as { reason: string; detail?: string }[];
+    expect(refusals.map((entry) => entry.reason)).toContain("slugRename");
+    expect(
+      refusals.find((entry) => entry.reason === "slugRename")?.detail,
+      `CT-24 the refusal did not name the old address: ${JSON.stringify(refusals)}`,
+    ).toBe(childSlug);
+    expect(await readCategory(renamedSlug)).toBeNull();
 
-      // (b) a name-only edit at the real address is one ordinary change.
-      const renamed = `${childSlug} renamed`;
-      const editFile = file([
-        line({ category_slug: childSlug, parent_slug: parentSlug, name_en: renamed }),
-      ]);
-      const edit = await importPost(page, token, { mode: "preview", categories: editFile });
-      expect(edit.status, JSON.stringify(edit.payload)).toBe(200);
-      expect((edit.payload["counts"] as Record<string, number>).changes).toBe(1);
+    // (b) a name-only edit at the real address is one ordinary change.
+    const renamed = `${childSlug} renamed`;
+    const editFile = file([
+      line({ category_slug: childSlug, parent_slug: parentSlug, name_en: renamed }),
+    ]);
+    const edit = await importPost(page, token, { mode: "preview", categories: editFile });
+    expect(edit.status, JSON.stringify(edit.payload)).toBe(200);
+    expect((edit.payload["counts"] as Record<string, number>).changes).toBe(1);
 
-      // (c) IE-3b — the same edit on a category that HAS children and a browse
-      // pointer: the detector reads the row's read-only address (path +
-      // parent), not a sibling name, so it fires BEFORE the parent check and
-      // still names the slug to restore. Nothing is planned as a create.
-      await seedCategory(grandchildSlug, childId);
-      const otherId = await seedCategory(otherSlug, null);
-      const { error: pointerError } = await adminClient()
-        .from("category_tree_pointers")
-        .insert({ parent_id: otherId, child_id: childId, display_order: 1 });
-      if (pointerError) {
-        throw new Error(`[e2e:cat-ie] browse pointer failed: ${pointerError.message}`);
-      }
-
-      const addressFile = file([
-        line({
-          category_path: `${parentSlug}/${childSlug}`,
-          category_slug: renamedSlug,
-          parent_slug: parentSlug,
-          name_en: childSlug,
-          secondary_parents: otherSlug,
-        }),
-      ]);
-      const address = await importPost(page, token, { mode: "preview", categories: addressFile });
-      expect(address.status, JSON.stringify(address.payload)).toBe(200);
-      const guided = address.payload["refusals"] as { reason: string; detail?: string }[];
-      expect(
-        guided.find((entry) => entry.reason === "slugRename")?.detail,
-        `CT-24 the address rename was not guided: ${JSON.stringify(guided)}`,
-      ).toBe(childSlug);
-      expect((address.payload["counts"] as Record<string, number>).adds).toBe(0);
-      expect(await readCategory(renamedSlug)).toBeNull();
-
-      // (d) IE-3c — THE OPERATOR'S CASE, captured from the uploaded
-      // categories.csv (Excel round-trip: BOM, CRLF, quoted name carrying a
-      // comma, Amharic name_am, read-only address columns filled in). A
-      // parent_slug typo names a category in neither the roster nor the file:
-      // the refusal must NAME the values it judged, not just its reason.
-      const typoParent = `${parentSlug}-typo`;
-      const operatorFile = file([
-        line({
-          category_path: `${typoParent}/${operatorSlug}`,
-          category_slug: operatorSlug,
-          parent_slug: typoParent,
-          name_en: "Grains, Produce & Coffee",
-          name_am: "የተሰበሰበ ምርት",
-          display_order: "6",
-          is_active: "true",
-          allow_listings: "true",
-          is_catchall: "false",
-          price_enabled: "true",
-          icon: "Coffee",
-          listing_count: "0",
-        }),
-      ]);
-      const operator = await importPost(page, token, {
-        mode: "preview",
-        categories: operatorFile,
-      });
-      expect(operator.status, JSON.stringify(operator.payload)).toBe(200);
-      const judged = operator.payload["refusals"] as {
-        reason: string;
-        values?: Record<string, string>;
-      }[];
-      const parentRefusal = judged.find((entry) => entry.reason === "unknownParent");
-      expect(
-        parentRefusal,
-        `CT-24(d) the operator's typo was not refused as an unknown parent: ${JSON.stringify(judged)}`,
-      ).toBeDefined();
-      // THE VALUES ARE IN THE PAYLOAD: parent judged, row slug, and the path.
-      expect(parentRefusal?.values?.["parent_slug"]).toBe(typoParent);
-      expect(parentRefusal?.values?.["category_slug"]).toBe(operatorSlug);
-      expect(parentRefusal?.values?.["category_path"]).toBe(`${typoParent}/${operatorSlug}`);
-      expect((operator.payload["counts"] as Record<string, number>).adds).toBe(0);
-    } finally {
-      await destroyCategory(operatorSlug);
-      await destroyCategory(grandchildSlug);
-      await destroyCategory(childSlug);
-      await destroyCategory(renamedSlug);
-      await destroyCategory(otherSlug);
-      await destroyCategory(parentSlug);
+    // (c) IE-3b — the same edit on a category that HAS children and a browse
+    // pointer: the detector reads the row's read-only address (path +
+    // parent), not a sibling name, so it fires BEFORE the parent check and
+    // still names the slug to restore. Nothing is planned as a create.
+    await seedCategory(grandchildSlug, childId);
+    const otherId = await seedCategory(otherSlug, null);
+    const { error: pointerError } = await adminClient()
+      .from("category_tree_pointers")
+      .insert({ parent_id: otherId, child_id: childId, display_order: 1 });
+    if (pointerError) {
+      throw new Error(`[e2e:cat-ie] browse pointer failed: ${pointerError.message}`);
     }
+
+    const addressFile = file([
+      line({
+        category_path: `${parentSlug}/${childSlug}`,
+        category_slug: renamedSlug,
+        parent_slug: parentSlug,
+        name_en: childSlug,
+        secondary_parents: otherSlug,
+      }),
+    ]);
+    const address = await importPost(page, token, { mode: "preview", categories: addressFile });
+    expect(address.status, JSON.stringify(address.payload)).toBe(200);
+    const guided = address.payload["refusals"] as { reason: string; detail?: string }[];
+    expect(
+      guided.find((entry) => entry.reason === "slugRename")?.detail,
+      `CT-24 the address rename was not guided: ${JSON.stringify(guided)}`,
+    ).toBe(childSlug);
+    expect((address.payload["counts"] as Record<string, number>).adds).toBe(0);
+    expect(await readCategory(renamedSlug)).toBeNull();
+
+    // (d) IE-3c — THE OPERATOR'S CASE, captured from the uploaded
+    // categories.csv (Excel round-trip: BOM, CRLF, quoted name carrying a
+    // comma, Amharic name_am, read-only address columns filled in). A
+    // parent_slug typo names a category in neither the roster nor the file:
+    // the refusal must NAME the values it judged, not just its reason.
+    const typoParent = `${parentSlug}-typo`;
+    const operatorFile = file([
+      line({
+        category_path: `${typoParent}/${operatorSlug}`,
+        category_slug: operatorSlug,
+        parent_slug: typoParent,
+        name_en: "Grains, Produce & Coffee",
+        name_am: "የተሰበሰበ ምርት",
+        display_order: "6",
+        is_active: "true",
+        allow_listings: "true",
+        is_catchall: "false",
+        price_enabled: "true",
+        icon: "Coffee",
+        listing_count: "0",
+      }),
+    ]);
+    const operator = await importPost(page, token, {
+      mode: "preview",
+      categories: operatorFile,
+    });
+    expect(operator.status, JSON.stringify(operator.payload)).toBe(200);
+    const judged = operator.payload["refusals"] as {
+      reason: string;
+      values?: Record<string, string>;
+    }[];
+    const parentRefusal = judged.find((entry) => entry.reason === "unknownParent");
+    expect(
+      parentRefusal,
+      `CT-24(d) the operator's typo was not refused as an unknown parent: ${JSON.stringify(judged)}`,
+    ).toBeDefined();
+    // THE VALUES ARE IN THE PAYLOAD: parent judged, row slug, and the path.
+    expect(parentRefusal?.values?.["parent_slug"]).toBe(typoParent);
+    expect(parentRefusal?.values?.["category_slug"]).toBe(operatorSlug);
+    expect(parentRefusal?.values?.["category_path"]).toBe(`${typoParent}/${operatorSlug}`);
+    expect((operator.payload["counts"] as Record<string, number>).adds).toBe(0);
   });
 
   /**
@@ -2181,97 +2116,89 @@ test.describe("CAT-IE categories import/export", () => {
     const rootSlug = scratchSlug();
     const childSlug = scratchSlug();
     const grandchildSlug = scratchSlug();
-    try {
-      const token = await bearerOf(page);
-      const categories = file(
-        [
-          line({ category_slug: rootSlug, name_en: rootSlug, name_am: "ሥር" }, "create-root"),
-          line(
-            {
-              category_slug: childSlug,
-              parent_slug: rootSlug,
-              name_en: childSlug,
-              name_am: "ልጅ",
-            },
-            "upsert",
-          ),
-          line(
-            {
-              category_slug: grandchildSlug,
-              parent_slug: childSlug,
-              name_en: grandchildSlug,
-              name_am: "",
-            },
-            "upsert",
-          ),
-        ],
-        true,
-      );
+    scratchCategories.push(grandchildSlug, childSlug, rootSlug);
+    const token = await bearerOf(page);
+    const categories = file(
+      [
+        line({ category_slug: rootSlug, name_en: rootSlug, name_am: "ሥር" }, "create-root"),
+        line(
+          {
+            category_slug: childSlug,
+            parent_slug: rootSlug,
+            name_en: childSlug,
+            name_am: "ልጅ",
+          },
+          "upsert",
+        ),
+        line(
+          {
+            category_slug: grandchildSlug,
+            parent_slug: childSlug,
+            name_en: grandchildSlug,
+            name_am: "",
+          },
+          "upsert",
+        ),
+      ],
+      true,
+    );
 
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect(preview.payload["counts"], JSON.stringify(preview.payload["refusals"])).toMatchObject({
-        adds: 3,
-        refusals: 0,
-      });
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect(preview.payload["counts"], JSON.stringify(preview.payload["refusals"])).toMatchObject({
+      adds: 3,
+      refusals: 0,
+    });
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
 
-      const root = await readCategory(rootSlug);
-      const child = await readCategory(childSlug);
-      const grandchild = await readCategory(grandchildSlug);
-      expect(root, "CT-26 the root was not created").not.toBeNull();
-      expect(child, "CT-26 the child was not created").not.toBeNull();
-      expect(grandchild, "CT-26 the grandchild was not created").not.toBeNull();
+    const root = await readCategory(rootSlug);
+    const child = await readCategory(childSlug);
+    const grandchild = await readCategory(grandchildSlug);
+    expect(root, "CT-26 the root was not created").not.toBeNull();
+    expect(child, "CT-26 the child was not created").not.toBeNull();
+    expect(grandchild, "CT-26 the grandchild was not created").not.toBeNull();
 
-      // PENDING REVIEW, NEVER APPROVED — the console still has the last word.
-      expect(await readAmName(root!.id)).toMatchObject({
-        value: "ሥር",
-        status: "edited",
-        machine: false,
-      });
-      expect(await readAmName(child!.id)).toMatchObject({
-        value: "ልጅ",
-        status: "edited",
-        machine: false,
-      });
-      // SILENCE — a blank am cell wrote no row at all.
-      expect(
-        await readAmName(grandchild!.id),
-        "CT-26 an empty am cell wrote a translation row",
-      ).toBeNull();
+    // PENDING REVIEW, NEVER APPROVED — the console still has the last word.
+    expect(await readAmName(root!.id)).toMatchObject({
+      value: "ሥር",
+      status: "edited",
+      machine: false,
+    });
+    expect(await readAmName(child!.id)).toMatchObject({
+      value: "ልጅ",
+      status: "edited",
+      machine: false,
+    });
+    // SILENCE — a blank am cell wrote no row at all.
+    expect(
+      await readAmName(grandchild!.id),
+      "CT-26 an empty am cell wrote a translation row",
+    ).toBeNull();
 
-      // RE-IMPORTING THE SAME FILE IS A NO-OP: an identical am value is unchanged.
-      const again = await importPost(page, token, { mode: "preview", categories });
-      expect(again.status, JSON.stringify(again.payload)).toBe(200);
-      expect(again.payload["counts"], JSON.stringify(again.payload["refusals"])).toMatchObject({
-        adds: 0,
-        changes: 0,
-        refusals: 0,
-      });
+    // RE-IMPORTING THE SAME FILE IS A NO-OP: an identical am value is unchanged.
+    const again = await importPost(page, token, { mode: "preview", categories });
+    expect(again.status, JSON.stringify(again.payload)).toBe(200);
+    expect(again.payload["counts"], JSON.stringify(again.payload["refusals"])).toMatchObject({
+      adds: 0,
+      changes: 0,
+      refusals: 0,
+    });
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await readCategory(grandchildSlug), "CT-26 undo left the grandchild").toBeNull();
-      expect(await readCategory(childSlug), "CT-26 undo left the child").toBeNull();
-      expect(await readCategory(rootSlug), "CT-26 undo left the root").toBeNull();
-      expect(
-        await readAmName(root!.id),
-        "CT-26 undo left the pending am row it created",
-      ).toBeNull();
-      expect(await readAmName(child!.id)).toBeNull();
-    } finally {
-      await destroyCategory(grandchildSlug);
-      await destroyCategory(childSlug);
-      await destroyCategory(rootSlug);
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await readCategory(grandchildSlug), "CT-26 undo left the grandchild").toBeNull();
+    expect(await readCategory(childSlug), "CT-26 undo left the child").toBeNull();
+    expect(await readCategory(rootSlug), "CT-26 undo left the root").toBeNull();
+    expect(await readAmName(root!.id), "CT-26 undo left the pending am row it created").toBeNull();
+    expect(await readAmName(child!.id)).toBeNull();
   });
 
   /**
@@ -2323,125 +2250,114 @@ test.describe("CAT-IE categories import/export", () => {
       return JSON.stringify(rows.map((row) => ({ n: names[row.slug] ?? row.slug, o: row.order })));
     }
 
-    try {
-      // SEED BEFORE NAVIGATE (J7), fixtures through the service client (J5).
-      const rootId = await seedCategory(rootSlug, null);
-      const ids: Record<string, string> = {};
-      const seeded: [string, number][] = [
-        [slugA, 0],
-        [slugB, 1],
-        [slugC, 2],
-        [slugD, 3],
-        [slugF, 4],
-      ];
-      for (const [slug, order] of seeded) {
-        ids[slug] = await seedCategory(slug, rootId);
-        const { error } = await adminClient()
-          .from("category_tree_pointers")
-          .update({ display_order: order })
-          .eq("child_id", ids[slug]!);
-        if (error) throw new Error(`[e2e:cat-ie] CT-30 seeding order failed: ${error.message}`);
-      }
-      // `seedCategory` cannot seed a catch-all; the flag is set by a
-      // service-client TABLE update, exactly like the order above (J5).
-      const { error: catchallError } = await adminClient()
-        .from("categories")
-        .update({ is_catchall: true })
-        .eq("id", ids[slugF]!);
-      if (catchallError) {
-        throw new Error(
-          `[e2e:cat-ie] CT-30 seeding the catch-all failed: ${catchallError.message}`,
-        );
-      }
-
-      const names: Record<string, string> = {
-        [rootSlug]: "R",
-        [slugA]: "A",
-        [slugB]: "B",
-        [slugC]: "C",
-        [slugD]: "D",
-        [slugE]: "E",
-        [slugF]: "F",
-      };
-
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
-
-      const categories = file([
-        line({ category_slug: rootSlug, name_en: rootSlug }),
-        line({ category_slug: slugD, parent_slug: rootSlug, name_en: slugD, display_order: "0" }),
-        line({ category_slug: slugC, parent_slug: rootSlug, name_en: slugC, display_order: "1" }),
-        line({ category_slug: slugE, parent_slug: rootSlug, name_en: slugE, display_order: "2" }),
-        line({ category_slug: slugB, parent_slug: rootSlug, name_en: slugB, display_order: "3" }),
-        line({ category_slug: slugA, parent_slug: rootSlug, name_en: slugA, display_order: "4" }),
-        line({ category_slug: slugF, parent_slug: rootSlug, name_en: slugF, display_order: "0" }),
-      ]);
-
-      const preview = await importPost(page, token, { mode: "preview", categories });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      const previewCounts = preview.payload["counts"] as Record<string, number>;
-      expect(previewCounts, JSON.stringify(preview.payload)).toMatchObject({
-        adds: 1,
-        changes: 4,
-        unchanged: 2,
-        refusals: 0,
-      });
-
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(batchId).toBeTruthy();
-
-      // DB TRUTH (J4): the file's sequence, numbered 0..4, catch-all pinned.
-      const after = await childrenOf(rootId);
-      const ordered = after.filter((row) => row.slug !== slugF);
-      expect(
-        ordered.map((row) => row.slug),
-        `CT-30 the file's sequence did not land: ${label(after, names)}`,
-      ).toEqual([slugD, slugC, slugE, slugB, slugA]);
-      expect(
-        ordered.map((row) => row.order),
-        `CT-30 the numbering is not 0..4: ${label(after, names)}`,
-      ).toEqual([0, 1, 2, 3, 4]);
-      const pinned = after.find((row) => row.slug === slugF);
-      expect(pinned, `CT-30 the catch-all vanished: ${label(after, names)}`).toBeTruthy();
-      expect(
-        pinned!.order,
-        `CT-30 the catch-all was not pinned: ${label(after, names)}`,
-      ).toBeGreaterThanOrEqual(1000000);
-
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      expect(await readCategory(slugE), "CT-30 undo left the created row").toBeNull();
-
-      const restored = await childrenOf(rootId);
-      const restoredOrder = restored.filter((row) => row.slug !== slugF);
-      expect(
-        restoredOrder.map((row) => row.slug),
-        `CT-30 undo did not restore the order: ${label(restored, names)}`,
-      ).toEqual([slugA, slugB, slugC, slugD]);
-      expect(
-        restoredOrder.map((row) => row.order),
-        `CT-30 undo did not restore the numbering: ${label(restored, names)}`,
-      ).toEqual([0, 1, 2, 3]);
-      const stillPinned = restored.find((row) => row.slug === slugF);
-      expect(
-        stillPinned?.order ?? -1,
-        `CT-30 undo unpinned the catch-all: ${label(restored, names)}`,
-      ).toBeGreaterThanOrEqual(1000000);
-    } finally {
-      await destroyCategory(slugE);
-      await destroyCategory(slugF);
-      await destroyCategory(slugD);
-      await destroyCategory(slugC);
-      await destroyCategory(slugB);
-      await destroyCategory(slugA);
-      await destroyCategory(rootSlug);
+    scratchCategories.push(slugE, slugF, slugD, slugC, slugB, slugA, rootSlug);
+    // SEED BEFORE NAVIGATE (J7), fixtures through the service client (J5).
+    const rootId = await seedCategory(rootSlug, null);
+    const ids: Record<string, string> = {};
+    const seeded: [string, number][] = [
+      [slugA, 0],
+      [slugB, 1],
+      [slugC, 2],
+      [slugD, 3],
+      [slugF, 4],
+    ];
+    for (const [slug, order] of seeded) {
+      ids[slug] = await seedCategory(slug, rootId);
+      const { error } = await adminClient()
+        .from("category_tree_pointers")
+        .update({ display_order: order })
+        .eq("child_id", ids[slug]!);
+      if (error) throw new Error(`[e2e:cat-ie] CT-30 seeding order failed: ${error.message}`);
     }
+    // `seedCategory` cannot seed a catch-all; the flag is set by a
+    // service-client TABLE update, exactly like the order above (J5).
+    const { error: catchallError } = await adminClient()
+      .from("categories")
+      .update({ is_catchall: true })
+      .eq("id", ids[slugF]!);
+    if (catchallError) {
+      throw new Error(`[e2e:cat-ie] CT-30 seeding the catch-all failed: ${catchallError.message}`);
+    }
+
+    const names: Record<string, string> = {
+      [rootSlug]: "R",
+      [slugA]: "A",
+      [slugB]: "B",
+      [slugC]: "C",
+      [slugD]: "D",
+      [slugE]: "E",
+      [slugF]: "F",
+    };
+
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
+
+    const categories = file([
+      line({ category_slug: rootSlug, name_en: rootSlug }),
+      line({ category_slug: slugD, parent_slug: rootSlug, name_en: slugD, display_order: "0" }),
+      line({ category_slug: slugC, parent_slug: rootSlug, name_en: slugC, display_order: "1" }),
+      line({ category_slug: slugE, parent_slug: rootSlug, name_en: slugE, display_order: "2" }),
+      line({ category_slug: slugB, parent_slug: rootSlug, name_en: slugB, display_order: "3" }),
+      line({ category_slug: slugA, parent_slug: rootSlug, name_en: slugA, display_order: "4" }),
+      line({ category_slug: slugF, parent_slug: rootSlug, name_en: slugF, display_order: "0" }),
+    ]);
+
+    const preview = await importPost(page, token, { mode: "preview", categories });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const previewCounts = preview.payload["counts"] as Record<string, number>;
+    expect(previewCounts, JSON.stringify(preview.payload)).toMatchObject({
+      adds: 1,
+      changes: 4,
+      unchanged: 2,
+      refusals: 0,
+    });
+
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(batchId).toBeTruthy();
+
+    // DB TRUTH (J4): the file's sequence, numbered 0..4, catch-all pinned.
+    const after = await childrenOf(rootId);
+    const ordered = after.filter((row) => row.slug !== slugF);
+    expect(
+      ordered.map((row) => row.slug),
+      `CT-30 the file's sequence did not land: ${label(after, names)}`,
+    ).toEqual([slugD, slugC, slugE, slugB, slugA]);
+    expect(
+      ordered.map((row) => row.order),
+      `CT-30 the numbering is not 0..4: ${label(after, names)}`,
+    ).toEqual([0, 1, 2, 3, 4]);
+    const pinned = after.find((row) => row.slug === slugF);
+    expect(pinned, `CT-30 the catch-all vanished: ${label(after, names)}`).toBeTruthy();
+    expect(
+      pinned!.order,
+      `CT-30 the catch-all was not pinned: ${label(after, names)}`,
+    ).toBeGreaterThanOrEqual(1000000);
+
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await readCategory(slugE), "CT-30 undo left the created row").toBeNull();
+
+    const restored = await childrenOf(rootId);
+    const restoredOrder = restored.filter((row) => row.slug !== slugF);
+    expect(
+      restoredOrder.map((row) => row.slug),
+      `CT-30 undo did not restore the order: ${label(restored, names)}`,
+    ).toEqual([slugA, slugB, slugC, slugD]);
+    expect(
+      restoredOrder.map((row) => row.order),
+      `CT-30 undo did not restore the numbering: ${label(restored, names)}`,
+    ).toEqual([0, 1, 2, 3]);
+    const stillPinned = restored.find((row) => row.slug === slugF);
+    expect(
+      stillPinned?.order ?? -1,
+      `CT-30 undo unpinned the catch-all: ${label(restored, names)}`,
+    ).toBeGreaterThanOrEqual(1000000);
   });
 
   /**
@@ -2458,86 +2374,79 @@ test.describe("CAT-IE categories import/export", () => {
 
     const parentSlug = scratchSlug();
     const childSlug = scratchSlug();
-    try {
-      const parentId = await seedCategory(parentSlug, null);
-      const childId = await seedCategory(childSlug, parentId);
-      const supabase = adminClient();
-      await supabase.from("categories").update({ is_active: false }).in("id", [parentId, childId]);
-      // The leaf carries an APPROVED am name: undo must restore that exact state.
-      const { error: seedAm } = await supabase.from("entity_translations").insert({
-        entity_type: "category",
-        entity_id: childId,
-        field: "name",
-        lang_code: "am",
-        value: "ቅጠል",
-        status: "approved",
-        machine: false,
-      });
-      expect(seedAm, `CT-27 seeding the am name failed: ${seedAm?.message}`).toBeNull();
+    scratchCategories.push(childSlug, parentSlug);
+    const parentId = await seedCategory(parentSlug, null);
+    const childId = await seedCategory(childSlug, parentId);
+    const supabase = adminClient();
+    await supabase.from("categories").update({ is_active: false }).in("id", [parentId, childId]);
+    // The leaf carries an APPROVED am name: undo must restore that exact state.
+    const { error: seedAm } = await supabase.from("entity_translations").insert({
+      entity_type: "category",
+      entity_id: childId,
+      field: "name",
+      lang_code: "am",
+      value: "ቅጠል",
+      status: "approved",
+      machine: false,
+    });
+    expect(seedAm, `CT-27 seeding the am name failed: ${seedAm?.message}`).toBeNull();
 
-      await gotoReady(page, "/admin/categories");
-      const token = await bearerOf(page);
+    await gotoReady(page, "/admin/categories");
+    const token = await bearerOf(page);
 
-      // (a) THE PARENT IS REFUSED, AND THE REFUSAL NAMES THE CHILD.
-      const refusedFile = file(
-        [line({ category_slug: parentSlug, name_en: parentSlug }, "delete")],
-        true,
-      );
-      const refused = await importPost(page, token, { mode: "preview", categories: refusedFile });
-      expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
-      const refusals = (refused.payload["refusals"] ?? []) as {
-        key?: string;
-        reason?: string;
-        detail?: string;
-        children?: string[];
-      }[];
-      const judged = refusals.find((refusal) => refusal.key === parentSlug);
-      expect(
-        judged,
-        `CT-27 the parent delete was not refused: ${JSON.stringify(refused.payload)}`,
-      ).toBeDefined();
-      expect(judged?.reason).toBe("hasChildren");
-      expect(
-        judged?.children ?? [],
-        `CT-27 the refusal did not name the child: ${JSON.stringify(judged)}`,
-      ).toContain(childSlug);
-      expect(judged?.detail ?? "").toContain(childSlug);
-      expect((refused.payload["counts"] as Record<string, number>).deletes).toBe(0);
-      expect(await readCategory(parentSlug), "CT-27 a preview deleted a row").not.toBeNull();
+    // (a) THE PARENT IS REFUSED, AND THE REFUSAL NAMES THE CHILD.
+    const refusedFile = file(
+      [line({ category_slug: parentSlug, name_en: parentSlug }, "delete")],
+      true,
+    );
+    const refused = await importPost(page, token, { mode: "preview", categories: refusedFile });
+    expect(refused.status, JSON.stringify(refused.payload)).toBe(200);
+    const refusals = (refused.payload["refusals"] ?? []) as {
+      key?: string;
+      reason?: string;
+      detail?: string;
+      children?: string[];
+    }[];
+    const judged = refusals.find((refusal) => refusal.key === parentSlug);
+    expect(
+      judged,
+      `CT-27 the parent delete was not refused: ${JSON.stringify(refused.payload)}`,
+    ).toBeDefined();
+    expect(judged?.reason).toBe("hasChildren");
+    expect(
+      judged?.children ?? [],
+      `CT-27 the refusal did not name the child: ${JSON.stringify(judged)}`,
+    ).toContain(childSlug);
+    expect(judged?.detail ?? "").toContain(childSlug);
+    expect((refused.payload["counts"] as Record<string, number>).deletes).toBe(0);
+    expect(await readCategory(parentSlug), "CT-27 a preview deleted a row").not.toBeNull();
 
-      // (b) THE LEAF DELETES, AND UNDO BRINGS IT BACK WITH ITS am STATE.
-      const leafFile = file(
-        [line({ category_slug: childSlug, name_en: childSlug }, "delete")],
-        true,
-      );
-      const preview = await importPost(page, token, { mode: "preview", categories: leafFile });
-      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
-      expect(preview.payload["counts"], JSON.stringify(preview.payload["refusals"])).toMatchObject({
-        deletes: 1,
-        refusals: 0,
-      });
+    // (b) THE LEAF DELETES, AND UNDO BRINGS IT BACK WITH ITS am STATE.
+    const leafFile = file([line({ category_slug: childSlug, name_en: childSlug }, "delete")], true);
+    const preview = await importPost(page, token, { mode: "preview", categories: leafFile });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect(preview.payload["counts"], JSON.stringify(preview.payload["refusals"])).toMatchObject({
+      deletes: 1,
+      refusals: 0,
+    });
 
-      const commit = await importPost(page, token, {
-        mode: "commit",
-        categories: leafFile,
-        digest: preview.payload["digest"],
-      });
-      expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
-      const batchId = commit.payload["batch_id"] as string;
-      expect(await readCategory(childSlug), "CT-27 the leaf survived its delete").toBeNull();
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      categories: leafFile,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const batchId = commit.payload["batch_id"] as string;
+    expect(await readCategory(childSlug), "CT-27 the leaf survived its delete").toBeNull();
 
-      const undo = await importPost(page, token, { mode: "undo", batchId });
-      expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
-      const restored = await readCategory(childSlug);
-      expect(restored, "CT-27 undo did not restore the leaf").not.toBeNull();
-      expect(
-        await readAmName(restored!.id),
-        "CT-27 undo did not restore the captured am state",
-      ).toMatchObject({ value: "ቅጠል", status: "approved", machine: false });
-    } finally {
-      await destroyCategory(childSlug);
-      await destroyCategory(parentSlug);
-    }
+    const undo = await importPost(page, token, { mode: "undo", batchId });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    const restored = await readCategory(childSlug);
+    expect(restored, "CT-27 undo did not restore the leaf").not.toBeNull();
+    expect(
+      await readAmName(restored!.id),
+      "CT-27 undo did not restore the captured am state",
+    ).toMatchObject({ value: "ቅጠል", status: "approved", machine: false });
   });
 
   /**
@@ -2552,69 +2461,65 @@ test.describe("CAT-IE categories import/export", () => {
 
     const parentSlug = scratchSlug();
     const slug = scratchSlug();
-    try {
-      await seedCategory(parentSlug, null);
-      await gotoReady(page, "/admin/categories");
-      await page.getByTestId("category-import").click();
-      await expect(page.getByTestId("category-import-dialog")).toBeVisible({ timeout: 20000 });
+    scratchCategories.push(slug, parentSlug);
+    await seedCategory(parentSlug, null);
+    await gotoReady(page, "/admin/categories");
+    await page.getByTestId("category-import").click();
+    await expect(page.getByTestId("category-import-dialog")).toBeVisible({ timeout: 20000 });
 
-      // READY — the picker is a real button and Preview waits for a file.
-      await expect(page.getByTestId("category-import-file-choose")).toBeVisible();
-      await expect(page.getByTestId("category-import-confirm")).toHaveCount(0);
-      await expect(page.getByTestId("category-import-preview")).toBeDisabled();
-      await page.getByTestId("category-import-file").setInputFiles({
-        name: "categories.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from(
-          file([
-            line({
-              category_slug: slug,
-              parent_slug: parentSlug,
-              name_en: slug,
-              display_order: "0",
-            }),
-          ]),
-          "utf8",
-        ),
-      });
-      await expect(page.getByTestId("category-import-file-chosen")).toHaveText("categories.csv");
-      await expect(page.getByTestId("category-import-preview")).toBeEnabled();
+    // READY — the picker is a real button and Preview waits for a file.
+    await expect(page.getByTestId("category-import-file-choose")).toBeVisible();
+    await expect(page.getByTestId("category-import-confirm")).toHaveCount(0);
+    await expect(page.getByTestId("category-import-preview")).toBeDisabled();
+    await page.getByTestId("category-import-file").setInputFiles({
+      name: "categories.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        file([
+          line({
+            category_slug: slug,
+            parent_slug: parentSlug,
+            name_en: slug,
+            display_order: "0",
+          }),
+        ]),
+        "utf8",
+      ),
+    });
+    await expect(page.getByTestId("category-import-file-chosen")).toHaveText("categories.csv");
+    await expect(page.getByTestId("category-import-preview")).toBeEnabled();
 
-      // PREVIEWED — the verdict, with both doors.
-      await page.getByTestId("category-import-preview").click();
-      const countsLine = page.getByTestId("category-import-counts");
-      await expect(countsLine).toBeVisible({ timeout: 120_000 });
-      expect(
-        countsOf((await countsLine.textContent()) ?? ""),
-        `CT-28 the scratch add was not a clean single add: ${await countsLine.textContent()}`,
-      ).toEqual([1, 0, 0, 0, 0, 0, 0]);
-      await expect(page.getByTestId("category-import-confirm")).toBeVisible();
-      await expect(page.getByTestId("category-import-discard")).toBeVisible();
+    // PREVIEWED — the verdict, with both doors.
+    await page.getByTestId("category-import-preview").click();
+    const countsLine = page.getByTestId("category-import-counts");
+    await expect(countsLine).toBeVisible({ timeout: 120_000 });
+    expect(
+      countsOf((await countsLine.textContent()) ?? ""),
+      `CT-28 the scratch add was not a clean single add: ${await countsLine.textContent()}`,
+    ).toEqual([1, 0, 0, 0, 0, 0, 0]);
+    await expect(page.getByTestId("category-import-confirm")).toBeVisible();
+    await expect(page.getByTestId("category-import-discard")).toBeVisible();
 
-      // APPLIED — the banner, the counts, and exactly Undo + Close.
-      await page.getByTestId("category-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      const banner = page.getByTestId("category-import-applied");
-      await expect(banner).toBeVisible({ timeout: 120_000 });
-      await expect(banner).toContainText("1");
-      await expect(page.getByTestId("category-import-counts")).toBeVisible();
-      await expect(page.getByTestId("category-import-confirm")).toHaveCount(0);
-      await expect(page.getByTestId("category-import-discard")).toHaveCount(0);
-      await expect(page.getByTestId("category-import-close")).toBeVisible();
-      expect(await readCategory(slug), "CT-28 the commit wrote no category").not.toBeNull();
+    // APPLIED — the banner, the counts, and exactly Undo + Close.
+    await page.getByTestId("category-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    const banner = page.getByTestId("category-import-applied");
+    await expect(banner).toBeVisible({ timeout: 120_000 });
+    await expect(banner).toContainText("1");
+    await expect(page.getByTestId("category-import-counts")).toBeVisible();
+    await expect(page.getByTestId("category-import-confirm")).toHaveCount(0);
+    await expect(page.getByTestId("category-import-discard")).toHaveCount(0);
+    await expect(page.getByTestId("category-import-close")).toBeVisible();
+    expect(await readCategory(slug), "CT-28 the commit wrote no category").not.toBeNull();
 
-      // UNDO — DB truth, not a banner.
-      await page.getByTestId("category-import-undo").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("category-import-undone")).toBeVisible({ timeout: 120_000 });
-      await expect.poll(async () => await readCategory(slug), { timeout: 30000 }).toBeNull();
+    // UNDO — DB truth, not a banner.
+    await page.getByTestId("category-import-undo").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("category-import-undone")).toBeVisible({ timeout: 120_000 });
+    await expect.poll(async () => await readCategory(slug), { timeout: 30000 }).toBeNull();
 
-      await page.getByTestId("category-import-close").click();
-      await expect(page.getByTestId("category-import-dialog")).toHaveCount(0);
-    } finally {
-      await destroyCategory(slug);
-      await destroyCategory(parentSlug);
-    }
+    await page.getByTestId("category-import-close").click();
+    await expect(page.getByTestId("category-import-dialog")).toHaveCount(0);
   });
 });
 
@@ -2632,84 +2537,81 @@ test.describe("C2-HOME categories home flag", () => {
     const supabase = adminClient();
     const slugs = [`${scratchSlug()}-a`, `${scratchSlug()}-b`, `${scratchSlug()}-l`];
     const [slugA, slugB, slugL] = slugs;
-    try {
-      const { data: rows, error } = await supabase
-        .from("categories")
-        .insert([
-          {
-            slug: slugA,
-            name_en: slugA,
-            is_active: true,
-            allow_listings: false,
-            display_order: 9200,
-          },
-          {
-            slug: slugB,
-            name_en: slugB,
-            is_active: true,
-            allow_listings: false,
-            display_order: 9201,
-          },
-          {
-            slug: slugL,
-            name_en: slugL,
-            is_active: true,
-            allow_listings: true,
-            display_order: 9202,
-          },
-        ])
-        .select("id, slug");
-      if (error || !rows) throw new Error(`[e2e:ct-33] seeding failed: ${error?.message}`);
-      const id = (slug: string) => rows.find((row) => row.slug === slug)!.id;
+    scratchCategories.push(...slugs);
+    const { data: rows, error } = await supabase
+      .from("categories")
+      .insert([
+        {
+          slug: slugA,
+          name_en: slugA,
+          is_active: true,
+          allow_listings: false,
+          display_order: 9200,
+        },
+        {
+          slug: slugB,
+          name_en: slugB,
+          is_active: true,
+          allow_listings: false,
+          display_order: 9201,
+        },
+        {
+          slug: slugL,
+          name_en: slugL,
+          is_active: true,
+          allow_listings: true,
+          display_order: 9202,
+        },
+      ])
+      .select("id, slug");
+    if (error || !rows) throw new Error(`[e2e:ct-33] seeding failed: ${error?.message}`);
+    const id = (slug: string) => rows.find((row) => row.slug === slug)!.id;
 
-      const insertPointer = async (parent: string, order: number) => {
-        const { data, error: pointerError } = await supabase
-          .from("category_tree_pointers")
-          .insert({ parent_id: id(parent), child_id: id(slugL), display_order: order })
-          .select("id, is_primary")
-          .single();
-        if (pointerError || !data)
-          throw new Error(`[e2e:ct-33] linking failed: ${pointerError?.message}`);
-        return data;
-      };
-      const pointerA = await insertPointer(slugA, 5);
-      const pointerB = await insertPointer(slugB, 0);
-      const home = async () => {
-        const { data, error: rpcError } = await supabase.rpc("cat_primary_parent", {
-          p_id: id(slugL),
-        });
-        if (rpcError) throw new Error(`[e2e:ct-33] cat_primary_parent failed: ${rpcError.message}`);
-        return data;
-      };
-      const flagOf = async (pointerId: string) => {
-        const { data } = await supabase
-          .from("category_tree_pointers")
-          .select("is_primary")
-          .eq("id", pointerId)
-          .single();
-        return data?.is_primary;
-      };
-
-      expect(pointerA.is_primary, "CT-33 the first pointer was not made the home").toBe(true);
-      expect(pointerB.is_primary, "CT-33 the second pointer was made a home").toBe(false);
-      expect(await home(), "CT-33 the home is not A").toBe(id(slugA));
-
-      const { error: updateError } = await supabase
+    const insertPointer = async (parent: string, order: number) => {
+      const { data, error: pointerError } = await supabase
         .from("category_tree_pointers")
-        .update({ display_order: -1 })
-        .eq("id", pointerB.id);
-      if (updateError) throw new Error(`[e2e:ct-33] renumbering failed: ${updateError.message}`);
-      expect(await home(), "CT-33 renumbering B's pointer moved the home").toBe(id(slugA));
-
-      const { error: deleteError } = await supabase
+        .insert({ parent_id: id(parent), child_id: id(slugL), display_order: order })
+        .select("id, is_primary")
+        .single();
+      if (pointerError || !data)
+        throw new Error(`[e2e:ct-33] linking failed: ${pointerError?.message}`);
+      return data;
+    };
+    const pointerA = await insertPointer(slugA, 5);
+    const pointerB = await insertPointer(slugB, 0);
+    const home = async () => {
+      const { data, error: rpcError } = await supabase.rpc("cat_primary_parent", {
+        p_id: id(slugL),
+      });
+      if (rpcError) throw new Error(`[e2e:ct-33] cat_primary_parent failed: ${rpcError.message}`);
+      return data;
+    };
+    const flagOf = async (pointerId: string) => {
+      const { data } = await supabase
         .from("category_tree_pointers")
-        .delete()
-        .eq("id", pointerA.id);
-      if (deleteError) throw new Error(`[e2e:ct-33] deleting failed: ${deleteError.message}`);
-      expect(await flagOf(pointerB.id), "CT-33 deleting the home did not promote B").toBe(true);
-      expect(await home(), "CT-33 the home is not B after the delete").toBe(id(slugB));
-    } finally {
-      for (const slug of slugs) await destroyCategory(slug);
-    }
+        .select("is_primary")
+        .eq("id", pointerId)
+        .single();
+      return data?.is_primary;
+    };
+
+    expect(pointerA.is_primary, "CT-33 the first pointer was not made the home").toBe(true);
+    expect(pointerB.is_primary, "CT-33 the second pointer was made a home").toBe(false);
+    expect(await home(), "CT-33 the home is not A").toBe(id(slugA));
+
+    const { error: updateError } = await supabase
+      .from("category_tree_pointers")
+      .update({ display_order: -1 })
+      .eq("id", pointerB.id);
+    if (updateError) throw new Error(`[e2e:ct-33] renumbering failed: ${updateError.message}`);
+    expect(await home(), "CT-33 renumbering B's pointer moved the home").toBe(id(slugA));
+
+    const { error: deleteError } = await supabase
+      .from("category_tree_pointers")
+      .delete()
+      .eq("id", pointerA.id);
+    if (deleteError) throw new Error(`[e2e:ct-33] deleting failed: ${deleteError.message}`);
+    expect(await flagOf(pointerB.id), "CT-33 deleting the home did not promote B").toBe(true);
+    expect(await home(), "CT-33 the home is not B after the delete").toBe(id(slugB));
   });
 });
