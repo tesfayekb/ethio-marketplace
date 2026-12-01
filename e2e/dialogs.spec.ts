@@ -16,7 +16,14 @@ import {
   stopPageBeforePurge,
 } from "./helpers/posting";
 import { withoutEmptyLayers } from "./helpers/shadows";
-import { gotoReady, layoutBoxes, settled, signInViaSession, stillPage } from "./helpers/ui";
+import {
+  gotoReady,
+  gotoStyle,
+  layoutBoxes,
+  settled,
+  signInViaSession,
+  stillPage,
+} from "./helpers/ui";
 import { listingPath } from "../src/features/ad-page/address";
 import { en } from "../src/i18n/locales/en";
 
@@ -41,7 +48,7 @@ async function openStyle(page: Page, width: number, mode: Mode) {
     (mode) => window.localStorage.setItem("ethio.theme", JSON.stringify({ name: "sage", mode })),
     mode,
   );
-  await gotoReady(page, "/dev/style");
+  await gotoStyle(page);
   await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
 }
 
@@ -325,7 +332,11 @@ test.describe("one dialog look (turn S6-1)", () => {
       ["style-dialog-open", "style-dialog", "a choice"],
       ["style-sheet-end-open", "style-sheet-end", "the field"],
     ] as const) {
+      // INC-1411: the page is opened by gotoStyle, so the theme grid above the specimens is drawn;
+      // "before" was once read from the page without it (12468 against 8222 after the open). The
+      // trigger's box, the document's height and the scroll read the same twice before it is read.
       await page.getByTestId(trigger).scrollIntoViewIfNeeded();
+      await stillPage(page.getByTestId(trigger), { what: id });
       const before = await page.evaluate(() => window.scrollY);
       const { at } = await layoutBoxes({ at: page.getByTestId(trigger) });
       const panel = await open(page, trigger, id);
@@ -628,7 +639,7 @@ test.describe("the banded panel's body (Lovable bundle 2)", () => {
       // A short window, so the panel's own height limit holds the body (the board's form is
       // taller): a body that does not scroll leaves its last control under the footer.
       await page.setViewportSize({ width, height: 440 });
-      await gotoReady(page, "/dev/style");
+      await gotoStyle(page);
       const panel = await open(page, "style-anatomy-form-open", "style-anatomy-form");
       const body = panel.locator("[data-panel-body]");
       const foot = panel.locator("[data-panel-foot]");
@@ -678,7 +689,7 @@ test.describe("the banded panel's body (Lovable bundle 2)", () => {
     async ({ page }) => {
       const [width = 390] = widthsOf(page);
       await page.setViewportSize({ width, height: 700 });
-      await gotoReady(page, "/dev/style");
+      await gotoStyle(page);
       for (const key of ["question", "form", "actions", "steps", "columns", "filters", "sheet"]) {
         const panel = await open(page, `style-anatomy-${key}-open`, `style-anatomy-${key}`);
         const facts = await panel.evaluate((element) => {
@@ -780,7 +791,7 @@ test.describe("a Filters panel in rows (Lovable bundle 3)", () => {
       // A TALL window first: the wide-screen panel opens beside its button with the room the
       // window gives it, and here that room holds the whole list.
       await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, "/dev/style");
+      await gotoStyle(page);
       // The dialog parts arrive on idle and draw the Panels section above this one: the page
       // has stopped growing before the panel opens (an open popover follows its button).
       await stillPage(page.getByTestId("style-filters"), { what: "the board" });
@@ -946,7 +957,7 @@ test.describe("a Filters panel in rows (Lovable bundle 3)", () => {
     async ({ page }) => {
       const [width = 390] = widthsOf(page);
       await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, "/dev/style");
+      await gotoStyle(page);
       await stillPage(page.getByTestId("style-filters-full"), { what: "the board" });
       const panel = await open(page, "style-filters-full", "style-filters-full-panel");
       const from = panel.getByTestId("style-filters-full-made-from");

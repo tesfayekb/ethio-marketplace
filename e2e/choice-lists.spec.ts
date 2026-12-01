@@ -1,6 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { gotoReady, isMobile, layoutBoxes, signIn, signInViaSession } from "./helpers/ui";
+import {
+  gotoReady,
+  gotoStyle,
+  isMobile,
+  layoutBoxes,
+  signIn,
+  signInViaSession,
+} from "./helpers/ui";
 import { leaseUser } from "./helpers/users";
 import { withoutEmptyLayers } from "./helpers/shadows";
 import { purgeListingObjects } from "./helpers/photos";
@@ -390,7 +397,7 @@ for (const width of WIDTHS) {
         page,
       }) => {
         // Row actions first, signed out: its separator is the comparison every width has.
-        await gotoReady(page, "/dev/style");
+        await gotoStyle(page);
         const rowMenu = page.getByTestId("style-row-1-menu");
         await page.getByTestId("style-row-1-more").click();
         await expect(rowMenu).toBeVisible();
@@ -435,7 +442,7 @@ for (const width of WIDTHS) {
       });
 
       test(`CL-E4 the row-actions menu (${width}, ${mode})`, async ({ page }) => {
-        await gotoReady(page, "/dev/style");
+        await gotoStyle(page);
         const panel = page.getByTestId("style-row-1-menu");
         await judge(page, width, {
           control: page.getByTestId("style-row-1-more"),
@@ -553,7 +560,7 @@ for (const width of WIDTHS) {
             await closeMenu(page, panel);
           });
         }
-        await gotoReady(page, "/dev/style");
+        await gotoStyle(page);
         for (const spot of ["near the top", "near the bottom"] as const) {
           await test.step(`row actions, ${spot}`, async () => {
             const control = page.getByTestId("style-row-1-more");
