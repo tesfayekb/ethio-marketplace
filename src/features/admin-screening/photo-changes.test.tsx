@@ -161,7 +161,7 @@ describe("PhotoChanges (D154 B5)", () => {
     expect(photos).toHaveAttribute("data-may-remove", "false");
   });
 
-  it("PCH-6 a person without listings:review sees no list", () => {
+  it("PCH-6 a person without the photo changes door (admin_photo_changes) sees no list", () => {
     mount({ mayReview: false });
     expect(screen.queryByTestId("admin-photo-changes")).toBeNull();
   });

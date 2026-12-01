@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sectionById } from "@/features/admin/sections";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 /**
  * INC-1345 (cursor-bundle-8c-3b) — THE STAFF LAYOUT'S GATE, on a failed permission read. A first
@@ -119,7 +121,7 @@ describe("INC-1345 — the staff layout's gate on a failed permission read", () 
   const EDITOR = [{ staticData: { acts: [{ door: "admin_edit_listing" as const }] } }];
 
   it("ADG-5 a page whose declared act the viewer may not call leaves for /admin with the notice and never draws (INC-1363)", () => {
-    state.permissions = ["scratch:admin", "listings:view"];
+    state.permissions = ["scratch:admin", doorPermission(sectionById("listings").door)];
     state.matches = EDITOR;
     const { rerender } = render(<AdminGate />);
     expect(screen.queryByTestId("admin-outlet")).toBeNull();
@@ -131,7 +133,7 @@ describe("INC-1345 — the staff layout's gate on a failed permission read", () 
   });
 
   it("ADG-6 a page whose declared act the viewer may call draws, with no notice (INC-1363)", () => {
-    state.permissions = ["scratch:admin", "listings:enforce"];
+    state.permissions = ["scratch:admin", doorPermission("admin_edit_listing")];
     state.matches = EDITOR;
     render(<AdminGate />);
     expect(screen.getByTestId("admin-outlet").getAttribute("data-denied")).toBe("false");

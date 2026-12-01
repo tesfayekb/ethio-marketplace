@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { galleryPhotos } from "@/features/posting/photo-links";
 import { heldWithAd, photoReviewOf } from "@/features/posting/posting-service";
 
@@ -43,7 +44,9 @@ describe("photo reviews (D178)", () => {
     expect(photoAllowErrorKey("ownListing")).toBe("admin.listings.move.error.own");
     expect(photoAllowErrorKey("permissionDenied")).toBe("common.error");
     expect(photoAllowErrorKey("notSignedIn")).toBe("common.error");
-    expect(photoAllowErrorKey("step-up required: listings:review")).toBe("common.error");
+    expect(
+      photoAllowErrorKey(`step-up required: ${doorPermission("admin_allow_listing_photo")}`),
+    ).toBe("common.error");
     expect(photoAllowErrorKey({ message: "reviewGone", code: "P0D01" })).toBe(
       "admin.listings.photos.allowGone",
     );

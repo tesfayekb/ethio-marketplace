@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 type Read = { data?: unknown; isLoading: boolean; error: unknown; refetch: () => void };
 const read = (over: Partial<Read> = {}): Read => ({
@@ -28,7 +29,7 @@ vi.mock("@/components/shell/data-table", () => ({
   DataTablePagination: () => null,
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["categories:view"] }),
+  useAdminShell: () => ({ permissions: [doorPermission("admin_list_attributes")] }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {

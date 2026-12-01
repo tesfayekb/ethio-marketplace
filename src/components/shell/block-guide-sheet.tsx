@@ -56,7 +56,7 @@ export function BlockGuideSheet({
   const partsHome = spec.partsPrefix ?? spec.prefix;
   const partWord = partsKind === "columns" ? "col" : "part";
   const partKey = (part: string) => `${partsHome}.guide.${partWord}.${part}` as MessageKey;
-  const target = resolveGuideNext(spec.next, shell?.permissions ?? null);
+  const target = resolveGuideNext(spec.next, shell?.mayOpenSection ?? null);
   const term = (part: GuidePart) => (part.labelKey !== undefined ? t(part.labelKey) : part.label);
   const named = parts.every((part) => term(part) !== undefined);
   return (

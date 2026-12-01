@@ -4,6 +4,7 @@ import ts from "typescript";
 
 import { parseManifest } from "../doors/manifest";
 import { visitTs, walkFiles } from "./kit";
+import { seededVocabulary } from "./perm-vocabulary";
 
 /**
  * INC-1281 (cursor bundle 7c, Part 3) — THE PERMISSION COMPARISONS OF BROWSER CODE. A control
@@ -21,13 +22,12 @@ import { visitTs, walkFiles } from "./kit";
  * A finding's key is `<file> <slug>`, with `#2`, `#3` … for the second and later comparisons of
  * one slug in one file, so a new comparison is a new key whichever line it lands on.
  *
- * DEC-530 (Lovable L5, ruling 2) — A SECTION'S PAGE GATE, BY ITS KIND. The section list
- * (src/features/admin/sections.ts) gives every admin section the permission its menu line and
- * its page read: a page gate, not a control's copy of a door's permission. `isSectionGate`
- * accepts such a gate without an allowance line when it names a permission some door of the
- * manifest asks; a gate naming any other slug (a typing slip, a permission no door knows) stays a
- * finding like any copy. Until DEC-530 each section carried a `permanent` line of its own, which a
- * new section's lane could not add (INC-1403's class).
+ * PL1 — THE SECTION LIST TYPES NO PERMISSION. Each admin section (src/features/admin/sections.ts)
+ * names the door its page reads first and its permission is derived from the manifest's cell, so
+ * a `permission:` literal there is a copy like any other and a finding (DEC-530's acceptance of a
+ * section's typed page gate by its kind is retired with the typed gates). A link to another
+ * section's page asks the admin shell's carrier, `mayOpenSection(<section>)`
+ * (src/features/admin/section-gate.ts), never that page's slug.
  */
 
 export const PERMISSION_SHAPE = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
@@ -44,13 +44,8 @@ export type PermissionComparison = {
   key: string;
 };
 
-/** The section list: the one file whose `permission:` properties are the sections' page gates. */
+/** The section list: each section names its page's door; a typed `permission:` there is a finding. */
 export const SECTION_LIST = "src/features/admin/sections.ts";
-
-/** DEC-530 — a section's page gate: in the section list, naming a permission a door asks. */
-export function isSectionGate(finding: PermissionComparison, known: ReadonlySet<string>): boolean {
-  return finding.form === "gate" && finding.file === SECTION_LIST && known.has(finding.slug);
-}
 
 function slugOf(node: ts.Expression): string | null {
   if (
@@ -236,6 +231,70 @@ export function permissionComparisons(root: string, planted?: Planted): Permissi
           form: compared.form,
           key: `${rel} ${compared.slug}${count === 1 ? "" : `#${count}`}`,
         });
+      },
+      text,
+    );
+  }
+  return out;
+}
+
+/**
+ * PL1 (ruling 2) — A SCREEN TEST NAMES THE DOOR, NEVER A PERMISSION. A test of a staff screen
+ * grants and names what its control's door asks through `doorPermission(<door>)` or the section
+ * gate; a `resource:action` typed in its text (a grant, a fixture or a title) is a copy. A
+ * permission is any pair whose resource and action the migrations seed (`seededVocabulary`), so a
+ * planned permission no door asks today is found too. The permission system's own tests keep
+ * their literals: the folders below, named by path (never by an allowlist line).
+ */
+export const PERMISSION_TEST_FOLDERS = [
+  "src/features/permissions/",
+  "src/features/admin/roles/",
+  "src/server/",
+  "src/routes/api/",
+] as const;
+
+const PAIR = /(?<![\w:])([a-z][a-z0-9_]*):([a-z][a-z0-9_]*)(?![\w:])/g;
+
+export type TestLiteral = { file: string; line: number; slug: string };
+
+/** Every seeded permission typed in a src test file outside the kept folders (a planted file besides). */
+export function screenTestPermissions(root: string, planted?: Planted): TestLiteral[] {
+  const { resources, actions } = seededVocabulary(root);
+  const files: Array<{ file: string; text?: string }> = walkFiles([join(root, "src")], {
+    ext: ["ts", "tsx"],
+  })
+    .filter((file) => /\.test\.tsx?$/.test(file))
+    .map((file) => ({ file }));
+  if (planted !== undefined) {
+    const full = join(root, planted.path);
+    const at = files.findIndex(({ file }) => file === full);
+    if (at >= 0) files.splice(at, 1);
+    files.push({ file: full, text: planted.text });
+  }
+  const out: TestLiteral[] = [];
+  for (const { file, text } of files) {
+    const rel = relative(root, file).split("\\").join("/");
+    if (PERMISSION_TEST_FOLDERS.some((folder) => rel.startsWith(folder))) continue;
+    visitTs(
+      file,
+      (node, source) => {
+        if (
+          !ts.isStringLiteral(node) &&
+          !ts.isNoSubstitutionTemplateLiteral(node) &&
+          !ts.isTemplateHead(node) &&
+          !ts.isTemplateMiddle(node) &&
+          !ts.isTemplateTail(node)
+        )
+          return;
+        for (const match of node.text.matchAll(PAIR)) {
+          const [slug, resource = "", action = ""] = match;
+          if (!resources.has(resource) || !actions.has(action)) continue;
+          out.push({
+            file: rel,
+            line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+            slug,
+          });
+        }
       },
       text,
     );

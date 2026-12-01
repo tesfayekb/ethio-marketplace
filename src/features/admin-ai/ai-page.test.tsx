@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import type { AiFeatureRow } from "./ai-service";
 
@@ -13,7 +14,7 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 
-const shell = vi.hoisted(() => ({ permissions: ["services:view"] as string[] }));
+const shell = vi.hoisted(() => ({ permissions: [] as string[] }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({ permissions: shell.permissions, accessDenied: false }),
 }));
@@ -101,8 +102,8 @@ import { AdminAiPage } from "./ai-page";
 
 /** Bundle 13 turn 5 (D158) — the page draws each feature's state, spend and price; Edit needs manage. */
 describe("AdminAiPage (D158)", () => {
-  it("AIP-1 every row shows its state, the month's spend against its budget with its alert, and its price; Edit only with services:manage", () => {
-    shell.permissions = ["services:view"];
+  it("AIP-1 every row shows its state, the month's spend against its budget with its alert, and its price; Edit only with the feature door (admin_set_ai_feature)", () => {
+    shell.permissions = [doorPermission("admin_ai_features")];
     const { unmount } = render(<AdminAiPage />);
     const table = screen.getByRole("table");
     expect(within(table).getByTestId("ai-photo_screen-name").textContent).toBe(
@@ -133,13 +134,16 @@ describe("AdminAiPage (D158)", () => {
     expect(screen.queryByTestId("ai-actions-photo_screen-edit")).toBeNull();
     unmount();
 
-    shell.permissions = ["services:view", "services:manage"];
+    shell.permissions = [
+      doorPermission("admin_ai_features"),
+      doorPermission("admin_set_ai_feature"),
+    ];
     render(<AdminAiPage />);
     expect(screen.getAllByTestId("ai-actions-writing_helper-edit").length).toBeGreaterThan(0);
   });
 
   it("AIP-2 each feature says what it does and who provides it under its name, and the spend by day follows the table", () => {
-    shell.permissions = ["services:view"];
+    shell.permissions = [doorPermission("admin_ai_features")];
     render(<AdminAiPage />);
     const table = screen.getByRole("table");
     expect(within(table).getByTestId("ai-photo_screen-name").textContent).toBe(
@@ -164,7 +168,7 @@ function expectLargestShare(key: string) {
 
 describe("column shares (L18)", () => {
   it("AIP-3 the Feature column, which wraps, carries the largest share", () => {
-    shell.permissions = ["services:view"];
+    shell.permissions = [doorPermission("admin_ai_features")];
     render(<AdminAiPage />);
     expectLargestShare("feature");
   });

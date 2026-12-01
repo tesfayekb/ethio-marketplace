@@ -13,7 +13,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 
 export function UserLegalCard({ userId }: { userId: string }) {
   const { t, language, publicLanguages } = useI18n();
-  const { permissions } = useAdminShell();
+  const { mayOpenSection } = useAdminShell();
   const history = useUserLegalHistory(userId);
   const countries = useCountries();
   const date = (value?: string) =>
@@ -23,7 +23,7 @@ export function UserLegalCard({ userId }: { userId: string }) {
     return `${key ? t(key) : row.kind} · ${row.country_code ? (countries.data?.find((c) => c.code === row.country_code)?.nameEn ?? row.country_code) : t("admin.legal.scope.global")} · ${t("admin.legal.version").replace("{n}", String(row.version))}${row.label ? ` · ${row.label}` : ""}`;
   };
   const document = (row: LegalHistoryRow) =>
-    permissions.includes("legal:view") ? (
+    mayOpenSection("legal") ? (
       <Link
         className="break-words text-primary underline underline-offset-4"
         to="/admin/legal/$versionId"

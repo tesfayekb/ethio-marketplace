@@ -15,10 +15,10 @@ vi.mock("@/features/auth/mfa/session-level", () => ({
 
 import { useJobsHealth } from "@/features/admin-operations/jobs-query";
 import { useNavAlerts } from "@/features/admin/nav-alerts";
-import { permissionOf } from "@/features/permissions/use-may-call";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 it("JHQ-1 one read of the jobs' health serves the menu's mark and the table", async () => {
-  const asks = permissionOf({ door: "admin_jobs_health" }) ?? "services:view";
+  const asks = doorPermission("admin_jobs_health");
   door.rpc.mockResolvedValue({
     data: [{ job: "a", last: null, dispatched_unclaimed: false, paused: null, overdue: true }],
     error: null,

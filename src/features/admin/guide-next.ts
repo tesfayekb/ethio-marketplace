@@ -52,12 +52,17 @@ const LANDING = "/admin";
 
 export function resolveGuideNext(
   next: GuideNext,
-  /** The caller's permission slugs; null outside the admin shell. */
-  permissions: readonly string[] | null,
+  /**
+   * The admin shell's answer to "may this viewer open that section" (the carrier's
+   * `mayOpenSection`, admin-context.tsx); null outside the admin shell. PL1: this module rides
+   * the Guide sheet's chunk, which public pages draw, so it asks and never resolves a permission
+   * itself — it carries neither the door map nor a typed permission.
+   */
+  mayOpenSection: ((section: AdminSectionId) => boolean) | null,
 ): ResolvedGuideNext {
   if ("to" in next) return { to: next.to, hash: next.hash, allowed: true };
   const section = sectionById(next.section);
-  if (permissions === null || !permissions.includes(section.permission)) {
+  if (mayOpenSection === null || !mayOpenSection(next.section)) {
     return { to: LANDING, hash: undefined, allowed: false };
   }
   return { to: section.path, hash: next.block, allowed: true };

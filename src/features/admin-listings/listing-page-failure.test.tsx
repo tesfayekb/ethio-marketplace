@@ -24,7 +24,9 @@ vi.mock("@tanstack/react-query", async (original) => ({
   ...(await original<typeof import("@tanstack/react-query")>()),
   useQueryClient: () => ({}),
 }));
-vi.mock("@/features/admin/admin-context", () => ({ useAdminShell: () => ({ permissions: [] }) }));
+vi.mock("@/features/admin/admin-context", () => ({
+  useAdminShell: () => ({ permissions: [], mayOpenSection: () => false }),
+}));
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({ mayCall: () => false }),
 }));

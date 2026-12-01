@@ -11,10 +11,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * four fixed parts, one link; its texts the block's own keys under its prefix.
  * Seams: `@/i18n` (identity `t`; the guide layer answers ready at once),
  * `@tanstack/react-router` (a bare anchor for Link), the admin shell (the
- * caller's permissions).
+ * sections the caller may open: the carrier's `mayOpenSection`).
  */
 const state = vi.hoisted(() => ({
-  permissions: ["packages:view", "countries:view"] as string[],
+  sections: ["monetisation", "countries"] as string[],
   asked: [] as string[][],
 }));
 
@@ -52,10 +52,15 @@ vi.mock("@tanstack/react-router", () => ({
     </a>
   ),
 }));
-vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: state.permissions, accessDenied: false }),
-  useAdminShellIfAny: () => ({ permissions: state.permissions, accessDenied: false }),
-}));
+vi.mock("@/features/admin/admin-context", () => {
+  // PL1 — the carrier answers which sections the caller may open; no permission is typed here.
+  const carrier = () => ({
+    permissions: [] as string[],
+    accessDenied: false,
+    mayOpenSection: (section: string) => state.sections.includes(section),
+  });
+  return { useAdminShell: carrier, useAdminShellIfAny: carrier };
+});
 
 const { BlockGuide } = await import("./block-guide");
 const { PageGuide } = await import("./page-guide");
@@ -79,7 +84,7 @@ async function open() {
 }
 
 beforeEach(() => {
-  state.permissions = ["packages:view", "countries:view"];
+  state.sections = ["monetisation", "countries"];
   state.asked = [];
 });
 
@@ -140,7 +145,7 @@ describe("BlockGuide (D313)", () => {
   });
 
   it("BG-5 a next step the caller may not see leads to the admin landing, never a refused page", async () => {
-    state.permissions = ["countries:view"];
+    state.sections = ["countries"];
     draw();
     await open();
     expect(screen.getByTestId("admin-monetisation-markets-guide-next").getAttribute("href")).toBe(
