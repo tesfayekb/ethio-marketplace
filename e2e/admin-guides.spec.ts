@@ -128,10 +128,21 @@ test.describe("Admin › the Guide on every block (P-1c, D313)", () => {
     await signInJobSuperAdmin(page);
     for (const section of ADMIN_SECTIONS) {
       await gotoReady(page, section.path);
+      // INC-1382: every recorded failure of this test is one failed read of the session
+      // (`GET /auth/v1/user`, net::ERR_FAILED) under the staff gate, which then draws its own notice
+      // (`admin-factor-read-failed`, staff-factor-gate.tsx) in place of the section and waits for a
+      // person's Retry — so the section's frame never came, and the test waited its 20 s for it. The
+      // notice is waited for beside the frame and named, so the first sight of the state is the
+      // failure's own words, not a timeout.
+      const frame = page.getByTestId(sectionFrame(section.id));
+      const factorFailed = page.getByTestId("admin-factor-read-failed");
+      await expect(frame.or(factorFailed), `${TAG} AG-1 ${section.path} did not draw`).toBeVisible({
+        timeout: 20000,
+      });
       await expect(
-        page.getByTestId(sectionFrame(section.id)),
-        `${TAG} AG-1 ${section.path} did not draw`,
-      ).toBeVisible({ timeout: 20000 });
+        factorFailed,
+        `${TAG} AG-1 ${section.path}: the staff gate's read of the session failed, and its notice stands in place of the section (INC-1382)`,
+      ).toHaveCount(0);
       const toolbars = page.getByTestId("data-table-toolbar");
       const guides = guideControls(page);
       if (TABLELESS_SECTIONS.has(section.id)) {
