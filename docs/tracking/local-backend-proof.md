@@ -1,57 +1,57 @@
 # Local backend proof (non-gating)
 
-- Commit: `6493ccfff2eb2d89a9d4e8c2ac481abf261161a0`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46155648189
+- Commit: `9c1d67ec3e9cdb312c5524f2e110278970bfc87c`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46552214329
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 430 | 67 | applied 565/565 | 40 | 0 | 0 | 16 | 56 |
-| email | 193 | 67 | applied 565/565 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 794 | 68 | applied 565/565 | 80 | 0 | 0 | 24 | 104 |
-| 1 | 776 | 68 | applied 565/565 | 55 | 0 | 0 | 17 | 72 |
-| 2 | 638 | 65 | applied 565/565 | 292 | 0 | 0 | 80 | 372 |
-| 3 | 686 | 78 | applied 565/565 | 99 | 0 | 0 | 13 | 112 |
-| 4 | 559 | 65 | applied 565/565 | 144 | 0 | 0 | 28 | 172 |
-| 5 | 611 | 68 | applied 565/565 | 118 | 0 | 0 | 16 | 134 |
-| 6 | 718 | 91 | applied 565/565 | 107 | 0 | 0 | 15 | 122 |
-| 7 | 602 | 67 | applied 565/565 | 157 | 0 | 0 | 1 | 158 |
-| 8 | 632 | 69 | applied 565/565 | 169 | 0 | 0 | 9 | 178 |
-| 9 | 612 | 67 | applied 565/565 | 257 | 0 | 0 | 39 | 296 |
-| 10 | 815 | 88 | applied 565/565 | 189 | 0 | 0 | 10 | 199 |
-| 11 | 642 | 68 | applied 565/565 | 201 | 0 | 0 | 1 | 202 |
-| 12 | 633 | 68 | applied 565/565 | 150 | 0 | 0 | 58 | 208 |
-| 13 | 594 | 55 | applied 565/565 | 157 | 0 | 0 | 3 | 160 |
-| 14 | 705 | 76 | applied 565/565 | 160 | 0 | 0 | 30 | 190 |
-| 15 | 641 | 71 | applied 565/565 | 169 | 0 | 0 | 55 | 224 |
-| 16 | 756 | 85 | applied 565/565 | 151 | 0 | 0 | 5 | 156 |
+| smoke | 569 | 90 | applied 580/580 | 41 | 0 | 0 | 17 | 58 |
+| email | 220 | 83 | applied 580/580 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 852 | 62 | applied 580/580 | 82 | 0 | 0 | 24 | 106 |
+| 1 | 928 | 89 | applied 580/580 | 107 | 0 | 0 | 13 | 120 |
+| 2 | 727 | 74 | applied 580/580 | 216 | 0 | 0 | 86 | 302 |
+| 3 | 673 | 73 | applied 580/580 | 97 | 0 | 0 | 7 | 104 |
+| 4 | 654 | 63 | applied 580/580 | 119 | 0 | 0 | 53 | 172 |
+| 5 | 652 | 70 | applied 580/580 | 133 | 0 | 0 | 15 | 148 |
+| 6 | 739 | 80 | applied 580/580 | 158 | 0 | 0 | 46 | 204 |
+| 7 | 588 | 57 | applied 580/580 | 157 | 0 | 0 | 3 | 160 |
+| 8 | 616 | 69 | applied 580/580 | 144 | 0 | 0 | 0 | 144 |
+| 9 | 781 | 74 | applied 580/580 | 192 | 0 | 0 | 0 | 192 |
+| 10 | 820 | 89 | applied 580/580 | 162 | 0 | 0 | 24 | 186 |
+| 11 | 604 | 70 | applied 580/580 | 234 | 0 | 0 | 12 | 246 |
+| 12 | 659 | 67 | applied 580/580 | 217 | 0 | 0 | 5 | 222 |
+| 13 | 625 | 68 | applied 580/580 | 187 | 0 | 0 | 17 | 204 |
+| 14 | 695 | 67 | applied 580/580 | 162 | 0 | 0 | 82 | 244 |
+| 15 | 732 | 70 | applied 580/580 | 172 | 0 | 0 | 16 | 188 |
+| 16 | 775 | 80 | applied 580/580 | 170 | 0 | 0 | 3 | 173 |
 | repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 2701 | 0 | 0 | 420 | 3121 |
+| TOTAL | — | — | — | 2756 | 0 | 0 | 423 | 3179 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: 10 815 s
+- Slowest lane: 1 928 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
-- Database session samples during each start (INC-944): smoke 7, email 7, webkit 7, 1 7, 2 7, 3 9, 4 7, 5 7, 6 12, 7 7, 8 8, 9 7, 10 12, 11 8, 12 7, 13 6, 14 9, 15 8, 16 11, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 127 files, weights from run 46152482494 (2026-11-28), docs/tracking/branches/lovable/next/lane-weights.json at evidence c0d10ce76 (run 46152482494; 0 of 6 files unread); mean 857 s, largest 858 s (+0 %); alone: none; unweighed (median 49 s): none; repeat budget 858 s; planned/test seconds: 1 858/614, 2 858/482, 3 857/481, 4 858/389, 5 857/435, 6 856/504, 7 857/427, 8 857/449, 9 857/437, 10 856/611, 11 857/464, 12 856/457, 13 857/443, 14 856/517, 15 857/448, 16 856/555
+- Database session samples during each start (INC-944): smoke 12, email 11, webkit 7, 1 12, 2 9, 3 9, 4 7, 5 7, 6 10, 7 6, 8 7, 9 9, 10 12, 11 7, 12 7, 13 7, 14 7, 15 8, 16 10, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 130 files, weights from run 46543500114 (2026-12-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence d53127da7 (run 46543500114; 0 of 16 files unread); mean 918 s, largest 919 s (+0 %); alone: none; unweighed (median 46 s): none; repeat budget 919 s; planned/test seconds: 1 918/712, 2 918/518, 3 918/476, 4 919/475, 5 917/466, 6 918/518, 7 918/431, 8 919/424, 9 917/581, 10 918/600, 11 919/414, 12 917/465, 13 917/455, 14 919/525, 15 919/547, 16 918/572
 - Teardown:
-  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46155648189-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46155648189-local-webkit
-  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-1
-  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-2
-  - 3: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-3
-  - 4: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-4
-  - 5: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-5
-  - 6: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-6
-  - 7: [e2e:teardown] deleted 51 user(s) owned by process 46155648189-local-7
-  - 8: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-8
-  - 9: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-9
-  - 10: [e2e:teardown] deleted 25 user(s) owned by process 46155648189-local-10
-  - 11: [e2e:teardown] deleted 10 user(s) owned by process 46155648189-local-11
-  - 12: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-12
-  - 13: [e2e:teardown] deleted 3 user(s) owned by process 46155648189-local-13
-  - 14: [e2e:teardown] deleted 5 user(s) owned by process 46155648189-local-14
-  - 15: [e2e:teardown] deleted 35 user(s) owned by process 46155648189-local-15
-  - 16: [e2e:teardown] deleted 19 user(s) owned by process 46155648189-local-16
+  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46552214329-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 46552214329-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46552214329-local-webkit
+  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46552214329-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 46552214329-local-2
+  - 3: [e2e:teardown] deleted 5 user(s) owned by process 46552214329-local-3
+  - 4: [e2e:teardown] deleted 13 user(s) owned by process 46552214329-local-4
+  - 5: [e2e:teardown] deleted 5 user(s) owned by process 46552214329-local-5
+  - 6: [e2e:teardown] deleted 5 user(s) owned by process 46552214329-local-6
+  - 7: [e2e:teardown] deleted 3 user(s) owned by process 46552214329-local-7
+  - 8: [e2e:teardown] deleted 47 user(s) owned by process 46552214329-local-8
+  - 9: [e2e:teardown] deleted 11 user(s) owned by process 46552214329-local-9
+  - 10: [e2e:teardown] deleted 5 user(s) owned by process 46552214329-local-10
+  - 11: [e2e:teardown] deleted 7 user(s) owned by process 46552214329-local-11
+  - 12: [e2e:teardown] deleted 11 user(s) owned by process 46552214329-local-12
+  - 13: [e2e:teardown] deleted 25 user(s) owned by process 46552214329-local-13
+  - 14: [e2e:teardown] deleted 23 user(s) owned by process 46552214329-local-14
+  - 15: [e2e:teardown] deleted 3 user(s) owned by process 46552214329-local-15
+  - 16: [e2e:teardown] deleted 19 user(s) owned by process 46552214329-local-16
   - repeat: not found
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
@@ -66,7 +66,7 @@
 - fixture 20260927045939: home country ET for the three plain accounts
 - fixture 20260929201600: the sub-city Bole under Addis Ababa
 - Parity:
-RLS on 92 of 92 public tables
+RLS on 96 of 96 public tables
 Default grants in public: postgres | f | {postgres=X/postgres}; postgres | r | {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}; postgres | S | {postgres=rwU/postgres,service_role=rwU/postgres}; supabase_admin | f | {postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}; supabase_admin | r | {postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}; supabase_admin | S | {postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}
 - Status:
 certutil: present
