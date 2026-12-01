@@ -115,6 +115,8 @@ test.describe("POSTING WIZARD", () => {
    * attachment is unconditional, so a green run carries its measurement too.
    */
   const walkMarks: string[] = [];
+  /** PW-41's geocode counters (the seller's id), cleared in the afterEach (J3). */
+  const geocodeCounters: string[] = [];
 
   test.afterEach(async ({ page }) => {
     // INC-323 — stop the page first, and wait out a save in flight, so none lands after the purge.
@@ -126,6 +128,15 @@ test.describe("POSTING WIZARD", () => {
         .attach("step-timings", { body: ladder.join("\n"), contentType: "text/plain" });
     }
     // J3 — an afterEach survives a body timeout; a `finally` in the body does not.
+    for (const userId of geocodeCounters.splice(0)) {
+      const service = adminClient();
+      const cleared = await service
+        .from("rate_limits")
+        .delete()
+        .eq("key", userId)
+        .eq("action", "geocode");
+      expect(cleared.error, "PW-41 counter cleanup").toBeNull();
+    }
     for (const ref of objects.splice(0)) await purgeListingObjects(ref.userId, ref.listingId);
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
     // Links first: a category cannot be deleted while a definition link points at it.
@@ -1516,40 +1527,31 @@ test.describe("POSTING WIZARD", () => {
     // and only the last two calls go through the route.
     await inOneWindow(3600, 20_000, "PW-41");
     const service = adminClient();
-    try {
-      const windowStart = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
-      const filled = await service
-        .from("rate_limits")
-        .upsert(
-          { key: user.id, action: "geocode", window_start: windowStart, count: ceiling - 1 },
-          { onConflict: "key,action,window_start" },
-        );
-      if (filled.error)
-        throw new Error(`[e2e:pw41] counter upsert failed: ${filled.error.message}`);
-      const call = async (attempt: number) => {
-        // A DISTINCT QUERY EVERY TIME, so the cache can never stand in for the dial.
-        const response = await page.request.get(
-          `/api/geo/search?q=${encodeURIComponent(`bole-${user.id.slice(0, 8)}-${attempt}`)}`,
-          { headers: { Authorization: `Bearer ${bearer}` } },
-        );
-        expect(response.status(), `PW-41: call ${attempt} was not answered`).toBe(200);
-        return (await response.json()) as Record<string, unknown>;
-      };
-      const last = await call(ceiling);
-      expect(last["ok"], `PW-41: call ${ceiling} (the last allowed) was refused`).toBe(true);
-      const past = await call(ceiling + 1);
-      expect(past["ok"], `PW-41: call ${ceiling + 1} was not refused`).not.toBe(true);
-      const refusal = reasonsOf(past)[0] ?? null;
-      expect(refusal?.field, "PW-41: the refusal named another field").toBe("geocode");
-      expect(refusal?.reason, "PW-41: the refusal used another word").toBe("rateLimited");
-    } finally {
-      const cleared = await service
-        .from("rate_limits")
-        .delete()
-        .eq("key", user.id)
-        .eq("action", "geocode");
-      expect(cleared.error, "PW-41 counter cleanup").toBeNull();
-    }
+    geocodeCounters.push(user.id);
+    const windowStart = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
+    const filled = await service
+      .from("rate_limits")
+      .upsert(
+        { key: user.id, action: "geocode", window_start: windowStart, count: ceiling - 1 },
+        { onConflict: "key,action,window_start" },
+      );
+    if (filled.error) throw new Error(`[e2e:pw41] counter upsert failed: ${filled.error.message}`);
+    const call = async (attempt: number) => {
+      // A DISTINCT QUERY EVERY TIME, so the cache can never stand in for the dial.
+      const response = await page.request.get(
+        `/api/geo/search?q=${encodeURIComponent(`bole-${user.id.slice(0, 8)}-${attempt}`)}`,
+        { headers: { Authorization: `Bearer ${bearer}` } },
+      );
+      expect(response.status(), `PW-41: call ${attempt} was not answered`).toBe(200);
+      return (await response.json()) as Record<string, unknown>;
+    };
+    const last = await call(ceiling);
+    expect(last["ok"], `PW-41: call ${ceiling} (the last allowed) was refused`).toBe(true);
+    const past = await call(ceiling + 1);
+    expect(past["ok"], `PW-41: call ${ceiling + 1} was not refused`).not.toBe(true);
+    const refusal = reasonsOf(past)[0] ?? null;
+    expect(refusal?.field, "PW-41: the refusal named another field").toBe("geocode");
+    expect(refusal?.reason, "PW-41: the refusal used another word").toBe("rateLimited");
   });
   /**
    * DEC-085 — KNOWN PRODUCTS ASK ONLY WHAT VARIES. brand → series → model; the

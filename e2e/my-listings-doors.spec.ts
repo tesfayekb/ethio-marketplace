@@ -117,8 +117,11 @@ test.describe("MY LISTINGS — the seller's doors (bundle 16 turn 1)", () => {
   const regions: string[] = [];
   const branches: string[][] = [];
   const roles: string[] = [];
+  /** ML-11's scratch definitions, removed first, as its body's `finally` did (J3). */
+  const specSets: string[][] = [];
 
   test.afterEach(async () => {
+    for (const keys of specSets.splice(0)) await destroySpecSet(keys);
     const supabase = adminClient();
     for (const id of listingIds.splice(0)) {
       const removed = await supabase.from("listings").delete().eq("id", id);
@@ -767,84 +770,81 @@ test.describe("MY LISTINGS — the seller's doors (bundle 16 turn 1)", () => {
       spec.select.attrKey,
       spec.multi.attrKey,
     ];
-    try {
-      const service = adminClient();
-      const text = spec.text.attrKey;
-      const select = spec.select.attrKey;
-      const first = { [text]: "first words", [select]: spec.optionValues[0] };
-      // D318 — three free slots: X and Y hold two, Z and W live at the level above the
-      // baseline (their edits go to review the same way), and R's return from rejected
-      // takes the third.
-      const level = await levelAboveBaseline();
-      const X = await seed(seller);
-      const Y = await seed(seller);
-      const Z = await seed(seller, "active", { tier: level });
-      const W = await seed(seller, "active", { tier: level });
-      const C = await seed(seller, "closed");
-      const R = await seed(seller, "rejected");
-      for (const ad of [X, Y, Z, W, C, R]) {
-        const set = await service.from("listings").update({ attributes: first }).eq("id", ad.id);
-        if (set.error) throw new Error(`[e2e:ml] attributes seed failed: ${set.error.message}`);
-      }
-      const me = await asPerson(seller);
-      const edit = (id: string, changes: Row) =>
-        me.rpc("edit_my_listing", { p_listing_id: id, p_changes: changes });
-      const priced = (amount: number) => ({
-        price_mode: "fixed",
-        price_amount: amount,
-        price_currency: "ETB",
-        price_period: "once",
-      });
-      const attributesOf = async (id: string) => {
-        const { data, error } = await service
-          .from("listings")
-          .select("attributes")
-          .eq("id", id)
-          .single();
-        if (error || !data) throw new Error(`[e2e:ml] attributes read failed: ${error?.message}`);
-        return data.attributes as Row;
-      };
-
-      const xEdits = (await revisionRows(X.id, "edit")).length;
-      const picked = await edit(X.id, {
-        attributes: { [text]: "first words", [select]: spec.optionValues[1] },
-      });
-      expect(picked.error).toBeNull();
-      expect(picked.data).toEqual({ ok: true, status: "active", review: false });
-      expect((await listingTruth(X.id))["status"]).toBe("active");
-      expect((await attributesOf(X.id))[select]).toBe(spec.optionValues[1]);
-      expect(await revisionRows(X.id, "edit")).toHaveLength(xEdits + 1);
-
-      const xPrice = await edit(X.id, priced(80));
-      expect(xPrice.error).toBeNull();
-      expect(xPrice.data).toMatchObject({ ok: true, status: "active", review: false });
-      expect(await listingTruth(X.id)).toMatchObject({ status: "active", price_amount: 80 });
-
-      const yText = await edit(Y.id, {
-        attributes: { [text]: "other words", [select]: spec.optionValues[0] },
-      });
-      expect(yText.error).toBeNull();
-      expect(yText.data).toEqual({ ok: true, status: "screening", review: true });
-      expect((await listingTruth(Y.id))["clock_kept"]).toBe(true);
-
-      const zTitle = await edit(Z.id, { title: `E2E new words ${token()}` });
-      expect(zTitle.error).toBeNull();
-      expect(zTitle.data).toMatchObject({ ok: true, status: "screening", review: true });
-
-      const wVideo = await edit(W.id, { video_url: "https://youtu.be/dQw4w9WgXcQ" });
-      expect(wVideo.error).toBeNull();
-      expect(wVideo.data).toMatchObject({ ok: true, status: "screening", review: true });
-
-      const cPrice = await edit(C.id, priced(70));
-      expect(cPrice.error).toBeNull();
-      expect(cPrice.data).toEqual({ ok: true, status: "closed", review: false });
-
-      const rPrice = await edit(R.id, priced(70));
-      expect(rPrice.error).toBeNull();
-      expect(rPrice.data).toEqual({ ok: true, status: "screening", review: true });
-    } finally {
-      await destroySpecSet(specKeys);
+    specSets.push(specKeys);
+    const service = adminClient();
+    const text = spec.text.attrKey;
+    const select = spec.select.attrKey;
+    const first = { [text]: "first words", [select]: spec.optionValues[0] };
+    // D318 — three free slots: X and Y hold two, Z and W live at the level above the
+    // baseline (their edits go to review the same way), and R's return from rejected
+    // takes the third.
+    const level = await levelAboveBaseline();
+    const X = await seed(seller);
+    const Y = await seed(seller);
+    const Z = await seed(seller, "active", { tier: level });
+    const W = await seed(seller, "active", { tier: level });
+    const C = await seed(seller, "closed");
+    const R = await seed(seller, "rejected");
+    for (const ad of [X, Y, Z, W, C, R]) {
+      const set = await service.from("listings").update({ attributes: first }).eq("id", ad.id);
+      if (set.error) throw new Error(`[e2e:ml] attributes seed failed: ${set.error.message}`);
     }
+    const me = await asPerson(seller);
+    const edit = (id: string, changes: Row) =>
+      me.rpc("edit_my_listing", { p_listing_id: id, p_changes: changes });
+    const priced = (amount: number) => ({
+      price_mode: "fixed",
+      price_amount: amount,
+      price_currency: "ETB",
+      price_period: "once",
+    });
+    const attributesOf = async (id: string) => {
+      const { data, error } = await service
+        .from("listings")
+        .select("attributes")
+        .eq("id", id)
+        .single();
+      if (error || !data) throw new Error(`[e2e:ml] attributes read failed: ${error?.message}`);
+      return data.attributes as Row;
+    };
+
+    const xEdits = (await revisionRows(X.id, "edit")).length;
+    const picked = await edit(X.id, {
+      attributes: { [text]: "first words", [select]: spec.optionValues[1] },
+    });
+    expect(picked.error).toBeNull();
+    expect(picked.data).toEqual({ ok: true, status: "active", review: false });
+    expect((await listingTruth(X.id))["status"]).toBe("active");
+    expect((await attributesOf(X.id))[select]).toBe(spec.optionValues[1]);
+    expect(await revisionRows(X.id, "edit")).toHaveLength(xEdits + 1);
+
+    const xPrice = await edit(X.id, priced(80));
+    expect(xPrice.error).toBeNull();
+    expect(xPrice.data).toMatchObject({ ok: true, status: "active", review: false });
+    expect(await listingTruth(X.id)).toMatchObject({ status: "active", price_amount: 80 });
+
+    const yText = await edit(Y.id, {
+      attributes: { [text]: "other words", [select]: spec.optionValues[0] },
+    });
+    expect(yText.error).toBeNull();
+    expect(yText.data).toEqual({ ok: true, status: "screening", review: true });
+    expect((await listingTruth(Y.id))["clock_kept"]).toBe(true);
+
+    const zTitle = await edit(Z.id, { title: `E2E new words ${token()}` });
+    expect(zTitle.error).toBeNull();
+    expect(zTitle.data).toMatchObject({ ok: true, status: "screening", review: true });
+
+    const wVideo = await edit(W.id, { video_url: "https://youtu.be/dQw4w9WgXcQ" });
+    expect(wVideo.error).toBeNull();
+    expect(wVideo.data).toMatchObject({ ok: true, status: "screening", review: true });
+
+    const cPrice = await edit(C.id, priced(70));
+    expect(cPrice.error).toBeNull();
+    expect(cPrice.data).toEqual({ ok: true, status: "closed", review: false });
+
+    const rPrice = await edit(R.id, priced(70));
+    expect(rPrice.error).toBeNull();
+    expect(rPrice.data).toEqual({ ok: true, status: "screening", review: true });
   });
 
   test("ML-12 edit_my_listing refuses what a box may not change, an ad it may not edit and another seller's, and writes nothing", async () => {

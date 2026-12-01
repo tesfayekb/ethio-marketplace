@@ -103,6 +103,38 @@ async function expectWithEvidence(
 }
 
 test.describe("U4b translations console", () => {
+  /** INC-1367: the scratch rows are removed in a hook, which a body timeout does not skip (J3). */
+  const scratchKeys: string[] = [];
+  const revisedKeys: string[] = [];
+  const syncedKeys: string[] = [];
+  const translatorTargets: string[] = [];
+  const tr10Roles: string[] = [];
+  const scopeRoles: string[] = [];
+  test.afterEach(async () => {
+    const supabase = adminClient();
+    for (const key of scratchKeys.splice(0)) await reapScratchKey(key);
+    for (const key of revisedKeys.splice(0)) {
+      await supabase.from("ui_translation_revisions").delete().eq("key", key);
+      await reapScratchKey(key);
+    }
+    const synced = syncedKeys.splice(0);
+    for (const key of synced) await reapScratchKey(key);
+    if (synced.length > 0)
+      await supabase.from("ui_translation_revisions").delete().in("key", synced);
+    for (const userId of translatorTargets.splice(0)) {
+      await supabase.from("translator_languages").delete().eq("user_id", userId);
+    }
+    for (const roleId of tr10Roles.splice(0)) {
+      await supabase.from("user_roles").delete().eq("role_id", roleId);
+      await supabase.from("roles").delete().eq("id", roleId);
+    }
+    for (const roleId of scopeRoles.splice(0)) {
+      await supabase.from("user_roles").delete().eq("role_id", roleId);
+      await supabase.from("role_permissions").delete().eq("role_id", roleId);
+      await supabase.from("roles").delete().eq("id", roleId);
+    }
+  });
+
   test("TR-1 gating: a permissionless user is refused; a super admin sees the roster", async ({
     page,
   }) => {
@@ -167,38 +199,32 @@ test.describe("U4b translations console", () => {
 
   test("TR-3 the strings page lists keys with source and status", async ({ page }) => {
     const key = scratchKey("tr3");
+    scratchKeys.push(key);
     await seedScratchKey(key, "Scratch source");
-    try {
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations/am");
-      await expect(page.getByTestId("admin-translations-strings")).toBeVisible();
-      await expect(page.getByTestId("strings-coverage")).toBeVisible();
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
-      await expect(surfaceControl(page, `string-status-${slug(key)}`)).toBeVisible();
-    } finally {
-      await reapScratchKey(key);
-    }
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations/am");
+    await expect(page.getByTestId("admin-translations-strings")).toBeVisible();
+    await expect(page.getByTestId("strings-coverage")).toBeVisible();
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+    await expect(surfaceControl(page, `string-status-${slug(key)}`)).toBeVisible();
   });
 
   test("TR-4 scope: a translator outside the language is refused by the SERVER", async ({
     page,
   }) => {
     const key = scratchKey("tr4");
+    scratchKeys.push(key);
     await seedScratchKey(key, "Scratch source");
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
-      // INC-095d — the editor is scoped to the VISIBLE twin, never `.first()`.
-      await expect(expansionOf(page, id)).toBeVisible();
-      await stepUpIfPrompted(page, secret);
-    } finally {
-      await reapScratchKey(key);
-    }
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    // INC-095d — the editor is scoped to the VISIBLE twin, never `.first()`.
+    await expect(expansionOf(page, id)).toBeVisible();
+    await stepUpIfPrompted(page, secret);
   });
 
   test("TR-5 filters live in the URL and survive a reload", async ({ page }) => {
@@ -287,15 +313,12 @@ test.describe("U4b translations console", () => {
 
     // Step 2 — ensure NON-empty via this spec's own scratch key.
     const key = scratchKey("tr6");
+    scratchKeys.push(key);
     await seedScratchKey(key, "Scratch source");
-    try {
-      await gotoReady(page, "/admin/translations");
-      await expect(publicSwitch).toBeDisabled();
-      await expect(surfaceControl(page, "lang-public-gate-om")).toBeVisible();
-      expect(await flipOm()).toMatch(/^notFullyApproved:[1-9]\d*$/);
-    } finally {
-      await reapScratchKey(key);
-    }
+    await gotoReady(page, "/admin/translations");
+    await expect(publicSwitch).toBeDisabled();
+    await expect(surfaceControl(page, "lang-public-gate-om")).toBeVisible();
+    expect(await flipOm()).toMatch(/^notFullyApproved:[1-9]\d*$/);
   });
 
   test("TR-7 sync imports the compiled catalog and reports its counts", async ({ page }) => {
@@ -359,24 +382,21 @@ test.describe("U4b translations console", () => {
   test("TR-8 save then approve moves a string through the status machine", async ({ page }) => {
     // SCRATCH-KEY LAW (INC-095e): the mutation targets this spec's OWN key.
     const key = scratchKey("tr8");
+    scratchKeys.push(key);
     await seedScratchKey(key, "Scratch source");
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
-      await expansionControl(page, id, "string-input").fill("የሙከራ ምንጭ");
-      await expansionControl(page, id, "string-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
-      await expansionControl(page, id, "string-approve").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
-    } finally {
-      await reapScratchKey(key);
-    }
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    await expansionControl(page, id, "string-input").fill("የሙከራ ምንጭ");
+    await expansionControl(page, id, "string-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
+    await expansionControl(page, id, "string-approve").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
   });
 
   /** TR-43's scratch key: removed in a hook, which a body timeout does not skip (J3). */
@@ -504,50 +524,43 @@ test.describe("U4b translations console", () => {
   test("TR-10 translator card proves both permission states", async ({ page }) => {
     const { secret } = await signInJobSuperAdmin(page);
     const target = await leaseUser();
+    translatorTargets.push(target.id);
     const supabase = adminClient();
-    const reap: string[] = [];
-    try {
-      // STATE A — no translations:* permission: the card collapses honestly.
-      await gotoReady(page, `/admin/users/${target.id}`);
-      await expect(page.getByTestId("user-translator-card")).toBeVisible({ timeout: 20000 });
-      await expect(page.getByTestId("translator-no-role")).toBeVisible();
-      await expect(page.locator('[data-testid^="translator-lang-"]')).toHaveCount(0);
-      await expect(page.getByTestId("translator-save")).toHaveCount(0);
+    const reap = tr10Roles;
+    // STATE A — no translations:* permission: the card collapses honestly.
+    await gotoReady(page, `/admin/users/${target.id}`);
+    await expect(page.getByTestId("user-translator-card")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("translator-no-role")).toBeVisible();
+    await expect(page.locator('[data-testid^="translator-lang-"]')).toHaveCount(0);
+    await expect(page.getByTestId("translator-save")).toHaveCount(0);
 
-      // STATE B — a scratch custom role carrying ONLY translations:view.
-      await grantScratchRole(target.id, [["translations", "view"]], reap);
+    // STATE B — a scratch custom role carrying ONLY translations:view.
+    await grantScratchRole(target.id, [["translations", "view"]], reap);
 
-      await gotoReady(page, `/admin/users/${target.id}`);
-      const langLine = page.getByTestId("translator-lang");
-      await expect(langLine).toBeEnabled({ timeout: 20000 });
-      await openSelectList(page, "translator-lang");
-      const amBox = page.getByTestId("translator-lang-am");
-      await expect(amBox).toBeVisible({ timeout: 20000 });
-      // INC-380: a dirty leased account fails here, clearly, instead of flaking.
-      await expect(amBox, "leased target already holds am (pool reset incomplete)").toHaveAttribute(
-        "aria-selected",
-        "false",
-      );
-      await amBox.click();
-      await expect(amBox).toHaveAttribute("aria-selected", "true");
-      await page.getByTestId("translator-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("translator-saved")).toBeVisible({ timeout: 20000 });
-      await expect(langLine).toContainText("(am)");
+    await gotoReady(page, `/admin/users/${target.id}`);
+    const langLine = page.getByTestId("translator-lang");
+    await expect(langLine).toBeEnabled({ timeout: 20000 });
+    await openSelectList(page, "translator-lang");
+    const amBox = page.getByTestId("translator-lang-am");
+    await expect(amBox).toBeVisible({ timeout: 20000 });
+    // INC-380: a dirty leased account fails here, clearly, instead of flaking.
+    await expect(amBox, "leased target already holds am (pool reset incomplete)").toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+    await amBox.click();
+    await expect(amBox).toHaveAttribute("aria-selected", "true");
+    await page.getByTestId("translator-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("translator-saved")).toBeVisible({ timeout: 20000 });
+    await expect(langLine).toContainText("(am)");
 
-      // PERSISTENCE (INC-095n) — the card used to never read existing
-      // assignments, so a replace-set save could silently wipe scope. After a
-      // reload the line must come back holding am from server-loaded state.
-      await gotoReady(page, `/admin/users/${target.id}`);
-      await expect(page.getByTestId("translator-lang")).toContainText("(am)", { timeout: 20000 });
-      await expectNoHorizontalOverflow(page);
-    } finally {
-      await supabase.from("translator_languages").delete().eq("user_id", target.id);
-      for (const roleId of reap) {
-        await supabase.from("user_roles").delete().eq("role_id", roleId);
-        await supabase.from("roles").delete().eq("id", roleId);
-      }
-    }
+    // PERSISTENCE (INC-095n) — the card used to never read existing
+    // assignments, so a replace-set save could silently wipe scope. After a
+    // reload the line must come back holding am from server-loaded state.
+    await gotoReady(page, `/admin/users/${target.id}`);
+    await expect(page.getByTestId("translator-lang")).toContainText("(am)", { timeout: 20000 });
+    await expectNoHorizontalOverflow(page);
   });
 
   /**
@@ -560,73 +573,69 @@ test.describe("U4b translations console", () => {
    * and revision capture — runs exactly as it does in production.
    *
    * SCRATCH-KEY LAW (INC-095e) still governs: these cases mutate only their own
-   * namespaced key and reap it in a `finally`.
+   * namespaced key and reap it in the afterEach.
    */
 
   test("TR-11 per-row AI translate writes a machine row and captures a revision", async ({
     page,
   }) => {
     const key = scratchKey("tr11");
+    revisedKeys.push(key);
     await seedScratchKey(key, "Scratch source");
-    try {
-      const { user, secret } = await signInJobSuperAdmin(page);
-      await logTranslatorScope(page, user.id);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
-      const aiRoute = watchRoute(page, "/api/translate");
-      await expansionControl(page, id, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const aiResult = await aiRoute;
-      await expectWithEvidence(
-        () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
-        async () =>
-          `route /api/translate → ${aiResult}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
+    const { user, secret } = await signInJobSuperAdmin(page);
+    await logTranslatorScope(page, user.id);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    const aiRoute = watchRoute(page, "/api/translate");
+    await expansionControl(page, id, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const aiResult = await aiRoute;
+    await expectWithEvidence(
+      () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
+      async () =>
+        `route /api/translate → ${aiResult}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
+    );
+
+    // The row itself: fake marker, machine status, machine provenance.
+    const { data: row, error } = await adminClient()
+      .from("ui_translations")
+      .select("value, status, machine")
+      .eq("key", key)
+      .eq("lang_code", "am")
+      .single();
+    if (error) throw new Error(`[e2e:u4c] row read failed: ${error.message}`);
+    expect(row?.value ?? "").toContain("⟪am⟫");
+    expect(row?.status).toBe("machine");
+    expect(row?.machine).toBe(true);
+
+    // A subsequent HUMAN edit must capture exactly one revision holding the
+    // machine value (the U4c writer discipline, read through service role).
+    await expansionControl(page, id, "string-input").fill("የሰው እርማት");
+    await expansionControl(page, id, "string-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
+
+    // AI-over-empty is history too — the count is the law, not an accident.
+    // The machine write's status transition (untranslated → machine) is
+    // itself captured, then the human edit. Exactly two revisions, ordered.
+    const revisions = await dumpRevisions(key, "am", "[e2e:u4c]");
+    // INC-096f-c — a count mismatch is evidence, not a number: on any
+    // deviation dump EVERY row verbatim so the mechanism reads itself.
+    if (revisions.length !== 2) {
+      throw new Error(
+        `[e2e:u4c] TR-11 expected exactly 2 revisions for ${key}, got ${revisions.length}:\n` +
+          serializeRevisions(revisions),
       );
-
-      // The row itself: fake marker, machine status, machine provenance.
-      const { data: row, error } = await adminClient()
-        .from("ui_translations")
-        .select("value, status, machine")
-        .eq("key", key)
-        .eq("lang_code", "am")
-        .single();
-      if (error) throw new Error(`[e2e:u4c] row read failed: ${error.message}`);
-      expect(row?.value ?? "").toContain("⟪am⟫");
-      expect(row?.status).toBe("machine");
-      expect(row?.machine).toBe(true);
-
-      // A subsequent HUMAN edit must capture exactly one revision holding the
-      // machine value (the U4c writer discipline, read through service role).
-      await expansionControl(page, id, "string-input").fill("የሰው እርማት");
-      await expansionControl(page, id, "string-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
-
-      // AI-over-empty is history too — the count is the law, not an accident.
-      // The machine write's status transition (untranslated → machine) is
-      // itself captured, then the human edit. Exactly two revisions, ordered.
-      const revisions = await dumpRevisions(key, "am", "[e2e:u4c]");
-      // INC-096f-c — a count mismatch is evidence, not a number: on any
-      // deviation dump EVERY row verbatim so the mechanism reads itself.
-      if (revisions.length !== 2) {
-        throw new Error(
-          `[e2e:u4c] TR-11 expected exactly 2 revisions for ${key}, got ${revisions.length}:\n` +
-            serializeRevisions(revisions),
-        );
-      }
-      expect(revisions?.[0]?.action).toBe("machine");
-      expect(revisions?.[0]?.prev_status).toBe("untranslated");
-      expect(revisions?.[0]?.prev_value).toBeNull();
-      expect(revisions?.[1]?.action).toBe("save");
-      expect(revisions?.[1]?.prev_value ?? "").toContain("⟪am⟫");
-    } finally {
-      await adminClient().from("ui_translation_revisions").delete().eq("key", key);
-      await reapScratchKey(key);
     }
+    expect(revisions?.[0]?.action).toBe("machine");
+    expect(revisions?.[0]?.prev_status).toBe("untranslated");
+    expect(revisions?.[0]?.prev_value).toBeNull();
+    expect(revisions?.[1]?.action).toBe("save");
+    expect(revisions?.[1]?.prev_value ?? "").toContain("⟪am⟫");
   });
 
   test("TR-12 bulk AI fill translates every untranslated scratch key", async ({ page }) => {
@@ -637,157 +646,147 @@ test.describe("U4b translations console", () => {
     await ensureFenceLanguage(fence);
     const base = scratchKey("tr12");
     const keys = [`${base}-b1`, `${base}-b2`, `${base}-b3`];
+    revisedKeys.push(...keys);
     for (const key of keys) await seedScratchKey(key, `Bulk source ${key}`, fence);
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/translations/${fence}`);
+    // The bar's untranslated list can be computed before this spec's seeds
+    // land; a reload forces it to recompute from fresh queries (INC-096g).
+    await page.reload();
+    await gotoReady(page, `/admin/translations/${fence}`);
+
+    // INC-185 — every wait names its step and the value it waited on, so a
+    // timeout in the ledger reads as a sentence instead of a bare locator.
+    const bar = page.getByTestId("ai-bulk-bar");
+    const barState = async () =>
+      `run-state=${(await bar.getAttribute("data-run-state")) ?? "?"} progress=${
+        (await bar.getAttribute("data-progress")) ?? "-"
+      }`;
+
+    // INC-219 (cause) — AN ADMIN FILTERS, THEN FILLS. Unfiltered, the bar
+    // sweeps the WHOLE fence language (1,685 untranslated keys), which cannot
+    // finish inside a mobile budget — the instrumentation caught it at
+    // progress=600/1685 after 90 s. The roster's search filter now scopes the
+    // run, so this test fills exactly its three scratch keys.
+    const startButton = page.getByTestId("ai-bulk-start");
+    await page.getByTestId("strings-search").fill(base);
+    await expect(startButton, {
+      message: `TR-12 step 0: the bulk-AI button never took the roster's filter ${base}`,
+    }).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
+    await expect(startButton, {
+      message: `TR-12 step 0: the filtered untranslated count never resolved for ${base} in scope ${fence}`,
+    }).toHaveAttribute("data-count-state", "success", { timeout: 20000 });
+    await expect(startButton, {
+      message: `TR-12 step 0: the filtered button never named this spec's ${keys.length} keys (it read "${await startButton.innerText()}")`,
+    }).toHaveText(new RegExp(`\\(${keys.length}\\)`), { timeout: 20000 });
+
+    // INC-219 — VISIBILITY IS NOT READINESS. The button renders before its
+    // handlers are mounted, and a click that lands in that window is lost with
+    // no trace (54 ledger entries). `data-ready="true"` is set in an effect, so
+    // it is the fact that the click can be received.
+    await expect(startButton, {
+      message: `TR-12 step 1: the bulk-AI start button never became ready for scope ${fence}`,
+    }).toHaveAttribute("data-ready", "true", { timeout: 20000 });
+
+    await startButton.click();
+    await expect(page.getByTestId("ai-bulk-confirm"), {
+      message: `TR-12 step 2: the confirm dialog never opened for scope ${fence}`,
+    }).toBeVisible();
+    const confirmRun = page.getByTestId("ai-bulk-confirm-run");
+    await expect(confirmRun, {
+      message: `TR-12 step 2: the confirm's run action never became ready for scope ${fence}`,
+    }).toHaveAttribute("data-ready", "true", { timeout: 10_000 });
+    await confirmRun.click();
+
+    // INC-219 — the state must LEAVE `confirming` within 10 s. If it does not,
+    // the click was lost, and the failure says so instead of timing out at 90 s
+    // on a summary that was never going to arrive.
+    await expect(bar, {
+      message: `TR-12 step 2b: the bulk bar never left the confirming state for scope ${fence} — the run click was lost (${await barState()})`,
+    }).not.toHaveAttribute("data-run-state", "confirming", { timeout: 10_000 });
+
+    // VISIBILITY only — a localized summary string is never a count (INC-096g).
+    // INC-207 — the run either summarises or names its refusal; waiting on the
+    // summary alone turned a real failure into a mute 90 s timeout.
+    // INC-210 — and it races the step-up modal: whichever comes first is taken,
+    // the modal is answered, and the outcome is still awaited in full.
+    const summary = page.getByTestId("ai-bulk-summary");
+    const runError = page.getByTestId("ai-bulk-error");
     try {
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/translations/${fence}`);
-      // The bar's untranslated list can be computed before this spec's seeds
-      // land; a reload forces it to recompute from fresh queries (INC-096g).
-      await page.reload();
-      await gotoReady(page, `/admin/translations/${fence}`);
+      await awaitGuardedOutcome(page, secret, summary.or(runError), { timeout: 90_000 });
+    } catch (failure) {
+      throw new Error(
+        `TR-12 step 3: the guarded bulk run never resolved for scope ${fence} (${await barState()}) — ${errorText(
+          failure,
+        )}`,
+      );
+    }
+    await expect(summary.or(runError), {
+      message: `TR-12 step 3: neither the bulk summary nor a run error rendered within 90 s (${keys.length} keys queued for scope ${fence}, ${await barState()})`,
+    }).toBeVisible({ timeout: 90000 });
+    if (await runError.isVisible()) {
+      throw new Error(`TR-12 step 3: the bulk run failed — ${await runError.innerText()}`);
+    }
+    await expect(summary).toBeVisible();
 
-      // INC-185 — every wait names its step and the value it waited on, so a
-      // timeout in the ledger reads as a sentence instead of a bare locator.
-      const bar = page.getByTestId("ai-bulk-bar");
-      const barState = async () =>
-        `run-state=${(await bar.getAttribute("data-run-state")) ?? "?"} progress=${
-          (await bar.getAttribute("data-progress")) ?? "-"
-        }`;
-
-      // INC-219 (cause) — AN ADMIN FILTERS, THEN FILLS. Unfiltered, the bar
-      // sweeps the WHOLE fence language (1,685 untranslated keys), which cannot
-      // finish inside a mobile budget — the instrumentation caught it at
-      // progress=600/1685 after 90 s. The roster's search filter now scopes the
-      // run, so this test fills exactly its three scratch keys.
-      const startButton = page.getByTestId("ai-bulk-start");
-      await page.getByTestId("strings-search").fill(base);
-      await expect(startButton, {
-        message: `TR-12 step 0: the bulk-AI button never took the roster's filter ${base}`,
-      }).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
-      await expect(startButton, {
-        message: `TR-12 step 0: the filtered untranslated count never resolved for ${base} in scope ${fence}`,
-      }).toHaveAttribute("data-count-state", "success", { timeout: 20000 });
-      await expect(startButton, {
-        message: `TR-12 step 0: the filtered button never named this spec's ${keys.length} keys (it read "${await startButton.innerText()}")`,
-      }).toHaveText(new RegExp(`\\(${keys.length}\\)`), { timeout: 20000 });
-
-      // INC-219 — VISIBILITY IS NOT READINESS. The button renders before its
-      // handlers are mounted, and a click that lands in that window is lost with
-      // no trace (54 ledger entries). `data-ready="true"` is set in an effect, so
-      // it is the fact that the click can be received.
-      await expect(startButton, {
-        message: `TR-12 step 1: the bulk-AI start button never became ready for scope ${fence}`,
-      }).toHaveAttribute("data-ready", "true", { timeout: 20000 });
-
-      await startButton.click();
-      await expect(page.getByTestId("ai-bulk-confirm"), {
-        message: `TR-12 step 2: the confirm dialog never opened for scope ${fence}`,
-      }).toBeVisible();
-      const confirmRun = page.getByTestId("ai-bulk-confirm-run");
-      await expect(confirmRun, {
-        message: `TR-12 step 2: the confirm's run action never became ready for scope ${fence}`,
-      }).toHaveAttribute("data-ready", "true", { timeout: 10_000 });
-      await confirmRun.click();
-
-      // INC-219 — the state must LEAVE `confirming` within 10 s. If it does not,
-      // the click was lost, and the failure says so instead of timing out at 90 s
-      // on a summary that was never going to arrive.
-      await expect(bar, {
-        message: `TR-12 step 2b: the bulk bar never left the confirming state for scope ${fence} — the run click was lost (${await barState()})`,
-      }).not.toHaveAttribute("data-run-state", "confirming", { timeout: 10_000 });
-
-      // VISIBILITY only — a localized summary string is never a count (INC-096g).
-      // INC-207 — the run either summarises or names its refusal; waiting on the
-      // summary alone turned a real failure into a mute 90 s timeout.
-      // INC-210 — and it races the step-up modal: whichever comes first is taken,
-      // the modal is answered, and the outcome is still awaited in full.
-      const summary = page.getByTestId("ai-bulk-summary");
-      const runError = page.getByTestId("ai-bulk-error");
-      try {
-        await awaitGuardedOutcome(page, secret, summary.or(runError), { timeout: 90_000 });
-      } catch (failure) {
-        throw new Error(
-          `TR-12 step 3: the guarded bulk run never resolved for scope ${fence} (${await barState()}) — ${errorText(
-            failure,
-          )}`,
-        );
-      }
-      await expect(summary.or(runError), {
-        message: `TR-12 step 3: neither the bulk summary nor a run error rendered within 90 s (${keys.length} keys queued for scope ${fence}, ${await barState()})`,
-      }).toBeVisible({ timeout: 90000 });
-      if (await runError.isVisible()) {
-        throw new Error(`TR-12 step 3: the bulk run failed — ${await runError.innerText()}`);
-      }
-      await expect(summary).toBeVisible();
-
-      // Database truth, per key: the only law for bulk assertions (TR-11's pattern).
-      for (const key of keys) {
-        await expect
-          .poll(
-            async () => {
-              const { data, error } = await adminClient()
-                .from("ui_translations")
-                .select("value, status, machine")
-                .eq("key", key)
-                .eq("lang_code", fence)
-                .maybeSingle();
-              if (error) throw new Error(`[e2e:u4c] bulk read failed for ${key}: ${error.message}`);
-              if (!data) return "missing";
-              return `${data.status}|${String(data.machine)}|${(data.value ?? "").includes(`⟪${fence}⟫`)}`;
-            },
-            {
-              timeout: 20000,
-              message: `TR-12 step 4: bulk AI never landed the machine row for ${key} in scope ${fence} (expected machine|true|true)`,
-            },
-          )
-          .toBe("machine|true|true");
-      }
-    } finally {
-      for (const key of keys) {
-        await adminClient().from("ui_translation_revisions").delete().eq("key", key);
-        await reapScratchKey(key);
-      }
+    // Database truth, per key: the only law for bulk assertions (TR-11's pattern).
+    for (const key of keys) {
+      await expect
+        .poll(
+          async () => {
+            const { data, error } = await adminClient()
+              .from("ui_translations")
+              .select("value, status, machine")
+              .eq("key", key)
+              .eq("lang_code", fence)
+              .maybeSingle();
+            if (error) throw new Error(`[e2e:u4c] bulk read failed for ${key}: ${error.message}`);
+            if (!data) return "missing";
+            return `${data.status}|${String(data.machine)}|${(data.value ?? "").includes(`⟪${fence}⟫`)}`;
+          },
+          {
+            timeout: 20000,
+            message: `TR-12 step 4: bulk AI never landed the machine row for ${key} in scope ${fence} (expected machine|true|true)`,
+          },
+        )
+        .toBe("machine|true|true");
     }
   });
 
   test("TR-13 the placeholder validator flags a machine write too", async ({ page }) => {
     const key = scratchKey("tr13") + "-break";
+    revisedKeys.push(key);
     // E2EBREAK makes fake mode drop every {token}: the machine value then
     // mismatches the en source's placeholder set and MUST land flagged.
     await seedScratchKey(key, "E2EBREAK Hello {name}");
-    try {
-      const { user, secret } = await signInJobSuperAdmin(page);
-      await logTranslatorScope(page, user.id);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
-      const aiRoute = watchRoute(page, "/api/translate");
-      await expansionControl(page, id, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const aiResult = await aiRoute;
-      await expectWithEvidence(
-        () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
-        async () =>
-          `route /api/translate → ${aiResult}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
-      );
+    const { user, secret } = await signInJobSuperAdmin(page);
+    await logTranslatorScope(page, user.id);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    const aiRoute = watchRoute(page, "/api/translate");
+    await expansionControl(page, id, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const aiResult = await aiRoute;
+    await expectWithEvidence(
+      () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
+      async () =>
+        `route /api/translate → ${aiResult}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
+    );
 
-      const { data: row, error } = await adminClient()
-        .from("ui_translations")
-        .select("flagged, flag_note, status")
-        .eq("key", key)
-        .eq("lang_code", "am")
-        .single();
-      if (error) throw new Error(`[e2e:u4c] flag read failed: ${error.message}`);
-      expect(row?.flagged).toBe(true);
-      expect(row?.flag_note ?? "").toContain("placeholder mismatch");
-      expect(row?.status).toBe("machine");
-    } finally {
-      await adminClient().from("ui_translation_revisions").delete().eq("key", key);
-      await reapScratchKey(key);
-    }
+    const { data: row, error } = await adminClient()
+      .from("ui_translations")
+      .select("flagged, flag_note, status")
+      .eq("key", key)
+      .eq("lang_code", "am")
+      .single();
+    if (error) throw new Error(`[e2e:u4c] flag read failed: ${error.message}`);
+    expect(row?.flagged).toBe(true);
+    expect(row?.flag_note ?? "").toContain("placeholder mismatch");
+    expect(row?.status).toBe("machine");
   });
 
   /**
@@ -801,7 +800,7 @@ test.describe("U4b translations console", () => {
    *     the button is inert until the counts match, and the save that follows
    *     clears the flag through the SAME server validator (no bypass).
    *
-   * J-laws: both keys are axes-namespaced scratch keys, deleted in `finally`
+   * J-laws: both keys are axes-namespaced scratch keys, deleted in the afterEach
    * together with the revisions the writer captured for them.
    */
   /**
@@ -811,39 +810,35 @@ test.describe("U4b translations console", () => {
    */
   test("TR-35 machine translation keeps the {country} token", async ({ page }) => {
     const key = scratchKey("tr35");
+    revisedKeys.push(key);
     await seedScratchKey(key, "Plugs used in {country}");
     const supabase = adminClient();
-    try {
-      const { user, secret } = await signInJobSuperAdmin(page);
-      await logTranslatorScope(page, user.id);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
-      const route = watchRoute(page, "/api/translate");
-      await expansionControl(page, id, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const routeText = await route;
-      await expectWithEvidence(
-        () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
-        async () =>
-          `route /api/translate → ${routeText}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
-      );
-      const { data, error } = await supabase
-        .from("ui_translations")
-        .select("value, flagged")
-        .eq("key", key)
-        .eq("lang_code", "am")
-        .single();
-      if (error) throw new Error(`[e2e:tr35] read failed: ${error.message}`);
-      expect(data?.flagged, "TR-35 the token was lost").toBe(false);
-      expect(data?.value ?? "").toContain("{country}");
-    } finally {
-      await supabase.from("ui_translation_revisions").delete().eq("key", key);
-      await reapScratchKey(key);
-    }
+    const { user, secret } = await signInJobSuperAdmin(page);
+    await logTranslatorScope(page, user.id);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    const route = watchRoute(page, "/api/translate");
+    await expansionControl(page, id, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const routeText = await route;
+    await expectWithEvidence(
+      () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
+      async () =>
+        `route /api/translate → ${routeText}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
+    );
+    const { data, error } = await supabase
+      .from("ui_translations")
+      .select("value, flagged")
+      .eq("key", key)
+      .eq("lang_code", "am")
+      .single();
+    if (error) throw new Error(`[e2e:tr35] read failed: ${error.message}`);
+    expect(data?.flagged, "TR-35 the token was lost").toBe(false);
+    expect(data?.value ?? "").toContain("{country}");
   });
 
   test("TR-23 machine translation keeps placeholders, and the editor repairs a mangled one", async ({
@@ -851,107 +846,100 @@ test.describe("U4b translations console", () => {
   }) => {
     const keptKey = scratchKey("tr23") + "-kept";
     const brokenKey = scratchKey("tr23") + "-break";
+    revisedKeys.push(keptKey, brokenKey);
     await seedScratchKey(keptKey, "Hello {name}, you have {count} messages");
     await seedScratchKey(brokenKey, "E2EBREAK Hello {name}");
     const supabase = adminClient();
-    try {
-      const { user, secret } = await signInJobSuperAdmin(page);
-      await logTranslatorScope(page, user.id);
-      await gotoReady(page, "/admin/translations/am");
+    const { user, secret } = await signInJobSuperAdmin(page);
+    await logTranslatorScope(page, user.id);
+    await gotoReady(page, "/admin/translations/am");
 
-      // ---- A. the token survives the round trip -------------------
-      const keptId = slug(keptKey);
-      await page.getByTestId("strings-search").fill(keptKey);
-      await expect(stringRow(page, keptId)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${keptId}-edit`).click();
-      const keptRoute = watchRoute(page, "/api/translate");
-      await expansionControl(page, keptId, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const keptRouteText = await keptRoute;
-      await expectWithEvidence(
-        () =>
-          expect(expansionControl(page, keptId, "string-saved")).toBeVisible({ timeout: 30000 }),
-        async () =>
-          `route /api/translate → ${keptRouteText}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(keptKey, "am")}`,
-      );
+    // ---- A. the token survives the round trip -------------------
+    const keptId = slug(keptKey);
+    await page.getByTestId("strings-search").fill(keptKey);
+    await expect(stringRow(page, keptId)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${keptId}-edit`).click();
+    const keptRoute = watchRoute(page, "/api/translate");
+    await expansionControl(page, keptId, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const keptRouteText = await keptRoute;
+    await expectWithEvidence(
+      () => expect(expansionControl(page, keptId, "string-saved")).toBeVisible({ timeout: 30000 }),
+      async () =>
+        `route /api/translate → ${keptRouteText}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(keptKey, "am")}`,
+    );
 
-      const { data: kept, error: keptError } = await supabase
-        .from("ui_translations")
-        .select("value, flagged, flag_note, status, machine")
-        .eq("key", keptKey)
-        .eq("lang_code", "am")
-        .single();
-      if (keptError) throw new Error(`[e2e:u4g] kept read failed: ${keptError.message}`);
-      expect(
-        { value: kept?.value, flagged: kept?.flagged, note: kept?.flag_note },
-        "machine translation lost a placeholder",
-      ).toMatchObject({ flagged: false });
-      expect(kept?.value ?? "").toContain("{name}");
-      expect(kept?.value ?? "").toContain("{count}");
-      // Provenance is the ORIGIN, and it stays machine.
-      expect(kept?.machine).toBe(true);
+    const { data: kept, error: keptError } = await supabase
+      .from("ui_translations")
+      .select("value, flagged, flag_note, status, machine")
+      .eq("key", keptKey)
+      .eq("lang_code", "am")
+      .single();
+    if (keptError) throw new Error(`[e2e:u4g] kept read failed: ${keptError.message}`);
+    expect(
+      { value: kept?.value, flagged: kept?.flagged, note: kept?.flag_note },
+      "machine translation lost a placeholder",
+    ).toMatchObject({ flagged: false });
+    expect(kept?.value ?? "").toContain("{name}");
+    expect(kept?.value ?? "").toContain("{count}");
+    // Provenance is the ORIGIN, and it stays machine.
+    expect(kept?.machine).toBe(true);
 
-      // ---- B. repair of a genuinely mangled row -------------------
-      const brokenId = slug(brokenKey);
-      await page.getByTestId("strings-search").fill(brokenKey);
-      await expect(stringRow(page, brokenId)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${brokenId}-edit`).click();
-      const brokenRoute = watchRoute(page, "/api/translate");
-      await expansionControl(page, brokenId, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const brokenRouteText = await brokenRoute;
-      await expectWithEvidence(
-        () =>
-          expect(expansionControl(page, brokenId, "string-saved")).toBeVisible({
-            timeout: 30000,
-          }),
-        async () =>
-          `route /api/translate → ${brokenRouteText}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(brokenKey, "am")}`,
-      );
-      await expect(expansionControl(page, brokenId, "string-flagnote")).toBeVisible({
-        timeout: 20000,
-      });
+    // ---- B. repair of a genuinely mangled row -------------------
+    const brokenId = slug(brokenKey);
+    await page.getByTestId("strings-search").fill(brokenKey);
+    await expect(stringRow(page, brokenId)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${brokenId}-edit`).click();
+    const brokenRoute = watchRoute(page, "/api/translate");
+    await expansionControl(page, brokenId, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const brokenRouteText = await brokenRoute;
+    await expectWithEvidence(
+      () =>
+        expect(expansionControl(page, brokenId, "string-saved")).toBeVisible({
+          timeout: 30000,
+        }),
+      async () =>
+        `route /api/translate → ${brokenRouteText}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(brokenKey, "am")}`,
+    );
+    await expect(expansionControl(page, brokenId, "string-flagnote")).toBeVisible({
+      timeout: 20000,
+    });
 
-      // The repair tool refuses while the counts disagree …
-      const restore = expansionControl(page, brokenId, "string-restore-tokens");
-      await expect(restore).toBeDisabled();
-      await expect(expansionControl(page, brokenId, "string-restore-hint")).toBeVisible();
+    // The repair tool refuses while the counts disagree …
+    const restore = expansionControl(page, brokenId, "string-restore-tokens");
+    await expect(restore).toBeDisabled();
+    await expect(expansionControl(page, brokenId, "string-restore-hint")).toBeVisible();
 
-      // … and rewrites positionally once they agree.
-      await expansionControl(page, brokenId, "string-input").fill("ሰላም {nam}");
-      await expect(restore).toBeEnabled();
-      await restore.click();
-      await expect(expansionControl(page, brokenId, "string-input")).toHaveValue("ሰላም {name}");
+    // … and rewrites positionally once they agree.
+    await expansionControl(page, brokenId, "string-input").fill("ሰላም {nam}");
+    await expect(restore).toBeEnabled();
+    await restore.click();
+    await expect(expansionControl(page, brokenId, "string-input")).toHaveValue("ሰላም {name}");
 
-      await expansionControl(page, brokenId, "string-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, brokenId, "string-saved")).toBeVisible({
-        timeout: 20000,
-      });
+    await expansionControl(page, brokenId, "string-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, brokenId, "string-saved")).toBeVisible({
+      timeout: 20000,
+    });
 
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("ui_translations")
-              .select("flagged, status, value")
-              .eq("key", brokenKey)
-              .eq("lang_code", "am")
-              .maybeSingle();
-            if (!data) return "missing";
-            return `${String(data.flagged)}|${data.status}|${data.value ?? ""}`;
-          },
-          { timeout: 20000, message: "the repaired row never cleared its flag" },
-        )
-        .toBe("false|edited|ሰላም {name}");
-    } finally {
-      for (const key of [keptKey, brokenKey]) {
-        await supabase.from("ui_translation_revisions").delete().eq("key", key);
-        await reapScratchKey(key);
-      }
-    }
+    await expect
+      .poll(
+        async () => {
+          const { data } = await supabase
+            .from("ui_translations")
+            .select("flagged, status, value")
+            .eq("key", brokenKey)
+            .eq("lang_code", "am")
+            .maybeSingle();
+          if (!data) return "missing";
+          return `${String(data.flagged)}|${data.status}|${data.value ?? ""}`;
+        },
+        { timeout: 20000, message: "the repaired row never cleared its flag" },
+      )
+      .toBe("false|edited|ሰላም {name}");
   });
 
   test("TR-scope AI: a translator outside the language gets the structured refusal", async ({
@@ -962,46 +950,38 @@ test.describe("U4b translations console", () => {
     // provider call and before any write.
     const user = await leaseUser();
     const supabase = adminClient();
-    const reap: string[] = [];
-    try {
-      await grantScratchRole(
-        user.id,
-        [
-          ["translations", "view"],
-          ["translations", "machine"],
-        ],
-        reap,
-      );
+    const reap = scopeRoles;
+    await grantScratchRole(
+      user.id,
+      [
+        ["translations", "view"],
+        ["translations", "machine"],
+      ],
+      reap,
+    );
 
-      await signInStaff(page, user);
-      await waitForHydration(page);
+    await signInStaff(page, user);
+    await waitForHydration(page);
 
-      const refusal = await inBrowserClient(page, async (client) => {
-        const { data } = await client.auth.getSession();
-        const response = await fetch("/api/translate", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${data.session?.access_token ?? ""}`,
-          },
-          body: JSON.stringify({
-            target_lang: "om",
-            items: [{ key: "e2e.u4c.scope", source: "Scope probe" }],
-          }),
-        });
-        const payload = (await response.json()) as { error?: string };
-        return { status: response.status, error: payload.error ?? "" };
+    const refusal = await inBrowserClient(page, async (client) => {
+      const { data } = await client.auth.getSession();
+      const response = await fetch("/api/translate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session?.access_token ?? ""}`,
+        },
+        body: JSON.stringify({
+          target_lang: "om",
+          items: [{ key: "e2e.u4c.scope", source: "Scope probe" }],
+        }),
       });
+      const payload = (await response.json()) as { error?: string };
+      return { status: response.status, error: payload.error ?? "" };
+    });
 
-      expect(refusal.status).toBe(403);
-      expect(refusal.error).toBe("languageNotAssigned");
-    } finally {
-      for (const roleId of reap) {
-        await supabase.from("user_roles").delete().eq("role_id", roleId);
-        await supabase.from("role_permissions").delete().eq("role_id", roleId);
-        await supabase.from("roles").delete().eq("id", roleId);
-      }
-    }
+    expect(refusal.status).toBe(403);
+    expect(refusal.error).toBe("languageNotAssigned");
   });
 
   /**
@@ -1011,23 +991,33 @@ test.describe("U4b translations console", () => {
    * in ONE project and carries the @global-state quarantine tag (INC-117).
    * Fake mode's provider list contains `sw`, which the roster does not.
    */
-  test(
-    "TR-25 the picker creates a language with a native name and countries",
-    { tag: "@global-state" },
-    async ({ page }) => {
-      test.skip(
-        test.info().project.name !== "desktop-1280",
-        "the language roster is a single global list — one project mutates it",
-      );
-      test.info().annotations.push({
-        type: "issue",
-        description: "INC-117 quarantined global-state test",
-      });
-      test.setTimeout(120_000);
+  /** INC-1367: TR-25's language is removed in a hook inside its @global-state describe (J3), so the write stays serial (CF-LANES-4). */
+  test.describe("TR-25 guided language creation", { tag: "@global-state" }, () => {
+    const createdLanguages: string[] = [];
+    test.afterEach(async () => {
       const supabase = adminClient();
-      const code = "sw";
-      await supabase.from("languages").delete().eq("code", code);
-      try {
+      for (const code of createdLanguages.splice(0)) {
+        await supabase.from("languages").delete().eq("code", code);
+      }
+    });
+
+    test(
+      "TR-25 the picker creates a language with a native name and countries",
+      { tag: "@global-state" },
+      async ({ page }) => {
+        test.skip(
+          test.info().project.name !== "desktop-1280",
+          "the language roster is a single global list — one project mutates it",
+        );
+        test.info().annotations.push({
+          type: "issue",
+          description: "INC-117 quarantined global-state test",
+        });
+        test.setTimeout(120_000);
+        const supabase = adminClient();
+        const code = "sw";
+        createdLanguages.push(code);
+        await supabase.from("languages").delete().eq("code", code);
         const { secret } = await signInJobSuperAdmin(page);
         await gotoReady(page, "/admin/translations");
         await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
@@ -1056,11 +1046,9 @@ test.describe("U4b translations console", () => {
             { timeout: 20000, message: "the created language never reached the roster" },
           )
           .toBe("Swahili|true|ET");
-      } finally {
-        await supabase.from("languages").delete().eq("code", code);
-      }
-    },
-  );
+      },
+    );
+  });
 
   /**
    * ───────────────────────── U4e — HISTORY + RESTORE (TR-16) ─────────────────
@@ -1072,112 +1060,108 @@ test.describe("U4b translations console", () => {
   }) => {
     test.setTimeout(120_000);
     const key = scratchKey("tr16");
+    revisedKeys.push(key);
     await seedScratchKey(key, "History source");
     const supabase = adminClient();
-    try {
-      const { user, secret } = await signInJobSuperAdmin(page);
-      await logTranslatorScope(page, user.id);
-      await gotoReady(page, "/admin/translations/am");
-      const id = slug(key);
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
-      await surfaceControl(page, `string-actions-${id}-edit`).click();
+    const { user, secret } = await signInJobSuperAdmin(page);
+    await logTranslatorScope(page, user.id);
+    await gotoReady(page, "/admin/translations/am");
+    const id = slug(key);
+    await page.getByTestId("strings-search").fill(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
 
-      // 1) machine write, then 2) a human edit — the U4c pair (TR-11's shape).
-      const aiRoute = watchRoute(page, "/api/translate");
-      await expansionControl(page, id, "string-ai").click();
-      await stepUpIfPrompted(page, secret);
-      const aiResult = await aiRoute;
-      await expectWithEvidence(
-        () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
-        async () =>
-          `route /api/translate → ${aiResult}\n` +
-          `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
-      );
-      // INC-558's class (turn G3c) — the box shows the AI's text (it kept the old
-      // text, and Save would have written it back).
-      await expect(expansionControl(page, id, "string-input")).toHaveValue(/⟪am⟫/, {
-        timeout: 20000,
+    // 1) machine write, then 2) a human edit — the U4c pair (TR-11's shape).
+    const aiRoute = watchRoute(page, "/api/translate");
+    await expansionControl(page, id, "string-ai").click();
+    await stepUpIfPrompted(page, secret);
+    const aiResult = await aiRoute;
+    await expectWithEvidence(
+      () => expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 30000 }),
+      async () =>
+        `route /api/translate → ${aiResult}\n` +
+        `pooled user ${user.id}\nDB row: ${await readRowEvidence(key, "am")}`,
+    );
+    // INC-558's class (turn G3c) — the box shows the AI's text (it kept the old
+    // text, and Save would have written it back).
+    await expect(expansionControl(page, id, "string-input")).toHaveValue(/⟪am⟫/, {
+      timeout: 20000,
+    });
+    await expansionControl(page, id, "string-input").fill("የሰው እርማት");
+    await expansionControl(page, id, "string-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
+
+    // The drawer: newest first — the human edit (carrying the machine text it
+    // overwrote), then the machine write (carrying the empty prior value).
+    await expansionControl(page, id, "string-history").click();
+    const drawer = page.getByTestId(`history-drawer-${id}`);
+    await expect(drawer).toBeVisible({ timeout: 20000 });
+    await expect(drawer.getByTestId(`history-row-${id}-0`)).toBeVisible();
+    await expect(drawer.getByTestId(`history-row-${id}-1`)).toBeVisible();
+    await expect(drawer.getByTestId(`history-action-${id}-0`)).toHaveText(
+      en["admin.translations.history.action.save"],
+    );
+    await expect(drawer.getByTestId(`history-action-${id}-1`)).toHaveText(
+      en["admin.translations.history.action.machine"],
+    );
+    await expect(drawer.getByTestId(`history-value-${id}-0`)).toContainText("⟪am⟫");
+    // The actor is the signed-in admin, not the system placeholder.
+    await expect(drawer.getByTestId(`history-row-${id}-0`)).not.toContainText(
+      en["admin.translations.history.actor.system"],
+    );
+
+    // Restore the machine value — a SAVE, so the row returns EDITED.
+    await drawer.getByTestId(`history-restore-${id}-0`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(
+        async () => {
+          const { data } = await supabase
+            .from("ui_translations")
+            .select("value, status")
+            .eq("key", key)
+            .eq("lang_code", "am")
+            .maybeSingle();
+          return `${data?.status ?? "none"}|${(data?.value ?? "").includes("⟪am⟫")}`;
+        },
+        { timeout: 30000, message: "restore never landed as an edited value" },
+      )
+      .toBe("edited|true");
+    // INC-558's class (turn G3c) — the box follows the restored text. INC-560: the
+    // drawer is modal and hides the page from role locators (the desktop twin is
+    // found through its table), so the drawer is closed first, as a person would.
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden({ timeout: 20000 });
+    await expect(expansionControl(page, id, "string-input")).toHaveValue(/⟪am⟫/, {
+      timeout: 20000,
+    });
+
+    // …and the restore is itself history: exactly three revisions now.
+    // INC-096f-c — on the final mismatch the FULL dump names the extra
+    // writer: action + actor + value tell whether it was a double
+    // restore-click, a stray save from the expansion, or a capture we owe
+    // a law.
+    let lastDump = "unread";
+    await expect
+      .poll(
+        async () => {
+          const revisions = await dumpRevisions(key, "am", "[e2e:u4e]");
+          lastDump = serializeRevisions(revisions);
+          return revisions.length;
+        },
+        {
+          timeout: 30000,
+          message: `TR-16 expected exactly 3 revisions for ${key}`,
+        },
+      )
+      .toBe(3)
+      .catch(async (error: unknown) => {
+        throw new Error(
+          `[e2e:u4e] TR-16 revision-count mismatch for ${key}:\n${lastDump}\n` +
+            `(${errorText(error)})`,
+        );
       });
-      await expansionControl(page, id, "string-input").fill("የሰው እርማት");
-      await expansionControl(page, id, "string-save").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(expansionControl(page, id, "string-saved")).toBeVisible({ timeout: 20000 });
-
-      // The drawer: newest first — the human edit (carrying the machine text it
-      // overwrote), then the machine write (carrying the empty prior value).
-      await expansionControl(page, id, "string-history").click();
-      const drawer = page.getByTestId(`history-drawer-${id}`);
-      await expect(drawer).toBeVisible({ timeout: 20000 });
-      await expect(drawer.getByTestId(`history-row-${id}-0`)).toBeVisible();
-      await expect(drawer.getByTestId(`history-row-${id}-1`)).toBeVisible();
-      await expect(drawer.getByTestId(`history-action-${id}-0`)).toHaveText(
-        en["admin.translations.history.action.save"],
-      );
-      await expect(drawer.getByTestId(`history-action-${id}-1`)).toHaveText(
-        en["admin.translations.history.action.machine"],
-      );
-      await expect(drawer.getByTestId(`history-value-${id}-0`)).toContainText("⟪am⟫");
-      // The actor is the signed-in admin, not the system placeholder.
-      await expect(drawer.getByTestId(`history-row-${id}-0`)).not.toContainText(
-        en["admin.translations.history.actor.system"],
-      );
-
-      // Restore the machine value — a SAVE, so the row returns EDITED.
-      await drawer.getByTestId(`history-restore-${id}-0`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("ui_translations")
-              .select("value, status")
-              .eq("key", key)
-              .eq("lang_code", "am")
-              .maybeSingle();
-            return `${data?.status ?? "none"}|${(data?.value ?? "").includes("⟪am⟫")}`;
-          },
-          { timeout: 30000, message: "restore never landed as an edited value" },
-        )
-        .toBe("edited|true");
-      // INC-558's class (turn G3c) — the box follows the restored text. INC-560: the
-      // drawer is modal and hides the page from role locators (the desktop twin is
-      // found through its table), so the drawer is closed first, as a person would.
-      await page.keyboard.press("Escape");
-      await expect(drawer).toBeHidden({ timeout: 20000 });
-      await expect(expansionControl(page, id, "string-input")).toHaveValue(/⟪am⟫/, {
-        timeout: 20000,
-      });
-
-      // …and the restore is itself history: exactly three revisions now.
-      // INC-096f-c — on the final mismatch the FULL dump names the extra
-      // writer: action + actor + value tell whether it was a double
-      // restore-click, a stray save from the expansion, or a capture we owe
-      // a law.
-      let lastDump = "unread";
-      await expect
-        .poll(
-          async () => {
-            const revisions = await dumpRevisions(key, "am", "[e2e:u4e]");
-            lastDump = serializeRevisions(revisions);
-            return revisions.length;
-          },
-          {
-            timeout: 30000,
-            message: `TR-16 expected exactly 3 revisions for ${key}`,
-          },
-        )
-        .toBe(3)
-        .catch(async (error: unknown) => {
-          throw new Error(
-            `[e2e:u4e] TR-16 revision-count mismatch for ${key}:\n${lastDump}\n` +
-              `(${errorText(error)})`,
-          );
-        });
-    } finally {
-      await supabase.from("ui_translation_revisions").delete().eq("key", key);
-      await reapScratchKey(key);
-    }
   });
 
   /**
@@ -1218,6 +1202,7 @@ test.describe("U4b translations console", () => {
   }) => {
     const followed = scratchKey("tr40-followed");
     const kept = scratchKey("tr40-kept");
+    syncedKeys.push(followed, kept);
     const service = adminClient();
     for (const key of [followed, kept]) {
       const { error } = await service.from("ui_translations").upsert(
@@ -1234,46 +1219,38 @@ test.describe("U4b translations console", () => {
       .insert({ key: kept, lang_code: "am", action: "save", prev_status: "untranslated" });
     if (revision.error)
       throw new Error(`[e2e:tr40] the revision failed: ${revision.error.message}`);
-    try {
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations");
-      const answer = await inBrowserClient(
-        page,
-        async (client, { p_en, p_am }) => {
-          const { data, error } = await client.rpc("admin_sync_ui_keys", { p_en, p_am });
-          return { data, error: error?.message ?? null };
-        },
-        {
-          p_en: { ...en, [followed]: "TR-40 source", [kept]: "TR-40 source" },
-          p_am: { ...am, [followed]: "TR-40 new", [kept]: "TR-40 new" },
-        },
-      );
-      expect(answer.error).toBeNull();
-      const result = answer.data as Record<string, unknown>;
-      expect(typeof result["keys_added"], "TR-40: the answer names the keys added").toBe("number");
-      expect(Number(result["languages"])).toBeGreaterThanOrEqual(1);
-      expect(Number(result["am_seeded"]), "TR-40: no Amharic text was set").toBeGreaterThanOrEqual(
-        1,
-      );
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations");
+    const answer = await inBrowserClient(
+      page,
+      async (client, { p_en, p_am }) => {
+        const { data, error } = await client.rpc("admin_sync_ui_keys", { p_en, p_am });
+        return { data, error: error?.message ?? null };
+      },
+      {
+        p_en: { ...en, [followed]: "TR-40 source", [kept]: "TR-40 source" },
+        p_am: { ...am, [followed]: "TR-40 new", [kept]: "TR-40 new" },
+      },
+    );
+    expect(answer.error).toBeNull();
+    const result = answer.data as Record<string, unknown>;
+    expect(typeof result["keys_added"], "TR-40: the answer names the keys added").toBe("number");
+    expect(Number(result["languages"])).toBeGreaterThanOrEqual(1);
+    expect(Number(result["am_seeded"]), "TR-40: no Amharic text was set").toBeGreaterThanOrEqual(1);
 
-      const amOf = async (key: string) => {
-        const { data, error } = await service
-          .from("ui_translations")
-          .select("value")
-          .eq("key", key)
-          .eq("lang_code", "am")
-          .single();
-        if (error) throw new Error(`[e2e:tr40] reading ${key} failed: ${error.message}`);
-        return data.value;
-      };
-      expect(await amOf(followed), "TR-40: the text no person wrote did not follow").toBe(
-        "TR-40 new",
-      );
-      expect(await amOf(kept), "TR-40: the text a person wrote was overwritten").toBe("TR-40 old");
-    } finally {
-      await reapScratchKey(followed);
-      await reapScratchKey(kept);
-      await service.from("ui_translation_revisions").delete().in("key", [followed, kept]);
-    }
+    const amOf = async (key: string) => {
+      const { data, error } = await service
+        .from("ui_translations")
+        .select("value")
+        .eq("key", key)
+        .eq("lang_code", "am")
+        .single();
+      if (error) throw new Error(`[e2e:tr40] reading ${key} failed: ${error.message}`);
+      return data.value;
+    };
+    expect(await amOf(followed), "TR-40: the text no person wrote did not follow").toBe(
+      "TR-40 new",
+    );
+    expect(await amOf(kept), "TR-40: the text a person wrote was overwritten").toBe("TR-40 old");
   });
 });

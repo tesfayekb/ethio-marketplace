@@ -79,6 +79,13 @@ async function cleanup(categoryId: string) {
 }
 
 test.describe("C5a — category AI foundation routes", () => {
+  /** CI-2, CI-4b and STAFF-E3's scratch categories and their objects, cleaned in the afterEach (J3). */
+  const scratchCategories: string[] = [];
+
+  test.afterEach(async () => {
+    for (const id of scratchCategories.splice(0)) await cleanup(id);
+  });
+
   test("CI-1 unauthenticated callers are refused by both routes", async ({ request }) => {
     const gen = await request.post(GENERATE, { data: { categoryId: crypto.randomUUID() } });
     expect([401, 403]).toContain(gen.status());
@@ -92,42 +99,39 @@ test.describe("C5a — category AI foundation routes", () => {
   }) => {
     const token = await assetsToken();
     const category = await seedCategory();
-    try {
-      const response = await request.post(GENERATE, {
-        headers: { Authorization: `Bearer ${token}` },
-        data: { categoryId: category.id },
-      });
-      expect(response.status(), await response.text()).toBe(200);
-      expect(response.headers()["cache-control"]).toBe("no-store");
-      const body = (await response.json()) as {
-        stage: string;
-        prompt: string;
-        genMs: number;
-        image: string;
-      };
-      expect(body.stage).toBe("generated");
-      expect(body.prompt).toContain("#1E5A43");
-      expect(typeof body.genMs).toBe("number");
-      // DEC-082 — the payload is a real PNG (signature 89 50 4E 47 0D 0A 1A 0A).
-      const bytes = Buffer.from(body.image, "base64");
-      expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    scratchCategories.push(category.id);
+    const response = await request.post(GENERATE, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { categoryId: category.id },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    expect(response.headers()["cache-control"]).toBe("no-store");
+    const body = (await response.json()) as {
+      stage: string;
+      prompt: string;
+      genMs: number;
+      image: string;
+    };
+    expect(body.stage).toBe("generated");
+    expect(body.prompt).toContain("#1E5A43");
+    expect(typeof body.genMs).toBe("number");
+    // DEC-082 — the payload is a real PNG (signature 89 50 4E 47 0D 0A 1A 0A).
+    const bytes = Buffer.from(body.image, "base64");
+    expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-      // DB/STORAGE TRUTH (J4) — the route wrote nothing: no object, no row change.
-      const { data: objects, error: listError } = await adminClient()
-        .storage.from("category-assets")
-        .list(category.id);
-      expect(listError).toBeNull();
-      expect(objects ?? []).toHaveLength(0);
-      const { data: row, error: rowError } = await adminClient()
-        .from("categories")
-        .select("image_url, image_thumb_url, og_image_url")
-        .eq("id", category.id)
-        .single();
-      expect(rowError).toBeNull();
-      expect(row).toEqual({ image_url: null, image_thumb_url: null, og_image_url: null });
-    } finally {
-      await cleanup(category.id);
-    }
+    // DB/STORAGE TRUTH (J4) — the route wrote nothing: no object, no row change.
+    const { data: objects, error: listError } = await adminClient()
+      .storage.from("category-assets")
+      .list(category.id);
+    expect(listError).toBeNull();
+    expect(objects ?? []).toHaveLength(0);
+    const { data: row, error: rowError } = await adminClient()
+      .from("categories")
+      .select("image_url, image_thumb_url, og_image_url")
+      .eq("id", category.id)
+      .single();
+    expect(rowError).toBeNull();
+    expect(row).toEqual({ image_url: null, image_thumb_url: null, og_image_url: null });
   });
 
   test("CI-2b unknown categoryId is an honest 404, never a 502", async ({ request }) => {
@@ -151,81 +155,75 @@ test.describe("C5a — category AI foundation routes", () => {
   }) => {
     const token = await assetsToken();
     const category = await seedCategory();
-    try {
-      const gen = await request.post(GENERATE, {
-        headers: { Authorization: `Bearer ${token}` },
-        data: { categoryId: category.id },
+    scratchCategories.push(category.id);
+    const gen = await request.post(GENERATE, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { categoryId: category.id },
+    });
+    expect(gen.status(), await gen.text()).toBe(200);
+    const png = Buffer.from(((await gen.json()) as { image: string }).image, "base64");
+
+    // DEC-082 — the SERVICE path, run as the admin (no service role): three
+    // versioned uploads under the admin's session, then the gated persist.
+    const caller = callerClient(token);
+    const ts = Date.now();
+    const storage = caller.storage.from("category-assets");
+    const urls: string[] = [];
+    for (const part of ["card", "thumb", "og"]) {
+      const path = `${category.id}/${part}-${ts}.png`;
+      const { error: upError } = await storage.upload(path, png, {
+        contentType: "image/png",
+        upsert: true,
       });
-      expect(gen.status(), await gen.text()).toBe(200);
-      const png = Buffer.from(((await gen.json()) as { image: string }).image, "base64");
-
-      // DEC-082 — the SERVICE path, run as the admin (no service role): three
-      // versioned uploads under the admin's session, then the gated persist.
-      const caller = callerClient(token);
-      const ts = Date.now();
-      const storage = caller.storage.from("category-assets");
-      const urls: string[] = [];
-      for (const part of ["card", "thumb", "og"]) {
-        const path = `${category.id}/${part}-${ts}.png`;
-        const { error: upError } = await storage.upload(path, png, {
-          contentType: "image/png",
-          upsert: true,
-        });
-        expect(upError, JSON.stringify(upError)).toBeNull();
-        urls.push(storage.getPublicUrl(path).data.publicUrl);
-      }
-      const assets = { imageUrl: urls[0]!, thumbUrl: urls[1]!, ogUrl: urls[2]! };
-      const { error: setError } = await caller.rpc("admin_set_category_images", {
-        p_id: category.id,
-        p_image_url: assets.imageUrl,
-        p_image_thumb_url: assets.thumbUrl,
-        p_og_image_url: assets.ogUrl,
-        p_generation_prompt: null as unknown as string,
-      });
-      expect(setError, JSON.stringify(setError)).toBeNull();
-      const { data: objects } = await adminClient()
-        .storage.from("category-assets")
-        .list(category.id);
-      expect((objects ?? []).map((o) => o.name).sort()).toEqual([
-        `card-${ts}.png`,
-        `og-${ts}.png`,
-        `thumb-${ts}.png`,
-      ]);
-
-      const { data: accepted, error: acceptError } = await caller.rpc(
-        "admin_accept_category_image",
-        { p_id: category.id },
-      );
-      expect(acceptError, JSON.stringify(acceptError)).toBeNull();
-      // F1-4a — the door answers `{ ok: true, accepted_at }`.
-      expect(accepted).toMatchObject({ ok: true });
-      const stamp =
-        typeof accepted === "object" && accepted !== null
-          ? Reflect.get(accepted, "accepted_at")
-          : null;
-      expect(typeof stamp, JSON.stringify(accepted)).toBe("string");
-
-      // The reader is the dialog's source on reopen.
-      const { data: rows, error: readError } = await caller.rpc("admin_get_category_images", {
-        p_id: category.id,
-      });
-      expect(readError, JSON.stringify(readError)).toBeNull();
-      const row = (rows ?? [])[0];
-      expect(row?.image_url).toBe(assets.imageUrl);
-      expect(row?.image_thumb_url).toBe(assets.thumbUrl);
-      expect(row?.og_image_url).toBe(assets.ogUrl);
-      expect(row?.image_accepted_at).toBe(stamp);
-
-      // DB TRUTH (J4) — the service client agrees with the gated reader.
-      const { data: truth } = await adminClient()
-        .from("categories")
-        .select("image_accepted_at")
-        .eq("id", category.id)
-        .single();
-      expect(truth?.image_accepted_at).toBe(stamp);
-    } finally {
-      await cleanup(category.id);
+      expect(upError, JSON.stringify(upError)).toBeNull();
+      urls.push(storage.getPublicUrl(path).data.publicUrl);
     }
+    const assets = { imageUrl: urls[0]!, thumbUrl: urls[1]!, ogUrl: urls[2]! };
+    const { error: setError } = await caller.rpc("admin_set_category_images", {
+      p_id: category.id,
+      p_image_url: assets.imageUrl,
+      p_image_thumb_url: assets.thumbUrl,
+      p_og_image_url: assets.ogUrl,
+      p_generation_prompt: null as unknown as string,
+    });
+    expect(setError, JSON.stringify(setError)).toBeNull();
+    const { data: objects } = await adminClient().storage.from("category-assets").list(category.id);
+    expect((objects ?? []).map((o) => o.name).sort()).toEqual([
+      `card-${ts}.png`,
+      `og-${ts}.png`,
+      `thumb-${ts}.png`,
+    ]);
+
+    const { data: accepted, error: acceptError } = await caller.rpc("admin_accept_category_image", {
+      p_id: category.id,
+    });
+    expect(acceptError, JSON.stringify(acceptError)).toBeNull();
+    // F1-4a — the door answers `{ ok: true, accepted_at }`.
+    expect(accepted).toMatchObject({ ok: true });
+    const stamp =
+      typeof accepted === "object" && accepted !== null
+        ? Reflect.get(accepted, "accepted_at")
+        : null;
+    expect(typeof stamp, JSON.stringify(accepted)).toBe("string");
+
+    // The reader is the dialog's source on reopen.
+    const { data: rows, error: readError } = await caller.rpc("admin_get_category_images", {
+      p_id: category.id,
+    });
+    expect(readError, JSON.stringify(readError)).toBeNull();
+    const row = (rows ?? [])[0];
+    expect(row?.image_url).toBe(assets.imageUrl);
+    expect(row?.image_thumb_url).toBe(assets.thumbUrl);
+    expect(row?.og_image_url).toBe(assets.ogUrl);
+    expect(row?.image_accepted_at).toBe(stamp);
+
+    // DB TRUTH (J4) — the service client agrees with the gated reader.
+    const { data: truth } = await adminClient()
+      .from("categories")
+      .select("image_accepted_at")
+      .eq("id", category.id)
+      .single();
+    expect(truth?.image_accepted_at).toBe(stamp);
   });
 
   test("STAFF-E3 a staff session that has not used its second factor reads 428 on a staff route, and nothing is written", async ({
@@ -238,30 +236,25 @@ test.describe("C5a — category AI foundation routes", () => {
     await staffSession(user);
     const aal1 = (await passwordGrant(user.email, user.password, { fresh: true })).access_token;
     const category = await seedCategory();
-    try {
-      const response = await request.post(GENERATE, {
-        headers: { Authorization: `Bearer ${aal1}` },
-        data: { categoryId: category.id },
-      });
-      const payload = (await response.json()) as Record<string, unknown>;
-      expect(response.status(), JSON.stringify(payload)).toBe(428);
-      expect(payload["code"]).toBe("P0009");
-      expect(payload["error"]).toBe("step-up required");
+    scratchCategories.push(category.id);
+    const response = await request.post(GENERATE, {
+      headers: { Authorization: `Bearer ${aal1}` },
+      data: { categoryId: category.id },
+    });
+    const payload = (await response.json()) as Record<string, unknown>;
+    expect(response.status(), JSON.stringify(payload)).toBe(428);
+    expect(payload["code"]).toBe("P0009");
+    expect(payload["error"]).toBe("step-up required");
 
-      // DB/STORAGE TRUTH (J4) — no object, no row change.
-      const { data: objects } = await adminClient()
-        .storage.from("category-assets")
-        .list(category.id);
-      expect(objects ?? []).toHaveLength(0);
-      const { data: row } = await adminClient()
-        .from("categories")
-        .select("image_url, image_thumb_url, og_image_url")
-        .eq("id", category.id)
-        .single();
-      expect(row).toEqual({ image_url: null, image_thumb_url: null, og_image_url: null });
-    } finally {
-      await cleanup(category.id);
-    }
+    // DB/STORAGE TRUTH (J4) — no object, no row change.
+    const { data: objects } = await adminClient().storage.from("category-assets").list(category.id);
+    expect(objects ?? []).toHaveLength(0);
+    const { data: row } = await adminClient()
+      .from("categories")
+      .select("image_url, image_thumb_url, og_image_url")
+      .eq("id", category.id)
+      .single();
+    expect(row).toEqual({ image_url: null, image_thumb_url: null, og_image_url: null });
   });
 
   test("CI-3 suggest-icon returns an allowlisted value", async ({ request }) => {
