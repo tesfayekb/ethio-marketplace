@@ -8,6 +8,12 @@ import { ownValue } from "@/lib/own-key";
 import type { DraftValues } from "@/features/posting/use-draft";
 
 const state = vi.hoisted(() => ({ decide: vi.fn(), navigate: vi.fn(), guard: vi.fn(), may: true }));
+/**
+ * UFA-21 draws the decision dialog twenty times (two decisions by ten refusals), so its work is
+ * larger than the default timeout allows for: 3159 ms on CI's run 46526045270. This timeout keeps
+ * a run twice as slow under half of it (INC-1394).
+ */
+const TWENTY_DRAWS_MS = 15_000;
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
@@ -125,63 +131,67 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-it("UFA-21 Approve and Reject ask confirmation before step-up and the door; ownListing, shared and badValue refusals show their real words uf:A7.5", async () => {
-  const order: string[] = [];
-  state.guard.mockImplementation(async (run: () => Promise<void>) => {
-    order.push("step-up");
-    return run();
-  });
-  for (const next of ["active", "rejected"] as const) {
-    for (const code of [
-      "ownListing",
-      "listingNotFound",
-      "illegalTransition",
-      "severeRestore",
-      "rateLimited",
-      "permissionDenied",
-      "noteRequired",
-      "noteTooLong",
-      "noFreeSlot",
-      "badValue:status",
-    ]) {
-      const refusal = new Error(code);
-      state.decide.mockReset().mockImplementation(async () => {
-        order.push("door");
-        throw refusal;
-      });
-      state.guard.mockClear();
-      order.length = 0;
-      draw();
-      const action = screen.getByRole("button", {
-        name: en[next === "active" ? "admin.screening.approve" : "admin.screening.reject"],
-      });
-      action.focus();
-      fireEvent.keyDown(action, { key: "Enter" });
-      fireEvent.click(action, { detail: 0 });
-      expect(screen.getByTestId("post-edit-confirm")).toBeInTheDocument();
-      expect(state.decide).not.toHaveBeenCalled();
-      expect(state.guard).not.toHaveBeenCalled();
-      if (next === "rejected") {
-        fireEvent.click(screen.getByTestId("post-edit-confirm-reason-other"));
-        fireEvent.change(screen.getByTestId("post-edit-confirm-note"), {
-          target: { value: "Staff note" },
+it(
+  "UFA-21 Approve and Reject ask confirmation before step-up and the door; ownListing, shared and badValue refusals show their real words uf:A7.5",
+  async () => {
+    const order: string[] = [];
+    state.guard.mockImplementation(async (run: () => Promise<void>) => {
+      order.push("step-up");
+      return run();
+    });
+    for (const next of ["active", "rejected"] as const) {
+      for (const code of [
+        "ownListing",
+        "listingNotFound",
+        "illegalTransition",
+        "severeRestore",
+        "rateLimited",
+        "permissionDenied",
+        "noteRequired",
+        "noteTooLong",
+        "noFreeSlot",
+        "badValue:status",
+      ]) {
+        const refusal = new Error(code);
+        state.decide.mockReset().mockImplementation(async () => {
+          order.push("door");
+          throw refusal;
         });
+        state.guard.mockClear();
+        order.length = 0;
+        draw();
+        const action = screen.getByRole("button", {
+          name: en[next === "active" ? "admin.screening.approve" : "admin.screening.reject"],
+        });
+        action.focus();
+        fireEvent.keyDown(action, { key: "Enter" });
+        fireEvent.click(action, { detail: 0 });
+        expect(screen.getByTestId("post-edit-confirm")).toBeInTheDocument();
+        expect(state.decide).not.toHaveBeenCalled();
+        expect(state.guard).not.toHaveBeenCalled();
+        if (next === "rejected") {
+          fireEvent.click(screen.getByTestId("post-edit-confirm-reason-other"));
+          fireEvent.change(screen.getByTestId("post-edit-confirm-note"), {
+            target: { value: "Staff note" },
+          });
+        }
+        fireEvent.click(screen.getByTestId("post-edit-confirm-go"));
+        expect(await screen.findByTestId("post-edit-decide-problem")).toHaveTextContent(
+          en[decisionRefusalKey(refusal)],
+        );
+        expect(state.decide).toHaveBeenCalledWith(
+          "l1",
+          next,
+          next === "rejected" ? { reason: "other", note: "Staff note" } : null,
+        );
+        expect(order).toEqual(["step-up", "door"]);
+        expect(state.navigate).not.toHaveBeenCalled();
+        cleanup();
       }
-      fireEvent.click(screen.getByTestId("post-edit-confirm-go"));
-      expect(await screen.findByTestId("post-edit-decide-problem")).toHaveTextContent(
-        en[decisionRefusalKey(refusal)],
-      );
-      expect(state.decide).toHaveBeenCalledWith(
-        "l1",
-        next,
-        next === "rejected" ? { reason: "other", note: "Staff note" } : null,
-      );
-      expect(order).toEqual(["step-up", "door"]);
-      expect(state.navigate).not.toHaveBeenCalled();
-      cleanup();
     }
-  }
-});
+  },
+  TWENTY_DRAWS_MS,
+);
 it("UFA-21p without the review door permission neither decision is offered uf:A7.5", () => {
   state.may = false;
   draw();

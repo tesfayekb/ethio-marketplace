@@ -171,56 +171,75 @@ async function openFeaturedPrices() {
   const table = within(frame).getByRole("table");
   return { frame, table };
 }
-it("UFA-71 product prices next, previous and page size change rows uf:A25.7", async () => {
-  const { frame, table } = await openFeaturedPrices();
-  expect(within(table).getByTestId("price-p1")).toBeVisible();
-  expect(within(table).queryByTestId("price-p26")).toBeNull();
-  fireEvent.click(within(frame).getByTestId("product-featured-prices-pagination-next"));
-  expect(within(table).getByTestId("price-p26")).toBeVisible();
-  fireEvent.click(within(frame).getByTestId("product-featured-prices-pagination-prev"));
-  expect(within(table).getByTestId("price-p1")).toBeVisible();
-  fireEvent.change(within(frame).getByTestId("product-featured-prices-pagination-size"), {
-    target: { value: "50" },
-  });
-  expect(within(table).getByTestId("price-p26")).toBeVisible();
-});
-it("UFA-86 product prices search by scope and currency uf:A25.7", async () => {
-  const { frame, table } = await openFeaturedPrices();
-  fireEvent.change(within(frame).getByTestId("product-featured-prices-pagination-size"), {
-    target: { value: "50" },
-  });
-  const search = within(frame).getByRole("textbox", {
-    name: en["admin.monetisation.prices.searchLabel"],
-  });
-  fireEvent.change(search, { target: { value: "cars" } });
-  expect(within(table).getByTestId("price-p26")).toBeVisible();
-  expect(within(table).queryByTestId("price-p1")).toBeNull();
-  fireEvent.change(search, { target: { value: "KE" } });
-  expect(within(table).getByTestId("price-p26")).toBeVisible();
-  fireEvent.change(search, { target: { value: "USD" } });
-  expect(within(table).getByTestId("price-p1")).toBeVisible();
-});
-it("UFA-87 product prices Columns toggle hides a column uf:A25.7", async () => {
-  const { frame, table } = await openFeaturedPrices();
-  fireEvent.click(within(frame).getByTestId("product-featured-prices-columns"));
-  const panel = await screen.findByRole("dialog");
-  for (const key of [
-    "admin.monetisation.col.scope",
-    "admin.packages.prices.col.amount",
-    "admin.monetisation.col.creditCost",
-    "admin.packages.prices.col.from",
-    "admin.packages.prices.col.to",
-    "admin.monetisation.col.used",
-  ] as const)
-    expect(within(panel).getByText(en[key])).toBeVisible();
-  const toggle = within(panel).getByRole("switch", { name: en["admin.monetisation.col.used"] });
-  fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute("aria-checked", "false");
-  fireEvent.click(within(panel).getByRole("button", { name: en["prim.table.done"] }));
-  expect(
-    within(table).queryByRole("columnheader", { name: en["admin.monetisation.col.used"] }),
-  ).toBeNull();
-});
+/**
+ * A test that opens a product's prices draws the whole console and then that table, so its work
+ * is larger than the default timeout allows for: UFA-71 took 2607 ms on CI's run 46526045270, and
+ * UFA-86 and UFA-87 open the same table. This timeout keeps a run twice as slow under half of it
+ * (INC-1394).
+ */
+const PRICES_TABLE_MS = 15_000;
+it(
+  "UFA-71 product prices next, previous and page size change rows uf:A25.7",
+  async () => {
+    const { frame, table } = await openFeaturedPrices();
+    expect(within(table).getByTestId("price-p1")).toBeVisible();
+    expect(within(table).queryByTestId("price-p26")).toBeNull();
+    fireEvent.click(within(frame).getByTestId("product-featured-prices-pagination-next"));
+    expect(within(table).getByTestId("price-p26")).toBeVisible();
+    fireEvent.click(within(frame).getByTestId("product-featured-prices-pagination-prev"));
+    expect(within(table).getByTestId("price-p1")).toBeVisible();
+    fireEvent.change(within(frame).getByTestId("product-featured-prices-pagination-size"), {
+      target: { value: "50" },
+    });
+    expect(within(table).getByTestId("price-p26")).toBeVisible();
+  },
+  PRICES_TABLE_MS,
+);
+it(
+  "UFA-86 product prices search by scope and currency uf:A25.7",
+  async () => {
+    const { frame, table } = await openFeaturedPrices();
+    fireEvent.change(within(frame).getByTestId("product-featured-prices-pagination-size"), {
+      target: { value: "50" },
+    });
+    const search = within(frame).getByRole("textbox", {
+      name: en["admin.monetisation.prices.searchLabel"],
+    });
+    fireEvent.change(search, { target: { value: "cars" } });
+    expect(within(table).getByTestId("price-p26")).toBeVisible();
+    expect(within(table).queryByTestId("price-p1")).toBeNull();
+    fireEvent.change(search, { target: { value: "KE" } });
+    expect(within(table).getByTestId("price-p26")).toBeVisible();
+    fireEvent.change(search, { target: { value: "USD" } });
+    expect(within(table).getByTestId("price-p1")).toBeVisible();
+  },
+  PRICES_TABLE_MS,
+);
+it(
+  "UFA-87 product prices Columns toggle hides a column uf:A25.7",
+  async () => {
+    const { frame, table } = await openFeaturedPrices();
+    fireEvent.click(within(frame).getByTestId("product-featured-prices-columns"));
+    const panel = await screen.findByRole("dialog");
+    for (const key of [
+      "admin.monetisation.col.scope",
+      "admin.packages.prices.col.amount",
+      "admin.monetisation.col.creditCost",
+      "admin.packages.prices.col.from",
+      "admin.packages.prices.col.to",
+      "admin.monetisation.col.used",
+    ] as const)
+      expect(within(panel).getByText(en[key])).toBeVisible();
+    const toggle = within(panel).getByRole("switch", { name: en["admin.monetisation.col.used"] });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(within(panel).getByRole("button", { name: en["prim.table.done"] }));
+    expect(
+      within(table).queryByRole("columnheader", { name: en["admin.monetisation.col.used"] }),
+    ).toBeNull();
+  },
+  PRICES_TABLE_MS,
+);
 it("UFA-72 unmapped product save shows generic catalogue words and no raw refusal text after step-up uf:A25.9", async () => {
   state.save.mockRejectedValue({ code: "P0001", message: "unmapped-private-product-detail" });
   draw();

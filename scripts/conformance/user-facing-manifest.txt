@@ -513,7 +513,7 @@ screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/le
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)
 A15.3 | LGA-21 | Add translation (P:235-248)
-A15.4 | - | Edit draft / New version / Add country (P:253-393)
+A15.4 | LGE-1,LGE-2 | Edit draft / New version / Add country (P:253-393)
 A15.5 | LGA-16,LGA-17 | Review: due / overdue, Mark reviewed + note dialog (P:101-141, :415-500)
 A15.6 | LGA-17 | Menu alert "Review due" (nav-alerts.ts:22-33)
 A15.7 | - | Legal facts: values, edit, local errors, Save / Cancel (C:26-190)
@@ -523,7 +523,7 @@ screen A16 | /admin/legal/$versionId | Screen A16 — one legal version: `admin.
 A16.1 | LGA-11,LGA-5 | Changelog, language tabs, Download, Print, Compare with diff (V:65-285)
 A16.2 | LGA-20 | Add translation: language, text, import, preview, Save (V:290-485)
 A16.3 | LGA-13 | Export acceptances (V:489-529)
-A16.4 | LGA-19,LGA-5 | Frozen facts; draft's Edit (V:534-563)
+A16.4 | LGA-19,LGA-5,LGE-3 | Frozen facts; draft's Edit (V:534-563)
 A16.5 | - | Loading / not found / failed; compare load (V:49-54, :183-191)
 A16.6 | - | Amharic; 360
 screen A17 | /admin/legal/edit | Screen A17 — legal editor: `admin.legal_.edit.tsx` → legal-editor.tsx (E), legal-editor-form.tsx (F), legal-publish-dialog.tsx (D)

@@ -20,6 +20,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import { ReaderError } from "@/lib/reader-failure";
 import { readStaffPhotos } from "@/features/posting/posting-service";
+import { galleryPhotos } from "@/features/posting/photo-links";
 
 import { listPhotoChanges, listWarnedListings } from "./use-photo-changes";
 import { listPhotoReviews } from "./use-photo-reviews";
@@ -91,6 +92,98 @@ describe("the staff's photo readers on their doors (INC-1242)", () => {
         failure: { class: "malformed" },
       });
     }
+  });
+
+  it("PSZ-1 a stored width and height on the staff's answer reach the photo row", async () => {
+    answer([
+      {
+        ...{
+          id: "ph-1",
+          display_order: 0,
+          paths: null,
+          storage_path: null,
+          unscreened: false,
+          warning: null,
+          review: null,
+        },
+        width: 1200,
+        height: 900,
+      },
+    ]);
+    const [photo] = await readStaffPhotos("l-1");
+    expect(photo).toMatchObject({ width: 1200, height: 900 });
+  });
+
+  it("PSZ-2 a size that is null, absent or not a positive whole number passes nothing and is never a refusal", async () => {
+    for (const size of [
+      {},
+      { width: null, height: null },
+      { width: 1200 },
+      { width: 0, height: 900 },
+      { width: -4, height: 900 },
+      { width: 1.5, height: 900 },
+      { width: "1200", height: 900 },
+    ]) {
+      answer([
+        {
+          ...{
+            id: "ph-1",
+            display_order: 0,
+            paths: null,
+            storage_path: null,
+            unscreened: false,
+            warning: null,
+            review: null,
+          },
+          ...size,
+        },
+      ]);
+      const rows = await readStaffPhotos("l-1");
+      expect(rows, JSON.stringify(size)).toHaveLength(1);
+      expect(rows[0], JSON.stringify(size)).not.toHaveProperty("width");
+      expect(rows[0], JSON.stringify(size)).not.toHaveProperty("height");
+    }
+  });
+
+  it("PSZ-3 the staff gallery sizes a photo from its stored width through the gallery's width rule", async () => {
+    answer([
+      {
+        ...{
+          id: "ph-1",
+          display_order: 0,
+          paths: null,
+          storage_path: null,
+          unscreened: false,
+          warning: null,
+          review: null,
+        },
+        paths: { cover: "a/cover.jpg", card: "a/card.jpg" },
+        width: 1200,
+        height: 900,
+      },
+      {
+        ...{
+          id: "ph-1",
+          display_order: 0,
+          paths: null,
+          storage_path: null,
+          unscreened: false,
+          warning: null,
+          review: null,
+        },
+        id: "ph-2",
+        display_order: 1,
+        paths: { cover: "b/cover.jpg", card: "b/card.jpg" },
+      },
+    ]);
+    const rows = await readStaffPhotos("l-1");
+    const links = {
+      "ph-1": { card: "https://x.invalid/a-card" },
+      "ph-2": { card: "https://x.invalid/b-card" },
+    };
+    const [sized, unsized] = galleryPhotos(rows, links);
+    expect(sized).toMatchObject({ width: 1200, height: 900 });
+    expect(unsized).not.toHaveProperty("width");
   });
 
   it("PSD-3 the open photo changes come from admin_photo_changes; a row of an unknown kind is left out", async () => {

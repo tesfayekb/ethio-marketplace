@@ -32,6 +32,7 @@ import { isUnknownVersion } from "./unknown-version";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { LEGAL_EDITOR_ACTS } from "@/features/legal/legal-editor-acts";
 
 /** Bundle 22 turn 13 — Compare: this version's text against the previous version's, line by line. */
 function CompareText({
@@ -559,7 +560,7 @@ export function LegalVersionView({
               ) : (
                 <>
                   <p>{t("admin.legal.view.draftFacts")}</p>
-                  {mayCall({ door: "admin_save_legal_draft" }) ? (
+                  {LEGAL_EDITOR_ACTS.some((act) => mayCall(act)) ? (
                     <Button asChild data-testid="legal-edit-draft">
                       <Link
                         to="/admin/legal/edit"
