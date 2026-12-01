@@ -30,6 +30,7 @@ import {
   censusFindings,
   type Finding,
   gateReachFindings,
+  permissionOwnerFindings,
   premiseSourceFindings,
   redFirstFindings,
   type Ruling,
@@ -125,6 +126,7 @@ function check(file: string, root: string, tree: string): Finding[] {
   findings.push(
     ...gateReachFindings(text, file, rulings),
     ...userCasesFindings(text, file, rulings),
+    ...permissionOwnerFindings(text, file, rulings),
     ...premiseSourceFindings(text, file),
     ...redFirstFindings(text, file),
   );

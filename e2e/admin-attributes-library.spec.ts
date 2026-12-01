@@ -784,10 +784,10 @@ test.describe("C3 attributes console", () => {
 
   /**
    * C3-UX-2 — DENY PROOFS (law F3: the server is the only authority). A
-   * categories:view-only caller reads the library and is refused by every
+   * attributes:view-only caller reads the library and is refused by every
    * write door, live, through the browser's own Supabase client.
    */
-  test("AT-14 a categories:view-only user reads the library and every write door refuses", async ({
+  test("AT-14 an attributes:view-only user reads the library and every write door refuses", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -802,7 +802,7 @@ test.describe("C3 attributes console", () => {
         viewer.id,
         [
           ["admin_panel", "access"],
-          ["categories", "view"],
+          ["attributes", "view"],
         ],
         reap,
       );
@@ -1011,8 +1011,8 @@ test.describe("C3 attributes console", () => {
     }
   });
 
-  /** IE-1 PART C — no `categories:view`, no control and no bytes (F3). */
-  test("AT-16 a user without categories:view gets 403 and sees no export control", async ({
+  /** IE-1 PART C — no `attributes:view`, no control and no bytes (F3). */
+  test("AT-16 a user without attributes:view gets 403 and sees no export control", async ({
     page,
   }) => {
     test.setTimeout(120_000);

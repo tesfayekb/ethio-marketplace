@@ -24,7 +24,7 @@ The marketplace landing must consume the returned `leaf_id` plus `matches` attri
 
 ## Operations
 
-`catalog_find_rebuild()` is the administrative repair door. It forces a serialized rebuild. Since F1-4a it is a door on `door_context` (staff, `categories:import` with step-up, `staff_config`, global) and answers `{ ok: true, entries }`; the service role passes every gate. An operator at the SQL editor uses `catalog_find_refresh(true)`: `catalog_find_rebuild` from a bare SQL session now answers `notSignedIn`. Normal freshness comes from the lazy rebuild on the first stale read; a rebuild never runs inside, or fails, a catalog save. Never wire an index rebuild into a write path.
+`catalog_find_rebuild()` is the administrative repair. It forces a serialized rebuild and answers `{ ok: true, entries }`. Since cursor bundle C10 Part C it runs as the service role only: it is closed to browser roles (`REVOKE ALL … FROM PUBLIC, anon, authenticated`, `GRANT ALL … TO service_role`) and is no longer a door in `scripts/doors/manifest.txt`, because no screen calls it and the scheduled job calls it as the service role (F1-4a had made it a door on `door_context`: staff, `categories:import`, step-up, `staff_config`, global). An operator at the SQL editor uses `catalog_find_refresh(true)`: `catalog_find_rebuild` from a bare SQL session now answers `notSignedIn`. Normal freshness comes from the lazy rebuild on the first stale read; a rebuild never runs inside, or fails, a catalog save. Never wire an index rebuild into a write path.
 
 ## S2 / S3 (2026-10-02)
 

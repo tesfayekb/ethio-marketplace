@@ -1,13 +1,12 @@
+import { sqlCodeOf } from "../conformance/migration-reader";
 import { splitTopLevel } from "./identity";
 
 /** door_context's arguments, read by name (moved out of judge.ts, cursor bundle C9, so the permission register can read them without a cycle). */
 
 export type ContextArg = { literal: string } | { expression: string } | null;
 
-/** The first `door_context(...)` call of a body: its six arguments, literal, NULL or an expression. */
-export function doorContextCall(body: string): ContextArg[] | null {
-  const start = body.search(/\bdoor_context\s*\(/);
-  if (start < 0) return null;
+/** The six arguments of the `door_context(` call that opens at `start`, or null when it never closes. */
+function callAt(body: string, start: number): { args: ContextArg[]; end: number } | null {
   const open = body.indexOf("(", start);
   let depth = 0;
   let quote = false;
@@ -37,7 +36,30 @@ export function doorContextCall(body: string): ContextArg[] | null {
     return { expression: text };
   });
   while (args.length < 6) args.push(null);
-  return args;
+  return { args, end };
+}
+
+/** The first `door_context(...)` call of a body's code (comments blanked): its six arguments, literal, NULL or an expression. */
+export function doorContextCall(body: string): ContextArg[] | null {
+  return doorContextCalls(body)[0] ?? null;
+}
+
+/** Every `door_context(...)` call of a body's code (comments blanked), in order: an add-or-edit door makes two, one per act. */
+export function doorContextCalls(text: string): ContextArg[][] {
+  const body = sqlCodeOf(text);
+  const calls: ContextArg[][] = [];
+  const pattern = /\bdoor_context\s*\(/g;
+  let from = 0;
+  for (;;) {
+    pattern.lastIndex = from;
+    const found = pattern.exec(body);
+    if (found === null) break;
+    const call = callAt(body, found.index);
+    if (call === null) break;
+    calls.push(call.args);
+    from = call.end + 1;
+  }
+  return calls;
 }
 
 export const literalOf = (arg: ContextArg | undefined): string | null =>

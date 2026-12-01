@@ -1146,11 +1146,11 @@ test.describe("Admin Legal", () => {
   /**
    * F1-1 (DEC-333, INC-850) — `base_languages()`: the enabled admin languages a legal draft
    * may take beyond the base pair and the hidden tag, behind door_context(staff-reader,
-   * legal, edit). A legal-only editor (no translations:view) reads it; a legal:view holder is
-   * refused by code; a disabled language is absent. The editor form draws this list once the
-   * platform's types carry the door.
+   * legal, view). A legal-only viewer (no translations:view) reads it; a holder of legal:edit
+   * alone is refused by code (PC1b: the read asks the view permission, INC-1418); a disabled
+   * language is absent. The editor form draws this list once the platform's types carry the door.
    */
-  test("LGA-22 base_languages answers a legal editor the extra languages by code and refuses a viewer", async () => {
+  test("LGA-22 base_languages answers a legal viewer the extra languages by code and refuses a holder of edit alone", async () => {
     const on = `${scratch("bl-on")}-lang`;
     const off = `${scratch("bl-off")}-lang`;
     languages.add(on);
@@ -1162,27 +1162,27 @@ test.describe("Admin Legal", () => {
       (await supabase.from("languages").update({ enabled_admin: false }).eq("code", off)).error,
       "disable the off language",
     );
-    const editor = await leaseUser();
-    const viewer = await leaseUser();
+    const reader = await leaseUser();
+    const editorOnly = await leaseUser();
     await grantScratchRole(
-      editor.id,
-      [
-        ["admin_panel", "access"],
-        ["legal", "edit"],
-      ],
-      roles,
-    );
-    await grantScratchRole(
-      viewer.id,
+      reader.id,
       [
         ["admin_panel", "access"],
         ["legal", "view"],
       ],
       roles,
     );
+    await grantScratchRole(
+      editorOnly.id,
+      [
+        ["admin_panel", "access"],
+        ["legal", "edit"],
+      ],
+      roles,
+    );
     // Cursor bundle 6 — a staff reader answers a session that used its factor (aal2).
-    const asEditor = bearerClient((await staffSession(editor)).access_token);
-    const read = await asEditor.rpc("base_languages");
+    const asReader = bearerClient((await staffSession(reader)).access_token);
+    const read = await asReader.rpc("base_languages");
     expect(read.error).toBeNull();
     const rows = read.data as Array<{ code: string; name_en: string; name_native: string }>;
     expect(Array.isArray(rows)).toBe(true);
@@ -1196,8 +1196,8 @@ test.describe("Admin Legal", () => {
       name_native: "E2E",
     });
 
-    const asViewer = bearerClient((await staffSession(viewer)).access_token);
-    const refused = await asViewer.rpc("base_languages");
+    const asEditorOnly = bearerClient((await staffSession(editorOnly)).access_token);
+    const refused = await asEditorOnly.rpc("base_languages");
     expect(refused.error?.code, "a reader's refusal is door_refuse's RAISE").toBe("P0D01");
     expect(refused.error?.message, "the code, never a sentence").toBe("permissionDenied");
   });

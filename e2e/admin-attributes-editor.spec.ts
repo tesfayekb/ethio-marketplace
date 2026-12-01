@@ -378,8 +378,8 @@ test.describe("C3 attributes console", () => {
     }
   });
 
-  /** AT-34 — no `categories:update`: no dependency control, and the RPC refuses. */
-  test("AT-34 a categories:view-only operator cannot set a dependency", async ({ page }) => {
+  /** AT-34 — no `attributes:create` or `attributes:update`: no dependency control, and the RPC refuses. */
+  test("AT-34 an attributes:view-only operator cannot set a dependency", async ({ page }) => {
     test.setTimeout(180_000);
     bandOnly(page, "any");
     const supabase = adminClient();
@@ -397,7 +397,7 @@ test.describe("C3 attributes console", () => {
         viewer.id,
         [
           ["admin_panel", "access"],
-          ["categories", "view"],
+          ["attributes", "view"],
         ],
         reap,
       );

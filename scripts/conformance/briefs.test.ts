@@ -26,6 +26,7 @@ import {
   forbiddenScopeFindings,
   freeIdFindings,
   gateReachFindings,
+  permissionOwnerFindings,
   guardPathFindings,
   isTestId,
   keyOf,
@@ -135,6 +136,7 @@ describe("a GO obeys the brief laws by a script (DEC-361)", () => {
     findings.push(
       ...gateReachFindings(readFileSync(brief, "utf8"), brief, answers),
       ...userCasesFindings(readFileSync(brief, "utf8"), brief, answers),
+      ...permissionOwnerFindings(readFileSync(brief, "utf8"), brief, answers),
       ...premiseSourceFindings(readFileSync(brief, "utf8"), brief),
       ...redFirstFindings(readFileSync(brief, "utf8"), brief),
     );
@@ -203,6 +205,54 @@ describe("a GO obeys the brief laws by a script (DEC-361)", () => {
     expect(
       userCasesFindings(scoped("`scripts/ci/`, `supabase/`", "the consumers."), f),
       "a SCOPE with no route or component is not read",
+    ).toEqual([]);
+  });
+
+  it("CF-BRIEF-28 (cursor bundle C10 C7) a brief that names door_context( with a permission, or puts the door manifest in its SCOPE, answers permission-owner: named, never not applicable; a planted brief that does neither is named", () => {
+    const f = "planted.md";
+    const call = [
+      "PLANTED — a GO. Base: dev 2b11a9d29",
+      "",
+      "The door asks door_context('staff', 'listings', 'review', 'staff_moderation', NULL, 'global').",
+      "",
+      "STEP 1 — the census: the consumers.",
+      "",
+    ].join("\n");
+    const scoped = [
+      "PLANTED — a GO. Base: dev 2b11a9d29",
+      "",
+      "SCOPE: `scripts/doors/manifest.txt` (its census)",
+      "",
+      "STEP 1 — the census: the consumers.",
+      "",
+    ].join("\n");
+    const named = (text: string) =>
+      text.replace("the consumers.", "the consumers; permission-owner — the resource owns it.");
+    expect(permissionOwnerFindings(call, f).map((x) => `${x.law} ${x.line}`)).toEqual([
+      "CF-BRIEF-28 3",
+    ]);
+    expect(permissionOwnerFindings(scoped, f).map((x) => `${x.law} ${x.line}`)).toEqual([
+      "CF-BRIEF-28 3",
+    ]);
+    expect(permissionOwnerFindings(named(call), f), "the same brief with the item").toEqual([]);
+    expect(permissionOwnerFindings(named(scoped), f), "the same brief with the item").toEqual([]);
+    expect(
+      permissionOwnerFindings(named(call), f, [
+        { file: "r.md", text: "CENSUS-ITEM permission-owner: not applicable — a rename" },
+      ]).map((x) => x.law),
+    ).toEqual(["CF-BRIEF-28"]);
+    expect(
+      permissionOwnerFindings(call, f, [
+        { file: "r.md", text: "CENSUS-ITEM permission-owner: covered — the register" },
+      ]),
+      "a ruling that answers the item satisfies it",
+    ).toEqual([]);
+    expect(
+      permissionOwnerFindings(
+        "PLANTED — a GO. Base: dev 2b11a9d29\n\nA door lists its rows; door_context( alone names no permission.\n",
+        f,
+      ),
+      "a brief that names no permission is not read",
     ).toEqual([]);
   });
 

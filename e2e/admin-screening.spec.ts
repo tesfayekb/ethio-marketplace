@@ -740,6 +740,8 @@ test.describe("ADMIN SCREENING", () => {
         ["listings", "review"],
         // F1-6a (DEC-400): showing a number is its own permission, no second factor asked.
         ["listings", "reveal"],
+        // PC1b: the screening page reads the name queue's count (admin_name_check_summary), which a reviewer role holds once every holder of listings:view got it.
+        ["name_checks", "view"],
       ],
       roles,
     );

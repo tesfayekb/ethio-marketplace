@@ -1344,6 +1344,93 @@ describe("check-doors (CF-DOORS)", () => {
     );
   });
 
+  it("DOORS-27 an add-or-edit line (<resource>:create+update) reads every staff door_context: create first, update after; any other line makes one call (cursor-bundle-c10 C2)", () => {
+    const line = (permission: string, cls = "staff") =>
+      `e2e_planted_staff(uuid) | ${cls} | authenticated | ${permission} | row | staff_moderation | - | global | staff | - | -`;
+    const call = (action: string) =>
+      `PERFORM public.door_context('staff', 'listings', '${action}', 'staff_moderation', NULL, 'global');`;
+    const body = (...calls: string[]) =>
+      `BEGIN ${calls.join(" IF true THEN NULL; END IF; ")} RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
+    const fired = (permission: string, text: string) =>
+      judge(
+        [
+          {
+            key: "e2e_planted_staff(uuid)",
+            name: "e2e_planted_staff",
+            body: text,
+            volatility: "v",
+            definer: true,
+            anon: false,
+            authenticated: true,
+            trigger: false,
+            where: "planted",
+          },
+        ],
+        parseManifest(line(permission)),
+      )
+        .filter((finding) => finding.kind === "class-mismatch")
+        .map((finding) => finding.what);
+    // the grammar: exactly <resource>:create+update, one resource, staff only
+    const parsed = parseManifest(line("listings:create+update"));
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.lines.get("e2e_planted_staff(uuid)")?.permission).toEqual({
+      resource: "listings",
+      action: "create",
+    });
+    expect(parsed.lines.get("e2e_planted_staff(uuid)")?.alsoUpdate).toBe(true);
+    for (const bad of [
+      "listings:update+create",
+      "listings:create+update+delete",
+      "listings:delete+update",
+      "listings:create+update:x",
+      "listings+update",
+    ])
+      expect(parseManifest(line(bad)).errors.length, bad).toBeGreaterThan(0);
+    expect(
+      parseManifest(line("listings:view+update", "staff-reader")).errors.length,
+    ).toBeGreaterThan(0);
+    // the judge: create first, update in every other
+    expect(fired("listings:create+update", body(call("create"), call("update")))).toEqual([]);
+    expect(
+      fired("listings:create+update", body(call("create"), call("update"), call("update"))),
+    ).toEqual([]);
+    expect(fired("listings:create+update", body(call("create")))).toEqual([
+      "a create+update line's body has only one staff door_context",
+    ]);
+    expect(fired("listings:create+update", body(call("create"), call("delete")))).toEqual([
+      "staff door_context 2 asks listings:delete for the line's listings:update",
+    ]);
+    // the first call asks create: an update first is the first-call rule's finding
+    expect(fired("listings:create+update", body(call("update"), call("update")))).toEqual([
+      "door_context permission listings:update for listings:create",
+    ]);
+    // a line without +update has one staff call; a second is a mismatch, and a comment's call is no call
+    expect(fired("listings:create", body(call("create")))).toEqual([]);
+    expect(fired("listings:create", body(call("create"), call("update")))).toEqual([
+      "a line without +update whose body has a second staff door_context",
+    ]);
+    expect(
+      fired(
+        "listings:create",
+        `-- door_context('staff', 'listings', 'update', 'staff_moderation', NULL, 'global')\n${body(call("create"))}`,
+      ),
+    ).toEqual([]);
+    // the four add-or-edit doors of the tree carry the form
+    const real = parseManifest(
+      readFileSync(join(ROOT, "scripts", "doors", "manifest.txt"), "utf8"),
+    );
+    const also = [...real.lines.values()]
+      .filter((l) => l.alsoUpdate)
+      .map((l) => l.name)
+      .sort();
+    expect(also).toEqual([
+      "admin_upsert_attribute",
+      "admin_upsert_country",
+      "admin_upsert_language",
+      "admin_upsert_location",
+    ]);
+  });
+
   it(
     "DOORS-4 the repository's tree reconciles: every browser-callable function has its line, every line its door",
     { timeout: TREE_READ_MS },

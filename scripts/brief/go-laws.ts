@@ -14,7 +14,8 @@
  * record's files inside SCOPE, CF-BRIEF-20 a cited list's reader, CF-BRIEF-21 the first-download
  * sentence (DEC-355's, read from the ledger), CF-BRIEF-22 a gate's census item `gate-reach`, CF-BRIEF-23 a user-facing
  * SCOPE's `user-cases`, CF-BRIEF-24 a CONFORMANCE GUARD's path, CF-BRIEF-25 a premise's and a user case's SOURCE:/OPEN:,
- * CF-BRIEF-26 a COVERED HERE INC's RED-FIRST:/CONTROL:. CF-BRIEF-4 and CF-BRIEF-14 are the
+ * CF-BRIEF-26 a COVERED HERE INC's RED-FIRST:/CONTROL:, CF-BRIEF-28 a door's census item `permission-owner`
+ * (CF-BRIEF-27, S830, is the user-cases bullets' SOURCE:/OPEN:). CF-BRIEF-4 and CF-BRIEF-14 are the
  * self-tests in briefs.test.ts.
  * The window rules of CF-BRIEF-2 stand: a double-quoted (straight or curly) or code-span quotation
  * is not a claim (laws 2, 7, 10; law 11 keeps code spans, the titles' own form), and a sentence
@@ -659,6 +660,43 @@ export function userCasesFindings(text: string, file: string, rulings: Ruling[] 
     paragraph === null || hit === null
       ? null
       : { line: paragraph.start + 1, what: "SCOPE names a route or component" },
+  );
+}
+
+/**
+ * A `door_context(` call that names a permission: the class (`staff` or `staff-reader`), then the resource and the
+ * action, each bare or quoted.
+ */
+const DOOR_PERMISSION_CALL =
+  /\bdoor_context\(\s*['"]?staff(?:-reader)?['"]?\s*,\s*['"]?[a-z][a-z0-9_]*['"]?\s*,\s*['"]?[a-z][a-z0-9_]*['"]?/;
+const DOORS_MANIFEST = "scripts/doors/manifest.txt";
+
+/**
+ * CF-BRIEF-28 (cursor bundle C10 Part C, DEC-538 C7) — a brief whose text names `door_context(` with a permission, or
+ * puts `scripts/doors/manifest.txt` in its SCOPE, answers the census item `permission-owner`: for every door it
+ * adds or moves, the resource that owns what it writes or answers, the action that names its act, and the permission
+ * it therefore asks. Named, never marked not applicable (the shared half of CF-BRIEF-22 and CF-BRIEF-23).
+ */
+export function permissionOwnerFindings(
+  text: string,
+  file: string,
+  rulings: Ruling[] = [],
+): Finding[] {
+  const lines = linesOf(text);
+  const paragraph = scopeOf(text);
+  if (paragraph !== null && paragraph.scope.includes(DOORS_MANIFEST))
+    return answeredItemFindings("CF-BRIEF-28", "permission-owner", text, file, rulings, {
+      line: paragraph.start + 1,
+      what: `SCOPE names ${DOORS_MANIFEST}`,
+    });
+  const at = lines.findIndex((line) => !/^STEP 1\b/.test(line) && DOOR_PERMISSION_CALL.test(line));
+  return answeredItemFindings(
+    "CF-BRIEF-28",
+    "permission-owner",
+    text,
+    file,
+    rulings,
+    at < 0 ? null : { line: at + 1, what: "the brief names door_context( with a permission" },
   );
 }
 
