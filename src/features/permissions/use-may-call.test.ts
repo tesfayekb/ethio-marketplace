@@ -67,4 +67,22 @@ describe("useMayCall (cursor-bundle-7c Part 3, INC-1281)", () => {
     renderHook(() => useMayCall({ enabled: false }));
     expect(read).toHaveBeenCalledWith({ enabled: false });
   });
+
+  it("MAYC-6 an add-or-edit door answers its create permission, or its update permission by act; a door without one answers its one permission", () => {
+    expect(permissionOf({ door: "admin_upsert_attribute" })).toBe("attributes:create");
+    expect(permissionOf({ door: "admin_upsert_attribute", act: "update" })).toBe(
+      "attributes:update",
+    );
+    expect(permissionOf({ door: "admin_reorder_categories", act: "update" })).toBe(
+      DOOR_PERMISSIONS.admin_reorder_categories.permission,
+    );
+    answers(["attributes:update"]);
+    const { result } = renderHook(() => useMayCall());
+    expect(result.current.mayCall({ door: "admin_upsert_attribute" })).toBe(false);
+    expect(result.current.mayCall({ door: "admin_upsert_attribute", act: "update" })).toBe(true);
+    answers(["attributes:create"]);
+    const creator = renderHook(() => useMayCall()).result.current;
+    expect(creator.mayCall({ door: "admin_upsert_attribute" })).toBe(true);
+    expect(creator.mayCall({ door: "admin_upsert_attribute", act: "update" })).toBe(false);
+  });
 });

@@ -4,10 +4,10 @@
  * TWO FILES, one control: the operator downloads `definitions.csv` and
  * `links.csv` separately, so the export needs no archive dependency (G2). The
  * read runs through `admin_export_attributes()`, which re-checks
- * `categories:view` server-side (F3) and owns the subtree resolution.
+ * `attributes:view` server-side (F3) and owns the subtree resolution.
  *
  * Foundations turn 11 (INC-860 part 1): on `defineRoute` with
- * `auth: { staff: categories:view }`; the columns are the registry's, without
+ * `auth: { staff: attributes:view }`; the columns are the registry's, without
  * `action` (imports/csv.ts — byte-equal to the literal lists they replace,
  * CSV-4); the one download answer (answer.ts).
  */
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/admin/attributes/export")({
     handlers: {
       GET: defineRoute({
         path: PATH,
-        auth: { staff: { resource: "categories", action: "view" } },
+        auth: { staff: { resource: "attributes", action: "view" } },
         query: ExportQuery,
         badShape: (issue) =>
           issue.path === "file" ? clientError("badFile", 400) : clientError("badScope", 400),

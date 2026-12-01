@@ -226,6 +226,52 @@ STAGING BEHIND: apply <filename> to ethio-staging before E2E can pass
 followed by every missing file. `bun scripts/e2e-migration-preflight.ts --dry`
 prints applied-vs-local for the operator and always exits 0.
 
+### The key proof (INC-1428)
+
+Before anything is read from staging, the preflight proves every stored copy of
+a staging key with one request each, 10 s at most, to the address in
+`E2E_SUPABASE_URL` (the refusal of the production reference stays in front of
+both). The publishable key is proven by the auth service's public settings read
+(`/auth/v1/settings`, the key in the `apikey` header); the service key by the
+ledger call below, whose answer the parity check then reads (no second call).
+`bun scripts/e2e-migration-preflight.ts --keys` runs the proof alone: the
+nightly's step "Staging keys (INC-1428)" runs it before its first test, so a
+refused key ends the night there with its one line. One pure function
+(`keyVerdict`) reads a status and a body; the proof is a list (`STAGING_KEYS`:
+variable, request, which statuses prove the key), so another stored key joins
+by one entry. A refused copy is named by its variable, on stderr and as a
+`::error::` line, and the run exits 1; the three lines:
+
+```
+STAGING KEY REFUSED: <variable> — ethio-staging answered <status> (<the body's own message, at most 120 characters>); replace the copy this run holds with a live key
+STAGING KEY REFUSED: <variable> — (unset); replace the copy this run holds with a live key
+STAGING UNREACHABLE: the <request> (<variable>) <what failed>
+```
+
+- A run whose keys hold says so, by their names alone:
+  `[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.`
+- A refusal is a 401 or 403 whose body names the key or the token as
+  unregistered, invalid or expired (a captured answer to a random key:
+  `401 {"message":"Invalid API key", …}` on both requests, for the publishable
+  key's shape and for a legacy token's; `scripts/fixtures/staging-key-answers/`).
+- `STAGING UNREACHABLE` is a transport failure, a deadline, a 5xx or an answer
+  that says nothing about the key: no verdict about a key.
+- A refused service key never reaches the degraded notice: the notice's one
+  cause stays the ledger function's own absence.
+- A refused key fails at once: the parity `preflight` job's wait loop waits only
+  for `STAGING BEHIND` (`scripts/e2e-migration-preflight.test.ts` STK-6 runs the
+  loop's own grep on a refusal log).
+- No line carries a key, a part of one, or any part of a body but its message
+  field (a value this run holds, or a key's shape, is masked if echoed).
+
+**Where the staging keys live.** Three holders each keep a copy of each key:
+(1) GitHub — the variable `E2E_SUPABASE_PUBLISHABLE_KEY` and the secret
+`E2E_SUPABASE_SERVICE_ROLE_KEY`, which CI and the nightly read; (2) the
+operator's own environment for local browser runs (`~/.ethio-e2e.env`); (3)
+Lovable's secrets. A key replaced on ethio-staging is replaced in all three the
+same day: the preflight proves the copy a run holds (1 on every push, 2 on a
+local run's global setup), not the other two.
+
 ## E2E failure reporter (U1e, 2026-08-17)
 
 Playwright's CI reporter list now includes `["json", { outputFile:
@@ -1769,6 +1815,7 @@ files of Lovable's lane and sit on `dialogs-allowlist.txt` until INC-1249.
 - **CF-HELPERS-15** (scripts/conformance/e2e-helpers.test.ts over `cardTwinFindings`; planted on admin-guides.spec.ts at b355cbe00): outside `e2e/helpers/layout.ts`, no e2e file defines `isCardTwin`.
 - **PEF-5, PEF-6** (src/test/provider-errors.test.ts, INC-1320): our own code's entry in the provider-errors fixture names its source by symbol (`src/server/supabase/user-client.ts#upstreamUnavailable`); PEF-5 reads the symbol's body for the message, PEF-6 shows the check passing with forty lines added above it and failing on a renamed or reworded symbol.
 - **CF-BRIEF-27** (scripts/conformance/briefs.test.ts over `premiseSourceFindings`, S830): CF-BRIEF-25 also reads the `user-cases` item's case bullets, each of which carries `SOURCE:` or `OPEN:`; planted on a case bullet with neither, a bullet marked not applicable and an item with no bullet; the template (docs/governance/go-template.md) says so.
+- **CF-BRIEF-28** (scripts/conformance/briefs.test.ts over `permissionOwnerFindings`, cursor bundle C10 Part C): a brief whose text names `door_context(` with a staff class, a resource and an action, or puts `scripts/doors/manifest.txt` in its SCOPE, answers the census item `permission-owner` (the shared half `answeredItemFindings`, with CF-BRIEF-22 and CF-BRIEF-23), never marked not applicable; planted on a brief that names a door's permission and on one that scopes the manifest, each passing once the item is named or a ruling answers it; the template (docs/governance/go-template.md) carries the item.
 
 ### Cursor bundle 8c-3c: a notice's reason after its reader, one title reader, the twin rule inline (INC-1360, INC-1335, INC-1337, INC-1336)
 

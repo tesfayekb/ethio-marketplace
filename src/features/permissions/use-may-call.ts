@@ -27,8 +27,12 @@ type RouteMethod<R extends PermissionedRoute> = keyof (typeof ROUTE_PERMISSIONS)
 
 export type { PermissionedDoor };
 
+/**
+ * An add-or-edit door (`<resource>:create+update`) asks create to add and update to change: its map entry
+ * names `update` beside `permission`. A control that changes an existing row says `act: "update"`.
+ */
 export type CallTarget =
-  | { door: PermissionedDoor }
+  | { door: PermissionedDoor; act?: "update" }
   | { [R in PermissionedRoute]: { route: R; method: RouteMethod<R> } }[PermissionedRoute];
 
 /** The permission a door asks: the manifest's, never a copy (a door always asks one). */
@@ -36,9 +40,15 @@ export function doorPermission(door: PermissionedDoor): string {
   return DOOR_PERMISSIONS[door].permission;
 }
 
+/** The permission a door asks for an act: its `update` where the map has one and the act is update, its one permission otherwise. */
+function doorPermissionFor(door: PermissionedDoor, act: "update" | undefined): string {
+  const entry: { permission: string; update?: string } = DOOR_PERMISSIONS[door];
+  return act === "update" ? (entry.update ?? entry.permission) : entry.permission;
+}
+
 /** The permission a target asks; null for an OPEN route. */
 export function permissionOf(target: CallTarget): string | null {
-  if ("door" in target) return doorPermission(target.door);
+  if ("door" in target) return doorPermissionFor(target.door, target.act);
   const methods: Readonly<Record<string, string | null>> = ROUTE_PERMISSIONS[target.route];
   return ownValue(methods, target.method) ?? null;
 }

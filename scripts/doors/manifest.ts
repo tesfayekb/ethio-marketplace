@@ -102,6 +102,8 @@ export type ManifestLine = {
   class: DoorClass;
   roles: Array<"anon" | "authenticated">;
   permission: { resource: string; action: string } | null;
+  /** An add-or-edit door (`<resource>:create+update`): `permission` is its create, and it also asks the resource's update. */
+  alsoUpdate: boolean;
   stepUp: "row" | { none: string } | null;
   dial: string | null;
   audit: string | null;
@@ -123,6 +125,8 @@ export type Manifest = { lines: Map<string, ManifestLine>; errors: ManifestError
 
 const KEY_ARGUMENT = /^[a-z][a-z0-9 _]*(?:\[\])*$/;
 const PERMISSION = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
+/** The add-or-edit form: exactly `<resource>:create+update`, one resource. */
+const CREATE_AND_UPDATE = /^[a-z][a-z0-9_]*:create\+update$/;
 const NAME_WORD = /^[a-z][a-z0-9_]*$/;
 const CODE = /^[a-z][A-Za-z]*$/;
 
@@ -169,9 +173,13 @@ function parseLine(text: string, line: number): { value?: ManifestLine; error?: 
   )
     return { error: `malformed roles ${roles}` };
   let permissionValue: ManifestLine["permission"] = null;
+  let alsoUpdate = false;
   if (permission !== "-") {
-    if (!PERMISSION.test(permission)) return { error: `malformed permission ${permission}` };
-    const [resource, action] = permission.split(":") as [string, string];
+    alsoUpdate = permission.includes("+");
+    const own = alsoUpdate ? permission.replace("+update", "") : permission;
+    if (alsoUpdate ? !CREATE_AND_UPDATE.test(permission) : !PERMISSION.test(permission))
+      return { error: `malformed permission ${permission}` };
+    const [resource, action] = own.split(":") as [string, string];
     permissionValue = { resource, action };
   }
   let stepUpValue: ManifestLine["stepUp"] = null;
@@ -212,6 +220,7 @@ function parseLine(text: string, line: number): { value?: ManifestLine; error?: 
     class: cls as DoorClass,
     roles: roleList as Array<"anon" | "authenticated">,
     permission: permissionValue,
+    alsoUpdate,
     stepUp: stepUpValue,
     dial,
     audit: audit === "-" ? null : audit,
@@ -235,6 +244,8 @@ export function lineRuleErrors(line: ManifestLine): string[] {
   const isStaff = line.class === "staff" || line.class === "staff-reader";
   if (isStaff && line.permission === null) errors.push("a staff line names its permission");
   if (!isStaff && line.permission !== null) errors.push("only a staff line names a permission");
+  if (line.alsoUpdate && line.class !== "staff")
+    errors.push("only a staff door adds or edits (create+update)");
   if (line.class === "staff" && line.stepUp === null)
     errors.push("a staff door's step-up is row or none:<record>");
   if (line.class !== "staff" && line.stepUp !== null)

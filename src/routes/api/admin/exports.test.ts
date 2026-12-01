@@ -107,7 +107,7 @@ describe("the three exports", () => {
     state.allowed = false;
     for (const [route, url, resource] of [
       [categories, "/api/admin/categories/export", "categories"],
-      [attributes, "/api/admin/attributes/export?file=definitions", "categories"],
+      [attributes, "/api/admin/attributes/export?file=definitions", "attributes"],
       [locations, "/api/admin/locations/export?file=countries", "locations"],
     ] as const) {
       state.rpc = [];

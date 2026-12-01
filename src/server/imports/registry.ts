@@ -196,7 +196,7 @@ const NUMBER_FORMATS = ["plain", "year"] as const;
 export const FAMILIES: Record<string, FamilySpec> = {
   attributes: {
     id: "attributes",
-    permission: "categories:import",
+    permission: "attributes:import",
     stepUp: "commit",
     scope: "category-slug",
     files: [

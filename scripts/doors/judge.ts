@@ -1,7 +1,7 @@
 import { splitTopLevel, type DroppedGrant, type UnseenGrant } from "./catalogue";
 import { pattern } from "../lib/pattern";
 import { CALLED_NAME, DYNAMIC_SQL, rowIndex, walkChain, type RowIndex } from "./chain";
-import { doorContextCall, literalOf } from "./door-context";
+import { doorContextCall, doorContextCalls, literalOf } from "./door-context";
 export { doorContextCall, type ContextArg } from "./door-context";
 import { CONTEXT_CLASS, scopeModeOf, type Manifest, type ManifestLine } from "./manifest";
 import { OPEN_RULE_KINDS, openRuleFindings, type OpenRuleEvidence } from "./open-rules";
@@ -210,6 +210,34 @@ function codeFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Findin
   return found;
 }
 
+/**
+ * The add-or-edit form (DEC-538 C2): a `<resource>:create+update` line's body names `create` in its first staff
+ * `door_context` and `update` in every other (of the same resource); any other line's body makes one staff call.
+ * Every call is read, not the first only (scripts/doors/door-context.ts).
+ */
+function addOrEditFindings(row: DoorRow, line: ManifestLine): Finding[] {
+  const found: Finding[] = [];
+  const add = (what: string) =>
+    found.push({ kind: "class-mismatch", key: row.key, what, where: row.where });
+  const staff = doorContextCalls(row.body).filter((call) => {
+    const cls = literalOf(call[0]);
+    return cls === "staff" || cls === "staff-reader";
+  });
+  if (line.alsoUpdate) {
+    if (staff.length < 2) add("a create+update line's body has only one staff door_context");
+    staff.slice(1).forEach((call, at) => {
+      const resource = literalOf(call[1]);
+      const action = literalOf(call[2]);
+      if (resource !== line.permission?.resource || action !== "update")
+        add(
+          `staff door_context ${String(at + 2)} asks ${resource ?? "?"}:${action ?? "?"} for the line's ${line.permission?.resource}:update`,
+        );
+    });
+  } else if (staff.length > 1)
+    add("a line without +update whose body has a second staff door_context");
+  return found;
+}
+
 function pairFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Finding[] {
   const found: Finding[] = [];
   const add = (kind: FindingKind, what: string) =>
@@ -246,6 +274,7 @@ function pairFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Findin
         `door_context permission ${resource ?? "?"}:${action ?? "?"} for ${line.permission?.resource}:${line.permission?.action}`,
       );
   }
+  if (isStaff(line)) found.push(...addOrEditFindings(row, line));
   const dial = literalOf(ctx[3]);
   if (isDoor(line)) {
     if (dial !== line.dial)

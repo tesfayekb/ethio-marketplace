@@ -92,7 +92,7 @@ describe("compareLints", () => {
     ).toBe(true);
   });
 
-  it("SLB-9 the baseline holds the database's six names; one role reaching impersonation fails", () => {
+  it("SLB-9 the baseline holds the database's nine names; one role reaching impersonation, or one role holding a row that is not live, fails", () => {
     const committed = JSON.parse(
       readFileSync(
         join(dirname(fileURLToPath(import.meta.url)), "security-lints-baseline.json"),
@@ -100,23 +100,32 @@ describe("compareLints", () => {
       ),
     ) as Record<string, number>;
     expect(Object.keys(committed).sort()).toEqual([
+      "custom_role_holds_reserved",
       "function_search_path_mutable",
       "impersonation_reach",
+      "member_role_overreach",
+      "permission_held_not_live",
       "rls_disabled_in_public",
       "security_definer_view",
       "table_writable_by_client",
     ]);
-    const live = (reach: number): LintCount[] => [
+    const live = (reach: number, held = 0): LintCount[] => [
       { name: "rls_disabled_in_public", level: "ERROR", count: 0 },
       { name: "security_definer_view", level: "ERROR", count: 0 },
       { name: "function_executable_by_anon", level: "ERROR", count: 0 },
       { name: "function_search_path_mutable", level: "WARN", count: 0 },
       { name: "table_writable_by_client", level: "WARN", count: 0 },
       { name: "impersonation_reach", level: "ERROR", count: reach },
+      { name: "permission_held_not_live", level: "ERROR", count: held },
+      { name: "custom_role_holds_reserved", level: "ERROR", count: 0 },
+      { name: "member_role_overreach", level: "ERROR", count: 0 },
     ];
     expect(compareLints(live(0), committed).failed).toBe(false);
     expect(compareLints(live(1), committed).lines).toContain(
       "::error::impersonation_reach 1 is above its baseline 0",
+    );
+    expect(compareLints(live(0, 1), committed).lines).toContain(
+      "::error::permission_held_not_live 1 is above its baseline 0",
     );
   });
 });

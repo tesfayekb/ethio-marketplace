@@ -1,0 +1,62 @@
+// Captures what ethio-staging answers to a RANDOM key (never a real one): the fixtures of
+// scripts/e2e-migration-preflight.test.ts (cursor-bundle-c10, INC-1428).
+// Run from the repository root, with E2E_SUPABASE_URL set (name only; never printed):
+//   bun /tmp/ethio-scratch/cursor-bundle-c10/capture-keys.ts scripts/fixtures/staging-key-answers/answers.json
+// (this file is kept beside the answers as capture.ts.txt.) It prints no key and no address.
+import { randomBytes } from "node:crypto";
+import { writeFileSync } from "node:fs";
+
+const REPO = process.cwd();
+const { createClient } = await import(`${REPO}/node_modules/@supabase/supabase-js`);
+
+const url = process.env["E2E_SUPABASE_URL"] ?? "";
+if (!url || url.includes("zwmvxvzzvjvtdcfcwiuf")) throw new Error("E2E_SUPABASE_URL missing or prod");
+const ref = new URL(url).hostname.split(".")[0] ?? "";
+
+const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const shapes: Record<string, string> = {
+  // sb_publishable_ + 22 characters + "_" + 8 characters, all random
+  publishable_shape: `sb_publishable_${randomBytes(16).toString("base64url")}_${randomBytes(6).toString("base64url")}`,
+  // header.payload.signature, the signature random: a legacy token's shape
+  legacy_token_shape: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({
+    iss: "supabase",
+    ref,
+    role: "service_role",
+    iat: 1_764_000_000,
+    exp: 2_079_000_000,
+  })}.${randomBytes(32).toString("base64url")}`,
+};
+
+const answers: unknown[] = [];
+for (const [shape, key] of Object.entries(shapes)) {
+  const settings = await fetch(`${url}/auth/v1/settings`, {
+    headers: { apikey: key },
+    signal: AbortSignal.timeout(10_000),
+  });
+  const settingsBody = await settings.text();
+  const ledger = await fetch(`${url}/rest/v1/rpc/e2e_migration_ledger`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: "{}",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const ledgerBody = await ledger.text();
+  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const viaClient = await client.rpc("e2e_migration_ledger");
+  const entry = {
+    keyShape: shape,
+    settingsRead: { status: settings.status, body: settingsBody },
+    ledgerCallRaw: { status: ledger.status, body: ledgerBody },
+    ledgerCallViaClient: { status: viaClient.status, error: viaClient.error, hasData: viaClient.data != null },
+  };
+  if (JSON.stringify(entry).includes(key)) throw new Error(`an answer echoes the ${shape} key`);
+  answers.push(entry);
+}
+const file = {
+  command:
+    "bun capture.ts <this file>: GET <E2E_SUPABASE_URL>/auth/v1/settings with header apikey; POST <E2E_SUPABASE_URL>/rest/v1/rpc/e2e_migration_ledger with apikey and Authorization: Bearer; and supabase-js client.rpc('e2e_migration_ledger'); each once per key shape, the key made at run time by randomBytes",
+  capturedOn: new Date().toISOString().slice(0, 10),
+  answers,
+};
+writeFileSync(process.argv[2] ?? "answers.json", JSON.stringify(file, null, 2) + "\n");
+console.log(`captured ${answers.length} shapes`);

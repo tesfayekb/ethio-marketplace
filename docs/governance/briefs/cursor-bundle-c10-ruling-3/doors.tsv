@@ -1,0 +1,30 @@
+# function	old permission	new permission	body md5 before	body md5 after	fragment
+admin_attribute_holders(uuid,uuid,text)	categories:view	attributes:view	deba30d6c740f51f36be13efa0034849	277bae964da8b805b86e50f42847f747	pc1b-D-body.sql
+admin_attribute_option_coverage()	categories:update	attributes:update	8f64ee71798364ff2b9f80d6139f813c	47af2e2b97252cf2c3057d0e885b7904	pc1b-D-body.sql
+admin_commit_attribute_import(jsonb,jsonb,text,text)	categories:import	attributes:import	1137e70127d7a93c3bdfcf06b1cadc8f	86bc4fe21cbee926f167fa8fc650c17f	pc1b-B-body.sql
+admin_delete_attribute(uuid,text)	categories:restructure	attributes:delete	1c2841de91046b9c9607817fac7d5a2d	99f325842c7fbcca57b2033f54cbe3b3	pc1b-D-body.sql
+admin_delete_category(uuid,text)	categories:restructure	categories:delete	f07860e4b4856694af09af5f747d3fc2	707a760d7e7f730ebb6d22dd776d569e	pc1b-D-body.sql
+admin_delete_language(text)	translations:manage	languages:delete	e0b17f0abad66980849d14f497f2bedb	a9c869b7558a10ac1cd3dbd11c3fcf3b	pc1b-E-body.sql
+admin_delete_location(uuid,text)	locations:restructure	locations:delete	02c0eae5ee26a25d279ad3a4c55ac8b8	89cd39e45496223a5fb6cc99add05ca7	pc1b-D-body.sql
+admin_export_attributes()	categories:view	attributes:view	17f4d50955796b2988d246f44e17dce1	ab690c824924b7f34a6d94ca3ca42711	pc1b-D-body.sql
+admin_export_attributes(text)	categories:view	attributes:view	be9352e1cd8d22e016f18a1f6c0f799b	5cb4d753e8dea2d887a591fa1f759ceb	pc1b-D-body.sql
+admin_job_health(text)	services:view	operations:view	3f7e49670afef5f2ef9b93cceecf58aa	e1114dc261305e8ce8736b278be6827d	pc1b-F-body.sql
+admin_job_resume(text)	services:manage	operations:resume	9b390d3a34d68fc09c0168ea8d293567	36f6d7c1ce62bb0b3c3e4f9e36b21766	pc1b-F-body.sql
+admin_jobs_health()	services:view	operations:view	4f848af343948fdf7eb0c3a0846ec8e7	69a7fa84e11ced1687b9858615f5ca07	pc1b-F-body.sql
+admin_language_delete_preview(text)	translations:manage	languages:delete	24927e8ace52480ccff29ed2300264ba	93b11da6bc889f896e98f87e86fe9b92	pc1b-E-body.sql
+admin_list_attribute_categories()	categories:view	attributes:view	34aed60cf2b61eba7d5d9c9e6528fdfc	3e6bad69e333356702fde0712eb656e4	pc1b-D-body.sql
+admin_list_attributes()	categories:view	attributes:view	ff9253054cbb54fca99a39b8bb9ec699	286fbc3ab0fa4c5fc3a4f6cae9ab89a6	pc1b-D-body.sql
+admin_merge_attributes(uuid,uuid[])	categories:restructure	attributes:restructure	0dda8bba84497c8ee8860c0f453464d6	08480482a439214b5fa1c7a948284bb9	pc1b-D-body.sql
+admin_name_check_clear(uuid,text,text,text)	profiles:update	name_checks:review	f11f36b3c22e3221f9a11cc1157da9ff	0062dfac379031dffab773f64bd0c5ac	pc1b-E-body.sql
+admin_name_check_list(timestamp with time zone,uuid,integer)	listings:view	name_checks:view	ab24f20bf4a8e06801abb86fe6aa2d29	91fce20a409d91d866d42eb2f0b21ce8	pc1b-E-body.sql
+admin_name_check_summary()	listings:view	name_checks:view	adae2b5cf2860813cef052e8d9ac76a0	1b26b236ce5b5aabf3313d626a313db2	pc1b-E-body.sql
+admin_preview_attribute_import(jsonb,jsonb,text)	categories:import	attributes:import	ad024a2688b404f5956be35a6f95a691	33398bfc47941fbbac9c3a5323bdcdba	pc1b-D-body.sql
+admin_set_language_flags(text,boolean,boolean)	translations:manage	languages:update	ab7993b06e8f156b6bd4599322bf1d9d	ba08d361f0d347ed40c776e86c282fa9	pc1b-E-body.sql
+admin_set_language_order(text[])	translations:manage	languages:update	df9fdf14a3f1dc05e84da2275b9e73bc	72cafca10718e170f8ae6c853a87060b	pc1b-E-body.sql
+admin_set_market(text,jsonb)	countries:update	markets:update	e37a6cc04f192f44e1ca7d7281119569	cb6ea98697d244470b3e756d88681e56	pc1b-F-body.sql
+admin_set_pause(text,boolean)	services:manage	operations:pause	7f2231846b518c04c8a00b2bed0f5fd3	aaab524bd4be1a9cc63e8a7c71389d91	pc1b-F-body.sql
+admin_undo_attribute_import(uuid)	categories:import	attributes:import	9cc4cd07f4d32c63daec5be141ef9f45	2b2288f5d6a692ea651412de3575208f	pc1b-C-body.sql
+admin_upsert_attribute(uuid,text,text,text,jsonb,text,text,text,text,text,text,smallint,text,text,integer,text)	categories:update	attributes:create+update	f68771ae0d571d00d16da295af68877a	abf1e417ea61bc03294a094e43c94421	pc1b-C-body.sql
+admin_upsert_country(text,text,text,text,integer)	countries:update	countries:create+update	b287047693f1ff184444c29c04a56dad	f5484646c7dba7950f2e6b1b163da022	pc1b-F-body.sql
+admin_upsert_language(text,text,text,boolean,text[])	translations:manage	languages:create+update	b1304a766a88f64b00822b93f7017876	e533427c440734287e113f3d2190881d	pc1b-E-body.sql
+base_languages()	legal:edit	legal:view	4b8a0ab32c1d68f85622d0dfe52a140d	1c822b9d30e243f8984b470d3578776f	pc1b-E-body.sql

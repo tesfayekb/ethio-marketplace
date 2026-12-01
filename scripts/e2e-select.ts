@@ -104,7 +104,7 @@ export const AREAS: Area[] = [
   {
     name: "admin-roles",
     src: ["src/features/admin-roles/**", "src/routes/api/admin/roles/**"],
-    specs: ["e2e/admin-roles.spec.ts", "e2e/rbac.spec.ts"],
+    specs: ["e2e/admin-roles.spec.ts", "e2e/rbac.spec.ts", "e2e/permissions-move.spec.ts"],
   },
   {
     // Bundle 22 (Stage 1) — the legal documents' database and, from turn 2, its screens.

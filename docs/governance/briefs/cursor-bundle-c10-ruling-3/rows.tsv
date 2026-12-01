@@ -1,0 +1,19 @@
+# permission	source (every role holding it receives the row)	requires_step_up	note
+operations:view	services:view	false	new row
+operations:pause	services:manage	true	new row
+operations:resume	services:manage	true	new row
+markets:update	countries:update	true	new row; the step is stronger on purpose (decision 2 of 30 Nov)
+languages:create	translations:manage	true	new row
+languages:update	translations:manage	true	new row
+languages:delete	translations:manage	true	new row
+attributes:view	categories:view	false	new row
+attributes:create	categories:update	false	new row
+attributes:update	categories:update	false	new row
+attributes:delete	categories:restructure	true	new row
+attributes:restructure	categories:restructure	true	new row
+attributes:import	categories:import	true	new row
+name_checks:view	listings:view	false	new row
+name_checks:review	profiles:update	true	new row
+categories:delete	categories:restructure	true	planned since Part B, made live
+locations:delete	locations:restructure	true	planned since Part B, made live
+countries:create	countries:update	false	planned since Part B, made live

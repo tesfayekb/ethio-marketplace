@@ -247,11 +247,14 @@ function permissionsText(
     for (const other of lines)
       if (
         `${other.permission?.resource}:${other.permission?.action}` !== permission ||
+        other.alsoUpdate !== first.alsoUpdate ||
         stepUpOf(other) !== stepUp
       )
         throw new Error(`door-types: the overloads of ${name} ask different permissions`);
+    // an add-or-edit door (`<resource>:create+update`) also names its update permission
+    const update = first.alsoUpdate ? `, update: "${first.permission.resource}:update"` : "";
     entries.push(
-      `  ${name}: { permission: "${permission}", stepUp: ${stepUp === null ? "null" : `"${stepUp}"`} },`,
+      `  ${name}: { permission: "${permission}"${update}, stepUp: ${stepUp === null ? "null" : `"${stepUp}"`} },`,
     );
   }
   return [

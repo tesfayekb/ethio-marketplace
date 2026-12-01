@@ -1,0 +1,24 @@
+-- CLOSERS: each redeclared function's grants restated as they stand live (nothing widens)
+REVOKE ALL ON FUNCTION public.admin_upsert_language(text, text, text, boolean, text[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_upsert_language(text, text, text, boolean, text[]) TO authenticated;
+GRANT ALL ON FUNCTION public.admin_upsert_language(text, text, text, boolean, text[]) TO service_role;
+REVOKE ALL ON FUNCTION public.admin_set_language_flags(text, boolean, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_set_language_flags(text, boolean, boolean) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_set_language_order(text[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_set_language_order(text[]) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_delete_language(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_delete_language(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_language_delete_preview(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_language_delete_preview(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.base_languages() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.base_languages() TO authenticated;
+GRANT ALL ON FUNCTION public.base_languages() TO service_role;
+REVOKE ALL ON FUNCTION public.admin_name_check_clear(uuid, text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_name_check_clear(uuid, text, text, text) TO authenticated;
+GRANT ALL ON FUNCTION public.admin_name_check_clear(uuid, text, text, text) TO service_role;
+REVOKE ALL ON FUNCTION public.admin_name_check_list(timestamp with time zone, uuid, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_name_check_list(timestamp with time zone, uuid, integer) TO authenticated;
+GRANT ALL ON FUNCTION public.admin_name_check_list(timestamp with time zone, uuid, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.admin_name_check_summary() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_name_check_summary() TO authenticated;
+GRANT ALL ON FUNCTION public.admin_name_check_summary() TO service_role;

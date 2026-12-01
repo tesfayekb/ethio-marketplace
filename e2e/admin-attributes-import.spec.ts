@@ -1188,13 +1188,13 @@ test.describe("C3 attributes console", () => {
     }
   });
 
-  /** AT-23 — no `categories:import`: no control, and the route refuses. */
-  test("AT-23 a categories:view-only operator sees no import control and is refused", async ({
+  /** AT-23 — no `attributes:import`: no control, and the route refuses. */
+  test("AT-23 an attributes:view-only operator sees no import control and is refused", async ({
     page,
   }) => {
     test.setTimeout(180_000);
     bandOnly(page, "any");
-    // A SCRATCH role carrying exactly admin_panel:access + categories:view
+    // A SCRATCH role carrying exactly admin_panel:access + attributes:view
     // (the AT-14 recipe, J3): no ratified role is touched.
     const supabase = adminClient();
     const reap: string[] = [];
@@ -1204,7 +1204,7 @@ test.describe("C3 attributes console", () => {
         viewer.id,
         [
           ["admin_panel", "access"],
-          ["categories", "view"],
+          ["attributes", "view"],
         ],
         reap,
       );

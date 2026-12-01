@@ -556,7 +556,6 @@ export type DoorCodeMap = {
     | "impersonateSuperAdmin"
     | "sessionActive"
     | "unknownUser";
-  readonly catalog_find_rebuild: never;
   readonly change_home_country: never;
   readonly check_seller_alias: never;
   readonly clear_seller_place: never;

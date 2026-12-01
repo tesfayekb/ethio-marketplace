@@ -1,0 +1,68 @@
+MIGRATION — cursor-bundle-c10 part B: the life of a permission (PC1a)
+DONE: part B except Part A's open point (STK-7's capture, blocked, §3 below); steps 0–5 of rule 30's migration stop
+LEFT: after `continue` — the supervisor's types patch (`git apply`), the Part B section of the report, the gate (`bun run checks`), the self-review, CI; and STK-7 once §3 is ruled
+CI: pull request 156 at `2fba1e680` (Part A's last commit, read at Part A's end): every check green. Part B's commits are not pushed yet; the push at this stop starts their run.
+FILES: `git diff --name-only 2fba1e680` at this stop
+```
+docs/features/admin-roles.md
+docs/governance/briefs/cursor-bundle-c10-ruling-1.md
+roadmap.md
+supabase/migrations/20261201104800_bc5b236c-be5a-4c71-80de-4a477010b589.sql
+```
+(this report adds `docs/governance/reports/cursor-bundle-c10.stop-1.md`)
+
+## 1. The file
+
+- Name: `supabase/migrations/20261201104800_bc5b236c-be5a-4c71-80de-4a477010b589.sql` — 587 lines (about 37 KB: over rule 30's 25 KB split line; the ruling says ONE migration, so it is one, with its proofs in the file).
+- `sha256sum`: `3cf4b49b2156883c37ed087b023a3427736efeadc64da21e1f37d28b4e9c0226`
+- Mark: `20261201120000` (chosen at the commit, 10:59 UTC: the next hour, 11:00, plus one; above the ledger's newest, `20261130180000`, which the pre-check reads).
+- Creates: column `permissions.status` (`permissions_status_words`), constraint `permissions_planned_not_assignable`, functions `role_permissions_live_only()` and `permissions_state_guard()` (SECURITY DEFINER, `search_path = public`, `REVOKE ALL … FROM PUBLIC, anon, authenticated`, `GRANT ALL … TO service_role`) with triggers of the same names. Changes `assignable`'s default to false. Redeclares `security_lints()` WHOLE from `20261125152000 :121` (pre-check: live md5 `99928a6398666ba86bea2593d1f4607f`; post-check in proof (a): `f0e94187c34303e7a846775f129a42ab`, volatility s, SECURITY DEFINER, `{"search_path=public, pg_catalog"}`, closed to browser roles) — byte for byte but for three errors after the sixth: `permission_held_not_live`, `custom_role_holds_reserved`, `member_role_overreach`. Data: every role's grant of the eighteen rows removed with its audit row; every row `live` but the eighteen, which stay `planned` and `assignable = false`.
+- Order: pre-check (mark, md5, no status column, default true, role admin) → column and default → grants out → states → triggers → check constraint → lints → proofs → mark.
+- Proofs (one `DO` block on a scratch user, a system staff role, a custom role, two scratch resources and four scratch permissions, under a sentinel rollback; every one `RAISE`s): (a) the column, its default, both constraints, both triggers and three functions (header, grants, md5), the real table's 18 planned and no retired row (read only); (b) a row born by the defaults is planned and locked; a direct grant of it is refused; the door answers `permissionReserved` and leaves no row; a planned row cannot be made assignable and a fourth status word is refused (each by constraint name); (c) delete refused, rename of the action refused, move to another resource refused, the row unchanged; (d) planned → live then a direct grant and a door grant (audited, actor the scratch staff); (e) a held row cannot be retired, a grant cannot move onto a planned row, the door's revoke, then retire, then planned refused; (f) nine lints in order, the three new ones errors, each 0 on the real data, 1 on a planted fault, 0 after it is removed. The data step's own read-backs (separate statements): no grant of the eighteen remains; one audit row per grant removed; every planned row `planned` and locked; every other row `live`; no role holds a planned row.
+- Guard lines: `bash scripts/check-migrations.sh` — `Self-marking guard OK (floor 20260817054246).`, `Born-closed guard OK`, `Definer guard OK.`, `Public-surface guard OK`, `Real-row proof guard OK`, `Spanning-literal guard OK`, `Random-text guard OK`, `Migration guard OK.`
+- `bun run db:proof --fresh`, last lines: `db:proof PASS — applied 581/581, acceptance check OK (126 write doors), CLI 2.120.0, cold, 59 s` and `db:proof PASS (production-shaped) — applied 581/581, the turn's 1 file(s) applied after the reference rows were planted, acceptance check OK (126 write doors), CLI 2.120.0, cold, 60 s`.
+- `bunx vitest run scripts --maxWorkers=4`: 180 files, 1035 passed, 1 skipped. Typecheck and lint not run: no TypeScript changed since Part A's green.
+- pre-stop scan: 7 of 7, bc5b236c
+
+apply bc5b236c → expect mark 20261201120000
+
+No DROP in the file. Expected on the pull request: the preflight job reports "STAGING BEHIND" until ethio-staging holds the mark.
+
+## 2. Findings you must rule on (each is a departure or a premise that did not hold)
+
+1. **A replayed stack is not ethio-prod.** The ruling's step 3 names the admin role's three grants and says only admin holds the eighteen rows. On the stack `db:proof` builds from the migrations, the moderator role also holds `listings:update` (seeded by `20260809010130 :452`; no landed file revokes it). My first file, which removed the three and then asserted no role holds a planned row, failed there (`moderator holds listings:update`). The file now removes EVERY role's grant of the eighteen rows, each with its audit row, and names each in a notice; on ethio-prod that is the same three (nothing asks these rows, so no authority changes). It is the one place I widened the ruling's "three grants" — to revert it, replace `$revoke$` with the three-pair loop and keep the assertion in `$data$`; on ethio-staging the assertion would then fail if staging holds the moderator's grant (the apply is one transaction, so a failure changes nothing). Rule it, or tell me to revert.
+2. **The security-lints baseline names the lints, and it is outside Part B's scope.** `scripts/security-lints.ts` fails a name the baseline does not know (`no baseline for this name`), and `local-backend-proof.yml:624-631` runs it on CI's temporary backend after the migrations apply; SLB-9 in `scripts/security-lints.test.ts` lists the baseline's names exactly. The three new names need `scripts/security-lints-baseline.json` (three `0` lines) and SLB-9's two lists (the live answer's nine, the committed key list's eight). Neither file is in Part B's scope, so I did not touch them: the pull request's `local-backend-proof` lane will be red on that step until you rule. I will make exactly those three lines and the SLB-9 lists after `continue` if you say so.
+3. **STK-7's capture is blocked by rule 50.** The stack's local key exists only in the start log under `~/.cache/ethio-db-proof/`, which rule 50 forbids me to open (and `supabase status`, `psql`, `docker exec` are forbidden); `db:proof` never prints it. Kong answers 401 without a key, which is not the PostgREST 404 STK-7 models, so a keyless call would not be the answer. I left STK-7, its authored answer and its allowance line (`until INC-1428`) as Part A delivered them. Options: you or the operator capture the answer on the stack and hand me the file (`status`, `body`, the command), or you name a way for me to read the local key without printing it, or the allowance line stays with a new `until`.
+4. **The premise "the role editor hides a row that is not assignable" is not what the screen does.** `permission-matrix.tsx` shows a non-assignable row as a row with the reserved note (`role-permission-reserved-<slug>`) and a lock (`role-permission-locked-<slug>`), never a switch; `admin_get_role` returns every permission. So the eight formerly assignable rows (`audit_logs:export`, `categories:delete`, `countries:create`, `countries:delete`, `listings:create`, `listings:delete`, `listings:update`, `locations:delete`) stop having a switch and show the reserved lock. No screen change is needed, and no test drives them (§3 of the census).
+5. **Lint 2 reads `is_system = false`, and `admin` and `moderator` are not system roles** (seeded `false`, `20260809010130 :430-431`). So after the sweep the lint counts, for them, any non-assignable row they hold; on the replayed stack it is 0 (proof (f) asserts the real data counts 0 on each new lint, so an apply on staging or prod fails loudly if a real role holds one). If ethio-prod's admin role holds another reserved row, the apply fails, atomically, and names the lint.
+6. **Lint 3's plant writes one scratch grant row onto the real member role `user`** (inside the rolled-back block; no real row is modified, no real value is expected except that the lint reads 0 before). It cannot be proven otherwise: the lint names the role. Tell me if that touches your tolerance ("a proof that touches a real row").
+7. **The role's name `user`** appears once in the lint body, recorded inline with its reason (rule 10 K4); the SQL has no constant for it.
+
+## 3. Census for Part B
+
+`rg -n "listings:(create|update|delete)|audit_logs:export|countries:(create|delete)|categories:delete|locations:delete|profiles:(create|delete)|permissions:(create|delete|update|view)|user_roles:(create|delete|update|view)"` over `src/`, `e2e/`, `scripts/`, `supabase/migrations/` (docs excluded):
+
+| Hit | Mark |
+| --- | --- |
+| `supabase/migrations/20260822065530_de8f85bd…sql` (2 hits: the reserved set's pre- and read-back) | a proof in a landed migration (applies before the trigger exists: unaffected) |
+| `supabase/migrations/20260809061244_e2830ce7…sql :20` (`audit_logs:export` seed comment) | a landed migration: unaffected |
+| `e2e/admin-roles.spec.ts :335-336` (RP-7) | a test after the change: reads the `profiles:create` and `profiles:delete` rows' containers (`role-permission-<slug>`) in a new role's matrix. Both rows were already non-assignable and stay rendered (reserved lock): RP-7 passes unchanged. Not edited. |
+| nothing in `src/` or `scripts/` | — |
+
+Rows the pattern cannot find, because they are written as pairs: `grantScratchRole` takes `[resource, action]` tuples (`e2e/helpers/users.ts :481-494`) and the `role_permissions` insert it makes is refused for a planned row. Every tuple in `e2e/` is read (rg over `["listings"|…, "create"|…]`): the grants are `listings:view`, `categories:view`, `locations:view`, `profiles:view` — all live. No spec grants a planned row, so no spec changes; `e2e/` and `scripts/conformance/` are untouched.
+
+Does anything ask one of the eighteen rows? Read: `has_permission(…, 'listings', 'update')` in policy `listings_admin_update` and `has_permission(…, 'user_roles', 'view')` in `user_roles_read` — both dropped by `20261123020700` (file 2 of cursor-bundle-4 part 2); no other `has_permission`, `door_context`, `staff_session_holds` or `require_step_up_if_needed` call names any of them.
+
+The role editor's tests and specs that count or drive its switches: `src/features/admin/roles/role-detail.test.tsx` (one fixture row, `assignable: true`, not among the eighteen), `e2e/admin-roles.spec.ts` (`listings:view`, `roles:view`, `roles:update` reserved, `account_panel:access` baseline, `packages:view/update`) — none is among the eighteen; none counts the matrix's switches.
+
+Every inserter of `public.permissions` rows (25 migration files, all landed, so all run before the new default): eleven seeds that name `assignable` (`20260829050332`, `20260903025501`, `20260907185010`, `20260915162505`, `20260917000149`, `20261013184636`, `20261019063500`, `20261020041607`, `20261102081600`, `20261118012700`, `20261126233100`); three seeds that omit it (`20260809010130 :413`, `20260809061244 :55`, `20260822050500 :39`); one proof that names it (`20261114070500`); ten proofs that insert scratch rows with `(resource_id, action, requires_step_up)` (`20261106051500`, `20261106051600`, `20261106051700`, `20261106051800`, `20261124203700`, `20261124203800`, `20261124221200`, `20261125151400`, `20261125152000`, `20261130095700`). What the new defaults do to the NEXT one: a row is born `planned` and `assignable = false`; granting it (a seed, or a proof that grants its own scratch permission to a scratch role, as `20261114070500`'s does) is refused by `role_permissions_live_only` until the migration sets `status = 'live'` first; a proof can no longer delete its scratch permission (the guard refuses every delete), so a proof leaves scratch rows only under a rollback. `scripts/conformance/perm-vocabulary.ts` reads these inserts' literals: this file's scratch inserts use only the existing action words (`view`, `edit`, `update`, `delete`) and no status word, so the vocabulary census is unchanged.
+
+The mechanisms item — the role editor's revocation audit row: `admin_set_role_permission` (`20261114070500 :207`, from `20260822065530 :83`) calls `log_audit('role.permission_change', 'roles', <role id>, {role, permission, granted})` after a delete; a revoke of an absent grant answers `{ok:true}` and writes nothing. The migration writes the same row (`granted:false`), with a null actor (`log_audit` reads `auth.uid()`); read back as one audit row per grant removed.
+
+## 4. Records (for the report's §14, no numbers)
+
+- INC — INC-1419 FIXED (the admin role's reserved `user_roles:view` grant removed, a lint from now on).
+- DEC — DEC-538 C5 built (every permission has a state).
+- register row — `permissions.status` / `permissions_state_guard` / `role_permissions_live_only` / the three lints: the life of a permission, `docs/features/admin-roles.md`.
+- changelog — cursor bundle C10 part B: every permission row has a state (planned, live, retired); a role holds only a live row; a row is never deleted or renamed; `security_lints()` counts three more errors.
+- slip — the migration is one file of about 37 KB (the ruling asked for one).
