@@ -7,7 +7,17 @@ function closeOf(text: string, from: number): number {
   let depth = 0;
   for (let i = from; i < text.length; i += 1) {
     if (text[i] === "\\") i += 1;
-    else if (text[i] === "(") depth += 1;
+    else if (text[i] === "'") {
+      // A single-quoted string holds no operator: `awk '{ print ($1) }'` closes at its own quote.
+      const end = text.indexOf("'", i + 1);
+      if (end === -1) return -1;
+      i = end;
+    } else if (text[i] === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
+      if (j >= text.length) return -1;
+      i = j;
+    } else if (text[i] === "(") depth += 1;
     else if (text[i] === ")") {
       depth -= 1;
       if (depth === 0) return i;
@@ -95,8 +105,13 @@ export function lex(command: string): { segments: Segment[]; nested: string[]; o
       nested.push(command.slice(open + 1, end));
       add("x", false);
       i = end + 1;
-    } else if (c === "<" && command[i + 1] === "<" && command[i + 2] !== "<") {
-      // A here-document: `<<DELIM`, `<<-DELIM`, `<<'DELIM'` or `<<"DELIM"`.
+    } else if (
+      c === "<" &&
+      command[i + 1] === "<" &&
+      command[i + 2] !== "<" &&
+      command[i - 1] !== "<"
+    ) {
+      // A here-document: `<<DELIM`, `<<-DELIM`, `<<'DELIM'` or `<<"DELIM"` (not `<<<`, a here-string).
       let j = i + 2;
       if (command[j] === "-") j += 1;
       while (command[j] === " " || command[j] === "\t") j += 1;

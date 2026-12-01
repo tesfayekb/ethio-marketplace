@@ -9,6 +9,7 @@ export type RefusalRule =
   | "compgen-variables"
   | "ps-environment"
   | "process-environ"
+  | "env-reader"
   | "secret-expansion"
   | "env-file-read"
   | "git-push"

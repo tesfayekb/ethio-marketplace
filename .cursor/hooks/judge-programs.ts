@@ -1,5 +1,6 @@
 /** The hook's judge programs (INC-1377, DEC-527, DEC-534; split out of refuse-env-print.ts, cursor bundle C4 E5 — no change of behaviour). */
 import { baseOf, clusterHas, isFlag, positionals, withoutRedirects } from "./args";
+import { readsEnvironment } from "./env-forms";
 import type { RefusalRule, Segment, Word } from "./hook-types";
 import { judgeGh, judgeGit } from "./judge-git";
 import { judgePackageManager } from "./judge-packages";
@@ -75,6 +76,7 @@ export function judgeListed(
   args: string[],
   segment: Segment,
 ): RefusalRule | null {
+  if (readsEnvironment(program, args)) return "env-reader";
   if (["supabase", "psql", "pg_dump"].includes(program)) return "database-client";
   if (program === "curl" || program === "wget") return "download";
   if (program === "claude") return "claude-program";
@@ -86,7 +88,13 @@ export function judgeListed(
   return judgeListedPackage(program, args);
 }
 
-function judgeListedPackage(program: string, args: string[]): RefusalRule | null {
+/**
+ * INC-1425 — a redirect is not an operand: `bun install --frozen-lockfile 2>&1` names no package,
+ * so the judges read the arguments through `withoutRedirects` (the one redirect reader). A name
+ * written after a redirect (`bun install 2>&1 zod`) is still an operand and still refuses.
+ */
+function judgeListedPackage(program: string, rawArgs: string[]): RefusalRule | null {
+  const args = withoutRedirects(rawArgs);
   if (["bun", "npm", "yarn", "pnpm"].includes(program)) {
     const rule = judgePackageManager(program, args);
     if (rule) return rule;
