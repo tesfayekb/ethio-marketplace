@@ -6,17 +6,18 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { ADMIN_SECTIONS } from "../../src/features/admin/sections";
-import { ROUTE_PERMISSIONS } from "../../src/features/permissions/door-permissions.generated";
+import {
+  DOOR_PERMISSIONS,
+  ROUTE_PERMISSIONS,
+} from "../../src/features/permissions/door-permissions.generated";
+import { ownValue } from "../../src/lib/own-key";
 import {
   floorProblem,
   hookCalls,
-  isSectionGate,
-  manifestPermissions,
   namedRoutes,
   permissionComparisons,
   routeOf,
   SECTION_LIST,
-  type PermissionComparison,
 } from "./door-permissions";
 import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
 
@@ -33,11 +34,10 @@ import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
  *         route admin code names declares its permission (none is OPEN);
  *   DPM-5 (INC-1308) the floor reads the copies and the hook's calls: a reader that finds nothing
  *         fails it, and a copy moved onto the hook keeps the count.
- *   DPM-6 (DEC-530) a section's page gate is accepted by its kind — in the section list, naming a
- *         permission a door asks — and by nothing else; every section has exactly one.
+ *   DPM-6 (PL1) the section list types no permission: every section names a door of the manifest
+ *         and its permission is that door's; a typed gate there is a finding.
  * Exceptions: scripts/conformance/door-permissions-allowlist.txt (`key | reason | until`;
- * `permanent` allowed for a page or link gate; a stale line fails). A section's page gate needs
- * no line (DEC-530).
+ * `permanent` allowed for the admin panel's own gate; a stale line fails).
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -122,10 +122,8 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
     () => {
       const found = permissionComparisons(ROOT);
       expect(floorProblem(found, hookCalls(ROOT), COMPARISON_FLOOR)).toBeNull();
-      // DEC-530: a section's page gate is accepted by its kind (DPM-6); every other comparison
-      // carries its line.
-      const known = manifestPermissions(ROOT);
-      const judged = found.filter((finding) => !isSectionGate(finding, known));
+      // PL1: the section list types no permission (DPM-6), so every comparison carries its line.
+      const judged = found;
       const allowed = readAllowlist(
         ALLOWLIST,
         judged.map((finding) => finding.key),
@@ -249,40 +247,28 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
   );
 
   it(
-    "DPM-6 a section's page gate is accepted by its kind and by nothing else; every section has exactly one (DEC-530)",
+    "DPM-6 the section list types no permission: every section names a door of the manifest, and a typed gate there is a finding (PL1)",
     () => {
-      const known = manifestPermissions(ROOT);
-      const gate = (over: Partial<PermissionComparison>): PermissionComparison => ({
-        file: SECTION_LIST,
-        line: 1,
-        slug: "services:view",
-        form: "gate",
-        key: `${SECTION_LIST} services:view`,
-        ...over,
-      });
-      expect(known.has("services:view")).toBe(true);
-      expect(isSectionGate(gate({}), known)).toBe(true);
-      // The same gate in another file, a permission no door asks, and a comparison that is no
-      // gate each stay findings.
-      expect(isSectionGate(gate({ file: PLANTED_PATH }), known)).toBe(false);
-      expect(known.has("services:veiw")).toBe(false);
-      expect(isSectionGate(gate({ slug: "services:veiw" }), known)).toBe(false);
-      expect(isSectionGate(gate({ form: "call" }), known)).toBe(false);
-
-      // The tree: the section list's gates are exactly its sections' permissions, in order.
+      // The tree: no `permission:` literal in the section list, and each section's door is a door
+      // of the generated map (its permission is read from there, where it is asked).
       const gates = permissionComparisons(ROOT).filter((finding) => finding.file === SECTION_LIST);
-      expect(gates.map((finding) => finding.slug)).toEqual(
-        ADMIN_SECTIONS.map((section) => section.permission),
-      );
-      expect(gates.filter((finding) => !isSectionGate(finding, known))).toEqual([]);
+      expect(gates).toEqual([]);
+      const doors: Readonly<Record<string, { permission: string }>> = DOOR_PERMISSIONS;
+      for (const section of ADMIN_SECTIONS)
+        expect(ownValue(doors, section.door), section.id).toBeDefined();
 
-      // A planted section naming a permission no door asks is a finding.
+      // A planted section that types its permission is a finding like any copy: it needs a line.
       const planted = permissionComparisons(ROOT, {
         path: SECTION_LIST,
-        text: 'export const ADMIN_SECTIONS = [{ id: "x", permission: "services:veiw" }];\n',
-      }).filter((finding) => finding.file === SECTION_LIST && finding.slug === "services:veiw");
-      expect(planted.length).toBe(1);
-      expect(planted.filter((finding) => !isSectionGate(finding, known)).length).toBe(1);
+        text: 'export const ADMIN_SECTIONS = [{ id: "x", permission: "services:view" }];\n',
+      }).filter((finding) => finding.file === SECTION_LIST);
+      expect(planted.map(({ form, slug }) => `${form} ${slug}`)).toEqual(["gate services:view"]);
+      const listed = readAllowlist(
+        ALLOWLIST,
+        permissionComparisons(ROOT).map((finding) => finding.key),
+        { permanent: true },
+      );
+      expect(planted.filter((finding) => !listed.has(finding.key)).length).toBe(1);
     },
     TREE_SCAN_MS,
   );

@@ -1,5 +1,6 @@
 import { groupAt, sectionAt } from "@/components/shell/admin-nav-layer";
 import type { NavAlertId } from "@/config/panels.types";
+import type { PermissionedDoor } from "@/features/permissions/use-may-call";
 import type { MessageKey } from "@/i18n";
 
 /**
@@ -12,13 +13,22 @@ import type { MessageKey } from "@/i18n";
  * has_permission) remains the sole authorization authority for every action a
  * section will later perform.
  *
+ * PL1 — A SECTION NAMES THE DOOR ITS PAGE READS FIRST, never a permission. Its permission is
+ * that door's, read from the manifest's own cell where it is asked (`doorPermission(section.door)`,
+ * use-may-call.ts), so the day a door moves to another permission the menu line, the page gate, the landing grid
+ * and every link to the page follow by themselves. This file stays plain data (the door's type
+ * is erased): the Guide sheet a public page draws reads it (guide-next.ts), and the door map
+ * rides admin chunks only. The Images page draws nothing yet and names the catalogue's read
+ * until its console lands with a read of its own.
+ *
  * TAGS (REQ-041) is INTENTIONALLY ABSENT until U7 creates its own resource and
  * permission. It must never be gated on a borrowed permission.
  */
 type AdminSectionShape = {
   readonly id: string;
   readonly path: string;
-  readonly permission: string;
+  /** The door the section's page reads first; the section's permission is that door's. */
+  readonly door: PermissionedDoor;
   readonly titleKey: MessageKey;
   readonly bodyKey: MessageKey;
   /**
@@ -66,7 +76,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "listings",
     path: "/admin/listings",
-    permission: "listings:view",
+    door: "admin_list_listings",
     titleKey: "admin.section.listings.title",
     bodyKey: "admin.section.listings.body",
     group: "listings",
@@ -74,7 +84,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "screening",
     path: "/admin/screening",
-    permission: "listings:review",
+    door: "admin_screening_queue",
     titleKey: "admin.section.screening.title",
     bodyKey: "admin.section.screening.body",
     group: "listings",
@@ -86,7 +96,7 @@ export const ADMIN_SECTIONS = [
     // and /admin/coverage redirect here.
     id: "monetisation",
     path: "/admin/monetisation",
-    permission: "packages:view",
+    door: "admin_list_monetisation",
     titleKey: "admin.section.monetisation.title",
     bodyKey: "admin.section.monetisation.body",
     group: "monetisation",
@@ -94,35 +104,35 @@ export const ADMIN_SECTIONS = [
   {
     id: "users",
     path: "/admin/users",
-    permission: "profiles:view",
+    door: "admin_list_users",
     titleKey: "admin.section.users.title",
     bodyKey: "admin.section.users.body",
   },
   {
     id: "roles",
     path: "/admin/roles",
-    permission: "roles:view",
+    door: "admin_list_roles_detailed",
     titleKey: "admin.section.roles.title",
     bodyKey: "admin.section.roles.body",
   },
   {
     id: "audit",
     path: "/admin/audit",
-    permission: "audit_logs:view",
+    door: "admin_list_audit",
     titleKey: "admin.section.audit.title",
     bodyKey: "admin.section.audit.body",
   },
   {
     id: "errors",
     path: "/admin/errors",
-    permission: "errors:view",
+    door: "admin_error_groups",
     titleKey: "admin.section.errors.title",
     bodyKey: "admin.section.errors.body",
   },
   {
     id: "locations",
     path: "/admin/places",
-    permission: "locations:view",
+    door: "admin_list_locations",
     titleKey: "admin.section.places.title",
     bodyKey: "admin.section.places.body",
     group: "locations",
@@ -130,7 +140,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "countries",
     path: "/admin/countries",
-    permission: "countries:view",
+    door: "admin_list_countries",
     titleKey: "admin.section.countries.title",
     bodyKey: "admin.section.countries.body",
     group: "locations",
@@ -138,7 +148,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "categories",
     path: "/admin/categories",
-    permission: "categories:view",
+    door: "admin_list_categories",
     titleKey: "admin.section.categories.title",
     bodyKey: "admin.section.categories.body",
     group: "categories",
@@ -146,7 +156,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "attributes",
     path: "/admin/attributes",
-    permission: "categories:view",
+    door: "admin_list_attributes",
     titleKey: "admin.section.attributes.title",
     bodyKey: "admin.section.attributes.body",
     group: "categories",
@@ -154,7 +164,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "images",
     path: "/admin/images",
-    permission: "categories:view",
+    door: "admin_list_categories",
     titleKey: "admin.section.images.title",
     bodyKey: "admin.section.images.body",
     group: "categories",
@@ -162,14 +172,14 @@ export const ADMIN_SECTIONS = [
   {
     id: "translations",
     path: "/admin/translations",
-    permission: "translations:view",
+    door: "admin_list_translations",
     titleKey: "admin.section.translations.title",
     bodyKey: "admin.section.translations.body",
   },
   {
     id: "legal",
     path: "/admin/legal",
-    permission: "legal:view",
+    door: "admin_legal_documents",
     titleKey: "admin.section.legal.title",
     bodyKey: "admin.section.legal.body",
     alert: "legalReview",
@@ -177,7 +187,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "ai",
     path: "/admin/ai",
-    permission: "services:view",
+    door: "admin_ai_features",
     titleKey: "admin.section.ai.title",
     bodyKey: "admin.section.ai.body",
     group: "services",
@@ -185,7 +195,7 @@ export const ADMIN_SECTIONS = [
   {
     id: "operations",
     path: "/admin/operations",
-    permission: "services:view",
+    door: "admin_jobs_health",
     titleKey: "admin.section.operations.title",
     bodyKey: "admin.section.operations.body",
     group: "services",

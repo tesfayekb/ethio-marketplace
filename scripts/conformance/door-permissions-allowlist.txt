@@ -10,13 +10,6 @@ src/components/app-shell.tsx ADMIN_PANEL_PERMISSION#2 | the admin panel's gate (
 src/components/app-shell.tsx ADMIN_PANEL_PERMISSION#3 | the admin panel's gate (the panel context's isAdmin): a page gate, not a door | permanent
 src/routes/admin.tsx ADMIN_PANEL_PERMISSION | the admin panel's gate (allowed): a page gate, not a door | permanent
 
-# Links to another page: each reads that page's section permission.
-src/features/admin-overview/locations-overview.tsx locations:view | a tile's link gate (LINKS): the Places page's permission, not a door | permanent
-src/features/admin-overview/locations-overview.tsx countries:view | a tile's link gate (LINKS): the Countries page's permission, not a door | permanent
-src/features/admin-listings/listing-page.tsx profiles:view | a link gate (mayOpenSeller): the People page's permission, not a door | permanent
-src/features/admin-listings/listing-page.tsx legal:view | a link gate (mayViewLegal): the Legal page's permission, not a door | permanent
-src/features/admin/legal/user-legal-card.tsx legal:view | a link gate (the version link): the Legal page's permission, not a door | permanent
-src/features/admin-screening/screening-page.tsx listings:view | a link gate (mayOpenListing): the Listings page's permission, not a door | permanent
 
 # Reads' switches: each read is a door the hook names.
 

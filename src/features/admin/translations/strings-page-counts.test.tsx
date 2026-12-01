@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import type { TableFilter } from "@/components/shell/table-filters";
@@ -21,7 +22,12 @@ const seams = vi.hoisted(() => ({
 vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["translations:machine", "translations:manage"] }),
+  useAdminShell: () => ({
+    permissions: [
+      doorPermission("admin_machine_translation"),
+      doorPermission("admin_set_key_context"),
+    ],
+  }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {

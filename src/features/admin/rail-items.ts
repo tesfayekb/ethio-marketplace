@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import type { NavItem } from "@/config/panels.types";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import {
   ADMIN_GROUPS,
@@ -85,7 +86,7 @@ function toItem(section: AdminSection): NavItem {
     labelKey: section.titleKey,
     icon: SECTION_ICONS[section.id],
     path: section.path,
-    requiredPermission: section.permission,
+    requiredPermission: doorPermission(section.door),
     ...("alert" in section ? { alert: section.alert } : {}),
   };
 }

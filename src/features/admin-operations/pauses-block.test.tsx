@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -13,7 +14,7 @@ const state = vi.hoisted(() => ({
   rpc: vi.fn(),
   guard: vi.fn(),
   language: "en",
-  permissions: ["services:view", "services:manage"] as string[],
+  permissions: [] as string[],
   permissionsError: null as unknown,
 }));
 vi.mock("@/i18n", async (original) => ({
@@ -72,7 +73,7 @@ beforeEach(() => {
   state.guard.mockReset();
   state.guard.mockImplementation((action: () => unknown) => Promise.resolve(action()));
   state.language = "en";
-  state.permissions = ["services:view", "services:manage"];
+  state.permissions = [doorPermission("admin_jobs_health"), doorPermission("admin_set_pause")];
   state.permissionsError = null;
 });
 afterEach(cleanup);
@@ -229,7 +230,7 @@ describe("OPS-P the incident pauses", () => {
   });
 
   it("OPS-P9 without services:manage the switches are read-only, said so, and nothing is sent", async () => {
-    state.permissions = ["services:view"];
+    state.permissions = [doorPermission("admin_jobs_health")];
     answer({ data: OFF, error: null });
     draw();
     const switches = await screen.findAllByRole("switch");

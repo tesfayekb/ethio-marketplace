@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { amBase } from "@/i18n/locales/am-base";
 import { enBase } from "@/i18n/locales/en-base";
+import { stepUpOf } from "@/features/permissions/use-may-call";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId } from "./sections";
 
 // ANM-1 (ACT-025) — a menu group's name tells what it holds: the group that
@@ -18,11 +19,16 @@ it("ANM-1 the group holding the AI section names it in English and Amharic", () 
   }
 });
 
-it("SEC-ER-1 the errors entry sits right after audit, with errors:view and no group", () => {
+it("SEC-ER-1 the errors entry sits right after audit, with the error groups' door and no group", () => {
   const at = ADMIN_SECTIONS.findIndex((section) => section.id === "errors");
   expect(at).toBeGreaterThan(0);
   expect(ADMIN_SECTIONS[at - 1]?.id).toBe("audit");
   const errors = ADMIN_SECTIONS[at];
-  expect(errors?.permission).toBe("errors:view");
+  expect(errors?.door).toBe("admin_error_groups");
   expect(errors !== undefined && "group" in errors).toBe(false);
+});
+
+// PL1 — a section names the door its page reads first: a read, which asks no step-up.
+it("SEC-RD-1 every section's door is a read: the manifest names no step-up for it", () => {
+  for (const section of ADMIN_SECTIONS) expect(stepUpOf(section.door), section.id).toBeNull();
 });

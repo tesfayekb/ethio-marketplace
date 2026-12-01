@@ -42,7 +42,11 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["listings:view"] }),
+  // PL1 — the carrier answers which sections the viewer may open: here All listings.
+  useAdminShell: () => ({
+    permissions: [],
+    mayOpenSection: (section: string) => section === "listings",
+  }),
 }));
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({

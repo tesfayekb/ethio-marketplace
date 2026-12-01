@@ -21,13 +21,12 @@ import { visitTs, walkFiles } from "./kit";
  * A finding's key is `<file> <slug>`, with `#2`, `#3` … for the second and later comparisons of
  * one slug in one file, so a new comparison is a new key whichever line it lands on.
  *
- * DEC-530 (Lovable L5, ruling 2) — A SECTION'S PAGE GATE, BY ITS KIND. The section list
- * (src/features/admin/sections.ts) gives every admin section the permission its menu line and
- * its page read: a page gate, not a control's copy of a door's permission. `isSectionGate`
- * accepts such a gate without an allowance line when it names a permission some door of the
- * manifest asks; a gate naming any other slug (a typing slip, a permission no door knows) stays a
- * finding like any copy. Until DEC-530 each section carried a `permanent` line of its own, which a
- * new section's lane could not add (INC-1403's class).
+ * PL1 — THE SECTION LIST TYPES NO PERMISSION. Each admin section (src/features/admin/sections.ts)
+ * names the door its page reads first and its permission is derived from the manifest's cell, so
+ * a `permission:` literal there is a copy like any other and a finding (DEC-530's acceptance of a
+ * section's typed page gate by its kind is retired with the typed gates). A link to another
+ * section's page asks the admin shell's carrier, `mayOpenSection(<section>)`
+ * (src/features/admin/section-gate.ts), never that page's slug.
  */
 
 export const PERMISSION_SHAPE = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
@@ -44,13 +43,8 @@ export type PermissionComparison = {
   key: string;
 };
 
-/** The section list: the one file whose `permission:` properties are the sections' page gates. */
+/** The section list: each section names its page's door; a typed `permission:` there is a finding. */
 export const SECTION_LIST = "src/features/admin/sections.ts";
-
-/** DEC-530 — a section's page gate: in the section list, naming a permission a door asks. */
-export function isSectionGate(finding: PermissionComparison, known: ReadonlySet<string>): boolean {
-  return finding.form === "gate" && finding.file === SECTION_LIST && known.has(finding.slug);
-}
 
 function slugOf(node: ts.Expression): string | null {
   if (

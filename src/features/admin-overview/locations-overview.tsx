@@ -7,31 +7,18 @@ import { useMemo } from "react";
 import { useAdminMarkets } from "@/features/admin-countries/use-countries";
 import { useAdminLocations } from "@/features/admin-locations/use-locations";
 import { useAdminShell } from "@/features/admin/admin-context";
+import { sectionById, type AdminSectionId } from "@/features/admin/sections";
 import { useI18n } from "@/i18n";
 import { useMayCall } from "@/features/permissions/use-may-call";
 
-const LINKS = [
-  {
-    permission: "locations:view",
-    path: "/admin/places",
-    key: "locations",
-    titleKey: "admin.section.places.title",
-    bodyKey: "admin.section.places.body",
-  },
-  {
-    permission: "countries:view",
-    path: "/admin/countries",
-    key: "countries",
-    titleKey: "admin.section.countries.title",
-    bodyKey: "admin.section.countries.body",
-  },
-  // P-1b (D290): the plans' tile left with Admin › Plans; the free plan's
-  // posting caps now sit in Admin › Monetisation.
-] as const;
+// The group's two pages, read from the section list (never a second copy of a path, a title or
+// a permission). P-1b (D290): the plans' tile left with Admin › Plans; the free plan's posting
+// caps now sit in Admin › Monetisation.
+const LINKS = ["locations", "countries"] as const satisfies readonly AdminSectionId[];
 
 export function LocationsOverview() {
   const { t } = useI18n();
-  const { permissions } = useAdminShell();
+  const { mayOpenSection } = useAdminShell();
   const { mayCall } = useMayCall();
   const maySeePlaces = mayCall({ door: "admin_list_locations" });
   // L6 item 9 — the Markets tile counts the market registry's statuses (`admin_markets`).
@@ -110,20 +97,22 @@ export function LocationsOverview() {
       </section>
 
       <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t("admin.overview.links")}>
-        {LINKS.filter((item) => permissions.includes(item.permission)).map((item) => (
-          <Link
-            key={item.key}
-            to={item.path}
-            data-testid={`overview-link-${item.key}`}
-            className={cn(
-              CARD_SURFACE,
-              "flex min-h-16 flex-col justify-center p-4 text-start transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            )}
-          >
-            <span className="text-sm font-semibold text-foreground">{t(item.titleKey)}</span>
-            <span className="mt-1 text-xs text-muted-foreground">{t(item.bodyKey)}</span>
-          </Link>
-        ))}
+        {LINKS.filter((id) => mayOpenSection(id))
+          .map((id) => sectionById(id))
+          .map((item) => (
+            <Link
+              key={item.id}
+              to={item.path}
+              data-testid={`overview-link-${item.id}`}
+              className={cn(
+                CARD_SURFACE,
+                "flex min-h-16 flex-col justify-center p-4 text-start transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              )}
+            >
+              <span className="text-sm font-semibold text-foreground">{t(item.titleKey)}</span>
+              <span className="mt-1 text-xs text-muted-foreground">{t(item.bodyKey)}</span>
+            </Link>
+          ))}
       </nav>
     </div>
   );

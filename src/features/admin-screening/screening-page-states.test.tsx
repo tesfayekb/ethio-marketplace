@@ -31,7 +31,9 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
-vi.mock("@/features/admin/admin-context", () => ({ useAdminShell: () => ({ permissions: [] }) }));
+vi.mock("@/features/admin/admin-context", () => ({
+  useAdminShell: () => ({ permissions: [], mayOpenSection: () => false }),
+}));
 const SCREENING_DOORS = new Set([
   "admin_review_listing",
   "admin_photo_reviews",

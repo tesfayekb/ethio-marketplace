@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -17,7 +18,7 @@ const state = vi.hoisted(() => ({
   flags: vi.fn(),
   guard: vi.fn(),
   language: "en",
-  permissions: ["translations:view", "translations:manage"],
+  permissions: [] as string[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -98,7 +99,10 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.language = "en";
-  state.permissions = ["translations:view", "translations:manage"];
+  state.permissions = [
+    doorPermission("admin_list_languages"),
+    doorPermission("admin_upsert_language"),
+  ];
   state.languages.mockResolvedValue([base, other]);
   state.stats.mockResolvedValue([stats, { ...stats, langCode: "am" }]);
   state.data.mockResolvedValue([]);

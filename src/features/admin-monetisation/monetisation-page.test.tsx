@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import type { MonetisationConsole } from "./monetisation-service";
 
@@ -87,7 +88,10 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({
-    permissions: ["packages:view", "packages:update"],
+    permissions: [
+      doorPermission("admin_list_monetisation"),
+      doorPermission("admin_save_package_price"),
+    ],
     accessDenied: false,
   }),
 }));

@@ -2,7 +2,9 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { AdminScreeningPage } from "./screening-page";
+import { sectionGate } from "@/features/admin/section-gate";
 import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/use-step-up";
 
 const seams = vi.hoisted(() => ({
@@ -18,7 +20,7 @@ const seams = vi.hoisted(() => ({
   subject: vi.fn(),
   readRow: vi.fn(),
   queueError: null as Error | null,
-  permissions: ["listings:review"],
+  permissions: [] as string[],
   photoProps: vi.fn(),
   pager: vi.fn(),
   queueSuccess: true,
@@ -35,7 +37,11 @@ vi.mock("@tanstack/react-query", async (original) => ({
 }));
 vi.mock("@/lib/refresh-after-write", () => ({ refreshAfterWrite: seams.refresh }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: seams.permissions }),
+  // PL1 — the carrier's own answer for these permissions (sectionGate, as the provider builds it).
+  useAdminShell: () => ({
+    permissions: seams.permissions,
+    mayOpenSection: sectionGate(seams.permissions),
+  }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {
@@ -165,7 +171,7 @@ beforeEach(() => {
   seams.subject.mockClear();
   seams.readRow.mockReset();
   seams.queueError = null;
-  seams.permissions = ["listings:review"];
+  seams.permissions = [doorPermission("admin_screening_queue")];
   seams.photoProps.mockClear();
   seams.pager.mockClear();
   seams.queueSuccess = true;
@@ -362,13 +368,29 @@ it.each([
 
 it.each([
   [[], false, false, false, false],
-  [["listings:review"], false, true, false, true],
-  [["listings:enforce"], false, false, true, false],
+  [[doorPermission("admin_screening_queue")], false, true, false, true],
+  [[doorPermission("admin_edit_listing")], false, false, true, false],
   // INC-1310 (DEC-507) — the photos with their marks are switched by the door they read
   // (`admin_listing_photos`, listings:view), no longer by the Edit door's permission.
-  [["listings:view"], true, false, false, false],
-  [["listings:review", "listings:view"], true, true, false, true],
-  [["listings:review", "listings:enforce", "listings:view"], true, true, true, true],
+  [[doorPermission("admin_listing_photos")], true, false, false, false],
+  [
+    [doorPermission("admin_screening_queue"), doorPermission("admin_listing_photos")],
+    true,
+    true,
+    false,
+    true,
+  ],
+  [
+    [
+      doorPermission("admin_screening_queue"),
+      doorPermission("admin_edit_listing"),
+      doorPermission("admin_listing_photos"),
+    ],
+    true,
+    true,
+    true,
+    true,
+  ],
 ] as const)(
   "SCP-U1 staff content and footer actions keep the existing permissions %j",
   async (permissions, photos, note, edit, review) => {

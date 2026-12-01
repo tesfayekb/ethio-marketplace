@@ -1,11 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { sectionById } from "@/features/admin/sections";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 const reads = vi.hoisted(() => ({ countries: vi.fn(), places: vi.fn() }));
 vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["locations:view", "countries:view"] }),
+  useAdminShell: () => ({
+    permissions: [
+      doorPermission(sectionById("locations").door),
+      doorPermission(sectionById("countries").door),
+    ],
+    mayOpenSection: () => true,
+  }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {

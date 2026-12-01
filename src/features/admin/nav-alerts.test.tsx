@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase-door", () => ({
 }));
 vi.mock("@/features/auth/mfa/session-level", () => ({ readSessionLevel: () => door.level() }));
 
-import { permissionOf } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { providerError } from "@/test/provider-errors";
 
 import { useNavAlerts } from "./nav-alerts";
@@ -42,7 +42,7 @@ beforeEach(() => {
 it("NAV-ALERT-1 asks nothing at aal1, then asks afresh once the session is aal2", async () => {
   door.level.mockResolvedValue(AAL1);
   door.rpc.mockResolvedValue({ data: true, error: null });
-  const view = render(["legal:view"]);
+  const view = render([doorPermission("legal_review_overdue")]);
   await waitFor(() => expect(door.level).toHaveBeenCalledTimes(1));
   expect(door.rpc).not.toHaveBeenCalled();
   expect(view.result.current.size).toBe(0);
@@ -50,14 +50,14 @@ it("NAV-ALERT-1 asks nothing at aal1, then asks afresh once the session is aal2"
   // The factor was used: the permission re-read changes the list, so the mark is read again.
   door.level.mockResolvedValue(AAL2);
   view.rerender({ held: [] });
-  view.rerender({ held: ["legal:view"] });
+  view.rerender({ held: [doorPermission("legal_review_overdue")] });
   await waitFor(() => expect(view.result.current.get("legalReview")).toEqual({ state: "raised" }));
   expect(door.rpc).toHaveBeenCalledWith("legal_review_overdue");
 });
 
 it("NAV-ALERT-2 an unreadable level fails the query, is drawn failed, and asks the server nothing", async () => {
   door.level.mockResolvedValue({ ok: false, error: { status: 503 } });
-  const view = render(["legal:view"]);
+  const view = render([doorPermission("legal_review_overdue")]);
   await waitFor(() => expect(view.result.current.get("legalReview")?.state).toBe("failed"));
   expect(door.level).toHaveBeenCalled();
   expect(door.rpc).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ it("NAV-ALERT-2b INC-1291 the failure is the reader's own, not a hand-built Erro
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  renderHook(() => useNavAlerts(true, ["legal:view"]), { wrapper });
+  renderHook(() => useNavAlerts(true, [doorPermission("legal_review_overdue")]), { wrapper });
   await waitFor(() => expect(client.getQueryCache().getAll()[0]?.state.error).toBe(typed));
 });
 
@@ -88,7 +88,7 @@ it("NAV-ALERT-4 the switch is the permission the door's manifest line asks, neve
   if (asks === null) throw new Error("legal_review_overdue asks no permission");
   door.level.mockResolvedValue(AAL2);
   door.rpc.mockResolvedValue({ data: true, error: null });
-  const other = render(["legal:edit"]);
+  const other = render([doorPermission("admin_save_legal_draft")]);
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(door.rpc).not.toHaveBeenCalled();
   expect(other.result.current.size).toBe(0);
@@ -97,8 +97,9 @@ it("NAV-ALERT-4 the switch is the permission the door's manifest line asks, neve
   expect(door.rpc).toHaveBeenCalledWith("legal_review_overdue");
 });
 
-const JOBS_ASKS = permissionOf({ door: "admin_jobs_health" }) ?? "services:view";
-const LEGAL_ASKS = permissionOf({ door: "legal_review_overdue" }) ?? "legal:view";
+const JOBS_ASKS = doorPermission("admin_jobs_health");
+const LEGAL_ASKS =
+  permissionOf({ door: "legal_review_overdue" }) ?? doorPermission("legal_review_overdue");
 const job = (fields: Record<string, unknown>) => ({
   job: "ai-calls-prune",
   last: null,
