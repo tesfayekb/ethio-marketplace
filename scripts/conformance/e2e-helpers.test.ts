@@ -81,6 +81,10 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * - CF-HELPERS-15 (cursor-bundle-8c-2b, INC-1336): no e2e file but `e2e/helpers/layout.ts` defines
  *   `isCardTwin` — the one rule for which twin a table draws; each caller passes its own boundary
  *   (cardTwinFindings). Planted: admin-guides.spec.ts at b355cbe00 (its lines 67 to 70, inline).
+ * - CF-HELPERS-16 (cursor-bundle-c7, INC-1411's siblings): outside `gotoStyle` (e2e/helpers/ui.ts), no
+ *   e2e file opens `/dev/style` by `gotoReady(page, "/dev/style")` or `page.goto("/dev/style")` — the
+ *   theme grid mounts late and moves what is under it (styleOpenFindings). Planted: dark-cards.spec.ts
+ *   at 0efc30475 (its lines 20 and 21, inline).
  * The page's client read by hand is CF-BC-1's (browser-client.test.ts) — one guard per concern.
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
@@ -949,6 +953,61 @@ export function legalChainFindings(files: Array<{ file: string; text: string }>)
   return findings.sort((a, b) => a.line - b.line);
 }
 
+export const STYLE_OPEN_HOME = "e2e/helpers/ui.ts";
+export const STYLE_OPEN_NAME = "gotoStyle";
+const STYLE_PATH = /^\/dev\/style(?:[?#]|$)/;
+
+/** The text a path argument starts with: a string, a template without a hole, a template's head. */
+function pathStart(node: ts.Node): string | null {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (ts.isTemplateExpression(node)) return node.head.text;
+  return null;
+}
+
+/**
+ * CF-HELPERS-16 (cursor-bundle-c7, INC-1411's siblings) — one body opens `/dev/style`: outside
+ * `gotoStyle` (e2e/helpers/ui.ts), which waits for the theme grid that mounts late and for the
+ * page to stop moving, no e2e file calls `gotoReady(page, "/dev/style")` or `page.goto("/dev/style")`
+ * (a query or hash after the path included, a template's literal head too). A route held in a name
+ * or a list (the crawl's rows, phone-frame's route list) is not seen: those read a width or a load,
+ * and act on no control (docs/features/ci-guards.md names the blind spot).
+ */
+export function styleOpenFindings(files: Array<{ file: string; text: string }>): HelperFinding[] {
+  const findings: HelperFinding[] = [];
+  for (const { file, text } of files) {
+    if (!text.includes("/dev/style")) continue;
+    visitTs(
+      file,
+      (node, source) => {
+        if (!ts.isCallExpression(node)) return;
+        const callee = node.expression;
+        const opens =
+          (ts.isIdentifier(callee) && callee.text === "gotoReady") ||
+          (ts.isPropertyAccessExpression(callee) && callee.name.text === "goto");
+        if (!opens) return;
+        if (!node.arguments.some((arg) => STYLE_PATH.test(pathStart(arg) ?? ""))) return;
+        let around: ts.Node | undefined = node.parent;
+        while (around !== undefined && !ts.isFunctionLike(around)) around = around.parent;
+        if (
+          file === STYLE_OPEN_HOME &&
+          around !== undefined &&
+          ts.isFunctionDeclaration(around) &&
+          around.name?.text === STYLE_OPEN_NAME
+        )
+          return;
+        findings.push({
+          file,
+          line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+          what: `opens /dev/style itself: call ${STYLE_OPEN_NAME}(page) from ${STYLE_OPEN_HOME} (INC-1411)`,
+          key: `${file} dev-style-open`,
+        });
+      },
+      text,
+    );
+  }
+  return findings;
+}
+
 const e2eFiles = () => walkFiles(["e2e"], { ext: ["ts"] });
 const harnessFiles = (files: string[]) =>
   files.filter(
@@ -961,7 +1020,7 @@ const specs = () => e2eFiles().filter((file) => /^e2e\/[^/]+\.spec\.ts$/.test(fi
 
 describe("a test does one thing one way, through the shared e2e helper", () => {
   it(
-    "CF-HELPERS-1 → CF-HELPERS-3, CF-HELPERS-5 → CF-HELPERS-15 no spec declares a helper's copy, no file disables rules-of-hooks, no spec writes preferred_language but through the language module, no spec arms the language watch and only the homes name the settled attribute, no harness file writes a scratch prefix or sweeps but through the list, no harness file builds a RegExp by hand, every spec naming a picture screen measures its pictures, no spec names a project, no e2e file reads an answer's data and never its error but on the allowlist, the node mint verifies at once, no sign-out through the screen is followed by a session write before the store cleared, only the setup's one body posts the factor enrolment, only the legal helper seeds or removes the scratch legal chain, and only the layout helper defines the card twin",
+    "CF-HELPERS-1 → CF-HELPERS-3, CF-HELPERS-5 → CF-HELPERS-16 no spec declares a helper's copy, no file disables rules-of-hooks, no spec writes preferred_language but through the language module, no spec arms the language watch and only the homes name the settled attribute, no harness file writes a scratch prefix or sweeps but through the list, no harness file builds a RegExp by hand, every spec naming a picture screen measures its pictures, no spec names a project, no e2e file reads an answer's data and never its error but on the allowlist, the node mint verifies at once, no sign-out through the screen is followed by a session write before the store cleared, only the setup's one body posts the factor enrolment, only the legal helper seeds or removes the scratch legal chain, only the layout helper defines the card twin, and only gotoStyle opens /dev/style",
     () => {
       const files = e2eFiles();
       const findings = [
@@ -982,6 +1041,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         ...enrolmentFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...legalChainFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...cardTwinFindings(files),
+        ...styleOpenFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
       ];
       const allowances = readAllowlist(
         ALLOWLIST,
@@ -1422,6 +1482,51 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       rmSync(dir, { recursive: true, force: true });
     }
     expect(cardTwinFindings(e2eFiles())).toEqual([]);
+  });
+
+  it("planted: CF-HELPERS-16 refuses dark-cards.spec.ts at 0efc30475 (a bare open of /dev/style), and passes gotoStyle's own body and every e2e file today", () => {
+    // e2e/dark-cards.spec.ts at 0efc30475, lines 20 and 21, as `git show` prints them.
+    const base = [
+      '    await gotoReady(page, "/dev/style");',
+      '    const grid = page.getByTestId("style-dark-cards");',
+      "",
+    ].join("\n");
+    const file = "e2e/dark-cards.spec.ts";
+    expect(styleOpenFindings([{ file, text: base }]).map((f) => [f.line, f.key])).toEqual([
+      [1, `${file} dev-style-open`],
+    ]);
+    // e2e/helpers/ui.ts at 0efc30475, lines 325 and 326: the helper's own opening is the one body
+    // (its closing brace added).
+    const body = [
+      "export async function gotoStyle(page: Page) {",
+      '  await gotoReady(page, "/dev/style");',
+      "}",
+      "",
+    ].join("\n");
+    expect(styleOpenFindings([{ file: STYLE_OPEN_HOME, text: body }])).toEqual([]);
+    expect(
+      styleOpenFindings([{ file: "e2e/planted.spec.ts", text: body }]).map((f) => f.line),
+      "the same body in another file is a bare open",
+    ).toEqual([2]);
+    const forms = [
+      'await page.goto("/dev/style");',
+      "await page.goto(`/dev/style?lang=am`);",
+      'await gotoReady(page, "/dev/style#grid");',
+      "await gotoReady(page, `/dev/style${query}`);",
+      'await gotoReady(page, "/dev/styles");',
+      'await gotoReady(page, "/dev/primitives");',
+      'await gotoStyle(page); // gotoReady(page, "/dev/style")',
+      "",
+    ].join("\n");
+    expect(
+      styleOpenFindings([{ file: "e2e/forms.spec.ts", text: forms }]).map((f) => f.line),
+      "a goto, a query, a hash and a template's head are opens; another path, the helper and a comment are not",
+    ).toEqual([1, 2, 3, 4]);
+    expect(
+      styleOpenFindings(
+        e2eFiles().map((path) => ({ file: path, text: readFileSync(path, "utf8") })),
+      ),
+    ).toEqual([]);
   });
 
   it("CF-HELPERS-14 the setup's error-report sweep reads the tags the two specs build", () => {

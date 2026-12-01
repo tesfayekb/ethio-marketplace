@@ -4,7 +4,7 @@ import type { Locator, Page } from "@playwright/test";
 import en from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 import { chooseInList, openSelectList } from "./helpers/filters";
-import { gotoReady, settled, stillPage } from "./helpers/ui";
+import { gotoStyle, settled, stillPage } from "./helpers/ui";
 
 /**
  * BUNDLE 9 A4 — THE HOUSE-STYLE FIXTURE (/dev/style), both projects.
@@ -62,7 +62,7 @@ async function drawnRing(control: Locator): Promise<boolean> {
 
 test.describe("house style fixture", () => {
   test("HS-1 no horizontal overflow and the new badges render", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     await expect(page.getByTestId("dev-style")).toBeVisible();
     for (const v of NEW_BADGES) await expect(page.getByTestId(`style-badge-${v}`)).toBeVisible();
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -73,7 +73,7 @@ test.describe("house style fixture", () => {
   });
 
   test("HS-2 axe is clean in light and in dark mode", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     await expect(page.getByTestId("dev-style")).toBeVisible();
     const html = page.locator("html");
     const before = await html.getAttribute("data-mode");
@@ -86,7 +86,7 @@ test.describe("house style fixture", () => {
   });
 
   test("HS-3 row actions are named, sized and keyboard-safe", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const edit = page.getByRole("button", { name: "Edit — Alpha", exact: true });
     const remove = page.getByRole("button", { name: "Delete — Alpha", exact: true });
     const more = page.getByTestId("style-row-1-more");
@@ -132,7 +132,7 @@ test.describe("house style fixture", () => {
   });
 
   test("HS-4 the pager moves by page and by rows per page", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const range = page.getByTestId("style-pager-range");
     const pageButtons = page.locator('[data-testid^="style-pager-page-"]');
     await expect(range).toContainText("1–25");
@@ -175,7 +175,7 @@ test.describe("house style fixture", () => {
   });
 
   test("HS-5 the filters button counts and its chips clear", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const button = page.getByTestId("style-filters");
     const count = page.getByTestId("style-filters-count");
     const chips = page.locator(
@@ -228,7 +228,7 @@ test.describe("house style fixture", () => {
     await expect(count).toHaveCount(0);
   });
   test("HS-6 the focus ring shows after keyboard use only", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const more = page.getByTestId("style-row-1-more");
     // INC-1255 — the board's late parts move the row: its menu opens on a still board.
     await stillPage(more, { what: "the board" });
@@ -244,7 +244,7 @@ test.describe("house style fixture", () => {
     expect(await drawnRing(more), "HS-6: no ring after keyboard use").toBe(true);
   });
   test("HS-29 Escape closes the open filter list before its panel", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     await page.getByTestId("style-anatomy-filters-open").click();
     const panel = page.getByTestId("style-anatomy-filters");
     await expect(panel).toBeVisible();
@@ -268,7 +268,7 @@ test.describe("house style fixture", () => {
   test("SLH-1 chooseInList chooses in a list of seven options, which shows no search box", async ({
     page,
   }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     await openSelectList(page, "style-select-7");
     await expect(page.getByTestId("style-select-7-list")).toBeVisible();
     await expect(page.getByTestId("style-select-7-search")).toHaveCount(0);
@@ -281,7 +281,7 @@ test.describe("house style fixture", () => {
   test("SLH-2 chooseInList chooses in a list of nine options, which shows its search box", async ({
     page,
   }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     await openSelectList(page, "style-select-9");
     await expect(page.getByTestId("style-select-9-list")).toBeVisible();
     await expect(page.getByTestId("style-select-9-search")).toBeVisible();
