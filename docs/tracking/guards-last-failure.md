@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46586069434
-- Commit: `044774adde7ca1338d01a6390e31801cf211a7b6`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46586282741
+- Commit: `eb259e08f176312ac02e2f15d6b0de88c0fadd2b`
 - Attempt: 1
-- Written (UTC): 2026-12-01T06:11:58.971Z
+- Written (UTC): 2026-12-01T06:33:21.666Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -42,7 +42,7 @@ No warning step ran in this run.
 + vite-tsconfig-paths@6.1.1
 + zod@4.6.7
 
-493 packages installed [3.70s]
+493 packages installed [3.84s]
 ##[group]Run bash scripts/audit-gate.sh
 [36;1mbash scripts/audit-gate.sh[0m
 shell: /usr/bin/bash -e {0}
@@ -68,7 +68,7 @@ Review docs/features/dependency-audit.md, then remediate or record a ruling.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/485fe822-c724-4edd-96bc-04a2129f9a90' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/af0bf72e-cf47-4327-99e1-c1cd470dc83d' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
