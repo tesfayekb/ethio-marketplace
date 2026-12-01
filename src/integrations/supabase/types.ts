@@ -3315,6 +3315,7 @@ export type Database = {
           id: string
           requires_step_up: boolean
           resource_id: string
+          status: string
         }
         Insert: {
           action: string
@@ -3324,6 +3325,7 @@ export type Database = {
           id?: string
           requires_step_up?: boolean
           resource_id: string
+          status?: string
         }
         Update: {
           action?: string
@@ -3333,6 +3335,7 @@ export type Database = {
           id?: string
           requires_step_up?: boolean
           resource_id?: string
+          status?: string
         }
         Relationships: [
           {

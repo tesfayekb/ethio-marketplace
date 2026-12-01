@@ -3,5 +3,8 @@
   "security_definer_view": 0,
   "function_search_path_mutable": 0,
   "table_writable_by_client": 0,
-  "impersonation_reach": 0
+  "impersonation_reach": 0,
+  "permission_held_not_live": 0,
+  "custom_role_holds_reserved": 0,
+  "member_role_overreach": 0
 }
