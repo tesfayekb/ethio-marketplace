@@ -1,22 +1,16 @@
 # A file's key is <file>#<blocks still in test bodies>: the count only falls (a stale line fails).
 # key | reason | until
-e2e/ad-page-doors.spec.ts#4 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-editor.spec.ts#17 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-import.spec.ts#18 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-library.spec.ts#18 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-links.spec.ts#16 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-safety.spec.ts#9 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-audit.spec.ts#1 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-categories-console.spec.ts#11 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-categories-home.spec.ts#5 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-categories-images.spec.ts#2 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-categories-lifecycle.spec.ts#23 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-countries.spec.ts#4 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-locations.spec.ts#11 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-translations-console.spec.ts#14 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-translations-data.spec.ts#4 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-translations-governance.spec.ts#6 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-users.spec.ts#1 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/category-image-routes.spec.ts#3 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/category-nav.spec.ts#1 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/import-security.spec.ts#2 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31

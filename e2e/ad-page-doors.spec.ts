@@ -72,6 +72,42 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
     }
   });
 
+  /** INC-1367: AP-21's lowered dial and its reveal rows, removed in a hook a body timeout does not skip (J3). */
+  const revealViewers: string[] = [];
+  test.afterEach(async () => {
+    for (const viewerId of revealViewers.splice(0)) {
+      const removed = await adminClient()
+        .from("rate_overrides")
+        .delete()
+        .eq("user_id", viewerId)
+        .eq("action", "contact_reveal_sellers");
+      expect(removed.error).toBeNull();
+      const flagsGone = await adminClient().from("reveal_flags").delete().eq("viewer_id", viewerId);
+      expect(flagsGone.error).toBeNull();
+      const revealsGone = await adminClient()
+        .from("contact_reveals")
+        .delete()
+        .eq("viewer_id", viewerId);
+      expect(revealsGone.error).toBeNull();
+    }
+  });
+  /** INC-1367: AP-25's save dial, meters and saves, removed in a hook a body timeout does not skip (J3). */
+  const saveBuyers: string[] = [];
+  test.afterEach(async () => {
+    for (const buyerId of saveBuyers.splice(0)) {
+      const overrideGone = await adminClient()
+        .from("rate_overrides")
+        .delete()
+        .eq("user_id", buyerId)
+        .eq("action", "save");
+      expect(overrideGone.error).toBeNull();
+      const metersGone = await adminClient().from("rate_limits").delete().eq("key", buyerId);
+      expect(metersGone.error).toBeNull();
+      const savesGone = await adminClient().from("saved_listings").delete().eq("user_id", buyerId);
+      expect(savesGone.error).toBeNull();
+    }
+  });
+
   /** A rate key of this file, reaped in afterEach: `e2e-<RUN><token>-<name>`. */
   function rateKey(name: string): string {
     const key = `e2e-${RUN}${token()}-${name}`;
@@ -466,81 +502,63 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
     const adB = await seed({ id: sellerB.id, leafId: sellerA.leafId, cityId: sellerA.cityId });
     const adC = await seed({ id: sellerC.id, leafId: sellerA.leafId, cityId: sellerA.cityId });
     const buyerPerson = await leaseUser();
+    revealViewers.push(buyerPerson.id);
     const buyer = await asPerson(buyerPerson);
-    // A lowered dial so the test reaches the cap with three sellers; removed in finally.
+    // A lowered dial so the test reaches the cap with three sellers; removed in the afterEach.
     const override = await adminClient().from("rate_overrides").insert({
       user_id: buyerPerson.id,
       action: "contact_reveal_sellers",
       max_count: 2,
     });
     expect(override.error).toBeNull();
-    try {
-      doorAnswer(
-        await buyer.rpc("reveal_listing_contact", { p_public_id: await publicIdOf(adA.id) }),
-        "reveal_listing_contact",
-      );
-      doorAnswer(
-        await buyer.rpc("reveal_listing_contact", { p_public_id: await publicIdOf(adB.id) }),
-        "reveal_listing_contact",
-      );
-      const capped = await buyer.rpc("reveal_listing_contact", {
-        p_public_id: await publicIdOf(adC.id),
-      });
-      expect(capped.error).toBeNull();
-      expect(capped.data).toMatchObject({ ok: false, reason: "sellersCapReached" });
-      expect(typeof (capped.data as Row)["resets_at"]).toBe("string");
-      const flags = async () =>
-        (
-          await adminClient()
-            .from("reveal_flags")
-            .select("viewer_id,sellers,hits")
-            .eq("viewer_id", buyerPerson.id)
-        ).data ?? [];
-      expect(await flags()).toEqual([{ viewer_id: buyerPerson.id, sellers: 2, hits: 1 }]);
-      const countryRead = await adminClient()
-        .from("reveal_flags")
-        .select("home_country_code")
-        .eq("viewer_id", buyerPerson.id)
-        .single();
-      if (countryRead.error)
-        throw new Error(`[e2e:ap-21] country read failed: ${countryRead.error.message}`);
-      const directoryRead = await adminClient()
-        .from("user_directory")
-        .select("home_country_code")
-        .eq("user_id", buyerPerson.id)
-        .single();
-      if (directoryRead.error)
-        throw new Error(`[e2e:ap-21] directory read failed: ${directoryRead.error.message}`);
-      expect(countryRead.data.home_country_code).toBe(directoryRead.data.home_country_code);
-      const again = await buyer.rpc("reveal_listing_contact", {
-        p_public_id: await publicIdOf(adC.id),
-      });
-      doorRefusal(again, "sellersCapReached", "reveal_listing_contact");
-      expect((await flags())[0]!["hits"]).toBe(2);
-      // A seller already reached never counts against the cap.
-      const backToA = await buyer.rpc("reveal_listing_contact", {
-        p_public_id: await publicIdOf(adA.id),
-      });
-      expect(backToA.error).toBeNull();
-      expect((backToA.data as Row)["ok"]).toBe(true);
-    } finally {
-      const removed = await adminClient()
-        .from("rate_overrides")
-        .delete()
-        .eq("user_id", buyerPerson.id)
-        .eq("action", "contact_reveal_sellers");
-      expect(removed.error).toBeNull();
-      const flagsGone = await adminClient()
-        .from("reveal_flags")
-        .delete()
-        .eq("viewer_id", buyerPerson.id);
-      expect(flagsGone.error).toBeNull();
-      const revealsGone = await adminClient()
-        .from("contact_reveals")
-        .delete()
-        .eq("viewer_id", buyerPerson.id);
-      expect(revealsGone.error).toBeNull();
-    }
+    doorAnswer(
+      await buyer.rpc("reveal_listing_contact", { p_public_id: await publicIdOf(adA.id) }),
+      "reveal_listing_contact",
+    );
+    doorAnswer(
+      await buyer.rpc("reveal_listing_contact", { p_public_id: await publicIdOf(adB.id) }),
+      "reveal_listing_contact",
+    );
+    const capped = await buyer.rpc("reveal_listing_contact", {
+      p_public_id: await publicIdOf(adC.id),
+    });
+    expect(capped.error).toBeNull();
+    expect(capped.data).toMatchObject({ ok: false, reason: "sellersCapReached" });
+    expect(typeof (capped.data as Row)["resets_at"]).toBe("string");
+    const flags = async () =>
+      (
+        await adminClient()
+          .from("reveal_flags")
+          .select("viewer_id,sellers,hits")
+          .eq("viewer_id", buyerPerson.id)
+      ).data ?? [];
+    expect(await flags()).toEqual([{ viewer_id: buyerPerson.id, sellers: 2, hits: 1 }]);
+    const countryRead = await adminClient()
+      .from("reveal_flags")
+      .select("home_country_code")
+      .eq("viewer_id", buyerPerson.id)
+      .single();
+    if (countryRead.error)
+      throw new Error(`[e2e:ap-21] country read failed: ${countryRead.error.message}`);
+    const directoryRead = await adminClient()
+      .from("user_directory")
+      .select("home_country_code")
+      .eq("user_id", buyerPerson.id)
+      .single();
+    if (directoryRead.error)
+      throw new Error(`[e2e:ap-21] directory read failed: ${directoryRead.error.message}`);
+    expect(countryRead.data.home_country_code).toBe(directoryRead.data.home_country_code);
+    const again = await buyer.rpc("reveal_listing_contact", {
+      p_public_id: await publicIdOf(adC.id),
+    });
+    doorRefusal(again, "sellersCapReached", "reveal_listing_contact");
+    expect((await flags())[0]!["hits"]).toBe(2);
+    // A seller already reached never counts against the cap.
+    const backToA = await buyer.rpc("reveal_listing_contact", {
+      p_public_id: await publicIdOf(adA.id),
+    });
+    expect(backToA.error).toBeNull();
+    expect((backToA.data as Row)["ok"]).toBe(true);
   });
 
   test("AP-22 a new account is held to five reveals its first day (D201 §6b)", async ({ page }) => {
@@ -714,6 +732,7 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
     const idA = await publicIdOf(adA.id);
     const idB = await publicIdOf(adB.id);
     const buyerPerson = await leaseUser();
+    saveBuyers.push(buyerPerson.id);
     const buyer = await asPerson(buyerPerson);
     const anonymous = await asAnonymous();
 
@@ -762,38 +781,22 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
       .eq("key", buyerPerson.id)
       .eq("action", "save");
     expect(clearedSaveMeter.error).toBeNull();
-    try {
-      const secondAd = await buyer.rpc("save_listing", { p_public_id: idB });
-      expect(secondAd.error).toBeNull();
-      expect(secondAd.data).toMatchObject({ ok: true, saved: true });
-      // F1-5b (D2) — the dial is spent in the gate, before the row is read: a repeat save counts.
-      const repeat = await buyer.rpc("save_listing", { p_public_id: idB });
-      // INC-1170 (F1-7a) — the gate's refusal names the reset: the code, and an instant still to come.
-      expect(rateRefusalOf(repeat.error).code).toBe("rateLimited");
-      expect(rateRefusalOf(repeat.error).resetsAt).toBeGreaterThan(Date.now());
-      expect(saveRefusal(repeat.error)).toBe("rateLimited");
-      expect(repeat.data).toBeNull();
-      const adC = await seed(seller);
-      const third = await buyer.rpc("save_listing", { p_public_id: await publicIdOf(adC.id) });
-      expect(rateRefusalOf(third.error).code).toBe("rateLimited");
-      expect(rateRefusalOf(third.error).resetsAt).toBeGreaterThan(Date.now());
-      expect(saveRefusal(third.error)).toBe("rateLimited");
-      expect(third.data).toBeNull();
-    } finally {
-      const overrideGone = await adminClient()
-        .from("rate_overrides")
-        .delete()
-        .eq("user_id", buyerPerson.id)
-        .eq("action", "save");
-      expect(overrideGone.error).toBeNull();
-      const metersGone = await adminClient().from("rate_limits").delete().eq("key", buyerPerson.id);
-      expect(metersGone.error).toBeNull();
-      const savesGone = await adminClient()
-        .from("saved_listings")
-        .delete()
-        .eq("user_id", buyerPerson.id);
-      expect(savesGone.error).toBeNull();
-    }
+    const secondAd = await buyer.rpc("save_listing", { p_public_id: idB });
+    expect(secondAd.error).toBeNull();
+    expect(secondAd.data).toMatchObject({ ok: true, saved: true });
+    // F1-5b (D2) — the dial is spent in the gate, before the row is read: a repeat save counts.
+    const repeat = await buyer.rpc("save_listing", { p_public_id: idB });
+    // INC-1170 (F1-7a) — the gate's refusal names the reset: the code, and an instant still to come.
+    expect(rateRefusalOf(repeat.error).code).toBe("rateLimited");
+    expect(rateRefusalOf(repeat.error).resetsAt).toBeGreaterThan(Date.now());
+    expect(saveRefusal(repeat.error)).toBe("rateLimited");
+    expect(repeat.data).toBeNull();
+    const adC = await seed(seller);
+    const third = await buyer.rpc("save_listing", { p_public_id: await publicIdOf(adC.id) });
+    expect(rateRefusalOf(third.error).code).toBe("rateLimited");
+    expect(rateRefusalOf(third.error).resetsAt).toBeGreaterThan(Date.now());
+    expect(saveRefusal(third.error)).toBe("rateLimited");
+    expect(third.data).toBeNull();
   });
 
   test("AP-27 Report by public id: a buyer reports once with a reason and a note; the owner cannot report his own ad; a reason outside the list and a note over 500 characters are refused; a second open report by the same buyer is alreadyReported; a sold ad within its 30 days can be reported; a draft, an unknown or a malformed id cannot; the report dial counts every signed-in attempt, a refused one included, and a call the dial itself refuses names its reset time and counts nothing more", async () => {
@@ -819,100 +822,84 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
       expect(rows.error).toBeNull();
       return rows.data ?? [];
     };
-    try {
-      const first = await report(idA, "scam", "  looks fake  ");
-      expect(first.error).toBeNull();
-      expect(first.data).toEqual({ ok: true });
-      const home = await adminClient()
-        .from("user_directory")
-        .select("home_country_code")
-        .eq("user_id", buyerPerson.id)
-        .single();
-      expect(home.error).toBeNull();
-      expect(home.data).not.toBeNull();
-      const rows = await truth();
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({
-        listing_id: adA.id,
-        reason: "scam",
-        note: "looks fake",
-        status: "open",
-        home_country_code: home.data?.home_country_code,
-      });
-      const repeat = await report(idA);
-      // F1-5b — every refusal after the gate is the shell's code, the transport's error, with no data.
-      expect(repeat.error).toBe("alreadyReported");
-      expect(repeat.data).toBeNull();
-      expect(await truth()).toHaveLength(1);
-      const owner = await asPerson(seller);
-      const own = await owner.rpc("report_listing", { p_public_id: idA, p_reason: "scam" });
-      expect(own.error).toBe("ownListing");
-      expect(own.data).toBeNull();
-      const badReason = await report(idC, "nonsense");
-      expect(badReason.error).toBe("badReason");
-      expect(badReason.data).toBeNull();
-      const longNote = await report(idC, "other", "x".repeat(501));
-      expect(longNote.error).toBe("noteTooLong");
-      expect(longNote.data).toBeNull();
-      await updateListingRow(
-        adB.id,
-        { status: "sold", sold_at: new Date().toISOString() },
-        { tag: "ap" },
-      );
-      const soldReport = await report(idB, "alreadySold");
-      expect(soldReport.error).toBeNull();
-      expect(soldReport.data).toEqual({ ok: true });
-      for (const id of [await publicIdOf(draft.id), "2345678923", "nope"]) {
-        expect((await report(id)).error).toContain("listingNotAvailable");
-      }
-      const anonymous = await asAnonymous();
-      expect(
-        (await anonymous.rpc("report_listing", { p_public_id: idA, p_reason: "spam" })).error,
-      ).toContain("permission denied");
-      expect(await truth()).toHaveLength(2);
-      const override = await adminClient()
-        .from("rate_overrides")
-        .insert({ user_id: buyerPerson.id, action: "report", max_count: 2 });
-      expect(override.error).toBeNull();
-      const limited = await report(idC);
-      // INC-1170 (F1-7a) — the gate's refusal names the reset: the code, and an instant still to come.
-      expect(rateRefusalOf(limited.error).code).toBe("rateLimited");
-      expect(rateRefusalOf(limited.error).resetsAt).toBeGreaterThan(Date.now());
-      expect(reportRefusal(limited.error)).toBe("rateLimited");
-      expect(limited.data).toBeNull();
-      // The dial answers before the open-report check (the law order), so a duplicate is the dial's.
-      const duplicate = await report(idA);
-      expect(rateRefusalOf(duplicate.error).code).toBe("rateLimited");
-      expect(rateRefusalOf(duplicate.error).resetsAt).toBeGreaterThan(Date.now());
-      expect(reportRefusal(duplicate.error)).toBe("rateLimited");
-      expect(duplicate.data).toBeNull();
-      expect(await truth()).toHaveLength(2);
-      const meters = await adminClient()
-        .from("rate_limits")
-        .select("count")
-        .eq("key", buyerPerson.id)
-        .eq("action", "report");
-      expect(meters.error).toBeNull();
-      // F1-5b (D2) — every signed-in attempt counts once, a refusal after the gate included: the first
-      // report, the repeat, the bad reason, the long note, the sold report and the three ads that are
-      // not there (8). F1-7a (INC-1196) — the two the ceiling of 2 refused leave the count as it was:
-      // a call refused for its rate limit spends nothing more.
-      expect(meters.data).toEqual([{ count: 8 }]);
-    } finally {
-      const removed = await adminClient()
-        .from("rate_overrides")
-        .delete()
-        .eq("user_id", buyerPerson.id)
-        .eq("action", "report");
-      expect(removed.error).toBeNull();
-      const meters = await adminClient().from("rate_limits").delete().eq("key", buyerPerson.id);
-      expect(meters.error).toBeNull();
-      const reports = await adminClient()
-        .from("listing_reports")
-        .delete()
-        .eq("reporter_id", buyerPerson.id);
-      expect(reports.error).toBeNull();
+    const first = await report(idA, "scam", "  looks fake  ");
+    expect(first.error).toBeNull();
+    expect(first.data).toEqual({ ok: true });
+    const home = await adminClient()
+      .from("user_directory")
+      .select("home_country_code")
+      .eq("user_id", buyerPerson.id)
+      .single();
+    expect(home.error).toBeNull();
+    expect(home.data).not.toBeNull();
+    const rows = await truth();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      listing_id: adA.id,
+      reason: "scam",
+      note: "looks fake",
+      status: "open",
+      home_country_code: home.data?.home_country_code,
+    });
+    const repeat = await report(idA);
+    // F1-5b — every refusal after the gate is the shell's code, the transport's error, with no data.
+    expect(repeat.error).toBe("alreadyReported");
+    expect(repeat.data).toBeNull();
+    expect(await truth()).toHaveLength(1);
+    const owner = await asPerson(seller);
+    const own = await owner.rpc("report_listing", { p_public_id: idA, p_reason: "scam" });
+    expect(own.error).toBe("ownListing");
+    expect(own.data).toBeNull();
+    const badReason = await report(idC, "nonsense");
+    expect(badReason.error).toBe("badReason");
+    expect(badReason.data).toBeNull();
+    const longNote = await report(idC, "other", "x".repeat(501));
+    expect(longNote.error).toBe("noteTooLong");
+    expect(longNote.data).toBeNull();
+    await updateListingRow(
+      adB.id,
+      { status: "sold", sold_at: new Date().toISOString() },
+      { tag: "ap" },
+    );
+    const soldReport = await report(idB, "alreadySold");
+    expect(soldReport.error).toBeNull();
+    expect(soldReport.data).toEqual({ ok: true });
+    for (const id of [await publicIdOf(draft.id), "2345678923", "nope"]) {
+      expect((await report(id)).error).toContain("listingNotAvailable");
     }
+    const anonymous = await asAnonymous();
+    expect(
+      (await anonymous.rpc("report_listing", { p_public_id: idA, p_reason: "spam" })).error,
+    ).toContain("permission denied");
+    expect(await truth()).toHaveLength(2);
+    const override = await adminClient()
+      .from("rate_overrides")
+      .insert({ user_id: buyerPerson.id, action: "report", max_count: 2 });
+    expect(override.error).toBeNull();
+    const limited = await report(idC);
+    // INC-1170 (F1-7a) — the gate's refusal names the reset: the code, and an instant still to come.
+    expect(rateRefusalOf(limited.error).code).toBe("rateLimited");
+    expect(rateRefusalOf(limited.error).resetsAt).toBeGreaterThan(Date.now());
+    expect(reportRefusal(limited.error)).toBe("rateLimited");
+    expect(limited.data).toBeNull();
+    // The dial answers before the open-report check (the law order), so a duplicate is the dial's.
+    const duplicate = await report(idA);
+    expect(rateRefusalOf(duplicate.error).code).toBe("rateLimited");
+    expect(rateRefusalOf(duplicate.error).resetsAt).toBeGreaterThan(Date.now());
+    expect(reportRefusal(duplicate.error)).toBe("rateLimited");
+    expect(duplicate.data).toBeNull();
+    expect(await truth()).toHaveLength(2);
+    const meters = await adminClient()
+      .from("rate_limits")
+      .select("count")
+      .eq("key", buyerPerson.id)
+      .eq("action", "report");
+    expect(meters.error).toBeNull();
+    // F1-5b (D2) — every signed-in attempt counts once, a refusal after the gate included: the first
+    // report, the repeat, the bad reason, the long note, the sold report and the three ads that are
+    // not there (8). F1-7a (INC-1196) — the two the ceiling of 2 refused leave the count as it was:
+    // a call refused for its rate limit spends nothing more.
+    expect(meters.data).toEqual([{ count: 8 }]);
   });
 
   test("AP-28 who reads the reports: the reporter his own rows, nobody else's; staff with listings:review through the two admin doors; a plain account is refused", async () => {
@@ -925,111 +912,99 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
     reportPeople.push(yPerson.id);
     const x = await asPerson(xPerson);
     const y = await asPerson(yPerson);
-    try {
-      for (const [person, reason, note] of [
-        [x, "spam", "scratch spam"],
-        [y, "duplicate", "scratch duplicate"],
-      ] as const) {
-        const reported = await person.rpc("report_listing", {
-          p_public_id: publicId,
-          p_reason: reason,
-          p_note: note,
-        });
-        expect(reported.error).toBeNull();
-        expect(reported.data).toEqual({ ok: true });
-      }
-      for (const [person, id, reason] of [
-        [x, xPerson.id, "spam"],
-        [y, yPerson.id, "duplicate"],
-      ] as const) {
-        const rows = await person.rest("listing_reports?select=*&order=id");
-        expect(rows.error).toBeNull();
-        expect(rows.data).toHaveLength(1);
-        expect((rows.data as Row[])[0]).toMatchObject({
-          reporter_id: id,
-          listing_id: ad.id,
-          reason,
-          status: "open",
-        });
-      }
-      const anonymous = await asAnonymous();
-      const anonRows = await anonymous.rest("listing_reports?select=*&order=id");
-      expect(
-        anonRows.error !== null || (Array.isArray(anonRows.data) && anonRows.data.length === 0),
-      ).toBe(true);
-      const insert = await x.rest("listing_reports", {
-        method: "POST",
-        body: { reporter_id: xPerson.id, listing_id: ad.id, reason: "other" },
+    for (const [person, reason, note] of [
+      [x, "spam", "scratch spam"],
+      [y, "duplicate", "scratch duplicate"],
+    ] as const) {
+      const reported = await person.rpc("report_listing", {
+        p_public_id: publicId,
+        p_reason: reason,
+        p_note: note,
       });
-      expect(insert.error).toContain("permission denied");
-      expect((await x.rpc("admin_listing_reports", { p_listing_id: ad.id })).error).toContain(
-        "permissionDenied",
-      );
-      expect((await x.rpc("admin_open_report_counts", { p_listing_ids: [ad.id] })).error).toContain(
-        "permissionDenied",
-      );
-      // X's plain-account checks finish before this held account gains the staff role.
-      await grantScratchRole(
-        xPerson.id,
-        [
-          ["listings", "view"],
-          ["listings", "review"],
-        ],
-        reportRoles,
-      );
-      const staff = await asStaff(xPerson);
-      const reports = await staff.rpc("admin_listing_reports", { p_listing_id: ad.id });
-      expect(reports.error).toBeNull();
-      expect(reports.data).toHaveLength(2);
-      const rows = reports.data as Row[];
-      expect(rows.map((row) => row["reason"]).sort()).toEqual(["duplicate", "spam"]);
-      expect(rows.map((row) => row["note"]).sort()).toEqual(["scratch duplicate", "scratch spam"]);
-      for (const row of rows) {
-        expect(row["status"]).toBe("open");
-        expect(typeof row["createdAt"]).toBe("string");
-        expect(Number.isNaN(Date.parse(String(row["createdAt"])))).toBe(false);
-        expect(Object.keys(row).sort()).toEqual([
-          "closedAt",
-          "createdAt",
-          "id",
-          "note",
-          "outcome",
-          "reason",
-          "status",
-        ]);
-        expect(Object.prototype.hasOwnProperty.call(row, "reporter_id")).toBe(false);
-        expect(Object.prototype.hasOwnProperty.call(row, "reporterId")).toBe(false);
-      }
-      const counts = await staff.rpc("admin_open_report_counts", { p_listing_ids: [ad.id] });
-      expect(counts.error).toBeNull();
-      expect(counts.data).toEqual({ [ad.id]: 2 });
-      expect(
-        (
-          await staff.rpc("admin_open_report_counts", {
-            p_listing_ids: Array.from({ length: 101 }, () => ad.id),
-          })
-        ).error,
-      ).toContain("badSize");
-      const truth = await adminClient()
-        .from("listing_reports")
-        .select("reporter_id")
-        .eq("listing_id", ad.id)
-        .order("reporter_id");
-      expect(truth.error).toBeNull();
-      expect(truth.data?.map((row) => row.reporter_id).sort()).toEqual(
-        [xPerson.id, yPerson.id].sort(),
-      );
-    } finally {
-      for (const person of [xPerson, yPerson]) {
-        const reports = await adminClient()
-          .from("listing_reports")
-          .delete()
-          .eq("reporter_id", person.id);
-        expect(reports.error).toBeNull();
-        const meters = await adminClient().from("rate_limits").delete().eq("key", person.id);
-        expect(meters.error).toBeNull();
-      }
+      expect(reported.error).toBeNull();
+      expect(reported.data).toEqual({ ok: true });
     }
+    for (const [person, id, reason] of [
+      [x, xPerson.id, "spam"],
+      [y, yPerson.id, "duplicate"],
+    ] as const) {
+      const rows = await person.rest("listing_reports?select=*&order=id");
+      expect(rows.error).toBeNull();
+      expect(rows.data).toHaveLength(1);
+      expect((rows.data as Row[])[0]).toMatchObject({
+        reporter_id: id,
+        listing_id: ad.id,
+        reason,
+        status: "open",
+      });
+    }
+    const anonymous = await asAnonymous();
+    const anonRows = await anonymous.rest("listing_reports?select=*&order=id");
+    expect(
+      anonRows.error !== null || (Array.isArray(anonRows.data) && anonRows.data.length === 0),
+    ).toBe(true);
+    const insert = await x.rest("listing_reports", {
+      method: "POST",
+      body: { reporter_id: xPerson.id, listing_id: ad.id, reason: "other" },
+    });
+    expect(insert.error).toContain("permission denied");
+    expect((await x.rpc("admin_listing_reports", { p_listing_id: ad.id })).error).toContain(
+      "permissionDenied",
+    );
+    expect((await x.rpc("admin_open_report_counts", { p_listing_ids: [ad.id] })).error).toContain(
+      "permissionDenied",
+    );
+    // X's plain-account checks finish before this held account gains the staff role.
+    await grantScratchRole(
+      xPerson.id,
+      [
+        ["listings", "view"],
+        ["listings", "review"],
+      ],
+      reportRoles,
+    );
+    const staff = await asStaff(xPerson);
+    const reports = await staff.rpc("admin_listing_reports", { p_listing_id: ad.id });
+    expect(reports.error).toBeNull();
+    expect(reports.data).toHaveLength(2);
+    const rows = reports.data as Row[];
+    expect(rows.map((row) => row["reason"]).sort()).toEqual(["duplicate", "spam"]);
+    expect(rows.map((row) => row["note"]).sort()).toEqual(["scratch duplicate", "scratch spam"]);
+    for (const row of rows) {
+      expect(row["status"]).toBe("open");
+      expect(typeof row["createdAt"]).toBe("string");
+      expect(Number.isNaN(Date.parse(String(row["createdAt"])))).toBe(false);
+      expect(Object.keys(row).sort()).toEqual([
+        "closedAt",
+        "createdAt",
+        "id",
+        "note",
+        "outcome",
+        "reason",
+        "status",
+      ]);
+      expect(Object.prototype.hasOwnProperty.call(row, "reporter_id")).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(row, "reporterId")).toBe(false);
+    }
+    const counts = await staff.rpc("admin_open_report_counts", { p_listing_ids: [ad.id] });
+    expect(counts.error).toBeNull();
+    expect(counts.data).toEqual({ [ad.id]: 2 });
+    expect(
+      (
+        await staff.rpc("admin_open_report_counts", {
+          p_listing_ids: Array.from({ length: 101 }, () => ad.id),
+        })
+      ).error,
+    ).toContain("badSize");
+    const truth = await adminClient()
+      .from("listing_reports")
+      .select("reporter_id")
+      .eq("listing_id", ad.id)
+      .order("reporter_id");
+    expect(truth.error).toBeNull();
+    expect(truth.data?.map((row) => row.reporter_id).sort()).toEqual(
+      [xPerson.id, yPerson.id].sort(),
+    );
   });
 
   test("AP-34 seller_feed_page: the seller's live ads by his alias in the feed's order, paged; a draft and an ad sold more than 30 days ago never; an unknown, malformed or deactivated seller is unknownSeller; no id travels", async () => {

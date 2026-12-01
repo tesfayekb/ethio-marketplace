@@ -184,79 +184,93 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
     if (error) throw new Error(`[e2e:u4d] scratch location cleanup failed: ${error.message}`);
   }
 
+  /** INC-1367: the scratch rows are removed in a hook, which a body timeout does not skip (J3). */
+  const scratchLocations: string[] = [];
+  const scratchCategories: string[] = [];
+  const scratchAttributes: { key: string; id: string }[] = [];
+  test.afterEach(async () => {
+    // The fixture owns itself: its translations go, then the row itself.
+    for (const id of scratchLocations.splice(0)) await reapScratchLocation(id);
+    const supabase = adminClient();
+    for (const id of scratchCategories.splice(0)) {
+      await supabase.from("entity_translations").delete().eq("entity_id", id);
+      await supabase.from("categories").delete().eq("id", id);
+    }
+    for (const { key, id } of scratchAttributes.splice(0)) {
+      await supabase.from("entity_translations").delete().eq("entity_id", id);
+      await supabase.from("attributes").delete().eq("attr_key", key);
+    }
+  });
+
   test("TR-14 the Data scope edits and approves a location name", async ({ page }) => {
     test.setTimeout(120_000);
     const { id, name } = await createScratchLocation();
+    scratchLocations.push(id);
     const supabase = adminClient();
     const marker = `አዲስ አበባ ${processId()}`;
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations/am?scope=data");
-      await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("data-search").fill(name);
-      const row = entityRow(page, `location-${id}-name`);
-      await expect(row).toBeVisible({ timeout: 20000 });
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin/translations/am?scope=data");
+    await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("data-search").fill(name);
+    const row = entityRow(page, `location-${id}-name`);
+    await expect(row).toBeVisible({ timeout: 20000 });
 
-      await surfaceControl(page, `entity-actions-location-${id}-name-edit`).click();
-      const editor = surfaceControl(page, `entity-editor-location-${id}-name`);
-      await expect(editor).toBeVisible();
-      await editor.getByTestId(`entity-input-location-${id}-name`).fill(marker);
-      await editor.getByTestId(`entity-save-location-${id}-name`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect(editor.getByTestId(`entity-saved-location-${id}-name`)).toBeVisible({
-        timeout: 20000,
-      });
+    await surfaceControl(page, `entity-actions-location-${id}-name-edit`).click();
+    const editor = surfaceControl(page, `entity-editor-location-${id}-name`);
+    await expect(editor).toBeVisible();
+    await editor.getByTestId(`entity-input-location-${id}-name`).fill(marker);
+    await editor.getByTestId(`entity-save-location-${id}-name`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect(editor.getByTestId(`entity-saved-location-${id}-name`)).toBeVisible({
+      timeout: 20000,
+    });
 
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("entity_translations")
-              .select("value, status")
-              .eq("entity_type", "location")
-              .eq("entity_id", id)
-              .eq("field", "name")
-              .eq("lang_code", "am")
-              .maybeSingle();
-            return `${data?.status ?? "none"}:${data?.value ?? ""}`;
-          },
-          { timeout: 20000 },
-        )
-        .toBe(`edited:${marker}`);
+    await expect
+      .poll(
+        async () => {
+          const { data } = await supabase
+            .from("entity_translations")
+            .select("value, status")
+            .eq("entity_type", "location")
+            .eq("entity_id", id)
+            .eq("field", "name")
+            .eq("lang_code", "am")
+            .maybeSingle();
+          return `${data?.status ?? "none"}:${data?.value ?? ""}`;
+        },
+        { timeout: 20000 },
+      )
+      .toBe(`edited:${marker}`);
 
-      await editor.getByTestId(`entity-approve-location-${id}-name`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("entity_translations")
-              .select("status")
-              .eq("entity_type", "location")
-              .eq("entity_id", id)
-              .eq("field", "name")
-              .eq("lang_code", "am")
-              .maybeSingle();
-            return data?.status ?? "none";
-          },
-          { timeout: 20000 },
-        )
-        .toBe("approved");
+    await editor.getByTestId(`entity-approve-location-${id}-name`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(
+        async () => {
+          const { data } = await supabase
+            .from("entity_translations")
+            .select("status")
+            .eq("entity_type", "location")
+            .eq("entity_id", id)
+            .eq("field", "name")
+            .eq("lang_code", "am")
+            .maybeSingle();
+          return data?.status ?? "none";
+        },
+        { timeout: 20000 },
+      )
+      .toBe("approved");
 
-      // TR-15 — RUNTIME: the approved value reaches the anon bundle for `am`,
-      // and a non-public language still answers `{}` (fallback chain intact).
-      const bundles = await inBrowserClient(page, async (client) => {
-        const am = await client.rpc("get_entity_bundle", { p_lang: "am" });
-        const om = await client.rpc("get_entity_bundle", { p_lang: "om" });
-        return { am: am.data, om: om.data };
-      });
-      const amBundle = bundles.am as Record<string, Record<string, Record<string, string>>>;
-      expect(amBundle["location"]?.[id]?.["name"]).toBe(marker);
-      expect(bundles.om).toEqual({});
-    } finally {
-      // The fixture owns itself: its translations go, then the row itself.
-      await reapScratchLocation(id);
-    }
+    // TR-15 — RUNTIME: the approved value reaches the anon bundle for `am`,
+    // and a non-public language still answers `{}` (fallback chain intact).
+    const bundles = await inBrowserClient(page, async (client) => {
+      const am = await client.rpc("get_entity_bundle", { p_lang: "am" });
+      const om = await client.rpc("get_entity_bundle", { p_lang: "om" });
+      return { am: am.data, om: om.data };
+    });
+    const amBundle = bundles.am as Record<string, Record<string, Record<string, string>>>;
+    expect(amBundle["location"]?.[id]?.["name"]).toBe(marker);
+    expect(bundles.om).toEqual({});
   });
   /**
    * ─────────────────── U4j — DATA-LAYER AI (TR-24) ───────────────────────────
@@ -265,7 +279,7 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
    * `admin_machine_entity_translation` as its single writer. The sweep runs in
    * the BULK FENCE language (J2) so it can never machine-translate a sibling
    * test's content rows in `am`; both fixtures are axes-namespaced scratch
-   * locations, deleted with their translations in `finally` (J3).
+   * locations, deleted with their translations in the afterEach (J3).
    */
   test("TR-24 the Data scope machine-translates one row and then every untranslated one", async ({
     page,
@@ -277,9 +291,12 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
     await ensureFenceLanguage(fence);
     const supabase = adminClient();
     const one = await createScratchLocation("tr24a");
+    scratchLocations.push(one.id);
     const two = await createScratchLocation("tr24b");
+    scratchLocations.push(two.id);
     // INC-287 — outside the tr24 stem: the filtered sweep must never reach it.
     const three = await createScratchLocation("tr25c");
+    scratchLocations.push(three.id);
     const machineStatus = async (id: string) => {
       const { data, error } = await supabase
         .from("entity_translations")
@@ -294,150 +311,144 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
       return `${data.status}|${String(data.machine)}|${(data.value ?? "").includes(`⟪${fence}⟫`)}`;
     };
 
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
+    const { secret } = await signInJobSuperAdmin(page);
 
-      // U4j-3 — the UNIVERSE, not the existing rows: the scratch location has
-      // no entity_translations row in the fence language yet, and must still be
-      // listed as `untranslated` so it can be translated at all.
-      expect(await machineStatus(one.id)).toBe("missing");
+    // U4j-3 — the UNIVERSE, not the existing rows: the scratch location has
+    // no entity_translations row in the fence language yet, and must still be
+    // listed as `untranslated` so it can be translated at all.
+    expect(await machineStatus(one.id)).toBe("missing");
 
-      // PER-ROW — seed exists before navigating, and is asserted rendered (J7).
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("data-search").fill(one.name);
-      const row = entityRow(page, `location-${one.id}-name`);
-      await expect(row).toBeVisible({ timeout: 20000 });
-      await expect(row.getByTestId(`entity-status-location-${one.id}-name`)).toHaveText(
-        /untranslated/i,
+    // PER-ROW — seed exists before navigating, and is asserted rendered (J7).
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("data-search").fill(one.name);
+    const row = entityRow(page, `location-${one.id}-name`);
+    await expect(row).toBeVisible({ timeout: 20000 });
+    await expect(row.getByTestId(`entity-status-location-${one.id}-name`)).toHaveText(
+      /untranslated/i,
+    );
+    await surfaceControl(page, `entity-actions-location-${one.id}-name-edit`).click();
+    const editor = surfaceControl(page, `entity-editor-location-${one.id}-name`);
+    await expect(editor).toBeVisible();
+    await editor.getByTestId(`entity-ai-location-${one.id}-name`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect(editor.getByTestId(`entity-saved-location-${one.id}-name`)).toBeVisible({
+      timeout: 30000,
+    });
+    // INC-558's class (turn G3c) — the box shows the AI's text (it kept the old
+    // text, and Save would have written it back).
+    await expect(editor.getByTestId(`entity-input-location-${one.id}-name`)).toHaveValue(
+      new RegExp(`⟪${fence}⟫`),
+      { timeout: 20000 },
+    );
+    await expect
+      .poll(() => machineStatus(one.id), {
+        timeout: 20000,
+        message: "per-row entity AI never landed",
+      })
+      .toBe("machine|true|true");
+
+    // INC-193 — OWN ROW, NOT A GLOBAL COUNT. The proof that the translation
+    // landed is this test's own row: DB truth above (J4, service client) and
+    // the row's own status chip here, which no longer reads `untranslated`.
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    await page.getByTestId("data-search").fill(one.name);
+    const oneRowAfter = entityRow(page, `location-${one.id}-name`);
+    await expect(oneRowAfter).toBeVisible({ timeout: 20000 });
+    await expect(oneRowAfter.getByTestId(`entity-status-location-${one.id}-name`)).not.toHaveText(
+      /untranslated/i,
+    );
+    await page.getByTestId("data-search").fill("");
+
+    // BULK — INC-287: the sweep is FILTERED to this test's own stem, so it
+    // covers the second scratch location and nothing else in the fence.
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    const startButton = page.getByTestId("ai-bulk-start");
+    await expect(startButton).toBeVisible({ timeout: 20000 });
+    // U4j-6 (INC-119c) — READINESS ANCHORS ON THIS RUN'S OWN ROW.
+    await page.getByTestId("data-search").fill(two.name);
+    const readyRow = entityRow(page, `location-${two.id}-name`);
+    await expect(readyRow).toBeVisible({ timeout: 20000 });
+    await expect(readyRow.getByTestId(`entity-status-location-${two.id}-name`)).toHaveText(
+      /untranslated/i,
+    );
+    await page.getByTestId("data-search").fill("");
+
+    // U4j-3 — the UNFILTERED count is read BEFORE filtering: the universe's
+    // untranslated count must already be non-zero on a language with no rows.
+    await expect(startButton).toHaveAttribute("data-scope", "all");
+    await expect
+      .poll(async () => (await startButton.innerText()).match(/[0-9]/) !== null, {
+        timeout: 20000,
+        message: "the Data bulk bar never reached a ready (numeric) count",
+      })
+      .toBe(true);
+    const untranslatedBefore = Number(
+      (await startButton.innerText()).replace(/[^0-9]/g, "") || "0",
+    );
+    if (untranslatedBefore === 0) {
+      throw new Error(
+        [
+          `[INC-119] the Data bulk bar reported 0 untranslated for ${fence} while the universe is non-empty`,
+          await describeEntityStats(page),
+          await describeStringsPage(page),
+        ].join("\n"),
       );
-      await surfaceControl(page, `entity-actions-location-${one.id}-name-edit`).click();
-      const editor = surfaceControl(page, `entity-editor-location-${one.id}-name`);
-      await expect(editor).toBeVisible();
-      await editor.getByTestId(`entity-ai-location-${one.id}-name`).click();
-      await stepUpIfPrompted(page, secret);
-      await expect(editor.getByTestId(`entity-saved-location-${one.id}-name`)).toBeVisible({
+    }
+    expect(untranslatedBefore).toBeGreaterThan(0);
+
+    // INC-287 — filter to the stem `one` and `two` share; `three` lies outside.
+    const stem = `E2E-Scratch-${scratchAxes("tr24")}`;
+    await page.getByTestId("data-search").fill(stem);
+    await expect(startButton).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
+    await expect(startButton).toHaveAttribute("data-count-state", "success", {
+      timeout: 20000,
+    });
+    await expect
+      .poll(async () => (await startButton.innerText()).replace(/[^0-9]/g, ""), {
+        timeout: 20000,
+        message: "the filtered Data bulk bar never counted exactly one untranslated row",
+      })
+      .toBe("1");
+    await startButton.click();
+    await expect(page.getByTestId("ai-bulk-confirm")).toBeVisible();
+    await page.getByTestId("ai-bulk-confirm-run").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("ai-bulk-summary")).toBeVisible({ timeout: 90000 });
+    await expect
+      .poll(() => machineStatus(two.id), {
         timeout: 30000,
-      });
-      // INC-558's class (turn G3c) — the box shows the AI's text (it kept the old
-      // text, and Save would have written it back).
-      await expect(editor.getByTestId(`entity-input-location-${one.id}-name`)).toHaveValue(
-        new RegExp(`⟪${fence}⟫`),
-        { timeout: 20000 },
-      );
+        message: "bulk entity AI never reached the second scratch location",
+      })
+      .toBe("machine|true|true");
+    // DENY CASE — the filtered sweep touched nothing outside the filter.
+    expect(await machineStatus(three.id)).toBe("missing");
+
+    // INC-193 — BOTH OWN ROWS ARE TRANSLATED, and the stats bar is asserted
+    // for VISIBILITY ONLY (J4: summaries are never asserted for a value).
+    // The old check waited for the fence's global untranslated count to drop;
+    // sibling shards add scratch entities to the same fence, so that count is
+    // not this test's to own (run 34753266967, shard 2, both attempts).
+    expect(await machineStatus(one.id)).toBe("machine|true|true");
+    expect(await machineStatus(two.id)).toBe("machine|true|true");
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    const barAfter = page.getByTestId("ai-bulk-start");
+    if ((await barAfter.count()) > 0) {
+      await expect(barAfter).toBeVisible();
       await expect
-        .poll(() => machineStatus(one.id), {
+        .poll(async () => (await barAfter.innerText()).match(/[0-9]/) !== null, {
           timeout: 20000,
-          message: "per-row entity AI never landed",
-        })
-        .toBe("machine|true|true");
-
-      // INC-193 — OWN ROW, NOT A GLOBAL COUNT. The proof that the translation
-      // landed is this test's own row: DB truth above (J4, service client) and
-      // the row's own status chip here, which no longer reads `untranslated`.
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      await page.getByTestId("data-search").fill(one.name);
-      const oneRowAfter = entityRow(page, `location-${one.id}-name`);
-      await expect(oneRowAfter).toBeVisible({ timeout: 20000 });
-      await expect(oneRowAfter.getByTestId(`entity-status-location-${one.id}-name`)).not.toHaveText(
-        /untranslated/i,
-      );
-      await page.getByTestId("data-search").fill("");
-
-      // BULK — INC-287: the sweep is FILTERED to this test's own stem, so it
-      // covers the second scratch location and nothing else in the fence.
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      const startButton = page.getByTestId("ai-bulk-start");
-      await expect(startButton).toBeVisible({ timeout: 20000 });
-      // U4j-6 (INC-119c) — READINESS ANCHORS ON THIS RUN'S OWN ROW.
-      await page.getByTestId("data-search").fill(two.name);
-      const readyRow = entityRow(page, `location-${two.id}-name`);
-      await expect(readyRow).toBeVisible({ timeout: 20000 });
-      await expect(readyRow.getByTestId(`entity-status-location-${two.id}-name`)).toHaveText(
-        /untranslated/i,
-      );
-      await page.getByTestId("data-search").fill("");
-
-      // U4j-3 — the UNFILTERED count is read BEFORE filtering: the universe's
-      // untranslated count must already be non-zero on a language with no rows.
-      await expect(startButton).toHaveAttribute("data-scope", "all");
-      await expect
-        .poll(async () => (await startButton.innerText()).match(/[0-9]/) !== null, {
-          timeout: 20000,
-          message: "the Data bulk bar never reached a ready (numeric) count",
+          message: "the Data bulk bar never rendered a numeric count after the sweep",
         })
         .toBe(true);
-      const untranslatedBefore = Number(
-        (await startButton.innerText()).replace(/[^0-9]/g, "") || "0",
-      );
-      if (untranslatedBefore === 0) {
-        throw new Error(
-          [
-            `[INC-119] the Data bulk bar reported 0 untranslated for ${fence} while the universe is non-empty`,
-            await describeEntityStats(page),
-            await describeStringsPage(page),
-          ].join("\n"),
-        );
-      }
-      expect(untranslatedBefore).toBeGreaterThan(0);
-
-      // INC-287 — filter to the stem `one` and `two` share; `three` lies outside.
-      const stem = `E2E-Scratch-${scratchAxes("tr24")}`;
-      await page.getByTestId("data-search").fill(stem);
-      await expect(startButton).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
-      await expect(startButton).toHaveAttribute("data-count-state", "success", {
-        timeout: 20000,
-      });
-      await expect
-        .poll(async () => (await startButton.innerText()).replace(/[^0-9]/g, ""), {
-          timeout: 20000,
-          message: "the filtered Data bulk bar never counted exactly one untranslated row",
-        })
-        .toBe("1");
-      await startButton.click();
-      await expect(page.getByTestId("ai-bulk-confirm")).toBeVisible();
-      await page.getByTestId("ai-bulk-confirm-run").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("ai-bulk-summary")).toBeVisible({ timeout: 90000 });
-      await expect
-        .poll(() => machineStatus(two.id), {
-          timeout: 30000,
-          message: "bulk entity AI never reached the second scratch location",
-        })
-        .toBe("machine|true|true");
-      // DENY CASE — the filtered sweep touched nothing outside the filter.
-      expect(await machineStatus(three.id)).toBe("missing");
-
-      // INC-193 — BOTH OWN ROWS ARE TRANSLATED, and the stats bar is asserted
-      // for VISIBILITY ONLY (J4: summaries are never asserted for a value).
-      // The old check waited for the fence's global untranslated count to drop;
-      // sibling shards add scratch entities to the same fence, so that count is
-      // not this test's to own (run 34753266967, shard 2, both attempts).
-      expect(await machineStatus(one.id)).toBe("machine|true|true");
-      expect(await machineStatus(two.id)).toBe("machine|true|true");
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      const barAfter = page.getByTestId("ai-bulk-start");
-      if ((await barAfter.count()) > 0) {
-        await expect(barAfter).toBeVisible();
-        await expect
-          .poll(async () => (await barAfter.innerText()).match(/[0-9]/) !== null, {
-            timeout: 20000,
-            message: "the Data bulk bar never rendered a numeric count after the sweep",
-          })
-          .toBe(true);
-      }
-
-      // THE DATA METER exists for this language and counts a real universe.
-      // The meter is a CELL inside the language row (J5: cells are row-scoped).
-      await gotoReady(page, "/admin/translations");
-      const meter = langRow(page, fence).getByTestId(`lang-data-coverage-${fence}`);
-      await expect(meter).toBeVisible({ timeout: 20000 });
-      expect(Number((await meter.innerText()).replace(/[^0-9]/g, "").length)).toBeGreaterThan(0);
-    } finally {
-      await reapScratchLocation(one.id);
-      await reapScratchLocation(two.id);
-      await reapScratchLocation(three.id);
     }
+
+    // THE DATA METER exists for this language and counts a real universe.
+    // The meter is a CELL inside the language row (J5: cells are row-scoped).
+    await gotoReady(page, "/admin/translations");
+    const meter = langRow(page, fence).getByTestId(`lang-data-coverage-${fence}`);
+    await expect(meter).toBeVisible({ timeout: 20000 });
+    expect(Number((await meter.innerText()).replace(/[^0-9]/g, "").length)).toBeGreaterThan(0);
   });
 
   /**
@@ -447,7 +458,7 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
    * approved, so nothing reached the public entity bundle. This runs in the
    * APPROVAL fence (J2) — its own per-project language — so approving "every
    * machine row of this language" can never touch a sibling test's rows.
-   * Both anchors are per-run scratch locations, reaped in `finally` (J3).
+   * Both anchors are per-run scratch locations, reaped in the afterEach (J3).
    */
   test("TR-26 the Data scope approves every machine-filled content name", async ({ page }) => {
     test.setTimeout(240_000);
@@ -455,9 +466,12 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
     await ensureFenceLanguage(fence);
     const supabase = adminClient();
     const one = await createScratchLocation("tr26a");
+    scratchLocations.push(one.id);
     const two = await createScratchLocation("tr26b");
+    scratchLocations.push(two.id);
     // INC-287b — outside the tr26 stem: the filtered fill must never reach it.
     const three = await createScratchLocation("tr27c");
+    scratchLocations.push(three.id);
     const rowOf = async (id: string) => {
       const { data, error } = await supabase
         .from("entity_translations")
@@ -479,102 +493,96 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
           "0",
       );
 
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
+    const { secret } = await signInJobSuperAdmin(page);
 
-      // 1. FILL — INC-287b: the sweep is FILTERED to this test's own stem, so
-      //    it covers `one` and `two` and nothing else in the fence.
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
-      const fillButton = page.getByTestId("ai-bulk-start");
-      await expect(fillButton).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("data-search").fill(`E2E-Scratch-${scratchAxes("tr26")}`);
-      await expect(fillButton).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
-      await expect(fillButton).toHaveAttribute("data-count-state", "success", { timeout: 20000 });
+    // 1. FILL — INC-287b: the sweep is FILTERED to this test's own stem, so
+    //    it covers `one` and `two` and nothing else in the fence.
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
+    const fillButton = page.getByTestId("ai-bulk-start");
+    await expect(fillButton).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("data-search").fill(`E2E-Scratch-${scratchAxes("tr26")}`);
+    await expect(fillButton).toHaveAttribute("data-scope", "filtered", { timeout: 20000 });
+    await expect(fillButton).toHaveAttribute("data-count-state", "success", { timeout: 20000 });
+    await expect
+      .poll(async () => (await fillButton.innerText()).replace(/[^0-9]/g, ""), {
+        timeout: 20000,
+        message: "the filtered Data bulk bar never counted exactly two untranslated rows",
+      })
+      .toBe("2");
+    await fillButton.click();
+    await expect(page.getByTestId("ai-bulk-confirm")).toBeVisible();
+    await page.getByTestId("ai-bulk-confirm-run").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("ai-bulk-summary")).toBeVisible({ timeout: 90000 });
+    for (const anchor of [one, two]) {
       await expect
-        .poll(async () => (await fillButton.innerText()).replace(/[^0-9]/g, ""), {
-          timeout: 20000,
-          message: "the filtered Data bulk bar never counted exactly two untranslated rows",
+        .poll(() => statusOf(anchor.id), {
+          timeout: 30000,
+          message: `bulk entity AI never reached scratch location ${anchor.id}`,
         })
-        .toBe("2");
-      await fillButton.click();
-      await expect(page.getByTestId("ai-bulk-confirm")).toBeVisible();
-      await page.getByTestId("ai-bulk-confirm-run").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("ai-bulk-summary")).toBeVisible({ timeout: 90000 });
-      for (const anchor of [one, two]) {
-        await expect
-          .poll(() => statusOf(anchor.id), {
-            timeout: 30000,
-            message: `bulk entity AI never reached scratch location ${anchor.id}`,
-          })
-          .toBe("machine");
-      }
-      // DENY CASE — the filtered fill touched nothing outside the filter.
-      expect(await statusOf(three.id)).toBe("missing");
+        .toBe("machine");
+    }
+    // DENY CASE — the filtered fill touched nothing outside the filter.
+    expect(await statusOf(three.id)).toBe("missing");
 
-      // 2. CHIPS before approval: machine work exists, approved does not yet
-      //    include it (the counts come from the same stats RPC as the bar).
-      await gotoReady(page, `/admin/translations/${fence}?scope=data`);
-      await page.getByTestId("data-filters").click();
-      await expect(page.getByTestId("data-status-filter")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("data-status-filter").click();
+    // 2. CHIPS before approval: machine work exists, approved does not yet
+    //    include it (the counts come from the same stats RPC as the bar).
+    await gotoReady(page, `/admin/translations/${fence}?scope=data`);
+    await page.getByTestId("data-filters").click();
+    await expect(page.getByTestId("data-status-filter")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("data-status-filter").click();
+    await expect
+      .poll(() => chipCount("machine"), {
+        timeout: 20000,
+        message: "the machine chip never counted the sweep",
+      })
+      .toBeGreaterThan(0);
+    // The first Escape closes the list, the second the panel.
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("data-status-filter-list")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("data-filters-panel")).toHaveCount(0);
+
+    // 3. APPROVE — the gated writer runs behind the same step-up.
+    const approveButton = page.getByTestId("entity-approve-all-start");
+    await expect(approveButton).toBeVisible({ timeout: 20000 });
+    await approveButton.click();
+    await expect(page.getByTestId("entity-approve-all-confirm")).toBeVisible();
+    await page.getByTestId("entity-approve-all-confirm-run").click();
+    await stepUpIfPrompted(page, secret);
+    const summary = page.getByTestId("entity-approve-all-summary");
+    await expect(summary).toBeVisible({ timeout: 60000 });
+    expect(Number((await summary.innerText()).replace(/[^0-9]/g, "") || "0")).toBeGreaterThan(0);
+
+    // 4. DB TRUTH per key — the assertion the summary can never stand in for.
+    for (const anchor of [one, two]) {
       await expect
-        .poll(() => chipCount("machine"), {
-          timeout: 20000,
-          message: "the machine chip never counted the sweep",
+        .poll(() => statusOf(anchor.id), {
+          timeout: 30000,
+          message: `approve-all never approved scratch location ${anchor.id}`,
         })
-        .toBeGreaterThan(0);
-      // The first Escape closes the list, the second the panel.
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("data-status-filter-list")).toHaveCount(0);
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("data-filters-panel")).toHaveCount(0);
+        .toBe("approved");
+    }
 
-      // 3. APPROVE — the gated writer runs behind the same step-up.
-      const approveButton = page.getByTestId("entity-approve-all-start");
-      await expect(approveButton).toBeVisible({ timeout: 20000 });
-      await approveButton.click();
-      await expect(page.getByTestId("entity-approve-all-confirm")).toBeVisible();
-      await page.getByTestId("entity-approve-all-confirm-run").click();
-      await stepUpIfPrompted(page, secret);
-      const summary = page.getByTestId("entity-approve-all-summary");
-      await expect(summary).toBeVisible({ timeout: 60000 });
-      expect(Number((await summary.innerText()).replace(/[^0-9]/g, "") || "0")).toBeGreaterThan(0);
-
-      // 4. DB TRUTH per key — the assertion the summary can never stand in for.
-      for (const anchor of [one, two]) {
-        await expect
-          .poll(() => statusOf(anchor.id), {
-            timeout: 30000,
-            message: `approve-all never approved scratch location ${anchor.id}`,
-          })
-          .toBe("approved");
-      }
-
-      // 6. PER-KEY TRUTH (J4) — the fence's universe is SHARED, so aggregate
-      //    counts over it race with sibling activity (run 33574332982: an
-      //    "untranslated ≤ before" aggregate read 1 against 0). Aggregates
-      //    over shared universes race; own keys are the truth — both scratch
-      //    locations must be approved WITH an approver stamped.
-      for (const anchor of [one, two]) {
-        await expect
-          .poll(
-            async () => {
-              const row = await rowOf(anchor.id);
-              return row?.status === "approved" && row.approved_by !== null;
-            },
-            {
-              timeout: 20000,
-              message: `scratch location ${anchor.id} never read approved with approved_by set`,
-            },
-          )
-          .toBe(true);
-      }
-    } finally {
-      await reapScratchLocation(one.id);
-      await reapScratchLocation(two.id);
-      await reapScratchLocation(three.id);
+    // 6. PER-KEY TRUTH (J4) — the fence's universe is SHARED, so aggregate
+    //    counts over it race with sibling activity (run 33574332982: an
+    //    "untranslated ≤ before" aggregate read 1 against 0). Aggregates
+    //    over shared universes race; own keys are the truth — both scratch
+    //    locations must be approved WITH an approver stamped.
+    for (const anchor of [one, two]) {
+      await expect
+        .poll(
+          async () => {
+            const row = await rowOf(anchor.id);
+            return row?.status === "approved" && row.approved_by !== null;
+          },
+          {
+            timeout: 20000,
+            message: `scratch location ${anchor.id} never read approved with approved_by set`,
+          },
+        )
+        .toBe(true);
     }
   });
   /**
@@ -592,7 +600,7 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
    * captures span nothing but the roster read itself.
    *
    * J1/J3 — two attributes sharing ONE label plus one category, all axes-
-   * namespaced and reaped in `finally`; nothing real is touched (J6).
+   * namespaced and reaped in the afterEach; nothing real is touched (J6).
    */
   test("TR-34 the Data roster names each row's identity and changes nothing else", async ({
     page,
@@ -613,102 +621,95 @@ export function pruneScratch(value: unknown, ids: Set<string> = new Set<string>(
       ])
       .select("id, attr_key");
     if (attrError || !attrs) throw new Error(`TR-34 attribute seed failed: ${attrError?.message}`);
+    for (const row of attrs) scratchAttributes.push({ key: row.attr_key, id: row.id });
     const { data: category, error: catError } = await supabase
       .from("categories")
       .insert({ slug: catSlug, name_en: `E2E Cat ${axes}`, is_active: true })
       .select("id")
       .single();
     if (catError || !category) throw new Error(`TR-34 category seed failed: ${catError?.message}`);
+    scratchCategories.push(category.id);
 
     const idOf = (key: string) => attrs.find((row) => row.attr_key === key)!.id as string;
 
-    try {
-      const { secret } = await signInJobSuperAdmin(page);
-      void secret;
+    const { secret } = await signInJobSuperAdmin(page);
+    void secret;
 
-      const bearer = async () =>
-        inBrowserClient(page, async (client) => {
-          const { data } = await client.auth.getSession();
-          return data.session?.access_token ?? "";
+    const bearer = async () =>
+      inBrowserClient(page, async (client) => {
+        const { data } = await client.auth.getSession();
+        return data.session?.access_token ?? "";
+      });
+
+    // DEC-059 (INC-190) — the bundle snapshot is J6-scoped, exactly as the
+    // export snapshot below already is. `get_entity_bundle` returns the WHOLE
+    // catalog, so a sibling spec (or the other viewport project) minting and
+    // destroying its own scratch entity between the two captures read as a
+    // phantom diff and reddened a green test. The invariant this test owns is
+    // "this landing changed no STABLE entity string", so every transient
+    // scratch row is pruned from both captures by the same rule.
+    const readBundle = async () => {
+      // INC-214 — the scratch census is taken at THIS capture's own time, so
+      // each capture prunes exactly the fixtures that were live when it read.
+      const ids = await scratchIdentities(supabase);
+      const raw = await inBrowserClient(page, async (client) => {
+        const bundle = await client.rpc("get_entity_bundle", { p_lang: "am" });
+        return JSON.stringify(bundle.data);
+      });
+      return JSON.stringify(pruneScratch(JSON.parse(raw) as unknown, ids));
+    };
+
+    const readExports = async (token: string) => {
+      const ids = await scratchIdentities(supabase);
+      const out: string[] = [];
+      for (const file of ["definitions", "links"]) {
+        const response = await page.request.get(`/api/admin/attributes/export?file=${file}`, {
+          headers: { Authorization: `Bearer ${token}` },
         });
-
-      // DEC-059 (INC-190) — the bundle snapshot is J6-scoped, exactly as the
-      // export snapshot below already is. `get_entity_bundle` returns the WHOLE
-      // catalog, so a sibling spec (or the other viewport project) minting and
-      // destroying its own scratch entity between the two captures read as a
-      // phantom diff and reddened a green test. The invariant this test owns is
-      // "this landing changed no STABLE entity string", so every transient
-      // scratch row is pruned from both captures by the same rule.
-      const readBundle = async () => {
-        // INC-214 — the scratch census is taken at THIS capture's own time, so
-        // each capture prunes exactly the fixtures that were live when it read.
-        const ids = await scratchIdentities(supabase);
-        const raw = await inBrowserClient(page, async (client) => {
-          const bundle = await client.rpc("get_entity_bundle", { p_lang: "am" });
-          return JSON.stringify(bundle.data);
-        });
-        return JSON.stringify(pruneScratch(JSON.parse(raw) as unknown, ids));
-      };
-
-      const readExports = async (token: string) => {
-        const ids = await scratchIdentities(supabase);
-        const out: string[] = [];
-        for (const file of ["definitions", "links"]) {
-          const response = await page.request.get(`/api/admin/attributes/export?file=${file}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          expect(response.status(), `TR-34 export ${file} refused`).toBe(200);
-          // J6 — the STABLE library only. A sibling spec (and the other
-          // viewport project) mints and destroys its own `e2e_attr_` / `e2e-cat-`
-          // fixtures between the two captures, which reads as a phantom diff;
-          // the invariant is about THIS landing's shape change, so transient
-          // rows are excluded exactly as AT-20's invariant excludes them.
-          const text = await response.text();
-          // The same identity rule as the bundle (INC-214): the ONE harness
-          // strip (`stripScratchRows`, R-TR34/G28) drops every record naming
-          // an `e2e_`/`e2e-` stem PLUS every record carrying a live scratch
-          // id / machine key. The BOM the file opens with is re-emitted by
-          // the helper, so the comparison stays byte-true to the export.
-          out.push(stripScratchRows(text, ids).text);
-        }
-        return out;
-      };
-
-      await gotoReady(page, "/admin/translations/am?scope=data");
-      const token = await bearer();
-      expect(token).not.toBe("");
-      const bundleBefore = await readBundle();
-      const exportsBefore = await readExports(token);
-
-      // 1. TWO ROWS, ONE LABEL, TWO IDENTITIES.
-      await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("data-search").fill(label);
-      for (const key of [keyOne, keyTwo]) {
-        const stem = `attribute-${idOf(key)}-label`;
-        const row = entityRow(page, stem);
-        await expect(row).toBeVisible({ timeout: 20000 });
-        await expect(row).toContainText(label);
-        await expect(row.getByTestId(`entity-identifier-${stem}`)).toHaveText(key);
+        expect(response.status(), `TR-34 export ${file} refused`).toBe(200);
+        // J6 — the STABLE library only. A sibling spec (and the other
+        // viewport project) mints and destroys its own `e2e_attr_` / `e2e-cat-`
+        // fixtures between the two captures, which reads as a phantom diff;
+        // the invariant is about THIS landing's shape change, so transient
+        // rows are excluded exactly as AT-20's invariant excludes them.
+        const text = await response.text();
+        // The same identity rule as the bundle (INC-214): the ONE harness
+        // strip (`stripScratchRows`, R-TR34/G28) drops every record naming
+        // an `e2e_`/`e2e-` stem PLUS every record carrying a live scratch
+        // id / machine key. The BOM the file opens with is re-emitted by
+        // the helper, so the comparison stays byte-true to the export.
+        out.push(stripScratchRows(text, ids).text);
       }
+      return out;
+    };
 
-      // 2. A CATEGORY NAMES ITS SLUG.
-      await page.getByTestId("data-search").fill(`E2E Cat ${axes}`);
-      const catStem = `category-${category.id}-name`;
-      const catRow = entityRow(page, catStem);
-      await expect(catRow).toBeVisible({ timeout: 20000 });
-      await expect(catRow.getByTestId(`entity-identifier-${catStem}`)).toHaveText(catSlug);
+    await gotoReady(page, "/admin/translations/am?scope=data");
+    const token = await bearer();
+    expect(token).not.toBe("");
+    const bundleBefore = await readBundle();
+    const exportsBefore = await readExports(token);
 
-      // 3. ROUND-TRIP INVARIANT — nothing else moved.
-      expect(await readBundle()).toBe(bundleBefore);
-      expect(await readExports(token)).toEqual(exportsBefore);
-    } finally {
-      await supabase.from("entity_translations").delete().eq("entity_id", category.id);
-      await supabase.from("categories").delete().eq("id", category.id);
-      for (const key of [keyOne, keyTwo]) {
-        await supabase.from("entity_translations").delete().eq("entity_id", idOf(key));
-        await supabase.from("attributes").delete().eq("attr_key", key);
-      }
+    // 1. TWO ROWS, ONE LABEL, TWO IDENTITIES.
+    await expect(page.getByTestId("admin-translations-data")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("data-search").fill(label);
+    for (const key of [keyOne, keyTwo]) {
+      const stem = `attribute-${idOf(key)}-label`;
+      const row = entityRow(page, stem);
+      await expect(row).toBeVisible({ timeout: 20000 });
+      await expect(row).toContainText(label);
+      await expect(row.getByTestId(`entity-identifier-${stem}`)).toHaveText(key);
     }
+
+    // 2. A CATEGORY NAMES ITS SLUG.
+    await page.getByTestId("data-search").fill(`E2E Cat ${axes}`);
+    const catStem = `category-${category.id}-name`;
+    const catRow = entityRow(page, catStem);
+    await expect(catRow).toBeVisible({ timeout: 20000 });
+    await expect(catRow.getByTestId(`entity-identifier-${catStem}`)).toHaveText(catSlug);
+
+    // 3. ROUND-TRIP INVARIANT — nothing else moved.
+    expect(await readBundle()).toBe(bundleBefore);
+    expect(await readExports(token)).toEqual(exportsBefore);
   });
 });
 

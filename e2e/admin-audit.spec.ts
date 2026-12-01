@@ -196,67 +196,74 @@ test.describe("U3 audit & security", () => {
     await expect(page.getByTestId("audit-pagination-size")).toHaveValue("10", { timeout: 20000 });
   });
 
+  /** INC-1367: IMP-1's scratch rows are removed in a hook, which a body timeout does not skip (J3). */
+  const imp1Sellers: string[] = [];
+  const imp1Regions: string[] = [];
+  const imp1Branches: string[][] = [];
+  test.afterEach(async () => {
+    for (const sellerId of imp1Sellers.splice(0)) await destroyListingsOf(sellerId);
+    for (const slug of imp1Regions.splice(0)) await destroyLocation(slug);
+    for (const branch of imp1Branches.splice(0)) await destroyCategoryBranch(branch);
+  });
+
   test(
     "IMP-1 impersonation: super admin opens a read-only session and ends it",
     { tag: "@private-identity" },
     async ({ page }) => {
       const { secret } = await signInJobSuperAdmin(page);
       // G3b — a seller with one scratch listing, so the view's footer has a row
-      // to page (J3: scratch rows only, removed in finally).
+      // to page (J3: scratch rows only, removed in the afterEach).
       const target = await leaseSeller();
+      imp1Sellers.push(target.id);
       const { parent, leaf } = await seedCategoryBranch();
+      imp1Branches.push([parent.slug, leaf.slug]);
       const chain = await seedScratchChain("ET");
-      try {
-        const seeded = await seedListingRow(
-          {
-            category_id: leaf.id,
-            seller_id: target.id,
-            location_id: chain.city.id,
-            home_country_code: "ET",
-            title: `e2e-imp-${RUN}-${rand()}`,
-            description: "e2e scratch listing for the impersonation view",
-            status: "screening",
-          },
-          { tag: "imp" },
-        );
-        const listingId = seeded.id;
+      imp1Regions.push(chain.region.slug);
+      const seeded = await seedListingRow(
+        {
+          category_id: leaf.id,
+          seller_id: target.id,
+          location_id: chain.city.id,
+          home_country_code: "ET",
+          title: `e2e-imp-${RUN}-${rand()}`,
+          description: "e2e scratch listing for the impersonation view",
+          status: "screening",
+        },
+        { tag: "imp" },
+      );
+      const listingId = seeded.id;
 
-        await gotoReady(page, `/admin/users/${target.id}`);
-        await expect(page.getByTestId("impersonation-starter")).toBeVisible();
-        await page.getByTestId("impersonation-reason").fill("e2e support ticket 1234");
-        await page.getByTestId("impersonation-begin").click();
-        await stepUpIfPrompted(page, secret);
+      await gotoReady(page, `/admin/users/${target.id}`);
+      await expect(page.getByTestId("impersonation-starter")).toBeVisible();
+      await page.getByTestId("impersonation-reason").fill("e2e support ticket 1234");
+      await page.getByTestId("impersonation-begin").click();
+      await stepUpIfPrompted(page, secret);
 
-        await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
-        await expect(page.getByTestId("impersonation-banner")).toBeVisible();
-        await expect(page.getByTestId("impersonation-readonly-note")).toBeVisible();
-        // Bundle 11 G2b (D132) — the page's heading in the header; Columns on the listings.
-        await expect(
-          page.getByTestId("impersonation-header").getByRole("heading", { level: 1 }),
-        ).toBeVisible();
-        await expect(page.getByTestId("impersonation-listings-columns")).toBeVisible();
-        // G3a (INC-546) — the listings' footer pages through the door. G3b: a
-        // pooled account is reaped to no listings, so the test seeds one; an
-        // empty table shows its empty state and no footer.
-        await expect(
-          page.getByTestId(`impersonated-listing-${listingId}${isMobile(page) ? "-card" : ""}`),
-        ).toBeVisible();
-        await expect(page.getByTestId("impersonation-listings-pagination-range")).toHaveText(
-          "1–1 of 1",
-        );
-        await expectNoHorizontalOverflow(page);
+      await expect(page.getByTestId("impersonation-view")).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId("impersonation-banner")).toBeVisible();
+      await expect(page.getByTestId("impersonation-readonly-note")).toBeVisible();
+      // Bundle 11 G2b (D132) — the page's heading in the header; Columns on the listings.
+      await expect(
+        page.getByTestId("impersonation-header").getByRole("heading", { level: 1 }),
+      ).toBeVisible();
+      await expect(page.getByTestId("impersonation-listings-columns")).toBeVisible();
+      // G3a (INC-546) — the listings' footer pages through the door. G3b: a
+      // pooled account is reaped to no listings, so the test seeds one; an
+      // empty table shows its empty state and no footer.
+      await expect(
+        page.getByTestId(`impersonated-listing-${listingId}${isMobile(page) ? "-card" : ""}`),
+      ).toBeVisible();
+      await expect(page.getByTestId("impersonation-listings-pagination-range")).toHaveText(
+        "1–1 of 1",
+      );
+      await expectNoHorizontalOverflow(page);
 
-        // The banner rides along on an unrelated page (global mount).
-        await gotoReady(page, "/admin/audit");
-        await expect(page.getByTestId("impersonation-banner")).toBeVisible();
+      // The banner rides along on an unrelated page (global mount).
+      await gotoReady(page, "/admin/audit");
+      await expect(page.getByTestId("impersonation-banner")).toBeVisible();
 
-        await page.getByTestId("impersonation-banner-end").click();
-        await expect(page.getByTestId("impersonation-banner")).toHaveCount(0, { timeout: 20000 });
-      } finally {
-        await destroyListingsOf(target.id);
-        await destroyLocation(chain.region.slug);
-        await destroyCategoryBranch([parent.slug, leaf.slug]);
-      }
+      await page.getByTestId("impersonation-banner-end").click();
+      await expect(page.getByTestId("impersonation-banner")).toHaveCount(0, { timeout: 20000 });
     },
   );
 
