@@ -1,0 +1,26 @@
+also | admin_approve_all_translations | translations:manage | gate | a holder of manage approves in every language; others only in the languages assigned to them
+also | admin_approve_all_entity_translations | translations:manage | gate | a holder of manage approves in every language; others only in the languages assigned to them
+also | admin_save_translation | translations:manage | gate | a holder of manage writes every language; others only the languages assigned to them
+also | admin_save_entity_translation | translations:manage | gate | a holder of manage writes every language; others only the languages assigned to them
+also | admin_set_translation_status | translations:manage | gate | a holder of manage sets a status in every language; others only in the languages assigned to them
+also | admin_set_entity_translation_status | translations:manage | gate | a holder of manage sets a status in every language; others only in the languages assigned to them
+also | admin_machine_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
+also | admin_machine_entity_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
+also | admin_import_translations | translations:manage | gate | a holder of manage imports every language; others only the languages assigned to them
+also | admin_commit_attribute_import | translations:update | gate | the file writes a translation
+also | admin_commit_attribute_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
+also | admin_commit_category_import | categories:create | gate | a row of the file adds a category
+also | admin_commit_category_import | categories:update | gate | a row of the file changes a category
+also | admin_commit_category_import | categories:restructure | gate | a row of the file moves or retires a category
+also | admin_commit_category_import | categories:delete | gate | a row of the file deletes a category
+also | admin_commit_category_import | translations:update | gate | the file writes a translation
+also | admin_commit_category_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
+also | admin_undo_category_import | categories:create | gate | the undo restores a category the import removed
+also | admin_undo_category_import | categories:update | gate | the undo restores a category's fields
+also | admin_undo_category_import | categories:restructure | gate | the undo moves back or restores a category
+also | admin_undo_category_import | categories:delete | gate | the undo deletes a category the import added
+also | admin_undo_category_import | translations:update | gate | the undo restores a translation
+also | admin_undo_category_import | translations:manage | gate | the undo restores a translation in a language not assigned to the caller
+also | admin_commit_location_import | translations:update | gate | the file writes a translation
+also | admin_commit_location_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
+also | admin_name_check_list | profiles:view | enrich | the person's identity columns are answered only to a holder

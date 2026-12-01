@@ -1,0 +1,44 @@
+[
+ {
+  "key": "admin.roles.perm.resource.attributes",
+  "en": "Attributes",
+  "am": "ባህርያት",
+  "am_from": "admin.section.attributes.title"
+ },
+ {
+  "key": "admin.roles.perm.resource.languages",
+  "en": "Languages",
+  "am": "ቋንቋዎች",
+  "am_from": "admin.translations.caption"
+ },
+ {
+  "key": "admin.roles.perm.resource.markets",
+  "en": "Markets",
+  "am": "ገበያዎች",
+  "am_from": "admin.overview.markets"
+ },
+ {
+  "key": "admin.roles.perm.resource.name_checks",
+  "en": "Seller-name checks",
+  "am": "የሻጭ ስም ፍተሻ",
+  "am_from": "admin.ai.feature.name_check"
+ },
+ {
+  "key": "admin.roles.perm.resource.operations",
+  "en": "Operations",
+  "am": "የጣቢያ አሠራር",
+  "am_from": "admin.section.operations.title"
+ },
+ {
+  "key": "admin.roles.perm.action.pause",
+  "en": "Pause",
+  "am": "ማቆም",
+  "am_from": "impersonation.error.endFailed (its third word, the verbal noun of the pause control's አቁም)"
+ },
+ {
+  "key": "admin.roles.perm.action.resume",
+  "en": "Resume",
+  "am": "መቀጠል",
+  "am_from": "failure.stepUp (its first word without the purpose prefix ለ; the verbal noun of the resume control's ቀጥል)"
+ }
+]
