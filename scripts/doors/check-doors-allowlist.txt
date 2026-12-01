@@ -45,3 +45,97 @@ filter-off-helper submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,nu
 filter-off-helper suggest_seller_aliases(text,text,text,uuid) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 # cursor bundle C2a: `permission-join-off-core` — a browser-callable body whose last declaration names both user_roles and
 # role_permissions (INC-1387). get_my_permissions writes the role cores' grant walk again; the three role-editor readers read a role's own members and grants, not a person's permission.
+# cursor-bundle-c9 (DEC-538, INC-1424): the permission register's expected list — today's findings of the new kinds (permission-register.ts).
+# This lane moves no door; PC1 empties these lines, each until INC-1424 closes.
+chain-asks-further admin_approve_all_entity_translations translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_approve_all_translations translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_attribute_import translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_attribute_import translations:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_category_import categories:create gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_category_import categories:restructure gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_category_import categories:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_category_import translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_category_import translations:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_location_import translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_commit_location_import translations:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_import_translations translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_machine_entity_translation translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_machine_translation translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_name_check_list profiles:view gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_save_entity_translation translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_save_translation translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_set_entity_translation_status translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_set_translation_status translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_undo_category_import categories:create gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_undo_category_import categories:restructure gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_undo_category_import categories:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_undo_category_import translations:manage gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-asks-further admin_undo_category_import translations:update gate | DEC-538 C4: a literal permission ask on the chain (a first argument written auth.uid() that the prototype's reader skipped); PC1 gives it an also line | INC-1424
+chain-writes-unread admin_commit_attribute_import attr_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_commit_category_import cat_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_commit_location_import loc_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_edit_listing validate_listing_draft | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_preview_attribute_import attr_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_preview_category_import cat_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_preview_location_import loc_import_plan | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+chain-writes-unread admin_undo_listing_edit validate_listing_draft | a body built or patched when the migrations apply is read only in part; PC1 names what it writes | INC-1424
+door-verb-off-act admin_delete_attribute delete | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_delete_category delete | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_delete_language delete | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_delete_location delete | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_language_delete_preview delete | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_upsert_attribute upsert | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_upsert_country upsert | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-verb-off-act admin_upsert_language upsert | DEC-538 C9: the name says an act its permission does not; PC1 renames or re-permits it | INC-1424
+door-writes-unowned admin_commit_attribute_import attribute_import_revisions | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_commit_attribute_import attributes | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_delete_attribute attributes | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_delete_language languages | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_job_resume job_pauses | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_merge_attributes attributes | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_name_check_clear name_checks | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_set_language_flags languages | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_set_language_order languages | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_set_market markets | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_set_pause pause_switches | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_undo_attribute_import attribute_import_revisions | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_undo_attribute_import attributes | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_upsert_attribute attributes | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned admin_upsert_language languages | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned catalog_find_rebuild catalog_find_index | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+door-writes-unowned catalog_find_rebuild catalog_find_terms | DEC-538 C2: the door writes a table another resource owns; PC1 moves the write or the register gives it an effect line | INC-1424
+reader-asks-not-view base_languages | DEC-538 C3: a reader that asks an action other than view; PC1 moves it or a reader line states why | INC-1424
+reader-names-other admin_attribute_holders | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_attribute_option_coverage | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_export_attributes | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_job_health | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_jobs_health | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_language_delete_preview | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_list_attribute_categories | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_list_attributes | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_name_check_list | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_name_check_summary | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reader-names-other admin_preview_attribute_import | DEC-538 C8: a reader whose name says another resource's rows; PC1 moves it or a reference line states why | INC-1424
+reference-not-held base_languages | DEC-538 C3: the reference line names a permission the door no longer asks; PC1 corrects the line | INC-1424
+register-line-stale also admin_commit_location_import countries:activate gate | DEC-538 C7: the chain reads loc_import_plan as declared; a DO block (20261120030300) patches it at apply, so this ask is not readable here | INC-1424
+register-line-stale also admin_commit_location_import countries:update gate | DEC-538 C7: the chain reads loc_import_plan as declared; a DO block (20261120030300) patches it at apply, so this ask is not readable here | INC-1424
+register-line-stale also admin_delete_category categories:restructure step | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale also admin_preview_location_import countries:activate gate | DEC-538 C7: the chain reads loc_import_plan as declared; a DO block (20261120030300) patches it at apply, so this ask is not readable here | INC-1424
+register-line-stale also admin_preview_location_import countries:update gate | DEC-538 C7: the chain reads loc_import_plan as declared; a DO block (20261120030300) patches it at apply, so this ask is not readable here | INC-1424
+register-line-stale also admin_upsert_attribute attributes:update gate | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale also admin_upsert_country countries:update gate | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale also admin_upsert_language languages:update gate | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_commit_attribute_import category_attribute_links | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_delete_language entity_translations | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_delete_language translator_languages | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_delete_language ui_translation_revisions | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_delete_language ui_translations | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_merge_attributes category_attribute_links | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-line-stale effect admin_undo_attribute_import category_attribute_links | DEC-538 C7: nothing in the tree needs the line; PC1 removes it or the door that needs it | INC-1424
+register-owner-unknown attribute_import_revisions attributes | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown attributes attributes | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown job_pauses operations | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown languages languages | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown markets markets | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown name_checks name_checks | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424
+register-owner-unknown pause_switches operations | DEC-538 C1: the register's owner is a subject, not a seeded resource; PC1 gives it a resource | INC-1424

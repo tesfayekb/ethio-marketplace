@@ -437,6 +437,25 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".github/workflows/local-backend-proof.yml"), "utf8")).toContain(
       "check-doors.ts --live-staff-rules-query",
     );
+    // CF-REGISTER-1…5 and DOORS-1 (cursor bundle C9, DEC-538, INC-1424): the permission register,
+    // scripts/doors/permission-register.txt, judged by permission-register.ts (its kinds joined to
+    // FINDING_KINDS in judge.ts) through check-doors.ts in its static mode on every push — the same
+    // chain walk as calleeReach (chain.ts) — its fixtures planted by register-plants.ts.
+    expect(readFileSync(join(ROOT, "scripts/doors/permission-register.test.ts"), "utf8")).toContain(
+      "CF-REGISTER-5",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
+      "...REGISTER_KINDS",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
+      "registerFindings(evidence.permissionRegister",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      "permissionRegister: declaredRegisterEvidence(root)",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      "plantedRegisterCases",
+    );
     // DOORS-18 (cursor-bundle-2, DEC-423): the list rule's guard — `filter-off-helper`, judged by
     // check-doors.ts in both modes (the arguments' names come from the static declaration and from the
     // live definition), so a country or category argument is read through door_filter_countries /
