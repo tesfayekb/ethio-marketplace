@@ -38,6 +38,15 @@ const MIRROR_LIST = [
 const AZURE = "azure.archive.ubuntu.com";
 const ARCHIVE = "archive.ubuntu.com";
 const SECURITY = "security.ubuntu.com";
+/**
+ * The timeout of a test that runs the script one to four times (CF-INSTALL-5, -7, -8, -9): each
+ * run starts a bash process, a fake `getent` and a fake `bunx`, so the time follows the machine's
+ * load, not the assertions. Cursor bundle C5's heavy-load run measured 3142, 3683, 2922 and
+ * 4246 ms of vitest's 5_000 ms default (DEC-535); 15_000 ms keeps the slowest of them under a
+ * third of its limit, and IBD-1's own 80_000 ms (four runs under the script's 20 s deadline) is
+ * unchanged.
+ */
+const INSTALL_TEST_MS = 15_000;
 
 type Run = { out: string; code: number };
 type Setup = {
@@ -277,34 +286,38 @@ describe("the browser's system libraries survive one apt mirror (INC-1101, DEC-3
     expect(got.out).toContain("after apt's fetch stage — final, never run twice (DEC-276)");
   });
 
-  it("CF-INSTALL-5 a failure at apt's fetch stage is probed again and run ONCE more; a second one is final", () => {
-    const rescued = install({
-      resolves: [AZURE, ARCHIVE, SECURITY],
-      runs: [
-        { out: FETCH_FAILURE, code: 1 },
-        { out: SUCCESS, code: 0 },
-      ],
-    });
-    expect(rescued.code).toBe(0);
-    expect(rescued.runs).toBe(2);
-    expect(rescued.out).toContain(
-      "failed at apt's fetch stage (exit 1) — probing again, one more run",
-    );
+  it(
+    "CF-INSTALL-5 a failure at apt's fetch stage is probed again and run ONCE more; a second one is final",
+    () => {
+      const rescued = install({
+        resolves: [AZURE, ARCHIVE, SECURITY],
+        runs: [
+          { out: FETCH_FAILURE, code: 1 },
+          { out: SUCCESS, code: 0 },
+        ],
+      });
+      expect(rescued.code).toBe(0);
+      expect(rescued.runs).toBe(2);
+      expect(rescued.out).toContain(
+        "failed at apt's fetch stage (exit 1) — probing again, one more run",
+      );
 
-    const lost = install({
-      resolves: [AZURE, ARCHIVE, SECURITY],
-      runs: [
-        { out: FETCH_FAILURE, code: 1 },
-        { out: FETCH_FAILURE, code: 1 },
-        { out: SUCCESS, code: 0 },
-      ],
-    });
-    expect(lost.code).toBe(1);
-    expect(lost.runs).toBe(2);
-    expect(lost.out).toContain(
-      `::error title=ci-mirror::the install failed at apt's fetch stage twice (exit 1; hosts: ${AZURE} ${ARCHIVE} ${SECURITY}) — final`,
-    );
-  });
+      const lost = install({
+        resolves: [AZURE, ARCHIVE, SECURITY],
+        runs: [
+          { out: FETCH_FAILURE, code: 1 },
+          { out: FETCH_FAILURE, code: 1 },
+          { out: SUCCESS, code: 0 },
+        ],
+      });
+      expect(lost.code).toBe(1);
+      expect(lost.runs).toBe(2);
+      expect(lost.out).toContain(
+        `::error title=ci-mirror::the install failed at apt's fetch stage twice (exit 1; hosts: ${AZURE} ${ARCHIVE} ${SECURITY}) — final`,
+      );
+    },
+    INSTALL_TEST_MS,
+  );
 
   it("CF-INSTALL-6 plain deb822 URIs: a host that does not resolve is swapped for the public archive host that does", () => {
     const sources = [
@@ -332,48 +345,52 @@ describe("the browser's system libraries survive one apt mirror (INC-1101, DEC-3
     expect(good.out).not.toContain("::warning title=ci-mirror::");
   });
 
-  it("CF-INSTALL-7 the browsers are a list: none means chromium, chromium webkit installs both, an unknown name is refused before the probe (DEC-371)", () => {
-    const hosts = [AZURE, ARCHIVE, SECURITY];
-    const plain = install({ resolves: hosts, runs: [{ out: SUCCESS, code: 0 }] });
-    expect(plain.code).toBe(0);
-    expect(plain.args).toEqual(["playwright install-deps chromium"]);
-    expect(plain.out).toContain("ci-mirror browsers: chromium");
+  it(
+    "CF-INSTALL-7 the browsers are a list: none means chromium, chromium webkit installs both, an unknown name is refused before the probe (DEC-371)",
+    () => {
+      const hosts = [AZURE, ARCHIVE, SECURITY];
+      const plain = install({ resolves: hosts, runs: [{ out: SUCCESS, code: 0 }] });
+      expect(plain.code).toBe(0);
+      expect(plain.args).toEqual(["playwright install-deps chromium"]);
+      expect(plain.out).toContain("ci-mirror browsers: chromium");
 
-    const both = install({
-      resolves: hosts,
-      args: ["chromium", "webkit"],
-      runs: [{ out: SUCCESS, code: 0 }],
-    });
-    expect(both.code).toBe(0);
-    expect(both.args).toEqual(["playwright install-deps chromium webkit"]);
-    expect(both.out).toContain("ci-mirror browsers: chromium webkit");
+      const both = install({
+        resolves: hosts,
+        args: ["chromium", "webkit"],
+        runs: [{ out: SUCCESS, code: 0 }],
+      });
+      expect(both.code).toBe(0);
+      expect(both.args).toEqual(["playwright install-deps chromium webkit"]);
+      expect(both.out).toContain("ci-mirror browsers: chromium webkit");
 
-    const again = install({
-      resolves: hosts,
-      args: ["webkit"],
-      runs: [
-        { out: FETCH_FAILURE, code: 1 },
-        { out: SUCCESS, code: 0 },
-      ],
-    });
-    expect(again.code).toBe(0);
-    expect(again.args).toEqual([
-      "playwright install-deps webkit",
-      "playwright install-deps webkit",
-    ]);
+      const again = install({
+        resolves: hosts,
+        args: ["webkit"],
+        runs: [
+          { out: FETCH_FAILURE, code: 1 },
+          { out: SUCCESS, code: 0 },
+        ],
+      });
+      expect(again.code).toBe(0);
+      expect(again.args).toEqual([
+        "playwright install-deps webkit",
+        "playwright install-deps webkit",
+      ]);
 
-    const typo = install({
-      resolves: hosts,
-      args: ["chromium", "firefox"],
-      runs: [{ out: SUCCESS, code: 0 }],
-    });
-    expect(typo.code).toBe(2);
-    expect(typo.runs).toBe(0);
-    expect(typo.out).toContain(
-      '::error title=ci-mirror::unknown browser "firefox" (chromium or webkit)',
-    );
-    expect(typo.out).not.toContain("ci-mirror probe:");
-  });
+      const typo = install({
+        resolves: hosts,
+        args: ["chromium", "firefox"],
+        runs: [{ out: SUCCESS, code: 0 }],
+      });
+      expect(typo.code).toBe(2);
+      expect(typo.runs).toBe(0);
+      expect(typo.out).toContain(
+        '::error title=ci-mirror::unknown browser "firefox" (chromium or webkit)',
+      );
+      expect(typo.out).not.toContain("ci-mirror probe:");
+    },
+    INSTALL_TEST_MS,
+  );
 
   it("IBD-1 a mirror that resolves but serves slowly is dropped for the next, never the last one; apt gets stall timeouts (INC-1277, DEC-462)", () => {
     const hosts = [AZURE, ARCHIVE, SECURITY];
@@ -432,82 +449,90 @@ describe("the browser's system libraries survive one apt mirror (INC-1101, DEC-3
     // Timeout 80_000: install() spawns the script under its own 20 s deadline, four times (INC-1394).
   }, 80_000);
 
-  it("CF-INSTALL-8 a third-party source that answers 403 does not stop the install: apt reads the distribution's own sources only (INC-1323)", () => {
-    const hosts = [AZURE, ARCHIVE, SECURITY];
-    const got = install({ resolves: hosts, thirdParty: true, runs: [{ out: SUCCESS, code: 0 }] });
-    expect(got.code).toBe(0);
-    expect(got.runs).toBe(1);
-    expect(got.parts).toEqual([["ubuntu.sources"]]);
-    expect(got.seen).toEqual([got.sources]);
-    expect(got.out).toContain(
-      "ci-mirror sources: the install reads ubuntu.sources only; left out: microsoft-prod.list",
-    );
-    // No runner file is edited or deleted.
-    expect(got.thirdParty).toBe(THIRD_PARTY_LIST);
-    expect(got.sources).toBe(
-      "Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\nSuites: noble noble-updates\n",
-    );
-    expect(got.mirrors).toBe(MIRROR_LIST);
+  it(
+    "CF-INSTALL-8 a third-party source that answers 403 does not stop the install: apt reads the distribution's own sources only (INC-1323)",
+    () => {
+      const hosts = [AZURE, ARCHIVE, SECURITY];
+      const got = install({ resolves: hosts, thirdParty: true, runs: [{ out: SUCCESS, code: 0 }] });
+      expect(got.code).toBe(0);
+      expect(got.runs).toBe(1);
+      expect(got.parts).toEqual([["ubuntu.sources"]]);
+      expect(got.seen).toEqual([got.sources]);
+      expect(got.out).toContain(
+        "ci-mirror sources: the install reads ubuntu.sources only; left out: microsoft-prod.list",
+      );
+      // No runner file is edited or deleted.
+      expect(got.thirdParty).toBe(THIRD_PARTY_LIST);
+      expect(got.sources).toBe(
+        "Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\nSuites: noble noble-updates\n",
+      );
+      expect(got.mirrors).toBe(MIRROR_LIST);
 
-    // The plain deb822 form: apt reads ubuntu.sources as the probe left it (its host swapped).
-    const sources = `Types: deb\nURIs: http://${AZURE}/ubuntu/\nSuites: noble\n`;
-    const swapped = install({
-      resolves: [ARCHIVE],
-      sources,
-      thirdParty: true,
-      runs: [{ out: SUCCESS, code: 0 }],
-    });
-    expect(swapped.code).toBe(0);
-    expect(swapped.sources).toContain(`URIs: http://${ARCHIVE}/ubuntu/`);
-    expect(swapped.seen).toEqual([swapped.sources]);
+      // The plain deb822 form: apt reads ubuntu.sources as the probe left it (its host swapped).
+      const sources = `Types: deb\nURIs: http://${AZURE}/ubuntu/\nSuites: noble\n`;
+      const swapped = install({
+        resolves: [ARCHIVE],
+        sources,
+        thirdParty: true,
+        runs: [{ out: SUCCESS, code: 0 }],
+      });
+      expect(swapped.code).toBe(0);
+      expect(swapped.sources).toContain(`URIs: http://${ARCHIVE}/ubuntu/`);
+      expect(swapped.seen).toEqual([swapped.sources]);
 
-    // A fetch-stage retry reads the same scope.
-    const twice = install({
-      resolves: hosts,
-      thirdParty: true,
-      runs: [
-        { out: FETCH_FAILURE, code: 1 },
-        { out: SUCCESS, code: 0 },
-      ],
-    });
-    expect(twice.code).toBe(0);
-    expect(twice.parts).toEqual([["ubuntu.sources"], ["ubuntu.sources"]]);
-  });
+      // A fetch-stage retry reads the same scope.
+      const twice = install({
+        resolves: hosts,
+        thirdParty: true,
+        runs: [
+          { out: FETCH_FAILURE, code: 1 },
+          { out: SUCCESS, code: 0 },
+        ],
+      });
+      expect(twice.code).toBe(0);
+      expect(twice.parts).toEqual([["ubuntu.sources"], ["ubuntu.sources"]]);
+    },
+    INSTALL_TEST_MS,
+  );
 
-  it("CF-INSTALL-9 the script's apt file and scratch directory are gone after a success and after a failure; a leftover is overwritten", () => {
-    const hosts = [AZURE, ARCHIVE, SECURITY];
-    const success = install({
-      resolves: hosts,
-      thirdParty: true,
-      runs: [{ out: SUCCESS, code: 0 }],
-    });
-    expect(success.code).toBe(0);
-    expect([success.confLeft, success.scratchLeft]).toEqual([false, []]);
+  it(
+    "CF-INSTALL-9 the script's apt file and scratch directory are gone after a success and after a failure; a leftover is overwritten",
+    () => {
+      const hosts = [AZURE, ARCHIVE, SECURITY];
+      const success = install({
+        resolves: hosts,
+        thirdParty: true,
+        runs: [{ out: SUCCESS, code: 0 }],
+      });
+      expect(success.code).toBe(0);
+      expect([success.confLeft, success.scratchLeft]).toEqual([false, []]);
 
-    const failure = install({
-      resolves: hosts,
-      thirdParty: true,
-      runs: [{ out: `${FETCH_FAILURE}${SUCCESS}`, code: 100 }],
-    });
-    expect(failure.code).toBe(100);
-    expect(failure.parts).toEqual([["ubuntu.sources"]]);
-    expect([failure.confLeft, failure.scratchLeft]).toEqual([false, []]);
+      const failure = install({
+        resolves: hosts,
+        thirdParty: true,
+        runs: [{ out: `${FETCH_FAILURE}${SUCCESS}`, code: 100 }],
+      });
+      expect(failure.code).toBe(100);
+      expect(failure.parts).toEqual([["ubuntu.sources"]]);
+      expect([failure.confLeft, failure.scratchLeft]).toEqual([false, []]);
 
-    const leftover = install({
-      resolves: hosts,
-      thirdParty: true,
-      leftover: true,
-      runs: [{ out: SUCCESS, code: 0 }],
-    });
-    expect(leftover.code).toBe(0);
-    expect(leftover.parts).toEqual([["ubuntu.sources"]]);
-    expect([leftover.confLeft, leftover.scratchLeft]).toEqual([false, []]);
+      const leftover = install({
+        resolves: hosts,
+        thirdParty: true,
+        leftover: true,
+        runs: [{ out: SUCCESS, code: 0 }],
+      });
+      expect(leftover.code).toBe(0);
+      expect(leftover.parts).toEqual([["ubuntu.sources"]]);
+      expect([leftover.confLeft, leftover.scratchLeft]).toEqual([false, []]);
 
-    // Nothing resolves: the script stops before the install (no scratch directory was made) and
-    // still leaves no apt file behind.
-    const down = install({ resolves: [], downCalls: 99, leftover: true, runs: [] });
-    expect(down.code).toBe(1);
-    expect(down.runs).toBe(0);
-    expect(down.confLeft).toBe(false);
-  });
+      // Nothing resolves: the script stops before the install (no scratch directory was made) and
+      // still leaves no apt file behind.
+      const down = install({ resolves: [], downCalls: 99, leftover: true, runs: [] });
+      expect(down.code).toBe(1);
+      expect(down.runs).toBe(0);
+      expect(down.confLeft).toBe(false);
+    },
+    INSTALL_TEST_MS,
+  );
 });
