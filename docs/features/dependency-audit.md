@@ -177,3 +177,11 @@ the runtime tree.
 - The picomatch line (GHSA-fc5q-39xc-vjpf) is now `until 2027-01-31 | DEC-531 | build-only picomatch` (the date the brief names). It is removed in the package turn that applies a patch, or earlier by the step's failure the day picomatch enters the build.
 
 2026-12-01 — GHSA-ghv9-86vm-4v8m (critical, cross-spawn `>=7.0.0 <7.1.0`, command injection on Windows when spawning batch files; reached only through eslint, a lint tool run on Linux), REMEDIATED (INC-1422): `bun.lock` resolves cross-spawn 7.1.2, a release eslint's own range `^7.0.6` admits; no exception line was added (cursor bundle C8).
+
+## 2026-12-01 Audit — GHSA-37g9-w4hg-h9qr (ws), REMEDIATED (INC-1434)
+
+- Advisory: GHSA-37g9-w4hg-h9qr, `ws` >=8.0.0 <8.23.0, high (memory exhaustion through unbounded automatic pong answers). Published the day every CI run began to fail the dependency audit's enforcing step.
+- Path: `@lovable.dev/vite-tanstack-config` › `@tanstack/devtools-vite` › `@tanstack/devtools-event-bus` › `ws`, a development tool; not in what visitors download or what the server runs.
+- Remediation: `package.json` `overrides` gains `"ws": "^8.23.0"` (the advisory's floor, held inside 8.x); then `bun install` and `bun scripts/restore-lock-addresses.ts`. No exception line was added.
+- Resolved: `ws@8.23.1` in `bun.lock` (was 8.21.0); the diff is one line of `package.json` and two of `bun.lock`.
+- Verification: `bunx vitest run scripts/conformance/lockfile-hosts.test.ts` passes; the clean-audit verdict comes from CI (`bun audit` cannot reach the advisory service from this machine).

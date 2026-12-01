@@ -118,7 +118,8 @@
     "zod": "^4.6.6",
     "source-map-js": ">=1.2.2",
     "shell-quote": ">=1.11.0",
-    "launch-editor": "^2.14.2"
+    "launch-editor": "^2.14.2",
+    "ws": "^8.23.0"
   },
   "patchedDependencies": {
     "@tanstack/react-router@1.170.46": "patches/@tanstack%2Freact-router@1.170.46.patch"
