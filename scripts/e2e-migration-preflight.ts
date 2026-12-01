@@ -436,10 +436,13 @@ export async function keysOnly(
     annotateKeyFailures(lines);
     return 1;
   }
-  console.log(
-    `[e2e:preflight] staging keys hold: ${STAGING_KEYS.map((entry) => entry.variable).join(", ")}.`,
-  );
+  console.log(keysHoldLine());
   return 0;
+}
+
+/** What a run that proved its keys says: the variables' names, never a value. */
+function keysHoldLine(): string {
+  return `[e2e:preflight] staging keys hold: ${STAGING_KEYS.map((entry) => entry.variable).join(", ")}.`;
 }
 
 /** Loud degraded-mode notice: stderr ::warning + the CI step summary. */
@@ -529,6 +532,7 @@ export default async function migrationPreflight(dry = false): Promise<void> {
   if (proof.ledger === null) {
     throw new Error("[e2e:preflight] the key proof kept no ledger answer");
   }
+  console.log(keysHoldLine());
   const local = localMigrations();
   if (local.length === 0) {
     console.log("[e2e:preflight] no local migrations; nothing to check.");

@@ -248,6 +248,8 @@ STAGING KEY REFUSED: <variable> — (unset); replace the copy this run holds wit
 STAGING UNREACHABLE: the <request> (<variable>) <what failed>
 ```
 
+- A run whose keys hold says so, by their names alone:
+  `[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.`
 - A refusal is a 401 or 403 whose body names the key or the token as
   unregistered, invalid or expired (a captured answer to a random key:
   `401 {"message":"Invalid API key", …}` on both requests, for the publishable
