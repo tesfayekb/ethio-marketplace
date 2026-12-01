@@ -90,6 +90,8 @@ vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({
     permissions: [
       doorPermission("admin_list_monetisation"),
+      // MNS-13 adds a level (monetisation-page.tsx:38, :90), then lands on Add price (:39).
+      doorPermission("admin_save_listing_package"),
       doorPermission("admin_save_package_price"),
     ],
     accessDenied: false,

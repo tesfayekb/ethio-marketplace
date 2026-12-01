@@ -35,7 +35,14 @@ vi.mock("@/i18n", () => ({
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: [doorPermission("admin_set_key_context")] }),
+  // The add form is gated by the add door (languages-page.tsx:121, :204); LTC-1/2 read the
+  // Admin and Public switches, gated by the flags door (languages-page.tsx:116, :535, :590).
+  useAdminShell: () => ({
+    permissions: [
+      doorPermission("admin_upsert_language"),
+      doorPermission("admin_set_language_flags"),
+    ],
+  }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {

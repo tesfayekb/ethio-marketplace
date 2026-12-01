@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { MOVE_REASONS, moveErrorKey, moveProblem, movesFor, NOTE_MAX } from "./move-reasons";
 import { moveErrorText } from "./move-reasons";
 
@@ -63,7 +64,9 @@ describe("the listing moves (turn L2b)", () => {
     expect(moveErrorKey("notSignedIn")).toBe("common.error");
     expect(moveErrorKey("accountDeactivated")).toBe("common.error");
     expect(moveErrorKey("badValue:to")).toBe("common.error");
-    expect(moveErrorKey("step-up required: listings:enforce")).toBe("common.error");
+    expect(moveErrorKey(`step-up required: ${doorPermission("admin_move_listing")}`)).toBe(
+      "common.error",
+    );
     expect(moveErrorKey("something else")).toBe("common.error");
     expect(moveErrorKey({ message: "severeRestore", code: "P0D01" })).toBe(
       "admin.listings.move.error.severe",

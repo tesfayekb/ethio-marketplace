@@ -74,7 +74,7 @@ it("NAV-ALERT-2b INC-1291 the failure is the reader's own, not a hand-built Erro
   await waitFor(() => expect(client.getQueryCache().getAll()[0]?.state.error).toBe(typed));
 });
 
-it("NAV-ALERT-3 no legal:view asks nothing, even at aal2", async () => {
+it("NAV-ALERT-3 no legal_review_overdue door asks nothing, even at aal2", async () => {
   door.level.mockResolvedValue(AAL2);
   const view = render([]);
   await new Promise((resolve) => setTimeout(resolve, 20));

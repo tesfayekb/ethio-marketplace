@@ -4,6 +4,7 @@ import ts from "typescript";
 
 import { parseManifest } from "../doors/manifest";
 import { visitTs, walkFiles } from "./kit";
+import { seededVocabulary } from "./perm-vocabulary";
 
 /**
  * INC-1281 (cursor bundle 7c, Part 3) — THE PERMISSION COMPARISONS OF BROWSER CODE. A control
@@ -230,6 +231,70 @@ export function permissionComparisons(root: string, planted?: Planted): Permissi
           form: compared.form,
           key: `${rel} ${compared.slug}${count === 1 ? "" : `#${count}`}`,
         });
+      },
+      text,
+    );
+  }
+  return out;
+}
+
+/**
+ * PL1 (ruling 2) — A SCREEN TEST NAMES THE DOOR, NEVER A PERMISSION. A test of a staff screen
+ * grants and names what its control's door asks through `doorPermission(<door>)` or the section
+ * gate; a `resource:action` typed in its text (a grant, a fixture or a title) is a copy. A
+ * permission is any pair whose resource and action the migrations seed (`seededVocabulary`), so a
+ * planned permission no door asks today is found too. The permission system's own tests keep
+ * their literals: the folders below, named by path (never by an allowlist line).
+ */
+export const PERMISSION_TEST_FOLDERS = [
+  "src/features/permissions/",
+  "src/features/admin/roles/",
+  "src/server/",
+  "src/routes/api/",
+] as const;
+
+const PAIR = /(?<![\w:])([a-z][a-z0-9_]*):([a-z][a-z0-9_]*)(?![\w:])/g;
+
+export type TestLiteral = { file: string; line: number; slug: string };
+
+/** Every seeded permission typed in a src test file outside the kept folders (a planted file besides). */
+export function screenTestPermissions(root: string, planted?: Planted): TestLiteral[] {
+  const { resources, actions } = seededVocabulary(root);
+  const files: Array<{ file: string; text?: string }> = walkFiles([join(root, "src")], {
+    ext: ["ts", "tsx"],
+  })
+    .filter((file) => /\.test\.tsx?$/.test(file))
+    .map((file) => ({ file }));
+  if (planted !== undefined) {
+    const full = join(root, planted.path);
+    const at = files.findIndex(({ file }) => file === full);
+    if (at >= 0) files.splice(at, 1);
+    files.push({ file: full, text: planted.text });
+  }
+  const out: TestLiteral[] = [];
+  for (const { file, text } of files) {
+    const rel = relative(root, file).split("\\").join("/");
+    if (PERMISSION_TEST_FOLDERS.some((folder) => rel.startsWith(folder))) continue;
+    visitTs(
+      file,
+      (node, source) => {
+        if (
+          !ts.isStringLiteral(node) &&
+          !ts.isNoSubstitutionTemplateLiteral(node) &&
+          !ts.isTemplateHead(node) &&
+          !ts.isTemplateMiddle(node) &&
+          !ts.isTemplateTail(node)
+        )
+          return;
+        for (const match of node.text.matchAll(PAIR)) {
+          const [slug, resource = "", action = ""] = match;
+          if (!resources.has(resource) || !actions.has(action)) continue;
+          out.push({
+            file: rel,
+            line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+            slug,
+          });
+        }
       },
       text,
     );

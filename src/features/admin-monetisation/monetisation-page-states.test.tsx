@@ -150,7 +150,8 @@ beforeEach(() => {
   forgetTableViewsForTests();
   state.permissions = [
     doorPermission("admin_list_monetisation"),
-    doorPermission("admin_save_package_price"),
+    // UFA-72 drives the product editor's Save, gated by the product door (monetisation-page.tsx:38, :90).
+    doorPermission("admin_save_listing_package"),
   ];
   state.list.mockResolvedValue(consoleData);
   state.save.mockResolvedValue(undefined);

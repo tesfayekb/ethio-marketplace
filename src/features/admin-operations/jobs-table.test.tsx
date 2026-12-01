@@ -225,7 +225,7 @@ describe("OPS-J the scheduled jobs", () => {
     );
   });
 
-  it("OPS-J8 without services:manage no Resume is drawn, even on a paused row", async () => {
+  it("OPS-J8 without the resume door (admin_job_resume) no Resume is drawn, even on a paused row", async () => {
     state.permissions = [doorPermission("admin_jobs_health")];
     answer({ data: [entry("seller-name-sweep", { paused: PAUSE })], error: null });
     draw();

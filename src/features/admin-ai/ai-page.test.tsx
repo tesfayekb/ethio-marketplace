@@ -102,7 +102,7 @@ import { AdminAiPage } from "./ai-page";
 
 /** Bundle 13 turn 5 (D158) — the page draws each feature's state, spend and price; Edit needs manage. */
 describe("AdminAiPage (D158)", () => {
-  it("AIP-1 every row shows its state, the month's spend against its budget with its alert, and its price; Edit only with services:manage", () => {
+  it("AIP-1 every row shows its state, the month's spend against its budget with its alert, and its price; Edit only with the feature door (admin_set_ai_feature)", () => {
     shell.permissions = [doorPermission("admin_ai_features")];
     const { unmount } = render(<AdminAiPage />);
     const table = screen.getByRole("table");

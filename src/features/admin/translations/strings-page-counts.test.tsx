@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import type { TableFilter } from "@/components/shell/table-filters";
@@ -24,7 +24,8 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () 
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({
     permissions: [
-      doorPermission("admin_machine_translation"),
+      // The bulk bar ORPH-U1 reads is gated by the machine route (strings-page.tsx:119, :406).
+      permissionOf({ route: "/api/translate", method: "POST" }) ?? "",
       doorPermission("admin_set_key_context"),
     ],
   }),

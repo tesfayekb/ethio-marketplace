@@ -101,7 +101,8 @@ beforeEach(() => {
   state.language = "en";
   state.permissions = [
     doorPermission("admin_list_languages"),
-    doorPermission("admin_upsert_language"),
+    // UFA-39 drives the Admin switch, whose gate is the flags door (languages-page.tsx:116).
+    doorPermission("admin_set_language_flags"),
   ];
   state.languages.mockResolvedValue([base, other]);
   state.stats.mockResolvedValue([stats, { ...stats, langCode: "am" }]);

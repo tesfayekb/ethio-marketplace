@@ -16,7 +16,9 @@ import {
   hookCalls,
   namedRoutes,
   permissionComparisons,
+  PERMISSION_TEST_FOLDERS,
   routeOf,
+  screenTestPermissions,
   SECTION_LIST,
 } from "./door-permissions";
 import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
@@ -36,6 +38,9 @@ import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
  *         fails it, and a copy moved onto the hook keeps the count.
  *   DPM-6 (PL1) the section list types no permission: every section names a door of the manifest
  *         and its permission is that door's; a typed gate there is a finding.
+ *   DPM-7 (PL1 ruling 2) no src test outside the permission system's folders types a seeded
+ *         permission (`resource:action` from the migrations' vocabulary); those folders are named
+ *         by path in the census, never by an allowlist line.
  * Exceptions: scripts/conformance/door-permissions-allowlist.txt (`key | reason | until`;
  * `permanent` allowed for the admin panel's own gate; a stale line fails).
  */
@@ -269,6 +274,39 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
         { permanent: true },
       );
       expect(planted.filter((finding) => !listed.has(finding.key)).length).toBe(1);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "DPM-7 no screen test types a seeded permission; a planted one outside the kept folders is found, one inside stays clean",
+    () => {
+      const found = screenTestPermissions(ROOT);
+      expect(
+        report(found.map(({ file, line, slug }) => ({ file, line, what: `typed: ${slug}` }))),
+      ).toBe("");
+
+      const text = [
+        'it("X-1 without services:manage nothing shows", () => {',
+        '  const grant = ["listings:view", `step-up required: listings:enforce`];',
+        '  const lookalike = ["og:title", "badValue:to", "services:nonesuch"];',
+        "});",
+        "",
+      ].join("\n");
+      const outside = screenTestPermissions(ROOT, {
+        path: "src/features/admin-ai/planted-dpm7.test.tsx",
+        text,
+      }).filter((finding) => finding.file === "src/features/admin-ai/planted-dpm7.test.tsx");
+      expect(outside.map(({ line, slug }) => `${line} ${slug}`)).toEqual([
+        "1 services:manage",
+        "2 listings:view",
+        "2 listings:enforce",
+      ]);
+
+      const inside = `${PERMISSION_TEST_FOLDERS[0]}planted-dpm7.test.ts`;
+      expect(
+        screenTestPermissions(ROOT, { path: inside, text }).filter((f) => f.file === inside),
+      ).toEqual([]);
     },
     TREE_SCAN_MS,
   );

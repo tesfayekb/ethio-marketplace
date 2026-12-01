@@ -229,7 +229,7 @@ describe("OPS-P the incident pauses", () => {
     }
   });
 
-  it("OPS-P9 without services:manage the switches are read-only, said so, and nothing is sent", async () => {
+  it("OPS-P9 without the pause door (admin_set_pause) the switches are read-only, said so, and nothing is sent", async () => {
     state.permissions = [doorPermission("admin_jobs_health")];
     answer({ data: OFF, error: null });
     draw();
