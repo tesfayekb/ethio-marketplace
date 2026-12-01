@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `26014064e79d8c579f6008dd3cbe3170fd8e88e1`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46653089037
+- Commit: `5807c31d9aad984f2faa53e689e0488c2468c3b3`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46654235145
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | not run | 70 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| email | 246 | 88 | applied 580/580 | 6 | 0 | 0 | 0 | 6 |
-| webkit | not run | 67 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 1 | not run | 58 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 2 | not run | 79 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 3 | not run | 87 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 4 | not run | 91 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 5 | not run | 73 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 6 | not run | 75 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 7 | not run | 68 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 8 | not run | 88 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 9 | not run | 67 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 10 | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| 11 | not run | 68 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 12 | not run | 61 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 13 | not run | 69 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 14 | not run | 69 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 15 | not run | 59 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| 16 | not run | 68 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| repeat | not run | 90 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 6 | 0 | 0 | 0 | 6 |
+| smoke | 494 | 74 | applied 580/580 | 41 | 0 | 0 | 17 | 58 |
+| email | 227 | 66 | applied 580/580 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 935 | 67 | applied 580/580 | 90 | 0 | 0 | 24 | 114 |
+| 1 | 684 | 70 | applied 580/580 | 244 | 0 | 0 | 116 | 360 |
+| 2 | 574 | 66 | applied 580/580 | 161 | 0 | 0 | 3 | 164 |
+| 3 | not run | 65 | applied 580/580 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 775 | 89 | applied 580/580 | 84 | 0 | 0 | 74 | 158 |
+| 5 | 776 | 89 | applied 580/580 | 131 | 0 | 0 | 13 | 144 |
+| 6 | 858 | 91 | applied 580/580 | 144 | 0 | 0 | 10 | 154 |
+| 7 | 812 | 87 | applied 580/580 | 160 | 0 | 0 | 14 | 174 |
+| 8 | 825 | 87 | applied 580/580 | 183 | 0 | 0 | 47 | 230 |
+| 9 | 671 | 68 | applied 580/580 | 168 | 0 | 0 | 22 | 190 |
+| 10 | 804 | 86 | applied 580/580 | 165 | 0 | 0 | 13 | 178 |
+| 11 | 686 | 68 | applied 580/580 | 200 | 0 | 0 | 26 | 226 |
+| 12 | 681 | 68 | applied 580/580 | 183 | 0 | 0 | 4 | 187 |
+| 13 | 863 | 57 | applied 580/580 | 150 | 0 | 0 | 14 | 164 |
+| 14 | 820 | 88 | applied 580/580 | 198 | 0 | 0 | 4 | 202 |
+| 15 | 775 | 87 | applied 580/580 | 158 | 0 | 0 | 4 | 162 |
+| 16 | 670 | 69 | applied 580/580 | 197 | 0 | 0 | 1 | 198 |
+| repeat | 1222 | 89 | applied 580/580 | 168 | 0 | 0 | 0 | 168 |
+| TOTAL | — | — | — | 2831 | 0 | 0 | 406 | 3237 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: email 246 s
-- Repeat lane (DEC-283): Not repeated: e2e/admin-translations-console.spec.ts (19 tests); Not repeated: e2e/admin-users.spec.ts (13 tests); Repeat by id: e2e/admin-translations-console.spec.ts — TR-11, TR-12, TR-35, TR-16, TR-40 (5 of 24 tests, the ids on lines this push changed); Repeat by id: e2e/admin-users.spec.ts — AU-12 (1 of 14 tests, the ids on lines this push changed); Repeat cost: weights from run 46640409983 (2026-12-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 67c31c6da (run 46640409983; 0 of 21 files unread); mean 11.9 s a repeated test, 414.9 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.2 s; Repeat: each 2 on both projects; 67 tests selected, 35 repeated; budget 930 s at 11.9 s a test; directly changed: 5 of 5 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 7, email 12, webkit 7, 1 6, 2 9, 3 12, 4 12, 5 9, 6 9, 7 7, 8 12, 9 7, 10 not run, 11 7, 12 7, 13 7, 14 7, 15 6, 16 8, repeat 12
-- Lane plan (DEC-375 b): 16 lanes over 133 files, weights from run 46640409983 (2026-12-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 67c31c6da (run 46640409983; 0 of 21 files unread); mean 929 s, largest 930 s (+0 %); alone: none; unweighed (median 45 s): none; repeat budget 930 s; planned/test seconds: 1 928/not run, 2 929/not run, 3 929/not run, 4 928/not run, 5 930/not run, 6 ?/not run, 7 929/not run, 8 929/not run, 9 929/not run, 10 ?/not run, 11 929/not run, 12 928/not run, 13 929/not run, 14 929/not run, 15 929/not run, 16 928/not run
+- Slowest lane: repeat 1222 s
+- Repeat lane (DEC-283): Not repeated: e2e/admin-categories-home.spec.ts (2 tests); Not repeated: e2e/admin-categories-images.spec.ts (2 tests); Not repeated: e2e/admin-countries.spec.ts (8 tests); Not repeated: e2e/admin-translations-console.spec.ts (24 tests); Not repeated: e2e/admin-translations-data.spec.ts (5 tests); Not repeated: e2e/admin-users.spec.ts (14 tests); Not repeated: e2e/category-image-routes.spec.ts (3 tests); Not repeated: e2e/category-nav.spec.ts (4 tests); Not repeated: e2e/my-listings-doors.spec.ts (14 tests); Not repeated: e2e/post-wizard-place.spec.ts (20 tests); Repeat by id: e2e/admin-categories-home.spec.ts — CT-39, CT-41, CT-45 (3 of 5 tests, the ids on lines this push changed); Repeat by id: e2e/admin-countries.spec.ts — CO-4, CO-7 (2 of 10 tests, the ids on lines this push changed); Repeat by id: e2e/category-image-routes.spec.ts — CI-2, CI-4b, STAFF-E3 (3 of 6 tests, the ids on lines this push changed); Repeat by id: e2e/category-nav.spec.ts — C-5 (1 of 5 tests, the ids on lines this push changed); Repeat cost: weights from run 46640409983 (2026-12-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 635e978f9 (run 46640409983; 0 of 21 files unread); mean 11.1 s a repeated test, 464.5 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.2 s; Repeat: each 2 on both projects; 138 tests selected, 42 repeated; budget 930 s at 11.1 s a test; directly changed: 7 of 13 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
+- Database session samples during each start (INC-944): smoke 9, email 7, webkit 7, 1 7, 2 7, 3 7, 4 12, 5 12, 6 12, 7 12, 8 12, 9 7, 10 11, 11 7, 12 7, 13 6, 14 12, 15 12, 16 7, repeat 12
+- Lane plan (DEC-375 b): 16 lanes over 133 files, weights from run 46640409983 (2026-12-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 635e978f9 (run 46640409983; 0 of 21 files unread); mean 929 s, largest 930 s (+0 %); alone: none; unweighed (median 45 s): none; repeat budget 930 s; planned/test seconds: 1 928/468, 2 929/403, 3 ?/not run, 4 928/547, 5 930/551, 6 930/626, 7 929/600, 8 929/602, 9 929/469, 10 930/595, 11 929/513, 12 928/489, 13 929/422, 14 929/580, 15 929/557, 16 928/493
 - Teardown:
-  - smoke: not found
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 46653089037-local-email
-  - webkit: not found
-  - 1: not found
-  - 2: not found
+  - smoke: [e2e:teardown] deleted 2 user(s) owned by process 46654235145-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 46654235145-local-webkit
+  - 1: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-1
+  - 2: [e2e:teardown] deleted 23 user(s) owned by process 46654235145-local-2
   - 3: not found
-  - 4: not found
-  - 5: not found
-  - 6: not found
-  - 7: not found
-  - 8: not found
-  - 9: not found
-  - 10: not found
-  - 11: not found
-  - 12: not found
-  - 13: not found
-  - 14: not found
-  - 15: not found
-  - 16: not found
-  - repeat: not found
+  - 4: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-4
+  - 5: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-5
+  - 6: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-6
+  - 7: [e2e:teardown] deleted 5 user(s) owned by process 46654235145-local-7
+  - 8: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-8
+  - 9: [e2e:teardown] deleted 3 user(s) owned by process 46654235145-local-9
+  - 10: [e2e:teardown] deleted 5 user(s) owned by process 46654235145-local-10
+  - 11: [e2e:teardown] deleted 7 user(s) owned by process 46654235145-local-11
+  - 12: [e2e:teardown] deleted 9 user(s) owned by process 46654235145-local-12
+  - 13: [e2e:teardown] deleted 47 user(s) owned by process 46654235145-local-13
+  - 14: [e2e:teardown] deleted 29 user(s) owned by process 46654235145-local-14
+  - 15: [e2e:teardown] deleted 19 user(s) owned by process 46654235145-local-15
+  - 16: [e2e:teardown] deleted 23 user(s) owned by process 46654235145-local-16
+  - repeat: [e2e:teardown] deleted 38 user(s) owned by process 46654235145-local-repeat
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,137 +78,29 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane smoke
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane webkit
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 1
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 2
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
 ## Lane 3
 - Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 4
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 5
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 6
-- Step failure:
-Step install-chromium-s-system-libraries: outcome cancelled
-  fonts-liberation set to manually installed.
-  The following additional packages will be installed:
-    libasound2-data xfonts-encodings xfonts-utils
-  Suggested packages:
-    alsa-utils libasound2-plugins
-  Recommended packages:
-    fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
-  The following NEW packages will be installed:
-    fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
-    fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
-    xfonts-utils
-  The following packages will be upgraded:
-    libasound2-data libasound2t64
-  2 upgraded, 9 newly installed, 0 to remove and 53 not upgraded.
-  Need to get 21.5 MB of archives.
+Step install-chromium-s-system-libraries: outcome failure
+  2 upgraded, 9 newly installed, 0 to remove and 61 not upgraded.
+  Need to get 16.6 MB/21.5 MB of archives.
   After this operation, 79.6 MB of additional disk space will be used.
-  Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [97 B]
+  Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [51 B]
   Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
   Ign:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1
   Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+  Ign:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2
+  Get:4 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+  Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+  Err:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1
+    Connection timed out [IP: 52.154.174.208 80]
+  Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+  Fetched 11.4 MB in 3min 5s (61.6 kB/s)
+  E: Failed to fetch http://azure.archive.ubuntu.com/ubuntu/pool/universe/f/fonts-ipafont/fonts-ipafont-gothic_00303-21ubuntu1_all.deb  Connection timed out [IP: 52.154.174.208 80]
+  E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+  Failed to install browser dependencies
+  Error: Installation process exited with code: 100
+  ::error title=ci-mirror::the install failed at apt's fetch stage twice (exit 1; hosts: azure.archive.ubuntu.com) — final
+  ::error title=ci-deadline::bash scripts/ci/install-browser-deps.sh chromium failed with exit 1 on try 1 of 1
 - No JSON results; smoke skipped
-
-## Lane 7
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 8
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 9
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 10
-- Step failure:
-Step load-backend-images: outcome cancelled
-  
-- No JSON results; smoke skipped
-
-## Lane 11
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 12
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 13
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 14
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 15
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 16
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane repeat
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
