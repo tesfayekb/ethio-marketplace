@@ -11,6 +11,7 @@ import { withoutEmptyLayers } from "./helpers/shadows";
 import {
   expectNoHorizontalOverflow,
   gotoReady,
+  gotoStyle,
   layoutBoxes,
   settled,
   signIn,
@@ -713,7 +714,7 @@ for (const width of WIDTHS) {
       }) => {
         await page.goto("/");
         await setMode(page, mode);
-        await gotoReady(page, "/dev/style");
+        await gotoStyle(page);
         await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
         const cell = page.getByTestId(`style-card-invite-${mode}`);
         await cell.scrollIntoViewIfNeeded();

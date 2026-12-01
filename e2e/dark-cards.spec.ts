@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { gotoReady } from "./helpers/ui";
+import { gotoStyle } from "./helpers/ui";
 
 /**
  * D262 (turn B1, DEC-314) — THE DARK-CARD CHOICE on /dev/style, both projects.
@@ -17,7 +17,7 @@ type Measured = { surface: number; edge: number; text: number };
 
 test.describe("dark-card choice", () => {
   test("DCC-1 every candidate card meets the surface, edge and text targets", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const grid = page.getByTestId("style-dark-cards");
     await expect(grid).toBeVisible();
     for (const candidate of CANDIDATES) {
@@ -90,7 +90,7 @@ test.describe("dark-card choice", () => {
   });
 
   test("DCC-2 the dark page's own card is candidate C", async ({ page }) => {
-    await gotoReady(page, "/dev/style");
+    await gotoStyle(page);
     const same = await page.evaluate(() => {
       const root = document.documentElement;
       const wasDark = root.classList.contains("dark");
