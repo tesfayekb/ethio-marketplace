@@ -2742,8 +2742,8 @@ test.describe("L4b location picker", () => {
     const row = page.getByTestId("location-row");
     const box = await row.boundingBox();
     if (!box) throw new Error("Missing location row");
-    // G38 (D258, R1d-c; was 32 px): the location row is one band row, 40 px.
-    expect(Math.abs(box.height - 40)).toBeLessThanOrEqual(1);
+    // G38 (D258, R1d-c; was 32 px): the location row is one band row, 44 px for touch below 768 px (INC-1391).
+    expect(Math.abs(box.height - 44)).toBeLessThanOrEqual(1);
     const tops = await row
       .locator("[data-testid^='location-level-']")
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
@@ -2798,8 +2798,8 @@ test.describe("L4b location picker", () => {
     await assertRowFits();
     const smallBox = await row.boundingBox();
     if (!smallBox) throw new Error("Missing 320px location row");
-    // G38 (D258, R1d-c; was 32 px): the location row is one band row, 40 px.
-    expect(Math.abs(smallBox.height - 40)).toBeLessThanOrEqual(1);
+    // G38 (D258, R1d-c; was 32 px): the location row is one band row, 44 px for touch below 768 px (INC-1391).
+    expect(Math.abs(smallBox.height - 44)).toBeLessThanOrEqual(1);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

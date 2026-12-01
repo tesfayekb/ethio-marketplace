@@ -6,7 +6,8 @@ import { leaseUser } from "./helpers/users";
 /**
  * BND-E1…E4 (D258), BAR-E1 (D256), FTE-E1 (D257) — Foundations turn R1d-c.
  * D258: every band row (the panel tabs, the breadcrumb row, the location row, the menu's
- * band) is 40 px, rule line included (BAND_ROW, band-row.ts); the menu's band sits flush under
+ * band) is 44 px for touch and 40 px with a fine pointer from 768 px, rule line included
+ * (BAND_ROW, band-row.ts); the menu's band sits flush under
  * the top bar; the menu's first row starts on the band boundary beside it.
  * D256: one gap and one inset across the top bar (bar-spacing.ts). D257: the footer's four
  * blocks share the middle column evenly.
