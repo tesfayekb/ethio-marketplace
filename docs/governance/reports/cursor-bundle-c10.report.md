@@ -1,7 +1,8 @@
 # CURSOR BUNDLE C10 — a staging key that was replaced on the server is named on the next push and at the nightly's start, by the key's own name, never by a wall of failed tests — report
 
-Base: e2fe414e3 · Final commit: 15f8206e6 (the last code commit; the commit after it records this report only) · Brief: docs/governance/briefs/cursor-bundle-c10.md (sha256 c59505ee88db1f648b6af9af12faa34bc482c8cd9cbdf115284cb269506d1fbe, equal to the carrier's `expected.txt`)
-Review: READY · 0 BLOCKER · 1 MAJOR · 3 MINOR · on 15f8206
+Base: e2fe414e3 · Final commit: f87d4996b (ruling 5's, the lane's last code commit; Part A's was 15f8206e6 and Part C's 05a5c1ff9; the commit after it records this report only) · Brief: docs/governance/briefs/cursor-bundle-c10.md (sha256 c59505ee88db1f648b6af9af12faa34bc482c8cd9cbdf115284cb269506d1fbe, equal to the carrier's `expected.txt`)
+Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on f87d499
+Earlier reviews, unchanged: Part A `READY · 0 BLOCKER · 1 MAJOR · 3 MINOR · on 15f8206`; Part B `READY · 0 BLOCKER · 0 MAJOR · 2 MINOR · on 4f4cbce` (stop-2 §3); Part C `READY · 0 BLOCKER · 1 MAJOR · 5 MINOR · on 05a5c1f` (below).
 
 Pull request: https://github.com/tesfayekb/ethio-marketplace/pull/156
 
@@ -14,6 +15,7 @@ Pull request: https://github.com/tesfayekb/ethio-marketplace/pull/156
 - Step 4: done, §5. Two review fixes followed: `3c3d85379` (a body that is no JSON object gives no message, so no line can quote a page or plain text) and `15f8206e6` (a run whose keys hold says so by their names, so CI's log shows the proof ran).
 - Step 5: the push and the pull request are above; CI is §11.
 - Step 6: this report.
+- Ruling 5 (the dependency audit's new advisory GHSA-37g9-w4hg-h9qr, `ws` below 8.23.0, high; reached only through `@lovable.dev/vite-tanstack-config › @tanstack/devtools-vite › @tanstack/devtools-event-bus › ws`, a development tool): done. The ruling and its patch saved by `cp` (sha256 `9f6a0f4fde291c00ead9fe4a1a7d60a0178cb32a81c05d952492265d7c25c1f0` and `4d36b41b36bc94b5e699c997a9ddec99b93b5e8f6f4cb1194e9e866d9100b1a2`, equal to `expected.txt`), named on roadmap line 3 after ruling 4 (ruling 4 had not been named there; it is now) in commit `65c43f832`; `git merge --ff-only origin/cursor/bundle-c10` answered "Already up to date". The change, commit `f87d4996b` `cursor-bundle-c10: ws to its patched release (INC-1434)`, three files alone: `package.json` gains `"ws": "^8.23.0"` in `overrides` after `"launch-editor"`, `bun.lock` resolves `ws@8.23.1` (was 8.21.0), `docs/features/dependency-audit.md` gains the 2026-12-01 entry. `bun install` (2 packages installed), then `bun scripts/restore-lock-addresses.ts` (`from the base 725, derived 1, base differs from the registry's spelling 0`); the changed lines of `git diff -- package.json bun.lock` equal the supervisor's patch line for line (compared by script: `SAME_CHANGED_LINES`). `bunx vitest run scripts/conformance/lockfile-hosts.test.ts`: `Tests  3 passed (3)`. `bun audit --audit-level=high` printed only its banner and exit 0 on this machine (the advisory service is not reachable here; the ruling's own run read `No vulnerabilities found`; CI's dependency job is the judge). E2E census `rg -n -w 'ws|devtools-event-bus|devtools-vite' e2e/`: no line. Self-review (rule 80) of the commit: SCOPE three files, all named by the ruling (the doc entry is standing allowance `docs/features/**`); BEHAVIOUR no code; BANNED PATTERNS none (no secret in the diff: a package line, a lock address and checksum, a doc entry); ONE MECHANISM the override is the lane's existing form (`overrides`, as for nanoid and launch-editor); TESTS the lockfile-hosts census; MIGRATIONS none; DOCS the dated entry in the 2026-08-04 form; SECURITY the advisory closed by the patched release. `bun run checks`: `checks: 39 PASS · 0 FAIL · 26 NOT RUN · 954s`, `exit 0` (the dependency audit's two steps are among the NOT RUN: the advisory service is not reachable here). One push follows; nothing was running to cancel.
 
 ## 2. Files changed
 
@@ -21,8 +23,11 @@ Pull request: https://github.com/tesfayekb/ethio-marketplace/pull/156
 
 ```
 .github/workflows/nightly-e2e.yml
+bun.lock
 docs/features/ci-guards.md
+docs/features/dependency-audit.md
 docs/governance/briefs/cursor-bundle-c10.md
+package.json
 roadmap.md
 scripts/conformance/provider-errors-allowlist.txt
 scripts/e2e-migration-preflight.test.ts
@@ -149,6 +154,7 @@ Decided and named (the brief's DECIDE-AND-NAME), then the differences:
 12. **The operator-environment comparison** of the census was refused by the hook (rule 50) and not run in the form that would make it; named in §4.
 13. **`actionlint`** could not run on this machine (§12).
 No STOP and no ruling in this turn.
+Later in the lane: ruling 5 lifted `no-package-change` for one override line (`ws` to its patched release, INC-1434), and nothing else in `package.json` or `bun.lock` changed (§1).
 
 ## 11. CI
 
@@ -172,6 +178,8 @@ This pull request, on the last code commit `15f8206e6` (run https://github.com/t
 - Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-e32f0dfe5cde… (0 read)
 ```
 The preflight job's log carries, in this order, `[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.` and `[e2e:preflight] migration parity OK via public.e2e_migration_ledger() definer RPC …`: GitHub's copy of both keys holds, proven by the new proof. The 16 lanes ran `globalSetup` with the proof against their own backends (§10 item 6) and passed. Reds of this pull request's own runs: none. Re-runs: none. The first push (head `3c3d85379`) started run 46624114832, which the push of `15f8206e6` cancelled (class (d), no verdict; nothing re-run); its `E2E preflight` job had already passed.
+
+Ruling 5's landing (`f87d4996b`): this landing's run has not completed.
 
 ## 12. Limits
 
@@ -323,3 +331,4 @@ Base: `155ba020b` (Part B's end, every check green). The first push's run on `67
 - changelog — cursor bundle C10 part C: every staff door asks its own resource's permission (five new resources, fifteen new permissions, three planned permissions made live, every role keeps what it held); the add-or-edit doors ask create for a new row and update for an existing one; the attributes export, import and import audit ask `attributes`; `catalog_find_rebuild()` runs as the service role only; a brief that names a door's permission answers `permission-owner`.
 - roadmap — the line for PC1b: built, applied on ethio-staging, browser proof green (18 of 18).
 - slip — none (file G was found by the census, ruled accepted).
+- INC — INC-1434 (the supervisor's record) — every CI run failed the dependency audit on a newly published high advisory in `ws`, a development tool's library; FIXED by an override to its patched release, 8.23.1 (read: bun.lock:1187; the ruling named line 1186, the line is 1187 on this tree).
