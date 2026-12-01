@@ -18,7 +18,9 @@ export type CrawlArea =
   | "member-listings"
   | "admin-catalog"
   | "admin-people"
-  | "admin-content";
+  | "admin-content"
+  | "admin-legal"
+  | "admin-system";
 
 export type CrawlPage = {
   /** The test's id. */
@@ -116,24 +118,24 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
     audience: "staff",
     area: "admin-content",
   },
-  { id: "FCR-74", route: "/admin/legal", audience: "staff", area: "admin-content" },
+  { id: "FCR-74", route: "/admin/legal", audience: "staff", area: "admin-legal" },
   {
     id: "FCR-75",
     route: "/admin/legal/$versionId",
     audience: "staff",
-    area: "admin-content",
+    area: "admin-legal",
   },
-  { id: "FCR-76", route: "/admin/legal/edit", audience: "staff", area: "admin-content" },
-  { id: "FCR-77", route: "/admin/translations", audience: "staff", area: "admin-content" },
+  { id: "FCR-76", route: "/admin/legal/edit", audience: "staff", area: "admin-legal" },
+  { id: "FCR-77", route: "/admin/translations", audience: "staff", area: "admin-system" },
   {
     id: "FCR-78",
     route: "/admin/translations/$lang",
     audience: "staff",
-    area: "admin-content",
+    area: "admin-system",
   },
-  { id: "FCR-79", route: "/admin/errors", audience: "staff", area: "admin-content" },
-  { id: "FCR-80", route: "/admin/errors/$group", audience: "staff", area: "admin-content" },
-  { id: "FCR-81", route: "/admin/operations", audience: "staff", area: "admin-content" },
+  { id: "FCR-79", route: "/admin/errors", audience: "staff", area: "admin-system" },
+  { id: "FCR-80", route: "/admin/errors/$group", audience: "staff", area: "admin-system" },
+  { id: "FCR-81", route: "/admin/operations", audience: "staff", area: "admin-system" },
   { id: "FCR-82", route: "/offline", audience: "visitor", area: "public" },
 ];
 

@@ -496,6 +496,15 @@ Two mechanisms enforce it:
   `scripts/fixtures/e2e-context-sample/`) and asserts both the quoted context and
   the missing-context branch.
 
+- **Traces and screenshots (INC-1413).** Every lane (1 → 16, smoke, email, webkit, repeat) also
+  uploads `test-results/**/trace.zip` and `test-results/**/test-failed-*.png` as `lane-traces-<lane>`
+  (7 days; `if-no-files-found: ignore`, since a lane with no failed attempt keeps none). The name
+  does not start with `e2e-`, which ci.yml's attempt check reads as a result. No job downloads it:
+  a person does (`gh run download <run> -n lane-traces-<lane>`). LFE-5
+  (`scripts/ci/lane-failure-evidence.test.ts`) reads the step, its `if: always()` and its globs
+  against real names from `scripts/fixtures/e2e-results-sample.json`, and fails on a planted
+  workflow whose glob misses a kept path.
+
   **RETIRED (INC-083 rule 2, 2026-08-22): the JSON-steps walker and the
   `Last steps before timeout:` block.** Playwright's JSON reporter emits no
   `steps` array — verified on real captured output (`steps: 0` on every result),

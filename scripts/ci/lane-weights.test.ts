@@ -1,14 +1,18 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { walkFiles } from "../conformance/kit";
 import {
   chooseWeights,
   costPerTest,
+  heavyGroups,
+  LANE_WORKERS,
   measuredSpreadLine,
   medianCost,
   readWeights,
+  SPREAD_LIMIT,
 } from "./lane-plan";
 import {
   laneSeconds,
@@ -85,7 +89,12 @@ describe("the lane plan's weights (DEC-375 b)", () => {
     for (const byProject of Object.values(weights.files))
       expect(Object.keys(byProject)).toEqual(["mobile-360"]);
     const committed = parseWeights(readFileSync(WEIGHTS_FILE, "utf8"));
-    expect(committed?.source).toEqual({ run: 43431755160, date: "2026-11-13", lanes: "1-16" });
+    // Whichever run the file was last refreshed from: a run id, its day, the sixteen lanes.
+    expect(committed?.source).toEqual({
+      run: expect.any(Number),
+      date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      lanes: "1-16",
+    });
     expect(Object.keys(committed?.files ?? {}).length).toBeGreaterThan(100);
     expect(parseWeights('{"source": {}, "files": {}}')).toBeNull();
   });
@@ -426,8 +435,9 @@ describe("the backend-images job's read of the lane weights (cursor-ci-speed)", 
     expect(fresh.stdout).toContain("weights from run 46000329861 (2026-11-13), the fresh copy;");
     const empty = plan("", "no weights file at evidence 012345678");
     expect(empty.status).toBe(0);
+    const { run, date } = readWeights().source;
     expect(empty.stdout).toContain(
-      `weights from run 43431755160 (2026-11-13), the committed ${WEIGHTS_FILE} — no weights file at evidence 012345678;`,
+      `weights from run ${String(run)} (${date}), the committed ${WEIGHTS_FILE} — no weights file at evidence 012345678;`,
     );
   });
 
@@ -454,5 +464,47 @@ describe("the backend-images job's read of the lane weights (cursor-ci-speed)", 
     // The committed weights hold a measure for every file they list.
     const committed = readWeights();
     expect(medianCost(committed)).toBeGreaterThan(0);
+  });
+});
+
+describe("a file no lane can share (INC-1381)", () => {
+  const files = walkFiles(["e2e"], { ext: ["ts"] })
+    .filter((path) => /^e2e\/[^/]+\.spec\.ts$/.test(path))
+    .map((path) => basename(path));
+
+  it("LWM-11 no spec file the lanes run holds one group longer than a lane's wall share by more than the limit; a planted one is named", () => {
+    const committed = readWeights();
+    // Every file the committed weights hold exists, so the weights are the tree's (a renamed or
+    // split file is refreshed with them, scripts/ci/lane-weights.ts).
+    expect(Object.keys(committed.files).filter((file) => !files.includes(file))).toEqual([]);
+    expect(heavyGroups(committed, files)).toEqual([]);
+
+    // The ceiling: the mean over the sixteen lanes, over LANE_WORKERS, over the limit.
+    const total = Object.values(committed.files).reduce(
+      (sum, byProject) => sum + Object.values(byProject).reduce((one, w) => one + w.seconds, 0),
+      0,
+    );
+    const ceiling = (total / NUMBERED_LANES / LANE_WORKERS) * (1 + SPREAD_LIMIT);
+    const planted = (seconds: number) => ({
+      ...committed,
+      files: {
+        ...committed.files,
+        "planted.spec.ts": {
+          "mobile-360": { seconds, tests: 12 },
+          "desktop-1280": { seconds: 1, tests: 12 },
+        },
+      },
+    });
+    // Planted (the planted file's own seconds move the mean a little, so the margins are wide): the
+    // INC-1381 shape — twelve rows of one project in one file, a third over the ceiling — is named
+    // with its project; a third under is not; a file that is gone is not read.
+    const over = Math.round(ceiling * 1.33);
+    const under = Math.round(ceiling * 0.67);
+    const withPlanted = [...files, "planted.spec.ts"];
+    expect(heavyGroups(planted(over), withPlanted)).toEqual([
+      { file: "planted.spec.ts", project: "mobile-360", seconds: over },
+    ]);
+    expect(heavyGroups(planted(under), withPlanted)).toEqual([]);
+    expect(heavyGroups(planted(over), files)).toEqual([]);
   });
 });

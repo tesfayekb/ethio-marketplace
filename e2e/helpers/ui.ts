@@ -314,6 +314,22 @@ export async function gotoReady(page: Page, path: string) {
 }
 
 /**
+ * INC-1411, INC-1384 — /dev/style, read once its late part is there. The page's FIRST section is
+ * the theme grid (`style-sage-grid`, thousands of pixels of cards), which mounts when the theme
+ * data's on-demand download ends (SageGrid, src/routes/dev.style.tsx) — after the page drew and
+ * hydrated. Everything below it then moves: a click lands where a control was a moment before (the
+ * row menu never opens), a scroll the test read is clamped to a new height (the page "scrolled").
+ * Returns when the grid is drawn and its box, the document's height and the scroll read the same
+ * twice (`stillPage`). Every test that acts on a control of this page opens it here.
+ */
+export async function gotoStyle(page: Page) {
+  await gotoReady(page, "/dev/style");
+  const grid = page.getByTestId("style-sage-grid");
+  await expect(grid, "/dev/style: the theme grid never drew").toBeVisible({ timeout: 20_000 });
+  await stillPage(grid, { what: "/dev/style" });
+}
+
+/**
  * INC-809: the wizard saves a change only after a two-second debounce
  * (use-draft.ts DEBOUNCE_MS). A test waits for the saved state before it
  * reads database truth or navigates after a wizard change. change() sets

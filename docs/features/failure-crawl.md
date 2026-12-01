@@ -7,13 +7,18 @@ default. Every page fits 360, 768 and 1280 px with no sideways scrolling and no 
 viewport.
 
 **Mechanism.** The crawl, `e2e/helpers/failure-crawl.ts` (`crawlPage`), with its pure judge
-`e2e/helpers/failure-crawl-judge.ts` and its table `e2e/helpers/crawl-pages.ts`. Seven spec files,
+`e2e/helpers/failure-crawl-judge.ts` and its table `e2e/helpers/crawl-pages.ts`. Nine spec files,
 one per area, each declaring its own tests from `crawlArea` (`e2e/helpers/failure-crawl-tests.ts`:
 the rows, the titles, the body, the cleanup) — a test belongs to the file that calls `test(`,
 which the lanes and the e2e areas read: `failure-crawl-public`, `-member-public`,
-`-member-account`, `-member-listings`, `-admin-catalog`, `-admin-content`, `-admin-people`
-(the e2e area `failure-crawl`). Each runs in a phone's project only (the crawl sets its own
-widths).
+`-member-account`, `-member-listings`, `-admin-catalog`, `-admin-content`, `-admin-legal`,
+`-admin-system`, `-admin-people` (the e2e area `failure-crawl`). Each runs in a phone's project
+only (the crawl sets its own widths), so a spec file's whole time is one worker's: a lane's two
+workers each take whole files per project, and a file longer than half a lane's share sets that
+lane's wall time (INC-1381: `admin-content` held twelve rows, 659 s, and its lane ran 677 s
+against a 500 s mean; it is now three areas of 182, 242 and 228 s). A crawl area stays under
+that share plus the spread limit: `heavyGroups` (`scripts/ci/lane-plan.ts`) reads it from the
+committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file over it.
 
 ## What one page's crawl does
 

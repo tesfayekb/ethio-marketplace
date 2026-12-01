@@ -10,6 +10,13 @@ import { describe, expect, it } from "vitest";
  */
 
 const SCRIPT = "scripts/ci/with-deadline.sh";
+/**
+ * WDL-3's timeout: it lets a `sleep 30` run into a 1 s deadline on both of two tries, so the test
+ * waits out two deadlines by design. Cursor bundle C5's heavy-load run measured 2035 ms of
+ * vitest's 5_000 ms default (DEC-535); 10_000 ms keeps it at a fifth of its limit and stays under
+ * the test's own 15 s ceiling on the elapsed time.
+ */
+const DEADLINE_TEST_MS = 10_000;
 
 function run(args: string[]) {
   const result = spawnSync("bash", [SCRIPT, ...args], {
@@ -48,16 +55,20 @@ describe("every outside call in CI carries a deadline (INC-935)", () => {
     }
   });
 
-  it("WDL-3 a command past its deadline is stopped on every try and the step fails with the deadline's code", () => {
-    const begun = Date.now();
-    const result = run(["1", "2", "--", "sleep", "30"]);
-    expect(Date.now() - begun).toBeLessThan(15_000);
-    expect(result.code).toBe(124);
-    expect(result.out).toContain("ran past its 1s deadline on try 1 of 2; trying again");
-    expect(result.out).toContain(
-      "::error title=ci-deadline::sleep 30 ran past its 1s deadline on try 2 of 2",
-    );
-  });
+  it(
+    "WDL-3 a command past its deadline is stopped on every try and the step fails with the deadline's code",
+    () => {
+      const begun = Date.now();
+      const result = run(["1", "2", "--", "sleep", "30"]);
+      expect(Date.now() - begun).toBeLessThan(15_000);
+      expect(result.code).toBe(124);
+      expect(result.out).toContain("ran past its 1s deadline on try 1 of 2; trying again");
+      expect(result.out).toContain(
+        "::error title=ci-deadline::sleep 30 ran past its 1s deadline on try 2 of 2",
+      );
+    },
+    DEADLINE_TEST_MS,
+  );
 
   it("WDL-4 a call without its deadline, its tries or the separator is refused before anything runs", () => {
     expect(run(["5", "--", "true"]).code).toBe(2);

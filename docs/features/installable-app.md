@@ -11,6 +11,13 @@ worker.
   proven by sha256; a new app icon replaces the four files and nothing else.
 - **Head:** `src/routes/__root.tsx` links the manifest and the apple-touch icon and sets
   `theme-color` (the same hex as `--primary`).
+- **Worker's browser test (INC-1416):** `e2e/app-worker.spec.ts`, tagged `@webkit` (AW-1 → AW-4): the
+  registrar's chunk is held, released or refused by its address; a page left by a navigation or by
+  a link while it is held reaches the next page with no notice and no error of its own; a worker
+  registered by hand is removed by the registrar (the E2E build's refusal, the positive control that
+  the registrar ran); a refused download is said through `reportOnDemandFailure`. What a page said
+  while it was being left (WebKit reports its cancelled download as a failure) is recorded as the
+  test's `said-while-left` annotation, never as the next page's.
 - **Worker:** `public/sw.js`, registered as `/sw.js?v=<version>` by `src/lib/sw-register.ts`, which
   the root fetches after the first paint through `loadOnce`; a failed download or registration is
   reported through `reportOnDemandFailure` (the shell's one notice). Refused, and our `/sw.js`
