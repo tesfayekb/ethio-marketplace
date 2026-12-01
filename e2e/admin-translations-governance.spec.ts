@@ -117,41 +117,6 @@ test.describe("U4f — publication gate governs language choice", () => {
  * other spec — and no operator — depends on.
  */
 test.describe("U4g bulk approval, order and orphans", () => {
-  /** INC-1367: the scratch rows are removed in a hook, which a body timeout does not skip (J3). */
-  const revisedKeys: string[] = [];
-  const reapedKeys: string[] = [];
-  const ghostKeys: string[] = [];
-  const publishedFences: { fence: string; keys: string[] }[] = [];
-  const scratchLanguages: { code: string; keys: string[] }[] = [];
-  test.afterEach(async () => {
-    const supabase = adminClient();
-    for (const key of revisedKeys.splice(0)) {
-      await supabase.from("ui_translation_revisions").delete().eq("key", key);
-      await reapScratchKey(key);
-    }
-    for (const key of reapedKeys.splice(0)) await reapScratchKey(key);
-    for (const key of ghostKeys.splice(0)) {
-      await supabase.from("ui_translations").delete().eq("key", key);
-    }
-    for (const { fence, keys } of publishedFences.splice(0)) {
-      const { error } = await supabase
-        .from("languages")
-        .update({ enabled_public: false })
-        .eq("code", fence);
-      if (error)
-        throw new Error(`[e2e:u4g-17] fence enabled_public=false failed: ${error.message}`);
-      await supabase.from("ui_translations").delete().eq("lang_code", fence).in("key", keys);
-    }
-    for (const { code, keys } of scratchLanguages.splice(0)) {
-      // Idempotent residue sweep: the flow under test normally did all of this.
-      for (const key of keys) {
-        await supabase.from("ui_translation_revisions").delete().eq("key", key);
-        await supabase.from("ui_translations").delete().eq("key", key);
-      }
-      await supabase.from("languages").delete().eq("code", code);
-    }
-  });
-
   test("TR-19 approve-all approves reviewed rows and skips flagged ones @global-state", async ({
     page,
   }) => {
@@ -167,7 +132,6 @@ test.describe("U4g bulk approval, order and orphans", () => {
     const reviewed = [`${base}.a`, `${base}.b`, `${base}.c`];
     const flagged = `${base}.flagged`;
     const keys = [...reviewed, flagged];
-    revisedKeys.push(...keys);
     for (const key of keys) await seedScratchKey(key, `Approve source ${key}`, fence);
     // Three machine rows waiting for review, one flagged row that must survive.
     const { error: seedError } = await supabase.from("ui_translations").upsert(
@@ -194,131 +158,139 @@ test.describe("U4g bulk approval, order and orphans", () => {
     );
     if (seedError) throw new Error(`[e2e:u4g] TR-19 seeding failed: ${seedError.message}`);
 
-    // U4g-20 (INC-112) — NAMED PHASES (J-law). The previous shape was one
-    // anonymous 120s budget: the report carried a footer-only snapshot and
-    // no indication of which interaction stalled. Every step below owns a
-    // budget strictly shorter than the test's, and rethrows with the shared
-    // describeStringsPage dump (route + query cache + testid presence).
-    const step = async (name: string, body: () => Promise<void>) =>
-      test.step(name, async () => {
-        try {
-          await body();
-        } catch (error) {
-          throw new Error(
-            `${errorText(error)}\n\n[INC-112] phase: ${name}\n${await describeStringsPage(page)}`,
-          );
-        }
+    try {
+      // U4g-20 (INC-112) — NAMED PHASES (J-law). The previous shape was one
+      // anonymous 120s budget: the report carried a footer-only snapshot and
+      // no indication of which interaction stalled. Every step below owns a
+      // budget strictly shorter than the test's, and rethrows with the shared
+      // describeStringsPage dump (route + query cache + testid presence).
+      const step = async (name: string, body: () => Promise<void>) =>
+        test.step(name, async () => {
+          try {
+            await body();
+          } catch (error) {
+            throw new Error(
+              `${errorText(error)}\n\n[INC-112] phase: ${name}\n${await describeStringsPage(page)}`,
+            );
+          }
+        });
+
+      let secret = "";
+      await step("TR-19 sign-in", async () => {
+        const signed = await signInJobSuperAdmin(page);
+        secret = signed.secret;
       });
 
-    let secret = "";
-    await step("TR-19 sign-in", async () => {
-      const signed = await signInJobSuperAdmin(page);
-      secret = signed.secret;
-    });
+      await step("TR-19 open fence page", async () => {
+        // INC-182 (J7) — ANCHOR ON THE SEEDED ROWS, NOT ON PAGE ONE. The fence
+        // catalog is a thousand keys deep, so four freshly seeded rows are on
+        // no first page by construction. The list's search lives in the URL
+        // (`?q=`), so the page is OPENED already narrowed to this test's own
+        // scratch prefix: no debounce race, and a reload keeps the anchor.
+        await gotoReady(page, `/admin/translations/${fence}?q=${encodeURIComponent(base)}`);
+        await expect(page.getByTestId("approve-all-bar")).toBeVisible({ timeout: 20000 });
+      });
 
-    await step("TR-19 open fence page", async () => {
-      // INC-182 (J7) — ANCHOR ON THE SEEDED ROWS, NOT ON PAGE ONE. The fence
-      // catalog is a thousand keys deep, so four freshly seeded rows are on
-      // no first page by construction. The list's search lives in the URL
-      // (`?q=`), so the page is OPENED already narrowed to this test's own
-      // scratch prefix: no debounce race, and a reload keeps the anchor.
-      await gotoReady(page, `/admin/translations/${fence}?q=${encodeURIComponent(base)}`);
-      await expect(page.getByTestId("approve-all-bar")).toBeVisible({ timeout: 20000 });
-    });
-
-    await step("TR-19 seed check", async () => {
-      // Every seeded row is written BEFORE the page is opened (above), and
-      // the page's own rows query must have SEEN all four before the sweep
-      // runs — otherwise "approved nothing" is indistinguishable from "never
-      // loaded". The poll reloads once per turn (keeping `?q=`) so a query
-      // cached before the seed cannot stick.
-      await expect
-        .poll(
-          async () => {
-            const present = await Promise.all(
-              keys.map((key) => stringRow(page, slug(key)).count()),
-            );
-            const seen = present.filter((count) => count > 0).length;
-            if (seen < keys.length) await page.reload({ waitUntil: "domcontentloaded" });
-            return seen;
-          },
-          {
-            timeout: 30000,
-            message: "the strings list never rendered all four seeded TR-19 rows",
-          },
-        )
-        .toBe(keys.length);
-      // The sweep is server-side over the whole language, so it is started
-      // from the narrowed view the seeded rows are provably in.
-      await expect(page.getByTestId("approve-all-start")).toBeEnabled({ timeout: 20000 });
-    });
-
-    await step("TR-19 approve-all start", async () => {
-      await page.getByTestId("approve-all-start").click({ timeout: 15000 });
-    });
-
-    await step("TR-19 confirm", async () => {
-      await expect(page.getByTestId("approve-all-confirm")).toBeVisible({ timeout: 15000 });
-      await page.getByTestId("approve-all-confirm-run").click({ timeout: 15000 });
-    });
-
-    await step("TR-19 step-up", async () => {
-      await stepUpIfPrompted(page, secret);
-    });
-
-    await step("TR-19 summary", async () => {
-      await expect(page.getByTestId("approve-all-summary")).toBeVisible({ timeout: 30000 });
-    });
-
-    await step("TR-19 poll DB truth", async () => {
-      // DB truth per key (J4): reviewed → approved, flagged → untouched.
-      for (const key of reviewed) {
+      await step("TR-19 seed check", async () => {
+        // Every seeded row is written BEFORE the page is opened (above), and
+        // the page's own rows query must have SEEN all four before the sweep
+        // runs — otherwise "approved nothing" is indistinguishable from "never
+        // loaded". The poll reloads once per turn (keeping `?q=`) so a query
+        // cached before the seed cannot stick.
         await expect
           .poll(
             async () => {
-              const { data, error } = await supabase
-                .from("ui_translations")
-                .select("status, approved_by")
-                .eq("key", key)
-                .eq("lang_code", fence)
-                .maybeSingle();
-              if (error) throw new Error(`[e2e:u4g] read failed for ${key}: ${error.message}`);
-              return `${data?.status ?? "none"}|${data?.approved_by === null ? "noactor" : "actor"}`;
+              const present = await Promise.all(
+                keys.map((key) => stringRow(page, slug(key)).count()),
+              );
+              const seen = present.filter((count) => count > 0).length;
+              if (seen < keys.length) await page.reload({ waitUntil: "domcontentloaded" });
+              return seen;
             },
-            { timeout: 20000, message: `TR-19 ${key} never became approved` },
+            {
+              timeout: 30000,
+              message: "the strings list never rendered all four seeded TR-19 rows",
+            },
           )
-          .toBe("approved|actor");
+          .toBe(keys.length);
+        // The sweep is server-side over the whole language, so it is started
+        // from the narrowed view the seeded rows are provably in.
+        await expect(page.getByTestId("approve-all-start")).toBeEnabled({ timeout: 20000 });
+      });
 
-        // The approval captured its own revision (one per approved row).
-        let dump = "unread";
-        await expect
-          .poll(
-            async () => {
-              const revisions = await dumpRevisions(key, fence, "[e2e:u4g]");
-              dump = serializeRevisions(revisions);
-              return revisions.filter((row) => row.action === "approve").length;
-            },
-            { timeout: 20000, message: `TR-19 expected one approve revision for ${key}` },
-          )
-          .toBe(1)
-          .catch(async (error: unknown) => {
-            throw new Error(
-              `[e2e:u4g] TR-19 revision mismatch for ${key}:\n${dump}\n` + `(${errorText(error)})`,
-            );
-          });
+      await step("TR-19 approve-all start", async () => {
+        await page.getByTestId("approve-all-start").click({ timeout: 15000 });
+      });
+
+      await step("TR-19 confirm", async () => {
+        await expect(page.getByTestId("approve-all-confirm")).toBeVisible({ timeout: 15000 });
+        await page.getByTestId("approve-all-confirm-run").click({ timeout: 15000 });
+      });
+
+      await step("TR-19 step-up", async () => {
+        await stepUpIfPrompted(page, secret);
+      });
+
+      await step("TR-19 summary", async () => {
+        await expect(page.getByTestId("approve-all-summary")).toBeVisible({ timeout: 30000 });
+      });
+
+      await step("TR-19 poll DB truth", async () => {
+        // DB truth per key (J4): reviewed → approved, flagged → untouched.
+        for (const key of reviewed) {
+          await expect
+            .poll(
+              async () => {
+                const { data, error } = await supabase
+                  .from("ui_translations")
+                  .select("status, approved_by")
+                  .eq("key", key)
+                  .eq("lang_code", fence)
+                  .maybeSingle();
+                if (error) throw new Error(`[e2e:u4g] read failed for ${key}: ${error.message}`);
+                return `${data?.status ?? "none"}|${data?.approved_by === null ? "noactor" : "actor"}`;
+              },
+              { timeout: 20000, message: `TR-19 ${key} never became approved` },
+            )
+            .toBe("approved|actor");
+
+          // The approval captured its own revision (one per approved row).
+          let dump = "unread";
+          await expect
+            .poll(
+              async () => {
+                const revisions = await dumpRevisions(key, fence, "[e2e:u4g]");
+                dump = serializeRevisions(revisions);
+                return revisions.filter((row) => row.action === "approve").length;
+              },
+              { timeout: 20000, message: `TR-19 expected one approve revision for ${key}` },
+            )
+            .toBe(1)
+            .catch(async (error: unknown) => {
+              throw new Error(
+                `[e2e:u4g] TR-19 revision mismatch for ${key}:\n${dump}\n` +
+                  `(${errorText(error)})`,
+              );
+            });
+        }
+
+        const { data: flaggedRow } = await supabase
+          .from("ui_translations")
+          .select("status, flagged")
+          .eq("key", flagged)
+          .eq("lang_code", fence)
+          .maybeSingle();
+        expect(
+          `${flaggedRow?.status ?? "none"}|${String(flaggedRow?.flagged)}`,
+          "a flagged row is skipped, never approved",
+        ).toBe("machine|true");
+      });
+    } finally {
+      for (const key of keys) {
+        await supabase.from("ui_translation_revisions").delete().eq("key", key);
+        await reapScratchKey(key);
       }
-
-      const { data: flaggedRow } = await supabase
-        .from("ui_translations")
-        .select("status, flagged")
-        .eq("key", flagged)
-        .eq("lang_code", fence)
-        .maybeSingle();
-      expect(
-        `${flaggedRow?.status ?? "none"}|${String(flaggedRow?.flagged)}`,
-        "a flagged row is skipped, never approved",
-      ).toBe("machine|true");
-    });
+    }
   });
 
   /**
@@ -541,7 +513,6 @@ test.describe("U4g bulk approval, order and orphans", () => {
       await ensureFenceLanguage(fence);
       const supabase = adminClient();
       const key = scratchKey("tr21");
-      revisedKeys.push(key);
       await seedScratchKey(key, "Orphan source", fence);
       // sync may only orphan sync-origin keys — INC-105. The seed is a TABLE
       // write through the service client, stamped with the origin the sweep owns.
@@ -565,58 +536,66 @@ test.describe("U4g bulk approval, order and orphans", () => {
         return Number(count ?? 0);
       };
 
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/translations/${fence}`);
+      try {
+        const { secret } = await signInJobSuperAdmin(page);
+        await gotoReady(page, `/admin/translations/${fence}`);
 
-      // The compiled catalog never contains a scratch key, so the console's own
-      // sync is exactly the "payload lacking this key" the law describes.
-      const orphanedBefore = await statOf("orphaned");
-      await gotoReady(page, "/admin/translations");
-      await page.getByTestId("translations-sync-run").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("translations-sync-done")).toBeVisible({ timeout: 60000 });
-      // Siblings may fence-seed concurrently, so the count is asserted as a
-      // floor; the per-key flag below is the exact truth (J4).
-      await expect
-        .poll(() => statOf("orphaned"), {
-          timeout: 60000,
-          message: "the sync never marked the absent key orphaned",
-        })
-        .toBeGreaterThan(orphanedBefore - 1);
+        // The compiled catalog never contains a scratch key, so the console's own
+        // sync is exactly the "payload lacking this key" the law describes.
+        const orphanedBefore = await statOf("orphaned");
+        await gotoReady(page, "/admin/translations");
+        await page.getByTestId("translations-sync-run").click();
+        await stepUpIfPrompted(page, secret);
+        await expect(page.getByTestId("translations-sync-done")).toBeVisible({ timeout: 60000 });
+        // Siblings may fence-seed concurrently, so the count is asserted as a
+        // floor; the per-key flag below is the exact truth (J4).
+        await expect
+          .poll(() => statOf("orphaned"), {
+            timeout: 60000,
+            message: "the sync never marked the absent key orphaned",
+          })
+          .toBeGreaterThan(orphanedBefore - 1);
 
-      const { data: orphanRow } = await supabase
-        .from("ui_translations")
-        .select("orphaned")
-        .eq("key", key)
-        .eq("lang_code", fence)
-        .maybeSingle();
-      expect(orphanRow?.orphaned, "the absent key carries the orphan flag").toBe(true);
+        const { data: orphanRow } = await supabase
+          .from("ui_translations")
+          .select("orphaned")
+          .eq("key", key)
+          .eq("lang_code", fence)
+          .maybeSingle();
+        expect(orphanRow?.orphaned, "the absent key carries the orphan flag").toBe(true);
 
-      // Coverage excludes it, and the console shows it behind its own chip.
-      await gotoReady(page, `/admin/translations/${fence}`);
-      // Lovable bundle 3 (DEC-419) — the orphaned set is a choice of the status row's list
-      // in the Filters panel.
-      await page.getByTestId("strings-filters").click();
-      await page.getByTestId("strings-filters-panel").getByTestId("strings-status-filter").click();
-      await expect(page.getByTestId("strings-status-filter-orphaned")).toContainText(/\d/);
-      await chooseFilter(page, "strings-filters", "strings-status-filter", "orphaned");
-      await page.getByTestId("strings-search").fill(key);
-      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+        // Coverage excludes it, and the console shows it behind its own chip.
+        await gotoReady(page, `/admin/translations/${fence}`);
+        // Lovable bundle 3 (DEC-419) — the orphaned set is a choice of the status row's list
+        // in the Filters panel.
+        await page.getByTestId("strings-filters").click();
+        await page
+          .getByTestId("strings-filters-panel")
+          .getByTestId("strings-status-filter")
+          .click();
+        await expect(page.getByTestId("strings-status-filter-orphaned")).toContainText(/\d/);
+        await chooseFilter(page, "strings-filters", "strings-status-filter", "orphaned");
+        await page.getByTestId("strings-search").fill(key);
+        await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
 
-      // Re-inserting the key into the catalog view clears the flag (the RPC's
-      // own contract): a direct re-sync would need the key in the compiled
-      // catalog, so the restoration is proven through the writer's flag reset.
-      const { error: restoreError } = await supabase
-        .from("ui_translations")
-        .update({ orphaned: false })
-        .eq("key", key);
-      if (restoreError) throw new Error(`[e2e:u4g] restore failed: ${restoreError.message}`);
-      await expect
-        .poll(() => statOf("total"), {
-          timeout: 30000,
-          message: "the restored key never returned to the live catalog",
-        })
-        .toBeGreaterThan(0);
+        // Re-inserting the key into the catalog view clears the flag (the RPC's
+        // own contract): a direct re-sync would need the key in the compiled
+        // catalog, so the restoration is proven through the writer's flag reset.
+        const { error: restoreError } = await supabase
+          .from("ui_translations")
+          .update({ orphaned: false })
+          .eq("key", key);
+        if (restoreError) throw new Error(`[e2e:u4g] restore failed: ${restoreError.message}`);
+        await expect
+          .poll(() => statOf("total"), {
+            timeout: 30000,
+            message: "the restored key never returned to the live catalog",
+          })
+          .toBeGreaterThan(0);
+      } finally {
+        await supabase.from("ui_translation_revisions").delete().eq("key", key);
+        await reapScratchKey(key);
+      }
     },
   );
 
@@ -630,7 +609,7 @@ test.describe("U4g bulk approval, order and orphans", () => {
    * such a language is `{}`, so the chain is compiled.en ▸ {} ▸ DB[zxx].
    *
    * J-laws: the fence stays admin-only outside this test — `enabled_public` is
-   * raised HERE and lowered in the afterEach. The seeded values are DETERMINISTIC
+   * raised HERE and lowered in `finally`. The seeded values are DETERMINISTIC
    * (never axes-stamped) so two projects running this case concurrently write
    * the same bytes and cannot race each other's assertions. The writes are
    * TABLE writes through the service client; the gated RPC is the app's seam.
@@ -666,66 +645,74 @@ test.describe("U4g bulk approval, order and orphans", () => {
       if (error)
         throw new Error(`[e2e:u4g-17] fence enabled_public=${enabled} failed: ${error.message}`);
     };
-    publishedFences.push({ fence, keys: Object.keys(SEEDED) });
 
-    const { error } = await supabase.from("ui_translations").upsert(
-      Object.entries(SEEDED).map(([key, value]) => ({
-        key,
-        lang_code: fence,
-        value,
-        status: "approved",
-        machine: false,
-      })),
-      { onConflict: "key,lang_code" },
-    );
-    if (error) throw new Error(`[e2e:u4g-17] fence seeding failed: ${error.message}`);
-    await publishFence(true);
+    try {
+      const { error } = await supabase.from("ui_translations").upsert(
+        Object.entries(SEEDED).map(([key, value]) => ({
+          key,
+          lang_code: fence,
+          value,
+          status: "approved",
+          machine: false,
+        })),
+        { onConflict: "key,lang_code" },
+      );
+      if (error) throw new Error(`[e2e:u4g-17] fence seeding failed: ${error.message}`);
+      await publishFence(true);
 
-    // 1. The gate's own list now carries the fence, so the switcher lists it.
-    await gotoReady(page, "/");
-    await page.getByTestId("language-switcher").click();
-    const option = page.getByTestId(`language-option-${fence}`);
-    await expect(option, "the published fence language is missing from the switcher")
-      .toBeVisible({ timeout: 20000 })
-      // U4g-21 (INC-113): publication must survive a reload — if the option
-      // is absent, the dump says whether the gate list arrived and what it
-      // held (a cached gate list is the failure this catches).
-      .catch(async (error: unknown) => {
-        throw new Error(`${errorText(error)}\n\n${await describeSwitcher(page)}`);
-      });
+      // 1. The gate's own list now carries the fence, so the switcher lists it.
+      await gotoReady(page, "/");
+      await page.getByTestId("language-switcher").click();
+      const option = page.getByTestId(`language-option-${fence}`);
+      await expect(option, "the published fence language is missing from the switcher")
+        .toBeVisible({ timeout: 20000 })
+        // U4g-21 (INC-113): publication must survive a reload — if the option
+        // is absent, the dump says whether the gate list arrived and what it
+        // held (a cached gate list is the failure this catches).
+        .catch(async (error: unknown) => {
+          throw new Error(`${errorText(error)}\n\n${await describeSwitcher(page)}`);
+        });
 
-    // 2. Selecting it must RENDER, not crash: the readiness contract is the
-    //    oracle (INC-085f), and the page keeps its hydrated marker.
-    await option.click();
-    await expect(page.locator("html")).toHaveAttribute("lang", fence, { timeout: 20000 });
-    await expect(page.locator("html")).toHaveAttribute("data-app-ready", "1");
-    await waitForHydration(page);
+      // 2. Selecting it must RENDER, not crash: the readiness contract is the
+      //    oracle (INC-085f), and the page keeps its hydrated marker.
+      await option.click();
+      await expect(page.locator("html")).toHaveAttribute("lang", fence, { timeout: 20000 });
+      await expect(page.locator("html")).toHaveAttribute("data-app-ready", "1");
+      await waitForHydration(page);
 
-    // 3. The seeded keys render their fence values. U4g-29 (INC-116): the
-    //    anchor must be visible at BOTH viewports — the wordmark (`app.name`)
-    //    is `md+` only, so the sign-in link and the switcher's aria-label are
-    //    the assertions. `app.name` stays seeded (the header still resolves
-    //    it) but is never the oracle.
-    await expect(
-      page.getByRole("link", { name: SEEDED["auth.signIn"] }),
-      "the seeded sign-in key did not render its DB value",
-    ).toBeVisible({ timeout: 20000 });
-    await expect(page.getByTestId("language-switcher")).toHaveAttribute(
-      "aria-label",
-      SEEDED["language.label"],
-    );
+      // 3. The seeded keys render their fence values. U4g-29 (INC-116): the
+      //    anchor must be visible at BOTH viewports — the wordmark (`app.name`)
+      //    is `md+` only, so the sign-in link and the switcher's aria-label are
+      //    the assertions. `app.name` stays seeded (the header still resolves
+      //    it) but is never the oracle.
+      await expect(
+        page.getByRole("link", { name: SEEDED["auth.signIn"] }),
+        "the seeded sign-in key did not render its DB value",
+      ).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId("language-switcher")).toHaveAttribute(
+        "aria-label",
+        SEEDED["language.label"],
+      );
 
-    // 4. … and an UNSEEDED key still renders English: a missing compiled
-    //    layer is empty, never a hole in the layer beneath (INC-095/INC-107).
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(unseededHeading);
-    await expectNoHorizontalOverflow(page);
+      // 4. … and an UNSEEDED key still renders English: a missing compiled
+      //    layer is empty, never a hole in the layer beneath (INC-095/INC-107).
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(unseededHeading);
+      await expectNoHorizontalOverflow(page);
 
-    // 5. No browser-side throw at any point (law F4 — a crash is never
-    //    allowed to hide behind a page that happens to paint).
-    expect(
-      clientErrors.filter((line) => line.startsWith("pageerror")),
-      "the DB-only language threw in the browser",
-    ).toEqual([]);
+      // 5. No browser-side throw at any point (law F4 — a crash is never
+      //    allowed to hide behind a page that happens to paint).
+      expect(
+        clientErrors.filter((line) => line.startsWith("pageerror")),
+        "the DB-only language threw in the browser",
+      ).toEqual([]);
+    } finally {
+      await publishFence(false);
+      await supabase
+        .from("ui_translations")
+        .delete()
+        .eq("lang_code", fence)
+        .in("key", Object.keys(SEEDED));
+    }
   });
 
   /**
@@ -773,215 +760,223 @@ test.describe("U4g bulk approval, order and orphans", () => {
     const fence = bulkFence();
     await ensureFenceLanguage(fence);
     const key = scratchKey("tr29") + "-io";
-    revisedKeys.push(key);
     const ghost = scratchKey("tr29") + "-ghost-never-created";
-    ghostKeys.push(ghost);
     const source = `Round trip source ${key}`;
     const imported = `⟪io⟫ ${key}`;
     await seedScratchKey(key, source, fence);
     // INC-580 — two more keys of this test's own: with `key`, the positive control of
     // the "nothing dropped" check below, which the fence's other rows cannot be.
     const companions = [`${key}-b`, `${key}-c`];
-    reapedKeys.push(...companions);
     for (const own of companions) await seedScratchKey(own, `Round trip source ${own}`, fence);
-    const { secret } = await signInJobSuperAdmin(page);
-    await gotoReady(page, `/admin/translations/${fence}`);
-    // Seed-before-navigate (J7) still needs the list to prove it SEES the row
-    // before the export button's bytes mean anything.
-    await page.getByTestId("strings-search").fill(key);
-    await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("strings-search").fill("");
+    try {
+      const { secret } = await signInJobSuperAdmin(page);
+      await gotoReady(page, `/admin/translations/${fence}`);
+      // Seed-before-navigate (J7) still needs the list to prove it SEES the row
+      // before the export button's bytes mean anything.
+      await page.getByTestId("strings-search").fill(key);
+      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("strings-search").fill("");
 
-    // Turn C6 (INC-568) — the fence's stable keys before the click (see below).
-    const before = await stableKeys(fence);
-    const [download] = await Promise.all([
-      page.waitForEvent("download", { timeout: 30000 }),
-      page.getByTestId("strings-export-csv").click(),
-    ]);
-    const exportedPath = await download.path();
-    const exported = await readFile(exportedPath, "utf8");
-    if (!exported.includes(key)) {
-      throw new Error(
-        `[e2e:u4i] TR-29 the CSV export omitted ${key}. First 500 bytes:\n${exported.slice(0, 500)}`,
+      // Turn C6 (INC-568) — the fence's stable keys before the click (see below).
+      const before = await stableKeys(fence);
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 30000 }),
+        page.getByTestId("strings-export-csv").click(),
+      ]);
+      const exportedPath = await download.path();
+      const exported = await readFile(exportedPath, "utf8");
+      if (!exported.includes(key)) {
+        throw new Error(
+          `[e2e:u4i] TR-29 the CSV export omitted ${key}. First 500 bytes:\n${exported.slice(0, 500)}`,
+        );
+      }
+
+      /**
+       * U4i-4 (a) ADDENDUM — EXPORT IS CATALOG-SCOPED (INC-123), judged by KEY.
+       *
+       * Bundle 11 turn C6 (INC-568, INC-345) — the fence language is shared:
+       * other tests add and remove their scratch rows in it, and another job's
+       * setup clears its rows older than an hour, so a count read after the
+       * download judged a moving roster (G28's class, INC-437) — and the export
+       * itself paged by position, so a write between two pages repeated a row
+       * (2,252 against 2,251 on 2fb73b85). The export now reads by key; this
+       * test reads the file with the app's own CSV reader (a quoted line break
+       * stays inside its row) and judges it against the stable keys the
+       * database held before the click AND after the download: no key twice,
+       * every key present throughout in the file, nothing in the file that the
+       * language held at neither reading, and this test's own key once.
+       */
+      const after = await stableKeys(fence);
+      const parsed = fromCsv(exported);
+      expect(parsed.malformed, "TR-29: the export wrote a row its own reader cannot read").toBe(0);
+      const fileKeys = parsed.rows.map((r) => r.key);
+      const seen = new Set<string>();
+      const repeated = fileKeys.filter((k) => (seen.has(k) ? true : (seen.add(k), false)));
+      expect(repeated, "TR-29: a key appears twice in the export").toEqual([]);
+      /**
+       * INC-580 — the fence's other rows are not this test's: each run's setup reaps
+       * fence rows older than an hour (e2e/global-setup.ts), so after a quiet hour
+       * the language holds none of them (run 38307275746). This check reads whatever
+       * the language held at both readings; its positive control is this test's own
+       * three keys, seeded before the click and each in the file once (below).
+       */
+      const throughout = [...before].filter((k) => after.has(k));
+      const dropped = throughout.filter((k) => !seen.has(k));
+      expect(dropped, "TR-29: the export dropped rows present throughout").toEqual([]);
+      const stray = fileKeys.filter(
+        (k) => !k.startsWith(SCRATCH_PREFIX) && !before.has(k) && !after.has(k),
       );
-    }
+      expect(stray, "TR-29: the export holds a row the language held at neither reading").toEqual(
+        [],
+      );
+      for (const own of [key, ...companions]) {
+        expect(
+          fileKeys.filter((k) => k === own),
+          `TR-29 exported its own key ${own} once`,
+        ).toHaveLength(1);
+      }
 
-    /**
-     * U4i-4 (a) ADDENDUM — EXPORT IS CATALOG-SCOPED (INC-123), judged by KEY.
-     *
-     * Bundle 11 turn C6 (INC-568, INC-345) — the fence language is shared:
-     * other tests add and remove their scratch rows in it, and another job's
-     * setup clears its rows older than an hour, so a count read after the
-     * download judged a moving roster (G28's class, INC-437) — and the export
-     * itself paged by position, so a write between two pages repeated a row
-     * (2,252 against 2,251 on 2fb73b85). The export now reads by key; this
-     * test reads the file with the app's own CSV reader (a quoted line break
-     * stays inside its row) and judges it against the stable keys the
-     * database held before the click AND after the download: no key twice,
-     * every key present throughout in the file, nothing in the file that the
-     * language held at neither reading, and this test's own key once.
-     */
-    const after = await stableKeys(fence);
-    const parsed = fromCsv(exported);
-    expect(parsed.malformed, "TR-29: the export wrote a row its own reader cannot read").toBe(0);
-    const fileKeys = parsed.rows.map((r) => r.key);
-    const seen = new Set<string>();
-    const repeated = fileKeys.filter((k) => (seen.has(k) ? true : (seen.add(k), false)));
-    expect(repeated, "TR-29: a key appears twice in the export").toEqual([]);
-    /**
-     * INC-580 — the fence's other rows are not this test's: each run's setup reaps
-     * fence rows older than an hour (e2e/global-setup.ts), so after a quiet hour
-     * the language holds none of them (run 38307275746). This check reads whatever
-     * the language held at both readings; its positive control is this test's own
-     * three keys, seeded before the click and each in the file once (below).
-     */
-    const throughout = [...before].filter((k) => after.has(k));
-    const dropped = throughout.filter((k) => !seen.has(k));
-    expect(dropped, "TR-29: the export dropped rows present throughout").toEqual([]);
-    const stray = fileKeys.filter(
-      (k) => !k.startsWith(SCRATCH_PREFIX) && !before.has(k) && !after.has(k),
-    );
-    expect(stray, "TR-29: the export holds a row the language held at neither reading").toEqual([]);
-    for (const own of [key, ...companions]) {
+      // The operator's edit, expressed as the file they would send back.
+      const csv = ["key,source,translation", `${key},"${source}","${imported}"`, `${ghost},"x","y"`]
+        .join("\r\n")
+        .concat("\r\n");
+      await page.getByTestId("strings-import-input").setInputFiles({
+        name: `${fence}.csv`,
+        mimeType: "text/csv",
+        buffer: Buffer.from(csv, "utf8"),
+      });
+      await stepUpIfPrompted(page, secret);
+      // VISIBILITY only — the localized summary is never the count (J4).
+      await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
+
+      await expect
+        .poll(
+          async () => {
+            const { data, error } = await adminClient()
+              .from("ui_translations")
+              .select("value, status, machine")
+              .eq("key", key)
+              .eq("lang_code", fence)
+              .maybeSingle();
+            if (error) throw new Error(`[e2e:u4i] TR-29 read failed: ${error.message}`);
+            if (!data) return "missing";
+            return `${data.value}|${data.status}|${String(data.machine)}`;
+          },
+          { timeout: 20000, message: `the CSV import never landed for ${key}` },
+        )
+        .toBe(`${imported}|edited|false`);
+
+      const { data: ghostRows, error: ghostError } = await adminClient()
+        .from("ui_translations")
+        .select("key")
+        .eq("key", ghost);
+      if (ghostError) throw new Error(`[e2e:u4i] TR-29 ghost read failed: ${ghostError.message}`);
+      expect(ghostRows ?? [], "the importer invented a key that has no base row").toEqual([]);
+
+      /**
+       * U4i-3 (d) ADDENDUM — IMPORTS ARE IDEMPOTENT (INC-122). The row is
+       * approved by fiat, then the SAME untouched file is imported again: a
+       * round trip that changed nothing must write nothing, so the approval
+       * survives and no new revision is captured.
+       */
+      const { error: approveError } = await adminClient()
+        .from("ui_translations")
+        .update({ status: "approved" })
+        .eq("key", key)
+        .eq("lang_code", fence);
+      if (approveError) throw new Error(`[e2e:u4i] TR-29 approve failed: ${approveError.message}`);
+      const { count: revisionsBefore, error: countError } = await adminClient()
+        .from("ui_translation_revisions")
+        .select("id", { count: "exact", head: true })
+        .eq("key", key)
+        .eq("lang_code", fence);
+      if (countError)
+        throw new Error(`[e2e:u4i] TR-29 revision count failed: ${countError.message}`);
+
+      await gotoReady(page, `/admin/translations/${fence}`);
+      await page.getByTestId("strings-search").fill(key);
+      await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("strings-search").fill("");
+      await page.getByTestId("strings-import-input").setInputFiles({
+        name: `${fence}.csv`,
+        mimeType: "text/csv",
+        buffer: Buffer.from(csv, "utf8"),
+      });
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
+
+      const { data: afterRow, error: afterError } = await adminClient()
+        .from("ui_translations")
+        .select("value, status")
+        .eq("key", key)
+        .eq("lang_code", fence)
+        .maybeSingle();
+      if (afterError)
+        throw new Error(`[e2e:u4i] TR-29 re-import read failed: ${afterError.message}`);
       expect(
-        fileKeys.filter((k) => k === own),
-        `TR-29 exported its own key ${own} once`,
-      ).toHaveLength(1);
+        `${afterRow?.value}|${afterRow?.status}`,
+        "an untouched re-import demoted an approved row",
+      ).toBe(`${imported}|approved`);
+      const { count: revisionsAfter, error: afterCountError } = await adminClient()
+        .from("ui_translation_revisions")
+        .select("id", { count: "exact", head: true })
+        .eq("key", key)
+        .eq("lang_code", fence);
+      if (afterCountError)
+        throw new Error(`[e2e:u4i] TR-29 revision recount failed: ${afterCountError.message}`);
+      expect(revisionsAfter ?? 0, "an untouched re-import captured a revision").toBe(
+        revisionsBefore ?? 0,
+      );
+
+      /**
+       * U4i-6 (b) ADDENDUM — IDEMPOTENCY IS SERVER LAW (INC-124). The same
+       * value with a trailing newline DEFEATS the client comparator, so the row
+       * really reaches `admin_import_translations`. The writer normalizes
+       * trailing whitespace on both sides and refuses to write: the approval
+       * survives and still no revision is captured. Only a true value change
+       * demotes.
+       */
+      const noisyCsv = ["key,source,translation", `${key},"${source}","${imported}\n"`]
+        .join("\r\n")
+        .concat("\r\n");
+      await page.getByTestId("strings-import-input").setInputFiles({
+        name: `${fence}-noisy.csv`,
+        mimeType: "text/csv",
+        buffer: Buffer.from(noisyCsv, "utf8"),
+      });
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
+
+      const { data: noisyRow, error: noisyError } = await adminClient()
+        .from("ui_translations")
+        .select("value, status")
+        .eq("key", key)
+        .eq("lang_code", fence)
+        .maybeSingle();
+      if (noisyError) throw new Error(`[e2e:u4i6] TR-29 noisy read failed: ${noisyError.message}`);
+      expect(
+        `${noisyRow?.value}|${noisyRow?.status}`,
+        "a whitespace-only re-import demoted an approved row (server no-op law)",
+      ).toBe(`${imported}|approved`);
+      const { count: noisyRevisions, error: noisyCountError } = await adminClient()
+        .from("ui_translation_revisions")
+        .select("id", { count: "exact", head: true })
+        .eq("key", key)
+        .eq("lang_code", fence);
+      if (noisyCountError)
+        throw new Error(`[e2e:u4i6] TR-29 noisy recount failed: ${noisyCountError.message}`);
+      expect(noisyRevisions ?? 0, "a whitespace-only re-import captured a revision").toBe(
+        revisionsBefore ?? 0,
+      );
+    } finally {
+      await adminClient().from("ui_translation_revisions").delete().eq("key", key);
+      await reapScratchKey(key);
+      for (const own of companions) await reapScratchKey(own);
+      await adminClient().from("ui_translations").delete().eq("key", ghost);
     }
-
-    // The operator's edit, expressed as the file they would send back.
-    const csv = ["key,source,translation", `${key},"${source}","${imported}"`, `${ghost},"x","y"`]
-      .join("\r\n")
-      .concat("\r\n");
-    await page.getByTestId("strings-import-input").setInputFiles({
-      name: `${fence}.csv`,
-      mimeType: "text/csv",
-      buffer: Buffer.from(csv, "utf8"),
-    });
-    await stepUpIfPrompted(page, secret);
-    // VISIBILITY only — the localized summary is never the count (J4).
-    await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
-    await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
-
-    await expect
-      .poll(
-        async () => {
-          const { data, error } = await adminClient()
-            .from("ui_translations")
-            .select("value, status, machine")
-            .eq("key", key)
-            .eq("lang_code", fence)
-            .maybeSingle();
-          if (error) throw new Error(`[e2e:u4i] TR-29 read failed: ${error.message}`);
-          if (!data) return "missing";
-          return `${data.value}|${data.status}|${String(data.machine)}`;
-        },
-        { timeout: 20000, message: `the CSV import never landed for ${key}` },
-      )
-      .toBe(`${imported}|edited|false`);
-
-    const { data: ghostRows, error: ghostError } = await adminClient()
-      .from("ui_translations")
-      .select("key")
-      .eq("key", ghost);
-    if (ghostError) throw new Error(`[e2e:u4i] TR-29 ghost read failed: ${ghostError.message}`);
-    expect(ghostRows ?? [], "the importer invented a key that has no base row").toEqual([]);
-
-    /**
-     * U4i-3 (d) ADDENDUM — IMPORTS ARE IDEMPOTENT (INC-122). The row is
-     * approved by fiat, then the SAME untouched file is imported again: a
-     * round trip that changed nothing must write nothing, so the approval
-     * survives and no new revision is captured.
-     */
-    const { error: approveError } = await adminClient()
-      .from("ui_translations")
-      .update({ status: "approved" })
-      .eq("key", key)
-      .eq("lang_code", fence);
-    if (approveError) throw new Error(`[e2e:u4i] TR-29 approve failed: ${approveError.message}`);
-    const { count: revisionsBefore, error: countError } = await adminClient()
-      .from("ui_translation_revisions")
-      .select("id", { count: "exact", head: true })
-      .eq("key", key)
-      .eq("lang_code", fence);
-    if (countError) throw new Error(`[e2e:u4i] TR-29 revision count failed: ${countError.message}`);
-
-    await gotoReady(page, `/admin/translations/${fence}`);
-    await page.getByTestId("strings-search").fill(key);
-    await expect(stringRow(page, slug(key))).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("strings-search").fill("");
-    await page.getByTestId("strings-import-input").setInputFiles({
-      name: `${fence}.csv`,
-      mimeType: "text/csv",
-      buffer: Buffer.from(csv, "utf8"),
-    });
-    await stepUpIfPrompted(page, secret);
-    await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
-    await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
-
-    const { data: afterRow, error: afterError } = await adminClient()
-      .from("ui_translations")
-      .select("value, status")
-      .eq("key", key)
-      .eq("lang_code", fence)
-      .maybeSingle();
-    if (afterError) throw new Error(`[e2e:u4i] TR-29 re-import read failed: ${afterError.message}`);
-    expect(
-      `${afterRow?.value}|${afterRow?.status}`,
-      "an untouched re-import demoted an approved row",
-    ).toBe(`${imported}|approved`);
-    const { count: revisionsAfter, error: afterCountError } = await adminClient()
-      .from("ui_translation_revisions")
-      .select("id", { count: "exact", head: true })
-      .eq("key", key)
-      .eq("lang_code", fence);
-    if (afterCountError)
-      throw new Error(`[e2e:u4i] TR-29 revision recount failed: ${afterCountError.message}`);
-    expect(revisionsAfter ?? 0, "an untouched re-import captured a revision").toBe(
-      revisionsBefore ?? 0,
-    );
-
-    /**
-     * U4i-6 (b) ADDENDUM — IDEMPOTENCY IS SERVER LAW (INC-124). The same
-     * value with a trailing newline DEFEATS the client comparator, so the row
-     * really reaches `admin_import_translations`. The writer normalizes
-     * trailing whitespace on both sides and refuses to write: the approval
-     * survives and still no revision is captured. Only a true value change
-     * demotes.
-     */
-    const noisyCsv = ["key,source,translation", `${key},"${source}","${imported}\n"`]
-      .join("\r\n")
-      .concat("\r\n");
-    await page.getByTestId("strings-import-input").setInputFiles({
-      name: `${fence}-noisy.csv`,
-      mimeType: "text/csv",
-      buffer: Buffer.from(noisyCsv, "utf8"),
-    });
-    await stepUpIfPrompted(page, secret);
-    await expect(page.getByTestId("strings-transfer-summary")).toBeVisible({ timeout: 30000 });
-    await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
-
-    const { data: noisyRow, error: noisyError } = await adminClient()
-      .from("ui_translations")
-      .select("value, status")
-      .eq("key", key)
-      .eq("lang_code", fence)
-      .maybeSingle();
-    if (noisyError) throw new Error(`[e2e:u4i6] TR-29 noisy read failed: ${noisyError.message}`);
-    expect(
-      `${noisyRow?.value}|${noisyRow?.status}`,
-      "a whitespace-only re-import demoted an approved row (server no-op law)",
-    ).toBe(`${imported}|approved`);
-    const { count: noisyRevisions, error: noisyCountError } = await adminClient()
-      .from("ui_translation_revisions")
-      .select("id", { count: "exact", head: true })
-      .eq("key", key)
-      .eq("lang_code", fence);
-    if (noisyCountError)
-      throw new Error(`[e2e:u4i6] TR-29 noisy recount failed: ${noisyCountError.message}`);
-    expect(noisyRevisions ?? 0, "a whitespace-only re-import captured a revision").toBe(
-      revisionsBefore ?? 0,
-    );
   });
 
   /**
@@ -1001,7 +996,6 @@ test.describe("U4g bulk approval, order and orphans", () => {
     await ensureFenceLanguage(fence);
     const keyA = scratchKey("tr32") + "-a";
     const keyB = scratchKey("tr32") + "-b";
-    revisedKeys.push(keyA, keyB);
     const priorA = `⟪undo⟫ prior A ${keyA}`;
     const priorB = `⟪undo⟫ prior B ${keyB}`;
     await seedScratchKey(keyA, `Undo source ${keyA}`, fence);
@@ -1039,90 +1033,97 @@ test.describe("U4g bulk approval, order and orphans", () => {
       return batch as string;
     };
 
-    const { secret } = await signInJobSuperAdmin(page);
-    // PRIOR STATE, seeded before navigating (J7): the approval is what an undo
-    // has to bring back — a restore that loses the status is not a restore.
-    const { error: seedError } = await adminClient()
-      .from("ui_translations")
-      .upsert(
+    try {
+      const { secret } = await signInJobSuperAdmin(page);
+      // PRIOR STATE, seeded before navigating (J7): the approval is what an undo
+      // has to bring back — a restore that loses the status is not a restore.
+      const { error: seedError } = await adminClient()
+        .from("ui_translations")
+        .upsert(
+          [
+            { key: keyA, lang_code: fence, value: priorA, status: "approved", machine: false },
+            { key: keyB, lang_code: fence, value: priorB, status: "edited", machine: false },
+          ],
+          { onConflict: "key,lang_code" },
+        );
+      if (seedError) throw new Error(`[e2e:u4i7] TR-32 seed failed: ${seedError.message}`);
+
+      await gotoReady(page, `/admin/translations/${fence}`);
+      await page.getByTestId("strings-search").fill(keyA);
+      await expect(stringRow(page, slug(keyA))).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("strings-search").fill("");
+
+      const batch = await importCsv(
+        secret,
         [
-          { key: keyA, lang_code: fence, value: priorA, status: "approved", machine: false },
-          { key: keyB, lang_code: fence, value: priorB, status: "edited", machine: false },
+          [keyA, `⟪undo⟫ imported A`],
+          [keyB, `⟪undo⟫ imported B`],
         ],
-        { onConflict: "key,lang_code" },
+        `${fence}-undo.csv`,
       );
-    if (seedError) throw new Error(`[e2e:u4i7] TR-32 seed failed: ${seedError.message}`);
+      expect(batch.length, "the batch id is not a uuid").toBeGreaterThan(30);
+      await expect
+        .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
+          timeout: 20000,
+          message: "the import never landed for both keys",
+        })
+        .toBe(`⟪undo⟫ imported A|edited::⟪undo⟫ imported B|edited`);
 
-    await gotoReady(page, `/admin/translations/${fence}`);
-    await page.getByTestId("strings-search").fill(keyA);
-    await expect(stringRow(page, slug(keyA))).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("strings-search").fill("");
+      await page.getByTestId("strings-import-undo").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("strings-undo-result")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
+      await expect
+        .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
+          timeout: 20000,
+          message: "the undo did not restore both rows to their exact prior value and status",
+        })
+        .toBe(`${priorA}|approved::${priorB}|edited`);
 
-    const batch = await importCsv(
-      secret,
-      [
-        [keyA, `⟪undo⟫ imported A`],
-        [keyB, `⟪undo⟫ imported B`],
-      ],
-      `${fence}-undo.csv`,
-    );
-    expect(batch.length, "the batch id is not a uuid").toBeGreaterThan(30);
-    await expect
-      .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
-        timeout: 20000,
-        message: "the import never landed for both keys",
-      })
-      .toBe(`⟪undo⟫ imported A|edited::⟪undo⟫ imported B|edited`);
+      // CONFLICT — later work is never overwritten.
+      await gotoReady(page, `/admin/translations/${fence}`);
+      await page.getByTestId("strings-search").fill(keyA);
+      await expect(stringRow(page, slug(keyA))).toBeVisible({ timeout: 20000 });
+      await page.getByTestId("strings-search").fill("");
+      await importCsv(
+        secret,
+        [
+          [keyA, `⟪undo⟫ second A`],
+          [keyB, `⟪undo⟫ second B`],
+        ],
+        `${fence}-undo-2.csv`,
+      );
+      await expect
+        .poll(async () => await readRow(keyB), {
+          timeout: 20000,
+          message: "the second import never landed",
+        })
+        .toBe(`⟪undo⟫ second B|edited`);
 
-    await page.getByTestId("strings-import-undo").click();
-    await stepUpIfPrompted(page, secret);
-    await expect(page.getByTestId("strings-undo-result")).toBeVisible({ timeout: 30000 });
-    await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
-    await expect
-      .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
-        timeout: 20000,
-        message: "the undo did not restore both rows to their exact prior value and status",
-      })
-      .toBe(`${priorA}|approved::${priorB}|edited`);
+      const later = `⟪undo⟫ later hand edit ${keyB}`;
+      const { error: laterError } = await adminClient()
+        .from("ui_translations")
+        .update({ value: later })
+        .eq("key", keyB)
+        .eq("lang_code", fence);
+      if (laterError) throw new Error(`[e2e:u4i7] TR-32 later edit failed: ${laterError.message}`);
 
-    // CONFLICT — later work is never overwritten.
-    await gotoReady(page, `/admin/translations/${fence}`);
-    await page.getByTestId("strings-search").fill(keyA);
-    await expect(stringRow(page, slug(keyA))).toBeVisible({ timeout: 20000 });
-    await page.getByTestId("strings-search").fill("");
-    await importCsv(
-      secret,
-      [
-        [keyA, `⟪undo⟫ second A`],
-        [keyB, `⟪undo⟫ second B`],
-      ],
-      `${fence}-undo-2.csv`,
-    );
-    await expect
-      .poll(async () => await readRow(keyB), {
-        timeout: 20000,
-        message: "the second import never landed",
-      })
-      .toBe(`⟪undo⟫ second B|edited`);
-
-    const later = `⟪undo⟫ later hand edit ${keyB}`;
-    const { error: laterError } = await adminClient()
-      .from("ui_translations")
-      .update({ value: later })
-      .eq("key", keyB)
-      .eq("lang_code", fence);
-    if (laterError) throw new Error(`[e2e:u4i7] TR-32 later edit failed: ${laterError.message}`);
-
-    await page.getByTestId("strings-import-undo").click();
-    await stepUpIfPrompted(page, secret);
-    await expect(page.getByTestId("strings-undo-result")).toBeVisible({ timeout: 30000 });
-    await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
-    await expect
-      .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
-        timeout: 20000,
-        message: "the conflicted undo did not restore exactly one row",
-      })
-      .toBe(`${priorA}|approved::${later}|edited`);
+      await page.getByTestId("strings-import-undo").click();
+      await stepUpIfPrompted(page, secret);
+      await expect(page.getByTestId("strings-undo-result")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByTestId("strings-transfer-error")).toHaveCount(0);
+      await expect
+        .poll(async () => `${await readRow(keyA)}::${await readRow(keyB)}`, {
+          timeout: 20000,
+          message: "the conflicted undo did not restore exactly one row",
+        })
+        .toBe(`${priorA}|approved::${later}|edited`);
+    } finally {
+      for (const key of [keyA, keyB]) {
+        await adminClient().from("ui_translation_revisions").delete().eq("key", key);
+        await reapScratchKey(key);
+      }
+    }
   });
 
   /**
@@ -1149,7 +1150,6 @@ test.describe("U4g bulk approval, order and orphans", () => {
       .slice(-8);
     const code = `zzq-${suffix}`;
     const keys = [`${scratchKey("tr31")}-d1`, `${scratchKey("tr31")}-d2`];
-    scratchLanguages.push({ code, keys });
 
     const { error: langError } = await supabase.from("languages").upsert(
       {
@@ -1164,82 +1164,91 @@ test.describe("U4g bulk approval, order and orphans", () => {
     if (langError) throw new Error(`[e2e:u4i4] TR-31 language create failed: ${langError.message}`);
     for (const key of keys) await seedScratchKey(key, `Delete source ${key}`, code);
 
-    const { secret } = await signInJobSuperAdmin(page);
-    await gotoReady(page, "/admin/translations");
-    // Seed-before-navigate (J7): the roster must SHOW the row before the
-    // delete flow's assertions mean anything.
-    await expect(langRow(page, code)).toBeVisible({ timeout: 20000 });
+    try {
+      const { secret } = await signInJobSuperAdmin(page);
+      await gotoReady(page, "/admin/translations");
+      // Seed-before-navigate (J7): the roster must SHOW the row before the
+      // delete flow's assertions mean anything.
+      await expect(langRow(page, code)).toBeVisible({ timeout: 20000 });
 
-    // U4i-5 (1) — the roster renders the delete control ONCE PER TWIN via the
-    // primitive's single rowActions slot (same law as INC-106b), so a bare
-    // `lang-delete-…` resolves to two elements. Every row action routes
-    // through the viewport-aware twin helper (J5).
-    // Bundle 11 G3d (DEC-170) — the row's red Delete (RowActions).
-    await actionsOf(page, `lang-row-${code}`).getByTestId(`lang-actions-${code}-delete`).click();
-    await expect(page.getByTestId(`lang-delete-counts-${code}`)).toBeVisible({ timeout: 20000 });
-    const submit = page.getByTestId(`lang-delete-submit-${code}`);
-    // The gate itself: nothing is armed until the code is typed.
-    await expect(submit).toBeDisabled();
-    await page.getByTestId(`lang-delete-confirm-${code}`).fill(code);
-    await expect(submit).toBeEnabled();
-    // Bundle 11 A3 (G29, the Reject-red class) — the button that confirms
-    // the destruction is drawn red.
-    await expect
-      .poll(async () => isRedFill(await fillOf(submit)), {
-        message: "TR-31: the delete confirmation is not red",
-      })
-      .toBe(true);
-    await submit.click();
-
-    /**
-     * U4i-6 (a) ADDENDUM — STEP-UP OWNS THE TOP LAYER (INC-124). When the
-     * gate opens it must be USABLE while the delete dialog stays open
-     * beneath: the code input is visible AND holds focus. If the session is
-     * already AAL2 no gate opens — a legitimate outcome, so the assertions
-     * are conditional on the modal appearing (the helper below covers both).
-     */
-    const stepUp = page.getByTestId("step-up-modal");
-    const armed = await stepUp
-      .waitFor({ state: "visible", timeout: 5000 })
-      .then(() => true)
-      .catch(() => false);
-    if (armed) {
-      await expect(page.getByTestId("step-up-code")).toBeVisible();
-      await expect(page.getByTestId("step-up-code")).toBeFocused();
-      await expect(page.getByTestId(`lang-delete-counts-${code}`)).toBeVisible();
-    }
-    await stepUpIfPrompted(page, secret);
-
-    await expect(langRow(page, code)).toHaveCount(0, { timeout: 30000 });
-
-    for (const table of [
-      "ui_translations",
-      "entity_translations",
-      "ui_translation_revisions",
-      "translator_languages",
-    ] as const) {
+      // U4i-5 (1) — the roster renders the delete control ONCE PER TWIN via the
+      // primitive's single rowActions slot (same law as INC-106b), so a bare
+      // `lang-delete-…` resolves to two elements. Every row action routes
+      // through the viewport-aware twin helper (J5).
+      // Bundle 11 G3d (DEC-170) — the row's red Delete (RowActions).
+      await actionsOf(page, `lang-row-${code}`).getByTestId(`lang-actions-${code}-delete`).click();
+      await expect(page.getByTestId(`lang-delete-counts-${code}`)).toBeVisible({ timeout: 20000 });
+      const submit = page.getByTestId(`lang-delete-submit-${code}`);
+      // The gate itself: nothing is armed until the code is typed.
+      await expect(submit).toBeDisabled();
+      await page.getByTestId(`lang-delete-confirm-${code}`).fill(code);
+      await expect(submit).toBeEnabled();
+      // Bundle 11 A3 (G29, the Reject-red class) — the button that confirms
+      // the destruction is drawn red.
       await expect
-        .poll(
-          async () => {
-            const { count, error } = await supabase
-              .from(table)
-              .select("lang_code", { count: "exact", head: true })
-              .eq("lang_code", code);
-            if (error) throw new Error(`[e2e:u4i4] TR-31 ${table} read failed: ${error.message}`);
-            return count ?? 0;
-          },
-          { timeout: 20000, message: `${table} still holds rows for ${code}` },
-        )
-        .toBe(0);
+        .poll(async () => isRedFill(await fillOf(submit)), {
+          message: "TR-31: the delete confirmation is not red",
+        })
+        .toBe(true);
+      await submit.click();
+
+      /**
+       * U4i-6 (a) ADDENDUM — STEP-UP OWNS THE TOP LAYER (INC-124). When the
+       * gate opens it must be USABLE while the delete dialog stays open
+       * beneath: the code input is visible AND holds focus. If the session is
+       * already AAL2 no gate opens — a legitimate outcome, so the assertions
+       * are conditional on the modal appearing (the helper below covers both).
+       */
+      const stepUp = page.getByTestId("step-up-modal");
+      const armed = await stepUp
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (armed) {
+        await expect(page.getByTestId("step-up-code")).toBeVisible();
+        await expect(page.getByTestId("step-up-code")).toBeFocused();
+        await expect(page.getByTestId(`lang-delete-counts-${code}`)).toBeVisible();
+      }
+      await stepUpIfPrompted(page, secret);
+
+      await expect(langRow(page, code)).toHaveCount(0, { timeout: 30000 });
+
+      for (const table of [
+        "ui_translations",
+        "entity_translations",
+        "ui_translation_revisions",
+        "translator_languages",
+      ] as const) {
+        await expect
+          .poll(
+            async () => {
+              const { count, error } = await supabase
+                .from(table)
+                .select("lang_code", { count: "exact", head: true })
+                .eq("lang_code", code);
+              if (error) throw new Error(`[e2e:u4i4] TR-31 ${table} read failed: ${error.message}`);
+              return count ?? 0;
+            },
+            { timeout: 20000, message: `${table} still holds rows for ${code}` },
+          )
+          .toBe(0);
+      }
+      const { data: languagesRow, error: langReadError } = await supabase
+        .from("languages")
+        .select("code")
+        .eq("code", code)
+        .maybeSingle();
+      if (langReadError)
+        throw new Error(`[e2e:u4i4] TR-31 language read failed: ${langReadError.message}`);
+      expect(languagesRow, "the languages row survived its own deletion").toBeNull();
+    } finally {
+      // Idempotent residue sweep: the flow under test normally did all of this.
+      for (const key of keys) {
+        await supabase.from("ui_translation_revisions").delete().eq("key", key);
+        await supabase.from("ui_translations").delete().eq("key", key);
+      }
+      await supabase.from("languages").delete().eq("code", code);
     }
-    const { data: languagesRow, error: langReadError } = await supabase
-      .from("languages")
-      .select("code")
-      .eq("code", code)
-      .maybeSingle();
-    if (langReadError)
-      throw new Error(`[e2e:u4i4] TR-31 language read failed: ${langReadError.message}`);
-    expect(languagesRow, "the languages row survived its own deletion").toBeNull();
   });
 
   /**

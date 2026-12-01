@@ -11,6 +11,7 @@ e2e/admin-categories-images.spec.ts#2 | scratch removal still in a test's finall
 e2e/admin-categories-lifecycle.spec.ts#23 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-countries.spec.ts#4 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-locations.spec.ts#11 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
+e2e/admin-translations-governance.spec.ts#6 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/category-image-routes.spec.ts#3 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/category-nav.spec.ts#1 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/import-security.spec.ts#2 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31

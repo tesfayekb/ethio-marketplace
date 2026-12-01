@@ -110,7 +110,6 @@ test.describe("U4b translations console", () => {
   const translatorTargets: string[] = [];
   const tr10Roles: string[] = [];
   const scopeRoles: string[] = [];
-  const createdLanguages: string[] = [];
   test.afterEach(async () => {
     const supabase = adminClient();
     for (const key of scratchKeys.splice(0)) await reapScratchKey(key);
@@ -133,9 +132,6 @@ test.describe("U4b translations console", () => {
       await supabase.from("user_roles").delete().eq("role_id", roleId);
       await supabase.from("role_permissions").delete().eq("role_id", roleId);
       await supabase.from("roles").delete().eq("id", roleId);
-    }
-    for (const code of createdLanguages.splice(0)) {
-      await supabase.from("languages").delete().eq("code", code);
     }
   });
 
@@ -995,53 +991,64 @@ test.describe("U4b translations console", () => {
    * in ONE project and carries the @global-state quarantine tag (INC-117).
    * Fake mode's provider list contains `sw`, which the roster does not.
    */
-  test(
-    "TR-25 the picker creates a language with a native name and countries",
-    { tag: "@global-state" },
-    async ({ page }) => {
-      test.skip(
-        test.info().project.name !== "desktop-1280",
-        "the language roster is a single global list — one project mutates it",
-      );
-      test.info().annotations.push({
-        type: "issue",
-        description: "INC-117 quarantined global-state test",
-      });
-      test.setTimeout(120_000);
+  /** INC-1367: TR-25's language is removed in a hook inside its @global-state describe (J3), so the write stays serial (CF-LANES-4). */
+  test.describe("TR-25 guided language creation", { tag: "@global-state" }, () => {
+    const createdLanguages: string[] = [];
+    test.afterEach(async () => {
       const supabase = adminClient();
-      const code = "sw";
-      createdLanguages.push(code);
-      await supabase.from("languages").delete().eq("code", code);
-      const { secret } = await signInJobSuperAdmin(page);
-      await gotoReady(page, "/admin/translations");
-      await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
-      await chooseInList(page, "translations-add-option", code);
+      for (const code of createdLanguages.splice(0)) {
+        await supabase.from("languages").delete().eq("code", code);
+      }
+    });
 
-      await expect(page.getByTestId("translations-add-code")).toHaveValue(code);
-      await expect(page.getByTestId("translations-add-name-en")).toHaveValue("Swahili");
-      // The native name is DERIVED, never left blank for the operator to guess.
-      expect(await page.getByTestId("translations-add-name-native").inputValue()).not.toBe("");
-      await chooseInList(page, "translations-add-country", "ET", { multiple: true });
-      await page.getByTestId("translations-add-submit").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("translations-add-saved")).toBeVisible({ timeout: 20000 });
+    test(
+      "TR-25 the picker creates a language with a native name and countries",
+      { tag: "@global-state" },
+      async ({ page }) => {
+        test.skip(
+          test.info().project.name !== "desktop-1280",
+          "the language roster is a single global list — one project mutates it",
+        );
+        test.info().annotations.push({
+          type: "issue",
+          description: "INC-117 quarantined global-state test",
+        });
+        test.setTimeout(120_000);
+        const supabase = adminClient();
+        const code = "sw";
+        createdLanguages.push(code);
+        await supabase.from("languages").delete().eq("code", code);
+        const { secret } = await signInJobSuperAdmin(page);
+        await gotoReady(page, "/admin/translations");
+        await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
+        await chooseInList(page, "translations-add-option", code);
 
-      await expect
-        .poll(
-          async () => {
-            const { data } = await supabase
-              .from("languages")
-              .select("name_en, name_native, country_codes")
-              .eq("code", code)
-              .maybeSingle();
-            if (!data) return "missing";
-            return `${data.name_en}|${(data.name_native ?? "").length > 0}|${(data.country_codes ?? []).join(",")}`;
-          },
-          { timeout: 20000, message: "the created language never reached the roster" },
-        )
-        .toBe("Swahili|true|ET");
-    },
-  );
+        await expect(page.getByTestId("translations-add-code")).toHaveValue(code);
+        await expect(page.getByTestId("translations-add-name-en")).toHaveValue("Swahili");
+        // The native name is DERIVED, never left blank for the operator to guess.
+        expect(await page.getByTestId("translations-add-name-native").inputValue()).not.toBe("");
+        await chooseInList(page, "translations-add-country", "ET", { multiple: true });
+        await page.getByTestId("translations-add-submit").click();
+        await stepUpIfPrompted(page, secret);
+        await expect(page.getByTestId("translations-add-saved")).toBeVisible({ timeout: 20000 });
+
+        await expect
+          .poll(
+            async () => {
+              const { data } = await supabase
+                .from("languages")
+                .select("name_en, name_native, country_codes")
+                .eq("code", code)
+                .maybeSingle();
+              if (!data) return "missing";
+              return `${data.name_en}|${(data.name_native ?? "").length > 0}|${(data.country_codes ?? []).join(",")}`;
+            },
+            { timeout: 20000, message: "the created language never reached the roster" },
+          )
+          .toBe("Swahili|true|ET");
+      },
+    );
+  });
 
   /**
    * ───────────────────────── U4e — HISTORY + RESTORE (TR-16) ─────────────────
