@@ -437,6 +437,25 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, ".github/workflows/local-backend-proof.yml"), "utf8")).toContain(
       "check-doors.ts --live-staff-rules-query",
     );
+    // CF-REGISTER-1…5 and DOORS-1 (cursor bundle C9, DEC-538, INC-1424): the permission register,
+    // scripts/doors/permission-register.txt, judged by permission-register.ts (its kinds joined to
+    // FINDING_KINDS in judge.ts) through check-doors.ts in its static mode on every push — the same
+    // chain walk as calleeReach (chain.ts) — its fixtures planted by register-plants.ts.
+    expect(readFileSync(join(ROOT, "scripts/doors/permission-register.test.ts"), "utf8")).toContain(
+      "CF-REGISTER-5",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
+      "...REGISTER_KINDS",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
+      "registerFindings(evidence.permissionRegister",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      "permissionRegister: declaredRegisterEvidence(root)",
+    );
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      "plantedRegisterCases",
+    );
     // DOORS-18 (cursor-bundle-2, DEC-423): the list rule's guard — `filter-off-helper`, judged by
     // check-doors.ts in both modes (the arguments' names come from the static declaration and from the
     // live definition), so a country or category argument is read through door_filter_countries /
@@ -754,14 +773,26 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
     ).toContain("# CF-RAC-1");
-    // env-print-hook.test.ts CF-ENVHOOK-1…7 (cursor bundle C2a, Part A, INC-1377; C3a, Part B, DEC-527) is discovered by the same
-    // glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook named in
-    // .cursor/hooks.json (failClosed), from one table of commands refused and allowed.
+    // env-print-hook.test.ts CF-ENVHOOK-1…9 (cursor bundle C2a, Part A, INC-1377; C3a, Part B, DEC-527; C9, INC-1423 and
+    // INC-1425) is discovered by the same glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook
+    // named in .cursor/hooks.json (failClosed), from one table of commands refused and allowed.
     expect(
       readFileSync(join(ROOT, "scripts/conformance/env-print-hook.test.ts"), "utf8"),
-    ).toContain("CF-ENVHOOK-7");
+    ).toContain("CF-ENVHOOK-9");
     expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
       ".cursor/hooks/refuse-env-print.ts",
+    );
+    // secret-args.test.ts CF-SECARGS-1…8 (cursor bundle C9, Part A, INC-1423) runs secret-args.ts's census over every
+    // script of package.json, every shell file under scripts/ and every workflow run block (no secret-named variable
+    // in a command's arguments); it is discovered by test:unit's scripts/**/*.test.ts. Its caller for the local run:
+    // package.json's `e2e:local` is scripts/e2e-local.ts alone (e2e-local.test.ts ELL-1…8), which builds each child's
+    // environment in its own process.
+    expect(readFileSync(join(ROOT, "scripts/conformance/secret-args.test.ts"), "utf8")).toContain(
+      "CF-SECARGS-8",
+    );
+    expect(readFileSync(join(ROOT, "scripts/e2e-local.test.ts"), "utf8")).toContain("ELL-8");
+    expect(readFileSync(join(ROOT, "package.json"), "utf8")).toContain(
+      '"e2e:local": "bun run scripts/e2e-local.ts"',
     );
     // pause-switches.test.ts CF-PAUSE-1…9 (cursor bundle C2a, Part C; widened by C2b, Part G) is discovered by the
     // same glob; it reads the migrations' last declarations through pause-switches.ts: each governed door refuses

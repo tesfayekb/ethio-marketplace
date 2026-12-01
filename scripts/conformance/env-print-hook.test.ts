@@ -52,6 +52,22 @@ const REFUSED: Array<[string, RefusalRule]> = [
   ["ps -e", "ps-environment"],
   ["ps -p 123 -E", "ps-environment"],
   ["ps ewwp 123", "ps-environment"],
+  // INC-1423 — the other programs that print a process's or the shell's environment.
+  ["launchctl procinfo 123", "env-reader"],
+  ["launchctl print system", "env-reader"],
+  ["launchctl getenv HOME", "env-reader"],
+  ["launchctl export", "env-reader"],
+  ["launchctl dumpstate", "env-reader"],
+  ["sysctl kern.procargs2.123", "env-reader"],
+  ["jq -n env", "env-reader"],
+  ["jq -n '$ENV'", "env-reader"],
+  ["jq 'env.HOME' x.json", "env-reader"],
+  ["awk 'BEGIN { for (k in ENVIRON) print k }'", "env-reader"],
+  ["perl -e 'print %ENV'", "env-reader"],
+  ["ruby -e 'puts ENV.to_h'", "env-reader"],
+  ["osascript -e 'system attribute \"PATH\"'", "env-reader"],
+  ["cat /proc/$(pgrep node)/environ", "process-environ"],
+  ["cat /proc/self/task/1/environ", "process-environ"],
   ["cat /proc/1234/environ", "process-environ"],
   ["cat /proc/self/environ", "process-environ"],
   ["tr '\\0' '\\n' < /proc/self/environ", "process-environ"],
@@ -81,6 +97,11 @@ const REFUSED: Array<[string, RefusalRule]> = [
   ["cat < .env", "env-file-read"],
   ["bun --env-file=.env run x", "env-file-read"],
   ["cat 'unterminated", "unreadable"],
+  // C9's lexer fixes (the census reads whole scripts through it): a here-string and a quoted
+  // parenthesis are read, and what they hold is judged.
+  ['cat <<< "$LOCAL_API_KEY"', "secret-expansion"],
+  ["x=$(echo ')'; env)", "env-listing"],
+  ['x=$(echo "(" ; printenv)', "env-listing"],
   // DEC-527 — rule 50's never-run list and rule 00 §Git: a push anywhere but the lane's own branch.
   ["git push", "git-push"],
   ["git push origin", "git-push"],
@@ -234,6 +255,16 @@ const ALLOWED: string[] = [
   "ps -p 123 -o comm",
   "ps -o pid,command",
   "ps axo pid,comm",
+  // INC-1423's twins: the same programs doing what is not an environment print.
+  'rg foo <<<"$log"',
+  "x=$(awk '{ print ($1) }' x.txt) && echo done",
+  "launchctl list",
+  "sysctl hw.ncpu",
+  "jq .scripts package.json",
+  "jq .scripts.env x.json",
+  "awk '{ print $1 }' x.txt",
+  "perl -pe 's/a/b/' x.txt",
+  "ruby scripts/x.rb",
   "env FOO=1 bun x",
   "env -u LOVABLE_SANDBOX VITE_E2E=1 bun x",
   "FOO=1 bun x",
@@ -347,6 +378,43 @@ describe("a command that prints an environment is refused before it runs (INC-13
     expect(wrong).toEqual([]);
     for (const control of ["ps aux", "env FOO=1 bun x", "bun run test:unit", "git status"])
       expect(ALLOWED).toContain(control);
+  });
+
+  it("CF-ENVHOOK-9 a frozen install passes in every position; a package named after it, an add, a remove and an update stay refused (INC-1425)", () => {
+    // C8's line, word for word (cursor-bundle-c8.report.md §10): refused with `package-change`
+    // because the judge read the redirect word `2>&1` as the package the install names.
+    const c8 =
+      'cd /Users/tesfayemackbookpro/ethio-marketplace && git diff --stat origin/dev -- bun.lock; bun install --frozen-lockfile 2>&1 | tail -15; echo "exit=$?"; git status --short; ls node_modules/cross-spawn/package.json && rg \'"version"\' node_modules/cross-spawn/package.json';
+    expect(judgeCommand(c8)).toEqual({ refused: false });
+    const frozen = [
+      "bun install --frozen-lockfile",
+      "bun install --frozen-lockfile 2>&1",
+      "bun install --frozen-lockfile > /tmp/install.log",
+      "bun install --frozen-lockfile >> /tmp/install.log 2>&1",
+      "bun install --frozen-lockfile &> /tmp/install.log",
+      "bun install --frozen-lockfile 2>/dev/null; echo ok",
+      "bun install --frozen-lockfile 2>&1 | tail -15",
+      "cd /tmp && bun install --frozen-lockfile 2>&1 && git status --short",
+      "FOO=1 bun install --frozen-lockfile 2>&1",
+      "bun install --silent --frozen-lockfile 2>&1",
+      "git status --short; bun install --frozen-lockfile 2>&1 | tail -3; echo done",
+    ];
+    for (const command of frozen)
+      expect(judgeCommand(command), command).toEqual({ refused: false });
+    const refused = [
+      "bun install zod 2>&1",
+      "bun install 2>&1 zod",
+      "bun install > /tmp/install.log zod",
+      "bun install --frozen-lockfile zod 2>&1",
+      "bun install zod --frozen-lockfile 2>&1",
+      "bun add zod 2>&1",
+      "bun remove zod > /tmp/install.log",
+      "bun update 2>&1",
+      "npm install left-pad 2>&1",
+      "cd /tmp && bun i zod 2>&1 | tail -3",
+    ];
+    for (const command of refused)
+      expect(judgeCommand(command), command).toEqual({ refused: true, rule: "package-change" });
   });
 
   it("CF-ENVHOOK-3 the refusal's agent message names rule 50 and repeats no command text", () => {

@@ -251,7 +251,11 @@ describe("check-doors (CF-DOORS)", () => {
         rows.filter((row) => calleeReach(row, index).computed.length > 0).map((row) => row.key),
       );
       expect(
-        allow(live.filter((finding) => !isStray(finding)))
+        allow(
+          live.filter((finding) => !isStray(finding)),
+          undefined,
+          "live",
+        )
           .filter((finding) => !(finding.kind === "class-mismatch" && rebuilt.has(finding.key)))
           .map((finding) => `${finding.kind} ${finding.key}`),
       ).toEqual([]);

@@ -1,0 +1,190 @@
+# THE PERMISSION REGISTER (DEC-538). One line per table of schema public; judged by scripts/doors/permission-register.ts.
+#   <table> | <owner> | <note>
+# owner: a resource name (a staff door that writes the table asks a permission of that resource);
+#        shared  - any door writes it through the door mechanism (the audit trail, the dial counts, the refusal counts);
+#        none    - no staff door writes it: a member's own rows, a job's rows, a derived index, reference data set by migration.
+ai_calls | none | the AI gateway's log, written by the service role
+ai_calls_prune_runs | none | job heartbeat
+ai_features | services | the AI features' switches and budgets
+ai_spend_days | none | the AI gateway's daily spend, written by the service role
+alias_history | profiles | a renamed seller's former names
+attribute_import_revisions | attributes | the attribute import's undo record
+attributes | attributes | the attribute library
+audit_log | shared | every audited door
+blocked_email_domains | none | reference data set by migration
+catalog_find_index | none | derived index (the scheduled rebuild)
+catalog_find_sweep_runs | none | job heartbeat
+catalog_find_terms | none | derived index (the scheduled rebuild)
+categories | categories |
+category_attribute_links | categories | which attributes a category's form carries
+category_attributes | categories | the legacy links table (emptied by deletes only)
+category_country_exclusions | categories |
+category_import_revisions | categories | the category import's undo record
+category_tree_pointers | categories |
+contact_reveals | none | a member's own reveals
+countries | countries |
+country_root_order | countries | a country's order of root categories
+currencies | none | reference data set by migration
+door_refusals | shared | the door mechanism's refusal counts
+entity_translations | translations | names and help in other languages
+error_reports | none | written by the error intake
+error_reports_prune_runs | none | job heartbeat
+exact_only_words | none | reference data set by migration
+feed_index | none | derived index
+feed_index_check_runs | none | job heartbeat
+feed_reindex_queue | none | derived queue
+feed_reindex_runs | none | job heartbeat
+impersonation_sessions | impersonation |
+job_leases | none | the job runner
+job_pauses | operations | a paused job; Resume clears it
+job_runs | none | the job runner
+job_runs_prune_runs | none | job heartbeat
+languages | languages |
+legal_acceptances | none | a member's own acceptances
+legal_documents | legal |
+legal_notices | none | written by the publish job
+legal_reviews | legal |
+legal_settings | legal |
+legal_version_texts | legal |
+legal_versions | legal |
+level_overrides | packages |
+level_ranks | none | reference data set by migration
+listing_certifications | none | a member's own certifications
+listing_counters | none | derived counts
+listing_expiry_sweep_runs | none | job heartbeat
+listing_locations | none | a member's own rows
+listing_packages | packages |
+listing_photo_changes | listings |
+listing_photo_reviews | listings |
+listing_photo_warnings | none | written by screening
+listing_photos | listings |
+listing_policy | listings |
+listing_reports | none | a member's own reports
+listing_revisions | listings |
+listings | listings |
+location_import_revisions | locations | the location import's undo record
+locations | locations |
+market_settings | packages | a market's paid-levels settings (the Monetisation console)
+markets | markets | the market registry
+migration_marks | none | the migration ledger
+name_checks | name_checks | held seller names
+name_folds | none | derived
+name_folds_runs | none | job heartbeat
+name_rule_words | none | reference data set by migration
+package_prices | packages |
+pause_switches | operations | the site's pause switches
+permissions | roles | the catalogue: rows arrive and retire by migration, never by a door
+profiles | profiles |
+protected_handles | none | reference data set by migration
+protected_handles_am | none | reference data set by migration
+protected_names | none | reference data set by migration
+rate_dials | none | reference data set by migration
+rate_limits | shared | the dial counts
+rate_limits_prune_runs | none | job heartbeat
+rate_overrides | none | set by migration or the service role
+resources | roles | the catalogue: rows arrive by migration, never by a door
+reveal_flags | none | a member's own rows
+role_permissions | roles | which permissions a role holds
+roles | roles |
+saved_listings | none | a member's own rows
+scheduled_jobs | none | the job runner
+screening_verdicts | none | written by screening
+seller_name_sweep_runs | none | job heartbeat
+seller_notices | listings | the notice a seller reads after a staff decision
+seller_places | none | a member's own rows
+site_words | none | reference data set by migration
+storage_purges | none | the purge job's queue
+translator_languages | translations | which languages a translator works in
+ui_translation_revisions | translations |
+ui_translations | translations |
+user_directory | none | a member's own row
+user_roles | roles | who holds a role (the act is roles:assign)
+#
+# EFFECTS: a door that also writes another resource's table, each with its reason.
+#   effect | <door> | <table> | <reason>
+effect | admin_commit_attribute_import | category_attribute_links | an attribute import sets which categories carry the attribute
+effect | admin_undo_attribute_import | category_attribute_links | the undo restores those links
+effect | admin_commit_attribute_import | entity_translations | an imported attribute carries its names in other languages
+effect | admin_undo_attribute_import | entity_translations | the undo restores those names
+effect | admin_merge_attributes | category_attribute_links | a merge re-points the links of the attribute that leaves
+effect | admin_commit_category_import | entity_translations | an imported category carries its names in other languages
+effect | admin_undo_category_import | entity_translations | the undo restores those names
+effect | admin_commit_category_import | listings | an import that retires a category moves its ads to the catch-all
+effect | admin_undo_category_import | listings | the undo moves them back
+effect | admin_retire_category | listings | retiring a category moves its ads to the catch-all
+effect | admin_delete_category | entity_translations | a deleted category's names leave with it
+effect | admin_commit_location_import | countries | a place import may add a country; its body asks the countries permission for it (country_row_right)
+effect | admin_undo_location_import | countries | the undo restores the country rows
+effect | admin_commit_location_import | country_root_order | a place import may set a new country's root order
+effect | admin_undo_location_import | country_root_order | the undo restores it
+effect | admin_commit_location_import | entity_translations | an imported place carries its names in other languages
+effect | admin_undo_location_import | entity_translations | the undo restores those names
+effect | admin_delete_location | entity_translations | a deleted place's names leave with it
+effect | admin_delete_language | entity_translations | a deleted language's texts leave with it
+effect | admin_delete_language | ui_translations | a deleted language's texts leave with it
+effect | admin_delete_language | ui_translation_revisions | a deleted language's history leaves with it
+effect | admin_delete_language | translator_languages | a deleted language leaves every translator's list
+effect | admin_set_country_active | locations | opening a country creates its root place
+effect | admin_update_profile | name_checks | a rename re-checks the name
+#
+# READERS that ask a permission other than view, each for the one act whose screen it feeds.
+#   reader | <door> | <reason>
+reader | admin_get_category_images | the images console's own read (categories:assets)
+reader | admin_preview_attribute_import | the import's preview
+reader | admin_preview_category_import | the import's preview
+reader | admin_preview_location_import | the import's preview
+reader | admin_language_delete_preview | the delete's preview
+reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
+reader | admin_get_translator_scope | the translator-languages editor's read
+reader | admin_listing_reports | the review queue
+reader | admin_open_report_counts | the review queue
+reader | admin_photo_changes | the review queue
+reader | admin_photo_reviews | the review queue
+reader | admin_screening_facts | the review queue
+reader | admin_screening_queue | the review queue
+reader | impersonated_get_profile | the impersonation session's own read
+reader | impersonated_list_listings | the impersonation session's own read
+#
+# REFERENCE READS: a short list of another resource's names, asked under the permission of the console that draws it.
+#   reference | <door> | <asks> | <console and why>
+reference | admin_list_roles | profiles:view | the users console shows each person's role names
+reference | admin_list_languages | translations:view | the translations console's language list (the languages are its columns)
+reference | admin_markets | countries:view | the countries page shows each country's market state
+reference | base_languages | legal:view | the legal editor's list of extra languages
+#
+# ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.
+#   also | <door> | <permission> | <kind: gate, enrich, step> | <when>
+also | admin_upsert_location | locations:update | gate | the row exists (a new row asks create)
+also | admin_upsert_attribute | attributes:update | gate | the row exists (a new row asks create)
+also | admin_upsert_language | languages:update | gate | the row exists (a new row asks create)
+also | admin_upsert_country | countries:update | gate | the row exists (a new row asks create)
+also | admin_review_listing | listings:enforce | gate | a transition only enforcement may make
+also | admin_move_listing | listings:review | gate | a transition only review may make
+also | admin_commit_location_import | countries:update | gate | the file changes a country row
+also | admin_commit_location_import | countries:activate | gate | the file opens or closes a country
+also | admin_undo_location_import | countries:update | gate | the undo changes a country row
+also | admin_undo_location_import | countries:activate | gate | the undo opens or closes a country
+also | admin_preview_location_import | countries:update | gate | the preview names what the commit would be refused
+also | admin_preview_location_import | countries:activate | gate | the preview names what the commit would be refused
+also | admin_list_ai_calls | profiles:view | enrich | the caller's identity columns are answered only to a holder
+also | admin_list_listings | profiles:view | enrich | the seller's identity columns are answered only to a holder
+also | admin_listing_detail | profiles:view | enrich | the seller's identity is answered only to a holder
+also | admin_listing_detail | audit_logs:view | enrich | the ad's audit trail is answered only to a holder
+also | admin_screening_queue | profiles:view | enrich | the seller's identity columns are answered only to a holder
+also | admin_listing_photos | listings:review | enrich | the review columns are answered only to a holder
+also | admin_commit_attribute_import | translations:update | step | an inner step check of a shared core (the door's own step is as strong)
+also | admin_commit_category_import | translations:update | step | an inner step check of a shared core
+also | admin_commit_category_import | categories:create | step | an inner step check of a shared core
+also | admin_commit_category_import | categories:update | step | an inner step check of a shared core
+also | admin_commit_category_import | categories:restructure | step | an inner step check of a shared core
+also | admin_undo_category_import | translations:update | step | an inner step check of a shared core
+also | admin_undo_category_import | categories:create | step | an inner step check of a shared core
+also | admin_undo_category_import | categories:update | step | an inner step check of a shared core
+also | admin_undo_category_import | categories:restructure | step | an inner step check of a shared core
+also | admin_commit_location_import | translations:update | step | an inner step check of a shared core
+also | admin_delete_category | categories:restructure | step | an inner step check of the delete core, which the imports share
+#
+# VERBS: a door whose name says an act that its permission does not, each with its reason.
+#   verb | <door> | <reason>
+verb | admin_import_translations | the translations import asks update: a translator imports what a translator may edit (a decision on the within-resource list)
+verb | admin_undo_import | the translations import's undo asks manage (the same decision)

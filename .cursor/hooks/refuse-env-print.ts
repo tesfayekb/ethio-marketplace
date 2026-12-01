@@ -9,7 +9,10 @@
  *
  * Refused: `env` / `printenv` with no command after them, `export` and `declare`/`typeset` that
  * list, `set` alone, `compgen -v`, `ps` with environment options, a read of a process's
- * `environ`, an expansion of a variable whose name holds KEY, SECRET, TOKEN, PASSWORD or
+ * `environ` (a pid, `self`, a thread, a `$(…)`), the other environment readers (`launchctl procinfo`,
+ * `print`, `getenv`, `export`, `dumpstate`; `sysctl kern.procargs*`; `jq`'s `env` / `$ENV`, `awk`'s
+ * `ENVIRON`, `perl`'s `%ENV`, `ruby`'s `ENV`, AppleScript's `system attribute`: rule `env-reader`,
+ * INC-1423), an expansion of a variable whose name holds KEY, SECRET, TOKEN, PASSWORD or
  * SERVICE_ROLE, and a read of `.env`, `.env.*` or `~/.ethio-e2e.env`. The one expansion that passes
  * is rule 50's own check of whether a value is set: `[ -n "$NAME" ]` (or `-z`, `test`, `[[ ]]`) as a
  * whole command, which prints nothing.

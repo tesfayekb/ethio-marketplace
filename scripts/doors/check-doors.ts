@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { readAllowlist } from "../conformance/kit";
+import { allowanceLines, readAllowlist } from "../conformance/kit";
 import { catalogueOf, type DroppedGrant } from "./catalogue";
 import { declaredColumns } from "./columns";
 import { FINDING_KINDS, judge, type Finding, type FindingKind } from "./judge";
@@ -25,6 +25,9 @@ import {
   treeCallers,
   type DoorRow,
 } from "./rows";
+import { REGISTER_KINDS, type RegisterEvidence } from "./permission-register";
+import { declaredRegisterEvidence } from "./register-evidence";
+import { plantedRegisterCases } from "./register-plants";
 import { liveRoleRules, parseStaffRules, type StaffRuleEvidence } from "./staff-rules";
 import { declaredStepUps, stepUpsOf } from "./step-ups";
 
@@ -75,8 +78,8 @@ export const OWNER_LINE =
   "e2e_planted_owner(uuid) | owner | authenticated | - | - | draft | - | - | draft | - | -";
 const STAFF_LINE =
   "e2e_planted_staff(uuid) | staff | authenticated | listings:review | row | staff_moderation | - | global | staff | - | -";
-const SHELL_BODY = (ctx: string) =>
-  `BEGIN v_ctx := public.door_context(${ctx}); RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
+const SHELL_BODY = (ctx: string, work = "") =>
+  `BEGIN v_ctx := public.door_context(${ctx}); ${work} RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
 
 const PLANTED_CREATE = [
   "CREATE FUNCTION public.e2e_planted_owner(p_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER",
@@ -301,6 +304,7 @@ export function plantedCases(): Array<{
   policies?: (policy: string, fn: string) => boolean;
   openRules?: OpenRuleEvidence;
   staffRules?: StaffRuleEvidence;
+  permissionRegister?: RegisterEvidence;
 }> {
   const openFiles = PLANTED_OPEN_FILES;
   return [
@@ -568,6 +572,7 @@ export function plantedCases(): Array<{
         `${PLANTED_ROLE_LINES}\nstorage.objects e2e_planted_gone | SELECT to authenticated | reader src/planted.ts#planted gone | planted`,
       ),
     },
+    ...plantedRegisterCases({ row, shell: SHELL_BODY }),
   ];
 }
 
@@ -595,6 +600,7 @@ export function selfTest(): string[] {
             policies: planted.policies,
             openRules: planted.openRules,
             staffRules: planted.staffRules,
+            permissionRegister: planted.permissionRegister,
           };
     const findings = judge(planted.rows, parseManifest(planted.manifest), evidence);
     if (planted.kind === "clean") {
@@ -612,9 +618,22 @@ export function selfTest(): string[] {
   return failures;
 }
 
-/** The findings of a judgement less its allowances (kit: stale or expired lines throw). */
-export function allow(findings: Finding[], allowlistPath = ALLOWLIST): Finding[] {
+const REGISTER_KIND_SET: ReadonlySet<string> = new Set(REGISTER_KINDS);
+
+/**
+ * The findings of a judgement less its allowances (kit: stale or expired lines throw). The live mode
+ * does not judge the permission register (see liveFindings), so the register kinds' lines are not
+ * read as stale there.
+ */
+export function allow(
+  findings: Finding[],
+  allowlistPath = ALLOWLIST,
+  mode: "static" | "live" = "static",
+): Finding[] {
   const keys = findings.map((finding) => `${finding.kind} ${finding.key}`);
+  if (mode === "live")
+    for (const line of allowanceLines(allowlistPath, { expired: "keep" }))
+      if (REGISTER_KIND_SET.has(line.key.split(" ")[0] ?? "")) keys.push(line.key);
   const allowances = readAllowlist(allowlistPath, keys);
   // A role rule on a public table is allowed by no line (staff-rules.ts): its finding stays.
   return findings.filter(
@@ -637,6 +656,7 @@ export function staticFindings(root = ROOT): Finding[] {
     policies: declaredPolicyCalls(root),
     openRules: declaredOpenRulesFile(root),
     staffRules: declaredStaffRulesFile(root),
+    permissionRegister: declaredRegisterEvidence(root),
   });
 }
 
@@ -677,6 +697,9 @@ export function liveFindings(
   const manifest = parseManifest(
     readFileSync(join(root, "scripts", "doors", "manifest.txt"), "utf8"),
   );
+  // The permission register is judged in the static mode only (cursor bundle C9, DEC-538): the live
+  // catalogue holds production's assembled bodies, where a chunked or patched function reads whole,
+  // so the expected list of the tree's partial reading could not serve both.
   // INC-1072: the live judgement reads the same tree census as the static one, so both modes
   // fire the same kinds and one allowlist serves both (a `grant-without-caller` line the live
   // mode never judged read as stale and killed the smoke lane's first live run).
@@ -741,6 +764,8 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
         readFileSync(grantsPath, "utf8"),
         readFileSync(staffRulesPath, "utf8"),
       ),
+      ALLOWLIST,
+      "live",
     );
     if (findings.length > 0) {
       print("live", findings);

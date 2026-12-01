@@ -1,7 +1,11 @@
 import { splitTopLevel, type DroppedGrant, type UnseenGrant } from "./catalogue";
 import { pattern } from "../lib/pattern";
+import { CALLED_NAME, DYNAMIC_SQL, rowIndex, walkChain, type RowIndex } from "./chain";
+import { doorContextCall, literalOf } from "./door-context";
+export { doorContextCall, type ContextArg } from "./door-context";
 import { CONTEXT_CLASS, scopeModeOf, type Manifest, type ManifestLine } from "./manifest";
 import { OPEN_RULE_KINDS, openRuleFindings, type OpenRuleEvidence } from "./open-rules";
+import { REGISTER_KINDS, registerFindings, type RegisterEvidence } from "./permission-register";
 import { STAFF_RULE_KINDS, staffRuleFindings, type StaffRuleEvidence } from "./staff-rules";
 import { browserCallable, type DoorRow } from "./rows";
 
@@ -107,6 +111,7 @@ export const FINDING_KINDS = [
   "permission-join-off-core",
   ...OPEN_RULE_KINDS,
   ...STAFF_RULE_KINDS,
+  ...REGISTER_KINDS,
 ] as const;
 export type FindingKind = (typeof FINDING_KINDS)[number];
 
@@ -119,47 +124,6 @@ const SHELL = /EXCEPTION\s+WHEN\s+SQLSTATE\s+'P0D01'/i;
 /** A call of either list rule (cursor-bundle-2, DEC-423): its one refusal is `badValue`. */
 const LIST_RULE = /\bdoor_filter_(?:countries|categories)\s*\(/;
 
-export type ContextArg = { literal: string } | { expression: string } | null;
-
-/** The first `door_context(...)` call of a body: its six arguments, literal, NULL or an expression. */
-export function doorContextCall(body: string): ContextArg[] | null {
-  const start = body.search(/\bdoor_context\s*\(/);
-  if (start < 0) return null;
-  const open = body.indexOf("(", start);
-  let depth = 0;
-  let quote = false;
-  let end = -1;
-  for (let at = open; at < body.length; at += 1) {
-    const ch = body[at];
-    if (quote) {
-      if (ch === "'") quote = false;
-      continue;
-    }
-    if (ch === "'") quote = true;
-    else if (ch === "(") depth += 1;
-    else if (ch === ")") {
-      depth -= 1;
-      if (depth === 0) {
-        end = at;
-        break;
-      }
-    }
-  }
-  if (end < 0) return null;
-  const args = splitTopLevel(body.slice(open + 1, end)).map((arg): ContextArg => {
-    const text = arg.trim();
-    if (/^null$/i.test(text)) return null;
-    const literal = /^'([^']*)'(?:::\w+)?$/.exec(text);
-    if (literal !== null) return { literal: literal[1] ?? "" };
-    return { expression: text };
-  });
-  while (args.length < 6) args.push(null);
-  return args;
-}
-
-const literalOf = (arg: ContextArg | undefined): string | null =>
-  arg !== null && arg !== undefined && "literal" in arg ? arg.literal : null;
-
 function isDoor(line: ManifestLine): boolean {
   return line.class === "owner" || line.class === "staff" || line.class === "public-door";
 }
@@ -168,42 +132,15 @@ function isStaff(line: ManifestLine): boolean {
   return line.class === "staff" || line.class === "staff-reader";
 }
 
-/** The gate and the shell: door_context's refusals are the shared gate codes, never a line's. */
-const GATE_CALLEES = new Set(["door_context", "door_refuse", "door_refused"]);
 const REFUSED_CODE = /\bdoor_refuse\s*\(\s*'([A-Za-z]+)'/g;
 const UNREAD_REFUSAL = /\bdoor_refuse\s*\(\s*(?!')/;
-const DYNAMIC_SQL = /\bEXECUTE\s+(?!FUNCTION\b|PROCEDURE\b|ON\b)/i;
-/** A live definition's header (`CREATE … AS $tag$`): its own name and argument types are no calls. */
-const DEFINITION_HEADER = /^\s*CREATE\b[\s\S]*?\bAS\s+\$[A-Za-z0-9_]*\$/i;
-
-function codeOfBody(body: string): string {
-  return body.replace(DEFINITION_HEADER, "");
-}
 
 /** The literal codes a body refuses with. */
 function refusedCodes(body: string): string[] {
   return [...body.matchAll(REFUSED_CODE)].map((match) => match[1] ?? "");
 }
 
-/** A write to a table of schema public: its triggers run as part of the door. */
-const WRITTEN_TABLE =
-  /\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:ONLY\s+)?(?:public\.)?"?([a-z_][a-z0-9_]*)"?(?![a-z0-9_."])/gi;
-
-export type RowIndex = {
-  byName: ReadonlyMap<string, readonly DoorRow[]>;
-  /** The trigger functions bound to each table (DoorRow.on). */
-  byTable: ReadonlyMap<string, readonly DoorRow[]>;
-};
-
-export function rowIndex(rows: readonly DoorRow[]): RowIndex {
-  const byName = new Map<string, DoorRow[]>();
-  const byTable = new Map<string, DoorRow[]>();
-  for (const row of rows) {
-    byName.set(row.name, [...(byName.get(row.name) ?? []), row]);
-    for (const table of row.on ?? []) byTable.set(table, [...(byTable.get(table) ?? []), row]);
-  }
-  return { byName, byTable };
-}
+export { rowIndex, type RowIndex };
 
 export type CalleeReach = {
   /** Each code a called function refuses, with the keys of the functions that refuse it. */
@@ -224,28 +161,12 @@ export function calleeReach(row: DoorRow, index: RowIndex): CalleeReach {
   const codes = new Map<string, string[]>();
   const unread: string[] = [];
   const computed: string[] = [];
-  const seen = new Set<string>([row.key]);
-  const queue: DoorRow[] = [row];
-  const follow = (callees: readonly DoorRow[] | undefined) => {
-    for (const callee of callees ?? []) {
-      if (seen.has(callee.key)) continue;
-      seen.add(callee.key);
-      queue.push(callee);
-    }
-  };
-  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-    const text = codeOfBody(next.body);
+  for (const { row: next, text } of walkChain(row, index)) {
     if (UNREAD_REFUSAL.test(text) || DYNAMIC_SQL.test(text)) unread.push(next.key);
     if (next.computed === true) computed.push(next.key);
     if (next !== row)
       for (const code of new Set(refusedCodes(text)))
         codes.set(code, [...(codes.get(code) ?? []), next.key]);
-    for (const match of text.matchAll(CALLED_NAME)) {
-      const name = (match[1] ?? "").toLowerCase();
-      if (!GATE_CALLEES.has(name)) follow(index.byName.get(name));
-    }
-    for (const match of text.matchAll(WRITTEN_TABLE))
-      follow(index.byTable.get((match[1] ?? "").toLowerCase()));
   }
   return { codes, unread, computed };
 }
@@ -372,12 +293,12 @@ export type Evidence = {
   openRules?: OpenRuleEvidence;
   /** The standing role rules and their file (staff-rules.ts). */
   staffRules?: StaffRuleEvidence;
+  /** The permission register, the tables and the resources (permission-register.ts). */
+  permissionRegister?: RegisterEvidence;
 };
 
 /** A body's read of its caller: an `auth.` identity call or a `request.` setting. */
 const CALLER_READ = /\bauth\s*\.\s*(?:uid|role|jwt)\s*\(|'request\./i;
-const CALLED_NAME = /\b([a-z_][a-z0-9_]*)\s*\(/gi;
-
 /**
  * The first function, from `row` through every function of schema public its body names (and
  * theirs), whose body reads its caller; null when none does. Each name is followed once.
@@ -596,5 +517,7 @@ export function judge(rows: DoorRow[], manifest: Manifest, evidence: Evidence = 
     }
   if (evidence.openRules !== undefined) found.push(...openRuleFindings(evidence.openRules));
   if (evidence.staffRules !== undefined) found.push(...staffRuleFindings(evidence.staffRules));
+  if (evidence.permissionRegister !== undefined)
+    found.push(...registerFindings(evidence.permissionRegister, rows, manifest, index));
   return found.sort((a, b) => a.kind.localeCompare(b.kind) || a.key.localeCompare(b.key));
 }

@@ -1,11 +1,13 @@
 /** The hook's judge (INC-1377, DEC-527, DEC-534; split out of refuse-env-print.ts, cursor bundle C4 E5 — no change of behaviour). */
 import { baseOf } from "./args";
 import {
+  ASSIGNMENT,
   EXPANSION,
   PROCESS_ENVIRON,
   SECRET_NAME,
   isSetTest,
   namesEnvFile,
+  programIndex,
   psPrintsEnvironment,
   secretExpansion,
 } from "./env-forms";
@@ -15,28 +17,7 @@ import type { PackageTurn } from "./judge-packages";
 import { judgeListed } from "./judge-programs";
 import { lex } from "./lex";
 
-const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
-
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
-
-const WRAPPERS = new Set([
-  "command",
-  "builtin",
-  "exec",
-  "sudo",
-  "time",
-  "nohup",
-  "noglob",
-  "nice",
-  "then",
-  "do",
-  "else",
-  "if",
-  "while",
-  "until",
-  "!",
-  "{",
-]);
 
 const POSTGRES_ADDRESS = /(?:^|=)postgres(?:ql)?:\/\//i;
 
@@ -45,12 +26,7 @@ function judgeSegment(segment: Segment, depth: number): RefusalRule | null {
   if (words.some((word) => namesEnvFile(word.text))) return "env-file-read";
   if (!isSetTest(words) && secretExpansion(words)) return "secret-expansion";
   if (words.some((word) => POSTGRES_ADDRESS.test(word.text))) return "database-client";
-  let at = 0;
-  while (at < words.length) {
-    const text = words[at]?.text ?? "";
-    if (ASSIGNMENT.test(text) || WRAPPERS.has(text)) at += 1;
-    else break;
-  }
+  const at = programIndex(words);
   const program = baseOf(words[at]?.text ?? "");
   const args = words.slice(at + 1).map((word) => word.text);
   if (segment.heredoc) {

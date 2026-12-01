@@ -23,6 +23,20 @@ The pre-commit law runs the suite the way CI does, against staging:
 bun run e2e:local -- e2e/<spec>.spec.ts --project=desktop-1280
 ```
 
+**Keys by environment only (cursor bundle C9, INC-1423).** `e2e:local` is the launcher
+`scripts/e2e-local.ts` (`launchPlan` is its one pure function; `scripts/e2e-local.test.ts`
+ELL-1…8 read it). It reads `E2E_SUPABASE_*` from its own environment and builds each child's
+environment in its own process: no key is written into any process's command line (the old
+script wrote `NAME=$VALUE` words after `env`). What a person types is unchanged
+(`bun run e2e:local -- <spec> --grep <id>`), as is everything the run sets: the three guards, the
+build, the stand-in flags, the worker and shard defaults. `scripts/conformance/secret-args.ts`
+(CF-SECARGS-1…8) fails any script of `package.json`, shell file under `scripts/` or workflow `run:`
+block that expands a secret-named variable (a name ending in KEY, TOKEN, SECRET or PASSWORD,
+except a name that holds PUBLISHABLE and ends in KEY — a publishable key is public) into a
+command's arguments; a prefix assignment, a set test and a shell builtin start no process and are
+not findings. The executor's hook (`.cursor/hooks/`) also refuses the other environment readers
+(`launchctl procinfo`, `jq`'s `env`, `awk`'s `ENVIRON` and the like: rule `env-reader`).
+
 `e2e:local` mirrors the `e2e-build` job's environment exactly — `VITE_E2E=1`,
 `NITRO_PRESET=node-server`, and the staging `VITE_SUPABASE_URL` /
 `VITE_SUPABASE_PUBLISHABLE_KEY` pair taken from `E2E_SUPABASE_URL` /

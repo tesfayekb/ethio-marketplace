@@ -6,7 +6,8 @@ export const SECRET_NAME = /KEY|SECRET|TOKEN|PASSWORD|SERVICE_ROLE/i;
 
 export const EXPANSION = /\$\{?!?([A-Za-z_][A-Za-z0-9_]*)/g;
 
-export const PROCESS_ENVIRON = /\/proc\/(?:\d+|self|thread-self|\*|\$\{?\w+\}?)\/environ/;
+export const PROCESS_ENVIRON =
+  /\/proc\/(?:\d+|self|thread-self|\*|\$\{?\w+\}?|\$\([^)]*\)|`[^`]*`)\/(?:task\/(?:\d+|\*|\$\{?\w+\}?)\/)?environ/;
 
 const ENV_FILE = /^(?:\.env(?:[.*?[].*)?|\.ethio-e2e\.env|ethio-e2e\.env)$/;
 
@@ -60,4 +61,71 @@ export function psPrintsEnvironment(args: string[]): boolean {
     }
   }
   return false;
+}
+
+/**
+ * INC-1423 — programs that print a process's or the shell's environment other than `env`, `ps`
+ * and a read of `/proc/…/environ`: a service manager asked for a process's or a job's environment,
+ * the kernel's raw argument-and-environment block, and the interpreters that hold an environment
+ * table (`jq`'s `env` / `$ENV`, `awk`'s `ENVIRON`, `perl`'s `%ENV`, `ruby`'s `ENV`, AppleScript's
+ * `system attribute`). The forms that only read a file, list jobs or load a plist pass.
+ */
+const LAUNCHCTL_ENVIRONMENT = new Set(["procinfo", "print", "getenv", "export", "dumpstate"]);
+
+const JQ_ENVIRONMENT = /(?<![.\w])env\b|\$ENV\b/;
+const AWK_ENVIRONMENT = /\bENVIRON\b/;
+
+const ENVIRONMENT_WORDS = new Map<string, RegExp>([
+  ["jq", JQ_ENVIRONMENT],
+  ["gojq", JQ_ENVIRONMENT],
+  ["awk", AWK_ENVIRONMENT],
+  ["gawk", AWK_ENVIRONMENT],
+  ["mawk", AWK_ENVIRONMENT],
+  ["nawk", AWK_ENVIRONMENT],
+  ["perl", /[%$]ENV\b/],
+  ["ruby", /(?<![.\w:])ENV\b/],
+  ["osascript", /system\s+attribute/i],
+]);
+
+export function readsEnvironment(program: string, args: string[]): boolean {
+  if (program === "launchctl") {
+    const [sub = ""] = args.filter((arg) => !arg.startsWith("-"));
+    return LAUNCHCTL_ENVIRONMENT.has(sub);
+  }
+  if (program === "sysctl") return args.some((arg) => /kern\.procargs/.test(arg));
+  const words = ENVIRONMENT_WORDS.get(program);
+  return words !== undefined && args.some((arg) => words.test(arg));
+}
+
+export const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
+
+/** Words that may stand before a command's program: a keyword, a prefix command, a negation. */
+export const WRAPPERS = new Set([
+  "command",
+  "builtin",
+  "exec",
+  "sudo",
+  "time",
+  "nohup",
+  "noglob",
+  "nice",
+  "then",
+  "do",
+  "else",
+  "if",
+  "while",
+  "until",
+  "!",
+  "{",
+]);
+
+/** The index of the word that names the program: after assignments and wrapper words. */
+export function programIndex(words: Word[]): number {
+  let at = 0;
+  while (at < words.length) {
+    const text = words[at]?.text ?? "";
+    if (ASSIGNMENT.test(text) || WRAPPERS.has(text)) at += 1;
+    else break;
+  }
+  return at;
 }
