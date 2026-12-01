@@ -210,6 +210,36 @@ export function planLanes(files: string[], weights: Weights, count = NUMBERED_LA
   };
 }
 
+export type HeavyGroup = { file: string; project: string; seconds: number };
+
+/**
+ * INC-1381 — what a lane's workers cannot share. Playwright gives a worker a whole (spec file,
+ * project) group, so a group runs on ONE worker: a lane's wall time is at least its longest group,
+ * whatever the plan does with the seconds around it. A balanced lane's wall share is its planned
+ * seconds over LANE_WORKERS (the mean over the lanes, over the workers); a group over that share by
+ * more than SPREAD_LIMIT sets its lane's time above the limit, and is a file to split by area —
+ * never a reason to raise the limit. `files` are the spec files the lanes run (the weights hold
+ * more when a file was renamed or removed since the run). INC-1381's file held 659 s in one group
+ * against a 459 s share: its lane measured +35 %.
+ */
+export function heavyGroups(
+  weights: Weights,
+  files: readonly string[],
+  count = NUMBERED_LANES,
+): HeavyGroup[] {
+  const total = Object.values(weights.files).reduce(
+    (sum, byProject) => sum + Object.values(byProject).reduce((one, w) => one + w.seconds, 0),
+    0,
+  );
+  const ceiling = (total / count / LANE_WORKERS) * (1 + SPREAD_LIMIT);
+  const out: HeavyGroup[] = [];
+  for (const file of [...new Set(files)].sort())
+    for (const [project, weight] of Object.entries(weights.files[file] ?? {}))
+      if (weight.seconds > ceiling)
+        out.push({ file, project, seconds: Math.round(weight.seconds * 10) / 10 });
+  return out;
+}
+
 /** The repeat lane's budget: the slowest planned lane's seconds, measured at one worker (its own count). */
 export function repeatBudget(plan: Plan): number {
   return Math.round(Math.max(...plan.lanes.map((lane) => lane.seconds)));

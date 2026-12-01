@@ -532,7 +532,10 @@ describe("every Chromium test in exactly one lane, by measured time (DEC-375 b, 
     };
     expect(report(spreadFindings(skewed))).toContain("lane 1 plans");
     const unweighed = planLanes([...files, "planted-new.spec.ts"], weights);
-    expect(unweighed.unweighed).toEqual(["planted-new.spec.ts"]);
+    // A spec file added since the weights' run is unweighed too, until the next run's weights (a
+    // new file is no failure of the plan): the planted one is named beside them, and only it.
+    const added = files.filter((file) => weights.files[file] === undefined);
+    expect(unweighed.unweighed).toEqual([...added, "planted-new.spec.ts"].sort());
     expect(planLine(unweighed)).toContain("planted-new.spec.ts");
   });
 
