@@ -203,3 +203,123 @@ The preflight job's log carries, in this order, `[e2e:preflight] staging keys ho
 - changelog — The preflight proves both staging keys (publishable and service) before it reads the migration ledger; a refused key is named by its variable and exits 1 at once; the nightly runs the same proof before its first test.
 - roadmap — none beyond line 3, which names `docs/governance/briefs/cursor-bundle-c10.md`.
 - slip — none.
+
+---
+
+# PART C — every staff door asks its own resource's permission (rulings 3 and 4)
+
+Base: `155ba020b` · Final code commit: `05a5c1ff9` (the commits after it record this report and the stop report only) · Briefs: `docs/governance/briefs/cursor-bundle-c10-ruling-3.md` (sha256 `ac9057b6…e234`, equal to the message's) and `docs/governance/briefs/cursor-bundle-c10-ruling-4.md` (sha256 `3bb7ccaad72c580fe4fc1a841839ddb2d60482e97330e81ca2af039c3731142c`, equal to the carrier's `expected.txt`)
+Review: READY · 0 BLOCKER · 1 MAJOR · 5 MINOR · on 05a5c1f (the MAJOR, file G, was accepted by ruling 4, departure 1; it stands as the review found it)
+
+Part B's records are in `docs/governance/reports/cursor-bundle-c10.stop-1.md` §4 and its departures in `stop-2.md` §4; Part C's stop report is `docs/governance/reports/cursor-bundle-c10.stop-3.md` (the files' sha256, the pairing lines, the guard lines, the census and the self-review in full).
+
+## C1. Done / not done
+
+- Ruling 3 saved (commit `765635baa`), 18 package files compared by sha256.
+- C1 to C8 built: commits `66221be2e` (six migration files A to F), `ceb2096fc` (file G), `05a5c1ff9` (the manifest cell and judge, the register and allowances, the export route and import family, the seven words, the specs, CF-BRIEF-28, the docs).
+- The gate (`bun run checks`) and the self-review ran once on `05a5c1ff9`; MIGRATION stop `6733097a0`; the operator applied the seven files on ethio-staging; ruling 4 read, saved by `cp` (sha256 equal), `git merge --ff-only origin/cursor/bundle-c10` answered "Already up to date"; the browser runs below. No code changed after the gate.
+- Not done: nothing the rulings ordered.
+
+## C2. Files changed
+
+`git diff --name-only 155ba020b..HEAD` before this section: 62 files, listed in `stop-3.md` FILES (migrations A to G, `scripts/doors/**`, the two allowlists, `scripts/e2e-select.ts`, `scripts/brief/**` with `briefs.test.ts`, `go-template.md`, the permission-map files, the export route, the import registry, `en-admin.ts`/`am-admin.ts`, the six specs, four feature docs, the ruling and its folder, `roadmap.md` line 3). This section adds `docs/governance/briefs/cursor-bundle-c10-ruling-4.md` and this report.
+
+## C3. Behaviour contract
+
+Each moved door answers as before except for the permission it asks (old → new): the doors of `doors.tsv` (29) and `admin_upsert_location` (`locations:create+update`), `admin_delete_category_core` (`categories:restructure` → `categories:delete`), the attributes export route (`categories:view` → `attributes:view`), the attributes import family and `import_gate_audit`'s attributes row (`categories:import` → `attributes:import`), `catalog_find_rebuild()` (a staff door → not executable by browser roles). Add-or-edit doors ask `create` for a new row and `update` for an existing one. File F's 67 cases prove each line: the old permission alone is refused with `permissionDenied`, the new one alone passes the gate, and the step of the new row is at least the old row's for a staff door. Read on ethio-staging by the supervisor after the apply (ruling 4): the seven marks, every redeclared function at the declared md5, the five resources with fifteen live rows, the copies and their audit rows (34 each).
+
+## C4. Censuses
+
+STEP 1's census is `stop-3.md` §4 (the new slugs by file; the old slugs: no code names one, five comments in `src/` do; the specs granting a scratch role for a moved door; the lists a new name joins). The six Lovable files left unread at the stop were read by the supervisor at dev `4a37c9372` (ruling 4): none grants an old permission of a moved door.
+
+## C5. Tests
+
+- Browser, by id, both projects, no retries (`bun run e2e:local -- e2e/permissions-move.spec.ts e2e/legal-admin.spec.ts e2e/admin-screening.spec.ts e2e/admin-attributes-library.spec.ts e2e/admin-attributes-import.spec.ts e2e/admin-attributes-editor.spec.ts --grep "PM-|LGA-22|SC-15|AT-14|AT-16|AT-23|AT-34" --retries=0`, against ethio-staging after the apply): `18 passed (3.2m)`, exit 0: PM-1 (`permissions-move.spec.ts:34`), PM-2 (:74), PM-3 (:103), LGA-22 (`legal-admin.spec.ts:1153`), SC-15 (`admin-screening.spec.ts:729`), AT-14 (`admin-attributes-library.spec.ts:790`), AT-16 (:1015), AT-23 (`admin-attributes-import.spec.ts:1192`), AT-34 (`admin-attributes-editor.spec.ts:382`), each in `mobile-360` and `desktop-1280`. Teardown line: `deleted 3 user(s) owned by process local66921d-local`.
+- Red-first: none was ordered (the new tests PM-1 to PM-3 open and refuse on the moved permissions; their refusal halves fail on the base's map, where `services:view` opened Operations — not run on a base tree).
+- Unit and laws: DOORS-27 (`scripts/doors/check-doors.test.ts`), MAYC-6 (`use-may-call.test.ts`), the CF-BRIEF-28 test (`briefs.test.ts`); EXR-1 and IMD-7 follow the registry. `bunx vitest run scripts --maxWorkers=2` green after the two fixes (the new spec's area line; file G for IMD-7); `bunx vitest run src --maxWorkers=2`: 651 files, 4068 tests passed; `bun run typecheck` exit 0; `bun run lint` exit 0.
+- `bun run checks` on `05a5c1ff9`: `checks: 39 PASS · 0 FAIL · 26 NOT RUN · 993s`; the NOT RUN are the browser lanes' merge, the installs, the pinned linux binaries (actionlint, gitleaks), the dependency audit, the staging preflight, GitHub-only uploads and the promotion.
+- J-audit of `e2e/permissions-move.spec.ts`: J1 scratch roles by `grantScratchRole` (`e2e_scratch_role_` + letters), two leased accounts per test; J3 reaped in `afterEach` (a destroy that throws); J5 anchors by test id, no `.first()`; J6 no global list mutated; J7 seeded before navigating; J8 no `@global-state`; J9 pool accounts only. The five edited specs changed grants and titles only.
+
+## C6. K2 — siblings
+
+Greps: the new and the old permission slugs across `src/`, `e2e/`, `scripts/`, `supabase/migrations/` (the census). Siblings left: the comments in `src/routes/admin.operations.tsx:8`, `src/features/admin-operations/operations-page.tsx:12-13`, `jobs-query.ts:8,24`, `pauses-service.ts:14` still say `services:view`/`services:manage` for Operations (outside scope; wording follows in Lovable's lane or a later one). `scripts/doors/check-doors.ts` still reads a body rebuilt by a later file as its file declares it (INC-1430).
+
+## C7. Allowlists and guards
+
+- `scripts/doors/check-doors-allowlist.txt`: 12 limit lines replaced by the ruling's text, 80 stale lines removed, none added.
+- `scripts/acceptance-doors-allowlist.txt`: one line removed (`catalog_find_rebuild`).
+- `scripts/public-surface-allowlist.txt`: one line removed, five added with reasons (ruling 4 departure 4).
+- `scripts/doors/permission-register.txt`: one line removed, 27 `also` lines appended.
+- Guards: DOORS-27 plants each refusal of the new cell; CF-BRIEF-28 plants a failing brief and the same brief passing; both are named in `wired.test.ts`' callers by their files (`check-doors.test.ts`, `briefs.test.ts`).
+
+## C8. Strings
+
+Seven keys in `en-admin.ts` and `am-admin.ts`, copied by script from `words.json`; Amharic read from the app's own catalogue by the ruling's script:
+
+| key | EN | AM |
+| --- | --- | --- |
+| `admin.roles.perm.action.pause` | Pause | ማቆም |
+| `admin.roles.perm.action.resume` | Resume | መቀጠል |
+| `admin.roles.perm.resource.attributes` | Attributes | ባህርያት |
+| `admin.roles.perm.resource.languages` | Languages | ቋንቋዎች |
+| `admin.roles.perm.resource.markets` | Markets | ገበያዎች |
+| `admin.roles.perm.resource.name_checks` | Seller-name checks | የሻጭ ስም ፍተሻ |
+| `admin.roles.perm.resource.operations` | Operations | የጣቢያ አሠራር |
+
+`bun run i18n:usage` ran (1957 keys); the two usage maps are git-ignored, so none is committed (ruling 4 departure 5).
+
+## C9. Migrations
+
+Seven files, applied by the operator on ethio-staging in this order (ruling 4 read the marks back):
+
+```
+apply 401f8781 → expect mark 20261201160000   fd3e8b2a26204177992edebf9a2d541397abd29451fcb6ae89a2b6a5734fc512
+apply cc6d5176 → expect mark 20261201160100   3509ab759208596b6e090cb03119148352bdcf9816246981470b4b7adf9c61fe
+apply 44bfbb59 → expect mark 20261201160200   2cea5a927f40f0509fad0aa48c2fef08e20eff3e5b724fc5fc279970de286dd3
+apply 314bed3b → expect mark 20261201160300   f5631a673eb8835f9a99b18fe6e0696aaa0b243af7f6e7419ceaefb3161326dd
+apply d7e02c17 → expect mark 20261201160400   8a99876d38970fdc2fce0847b3812d5eeedc040f564ca536a091a9555ae83689
+apply 6db91e8e → expect mark 20261201160500   41ca06d481d8cbecb34fc9d4a454bd4fc386dc1648f97fc35e4d86d8e9221c44
+apply 754cd574 → expect mark 20261201160600   4dbc58d830a25b0b3865bd6f202444b9251be667c30702aaed9c4355d4f116d4
+```
+
+`bun run db:proof --fresh` on the final code tree, last line of each pass: `db:proof PASS — applied 588/588, acceptance check OK (125 write doors), CLI 2.120.0, cold, 63 s` and `db:proof PASS (production-shaped) — applied 588/588, the turn's 8 file(s) applied after the reference rows were planted, acceptance check OK (125 write doors), CLI 2.120.0, cold, 59 s`. `bash scripts/check-migrations.sh`: `Migration guard OK.`
+
+## C10. Departures
+
+All accepted by ruling 4 (its words in brackets):
+1. File G, a seventh, hand-written file for `import_gate_audit` ("accepted as written"; the census found it, it is not a slip).
+2. The step comparison over staff doors only, `base_languages()` named in a comment ("accepted").
+3. CF-BRIEF-28 in place of 27, taken ("accepted; the records say CF-BRIEF-28").
+4. `scripts/public-surface-allowlist.txt`: one line removed and five added, each with its reason ("accepted").
+5. The thirtieth cell (`admin_upsert_location`), AT-16's title and comment, `doorContextCall` comment-blind, `scripts/e2e-select.ts`'s area line, three files over 25 KB (B 28.9, D 25.2, F 39.5), the usage maps not committed ("accepted as named").
+Stops and rulings in Part C: the MIGRATION stop (`stop-3.md`) and ruling 4.
+
+## C11. CI
+
+Base: `155ba020b` (Part B's end, every check green). The first push's run on `6733097a0` (https://github.com/tesfayekb/ethio-marketplace/actions/runs/46681923919, started 15:40 UTC): every check passed or was skipped except `E2E preflight (migration parity, staging)`, which failed on "staging is behind" in the 28 waits before the operator's apply (class (a) of rule 40: expected after a MIGRATION stop, not a code finding; not re-run; the E2E lanes show skipped in that run). The final push below starts a new run on the staging that now holds the marks; its result is not part of this report.
+
+## C12. Limits
+
+- The browser tests ran on ethio-staging after the apply, on the local build; no webkit project (no `@webkit` test here). CI's lanes run every test in its lane.
+- No red-first run on a base tree for PM-1 to PM-3 (none ordered).
+- `actionlint` and `gitleaks` (linux/x64) did not run on this machine; CI runs them. My own `git diff --cached` was read before each commit.
+- The census over the old slugs reads `src/`, `e2e/`, `scripts/`, `supabase/migrations/`; the records of other lanes (Lovable's L10a, PL2) are not read here beyond ruling 4's read of six files.
+
+## C13. Findings
+
+1. Stale permission words in comments (C6) — MINOR, for Lovable's lane or a later one.
+2. `import_gate_audit` kept its own copy of the family-to-permission map (`20261028231519_fd0c7d09…`), which `IMD-7` reads against the registry: a second place the registry's permission lives, found by the census, closed by file G. A single reader of the registry's map by the function would be the mechanism's next step (planning).
+3. `scripts/e2e-select.ts` needs a hand-added line for every new spec; the self-test catches a missing one but only after the spec exists (as it did here).
+4. The migration size line (25 KB) is crossed by three files whose fragments the ruling fixed; the line's place for proofs that belong to a file is not stated in rule 30 (planning).
+5. The i18n usage maps the ruling asks to commit are git-ignored (`.gitignore:59-60`); the wording of rule 10's "commit both maps" is out of date (planning).
+
+## C14. Records (no numbers)
+
+- INC — INC-1418 FIXED (every staff door asks the permission of the resource that owns what it writes or answers; the Operations and Attributes pages and their doors no longer ride on Services and Categories).
+- INC — INC-1431 FIXED (the category delete core asks `categories:delete`, so the category imports' delete no longer leans on `categories:restructure`).
+- INC — INC-1430 (later tooling lane): the static reader of `scripts/doors/check-doors.ts` reads a body a later file rebuilds as its file declares it; its twelve allowance lines stay with the ruling's reason and `until`.
+- DEC — DEC-538 C1 to C4 and C7 to C9 built: five resources (`operations`, `markets`, `languages`, `attributes`, `name_checks`), fifteen new permissions live, `categories:delete`, `locations:delete` and `countries:create` made live, every role's copy of each source with the role editor's audit row, the add-or-edit cell `create+update`, the register's further asks, the attributes export and import on `attributes`, `import_gate_audit` following the registry (found by the census), the census item `permission-owner` and its law CF-BRIEF-28.
+- register row — the add-or-edit cell (`<resource>:create+update`): concern, a door that adds a row and changes a row asks two permissions of one resource; mechanism, `scripts/doors/manifest.ts` grammar, `judge.ts` (`doorContextCalls`, comment-blind), `door-types.ts` (`update`), `mayCall({ door, act: "update" })`; guard, DOORS-27 and MAYC-6; docs `docs/features/doors.md`. And: the census item `permission-owner` and CF-BRIEF-28 (`scripts/brief/go-laws.ts`, `permissionOwnerFindings`, `briefs.test.ts`), docs `docs/features/ci-guards.md`, `docs/governance/go-template.md`.
+- changelog — cursor bundle C10 part C: every staff door asks its own resource's permission (five new resources, fifteen new permissions, three planned permissions made live, every role keeps what it held); the add-or-edit doors ask create for a new row and update for an existing one; the attributes export, import and import audit ask `attributes`; `catalog_find_rebuild()` runs as the service role only; a brief that names a door's permission answers `permission-owner`.
+- roadmap — the line for PC1b: built, applied on ethio-staging, browser proof green (18 of 18).
+- slip — none (file G was found by the census, ruled accepted).
