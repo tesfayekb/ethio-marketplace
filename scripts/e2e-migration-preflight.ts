@@ -224,14 +224,14 @@ const SECRET_SHAPES: readonly RegExp[] = [
   /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g,
 ];
 
-/** The message field of an answer's body, or the body itself when it is not a JSON object. */
+/** The message field of an answer's JSON body; a body that is no JSON object has none. */
 function messageOf(body: string): string {
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
   } catch {
-    // Not JSON (a gateway's plain text): the text is the message.
-    return body;
+    // Not JSON (a gateway's plain text or a page): it has no message field, and no line quotes it.
+    return "";
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return "";
   const fields = new Map(Object.entries(parsed));

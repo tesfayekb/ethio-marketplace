@@ -185,7 +185,7 @@ describe("the staging key proof (INC-1428)", () => {
       }),
       `Unregistered API key ${keys[PUBLISHABLE]}`,
     ];
-    for (const body of bodies) {
+    for (const [index, body] of bodies.entries()) {
       const output = captureOutput();
       const code = await keysOnly(
         envOf(keys),
@@ -203,7 +203,9 @@ describe("the staging key proof (INC-1428)", () => {
       expect(printed.join("\n")).not.toContain("NOT THE MESSAGE");
       const said = printed[0]?.match(/\((.*)\); replace/)?.[1] ?? "";
       expect(said.length).toBeLessThanOrEqual(120);
-      expect(said).toContain("[masked]");
+      // A JSON body gives its message field (keys masked); a plain-text body has none to give.
+      if (index === 0) expect(said).toContain("[masked]");
+      else expect(said).toBe("no message");
       vi.restoreAllMocks();
     }
   });
