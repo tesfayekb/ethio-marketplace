@@ -128,15 +128,6 @@ test.describe("POSTING WIZARD", () => {
         .attach("step-timings", { body: ladder.join("\n"), contentType: "text/plain" });
     }
     // J3 — an afterEach survives a body timeout; a `finally` in the body does not.
-    for (const userId of geocodeCounters.splice(0)) {
-      const service = adminClient();
-      const cleared = await service
-        .from("rate_limits")
-        .delete()
-        .eq("key", userId)
-        .eq("action", "geocode");
-      expect(cleared.error, "PW-41 counter cleanup").toBeNull();
-    }
     for (const ref of objects.splice(0)) await purgeListingObjects(ref.userId, ref.listingId);
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
     // Links first: a category cannot be deleted while a definition link points at it.
@@ -146,6 +137,15 @@ test.describe("POSTING WIZARD", () => {
     if (branchSlugs.length > 0) await destroyCategoryBranch(branchSlugs);
     // The scratch chain goes last: a coverage row must be gone before its place.
     for (const slug of places.splice(0)) await destroyLocation(slug);
+    for (const userId of geocodeCounters.splice(0)) {
+      const service = adminClient();
+      const cleared = await service
+        .from("rate_limits")
+        .delete()
+        .eq("key", userId)
+        .eq("action", "geocode");
+      expect(cleared.error, "PW-41 counter cleanup").toBeNull();
+    }
   });
 
   /**
