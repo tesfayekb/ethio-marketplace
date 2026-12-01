@@ -35,7 +35,7 @@ import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { LEGAL_EDITOR_ACTS } from "@/features/permissions/legal-editor-acts";
+import { LEGAL_EDITOR_ACTS } from "@/features/legal/legal-editor-acts";
 
 /** Bundle 22 turn 13 — the text in force, read in place (its facts as frozen at publishing). */
 function InForceText({ id }: { id: string }) {

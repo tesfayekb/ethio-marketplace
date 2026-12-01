@@ -3,7 +3,7 @@ import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { actsKeyOf, mayOpenPage } from "@/features/permissions/route-acts";
+import { permissionOf } from "@/features/permissions/use-may-call";
 
 const state = vi.hoisted(() => ({
   held: [] as string[],
@@ -106,7 +106,7 @@ vi.mock("./use-legal", () => ({
     ),
 }));
 
-import { LEGAL_EDITOR_ACTS } from "@/features/permissions/legal-editor-acts";
+import { LEGAL_EDITOR_ACTS } from "@/features/legal/legal-editor-acts";
 import { LegalEditorForm } from "./legal-editor-form";
 import { LegalPage } from "./legal-page";
 import { LegalVersionView } from "./legal-version-view";
@@ -162,8 +162,14 @@ describe("INC-1370 the legal editor opens for a viewer who may save or publish",
       expect(screen.queryAllByTestId("legal-edit-draft"), name).toHaveLength(opens ? 1 : 0);
       expect(screen.queryAllByTestId("legal-new-version").length > 0, name).toBe(creates);
       expect(screen.queryAllByTestId("legal-add-country").length > 0, name).toBe(creates);
-      // The editor the link leads to admits exactly the viewers the link is drawn for.
-      expect(mayOpenPage(actsKeyOf([{ acts: LEGAL_EDITOR_ACTS }]), held), name).toBe(opens);
+      // The editor the link leads to admits exactly the viewers the link is drawn for: the layout
+      // opens a page when the viewer holds the permission of any act it declares (route-acts.ts).
+      expect(
+        LEGAL_EDITOR_ACTS.some((act) =>
+          held.some((permission) => permission === permissionOf(act)),
+        ),
+        name,
+      ).toBe(opens);
     }
   });
 
