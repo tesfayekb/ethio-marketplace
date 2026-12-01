@@ -3,7 +3,7 @@ import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { permissionOf } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 
 const state = vi.hoisted(() => ({
   held: [] as string[],
@@ -140,12 +140,31 @@ const facts: LegalSettings = {
 };
 
 const VIEWERS = [
-  { name: "view only", held: ["legal:view"], opens: false, creates: false },
-  { name: "edit only", held: ["legal:view", "legal:edit"], opens: true, creates: true },
-  { name: "publish only", held: ["legal:view", "legal:publish"], opens: true, creates: false },
+  {
+    name: "view only",
+    held: [doorPermission("admin_legal_documents")],
+    opens: false,
+    creates: false,
+  },
+  {
+    name: "edit only",
+    held: [doorPermission("admin_legal_documents"), doorPermission("admin_save_legal_draft")],
+    opens: true,
+    creates: true,
+  },
+  {
+    name: "publish only",
+    held: [doorPermission("admin_legal_documents"), doorPermission("admin_publish_legal_version")],
+    opens: true,
+    creates: false,
+  },
   {
     name: "edit and publish",
-    held: ["legal:view", "legal:edit", "legal:publish"],
+    held: [
+      doorPermission("admin_legal_documents"),
+      doorPermission("admin_save_legal_draft"),
+      doorPermission("admin_publish_legal_version"),
+    ],
     opens: true,
     creates: true,
   },
@@ -188,7 +207,10 @@ describe("INC-1370 the legal editor opens for a viewer who may save or publish",
   });
 
   it("LGE-3 a publish-only viewer's editor offers Publish and never Save uf:A16.4", () => {
-    state.held = ["legal:view", "legal:publish"];
+    state.held = [
+      doorPermission("admin_legal_documents"),
+      doorPermission("admin_publish_legal_version"),
+    ];
     render(<LegalEditorForm kind="qz_legal" facts={facts} draft first={false} />);
     expect(screen.getByTestId("legal-publish")).toBeInTheDocument();
     expect(screen.queryByTestId("legal-save-draft")).toBeNull();

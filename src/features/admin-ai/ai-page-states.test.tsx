@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -15,7 +16,7 @@ const state = vi.hoisted(() => ({
   save: vi.fn(),
   guard: vi.fn(),
   language: "en",
-  permissions: ["services:view", "services:manage"],
+  permissions: [] as string[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -84,7 +85,7 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.language = "en";
-  state.permissions = ["services:view", "services:manage"];
+  state.permissions = [doorPermission("admin_ai_features"), doorPermission("admin_set_ai_feature")];
   state.list.mockResolvedValue([row]);
   state.save.mockResolvedValue(undefined);
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
@@ -154,7 +155,7 @@ it("UFA-75 unmapped feature save shows generic catalogue words without the refus
     state.save.mock.invocationCallOrder[0] ?? 0,
   );
   cleanup();
-  state.permissions = ["services:view"];
+  state.permissions = [doorPermission("admin_ai_features")];
   draw();
   const readOnly = await screen.findByRole("table");
   expect(within(readOnly).queryByTestId("ai-actions-writing_helper-edit")).toBeNull();

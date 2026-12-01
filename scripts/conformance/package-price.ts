@@ -16,7 +16,8 @@ import { codeOf, walkFiles } from "./kit";
  *    `package_price_for` / `product_price_for` call, or the staff console's
  *    `admin_list_monetisation` rpc anywhere but the one admin reader
  *    (`src/features/admin-monetisation/monetisation-service.ts`, which lists
- *    the rows for the console and picks none);
+ *    the rows for the console and picks none); the door NAMED as a call target
+ *    (`{ door: "admin_list_monetisation" }`, a permission question) is no read;
  *  - `arithmetic`: in a file that handles package prices (it names
  *    `package_prices`, `package_price_for`, `product_price_for`, `PriceRow` or
  *    the monetisation seam), `amount` or `credit_cost` / `creditCost` as an
@@ -46,7 +47,9 @@ export const READ_FORMS = [
   /\.from\(\s*["'`]package_prices["'`]\s*\)/,
   /\bpackage_price_for\b/,
   /\bproduct_price_for\b/,
-  /\badmin_list_monetisation\b/,
+  // PL1: `{ door: "admin_list_monetisation" }` names the door to ask its permission (a section's
+  // page gate, a control's `mayCall`); it reads no price row and is no consumer.
+  /(?<!\bdoor:\s*["'`])\badmin_list_monetisation\b/,
 ] as const;
 
 /** A file that handles package prices: only there is `amount` a package price. */

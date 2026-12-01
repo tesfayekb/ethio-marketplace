@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { parseLevelRows } from "@/features/levels/levels-store";
 
 import {
@@ -121,7 +122,9 @@ describe("the listing tier (turn T1)", () => {
     expect(tierErrorKey("notSignedIn")).toBe("common.error");
     expect(tierErrorKey("accountDeactivated")).toBe("common.error");
     expect(tierErrorKey("badValue:other")).toBe("common.error");
-    expect(tierErrorKey("step-up required: listings:enforce")).toBe("common.error");
+    expect(tierErrorKey(`step-up required: ${doorPermission("admin_set_listing_tier")}`)).toBe(
+      "common.error",
+    );
     expect(tierErrorKey({ message: "listingNotFound", code: "P0D01" })).toBe(
       "admin.listings.move.error.notFound",
     );

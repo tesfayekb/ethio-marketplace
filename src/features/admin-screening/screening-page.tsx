@@ -137,7 +137,7 @@ export function AdminScreeningPage({
 }) {
   const { t, language, entities } = useI18n();
   const navigate = useNavigate();
-  const { permissions } = useAdminShell();
+  const { mayOpenSection } = useAdminShell();
   const { mayCall } = useMayCall();
   const mayReview = mayCall({ door: "admin_review_listing" });
   // INC-1310 — each control is switched by the door it calls (DEC-507).
@@ -153,7 +153,7 @@ export function AdminScreeningPage({
   /** Bundle 13 turn 8 (D154 B4) — staff who may edit a listing see its photos with their marks. */
   const mayEnforce = mayCall({ door: "admin_edit_listing" });
   /** D169 — the preview links to the ad's own page in Admin › Listings, where Edit removes a photo. */
-  const mayOpenListing = permissions.includes("listings:view");
+  const mayOpenListing = mayOpenSection("listings");
   // N1b-3c (INC-977) — the held names' queue and the re-check's line; each door re-checks (F3).
   const mayRename = mayCall({ door: "admin_name_check_clear" });
   const mayViewJob = mayCall({ door: "admin_job_health" });

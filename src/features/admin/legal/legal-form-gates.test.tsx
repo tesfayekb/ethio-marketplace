@@ -2,6 +2,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 const calls = vi.hoisted(() => ({
@@ -20,7 +21,12 @@ vi.mock("@tanstack/react-router", () => ({
   useSearch: () => ({}),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["legal:edit", "legal:publish"] }),
+  useAdminShell: () => ({
+    permissions: [
+      doorPermission("admin_save_legal_draft"),
+      doorPermission("admin_publish_legal_version"),
+    ],
+  }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {

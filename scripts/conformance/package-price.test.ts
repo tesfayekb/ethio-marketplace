@@ -106,6 +106,22 @@ export const id = (row: PriceRow) => \`price-\${row.id}-amount\`;
     ]);
   });
 
+  it("CFP-4 the console's door named for its permission is no read; the same name called is (PL1)", () => {
+    const root = tree({
+      "src/features/admin/sections.ts": `
+export const SECTION = { id: "monetisation", door: "admin_list_monetisation" } as const;
+`,
+      "src/features/promote/may.ts": `
+export const may = (mayCall: (t: { door: string }) => boolean) =>
+  mayCall({ door: "admin_list_monetisation" });
+export const read = (rpc: (n: string) => unknown) => rpc("admin_list_monetisation");
+`,
+    });
+    expect(
+      priceFindings(root).map((finding) => `${finding.kind}:${finding.file}:${finding.line}`),
+    ).toEqual(["reader:src/features/promote/may.ts:4"]);
+  });
+
   it("CFP-3 a spec and a test beside a file are not consumers; a comment does not count", () => {
     const root = tree({
       "e2e/promote.spec.ts": `const x = client.from("package_prices");`,

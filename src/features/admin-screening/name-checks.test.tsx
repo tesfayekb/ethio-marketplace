@@ -101,7 +101,7 @@ describe("NCQ-U the queue section", () => {
     expect(screen.getAllByText("admin.screening.names.nameHidden").length).toBeGreaterThan(0);
   });
 
-  it("NCQ-U5 without listings:view nothing is read or drawn", () => {
+  it("NCQ-U5 without the listings section's door nothing is read or drawn", () => {
     state.queue.mockClear();
     state.queue.mockReturnValue(answered(undefined));
     wrap(
@@ -130,7 +130,7 @@ describe("JHL-U the job line", () => {
     expect(screen.queryByTestId("admin-job-resume")).toBeNull();
   });
 
-  it("JHL-U4 a pause names its reason and offers Resume only with services:manage", () => {
+  it("JHL-U4 a pause names its reason and offers Resume only with the resume door (admin_job_resume)", () => {
     state.job.mockReturnValue(
       answered({ kind: "paused", reason: "rate_limit", since: "2026-10-29T09:00:00Z" }),
     );

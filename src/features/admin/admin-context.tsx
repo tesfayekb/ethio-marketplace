@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
 
+import type { AdminSectionId } from "./sections";
+
 /**
  * The admin shell's permission carrier.
  *
@@ -13,6 +15,13 @@ export type AdminShellValue = {
   permissions: readonly string[];
   /** True when a deep link was refused and the landing must say so. */
   accessDenied: boolean;
+  /**
+   * PL1 — whether this viewer may open a section's page: they hold the permission of the door
+   * that page reads first (sections.ts names the door; the provider resolves it). The ONE answer
+   * for the menu's list, a link to another section's page and a Guide's next step: none of them
+   * types or derives a permission of its own.
+   */
+  mayOpenSection: (section: AdminSectionId) => boolean;
 };
 
 export const AdminShellContext = createContext<AdminShellValue | null>(null);

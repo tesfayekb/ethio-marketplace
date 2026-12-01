@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { failureReasonOf } from "@/test/failure-reason";
@@ -27,7 +28,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: ["listings:review"] }),
+  useAdminShell: () => ({ permissions: [doorPermission("admin_listing_reports")] }),
 }));
 vi.mock("@/components/shell-context", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/shell-context")>()),

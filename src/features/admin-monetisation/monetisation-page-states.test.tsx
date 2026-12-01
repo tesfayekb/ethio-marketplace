@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -13,7 +14,7 @@ const state = vi.hoisted(() => ({
   list: vi.fn(),
   save: vi.fn(),
   guard: vi.fn(),
-  permissions: ["packages:view", "packages:update"],
+  permissions: [] as string[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -147,7 +148,11 @@ beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
   forgetTableViewsForTests();
-  state.permissions = ["packages:view", "packages:update"];
+  state.permissions = [
+    doorPermission("admin_list_monetisation"),
+    // UFA-72 drives the product editor's Save, gated by the product door (monetisation-page.tsx:38, :90).
+    doorPermission("admin_save_listing_package"),
+  ];
   state.list.mockResolvedValue(consoleData);
   state.save.mockResolvedValue(undefined);
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
@@ -262,7 +267,7 @@ it("UFA-72 unmapped product save shows generic catalogue words and no raw refusa
   );
   expect(screen.getByRole("button", { name: en["common.save"] })).toBeEnabled();
   cleanup();
-  state.permissions = ["packages:view"];
+  state.permissions = [doorPermission("admin_list_monetisation")];
   draw();
   const readOnly = await within(await screen.findByTestId("monetisation-levels")).findByRole(
     "table",

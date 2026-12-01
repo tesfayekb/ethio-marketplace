@@ -135,14 +135,15 @@ function Fact({ label, value, testid }: { label: string; value: ReactNode; testi
 
 export function AdminListingPage({ listingId }: { listingId: string }) {
   const { t, has, language, entities } = useI18n();
-  const { permissions } = useAdminShell();
+  const { mayOpenSection } = useAdminShell();
   const { mayCall } = useMayCall();
   const mayEnforce = mayCall({ door: "admin_edit_listing" });
   const mayMove = mayCall({ door: "admin_move_listing" });
   const mayTierDoor = mayCall({ door: "admin_set_listing_tier" });
   const mayUndoDoor = mayCall({ door: "admin_undo_listing_edit" });
   const mayViewAs = mayCall({ door: "begin_impersonation" });
-  const mayOpenSeller = permissions.includes("profiles:view");
+  // PL1: a link to another section's page asks the shell whether the viewer may open it.
+  const mayOpenSeller = mayOpenSection("users");
   const { user } = useShell();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -1009,8 +1010,8 @@ export default AdminListingPage;
  */
 function CertificationsCard({ listingId }: { listingId: string }) {
   const { t, language, publicLanguages } = useI18n();
-  const { permissions } = useAdminShell();
-  const mayViewLegal = permissions.includes("legal:view");
+  const { mayOpenSection } = useAdminShell();
+  const mayViewLegal = mayOpenSection("legal");
   const query = useAdminListingCertifications(listingId);
   const when = dateFormatter("dayTime", language, "UTC");
   const kindName = (kind: string) =>

@@ -42,7 +42,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: state.legal ? ["legal:view"] : [] }),
+  // PL1 — the carrier answers which sections the viewer may open: here Legal, or none.
+  useAdminShell: () => ({
+    permissions: [],
+    mayOpenSection: (section: string) => section === "legal" && state.legal,
+  }),
 }));
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({ mayCall: () => false }),

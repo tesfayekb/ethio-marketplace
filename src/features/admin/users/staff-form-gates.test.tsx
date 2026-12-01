@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 /**
@@ -23,7 +24,11 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({
-    permissions: ["profiles:update", "impersonation:use", "roles:create"],
+    permissions: [
+      doorPermission("admin_update_profile"),
+      doorPermission("begin_impersonation"),
+      doorPermission("admin_create_role"),
+    ],
   }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.

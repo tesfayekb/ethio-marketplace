@@ -25,13 +25,20 @@ import { usePermissions } from "./usePermissions";
 
 type RouteMethod<R extends PermissionedRoute> = keyof (typeof ROUTE_PERMISSIONS)[R] & string;
 
+export type { PermissionedDoor };
+
 export type CallTarget =
   | { door: PermissionedDoor }
   | { [R in PermissionedRoute]: { route: R; method: RouteMethod<R> } }[PermissionedRoute];
 
+/** The permission a door asks: the manifest's, never a copy (a door always asks one). */
+export function doorPermission(door: PermissionedDoor): string {
+  return DOOR_PERMISSIONS[door].permission;
+}
+
 /** The permission a target asks; null for an OPEN route. */
 export function permissionOf(target: CallTarget): string | null {
-  if ("door" in target) return DOOR_PERMISSIONS[target.door].permission;
+  if ("door" in target) return doorPermission(target.door);
   const methods: Readonly<Record<string, string | null>> = ROUTE_PERMISSIONS[target.route];
   return ownValue(methods, target.method) ?? null;
 }

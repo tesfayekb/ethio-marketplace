@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -15,7 +16,11 @@ vi.mock("@/i18n", async (original) => ({
   useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
-  usePermissions: () => ({ permissions: ["locations:view"], loading: false, error: null }),
+  usePermissions: () => ({
+    permissions: [doorPermission("admin_list_locations")],
+    loading: false,
+    error: null,
+  }),
 }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) =>

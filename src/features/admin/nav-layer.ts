@@ -1,4 +1,5 @@
 import { provideAdminNav, type AdminNavLayer } from "@/components/shell/admin-nav-layer";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import { MenuButtonMarks } from "./menu-button-marks";
 import { useNavAlerts } from "./nav-alerts";
@@ -16,7 +17,7 @@ export const ADMIN_NAV_LAYER: AdminNavLayer = {
   sections: ADMIN_SECTIONS.map((section) => ({
     path: section.path,
     titleKey: section.titleKey,
-    permission: section.permission,
+    permission: doorPermission(section.door),
     group: groupForSection(section),
   })),
   groups: Object.values(ADMIN_GROUPS),

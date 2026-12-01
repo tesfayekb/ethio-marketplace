@@ -2,10 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { sectionById } from "@/features/admin/sections";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
+import { sectionGate } from "@/features/admin/section-gate";
 import type { CountryRow } from "@/features/admin-countries/countries-service";
 import type { MarketRow } from "@/features/admin-countries/market-readiness";
 import type { LocationRow } from "@/features/admin-locations/locations-service";
@@ -13,7 +16,7 @@ const state = vi.hoisted(() => ({
   countries: vi.fn(),
   markets: vi.fn(),
   places: vi.fn(),
-  permissions: ["countries:view", "locations:view"],
+  permissions: [] as string[],
   language: "en",
 }));
 vi.mock("@/i18n", async (original) => ({
@@ -41,7 +44,11 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: state.permissions }),
+  // PL1 — the carrier's own answer for these permissions (sectionGate, as the provider builds it).
+  useAdminShell: () => ({
+    permissions: state.permissions,
+    mayOpenSection: sectionGate(state.permissions),
+  }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({ permissions: state.permissions, loading: false, error: null }),
@@ -105,7 +112,10 @@ function draw() {
 beforeEach(() => {
   vi.resetAllMocks();
   state.language = "en";
-  state.permissions = ["countries:view", "locations:view"];
+  state.permissions = [
+    doorPermission(sectionById("countries").door),
+    doorPermission(sectionById("locations").door),
+  ];
   state.countries.mockResolvedValue([country, { ...country, code: "KE", isActive: false }]);
   state.markets.mockResolvedValue([market("ET", "open")]);
   state.places.mockResolvedValue([
@@ -141,7 +151,7 @@ it("OVM-1 Markets tile counts the market registry's open, planned and paused mar
   expect(state.countries).not.toHaveBeenCalled();
 });
 it("OVM-2 without the markets read permission the tile is not drawn and the read never runs uf:A21.2", async () => {
-  state.permissions = ["locations:view"];
+  state.permissions = [doorPermission(sectionById("locations").door)];
   draw();
   await screen.findByTestId("overview-stat-places");
   expect(state.markets).not.toHaveBeenCalled();

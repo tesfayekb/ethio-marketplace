@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -15,7 +16,7 @@ const state = vi.hoisted(() => ({
   roots: vi.fn(),
   guard: vi.fn(),
   markets: vi.fn(),
-  permissions: ["countries:view"] as string[],
+  permissions: [] as string[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -101,7 +102,7 @@ beforeEach(() => {
   forgetTableViewsForTests();
   state.list.mockResolvedValue([]);
   state.markets.mockResolvedValue([]);
-  state.permissions = ["countries:view"];
+  state.permissions = [doorPermission("admin_list_countries")];
   state.roots.mockResolvedValue([root]);
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
 });
