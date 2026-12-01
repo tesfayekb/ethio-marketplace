@@ -245,6 +245,12 @@ export const AREAS: Area[] = [
     specs: ["e2e/on-demand-failure.spec.ts"],
   },
   {
+    // INC-1416 (cursor bundle C6) — the worker the app starts after its first paint never breaks a page left while it loads.
+    name: "app-worker",
+    src: ["src/lib/sw-register.ts", "public/sw.js"],
+    specs: ["e2e/app-worker.spec.ts"],
+  },
+  {
     // DEC-459 (c) (cursor bundle 8a) — every page meets each failure of its reads and says so.
     name: "failure-crawl",
     src: [
