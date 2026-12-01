@@ -1,0 +1,44 @@
+{
+  "command": "bun capture.ts <this file>: GET <E2E_SUPABASE_URL>/auth/v1/settings with header apikey; POST <E2E_SUPABASE_URL>/rest/v1/rpc/e2e_migration_ledger with apikey and Authorization: Bearer; and supabase-js client.rpc('e2e_migration_ledger'); each once per key shape, the key made at run time by randomBytes",
+  "capturedOn": "2026-12-01",
+  "answers": [
+    {
+      "keyShape": "publishable_shape",
+      "settingsRead": {
+        "status": 401,
+        "body": "{\"message\":\"Invalid API key\",\"hint\":\"Double check the provided API key for typos. This API key might also be owned by another Supabase project.\"}"
+      },
+      "ledgerCallRaw": {
+        "status": 401,
+        "body": "{\"message\":\"Invalid API key\",\"hint\":\"Double check the provided API key for typos. This API key might also be owned by another Supabase project.\"}"
+      },
+      "ledgerCallViaClient": {
+        "status": 401,
+        "error": {
+          "message": "Invalid API key",
+          "hint": "Double check the provided API key for typos. This API key might also be owned by another Supabase project."
+        },
+        "hasData": false
+      }
+    },
+    {
+      "keyShape": "legacy_token_shape",
+      "settingsRead": {
+        "status": 401,
+        "body": "{\"message\":\"Invalid API key\",\"hint\":\"Double check your Supabase `anon` or `service_role` API key.\"}"
+      },
+      "ledgerCallRaw": {
+        "status": 401,
+        "body": "{\"message\":\"Invalid API key\",\"hint\":\"Double check your Supabase `anon` or `service_role` API key.\"}"
+      },
+      "ledgerCallViaClient": {
+        "status": 401,
+        "error": {
+          "message": "Invalid API key",
+          "hint": "Double check your Supabase `anon` or `service_role` API key."
+        },
+        "hasData": false
+      }
+    }
+  ]
+}

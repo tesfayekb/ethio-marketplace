@@ -22,8 +22,17 @@
  *      CREATE TABLE) and checks them against staging. Seed-only migrations are
  *      invisible to this mode; it never claims otherwise.
  *
+ * INC-1428 — THE KEY PROOF. Before anything is read from staging, every stored
+ * copy of a staging key is proven with one bounded request (10 s): the
+ * publishable key by the auth service's public settings read, the service key
+ * by the ledger call below. A refused copy is named by its variable
+ * (`STAGING KEY REFUSED: <variable> — …`); an unanswered request is
+ * `STAGING UNREACHABLE: …`, never a verdict about a key; a refused service key
+ * never reaches the degraded notice. Docs: docs/features/ci-guards.md.
+ *
  * Modes:
- *   (default)  fail non-zero when staging is behind.
+ *   (default)  prove the keys, then fail non-zero when staging is behind.
+ *   --keys     prove the keys and nothing else (the nightly's first step).
  *   --dry      print applied-vs-local for the operator; always exit 0.
  */
 
@@ -142,23 +151,295 @@ function acceptableMarks(filename: string): string[] {
   return [...marks];
 }
 
-function serviceClient(): { client: SupabaseClient; url: string } {
-  const url = process.env["E2E_SUPABASE_URL"] ?? "";
-  const key = process.env["E2E_SUPABASE_SERVICE_ROLE_KEY"] ?? "";
-  if (!url || !key) {
-    throw new Error(
-      "[e2e:preflight] E2E_SUPABASE_URL and E2E_SUPABASE_SERVICE_ROLE_KEY must be set (staging only).",
-    );
+/** The staging address; the production reference is refused before any request (both keys, INC-1428). */
+function stagingUrl(env: NodeJS.ProcessEnv): string {
+  const url = env["E2E_SUPABASE_URL"] ?? "";
+  if (!url) {
+    throw new Error("[e2e:preflight] E2E_SUPABASE_URL must be set (staging only).");
   }
   if (url.includes(PROD_REF)) {
     throw new Error(
       "[e2e:preflight] Refusing to probe ethio-prod. Point E2E_SUPABASE_URL at staging.",
     );
   }
+  return url;
+}
+
+function serviceClient(): { client: SupabaseClient; url: string } {
+  const url = stagingUrl(process.env);
+  const key = process.env["E2E_SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+  if (!key) {
+    throw new Error("[e2e:preflight] E2E_SUPABASE_SERVICE_ROLE_KEY must be set (staging only).");
+  }
   return {
     url,
     client: createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }),
   };
+}
+
+/* ------------------------------------------------------------------------- *
+ * INC-1428 — THE KEY PROOF. One entry of STAGING_KEYS per stored copy of a
+ * staging key: its variable, the request that proves it, and what an accepting
+ * answer looks like. A later key joins by one entry; the verdict, the lines and
+ * the exit code are shared.
+ * ------------------------------------------------------------------------- */
+
+/** One request, one deadline (INC-1428 behaviour 1). */
+export const KEY_DEADLINE_MS = 10_000;
+
+/** What the person holding a refused copy must do (the one sentence of the line). */
+const KEY_REPLACE = "replace the copy this run holds with a live key";
+
+/** The ledger's answer, kept so the parity check reads it without a second call. */
+export type LedgerAnswer = {
+  status: number;
+  rows: string[] | null;
+  error: { message: string; code: string } | null;
+};
+
+/** What a key's request came back with: an answer, or why there was none. */
+export type KeyAnswer =
+  | { kind: "answered"; status: number; body: string }
+  | { kind: "failed"; what: string };
+
+export type KeyVerdict =
+  | { kind: "holds" }
+  | { kind: "refused"; status: number | null; message: string }
+  | { kind: "unreachable"; what: string };
+
+export type KeyProof = {
+  variable: string;
+  /** Names the request in an "unreachable" line. */
+  request: string;
+  /** Which statuses prove the key: the gateway let it through. */
+  accepts: (status: number) => boolean;
+  ask: (url: string, key: string, kept: { ledger: LedgerAnswer | null }) => Promise<KeyAnswer>;
+};
+
+const REFUSAL_STATUSES: readonly number[] = [401, 403];
+const REFUSAL_THING = /\b(?:api ?key|key|token|jwt)\b/i;
+const REFUSAL_STATE = /\b(?:unregistered|invalid|expired)\b/i;
+const SECRET_SHAPES: readonly RegExp[] = [
+  /sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g,
+  /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g,
+];
+
+/** The message field of an answer's body, or the body itself when it is not a JSON object. */
+function messageOf(body: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    // Not JSON (a gateway's plain text): the text is the message.
+    return body;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return "";
+  const fields = new Map(Object.entries(parsed));
+  for (const name of ["message", "msg", "error_description", "error"]) {
+    const value = fields.get(name);
+    if (typeof value === "string" && value.trim() !== "") return value;
+  }
+  return "";
+}
+
+/**
+ * The only part of a body any line may carry: its message, a key's shape or any held
+ * value masked, control characters gone, at most 120 characters (INC-1428 behaviour 5).
+ */
+function printable(message: string, secrets: readonly string[]): string {
+  let text = message;
+  for (const secret of secrets) if (secret.length >= 8) text = text.split(secret).join("[masked]");
+  for (const shape of SECRET_SHAPES) text = text.replace(shape, "[masked]");
+  return text
+    .replace(/\p{Cc}+/gu, " ")
+    .replace(/ {2,}/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/** True when a 401/403 body names the key or the token as unregistered, invalid or expired. */
+function refusesKey(status: number, body: string): boolean {
+  if (!REFUSAL_STATUSES.includes(status)) return false;
+  const message = messageOf(body);
+  const text = message === "" ? body : message;
+  return REFUSAL_THING.test(text) && REFUSAL_STATE.test(text);
+}
+
+/**
+ * THE VERDICT (INC-1428 behaviour 2) — one pure function over a status and a body.
+ * `accepts` says which statuses prove the key for the request asked (the settings read
+ * answers 200; the ledger call answers anything the gateway lets through, 200 or the
+ * function's own absence). `secrets` are the values this run holds, masked if echoed.
+ */
+export function keyVerdict(
+  status: number,
+  body: string,
+  accepts: (status: number) => boolean = (s) => s === 200,
+  secrets: readonly string[] = [],
+): KeyVerdict {
+  if (refusesKey(status, body)) {
+    const said = printable(messageOf(body), secrets);
+    return { kind: "refused", status, message: said === "" ? "no message" : said };
+  }
+  if (status >= 500) return { kind: "unreachable", what: `answered ${status}` };
+  if (accepts(status)) return { kind: "holds" };
+  return { kind: "unreachable", what: `answered ${status}, which says nothing about the key` };
+}
+
+/** An unset or empty variable: the same refusal, with no answer to quote. */
+export function unsetVerdict(): KeyVerdict {
+  return { kind: "refused", status: null, message: "unset" };
+}
+
+/** The one line a verdict says, or null when the key holds. */
+export function keyLine(entry: KeyProof, verdict: KeyVerdict): string | null {
+  if (verdict.kind === "holds") return null;
+  if (verdict.kind === "unreachable") {
+    return `STAGING UNREACHABLE: the ${entry.request} (${entry.variable}) ${verdict.what}`;
+  }
+  const answered =
+    verdict.status === null
+      ? "(unset)"
+      : `ethio-staging answered ${verdict.status} (${verdict.message})`;
+  return `STAGING KEY REFUSED: ${entry.variable} — ${answered}; ${KEY_REPLACE}`;
+}
+
+/** Why a request got no answer: the deadline, or a transport failure named by its error's code. */
+function noAnswer(name: string, code: string): string {
+  if (name === "TimeoutError" || name === "AbortError") {
+    return `ran past its ${KEY_DEADLINE_MS / 1000} s deadline`;
+  }
+  return /^[A-Z][A-Z0-9_]{2,40}$/.test(code)
+    ? `did not reach ethio-staging (${code})`
+    : "did not reach ethio-staging";
+}
+
+export function failedAnswer(err: unknown): KeyAnswer {
+  const fields = new Map(typeof err === "object" && err !== null ? Object.entries(err) : []);
+  const name = typeof fields.get("name") === "string" ? String(fields.get("name")) : "";
+  const code = typeof fields.get("code") === "string" ? String(fields.get("code")) : "";
+  return { kind: "failed", what: noAnswer(name, code) };
+}
+
+/** Every request this preflight sends to staging carries the deadline. */
+const deadlineFetch = (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(KEY_DEADLINE_MS) });
+
+async function askSettings(url: string, key: string): Promise<KeyAnswer> {
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, "")}/auth/v1/settings`, {
+      headers: { apikey: key },
+      signal: AbortSignal.timeout(KEY_DEADLINE_MS),
+    });
+    return { kind: "answered", status: res.status, body: (await res.text()).slice(0, 4096) };
+  } catch (err) {
+    return failedAnswer(err);
+  }
+}
+
+/** The ledger call (the one the parity check makes), kept for that check. */
+async function askLedger(
+  url: string,
+  key: string,
+  kept: { ledger: LedgerAnswer | null },
+): Promise<KeyAnswer> {
+  const client = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: deadlineFetch },
+  });
+  const { data, error, status } = await client.rpc("e2e_migration_ledger");
+  if (error && status === 0) {
+    // postgrest-js answers a thrown fetch as status 0 with the error's "Name: text".
+    return failedAnswer({ name: error.message.split(":")[0], code: error.code });
+  }
+  kept.ledger = {
+    status,
+    rows: !error && Array.isArray(data) ? data.map((v: unknown) => String(v)).sort() : null,
+    error: error ? { message: error.message, code: error.code } : null,
+  };
+  return {
+    kind: "answered",
+    status,
+    body: error ? JSON.stringify({ message: error.message, code: error.code }) : "",
+  };
+}
+
+export const STAGING_KEYS: readonly KeyProof[] = [
+  {
+    variable: "E2E_SUPABASE_PUBLISHABLE_KEY",
+    request: "settings read",
+    accepts: (status) => status === 200,
+    ask: (url, key) => askSettings(url, key),
+  },
+  {
+    variable: "E2E_SUPABASE_SERVICE_ROLE_KEY",
+    request: "ledger call",
+    accepts: (status) => status < 500,
+    ask: askLedger,
+  },
+];
+
+export type KeyProofResult = { lines: string[]; ledger: LedgerAnswer | null };
+
+/** How one key's request is made; the tests hand in captured answers in its place. */
+export type AskKey = (
+  entry: KeyProof,
+  url: string,
+  key: string,
+  kept: { ledger: LedgerAnswer | null },
+) => Promise<KeyAnswer>;
+
+const askStaging: AskKey = (entry, url, key, kept) => entry.ask(url, key, kept);
+
+/**
+ * Proves every entry of STAGING_KEYS against `env`'s address (the production reference is
+ * refused first), the requests side by side. Returns one line per key that does not hold.
+ */
+export async function proveKeys(
+  env: NodeJS.ProcessEnv,
+  ask: AskKey = askStaging,
+): Promise<KeyProofResult> {
+  const url = stagingUrl(env);
+  const secrets = STAGING_KEYS.map((entry) => env[entry.variable] ?? "");
+  const kept: { ledger: LedgerAnswer | null } = { ledger: null };
+  const verdicts = await Promise.all(
+    STAGING_KEYS.map(async (entry): Promise<KeyVerdict> => {
+      const key = env[entry.variable] ?? "";
+      if (key === "") return unsetVerdict();
+      const answer = await ask(entry, url, key, kept);
+      if (answer.kind === "failed") return { kind: "unreachable", what: answer.what };
+      return keyVerdict(answer.status, answer.body, entry.accepts, secrets);
+    }),
+  );
+  const lines: string[] = [];
+  STAGING_KEYS.forEach((entry, index) => {
+    const verdict = verdicts[index];
+    const line = verdict === undefined ? null : keyLine(entry, verdict);
+    if (line !== null) lines.push(line);
+  });
+  return { lines, ledger: lines.length === 0 ? kept.ledger : null };
+}
+
+/** The annotation form of each line (a `::error::` line the run's page shows). */
+function annotateKeyFailures(lines: readonly string[]): void {
+  for (const line of lines) console.error(`::error::${line}`);
+}
+
+/** `--keys`: the proof alone. Returns the exit code. */
+export async function keysOnly(
+  env: NodeJS.ProcessEnv = process.env,
+  ask: AskKey = askStaging,
+): Promise<number> {
+  const { lines } = await proveKeys(env, ask);
+  if (lines.length > 0) {
+    for (const line of lines) console.error(line);
+    annotateKeyFailures(lines);
+    return 1;
+  }
+  console.log(
+    `[e2e:preflight] staging keys hold: ${STAGING_KEYS.map((entry) => entry.variable).join(", ")}.`,
+  );
+  return 0;
 }
 
 /** Loud degraded-mode notice: stderr ::warning + the CI step summary. */
@@ -187,16 +468,20 @@ function degraded(reason: string): void {
  */
 const LEDGER_MIGRATION = "20260817054246 (public.migration_marks + e2e_migration_ledger)";
 
-async function appliedVersionsFromLedger(client: SupabaseClient): Promise<string[] | null> {
-  const { data, error } = await client.rpc("e2e_migration_ledger");
-  if (error || !data) {
+/**
+ * INC-1428: the ledger answer is the one the key proof already asked for. A refused service
+ * key or an unanswered request never gets here (the proof stopped the run); what is left
+ * is the function's own absence, the one cause of the degraded notice.
+ */
+export function appliedVersionsFromLedger(ledger: LedgerAnswer): string[] | null {
+  if (ledger.error || !ledger.rows) {
     degraded(
-      `${error?.message ?? "ledger RPC returned no rows"} — apply ${LEDGER_MIGRATION} to ethio-staging first`,
+      `${ledger.error?.message ?? "ledger RPC returned no rows"} — apply ${LEDGER_MIGRATION} to ethio-staging first`,
     );
     return null;
   }
 
-  return (data as string[]).map((v) => String(v)).sort();
+  return ledger.rows;
 }
 
 /** Objects declared by a migration file, used by the fallback probe. */
@@ -233,6 +518,17 @@ async function objectExists(client: SupabaseClient, probe: Probe): Promise<boole
 }
 
 export default async function migrationPreflight(dry = false): Promise<void> {
+  // INC-1428: the keys are proven before anything else is read from staging.
+  const proof = await proveKeys(process.env);
+  if (proof.lines.length > 0) {
+    // The annotation here; the plain lines are the thrown error's message, which the
+    // command line (and Playwright's global setup) prints once.
+    annotateKeyFailures(proof.lines);
+    throw new Error(proof.lines.join("\n"));
+  }
+  if (proof.ledger === null) {
+    throw new Error("[e2e:preflight] the key proof kept no ledger answer");
+  }
   const local = localMigrations();
   if (local.length === 0) {
     console.log("[e2e:preflight] no local migrations; nothing to check.");
@@ -241,7 +537,7 @@ export default async function migrationPreflight(dry = false): Promise<void> {
   const newest = local[local.length - 1]!;
   const { client } = serviceClient();
 
-  const applied = await appliedVersionsFromLedger(client);
+  const applied = appliedVersionsFromLedger(proof.ledger);
   let missing: string[] = [];
   let mechanism: string;
 
@@ -433,19 +729,148 @@ export function selfTest(): number {
   MARK_ALLOWLIST_FILE = REAL_MARK_ALLOWLIST;
   healMap = null;
 
+  const keyCases = keySelfTest();
+  failures += keyCases.failures;
+
   if (failures > 0) {
     console.error(`[e2e:preflight] --self-test FAILED: ${failures} case(s).`);
     return 1;
   }
-  console.log(`[e2e:preflight] --self-test OK: ${cases.length + 1} case(s) passed.`);
+  console.log(
+    `[e2e:preflight] --self-test OK: ${cases.length + 1 + keyCases.count} case(s) passed.`,
+  );
   return 0;
 }
 
-// Direct CLI invocation: `bun scripts/e2e-migration-preflight.ts [--dry|--self-test]`
+/* ------------------------------------------------------------------------- *
+ * INC-1428 — the key proof's self-test: the verdict is shown to fail on bad
+ * input, over the answers ethio-staging gave to random keys
+ * (scripts/fixtures/staging-key-answers/). No network.
+ * ------------------------------------------------------------------------- */
+
+const KEY_ANSWERS_FILE = join(HERE, "fixtures", "staging-key-answers", "answers.json");
+
+export type CapturedAnswers = {
+  keyShape: string;
+  settingsRead: { status: number; body: string };
+  ledgerCallRaw: { status: number; body: string };
+}[];
+
+function answerOf(value: unknown): { status: number; body: string } {
+  const fields = new Map(typeof value === "object" && value !== null ? Object.entries(value) : []);
+  const status = fields.get("status");
+  const body = fields.get("body");
+  if (typeof status !== "number" || typeof body !== "string") {
+    throw new Error("[e2e:preflight] a captured key answer lacks its status or body");
+  }
+  return { status, body };
+}
+
+/** The captured answers, read through a shape guard; a malformed file is an error, never a skip. */
+export function capturedKeyAnswers(file: string = KEY_ANSWERS_FILE): CapturedAnswers {
+  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const answers = new Map(
+    typeof parsed === "object" && parsed !== null ? Object.entries(parsed) : [],
+  ).get("answers");
+  if (!Array.isArray(answers) || answers.length === 0) {
+    throw new Error("[e2e:preflight] the captured key answers file holds no answers");
+  }
+  return answers.map((entry: unknown) => {
+    const fields = new Map(
+      typeof entry === "object" && entry !== null ? Object.entries(entry) : [],
+    );
+    const shape = fields.get("keyShape");
+    if (typeof shape !== "string")
+      throw new Error("[e2e:preflight] a captured answer has no key shape");
+    return {
+      keyShape: shape,
+      settingsRead: answerOf(fields.get("settingsRead")),
+      ledgerCallRaw: answerOf(fields.get("ledgerCallRaw")),
+    };
+  });
+}
+
+function entryOf(variable: string): KeyProof {
+  const entry = STAGING_KEYS.find((candidate) => candidate.variable === variable);
+  if (!entry) throw new Error(`[e2e:preflight] no key proof for ${variable}`);
+  return entry;
+}
+
+function keySelfTest(): { count: number; failures: number } {
+  const publishable = entryOf("E2E_SUPABASE_PUBLISHABLE_KEY");
+  const service = entryOf("E2E_SUPABASE_SERVICE_ROLE_KEY");
+  const lineOf = (entry: KeyProof, status: number, body: string) =>
+    keyLine(entry, keyVerdict(status, body, entry.accepts));
+  const cases: { name: string; got: string | null; want: (line: string | null) => boolean }[] = [];
+  for (const answer of capturedKeyAnswers()) {
+    const refusedBy = (entry: KeyProof, status: number, body: string) => ({
+      got: lineOf(entry, status, body),
+      want: (line: string | null) =>
+        line !== null &&
+        line.startsWith(
+          `STAGING KEY REFUSED: ${entry.variable} — ethio-staging answered ${status} (`,
+        ),
+    });
+    cases.push({
+      name: `f. key proof — a ${answer.keyShape} the settings read refuses is named by its variable`,
+      ...refusedBy(publishable, answer.settingsRead.status, answer.settingsRead.body),
+    });
+    cases.push({
+      name: `f. key proof — a ${answer.keyShape} the ledger call refuses is named by its variable`,
+      ...refusedBy(service, answer.ledgerCallRaw.status, answer.ledgerCallRaw.body),
+    });
+  }
+  cases.push(
+    {
+      name: "f. key proof — a 200 settings read holds (bad input must not read as a refusal)",
+      got: lineOf(publishable, 200, "{}"),
+      want: (line) => line === null,
+    },
+    {
+      name: "f. key proof — a 503 is STAGING UNREACHABLE, never a verdict on the key",
+      got: lineOf(publishable, 503, ""),
+      want: (line) => line !== null && line.startsWith("STAGING UNREACHABLE: "),
+    },
+    {
+      name: "f. key proof — a missing ledger function (404) is no refusal: the degraded notice's cause",
+      got: lineOf(service, 404, '{"code":"PGRST202","message":"Could not find the function"}'),
+      want: (line) => line === null,
+    },
+    {
+      name: "f. key proof — an unset variable is named with (unset)",
+      got: keyLine(publishable, unsetVerdict()),
+      want: (line) =>
+        line === `STAGING KEY REFUSED: ${publishable.variable} — (unset); ${KEY_REPLACE}`,
+    },
+  );
+  let failures = 0;
+  for (const c of cases) {
+    const ok = c.want(c.got);
+    if (!ok) failures += 1;
+    console.log(`${ok ? "OK  " : "FAIL"} ${c.name}`);
+  }
+  return { count: cases.length, failures };
+}
+
+// Direct CLI invocation: `bun scripts/e2e-migration-preflight.ts [--dry|--keys|--self-test]`
 if (process.argv[1] && process.argv[1].includes("e2e-migration-preflight")) {
   if (process.argv.includes("--self-test")) {
     process.exit(selfTest());
   }
+  if (process.argv.includes("--keys")) {
+    keysOnly().then(
+      (code) => process.exit(code),
+      (err: unknown) => {
+        console.error(errorText(err));
+        process.exit(1);
+      },
+    );
+  } else {
+    runPreflight();
+  }
+}
+
+function runPreflight(): void {
   migrationPreflight(process.argv.includes("--dry")).catch((err: unknown) => {
     console.error(errorText(err));
     process.exit(1);
