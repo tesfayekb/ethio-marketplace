@@ -182,7 +182,7 @@ value; components use semantic tokens only, never raw colours.
 
 - `band-row.ts` owns `BAND_LOOK`: every panel tabs row, panel header, breadcrumb and
   location row takes `bg-band text-band-label shadow-groove`; the containing sub-band
-  takes `bg-band band-drop` (the theme’s `--lift-subband`). `BAND_ROW` still sets 40 px, unchanged (D258).
+  takes `bg-band band-drop` (the theme’s `--lift-subband`). `BAND_ROW` sets 44 px for touch and 40 px with a fine pointer from 768 px (D258; INC-1391, DEC-536); a band segment keeps its 28 px box with a hit area reaching the row's edges.
 - CF-BAND-1 (`scripts/conformance/shell-bands.test.ts`) retains its height cases and
   adds the look census: a band's own surface, border or shadow, a missing shared look,
   and a second look source are refused, including planted bypasses.

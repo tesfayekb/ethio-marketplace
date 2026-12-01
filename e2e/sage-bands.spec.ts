@@ -98,7 +98,8 @@ for (const width of WIDTHS) {
             await tokenStyle(page, mode, "sidebar", "background-color"),
           );
           expect(await style(header, "box-shadow")).toBe(want.groove);
-          expect(await style(header, "height")).toBe("40px");
+          // INC-1391: 44 px for touch below 768 px with any pointer; 40 px with a fine pointer from 768.
+          expect(await style(header, "height")).toBe(width < 768 ? "44px" : "40px");
           expect(await style(header, "border-bottom-width")).toBe("0px");
         }
         if (width >= 768) {
@@ -240,7 +241,7 @@ for (const width of WIDTHS) {
         const row = page.getByTestId("location-row");
         const track = page.getByTestId("location-track");
         const { row: r, track: t } = await layoutBoxes({ row, track });
-        expect(r.height).toBe(40);
+        expect(r.height).toBe(width < 768 ? 44 : 40);
         expect(t.height).toBe(34);
         expect(await style(track, "padding-top")).toBe("3px");
         expect(await style(track, "background-color")).toBe(
@@ -351,7 +352,8 @@ test.describe("Sage deepest chain at 360", () => {
           "true",
         );
         const { row } = await layoutBoxes({ row: page.getByTestId("location-row") });
-        expect(row.height).toBe(40);
+        // INC-1391: a 360 px band row is the 44 px touch size.
+        expect(row.height).toBe(44);
         const measurements = await page.getByTestId("location-row").evaluate((row) => {
           const outer = row.getBoundingClientRect();
           const track = row.querySelector<HTMLElement>("[data-testid='location-track']");
@@ -431,7 +433,8 @@ test.describe("Sage crumb chain at 360", () => {
           }),
         };
       });
-      expect(measures.height).toBe(40);
+      // INC-1391: a 360 px band row is the 44 px touch size.
+      expect(measures.height).toBe(44);
       expect(measures.overflow, JSON.stringify(measures)).toBeLessThanOrEqual(1);
       expect(measures.slots).toHaveLength(3);
       for (const slot of measures.slots) {
