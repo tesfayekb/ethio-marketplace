@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46552156847
-- Commit: `7fe6324e88a8fd0cf2e8ed9c4e710d821fa183e4`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/46552214329
+- Commit: `9c1d67ec3e9cdb312c5524f2e110278970bfc87c`
 - Attempt: 1
-- Written (UTC): 2026-12-01T01:27:10.518Z
+- Written (UTC): 2026-12-01T01:44:52.767Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
