@@ -62,6 +62,12 @@ const MARKETS_HEADER = [
 ].join(",");
 
 test.describe("L2b countries console", () => {
+  /** CO-4 to CO-7's scratch markets: removed in a hook, which a body timeout does not skip (J3). */
+  const scratchMarkets: string[] = [];
+  test.afterEach(async () => {
+    for (const code of scratchMarkets.splice(0)) await destroyCountry(code);
+  });
+
   test("CO-1 gating: a plain user is refused; the roster, its toolbar and the header's transfer group render for an admin", async ({
     page,
   }) => {
@@ -169,59 +175,56 @@ test.describe("L2b countries console", () => {
   }) => {
     const { secret } = await signInJobSuperAdmin(page);
     const code = await scratchCountryCode();
+    scratchMarkets.push(code);
 
-    try {
-      await seedCountry(code);
-      await gotoReady(page, "/admin/countries");
-      await awaitRoster(page);
+    await seedCountry(code);
+    await gotoReady(page, "/admin/countries");
+    await awaitRoster(page);
 
-      // A closed market is not published: the public tree refuses it.
-      expect((await page.request.get(`/api/locations/${code}`)).status()).toBe(404);
+    // A closed market is not published: the public tree refuses it.
+    expect((await page.request.get(`/api/locations/${code}`)).status()).toBe(404);
 
-      await openVerb(page, code, "open", code);
-      await expect(page.getByTestId("country-active-dialog")).toBeVisible({ timeout: 20000 });
-      await page.getByTestId("country-active-confirm").click();
-      await awaitGuardedOutcome(
-        page,
-        secret,
-        {
-          poll: async () => (await readCountry(code))?.is_active === true,
-          describe: `CO-4: countries.is_active = true for ${code}`,
-        },
-        { timeout: 30000 },
-      );
-      await expect
-        .poll(async () => (await readCountry(code))?.is_active, { timeout: 20000 })
-        .toBe(true);
-      expect((await readAnchor(code))?.is_active).toBe(true);
+    await openVerb(page, code, "open", code);
+    await expect(page.getByTestId("country-active-dialog")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("country-active-confirm").click();
+    await awaitGuardedOutcome(
+      page,
+      secret,
+      {
+        poll: async () => (await readCountry(code))?.is_active === true,
+        describe: `CO-4: countries.is_active = true for ${code}`,
+      },
+      { timeout: 30000 },
+    );
+    await expect
+      .poll(async () => (await readCountry(code))?.is_active, { timeout: 20000 })
+      .toBe(true);
+    expect((await readAnchor(code))?.is_active).toBe(true);
 
-      const published = await page.request.get(`/api/locations/${code}`);
-      expect(published.status()).toBe(200);
-      const body = (await published.json()) as { nodes?: { slug: string; level: string }[] };
-      expect(body.nodes?.[0]?.level).toBe("country");
+    const published = await page.request.get(`/api/locations/${code}`);
+    expect(published.status()).toBe(200);
+    const body = (await published.json()) as { nodes?: { slug: string; level: string }[] };
+    expect(body.nodes?.[0]?.level).toBe("country");
 
-      await openVerb(page, code, "close", code);
-      await page.getByTestId("country-active-confirm").click();
-      await awaitGuardedOutcome(
-        page,
-        secret,
-        {
-          poll: async () => (await readCountry(code))?.is_active === false,
-          describe: `CO-4: countries.is_active = false for ${code}`,
-        },
-        { timeout: 30000 },
-      );
-      await expect
-        .poll(async () => (await readCountry(code))?.is_active, { timeout: 20000 })
-        .toBe(false);
-      await expect
-        .poll(async () => (await page.request.get(`/api/locations/${code}`)).status(), {
-          timeout: 20000,
-        })
-        .toBe(404);
-    } finally {
-      await destroyCountry(code);
-    }
+    await openVerb(page, code, "close", code);
+    await page.getByTestId("country-active-confirm").click();
+    await awaitGuardedOutcome(
+      page,
+      secret,
+      {
+        poll: async () => (await readCountry(code))?.is_active === false,
+        describe: `CO-4: countries.is_active = false for ${code}`,
+      },
+      { timeout: 30000 },
+    );
+    await expect
+      .poll(async () => (await readCountry(code))?.is_active, { timeout: 20000 })
+      .toBe(false);
+    await expect
+      .poll(async () => (await page.request.get(`/api/locations/${code}`)).status(), {
+        timeout: 20000,
+      })
+      .toBe(404);
   });
 
   test("CO-5 profile round trip: units, currency and order are saved and read back", async ({
@@ -229,29 +232,26 @@ test.describe("L2b countries console", () => {
   }) => {
     const { secret } = await signInJobSuperAdmin(page);
     const code = await scratchCountryCode();
+    scratchMarkets.push(code);
 
-    try {
-      await seedCountry(code);
-      await gotoReady(page, "/admin/countries");
-      await awaitRoster(page);
+    await seedCountry(code);
+    await gotoReady(page, "/admin/countries");
+    await awaitRoster(page);
 
-      await findRow(page, code, code);
-      await openEditor(page, code);
-      await page.getByTestId("country-editor-unit").selectOption("imperial");
-      await page.getByTestId("country-editor-currency").fill("GBP");
-      await page.getByTestId("country-editor-order").fill("7");
-      await page.getByTestId("country-editor-save").click();
-      await stepUpIfPrompted(page, secret);
+    await findRow(page, code, code);
+    await openEditor(page, code);
+    await page.getByTestId("country-editor-unit").selectOption("imperial");
+    await page.getByTestId("country-editor-currency").fill("GBP");
+    await page.getByTestId("country-editor-order").fill("7");
+    await page.getByTestId("country-editor-save").click();
+    await stepUpIfPrompted(page, secret);
 
-      await expect
-        .poll(async () => (await readCountry(code))?.unit_system, { timeout: 20000 })
-        .toBe("imperial");
-      const row = await readCountry(code);
-      expect(row?.currency_code).toBe("GBP");
-      expect(row?.display_order).toBe(7);
-    } finally {
-      await destroyCountry(code);
-    }
+    await expect
+      .poll(async () => (await readCountry(code))?.unit_system, { timeout: 20000 })
+      .toBe("imperial");
+    const row = await readCountry(code);
+    expect(row?.currency_code).toBe("GBP");
+    expect(row?.display_order).toBe(7);
   });
 
   // INC-1343 — the rail dialog lists every ACTIVE ROOT category and its save sends the whole list;
@@ -264,109 +264,103 @@ test.describe("L2b countries console", () => {
     async ({ page }) => {
       const { secret } = await signInJobSuperAdmin(page);
       const code = await scratchCountryCode();
+      scratchMarkets.push(code);
 
-      try {
-        await seedCountry(code);
-        await gotoReady(page, "/admin/countries");
-        await awaitRoster(page);
+      await seedCountry(code);
+      await gotoReady(page, "/admin/countries");
+      await awaitRoster(page);
 
-        await openVerb(page, code, "rail-order", code);
-        await expect(page.getByTestId("country-rail-dialog")).toBeVisible({ timeout: 20000 });
-        // A market with no order of its own says it follows the global one.
-        await expect(page.getByTestId("country-rail-global")).toBeVisible();
+      await openVerb(page, code, "rail-order", code);
+      await expect(page.getByTestId("country-rail-dialog")).toBeVisible({ timeout: 20000 });
+      // A market with no order of its own says it follows the global one.
+      await expect(page.getByTestId("country-rail-global")).toBeVisible();
 
-        // INC-284 — the rail rows as (id, name) pairs; the pair to invert is the
-        // first ADJACENT pair of REFERENCE roots (names not `e2e-`). Their rows are
-        // read, never edited: the order rows belong to the scratch country.
-        const readRows = async () =>
-          await page.getByTestId("country-rail-list").evaluate((root) =>
-            [...root.querySelectorAll("[data-testid]")]
-              .map((node) => ({
-                testid: node.getAttribute("data-testid") ?? "",
-                text: (node.textContent ?? "").trim(),
-              }))
-              .filter((row) => /^country-rail-[0-9a-f-]{36}$/.test(row.testid))
-              .map((row) => ({
-                id: row.testid.slice("country-rail-".length),
-                name: row.text.replace(/^\d+\.\s*/, ""),
-              })),
-          );
-        const referencePair = (rows: { id: string; name: string }[]) => {
-          const isRef = (name: string) => !name.toLowerCase().startsWith("e2e-");
-          for (let i = 0; i + 1 < rows.length; i += 1) {
-            const a = rows[i]!;
-            const b = rows[i + 1]!;
-            if (isRef(a.name) && isRef(b.name)) return [a.id, b.id] as const;
-          }
-          return null;
+      // INC-284 — the rail rows as (id, name) pairs; the pair to invert is the
+      // first ADJACENT pair of REFERENCE roots (names not `e2e-`). Their rows are
+      // read, never edited: the order rows belong to the scratch country.
+      const readRows = async () =>
+        await page.getByTestId("country-rail-list").evaluate((root) =>
+          [...root.querySelectorAll("[data-testid]")]
+            .map((node) => ({
+              testid: node.getAttribute("data-testid") ?? "",
+              text: (node.textContent ?? "").trim(),
+            }))
+            .filter((row) => /^country-rail-[0-9a-f-]{36}$/.test(row.testid))
+            .map((row) => ({
+              id: row.testid.slice("country-rail-".length),
+              name: row.text.replace(/^\d+\.\s*/, ""),
+            })),
+        );
+      const referencePair = (rows: { id: string; name: string }[]) => {
+        const isRef = (name: string) => !name.toLowerCase().startsWith("e2e-");
+        for (let i = 0; i + 1 < rows.length; i += 1) {
+          const a = rows[i]!;
+          const b = rows[i + 1]!;
+          if (isRef(a.name) && isRef(b.name)) return [a.id, b.id] as const;
+        }
+        return null;
+      };
+      let pair = referencePair(await readRows());
+
+      if (pair) {
+        const inverted = async (first: string, second: string) => {
+          const stored = await readRootOrder(code);
+          const pos = (id: string) => stored.find((row) => row.category_id === id)?.position;
+          const p1 = pos(first);
+          const p2 = pos(second);
+          return p1 !== undefined && p2 !== undefined && p2 < p1;
         };
-        let pair = referencePair(await readRows());
+        const saveSwap = async (first: string) => {
+          await page.getByTestId(`country-rail-down-${first}`).click();
+          await page.getByTestId("country-rail-save").click();
+          await stepUpIfPrompted(page, secret);
+        };
+        const notARoot = page
+          .getByTestId("country-verb-error")
+          .filter({ hasText: en["admin.countries.error.notARoot"] });
+        // Either the stored order inverts, or the door refuses notARoot.
+        const outcome = async (first: string, second: string) => {
+          let result = "pending" as "inverted" | "notARoot" | "pending";
+          await expect
+            .poll(
+              async () => {
+                if (await inverted(first, second)) result = "inverted";
+                else if (await notARoot.isVisible()) result = "notARoot";
+                return result as "inverted" | "notARoot" | "pending";
+              },
+              { timeout: 20000 },
+            )
+            .not.toBe("pending");
+          return result as "inverted" | "notARoot" | "pending";
+        };
 
-        if (pair) {
-          const inverted = async (first: string, second: string) => {
-            const stored = await readRootOrder(code);
-            const pos = (id: string) => stored.find((row) => row.category_id === id)?.position;
-            const p1 = pos(first);
-            const p2 = pos(second);
-            return p1 !== undefined && p2 !== undefined && p2 < p1;
-          };
-          const saveSwap = async (first: string) => {
-            await page.getByTestId(`country-rail-down-${first}`).click();
-            await page.getByTestId("country-rail-save").click();
-            await stepUpIfPrompted(page, secret);
-          };
-          const notARoot = page
-            .getByTestId("country-verb-error")
-            .filter({ hasText: en["admin.countries.error.notARoot"] });
-          // Either the stored order inverts, or the door refuses notARoot.
-          const outcome = async (first: string, second: string) => {
-            let result = "pending" as "inverted" | "notARoot" | "pending";
-            await expect
-              .poll(
-                async () => {
-                  if (await inverted(first, second)) result = "inverted";
-                  else if (await notARoot.isVisible()) result = "notARoot";
-                  return result as "inverted" | "notARoot" | "pending";
-                },
-                { timeout: 20000 },
-              )
-              .not.toBe("pending");
-            return result as "inverted" | "notARoot" | "pending";
-          };
-
+        await saveSwap(pair[0]);
+        if ((await outcome(pair[0], pair[1])) === "notARoot") {
+          console.log("CO-6: retry after notARoot (a sibling's scratch root vanished)");
+          await page.keyboard.press("Escape");
+          await openVerb(page, code, "rail-order", code);
+          await expect(page.getByTestId("country-rail-dialog")).toBeVisible({ timeout: 20000 });
+          pair = referencePair(await readRows());
+          if (!pair) throw new Error("CO-6: no adjacent reference roots after the notARoot retry");
           await saveSwap(pair[0]);
           if ((await outcome(pair[0], pair[1])) === "notARoot") {
-            console.log("CO-6: retry after notARoot (a sibling's scratch root vanished)");
-            await page.keyboard.press("Escape");
-            await openVerb(page, code, "rail-order", code);
-            await expect(page.getByTestId("country-rail-dialog")).toBeVisible({ timeout: 20000 });
-            pair = referencePair(await readRows());
-            if (!pair)
-              throw new Error("CO-6: no adjacent reference roots after the notARoot retry");
-            await saveSwap(pair[0]);
-            if ((await outcome(pair[0], pair[1])) === "notARoot") {
-              throw new Error("CO-6: the rail save refused notARoot twice");
-            }
+            throw new Error("CO-6: the rail save refused notARoot twice");
           }
-          // Relative, never absolute: a sibling's scratch root may cascade away.
-          expect(await inverted(pair[0], pair[1])).toBe(true);
-          await openVerb(page, code, "rail-order", code);
-        } else {
-          // Fewer than two ACTIVE ROOTS is a legitimate catalog state: there is
-          // nothing to swap, so only the list itself is asserted and the reset
-          // below still proves the door's empty-is-reset law.
-          await expect(page.getByTestId("country-rail-list")).toBeVisible();
         }
-
-        // The reset saves an EMPTY list: the market carries no order of its own.
-        await page.getByTestId("country-rail-reset").click();
-        await stepUpIfPrompted(page, secret);
-        await expect
-          .poll(async () => (await readRootOrder(code)).length, { timeout: 20000 })
-          .toBe(0);
-      } finally {
-        await destroyCountry(code);
+        // Relative, never absolute: a sibling's scratch root may cascade away.
+        expect(await inverted(pair[0], pair[1])).toBe(true);
+        await openVerb(page, code, "rail-order", code);
+      } else {
+        // Fewer than two ACTIVE ROOTS is a legitimate catalog state: there is
+        // nothing to swap, so only the list itself is asserted and the reset
+        // below still proves the door's empty-is-reset law.
+        await expect(page.getByTestId("country-rail-list")).toBeVisible();
       }
+
+      // The reset saves an EMPTY list: the market carries no order of its own.
+      await page.getByTestId("country-rail-reset").click();
+      await stepUpIfPrompted(page, secret);
+      await expect.poll(async () => (await readRootOrder(code)).length, { timeout: 20000 }).toBe(0);
     },
   );
 
@@ -378,51 +372,48 @@ test.describe("L2b countries console", () => {
     test.setTimeout(180_000);
     const { secret } = await signInJobSuperAdmin(page);
     const code = await scratchCountryCode();
+    scratchMarkets.push(code);
 
-    try {
-      await gotoReady(page, "/admin/countries");
-      await awaitRoster(page);
-      // Bundle 11 B1 — the markets file's buttons are the header's actions.
-      const header = page.getByTestId("country-header");
-      await expect(header.getByTestId("country-export")).toBeVisible();
-      await expect(header.getByTestId("country-import")).toBeVisible();
+    await gotoReady(page, "/admin/countries");
+    await awaitRoster(page);
+    // Bundle 11 B1 — the markets file's buttons are the header's actions.
+    const header = page.getByTestId("country-header");
+    await expect(header.getByTestId("country-export")).toBeVisible();
+    await expect(header.getByTestId("country-import")).toBeVisible();
 
-      await header.getByTestId("country-import").click();
-      await expect(
-        page
-          .getByTestId("country-import-dialog")
-          .getByRole("heading", { name: en["admin.countries.import.title"] }),
-      ).toBeVisible({ timeout: 20000 });
+    await header.getByTestId("country-import").click();
+    await expect(
+      page
+        .getByTestId("country-import-dialog")
+        .getByRole("heading", { name: en["admin.countries.import.title"] }),
+    ).toBeVisible({ timeout: 20000 });
 
-      const body = [
-        MARKETS_HEADER,
-        [code, scratchCountryName(code), "false", "metric", "USD", "0", "", "upsert"].join(","),
-      ].join("\n");
-      await page.getByTestId("country-import-countries").setInputFiles({
-        name: "countries.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from(body, "utf-8"),
-      });
-      await page.getByTestId("country-import-preview").click();
-      await expect(page.getByTestId("country-import-counts")).toBeVisible({ timeout: 20000 });
-      // A PREVIEW WRITES NOTHING (F5).
-      expect(await readCountry(code)).toBeNull();
+    const body = [
+      MARKETS_HEADER,
+      [code, scratchCountryName(code), "false", "metric", "USD", "0", "", "upsert"].join(","),
+    ].join("\n");
+    await page.getByTestId("country-import-countries").setInputFiles({
+      name: "countries.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(body, "utf-8"),
+    });
+    await page.getByTestId("country-import-preview").click();
+    await expect(page.getByTestId("country-import-counts")).toBeVisible({ timeout: 20000 });
+    // A PREVIEW WRITES NOTHING (F5).
+    expect(await readCountry(code)).toBeNull();
 
-      await page.getByTestId("country-import-confirm").click();
-      await stepUpIfPrompted(page, secret);
-      await expect(page.getByTestId("country-import-applied")).toBeVisible({ timeout: 20000 });
-      expect((await readCountry(code))?.is_active).toBe(false);
+    await page.getByTestId("country-import-confirm").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(page.getByTestId("country-import-applied")).toBeVisible({ timeout: 20000 });
+    expect((await readCountry(code))?.is_active).toBe(false);
 
-      // THE UNDO PUTS IT BACK (INC-206): the market created by this batch was
-      // born with its anchor place, and the undo now takes BOTH away, so the
-      // roster is exactly as it was before the file was applied.
-      await page.getByTestId("country-import-undo").click();
-      await stepUpIfPrompted(page, secret);
-      await expect.poll(async () => await readCountry(code), { timeout: 30000 }).toBeNull();
-      expect(await readAnchor(code)).toBeNull();
-    } finally {
-      await destroyCountry(code);
-    }
+    // THE UNDO PUTS IT BACK (INC-206): the market created by this batch was
+    // born with its anchor place, and the undo now takes BOTH away, so the
+    // roster is exactly as it was before the file was applied.
+    await page.getByTestId("country-import-undo").click();
+    await stepUpIfPrompted(page, secret);
+    await expect.poll(async () => await readCountry(code), { timeout: 30000 }).toBeNull();
+    expect(await readAnchor(code)).toBeNull();
   });
 
   test("CO-8 geometry: nothing overflows and every verb is reachable in both twins", async ({
