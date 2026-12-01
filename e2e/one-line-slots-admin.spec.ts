@@ -9,6 +9,7 @@ import { MODES, setMode, type Mode } from "./helpers/sage-look";
 import {
   expectNoHorizontalOverflow,
   gotoReady,
+  settled,
   switchLanguage,
   waitForHydration,
 } from "./helpers/ui";
@@ -30,6 +31,11 @@ test.beforeEach(async ({ page }, testInfo) => {
 async function publicLanguages(page: Page): Promise<string[]> {
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.getByTestId("language-switcher").click();
+  // The menu's code arrives on demand after the click: until it has drawn, the list is empty and an
+  // Escape pressed now is lost, so the menu opens behind the read and stays open (OLS-7, OLS-9 and
+  // OLS-10 in the flake ledger). The read waits for the menu's own row, and for it to stop moving.
+  await expect(page.getByTestId("language-option-en")).toBeVisible();
+  await settled(page);
   const languages = await page
     .locator('[data-testid^="language-option-"]')
     .evaluateAll((els) =>
