@@ -25,6 +25,68 @@ function heredoc(step: string): string {
     .join("\n");
 }
 
+/** The step named `step`, up to the next step's name. */
+function stepOf(workflow: string, step: string): string {
+  const at = workflow.indexOf(`- name: ${step}`);
+  if (at < 0) return "";
+  const next = workflow.indexOf("\n      - name: ", at + 10);
+  return workflow.slice(at, next < 0 ? undefined : next);
+}
+
+/** The lines of an upload step's `path: |` block (the globs the step uploads). */
+function uploadGlobs(step: string): string[] {
+  const at = step.indexOf("path: |\n");
+  if (at < 0) return [];
+  const globs: string[] = [];
+  for (const line of step.slice(at + "path: |\n".length).split("\n")) {
+    if (!line.startsWith("            ")) break;
+    globs.push(line.trim());
+  }
+  return globs;
+}
+
+/** An upload glob as a pattern over a path from `test-results/` on (`**` crosses folders, `*` does not). */
+function globPattern(glob: string): RegExp {
+  const source = glob
+    .split("**")
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*"))
+    .join(".*");
+  return new RegExp(`^${source}$`);
+}
+
+/**
+ * INC-1413 — the paths Playwright keeps for a failed attempt (its trace and its screenshot) that the
+ * step's globs do not reach. `kept` are paths from `test-results/` on.
+ */
+function missedByUpload(step: string, kept: string[]): string[] {
+  const patterns = uploadGlobs(step).map(globPattern);
+  return kept.filter((path) => !patterns.some((pattern) => pattern.test(path)));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** The trace and the screenshot of each failed attempt in a captured Playwright results file. */
+function keptByPlaywright(results: unknown): string[] {
+  const kept: string[] = [];
+  const walk = (value: unknown) => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (isRecord(value)) {
+      const path = value["path"];
+      if (
+        (value["name"] === "trace" || value["name"] === "screenshot") &&
+        typeof path === "string" &&
+        path.includes("test-results/")
+      )
+        kept.push(path.slice(path.indexOf("test-results/")));
+      Object.values(value).forEach(walk);
+    }
+  };
+  walk(results);
+  return kept;
+}
+
 describe("a lane's step failure is published (INC-984)", () => {
   it("LFE-1 the outbound-calls step writes its FAIL and S5 lines to local-backend-failure.txt", () => {
     const at = WORKFLOW.indexOf("- name: Outbound-calls guard (INC-981)");
@@ -183,5 +245,55 @@ describe("a lane's step failure is published (INC-984)", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("LFE-5 every lane uploads the trace and the screenshot of a failed attempt, and a path the step misses is named (INC-1413)", () => {
+    const step = stepOf(WORKFLOW, "Upload lane traces and screenshots");
+    expect(step, "the step exists").not.toBe("");
+    expect(step).toContain("uses: actions/upload-artifact@");
+    expect(step).toContain("if: always()");
+    expect(step).toContain("name: lane-traces-${{ matrix.lane }}");
+    // One step of the matrix job, so no lane is left out: it carries no lane condition, and the
+    // matrix names the WebKit and repeat lanes.
+    expect(step).not.toMatch(/matrix\.lane\s*(==|!=)/);
+    const matrix = WORKFLOW.slice(
+      WORKFLOW.indexOf("        lane:\n"),
+      WORKFLOW.indexOf("]\n", WORKFLOW.indexOf("        lane:\n")),
+    );
+    for (const lane of ["smoke", "email", "webkit", "repeat", '"16"'])
+      expect(matrix, `the matrix holds ${lane}`).toContain(lane);
+    // The names Playwright wrote in a real run (a captured results file), from `test-results/` on.
+    const kept = keptByPlaywright(
+      JSON.parse(readFileSync("scripts/fixtures/e2e-results-sample.json", "utf8")),
+    );
+    expect(kept.filter((path) => path.endsWith("/trace.zip")).length).toBeGreaterThan(0);
+    expect(kept.filter((path) => path.endsWith("/test-failed-1.png")).length).toBeGreaterThan(0);
+    expect(missedByUpload(step, kept)).toEqual([]);
+    // Planted: the step without its trace path, or without its screenshot path, is named by the
+    // paths it misses; the step with neither misses both.
+    const without = (glob: string) =>
+      step
+        .split("\n")
+        .filter((line) => line.trim() !== glob)
+        .join("\n");
+    const noTrace = missedByUpload(without("test-results/**/trace.zip"), kept);
+    expect(noTrace.length).toBeGreaterThan(0);
+    expect(noTrace.every((path) => path.endsWith("/trace.zip"))).toBe(true);
+    const noShot = missedByUpload(without("test-results/**/test-failed-*.png"), kept);
+    expect(noShot.length).toBeGreaterThan(0);
+    expect(noShot.every((path) => path.endsWith("/test-failed-1.png"))).toBe(true);
+    expect(
+      missedByUpload(
+        without("test-results/**/trace.zip")
+          .split("\n")
+          .filter((line) => line.trim() !== "test-results/**/test-failed-*.png")
+          .join("\n"),
+        kept,
+      ),
+    ).toEqual(kept);
+    // Planted: a step whose path stops at a folder that Playwright does not write to.
+    expect(missedByUpload(step.replaceAll("test-results/", "playwright-report/"), kept)).toEqual(
+      kept,
+    );
   });
 });

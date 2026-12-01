@@ -1079,6 +1079,27 @@ jobs:
           overwrite: true
           if-no-files-found: ignore
           retention-days: 7
+      # INC-1413 — Playwright keeps a trace and a screenshot of every failed attempt
+      # (playwright.config.ts: retain-on-failure, only-on-failure) in test-results/<test>/; no step
+      # carried them, so a failure on WebKit could not be read past its page snapshot. Every lane
+      # uploads them, the repeat and WebKit lanes included; a lane with no failed attempt has none.
+      # No merged job downloads this artifact (the downloads' patterns are e2e-results-*, e2e-log-*,
+      # e2e-context-* and local-proof-*), so it is for a person to open (`gh run download`). Its
+      # name does not start with `e2e-`: ci.yml's attempt check (INC-100) would read a trace kept
+      # from attempt 1, with nothing to overwrite it in a green attempt 2, as a stale result.
+      - name: Upload lane traces and screenshots
+        id: upload-lane-traces-and-screenshots
+        timeout-minutes: 10
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lane-traces-${{ matrix.lane }}
+          path: |
+            test-results/**/trace.zip
+            test-results/**/test-failed-*.png
+          overwrite: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Dispose temporary backend
         id: dispose-temporary-backend
         if: always()
