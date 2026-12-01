@@ -299,5 +299,6 @@ describe("the standing Lovable branch, run over planted histories (DEC-416)", ()
     expect(refused.code).not.toBe(0);
     expect(refused.after).toBe(refused.c1);
     expect(refused.summary).not.toContain("a fast-forward");
-  });
+    // Timeout 150_000: runStep spawns the step's bash under its own 30 s deadline, five times (INC-1394).
+  }, 150_000);
 });

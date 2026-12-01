@@ -22,7 +22,7 @@ import {
   type Plan,
 } from "../ci/lane-plan";
 import { LANE_PROJECTS, type Weights } from "../ci/lane-weights";
-import { readAllowlist, report, walkFiles } from "./kit";
+import { readAllowlist, report, TREE_SCAN_MS, walkFiles } from "./kit";
 import {
   readerFindings,
   readManifest,
@@ -682,145 +682,150 @@ describe("no scratch row moves a shared value in a split lane (DEC-378 a, INC-11
   const read = (path: string) => ({ path, text: readFileSync(join(ROOT, path), "utf8") });
   const manifest = readManifest(read(MANIFEST).text, MANIFEST);
 
-  it("CF-LANES-4 every write to a shared-value table is serial, a sanctioned helper's or allowlisted; every statement trigger's table is on the manifest", () => {
-    const specs = walkFiles(["e2e"], { ext: ["ts"] }).map(read);
-    const found = sharedValueFindings(specs, manifest.shared);
-    const allowed = readAllowlist(
-      join(ROOT, SHARED_ALLOWLIST),
-      found.map((finding) => finding.key),
-    );
-    expect(report(found.filter((finding) => !allowed.has(finding.key)))).toBe("");
-    expect(manifest.shared.map((row) => row.table)).toEqual([
-      "listing_packages",
-      "languages",
-      "job_pauses",
-    ]);
-    const defined = (name: string) =>
-      specs.some(
-        ({ text }) => text.includes(`function ${name}(`) || text.includes(`const ${name} =`),
-      );
-    const missing = manifest.shared.flatMap((row) =>
-      row.helpers.filter((name) => !defined(name)).map((name) => `${row.table}: ${name}`),
-    );
-    expect(missing, "a sanctioned helper no file under e2e/ defines").toEqual([]);
-    const migrations = walkFiles(["supabase/migrations"], { ext: ["sql"] }).map(read);
-    expect(report(triggerFindings(migrations, manifest, MANIFEST))).toBe("");
-
-    // INC-1015: a value shared with its readers — every named reader is a test there, serial.
-    expect(manifest.readers.map((row) => row.table)).toEqual(["category_tree_pointers"]);
-    expect(report(readerFindings(specs, manifest.readers, MANIFEST))).toBe("");
-    const readersRow = (readers: string) =>
-      readManifest(
-        `category_tree_pointers | shared with its readers | why | ${readers}\n`,
-        MANIFEST,
-      ).readers;
-    const readerSpec = {
-      path: "e2e/planted-reader.spec.ts",
-      text: [
-        'test("RDP-1 measures the rail", async () => {});',
-        'test("RDP-2 tagged", { tag: "@global-state" }, async () => {});',
-        'test.describe("RDP serial @global-state", () => { test("RDP-3 in a tagged describe", async () => {}); });',
-        "for (const h of [600, 800]) test(`RDP-4 at ${h}`, async () => {});",
-        'for (const h of [600, 800]) test(`RDP-5 at ${h}`, { tag: "@global-state" }, async () => {});',
-      ].join("\n"),
-    };
-    expect(
-      report(
-        readerFindings(
-          [readerSpec],
-          readersRow(
-            ["RDP-1", "RDP-2", "RDP-3", "RDP-4", "RDP-5", "RDP-9"]
-              .map((id) => `${readerSpec.path}::${id}`)
-              .join(", "),
-          ),
-          MANIFEST,
-        ),
-      ).split("\n"),
-    ).toEqual(
-      [
-        `${MANIFEST}:1 category_tree_pointers names e2e/planted-reader.spec.ts::RDP-9 as a reader, but no test of that id is there (stale)`,
-        `e2e/planted-reader.spec.ts:1 RDP-1 reads category_tree_pointers's shared value (${MANIFEST}:1) outside @global-state`,
-        `e2e/planted-reader.spec.ts:4 RDP-4 reads category_tree_pointers's shared value (${MANIFEST}:1) outside @global-state`,
-      ].sort(),
-    );
-    expect(() => readersRow("SMN-E13")).toThrow(/a reader line is not "file::test id"/);
-    expect(() => readersRow("e2e/submenu-look.spec.ts::SMN-E13,")).toThrow(
-      /a reader line is not "file::test id"/,
-    );
-
-    // Planted: an untagged writer, a helper's caller and a door's caller are found; a tagged test,
-    // a tagged describe and a sanctioned helper's caller are not.
-    const planted = [
-      {
-        path: "e2e/helpers/planted-writer.ts",
-        text: [
-          'export async function seedLevel() { await adminClient().from("listing_packages").update({ sort: 0 }).eq("key", "k"); }',
-          'export async function ensureFenceLanguage(code: string) { await adminClient().from("languages").upsert({ code }); }',
-        ].join("\n"),
-      },
-      {
-        path: "e2e/planted-writer.spec.ts",
-        text: [
-          'import { ensureFenceLanguage, seedLevel } from "./helpers/planted-writer";',
-          'test("SVP-1 writes a level", async () => { await adminClient().from("listing_packages").insert({ key: "k" }); });',
-          'test("SVP-2 tagged", { tag: "@global-state" }, async () => { await adminClient().from("languages").update({}).eq("code", "x"); });',
-          'test("SVP-3 through a helper", async () => { await seedLevel(); });',
-          'test("SVP-4 a sanctioned helper", async () => { await ensureFenceLanguage("zxx1"); });',
-          'test("SVP-5 a door", async () => { await adminClient().rpc("job_pause_set", {}); });',
-          'test.describe("SVP serial @global-state", () => { test("SVP-6 in a tagged describe", async () => { await seedLevel(); }); });',
-          "function seedLevelHere() { return 0; }",
-          'test("SVP-7 a same-named function elsewhere", async () => { seedLevelHere(); });',
-        ].join("\n"),
-      },
-      {
-        path: "e2e/unrelated.spec.ts",
-        text: 'function seedLevel() { return 1; }\ntest("SVU-1 its own seedLevel", async () => { seedLevel(); });',
-      },
-    ];
-    expect(
-      sharedValueFindings(planted, manifest.shared)
-        .map((finding) => finding.key)
-        .sort(),
-    ).toEqual([
-      "e2e/planted-writer.spec.ts::SVP-1::listing_packages",
-      "e2e/planted-writer.spec.ts::SVP-3::listing_packages",
-      "e2e/planted-writer.spec.ts::SVP-5::job_pauses",
-    ]);
-
-    // Planted: a stale allowlist line fails.
-    const scratch = mkdtempSync(join(tmpdir(), "cf-lanes-4-"));
-    const stale = join(scratch, "shared-values-allowlist.txt");
-    writeFileSync(stale, "e2e/gone.spec.ts::GONE-1::languages | planted | INC-1136\n");
-    expect(() =>
-      readAllowlist(
-        stale,
+  it(
+    "CF-LANES-4 every write to a shared-value table is serial, a sanctioned helper's or allowlisted; every statement trigger's table is on the manifest",
+    () => {
+      const specs = walkFiles(["e2e"], { ext: ["ts"] }).map(read);
+      const found = sharedValueFindings(specs, manifest.shared);
+      const allowed = readAllowlist(
+        join(ROOT, SHARED_ALLOWLIST),
         found.map((finding) => finding.key),
-      ),
-    ).toThrow(/stale allowance/);
-    rmSync(scratch, { recursive: true, force: true });
+      );
+      expect(report(found.filter((finding) => !allowed.has(finding.key)))).toBe("");
+      expect(manifest.shared.map((row) => row.table)).toEqual([
+        "listing_packages",
+        "languages",
+        "job_pauses",
+      ]);
+      const defined = (name: string) =>
+        specs.some(
+          ({ text }) => text.includes(`function ${name}(`) || text.includes(`const ${name} =`),
+        );
+      const missing = manifest.shared.flatMap((row) =>
+        row.helpers.filter((name) => !defined(name)).map((name) => `${row.table}: ${name}`),
+      );
+      expect(missing, "a sanctioned helper no file under e2e/ defines").toEqual([]);
+      const migrations = walkFiles(["supabase/migrations"], { ext: ["sql"] }).map(read);
+      expect(report(triggerFindings(migrations, manifest, MANIFEST))).toBe("");
 
-    // Planted: a statement trigger on an unlisted table is found, a commented one is not; a
-    // "read, not shared" line with no trigger is stale; a malformed line throws.
-    const trigger = {
-      path: "supabase/migrations/planted.sql",
-      text: [
-        "-- CREATE TRIGGER t0 AFTER INSERT ON public.commented FOR EACH STATEMENT EXECUTE FUNCTION f();",
-        "CREATE TRIGGER t1",
-        "  AFTER INSERT OR DELETE ON public.planted_counts",
-        "  FOR EACH STATEMENT EXECUTE FUNCTION public.f();",
-      ].join("\n"),
-    };
-    expect(report(triggerFindings([trigger], manifest, MANIFEST)).split("\n")).toEqual(
-      [
-        ...manifest.readOnly.map(
-          (row) =>
-            `${MANIFEST}:${String(row.line)} ${row.table} is "read, not shared" but carries no statement-level trigger (stale)`,
+      // INC-1015: a value shared with its readers — every named reader is a test there, serial.
+      expect(manifest.readers.map((row) => row.table)).toEqual(["category_tree_pointers"]);
+      expect(report(readerFindings(specs, manifest.readers, MANIFEST))).toBe("");
+      const readersRow = (readers: string) =>
+        readManifest(
+          `category_tree_pointers | shared with its readers | why | ${readers}\n`,
+          MANIFEST,
+        ).readers;
+      const readerSpec = {
+        path: "e2e/planted-reader.spec.ts",
+        text: [
+          'test("RDP-1 measures the rail", async () => {});',
+          'test("RDP-2 tagged", { tag: "@global-state" }, async () => {});',
+          'test.describe("RDP serial @global-state", () => { test("RDP-3 in a tagged describe", async () => {}); });',
+          "for (const h of [600, 800]) test(`RDP-4 at ${h}`, async () => {});",
+          'for (const h of [600, 800]) test(`RDP-5 at ${h}`, { tag: "@global-state" }, async () => {});',
+        ].join("\n"),
+      };
+      expect(
+        report(
+          readerFindings(
+            [readerSpec],
+            readersRow(
+              ["RDP-1", "RDP-2", "RDP-3", "RDP-4", "RDP-5", "RDP-9"]
+                .map((id) => `${readerSpec.path}::${id}`)
+                .join(", "),
+            ),
+            MANIFEST,
+          ),
+        ).split("\n"),
+      ).toEqual(
+        [
+          `${MANIFEST}:1 category_tree_pointers names e2e/planted-reader.spec.ts::RDP-9 as a reader, but no test of that id is there (stale)`,
+          `e2e/planted-reader.spec.ts:1 RDP-1 reads category_tree_pointers's shared value (${MANIFEST}:1) outside @global-state`,
+          `e2e/planted-reader.spec.ts:4 RDP-4 reads category_tree_pointers's shared value (${MANIFEST}:1) outside @global-state`,
+        ].sort(),
+      );
+      expect(() => readersRow("SMN-E13")).toThrow(/a reader line is not "file::test id"/);
+      expect(() => readersRow("e2e/submenu-look.spec.ts::SMN-E13,")).toThrow(
+        /a reader line is not "file::test id"/,
+      );
+
+      // Planted: an untagged writer, a helper's caller and a door's caller are found; a tagged test,
+      // a tagged describe and a sanctioned helper's caller are not.
+      const planted = [
+        {
+          path: "e2e/helpers/planted-writer.ts",
+          text: [
+            'export async function seedLevel() { await adminClient().from("listing_packages").update({ sort: 0 }).eq("key", "k"); }',
+            'export async function ensureFenceLanguage(code: string) { await adminClient().from("languages").upsert({ code }); }',
+          ].join("\n"),
+        },
+        {
+          path: "e2e/planted-writer.spec.ts",
+          text: [
+            'import { ensureFenceLanguage, seedLevel } from "./helpers/planted-writer";',
+            'test("SVP-1 writes a level", async () => { await adminClient().from("listing_packages").insert({ key: "k" }); });',
+            'test("SVP-2 tagged", { tag: "@global-state" }, async () => { await adminClient().from("languages").update({}).eq("code", "x"); });',
+            'test("SVP-3 through a helper", async () => { await seedLevel(); });',
+            'test("SVP-4 a sanctioned helper", async () => { await ensureFenceLanguage("zxx1"); });',
+            'test("SVP-5 a door", async () => { await adminClient().rpc("job_pause_set", {}); });',
+            'test.describe("SVP serial @global-state", () => { test("SVP-6 in a tagged describe", async () => { await seedLevel(); }); });',
+            "function seedLevelHere() { return 0; }",
+            'test("SVP-7 a same-named function elsewhere", async () => { seedLevelHere(); });',
+          ].join("\n"),
+        },
+        {
+          path: "e2e/unrelated.spec.ts",
+          text: 'function seedLevel() { return 1; }\ntest("SVU-1 its own seedLevel", async () => { seedLevel(); });',
+        },
+      ];
+      expect(
+        sharedValueFindings(planted, manifest.shared)
+          .map((finding) => finding.key)
+          .sort(),
+      ).toEqual([
+        "e2e/planted-writer.spec.ts::SVP-1::listing_packages",
+        "e2e/planted-writer.spec.ts::SVP-3::listing_packages",
+        "e2e/planted-writer.spec.ts::SVP-5::job_pauses",
+      ]);
+
+      // Planted: a stale allowlist line fails.
+      const scratch = mkdtempSync(join(tmpdir(), "cf-lanes-4-"));
+      const stale = join(scratch, "shared-values-allowlist.txt");
+      writeFileSync(stale, "e2e/gone.spec.ts::GONE-1::languages | planted | INC-1136\n");
+      expect(() =>
+        readAllowlist(
+          stale,
+          found.map((finding) => finding.key),
         ),
-        'supabase/migrations/planted.sql:2 public.planted_counts carries a statement-level trigger; the manifest names it neither shared nor "read, not shared"',
-      ].sort(),
-    );
-    expect(() => readManifest("languages | why | -\n", "planted.txt")).toThrow(/planted.txt:1/);
-  });
+      ).toThrow(/stale allowance/);
+      rmSync(scratch, { recursive: true, force: true });
+
+      // Planted: a statement trigger on an unlisted table is found, a commented one is not; a
+      // "read, not shared" line with no trigger is stale; a malformed line throws.
+      const trigger = {
+        path: "supabase/migrations/planted.sql",
+        text: [
+          "-- CREATE TRIGGER t0 AFTER INSERT ON public.commented FOR EACH STATEMENT EXECUTE FUNCTION f();",
+          "CREATE TRIGGER t1",
+          "  AFTER INSERT OR DELETE ON public.planted_counts",
+          "  FOR EACH STATEMENT EXECUTE FUNCTION public.f();",
+        ].join("\n"),
+      };
+      expect(report(triggerFindings([trigger], manifest, MANIFEST)).split("\n")).toEqual(
+        [
+          ...manifest.readOnly.map(
+            (row) =>
+              `${MANIFEST}:${String(row.line)} ${row.table} is "read, not shared" but carries no statement-level trigger (stale)`,
+          ),
+          'supabase/migrations/planted.sql:2 public.planted_counts carries a statement-level trigger; the manifest names it neither shared nor "read, not shared"',
+        ].sort(),
+      );
+      expect(() => readManifest("languages | why | -\n", "planted.txt")).toThrow(/planted.txt:1/);
+      // Timeout: reads the e2e specs and the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 
   it("CF-LANES-6 a `--` inside a literal hides no statement trigger; a comment after one hides its own (INC-1231)", () => {
     const planted = {

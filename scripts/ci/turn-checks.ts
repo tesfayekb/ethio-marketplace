@@ -234,10 +234,14 @@ export const REUSED_BUILDS: ReadonlySet<string> = new Set(
     .map(([key]) => key),
 );
 
-/** INC-1001 — the same vitest suite, bounded to at most 2 workers here; CI's command is unchanged. */
+/**
+ * INC-1001 — the same vitest suite, bounded to at most 2 workers here; CI's command is unchanged.
+ * A command that already carries its own `--` (the JSON report's flags, INC-1394) takes the bound
+ * after its arguments: a second `--` ends vitest's options, and the bound would be dropped.
+ */
 export const LOCAL_UNIT_BOUND = "--maxWorkers=2";
 export function localUnitTests(run: string): string {
-  return `${run} -- ${LOCAL_UNIT_BOUND}`;
+  return run.includes(" -- ") ? `${run} ${LOCAL_UNIT_BOUND}` : `${run} -- ${LOCAL_UNIT_BOUND}`;
 }
 
 /**

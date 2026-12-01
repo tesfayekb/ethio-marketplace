@@ -429,7 +429,8 @@ describe("the browser's system libraries survive one apt mirror (INC-1101, DEC-3
       `https://${ARCHIVE}/ubuntu/dists/noble/InRelease`,
       `https://${SECURITY}/ubuntu/dists/noble/InRelease`,
     ]);
-  });
+    // Timeout 80_000: install() spawns the script under its own 20 s deadline, four times (INC-1394).
+  }, 80_000);
 
   it("CF-INSTALL-8 a third-party source that answers 403 does not stop the install: apt reads the distribution's own sources only (INC-1323)", () => {
     const hosts = [AZURE, ARCHIVE, SECURITY];

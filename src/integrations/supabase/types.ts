@@ -5157,12 +5157,14 @@ export type Database = {
         Args: { p_listing_id: string }
         Returns: {
           display_order: number
+          height: number
           id: string
           paths: Json
           review: Json
           storage_path: string
           unscreened: boolean
           warning: Json
+          width: number
         }[]
       }
       admin_listing_reports: { Args: { p_listing_id: string }; Returns: Json }

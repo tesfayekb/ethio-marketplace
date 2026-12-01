@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { placeOf } from "../conformance/kit";
+import { placeOf, TREE_SCAN_MS } from "../conformance/kit";
 
 import { GRANT_DROPPED_FLOOR, catalogueOf, splitTopLevel, triggerEventsOf } from "./catalogue";
 import {
@@ -214,7 +214,8 @@ describe("check-doors (CF-DOORS)", () => {
 
   it(
     "DOORS-6 the live mode judges the tree census too: the tree's own catalogue as a live TSV reconciles under the same allowlist (INC-1072)",
-    { timeout: TREE_READ_MS },
+    // Timeout: reads the migrations tree and judges its catalogue; TREE_SCAN_MS * 2 as RT-23 (INC-1394).
+    { timeout: TREE_SCAN_MS * 2 },
     () => {
       // The repository's catalogue, spelt as psql -At -F tab would print it.
       const { rows } = staticRows(ROOT);

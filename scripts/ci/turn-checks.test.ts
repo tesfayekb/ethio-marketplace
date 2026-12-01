@@ -283,10 +283,15 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
   it("TCK-6 the local unit step carries the 2-worker bound; ci.yml's command does not", () => {
     const key = "component-tests › Component tests (vitest + RTL + jsdom)";
     const unit = steps.find((s) => s.key === key);
-    expect(unit?.run).toBe("bun run test:unit");
+    // INC-1394: the step also writes vitest's JSON report, which slow-tests.ts reads next.
+    const REPORT =
+      '--reporter=default --reporter=json --outputFile.json="${RUNNER_TEMP:-/tmp}/vitest-report.json"';
+    expect(unit?.run).toBe(`bun run test:unit -- ${REPORT}`);
     expect(unit?.run).not.toContain("maxWorkers");
     expect(ciText).not.toContain("maxWorkers");
-    expect(localUnitTests(unit?.run ?? "")).toBe("bun run test:unit -- --maxWorkers=2");
+    // one `--` only: a second would end vitest's options and drop the bound (probed, INC-1394)
+    expect(localUnitTests(unit?.run ?? "")).toBe(`bun run test:unit -- ${REPORT} --maxWorkers=2`);
+    expect(localUnitTests("bun run test:unit")).toBe("bun run test:unit -- --maxWorkers=2");
     expect(LOCAL_UNIT_BOUND).toBe("--maxWorkers=2");
     expect(LOCAL[key]).toBe(
       "the sandbox's shared CPU: the full suite at default workers times out (INC-1001)",
@@ -355,6 +360,8 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
       LAWS_STEP.key,
       LAWS_CHANGED_UNITS.key,
       "component-tests › Component tests (vitest + RTL + jsdom)",
+      // INC-1394: reads the report the step before it writes, so it is NOT RUN with the tests
+      "component-tests › Slow component tests (INC-1394, DEC-535)",
     ]);
     // Planted: a `bun run` script that reaches a test runner, and the runner's own marked step.
     const planted = (run: string, tests?: boolean): Step => ({

@@ -1,0 +1,10 @@
+import { expect, it } from "vitest";
+
+it("answers at once", () => {
+  expect(1 + 1).toBe(2);
+});
+
+it("waits past half of the default timeout", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  expect(1 + 1).toBe(2);
+});
