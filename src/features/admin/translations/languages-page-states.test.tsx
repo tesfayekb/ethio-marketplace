@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -197,4 +197,27 @@ it("UFA-40 Amharic language screen uses catalogue heading, counts, column choice
   );
   expect(screen.getByTestId("lang-columns")).toHaveAccessibleName(am["prim.table.columns"]);
   expect(screen.queryByText(en["admin.translations.empty"])).toBeNull();
+});
+
+it("PL2-8 pseudo control requires every door it calls and disappears when any permission is missing", async () => {
+  const needed = [
+    doorPermission("admin_machine_translation"),
+    doorPermission("admin_upsert_language"),
+    permissionOf({ door: "admin_upsert_language", act: "update" }) ?? "",
+    doorPermission("admin_set_language_flags"),
+  ];
+  state.permissions = needed;
+  draw();
+  expect(
+    await screen.findByRole("button", { name: en["admin.translations.pseudo.run"] }),
+  ).toBeVisible();
+  cleanup();
+  for (const missing of new Set(needed)) {
+    state.permissions = needed.filter((permission) => permission !== missing);
+    draw();
+    await screen.findByRole("table");
+    expect(screen.queryByRole("button", { name: en["admin.translations.pseudo.run"] })).toBeNull();
+    expect(screen.queryByTestId("strings-pseudo")).toBeNull();
+    cleanup();
+  }
 });

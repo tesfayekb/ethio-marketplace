@@ -5,7 +5,7 @@ import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
 /**
- * L5 Part B (D6) — the jobs table's read of `admin_jobs_health` (services:view): the menu's mark
+ * L5 Part B (D6) — the jobs table's read of `admin_jobs_health`: the menu's mark
  * shares its key and its query function (src/lib/jobs-health-query.ts), so one read serves both.
  * Retry and Resume read it again.
  */
@@ -21,7 +21,7 @@ export function useJobsHealth(enabled: boolean) {
 
 export type ResumeAnswer = "done" | "notPaused";
 
-/** `admin_job_resume` (services:manage → step-up). A refusal is thrown as the door raised it. */
+/** `admin_job_resume` (its permission → step-up). A refusal is thrown as the door raised it. */
 export async function resumeJob(job: string): Promise<ResumeAnswer> {
   const { data, error } = await rpc("admin_job_resume", { p_job: job });
   if (error) throw readFailed(error);

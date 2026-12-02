@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -10,14 +10,14 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { LocationRow } from "./locations-service";
-const state = vi.hoisted(() => ({ list: vi.fn(), countries: vi.fn() }));
+const state = vi.hoisted(() => ({ list: vi.fn(), countries: vi.fn(), extra: [] as string[] }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({
-    permissions: [doorPermission("admin_list_locations")],
+    permissions: [doorPermission("admin_list_locations"), ...state.extra],
     loading: false,
     error: null,
   }),
@@ -74,6 +74,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
   forgetTableViewsForTests();
+  state.extra = [];
   state.list.mockResolvedValue([]);
   state.countries.mockResolvedValue([]);
 });
@@ -133,4 +134,38 @@ it("UFA-68 places roster loads, fails with its words and Retry recovers the empt
     en["admin.locations.empty"],
   );
   expect(state.list).toHaveBeenCalledTimes(calls + 1);
+});
+
+it("PL2-5 place Edit needs update; Add place and Add place inside need create", async () => {
+  state.list.mockResolvedValue([place]);
+  state.extra = [doorPermission("admin_upsert_location")];
+  draw();
+  const table = await screen.findByRole("table");
+  expect((await within(table).findAllByText(place.nameEn)).length).toBeGreaterThan(0);
+  const editName = `${en["admin.locations.action.edit"]} — ${place.nameEn}`;
+  expect(within(table).queryByRole("button", { name: editName })).toBeNull();
+  expect(screen.getByRole("button", { name: en["admin.locations.create.open"] })).toBeVisible();
+  const menu = within(table).getByRole("button", {
+    name: `${en["prim.table.actions"]} — ${place.nameEn}`,
+  });
+  menu.focus();
+  fireEvent.keyDown(menu, { key: "Enter", code: "Enter" });
+  expect(
+    await screen.findByRole("menuitem", { name: en["admin.locations.action.createChild"] }),
+  ).toBeVisible();
+  cleanup();
+  state.extra = [permissionOf({ door: "admin_upsert_location", act: "update" }) ?? ""];
+  draw();
+  const changedTable = await screen.findByRole("table");
+  expect(await within(changedTable).findByRole("button", { name: editName })).toBeVisible();
+  expect(screen.queryByRole("button", { name: en["admin.locations.create.open"] })).toBeNull();
+  const changedMenu = within(changedTable).getByRole("button", {
+    name: `${en["prim.table.actions"]} — ${place.nameEn}`,
+  });
+  changedMenu.focus();
+  fireEvent.keyDown(changedMenu, { key: "Enter", code: "Enter" });
+  await screen.findByRole("menu");
+  expect(
+    screen.queryByRole("menuitem", { name: en["admin.locations.action.createChild"] }),
+  ).toBeNull();
 });

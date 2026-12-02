@@ -1041,7 +1041,7 @@ export function AssignAttributeDialog({
  * PART C — REMOVE FROM CATEGORY. The inverse of "Assign to category": the
  * operator picks one of the categories the definition is CURRENTLY linked to
  * and the confirmation names it before the write. The door is the existing
- * `admin_unlink_attribute` (`categories:restructure` + step-up, re-checked
+ * `admin_unlink_attribute` (its permission + step-up, re-checked
  * server-side), so the chips and the blast radius both re-read from the
  * mutation's invalidation.
  */

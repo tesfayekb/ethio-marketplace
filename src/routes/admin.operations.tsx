@@ -5,7 +5,7 @@ import { AdminOperationsPage } from "@/features/admin-operations/operations-page
 
 /**
  * L5 (D1) — Admin › Services › Operations: the incident pauses and the scheduled jobs. The /admin
- * layout owns the `services:view` gate and the AdminShellProvider; this file renders the body only.
+ * layout owns the page's gate and the AdminShellProvider; this file renders the body only.
  */
 export const Route = createFileRoute("/admin/operations")({
   head: () => ({

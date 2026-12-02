@@ -60,10 +60,10 @@ import { useMayCall } from "@/features/permissions/use-may-call";
  * C3c PART B / C3-UX-1 — THE ATTRIBUTE LIBRARY.
  *
  * The definitions side of the normalized model: one row per `public.attributes`
- * definition with the blast radius (how many categories link it) in view. Gate
- * tier: `categories:view` opens the section, `categories:update` writes a
- * definition or assigns it to a category, `categories:restructure` + step-up
- * deletes or merges — every one of those re-checked server-side (F3).
+ * definition with the blast radius (how many categories link it) in view. Each
+ * control is switched by the door it calls (`useMayCall`): the library's read,
+ * `admin_upsert_attribute` (to add, and to change), the link doors, the delete
+ * and merge doors and the import route — every one re-checked server-side (F3).
  *
  * C7 parity (C3-UX-1 PART A): the roster renders ONLY through the DataTable
  * primitive at `cardUntil="lg"` — this table is dense, so the tablet band keeps
@@ -121,7 +121,9 @@ export function AdminAttributesPage() {
   >({ kind: "none" });
 
   const { mayCall } = useMayCall();
-  const mayUpdate = mayCall({ door: "admin_upsert_attribute" });
+  // PL2 — the add-or-edit door asks attributes:create to add and attributes:update to change (use-may-call.ts).
+  const mayAdd = mayCall({ door: "admin_upsert_attribute" });
+  const mayEdit = mayCall({ door: "admin_upsert_attribute", act: "update" });
   const mayLink = mayCall({ door: "admin_link_attribute" });
   const mayUnlink = mayCall({ door: "admin_unlink_attribute" });
   const mayRestructure = mayCall({ door: "admin_delete_attribute" });
@@ -190,7 +192,10 @@ export function AdminAttributesPage() {
    * (`admin_attribute_option_coverage`), report-only: an incomplete row is
    * amber, never blocked.
    */
-  const coverage = useAttributeCoverage();
+  // PL2 — the coverage read is its own door (`admin_attribute_option_coverage`): a viewer who may
+  // not call it gets no coverage column and no coverage failure, never a count of 0.
+  const mayCoverage = mayCall({ door: "admin_attribute_option_coverage" });
+  const coverage = useAttributeCoverage({ enabled: mayCoverage });
   const coverageById = useMemo(() => {
     const map = new Map<string, { total: number; withAm: number }>();
     for (const row of coverage.data ?? [])
@@ -227,10 +232,10 @@ export function AdminAttributesPage() {
     if (links.error) void links.refetch();
   };
   /** D49 — Used by and coverage: one notice above the table, each failed read retried. */
-  const cellsError = usedBy.error ?? coverage.error;
+  const cellsError = usedBy.error ?? (mayCoverage ? coverage.error : null);
   const retryCells = () => {
     if (usedBy.error) void usedBy.refetch();
-    if (coverage.error) void coverage.refetch();
+    if (mayCoverage && coverage.error) void coverage.refetch();
   };
 
   const runExport = async () => {
@@ -411,7 +416,11 @@ export function AdminAttributesPage() {
       },
     },
   ];
-  const columns = visibleColumns(allColumns, hidden, LOCKED);
+  /** PL2 — the columns this viewer is offered: no coverage column without its door. */
+  const offeredColumns = mayCoverage
+    ? allColumns
+    : allColumns.filter((column) => column.key !== "coverage");
+  const columns = visibleColumns(offeredColumns, hidden, LOCKED);
 
   /**
    * PART A — the OPTIONS column shows a count; the full list lives here.
@@ -485,7 +494,7 @@ export function AdminAttributesPage() {
         testid={`attribute-actions-${row.attrKey}`}
         name={name}
         edit={
-          mayUpdate
+          mayEdit
             ? {
                 label: t("admin.attributes.action.edit"),
                 disabled: settling,
@@ -548,7 +557,7 @@ export function AdminAttributesPage() {
                 />
               ) : null}
             </div>
-            {mayUpdate ? (
+            {mayAdd ? (
               <TableActionButton
                 variant="default"
                 data-testid="attribute-create-open"
@@ -666,7 +675,7 @@ export function AdminAttributesPage() {
                 columns={
                   <ColumnsButton
                     testid="attribute-columns"
-                    columns={allColumns.map((column) => ({
+                    columns={offeredColumns.map((column) => ({
                       key: column.key,
                       label: String(column.header),
                       locked: LOCKED.includes(column.key),
@@ -700,7 +709,7 @@ export function AdminAttributesPage() {
               key={dialog.id ?? "create"}
               attribute={selected}
               attributes={all}
-              mayDepend={mayUpdate}
+              mayDepend={dialog.id === null ? mayAdd : mayEdit}
               guard={guard}
               onClose={() => setDialog({ kind: "none" })}
             />

@@ -35,6 +35,25 @@ function useVocabulary() {
 }
 
 /**
+ * PL2 — WHAT A PERMISSION GOVERNS. Each live permission has one help line,
+ * `admin.roles.perm.help.<resource>.<action>`, in en-admin.ts and am-admin.ts; the census
+ * (src/features/permissions/permission-help.test.ts) holds every permission the door map and the panel markers name to it.
+ * A row without its line draws none (never the raw slug), behind a dev-console warning.
+ */
+function useHelpLine() {
+  const { t, has } = useI18n();
+
+  return (resource: string, action: string): string | null => {
+    const key = `admin.roles.perm.help.${resource}.${action}` as MessageKey;
+    if (has(key)) return t(key);
+    if (import.meta.env.DEV) {
+      console.warn(`[roles] missing help line for "${resource}:${action}" (key: ${key})`);
+    }
+    return null;
+  };
+}
+
+/**
  * U2 — the permission matrix, grouped by resource.
  *
  * 360: one card per resource with stacked action rows. md+: the same rows read
@@ -61,6 +80,7 @@ export function PermissionMatrix({
   const fixed = isSystem || readOnly;
   const { t } = useI18n();
   const label = useVocabulary();
+  const helpLine = useHelpLine();
   const setPermission = useSetRolePermission(roleId);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
 
@@ -131,6 +151,7 @@ export function PermissionMatrix({
                       reserved ||
                       (baseline && !row.granted);
                     const slug = permissionSlug(row);
+                    const help = helpLine(row.resource, row.action);
                     return (
                       <li
                         key={row.permissionId}
@@ -138,40 +159,50 @@ export function PermissionMatrix({
                         data-granted={row.granted ? "true" : "false"}
                         className="flex min-w-0 flex-col gap-2 p-3 md:flex-row md:items-center md:justify-between"
                       >
-                        <span className="flex min-w-0 flex-wrap items-center gap-2">
-                          <span
-                            data-testid="role-permission-action"
-                            className="break-words text-sm text-foreground"
-                          >
-                            {label("action", row.action)}
-                          </span>
-                          {row.requiresStepUp ? (
-                            <Badge variant="outline">{t("admin.roles.perm.stepUp")}</Badge>
-                          ) : null}
-                          {row.granted ? (
-                            <Badge variant="secondary">{t("admin.roles.perm.granted")}</Badge>
-                          ) : null}
-                          {baseline ? (
-                            <Badge
-                              variant="secondary"
-                              data-testid={`role-permission-baseline-${slug}`}
-                            >
-                              {t("admin.roles.perm.baselineBadge")}
-                            </Badge>
-                          ) : null}
-                          {row.granted && row.isCore ? (
-                            <span className="text-xs text-muted-foreground">
-                              {t("admin.roles.perm.coreNote")}
-                            </span>
-                          ) : null}
-                          {reserved && !fixed ? (
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="flex min-w-0 flex-wrap items-center gap-2">
                             <span
-                              data-testid={`role-permission-reserved-${slug}`}
-                              className="text-xs text-muted-foreground"
+                              data-testid="role-permission-action"
+                              className="break-words text-sm text-foreground"
                             >
-                              {t("admin.roles.perm.notAssignable")}
+                              {label("action", row.action)}
                             </span>
-                          ) : null}
+                            {row.requiresStepUp ? (
+                              <Badge variant="outline">{t("admin.roles.perm.stepUp")}</Badge>
+                            ) : null}
+                            {row.granted ? (
+                              <Badge variant="secondary">{t("admin.roles.perm.granted")}</Badge>
+                            ) : null}
+                            {baseline ? (
+                              <Badge
+                                variant="secondary"
+                                data-testid={`role-permission-baseline-${slug}`}
+                              >
+                                {t("admin.roles.perm.baselineBadge")}
+                              </Badge>
+                            ) : null}
+                            {row.granted && row.isCore ? (
+                              <span className="text-xs text-muted-foreground">
+                                {t("admin.roles.perm.coreNote")}
+                              </span>
+                            ) : null}
+                            {reserved && !fixed ? (
+                              <span
+                                data-testid={`role-permission-reserved-${slug}`}
+                                className="text-xs text-muted-foreground"
+                              >
+                                {t("admin.roles.perm.notAssignable")}
+                              </span>
+                            ) : null}
+                          </span>
+                          {help === null ? null : (
+                            <span
+                              data-testid={`role-permission-help-${slug}`}
+                              className="break-words text-xs text-muted-foreground"
+                            >
+                              {help}
+                            </span>
+                          )}
                         </span>
 
                         {locked ? (

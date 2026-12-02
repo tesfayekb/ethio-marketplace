@@ -74,11 +74,10 @@ export function AdminCountriesPage() {
    */
   const settling = useSettling(ADMIN_COUNTRIES_KEY);
 
-  // The GATES MIRROR THE DOORS (E7): `admin_upsert_country` and
-  // `admin_set_country_root_order` demand `countries:update`, while opening or
-  // closing a market demands `countries:activate`. The server re-checks both.
+  // The GATES MIRROR THE DOORS (E7): each control is switched by the door it calls; Edit by
+  // `admin_upsert_country` asked to change a row (PL2: act "update"). The server re-checks each.
   const { mayCall } = useMayCall();
-  const mayUpdate = mayCall({ door: "admin_upsert_country" });
+  const mayUpdate = mayCall({ door: "admin_upsert_country", act: "update" });
   const mayRailOrder = mayCall({ door: "admin_set_country_root_order" });
   const mayActivate = mayCall({ door: "admin_set_country_active" });
   const mayImport = mayCall({ route: "/api/admin/locations/import", method: "POST" });

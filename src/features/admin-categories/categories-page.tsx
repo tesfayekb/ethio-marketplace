@@ -264,7 +264,10 @@ export function AdminCategoriesPage() {
   // INC-1310 — each control is switched by the door it calls (DEC-507).
   const mayWindow = mayCall({ door: "admin_set_category_window" });
   const mayExclusions = mayCall({ door: "admin_set_country_exclusions" });
-  const mayAttributes = mayCall({ door: "admin_link_attribute" });
+  // PL2 — the attributes dialog lists the attribute library (`admin_list_attributes`, another
+  // console's read): the action is drawn only for a viewer who may call both doors.
+  const mayAttributes =
+    mayCall({ door: "admin_link_attribute" }) && mayCall({ door: "admin_list_attributes" });
   const mayPointer = mayCall({ door: "admin_add_category_pointer" });
   const mayRetire = mayCall({ door: "admin_retire_category" });
   const mayReactivate = mayCall({ door: "admin_reactivate_category" });

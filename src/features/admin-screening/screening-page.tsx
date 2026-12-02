@@ -157,6 +157,10 @@ export function AdminScreeningPage({
   // N1b-3c (INC-977) — the held names' queue and the re-check's line; each door re-checks (F3).
   const mayRename = mayCall({ door: "admin_name_check_clear" });
   const mayViewJob = mayCall({ door: "admin_job_health" });
+  // PL2 — the seller-name queue and its count are another console's reads: each is drawn only
+  // for a viewer who may call its door.
+  const mayNameList = mayCall({ door: "admin_name_check_list" });
+  const mayNameCount = mayCall({ door: "admin_name_check_summary" });
   const mayResumeJob = mayCall({ door: "admin_job_resume" });
   const section = sectionById("screening");
   const queryClient = useQueryClient();
@@ -294,7 +298,7 @@ export function AdminScreeningPage({
   const heldCount = (photos.data ?? []).filter(heldWithAd).length;
   const facts = useScreeningFacts(previewRow?.id ?? null);
   const schema = useScreeningSchema(previewRow?.categoryId ?? null);
-  const nameChecks = useNameCheckSummary();
+  const nameChecks = useNameCheckSummary({ enabled: mayNameCount });
   // The audit page's day format (admin/audit/audit-page.tsx), for the oldest waiting name.
   const dayFmt = dateFormatter("dayMonth", language);
 
@@ -686,7 +690,7 @@ export function AdminScreeningPage({
               <TableActions testid="admin-screening-header" title={t(section.titleKey)} />
               <p className="text-sm text-muted-foreground">{t(section.bodyKey)}</p>
               {/* N1a (INC-977) — the names waiting for the seller-name check; a failed read says so, never 0. */}
-              {nameChecks.isLoading ? null : nameChecks.error !== null ||
+              {!mayNameCount || nameChecks.isLoading ? null : nameChecks.error !== null ||
                 nameChecks.data === undefined ? (
                 <FailureNotice
                   error={nameChecks.error}
@@ -855,7 +859,7 @@ export function AdminScreeningPage({
 
             {/* N1b-3c (INC-977) — the seller names held for review. */}
             <NameChecks
-              mayList={mayOpenListing}
+              mayList={mayNameList}
               mayClear={mayRename}
               mayRename={mayRenamePerson}
               mayViewJob={mayViewJob}

@@ -11,7 +11,7 @@ import { rpc } from "@/lib/supabase-door";
  * L5 Part A — THE INCIDENT PAUSES, the browser's side of two doors (Cursor C2a):
  *
  *   pause_state()                      public reader: `{signups, posting, reveals}`, booleans only
- *   admin_set_pause(p_switch, p_paused) services:manage → step-up → `{ok, switch, paused, changed}`
+ *   admin_set_pause(p_switch, p_paused) its permission → step-up → `{ok, switch, paused, changed}`
  *
  * A failed read, or one out of shape, is a typed ReaderError — never three switches drawn off.
  */
