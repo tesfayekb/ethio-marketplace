@@ -196,6 +196,8 @@ export function parseMarkets(answer: Record<string, unknown> | null): OpenMarket
 async function fetchTree(country: string): Promise<TreeNode[]> {
   const answer = await callRoute(treePath(country), { auth: "none" });
   if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
+  // INC-1436 — a tree answer without its node list is a failed read, never an empty tree.
+  if (!Array.isArray(answer.payload?.nodes)) throw await routeFailure(answer);
   return parseTree(answer.payload);
 }
 

@@ -689,7 +689,9 @@ export async function listProviderLanguages(): Promise<ProviderLanguage[]> {
   const answer = await callRoute("/api/translate", { method: "GET", auth: "required" });
   if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
   const languages = answer.payload?.languages;
-  return Array.isArray(languages) ? languages.filter(isProviderLanguage) : [];
+  // INC-1436 — an answer whose languages are not a list is a failed read, never an empty picker.
+  if (!Array.isArray(languages)) throw await routeFailure(answer);
+  return languages.filter(isProviderLanguage);
 }
 
 /**
