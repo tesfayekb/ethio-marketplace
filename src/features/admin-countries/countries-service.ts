@@ -131,7 +131,7 @@ export async function listMarkets(): Promise<MarketRow[]> {
 }
 
 /**
- * L5 part 3 — a market's status or fields (`admin_set_market`, `countries:update`, step-up, scoped
+ * L5 part 3 — a market's status or fields (`admin_set_market`, its permission, step-up, scoped
  * to the row's country): only the keys given are sent; the door is the authority on each value.
  */
 export async function setMarket(input: {

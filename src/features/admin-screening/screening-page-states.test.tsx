@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
@@ -16,6 +17,11 @@ const state = vi.hoisted(() => ({
   guard: vi.fn(),
   language: "en" as "en" | "am",
   may: true,
+  permissions: [] as string[],
+  names: { isLoading: true } as Record<string, unknown>,
+  nameQueue: { data: { rows: [], next: null }, error: null } as Record<string, unknown>,
+  summaryEnabled: vi.fn(),
+  queueEnabled: vi.fn(),
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -41,11 +47,18 @@ const SCREENING_DOORS = new Set([
   "admin_photo_changes",
   "admin_review_photo_change",
 ]);
-vi.mock("@/features/permissions/use-may-call", () => ({
-  useMayCall: () => ({
-    mayCall: ({ door }: { door: string }) => state.may && SCREENING_DOORS.has(door),
-  }),
-}));
+vi.mock("@/features/permissions/use-may-call", async (original) => {
+  const real = await original<typeof import("@/features/permissions/use-may-call")>();
+  return {
+    ...real,
+    useMayCall: () => ({
+      mayCall: (target: import("@/features/permissions/use-may-call").CallTarget) =>
+        state.may &&
+        (("door" in target && SCREENING_DOORS.has(target.door)) ||
+          state.permissions.includes(real.permissionOf(target) ?? "")),
+    }),
+  };
+});
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: unknown) => ReactNode }) => children(state.guard),
 }));
@@ -64,7 +77,10 @@ vi.mock("@/features/posting/use-photo-links", () => ({ usePhotoLinks: () => ({})
 vi.mock("@/features/posting/use-price-unit-labels", () => ({ usePriceUnitLabels: () => null }));
 vi.mock("./use-name-checks", async (original) => ({
   ...(await original<typeof import("./use-name-checks")>()),
-  useNameQueue: () => ({ data: { rows: [], next: null }, error: null }),
+  useNameQueue: (_after: unknown, enabled: boolean) => {
+    state.queueEnabled(enabled);
+    return state.nameQueue;
+  },
   useJobLine: () => ({ isLoading: true }),
 }));
 vi.mock("./use-photo-reviews", async (original) => ({
@@ -97,7 +113,10 @@ vi.mock("./use-screening", async (original) => {
     useScreeningPhotos: () => ({ data: [], isLoading: false, error: null }),
     useScreeningFacts: () => ({ data: null }),
     useScreeningSchema: () => ({ data: null }),
-    useNameCheckSummary: () => ({ isLoading: true }),
+    useNameCheckSummary: ({ enabled }: { enabled: boolean }) => {
+      state.summaryEnabled(enabled);
+      return state.names;
+    },
   };
 });
 import { AdminScreeningPage } from "./screening-page";
@@ -145,6 +164,11 @@ beforeEach(() => {
   state.guard.mockReset();
   state.language = "en";
   state.may = true;
+  state.permissions = [];
+  state.names = { isLoading: true };
+  state.nameQueue = { data: { rows: [], next: null }, error: null };
+  state.summaryEnabled.mockClear();
+  state.queueEnabled.mockClear();
   state.guard.mockImplementation(async (run: () => Promise<void>) => run());
   localStorage.clear();
   forgetTableViewsForTests();
@@ -253,4 +277,48 @@ it("UFA-24 screening's heading, search and empty section words are Amharic, not 
     expect(screen.getAllByText(am[key]).length).toBeGreaterThan(0);
     expect(screen.queryByText(en[key])).toBeNull();
   }
+});
+
+it("PL2-7 seller-name doors control their count, queue and failure states", async () => {
+  state.list.mockResolvedValue({ rows: [], total: 0 });
+  const count = doorPermission("admin_name_check_summary");
+  const queue = doorPermission("admin_name_check_list");
+  const failure = new TypeError("Failed to fetch");
+  state.names = { isLoading: false, data: undefined, error: failure, refetch: vi.fn() };
+  state.nameQueue = { isLoading: false, data: undefined, error: failure, refetch: vi.fn() };
+  draw();
+  await screen.findByTestId("admin-screening-empty");
+  expect(screen.queryByTestId("admin-screening-name-checks")).toBeNull();
+  expect(screen.queryByTestId("admin-name-checks")).toBeNull();
+  expect(screen.queryByTestId("admin-name-checks-error")).toBeNull();
+  expect(state.summaryEnabled).toHaveBeenLastCalledWith(false);
+  expect(state.queueEnabled).toHaveBeenLastCalledWith(false);
+  cleanup();
+  state.permissions = [count, queue];
+  draw();
+  expect(await screen.findByTestId("admin-screening-name-checks")).toHaveTextContent(
+    en["admin.screening.nameChecks.error"],
+  );
+  expect(await screen.findByTestId("admin-name-checks-error")).toHaveTextContent(
+    en["admin.screening.names.error"],
+  );
+  expect(state.summaryEnabled).toHaveBeenLastCalledWith(true);
+  expect(state.queueEnabled).toHaveBeenLastCalledWith(true);
+  cleanup();
+  state.permissions = [count, queue];
+  state.names = {
+    isLoading: false,
+    error: null,
+    data: { unchecked: 0, oldestSince: null },
+    refetch: vi.fn(),
+  };
+  state.nameQueue = { isLoading: false, error: null, data: { rows: [], next: null } };
+  draw();
+  expect(await screen.findByTestId("admin-screening-name-checks")).toHaveTextContent(
+    en["admin.screening.nameChecks.none"],
+  );
+  expect(await screen.findByTestId("admin-name-checks-empty")).toHaveTextContent(
+    en["admin.screening.names.empty"],
+  );
+  expect(screen.queryByTestId("admin-name-checks-error")).toBeNull();
 });

@@ -102,6 +102,8 @@ export function AdminLocationsPage() {
 
   const { mayCall } = useMayCall();
   const mayCreate = mayCall({ door: "admin_upsert_location" });
+  // PL2 — Edit changes a place: the same door, asked to change (locations:update).
+  const mayEdit = mayCall({ door: "admin_upsert_location", act: "update" });
   const mayUpdate = mayCall({ door: "admin_set_location_active" });
   const mayReorder = mayCall({ door: "admin_reorder_locations" });
   const mayRestructure = mayCall({ door: "admin_move_location" });
@@ -356,7 +358,7 @@ export function AdminLocationsPage() {
         testid={`location-actions-${keyTestId(row.key)}`}
         name={row.nameEn}
         edit={
-          mayCreate
+          mayEdit
             ? {
                 label: t("admin.locations.action.edit"),
                 disabled: settling,

@@ -2,11 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { en } from "@/i18n/locales/en";
+import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import type { AttributeRow, EffectiveLink } from "./attributes-service";
@@ -20,10 +21,16 @@ const state = vi.hoisted(() => ({
   links: vi.fn(),
   navigate: vi.fn(),
   search: {} as { category?: string },
+  /** PL2 — a test's permissions beyond the library's read (the coverage door for UFA-56). */
+  extra: [] as string[],
+  language: "en" as "en" | "am",
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({
+    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    language: state.language,
+  }),
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -37,7 +44,7 @@ vi.mock("@/lib/route-client", async (original) => ({
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({
-    permissions: [doorPermission("admin_list_attributes")],
+    permissions: [doorPermission("admin_list_attributes"), ...state.extra],
     loading: false,
     error: null,
   }),
@@ -158,6 +165,8 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.search = {};
+  state.extra = [];
+  state.language = "en";
   state.list.mockResolvedValue([row]);
   state.roster.mockResolvedValue([category]);
   state.used.mockResolvedValue([]);
@@ -173,6 +182,8 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 it("UFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2", async () => {
+  // PL2 — the coverage column is drawn for a viewer who may call its door.
+  state.extra = [doorPermission("admin_attribute_option_coverage")];
   draw();
   const table = await screen.findByRole("table");
   const cell = await within(table).findByTestId("attribute-coverage-colour");
@@ -345,4 +356,86 @@ it("UFA-60 category roster and effective links fail the scoped table; Used by fa
   );
   expect(state.used).toHaveBeenCalledTimes(usedCalls + 1);
   expect(state.coverage).toHaveBeenCalledTimes(coverageCalls);
+});
+
+it.each(["en", "am"] as const)(
+  "PL2-1 add-only viewer sees New attribute but no row Edit (%s)",
+  async (language) => {
+    state.language = language;
+    const words = language === "am" ? am : en;
+    state.extra = [doorPermission("admin_upsert_attribute")];
+    draw();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("Colour");
+    expect(
+      screen.getByRole("button", { name: words["admin.attributes.create.open"] }),
+    ).toBeVisible();
+    expect(
+      within(table).queryByRole("button", {
+        name: `${words["admin.attributes.action.edit"]} — Colour`,
+      }),
+    ).toBeNull();
+  },
+);
+
+it.each(["en", "am"] as const)(
+  "PL2-2 update-only viewer opens row Edit with dependency controls, not New attribute (%s)",
+  async (language) => {
+    state.language = language;
+    const words = language === "am" ? am : en;
+    state.extra = [permissionOf({ door: "admin_upsert_attribute", act: "update" }) ?? ""];
+    draw();
+    const table = await screen.findByRole("table");
+    const edit = await within(table).findByRole("button", {
+      name: `${words["admin.attributes.action.edit"]} — Colour`,
+    });
+    expect(
+      screen.queryByRole("button", { name: words["admin.attributes.create.open"] }),
+    ).toBeNull();
+    edit.focus();
+    fireEvent.keyDown(edit, { key: "Enter", code: "Enter" });
+    fireEvent.click(edit, { detail: 0 });
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("combobox", {
+        name: `${words["admin.attributes.field.dependsOn"]}${words["post.optional"]}`,
+      }),
+    ).toBeVisible();
+  },
+);
+
+it("PL2-3 coverage door controls the column, chooser entry and failure notice", async () => {
+  state.coverage.mockRejectedValue(new TypeError("Failed to fetch"));
+  draw();
+  const table = await screen.findByRole("table");
+  await within(table).findByText("Colour");
+  expect(
+    within(table).queryByRole("columnheader", { name: en["admin.attributes.col.coverage"] }),
+  ).toBeNull();
+  expect(screen.queryByTestId("attribute-reads-error")).toBeNull();
+  expect(state.coverage).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: en["prim.table.columns"] }));
+  const chooser = await screen.findByRole("dialog");
+  expect(
+    within(chooser).queryByRole("switch", { name: en["admin.attributes.col.coverage"] }),
+  ).toBeNull();
+  cleanup();
+  state.extra = [doorPermission("admin_attribute_option_coverage")];
+  state.coverage.mockResolvedValue([
+    { attributeId: row.id, attrKey: row.attrKey, total: 2, withAm: 1 },
+  ]);
+  draw();
+  const allowedTable = await screen.findByRole("table");
+  expect(await within(allowedTable).findByTestId("attribute-coverage-colour")).toHaveTextContent(
+    "1/2",
+  );
+  expect(
+    within(allowedTable).getByRole("columnheader", { name: en["admin.attributes.col.coverage"] }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: en["prim.table.columns"] }));
+  expect(
+    within(await screen.findByRole("dialog")).getByRole("switch", {
+      name: en["admin.attributes.col.coverage"],
+    }),
+  ).toBeVisible();
 });

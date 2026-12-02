@@ -422,6 +422,8 @@ it("SCRN-U1 the queue's pager gets no total until the queue's read has answered"
 });
 
 it("SCRN-U2 a failed name-check read draws the shared notice with Retry, never a zero", () => {
+  // PL2 — the count is drawn for a viewer who may call its door.
+  seams.permissions = [...seams.permissions, doorPermission("admin_name_check_summary")];
   seams.nameChecks = {
     isLoading: false,
     error: new TypeError("TypeError: Failed to fetch"),
@@ -437,6 +439,8 @@ it("SCRN-U2 a failed name-check read draws the shared notice with Retry, never a
 });
 
 it("SCRN-U3 a name-check read that answered keeps its plain line", () => {
+  // PL2 — the count is drawn for a viewer who may call its door.
+  seams.permissions = [...seams.permissions, doorPermission("admin_name_check_summary")];
   seams.nameChecks = {
     isLoading: false,
     error: null,

@@ -105,8 +105,8 @@ function sortLanguages(data: LanguageRow[] | undefined): LanguageRow[] {
 /**
  * U4b PART A — THE LANGUAGES PAGE (/admin/translations).
  *
- * Gate tier: translations:view for the page, translations:manage for every
- * control on it. Law F3 — hiding a switch is convenience; the definer RPCs
+ * Each control is switched by the door it calls (`useMayCall`). Law F3 —
+ * hiding a switch is convenience; the definer RPCs
  * re-check the permission, the step-up and the coverage gate themselves, and
  * their refusal text is what the operator ultimately sees (law F4).
  */
@@ -119,7 +119,13 @@ export function AdminTranslationsLanguagesPage() {
   const mayOrder = mayCall({ door: "admin_set_language_order" });
   const maySync = mayCall({ door: "admin_sync_ui_keys" });
   const mayAdd = mayCall({ door: "admin_upsert_language" });
-  const mayPseudo = mayCall({ door: "admin_machine_translation" });
+  // PL2 — the pseudo run creates or changes the pseudo language and sets its flags before it writes
+  // its rows, so it is drawn only for a viewer who may call every door it calls.
+  const mayPseudo =
+    mayCall({ door: "admin_machine_translation" }) &&
+    mayAdd &&
+    mayCall({ door: "admin_upsert_language", act: "update" }) &&
+    mayManage;
 
   const languages = useLanguages();
   const stats = useTranslationStats();
@@ -834,6 +840,10 @@ function SyncKeysCard({ guard }: { guard: GuardFn }) {
  */
 function AddLanguageCard({ guard }: { guard: GuardFn }) {
   const { t } = useI18n();
+  // PL2 — the guided list is the translate route's read (another console's permission): a viewer
+  // who may not call it starts on the free-text form, never on a refused list.
+  const { mayCall } = useMayCall();
+  const mayPick = mayCall({ route: "/api/translate", method: "GET" });
   const upsert = useUpsertLanguage();
   const countries = useCountries();
   const [manual, setManual] = useState(false);
@@ -866,7 +876,7 @@ function AddLanguageCard({ guard }: { guard: GuardFn }) {
     setErrorKey(null);
   };
 
-  const showForm = manual || picked !== null;
+  const showForm = manual || picked !== null || !mayPick;
   const gate = useFormGate(showForm ? 1 : 0);
 
   return (

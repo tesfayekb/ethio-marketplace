@@ -23,7 +23,7 @@ import { usePseudoGenerate } from "./use-translations";
 const NAMED_FAILURES = 20;
 
 /**
- * U4i ⑦ — PSEUDO-LOCALIZATION (`translations:manage`).
+ * U4i ⑦ — PSEUDO-LOCALIZATION (drawn only for a viewer who may call every door it calls).
  *
  * Turns the whole EN catalog into bracketed, accented, +40% text in the
  * reserved `zxa` language so an operator can see truncation, clipping and

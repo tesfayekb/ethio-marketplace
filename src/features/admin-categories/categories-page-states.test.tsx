@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -15,6 +16,7 @@ const state = vi.hoisted(() => ({
   pointers: vi.fn(),
   generate: vi.fn(),
   may: true,
+  permissions: null as string[] | null,
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -33,9 +35,17 @@ vi.mock("@tanstack/react-router", async (original) => ({
     </a>
   ),
 }));
-vi.mock("@/features/permissions/use-may-call", () => ({
-  useMayCall: () => ({ mayCall: () => state.may }),
-}));
+vi.mock("@/features/permissions/use-may-call", async (original) => {
+  const real = await original<typeof import("@/features/permissions/use-may-call")>();
+  return {
+    ...real,
+    useMayCall: () => ({
+      mayCall: (target: import("@/features/permissions/use-may-call").CallTarget) =>
+        state.may &&
+        (state.permissions === null || state.permissions.includes(real.permissionOf(target) ?? "")),
+    }),
+  };
+});
 vi.mock("@/features/admin/users/use-admin-users", () => ({
   useCountries: () => ({ data: [], error: null }),
 }));
@@ -103,6 +113,7 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.may = true;
+  state.permissions = null;
   state.list.mockResolvedValue([row(1)]);
   state.pointers.mockResolvedValue([]);
   state.generate.mockResolvedValue(undefined);
@@ -208,4 +219,53 @@ it("UFA-54 bulk image generation draws progress, finishes successes and names fa
     { categoryId: "cat-1" },
     { categoryId: "cat-2" },
   ]);
+});
+
+it("PL2-6 category Attributes menu and editor verb require both link and library doors", async () => {
+  const link = doorPermission("admin_link_attribute");
+  const library = doorPermission("admin_list_attributes");
+  for (const grants of [[], [link], [library], [link, library]]) {
+    state.permissions = grants;
+    draw();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("Category 1");
+    const allowed = grants.includes(link) && grants.includes(library);
+    const menu = within(table).queryByRole("button", {
+      name: `${en["prim.table.actions"]} — Category 1`,
+    });
+    if (menu) {
+      menu.focus();
+      fireEvent.keyDown(menu, { key: "Enter", code: "Enter" });
+      const openedMenu = await screen.findByRole("menu");
+      const action = within(openedMenu).queryByRole("menuitem", {
+        name: en["admin.categories.action.attributes"],
+      });
+      if (allowed) expect(action).toBeVisible();
+      else expect(action).toBeNull();
+      fireEvent.keyDown(openedMenu, { key: "Escape" });
+    } else {
+      expect(allowed).toBe(false);
+      expect(
+        screen.queryByRole("menuitem", { name: en["admin.categories.action.attributes"] }),
+      ).toBeNull();
+    }
+    const edit = within(table).queryByRole("button", {
+      name: `${en["admin.categories.action.edit"]} — Category 1`,
+    });
+    if (grants.includes(link)) {
+      if (!edit) throw new Error("Missing category Edit with its update permission");
+      edit.focus();
+      fireEvent.click(edit, { detail: 0 });
+      const dialog = await screen.findByRole("dialog");
+      const verb = within(dialog).queryByRole("button", {
+        name: en["admin.categories.action.attributes"],
+      });
+      if (allowed) expect(verb).toBeVisible();
+      else expect(verb).toBeNull();
+    } else {
+      expect(edit).toBeNull();
+      expect(screen.queryByTestId("category-verb-bar")).toBeNull();
+    }
+    cleanup();
+  }
 });

@@ -17,10 +17,10 @@ import { ADMIN_SCREENING_KEY } from "./use-screening";
 
 /**
  * N1b-3c (INC-977) — THE SELLER-NAME RE-CHECK'S HEALTH, one line in Admin ›
- * Screening for staff with services:view (admin_job_health). It says the last
+ * Screening for staff who may call admin_job_health. It says the last
  * run and when; "the site did not answer" for a run sent over two minutes ago
- * that never arrived; the pause and its reason, with Resume for services:manage
- * (admin_job_resume, under the page's second factor); "Not set up yet" before
+ * that never arrived; the pause and its reason, with Resume for staff who may
+ * call admin_job_resume (under the page's second factor); "Not set up yet" before
  * the Vault entries exist. A failed or out-of-shape read says so — never a
  * healthy line, never a count.
  *

@@ -49,8 +49,8 @@ import { ADMIN_SCREENING_KEY } from "./use-screening";
  * N1b-3c (INC-977) — THE SELLER NAMES HELD FOR REVIEW, a section of Admin ›
  * Screening (its host draws the heading, T1 via SECTIONS).
  *
- * Read through admin_name_check_list (listings:view; the name and the model's
- * `of` only with profiles:view), oldest hold first, keyset pages of 50. `of` is
+ * Read through admin_name_check_list (the name, and the model's `of` only for a
+ * viewer the door lets see people), oldest hold first, keyset pages of 50. `of` is
  * drawn as text (G54 b), never HTML or a link; a hold without one says "No
  * reason recorded", never blank. A failed read is the error state, never "none".
  *
@@ -75,15 +75,15 @@ export function NameChecks({
   mayResumeJob,
   guard,
 }: {
-  /** listings:view — the list door's gate. */
+  /** `admin_name_check_list` — the list's gate. */
   mayList: boolean;
   /** `admin_name_check_clear` — Allow's gate. */
   mayClear: boolean;
   /** `admin_update_profile` — Rename's gate: it opens the person's page, whose save is that door. */
   mayRename: boolean;
-  /** services:view — the re-check job's line (INC-995: it sits with the names it checks). */
+  /** `admin_job_health` — the re-check job's line (INC-995: it sits with the names it checks). */
   mayViewJob: boolean;
-  /** services:manage — Resume's gate. */
+  /** `admin_job_resume` — Resume's gate. */
   mayResumeJob: boolean;
   guard: GuardFn;
 }) {

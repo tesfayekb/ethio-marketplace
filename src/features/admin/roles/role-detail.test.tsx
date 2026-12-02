@@ -7,6 +7,8 @@ import type { RoleDetail } from "./roles-service";
 const state = vi.hoisted(() => ({
   permissions: [] as string[],
   role: null as RoleDetail | null,
+  /** Keys the catalogue lacks (RD-11). */
+  missing: [] as string[],
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -14,7 +16,11 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => true, language: "en" }),
+  useI18n: () => ({
+    t: (key: string) => key,
+    has: (key: string) => !state.missing.includes(key),
+    language: "en",
+  }),
 }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: unknown) => ReactNode }) => children(vi.fn()),
@@ -56,6 +62,7 @@ describe("D41 — the role matrix's notes", () => {
   beforeEach(() => {
     state.permissions = [];
     state.role = null;
+    state.missing = [];
   });
 
   it("RD-5 a system role shows the system note, never the read-only note", () => {
@@ -83,5 +90,25 @@ describe("D41 — the role matrix's notes", () => {
     expect(screen.queryByTestId("role-readonly-note")).toBeNull();
     expect(screen.queryByTestId("role-system-note")).toBeNull();
     expect(screen.getByTestId("role-permission-toggle-listings:view")).toBeTruthy();
+  });
+
+  it("RD-10 each row draws its permission's help line under its action", () => {
+    state.role = roleOf(false);
+    state.permissions = ["roles:view"];
+    render(<AdminRoleDetailPage roleId="r-1" />);
+    expect(screen.getByTestId("role-permission-help-listings:view").textContent).toBe(
+      "admin.roles.perm.help.listings.view",
+    );
+  });
+
+  it("RD-11 a row whose help line the catalogue lacks draws none, never the slug", () => {
+    state.role = roleOf(false);
+    state.permissions = ["roles:view"];
+    state.missing = ["admin.roles.perm.help.listings.view"];
+    render(<AdminRoleDetailPage roleId="r-1" />);
+    expect(screen.queryByTestId("role-permission-help-listings:view")).toBeNull();
+    expect(screen.getByTestId("role-permission-listings:view").textContent).not.toContain(
+      "listings:view",
+    );
   });
 });

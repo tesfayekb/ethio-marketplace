@@ -212,8 +212,9 @@ export async function listAttributes(): Promise<AttributeRow[]> {
 }
 
 /**
- * DEC-050 L3a — Amharic option coverage, once for the whole library. The RPC
- * carries the same `categories:view` gate as every other console read (E7).
+ * DEC-050 L3a — Amharic option coverage, once for the whole library, through
+ * `admin_attribute_option_coverage` (its own door; the page reads it only for a
+ * viewer who may call it, E7).
  */
 export interface OptionCoverage {
   attributeId: string;
@@ -567,7 +568,7 @@ export async function setAttributeLinkOrder(input: {
  * `admin_list_attributes` reports a bare usage COUNT, so the library could
  * neither NAME the categories a definition is used by nor address the link row
  * a "remove from category" verb must delete. `admin_list_attribute_categories`
- * (same `categories:view` gate, E7) supplies both, once, for the whole library.
+ * (the library's own read door, E7) supplies both, once, for the whole library.
  */
 export interface AttributeCategory {
   linkId: string;

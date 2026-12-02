@@ -44,11 +44,12 @@ export function useAdminAttributes() {
  * DEC-050 L3a — Amharic option coverage for the whole library, read once per
  * page load. Report-only: nothing gates on it.
  */
-export function useAttributeCoverage() {
+export function useAttributeCoverage({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [...ADMIN_ATTRIBUTES_KEY, "coverage"],
     queryFn: listOptionCoverage,
     staleTime: 30_000,
+    enabled,
   });
 }
 

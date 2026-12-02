@@ -228,6 +228,92 @@ export const enAdmin = {
   "admin.roles.perm.resource.services": "Services",
   "admin.roles.perm.resource.translations": "Translations",
   "admin.roles.perm.resource.user_roles": "User roles",
+  "admin.roles.perm.help.account_panel.access":
+    "Every signed-in account has it; it opens no staff page.",
+  "admin.roles.perm.help.admin_panel.access":
+    "Opens the admin area; each page there also asks its own permission.",
+  "admin.roles.perm.help.attributes.create": "Add a new attribute to the library.",
+  "admin.roles.perm.help.attributes.delete": "Delete an attribute that nothing uses.",
+  "admin.roles.perm.help.attributes.import":
+    "Import attributes from a file, and undo the last import.",
+  "admin.roles.perm.help.attributes.restructure": "Merge one attribute into another.",
+  "admin.roles.perm.help.attributes.update": "Change an existing attribute and its options.",
+  "admin.roles.perm.help.attributes.view":
+    "See the attribute library and where each attribute is used, and export it.",
+  "admin.roles.perm.help.audit_logs.view": "Read the audit log and its totals.",
+  "admin.roles.perm.help.categories.assets":
+    "Set a category's icon and image, including suggested and generated ones.",
+  "admin.roles.perm.help.categories.create": "Add a new category.",
+  "admin.roles.perm.help.categories.delete": "Delete a retired category that holds nothing.",
+  "admin.roles.perm.help.categories.import":
+    "Import categories from a file, and undo the last import.",
+  "admin.roles.perm.help.categories.restructure":
+    "Retire or reactivate a category, and change its tree pointers.",
+  "admin.roles.perm.help.categories.update":
+    "Change a category's details, order, visibility, countries and attributes.",
+  "admin.roles.perm.help.categories.view":
+    "See the category tree and its attributes, and export it.",
+  "admin.roles.perm.help.countries.activate": "Open or close a country for posting and browsing.",
+  "admin.roles.perm.help.countries.create": "Add a new country.",
+  "admin.roles.perm.help.countries.update":
+    "Change a country's name, unit system, currency, order and rail order.",
+  "admin.roles.perm.help.countries.view": "See the countries and their markets.",
+  "admin.roles.perm.help.errors.view": "See the site's error reports, grouped.",
+  "admin.roles.perm.help.impersonation.use":
+    "See another person's profile and ads as they see them, for support.",
+  "admin.roles.perm.help.languages.create": "Add a new language.",
+  "admin.roles.perm.help.languages.delete": "Delete a language, after seeing what it would remove.",
+  "admin.roles.perm.help.languages.update":
+    "Change a language, where it is shown, and the languages' order.",
+  "admin.roles.perm.help.legal.edit":
+    "Write, save and discard drafts, record a review, and change the legal settings.",
+  "admin.roles.perm.help.legal.export": "Download the list of who accepted a legal document.",
+  "admin.roles.perm.help.legal.publish":
+    "Publish a legal document's new version, and add it in other languages.",
+  "admin.roles.perm.help.legal.view": "See the legal documents, their versions and their settings.",
+  "admin.roles.perm.help.listings.enforce":
+    "Act on an ad: edit it, move it, set its level, or undo a staff edit.",
+  "admin.roles.perm.help.listings.reveal": "See a seller's contact on an ad.",
+  "admin.roles.perm.help.listings.review":
+    "Approve or reject ads waiting for review, decide on photos, and read reports.",
+  "admin.roles.perm.help.listings.view": "See ads, their photos and their details.",
+  "admin.roles.perm.help.locations.create": "Add a new place.",
+  "admin.roles.perm.help.locations.delete": "Delete a place that nothing points at.",
+  "admin.roles.perm.help.locations.import":
+    "Import markets and places from a file, and undo the last import.",
+  "admin.roles.perm.help.locations.restructure": "Move a place under another place.",
+  "admin.roles.perm.help.locations.update":
+    "Change a place, retire or reactivate it, and reorder places.",
+  "admin.roles.perm.help.locations.view": "See the places in each market, and download them.",
+  "admin.roles.perm.help.markets.update": "Plan, open or pause a market, and save its settings.",
+  "admin.roles.perm.help.name_checks.review": "Allow a seller name held for review.",
+  "admin.roles.perm.help.name_checks.view": "See the seller names waiting for the name check.",
+  "admin.roles.perm.help.operations.pause":
+    "Pause new accounts, posting or showing contacts, and turn them back on.",
+  "admin.roles.perm.help.operations.resume": "Let a paused scheduled job run again.",
+  "admin.roles.perm.help.operations.view": "See the scheduled jobs and how they ran.",
+  "admin.roles.perm.help.packages.update":
+    "Change packages, prices, level settings and market settings.",
+  "admin.roles.perm.help.packages.view": "See the packages, levels and prices.",
+  "admin.roles.perm.help.profiles.update": "Change a person's profile and account status.",
+  "admin.roles.perm.help.profiles.view":
+    "See people's accounts, roles, activity and legal history.",
+  "admin.roles.perm.help.roles.assign": "Give a person a role, or take it away.",
+  "admin.roles.perm.help.roles.create": "Create a new role.",
+  "admin.roles.perm.help.roles.delete": "Delete a role that has no members.",
+  "admin.roles.perm.help.roles.update": "Change a role's details and its permissions.",
+  "admin.roles.perm.help.roles.view": "See the roles and their permissions.",
+  "admin.roles.perm.help.services.manage":
+    "Switch an AI feature on or off, and set its budget and price.",
+  "admin.roles.perm.help.services.view": "See the AI features, their spend and the recent calls.",
+  "admin.roles.perm.help.translations.approve":
+    "Approve translations, one at a time or all at once.",
+  "admin.roles.perm.help.translations.machine": "Translate text by machine.",
+  "admin.roles.perm.help.translations.manage":
+    "Set translators' languages and key notes, sync the keys, and undo a translation import.",
+  "admin.roles.perm.help.translations.update": "Write translations, and import them from a file.",
+  "admin.roles.perm.help.translations.view":
+    "See the translations, their history and coverage, and export them.",
   "admin.roles.members.title": "Members",
   "admin.roles.members.count": "{n} members hold this role",
   "admin.roles.members.view": "View members",
