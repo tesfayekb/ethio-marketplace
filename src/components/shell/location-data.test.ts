@@ -1,6 +1,8 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { ReaderError } from "@/lib/reader-failure";
+
 import { failureKind, loadFailureReader } from "./failure-reason";
 
 import {
@@ -243,5 +245,19 @@ describe("location reads keep their status", () => {
   });
   it("LRS-U3 an unreachable answer reads as network", async () => {
     expect(await kindFor("AC", { kind: "unreachable", reason: "network" })).toBe("network");
+  });
+  it("LTR-1 a tree answer without its node list is a failed read, never an empty tree (INC-1436)", async () => {
+    route.callRoute.mockResolvedValueOnce({
+      kind: "answered",
+      ok: true,
+      status: 200,
+      error: null,
+      payload: { rows: [] },
+    });
+    const { result } = renderHook(() => useCountryTree("AD"));
+    await waitFor(() => expect(result.current.failed).toBe(true));
+    expect(result.current.nodes).toEqual([]);
+    expect(result.current.failure).toBeInstanceOf(ReaderError);
+    expect(result.current.failure).toMatchObject({ failure: { class: "malformed" } });
   });
 });

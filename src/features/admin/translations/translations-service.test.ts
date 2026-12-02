@@ -192,6 +192,13 @@ describe("the machine-translation client (Foundations turn 19)", () => {
     expect(await listProviderLanguages()).toEqual([{ code: "am", name: "Amharic" }]);
   });
 
+  it("PLR-1 an answer whose languages are not a list is a failed read, never an empty picker (INC-1436)", async () => {
+    route.answer = answered(200, { languages: "am" });
+    await expect(listProviderLanguages()).rejects.toMatchObject({
+      failure: { class: "malformed" },
+    });
+  });
+
   it("RFL-3 a flag read-back the route could not make reads as unknown (null), never 0", async () => {
     route.answer = answered(200, { done: 2, flagged: null, flagRead: "failed", failed: [] });
     expect(await aiTranslate({ lang: "am", items: [{ key: "k", source: "s" }] })).toEqual({

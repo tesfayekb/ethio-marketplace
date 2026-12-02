@@ -36,3 +36,20 @@ describe("a failed call is the typed failure (INC-1256)", () => {
     });
   });
 });
+
+describe("an answer out of shape is a failed read (INC-1436)", () => {
+  it("TSR-1 a translator scope answer with no row fails its query with a malformed ReaderError, never 'not eligible'", async () => {
+    door.rpc.mockResolvedValue({ data: [], error: null });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TranslatorLanguagesCard userId="scratch-user-2" guard={async (run) => run()} />
+      </QueryClientProvider>,
+    );
+    const key = authKey("admin", "translator-scope", "scratch-user-2");
+    await waitFor(() => expect(client.getQueryState(key)?.status).toBe("error"));
+    const thrown = client.getQueryState(key)?.error;
+    expect(thrown).toBeInstanceOf(ReaderError);
+    expect(thrown).toMatchObject({ failure: { class: "malformed" } });
+  });
+});

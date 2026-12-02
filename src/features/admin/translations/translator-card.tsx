@@ -9,7 +9,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
-import { readFailed } from "@/lib/reader-failure";
+import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { authKey } from "@/lib/query-keys";
 
 import { translationRefusalKey } from "./translations-service";
@@ -42,6 +42,16 @@ import { useLanguages, useSetTranslatorLanguages } from "./use-translations";
  */
 type TranslatorScope = { eligible: boolean; languages: string[] };
 
+function isTranslatorScope(value: unknown): value is TranslatorScope {
+  if (value === null || typeof value !== "object") return false;
+  const row = value as { eligible?: unknown; languages?: unknown };
+  return (
+    typeof row.eligible === "boolean" &&
+    Array.isArray(row.languages) &&
+    row.languages.every((code) => typeof code === "string")
+  );
+}
+
 function useTranslatorScope(userId: string) {
   return useQuery<TranslatorScope>({
     queryKey: authKey("admin", "translator-scope", userId),
@@ -51,11 +61,15 @@ function useTranslatorScope(userId: string) {
       });
       // Law F4 — an errored check is an error, never "no permission".
       if (error) throw readFailed(error);
-      const row = Array.isArray(data) ? data[0] : data;
-      return {
-        eligible: row?.eligible === true,
-        languages: row?.languages ?? [],
-      };
+      const row: unknown = Array.isArray(data) ? data[0] : data;
+      // INC-1436 — the door answers one row (eligible, languages); anything else is a failed
+      // read, never "not eligible".
+      if (!isTranslatorScope(row))
+        throw new ReaderError({
+          class: "malformed",
+          message: "admin_get_translator_scope: answer out of shape",
+        });
+      return { eligible: row.eligible, languages: row.languages };
     },
   });
 }
