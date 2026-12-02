@@ -7,24 +7,29 @@ import am from "../../src/i18n/locales/am";
 import en from "../../src/i18n/locales/en";
 import { errorText } from "../../src/lib/error-text";
 import { ERROR_REPORTS_PATH } from "../../src/lib/schemas/error-report";
+import { auditPage } from "./a11y";
 import type { CrawlPage } from "./crawl-pages";
 import {
+  allowedA11y,
   allowedReads,
   failuresOf,
   forcedAnswer,
   isAllowed,
+  judgeA11y,
   judgeForced,
   judgeNormal,
   parseCrawlAllowlist,
   readOf,
   staleReads,
+  type A11yLoad,
   type Backend,
   type Forced,
   type ForcedLoad,
   type NormalLoad,
 } from "./failure-crawl-judge";
+import { layoutOf } from "./layout";
 import { pageWentAway } from "./route-guard";
-import { waitForHydration } from "./ui";
+import { settled, waitForHydration } from "./ui";
 
 /**
  * DEC-459 (c), INC-1278 — THE FAILURE CRAWL. A page opens at 360, 768 and 1280 px with no page
@@ -35,6 +40,11 @@ import { waitForHydration } from "./ui";
  * in-place one, the router's page-failed answer, or a screen's own words in an alert the ordinary
  * load did not show), unless the read is a line of scripts/conformance/failure-crawl-allowlist.txt.
  * The verdicts are failure-crawl-judge.ts's; the pages are crawl-pages.ts's.
+ *
+ * Cursor bundle C12: each page's ordinary load is also audited for accessibility — the one audit,
+ * e2e/helpers/a11y.ts — at the first and the last width (the phone's and the desktop's): a serious
+ * or critical violation no `a11y` line of the allowlist names is a problem of the page, and so is
+ * a line whose rule the page shows at neither.
  *
  * The start page: a page's own reads are the ones its start page did not make. Visitors and
  * members start on /dev/tall (no read of its own: its reads are the shell's, crawled by its own
@@ -258,7 +268,28 @@ async function clientNavigate(page: Page, path: string): Promise<void> {
   await expect.poll(() => new URL(page.url()).pathname).not.toBe(from);
 }
 
-export type CrawlResult = { problems: string[]; reads: string[]; loads: number; ms: number };
+export type CrawlResult = {
+  problems: string[];
+  reads: string[];
+  loads: number;
+  ms: number;
+  /** What the accessibility audit found at each width it read (the attachment's record). */
+  audits: A11yLoad[];
+};
+
+/**
+ * Cursor bundle C12 — the one audit (a11y.ts) of the settled page, as the crawl's verdict reads
+ * it. An audit that throws is no skipped page: its first line is the width's finding.
+ */
+async function auditLoad(page: Page, row: CrawlPage, width: number): Promise<A11yLoad> {
+  try {
+    await settled(page);
+    const answer = await auditPage(page, row.id, layoutOf(page));
+    return { width, violations: answer.violations };
+  } catch (error) {
+    return { width, violations: [], failed: errorText(error).split("\n")[0] ?? "" };
+  }
+}
 
 /**
  * DEC-474 Part F — the crawl answers its pages' error reports itself, with the route's success
@@ -313,10 +344,13 @@ async function crawlOne(page: Page, row: CrawlPage, path: string): Promise<Crawl
   loads += 1;
   const shell = row.route === start ? new Set<string>() : new Set(startRec.order);
 
-  // The ordinary loads, at each width; the reads and the alerts are recorded at the first.
+  // The ordinary loads, at each width; the reads and the alerts are recorded at the first. The
+  // accessibility audit reads the settled page at the first width and at the last (cursor bundle
+  // C12: the phone's and the desktop's), before any failure is forced.
   let reads: Recorder | null = null;
   let baseline = new Set<string>();
-  for (const width of CRAWL_WIDTHS) {
+  const audits: A11yLoad[] = [];
+  for (const [index, width] of CRAWL_WIDTHS.entries()) {
     await page.setViewportSize({ width, height: HEIGHT });
     let rec: Recorder | null = null;
     if (row.via === "client") {
@@ -347,11 +381,14 @@ async function crawlOne(page: Page, row: CrawlPage, path: string): Promise<Crawl
     };
     rec.stop();
     problems.push(...judgeNormal(row.route, load));
+    if (index === 0 || index === CRAWL_WIDTHS.length - 1)
+      audits.push(await auditLoad(page, row, width));
     if (reads === null) {
       reads = rec;
       baseline = new Set(await alertTexts(page));
     }
   }
+  problems.push(...judgeA11y(row.route, audits, allowedA11y(lines, row.route, row.audience)));
   await page.setViewportSize({ width: CRAWL_WIDTHS[0], height: HEIGHT });
   if (reads === null) throw new Error("[e2e:crawl] no load was recorded");
 
@@ -453,5 +490,5 @@ async function crawlOne(page: Page, row: CrawlPage, path: string): Promise<Crawl
   console.log(
     `[e2e:crawl] ${row.id} ${row.route} as ${row.audience}: ${asked.size} read(s), ${own.length} own, ${loads} load(s), ${ms} ms`,
   );
-  return { problems, reads: [...asked], loads, ms };
+  return { problems, reads: [...asked], loads, ms, audits };
 }

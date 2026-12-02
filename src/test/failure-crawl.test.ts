@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 
+import type { A11yViolation } from "../../e2e/helpers/a11y";
 import {
+  allowedA11y,
   allowedReads,
   failuresOf,
   forcedAnswer,
   isAllowed,
+  judgeA11y,
   judgeForced,
   judgeNormal,
   parseCrawlAllowlist,
   readOf,
   staleReads,
+  type A11yLoad,
   type ForcedLoad,
 } from "../../e2e/helpers/failure-crawl-judge";
 import { malformedProbe } from "../../e2e/helpers/failure-crawl";
@@ -243,5 +247,135 @@ describe("the wrong-shape probe's read (INC-1383)", () => {
     const allowed = allowedReads(lines, "/settings", "member");
     expect(malformedProbe([...reads].reverse(), allowed)).toBe("auth user");
     expect(malformedProbe([], allowed)).toBeUndefined();
+  });
+});
+
+/**
+ * Cursor bundle C12 — the crawl's accessibility verdict. The audit's lines below are CAPTURED, not
+ * authored: `bun run e2e:local -- e2e/failure-crawl-public.spec.ts --grep "FCR-11 "` on 2 Dec 2026
+ * (axe-core 4.13.0 on /dev/primitives, a phone's width and a desktop's), the `[a11y-rules]` lines
+ * the one audit (e2e/helpers/a11y.ts) printed and the four problem lines the crawl answered for
+ * them; the clean line is FCR-8's, /auth.
+ */
+const CAPTURED_RULES = {
+  360: "[a11y-rules] FCR-11 mobile serious:color-contrast×2 serious:definition-list×1",
+  1280: "[a11y-rules] FCR-11 desktop serious:color-contrast×2 serious:definition-list×1",
+} as const;
+const CAPTURED_PROBLEMS = [
+  "/dev/primitives at 360px: accessibility serious color-contrast on 2 node(s)",
+  "/dev/primitives at 360px: accessibility serious definition-list on 1 node(s)",
+  "/dev/primitives at 1280px: accessibility serious color-contrast on 2 node(s)",
+  "/dev/primitives at 1280px: accessibility serious definition-list on 1 node(s)",
+];
+
+/** A captured `[a11y-rules]` line, read back as the violations it printed. */
+function printed(line: string): A11yViolation[] {
+  return [...line.matchAll(/(serious|critical):([a-z0-9-]+)×(\d+)/g)].map(
+    ([, impact, id, nodes]) => ({
+      id: id ?? "",
+      impact: impact === "critical" ? "critical" : "serious",
+      nodes: Number(nodes),
+    }),
+  );
+}
+
+const CAPTURED_LOADS: A11yLoad[] = [
+  { width: 360, violations: printed(CAPTURED_RULES[360]) },
+  { width: 1280, violations: printed(CAPTURED_RULES[1280]) },
+];
+
+describe("the crawl's accessibility verdict (cursor bundle C12)", () => {
+  it("FCJ-13 a violation no allowance line names is a problem, with its rule, its nodes and its width; a clean page has none", () => {
+    expect(judgeA11y("/dev/primitives", CAPTURED_LOADS, new Map())).toEqual(CAPTURED_PROBLEMS);
+    expect(
+      judgeA11y(
+        "/auth",
+        [
+          { width: 360, violations: [] },
+          { width: 1280, violations: [] },
+        ],
+        new Map(),
+      ),
+    ).toEqual([]);
+  });
+
+  it("FCJ-14 a violation an allowance line names is no problem; a line whose rule the page shows at no width is", () => {
+    const lines = parseCrawlAllowlist(
+      [
+        "a11y /dev/primitives color-contrast | pale text on two places | 2026-12-31",
+        "a11y /dev/primitives definition-list | one list of terms drawn the wrong way | 2026-12-31",
+      ].join("\n"),
+    );
+    expect(
+      judgeA11y("/dev/primitives", CAPTURED_LOADS, allowedA11y(lines, "/dev/primitives")),
+    ).toEqual([]);
+    const withStale = parseCrawlAllowlist(
+      [
+        "a11y /dev/primitives color-contrast | pale text on two places | 2026-12-31",
+        "a11y /dev/primitives link-name | a link with no name, since fixed | 2026-12-31",
+      ].join("\n"),
+    );
+    expect(
+      judgeA11y("/dev/primitives", CAPTURED_LOADS, allowedA11y(withStale, "/dev/primitives")),
+    ).toEqual([
+      "/dev/primitives at 360px: accessibility serious definition-list on 1 node(s)",
+      "/dev/primitives at 1280px: accessibility serious definition-list on 1 node(s)",
+      "failure-crawl-allowlist.txt:2 stale allowance: a11y /dev/primitives link-name",
+    ]);
+  });
+
+  it("FCJ-15 a rule shown at one width only is not stale; a line for another page, or another audience, is not read", () => {
+    const lines = parseCrawlAllowlist(
+      [
+        "a11y /dev/primitives color-contrast | pale text on two places | 2026-12-31",
+        "a11y /dev/primitives as member definition-list | the signed-in page's list | 2026-12-31",
+        "a11y /dev/style color-contrast | another page's pale text | 2026-12-31",
+      ].join("\n"),
+    );
+    expect([...allowedA11y(lines, "/dev/primitives", "visitor").keys()]).toEqual([
+      "color-contrast",
+    ]);
+    expect([...allowedA11y(lines, "/dev/primitives", "member").keys()].sort()).toEqual([
+      "color-contrast",
+      "definition-list",
+    ]);
+    expect([...allowedA11y(lines, "/dev/style").keys()]).toEqual(["color-contrast"]);
+    const phoneOnly: A11yLoad[] = [
+      { width: 360, violations: printed(CAPTURED_RULES[360]).slice(0, 1) },
+      { width: 1280, violations: [] },
+    ];
+    expect(judgeA11y("/dev/primitives", phoneOnly, allowedA11y(lines, "/dev/primitives"))).toEqual(
+      [],
+    );
+  });
+
+  it("FCJ-16 an audit that threw is a problem and judges no line stale; no audit at all is a problem", () => {
+    const lines = parseCrawlAllowlist("a11y /auth color-contrast | pale text | 2026-12-31\n");
+    expect(
+      judgeA11y(
+        "/auth",
+        [
+          { width: 360, violations: [], failed: "page.evaluate: Target closed" },
+          { width: 1280, violations: [] },
+        ],
+        allowedA11y(lines, "/auth"),
+      ),
+    ).toEqual(["/auth at 360px: the accessibility audit failed: page.evaluate: Target closed"]);
+    expect(judgeA11y("/auth", [], new Map())).toEqual(["/auth: the accessibility audit never ran"]);
+  });
+
+  it("FCJ-17 an a11y line reads route, audience and rule; a malformed one is refused", () => {
+    expect(() => parseCrawlAllowlist("a11y /auth | pale text | 2026-12-31\n")).toThrow(
+      /an a11y line reads/,
+    );
+    expect(() =>
+      parseCrawlAllowlist("a11y /auth as admin color-contrast | x | 2026-12-31\n"),
+    ).toThrow(/an a11y line reads/);
+    expect(() => parseCrawlAllowlist("a11y /auth Color_Contrast | x | 2026-12-31\n")).toThrow(
+      /an a11y line reads/,
+    );
+    expect(
+      parseCrawlAllowlist("a11y /$name as visitor link-name | x | 2026-12-31\n").map((l) => l.key),
+    ).toEqual(["a11y /$name as visitor link-name"]);
   });
 });
