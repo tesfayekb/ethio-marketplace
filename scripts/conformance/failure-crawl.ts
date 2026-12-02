@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { CRAWL_PAGES, type CrawlPage } from "../../e2e/helpers/crawl-pages";
+import { A11Y_KEY } from "../../e2e/helpers/failure-crawl-judge";
 import { pattern } from "../lib/pattern";
 
 /**
@@ -13,8 +14,10 @@ import { pattern } from "../lib/pattern";
  * `footer <key>` line (DEC-463) until its route lands; every `default <file> <function>` line
  * names a designed default the crawl does not meet on a page's load, whose function still lives
  * in its file; every `read <route> …` line belongs to a crawled route (the crawl itself judges
- * the read), and a `read * …` line to every page. A crawled row whose route is no page route
- * fails, and so does a line that names nothing (kit.ts readAllowlist: stale or expired).
+ * the read), and a `read * …` line to every page; every `a11y <route> [as <audience>] <rule>`
+ * line (cursor bundle C12) belongs to a row of the table, the audience's own when it names one
+ * (the crawl itself judges the rule). A crawled row whose route is no page route fails, and so
+ * does a line that names nothing (kit.ts readAllowlist: stale or expired).
  *
  * It MISSES: a page's reads (the crawl, e2e/helpers/failure-crawl.ts, records and forces them);
  * a page drawn by a route the generated tree does not list; a `read * …` line no page asks any
@@ -69,6 +72,11 @@ function declares(root: string, file: string, name: string): boolean {
 
 export type CrawlFinding = { what: string };
 
+/** Whether a row opens `route`, as `audience` when one is named. */
+function opens(row: CrawlPage, route: string | undefined, audience: string | undefined): boolean {
+  return row.route === route && (audience === undefined || row.audience === audience);
+}
+
 /**
  * The census's findings and the keys its allowlist may hold. `pages` and `rows` default to the
  * tree's routes and the crawl's table; a test plants its own.
@@ -94,6 +102,10 @@ export function crawlCensus(
     const key = raw.split("|")[0]?.trim() ?? "";
     const read = /^read (\S+) /.exec(key);
     if (read !== null && (read[1] === EVERY_PAGE || crawled.has(read[1] ?? ""))) found.add(key);
+    // Cursor bundle C12 — an `a11y` line names a page the crawl opens (as that audience, when it
+    // says so): the crawl itself fails a line whose page no longer shows the rule.
+    const finding = A11Y_KEY.exec(key);
+    if (finding !== null && rows.some((row) => opens(row, finding[1], finding[2]))) found.add(key);
     const designed = /^default (\S+) (\w+)$/.exec(key);
     if (designed !== null && declares(root, designed[1] ?? "", designed[2] ?? "")) found.add(key);
   }

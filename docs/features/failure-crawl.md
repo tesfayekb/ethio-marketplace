@@ -4,10 +4,12 @@
 dropped network, a server error, an answer of the wrong shape — and shows the one failure notice
 with its next step, or a default the design names; never a blank, a raw error or a silent
 default. Every page fits 360, 768 and 1280 px with no sideways scrolling and no control cut by the
-viewport.
+viewport. Every page is also judged for serious and critical accessibility violations by the one
+audit (`e2e/helpers/a11y.ts`, cursor bundle C12), as its own audience.
 
 **Mechanism.** The crawl, `e2e/helpers/failure-crawl.ts` (`crawlPage`), with its pure judge
-`e2e/helpers/failure-crawl-judge.ts` and its table `e2e/helpers/crawl-pages.ts`. Nine spec files,
+`e2e/helpers/failure-crawl-judge.ts`, its table `e2e/helpers/crawl-pages.ts` and the one audit
+`e2e/helpers/a11y.ts` (`auditPage`, shared with the smoke's `e2e/a11y.spec.ts`). Nine spec files,
 one per area, each declaring its own tests from `crawlArea` (`e2e/helpers/failure-crawl-tests.ts`:
 the rows, the titles, the body, the cleanup) — a test belongs to the file that calls `test(`,
 which the lanes and the e2e areas read: `failure-crawl-public`, `-member-public`,
@@ -30,7 +32,14 @@ committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file o
    scroll, no control cut by the viewport (`judgeNormal`). The reads of the 360 load are
    recorded, each under its key (`readOf`: `rpc <name>`, `rest <table> <method>`, `api <path>`
    with a row's id as `:id` and a market's code as `:country`, `auth <path>`, `storage …`,
-   `serverFn <hash>`), and the alerts it shows are the baseline.
+   `serverFn <hash>`), and the alerts it shows are the baseline. At the first and the last of
+   those widths (360 and 1280, the phone's and the desktop's), once the page has settled
+   (`settled`) and before any failure is forced, the one audit runs (`auditPage`, a11y.ts): it
+   prints `[a11y] <row id> <mobile|desktop> serious=<n> critical=<n>` (the line the reporter's
+   `grepA11y` reads) and `[a11y-rules] …` naming each rule and its nodes. `judgeA11y` fails a
+   serious or critical violation no `a11y` allowance line names (the rule, its node tally, the
+   width), an audit that threw (a page is never skipped), and an `a11y` line whose page shows
+   no such rule at either width (judged only when both audits ran).
 3. For each recorded read, loads again at 360 with that read alone failed: a dropped network,
    and the provider's real server error (`src/test/provider-errors.ts`, `PROVIDER_ERRORS`,
    captured from the tools — CF-PROVERR-1); the page's first read once more answers a body of
@@ -59,7 +68,12 @@ designed default):
   `read * <read key>` a shell-wide read on every page (asked on some loads only, so no one page
   calls it stale);
 - `default <file> <function>` — a designed default the crawl does not meet on a page's load
-  (INC-1305's reads that wait for a person's step).
+  (INC-1305's reads that wait for a person's step);
+- `a11y <route> <rule id>` — a serious or critical accessibility violation the page shows today
+  (axe's rule id), its reason saying in a person's words what the rule found there and on how
+  many places; `a11y <route> as <audience> <rule id>` for one audience only (a route two
+  audiences open takes the line without `as` only when both show the rule). Today's findings end
+  on `2026-12-31`; their fixes are a Lovable lane's, which retires the lines.
 
 A `permanent` `read` line excuses the silence only. A line whose `until` names a reported defect
 (`| INC-1278`, with its file and line) excuses every problem of that forced failure — those
@@ -68,19 +82,27 @@ turn, which retires the line.
 
 ## Guards
 
-- **CF-CRAWL-1** (`scripts/conformance/failure-crawl.ts`, `failure-crawl.test.ts` CFC-1…5): every
+- **CF-CRAWL-1** (`scripts/conformance/failure-crawl.ts`, `failure-crawl.test.ts` CFC-1…6): every
   page route of `src/routeTree.gen.ts` (a route whose file is a `.tsx` page) is a row of the
   table or a `page` line; every footer item with no route is a `footer` line; a `default` line's
-  function still lives in its file; a `read` line belongs to a crawled route (or `*`); a planted
-  route fails, a row on no page route fails, a stale line fails. Named in `wired.test.ts`.
-- **FCJ-1…12** (`src/test/failure-crawl.test.ts`): the judge's readings, with a planted page
+  function still lives in its file; a `read` line belongs to a crawled route (or `*`); an `a11y`
+  line belongs to a row of the table, the audience's own when it names one (CFC-6, planted: a
+  route no row opens, an audience that does not open the page, the staff shell's layout route);
+  a planted route fails, a row on no page route fails, a stale line fails. Named in
+  `wired.test.ts`.
+- **FCJ-1…17** (`src/test/failure-crawl.test.ts`): the judge's readings, with a planted page
   answer that swallows a failure (FCJ-3), the per-failure, per-audience and shell-wide lines,
-  and a reported defect's line against a designed one.
+  and a reported defect's line against a designed one; FCJ-13…17 judge the accessibility audit
+  on a captured axe run (`/dev/primitives`, `e2e/failure-crawl-public.spec.ts` FCR-11): a
+  violation no line names, a named one, a line whose rule the page shows at no width, an audit
+  that threw, and the line's grammar.
 - The crawl itself: FCR-1…80 (60 rows), one test a page and audience
   (`e2e/helpers/crawl-pages.ts`).
 
 ## It misses
 
-A failure a read meets after the load (a press, a later step); a page drawn by a route the
+An accessibility violation that shows only after the load (a press, an open menu or dialog, a
+later step) or at a width between the two audited (768 px); a failure a read meets after the
+load (a press, a later step); a page drawn by a route the
 generated tree does not list; a read the server makes for the page (its stream's first feed page,
 `readFirstFeedPage`, is crawled through its client re-read only).

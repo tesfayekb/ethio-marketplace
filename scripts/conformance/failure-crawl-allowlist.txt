@@ -8,9 +8,14 @@
 #   read * <read key>         a shell-wide read on every page (asked on some loads only, so
 #                             no one page calls it stale)
 #   default <file> <function> a designed default the crawl does not meet on a page's load
-# The census (scripts/conformance/failure-crawl.ts) fails a stale `page`/`footer`/`default` line
-# and a `read` line of a route the crawl does not open; the crawl fails a `read` line its page
-# never asked.
+#   a11y <route> <rule id>    a serious or critical accessibility violation the page shows today
+#                             (cursor bundle C12: axe's rule id, e.g. color-contrast), said in a
+#                             person's words with how many places it was found on; `a11y <route>
+#                             as <audience> <rule id>` for one audience only
+# The census (scripts/conformance/failure-crawl.ts) fails a stale `page`/`footer`/`default` line,
+# a `read` line of a route the crawl does not open and an `a11y` line of a route (or an audience)
+# the crawl does not open; the crawl fails a `read` line its page never asked and an `a11y` line
+# whose page shows no such rule at either audited width (the phone's and the desktop's).
 page /admin | the staff shell's layout route; its page is /admin/ (FCR-70), which the crawl opens | permanent
 page /admin/impersonation/$sessionId | the crawl holds no impersonation session (begin_impersonation asks a staff step-up and a target), and on an id no session holds the page draws its ended state on every load, so neither its load nor its reads' failures can be judged — the page is owed a fixture that opens a session, reported | INC-1278
 footer footer.about | the footer's About item has no page yet; when its route lands this line goes stale and the crawl owes the page | DEC-463
