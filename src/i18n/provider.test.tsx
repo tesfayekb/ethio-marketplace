@@ -187,3 +187,57 @@ describe("declared page language (INC-872)", () => {
     expect(loaders.accountReads).toEqual(["read"]);
   });
 });
+
+describe("tv — the reader with values (L11a)", async () => {
+  const { readWithValues } = await import("./read-with-values");
+  const english: Record<string, string> = {
+    "demo.count.one": "{count} place",
+    "demo.count.other": "{count} places",
+    "demo.plain": "Version {n}",
+    "demo.englishOnly": "Only in English: {n}",
+  };
+  const amharic: Record<string, string> = {
+    "demo.count.one": "AM-one {count}",
+    "demo.count.other": "AM-other {count}",
+    "demo.plain": "AM-version {n}",
+  };
+  const from = (table: Record<string, string>) => (key: string) =>
+    Object.hasOwn(table, key) ? table[key] : undefined;
+  const read = (
+    key: string,
+    values: Record<string, string | number>,
+    language: string,
+    own = english,
+  ) => readWithValues(key, values, language, from(own), from(english));
+
+  it("TVR-1 English picks one or other at 0, 1, 2 and 1000", () => {
+    expect(read("demo.count", { count: 0 }, "en")).toBe("0 places");
+    expect(read("demo.count", { count: 1 }, "en")).toBe("1 place");
+    expect(read("demo.count", { count: 2 }, "en")).toBe("2 places");
+    expect(read("demo.count", { count: 1000 }, "en")).toBe("1,000 places");
+  });
+
+  it("TVR-2 Amharic puts 0 and 1 in one, 2 in other", () => {
+    expect(read("demo.count", { count: 0 }, "am", amharic)).toBe("AM-one 0");
+    expect(read("demo.count", { count: 1 }, "am", amharic)).toBe("AM-one 1");
+    expect(read("demo.count", { count: 2 }, "am", amharic)).toBe("AM-other 2");
+  });
+
+  it("TVR-3 the reader's own other answers when its one is missing", () => {
+    const { "demo.count.one": _dropped, ...withoutOne } = amharic;
+    expect(read("demo.count", { count: 1 }, "am", withoutOne)).toBe("AM-other 1");
+  });
+
+  it("TVR-4 English answers only when the reader's language lacks the key", () => {
+    expect(read("demo.englishOnly", { n: 3 }, "am", amharic)).toBe("Only in English: 3");
+    expect(read("demo.count", { count: 1 }, "am", {})).toBe("1 place");
+    expect(read("demo.plain", { n: 3 }, "am", amharic)).toBe("AM-version 3");
+  });
+
+  it("TVR-5 a key with forms and no number count, a missing value or an extra value throws in tests", () => {
+    expect(() => read("demo.count", {}, "en")).toThrow(/needs a number count/);
+    expect(() => read("demo.count", { count: "2" }, "en")).toThrow(/needs a number count/);
+    expect(() => read("demo.plain", {}, "en")).toThrow(/no value for \{n\}/);
+    expect(() => read("demo.plain", { n: 1, extra: 2 }, "en")).toThrow(/has no \{extra\}/);
+  });
+});

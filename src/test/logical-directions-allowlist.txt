@@ -1,0 +1,6 @@
+src/features/posting/photo-editor.tsx::left-0 | a crop corner is a place on the picture, which no language mirrors | permanent
+src/features/posting/photo-editor.tsx::right-0 | a crop corner is a place on the picture, which no language mirrors | permanent
+src/components/ui/input-otp.tsx::border-r | unused; its removal needs a package removal, in the next package turn | 2026-12-31
+src/components/ui/input-otp.tsx::border-l | unused; its removal needs a package removal, in the next package turn | 2026-12-31
+src/components/ui/input-otp.tsx::rounded-l-md | unused; its removal needs a package removal, in the next package turn | 2026-12-31
+src/components/ui/input-otp.tsx::rounded-r-md | unused; its removal needs a package removal, in the next package turn | 2026-12-31

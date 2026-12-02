@@ -8,6 +8,7 @@ import type { I18nValue } from "@/i18n/provider";
 const words: I18nValue = {
   language: "en",
   t: (key) => key,
+  tv: (key) => key,
   has: () => true,
   entities: EMPTY_ENTITY_BUNDLE,
   publicLanguages: [],
