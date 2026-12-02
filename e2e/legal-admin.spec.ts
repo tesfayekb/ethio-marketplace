@@ -268,119 +268,103 @@ test.describe("Admin Legal", () => {
     page,
   }) => {
     const kind = scratch("b");
-    try {
-      const job = await signInJobSuperAdmin(page);
-      const settings = await facts();
-      await gotoReady(page, `/admin/legal/edit?kind=${kind}`);
-      const en = "## 1. First\n\n- an item\n\n{{legal_email}} {{nope}}";
-      const am = "Amharic scratch text";
-      const change = "First scratch change";
-      await fillDraft(page, "first", en, am, change);
-      const saved = await version(kind);
-      expect(saved.status).toBe("draft");
-      expect(saved.label).toBe("first");
-      expect(saved.body_en).toBe(en);
-      expect(saved.body_am).toBe(am);
-      expect(saved.changelog).toBe(change);
-      await page.getByTestId("legal-tab-en").click();
-      await page.getByTestId("legal-mode-preview").click();
-      await expect(
-        page.getByTestId("legal-preview").getByRole("heading", { name: "1. First" }),
-      ).toBeVisible();
-      await expect(page.getByTestId("legal-preview")).toContainText(settings.legal_email);
-      await expect(page.getByTestId("legal-unknown-tokens")).toContainText("nope");
-      // Publishing refuses the token that is not a fact (M3b), and the row stays a draft.
-      await page.getByTestId("legal-publish").click();
-      await expect(page.getByTestId("legal-publish-first-note")).toBeVisible();
-      await expect(page.getByTestId("legal-publish-material")).toHaveCount(0);
-      await page.getByTestId("legal-publish-confirm").click();
-      await expect(page.getByTestId("legal-publish-dialog").getByRole("alert")).toHaveText(
-        "The text uses nope, which is not a legal fact. Correct or remove it.",
-      );
-      expect((await version(kind)).status, "a refused publish leaves a draft").toBe("draft");
-      await page.keyboard.press("Escape");
-      await expect(page.getByTestId("legal-publish-dialog")).toHaveCount(0);
-      // The English text is saved without {{nope}}; the publish then goes through.
-      const fixed = "## 1. First\n\n- an item\n\n{{legal_email}}";
-      await page.getByTestId("legal-mode-write").click();
-      await page.getByTestId("legal-tab-en").click();
-      await page.getByTestId("legal-field-body-en").fill(fixed);
-      await page.getByTestId("legal-save-draft").click();
-      await expect(page.getByTestId("legal-publish")).toBeEnabled();
-      expect((await version(kind)).body_en).toBe(fixed);
-      await page.getByTestId("legal-publish").click();
-      await expect(page.getByTestId("legal-publish-first-note")).toBeVisible();
-      await page.getByTestId("legal-publish-confirm").click();
-      await expect(page.getByTestId("legal-page")).toBeVisible();
-      const published = await version(kind);
-      expect(published.status).toBe("published");
-      expect(published.material).toBe(false);
-      expect(Math.abs(new Date(published.effective_at ?? "").getTime() - Date.now())).toBeLessThan(
-        120000,
-      );
-      const own = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(own).toBeVisible();
-      await expect(own.getByTestId("legal-in-force")).toContainText("In force");
-      await expect(own).toContainText("Accepted by 0");
-      const profile = await adminClient()
-        .from("profiles")
-        .select("display_name")
-        .eq("user_id", job.user.id)
-        .single();
-      fail(profile.error, "publisher read");
-      await expect(own).toContainText(profile.data?.display_name ?? "");
-    } finally {
-      await destroy(kind);
-    }
+    const job = await signInJobSuperAdmin(page);
+    const settings = await facts();
+    await gotoReady(page, `/admin/legal/edit?kind=${kind}`);
+    const en = "## 1. First\n\n- an item\n\n{{legal_email}} {{nope}}";
+    const am = "Amharic scratch text";
+    const change = "First scratch change";
+    await fillDraft(page, "first", en, am, change);
+    const saved = await version(kind);
+    expect(saved.status).toBe("draft");
+    expect(saved.label).toBe("first");
+    expect(saved.body_en).toBe(en);
+    expect(saved.body_am).toBe(am);
+    expect(saved.changelog).toBe(change);
+    await page.getByTestId("legal-tab-en").click();
+    await page.getByTestId("legal-mode-preview").click();
+    await expect(
+      page.getByTestId("legal-preview").getByRole("heading", { name: "1. First" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("legal-preview")).toContainText(settings.legal_email);
+    await expect(page.getByTestId("legal-unknown-tokens")).toContainText("nope");
+    // Publishing refuses the token that is not a fact (M3b), and the row stays a draft.
+    await page.getByTestId("legal-publish").click();
+    await expect(page.getByTestId("legal-publish-first-note")).toBeVisible();
+    await expect(page.getByTestId("legal-publish-material")).toHaveCount(0);
+    await page.getByTestId("legal-publish-confirm").click();
+    await expect(page.getByTestId("legal-publish-dialog").getByRole("alert")).toHaveText(
+      "The text uses nope, which is not a legal fact. Correct or remove it.",
+    );
+    expect((await version(kind)).status, "a refused publish leaves a draft").toBe("draft");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("legal-publish-dialog")).toHaveCount(0);
+    // The English text is saved without {{nope}}; the publish then goes through.
+    const fixed = "## 1. First\n\n- an item\n\n{{legal_email}}";
+    await page.getByTestId("legal-mode-write").click();
+    await page.getByTestId("legal-tab-en").click();
+    await page.getByTestId("legal-field-body-en").fill(fixed);
+    await page.getByTestId("legal-save-draft").click();
+    await expect(page.getByTestId("legal-publish")).toBeEnabled();
+    expect((await version(kind)).body_en).toBe(fixed);
+    await page.getByTestId("legal-publish").click();
+    await expect(page.getByTestId("legal-publish-first-note")).toBeVisible();
+    await page.getByTestId("legal-publish-confirm").click();
+    await expect(page.getByTestId("legal-page")).toBeVisible();
+    const published = await version(kind);
+    expect(published.status).toBe("published");
+    expect(published.material).toBe(false);
+    expect(Math.abs(new Date(published.effective_at ?? "").getTime() - Date.now())).toBeLessThan(
+      120000,
+    );
+    const own = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(own).toBeVisible();
+    await expect(own.getByTestId("legal-in-force")).toContainText("In force");
+    await expect(own).toContainText("Accepted by 0");
+    const profile = await adminClient()
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", job.user.id)
+      .single();
+    fail(profile.error, "publisher read");
+    await expect(own).toContainText(profile.data?.display_name ?? "");
   });
   test("LGA-3 material version prefill, earliest UTC date and scheduled block", async ({
     page,
   }) => {
     const kind = scratch("c");
-    try {
-      await seed(kind);
-      await signInJobSuperAdmin(page);
-      const settings = await facts();
-      await gotoReady(page, "/admin/legal");
-      const own = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(own).toBeVisible();
-      await own.getByTestId("legal-new-version").click();
-      await expect(page.getByTestId("legal-field-body-en")).toHaveValue(
-        "## First\nOriginal English",
-      );
-      await expect(page.getByTestId("legal-prefilled-note")).toContainText("version 1");
-      await fillDraft(
-        page,
-        "second",
-        "Second English",
-        "Second Amharic",
-        "Material scratch change",
-      );
-      await page.getByTestId("legal-publish").click();
-      await expect(page.getByTestId("legal-publish-confirm")).toBeDisabled();
-      await page.getByTestId("legal-publish-material").check();
-      const earliest = new Date(Date.now() + settings.notice_days * 86400000)
-        .toISOString()
-        .slice(0, 10);
-      await expect(page.getByTestId("legal-publish-date")).toHaveAttribute("min", earliest);
-      await expect(page.getByTestId("legal-publish-date")).toHaveValue(earliest);
-      await page.getByTestId("legal-publish-confirm").click();
-      await expect(page.getByTestId("legal-page")).toBeVisible();
-      const row = await version(kind);
-      expect(row.status).toBe("published");
-      expect(row.material).toBe(true);
-      expect(
-        Math.abs(
-          new Date(row.effective_at ?? "").getTime() -
-            new Date(row.published_at ?? "").getTime() -
-            settings.notice_days * 86400000,
-        ),
-      ).toBeLessThan(120000);
-      await expect(own.getByTestId("legal-in-force")).toContainText("Version 1");
-      await expect(own.getByTestId("legal-scheduled")).toContainText("Takes effect");
-    } finally {
-      await destroy(kind);
-    }
+    await seed(kind);
+    await signInJobSuperAdmin(page);
+    const settings = await facts();
+    await gotoReady(page, "/admin/legal");
+    const own = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(own).toBeVisible();
+    await own.getByTestId("legal-new-version").click();
+    await expect(page.getByTestId("legal-field-body-en")).toHaveValue("## First\nOriginal English");
+    await expect(page.getByTestId("legal-prefilled-note")).toContainText("version 1");
+    await fillDraft(page, "second", "Second English", "Second Amharic", "Material scratch change");
+    await page.getByTestId("legal-publish").click();
+    await expect(page.getByTestId("legal-publish-confirm")).toBeDisabled();
+    await page.getByTestId("legal-publish-material").check();
+    const earliest = new Date(Date.now() + settings.notice_days * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    await expect(page.getByTestId("legal-publish-date")).toHaveAttribute("min", earliest);
+    await expect(page.getByTestId("legal-publish-date")).toHaveValue(earliest);
+    await page.getByTestId("legal-publish-confirm").click();
+    await expect(page.getByTestId("legal-page")).toBeVisible();
+    const row = await version(kind);
+    expect(row.status).toBe("published");
+    expect(row.material).toBe(true);
+    expect(
+      Math.abs(
+        new Date(row.effective_at ?? "").getTime() -
+          new Date(row.published_at ?? "").getTime() -
+          settings.notice_days * 86400000,
+      ),
+    ).toBeLessThan(120000);
+    await expect(own.getByTestId("legal-in-force")).toContainText("Version 1");
+    await expect(own.getByTestId("legal-scheduled")).toContainText("Takes effect");
   });
   test("LGA-24 a correction publishes the new version in force at once, with no date asked uf:A17.5", async ({
     page,
@@ -498,45 +482,37 @@ test.describe("Admin Legal", () => {
     page,
   }) => {
     const kind = scratch("e");
-    try {
-      const id = await seed(kind, {
-        body_en: "## First\n{{legal_email}}",
-        body_am: "Amharic view body",
-        changelog: "Frozen scratch change",
-        snapshot: { legal_email: "snapshot@example.invalid" },
-      });
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/legal/${id}`);
-      await expect(page.getByTestId("legal-view-changelog")).toHaveText("Frozen scratch change");
-      await expect(page.getByTestId("legal-text")).toContainText("snapshot@example.invalid");
-      await page.getByTestId("legal-view-tab-am").click();
-      await expect(page.getByTestId("legal-text")).toHaveText("Amharic view body");
-      await expect(page.getByTestId("legal-edit-draft")).toHaveCount(0);
-      await expect(page.getByTestId("legal-discard-draft")).toHaveCount(0);
-    } finally {
-      await destroy(kind);
-    }
+    const id = await seed(kind, {
+      body_en: "## First\n{{legal_email}}",
+      body_am: "Amharic view body",
+      changelog: "Frozen scratch change",
+      snapshot: { legal_email: "snapshot@example.invalid" },
+    });
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/legal/${id}`);
+    await expect(page.getByTestId("legal-view-changelog")).toHaveText("Frozen scratch change");
+    await expect(page.getByTestId("legal-text")).toContainText("snapshot@example.invalid");
+    await page.getByTestId("legal-view-tab-am").click();
+    await expect(page.getByTestId("legal-text")).toHaveText("Amharic view body");
+    await expect(page.getByTestId("legal-edit-draft")).toHaveCount(0);
+    await expect(page.getByTestId("legal-discard-draft")).toHaveCount(0);
   });
   test("LGA-6 saved draft discard returns to Legal and removes the draft", async ({ page }) => {
     const kind = scratch("f");
-    try {
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/legal/edit?kind=${kind}`);
-      await fillDraft(page, "discard", "Scratch English", "Scratch Amharic", "Discard change");
-      const saved = await version(kind);
-      await page.getByTestId("legal-discard-draft").click();
-      await page.getByTestId("legal-discard-confirm").click();
-      await expect(page.getByTestId("legal-page")).toBeVisible();
-      const remaining = await adminClient()
-        .from("legal_versions")
-        .select("id")
-        .eq("document_id", saved.document_id)
-        .eq("status", "draft");
-      fail(remaining.error, "discard read-back");
-      expect(remaining.data).toEqual([]);
-    } finally {
-      await destroy(kind);
-    }
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/legal/edit?kind=${kind}`);
+    await fillDraft(page, "discard", "Scratch English", "Scratch Amharic", "Discard change");
+    const saved = await version(kind);
+    await page.getByTestId("legal-discard-draft").click();
+    await page.getByTestId("legal-discard-confirm").click();
+    await expect(page.getByTestId("legal-page")).toBeVisible();
+    const remaining = await adminClient()
+      .from("legal_versions")
+      .select("id")
+      .eq("document_id", saved.document_id)
+      .eq("status", "draft");
+    fail(remaining.error, "discard read-back");
+    expect(remaining.data).toEqual([]);
   });
   test("LGA-7 user Legal card shows acceptance and sent notice, then both empty states", async ({
     page,
@@ -544,48 +520,40 @@ test.describe("Admin Legal", () => {
     const kind = scratch("g");
     const person = await leaseUser();
     const empty = await leaseUser();
-    try {
-      const id = await seed(kind);
-      await accept(person, id);
-      const notice = await adminClient().rpc("record_legal_notice", {
-        p_user_id: person.id,
-        p_version_id: id,
-        p_channel: "email",
-        p_status: "sent",
-        p_provider_ref: `${kind}-notice`,
-      });
-      fail(notice.error, "record notice");
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/users/${person.id}`);
-      await expect(page.getByTestId("user-legal-acceptance")).toHaveCount(1);
-      await expect(page.getByTestId("user-legal-acceptance")).toContainText(kind);
-      await expect(page.getByTestId("user-legal-acceptance")).toContainText("first");
-      await expect(
-        page.getByTestId("user-legal-acceptance").getByTestId("user-legal-adult"),
-      ).toHaveCount(1);
-      await expect(page.getByTestId("user-legal-notice")).toHaveCount(1);
-      await expect(page.getByTestId("user-legal-notice")).toContainText("Sent");
-      await gotoReady(page, `/admin/users/${empty.id}`);
-      await expect(page.getByTestId("user-legal-no-acceptances")).toBeVisible();
-      await expect(page.getByTestId("user-legal-no-notices")).toBeVisible();
-    } finally {
-      await destroy(kind);
-    }
+    const id = await seed(kind);
+    await accept(person, id);
+    const notice = await adminClient().rpc("record_legal_notice", {
+      p_user_id: person.id,
+      p_version_id: id,
+      p_channel: "email",
+      p_status: "sent",
+      p_provider_ref: `${kind}-notice`,
+    });
+    fail(notice.error, "record notice");
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/users/${person.id}`);
+    await expect(page.getByTestId("user-legal-acceptance")).toHaveCount(1);
+    await expect(page.getByTestId("user-legal-acceptance")).toContainText(kind);
+    await expect(page.getByTestId("user-legal-acceptance")).toContainText("first");
+    await expect(
+      page.getByTestId("user-legal-acceptance").getByTestId("user-legal-adult"),
+    ).toHaveCount(1);
+    await expect(page.getByTestId("user-legal-notice")).toHaveCount(1);
+    await expect(page.getByTestId("user-legal-notice")).toContainText("Sent");
+    await gotoReady(page, `/admin/users/${empty.id}`);
+    await expect(page.getByTestId("user-legal-no-acceptances")).toBeVisible();
+    await expect(page.getByTestId("user-legal-no-notices")).toBeVisible();
   });
   test("LGA-8 the user page shows the storage consent", async ({ page }) => {
     const kind = scratch("h-privacy");
     const person = await leaseUser();
-    try {
-      const id = await seed(kind);
-      await accept(person, id, { consent: true });
-      await signInJobSuperAdmin(page);
-      await gotoReady(page, `/admin/users/${person.id}`);
-      const acceptance = page.getByTestId("user-legal-acceptance");
-      await expect(acceptance).toHaveCount(1);
-      await expect(acceptance.getByTestId("user-legal-consent")).toHaveCount(1);
-    } finally {
-      await destroy(kind);
-    }
+    const id = await seed(kind);
+    await accept(person, id, { consent: true });
+    await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/users/${person.id}`);
+    const acceptance = page.getByTestId("user-legal-acceptance");
+    await expect(acceptance).toHaveCount(1);
+    await expect(acceptance.getByTestId("user-legal-consent")).toHaveCount(1);
   });
   test("LGA-9 the user Legal card: 18 or older confirmed only on the acceptance that confirmed it, each time with seconds", async ({
     page,
@@ -1033,7 +1001,7 @@ test.describe("Admin Legal", () => {
     const supabase = adminClient();
     const publisher = await leaseUser();
     const viewer = await leaseUser();
-    const publisherRole = await grantScratchRole(
+    await grantScratchRole(
       publisher.id,
       [
         ["admin_panel", "access"],
@@ -1042,7 +1010,7 @@ test.describe("Admin Legal", () => {
       ],
       roles,
     );
-    const viewerRole = await grantScratchRole(
+    await grantScratchRole(
       viewer.id,
       [
         ["admin_panel", "access"],
@@ -1050,96 +1018,81 @@ test.describe("Admin Legal", () => {
       ],
       roles,
     );
-    try {
-      await signInJobSuperAdmin(page);
-      await signInStaff(page, publisher);
-      await gotoReady(page, "/admin/legal");
-      const card = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(card.getByTestId("legal-view-inforce")).toBeVisible();
-      const languageRow = await supabase
-        .from("languages")
-        .select("name_en")
-        .eq("code", code)
-        .single();
-      fail(languageRow.error, "scratch language name");
-      if (!languageRow.data) throw new Error("[e2e:legal-admin] scratch language missing");
-      await expect(card.getByTestId("legal-translate-inforce")).toContainText(
-        languageRow.data.name_en,
-      );
-      await card.getByTestId("legal-translate-inforce").click();
-      await expect(page).toHaveURL(new RegExp(`/admin/legal/${versionId}\\?translate=`));
-      await expect(page.getByTestId("legal-translation-panel")).toBeInViewport();
-      await expect(page.getByTestId("legal-translation-language")).toBeFocused();
-      await expect(
-        page.getByTestId("legal-translation-language").locator(`option[value="${code}"]`),
-      ).toHaveText(languageRow.data.name_en);
-      await signInStaff(page, viewer);
-      await gotoReady(page, "/admin/legal");
-      const viewerCard = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(viewerCard.getByTestId("legal-view-inforce")).toBeVisible();
-      await expect(viewerCard.getByTestId("legal-translate-inforce")).toHaveCount(0);
-      // INC-1073 (J3) — only this test's version is written, and only in its own scratch
-      // language and the languages the product ships: never another test's scratch language
-      // (every e2e language row is named `E2E …`), never a real text.
-      const isScratchName = (name: string) => name.startsWith("E2E ");
-      const enabled = await supabase
-        .from("languages")
-        .select("code, name_en")
-        .eq("enabled_admin", true);
-      fail(enabled.error, "enabled languages");
-      const written = (enabled.data ?? []).filter(
-        (l) =>
-          !["en", "am", PSEUDO_LANG].includes(l.code) &&
-          (l.code === code || !isScratchName(l.name_en)),
-      );
+    await signInJobSuperAdmin(page);
+    await signInStaff(page, publisher);
+    await gotoReady(page, "/admin/legal");
+    const card = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(card.getByTestId("legal-view-inforce")).toBeVisible();
+    const languageRow = await supabase
+      .from("languages")
+      .select("name_en")
+      .eq("code", code)
+      .single();
+    fail(languageRow.error, "scratch language name");
+    if (!languageRow.data) throw new Error("[e2e:legal-admin] scratch language missing");
+    await expect(card.getByTestId("legal-translate-inforce")).toContainText(
+      languageRow.data.name_en,
+    );
+    await card.getByTestId("legal-translate-inforce").click();
+    await expect(page).toHaveURL(new RegExp(`/admin/legal/${versionId}\\?translate=`));
+    await expect(page.getByTestId("legal-translation-panel")).toBeInViewport();
+    await expect(page.getByTestId("legal-translation-language")).toBeFocused();
+    await expect(
+      page.getByTestId("legal-translation-language").locator(`option[value="${code}"]`),
+    ).toHaveText(languageRow.data.name_en);
+    await signInStaff(page, viewer);
+    await gotoReady(page, "/admin/legal");
+    const viewerCard = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(viewerCard.getByTestId("legal-view-inforce")).toBeVisible();
+    await expect(viewerCard.getByTestId("legal-translate-inforce")).toHaveCount(0);
+    // INC-1073 (J3) — only this test's version is written, and only in its own scratch
+    // language and the languages the product ships: never another test's scratch language
+    // (every e2e language row is named `E2E …`), never a real text.
+    const isScratchName = (name: string) => name.startsWith("E2E ");
+    const enabled = await supabase
+      .from("languages")
+      .select("code, name_en")
+      .eq("enabled_admin", true);
+    fail(enabled.error, "enabled languages");
+    const written = (enabled.data ?? []).filter(
+      (l) =>
+        !["en", "am", PSEUDO_LANG].includes(l.code) &&
+        (l.code === code || !isScratchName(l.name_en)),
+    );
+    expect(
+      written.map((l) => l.code),
+      "LGA-21 writes its own language",
+    ).toContain(code);
+    fail(
+      (
+        await supabase.from("legal_version_texts").insert(
+          written.map((l) => ({
+            version_id: versionId,
+            language: l.code,
+            body: "Scratch translated statement",
+          })),
+        )
+      ).error,
+      "scratch version translations",
+    );
+    await signInStaff(page, publisher);
+    await gotoReady(page, "/admin/legal");
+    const translatedCard = page.getByTestId(`legal-doc-${kind}-global`);
+    await expect(translatedCard.getByTestId("legal-view-inforce")).toBeVisible();
+    // J6 — another worker's scratch language may still be offered; nothing this test wrote,
+    // and no language the product ships, is. The control names every missing language.
+    const translate = translatedCard.getByTestId("legal-translate-inforce");
+    if ((await translate.count()) > 0) {
+      const label = await translate.innerText();
+      const offered = label
+        .slice(label.indexOf(": ") + 2)
+        .split(", ")
+        .map((name) => name.trim());
+      expect(offered, `LGA-21 offered: ${label}`).not.toContain(languageRow.data.name_en);
       expect(
-        written.map((l) => l.code),
-        "LGA-21 writes its own language",
-      ).toContain(code);
-      fail(
-        (
-          await supabase.from("legal_version_texts").insert(
-            written.map((l) => ({
-              version_id: versionId,
-              language: l.code,
-              body: "Scratch translated statement",
-            })),
-          )
-        ).error,
-        "scratch version translations",
-      );
-      await signInStaff(page, publisher);
-      await gotoReady(page, "/admin/legal");
-      const translatedCard = page.getByTestId(`legal-doc-${kind}-global`);
-      await expect(translatedCard.getByTestId("legal-view-inforce")).toBeVisible();
-      // J6 — another worker's scratch language may still be offered; nothing this test wrote,
-      // and no language the product ships, is. The control names every missing language.
-      const translate = translatedCard.getByTestId("legal-translate-inforce");
-      if ((await translate.count()) > 0) {
-        const label = await translate.innerText();
-        const offered = label
-          .slice(label.indexOf(": ") + 2)
-          .split(", ")
-          .map((name) => name.trim());
-        expect(offered, `LGA-21 offered: ${label}`).not.toContain(languageRow.data.name_en);
-        expect(
-          offered.filter((name) => !isScratchName(name)),
-          `LGA-21 offered: ${label}`,
-        ).toEqual([]);
-      }
-    } finally {
-      for (const roleId of [publisherRole, viewerRole]) {
-        fail(
-          (await supabase.from("role_permissions").delete().eq("role_id", roleId)).error,
-          "cleanup role permissions",
-        );
-        fail(
-          (await supabase.from("user_roles").delete().eq("role_id", roleId)).error,
-          "cleanup user roles",
-        );
-        fail((await supabase.from("roles").delete().eq("id", roleId)).error, "cleanup role");
-        roles.delete(roleId);
-      }
+        offered.filter((name) => !isScratchName(name)),
+        `LGA-21 offered: ${label}`,
+      ).toEqual([]);
     }
   });
 
