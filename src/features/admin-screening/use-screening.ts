@@ -493,8 +493,8 @@ export async function revealContact(
 
 /**
  * N1a (INC-977) — THE NAMES WAITING FOR THE SELLER-NAME CHECK. The door
- * `admin_name_check_summary()` (listings:view, the page's own gate) answers the
- * count and the oldest `since`, nothing else. A failed or out-of-shape read is a
+ * `admin_name_check_summary()` answers the count and the oldest `since`, nothing
+ * else; it is read only for a viewer who may call it (PL2: `enabled`). A failed or out-of-shape read is a
  * thrown typed failure (INC-885), never shown as 0.
  */
 export interface NameCheckSummary {
@@ -526,9 +526,10 @@ export async function readNameCheckSummary(): Promise<NameCheckSummary> {
   return nameCheckSummaryOf(data);
 }
 
-export function useNameCheckSummary() {
+export function useNameCheckSummary({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [...ADMIN_SCREENING_KEY, "nameChecks"],
     queryFn: readNameCheckSummary,
+    enabled,
   });
 }

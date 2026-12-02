@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
@@ -222,4 +222,20 @@ it("MKC-3 a staff member the reader does not allow sees no market column and no 
   expect(screen.queryByText(en["admin.countries.col.market"])).toBeNull();
   expect(screen.queryByTestId("country-markets-failed")).toBeNull();
   expect(state.markets).not.toHaveBeenCalled();
+});
+
+it("PL2-4 country row Edit needs update, not the add permission", async () => {
+  state.list.mockResolvedValue([country]);
+  state.permissions = [doorPermission("admin_upsert_country")];
+  draw();
+  const table = await screen.findByRole("table");
+  await within(table).findByText(country.nameEn);
+  const name = `${en["admin.countries.action.edit"]} — ${country.nameEn}`;
+  expect(within(table).queryByRole("button", { name })).toBeNull();
+  cleanup();
+  state.permissions = [permissionOf({ door: "admin_upsert_country", act: "update" }) ?? ""];
+  draw();
+  expect(
+    await within(await screen.findByRole("table")).findByRole("button", { name }),
+  ).toBeVisible();
 });

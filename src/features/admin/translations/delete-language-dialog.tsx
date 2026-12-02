@@ -33,7 +33,7 @@ import {
 import { useDeleteLanguage, useLanguageDeletePreview } from "./use-translations";
 
 /**
- * U4i-4 (b) — DELETE LANGUAGE (`translations:manage`, step-up). INC-123.
+ * U4i-4 (b) — DELETE LANGUAGE (`admin_delete_language`, step-up). INC-123.
  *
  * Destruction gets FRICTION PROPORTIONAL TO ITS BLAST RADIUS: the dialog names
  * what disappears with LIVE counts read from the server (never a client guess),

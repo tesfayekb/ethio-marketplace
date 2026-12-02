@@ -11,13 +11,13 @@ import { ADMIN_SCREENING_KEY } from "./use-screening";
  * N1b-3c (INC-977) — THE STAFF QUEUE FOR HELD SELLER NAMES AND THE RE-CHECK'S
  * HEALTH, the browser's side of four doors (migrations 2673141c and 2a2066ed):
  *
- *   admin_name_check_list   listings:view; the name, its checked text and the
+ *   admin_name_check_list   the name, its checked text and the
  *                           model's `of` only with profiles:view (the door nulls
  *                           them otherwise and says `name_hidden`)
- *   admin_name_check_clear  profiles:update → step-up → the row FOR UPDATE; a
+ *   admin_name_check_clear  its permission → step-up → the row FOR UPDATE; a
  *                           stale text answers `stale` and writes nothing
- *   admin_job_health        services:view; the job's newest run and its pause
- *   admin_job_resume        services:manage → step-up → the pause FOR UPDATE;
+ *   admin_job_health        the job's newest run and its pause
+ *   admin_job_resume        its permission → step-up → the pause FOR UPDATE;
  *                           no pause answers `notPaused` and writes nothing
  *
  * The calls go through the browser's one door to the client (DEC-261,

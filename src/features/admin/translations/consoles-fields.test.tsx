@@ -1,15 +1,16 @@
 import { loadSelectList } from "@/components/select-list-loader";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import type { DataTableColumn } from "@/components/shell/data-table";
 import type { LanguageRow } from "./translations-service";
 
-const { calls, row, countries } = vi.hoisted(() => ({
+const { calls, row, countries, gates } = vi.hoisted(() => ({
   calls: { upsert: vi.fn(), remove: vi.fn() },
+  gates: { pick: true, provider: vi.fn() },
   countries: [{ code: "AA", nameEn: "Scratch country" }],
   row: {
     code: "zxy-l6",
@@ -41,6 +42,9 @@ vi.mock("@/features/admin/admin-context", () => ({
     permissions: [
       doorPermission("admin_upsert_language"),
       doorPermission("admin_set_language_flags"),
+      // PL2 — the guided list is the translate route's read; with it the card opens on the picker,
+      // whose "Not listed" these tests press.
+      ...(gates.pick ? [permissionOf({ route: "/api/translate", method: "GET" }) ?? ""] : []),
     ],
   }),
 }));
@@ -96,7 +100,7 @@ vi.mock("./use-translations", () => ({
   useSetLanguageOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSyncUiKeys: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpsertLanguage: () => ({ mutateAsync: calls.upsert, isPending: false }),
-  useProviderLanguages: () => ({ data: [], isLoading: false, error: null }),
+  useProviderLanguages: gates.provider,
   useLanguageDeletePreview: () => ({
     data: { uiRows: 0, entityRows: 0, revisions: 0, assignments: 0 },
     isPending: false,
@@ -252,5 +256,45 @@ it("KFC2-9 new-language countries answer the same countryCodes door field", asyn
 
 // The existing choice assertions run after the intent-fetched module has arrived.
 beforeEach(async () => {
+  gates.pick = true;
+  gates.provider.mockReset().mockReturnValue({ data: [], isLoading: false, error: null });
   await loadSelectList();
+});
+
+it("PL2-9 without translate read the add card starts on free text, not a picker or picker failure", async () => {
+  gates.pick = false;
+  gates.provider.mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    error: new TypeError("Failed to fetch"),
+    refetch: vi.fn(),
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AdminTranslationsLanguagesPage />
+    </QueryClientProvider>,
+  );
+  expect(
+    screen.getByRole("textbox", { name: "admin.translations.add.nameEnpost.field.required" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("textbox", { name: "admin.translations.add.nameNativepost.field.required" }),
+  ).toBeVisible();
+  expect(screen.queryByTestId("translations-add-picker")).toBeNull();
+  expect(screen.queryByTestId("translations-add-picker-error")).toBeNull();
+  expect(gates.provider).not.toHaveBeenCalled();
+  cleanup();
+  gates.pick = true;
+  gates.provider.mockReturnValue({ data: [], isLoading: false, error: null });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AdminTranslationsLanguagesPage />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByTestId("translations-add-picker")).toBeVisible();
+  expect(screen.getByRole("button", { name: "admin.translations.add.manual" })).toBeVisible();
+  expect(
+    screen.queryByRole("textbox", { name: "admin.translations.add.nameEnpost.field.required" }),
+  ).toBeNull();
+  expect(gates.provider).toHaveBeenCalledWith(true);
 });

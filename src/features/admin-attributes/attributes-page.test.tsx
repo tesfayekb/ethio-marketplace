@@ -16,6 +16,8 @@ const seen = vi.hoisted(() => ({
   search: {} as Record<string, string>,
   reads: {} as Record<string, unknown>,
   download: vi.fn(),
+  /** PL2 — a test's permissions beyond the library's read (the coverage door for ATPG-3). */
+  extra: [] as string[],
 }));
 vi.mock("@tanstack/react-router", () => ({
   useSearch: () => seen.search,
@@ -29,7 +31,7 @@ vi.mock("@/components/shell/data-table", () => ({
   DataTablePagination: () => null,
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShell: () => ({ permissions: [doorPermission("admin_list_attributes")] }),
+  useAdminShell: () => ({ permissions: [doorPermission("admin_list_attributes"), ...seen.extra] }),
 }));
 // INC-1281 — the screens ask useMayCall, which reads the permissions read: the same list as the shell's.
 vi.mock("@/features/permissions/usePermissions", async () => {
@@ -86,6 +88,7 @@ const ROW = {
 
 beforeEach(() => {
   seen.search = {};
+  seen.extra = [];
   seen.reads = {
     attributes: read({ data: [ROW] }),
     roster: read({ data: [] }),
@@ -125,6 +128,8 @@ it("ATPG-2 a failed Used by read draws one notice with Retry and the cell's fail
 });
 
 it("ATPG-3 a failed coverage read draws the cell's failed words, never 0/N", () => {
+  // PL2 — the coverage column is drawn for a viewer who may call its door.
+  seen.extra = [doorPermission("admin_attribute_option_coverage")];
   seen.reads["coverage"] = read({ error: new Error("down") });
   render(<AdminAttributesPage />);
   cell("coverage");

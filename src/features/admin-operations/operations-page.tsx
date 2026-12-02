@@ -9,8 +9,8 @@ import { PausesBlock } from "./pauses-block";
 /**
  * L5 (D1) — ADMIN › SERVICES › OPERATIONS. One page, one second-factor gate whose guard goes to
  * every set and every Resume: the incident pauses first, the scheduled jobs under them. Each block
- * reads alone and fails alone. The /admin layout owns the `services:view` gate; each write's door
- * re-checks `services:manage` and the second factor (F3).
+ * reads alone and fails alone. The /admin layout owns the page's gate (its section's read door);
+ * each write's door re-checks its own permission and the second factor (F3).
  */
 export function AdminOperationsPage() {
   const { t } = useI18n();
