@@ -16,6 +16,7 @@ import {
   type KeyAnswer,
   type LedgerAnswer,
 } from "./e2e-migration-preflight";
+import { serviceKeyLine } from "../e2e/global-setup";
 
 /**
  * INC-1428 — a staging key replaced on the server is named by its variable. The refused
@@ -68,6 +69,20 @@ function captureOutput(): { lines: () => string[] } {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe("the setup's key line (GSK-1)", () => {
+  it("GSK-1 the line says whether the service key is set and holds no length or part of it", () => {
+    const key = randomBytes(41).toString("base64url");
+    const set = serviceKeyLine(key);
+    expect(set).toBe("[e2e:setup] E2E_SUPABASE_SERVICE_ROLE_KEY present = true");
+    expect(set).not.toMatch(/length|\(|\b41\b/);
+    expect(set).not.toContain(key.slice(0, 4));
+    expect(serviceKeyLine("")).toBe("[e2e:setup] E2E_SUPABASE_SERVICE_ROLE_KEY present = false");
+    expect(serviceKeyLine(undefined)).toBe(
+      "[e2e:setup] E2E_SUPABASE_SERVICE_ROLE_KEY present = false",
+    );
+  });
 });
 
 describe("the staging key proof (INC-1428)", () => {
@@ -238,6 +253,24 @@ describe("the staging key proof (INC-1428)", () => {
       askAs({ [PUBLISHABLE]: held(503), [SERVICE]: held(200) }),
     );
     expect(reads(`${unreachable.lines.join("\n")}\n`)).toBe(false);
+  });
+
+  it("STK-8 a caller that holds one key proves that entry alone, and an unknown name is an error", async () => {
+    const asked: string[] = [];
+    const ask: AskKey = async (entry) => {
+      asked.push(entry.variable);
+      const refusal = ledgerRefusals[0];
+      if (!refusal) throw new Error("no captured refusal");
+      return held(refusal.status, refusal.body);
+    };
+    const keys = made();
+    const { [PUBLISHABLE]: _publishable, ...serviceOnly } = keys;
+    const result = await proveKeys(envOf(serviceOnly), ask, [SERVICE]);
+    expect(result.lines).toEqual([`STAGING KEY REFUSED: ${SERVICE}${REFUSAL}`]);
+    expect(asked).toEqual([SERVICE]);
+    await expect(proveKeys(envOf(keys), ask, ["E2E_NO_SUCH_KEY"])).rejects.toThrow(
+      "no key proof for E2E_NO_SUCH_KEY",
+    );
   });
 
   it("STK-7 a missing ledger function is still the degraded mode, and only that", async () => {

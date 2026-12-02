@@ -93,8 +93,8 @@ ref — the harness can never write to production.
 fails at setup with a named cause instead of a downstream test timeout on an empty `/auth` form:
 
 1. **Preflight log** — prints `E2E_SUPABASE_URL` (non-secret), whether the service-role key is
-   present and its length only (never the value), and whether the ref is staging. Throws if not
-   staging.
+   present (`true` or `false`, never its length or any part of it: GSK-1), and whether the ref is
+   staging. Throws if not staging.
 2. **Create** — `admin.createUser({ email_confirm: true })`; throws immediately on any error or
    missing user id, quoting the Supabase message and status.
 3. **Read-back** — `admin.getUserById`; throws if the user is absent or `email_confirmed_at`

@@ -256,8 +256,15 @@ STAGING UNREACHABLE: the <request> (<variable>) <what failed>
   key's shape and for a legacy token's; `scripts/fixtures/staging-key-answers/`).
 - `STAGING UNREACHABLE` is a transport failure, a deadline, a 5xx or an answer
   that says nothing about the key: no verdict about a key.
-- A refused service key never reaches the degraded notice: the notice's one
-  cause stays the ledger function's own absence.
+- A refused service key never reaches the degraded notice: a refusal is the key proof's line,
+  and the notice keeps the ledger answers that are not a refusal (its two causes: above).
+- The proof's callers. `proveKeys(env, ask, only)` is the one mechanism; `only` names the
+  variables a caller holds. The preflight and the nightly prove both keys; the Feed bench
+  (`scripts/feed-bench.ts`) holds the service key alone and proves that entry before its first
+  read, on `--clean` too: a refused key ends the run on the preflight's line, written to
+  `feed-bench-status.md` as `FAILED (<line>)` and to the log as `::error::feed-bench: <line>`
+  (FBK-1, `scripts/feed-bench.test.ts`; `STK-8` for `only`). The bench does not take the
+  publishable key: it would fail on a copy it never uses.
 - A refused key fails at once: the parity `preflight` job's wait loop waits only
   for `STAGING BEHIND` (`scripts/e2e-migration-preflight.test.ts` STK-6 runs the
   loop's own grep on a refusal log).
@@ -336,9 +343,12 @@ OWN version string, and self-tests that rule against
 `20260817055252` back-fills a mark for every migration that existed when it was
 written, so both environments start complete the moment it runs.
 
-The preflight's degraded mode now has exactly one cause: the ledger RPC is absent
-(the ledger migration has not been applied to staging). The warning names that
-migration.
+The preflight's degraded mode has two causes, as `appliedVersionsFromLedger` has them
+(`ledger.error || !ledger.rows`): the ledger function is absent (its migration is not applied to
+staging; the notice names that migration), and any other ledger answer that is not a key refusal
+— an error the call answered for another reason, or an answer that is no list of versions. Both
+print the `PREFLIGHT DEGRADED` line with the answer's own message (or "ledger RPC returned no
+rows"); a refused key never reaches it (the key proof, above, answers first).
 
 ## E2E sharding, cancellation, and the smoke tier (2026-08-17)
 
