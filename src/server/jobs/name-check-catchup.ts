@@ -1,4 +1,5 @@
 import type { RouteContext } from "@/server/route";
+import { ReaderError } from "@/lib/reader-failure";
 import { aiCall } from "@/server/ai/gateway";
 import { logRouteError } from "@/server/supabase/user-client";
 
@@ -65,7 +66,10 @@ export async function runNameCheckCatchup(
       p_seconds: LEASE_SECONDS,
     });
     if (lease.error) throw new Error(`job_lease_take: ${lease.error.message}`);
-    if (lease.data !== true) {
+    // INC-1383: the lease door answers a boolean; any other answer fails the run, never reads as 'busy'.
+    if (typeof lease.data !== "boolean")
+      throw new ReaderError({ class: "malformed", message: "job_lease_take: answer out of shape" });
+    if (!lease.data) {
       outcome = "busy";
       return { outcome, reason, ...counts };
     }
@@ -133,7 +137,12 @@ export async function runNameCheckCatchup(
         ...(of === undefined ? {} : { p_of: of }),
       });
       if (mark.error) logRouteError(PATH, `name_check_mark: ${mark.error.message}`);
-      else if (mark.data === true) counts[state === "unusable" ? "unavailable" : state] += 1;
+      else if (typeof mark.data !== "boolean")
+        throw new ReaderError({
+          class: "malformed",
+          message: "name_check_mark: answer out of shape",
+        });
+      else if (mark.data) counts[state === "unusable" ? "unavailable" : state] += 1;
       // J-1: the run keeps four figures; an unusable answer counts under unavailable (follow-up: its own count).
       // false: the name changed since it was read; the door already reset its row.
       if (pauseWith !== null) {

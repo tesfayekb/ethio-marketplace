@@ -394,16 +394,20 @@ const askStaging: AskKey = (entry, url, key, kept) => entry.ask(url, key, kept);
 /**
  * Proves every entry of STAGING_KEYS against `env`'s address (the production reference is
  * refused first), the requests side by side. Returns one line per key that does not hold.
+ * `only` names the variables to prove when a caller holds a part of them (the Feed bench
+ * holds the service key alone); a name that is not an entry is an error, never a skip.
  */
 export async function proveKeys(
   env: NodeJS.ProcessEnv,
   ask: AskKey = askStaging,
+  only: readonly string[] = STAGING_KEYS.map((entry) => entry.variable),
 ): Promise<KeyProofResult> {
   const url = stagingUrl(env);
+  const entries = only.map(entryOf);
   const secrets = STAGING_KEYS.map((entry) => env[entry.variable] ?? "");
   const kept: { ledger: LedgerAnswer | null } = { ledger: null };
   const verdicts = await Promise.all(
-    STAGING_KEYS.map(async (entry): Promise<KeyVerdict> => {
+    entries.map(async (entry): Promise<KeyVerdict> => {
       const key = env[entry.variable] ?? "";
       if (key === "") return unsetVerdict();
       const answer = await ask(entry, url, key, kept);
@@ -412,7 +416,7 @@ export async function proveKeys(
     }),
   );
   const lines: string[] = [];
-  STAGING_KEYS.forEach((entry, index) => {
+  entries.forEach((entry, index) => {
     const verdict = verdicts[index];
     const line = verdict === undefined ? null : keyLine(entry, verdict);
     if (line !== null) lines.push(line);
@@ -474,7 +478,8 @@ const LEDGER_MIGRATION = "20260817054246 (public.migration_marks + e2e_migration
 /**
  * INC-1428: the ledger answer is the one the key proof already asked for. A refused service
  * key or an unanswered request never gets here (the proof stopped the run); what is left
- * is the function's own absence, the one cause of the degraded notice.
+ * is the function's own absence, or any other ledger answer that is not a list (an error
+ * that is no refusal): the two causes of the degraded notice.
  */
 export function appliedVersionsFromLedger(ledger: LedgerAnswer): string[] | null {
   if (ledger.error || !ledger.rows) {

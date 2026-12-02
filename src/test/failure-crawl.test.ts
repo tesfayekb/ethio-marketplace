@@ -12,6 +12,7 @@ import {
   staleReads,
   type ForcedLoad,
 } from "../../e2e/helpers/failure-crawl-judge";
+import { malformedProbe } from "../../e2e/helpers/failure-crawl";
 import { ERROR_REPORTS_PATH } from "../lib/schemas/error-report";
 import { PROVIDER_ERRORS } from "./provider-errors";
 
@@ -212,5 +213,35 @@ describe("the failure crawl's judge (DEC-459 c)", () => {
       key: "api /api/locations/:country",
       backend: "route",
     });
+  });
+});
+
+describe("the wrong-shape probe's read (INC-1383)", () => {
+  const reads = ["rpc has_password", "auth user", "rest profiles GET", "api /api/feed"];
+
+  it("CRD-1 the probe picks the same read for a page whatever the order its reads were recorded in", () => {
+    const allowed = allowedReads([], "/settings", "member");
+    const picks = new Set<string | undefined>();
+    // Every one of the 24 orders of four recorded reads.
+    const orders = (rest: string[]): string[][] =>
+      rest.length <= 1
+        ? [rest]
+        : rest.flatMap((pick, index) =>
+            orders([...rest.slice(0, index), ...rest.slice(index + 1)]).map((tail) => [
+              pick,
+              ...tail,
+            ]),
+          );
+    for (const order of orders(reads)) picks.add(malformedProbe(order, allowed));
+    expect([...picks]).toEqual(["api /api/feed"]);
+  });
+
+  it("CRD-2 an excused read is passed over, in the same fixed order", () => {
+    const lines = parseCrawlAllowlist(
+      "read /settings as member api /api/feed | a designed default | permanent\n",
+    );
+    const allowed = allowedReads(lines, "/settings", "member");
+    expect(malformedProbe([...reads].reverse(), allowed)).toBe("auth user");
+    expect(malformedProbe([], allowed)).toBeUndefined();
   });
 });

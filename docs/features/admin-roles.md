@@ -72,7 +72,7 @@ console until an operator grants more.
 signed-out deep link redirects); RP-2 create through step-up; RP-3 grant/revoke
 persisted across reload; RP-4 system lock in UI and RPC; RP-5 delete guards +
 typed confirm; RP-6 revocation path (factor unenrolled → the RPC refuses);
-RP-7 DEC-016 rows render as grantable; RP-8 Amharic sweep + no horizontal
+RP-7 DEC-016 rows render as grantable when live and not when planned; RP-8 Amharic sweep + no horizontal
 overflow at every viewport.
 
 ## Members link and filter state (U2a)

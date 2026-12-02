@@ -286,6 +286,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/sitemap-cache.test.ts"), "utf8")).toContain(
       "CF-SITEMAP-CACHE-2",
     );
+    // answer-shapes.test.ts CF-BOOL-1…3 (cursor bundle C11, INC-1383) reads every file under src/ for a
+    // database answer coerced to a boolean or a number with no shape check, against
+    // answer-shapes-allowlist.txt; discovered by the same glob.
+    expect(readFileSync(join(ROOT, "scripts/conformance/answer-shapes.test.ts"), "utf8")).toContain(
+      "CF-BOOL-2",
+    );
     // failure-crawl.test.ts CF-CRAWL-1 CFC-1…5 (cursor bundle 8a, DEC-459 c) runs failure-crawl.ts's
     // page-coverage census against scripts/conformance/failure-crawl-allowlist.txt; discovered by
     // the same glob.

@@ -1,15 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SCRATCH_USER_DOMAIN } from "../e2e/helpers/scratch";
+import { capturedKeyAnswers, type AskKey } from "./e2e-migration-preflight";
 import {
   BATCH,
   GATE_WAIT_MINUTES,
+  STAGING_REF,
   HOT,
   LISTINGS,
   baselineLevel,
   benchTier,
   isStatementTimeout,
   levelMix,
+  main,
   nearestRank,
   renderStatus,
   SHAPE_NAMES,
@@ -249,5 +256,52 @@ describe("feed-bench", () => {
     expect(isBenchCountry("QM", "E2E-Scratch-QM-local-0")).toBe(false);
     expect(isBenchCountry("QN", "e2e-benchmark")).toBe(false);
     expect(isBenchCountry("QL", name)).toBe(false);
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("feed-bench key proof (INC-1428)", () => {
+  it("FBK-1 a refused key ends the bench on the preflight's line, before any row is read or written", async () => {
+    const refusal = capturedKeyAnswers()[0]?.ledgerCallRaw;
+    expect(refusal, "the captured answers hold a refusal").toBeDefined();
+    const dir = mkdtempSync(join(tmpdir(), "feed-bench-"));
+    const statusPath = join(dir, "feed-bench-status.md");
+    // The key is made at run time (rule 50); the bench holds the service key alone.
+    const key = randomBytes(32).toString("base64url");
+    vi.stubEnv("E2E_SUPABASE_URL", `https://${STAGING_REF}.supabase.co`);
+    vi.stubEnv("E2E_SUPABASE_SERVICE_ROLE_KEY", key);
+    vi.stubEnv("E2E_SUPABASE_PUBLISHABLE_KEY", "");
+    // Any request the bench makes itself (a read, a write, the pre-clean) goes through the
+    // global fetch: this one fails the test, so only the proof's own request can have run.
+    const network = vi.fn(async () => {
+      throw new Error("the bench reached the network after a refused key");
+    });
+    vi.stubGlobal("fetch", network);
+    const asked: string[] = [];
+    const ask: AskKey = async (entry) => {
+      asked.push(entry.variable);
+      return { kind: "answered", status: refusal?.status ?? 0, body: refusal?.body ?? "" };
+    };
+    const written: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((...parts: unknown[]) => {
+      written.push(parts.map((part) => String(part)).join(" "));
+    });
+
+    const code = await main(statusPath, ask);
+
+    const line =
+      "STAGING KEY REFUSED: E2E_SUPABASE_SERVICE_ROLE_KEY — ethio-staging answered 401 (Invalid API key); replace the copy this run holds with a live key";
+    expect(code).toBe(1);
+    expect(asked).toEqual(["E2E_SUPABASE_SERVICE_ROLE_KEY"]);
+    expect(network).not.toHaveBeenCalled();
+    expect(written).toEqual([`::error::feed-bench: ${line}`]);
+    expect(existsSync(statusPath)).toBe(true);
+    expect(readFileSync(statusPath, "utf8")).toContain(`- Verdict: FAILED (${line})`);
+    expect(`${written.join("\n")}${readFileSync(statusPath, "utf8")}`).not.toContain(key);
   });
 });

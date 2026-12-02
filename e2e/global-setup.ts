@@ -439,6 +439,14 @@ async function mintPooledSuperAdmin(
   };
 }
 
+/**
+ * GSK-1 — whether the service key is set, and nothing else: no length and no part of it, so a
+ * log never describes the key's shape (the length of a key says which kind it is).
+ */
+export function serviceKeyLine(key: string | undefined): string {
+  return `[e2e:setup] E2E_SUPABASE_SERVICE_ROLE_KEY present = ${(key ?? "") !== ""}`;
+}
+
 export default async function globalSetup() {
   // 0. Migration parity (INC-074): staging must carry the newest local migration,
   //    or the suite fails once with the filename instead of N cryptic reds.
@@ -446,11 +454,8 @@ export default async function globalSetup() {
 
   // 1. Loud, non-sensitive preflight. URL is not secret; the key never is printed.
   const url = process.env["E2E_SUPABASE_URL"] ?? "";
-  const keyLength = (process.env["E2E_SUPABASE_SERVICE_ROLE_KEY"] ?? "").length;
   console.log(`[e2e:setup] E2E_SUPABASE_URL = ${url || "(unset)"}`);
-  console.log(
-    `[e2e:setup] E2E_SUPABASE_SERVICE_ROLE_KEY present = ${keyLength > 0} (length ${keyLength})`,
-  );
+  console.log(serviceKeyLine(process.env["E2E_SUPABASE_SERVICE_ROLE_KEY"]));
   const localBackend = process.env["E2E_LOCAL_BACKEND"] === "1";
   const targetOk = localBackend ? url === "https://127.0.0.1:31321" : url.includes(STAGING_REF);
   if (localBackend && targetOk) {

@@ -1,6 +1,7 @@
-import { clientError, ok, upstreamFailed, upstreamUnavailable } from "@/server/answer";
+import { clientError, ok, readFailure, upstreamFailed, upstreamUnavailable } from "@/server/answer";
 import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { DIALS } from "@/lib/dials";
+import { ReaderError } from "@/lib/reader-failure";
 import { spend } from "@/server/dials";
 import { logRouteError } from "@/server/supabase/user-client";
 import { log } from "@/server/log";
@@ -61,5 +62,13 @@ export async function countAdView({ body, userId, request }: AdViewContext): Pro
     logRouteError("/api/listings/view", error.message);
     return ok({ counted: false });
   }
-  return ok({ counted: data === true });
+  // INC-1383: the counter door answers a boolean; any other answer is a failed read, never `false`.
+  if (typeof data !== "boolean") {
+    return readFailure(
+      "/api/listings/view",
+      "view",
+      new ReaderError({ class: "malformed", message: "count_listing_view: answer out of shape" }),
+    );
+  }
+  return ok({ counted: data });
 }

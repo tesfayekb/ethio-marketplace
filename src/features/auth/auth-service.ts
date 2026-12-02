@@ -508,7 +508,12 @@ export async function hasPassword(): Promise<PasswordStateResult> {
   if (supabase === null) return CLIENT_FAILED;
   const { data, error } = await supabase.rpc("has_password");
   if (error) return failure(error);
-  return { ok: true, hasPassword: Boolean(data) };
+  // INC-1383: the answer is a boolean or it is a failed read — never a truthy guess.
+  if (typeof data !== "boolean") {
+    console.error("[client-error] has_password answered a value that is not a boolean");
+    return { ok: false, errorKey: "auth.errorGeneric" };
+  }
+  return { ok: true, hasPassword: data };
 }
 
 /**

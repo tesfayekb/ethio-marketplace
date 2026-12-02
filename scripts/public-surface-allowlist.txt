@@ -256,3 +256,4 @@ admin_attribute_option_coverage | authenticated | restated grant (not a new surf
 admin_list_attribute_categories | authenticated | restated grant (not a new surface); staff reader behind door_context(staff-reader, attributes, view), redeclared by cursor bundle C10 part C (DEC-538)
 admin_export_attributes | authenticated | restated grant (not a new surface); staff reader behind door_context(staff-reader, attributes, view), both overloads redeclared by cursor bundle C10 part C (DEC-538)
 admin_language_delete_preview | authenticated | restated grant (not a new surface); staff reader behind door_context(staff-reader, languages, delete), redeclared by cursor bundle C10 part C (DEC-538)
+admin_get_role | authenticated | restated grant (not a new surface); staff reader behind door_context(staff-reader, roles, view), redeclared by cursor bundle C11 to answer only live permission rows (DEC-538)

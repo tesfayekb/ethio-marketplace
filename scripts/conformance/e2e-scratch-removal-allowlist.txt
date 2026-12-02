@@ -3,5 +3,3 @@
 e2e/admin-attributes-editor.spec.ts#17 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-import.spec.ts#18 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
 e2e/admin-attributes-library.spec.ts#18 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/admin-translations-governance.spec.ts#6 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31
-e2e/legal-admin.spec.ts#7 | scratch removal still in a test's finally; moves to afterEach file by file (cursor bundle C4 E2, INC-1367) | 2027-03-31

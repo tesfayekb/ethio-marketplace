@@ -329,17 +329,78 @@ test.describe("U2 roles console", () => {
     },
   );
 
-  test("RP-7 registration: DEC-016 permissions appear as grantable rows", async ({ page }) => {
+  test("RP-7 registration: DEC-016 permissions appear as grantable rows when live, and not when planned", async ({
+    page,
+  }) => {
+    // Cursor bundle C11: the editor's read answers only live rows, so a registered permission
+    // nothing asks (planned) is no row; its status is read through the service client.
+    const slugs = await slugsByStatus();
+    const live = slugs("live");
+    const registered = ["profiles:create", "profiles:delete", "impersonation:use"];
+    expect(
+      registered.filter((slug) => live.includes(slug)),
+      "impersonation:use is asked by its doors, so it is live",
+    ).toContain("impersonation:use");
     const { secret } = await signInJobSuperAdmin(page);
     await createRoleViaUi(page, secret);
-    await expect(page.getByTestId("role-permission-profiles:create")).toBeVisible();
-    await expect(page.getByTestId("role-permission-profiles:delete")).toBeVisible();
-    await expect(page.getByTestId("role-permission-impersonation:use")).toBeVisible();
+    for (const slug of registered) {
+      const row = page.getByTestId(`role-permission-${slug}`);
+      if (live.includes(slug)) await expect(row).toBeVisible();
+      else await expect(row).toHaveCount(0);
+    }
     // Registered, never granted here (impersonation ships at U3 with guardrails).
     await expect(page.getByTestId("role-permission-impersonation:use")).toHaveAttribute(
       "data-granted",
       "false",
     );
+  });
+
+  /**
+   * Every permission's slug (`<resource>:<action>`) by its status, read through the service
+   * client — the premise of a test that looks for a row the editor draws or leaves out, never a
+   * list typed in the test (cursor bundle C11).
+   */
+  async function slugsByStatus(): Promise<(status: string) => string[]> {
+    const permissions = await adminClient()
+      .from("permissions")
+      .select("action, status, resource_id");
+    if (permissions.error) {
+      throw new Error(`[e2e:c11] permissions unreadable: ${permissions.error.message}`);
+    }
+    const resources = await adminClient().from("resources").select("id, name");
+    if (resources.error) {
+      throw new Error(`[e2e:c11] resources unreadable: ${resources.error.message}`);
+    }
+    const names = new Map((resources.data ?? []).map((row) => [row.id, row.name]));
+    return (status) =>
+      (permissions.data ?? [])
+        .filter((row) => row.status === status)
+        .map((row) => `${names.get(row.resource_id) ?? "?"}:${row.action}`);
+  }
+
+  /**
+   * Cursor bundle C11, item 0 — the role editor's read answers only the rows whose
+   * permission is live: a planned row is not drawn (it was drawn as a reserved
+   * one). The planned set is read through the service client, never typed here.
+   */
+  test("RLE-1 a scratch role's page draws no row for a permission that is not live, and draws a live one", async ({
+    page,
+  }) => {
+    const slugs = await slugsByStatus();
+    const planned = slugs("planned");
+    const live = slugs("live");
+    // The proof needs a planned row to look for; one is there while Part B's three
+    // locked rows are planned, and a later turn promoting the last of them says so here.
+    expect(planned.length, "the planned set read through the service client").toBeGreaterThan(0);
+    expect(live).toContain("listings:view");
+
+    const { secret } = await signInJobSuperAdmin(page);
+    await createRoleViaUi(page, secret);
+    await expect(page.getByTestId("role-permission-listings:view")).toBeVisible();
+    for (const slug of planned) {
+      await expect(page.getByTestId(`role-permission-${slug}`)).toHaveCount(0);
+      await expect(page.getByTestId(`role-permission-reserved-${slug}`)).toHaveCount(0);
+    }
   });
 
   test("RP-8 Amharic + no horizontal overflow", async ({ page }) => {

@@ -1,6 +1,7 @@
-import { ok, upstreamFailed, upstreamUnavailable } from "@/server/answer";
+import { ok, readFailure, upstreamFailed, upstreamUnavailable } from "@/server/answer";
 import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { DIALS } from "@/lib/dials";
+import { ReaderError } from "@/lib/reader-failure";
 import { spend } from "@/server/dials";
 import { logRouteError } from "@/server/supabase/user-client";
 
@@ -34,5 +35,13 @@ export async function countAdShare({ body, userId, request }: AdShareContext): P
     logRouteError("/api/listings/share", error.message);
     return ok({ counted: false });
   }
-  return ok({ counted: data === true });
+  // INC-1383: the counter door answers a boolean; any other answer is a failed read, never `false`.
+  if (typeof data !== "boolean") {
+    return readFailure(
+      "/api/listings/share",
+      "share",
+      new ReaderError({ class: "malformed", message: "count_listing_share: answer out of shape" }),
+    );
+  }
+  return ok({ counted: data });
 }

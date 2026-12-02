@@ -12,6 +12,7 @@
 
 import { randomBytes } from "node:crypto";
 import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { chunkByLength } from "../e2e/helpers/chunk-by-length";
@@ -31,6 +32,7 @@ import {
   runSellerStart,
   seedPlan,
 } from "./feed-bench-market";
+import { proveKeys, type AskKey } from "./e2e-migration-preflight";
 import { describeRuns, gateEnv, waitForQuiet, yieldWatcher, YieldError } from "./staging-gate";
 import { errorText } from "../src/lib/error-text";
 
@@ -437,15 +439,50 @@ interface BenchAnswer {
   cards: number;
 }
 
-async function main(): Promise<number> {
+/** The one key the bench holds; the preflight's key proof names it by this variable. */
+const BENCH_KEY_VARIABLE = "E2E_SUPABASE_SERVICE_ROLE_KEY";
+
+export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): Promise<number> {
   const url = process.env["E2E_SUPABASE_URL"] ?? "";
-  const key = process.env["E2E_SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+  const key = process.env[BENCH_KEY_VARIABLE] ?? "";
   if (url === "" || key === "") {
     console.log("::error::feed-bench: E2E_SUPABASE_URL or E2E_SUPABASE_SERVICE_ROLE_KEY is empty");
     return 1;
   }
   if (!url.includes(STAGING_REF)) {
     console.log("::error::feed-bench: the target is not ethio-staging; refused");
+    return 1;
+  }
+
+  // INC-1428 — THE KEY IS PROVEN BEFORE ANYTHING ELSE IS READ OR WRITTEN. The bench holds the
+  // service key alone, so it asks the preflight's own proof for that one entry (one mechanism,
+  // `proveKeys`); a key the server refuses ends the run on the preflight's line, never on a slow
+  // bench or a cleanup that found nothing.
+  const proof = await proveKeys(process.env, askKey, [BENCH_KEY_VARIABLE]);
+  if (proof.lines.length > 0) {
+    mkdirSync(dirname(statusPath), { recursive: true });
+    writeFileSync(
+      statusPath,
+      renderStatus({
+        runUrl: process.env["RUN_URL"] || "local",
+        runSha: process.env["RUN_SHA"] || "local",
+        timestamp: new Date().toISOString(),
+        outcome: "FAILED",
+        error: proof.lines.join(" — "),
+        seeded: 0,
+        seedSeconds: 0,
+        sellerSeconds: 0,
+        insertSeconds: 0,
+        cleanupSeconds: 0,
+        leftovers: 0,
+        sellers: 0,
+        market: "none",
+        free: 0,
+        shapes: [],
+        bytes: null,
+      }),
+    );
+    for (const line of proof.lines) console.log(`::error::feed-bench: ${line}`);
     return 1;
   }
 

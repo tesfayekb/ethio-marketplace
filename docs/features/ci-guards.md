@@ -256,8 +256,15 @@ STAGING UNREACHABLE: the <request> (<variable>) <what failed>
   key's shape and for a legacy token's; `scripts/fixtures/staging-key-answers/`).
 - `STAGING UNREACHABLE` is a transport failure, a deadline, a 5xx or an answer
   that says nothing about the key: no verdict about a key.
-- A refused service key never reaches the degraded notice: the notice's one
-  cause stays the ledger function's own absence.
+- A refused service key never reaches the degraded notice: a refusal is the key proof's line,
+  and the notice keeps the ledger answers that are not a refusal (its two causes: above).
+- The proof's callers. `proveKeys(env, ask, only)` is the one mechanism; `only` names the
+  variables a caller holds. The preflight and the nightly prove both keys; the Feed bench
+  (`scripts/feed-bench.ts`) holds the service key alone and proves that entry before its first
+  read, on `--clean` too: a refused key ends the run on the preflight's line, written to
+  `feed-bench-status.md` as `FAILED (<line>)` and to the log as `::error::feed-bench: <line>`
+  (FBK-1, `scripts/feed-bench.test.ts`; `STK-8` for `only`). The bench does not take the
+  publishable key: it would fail on a copy it never uses.
 - A refused key fails at once: the parity `preflight` job's wait loop waits only
   for `STAGING BEHIND` (`scripts/e2e-migration-preflight.test.ts` STK-6 runs the
   loop's own grep on a refusal log).
@@ -336,9 +343,12 @@ OWN version string, and self-tests that rule against
 `20260817055252` back-fills a mark for every migration that existed when it was
 written, so both environments start complete the moment it runs.
 
-The preflight's degraded mode now has exactly one cause: the ledger RPC is absent
-(the ledger migration has not been applied to staging). The warning names that
-migration.
+The preflight's degraded mode has two causes, as `appliedVersionsFromLedger` has them
+(`ledger.error || !ledger.rows`): the ledger function is absent (its migration is not applied to
+staging; the notice names that migration), and any other ledger answer that is not a key refusal
+— an error the call answered for another reason, or an answer that is no list of versions. Both
+print the `PREFLIGHT DEGRADED` line with the answer's own message (or "ledger RPC returned no
+rows"); a refused key never reaches it (the key proof, above, answers first).
 
 ## E2E sharding, cancellation, and the smoke tier (2026-08-17)
 
@@ -1760,6 +1770,7 @@ files of Lovable's lane and sit on `dialogs-allowlist.txt` until INC-1249.
 
 - **CF-REFUSAL-5** (scripts/conformance/refusal-readers.ts, CFRR-9 plants it): a reader that answers `if (error) throw error;` hands its caller the raw door error instead of `readFailed(error)`; the census lists every such line, the 80 standing ones sit in `refusal-readers-allowlist.txt` under INC-1256 (two under INC-1266).
 - **CF-NUM-1** (scripts/conformance/read-numbers.ts, CFN-2 plants it, no allowlist): a count, total or number read from a failed or missing answer is never replaced by `0` (`count ?? 0`, `|| 0`); a missing value is a typed absence.
+- **CF-BOOL-1 to CF-BOOL-3** (scripts/conformance/answer-shapes.test.ts, cursor bundle C11, INC-1383; CF-BOOL-3 plants it, CF-BOOL-2 judges the allowlist): a database answer (`data`, or any `<name>.data`) turned into a boolean or a number by `Boolean(…)`, `Number(…)`, `!!…` or a comparison with `true` / `false`, in a function that holds no `typeof` check of that same expression, is a finding; a wrong-shaped answer is a typed failure the screen, the route or the job says, never `hasPassword: true` or `counted: false`. The places right by design sit in `answer-shapes-allowlist.txt` (`<file>#<text> | <reason> | <until>`, keyed by `placeOf`). The census follows the name `data` and its members only: an answer destructured under another name is not seen.
 - `scripts/e2e-failure-report.ts` writes the gating failures first (EFR-6); `scripts/ci/install-browser-deps.sh` leaves a slow package mirror after a throughput probe and bounded apt timeouts (IBD-1).
 
 ### Cursor bundle 7b: a deadline on every browser call (DEC-477, INC-1285)
