@@ -29,7 +29,7 @@ import {
 } from "./failure-crawl-judge";
 import { layoutOf } from "./layout";
 import { pageWentAway } from "./route-guard";
-import { settled, waitForHydration } from "./ui";
+import { waitForHydration } from "./ui";
 
 /**
  * DEC-459 (c), INC-1278 — THE FAILURE CRAWL. A page opens at 360, 768 and 1280 px with no page
@@ -283,7 +283,6 @@ export type CrawlResult = {
  */
 async function auditLoad(page: Page, row: CrawlPage, width: number): Promise<A11yLoad> {
   try {
-    await settled(page);
     const answer = await auditPage(page, row.id, layoutOf(page));
     return { width, violations: answer.violations };
   } catch (error) {

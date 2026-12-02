@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { settled } from "./ui";
+
 /**
  * DEC-084, cursor bundle C12 — THE ONE ACCESSIBILITY AUDIT. axe-core reads the page as it stands;
  * the serious and critical violations are the ones that fail (one rule, every caller): the smoke's
@@ -26,8 +28,13 @@ export type A11yAnswer = {
   violations: A11yViolation[];
 };
 
-/** Audits the page in its current state; `name` and `where` are the line's two words. */
+/**
+ * Audits the page once its finite animations have finished (`settled`: a colour read while a
+ * fade runs is no colour the person sees, and axe's contrast check reads it); `name` and `where`
+ * are the line's two words.
+ */
 export async function auditPage(page: Page, name: string, where: string): Promise<A11yAnswer> {
+  await settled(page);
   const result = await new AxeBuilder({ page }).analyze();
   const violations: A11yViolation[] = [];
   for (const found of result.violations) {
