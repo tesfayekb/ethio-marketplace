@@ -35,7 +35,7 @@ committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file o
    and the provider's real server error (`src/test/provider-errors.ts`, `PROVIDER_ERRORS`,
    captured from the tools — CF-PROVERR-1); the page's first read once more answers a body of
    the wrong shape — its first in the keys' plain code-unit order that no allowlist line excuses
-   (`malformedProbe`, CRD-1), never the first a run happened to record (INC-1383). A page whose first read comes from the server's stream is reached by a
+   (`malformedProbe`, CRD-1 and CRD-2), never the first a run happened to record (INC-1383). A page whose first read comes from the server's stream is reached by a
    client navigation (`via: "client"`), where the loader's read is the browser's.
 4. Waits until the screen says so, or the page has been quiet for 4.5 s, or 45 s passed — the
    cap covers a data read tried four times by the query client and four times by the data

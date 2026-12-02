@@ -236,7 +236,7 @@ describe("the wrong-shape probe's read (INC-1383)", () => {
     expect([...picks]).toEqual(["api /api/feed"]);
   });
 
-  it("CRD-1 an excused read is passed over, in the same fixed order", () => {
+  it("CRD-2 an excused read is passed over, in the same fixed order", () => {
     const lines = parseCrawlAllowlist(
       "read /settings as member api /api/feed | a designed default | permanent\n",
     );

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readPlacedAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
 
 /**
- * INC-1383 (cursor bundle C11, CF-BOOL-1…2) — A DATABASE ANSWER REACHES A SCREEN, A ROUTE OR A JOB
+ * INC-1383 (cursor bundle C11, CF-BOOL-1…3) — A DATABASE ANSWER REACHES A SCREEN, A ROUTE OR A JOB
  * ONLY THROUGH ITS SHAPE CHECK. `Boolean(data)` turned the failure crawl's wrong-shaped `[]` into
  * "has a password"; `data === true` turns the same answer into `counted: false`. Both are a
  * success-shaped answer for a failed read. The census reads every file under src/ (tests and the
@@ -166,7 +166,7 @@ describe("a database answer is shape-checked before it is a boolean or a number 
     TREE_SCAN_MS,
   );
 
-  it("CF-BOOL-1 planted: each coercion of an answer is named; a shape check, a boolean read and a non-answer pass", () => {
+  it("CF-BOOL-3 planted: each coercion of an answer is named; a shape check, a boolean read and a non-answer pass", () => {
     const planted = [
       "export async function a(supabase: C) {",
       '  const { data } = await supabase.rpc("has_password");',
