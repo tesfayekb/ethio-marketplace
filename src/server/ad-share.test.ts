@@ -94,4 +94,17 @@ describe("share count route", () => {
     expect(await refused.json()).toEqual({ counted: false });
     expect(mocks.log).toHaveBeenCalledWith("/api/listings/share", "unknown share channel");
   });
+  it("SH-5 INC-1383: a counter answer that is not a boolean is a failed read, never counted false; true and false answer as they are", async () => {
+    for (const data of [[], null, "true", 1, { counted: true }]) {
+      mocks.rpc.mockResolvedValueOnce({ data, error: null, status: 200 });
+      const answer = await countAdShare(ctx({ publicId: ID, channel: "copy" }));
+      expect(answer.status).toBe(500);
+      expect(await answer.json()).toMatchObject({ error: "server error" });
+    }
+    for (const counted of [true, false]) {
+      mocks.rpc.mockResolvedValueOnce({ data: counted, error: null, status: 200 });
+      const answer = await countAdShare(ctx({ publicId: ID, channel: "copy" }));
+      expect(await answer.json()).toEqual({ counted });
+    }
+  });
 });

@@ -63,6 +63,20 @@ export function startPathOf(row: CrawlPage): string {
   return row.audience === "staff" ? "/admin/" : "/dev/tall";
 }
 
+/**
+ * INC-1383 (cursor bundle C11) — THE WRONG-SHAPE PROBE'S READ. A page's own reads come in the
+ * order a run recorded them, which follows timing; the probe goes to the first read in a FIXED
+ * order — the keys' plain code-unit order, never the locale's — that no allowlist line excuses,
+ * so a page meets the same probe on every run.
+ */
+export function malformedProbe(
+  own: readonly string[],
+  allowed: ReadonlyMap<string, unknown>,
+): string | undefined {
+  const sorted = [...own].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return sorted.find((key) => !allowed.has(key));
+}
+
 function backendOrigin(): string {
   const url = process.env["VITE_SUPABASE_URL"] ?? process.env["E2E_SUPABASE_URL"];
   if (url === undefined) throw new Error("[e2e:crawl] no backend address in the environment");
@@ -353,7 +367,7 @@ async function crawlOne(page: Page, row: CrawlPage, path: string): Promise<Crawl
     for (const forced of failuresOf(entry.backend))
       if (!isAllowed(allowed, key, forced)) plan.push({ key, forced });
   }
-  const first = own.find((key) => !allowed.has(key));
+  const first = malformedProbe(own, allowed);
   if (first !== undefined && !isAllowed(allowed, first, "malformed"))
     plan.push({ key: first, forced: "malformed" });
 

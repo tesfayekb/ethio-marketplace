@@ -175,4 +175,17 @@ describe("view count route", () => {
       });
     }
   });
+  it("VW-6 INC-1383: a counter answer that is not a boolean is a failed read, never counted false; true and false answer as they are", async () => {
+    for (const data of [[], null, "true", 1, { counted: true }]) {
+      mocks.rpc.mockResolvedValueOnce({ data, error: null, status: 200 });
+      const answer = await countAdView(ctx({ publicId: ID }));
+      expect(answer.status).toBe(500);
+      expect(await answer.json()).toMatchObject({ error: "server error" });
+    }
+    for (const counted of [true, false]) {
+      mocks.rpc.mockResolvedValueOnce({ data: counted, error: null, status: 200 });
+      const answer = await countAdView(ctx({ publicId: ID }));
+      expect(await answer.json()).toEqual({ counted });
+    }
+  });
 });
