@@ -1,77 +1,101 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# L11 — Messages with values, and the logical-directions census
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Base read: lovable/next head `df3378f64` (platform write-backs on `a3eee6bcd`; no src/ path differs). Counts re-run: 235 hand-fills in 55 files, as stated. The plan changes nothing; the build follows the ruling.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Part A — Messages with values
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+### A1. The one function
+- `src/i18n/fill-message.ts` (new, no imports beyond types): `fillMessage(text, values, locale)`.
+  - Replaces `{name}` with `String(value)`; a number is drawn by `new Intl.NumberFormat(locale).format(n)`; the result is a plain string drawn by React as text (never markup, no `dangerouslySetInnerHTML`).
+  - `locale` is always `formatLocale(language)` (`src/lib/format-locale.ts:9`), passed in by the provider.
+- `src/i18n/provider.tsx`: `I18nValue` gains `tv(key, values)` (the "t with values"). For a key with forms it reads `<key>.<rule>` where `rule = new Intl.PluralRules(locale).select(values.count)`, falling back to `<key>.other`; a form missing in the reader's language falls back per D3 (DB ▸ compiled[lang] ▸ compiled.en) for that form, never to raw text. `t` stays as it is.
+- Which value picks the form: the value named `count` (messages that today say `{n}` are renamed to `{count}` in their new keys).
+- Failure modes (tests, never screens): `src/i18n/fill-message.test.ts` — placeholder without value and value without placeholder throw in tests (dev) and render the English text with the value in prod... decision for ruling: prod draws the text with the unfilled placeholder removed and calls `reportOnDemandFailure`-style log? Proposed: a census test (A4) over every `tv` call site checks keys against values statically, so runtime never meets it; runtime throws only under `import.meta.env.DEV`.
+- Note: Amharic's CLDR rule puts 0 and 1 in `one`; the Amharic `.one` text must read right for zero. Tigrinya/Oromo bring their own forms as keys only.
+- Tests: `fill-message.test.ts` (en 0/1/2/1000, am 0/1/2, unknown language → en-GB, missing form → `.other`, value as text: `<b>` stays literal); `provider` test for `tv` fallbacks.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+### A2. Messages whose words change with the number (English only; Amharic from you)
+New keys are `<old key>.v2.one` / `.v2.other` (D5: a new key; old key retired when unread).
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+base:
+- adPage.counts.contacts "{count} contacts" → one "{count} contact" / other "{count} contacts"
+- adPage.counts.saves → "{count} save" / "{count} saves"
+- adPage.counts.shares → "{count} share" / "{count} shares"
+- adPage.counts.seen "Seen {count} times" → "Seen once" / "Seen {count} times"
+- adPage.counts.shared → "Shared once" / "Shared {count} times"
+- feed.views → "{count} view" / "{count} views"
+- post.review.channels → "{count} way to reach you" / "{count} ways to reach you"
+- myListings.action.renew "Renew for {days} days" → "Renew for {count} day" / "Renew for {count} days"
+- myListings.bulk.renewBody → "…live again for {count} day." / "…for {count} days."
+- post.photos.addHint → "Up to {count} photo. The first one is the cover." / "Up to {count} photos. …"
+- post…(line 638) "At most {days} days from today." → "At most {count} day from today." / "…{count} days…"
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+member:
+- myListings.bulk.title → "{count} ad selected" / "{count} ads selected"
+- myListings.promote.days → "{count} day" / "{count} days"
+- post.review.placesCount "{count} place(s)" → "{count} place" / "{count} places"
+- post.where.planLine "{used} of {max} cities · {regions} region(s)" → split to a count on regions: "… {count} region" / "… {count} regions" (cities fixed plural: question for ruling, since two counts)
+- prim.table.showResults → "Show {count} result" / "Show {count} results"
+- post.review.staysUpDays, post.review.lifetimeCapHint, myListings line 109 ({days}) → day/days forms
+- post.photos.helper → "Up to {count} photo · …" / "Up to {count} photos · …"
+- post.assist.exhausted → "…your {count} writing try…" / "…all {count} writing tries…"; post.assist.triesLeft "{left} of {max} tries left" → count on max: "{left} of {count} try left" / "{left} of {count} tries left"
+- post.specs.lengthHint, post.where.detailsTooLong, directionsTooLong → "{count} character" / "{count} characters"
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+admin:
+- admin.users.total → "{count} user" / "{count} users"
+- admin.roles.members.count → "{count} member holds this role" / "{count} members hold this role"
+- admin.audit.chart.bar → "{date}: {count} event" / "{date}: {count} events"
+- admin.ai.calls.characters → "{count} character this month" / "… characters …"
+- admin.ai.days.empty, admin.ai.days.total, line 425 ({days}) → day/days (days.total: count on days; "{calls} calls" second count — question)
+- admin.listings.move.remove.titleMany / restore.titleMany → "Remove {count} listing?" / "Remove {count} listings?" (same for Restore)
+- admin.listings.history.more "The latest {shown} of {total} changes." → count on total: "…of {count} change." / "…of {count} changes."
+- admin.screening.confirm.titleApproveMany / titleRejectMany → "Approve {count} ad?" / "Approve {count} ads?" (Reject likewise)
+- admin.translations.ai.confirmBody (861), approve.confirmBody (918), entity (928) → "{count} string will…"/"{count} strings will…", "{count} reviewed string…", "{count} content name will go live…"
+- admin.categories delete/retire (1005, 1007), attributes (1009, 1011, 1014), import.holders, retire.reassignCount → listing/listings, category/categories, "sits/sit"
+- admin.categories.import.undone, attributes/locations import.undone → "{count} category was restored." / "…categories were…"; "{count} row was…" / "{count} rows were…"
+- *.import.ignoredColumn (3) → "{column} — {count} row not applied" / "… rows …"; *.import.applied (3) → "{count} change written" / "{count} changes written"
+- admin.categories.create.positionCount → "{count} subcategory in {parent}" / "{count} subcategories in {parent}"
+- admin.attributes.options.blankRows → "{count} option has no value — fill or remove it" / plural
+- admin.attributes.coverage.tooltip → "{count} of {total} option has…" — count on total; question
+- admin.attributes.usage.count, delete.blastRadius, 1593/1595 → "Used by {count} category" / "…categories"; "{count} category still uses…" / plural
+- admin.attributes.merge.confirm (two counts n, m) → question for ruling
+- admin.countries 1933 → "{count} role grant is scoped…" / plural
+- admin.legal.count, legal.error.tooLong, legal.import.tooBig → character/characters; legal publish (2245) → day/days; facts.shorterThanClaims → month/months
+- admin.translations.ai.bulkAction etc. "({count})" and "Changed: {count}." forms need no word change — they stay single texts.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+Not changing (the number stands as a label, no noun): Version {n}, Page {n}, Step {step} of {total}, "{count} of {max}", "Reports: {count}", "Days left: {count}", "{count}/240", "{done} of {total}", "Between {min} and {max}". Full table with exact current English is written into the build's commit beside the keys; the en-guide layer (fourth layer, not in your count) holds none.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+### A3. Hand-fills that move now
+- Every call site of an A2 key moves to `tv` (about 75 sites in ~30 files; exact list from `rg` at build).
+- The remaining ~160 hand-fills (names, dates, codes, non-plural numbers) move in this lane too if the ruling allows, file by file — they are mechanical and the census then needs a short allowlist; proposed: move the number-carrying ones now (all 121 messages' sites, so every number is drawn by `Intl.NumberFormat`), leave name/date-only fills (~110) on the allowlist with `until: L11b`.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+### A4. The census
+- `src/i18n/fill-message.census.test.ts` (new), via scripts/conformance kit conventions: fails on `.replace("{` / `.replace(/\{` / `.replaceAll("{` applied to a `t(...)` result anywhere under `src/` (non-test); and on a `tv` call whose literal values object does not match the key's placeholders (both languages' forms read).
+- Allowlist `src/i18n/fill-message-allowlist.txt`, lines `file:key | reason | until`; stale and expired lines fail.
+- Planted proofs: a hand-fill outside the function (fails), an allowlisted one (passes), a stale line (fails), a missing/extra value (fails).
+- Paired key census: every `.one` has `.other` in en; every new key exists in am.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+### A5. Entry chunk growth (G3)
+Not measured this turn (plan mode: no build). Expected: `fill-message.ts` + `tv` in provider, ~0.6 KB min / ~0.3 KB gzip in the entry chunk; no package; the new plural keys land in their own layer chunks (base keys in the entry's base strings chunk, ~+2 KB raw for base's 11 pairs). The build turn reports chunk-by-chunk from `bun run build` + `scripts/check-bundle-size.mjs`; any ceiling change is your line to supply.
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+### A6. Conflicts and untouchable files
+- D2: Amharic for every new key is yours; until it arrives the am files have no forms and the census for paired am keys would fail — the build lands only once you return them (or with an allowlist line per key, your call).
+- D5 vs A2: old keys stay until unread, then retire with deletion-free locale edits; the i18n usage maps are regenerated, not committed (INC-1295).
+- `src/i18n/provider.tsx` holds `t`; it is inside my scope (not NEVER-listed). The census allowlist path under `src/` is fine; under `scripts/conformance/` it needs your ruling.
+- `scripts/route-budgets.mjs` / `check-bundle-size.mjs` lines only by your text.
+- Messages with two counts (planLine, merge.confirm, days.total, coverage.tooltip): need a ruling — split into two messages, or count only one.
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+## Part B — Logical-directions census
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+- `src/test/logical-directions.census.test.ts` (new): walks `src/**/*.{ts,tsx}` (not tests, not `src/integrations/**`), extracts string literals in `className`, `cn(...)`, `cva(...)` and `Record<…, string>` class maps (the kit's `visitTs`), splits on whitespace, strips variant prefixes (`md:`, `first:`, `[&>x]:`, `!`, `-`), and refuses a token matching:
+  `^(m|p|scroll-m|scroll-p)[lr]-|^(left|right)-|^text-(left|right)$|^border-[lr](-|$)|^rounded-([lr]|[tb][lr])(-|$)|^float-(left|right)$|^clear-(left|right)$|^space-x-reverse$`
+  Reading only class strings keeps ids like `"ml-dashboard"` (`src/config/panels.ts:85-94`) and comments ("right-aligned", `table-actions.tsx:16`) out.
+- Allowlist inside the test (`file | reason | until`):
+  - `src/features/posting/photo-editor.tsx` corner map lines 57–60 (my search finds 59 and 60 too: the bottom corners) — a crop corner is a place on the picture, which no language mirrors; until: never (permanent).
+  - `src/components/ui/input-otp.tsx:42` — `border-r`, and also `first:border-l`, `first:rounded-l-md`, `last:rounded-r-md` on the same line; unused piece, removal needs a package change (Cursor C-lane); until: that lane.
+- Found beyond your search: `src/components/ui/accordion.tsx:25` `text-left` — fix in this lane to `text-start` (one class, C5) if ruled; else an allowlist line.
+- Planted proofs: `ml-2`, `md:pr-4`, `first:rounded-l-md`, `-left-1` fail; `ms-2`, `text-start`, an id `"ml-x"` outside a class context pass; a stale allowlist line fails.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
-
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+## Technical details — files
+New: `src/i18n/fill-message.ts`, `src/i18n/fill-message.test.ts`, `src/i18n/fill-message.census.test.ts`, `src/i18n/fill-message-allowlist.txt`, `src/test/logical-directions.census.test.ts`.
+Changed: `src/i18n/provider.tsx` (+ its test), en/am base/member/admin locale files, the A3 call-site files, `src/components/ui/accordion.tsx` (if ruled), `docs/features/i18n.md` (H1). Generated maps regenerated, not committed.
