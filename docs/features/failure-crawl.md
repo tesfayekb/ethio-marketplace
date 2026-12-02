@@ -90,12 +90,13 @@ turn, which retires the line.
   route no row opens, an audience that does not open the page, the staff shell's layout route);
   a planted route fails, a row on no page route fails, a stale line fails. Named in
   `wired.test.ts`.
-- **FCJ-1…17** (`src/test/failure-crawl.test.ts`): the judge's readings, with a planted page
+- **FCJ-1…18** (`src/test/failure-crawl.test.ts`): the judge's readings, with a planted page
   answer that swallows a failure (FCJ-3), the per-failure, per-audience and shell-wide lines,
-  and a reported defect's line against a designed one; FCJ-13…17 judge the accessibility audit
+  and a reported defect's line against a designed one; FCJ-13…18 judge the accessibility audit
   on a captured axe run (`/dev/primitives`, `e2e/failure-crawl-public.spec.ts` FCR-11): a
   violation no line names, a named one, a line whose rule the page shows at no width, an audit
-  that threw, and the line's grammar.
+  that threw, the line's grammar, and that the reporter's `grepA11y` reads the crawl's `[a11y]`
+  lines beside the smoke's.
 - The crawl itself: FCR-1…80 (60 rows), one test a page and audience
   (`e2e/helpers/crawl-pages.ts`).
 

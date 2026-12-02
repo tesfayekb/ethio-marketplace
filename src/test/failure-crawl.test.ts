@@ -17,6 +17,7 @@ import {
   type ForcedLoad,
 } from "../../e2e/helpers/failure-crawl-judge";
 import { malformedProbe } from "../../e2e/helpers/failure-crawl";
+import { grepA11y } from "../../scripts/e2e-failure-report";
 import { ERROR_REPORTS_PATH } from "../lib/schemas/error-report";
 import { PROVIDER_ERRORS } from "./provider-errors";
 
@@ -355,12 +356,12 @@ describe("the crawl's accessibility verdict (cursor bundle C12)", () => {
       judgeA11y(
         "/auth",
         [
-          { width: 360, violations: [], failed: "page.evaluate: Target closed" },
+          { width: 360, violations: [], failed: "boom" },
           { width: 1280, violations: [] },
         ],
         allowedA11y(lines, "/auth"),
       ),
-    ).toEqual(["/auth at 360px: the accessibility audit failed: page.evaluate: Target closed"]);
+    ).toEqual(["/auth at 360px: the accessibility audit failed: boom"]);
     expect(judgeA11y("/auth", [], new Map())).toEqual(["/auth: the accessibility audit never ran"]);
   });
 
@@ -377,5 +378,21 @@ describe("the crawl's accessibility verdict (cursor bundle C12)", () => {
     expect(
       parseCrawlAllowlist("a11y /$name as visitor link-name | x | 2026-12-31\n").map((l) => l.key),
     ).toEqual(["a11y /$name as visitor link-name"]);
+  });
+
+  it("FCJ-18 the reporter's grepA11y reads the crawl's captured lines beside the smoke's, and not the rules line", () => {
+    // Captured on 2 Dec 2026: the smoke's line (e2e/a11y.spec.ts A11Y-1), the crawl's FCR-11 pair
+    // and FCR-8's desktop line, as one log carries them.
+    const log = [
+      "[a11y] home mobile-360 serious=0 critical=0",
+      "[a11y] FCR-11 mobile serious=2 critical=0",
+      CAPTURED_RULES[360],
+      "[a11y] FCR-8 desktop serious=0 critical=0",
+    ].join("\n");
+    expect(grepA11y(log)).toEqual([
+      "home mobile-360 serious=0 critical=0",
+      "FCR-11 mobile serious=2 critical=0",
+      "FCR-8 desktop serious=0 critical=0",
+    ]);
   });
 });
