@@ -1,6 +1,6 @@
 # Roadmap
 
-The brief in force: docs/governance/briefs/records-turn-r19.md (records turn R19 — block S94: DEC-475 → DEC-543, INC-1304 → INC-1461, the slips S794 → S965, the lanes' Records word for word, the register rows from 185, the handoff of 2026-12-02 and the Knowledge mirror v3.18; two parts, one pull request).
+The brief in force: docs/governance/briefs/cursor-bundle-c12.md (every crawl page audited for accessibility). Previous: The brief in force: docs/governance/briefs/records-turn-r19.md (records turn R19 — block S94: DEC-475 → DEC-543, INC-1304 → INC-1461, the slips S794 → S965, the lanes' Records word for word, the register rows from 185, the handoff of 2026-12-02 and the Knowledge mirror v3.18; two parts, one pull request).
 
 - [x] Records turn R10 — block S85 (DEC-304 → DEC-321, D261 → D312), INC-1019 → INC-1043, S499 → S514, system-state, the handoff of 2026-11-02, the register rows 93 → 99 — this turn (ticked after its CI)
 - [x] Records turn R11 — block S86 (DEC-322 → DEC-327, D313), INC-1044, INC-1045 and the later words of INC-1034, INC-1040, INC-1042, S515 → S518, system-state, the handoff of 2026-11-03, the register rows 100 → 103, the `overrideNotFound` key in both languages — this turn (ticked after its CI) — landed at `53be348f0` (pull request #14, merged `71107be62`), CI SUCCESS; ticked in records turn R12

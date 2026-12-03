@@ -11,6 +11,7 @@ import {
   type ProviderErrorName,
 } from "../../src/test/provider-errors";
 import { isCountryCode } from "../../src/lib/locale";
+import type { A11yViolation } from "./a11y";
 import { ERROR_REPORTS_PATH } from "../../src/lib/schemas/error-report";
 import { UUID_RE } from "../../src/lib/uuid";
 
@@ -131,6 +132,9 @@ export function rawWords(): string[] {
 
 export type CrawlAllowance = { key: string; reason: string; until: string; line: number };
 
+/** An `a11y` line's key: the route, the audience it is for (or none), the axe rule's id. */
+export const A11Y_KEY = /^a11y (\S+) (?:as (visitor|member|staff) )?([a-z][a-z0-9-]*)$/;
+
 /**
  * The crawl's allowlist (scripts/conformance/failure-crawl-allowlist.txt), grammar
  * `key | reason | until`:
@@ -141,9 +145,12 @@ export type CrawlAllowance = { key: string; reason: string; until: string; line:
  * only; `read * <read key>` a shell-wide read on every page (never stale on one page: such a
  * read is asked on some loads only); `default <file> <function>` a designed default the crawl does
  * not meet on a page's load (scripts/conformance/failure-crawl.ts holds it to its function).
- * `until` is a date, an INC or DEC number, or `permanent` for a designed default. A `permanent`
- * `read` line excuses the silence only; one whose `until` names a reported defect (INC-1278)
- * excuses every problem of that forced failure (a blank, a raw error, a page error).
+ * `a11y <route> <rule id>` a serious or critical accessibility violation the page shows today
+ * (cursor bundle C12: the rule's axe id, e.g. `color-contrast`), `a11y <route> as <audience>
+ * <rule id>` for one audience only. `until` is a date, an INC or DEC number, or `permanent` for a
+ * designed default. A `permanent` `read` line excuses the silence only; one whose `until` names a
+ * reported defect (INC-1278) excuses every problem of that forced failure (a blank, a raw error,
+ * a page error).
  */
 export function parseCrawlAllowlist(text: string): CrawlAllowance[] {
   const lines: CrawlAllowance[] = [];
@@ -154,8 +161,12 @@ export function parseCrawlAllowlist(text: string): CrawlAllowance[] {
     if (cells.length !== 3 || cells.some((cell) => !cell))
       throw new Error(`failure-crawl-allowlist.txt:${index + 1} expected three non-empty cells`);
     const [key = "", reason = "", until = ""] = cells;
-    if (!/^(?:page|footer|read|default) \S/.test(key))
+    if (!/^(?:page|footer|read|default|a11y) \S/.test(key))
       throw new Error(`failure-crawl-allowlist.txt:${index + 1} unknown key form: ${key}`);
+    if (key.startsWith("a11y ") && !A11Y_KEY.test(key))
+      throw new Error(
+        `failure-crawl-allowlist.txt:${index + 1} an a11y line reads a11y <route> [as <audience>] <rule id>: ${key}`,
+      );
     lines.push({ key, reason, until, line: index + 1 });
   });
   return lines;
@@ -267,4 +278,64 @@ export function staleReads(asked: Set<string>, allowed: Map<string, CrawlAllowan
     .filter(([, line]) => !line.key.startsWith(EVERY_PAGE))
     .filter(([read]) => !asked.has(read.replace(ONE_FAILURE, "")))
     .map(([, line]) => `failure-crawl-allowlist.txt:${line.line} stale allowance: ${line.key}`);
+}
+
+/**
+ * The allowed accessibility violations of one page for one audience, by rule id: its
+ * `a11y <route> <rule>` lines and its `a11y <route> as <audience> <rule>` ones.
+ */
+export function allowedA11y(
+  lines: CrawlAllowance[],
+  route: string,
+  audience?: string,
+): Map<string, CrawlAllowance> {
+  const allowed = new Map<string, CrawlAllowance>();
+  for (const line of lines) {
+    const found = A11Y_KEY.exec(line.key);
+    if (found === null || found[1] !== route) continue;
+    if (found[2] === undefined || found[2] === audience) allowed.set(found[3] ?? "", line);
+  }
+  return allowed;
+}
+
+/** One audit of a page's ordinary load: the width it read, and what it found (or why it failed). */
+export type A11yLoad = {
+  width: number;
+  violations: A11yViolation[];
+  /** The audit threw: the page was not audited at this width. */
+  failed?: string;
+};
+
+/**
+ * The verdict on a page's audits (cursor bundle C12): a serious or critical violation no allowance
+ * line names is a problem, with its rule, its places and its width; an audit that threw is a
+ * problem (a page is never skipped); an allowance line whose rule the page showed at none of its
+ * audited widths is stale — judged only when every width was audited, so a line is never called
+ * stale for a width nobody read.
+ */
+export function judgeA11y(
+  route: string,
+  loads: A11yLoad[],
+  allowed: Map<string, CrawlAllowance>,
+): string[] {
+  if (loads.length === 0) return [`${route}: the accessibility audit never ran`];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const load of loads) {
+    const at = `${route} at ${load.width}px`;
+    if (load.failed !== undefined) {
+      problems.push(`${at}: the accessibility audit failed: ${load.failed}`);
+      continue;
+    }
+    for (const found of load.violations) {
+      seen.add(found.id);
+      if (!allowed.has(found.id))
+        problems.push(`${at}: accessibility ${found.impact} ${found.id} on ${found.nodes} node(s)`);
+    }
+  }
+  if (loads.every((load) => load.failed === undefined))
+    for (const [rule, line] of allowed)
+      if (!seen.has(rule))
+        problems.push(`failure-crawl-allowlist.txt:${line.line} stale allowance: ${line.key}`);
+  return problems;
 }

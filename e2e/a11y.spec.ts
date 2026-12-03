@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import { auditPage } from "./helpers/a11y";
 import { gotoReady, signInViaSession } from "./helpers/ui";
 import { leaseUser } from "./helpers/users";
 import {
@@ -22,22 +22,12 @@ import {
  * into its "Accessibility" line. The public listing page and the seller
  * storefront join the roster in the turn that builds each of them.
  *
- * axe is imported HERE only — the test runner, never the app bundle.
+ * The audit itself is e2e/helpers/a11y.ts's (cursor bundle C12): the failure crawl runs the same
+ * one on every page it opens. axe is imported THERE only — the test runner, never the app bundle.
  */
 
 async function audit(page: Page, name: string): Promise<void> {
-  const result = await new AxeBuilder({ page }).analyze();
-  const count = (impact: string) => result.violations.filter((v) => v.impact === impact).length;
-  const serious = count("serious");
-  const critical = count("critical");
-  const project = test.info().project.name;
-  const line = `[a11y] ${name} ${project} serious=${serious} critical=${critical}`;
-  console.log(line);
-  const rules = result.violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => `${v.impact}:${v.id}×${v.nodes.length}`)
-    .join(" ");
-  if (rules) console.log(`[a11y-rules] ${name} ${project} ${rules}`);
+  const { line, rules, serious, critical } = await auditPage(page, name, test.info().project.name);
   test.info().annotations.push({ type: "a11y", description: `${line}${rules ? ` ${rules}` : ""}` });
   // DEC-084 gating (2026-09-29): the counts are printed first, then judged.
   expect(serious + critical, `${line}${rules ? ` ${rules}` : ""}`).toBe(0);

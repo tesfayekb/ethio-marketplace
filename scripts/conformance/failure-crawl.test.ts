@@ -111,4 +111,24 @@ describe("the failure crawl's page coverage (CF-CRAWL-1)", () => {
         key,
       ).toBe(true);
   });
+
+  it("CFC-6 planted: an a11y line for a route the crawl does not open, or for an audience that does not open it, fails as stale; one for an opened page stands", () => {
+    const stands = [
+      "a11y / color-contrast | the home page's pale text | permanent",
+      "a11y /auth as visitor color-contrast | the sign-in page's pale text | permanent",
+      "a11y / as member link-name | the signed-in home's unnamed link | permanent",
+    ];
+    const planted = [
+      "a11y /nowhere color-contrast | a route the crawl does not open | permanent",
+      "a11y /auth as member color-contrast | no member row opens the sign-in page | permanent",
+      "a11y /admin color-contrast | the staff shell's layout route, which the crawl does not open | permanent",
+    ];
+    const { found } = crawlCensus(ROOT, [...stands, ...planted].join("\n"));
+    for (const line of stands)
+      expect(() => readAllowlist(tempFile(`${line}\n`), found, { permanent: true })).not.toThrow();
+    for (const line of planted)
+      expect(() => readAllowlist(tempFile(`${line}\n`), found, { permanent: true })).toThrow(
+        /stale allowance/,
+      );
+  });
 });
