@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const door = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn() }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: door.rpc } }));
 vi.mock("@/lib/refresh-after-write", () => ({ refreshAfterWrite: vi.fn() }));
 vi.mock("./use-translations", () => ({

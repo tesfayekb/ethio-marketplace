@@ -60,7 +60,7 @@ export function CategoryAttributesDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   // C3-UX-2 — linked names, the card caption and the picker all read the
   // translated label, with the EN definition name as fallback.
   const attributeLabel = useAttributeLabel();
@@ -255,18 +255,16 @@ export function CategoryAttributesDialog({
       <p data-testid="category-attributes-card-caption" className="text-sm text-muted-foreground">
         {carded.length === 0
           ? t("admin.attributes.card.none")
-          : t("admin.attributes.card.caption").replace(
-              "{list}",
-              carded.map((row) => attributeLabel(row.attributeId, row.nameEn)).join(" · "),
-            )}
+          : tv("admin.attributes.card.caption", {
+              list: carded.map((row) => attributeLabel(row.attributeId, row.nameEn)).join(" · "),
+            })}
       </p>
       <p data-testid="category-attributes-fact-caption" className="text-sm text-muted-foreground">
         {facted.length === 0
           ? t("admin.attributes.fact.none")
-          : t("admin.attributes.fact.caption").replace(
-              "{list}",
-              facted.map((row) => attributeLabel(row.attributeId, row.nameEn)).join(" · "),
-            )}
+          : tv("admin.attributes.fact.caption", {
+              list: facted.map((row) => attributeLabel(row.attributeId, row.nameEn)).join(" · "),
+            })}
       </p>
       {effectiveCardCount < CARD_ATTRIBUTE_MINIMUM ? (
         <p
@@ -390,7 +388,7 @@ export function CategoryAttributesDialog({
                     <>
                       {row.cardRank === null
                         ? t("admin.attributes.card.rankNone")
-                        : t("admin.attributes.card.rank").replace("{rank}", String(row.cardRank))}
+                        : tv("admin.attributes.card.rank", { rank: row.cardRank })}
                     </>
                   }
                   required={false}
@@ -417,7 +415,7 @@ export function CategoryAttributesDialog({
                     <>
                       {row.factRank === null
                         ? t("admin.attributes.fact.rankNone")
-                        : t("admin.attributes.fact.rank").replace("{rank}", String(row.factRank))}
+                        : tv("admin.attributes.fact.rank", { rank: row.factRank })}
                     </>
                   }
                   required={false}
@@ -455,7 +453,7 @@ export function CategoryAttributesDialog({
                   data-testid={`category-attribute-order-${row.attrKey}`}
                   data-order={String(row.displayOrder)}
                 >
-                  {t("admin.attributes.links.order").replace("{order}", String(row.displayOrder))}
+                  {tv("admin.attributes.links.order", { order: row.displayOrder })}
                 </span>
                 <Button
                   type="button"
@@ -508,7 +506,7 @@ export function CategoryAttributesDialog({
                 <span className="text-xs text-muted-foreground">{row.attrKey}</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                {t("admin.attributes.inherited.badge").replace("{origin}", row.originNameEn)}
+                {tv("admin.attributes.inherited.badge", { origin: row.originNameEn })}
               </p>
             </li>
           ))}
@@ -532,9 +530,10 @@ export function CategoryAttributesDialog({
                   className="text-sm font-medium"
                   data-testid={`category-attribute-cascade-prompt-${child.attrKey}`}
                 >
-                  {t("admin.attributes.dependsOn.previewPrompt")
-                    .replace("{parent}", parentLabel)
-                    .replace("{child}", childLabel)}
+                  {tv("admin.attributes.dependsOn.previewPrompt", {
+                    parent: parentLabel,
+                    child: childLabel,
+                  })}
                 </p>
                 <Field
                   id={`category-attribute-cascade-parent-${child.linkId}`}
@@ -567,7 +566,7 @@ export function CategoryAttributesDialog({
                   className="text-xs text-muted-foreground"
                   data-testid={`category-attribute-cascade-caption-${child.attrKey}`}
                 >
-                  {t("admin.attributes.dependsOn.previewResults").replace("{child}", childLabel)}
+                  {tv("admin.attributes.dependsOn.previewResults", { child: childLabel })}
                 </p>
                 <ul
                   className="space-y-1"

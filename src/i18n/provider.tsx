@@ -771,14 +771,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void pageHeadClient.load().then(
       (head) => {
-        if (!cancelled) head.applyPageHead((key) => messages[key] ?? enFirstPaint()[key]);
+        if (!cancelled)
+          head.applyPageHead({
+            t: (key) => messages[key] ?? enFirstPaint()[key],
+            tv: (key, values) =>
+              readWithValues(
+                key,
+                values,
+                appliedLanguage,
+                (k) => ownValue(messages, k),
+                (k) => ownValue(englishMessages, k),
+              ),
+          });
       },
       (reason: unknown) => reportOnDemandFailure("page head", reason),
     );
     return () => {
       cancelled = true;
     };
-  }, [appliedLanguage, publicLanguages, messages]);
+  }, [appliedLanguage, publicLanguages, messages, englishMessages]);
 
   // U4g-21 (INC-113) — the gate snapshot an E2E failure dump reads. Mirrored
   // state only: nothing in the app reads it, and it is written, never watched.

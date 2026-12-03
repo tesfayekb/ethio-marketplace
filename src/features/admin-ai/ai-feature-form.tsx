@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import type { ReactNode } from "react";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -56,7 +57,7 @@ export function AiFeatureForm({
   onSave: (input: SetAiFeatureInput) => void;
   renderPanel?: (body: ReactNode, footer: ReactNode) => ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const screening = row.feature === "photo_screen";
   const [enabled, setEnabled] = useState(row.on);
   const [budget, setBudget] = useState(() => budgetField(row.monthlyBudgetCents));
@@ -198,14 +199,14 @@ export function AiFeatureForm({
       {shown === null ? null : (
         <>
           <p role="alert" data-testid="ai-editor-error" className="text-sm text-destructive">
-            {t(shown.key).replace("{max}", priceCeilingText(row.unit))}
+            {tv(shown.key, offered({ max: priceCeilingText(row.unit) }))}
           </p>
           {shown.raw === null ? null : (
             <p
               className="text-sm break-words text-muted-foreground"
               data-testid="ai-editor-error-reason"
             >
-              {t("admin.ai.error.reason").replace("{reason}", shown.raw)}
+              {tv("admin.ai.error.reason", { reason: shown.raw })}
             </p>
           )}
         </>

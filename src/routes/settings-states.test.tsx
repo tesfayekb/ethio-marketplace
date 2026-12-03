@@ -2,6 +2,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ComponentType, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { en } from "@/i18n/locales/en";
 import { SIGN_OUT_LANDING } from "@/lib/sign-out-landing";
@@ -49,7 +50,7 @@ vi.mock("@/i18n", async (original) => {
     ...(await original<typeof import("@/i18n")>()),
     useStringsLayers: () => ({ state: "ready" }),
     useI18n: () => ({
-      t: (key: string) => own(EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(EN, key)),
       language: "en",
       star: null,
       publicLanguages: [],

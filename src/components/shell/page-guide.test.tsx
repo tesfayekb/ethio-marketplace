@@ -2,6 +2,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * P-1c turn (b) (D315) — the Guide of a page: a plain control on the first
@@ -14,7 +15,7 @@ const state = vi.hoisted(() => ({ asked: [] as string[][], sheetDraws: 0 }));
 vi.mock("@/i18n", () => ({
   STRINGS_LAYERS: ["admin", "member", "guide"],
   isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);
     return { state: "ready" };

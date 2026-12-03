@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-956 (Foundations turn C1-2; turn C1's stop 1) — a map whose own code arrived but whose
@@ -16,7 +17,7 @@ vi.mock("./leaflet", async (importOriginal) => {
   };
 });
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 const reported = vi.hoisted(() => vi.fn());
 const refreshed = vi.hoisted(() => vi.fn());

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { CatalogTokens } from "@/i18n";
 import { en } from "@/i18n/locales/en";
@@ -8,7 +9,7 @@ import type { AttrDef } from "./posting-service";
 
 const PLAIN: CatalogTokens = { country: "Ethiopia", categoryPath: () => null };
 
-const t = (key: MessageKey) => (en as Record<string, string>)[key] ?? key;
+const words = i18nStandIn(en);
 const def = (attrKey: string, nameEn: string, unit: string | null, attrType = "number") =>
   ({
     attributeId: `id-${attrKey}`,
@@ -43,7 +44,7 @@ const run = (attributes: Record<string, unknown>, unit: string | null) =>
     language: "en",
     entities,
     tokens: PLAIN,
-    t,
+    words,
   });
 
 describe("bundle 4 step 10 — the deal lines under the price", () => {
@@ -75,7 +76,7 @@ describe("bundle 4 step 10 — the deal lines under the price", () => {
         language: "en",
         entities,
         tokens: PLAIN,
-        t,
+        words,
       }),
     ).toEqual({ size: null, terms: [] });
   });
@@ -93,7 +94,7 @@ describe("turn 5 item 2 — a choice is never printed as a raw token", () => {
       language: "en",
       entities,
       tokens: PLAIN,
-      t,
+      words,
     }).terms;
   it("a choice whose label is not held prints nothing", () => {
     expect(call({})).toEqual([]);

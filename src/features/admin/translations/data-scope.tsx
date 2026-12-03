@@ -107,7 +107,7 @@ export function DataScope({
   mayMachine: boolean;
   guard: GuardFn;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   /** Bundle 11 G3e (D128, D132) — the footer's page size, kept in this browser. */
   const paging = useKeptPage("ethio.admin.data.pageSize", 25);
   const { page, setPage, pageSize } = paging;
@@ -199,11 +199,12 @@ export function DataScope({
         data-total={langStats ? String(langStats.total) : "unknown"}
         data-error={stats.error === null || stats.error === undefined ? "" : errorText(stats.error)}
       />
-      {stats.isSuccess ? (
+      {stats.isSuccess && langStats !== undefined ? (
         <p data-testid="data-coverage" className="text-sm text-muted-foreground">
-          {t("admin.translations.data.coverage")
-            .replace("{approved}", String(langStats?.approved ?? 0))
-            .replace("{total}", String(langStats?.total ?? 0))}
+          {tv("admin.translations.data.coverage", {
+            approved: langStats.approved,
+            total: langStats.total,
+          })}
         </p>
       ) : null}
       <p data-testid="data-ai-note" className="text-sm text-muted-foreground">

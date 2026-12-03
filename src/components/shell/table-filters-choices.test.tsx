@@ -1,6 +1,7 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { readFailed } from "@/lib/reader-failure";
 import { failureReasonOf } from "@/test/failure-reason";
@@ -9,7 +10,7 @@ import { FilterChips } from "./filter-chips";
 import type { TableChoices, TableFilter } from "./table-filters";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 
 const select = (id: string, choices: TableChoices): TableFilter => ({

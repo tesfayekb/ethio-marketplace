@@ -114,7 +114,7 @@ export function PhotoGallery({
   /** The chosen thumbnail's edge (adPageLookOf().thumbOn). */
   thumbOn?: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const total = photos.length;
   const [index, setIndex] = useState(0);
   const [viewer, setViewer] = useState(false);
@@ -201,7 +201,7 @@ export function PhotoGallery({
           ) : null}
           {/* The photo's place, read with the button (outside it: the button's own words are its label). */}
           <span id={placeId} className="sr-only">
-            {fill(t("post.preview.photoCount"), { index: at + 1, total })}
+            {tv("post.preview.photoCount", { index: at + 1, total })}
           </span>
           {several ? (
             <>
@@ -312,7 +312,7 @@ function Thumbs({
   testid: string;
   className: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   // When the shown photo changes (the photo's ‹ ›, a swipe, a key), its
   // thumbnail is kept fully inside the strip — the strip's own scroll only.
   useEffect(() => {
@@ -328,7 +328,7 @@ function Thumbs({
             type="button"
             data-testid="gallery-thumb"
             data-index={index}
-            aria-label={fill(t("post.gallery.show"), { index: index + 1 })}
+            aria-label={tv("post.gallery.show", { index: index + 1 })}
             aria-current={index === at ? "true" : undefined}
             // The idle edge is an outline on the border's band: a ring would be cut by the strip.
             className={`block h-12 w-16 overflow-hidden rounded-thumb border-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
@@ -366,7 +366,7 @@ function Viewer({
   onClose: () => void;
   thumbOn: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const total = photos.length;
   const photo = photos[at]!;
   const stripRef = useRef<HTMLUListElement>(null);
@@ -377,7 +377,7 @@ function Viewer({
   useEffect(() => {
     setZoomed(false);
   }, [at]);
-  const place = fill(t("post.preview.photoCount"), { index: at + 1, total });
+  const place = tv("post.preview.photoCount", { index: at + 1, total });
 
   // Turn S6-4 — the one dialog's screen variant, on the viewer layer above the preview sheet:
   // one Escape closes the top layer only, and the focus goes back to the photo that opened it.

@@ -86,7 +86,7 @@ const LOCKED = ["name"];
 const PAGE_SIZE_STORAGE_KEY = "ethio.admin.attributes.pageSize";
 
 export function AdminAttributesPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   /**
    * INC-558's class (turn G3c) — the editors open on this read and send whole
    * records: their openers wait while it re-reads or a write to it is in flight.
@@ -302,10 +302,9 @@ export function AdminAttributesPage() {
               className="mt-1 inline-flex max-w-full items-center rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
             >
               <CutText
-                text={t("admin.attributes.inherited.badge").replace(
-                  "{origin}",
-                  inheritedRow(row)?.originNameEn ?? "",
-                )}
+                text={tv("admin.attributes.inherited.badge", {
+                  origin: inheritedRow(row)?.originNameEn ?? "",
+                })}
               />
             </span>
           )}
@@ -364,9 +363,10 @@ export function AdminAttributesPage() {
             }`}
             data-testid={`attribute-coverage-${row.attrKey}`}
             {...(incomplete ? { "data-incomplete": "true" } : {})}
-            title={t("admin.attributes.coverage.tooltip")
-              .replace("{count}", String(counts.withAm))
-              .replace("{total}", String(counts.total))}
+            title={tv("admin.attributes.coverage.tooltip", {
+              count: counts.withAm,
+              total: counts.total,
+            })}
           >
             {`${counts.withAm}/${counts.total}`}
           </span>
@@ -395,7 +395,7 @@ export function AdminAttributesPage() {
             >
               {chips.length === 0
                 ? t("admin.attributes.usage.none")
-                : t("admin.attributes.usage.count").replace("{count}", String(chips.length))}
+                : tv("admin.attributes.usage.count", { count: chips.length })}
             </span>
             {chips.length === 0 ? (
               <span className="hidden text-muted-foreground lg:inline">—</span>

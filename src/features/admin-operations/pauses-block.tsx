@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -50,7 +51,7 @@ export function PausesBlock({
   permissionsLoading: boolean;
   permissionsError: unknown;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const pauses = usePauses();
   const [asking, setAsking] = useState<PauseSwitch | null>(null);
@@ -85,9 +86,12 @@ export function PausesBlock({
     setBusy(false);
     setNotice({
       text: changed
-        ? fill(t(paused ? "admin.operations.pauses.done.on" : "admin.operations.pauses.done.off"), {
-            name: nameOf(name),
-          })
+        ? tv(
+            paused ? "admin.operations.pauses.done.on" : "admin.operations.pauses.done.off",
+            offered({
+              name: nameOf(name),
+            }),
+          )
         : t("admin.operations.pauses.unchanged"),
       tone: "done",
     });

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -25,7 +26,7 @@ vi.mock("@/i18n", () => ({
   useI18n: () => ({
     // The real catalog interpolates `{count}`; the identity stub keeps the
     // placeholder so the component's own substitution stays observable.
-    t: (key: string) => `${key} ({count})`,
+    ...i18nStandIn((key: string) => `${key} ({count})`),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

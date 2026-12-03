@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import type { TableFilter } from "@/components/shell/table-filters";
@@ -35,7 +36,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(mocks.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(mocks.language === "am" ? am : en, key),
+      mocks.language,
+    ),
     language: mocks.language,
     has: () => true,
     entities: {},

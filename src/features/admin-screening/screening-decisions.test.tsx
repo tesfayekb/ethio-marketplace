@@ -6,6 +6,7 @@ import { doorPermission } from "@/features/permissions/use-may-call";
 import { AdminScreeningPage } from "./screening-page";
 import { sectionGate } from "@/features/admin/section-gate";
 import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/use-step-up";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const seams = vi.hoisted(() => ({
   decide: vi.fn(),
@@ -28,7 +29,7 @@ const seams = vi.hoisted(() => ({
   nameChecksRetry: vi.fn(),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", entities: {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {} }),
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
 vi.mock("@tanstack/react-query", async (original) => ({

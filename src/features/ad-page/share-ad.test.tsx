@@ -5,6 +5,7 @@ import type { ShareAdProps } from "./share-ad";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const countShare = vi.hoisted(() => vi.fn());
 const lifetime = vi.hoisted(() => ({ render: vi.fn(), leave: vi.fn() }));
 vi.mock("./share-ad-dialog-lazy", async (original) => {
@@ -20,7 +21,9 @@ vi.mock("./share-ad-dialog-lazy", async (original) => {
   };
 });
 vi.mock("./count-view", () => ({ countShare }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key }) }));
+vi.mock("@/i18n", () => ({
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)) }),
+}));
 import { ShareAd } from "./share-ad";
 const props = {
   publicId: "2345678923",

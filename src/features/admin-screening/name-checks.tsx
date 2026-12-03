@@ -89,7 +89,7 @@ export function NameChecks({
 }) {
   // INC-995 — this section's outcomes (Allow, Resume) are shown beside its own table (INC-570).
   const { notice, say: onNotice } = useSectionNotice();
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
@@ -165,7 +165,7 @@ export function NameChecks({
             >
               {row.of === null
                 ? t("admin.screening.names.noReason")
-                : fill(t("admin.screening.names.of"), { of: row.of })}
+                : tv("admin.screening.names.of", { of: row.of })}
             </span>
           )}
         </span>

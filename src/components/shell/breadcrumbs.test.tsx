@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1042 (housekeeping turn 4, rulings 1 Q5 and 2) — BRC-1…3. The breadcrumbs read the admin
@@ -46,7 +47,7 @@ vi.mock("@/features/categories/category-tree", () => ({
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  useI18n: () => ({ t: (key: string) => key, entities: { map: {}, lang: "en" }, lang: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), entities: { map: {}, lang: "en" }, lang: "en" }),
 }));
 
 const { Breadcrumbs } = await import("./breadcrumbs");

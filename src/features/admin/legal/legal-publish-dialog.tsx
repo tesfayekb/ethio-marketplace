@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { TriangleAlert } from "lucide-react";
 import {
   PanelHeader,
@@ -36,7 +37,7 @@ export function LegalPublishDialog({
   onClose: () => void;
   onPublished: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const { publish } = useLegalWrites();
   const [now] = useState(() => new Date());
   const [choice, setChoice] = useState<"material" | "correction" | null>(null);
@@ -55,17 +56,13 @@ export function LegalPublishDialog({
     >
       <DialogContent data-testid="legal-publish-dialog" bands size="narrow">
         <PanelHeader tone={"confirm"} icon={<TriangleAlert />}>
-          <DialogTitle>
-            {t("admin.legal.publish.title")
-              .replace("{document}", document)
-              .replace("{n}", String(version))}
-          </DialogTitle>
+          <DialogTitle>{tv("admin.legal.publish.title", { document, n: version })}</DialogTitle>
           <DialogDescription>{t("admin.legal.publish.final")}</DialogDescription>
         </PanelHeader>
         <PanelBody>
           <PanelSubject
             title={document}
-            lines={[t("admin.legal.version").replace("{n}", String(version))]}
+            lines={[tv("admin.legal.version", { n: String(version) })]}
           />
           {first ? (
             <p data-testid="legal-publish-first-note">{t("admin.legal.publish.first")}</p>
@@ -79,7 +76,7 @@ export function LegalPublishDialog({
                   <span>
                     <span className="block font-medium">{t("admin.legal.change.material")}</span>
                     <span className="text-sm text-muted-foreground">
-                      {t("admin.legal.publish.materialHelp").replace("{days}", String(noticeDays))}
+                      {tv("admin.legal.publish.materialHelp", { days: noticeDays })}
                     </span>
                   </span>
                 }
@@ -138,7 +135,7 @@ export function LegalPublishDialog({
                   blank={!date}
                   refusal={gate.marks.find((mark) => mark.field === "effective_at") ?? null}
                   family={LEGAL_REFUSALS}
-                  hint={t("admin.legal.publish.earliest").replace("{date}", earliest)}
+                  hint={tv("admin.legal.publish.earliest", { date: earliest })}
                 >
                   {(control) => (
                     <Input
@@ -156,7 +153,7 @@ export function LegalPublishDialog({
           )}
           {error ? (
             <p role="alert" className="text-destructive">
-              {t(error).replace("{date}", earliest).replace("{name}", errorName)}
+              {tv(error, offered({ date: earliest, name: errorName }))}
             </p>
           ) : null}
         </PanelBody>

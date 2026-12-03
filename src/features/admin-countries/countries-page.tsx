@@ -67,7 +67,7 @@ type Dialog =
   | { kind: "import" };
 
 export function AdminCountriesPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   /**
    * INC-558's class (turn G3c) — the editors open on this read and send whole
    * records: their openers wait while it re-reads or a write to it is in flight.
@@ -201,13 +201,13 @@ export function AdminCountriesPage() {
                 <span className="text-sm" data-testid={`country-${row.code}-market`}>
                   {summary === null || summary.status === null
                     ? t("admin.countries.market.none")
-                    : `${t(`admin.countries.market.status.${summary.status}` as MessageKey)} · ${t(
+                    : `${t(`admin.countries.market.status.${summary.status}` as MessageKey)} · ${tv(
                         "admin.countries.market.passed",
-                      )
-                        .split("{passed}")
-                        .join(String(summary.passed))
-                        .split("{total}")
-                        .join(String(summary.total))}`}
+                        {
+                          passed: summary.passed,
+                          total: summary.total,
+                        },
+                      )}`}
                 </span>
               );
             },

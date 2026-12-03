@@ -26,7 +26,7 @@ export function MonetisationProblemLine({
   refusal: MonetisationRefusal | null;
   testid: string;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   if (refusal === null) return null;
   return (
     <>
@@ -37,7 +37,7 @@ export function MonetisationProblemLine({
       </p>
       {refusal.raw === null ? null : (
         <p className="text-sm break-words text-muted-foreground" data-testid={`${testid}-reason`}>
-          {t("admin.monetisation.error.reason").replace("{reason}", refusal.raw)}
+          {tv("admin.monetisation.error.reason", { reason: refusal.raw })}
         </p>
       )}
     </>

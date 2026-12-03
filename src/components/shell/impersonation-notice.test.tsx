@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Suspense } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { ImpersonationNotice, LazyImpersonationBanner } from "./impersonation-notice";
 
@@ -14,7 +15,7 @@ vi.mock("@/features/admin/impersonation/impersonation-banner", () => {
   throw new Error("Failed to fetch dynamically imported module");
 });
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 
 const SESSION = {

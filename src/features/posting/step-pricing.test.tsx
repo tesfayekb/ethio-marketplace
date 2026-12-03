@@ -4,6 +4,7 @@ import { ownValue } from "@/lib/own-key";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { ReaderError } from "@/lib/reader-failure";
 import { StepPricing, type PricingValues } from "./step-pricing";
@@ -32,7 +33,10 @@ const hints = vi.hoisted(() => ({
 const words = vi.hoisted(() => ({ real: false, amharic: false }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+    ...i18nStandIn(
+      (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+      words.amharic ? "am" : "en",
+    ),
     language: words.amharic ? "am" : "en",
     entities: {},
   }),

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
@@ -17,7 +18,10 @@ const runListAction = vi.hoisted(() => vi.fn());
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(language.value === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(language.value === "am" ? am : en, key),
+      language.value,
+    ),
     language: language.value,
     entities: { map: {}, lang: language.value },
   }),

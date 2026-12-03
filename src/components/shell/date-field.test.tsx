@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { isoDay, parseDay } from "./date-day";
 import { DateField } from "./date-field";
@@ -13,7 +14,7 @@ import { DateField } from "./date-field";
 const language = { current: "en" };
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(undefined, language.current),
     language: language.current,
     setLanguage: () => {},
     publicLanguages: [],

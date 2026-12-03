@@ -58,7 +58,7 @@ export function LegalAcceptScreen({
   kinds: string[];
   next: string | undefined;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const { requestSignOut } = useShell();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -122,9 +122,7 @@ export function LegalAcceptScreen({
                       <div className="min-w-0">
                         <p className="break-words font-medium">{legalDocName(row, t, language)}</p>
                         <p className="break-words text-sm text-muted-foreground">
-                          {t("legal.accept.version")
-                            .replace("{n}", String(row.version))
-                            .replace("{label}", row.label)}
+                          {tv("legal.accept.version", { n: String(row.version), label: row.label })}
                         </p>
                       </div>
                       <Button

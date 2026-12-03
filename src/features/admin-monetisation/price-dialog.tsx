@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
 
@@ -69,7 +70,7 @@ export function PriceDialog({
   openedBy: string;
   onClose: () => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const save = useSavePrice();
   const edit = useEditPrice();
   const { refusal, clear, fail, render } = useMonetisationError();
@@ -94,7 +95,7 @@ export function PriceDialog({
   const hintOf = (key: MessageKey) => (
     <p className="min-w-0 break-words text-xs text-muted-foreground">{t(key)}</p>
   );
-  const offered = products.filter((product) => product.enabled || product.key === form.packageKey);
+  const choices = products.filter((product) => product.enabled || product.key === form.packageKey);
 
   const submit = () => {
     clear();
@@ -162,7 +163,7 @@ export function PriceDialog({
               onChange={(event) => change({ packageKey: event.target.value })}
             >
               {creating ? <option value="" /> : null}
-              {offered.map((product) => (
+              {choices.map((product) => (
                 <option key={product.key} value={product.key}>
                   {productName(product.key)}
                 </option>
@@ -333,19 +334,17 @@ export function PriceDialog({
             data-testid={`${prefix}-summary`}
             aria-live="polite"
           >
-            {fill(
-              t(
-                summary.toDay === null
-                  ? "admin.monetisation.price.summary"
-                  : "admin.monetisation.price.summaryUntil",
-              ),
-              {
+            {tv(
+              summary.toDay === null
+                ? "admin.monetisation.price.summary"
+                : "admin.monetisation.price.summaryUntil",
+              offered({
                 product: productName(form.packageKey),
                 where,
                 amount,
                 from: day(summary.fromDay),
                 to: summary.toDay === null ? "" : day(summary.toDay),
-              },
+              }),
             )}
           </p>
         );

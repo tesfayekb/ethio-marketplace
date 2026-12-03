@@ -28,14 +28,16 @@ export type SelectListProps = {
   placeholder: string;
   searchLabel: string;
   noneLabel: string;
-  maxLabel?: string;
+  /** L11b — the words for the limit, filled by the caller's `tv` with the limit. */
+  maxLabel?: (n: number) => string;
   allLabel?: string;
   testId: string;
   defaultOpen?: boolean;
   label?: string;
   labelId?: string;
   renderControl?: (control: ReactNode) => ReactNode;
-  countLabel?: string;
+  /** L11b — the words for how many are chosen, filled by the caller's `tv`. */
+  countLabel?: (n: number) => string;
   disabled?: boolean;
   control?: {
     "aria-invalid"?: true | undefined;
@@ -176,7 +178,7 @@ export function SelectList({
       </span>
       {countLabel && value.length > 1 ? (
         <span className="shrink-0 whitespace-nowrap text-sm" data-testid={`${testId}-count`}>
-          {countLabel.replace("{n}", String(value.length))}
+          {countLabel(value.length)}
         </span>
       ) : null}
       <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -205,7 +207,7 @@ export function SelectList({
     >
       {renderControl === undefined ? trigger : renderControl(trigger)}
       {multiple && value.length >= max && maxLabel ? (
-        <p className="mt-1 text-sm text-muted-foreground">{maxLabel.replace("{n}", String(max))}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{maxLabel(max)}</p>
       ) : null}
       {open ? (
         implementation === null ? (

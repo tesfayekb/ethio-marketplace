@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
@@ -30,15 +31,7 @@ vi.mock("@/components/shell/location-data", () => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
-    tv: (key: string, values: Record<string, string | number>) =>
-      readWithValues(
-        key,
-        values,
-        "en",
-        (k) => ownValue(en, k),
-        (k) => ownValue(en, k),
-      ),
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     entities: {},
     language: "en",
   }),

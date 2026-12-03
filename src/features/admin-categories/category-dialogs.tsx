@@ -118,7 +118,7 @@ export function CategoryEditorDialog({
   openedBy: string;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const create = useCreateCategory();
   const update = useUpdateCategory();
   const setExclusions = useSetCountryExclusions();
@@ -183,15 +183,13 @@ export function CategoryEditorDialog({
   );
   const positionOptions = siblings.map((row) => ({
     id: row.id,
-    label: t("admin.categories.create.positionBefore").replace("{name}", row.nameEn),
+    label: tv("admin.categories.create.positionBefore", { name: row.nameEn }),
   }));
-  const positionEndLabel = t("admin.categories.create.positionEnd").replace(
-    "{n}",
-    String(siblings.length + 1),
-  );
-  const positionCaption = t("admin.categories.create.positionCount")
-    .replace("{n}", String(siblings.length))
-    .replace("{parent}", parentName ?? t("admin.categories.create.parentRoot"));
+  const positionEndLabel = tv("admin.categories.create.positionEnd", { n: siblings.length + 1 });
+  const positionCaption = tv("admin.categories.create.positionCount", {
+    n: siblings.length,
+    parent: parentName ?? t("admin.categories.create.parentRoot"),
+  });
 
   /** Debounced so a blur-then-blur never fires two calls (I3). */
   const requestSuggestion = (name: string) => {
@@ -658,7 +656,7 @@ export function RetireCategoryDialog({
   openedBy: string;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const retire = useRetireCategory();
   const { message, setMessage, fail } = useCategoryRefusal();
   const [reassignTo, setReassignTo] = useState("");
@@ -716,10 +714,7 @@ export function RetireCategoryDialog({
         <Field
           id="category-retire-target"
           field="reassignTo"
-          label={t("admin.categories.retire.reassignCount").replace(
-            "{count}",
-            String(listingCount),
-          )}
+          label={tv("admin.categories.retire.reassignCount", { count: listingCount })}
           required
           refusal={gate.marks.find((mark) => mark.field === "reassignTo") ?? null}
           family={CATEGORY_REFUSALS}

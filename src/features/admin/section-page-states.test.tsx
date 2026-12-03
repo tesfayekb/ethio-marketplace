@@ -2,9 +2,10 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 import { AdminSectionPage } from "./section-page";
 afterEach(() => cleanup());

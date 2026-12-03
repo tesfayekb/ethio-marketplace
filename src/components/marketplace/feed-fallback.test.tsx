@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
@@ -16,7 +17,7 @@ import { FEED_FALLBACK_GRID, FeedFallback } from "./feed-fallback";
 const lang = vi.hoisted(() => ({ current: "en" as "en" | "am" }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: keyof typeof en) => (lang.current === "en" ? en : am)[key],
+    ...i18nStandIn(lang.current === "en" ? en : am, lang.current),
     language: lang.current,
   }),
 }));

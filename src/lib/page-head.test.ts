@@ -3,6 +3,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { pageHead } from "./page-head";
 import { applyPageHead } from "./page-head-client";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const fillOne = (text: string, name: string) => text.replace("{name}", name);
 afterEach(() => {
@@ -54,7 +55,7 @@ it("PGH-4 loader name is text and a raw ad description is kept", () => {
 it("PGH-5 applied catalogue re-titles all four text fields", () => {
   document.head.innerHTML =
     '<title>base</title><meta name="description"><meta property="og:title"><meta property="og:description"><meta name="ethio-head" content=\'["head.home.title","head.home.description",null,null]\'>';
-  applyPageHead((key) => am[key]);
+  applyPageHead(i18nStandIn(am));
   expect(document.title).toBe(am["head.home.title"]);
   expect(document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content).toBe(
     am["head.home.description"],
@@ -69,7 +70,7 @@ it("PGH-5 applied catalogue re-titles all four text fields", () => {
 it("PGH-6 navigation head mutations re-title with the current catalogue, then base returns", async () => {
   document.head.innerHTML =
     '<title>base</title><meta name="description"><meta property="og:title"><meta property="og:description"><meta name="ethio-head" content=\'["head.home.title","head.home.description",null,null]\'>';
-  applyPageHead((key) => am[key]);
+  applyPageHead(i18nStandIn(am));
   document
     .querySelector<HTMLMetaElement>('meta[name="ethio-head"]')
     ?.setAttribute(
@@ -78,6 +79,6 @@ it("PGH-6 navigation head mutations re-title with the current catalogue, then ba
     );
   await Promise.resolve();
   expect(document.title).toBe(fillOne(am["head.site.pattern.title"], am["auth.signIn"]));
-  applyPageHead((key) => en[key]);
+  applyPageHead(i18nStandIn(en));
   expect(document.title).toBe("Sign in — ethio.com");
 });

@@ -23,7 +23,7 @@ function draw(multiple = false, max = 12) {
         placeholder="Choose"
         searchLabel="Search"
         noneLabel="None"
-        countLabel="{n} chosen"
+        countLabel={(n) => `${n} chosen`}
       />
     );
   }
@@ -108,7 +108,7 @@ it("LSP-U10 the limit note stays under the closed line once the limit is reached
         onChange={setValue}
         multiple
         max={1}
-        maxLabel="Up to {n}"
+        maxLabel={(n) => `Up to ${n}`}
         placeholder="Choose"
         searchLabel="Search"
         noneLabel="None"

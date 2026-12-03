@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { PublicListingDoc } from "@/features/ad-page/public-listing";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the owner's own ad page (S2.20): no Save, no Report, and the notice
@@ -35,7 +36,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

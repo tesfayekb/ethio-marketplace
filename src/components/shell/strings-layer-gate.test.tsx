@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * DEC-258 — the shell's one gate for the strings layers: a page that declares
@@ -22,7 +23,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/i18n", () => ({
   STRINGS_LAYERS: ["admin", "member", "guide"],
   isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
-  useI18n: () => ({ t: (key: string) => key }),
+  useI18n: () => ({ ...i18nStandIn() }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);
     return { state: layers.length === 0 ? "ready" : state.layers };

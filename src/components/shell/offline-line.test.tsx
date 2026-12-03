@@ -2,9 +2,10 @@ import { onlineManager, QueryClient, QueryClientContext } from "@tanstack/react-
 import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 
 const { OfflineLine } = await import("./offline-line");

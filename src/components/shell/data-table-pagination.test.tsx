@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { DataTablePagination } from "./data-table";
 import { pageWindow } from "./page-window";
@@ -7,7 +8,7 @@ import { pageWindow } from "./page-window";
 /** BUNDLE 9 B3 — the page run and the pager's two optional controls. */
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

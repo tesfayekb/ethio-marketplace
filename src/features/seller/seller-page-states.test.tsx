@@ -5,6 +5,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { PLAIN_LOOK } from "@/features/levels/level-fields";
 import type { UseSellerFeed } from "./use-seller-feed";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — a seller's page, one screen: empty, not found, failed with Retry, the
@@ -21,7 +22,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<typeof import("@/i18n")>()),
     useI18n: () => ({
-      t: (key: string) => own(lang.value === "am" ? AM : EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(lang.value === "am" ? AM : EN, key), lang.value),
       language: lang.value,
       entities: { map: {}, lang: lang.value },
     }),

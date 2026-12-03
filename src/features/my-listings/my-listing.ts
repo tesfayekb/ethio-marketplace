@@ -1,4 +1,5 @@
 import { fill } from "@/features/posting/refusal-text";
+import type { Translate } from "@/i18n/read-with-values";
 import type { Refusal } from "@/features/posting/types";
 import type { MessageKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -487,17 +488,18 @@ export async function runListAction(
  * the ads that need the publishing statement (each renewed on its own), joined by one space.
  */
 export function bulkNotice(
-  t: (key: MessageKey) => string,
+  words: Translate,
   result: { done: number; notChanged: number; reason: string | null; needsStatement: string[] },
 ): { text: string; tone: "done" | "error" } {
+  const { t, tv } = words;
   const { done, notChanged, reason, needsStatement } = result;
   const parts: string[] = [];
   if (done > 0 || (notChanged === 0 && needsStatement.length === 0))
-    parts.push(fill(t("myListings.bulk.done"), { count: done }));
+    parts.push(tv("myListings.bulk.done", { count: done }));
   if (notChanged > 0)
-    parts.push(fill(t("myListings.bulk.refused"), { count: notChanged, reason: reason ?? "" }));
+    parts.push(tv("myListings.bulk.refused", { count: notChanged, reason: reason ?? "" }));
   if (needsStatement.length > 0)
-    parts.push(fill(t("myListings.bulk.needsStatement"), { titles: needsStatement.join(", ") }));
+    parts.push(tv("myListings.bulk.needsStatement", { titles: needsStatement.join(", ") }));
   return {
     text: parts.join(" "),
     tone: notChanged === 0 && needsStatement.length === 0 ? "done" : "error",

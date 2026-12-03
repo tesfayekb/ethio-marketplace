@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import { readRefusal } from "@/lib/refusal";
@@ -7,8 +8,8 @@ import { readRefusal } from "@/lib/refusal";
 const language = vi.hoisted(() => ({ current: undefined as string | undefined }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
+    ...i18nStandIn((key: string) => `T(${key})`, language.current),
     language: language.current,
-    t: (key: string) => `T(${key})`,
     has: () => false,
   }),
 }));

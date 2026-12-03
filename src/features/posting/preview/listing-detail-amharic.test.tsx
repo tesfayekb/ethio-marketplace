@@ -5,6 +5,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { priceLine } from "../price-line";
 import { ListingDetail, type ListingDetailView } from "./listing-detail";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => {
   const { am: AM } = await import("@/i18n/locales/am");
@@ -12,7 +13,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<typeof import("@/i18n")>()),
     useI18n: () => ({
-      t: (key: string) => own(AM, key) ?? key,
+      ...i18nStandIn((key: string) => own(AM, key), "am"),
       language: "am",
       entities: { map: {}, lang: "am" },
     }),

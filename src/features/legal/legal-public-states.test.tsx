@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { readFailed } from "@/lib/reader-failure";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the public legal pages (S4) and the publishing statement's failed read
@@ -17,7 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/i18n", async () => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { ownValue: own } = await import("@/lib/own-key");
-  return { useI18n: () => ({ t: (key: string) => own(EN, key) ?? key, language: "en" }) };
+  return { useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }) };
 });
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children, ...rest }: { children: ReactNode }) => <main {...rest}>{children}</main>,

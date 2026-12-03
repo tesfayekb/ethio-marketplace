@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { OrderStrip, type OrderStep } from "./order-strip";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({

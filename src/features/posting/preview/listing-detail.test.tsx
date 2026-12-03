@@ -10,11 +10,12 @@ import { ShareAd } from "@/features/ad-page/share-ad";
 import { useCountryTree, type TreeNode } from "@/components/shell/location-data";
 import { readRefusal } from "@/lib/refusal";
 import { CONTACT_REFUSALS, SAVE_REFUSALS } from "@/features/ad-page/ad-page-refusals";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

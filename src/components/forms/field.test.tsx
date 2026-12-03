@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => {
   const real = await original<typeof import("@/i18n")>();
@@ -8,7 +9,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...real,
     useI18n: () => ({
-      t: (key: string) => (en as Record<string, string>)[key] ?? key,
+      ...i18nStandIn((key: string) => (en as Record<string, string>)[key]),
       language: "en",
     }),
   };

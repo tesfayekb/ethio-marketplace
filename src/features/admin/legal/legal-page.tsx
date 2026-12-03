@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import {
   PanelHeader,
@@ -65,7 +66,7 @@ function InForceText({ id }: { id: string }) {
 }
 
 export function LegalPage() {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const retryFailed = useRetryFailed();
   const feedback = useSearch({ from: "/admin/legal" });
   const { mayCall } = useMayCall();
@@ -118,23 +119,25 @@ export function LegalPage() {
             className="space-y-1 text-sm"
           >
             <p>
-              {(doc.review.by_name
-                ? t("admin.legal.review.lastBy").replace("{name}", doc.review.by_name)
-                : t("admin.legal.review.lastOn")
-              ).replace("{date}", date(doc.review.at))}
+              {doc.review.by_name
+                ? tv("admin.legal.review.lastBy", {
+                    name: doc.review.by_name,
+                    date: date(doc.review.at),
+                  })
+                : tv("admin.legal.review.lastOn", { date: date(doc.review.at) })}
             </p>
             {doc.review.kind === "review" && doc.review.note ? (
               <p className="break-words">
-                {t("admin.legal.review.note").replace("{note}", doc.review.note)}
+                {tv("admin.legal.review.note", { note: doc.review.note })}
               </p>
             ) : null}
             {reviewState(doc.review, now) === "overdue" ? (
               <p data-testid="legal-review-overdue" className="text-destructive">
-                {t("admin.legal.review.overdue").replace("{date}", date(doc.review.due_at))}
+                {tv("admin.legal.review.overdue", { date: date(doc.review.due_at) })}
               </p>
             ) : reviewState(doc.review, now) === "due" ? (
               <p data-testid="legal-review-due">
-                {t("admin.legal.review.due").replace("{date}", date(doc.review.due_at))}
+                {tv("admin.legal.review.due", { date: date(doc.review.due_at) })}
               </p>
             ) : null}
             {mayMarkReviewed ? (
@@ -173,18 +176,19 @@ export function LegalPage() {
                 className="space-y-1 text-sm"
               >
                 <p className="break-words font-medium">
-                  {t("admin.legal.version").replace("{n}", String(v.version))}
+                  {tv("admin.legal.version", { n: String(v.version) })}
                   {" · "}
                   {v.label}
                 </p>
                 <p>
-                  {t(
+                  {tv(
                     status === "scheduled"
                       ? "admin.legal.status.scheduled"
                       : status === "draft"
                         ? "admin.legal.status.draft"
                         : "admin.legal.status.inForce",
-                  ).replace("{date}", date(v.effective_at))}
+                    offered({ date: date(v.effective_at) }),
+                  )}
                 </p>
                 {v.status === "published" ? (
                   <>
@@ -196,21 +200,15 @@ export function LegalPage() {
                       )}
                     </p>
                     <p>
-                      {t(
+                      {tv(
                         v.published_by_name ? "admin.legal.publishedBy" : "admin.legal.publishedOn",
-                      )
-                        .replace("{date}", date(v.published_at))
-                        .replace("{name}", v.published_by_name ?? "")}
+                        offered({ date: date(v.published_at), name: v.published_by_name ?? "" }),
+                      )}
                     </p>
-                    <p>
-                      {t("admin.legal.acceptedBy").replace("{count}", String(v.acceptances ?? 0))}
-                    </p>
+                    <p>{tv("admin.legal.acceptedBy", { count: v.acceptances ?? 0 })}</p>
                     {typeof v.signed_in_unaccepted === "number" ? (
                       <p data-testid="legal-signed-in-unaccepted">
-                        {t("admin.legal.signedInUnaccepted").replace(
-                          "{count}",
-                          String(v.signed_in_unaccepted),
-                        )}
+                        {tv("admin.legal.signedInUnaccepted", { count: v.signed_in_unaccepted })}
                       </p>
                     ) : null}
                     {status === "inForce" ? (
@@ -283,13 +281,15 @@ export function LegalPage() {
                 className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
               >
                 <span className="break-words">
-                  {t("admin.legal.version").replace("{n}", String(v.version))}
+                  {tv("admin.legal.version", { n: String(v.version) })}
                   {" · "}
                   {v.label}
                   {" · "}
-                  {t(`admin.legal.status.${versionStatus(v, doc.versions, now)}`).replace(
-                    "{date}",
-                    date(v.effective_at),
+                  {tv(
+                    `admin.legal.status.${versionStatus(v, doc.versions, now)}`,
+                    offered({
+                      date: date(v.effective_at),
+                    }),
                   )}
                   {" · "}
                   {date(v.published_at ?? v.created_at)}
@@ -317,7 +317,7 @@ export function LegalPage() {
             <p role="status">
               {feedback.outcome === "discarded"
                 ? t("admin.legal.discarded")
-                : t("admin.legal.published").replace("{n}", String(feedback.version))}
+                : tv("admin.legal.published", { n: String(feedback.version) })}
             </p>
           ) : null}
           {reviewSaved ? (
@@ -432,10 +432,7 @@ export function LegalPage() {
               <PanelHeader>
                 <DialogTitle>{t("admin.legal.review.title")}</DialogTitle>
                 <DialogDescription>
-                  {t("admin.legal.review.help").replace(
-                    "{months}",
-                    String(settings.data?.review_months ?? ""),
-                  )}
+                  {tv("admin.legal.review.help", { months: settings.data?.review_months ?? "" })}
                 </DialogDescription>
               </PanelHeader>
               <PanelBody>

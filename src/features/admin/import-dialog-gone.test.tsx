@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/components/ui/dialog-parts-facade", () => ({
   StepTrack: (props: { steps: string[]; current: number }) => {
@@ -18,7 +19,7 @@ const t = (key: string): string =>
 const has = (key: string) => ownValue(en, key) !== undefined;
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t, has }),
+  useI18n: () => ({ ...i18nStandIn(t), has }),
 }));
 
 const callRoute = vi.fn();

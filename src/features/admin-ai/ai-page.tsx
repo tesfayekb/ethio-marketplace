@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -59,7 +60,7 @@ const LOCKED = ["feature"];
 type Dialog = { kind: "none" } | { kind: "editor"; feature: string; openedBy: string };
 
 export function AdminAiPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const settling = useSettling(ADMIN_AI_KEY);
   const { mayCall } = useMayCall();
   const mayManage = mayCall({ door: "admin_set_ai_feature" });
@@ -138,9 +139,10 @@ export function AdminAiPage() {
           <TipBadge
             variant={row.offReason === "budget" ? "destructive" : "outline"}
             label={t("admin.ai.state.off")}
-            tip={t(
+            tip={tv(
               row.offReason === "budget" ? "admin.ai.state.tipBudget" : "admin.ai.state.tipStaff",
-            ).replace("{date}", dateOf(row.offAt))}
+              offered({ date: dateOf(row.offAt) }),
+            )}
             testid={`ai-${row.feature}-state`}
           />
         ),
@@ -155,10 +157,11 @@ export function AdminAiPage() {
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-spend`}>
             {row.monthlyBudgetCents === null
-              ? t("admin.ai.spend.noBudget").replace("{spent}", spendText(row.monthSpentMicrousd))
-              : t("admin.ai.spend.ofBudget")
-                  .replace("{spent}", spendText(row.monthSpentMicrousd))
-                  .replace("{budget}", budgetText(row.monthlyBudgetCents))}
+              ? tv("admin.ai.spend.noBudget", { spent: spendText(row.monthSpentMicrousd) })
+              : tv("admin.ai.spend.ofBudget", {
+                  spent: spendText(row.monthSpentMicrousd),
+                  budget: budgetText(row.monthlyBudgetCents),
+                })}
           </span>
           {row.alertLevel === 0 ? null : (
             <TipBadge
@@ -179,12 +182,13 @@ export function AdminAiPage() {
       card: "meta",
       cell: (row) => (
         <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-calls`}>
-          {t("admin.ai.calls.line")
-            .replace("{month}", countText(row.monthCalls))
-            .replace("{today}", countText(row.todayCalls))}
+          {tv("admin.ai.calls.line", {
+            month: countText(row.monthCalls),
+            today: countText(row.todayCalls),
+          })}
           {row.unit === "character" ? (
             <span className="block text-muted-foreground">
-              {t("admin.ai.calls.characters").replace("{count}", countText(row.monthUnits))}
+              {tv("admin.ai.calls.characters", { count: countText(row.monthUnits) })}
             </span>
           ) : null}
         </span>
@@ -198,9 +202,11 @@ export function AdminAiPage() {
       card: "meta",
       cell: (row) => (
         <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-price`}>
-          {t(row.unit === "call" ? "admin.ai.price.perCall" : "admin.ai.price.perMillion").replace(
-            "{price}",
-            priceText(row.unit, row.unitCostMicrousd),
+          {tv(
+            row.unit === "call" ? "admin.ai.price.perCall" : "admin.ai.price.perMillion",
+            offered({
+              price: priceText(row.unit, row.unitCostMicrousd),
+            }),
           )}
         </span>
       ),

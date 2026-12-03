@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * L11 (DEC-339, forms wave 2) — the sign-in, sign-up, forgot-password and
@@ -31,7 +32,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", star: null, publicLanguages: [] }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", star: null, publicLanguages: [] }),
 }));
 
 vi.mock("@/features/auth/auth-service", () => ({

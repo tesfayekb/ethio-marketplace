@@ -50,7 +50,7 @@ function RejectBody({
   subject,
   onConfirm,
 }: Omit<ScreeningRejectDialogProps, "open" | "onCancel">) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [missing, setMissing] = useState<MessageKey | null>(null);
@@ -61,7 +61,7 @@ function RejectBody({
       <PanelHeader tone="danger" icon={<TriangleAlert />}>
         <AlertDialogTitle>
           {many
-            ? t("admin.screening.confirm.titleRejectMany").replace("{count}", String(count))
+            ? tv("admin.screening.confirm.titleRejectMany", { count })
             : t("admin.screening.confirm.titleReject")}
         </AlertDialogTitle>
         <AlertDialogDescription>

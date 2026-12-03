@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { readFailed } from "@/lib/reader-failure";
@@ -10,7 +11,7 @@ const reads = vi.hoisted(() => ({
   facets: vi.fn<() => Record<string, unknown>>(),
   table: vi.fn<(props: Record<string, unknown>) => null>(() => null),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./use-audit", () => ({
   useAuditList: () => ({ data: undefined, isLoading: false, isFetching: false, error: null }),
   useAuditFacets: reads.facets,

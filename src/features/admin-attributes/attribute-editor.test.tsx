@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -8,7 +9,7 @@ const upsert = vi.fn((_input: unknown) => Promise.resolve());
 const updateLink = vi.fn((): Promise<true | string | null> => Promise.resolve(true));
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => false, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), has: () => false, language: "en" }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/supabase-door", () => ({ rpc: vi.fn() }));

@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues, filterDates } from "@/components/shell/table-filters";
 import { CircleHelp } from "lucide-react";
@@ -116,7 +117,7 @@ const STATUS_TONE: Record<string, "success" | "warning" | "danger" | "neutral" |
 };
 
 export function AdminListingsPage() {
-  const { t, language, entities } = useI18n();
+  const { t, tv, language, entities } = useI18n();
   const { mayCall } = useMayCall();
   const mayReadEmail = mayCall({ door: "admin_list_users" });
   const mayEnforce = mayCall({ door: "admin_set_listing_policy" });
@@ -415,14 +416,12 @@ export function AdminListingsPage() {
     const doneText =
       kind === "send_back"
         ? t("admin.listings.move.done.send_back")
-        : t(`admin.listings.move.done.${kind}` as MessageKey).replace("{count}", String(done));
+        : tv(`admin.listings.move.done.${kind}` as MessageKey, offered({ count: done }));
     setNotice(
       refused.length === 0
         ? { text: doneText, tone: "ok" }
         : {
-            text: `${doneText} ${t("admin.listings.move.refused")
-              .replace("{count}", String(refused.length))
-              .replace("{reason}", refused[0] ?? "")}`,
+            text: `${doneText} ${tv("admin.listings.move.refused", { count: refused.length, reason: refused[0] ?? "" })}`,
             tone: "error",
           },
     );
@@ -448,7 +447,7 @@ export function AdminListingsPage() {
     }
     setTiering(null);
     setNotice({
-      text: fill(t("admin.listings.level.done"), { level: tierLabel(tier) }),
+      text: tv("admin.listings.level.done", { level: tierLabel(tier) }),
       tone: "ok",
     });
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_LISTINGS_KEY });
@@ -537,7 +536,7 @@ export function AdminListingsPage() {
               bp: row.priceBp,
               unit: storedUnitNoun(row.priceUnit, row.priceUnitText, unitLabels, language),
             },
-            t,
+            { t, tv },
             "—",
             language,
           )}
@@ -563,7 +562,7 @@ export function AdminListingsPage() {
               data-testid={`listing-row-${row.id}-reports`}
               className="mt-1 block text-xs font-medium text-destructive"
             >
-              {fill(t("admin.listings.reports.count"), { count: reports?.get(row.id) ?? 0 })}
+              {tv("admin.listings.reports.count", { count: reports?.get(row.id) ?? 0 })}
             </span>
           )}
         </span>

@@ -33,12 +33,12 @@ export function FieldSelect({
   statusTestId,
   ...field
 }: FieldSelectProps) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const choose = t("prim.select.choose");
   const searchLabel = t("prim.filter.search");
   const noneLabel = t("prim.filter.none");
-  const maxLabel = t("prim.filter.max");
-  const countLabel = t("prim.select.count");
+  const maxLabel = (n: number) => tv("prim.filter.max", { n });
+  const countLabel = (n: number) => tv("prim.select.count", { n });
   const failed = read !== undefined && read.error != null;
   const loading = !failed && read !== undefined && read.isLoading;
   const unavailable = failed || loading;

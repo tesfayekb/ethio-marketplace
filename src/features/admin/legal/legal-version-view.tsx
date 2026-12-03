@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -48,7 +49,7 @@ function CompareText({
   lang: string;
   languageName: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const previous = useLegalVersion(previousId);
   if (previous.isPending) return <LoadingState label={t("common.loading")} />;
   if (previous.error)
@@ -71,9 +72,7 @@ function CompareText({
   return (
     <section data-testid="legal-diff" className="min-w-0 space-y-2">
       <h2 className="font-semibold">
-        {t("admin.legal.compare.title")
-          .replace("{n}", String(previousNumber))
-          .replace("{language}", languageName)}
+        {tv("admin.legal.compare.title", { n: previousNumber, language: languageName })}
       </h2>
       {changed ? (
         <div className="space-y-0.5 rounded-md border border-border p-2 font-mono text-sm">
@@ -121,7 +120,7 @@ export function LegalVersionView({
   /** Bundle 22 turn 32 (INC-825) — the card's Add translation opens the panel on arrival. */
   openTranslation?: boolean;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const retryFailed = useRetryFailed();
   const { mayCall } = useMayCall();
   const version = useLegalVersion(versionId);
@@ -213,15 +212,17 @@ export function LegalVersionView({
                       row.country_code)
                     : t("admin.legal.scope.global")}
                   {" · "}
-                  {t("admin.legal.version").replace("{n}", String(row.version))}
+                  {tv("admin.legal.version", { n: String(row.version) })}
                   {" · "}
                   {row.label}
                 </h1>
                 {siblings ? (
                   <p>
-                    {t(`admin.legal.status.${versionStatus(row, siblings, Date.now())}`).replace(
-                      "{date}",
-                      date(row.effective_at),
+                    {tv(
+                      `admin.legal.status.${versionStatus(row, siblings, Date.now())}`,
+                      offered({
+                        date: date(row.effective_at),
+                      }),
                     )}
                   </p>
                 ) : null}
@@ -232,7 +233,7 @@ export function LegalVersionView({
                       {": "}
                       {date(row.effective_at)}
                     </p>
-                    <p>{t("admin.legal.publishedOn").replace("{date}", date(row.published_at))}</p>
+                    <p>{tv("admin.legal.publishedOn", { date: date(row.published_at) })}</p>
                   </>
                 ) : null}
                 <section className="space-y-2 print:hidden">
@@ -356,10 +357,9 @@ export function LegalVersionView({
                           field="body"
                           label={
                             <>
-                              {t("admin.legal.field.textField").replace(
-                                "{language}",
-                                languageName(translationLanguage),
-                              )}
+                              {tv("admin.legal.field.textField", {
+                                language: languageName(translationLanguage),
+                              })}
                             </>
                           }
                           required
@@ -371,9 +371,10 @@ export function LegalVersionView({
                           family={LEGAL_REFUSALS}
                           hint={
                             <p className="text-sm text-muted-foreground">
-                              {t("admin.legal.count")
-                                .replace("{count}", String(translationBody.length))
-                                .replace("{max}", "200000")}
+                              {tv("admin.legal.count", {
+                                count: translationBody.length,
+                                max: "200000",
+                              })}
                             </p>
                           }
                         >
@@ -428,17 +429,17 @@ export function LegalVersionView({
                         />
                         {importedFile ? (
                           <p role="status">
-                            {t("admin.legal.import.done").replace("{file}", importedFile)}
+                            {tv("admin.legal.import.done", { file: importedFile })}
                           </p>
                         ) : null}
                         {tokens.length ? (
                           <p data-testid="legal-unknown-tokens">
-                            {t("admin.legal.unknownTokens").replace("{tokens}", tokens.join(", "))}
+                            {tv("admin.legal.unknownTokens", { tokens: tokens.join(", ") })}
                           </p>
                         ) : null}
                         {emptyFacts.length ? (
                           <p data-testid="legal-empty-facts">
-                            {t("admin.legal.emptyFacts").replace("{tokens}", emptyFacts.join(", "))}
+                            {tv("admin.legal.emptyFacts", { tokens: emptyFacts.join(", ") })}
                           </p>
                         ) : null}
                         <LegalText text={translationBody} facts={facts} />
@@ -485,9 +486,10 @@ export function LegalVersionView({
                         </Button>
                         {translationError ? (
                           <p role="alert" className="text-destructive">
-                            {t(translationError)
-                              .replace("{max}", "200000")
-                              .replace("{name}", translationErrorName)}
+                            {tv(
+                              translationError,
+                              offered({ max: "200000", name: translationErrorName }),
+                            )}
                           </p>
                         ) : null}
                       </div>
@@ -533,7 +535,7 @@ export function LegalVersionView({
                   </Button>
                   {exported !== null ? (
                     <p role="status" data-testid="legal-export-done">
-                      {t("admin.legal.export.done").replace("{count}", String(exported))}
+                      {tv("admin.legal.export.done", { count: exported })}
                     </p>
                   ) : null}
                   {exportFailed ? (

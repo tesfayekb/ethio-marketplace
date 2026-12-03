@@ -22,7 +22,7 @@ import { useActiveImpersonation, useCountdown, useEndImpersonation } from "./use
  * module cannot load, the shell shows ImpersonationNotice in its place.
  */
 export function ImpersonationBanner() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const { data: session } = useActiveImpersonation(true);
   const end = useEndImpersonation();
   const countdown = useCountdown(session?.expiresAt);
@@ -38,9 +38,10 @@ export function ImpersonationBanner() {
     <div data-testid="impersonation-banner" className={VIEW_AS_BAR_CLASS}>
       {/* The bar's words are its live region; End now's failure carries its own (D39). */}
       <p role="status" aria-live="polite" className="min-w-0 break-words text-sm font-medium">
-        {t("impersonation.banner")
-          .replace("{name}", session.targetName ?? t("impersonation.unknownTarget"))
-          .replace("{time}", countdown)}
+        {tv("impersonation.banner", {
+          name: session.targetName ?? t("impersonation.unknownTarget"),
+          time: countdown,
+        })}
       </p>
       <span className="flex flex-wrap items-center gap-2">
         <Link

@@ -38,7 +38,7 @@ export function JobHealthLine({
   guard: GuardFn;
   onNotice: (key: MessageKey, tone: "ok" | "error") => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const health = useJobLine(mayView);
   const [busy, setBusy] = useState(false);
@@ -50,16 +50,16 @@ export function JobHealthLine({
   const sentence = (line: JobLine): string => {
     switch (line.kind) {
       case "paused":
-        return fill(t("admin.screening.job.paused"), {
+        return tv("admin.screening.job.paused", {
           time: when(line.since),
           reason: t(PAUSE_KEY[line.reason]),
         });
       case "noAnswer":
-        return fill(t("admin.screening.job.noAnswer"), { time: when(line.sentAt) });
+        return tv("admin.screening.job.noAnswer", { time: when(line.sentAt) });
       case "notConfigured":
         return t("admin.screening.job.notConfigured");
       case "lastRun":
-        return fill(t("admin.screening.job.lastRun"), {
+        return tv("admin.screening.job.lastRun", {
           outcome: t(OUTCOME_KEY[line.outcome]),
           time: when(line.at),
         });

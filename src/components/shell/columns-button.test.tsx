@@ -2,6 +2,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { act, fireEvent, renderHook, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { ColumnsButton, ColumnsList } from "./columns-button";
 import { tableViewTestShell } from "./table-view-test-shell";
@@ -11,7 +12,7 @@ import { TableActionButton, TableActions } from "./table-actions";
 import { TableToolbar } from "./table-toolbar";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 
 /** BUNDLE 11 A2 (D128) — the Columns button, the remembered choice and the toolbar's places; B1 — the scope and the header actions. */

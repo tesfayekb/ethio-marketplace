@@ -7,10 +7,11 @@ import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { AuditStats, AuditRow } from "./audit-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ list: vi.fn(), stats: vi.fn(), facets: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -157,4 +158,10 @@ it("UFA-31 audit list loads, fails with its own words and Retry reads again to a
   fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
   expect(await screen.findByTestId("data-table-empty")).toHaveTextContent(en["admin.audit.empty"]);
   expect(state.list).toHaveBeenCalledTimes(calls + 1);
+});
+it("AUD-CHART-1 the audit chart is an image named by its title (L12, INC-1462)", async () => {
+  draw();
+  const chart = await screen.findByTestId("audit-chart-svg");
+  expect(chart).toHaveAttribute("role", "img");
+  expect(chart).toHaveAccessibleName(en["admin.audit.chart.title"]);
 });

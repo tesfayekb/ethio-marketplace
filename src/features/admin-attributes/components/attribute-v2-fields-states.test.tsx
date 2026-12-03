@@ -9,9 +9,10 @@ import {
   type NumberFieldsValue,
   type TextFieldsValue,
 } from "./attribute-v2-fields";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 function Fields() {
   const [number, setNumber] = useState<NumberFieldsValue>({

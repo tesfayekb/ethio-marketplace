@@ -9,10 +9,11 @@ import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { failureReasonOf } from "@/test/failure-reason";
 import type { AiCallRow } from "./ai-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { act, render as renderView, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { OverlaysImpl } from "./overlay-loader";
 import type * as RealParts from "./dialog-parts";
@@ -18,7 +19,7 @@ const state = vi.hoisted(() => ({
   reports: [] as string[],
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 vi.mock("@/lib/on-demand-failure", () => ({
   reportOnDemandFailure: (label: string) => state.reports.push(label),

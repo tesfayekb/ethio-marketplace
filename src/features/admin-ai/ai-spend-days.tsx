@@ -30,7 +30,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  * row's Edit, above.
  */
 export function AiSpendDays() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const query = useAiSpendDays();
   const [feature, setFeature] = useState("");
   const pickerId = useId();
@@ -47,7 +47,7 @@ export function AiSpendDays() {
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-foreground">{t("admin.ai.days.title")}</h2>
         <p className="text-xs text-muted-foreground">
-          {t("admin.ai.days.hint").replace("{days}", String(SPEND_DAYS))}
+          {tv("admin.ai.days.hint", { days: SPEND_DAYS })}
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export function AiSpendDays() {
       ) : null}
       {!query.isLoading && !query.error && days.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="ai-days-empty">
-          {t("admin.ai.days.empty").replace("{days}", String(SPEND_DAYS))}
+          {tv("admin.ai.days.empty", { days: SPEND_DAYS })}
         </p>
       ) : null}
 
@@ -124,10 +124,11 @@ export function AiSpendDays() {
             </tbody>
           </table>
           <p className="text-sm font-medium tabular-nums" data-testid="ai-days-total">
-            {t("admin.ai.days.total")
-              .replace("{days}", String(SPEND_DAYS))
-              .replace("{spend}", spendText(totalCost))
-              .replace("{calls}", countText(totalCalls))}
+            {tv("admin.ai.days.total", {
+              days: SPEND_DAYS,
+              spend: spendText(totalCost),
+              calls: countText(totalCalls),
+            })}
           </p>
         </>
       ) : null}

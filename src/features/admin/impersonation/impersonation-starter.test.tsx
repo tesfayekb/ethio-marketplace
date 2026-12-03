@@ -2,8 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
 import { ImpersonationStarter } from "./impersonation-starter";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("./use-impersonation", () => ({
   useBeginImpersonation: () => ({ isPending: false, mutateAsync: vi.fn() }),

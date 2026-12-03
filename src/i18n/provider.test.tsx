@@ -189,12 +189,13 @@ describe("declared page language (INC-872)", () => {
 });
 
 describe("tv — the reader with values (L11a)", async () => {
-  const { readWithValues } = await import("./read-with-values");
+  const { around, offered, readWithValues } = await import("./read-with-values");
   const english: Record<string, string> = {
     "demo.count.one": "{count} place",
     "demo.count.other": "{count} places",
     "demo.plain": "Version {n}",
     "demo.englishOnly": "Only in English: {n}",
+    "demo.hint": "Type {key} to remove {n} rows",
   };
   const amharic: Record<string, string> = {
     "demo.count.one": "AM-one {count}",
@@ -239,5 +240,20 @@ describe("tv — the reader with values (L11a)", async () => {
     expect(() => read("demo.count", { count: "2" }, "en")).toThrow(/needs a number count/);
     expect(() => read("demo.plain", {}, "en")).toThrow(/no value for \{n\}/);
     expect(() => read("demo.plain", { n: 1, extra: 2 }, "en")).toThrow(/has no \{extra\}/);
+  });
+
+  it("TVR-6 offered values may go unnamed; a placeholder with no value still throws", () => {
+    expect(read("demo.plain", offered({ n: 1, extra: 2 }), "en")).toBe("Version 1");
+    expect(() => read("demo.plain", offered({ extra: 2 }), "en")).toThrow(/no value for \{n\}/);
+    expect(Object.keys(offered({ n: 1 }))).toEqual(["n"]);
+  });
+
+  it("TVR-7 around gives the halves of a text with one placeholder, the reader filling a second value", () => {
+    const fillEn = (key: string, values: Record<string, string | number>) =>
+      read(key, values, "en");
+    expect(around(fillEn, "demo.hint" as never, "key", { n: 1200 })).toEqual([
+      "Type ",
+      " to remove 1,200 rows",
+    ]);
   });
 });

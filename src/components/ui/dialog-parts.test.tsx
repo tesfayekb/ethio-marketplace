@@ -1,6 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, render as renderView, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import {
   AlertDialog,
@@ -28,7 +29,7 @@ import { PanelTestContext } from "./dialog-parts-test-context";
 const render = (ui: React.ReactNode) => renderView(ui, { wrapper: PanelTestContext });
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 
 /** Gives a node a scroll box jsdom cannot lay out. */

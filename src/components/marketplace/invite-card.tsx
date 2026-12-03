@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
@@ -20,7 +21,7 @@ export interface Invite {
 
 /** The sentence: the place alone on the home page; the category and the place on a category page. */
 export function InviteText({ invite, className }: { invite: Invite; className: string }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   // The operator, 2026-10-10: "Be the first" only where nobody has advertised yet.
   const first = invite.placeCount === 0;
   const placeName = invite.placeName;
@@ -28,15 +29,21 @@ export function InviteText({ invite, className }: { invite: Invite; className: s
     placeName === null
       ? invite.categoryName === null
         ? t(first ? "feed.invite.none" : "feed.invite.noneMore")
-        : t(first ? "feed.invite.noneCategory" : "feed.invite.noneCategoryMore").replace(
-            "{category}",
-            invite.categoryName,
+        : tv(
+            first ? "feed.invite.noneCategory" : "feed.invite.noneCategoryMore",
+            offered({
+              category: invite.categoryName,
+            }),
           )
       : invite.categoryName === null
-        ? t(first ? "feed.invite.place" : "feed.invite.placeMore").replace("{place}", placeName)
-        : t(first ? "feed.invite.placeCategory" : "feed.invite.placeCategoryMore")
-            .replace("{category}", invite.categoryName)
-            .replace("{place}", placeName);
+        ? tv(first ? "feed.invite.place" : "feed.invite.placeMore", offered({ place: placeName }))
+        : tv(
+            first ? "feed.invite.placeCategory" : "feed.invite.placeCategoryMore",
+            offered({
+              category: invite.categoryName,
+              place: placeName,
+            }),
+          );
   return (
     <p data-testid="feed-invite-text" className={className}>
       {text}

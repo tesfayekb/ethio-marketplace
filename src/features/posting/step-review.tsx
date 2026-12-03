@@ -431,7 +431,7 @@ export function StepReview({
       bp: values.priceBp,
       unit: basisLabel,
     },
-    t,
+    { t, tv },
     "",
     language,
   );
@@ -461,9 +461,7 @@ export function StepReview({
       // D22 — the summary counts against the PLAN's cap; with no plan document
       // read yet the line stays empty rather than quoting a cap nobody set (F4).
       value:
-        maxPhotos === null
-          ? ""
-          : fill(t("post.photos.count"), { count: photos.length, max: maxPhotos }),
+        maxPhotos === null ? "" : tv("post.photos.count", { count: photos.length, max: maxPhotos }),
     },
     { step: 3, nameKey: "post.step.specifications", value: attrLine },
     // DEC-109 — the price is step 4 and the title and description step 5.
@@ -524,7 +522,7 @@ export function StepReview({
                       language,
                     ),
                   },
-                  t,
+                  { t, tv },
                   language,
                 )}
               />
@@ -801,7 +799,7 @@ export function StepReview({
           <p className="text-sm text-muted-foreground" data-testid="post-active-until-line">
             {expiryDays === null
               ? t("post.review.staysUp")
-              : fill(t("post.review.staysUpDays"), { days: expiryDays })}
+              : tv("post.review.staysUpDays", { days: expiryDays })}
           </p>
           <Field
             id="post-take-down-switch"
@@ -834,7 +832,7 @@ export function StepReview({
               hint={
                 expiryDays === null ? undefined : (
                   <p className="text-xs text-muted-foreground">
-                    {fill(t("post.review.lifetimeCapHint"), { days: expiryDays })}
+                    {tv("post.review.lifetimeCapHint", { days: expiryDays })}
                   </p>
                 )
               }
@@ -891,7 +889,7 @@ export function StepReview({
                 className="min-h-11 rounded-md border border-input px-3 text-sm font-medium text-foreground"
                 onClick={() => onGoTo(step)}
               >
-                {fill(t("post.review.fixStep"), { step })}
+                {tv("post.review.fixStep", { step: String(step) })}
               </Button>
             )}
           </div>

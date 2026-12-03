@@ -130,7 +130,7 @@ export const BARE_BRANCH =
  * one is a failure branch whatever its condition is called (`line === null`, `phase`, `problem`).
  */
 export const FAILURE_WORD =
-  /\bt\((?:[^()]|\([^()]*\))*["'`](?:[\w-]+\.)+(?:error|\w*Error|\w*Failed|\w*failed)["'`]/;
+  /\btv?\((?:[^()]|\([^()]*\))*["'`](?:[\w-]+\.)+(?:error|\w*Error|\w*Failed|\w*failed)["'`]/;
 /** A line that opens a conditional render or a conditional return: the place a renamed flag sits. */
 const OPENS_BRANCH = /(?:\?(?!\?)|&&)\s*(?:[(<]|$)|\bif\s*\(.*\)\s*\{\s*$|:\s*\(\s*$/;
 /** An element opened in JSX: `<p`, `<span`, `<Thing` — never a comparison (`a < b`) or a type. */
@@ -240,7 +240,7 @@ export function branchHits(text: string): Array<{ line: number; code: string }> 
     const flag = /(?<![.\w])(error|errorKey|failed|isError)\b/.exec(read)?.[1];
     const worded =
       flag !== undefined &&
-      new RegExp(`\\{\\s*(?:t\\(\\s*)?${flag}\\b(?!\\s*[.!=<>?&|])`).test(span.replace(code, ""));
+      new RegExp(`\\{\\s*(?:tv?\\(\\s*)?${flag}\\b(?!\\s*[.!=<>?&|])`).test(span.replace(code, ""));
     if (
       failure &&
       !worded &&
@@ -378,6 +378,8 @@ describe("failure notice census (DEC-464)", () => {
       'if (q.error) console.error("x", q.error);',
       // INC-911 — a failed download whose one next step is a page refresh.
       '{phoneLibFailed && (\n  <p>\n    {t("post.who.phoneLibFailed")}\n    <Button onClick={refreshPage} />\n  </p>\n)}',
+      // L11b — a refusal's own words drawn through tv are worded, as through t.
+      "{error ? (\n  <p>\n    {tv(error, offered({ max: limit }))}\n  </p>\n) : null}",
     ];
     for (const text of quiet) expect(branchHits(text), text).toEqual([]);
     // A single-line branch and a state test are hits too.

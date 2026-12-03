@@ -5,6 +5,7 @@ import { keepListedAnswers } from "./catalog-held-answers";
 import { StepSpecifications } from "./step-specifications";
 import { useDraft } from "./use-draft";
 import type { AttrDef, DraftBody } from "./posting-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const door = vi.hoisted(() => ({
   bodies: [] as DraftBody[],
@@ -12,7 +13,7 @@ const door = vi.hoisted(() => ({
   reads: [] as Array<() => void>,
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, entities: {}, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), entities: {}, language: "en" }),
   drawCatalog: (text: string) => text,
   catalogText: (text: string) => text,
   catalogWords: (text: string) => text,

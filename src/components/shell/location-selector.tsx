@@ -336,7 +336,7 @@ export function LocationSelector() {
 /** D214 — one warning line; the place name yields before either action does. */
 export function PlaceNotice() {
   const { placeNotice } = useShell();
-  const { t, entities } = useI18n();
+  const { t, tv, entities } = useI18n();
   if (placeNotice === null) return null;
   const { node, switchTo, keep } = placeNotice;
   const name = entityName(
@@ -350,7 +350,7 @@ export function PlaceNotice() {
       role="status"
       className="flex h-11 md:pointer-fine:h-8 min-w-0 flex-nowrap items-center gap-2 overflow-hidden bg-warning-soft px-2 text-sm text-warning md:px-4"
     >
-      <CutText className="min-w-0 flex-1" text={t("location.noticeAsk").replace("{place}", name)} />
+      <CutText className="min-w-0 flex-1" text={tv("location.noticeAsk", { place: name })} />
       <Button
         variant="ghost"
         size="sm"

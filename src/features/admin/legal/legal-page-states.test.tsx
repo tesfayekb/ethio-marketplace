@@ -8,6 +8,7 @@ import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import type { LegalSettings } from "./legal-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   language: "en",
   may: true,
@@ -21,7 +22,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
     entities: { map: {}, lang: state.language },
   }),
@@ -130,7 +134,7 @@ it("UFA-44 legal facts show every value, local validation, Save and Cancel with 
     [
       "operator_details",
       "x".repeat(2001),
-      en["admin.legal.error.tooLong"].replace("{max}", "2000"),
+      en["admin.legal.error.tooLong"].replace("{max}", "2,000"),
     ],
     ["account_keep_months", "1", en["admin.legal.facts.shorterThanClaims"].replace("{min}", "24")],
   ] as const) {

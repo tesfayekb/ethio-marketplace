@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useState } from "react";
 import { Field } from "@/components/forms/field";
 import { numberOf, parseNumber } from "@/lib/parse-input";
@@ -14,7 +15,7 @@ import { useLegalWrites } from "./use-legal";
 import { useMayCall } from "@/features/permissions/use-may-call";
 
 export function LegalFactsCard({ facts, guard }: { facts: LegalSettings; guard: GuardFn }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const { mayCall } = useMayCall();
   const { facts: save } = useLegalWrites();
   const [editing, setEditing] = useState(false);
@@ -99,13 +100,12 @@ export function LegalFactsCard({ facts, guard }: { facts: LegalSettings; guard: 
                         data-testid={`legal-fact-error-${key}`}
                         className="text-sm text-destructive"
                       >
-                        {t(
+                        {tv(
                           fieldError.type === "tooLong"
                             ? "admin.legal.error.tooLong"
                             : `admin.legal.facts.${fieldError.type}`,
-                        )
-                          .replace("{min}", String(fieldError.min ?? 0))
-                          .replace("{max}", String(fieldError.max ?? 0))}
+                          offered({ min: fieldError.min ?? 0, max: fieldError.max ?? 0 }),
+                        )}
                       </p>
                     ) : null}
                   </>

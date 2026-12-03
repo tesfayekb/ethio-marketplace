@@ -11,6 +11,7 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { CountryRow } from "./countries-service";
 import type { CategoryRow } from "@/features/admin-categories/categories-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   roots: vi.fn(),
@@ -20,7 +21,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({ permissions: state.permissions, loading: false, error: null }),

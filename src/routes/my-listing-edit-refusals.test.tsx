@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
@@ -15,7 +16,7 @@ const member = vi.hoisted(() => ({ id: "member-1" }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

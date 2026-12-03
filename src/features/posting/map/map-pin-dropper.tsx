@@ -131,7 +131,7 @@ export function MapPinDropper(props: PinSheetProps) {
 }
 
 function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
 
   const boxRef = useRef<HTMLDivElement | null>(null);
   const precisionRef = useRef<HTMLFieldSetElement | null>(null);
@@ -511,10 +511,7 @@ function PinSheet({ saved, place, note, onNote, onSave, onClose }: PinSheetProps
         >
           {position === null
             ? t("post.pin.none")
-            : fill(t("post.pin.at"), {
-                lat: position.lat.toFixed(5),
-                lng: position.lng.toFixed(5),
-              })}
+            : tv("post.pin.at", { lat: position.lat.toFixed(5), lng: position.lng.toFixed(5) })}
         </p>
 
         <Field

@@ -5,6 +5,7 @@ import { doorPermission, permissionOf } from "@/features/permissions/use-may-cal
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import type { TableFilter } from "@/components/shell/table-filters";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const seams = vi.hoisted(() => ({
   stats: { data: undefined, isSuccess: false, isError: true, isPending: false } as {
@@ -19,7 +20,7 @@ const seams = vi.hoisted(() => ({
   idle: () => ({ data: undefined, isLoading: false, isSuccess: false, error: null }),
   mutation: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({

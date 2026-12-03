@@ -12,7 +12,7 @@ import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
 export function UserLegalCard({ userId }: { userId: string }) {
-  const { t, language, publicLanguages } = useI18n();
+  const { t, tv, language, publicLanguages } = useI18n();
   const { mayOpenSection } = useAdminShell();
   const history = useUserLegalHistory(userId);
   const countries = useCountries();
@@ -20,7 +20,7 @@ export function UserLegalCard({ userId }: { userId: string }) {
     value ? dateFormatter("dayTimeZone", language).format(new Date(value)) : "—";
   const caption = (row: LegalHistoryRow) => {
     const key = kindKey(row.kind);
-    return `${key ? t(key) : row.kind} · ${row.country_code ? (countries.data?.find((c) => c.code === row.country_code)?.nameEn ?? row.country_code) : t("admin.legal.scope.global")} · ${t("admin.legal.version").replace("{n}", String(row.version))}${row.label ? ` · ${row.label}` : ""}`;
+    return `${key ? t(key) : row.kind} · ${row.country_code ? (countries.data?.find((c) => c.code === row.country_code)?.nameEn ?? row.country_code) : t("admin.legal.scope.global")} · ${tv("admin.legal.version", { n: String(row.version) })}${row.label ? ` · ${row.label}` : ""}`;
   };
   const document = (row: LegalHistoryRow) =>
     mayOpenSection("legal") ? (
@@ -62,17 +62,16 @@ export function UserLegalCard({ userId }: { userId: string }) {
           >
             {document(row)}
             <p className="break-words text-muted-foreground">
-              {t("admin.users.legal.acceptedAt")
-                .replace("{date}", date(row.accepted_at))
-                .replace(
-                  "{language}",
+              {tv("admin.users.legal.acceptedAt", {
+                date: date(row.accepted_at),
+                language:
                   row.language === "en" || row.language === "am"
                     ? t(`admin.legal.lang.${row.language}`)
                     : row.language
                       ? languageRowName(row.language, publicLanguages)
                       : "",
-                )
-                .replace("{method}", row.method ?? "")}
+                method: row.method ?? "",
+              })}
             </p>
             {row.adult_confirmed ? (
               <p data-testid="user-legal-adult" className="text-muted-foreground">
@@ -104,9 +103,10 @@ export function UserLegalCard({ userId }: { userId: string }) {
             >
               {document(row)}
               <p className="text-muted-foreground">
-                {t("admin.users.legal.noticeMeta")
-                  .replace("{date}", date(row.sent_at))
-                  .replace("{status}", key ? t(key) : (row.status ?? ""))}
+                {tv("admin.users.legal.noticeMeta", {
+                  date: date(row.sent_at),
+                  status: key ? t(key) : (row.status ?? ""),
+                })}
               </p>
             </li>
           );

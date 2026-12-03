@@ -3,9 +3,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const calls = vi.hoisted(() => ({ write: vi.fn() }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn() }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({

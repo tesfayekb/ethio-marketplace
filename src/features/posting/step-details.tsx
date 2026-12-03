@@ -118,7 +118,7 @@ export function StepDetails({
   assistOff?: boolean;
   onAssistOff?: () => void;
 }) {
-  const { t, language, entities } = useI18n();
+  const { t, tv, language, entities } = useI18n();
   const scope = useCatalogScope();
   const titleBlank = title.trim() === "";
   // INC-1353 — reported inside the commit that draws the step, as Field does (field.tsx).
@@ -314,7 +314,7 @@ export function StepDetails({
               </p>
             )}
             <p className="text-xs text-muted-foreground">
-              {fill(t("post.details.count"), { count: title.length, max: TITLE_MAX })}
+              {tv("post.details.count", { count: title.length, max: TITLE_MAX })}
             </p>
           </>
         }
@@ -347,7 +347,7 @@ export function StepDetails({
         refusal={descriptionRefusal}
         hint={
           <p className="text-xs text-muted-foreground">
-            {fill(t("post.details.count"), { count: description.length, max: DESCRIPTION_MAX })}
+            {tv("post.details.count", { count: description.length, max: DESCRIPTION_MAX })}
           </p>
         }
       >
@@ -392,7 +392,7 @@ export function StepDetails({
               data-index={index}
             >
               <p className="text-xs text-muted-foreground">
-                {fill(t("post.assist.suggestionNumber"), { number: index + 1 })}
+                {tv("post.assist.suggestionNumber", { number: index + 1 })}
               </p>
               <p
                 className="text-sm font-medium text-foreground"
@@ -467,8 +467,8 @@ export function StepDetails({
             data-left={left}
           >
             {spent
-              ? fill(t("post.assist.exhausted"), { max: ASSIST_TRIES })
-              : fill(t("post.assist.triesLeft"), { left, max: ASSIST_TRIES })}
+              ? tv("post.assist.exhausted", { max: ASSIST_TRIES })
+              : tv("post.assist.triesLeft", { left, max: ASSIST_TRIES })}
           </p>
         )}
         {shownAssistRefusal !== null && (

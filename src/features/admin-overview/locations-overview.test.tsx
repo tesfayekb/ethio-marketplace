@@ -2,9 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { sectionById } from "@/features/admin/sections";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const reads = vi.hoisted(() => ({ countries: vi.fn(), places: vi.fn() }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({

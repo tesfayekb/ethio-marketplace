@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useState } from "react";
 
 import { callRoute, routeFailure, type RouteAnswer, type RoutePath } from "@/lib/route-client";
@@ -184,7 +185,7 @@ export function ImportDialog({
   onWritten,
   refusals = ADMIN_REFUSALS,
 }: ImportDialogProps) {
-  const { t, has, language } = useI18n();
+  const { t, tv, has, language } = useI18n();
   const [texts, setTexts] = useState<Record<string, string>>({});
   /** IE-7 — the chosen filename, spoken beside its picker. */
   const [names, setNames] = useState<Record<string, string>>({});
@@ -579,7 +580,7 @@ export function ImportDialog({
                     data-testid={`${file.id}-choose`}
                     onClick={() => document.getElementById(file.id)?.click()}
                   >
-                    {t(key("choose")).replace("{file}", t(file.labelKey))}
+                    {tv(key("choose"), offered({ file: t(file.labelKey) }))}
                   </Button>
                   <span className="text-sm text-muted-foreground" data-testid={`${file.id}-chosen`}>
                     {(names[file.field] ?? "") === "" ? t(key("noFile")) : names[file.field]}
@@ -605,7 +606,7 @@ export function ImportDialog({
               data-testid={`${idPrefix}-refusal-${refusal.row}`}
               className="text-sm text-destructive"
             >
-              {t(key("refusalRow")).replace("{row}", String(refusal.row))}
+              {tv(key("refusalRow"), offered({ row: refusal.row }))}
               {" — "}
               {reasonLabel(refusal)}
             </li>
@@ -623,13 +624,13 @@ export function ImportDialog({
                 data-testid={`import-holders-${holder.row}`}
                 className="text-sm text-foreground"
               >
-                {t(key("refusalRow")).replace("{row}", String(holder.row))}
+                {tv(key("refusalRow"), offered({ row: holder.row }))}
                 {" — "}
                 {holder.value === undefined || holder.value === ""
                   ? holder.key
                   : `${holder.key} · ${holder.value}`}
                 {" — "}
-                {t(key("holders")).replace("{count}", String(holder.count))}
+                {tv(key("holders"), offered({ count: holder.count }))}
               </li>
             ))}
         </ul>
@@ -646,9 +647,7 @@ export function ImportDialog({
           {ignoredGroups.map(([column, cells]) => (
             <details key={column} data-testid={`${idPrefix}-ignored-column-${column}`}>
               <summary className="min-h-11 text-sm text-muted-foreground">
-                {t(key("ignoredColumn"))
-                  .replace("{column}", column)
-                  .replace("{count}", String(cells.length))}
+                {tv(key("ignoredColumn"), offered({ column, count: cells.length }))}
               </summary>
               <ul className="flex flex-col gap-1 ps-4">
                 {cells.map((cell) => (
@@ -657,9 +656,7 @@ export function ImportDialog({
                     data-testid={`${idPrefix}-ignored-${cell.row}`}
                     className="text-sm text-muted-foreground"
                   >
-                    {t(key("ignoredRow"))
-                      .replace("{row}", String(cell.row))
-                      .replace("{column}", cell.column)}
+                    {tv(key("ignoredRow"), offered({ row: cell.row, column: cell.column }))}
                   </li>
                 ))}
               </ul>
@@ -679,13 +676,13 @@ export function ImportDialog({
           data-testid={`${idPrefix}-applied`}
           className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
         >
-          {t(key("applied")).replace("{count}", String(written(committed.counts)))}
+          {tv(key("applied"), offered({ count: written(committed.counts) }))}
         </p>
       )}
 
       {undone === null ? null : (
         <p className="text-sm" role="status" data-testid={`${idPrefix}-undone`}>
-          {t(key("undone")).replace("{count}", String(undone))}
+          {tv(key("undone"), offered({ count: undone }))}
         </p>
       )}
 
@@ -701,7 +698,7 @@ export function ImportDialog({
           className="text-sm break-words text-muted-foreground"
           data-testid={`${idPrefix}-error-reason`}
         >
-          {t(key("error.reason")).replace("{reason}", reason)}
+          {tv(key("error.reason"), offered({ reason }))}
         </p>
       )}
     </CategoryModal>

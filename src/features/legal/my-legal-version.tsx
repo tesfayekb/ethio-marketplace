@@ -15,7 +15,7 @@ import { UUID_RE } from "@/lib/uuid";
 
 /** Bundle 22 turn 3 — one version the person accepted or was sent. */
 export function MyLegalVersion({ versionId }: { versionId: string }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const { user } = useShell();
   const version = useQuery({
     queryKey: [AUTH_DERIVED_ROOT, "legal", "version", user?.id ?? "", versionId],
@@ -59,9 +59,10 @@ export function MyLegalVersion({ versionId }: { versionId: string }) {
                 {legalDocName(version.data, t, language)}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {t("legal.accept.version")
-                  .replace("{n}", String(version.data.version))
-                  .replace("{label}", version.data.label)}
+                {tv("legal.accept.version", {
+                  n: String(version.data.version),
+                  label: version.data.label,
+                })}
               </p>
               {selected?.fallback ? (
                 <p data-testid="legal-fallback-note" className="text-sm text-muted-foreground">

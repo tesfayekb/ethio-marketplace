@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * The header's Sign in (S6a.5, D11): a plain link to the sign-in page carrying the page the person
@@ -13,7 +14,7 @@ vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
 vi.mock("@/i18n", async () => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { ownValue: own } = await import("@/lib/own-key");
-  return { useI18n: () => ({ t: (key: string) => own(EN, key) ?? key, language: "en" }) };
+  return { useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }) };
 });
 vi.mock("@tanstack/react-router", () => ({
   useRouterState: ({ select }: { select: (s: { location: { href: string } }) => string }) =>

@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { LOCATION_REFUSALS } from "./location-refusals";
@@ -92,7 +93,7 @@ type Dialog =
   | { kind: "import" };
 
 export function AdminLocationsPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const retryFailed = useRetryFailed();
   /**
    * INC-558's class (turn G3c) — the editors open on this read and send whole
@@ -397,7 +398,7 @@ export function AdminLocationsPage() {
               >
                 {country === ""
                   ? `${t("admin.locations.transfer.scopeAll")} ·`
-                  : `${t("admin.locations.transfer.scope").replace("{country}", countryName)} ·`}
+                  : `${tv("admin.locations.transfer.scope", { country: countryName })} ·`}
               </span>
               {mayExport ? (
                 <TableActionButton
@@ -527,11 +528,12 @@ export function AdminLocationsPage() {
                     className="basis-full text-xs text-muted-foreground"
                     data-testid="location-market-state"
                   >
-                    {t(
+                    {tv(
                       selectedMarket.isActive
                         ? "admin.locations.market.open"
                         : "admin.locations.market.closed",
-                    ).replace("{country}", selectedMarket.nameEn)}
+                      offered({ country: selectedMarket.nameEn }),
+                    )}
                   </p>
                 ) : null}
                 {/* The legend wraps UNDER everything, on every width. */}

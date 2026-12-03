@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-911 — the shell's one notice: nothing until a piece fails to download; then the words
@@ -12,7 +13,7 @@ vi.mock("@/lib/on-demand-failure", async () => {
   return { ...real, refreshPage: refreshed };
 });
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 
 const { OnDemandNotice } = await import("./on-demand-notice");

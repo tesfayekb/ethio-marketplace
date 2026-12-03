@@ -1,10 +1,11 @@
+import { offered, type Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";
 
 /** INC-990: the sole re-title effect, downloaded only for an applied non-base catalogue. */
-let read: (key: MessageKey) => string;
+let read: Translate;
 let observer: MutationObserver | undefined;
-export function applyPageHead(t: (key: MessageKey) => string): void {
-  read = t;
+export function applyPageHead(words: Translate): void {
+  read = words;
   const update = () => {
     const intent = document.head.querySelector<HTMLMetaElement>('meta[name="ethio-head"]');
     if (!intent) return;
@@ -14,14 +15,14 @@ export function applyPageHead(t: (key: MessageKey) => string): void {
       MessageKey | null,
       string | null,
     ];
-    const name = nameKey ? read(nameKey) : (rawName ?? "");
+    const name = nameKey ? read.t(nameKey) : (rawName ?? "");
     for (const [property, key] of [
       ["og:title", titleKey],
       ["og:description", descriptionKey],
     ] as const) {
       if (!key) continue;
       const meta = document.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
-      const text = read(key)?.replace("{name}", name);
+      const text = read.tv(key, offered({ name }));
       if (!meta || text === undefined) continue;
       if (meta.content !== text) meta.content = text;
       if (property === "og:title") {

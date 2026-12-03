@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -9,7 +10,9 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 vi.mock("@/i18n", () => ({
   // The paused line keeps its placeholders, so the reason drawn into it can be read.
   useI18n: () => ({
-    t: (key: string) => (key === "admin.screening.job.paused" ? `${key} {time}: {reason}` : key),
+    ...i18nStandIn((key: string) =>
+      key === "admin.screening.job.paused" ? `${key} {time}: {reason}` : key,
+    ),
     language: "en",
   }),
 }));

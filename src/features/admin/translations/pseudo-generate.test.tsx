@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -27,7 +28,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/i18n", () => ({
   // The stub keeps the `{keys}` placeholder so the bar's own substitution stays observable.
-  useI18n: () => ({ t: (key: string) => `${key}:{keys}`, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({
+    ...i18nStandIn((key: string) => `${key}:{keys}`),
+    language: "en",
+    setLanguage: () => {},
+  }),
 }));
 
 vi.mock("./translations-service", async (importOriginal) => {

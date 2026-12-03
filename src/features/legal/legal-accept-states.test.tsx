@@ -5,6 +5,7 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { readFailed } from "@/lib/reader-failure";
 import { acceptRefusalKey } from "./legal-accept-refusals";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the acceptance screen's one-screen rows. Seams: the legal reader's
@@ -28,7 +29,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<typeof import("@/i18n")>()),
     useI18n: () => ({
-      t: (key: string) => own(lang.value === "am" ? AM : EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(lang.value === "am" ? AM : EN, key), lang.value),
       language: lang.value,
     }),
   };

@@ -4,11 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { ListingDetail, type ListingDetailView } from "./listing-detail";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

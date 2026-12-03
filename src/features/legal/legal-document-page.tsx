@@ -29,7 +29,7 @@ export function LegalDocumentPage({
   countryCode?: string;
   sections?: Array<{ countryCode: string; data: LegalPageAnswer | null }>;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   // DEC-464 — the route's loader is the read: Retry runs it again, never the whole page.
   const router = useRouter();
   const retryRead = () => void router.invalidate();
@@ -42,10 +42,7 @@ export function LegalDocumentPage({
         <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
         {countryCode ? (
           <p data-testid="legal-public-country" className="text-sm font-medium text-foreground">
-            {t("legal.certify.forCountry").replace(
-              "{country}",
-              formatCountryName(countryCode, language),
-            )}
+            {tv("legal.certify.forCountry", { country: formatCountryName(countryCode, language) })}
           </p>
         ) : null}
         {data === null ? (
@@ -57,16 +54,17 @@ export function LegalDocumentPage({
           />
         ) : !data.inForce ? (
           <p data-testid="legal-public-none" className="text-muted-foreground">
-            {t("legal.page.none").replace("{document}", title)}
+            {tv("legal.page.none", { document: title })}
           </p>
         ) : (
           <>
             {shown ? (
               <p data-testid="legal-public-meta" className="text-sm text-muted-foreground">
-                {t("legal.page.meta")
-                  .replace("{n}", String(shown.version))
-                  .replace("{label}", shown.label)
-                  .replace("{date}", legalDate(shown.effective_at, language))}
+                {tv("legal.page.meta", {
+                  n: String(shown.version),
+                  label: shown.label,
+                  date: legalDate(shown.effective_at, language),
+                })}
               </p>
             ) : null}
             {/* Bundle 22 turn 20 (C9) — the notice and the text on the house card surface. */}
@@ -74,10 +72,9 @@ export function LegalDocumentPage({
               {data.scheduled ? (
                 <div className="space-y-2">
                   <p data-testid="legal-public-upcoming">
-                    {t("legal.page.upcoming").replace(
-                      "{date}",
-                      legalDate(data.scheduled.effective_at, language),
-                    )}
+                    {tv("legal.page.upcoming", {
+                      date: legalDate(data.scheduled.effective_at, language),
+                    })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -98,10 +95,9 @@ export function LegalDocumentPage({
                       className="min-h-11"
                       onClick={() => setShowUpcoming(true)}
                     >
-                      {t("legal.page.showUpcoming").replace(
-                        "{date}",
-                        legalDate(data.scheduled.effective_at, language),
-                      )}
+                      {tv("legal.page.showUpcoming", {
+                        date: legalDate(data.scheduled.effective_at, language),
+                      })}
                     </Button>
                   </div>
                 </div>
@@ -134,10 +130,9 @@ export function LegalDocumentPage({
               data-testid="legal-public-section"
             >
               <p data-testid="legal-public-country" className="text-sm font-medium text-foreground">
-                {t("legal.certify.forCountry").replace(
-                  "{country}",
-                  formatCountryName(section.countryCode, language),
-                )}
+                {tv("legal.certify.forCountry", {
+                  country: formatCountryName(section.countryCode, language),
+                })}
               </p>
               {section.data === null ? (
                 <FailureNotice
@@ -148,15 +143,16 @@ export function LegalDocumentPage({
                 />
               ) : !version ? (
                 <p data-testid="legal-public-none" className="text-muted-foreground">
-                  {t("legal.page.none").replace("{document}", title)}
+                  {tv("legal.page.none", { document: title })}
                 </p>
               ) : (
                 <>
                   <p data-testid="legal-public-meta" className="text-sm text-muted-foreground">
-                    {t("legal.page.meta")
-                      .replace("{n}", String(version.version))
-                      .replace("{label}", version.label)
-                      .replace("{date}", legalDate(version.effective_at, language))}
+                    {tv("legal.page.meta", {
+                      n: String(version.version),
+                      label: version.label,
+                      date: legalDate(version.effective_at, language),
+                    })}
                   </p>
                   {selection?.fallback ? (
                     <p data-testid="legal-fallback-note" className="text-sm text-muted-foreground">

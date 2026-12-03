@@ -2,12 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { readFailed } from "@/lib/reader-failure";
 
 const mocks = vi.hoisted(() => ({ occurrences: vi.fn() }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", has: () => false }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", has: () => false }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({

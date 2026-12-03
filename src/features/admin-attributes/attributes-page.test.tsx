@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 type Read = { data?: unknown; isLoading: boolean; error: unknown; refetch: () => void };
 const read = (over: Partial<Read> = {}): Read => ({
@@ -24,7 +25,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", has: () => false }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", has: () => false }),
 }));
 vi.mock("@/components/shell/data-table", () => ({
   DataTable: seen.table,

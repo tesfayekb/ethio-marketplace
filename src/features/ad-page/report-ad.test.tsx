@@ -3,12 +3,15 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const reportListing = vi.fn();
 vi.mock("./report", async (original) => ({
   ...(await original<typeof import("./report")>()),
   reportListing: (...args: unknown[]) => reportListing(...args),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key }) }));
+vi.mock("@/i18n", () => ({
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)) }),
+}));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,

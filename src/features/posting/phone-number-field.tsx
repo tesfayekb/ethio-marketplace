@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { CutText } from "@/components/ui/cut-text";
 import { lengthHint, phonePlanOf } from "./phone-plans";
 import { ChevronDown } from "lucide-react";
@@ -66,7 +67,7 @@ export function PhoneNumberField({
   refused?: boolean;
   requiredEmpty?: boolean;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const listId = useId();
   const [iso, setIso] = useState(() => splitPhone(value, defaultIso).iso);
   const [national, setNational] = useState(() => splitPhone(value, defaultIso).national);
@@ -213,10 +214,7 @@ export function PhoneNumberField({
           aria-label={
             shownIso === ""
               ? t("post.who.phoneCountryLabel")
-              : `${t("post.who.phoneCountryLabel")}: ${fill(t("post.who.phoneCountryChosen"), {
-                  name: nameOf(shownIso),
-                  code: shownCode,
-                })}`
+              : `${t("post.who.phoneCountryLabel")}: ${tv("post.who.phoneCountryChosen", { name: nameOf(shownIso), code: shownCode })}`
           }
           className="flex min-h-11 w-24 shrink-0 items-center gap-1 rounded-s-md ps-3 pe-2 text-base text-foreground focus-visible:outline-none"
           onClick={() => (open ? close(false) : setOpen(true))}
@@ -341,10 +339,13 @@ export function PhoneNumberField({
           data-hint={hint}
           className="text-xs text-muted-foreground"
         >
-          {fill(t(hint === "short" ? "post.who.phoneTooShort" : "post.who.phoneTooLong"), {
-            min: String(plan.min),
-            max: String(plan.max),
-          })}
+          {tv(
+            hint === "short" ? "post.who.phoneTooShort" : "post.who.phoneTooLong",
+            offered({
+              min: plan.min,
+              max: plan.max,
+            }),
+          )}
         </p>
       )}
     </div>

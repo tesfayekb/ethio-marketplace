@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { readFailed } from "@/lib/reader-failure";
 import { ownValue } from "@/lib/own-key";
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => (mocks.catalogue ? (ownValue(en, key) ?? key) : key),
+    ...i18nStandIn((key: string) => (mocks.catalogue ? (ownValue(en, key) ?? key) : key)),
     language: "en",
     has: () => true,
   }),

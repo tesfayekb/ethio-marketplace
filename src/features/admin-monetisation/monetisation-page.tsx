@@ -30,7 +30,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
  * while a write settles.
  */
 export function AdminMonetisationPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const settling = useSettling(ADMIN_MONETISATION_KEY);
   const { mayCall } = useMayCall();
   // INC-1310 — each control is switched by the door it calls (DEC-507).
@@ -57,7 +57,7 @@ export function AdminMonetisationPage() {
             marketName: (code) => marketName(code, "everyMarket"),
             productName,
           },
-          t,
+          { t, tv },
         );
   const shared = {
     products,

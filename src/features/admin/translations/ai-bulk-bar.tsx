@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { Sparkles } from "lucide-react";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
 import { useQuery } from "@tanstack/react-query";
@@ -85,7 +86,7 @@ export function AiBulkBar({
   /** INC-1279 — the count read's own failure and its refetch, for the one notice. */
   countRead?: { error: unknown; onRetry: () => void };
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const translateUi = useAiTranslate(lang);
   const translateEntities = useAiTranslateEntities(lang);
   const translate = scope === "entity" ? translateEntities : translateUi;
@@ -247,11 +248,12 @@ export function AiBulkBar({
           onClick={() => setConfirming(true)}
         >
           {countKnown
-            ? t(
+            ? tv(
                 filtered
                   ? "admin.translations.ai.bulkActionFiltered"
                   : "admin.translations.ai.bulkAction",
-              ).replace("{count}", String(effectiveCount))
+                offered({ count: effectiveCount }),
+              )
             : t("admin.translations.ai.pending")}
         </Button>
         {effectiveCountState === "error" ? (
@@ -293,9 +295,7 @@ export function AiBulkBar({
             data-testid="ai-bulk-progress"
             className="text-sm text-muted-foreground"
           >
-            {t("admin.translations.ai.progress")
-              .replace("{done}", String(progress.done))
-              .replace("{total}", String(progress.total))}
+            {tv("admin.translations.ai.progress", { done: progress.done, total: progress.total })}
           </span>
         ) : null}
       </div>
@@ -303,10 +303,11 @@ export function AiBulkBar({
       {summary ? (
         <div role="status" data-testid="ai-bulk-summary" className="text-sm text-muted-foreground">
           <p>
-            {t("admin.translations.ai.summary")
-              .replace("{done}", String(summary.done))
-              .replace("{flagged}", summary.flagged === null ? "?" : String(summary.flagged))
-              .replace("{failed}", String(summary.failed.length))}
+            {tv("admin.translations.ai.summary", {
+              done: summary.done,
+              flagged: summary.flagged === null ? "?" : String(summary.flagged),
+              failed: summary.failed.length,
+            })}
           </p>
           {summary.flagged === null ? (
             <FailureNotice
@@ -318,13 +319,12 @@ export function AiBulkBar({
           ) : null}
           {summary.failed.length > 0 ? (
             <p data-testid="ai-bulk-failed" className="text-xs text-destructive">
-              {t("admin.translations.ai.failedList").replace(
-                "{keys}",
-                summary.failed
+              {tv("admin.translations.ai.failedList", {
+                keys: summary.failed
                   .slice(0, 10)
                   .map((entry) => entry.key)
                   .join(", "),
-              )}
+              })}
             </p>
           ) : null}
         </div>
@@ -342,7 +342,7 @@ export function AiBulkBar({
           <PanelHeader tone={"confirm"} icon={<Sparkles />}>
             <AlertDialogTitle>{t("admin.translations.ai.confirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("admin.translations.ai.confirmBody").replace("{count}", String(effectiveCount))}
+              {tv("admin.translations.ai.confirmBody", { count: effectiveCount })}
             </AlertDialogDescription>
           </PanelHeader>
           <PanelBody>{null}</PanelBody>
@@ -356,7 +356,7 @@ export function AiBulkBar({
               disabled={!ready}
               onClick={start}
             >
-              {t("admin.translations.ai.confirmCta").replace("{count}", String(effectiveCount))}
+              {tv("admin.translations.ai.confirmCta", { count: effectiveCount })}
             </AlertDialogAction>
           </PanelFooter>
         </AlertDialogContent>

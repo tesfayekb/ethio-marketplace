@@ -1,8 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => false }),
+  useI18n: () => ({ ...i18nStandIn(), has: () => false }),
 }));
 
 import { CategoryImageError } from "./category-images-service";

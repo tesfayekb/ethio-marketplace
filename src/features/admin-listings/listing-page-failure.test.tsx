@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const seams = vi.hoisted(() => ({
   query: { isLoading: false, error: null, data: undefined, refetch: vi.fn() } as Record<
@@ -10,7 +11,7 @@ const seams = vi.hoisted(() => ({
 
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     has: () => false,
     language: "en",
     entities: {},

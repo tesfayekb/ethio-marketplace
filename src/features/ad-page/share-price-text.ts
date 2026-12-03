@@ -1,5 +1,5 @@
 import { priceLine, type PriceLineInput } from "@/features/posting/price-line";
-import type { MessageKey } from "@/i18n";
+import type { Translate } from "@/i18n/read-with-values";
 
 /**
  * D201 §10 — the share sheet's price line, one rule for the buyer's page and
@@ -8,9 +8,9 @@ import type { MessageKey } from "@/i18n";
  */
 export function sharePriceText(
   price: PriceLineInput,
-  t: (key: MessageKey) => string,
+  words: Translate,
   language: string,
 ): string | null {
   if (price.amount === null || price.mode === "contact" || price.mode === "free") return null;
-  return priceLine(price, t, t("price.contact"), language);
+  return priceLine(price, words, words.t("price.contact"), language);
 }

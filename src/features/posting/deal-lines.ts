@@ -1,4 +1,5 @@
 import { drawCatalog, type CatalogTokens, type MessageKey } from "@/i18n";
+import type { Translate } from "@/i18n/read-with-values";
 import { entityName, type EntityBundle } from "@/i18n/entity";
 import { attributeDisplayValue } from "./attribute-display";
 import type { AttrOption } from "./attribute-options";
@@ -20,11 +21,21 @@ export function dealLines(input: {
   unit: string | null;
   language: string;
   entities: EntityBundle;
-  t: (key: MessageKey) => string;
+  words: Translate;
   tokens: CatalogTokens;
 }): { size: string | null; terms: string[] } {
-  const { deal, attributes, definitions, attributeOptions, unit, language, entities, t, tokens } =
-    input;
+  const {
+    deal,
+    attributes,
+    definitions,
+    attributeOptions,
+    unit,
+    language,
+    entities,
+    words,
+    tokens,
+  } = input;
+  const { t, tv } = words;
   if (deal === null) return { size: null, terms: [] };
   const render = (key: string): { name: string; value: string } | null => {
     const value = attributes[key];
@@ -77,7 +88,7 @@ export function dealLines(input: {
     sizes.length === 0
       ? null
       : unit !== null && unit.trim() !== ""
-        ? fill(t("post.review.sizeLine"), { unit: unit.trim(), values })
+        ? tv("post.review.sizeLine", { unit: unit.trim(), values })
         : values;
   const terms = deal.terms
     .map(render)

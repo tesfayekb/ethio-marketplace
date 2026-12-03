@@ -20,7 +20,7 @@ import {
 import { useAiCalls } from "./use-ai-calls";
 
 export function AiCalls() {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const [hidden, toggleColumn] = useHiddenColumns("admin-ai-calls");
   const [history, setHistory] = useState<Array<AiCallsCursor | null>>([null]);
   const before = history[history.length - 1] ?? null;
@@ -103,7 +103,7 @@ export function AiCalls() {
       priority: "secondary",
       size: "short",
       card: "meta",
-      cell: (row) => t("admin.ai.log.latencyMs").replace("{ms}", number.format(row.latency_ms)),
+      cell: (row) => tv("admin.ai.log.latencyMs", { ms: number.format(row.latency_ms) }),
     },
     {
       key: "person",
@@ -144,9 +144,7 @@ export function AiCalls() {
         retry={() => void query.refetch()}
         errorState={<span>{t("admin.ai.log.error")}</span>}
         emptyState={
-          <p className="text-muted-foreground">
-            {t("admin.ai.days.empty").replace("{days}", "90")}
-          </p>
+          <p className="text-muted-foreground">{tv("admin.ai.days.empty", { days: "90" })}</p>
         }
         toolbar={
           <TableToolbar

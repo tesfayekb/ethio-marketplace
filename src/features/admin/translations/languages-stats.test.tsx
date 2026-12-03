@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
   shippedCatalogues: () => [],
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));

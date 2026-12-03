@@ -334,7 +334,7 @@ export function CountryBox({
   onAddSubCity: (from: Row) => void;
   onAddRegion: (country: string | null) => void;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const nameOf = (node: TreeNode) =>
     entityName(
       "location",
@@ -596,7 +596,7 @@ export function CountryBox({
                                 }
                               >
                                 <option value="" data-testid="post-where-allof">
-                                  {fill(t("post.where.allOf"), { name: nameOf(cityNode) })}
+                                  {tv("post.where.allOf", { name: nameOf(cityNode) })}
                                 </option>
                                 {subCities.map((node) => (
                                   <option key={node.id} value={node.id}>
@@ -652,7 +652,7 @@ export function CountryBox({
                                   >
                                     {single ? (
                                       <option value="" data-testid="post-where-allof">
-                                        {fill(t("post.where.allOf"), { name: nameOf(cityNode) })}
+                                        {tv("post.where.allOf", { name: nameOf(cityNode) })}
                                       </option>
                                     ) : (
                                       <option value="">{t("post.where.levelNone")}</option>
@@ -829,9 +829,11 @@ export function StepWhere({
    * (the seller's Edit): a typed line is handed to `onTextChange` and rides the
    * form's Save, so the edit door reviews it (typed text, D177); nothing is
    * written here and no "saved" line is shown. The length and phone checks
-   * stay. The pin itself still goes through its own door at once, restating
-   * the lines the door holds — a street typed inside the map sheet rides with
-   * the pin, as when posting (the spec's known limit).
+   * stay. The pin itself still goes through its own door at once. INC-1468: in
+   * the Edit (a) a street typed inside the map sheet is handed to
+   * `onTextChange` with the directions, as the step's own street field does,
+   * and (b) the sheet's Save gives the pin's door the lines it holds, never
+   * the typed street; when posting the typed street rides with the pin.
    */
   textMode?: "door" | "form";
   onTextChange?: (text: PlaceText) => void;
@@ -1484,7 +1486,7 @@ export function StepWhere({
       nextTick = next[0]!.key;
       const id = placeOf(next[0]!);
       const node = nodes.find((entry) => entry.id === id) ?? null;
-      setAnnounce(fill(t("post.where.itemMoved"), { name: node === null ? "" : nameOf(node) }));
+      setAnnounce(tv("post.where.itemMoved", { name: node === null ? "" : nameOf(node) }));
     }
     setItemKey(nextTick);
     setRows(next);
@@ -1841,7 +1843,7 @@ export function StepWhere({
                 <p className="text-xs text-muted-foreground" data-testid="post-where-plan">
                   {caps.maxCities === null
                     ? t("post.where.reachCaptionNoLimit")
-                    : fill(t("post.where.reachCaption"), { cities: caps.maxCities })}
+                    : tv("post.where.reachCaption", { cities: caps.maxCities })}
                 </p>
               )}
               <p className="text-xs text-muted-foreground" data-testid="post-where-plan-levels">
@@ -1890,10 +1892,7 @@ export function StepWhere({
             >
               {pin === null
                 ? t("post.pin.none")
-                : fill(t("post.pin.at"), {
-                    lat: pin.lat.toFixed(5),
-                    lng: pin.lng.toFixed(5),
-                  })}
+                : tv("post.pin.at", { lat: pin.lat.toFixed(5), lng: pin.lng.toFixed(5) })}
             </p>
             {cityCleared && pin === null && (
               <p
@@ -2072,7 +2071,11 @@ export function StepWhere({
                   saved={pin}
                   place={pinPlace}
                   note={note}
-                  onNote={setNote}
+                  onNote={(value) => {
+                    setNote(value);
+                    // INC-1468 (a) — in the Edit the sheet's street is the form's, as the step's own field.
+                    if (textMode === "form") onTextChange?.({ street: value, directions });
+                  }}
                   onClose={() => setPinOpen(false)}
                   onSave={async (value) => {
                     const typed = sanitizeDetails(note);
@@ -2084,10 +2087,14 @@ export function StepWhere({
                         return { answer: PIN_NOT_SAVED, readFailed: true, street: null };
                       const street =
                         typed === "" && wasUnknown ? (savedText.current.street ?? "") : typed;
-                      const text = {
-                        street: street === "" ? null : street,
-                        directions: savedText.current.directions,
-                      };
+                      // INC-1468 (b) — in the Edit the pin's door is given the lines it holds.
+                      const text =
+                        textMode === "form"
+                          ? { ...savedText.current }
+                          : {
+                              street: street === "" ? null : street,
+                              directions: savedText.current.directions,
+                            };
                       const answer = await savePin(
                         listingId,
                         value.lat,

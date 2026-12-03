@@ -11,6 +11,7 @@ import { readFailed } from "@/lib/reader-failure";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import type { ScreeningRow } from "./use-screening";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   decide: vi.fn(),
@@ -26,7 +27,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
     entities: { map: {}, lang: state.language },
     has: () => true,

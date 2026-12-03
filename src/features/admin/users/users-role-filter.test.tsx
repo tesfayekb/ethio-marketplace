@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const reads = vi.hoisted(() => ({ users: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   useSearch: () => ({ role: "not-in-roster" }),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./use-admin-users", () => ({
   useAdminRoles: () => ({ data: [], isLoading: false }),
   useAdminUsers: reads.users,

@@ -1,4 +1,5 @@
 import type { OrderStep } from "@/components/shell/order-strip";
+import type { Translate } from "@/i18n/read-with-values";
 import { fill } from "@/features/posting/refusal-text";
 import type { MessageKey } from "@/i18n";
 
@@ -124,8 +125,9 @@ export function monetisationSteps(
   console: MonetisationConsole,
   nowIso: string,
   names: OrderNames,
-  t: (key: MessageKey) => string,
+  words: Translate,
 ): OrderStep[] {
+  const { t, tv } = words;
   const marketsOn = console.markets
     .filter((market) => market.paidLevels)
     .map((market) => names.marketName(market.countryCode));
@@ -140,7 +142,7 @@ export function monetisationSteps(
       detail:
         marketsOn.length === 0
           ? undefined
-          : fill(t("admin.monetisation.step.marketsOn"), { markets: marketsOn.join(", ") }),
+          : tv("admin.monetisation.step.marketsOn", { markets: marketsOn.join(", ") }),
       hash: MONETISATION_ANCHORS.markets,
     },
     {
@@ -161,7 +163,7 @@ export function monetisationSteps(
           id: "prices",
           label: t("admin.monetisation.prices.title"),
           state: "needsRow",
-          detail: fill(t("admin.monetisation.step.pricesMissing"), {
+          detail: tv("admin.monetisation.step.pricesMissing", {
             products: names.productName(unpriced.product.key),
             market: names.marketName(unpriced.market.countryCode),
           }),

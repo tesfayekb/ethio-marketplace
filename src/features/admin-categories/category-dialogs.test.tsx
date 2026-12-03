@@ -1,12 +1,13 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { DIALOG_FIELD } from "@/components/ui/dialog-look";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => `T(${key})`, has: () => false }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => `T(${key})`), has: () => false }),
 }));
 
 const retire = vi.fn((input: { id: string; reassignTo: string | null }) =>

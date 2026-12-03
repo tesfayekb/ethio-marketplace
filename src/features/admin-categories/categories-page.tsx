@@ -197,7 +197,7 @@ function tipBadge(
 }
 
 export function AdminCategoriesPage() {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const retryFailed = useRetryFailed();
   const { data, isLoading, error } = useAdminCategories();
   /**
@@ -527,10 +527,7 @@ export function AdminCategoriesPage() {
               className="block break-words text-xs"
               data-testid={`category-parent-also-${row.slug}`}
             >
-              {t("admin.categories.parent.also").replace(
-                "{list}",
-                row.secondaryParentNames.join(" · "),
-              )}
+              {tv("admin.categories.parent.also", { list: row.secondaryParentNames.join(" · ") })}
             </span>
           ) : null}
         </span>

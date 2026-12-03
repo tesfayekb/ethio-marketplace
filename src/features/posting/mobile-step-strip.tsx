@@ -21,7 +21,7 @@ export function MobileStepStrip({
   photosCount: number;
   onGoTo: (step: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const stripRef = useRef<HTMLOListElement>(null);
   const currentRef = useRef<HTMLLIElement | null>(null);
   const [furthestVisited, setFurthestVisited] = useState(positionOf(step));
@@ -70,7 +70,7 @@ export function MobileStepStrip({
                   size="touch"
                   data-testid={`post-step-strip-go-${entry.step}`}
                   className="gap-1.5 rounded-full border border-border px-3 text-xs"
-                  aria-label={fill(t("post.progress.stepNumber"), { step: position })}
+                  aria-label={tv("post.progress.stepNumber", { step: position })}
                   onClick={() => onGoTo(entry.step)}
                 >
                   {content}

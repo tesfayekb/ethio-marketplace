@@ -3,8 +3,9 @@ import { expect, it, vi } from "vitest";
 import { SellerCell } from "./seller-cell";
 import { FilterPanelBody } from "./filter-panel-body";
 import { useSellerFilter } from "./use-seller-filter";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn() }) }));
 
 it("SLR-U1 the shared seller cell uses business name before alias and only the answered email", () => {
   const { rerender } = render(
@@ -32,7 +33,7 @@ it.each([true, false])(
     render(
       <FilterPanelBody
         filters={[{ ...result.current, clear: vi.fn(), changed: vi.fn() }]}
-        words={{ all: "All", search: "Search", none: "None", max: "Max" }}
+        words={{ all: "All", search: "Search", none: "None", max: () => "Max" }}
       />,
     );
     fireEvent.change(screen.getByTestId("seller"), { target: { value: "seller" } });

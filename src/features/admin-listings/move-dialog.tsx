@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
@@ -65,7 +66,7 @@ export function MoveDialog({
   onCancel,
   onConfirm,
 }: MoveDialogProps) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<MessageKey | null>(null);
@@ -75,7 +76,7 @@ export function MoveDialog({
     <CategoryModal
       testid="listings-move-dialog"
       openedBy={`move-${kind}`}
-      title={t(title).replace("{count}", String(count))}
+      title={tv(title, offered({ count }))}
       onClose={() => {
         if (!busy) onCancel();
       }}

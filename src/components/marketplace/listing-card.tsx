@@ -44,7 +44,7 @@ export function ListingCard({
   /** DEC-195 — the grid's first cards load their picture at once with high fetch priority. */
   priority?: boolean;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const { tree } = useCategoryTree();
   // Bundle 4 step 10 — the unit words load only when this card holds a unit.
   const unitLabels = usePriceUnitLabels(listing.priceUnit !== null);
@@ -57,7 +57,7 @@ export function ListingCard({
       bp: listing.priceBp,
       unit: storedUnitNoun(listing.priceUnit, listing.priceUnitText, unitLabels, language),
     },
-    t,
+    { t, tv },
     t("price.contact"),
     language,
   );
@@ -83,7 +83,7 @@ export function ListingCard({
             bp: listing.priceBp,
             unit: storedUnitNoun(listing.priceUnit, listing.priceUnitText, unitLabels, language),
           },
-          t,
+          { t, tv },
           t("price.contact"),
           language,
         );
@@ -162,7 +162,7 @@ export function ListingCard({
               className="font-normal text-muted-foreground"
             >
               <s aria-hidden="true">{wasPrice}</s>
-              <span className="sr-only">{fill(t("feed.priceWas"), { price: wasPrice })}</span>
+              <span className="sr-only">{tv("feed.priceWas", { price: wasPrice })}</span>
             </span>
           ) : null}
           <span data-testid="listing-card-price" data-period={listing.pricePeriod}>

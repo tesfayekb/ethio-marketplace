@@ -2,6 +2,7 @@ import { loadSelectList } from "@/components/select-list-loader";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -20,7 +21,7 @@ const idle = (mutateAsync: (input: unknown) => Promise<unknown>) => ({
 });
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => false, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), has: () => false, language: "en" }),
 }));
 vi.mock("@/lib/use-settling", () => ({ useSettling: () => false }));
 vi.mock("./category-image-dialog", () => ({ CategoryImagePanel: () => null }));

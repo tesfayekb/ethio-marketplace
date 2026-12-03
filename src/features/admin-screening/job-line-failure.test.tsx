@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -12,7 +13,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
  * subject, and a healthy line draws no notice.
  */
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({

@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
+import type { Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";
 import { relativeTime } from "@/lib/relative-time";
 import { useFollowingDraft } from "@/lib/use-following-draft";
@@ -109,7 +110,7 @@ export function AdminTranslationsStringsPage({
   lang: string;
   search: StringsSearch;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const navigate = useNavigate();
   const { mayCall } = useMayCall();
 
@@ -300,7 +301,7 @@ export function AdminTranslationsStringsPage({
    * the other, as the old chips did; the chip under the toolbar names it.
    */
 
-  const allStringColumns = stringColumns(t, known?.rtl ?? false);
+  const allStringColumns = stringColumns({ t, tv }, known?.rtl ?? false);
 
   return (
     <StepUpGate>
@@ -310,26 +311,27 @@ export function AdminTranslationsStringsPage({
           <div className="min-w-0 space-y-1">
             <TableActions
               testid="strings-header"
-              title={t("admin.translations.strings.title").replace(
-                "{language}",
-                known?.nameNative ?? lang,
-              )}
+              title={tv("admin.translations.strings.title", {
+                language: known?.nameNative ?? lang,
+              })}
             />
-            {stats.isSuccess ? (
+            {stats.isSuccess && langStats !== undefined ? (
               <p data-testid="strings-coverage" className="text-sm text-muted-foreground">
-                {t("admin.translations.coverage")
-                  .replace("{approved}", String(counts["approved"] ?? 0))
-                  .replace("{total}", String(counts["all"] ?? 0))}
+                {tv("admin.translations.coverage", {
+                  approved: langStats.approved,
+                  total: langStats.total,
+                })}
               </p>
             ) : null}
             {/* U4k — both meters side by side: interface AND content names. */}
             {stats.isSuccess && entityStats.isSuccess ? (
               <p data-testid="strings-meters" className="text-sm text-muted-foreground">
-                {t("admin.translations.meters")
-                  .replace("{uiApproved}", String(counts["approved"] ?? 0))
-                  .replace("{uiTotal}", String(counts["all"] ?? 0))
-                  .replace("{dataApproved}", String(dataStats?.approved ?? 0))
-                  .replace("{dataTotal}", String(dataStats?.total ?? 0))}
+                {tv("admin.translations.meters", {
+                  uiApproved: counts["approved"] ?? 0,
+                  uiTotal: counts["all"] ?? 0,
+                  dataApproved: dataStats?.approved ?? 0,
+                  dataTotal: dataStats?.total ?? 0,
+                })}
               </p>
             ) : null}
           </div>
@@ -602,10 +604,8 @@ function rewriteTokens(text: string, tokens: string[]): string {
   return text.replace(/\{[^{}]*\}/g, (whole) => tokens[index++] ?? whole);
 }
 
-function stringColumns(
-  t: (key: MessageKey) => string,
-  rtl: boolean,
-): DataTableColumn<TranslationRow>[] {
+function stringColumns(words: Translate, rtl: boolean): DataTableColumn<TranslationRow>[] {
+  const { t, tv } = words;
   return [
     {
       key: "key",
@@ -688,10 +688,7 @@ function stringColumns(
                   : "admin.translations.provenance.human",
               )}
           {row.approvedAt
-            ? ` · ${t("admin.translations.provenance.approvedBy").replace(
-                "{who}",
-                row.approvedBy ?? "—",
-              )}`
+            ? ` · ${tv("admin.translations.provenance.approvedBy", { who: row.approvedBy ?? "—" })}`
             : ""}
         </span>
       ),
@@ -727,7 +724,7 @@ export function StringEditor({
   saved: boolean;
   onSaved: (next: boolean) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const save = useSaveTranslation(lang);
   const ai = useAiTranslate(lang);
   const statusAction = useTranslationStatusAction(lang);
@@ -857,12 +854,12 @@ export function StringEditor({
           ? t("admin.translations.editor.usedOnUnknown")
           : usedOn.length === 0
             ? t("admin.translations.editor.usedOnDynamic")
-            : t("admin.translations.editor.usedOn").replace("{surfaces}", usedOn.join(", "))}
+            : tv("admin.translations.editor.usedOn", { surfaces: usedOn.join(", ") })}
       </p>
 
       {row.flagged && row.flagNote ? (
         <p data-testid={`string-flagnote-${id}`} className="text-sm text-destructive">
-          {`${t("admin.translations.editor.flagNote").replace("{note}", row.flagNote)} ${t(
+          {`${tv("admin.translations.editor.flagNote", { note: row.flagNote })} ${t(
             "admin.translations.editor.placeholderRule",
           )}`}
         </p>
@@ -903,15 +900,13 @@ export function StringEditor({
           variant="outline"
           data-testid={`string-length-warning-${id}`}
           className="w-fit border-gold text-xs font-medium text-gold"
-          title={t("admin.translations.editor.lengthWarning").replace(
-            "{ratio}",
-            String(lengthRatio(row.sourceValue, draft)),
-          )}
+          title={tv("admin.translations.editor.lengthWarning", {
+            ratio: lengthRatio(row.sourceValue, draft),
+          })}
         >
-          {t("admin.translations.editor.lengthChip").replace(
-            "{ratio}",
-            String(lengthRatio(row.sourceValue, draft)),
-          )}
+          {tv("admin.translations.editor.lengthChip", {
+            ratio: lengthRatio(row.sourceValue, draft),
+          })}
         </Badge>
       ) : null}
 
@@ -935,9 +930,10 @@ export function StringEditor({
           </Button>
           {!canRestoreTokens ? (
             <p data-testid={`string-restore-hint-${id}`} className="text-xs text-muted-foreground">
-              {t("admin.translations.editor.restoreHint")
-                .replace("{got}", String(draftTokens.length))
-                .replace("{want}", String(sourceTokens.length))}
+              {tv("admin.translations.editor.restoreHint", {
+                got: draftTokens.length,
+                want: sourceTokens.length,
+              })}
             </p>
           ) : null}
         </div>
@@ -952,10 +948,7 @@ export function StringEditor({
                 : "admin.translations.provenance.human",
             )} · ${relativeTime(row.updatedAt, language)}`}
         {row.approvedAt
-          ? ` · ${t("admin.translations.provenance.approvedBy").replace(
-              "{who}",
-              row.approvedBy ?? "—",
-            )}`
+          ? ` · ${tv("admin.translations.provenance.approvedBy", { who: row.approvedBy ?? "—" })}`
           : ""}
       </p>
 

@@ -80,7 +80,7 @@ export function ListingPhotos({
   onRemoved: (key: MessageKey) => void;
   testid?: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const queryClient = useQueryClient();
   const photos = useScreeningPhotos(listingId);
   const rows = photos.data ?? [];
@@ -155,12 +155,11 @@ export function ListingPhotos({
     if (!answer.ok) {
       const groups = undoRefusalGroups(answer.refusals);
       setRefusal(
-        t("admin.listings.photos.refused").replace(
-          "{fields}",
-          (groups.length > 0 ? groups : (["other"] as const))
+        tv("admin.listings.photos.refused", {
+          fields: (groups.length > 0 ? groups : (["other"] as const))
             .map((group) => t(GROUP_LABEL[group]))
             .join(", "),
-        ),
+        }),
       );
       return;
     }
@@ -236,7 +235,7 @@ export function ListingPhotos({
                   className="min-w-0 break-words text-xs text-muted-foreground"
                   data-testid={`${testid}-evidence`}
                 >
-                  {fill(t("admin.listings.photos.review.evidence"), { text: row.review.evidence })}
+                  {tv("admin.listings.photos.review.evidence", { text: row.review.evidence })}
                 </p>
               ) : null}
               {/* D154 B3 — the screen warned that this photo may not fit the ad. */}
@@ -252,7 +251,7 @@ export function ListingPhotos({
                   variant="destructiveOutline"
                   className="w-full min-w-0 px-2"
                   data-testid={`${testid}-remove`}
-                  aria-label={fill(t("admin.listings.photos.removeOne"), { index: index + 1 })}
+                  aria-label={tv("admin.listings.photos.removeOne", { index: index + 1 })}
                   onClick={() => {
                     setRefusal(null);
                     setRemoving({ row, index });
@@ -271,7 +270,7 @@ export function ListingPhotos({
                   className="w-full min-w-0 px-2"
                   disabled={allowing !== null}
                   data-testid={`${testid}-allow`}
-                  aria-label={fill(t("admin.listings.photos.allowOne"), { index: index + 1 })}
+                  aria-label={tv("admin.listings.photos.allowOne", { index: index + 1 })}
                   onClick={() => void allow(row)}
                 >
                   <Check aria-hidden="true" />

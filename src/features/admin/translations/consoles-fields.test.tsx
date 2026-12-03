@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import type { DataTableColumn } from "@/components/shell/data-table";
 import type { LanguageRow } from "./translations-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const { calls, row, countries, gates } = vi.hoisted(() => ({
   calls: { upsert: vi.fn(), remove: vi.fn() },
@@ -25,11 +26,11 @@ const { calls, row, countries, gates } = vi.hoisted(() => ({
 }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => {
+    ...i18nStandIn((key: string) => {
       if (key === "admin.translations.switch.admin") return "Available to staff";
       if (key === "admin.translations.switch.public") return "Published to visitors";
       return key;
-    },
+    }),
     language: "en",
   }),
   shippedCatalogues: vi.fn(),

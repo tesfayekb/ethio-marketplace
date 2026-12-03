@@ -137,7 +137,7 @@ type PermissionsState = { permissions: string[]; loading: boolean; failed: boole
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { collapsed, toggle } = useRailCollapsed();
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const { user, loading: authLoading, hadSession, signOut } = useAuth();
   // INC-1268 — who is signed in, from this ONE store, to the language provider above the shell
   // (it subscribes to nothing). An effect, never the auth callback: no read starts under the lock.
@@ -1025,7 +1025,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           <p className="text-sm text-foreground">
-            {t("session.idleWarning").replace("{s}", String(warningSecondsLeft))}
+            {tv("session.idleWarning", { s: warningSecondsLeft })}
           </p>
           <Button
             bare

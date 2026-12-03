@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * D234 speed turn S1 — the date field downloads its calendar on first open; a
@@ -11,7 +12,7 @@ vi.mock("./date-calendar", () => {
   throw new Error("offline");
 });
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 const refreshed = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/on-demand-failure", async (original) => ({

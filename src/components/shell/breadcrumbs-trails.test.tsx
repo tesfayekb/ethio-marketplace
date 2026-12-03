@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the breadcrumbs (S6c.2): a landmark named Breadcrumb whose first crumb
@@ -48,7 +49,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<Record<string, unknown>>()),
     useI18n: () => ({
-      t: (key: string) => own(EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(EN, key)),
       entities: { map: {}, lang: "en" },
       lang: "en",
     }),

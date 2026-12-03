@@ -52,7 +52,7 @@ export function JobsTable({
   mayRead: boolean;
   mayResume: boolean;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const jobs = useJobsHealth(mayRead);
   const [busy, setBusy] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function JobsTable({
   };
   const stateOf = (row: JobHealth): string => {
     if (row.paused !== null) {
-      return fill(t("admin.screening.job.paused"), {
+      return tv("admin.screening.job.paused", {
         time: when(row.paused.since),
         reason: t(PAUSE_KEY[row.paused.reason]),
       });
@@ -80,7 +80,7 @@ export function JobsTable({
   const lastOf = (row: JobHealth): string => {
     if (row.last === null) return t("admin.operations.jobs.never");
     if (row.last.outcome === "not_configured") return t("admin.screening.job.notConfigured");
-    return fill(t("admin.operations.jobs.last"), {
+    return tv("admin.operations.jobs.last", {
       outcome: t(OUTCOME_KEY[row.last.outcome]),
       time: when(row.last.finishedAt ?? row.last.startedAt),
     });

@@ -155,7 +155,7 @@ export function StepWho({
   /** Walk fix 2 (M4) — the draft's category, so suggestions can use its word. */
   categoryId?: string | null;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const markets = useOpenMarkets();
 
   const [identity, setIdentity] = useState<SellerIdentity | null>(null);
@@ -950,13 +950,13 @@ export function StepWho({
                 : lineFacts !== null &&
                     lineFacts.correctionUntil !== null &&
                     new Date(lineFacts.correctionUntil).getTime() > Date.now()
-                  ? fill(t("post.who.aliasCorrectionWindow"), {
+                  ? tv("post.who.aliasCorrectionWindow", {
                       when: dateFormatter("dayTime", language).format(
                         new Date(lineFacts.correctionUntil),
                       ),
                     })
                   : lineFacts !== null && lineFacts.nextChangeAt !== null
-                    ? fill(t("post.who.aliasNextChange"), {
+                    ? tv("post.who.aliasNextChange", {
                         date: formatDay(lineFacts.nextChangeAt, language),
                       })
                     : t("post.who.aliasChangeRule")}
@@ -1258,7 +1258,7 @@ export function StepWho({
                 data-testid="post-who-country-dialog"
               >
                 <p className="text-sm text-foreground">
-                  {fill(t("post.who.countryConfirmTitle"), { country: countryName })}
+                  {tv("post.who.countryConfirmTitle", { country: countryName })}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button

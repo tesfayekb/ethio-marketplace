@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * Bundle 3 step 20 — the shared seller line draws exactly the facts it is given:
@@ -9,12 +10,13 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) =>
+    ...i18nStandIn((key: string) =>
       key === "post.seller.previously"
         ? "Previously {name}"
         : key === "post.seller.memberSince"
           ? "Member since {date}"
           : key,
+    ),
     language: "en",
   }),
 }));

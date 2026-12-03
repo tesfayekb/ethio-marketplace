@@ -1,4 +1,5 @@
 import { fill } from "@/features/posting/refusal-text";
+import { offered, type Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 
@@ -62,9 +63,10 @@ export function visibilityOf(
 
 export function stateLine(
   row: MyListingRow,
-  t: (key: MessageKey) => string,
+  words: Translate,
   day: (iso: string | null) => string,
 ): string {
+  const { t, tv } = words;
   switch (row.status) {
     case "active":
     case "reduced": {
@@ -73,11 +75,11 @@ export function stateLine(
           ? t("myListings.noEnd")
           : row.daysLeft === 0
             ? t("myListings.endsToday")
-            : fill(t("myListings.daysLeft"), { count: String(row.daysLeft) });
+            : tv("myListings.daysLeft", { count: row.daysLeft });
       // P-2 (a) ruling 14 — a level with an end says when it ends.
       return row.levelUntil === null
         ? left
-        : `${left} · ${fill(t("myListings.levelEnding"), { date: day(row.levelUntil) })}`;
+        : `${left} · ${tv("myListings.levelEnding", { date: day(row.levelUntil) })}`;
     }
     case "screening":
     case "held":
@@ -87,31 +89,31 @@ export function stateLine(
         row.staffReason === null ? undefined : ownValue(REMOVAL_REASON, row.staffReason);
       return reason === undefined
         ? t("myListings.notApproved")
-        : fill(t("myListings.notApprovedBecause"), { reason: t(reason) });
+        : tv("myListings.notApprovedBecause", { reason: t(reason) });
     }
     case "removed": {
       const reason =
         row.staffReason === null ? undefined : ownValue(REMOVAL_REASON, row.staffReason);
       return reason === undefined
         ? t("myListings.removed")
-        : fill(t("myListings.removedBecause"), { reason: t(reason) });
+        : tv("myListings.removedBecause", { reason: t(reason) });
     }
     case "closed":
       return row.daysKept === null
         ? t("myListings.closedLine")
-        : `${t("myListings.closedLine")} · ${fill(t("myListings.daysKept"), { count: String(row.daysKept) })}`;
+        : `${t("myListings.closedLine")} · ${tv("myListings.daysKept", { count: row.daysKept })}`;
     case "paused":
       // P-2 (a) ruling 14 (DEC-328) — paused for want of a free slot; it keeps the time it had left.
       return row.daysKept === null
         ? t("myListings.paused")
-        : `${t("myListings.paused")} · ${fill(t("myListings.daysKept"), { count: String(row.daysKept) })}`;
+        : `${t("myListings.paused")} · ${tv("myListings.daysKept", { count: row.daysKept })}`;
     case "expired":
-      return fill(t("myListings.expiredOn"), { date: day(row.expiresAt) });
+      return tv("myListings.expiredOn", { date: day(row.expiresAt) });
     case "sold":
       // Turn 3b (call H) — Rented or Filled when the ad's category says so.
-      return fill(t(SOLD_ON[row.soldWord]), { date: day(row.soldAt) });
+      return tv(SOLD_ON[row.soldWord], offered({ date: day(row.soldAt) }));
     case "draft":
-      return fill(t("myListings.savedOn"), { date: day(row.updatedAt ?? row.createdAt) });
+      return tv("myListings.savedOn", { date: day(row.updatedAt ?? row.createdAt) });
     default:
       return "";
   }

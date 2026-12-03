@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { CircleHelp } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
@@ -134,7 +135,7 @@ function Fact({ label, value, testid }: { label: string; value: ReactNode; testi
 }
 
 export function AdminListingPage({ listingId }: { listingId: string }) {
-  const { t, has, language, entities } = useI18n();
+  const { t, tv, has, language, entities } = useI18n();
   const { mayOpenSection } = useAdminShell();
   const { mayCall } = useMayCall();
   const mayEnforce = mayCall({ door: "admin_edit_listing" });
@@ -201,7 +202,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
       sourceKey === undefined ? null : t(sourceKey),
       until === null
         ? t("admin.listings.level.noEnd")
-        : t("admin.listings.level.until").replace("{date}", day(until)),
+        : tv("admin.listings.level.until", { date: day(until) }),
     ]
       .filter((part) => part !== null)
       .join(" · ");
@@ -288,7 +289,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
               )
             : storedUnitNoun(listing.priceUnit, listing.priceUnitText, unitLabels, language),
       },
-      t,
+      { t, tv },
       "—",
       language,
     );
@@ -301,7 +302,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     if (column === "category_id") return categoryName(value);
     if (DATE_COLUMNS.includes(column) && typeof value === "string") return day(value);
     if (column === "photos_removed" && typeof value === "number") {
-      return t("admin.listings.history.photosRemoved").replace("{count}", String(value));
+      return tv("admin.listings.history.photosRemoved", { count: value });
     }
     if (column === "renewed_count" && typeof value === "number") return String(value);
     if ((column === "title" || column === "description") && typeof value === "string") {
@@ -345,14 +346,14 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     if (summary.type === "status") {
       return summary.from === null || summary.from === summary.to
         ? `${t("admin.listings.col.status")}: ${statusLabel(summary.to)}`
-        : t("admin.listings.history.status")
-            .replace("{from}", statusLabel(summary.from))
-            .replace("{to}", statusLabel(summary.to));
+        : tv("admin.listings.history.status", {
+            from: statusLabel(summary.from),
+            to: statusLabel(summary.to),
+          });
     }
-    return t("admin.listings.history.edited").replace(
-      "{fields}",
-      summary.groups.map((group) => t(GROUP_LABEL[group])).join(", "),
-    );
+    return tv("admin.listings.history.edited", {
+      fields: summary.groups.map((group) => t(GROUP_LABEL[group])).join(", "),
+    });
   };
 
   const whoOf = (entry: AdminListingHistoryEntry) =>
@@ -382,7 +383,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     setNotice(
       kind === "send_back"
         ? t("admin.listings.move.done.send_back")
-        : t(`admin.listings.move.done.${kind}` as MessageKey).replace("{count}", "1"),
+        : tv(`admin.listings.move.done.${kind}` as MessageKey, offered({ count: "1" })),
     );
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_LISTINGS_KEY });
   };
@@ -404,7 +405,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
       return;
     }
     setTiering(false);
-    setNotice(t("admin.listings.level.done").replace("{level}", tierLabel(tier)));
+    setNotice(tv("admin.listings.level.done", { level: tierLabel(tier) }));
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_LISTINGS_KEY });
   };
 
@@ -442,17 +443,16 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     if (!answer.ok) {
       const groups = undoRefusalGroups(answer.refusals);
       setUndoProblem(
-        t("admin.listings.undo.refused").replace(
-          "{fields}",
-          (groups.length > 0 ? groups : (["other"] as FieldGroup[]))
+        tv("admin.listings.undo.refused", {
+          fields: (groups.length > 0 ? groups : (["other"] as FieldGroup[]))
             .map((group) => t(GROUP_LABEL[group]))
             .join(", "),
-        ),
+        }),
       );
       return;
     }
     setUndoing(null);
-    setNotice(t("admin.listings.undo.done").replace("{fields}", fieldNames(answer.fields)));
+    setNotice(tv("admin.listings.undo.done", { fields: fieldNames(answer.fields) }));
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_LISTINGS_KEY });
   };
 
@@ -826,10 +826,9 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
                               data-testid="listing-history-reason"
                               className="break-words text-sm text-muted-foreground"
                             >
-                              {t("admin.listings.history.reason").replace(
-                                "{reason}",
-                                reasonLabel(entry.reason, t, has),
-                              )}
+                              {tv("admin.listings.history.reason", {
+                                reason: reasonLabel(entry.reason, t, has),
+                              })}
                             </p>
                           ) : null}
                           {entry.note !== null ? (
@@ -837,7 +836,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
                               data-testid="listing-history-note"
                               className="whitespace-pre-wrap break-words text-sm text-muted-foreground"
                             >
-                              {t("admin.listings.history.note").replace("{note}", entry.note)}
+                              {tv("admin.listings.history.note", { note: entry.note })}
                             </p>
                           ) : null}
                           {rows.length > 0 && entry.kind === "edit" ? (
@@ -908,9 +907,10 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
                 )}
                 {detail.historyTotal > detail.history.length ? (
                   <p className="text-xs text-muted-foreground" data-testid="listing-history-more">
-                    {t("admin.listings.history.more")
-                      .replace("{shown}", String(detail.history.length))
-                      .replace("{total}", String(detail.historyTotal))}
+                    {tv("admin.listings.history.more", {
+                      shown: detail.history.length,
+                      total: detail.historyTotal,
+                    })}
                   </p>
                 ) : null}
               </PageCard>
@@ -1009,7 +1009,7 @@ export default AdminListingPage;
  * version only for a viewer holding legal:view (the door there checks again).
  */
 function CertificationsCard({ listingId }: { listingId: string }) {
-  const { t, language, publicLanguages } = useI18n();
+  const { t, tv, language, publicLanguages } = useI18n();
   const { mayOpenSection } = useAdminShell();
   const mayViewLegal = mayOpenSection("legal");
   const query = useAdminListingCertifications(listingId);
@@ -1047,15 +1047,14 @@ function CertificationsCard({ listingId }: { listingId: string }) {
                 {t(`admin.listings.cert.action.${row.action}`)}
               </p>
               <p className="text-xs text-muted-foreground">
-                {t("admin.listings.cert.meta")
-                  .replace("{date}", row.certifiedAt ? when.format(new Date(row.certifiedAt)) : "")
-                  .replace(
-                    "{language}",
+                {tv("admin.listings.cert.meta", {
+                  date: row.certifiedAt ? when.format(new Date(row.certifiedAt)) : "",
+                  language:
                     row.language === "en" || row.language === "am"
                       ? t(`admin.legal.lang.${row.language}`)
                       : languageRowName(row.language, publicLanguages),
-                  )
-                  .replace("{countries}", row.countries.join(", "))}
+                  countries: row.countries.join(", "),
+                })}
               </p>
               <ul className="min-w-0 space-y-0.5">
                 {row.versions.map((v) => {
@@ -1064,7 +1063,7 @@ function CertificationsCard({ listingId }: { listingId: string }) {
                     v.countryCode === null
                       ? t("admin.legal.scope.global")
                       : formatCountryName(v.countryCode, language),
-                    t("admin.legal.version").replace("{n}", String(v.version)),
+                    tv("admin.legal.version", { n: String(v.version) }),
                     v.label,
                   ].join(" · ");
                   return (

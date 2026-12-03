@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import {
@@ -54,7 +55,7 @@ export function LegalEditorForm({
   draft: boolean;
   first: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const { mayCall } = useMayCall();
   const countries = useCountries();
   // F1-1 (INC-850): the door answers the extra languages already filtered — the base pair and the
@@ -114,20 +115,22 @@ export function LegalEditorForm({
     return fact === null || (fact !== undefined && String(fact).trim() === "");
   });
   const count = (value: string, max: number) =>
-    t("admin.legal.count").replace("{count}", String(value.length)).replace("{max}", String(max));
+    tv("admin.legal.count", { count: value.length, max });
   return (
     <StepUpGate>
       {(guard) => (
         <div data-testid="legal-editor" className="min-w-0 space-y-4">
           <h1 className="break-words text-lg font-semibold">
-            {t(savedId ? "admin.legal.editor.titleDraft" : "admin.legal.editor.titleNew").replace(
-              "{document}",
-              document,
+            {tv(
+              savedId ? "admin.legal.editor.titleDraft" : "admin.legal.editor.titleNew",
+              offered({
+                document,
+              }),
             )}
           </h1>
           {!draft && source ? (
             <p data-testid="legal-prefilled-note" className="text-sm text-muted-foreground">
-              {t("admin.legal.prefilled").replace("{n}", String(source.version))}
+              {tv("admin.legal.prefilled", { n: source.version })}
             </p>
           ) : null}
           <div className="space-y-2">
@@ -206,10 +209,11 @@ export function LegalEditorForm({
                       <>
                         {l === "en" || l === "am"
                           ? t(l === "en" ? "admin.legal.field.bodyEn" : "admin.legal.field.bodyAm")
-                          : t("admin.legal.field.textField").replace(
-                              "{language}",
-                              extraLanguages.find((language) => language.code === l)?.name_en ?? l,
-                            )}
+                          : tv("admin.legal.field.textField", {
+                              language:
+                                extraLanguages.find((language) => language.code === l)?.name_en ??
+                                l,
+                            })}
                       </>
                     }
                     required={false}
@@ -267,12 +271,12 @@ export function LegalEditorForm({
                       />
                       {imported?.lang === l ? (
                         <p role="status" data-testid="legal-import-done" className="text-sm">
-                          {t("admin.legal.import.done").replace("{file}", imported.file)}
+                          {tv("admin.legal.import.done", { file: imported.file })}
                         </p>
                       ) : null}
                       {importError ? (
                         <p role="alert" className="text-sm text-destructive">
-                          {t(importError).replace("{max}", "200000")}
+                          {tv(importError, offered({ max: "200000" }))}
                         </p>
                       ) : null}
                     </div>
@@ -285,12 +289,12 @@ export function LegalEditorForm({
             <div data-testid="legal-preview" className="min-w-0 space-y-3">
               {tokens.length ? (
                 <p data-testid="legal-unknown-tokens">
-                  {t("admin.legal.unknownTokens").replace("{tokens}", tokens.join(", "))}
+                  {tv("admin.legal.unknownTokens", { tokens: tokens.join(", ") })}
                 </p>
               ) : null}
               {emptyFacts.length ? (
                 <p data-testid="legal-empty-facts">
-                  {t("admin.legal.emptyFacts").replace("{tokens}", emptyFacts.join(", "))}
+                  {tv("admin.legal.emptyFacts", { tokens: emptyFacts.join(", ") })}
                 </p>
               ) : null}
               <LegalText text={bodyFor(lang)} facts={facts} />
@@ -399,7 +403,7 @@ export function LegalEditorForm({
           {saved && !changed ? <p role="status">{t("admin.legal.saved")}</p> : null}
           {error ? (
             <p role="alert" className="text-destructive">
-              {t(error).replace("{max}", String(limit))}
+              {tv(error, offered({ max: limit }))}
             </p>
           ) : null}
           <AlertDialog open={discarding} onOpenChange={setDiscarding}>
@@ -411,7 +415,7 @@ export function LegalEditorForm({
               <PanelBody>
                 <PanelSubject
                   title={document}
-                  lines={[t("admin.legal.version").replace("{n}", String(version))]}
+                  lines={[tv("admin.legal.version", { n: String(version) })]}
                 />
               </PanelBody>
               <PanelFooter>

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1349 (cursor-bundle-8c-3a) — a role whose read fails draws the shared notice with Retry,
@@ -18,7 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
   useRouterState: () => "/admin/roles/r-1",
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => true, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), has: () => true, language: "en" }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({

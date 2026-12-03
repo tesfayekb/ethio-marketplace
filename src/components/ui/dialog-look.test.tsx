@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { LIST_ROW, LIST_ROW_WRAP } from "@/components/shell/menu-row";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,7 @@ import { Input } from "./input";
 import { Sheet, SheetContent, SheetTitle } from "./sheet";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 
 /**
