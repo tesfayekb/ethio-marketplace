@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
-import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * DEC-434 (cursor bundle 5, part 4) — a staff screen opens only for a staff account with a second
@@ -16,7 +15,7 @@ vi.mock("@/components/shell-context", () => ({
   useShell: () => ({ user: { id: "staff-1", email: "staff@example.test", displayName: null } }),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
+  useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: unknown }) => <a>{children as never}</a>,

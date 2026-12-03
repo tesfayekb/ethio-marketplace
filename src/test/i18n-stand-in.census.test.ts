@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { i18nStandIn } from "./i18n-stand-in";
 import { TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
 
 /**
@@ -83,5 +84,16 @@ describe("translation-hook stand-in census (L11b)", () => {
       "src/hand.test.tsx",
       "src/variable.test.ts",
     ]);
+  });
+
+  it("ISC-3 a mark is answered as written; a catalogue's text is still judged", () => {
+    const marks = i18nStandIn((key) => (key === "x.filled" ? `${key}:{n}` : `T(${key})`));
+    expect(marks.t("x.plain" as never)).toBe("T(x.plain)");
+    expect(marks.tv("x.plain" as never, { unnamed: 1 })).toBe("T(x.plain)");
+    expect(marks.tv("x.filled" as never, { n: "7" })).toBe("x.filled:7");
+    const texts = i18nStandIn({ "x.text": "Seen {n}" });
+    expect(texts.tv("x.text" as never, { n: 3 })).toBe("Seen 3");
+    expect(() => texts.tv("x.text" as never, {})).toThrow(/no value for \{n\}/);
+    expect(() => texts.tv("x.text" as never, { n: 3, extra: 1 })).toThrow(/has no \{extra\}/);
   });
 });

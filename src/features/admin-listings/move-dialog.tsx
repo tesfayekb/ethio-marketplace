@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
@@ -75,7 +76,7 @@ export function MoveDialog({
     <CategoryModal
       testid="listings-move-dialog"
       openedBy={`move-${kind}`}
-      title={tv(title, { count })}
+      title={tv(title, offered({ count }))}
       onClose={() => {
         if (!busy) onCancel();
       }}

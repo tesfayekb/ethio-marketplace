@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues, filterDates } from "@/components/shell/table-filters";
 import { CircleHelp } from "lucide-react";
@@ -415,7 +416,7 @@ export function AdminListingsPage() {
     const doneText =
       kind === "send_back"
         ? t("admin.listings.move.done.send_back")
-        : tv(`admin.listings.move.done.${kind}` as MessageKey, { count: done });
+        : tv(`admin.listings.move.done.${kind}` as MessageKey, offered({ count: done }));
     setNotice(
       refused.length === 0
         ? { text: doneText, tone: "ok" }

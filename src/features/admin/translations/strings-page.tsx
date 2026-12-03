@@ -315,11 +315,11 @@ export function AdminTranslationsStringsPage({
                 language: known?.nameNative ?? lang,
               })}
             />
-            {stats.isSuccess ? (
+            {stats.isSuccess && langStats !== undefined ? (
               <p data-testid="strings-coverage" className="text-sm text-muted-foreground">
                 {tv("admin.translations.coverage", {
-                  approved: counts["approved"] ?? 0,
-                  total: counts["all"] ?? 0,
+                  approved: langStats.approved,
+                  total: langStats.total,
                 })}
               </p>
             ) : null}

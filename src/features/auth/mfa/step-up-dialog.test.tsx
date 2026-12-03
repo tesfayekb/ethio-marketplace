@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * DEC-339 wave 2 — THE STEP-UP CODE SITS IN THE ONE FIELD. The dialog's code control is a `Field`,
@@ -32,7 +31,7 @@ vi.mock("@/components/ui/dialog", () => {
   };
 });
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
+  useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, "data-testid": testid }: { children: ReactNode; "data-testid"?: string }) => (

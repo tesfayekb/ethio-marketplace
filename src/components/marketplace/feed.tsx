@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { OneLineSlot } from "@/components/ui/one-line-slot";
 import { CARD_SURFACE } from "@/components/layout/surface";
@@ -212,9 +213,12 @@ export function Feed() {
   const hint =
     categoryNode === null
       ? ""
-      : tv(favouriteOn ? "shell.favouriteIs" : "shell.favouriteHint", {
-          category: entityName("category", categoryNode, entities),
-        });
+      : tv(
+          favouriteOn ? "shell.favouriteIs" : "shell.favouriteHint",
+          offered({
+            category: entityName("category", categoryNode, entities),
+          }),
+        );
   const hintId = useId();
   const firstStep = shownCards[0]?.step ?? 1;
 

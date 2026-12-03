@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { Sparkles } from "lucide-react";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
 import { useQuery } from "@tanstack/react-query";
@@ -251,7 +252,7 @@ export function AiBulkBar({
                 filtered
                   ? "admin.translations.ai.bulkActionFiltered"
                   : "admin.translations.ai.bulkAction",
-                { count: effectiveCount },
+                offered({ count: effectiveCount }),
               )
             : t("admin.translations.ai.pending")}
         </Button>

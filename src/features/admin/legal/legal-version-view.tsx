@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -217,9 +218,12 @@ export function LegalVersionView({
                 </h1>
                 {siblings ? (
                   <p>
-                    {tv(`admin.legal.status.${versionStatus(row, siblings, Date.now())}`, {
-                      date: date(row.effective_at),
-                    })}
+                    {tv(
+                      `admin.legal.status.${versionStatus(row, siblings, Date.now())}`,
+                      offered({
+                        date: date(row.effective_at),
+                      }),
+                    )}
                   </p>
                 ) : null}
                 {row.status === "published" ? (
@@ -482,7 +486,10 @@ export function LegalVersionView({
                         </Button>
                         {translationError ? (
                           <p role="alert" className="text-destructive">
-                            {tv(translationError, { max: "200000", name: translationErrorName })}
+                            {tv(
+                              translationError,
+                              offered({ max: "200000", name: translationErrorName }),
+                            )}
                           </p>
                         ) : null}
                       </div>

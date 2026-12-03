@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useState } from "react";
 
 import { callRoute, routeFailure, type RouteAnswer, type RoutePath } from "@/lib/route-client";
@@ -579,7 +580,7 @@ export function ImportDialog({
                     data-testid={`${file.id}-choose`}
                     onClick={() => document.getElementById(file.id)?.click()}
                   >
-                    {tv(key("choose"), { file: t(file.labelKey) })}
+                    {tv(key("choose"), offered({ file: t(file.labelKey) }))}
                   </Button>
                   <span className="text-sm text-muted-foreground" data-testid={`${file.id}-chosen`}>
                     {(names[file.field] ?? "") === "" ? t(key("noFile")) : names[file.field]}
@@ -605,7 +606,7 @@ export function ImportDialog({
               data-testid={`${idPrefix}-refusal-${refusal.row}`}
               className="text-sm text-destructive"
             >
-              {tv(key("refusalRow"), { row: refusal.row })}
+              {tv(key("refusalRow"), offered({ row: refusal.row }))}
               {" — "}
               {reasonLabel(refusal)}
             </li>
@@ -623,13 +624,13 @@ export function ImportDialog({
                 data-testid={`import-holders-${holder.row}`}
                 className="text-sm text-foreground"
               >
-                {tv(key("refusalRow"), { row: holder.row })}
+                {tv(key("refusalRow"), offered({ row: holder.row }))}
                 {" — "}
                 {holder.value === undefined || holder.value === ""
                   ? holder.key
                   : `${holder.key} · ${holder.value}`}
                 {" — "}
-                {tv(key("holders"), { count: holder.count })}
+                {tv(key("holders"), offered({ count: holder.count }))}
               </li>
             ))}
         </ul>
@@ -646,7 +647,7 @@ export function ImportDialog({
           {ignoredGroups.map(([column, cells]) => (
             <details key={column} data-testid={`${idPrefix}-ignored-column-${column}`}>
               <summary className="min-h-11 text-sm text-muted-foreground">
-                {tv(key("ignoredColumn"), { column, count: cells.length })}
+                {tv(key("ignoredColumn"), offered({ column, count: cells.length }))}
               </summary>
               <ul className="flex flex-col gap-1 ps-4">
                 {cells.map((cell) => (
@@ -655,7 +656,7 @@ export function ImportDialog({
                     data-testid={`${idPrefix}-ignored-${cell.row}`}
                     className="text-sm text-muted-foreground"
                   >
-                    {tv(key("ignoredRow"), { row: cell.row, column: cell.column })}
+                    {tv(key("ignoredRow"), offered({ row: cell.row, column: cell.column }))}
                   </li>
                 ))}
               </ul>
@@ -675,13 +676,13 @@ export function ImportDialog({
           data-testid={`${idPrefix}-applied`}
           className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
         >
-          {tv(key("applied"), { count: written(committed.counts) })}
+          {tv(key("applied"), offered({ count: written(committed.counts) }))}
         </p>
       )}
 
       {undone === null ? null : (
         <p className="text-sm" role="status" data-testid={`${idPrefix}-undone`}>
-          {tv(key("undone"), { count: undone })}
+          {tv(key("undone"), offered({ count: undone }))}
         </p>
       )}
 
@@ -697,7 +698,7 @@ export function ImportDialog({
           className="text-sm break-words text-muted-foreground"
           data-testid={`${idPrefix}-error-reason`}
         >
-          {tv(key("error.reason"), { reason })}
+          {tv(key("error.reason"), offered({ reason }))}
         </p>
       )}
     </CategoryModal>

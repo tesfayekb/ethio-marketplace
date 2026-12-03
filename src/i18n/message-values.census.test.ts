@@ -93,6 +93,40 @@ function scan(root: string, base: string): Map<string, string[]> {
   return files;
 }
 
+const READER_FILE = "src/i18n/read-with-values.ts";
+
+/**
+ * Rule (f), L11b — a family's values: a `tv` call (callee `tv` or `….tv`, two arguments) whose key
+ * is not a string literal (nor a template with no substitution) passes `offered({…})`; one whose
+ * key is literal never does. The reader itself is not judged.
+ */
+function familyFaults(root: string, base: string): string[] {
+  const faults: string[] = [];
+  for (const path of walkFiles([root], { ext: ["ts", "tsx"], skipTests: true })) {
+    const name = relative(base, path).split("\\").join("/");
+    if (name === READER_FILE) continue;
+    visitTs(path, (node, source) => {
+      if (!ts.isCallExpression(node) || node.arguments.length !== 2) return;
+      const callee = node.expression;
+      const isTv =
+        (ts.isIdentifier(callee) && callee.text === "tv") ||
+        (ts.isPropertyAccessExpression(callee) && callee.name.text === "tv");
+      if (!isTv) return;
+      const [key, values] = node.arguments;
+      const literal = ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key);
+      const isOffered =
+        ts.isCallExpression(values) &&
+        ts.isIdentifier(values.expression) &&
+        values.expression.text === "offered";
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      if (!literal && !isOffered)
+        faults.push(`${name}:${line} a key chosen at run time needs offered(…)`);
+      if (literal && isOffered) faults.push(`${name}:${line} a literal key takes its own values`);
+    });
+  }
+  return faults;
+}
+
 /** The files whose hand-fills have no allowance (readAllowlist throws on stale and expired lines). */
 function unallowed(found: Map<string, string[]>, allowlist: string): string[] {
   const allowed = readAllowlist(allowlist, found.keys());
@@ -232,6 +266,29 @@ describe("message-values census (L11a)", () => {
     expect([...scan(join(root, "src"), root).keys()].sort()).toEqual([
       "src/bare.ts",
       "src/escaped.ts",
+    ]);
+  });
+
+  it(
+    "MVC-9 every tv call under src/ offers a family's values exactly when its key is chosen at run time",
+    () => {
+      expect(familyFaults("src", ".")).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it("MVC-10 a planted run-time key without offered fails, a literal key with offered fails, the right forms pass", () => {
+    const root = plant({
+      "src/ternary.ts": 'export const a = (on: boolean) => tv(on ? "x.on" : "x.off", { n: 1 });\n',
+      "src/template.ts": "export const b = (s: string) => words.tv(`x.${s}`, { n: 1 });\n",
+      "src/literal.ts": 'export const c = () => tv("x.on", offered({ n: 1 }));\n',
+      "src/right.ts":
+        'export const d = (on: boolean) => [tv(on ? "x.on" : "x.off", offered({ n: 1 })), tv("x.on", { n: 1 }), tv(`x.on`, { n: 1 })];\n',
+    });
+    expect(familyFaults(join(root, "src"), root)).toEqual([
+      "src/literal.ts:1 a literal key takes its own values",
+      "src/template.ts:1 a key chosen at run time needs offered(…)",
+      "src/ternary.ts:1 a key chosen at run time needs offered(…)",
     ]);
   });
 

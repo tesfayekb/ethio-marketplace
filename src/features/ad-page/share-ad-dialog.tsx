@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useEffect, useState } from "react";
 import {
   Share2,
@@ -51,8 +52,8 @@ export function ShareAdDialog({
     setStatus(null);
   }, [open, canonicalPath]);
   const key = priceText === null ? "adPage.share.textNoPrice" : "adPage.share.text";
-  const text = tv(key, { title, price: priceText ?? "", url });
-  const textWithoutUrl = tv(key, { title, price: priceText ?? "", url: "" })
+  const text = tv(key, offered({ title, price: priceText ?? "", url }));
+  const textWithoutUrl = tv(key, offered({ title, price: priceText ?? "", url: "" }))
     .replace(/(?:፦|:)\s*$/, "")
     .trim();
   const telegram = safeHref(

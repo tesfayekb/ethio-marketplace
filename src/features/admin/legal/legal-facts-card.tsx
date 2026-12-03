@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useState } from "react";
 import { Field } from "@/components/forms/field";
 import { numberOf, parseNumber } from "@/lib/parse-input";
@@ -103,7 +104,7 @@ export function LegalFactsCard({ facts, guard }: { facts: LegalSettings; guard: 
                           fieldError.type === "tooLong"
                             ? "admin.legal.error.tooLong"
                             : `admin.legal.facts.${fieldError.type}`,
-                          { min: fieldError.min ?? 0, max: fieldError.max ?? 0 },
+                          offered({ min: fieldError.min ?? 0, max: fieldError.max ?? 0 }),
                         )}
                       </p>
                     ) : null}

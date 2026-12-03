@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { CircleHelp } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
@@ -382,7 +383,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     setNotice(
       kind === "send_back"
         ? t("admin.listings.move.done.send_back")
-        : tv(`admin.listings.move.done.${kind}` as MessageKey, { count: "1" }),
+        : tv(`admin.listings.move.done.${kind}` as MessageKey, offered({ count: "1" })),
     );
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_LISTINGS_KEY });
   };

@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { TriangleAlert } from "lucide-react";
 import {
   PanelHeader,
@@ -152,7 +153,7 @@ export function LegalPublishDialog({
           )}
           {error ? (
             <p role="alert" className="text-destructive">
-              {tv(error, { date: earliest, name: errorName })}
+              {tv(error, offered({ date: earliest, name: errorName }))}
             </p>
           ) : null}
         </PanelBody>

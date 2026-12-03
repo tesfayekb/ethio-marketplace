@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { Check } from "lucide-react";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
@@ -95,7 +96,7 @@ export function ApproveAllBar({
             isEntity
               ? "admin.translations.approve.entityAction"
               : "admin.translations.approve.action",
-            { count: reviewable },
+            offered({ count: reviewable }),
           )}
         </Button>
         {approve.isPending ? (
@@ -155,7 +156,7 @@ export function ApproveAllBar({
                 isEntity
                   ? "admin.translations.approve.entityConfirmBody"
                   : "admin.translations.approve.confirmBody",
-                { count: reviewable },
+                offered({ count: reviewable }),
               )}
             </AlertDialogDescription>
           </PanelHeader>

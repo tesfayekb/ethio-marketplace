@@ -1,5 +1,5 @@
 import { fill } from "@/features/posting/refusal-text";
-import type { Translate } from "@/i18n/read-with-values";
+import { offered, type Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 
@@ -111,7 +111,7 @@ export function stateLine(
       return tv("myListings.expiredOn", { date: day(row.expiresAt) });
     case "sold":
       // Turn 3b (call H) — Rented or Filled when the ad's category says so.
-      return tv(SOLD_ON[row.soldWord], { date: day(row.soldAt) });
+      return tv(SOLD_ON[row.soldWord], offered({ date: day(row.soldAt) }));
     case "draft":
       return tv("myListings.savedOn", { date: day(row.updatedAt ?? row.createdAt) });
     default:

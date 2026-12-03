@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
 
@@ -94,7 +95,7 @@ export function PriceDialog({
   const hintOf = (key: MessageKey) => (
     <p className="min-w-0 break-words text-xs text-muted-foreground">{t(key)}</p>
   );
-  const offered = products.filter((product) => product.enabled || product.key === form.packageKey);
+  const choices = products.filter((product) => product.enabled || product.key === form.packageKey);
 
   const submit = () => {
     clear();
@@ -162,7 +163,7 @@ export function PriceDialog({
               onChange={(event) => change({ packageKey: event.target.value })}
             >
               {creating ? <option value="" /> : null}
-              {offered.map((product) => (
+              {choices.map((product) => (
                 <option key={product.key} value={product.key}>
                   {productName(product.key)}
                 </option>
@@ -337,13 +338,13 @@ export function PriceDialog({
               summary.toDay === null
                 ? "admin.monetisation.price.summary"
                 : "admin.monetisation.price.summaryUntil",
-              {
+              offered({
                 product: productName(form.packageKey),
                 where,
                 amount,
                 from: day(summary.fromDay),
                 to: summary.toDay === null ? "" : day(summary.toDay),
-              },
+              }),
             )}
           </p>
         );

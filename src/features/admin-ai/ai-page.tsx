@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -140,7 +141,7 @@ export function AdminAiPage() {
             label={t("admin.ai.state.off")}
             tip={tv(
               row.offReason === "budget" ? "admin.ai.state.tipBudget" : "admin.ai.state.tipStaff",
-              { date: dateOf(row.offAt) },
+              offered({ date: dateOf(row.offAt) }),
             )}
             testid={`ai-${row.feature}-state`}
           />
@@ -201,9 +202,12 @@ export function AdminAiPage() {
       card: "meta",
       cell: (row) => (
         <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-price`}>
-          {tv(row.unit === "call" ? "admin.ai.price.perCall" : "admin.ai.price.perMillion", {
-            price: priceText(row.unit, row.unitCostMicrousd),
-          })}
+          {tv(
+            row.unit === "call" ? "admin.ai.price.perCall" : "admin.ai.price.perMillion",
+            offered({
+              price: priceText(row.unit, row.unitCostMicrousd),
+            }),
+          )}
         </span>
       ),
     },

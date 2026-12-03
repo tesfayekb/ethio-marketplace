@@ -134,7 +134,7 @@ it("UFA-44 legal facts show every value, local validation, Save and Cancel with 
     [
       "operator_details",
       "x".repeat(2001),
-      en["admin.legal.error.tooLong"].replace("{max}", "2000"),
+      en["admin.legal.error.tooLong"].replace("{max}", "2,000"),
     ],
     ["account_keep_months", "1", en["admin.legal.facts.shorterThanClaims"].replace("{min}", "24")],
   ] as const) {

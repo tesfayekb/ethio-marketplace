@@ -199,11 +199,11 @@ export function DataScope({
         data-total={langStats ? String(langStats.total) : "unknown"}
         data-error={stats.error === null || stats.error === undefined ? "" : errorText(stats.error)}
       />
-      {stats.isSuccess ? (
+      {stats.isSuccess && langStats !== undefined ? (
         <p data-testid="data-coverage" className="text-sm text-muted-foreground">
           {tv("admin.translations.data.coverage", {
-            approved: langStats?.approved ?? 0,
-            total: langStats?.total ?? 0,
+            approved: langStats.approved,
+            total: langStats.total,
           })}
         </p>
       ) : null}

@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -85,9 +86,12 @@ export function PausesBlock({
     setBusy(false);
     setNotice({
       text: changed
-        ? tv(paused ? "admin.operations.pauses.done.on" : "admin.operations.pauses.done.off", {
-            name: nameOf(name),
-          })
+        ? tv(
+            paused ? "admin.operations.pauses.done.on" : "admin.operations.pauses.done.off",
+            offered({
+              name: nameOf(name),
+            }),
+          )
         : t("admin.operations.pauses.unchanged"),
       tone: "done",
     });

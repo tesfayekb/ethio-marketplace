@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -330,7 +331,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   /** P-2 (b) — the sheet set a level (c3: or a reach): its end in the sheet's words, the ad read again. */
   const promoted = async (until: string, doneKey: MessageKey) => {
     setProblem(null);
-    setNotice(tv(doneKey, { date: day(until) }));
+    setNotice(tv(doneKey, offered({ date: day(until) })));
     await reload();
   };
 
@@ -528,7 +529,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 }}
               >
                 {action === "renew"
-                  ? tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })
+                  ? tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))
                   : t(actionKey(action, row.soldWord))}
               </Button>
             ))}
@@ -650,7 +651,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
             ) : null}
             {row.soldAt !== null ? (
               <li data-testid="my-listing-sold">
-                {tv(SOLD_ON[row.soldWord], { date: day(row.soldAt) })}
+                {tv(SOLD_ON[row.soldWord], offered({ date: day(row.soldAt) }))}
               </li>
             ) : null}
           </ul>
@@ -869,8 +870,8 @@ export function MyListingPage({ listingId }: { listingId: string }) {
         <CertifyConfirm
           listingId={listingId}
           subjectTitle={row.title ?? t("myListings.untitled")}
-          title={tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })}
-          yes={tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })}
+          title={tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))}
+          yes={tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))}
           onCancel={() => setRenewing(false)}
           onConfirm={(certification) => {
             setRenewing(false);

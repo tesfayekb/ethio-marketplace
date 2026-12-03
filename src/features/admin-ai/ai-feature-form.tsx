@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import type { ReactNode } from "react";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -198,7 +199,7 @@ export function AiFeatureForm({
       {shown === null ? null : (
         <>
           <p role="alert" data-testid="ai-editor-error" className="text-sm text-destructive">
-            {tv(shown.key, { max: priceCeilingText(row.unit) })}
+            {tv(shown.key, offered({ max: priceCeilingText(row.unit) }))}
           </p>
           {shown.raw === null ? null : (
             <p

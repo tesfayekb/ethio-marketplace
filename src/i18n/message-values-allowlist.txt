@@ -1,2 +1,2 @@
 # L11b: no hand-fill is allowed; every message with a value is filled by tv (src/i18n/provider.tsx).
-src/features/admin/roles/role-detail.tsx | splits its message at {key} to draw the role's name as code inside the sentence; tv fills text only, so this needs the supervisor's ruling (turn 2) | 2026-12-31
+src/lib/page-head.ts | its hand-fills move to tv in L11b | 2026-12-31

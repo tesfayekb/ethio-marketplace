@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useId, useState } from "react";
 import { TrendingUp } from "lucide-react";
@@ -160,7 +161,7 @@ function PromoteChoices({
   const refusalText = (kind: PromoteKind, key: MessageKey, fresh: PromoteOptions | undefined) => {
     if (key !== KIND[kind].same) return t(key);
     const until = (kind === "level" ? fresh?.level.until : fresh?.reach.until) ?? null;
-    return until === null ? t("door.refused") : tv(key, { date: day(until) });
+    return until === null ? t("door.refused") : tv(key, offered({ date: day(until) }));
   };
   const choose = async (kind: PromoteKind, row: Row) => {
     setBusy(true);

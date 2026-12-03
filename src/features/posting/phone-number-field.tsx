@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { CutText } from "@/components/ui/cut-text";
 import { lengthHint, phonePlanOf } from "./phone-plans";
 import { ChevronDown } from "lucide-react";
@@ -338,10 +339,13 @@ export function PhoneNumberField({
           data-hint={hint}
           className="text-xs text-muted-foreground"
         >
-          {tv(hint === "short" ? "post.who.phoneTooShort" : "post.who.phoneTooLong", {
-            min: plan.min,
-            max: plan.max,
-          })}
+          {tv(
+            hint === "short" ? "post.who.phoneTooShort" : "post.who.phoneTooLong",
+            offered({
+              min: plan.min,
+              max: plan.max,
+            }),
+          )}
         </p>
       )}
     </div>

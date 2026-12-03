@@ -13,6 +13,7 @@ import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
+import { around } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";
 
 import { PermissionMatrix } from "./permission-matrix";
@@ -235,7 +236,8 @@ function MembersCard({ role }: { role: RoleDetail }) {
 }
 
 function DangerCard({ role }: { role: RoleDetail }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
+  const [confirmBefore, confirmAfter] = around(tv, "admin.roles.danger.confirmHint", "key");
   const navigate = useNavigate();
   const remove = useDeleteRole(role.id);
   const [confirm, setConfirm] = useState("");
@@ -279,22 +281,14 @@ function DangerCard({ role }: { role: RoleDetail }) {
               refusal={null}
               hint={
                 <p className="text-sm text-muted-foreground">
-                  {t("admin.roles.danger.confirmHint")
-                    .split("{key}")
-                    .flatMap((part, index) =>
-                      index === 0
-                        ? [<span key="p0">{part}</span>]
-                        : [
-                            <code
-                              key="key"
-                              data-testid="role-delete-key"
-                              className="break-all font-mono text-foreground"
-                            >
-                              {role.name}
-                            </code>,
-                            <span key={`p${index}`}>{part}</span>,
-                          ],
-                    )}
+                  {confirmBefore}
+                  <code
+                    data-testid="role-delete-key"
+                    className="break-all font-mono text-foreground"
+                  >
+                    {role.name}
+                  </code>
+                  {confirmAfter}
                 </p>
               }
             >

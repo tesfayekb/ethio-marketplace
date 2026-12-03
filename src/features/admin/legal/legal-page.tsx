@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import {
   PanelHeader,
@@ -186,7 +187,7 @@ export function LegalPage() {
                       : status === "draft"
                         ? "admin.legal.status.draft"
                         : "admin.legal.status.inForce",
-                    { date: date(v.effective_at) },
+                    offered({ date: date(v.effective_at) }),
                   )}
                 </p>
                 {v.status === "published" ? (
@@ -201,7 +202,7 @@ export function LegalPage() {
                     <p>
                       {tv(
                         v.published_by_name ? "admin.legal.publishedBy" : "admin.legal.publishedOn",
-                        { date: date(v.published_at), name: v.published_by_name ?? "" },
+                        offered({ date: date(v.published_at), name: v.published_by_name ?? "" }),
                       )}
                     </p>
                     <p>{tv("admin.legal.acceptedBy", { count: v.acceptances ?? 0 })}</p>
@@ -284,9 +285,12 @@ export function LegalPage() {
                   {" · "}
                   {v.label}
                   {" · "}
-                  {tv(`admin.legal.status.${versionStatus(v, doc.versions, now)}`, {
-                    date: date(v.effective_at),
-                  })}
+                  {tv(
+                    `admin.legal.status.${versionStatus(v, doc.versions, now)}`,
+                    offered({
+                      date: date(v.effective_at),
+                    }),
+                  )}
                   {" · "}
                   {date(v.published_at ?? v.created_at)}
                 </span>

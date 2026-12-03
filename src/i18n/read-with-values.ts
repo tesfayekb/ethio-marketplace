@@ -27,6 +27,19 @@ export type Translate = {
 
 const PLACEHOLDER = /\{([A-Za-z][\w]*)\}/g;
 
+const OFFERED = Symbol("offered");
+
+/**
+ * L11b — THE VALUES OF A FAMILY. Where the key is chosen at run time (a status, a refusal's code,
+ * one of two texts), each message of the family names its own part of one set of values: the
+ * caller offers the whole set and the reader fills what the text names. A placeholder with no
+ * value still throws; an offered value the text does not name is no error. A key written as a
+ * string literal never takes offered values (src/i18n/message-values.census.test.ts, MVC-9).
+ */
+export function offered<V extends MessageValues>(values: V): V {
+  return { ...values, [OFFERED]: true };
+}
+
 /**
  * L11a — THE READER WITH VALUES (`tv`). A key has forms when `<key>.one` exists in English; its
  * form is the one `Intl.PluralRules(locale)` names for `values.count`, in the reader's own text,
@@ -66,11 +79,30 @@ export function readWithValues(
     const named = new Set(Array.from(written.matchAll(PLACEHOLDER), (match) => match[1]));
     for (const name of named)
       if (!Object.hasOwn(values, name)) throw new Error(`tv(${key}): no value for {${name}}`);
-    for (const name of Object.keys(values))
-      if (!named.has(name)) throw new Error(`tv(${key}): the text has no {${name}}`);
+    if ((values as { [OFFERED]?: true })[OFFERED] !== true)
+      for (const name of Object.keys(values))
+        if (!named.has(name)) throw new Error(`tv(${key}): the text has no {${name}}`);
   }
   const drawn: Record<string, string> = {};
   for (const [name, value] of Object.entries(values))
     drawn[name] = typeof value === "number" ? formatNumber(value, language) : value;
   return fill(written, drawn);
+}
+
+const PART = "\u0000";
+
+/**
+ * L11b — A MESSAGE WITH ONE PART DRAWN AS AN ELEMENT (a key shown as code inside its sentence):
+ * the text before and after the placeholder `{name}`, read and filled by `tv` like any message.
+ * The caller draws its element between the two halves; no screen splits a message by hand.
+ */
+export function around(
+  tv: Translate["tv"],
+  key: MessageKey | FormKey,
+  name: string,
+  values: MessageValues = {},
+): [before: string, after: string] {
+  const filled = tv(key, { ...values, [name]: PART });
+  const at = filled.indexOf(PART);
+  return at < 0 ? [filled, ""] : [filled.slice(0, at), filled.slice(at + PART.length)];
 }

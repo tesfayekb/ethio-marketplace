@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { LOCATION_REFUSALS } from "./location-refusals";
@@ -531,7 +532,7 @@ export function AdminLocationsPage() {
                       selectedMarket.isActive
                         ? "admin.locations.market.open"
                         : "admin.locations.market.closed",
-                      { country: selectedMarket.nameEn },
+                      offered({ country: selectedMarket.nameEn }),
                     )}
                   </p>
                 ) : null}

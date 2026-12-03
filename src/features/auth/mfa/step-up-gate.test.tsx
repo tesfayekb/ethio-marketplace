@@ -1,6 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "./use-step-up";
 
@@ -18,7 +17,7 @@ vi.mock("@/components/ui/overlay-loader", () => ({
 }));
 vi.mock("@/lib/on-demand-failure", () => ({ reportOnDemandFailure: () => undefined }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
+  useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 vi.mock("./mfa-service", async () => {
   const real = await vi.importActual<typeof import("./mfa-service")>("./mfa-service");

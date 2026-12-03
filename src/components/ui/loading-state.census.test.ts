@@ -30,7 +30,7 @@ src/routes/admin.tsx (1) | Cursor's file (src/routes/admin.tsx): moved in Cursor
 `;
 
 const BARE = /<Spinner[\s/>]|<Skeleton[\s/>]|\banimate-pulse\b/g;
-const WORDS = /t\("[\w.]*oading\w*"\)/g;
+const WORDS = /tv?\("[\w.]*oading\w*"[),]/g;
 
 /** The loading markup in one file's text that does not go through LoadingState. */
 export function bareLoading(text: string): number {
@@ -88,6 +88,7 @@ describe("every screen's loading branch draws LoadingState (L2 Part 2)", () => {
   it("LST-2 a planted hand-built loading line and a bare spinner are refused", () => {
     expect(bareLoading('<p className="text-sm">{t("common.loading")}</p>')).toBe(1);
     expect(bareLoading('<Spinner label={t("feed.loading")} />')).toBe(1);
+    expect(bareLoading('<p>{tv("post.photos.uploading", { percent: 4 })}</p>')).toBe(1);
     expect(bareLoading('<LoadingState label={t("common.loading")} />')).toBe(0);
     const planted = new Map([["src/features/x/planted.tsx", 1]]);
     expect(judge(planted, [])).toEqual(["bare loading: src/features/x/planted.tsx (1)"]);

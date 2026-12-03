@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { readerFailure } from "@/lib/reader-failure";
@@ -389,7 +390,7 @@ export function MyListingsPage() {
 
   const actionLabel = (action: ListingAction, row: MyListingRow) =>
     action === "renew"
-      ? tv(actionKey("renew", row.soldWord), { days: renewDays ?? "" })
+      ? tv(actionKey("renew", row.soldWord), offered({ days: renewDays ?? "" }))
       : t(actionKey(action, row.soldWord));
 
   /**
@@ -480,7 +481,7 @@ export function MyListingsPage() {
 
   /** P-2 (b) — the sheet set a level (c3: or a reach): its end in the sheet's words, the list read again. */
   const promoted = async (until: string, doneKey: MessageKey) => {
-    setNotice({ text: tv(doneKey, { date: day(until) }), tone: "done" });
+    setNotice({ text: tv(doneKey, offered({ date: day(until) })), tone: "done" });
     await refreshAfterWrite(queryClient, { queryKey: authKey("my-listings") });
     await refreshAfterWrite(queryClient, { queryKey: authKey("my-listing") });
   };
@@ -670,20 +671,26 @@ export function MyListingsPage() {
     asking === null || askingFirst === undefined
       ? ""
       : asking.bulk
-        ? tv(BULK_BODY_KEY[asking.action as BulkAction], {
-            word: soldWordsOf(askingRows)
-              .map((word) => t(SOLD_RIBBON[word]))
-              .join(" / "),
-            days: renewDays ?? "",
-          })
+        ? tv(
+            BULK_BODY_KEY[asking.action as BulkAction],
+            offered({
+              word: soldWordsOf(askingRows)
+                .map((word) => t(SOLD_RIBBON[word]))
+                .join(" / "),
+              days: renewDays ?? "",
+            }),
+          )
         : t(confirmKeys(asking.action === "sell" ? "sell" : "delete", askingFirst.soldWord).body);
   const confirmYes =
     asking === null || askingFirst === undefined
       ? ""
       : asking.bulk
-        ? tv(bulkLabelKey(asking.action as BulkAction, soldWordsOf(askingRows)), {
-            days: renewDays ?? "",
-          })
+        ? tv(
+            bulkLabelKey(asking.action as BulkAction, soldWordsOf(askingRows)),
+            offered({
+              days: renewDays ?? "",
+            }),
+          )
         : t(confirmKeys(asking.action === "sell" ? "sell" : "delete", askingFirst.soldWord).yes);
 
   return (
@@ -826,7 +833,10 @@ export function MyListingsPage() {
                       disabled={busy}
                       onClick={() => take(action, targets, true)}
                     >
-                      {tv(bulkLabelKey(action, soldWordsOf(targets)), { days: renewDays ?? "" })}
+                      {tv(
+                        bulkLabelKey(action, soldWordsOf(targets)),
+                        offered({ days: renewDays ?? "" }),
+                      )}
                     </Button>
                   );
                 })}

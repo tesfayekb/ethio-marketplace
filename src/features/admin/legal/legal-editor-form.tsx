@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import {
@@ -120,9 +121,12 @@ export function LegalEditorForm({
       {(guard) => (
         <div data-testid="legal-editor" className="min-w-0 space-y-4">
           <h1 className="break-words text-lg font-semibold">
-            {tv(savedId ? "admin.legal.editor.titleDraft" : "admin.legal.editor.titleNew", {
-              document,
-            })}
+            {tv(
+              savedId ? "admin.legal.editor.titleDraft" : "admin.legal.editor.titleNew",
+              offered({
+                document,
+              }),
+            )}
           </h1>
           {!draft && source ? (
             <p data-testid="legal-prefilled-note" className="text-sm text-muted-foreground">
@@ -272,7 +276,7 @@ export function LegalEditorForm({
                       ) : null}
                       {importError ? (
                         <p role="alert" className="text-sm text-destructive">
-                          {tv(importError, { max: "200000" })}
+                          {tv(importError, offered({ max: "200000" }))}
                         </p>
                       ) : null}
                     </div>
@@ -399,7 +403,7 @@ export function LegalEditorForm({
           {saved && !changed ? <p role="status">{t("admin.legal.saved")}</p> : null}
           {error ? (
             <p role="alert" className="text-destructive">
-              {tv(error, { max: limit })}
+              {tv(error, offered({ max: limit }))}
             </p>
           ) : null}
           <AlertDialog open={discarding} onOpenChange={setDiscarding}>

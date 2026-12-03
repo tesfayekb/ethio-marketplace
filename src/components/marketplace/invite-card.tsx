@@ -1,3 +1,4 @@
+import { offered } from "@/i18n/read-with-values";
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
@@ -28,15 +29,21 @@ export function InviteText({ invite, className }: { invite: Invite; className: s
     placeName === null
       ? invite.categoryName === null
         ? t(first ? "feed.invite.none" : "feed.invite.noneMore")
-        : tv(first ? "feed.invite.noneCategory" : "feed.invite.noneCategoryMore", {
-            category: invite.categoryName,
-          })
+        : tv(
+            first ? "feed.invite.noneCategory" : "feed.invite.noneCategoryMore",
+            offered({
+              category: invite.categoryName,
+            }),
+          )
       : invite.categoryName === null
-        ? tv(first ? "feed.invite.place" : "feed.invite.placeMore", { place: placeName })
-        : tv(first ? "feed.invite.placeCategory" : "feed.invite.placeCategoryMore", {
-            category: invite.categoryName,
-            place: placeName,
-          });
+        ? tv(first ? "feed.invite.place" : "feed.invite.placeMore", offered({ place: placeName }))
+        : tv(
+            first ? "feed.invite.placeCategory" : "feed.invite.placeCategoryMore",
+            offered({
+              category: invite.categoryName,
+              place: placeName,
+            }),
+          );
   return (
     <p data-testid="feed-invite-text" className={className}>
       {text}

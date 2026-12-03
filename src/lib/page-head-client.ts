@@ -1,4 +1,4 @@
-import type { Translate } from "@/i18n/read-with-values";
+import { offered, type Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";
 
 /** INC-990: the sole re-title effect, downloaded only for an applied non-base catalogue. */
@@ -22,9 +22,7 @@ export function applyPageHead(words: Translate): void {
     ] as const) {
       if (!key) continue;
       const meta = document.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
-      const own = read.t(key) as string | undefined;
-      const text =
-        own === undefined ? undefined : read.tv(key, own.includes("{name}") ? { name } : {});
+      const text = read.tv(key, offered({ name }));
       if (!meta || text === undefined) continue;
       if (meta.content !== text) meta.content = text;
       if (property === "og:title") {
