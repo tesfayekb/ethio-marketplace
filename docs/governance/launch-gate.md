@@ -144,3 +144,78 @@ Every line above stands as written; the status notes and new lines below come fr
 - [ ] Everything user-facing is tested (DEC-459): every control and every response on the written list, each mapped to a test, the guard green — Cursor bundle 8 builds the crawl and the missing tests.
 - [ ] The plan-gap list of 2026-11-25, each item weighed by its impact before launch: an outside security test; load tests of the write paths; a first-download reduction target; a browser and device support matrix with a low-end Android device; the server's distance from users in Ethiopia (us-east-1); an incident runbook with switches to pause sign-ups, posting and contact reveals; a key-rotation rule; DMARC beside the mail domain; assistive-technology testing; the performance advisor's unindexed foreign keys and double-read policies; INC-1297 (moved into Cursor bundle 7b) and INC-1298.
 - [ ] Decisions for the operator before launch: the Ethiopian calendar for dates, Afaan Oromo and Tigrinya, phone-number verification.
+
+## Added 2026-12-02 (records turn R19)
+
+Open at the close of block S94, each read against the lanes' reports and the code at dev `b442922d3`: every finding of the block, and every older finding to which records turn R19 gives a later word, whose later word in docs/tracking/incidental-findings.md is OPEN or PART, unless that word says why it is not a launch item; the findings their lanes fixed are not listed. The older lines above this section were not re-read in this turn: the older findings still open are named below by number, their ledger words standing; the older lines whose state the code shows are noted below, each with its file and line; one checked list of everything open, with the finished old lines ticked and a census that fails on a stale line, is records turn R20's (DEC-542).
+
+- [ ] INC-1278's remaining lines: 92 allowance lines — 36 in `scripts/conformance/failure-crawl-allowlist.txt`, 52 in `scripts/conformance/provider-errors-allowlist.txt`, 4 in `scripts/conformance/error-reports-allowlist.txt` (counted at `b442922d3` by each line's end cell; a file's heading comment is not a line).
+- [ ] INC-1381: one CI test group runs longer than the average — PART in Cursor C6 (its cause removed and guarded); the spread is judged on dev's runs.
+- [ ] INC-1382: AG-1 passed only on retry — PART in Cursor C6: the staff gate reads the session once, and one failed read stays until a person presses Retry (`src/features/auth/mfa/staff-factor-gate.tsx` lines 57 and 207); the retry once that rule 10 asks is owed (a Lovable lane; the file has not changed since C6).
+- [ ] INC-1413: MF-1 failed once in eight on WebKit — PART in Cursor C6 (every lane now keeps its traces); the cause stays open until a trace of the failure is read.
+- [ ] INC-1325: DEC-488's judge decides whether `afterTotpStep` and its callers go (`e2e/helpers/ui.ts`; nine of the ten completed dev runs were counted on 28 Nov).
+- [ ] INC-1327 with INC-1420: LGA-21 (`e2e/legal-admin.spec.ts`) passes only on retry, its cause not named; the failed requests are recorded (Cursor 8c-3c) and every lane keeps its traces (Cursor C6).
+- [ ] INC-1416: WebKit reports a cancelled download of the app worker as a failure — prevention FIXED in Cursor C6 (`e2e/app-worker.spec.ts`); the fix in the root route (`src/routes/__root.tsx`, `src/lib/sw-register.ts`) is owed (a Lovable lane; neither file has changed since C6).
+- [ ] INC-1315: the readers of an Error's stack outside the one reader `errorStack` (`src/lib/error-text.ts`) — `src/lib/lovable-error-reporting.ts` line 54, `src/lib/error-capture.ts` line 29, `src/server.ts` line 41.
+- [ ] INC-1316: a gone session's report writes `[ssr-error] … not signed in` on every route; INC-1317: an expired call deadline is read as the network kind and never reported; INC-1318: the per-address error-report dial counts a shared carrier address as one sender; INC-1321: the server's own error reports record signed-in from an unverified bearer (all four named open in Cursor 8b's report; no later lane names them).
+- [ ] INC-1319's remainder: the notices drawn without their error (five lines in `scripts/conformance/error-reports-allowlist.txt`).
+- [ ] INC-1457: the error-report census's six allowances outside Cursor bundle 8b's scope — two `reading` lines (`src/features/admin/translations/ai-bulk-bar.tsx`, `delete-language-dialog.tsx`) and four `boundary` lines (the crash boundaries of `src/routes/legal.$kind.tsx`, `legal.publishing.tsx`, `privacy.tsx` and `terms.tsx`) in `scripts/conformance/error-reports-allowlist.txt`; owner a Lovable lane.
+- [ ] INC-1458: the storage-purge job's lease answer that is not a boolean reads as busy with its failure unnamed (`src/server/jobs/storage-purge.ts`; line 4 of `scripts/conformance/answer-shapes-allowlist.txt`); owner a Cursor lane.
+- [ ] INC-1344, with INC-1109 and INC-1176: e2e-seeded tables that nothing sweeps after a dead run, and the rows the reaper cannot remove (the e2e leftovers turn).
+- [ ] INC-1380: the language bundle calls our own route outside route-client on the first paint (`src/i18n/bundle.ts`; its census line in `src/lib/route-client.census.test.ts`).
+- [ ] INC-1193's remainder: the chunk cycle — three shared-shell modules import the i18n barrel by value (`src/components/shell/offline-line.tsx:4`, `src/components/shell/on-demand-notice.tsx:9`, `src/features/categories/category-tree.ts:11` at `b442922d3`) — and a chunk-level cycle guard; owner Cursor (addendum 28, the L-INC1193 lane: "the cycle and its guard to Cursor, before launch").
+- [ ] INC-1256's remainder: nine raw re-throws stay allowlisted until the typed-results work (ACT-027) (`scripts/conformance/refusal-readers-allowlist.txt`: the six legal reads, the permissions service, `read-all-pages.ts`, `signed-in-route.ts`); Lovable L3 (#135) moved the ten screen services.
+- [ ] INC-848's remainder: the sellers' sitemap file (C1 built the index and the pages file, C2a the ads' file; no lane built the sellers').
+- [ ] INC-1227's class: a test that passes alone and times out under a loaded machine (KAU-6's instance fixed in Cursor 8c-2b; UFA-71 met it on 28 Nov, `docs/governance/reports/cursor-bundle-8c-3c.report.md:313`).
+- [ ] INC-1427: two builds of one tree differ by up to 92 bytes a page (the build's time stamp in the app version on a local build).
+- [ ] INC-1429: `scripts/doors/check-doors.ts` and `scripts/doors/judge.ts` over the file-size convention; INC-1430: computed bodies read from the live catalogue; INC-1432: db:proof's key read without printing it.
+- [ ] INC-1436's seventh read: the admin shell's user read on /admin/ (`src/features/auth/mfa/session-level.ts`; its line in `scripts/conformance/failure-crawl-allowlist.txt`; sign-in code, a Cursor lane).
+- [ ] INC-1437: the nightly's lint baseline gives `function_search_path_mutable` its value (3) with its reason (`scripts/security-lints-baseline.json`).
+- [ ] INC-1175 recurs: the nightly's A-3 failed on ethio-staging's mail sink on 1 Dec (run 46693937435) and 2 Dec (run 46927946813); the operator replaces the sink (his hands, as on 16 Nov); a staging sink that does not expire is owed as its own item (a Cursor lane).
+- [ ] INC-1459: the nightly's Cloudflare parity smoke failed once, on 2 Dec (run 46927946813: wrangler's local server exited and every request after it was refused); the smoke job keeps wrangler's own log when it fails (`.github/workflows/nightly-e2e.yml`, a Cursor lane), so the cause is read at its next red.
+- [ ] INC-1460's prevention, its CI side: a `lovable/*` pull request whose Lovable branch guard run did not conclude success fails CI (a Cursor lane); the guard itself runs again since the operator's repository Actions policy of 2 Dec 21:06 New York.
+- [ ] INC-1461: the warning before an allowance ends (`scripts/ci/allowance-expiry.ts`) reads only `scripts/conformance/`, so the allowlists a census under `src/` keeps go unseen; it walks `src/` too (a Cursor lane, proven on a planted allowlist there), and touch-size's allowances move onto the kit (Lovable lane L11b).
+- [ ] INC-1194: picomatch has no patched release; DEC-531 holds its audit exception to 2027-01-31 (`scripts/audit-exceptions.txt:14`), and a patched release, when one exists, is applied and the line removed.
+- [ ] ACT-035: the lines made stale by Cursor 8b part 3 (the usage maps are built, never committed) — `.cursor/rules/10-code-laws.mdc:101` still says "`bun run i18n:usage` and commit both maps", as does the dormant kit's `.claude/rules/10-code-laws.md:89`; Knowledge v3.18 already says the maps are never committed; owner a Cursor rules turn.
+- [ ] From DEC-510's list for Cursor C3, moved here by DEC-541 (the operator, 2 Dec 17:27): a speed budget per page class; INC-964 (a module shared by a page's first download and a piece fetched on demand becomes a chunk of its own); INC-1154 (the entry's dependency map grows with every page); ACT-031 (the icons' chunks).
+- [ ] `src/components/ui/input-otp.tsx` deleted with the `input-otp` package (`package.json:66`; `scripts/conformance/unused-deps.test.ts` fails on the package once its one importer is gone) — in the next package turn (DEC-541).
+- [ ] The browser libraries' archives cached in CI (their install has failed on a mirror timeout; INC-1101's class).
+- [ ] ethio-prod moves to the new API keys, then its legacy keys are disabled (the staging legacy keys were disabled 2026-12-01).
+- [ ] At the domain cutover: the Lovable address redirects to ethio.com and the sitemap is submitted in Search Console (ACT-036); HTTPS for every subdomain and the browsers' built-in list, staged (DEC-540).
+- [ ] The open items of the newest security review, the Project's `claude/security-review-2026-11-30.md`, each resolved or ruled before launch (G13), named here by number alone until its fix is live (G51): INC-1438 → INC-1456, and the standing numbers the review names — INC-443, INC-446, INC-447, INC-846, INC-981, INC-1039, INC-1040, INC-1041, INC-1165, INC-1169 and D230; the exception DEC-531 renewed ends 2027-01-31.
+
+Before Stage 2, by DEC-541 (not this list's): Lovable L11a (#164) built the reader of messages with values with its first consumers and the logical-directions census; Lovable lane L11b moves the other count messages, whose hand-fills wait on `src/i18n/message-values-allowlist.txt` until 2026-12-31; the accessibility check on every page is Cursor C12 (#163, DEC-543), held until this turn merges — what its audit finds on the day stands as allowance lines in `scripts/conformance/failure-crawl-allowlist.txt` until 2026-12-31, and a Lovable lane after L11 fixes the findings and removes the lines.
+
+### Older findings still open (their ledger words stand)
+
+Open by their last word in docs/tracking/incidental-findings.md at `b442922d3`, or by allowance lines that wait on them (each count is the lines whose end cell names the finding); not re-read against the code in this turn (records turn R20, DEC-542). The security-class findings are named by number alone (G51).
+
+- [ ] INC-942 (1 allowance line) — database function arguments the database accepts as null are passed as `null as unknown as T`; owner ACT-027's turn.
+- [ ] INC-946 (67 allowance lines) — tests and helpers that read boxes one by one (`scripts/conformance/layout-reads-allowlist.txt`).
+- [ ] INC-1177 — the harness's hand-written `auth.admin.listUsers` pagers; owner the e2e leftovers turn.
+- [ ] INC-1189 (1 allowance line) — the last reader of a refusal's code head outside the one reader (`src/lib/door-error.ts:22`).
+- [ ] INC-1234 — a second two-factor prompt moments after the first, waiting for a trace.
+- [ ] INC-1239 (108 allowance lines) — rule 10's ban on the double cast; each file leaves the list as its specs are touched.
+- [ ] INC-1243 — two forms of a closed primary action, both still open; owner the posting UI workup.
+- [ ] INC-1245 (25 allowance lines) — browser tests that read data and drop the read's error; owner the tests and CI turn.
+- [ ] INC-1266 (2 allowance lines) — a typed failure's chunk would join two pages' first download; owner the performance turn.
+- [ ] INC-1269 — AU-3 is intermittent, instrumented, waiting for its next red.
+- [ ] INC-1270 — a provider's safety block is read as an outage; owner the first Stage 2 Cursor bundle.
+- [ ] INC-1123 (23 allowance lines) — spec files that branch on the Playwright project's name.
+- [ ] INC-877 (50 allowance lines; not defined in the record), INC-932 (139 allowance lines), INC-959 (9 allowance lines), INC-977 (5 allowance lines), INC-858 (4 allowance lines), INC-875 (2 allowance lines), INC-934 (3 allowance lines), INC-850 (1 allowance line) — their entries carry no status word; the allowance lines that name them wait on them.
+- [ ] INC-444 (1 allowance line), INC-951 (6 allowance lines), INC-1186 and INC-1168 (c) — security-class, by number alone (G51).
+
+### Status notes on older lines (read at `b442922d3`; the lines themselves are left as they stand)
+
+- `docs/governance/launch-gate.md:73` and `:111` (the has_permission check): built — since turn F1-1, `has_permission_core` answers false when an authenticated caller who is not a super admin asks about another account (`supabase/migrations/20261125151400_ecbd4912-36c3-445a-8e87-fdd9be29801a.sql:57-58`); the grant to `authenticated` stays because the row policies call it.
+- `:79` (the legal pages and the acceptance at sign-in): built — `src/routes/terms.tsx`, `src/routes/privacy.tsx`, `src/routes/legal.accept.tsx:12`, `src/features/legal/agree-to-document.tsx:24`; the tick's words at `src/i18n/locales/en-base.ts:760`.
+- `:85` (the Report button on every ad): built — the ad page draws it (`src/routes/l.$slug.tsx:337`); its reasons at `src/i18n/locales/en-base.ts:233-247`, "appears to be under 18" at line 241 and copyright at line 242.
+- `:86` (the "Your data" page): still open — no route for it under `src/routes/`.
+- `:87` (the buyer safety line): still open — no such words in `src/i18n/locales/`.
+- `:98` (the repository goes private): the supervisor's read of the repository is tested (DEC-389, `docs/spec/spec-ledger.md:5343`); the switch and the CI-minutes plan remain.
+- `:102` (the installable PWA): built by Lovable L7 (#148) — `public/manifest.webmanifest`, `public/sw.js:2`, `src/lib/install-offer.ts:4-9` (Install, the in-app browsers' "open in Chrome", the iPhone hint).
+- `:105` (Supabase): the E2E account pool is adopted (`e2e/helpers/users.ts:136`); the line's other items were not read in this turn.
+- `:50` and `:114` (a Lighthouse budget): still open — no budget job; `scripts/perf/lab.ts:4` measures under Lighthouse's mobile throttling, and no package script or workflow runs it.
+- `:143` (the footer pages): still open — `src/components/shell/app-footer.tsx:20` ("About, Contact and Safety have no routes yet").
+- `:144` (everything user-facing is tested, DEC-459): PART — INC-1278's 92 allowance lines remain (above).
+- `:145` (the plan-gap list): the pause switches are built (Cursor C2a, #134: `supabase/migrations/20261129081200_6eec6ddd-7a1c-4e0b-8b6e-2f3b9c1d0a52.sql:53`), and so is an index for every foreign key with one read policy per role (Cursor C2b, #137: `scripts/conformance/fk-index.ts:11`); the two findings it names have later words of FIXED (records turn R19); the rest stands.
