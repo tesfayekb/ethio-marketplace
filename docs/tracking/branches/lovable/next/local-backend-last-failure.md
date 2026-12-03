@@ -1,19 +1,109 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
+last E2E run 47159254082 passed
+
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47159254082
 - Commit: `7d5cbc676ff8024cb9bf4135179e3681821acad0`
-- Attempt: 1
+- Attempt: 2
 - Repeat: nothing to repeat
-- Measured lane spread (DEC-375 b): mean 490 s, largest 591 s (lane 9, +21 %); within the 25 % limit
-- Written (UTC): 2026-12-03T17:29:28.001Z
-- Passed: 2779 · Skipped: 423 · Failed: 1
-- Gating failures: 1 · STAGING-SINK (INC-1175, still gating): 0
-- Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
-- Sources without results: none
+- Measured lane spread (DEC-375 b): mean 492 s, largest 591 s (lane 9, +20 %); within the 25 % limit
+- Written (UTC): 2026-12-03T19:03:15.758Z
+- Post-test warnings: 57
+- Flaky (passed on retry, DEC-030, non-gating): 3
 - Errors outside any test (INC-589): none
 
-## Gating failures
+## Flake ledger (DEC-030)
+
+These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
+a test flaky 3× in 7 days gets an INC and root-cause work.
+
+- FLAKY (passed on retry) · `desktop-1280` · source `shard 8` · admin-users.spec.ts › U1 admin users › AU-5 seam: a deactivated account cannot write a listing — Test timeout of 60000ms exceeded.
+- FLAKY (passed on retry) · `mobile-360` · source `shard 8` · app-worker.spec.ts › THE APP WORKER — a page left while the worker's code loads (REQ-039, INC-1416) › AW-3 a page left alone downloads the worker's code after its first paint and the registrar runs: a worker registered by hand is removed in the E2E build — Error: the worker is registered before the page is read again
+- FLAKY (passed on retry) · `desktop-1280` · source `shard 8` · app-worker.spec.ts › THE APP WORKER — a page left while the worker's code loads (REQ-039, INC-1416) › AW-3 a page left alone downloads the worker's code after its first paint and the registrar runs: a worker registered by hand is removed in the E2E build — Error: the worker is registered before the page is read again
+
+## Flaky bodies (DEC-078)
+
+### admin-users.spec.ts › U1 admin users › AU-5 seam: a deactivated account cannot write a listing
+
+- Source: `shard 8`
+- Project: `desktop-1280`
+
+```text
+Test timeout of 60000ms exceeded.
+--- further error 1 ---
+Error: [e2e:browser-client] the page's database client never arrived: the app hands it over after mount (DEC-261) and none was there within 15000 ms (page.waitForFunction: Target page, context or browser has been closed)
+
+   at helpers/browser-client.ts:89
+
+  87 |     await page.waitForFunction(() => Boolean(window.__ethioSupabase), undefined, { timeout });
+  88 |   } catch (error) {
+> 89 |     throw new Error(clientNeverArrived(timeout, error));
+     |           ^
+  90 |   }
+  91 | }
+  92 |
+    at awaitBrowserClient (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/browser-client.ts:89:11)
+    at inBrowserClient (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/browser-client.ts:112:3)
+    at expectAal2 (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/ui.ts:1317:13)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-users.spec.ts:350:5
+```
+
+Context: context file not found for `admin-users-U1-admin-users-AU-5-seam-a-deactivated-account-cannot-write-a-listing-desktop-1280` — Playwright's name `admin-users-U1-admin-users-a89ff-ount-cannot-write-a-listing-desktop-1280`; this run carried 2 context file(s); of the same spec: none
+
+### app-worker.spec.ts › THE APP WORKER — a page left while the worker's code loads (REQ-039, INC-1416) › AW-3 a page left alone downloads the worker's code after its first paint and the registrar runs: a worker registered by hand is removed in the E2E build
+
+- Source: `shard 8`
+- Project: `mobile-360`
+
+```text
+Error: the worker is registered before the page is read again
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 1
+Received: 0
+--- further error 1 ---
+Error: the worker is registered before the page is read again
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 1
+Received: 0
+
+  168 |         await registrationCount(page),
+  169 |         "the worker is registered before the page is read again",
+> 170 |       ).toBe(1);
+      |         ^
+  171 |
+  172 |       // The page read again downloads the registrar when the browser is idle; the E2E build's
+  173 |       // registrar refuses and removes every registration of /sw.js (INC-1415).
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/app-worker.spec.ts:170:9
+```
+
+Context:
+
+```text
+          - listitem [ref=e255]:
+            - generic [ref=e256]: About
+          - listitem [ref=e257]:
+            - generic [ref=e258]: Contact
+      - navigation "Help" [ref=e259]:
+        - heading "Help" [level=2] [ref=e260]
+        - list [ref=e261]:
+          - listitem [ref=e262]:
+            - generic [ref=e263]: Safety
+      - navigation "Legal" [ref=e264]:
+        - heading "Legal" [level=2] [ref=e265]
+        - list [ref=e266]:
+          - listitem [ref=e267]:
+            - link "Terms" [ref=e268] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e269]:
+            - link "Privacy" [ref=e270] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e272]: © 2026 ethio.com — All rights reserved.
+```
+```
 
 ### app-worker.spec.ts › THE APP WORKER — a page left while the worker's code loads (REQ-039, INC-1416) › AW-3 a page left alone downloads the worker's code after its first paint and the registrar runs: a worker registered by hand is removed in the E2E build
 
@@ -48,25 +138,25 @@ Received: 0
 Context:
 
 ```text
-          - listitem [ref=e311]:
-            - generic [ref=e312]: About
-          - listitem [ref=e313]:
-            - generic [ref=e314]: Contact
-      - navigation "Help" [ref=e315]:
-        - heading "Help" [level=2] [ref=e316]
-        - list [ref=e317]:
-          - listitem [ref=e318]:
-            - generic [ref=e319]: Safety
-      - navigation "Legal" [ref=e320]:
-        - heading "Legal" [level=2] [ref=e321]
-        - list [ref=e322]:
-          - listitem [ref=e323]:
-            - link "Terms" [ref=e324] [cursor=pointer]:
+          - listitem [ref=e273]:
+            - generic [ref=e274]: About
+          - listitem [ref=e275]:
+            - generic [ref=e276]: Contact
+      - navigation "Help" [ref=e277]:
+        - heading "Help" [level=2] [ref=e278]
+        - list [ref=e279]:
+          - listitem [ref=e280]:
+            - generic [ref=e281]: Safety
+      - navigation "Legal" [ref=e282]:
+        - heading "Legal" [level=2] [ref=e283]
+        - list [ref=e284]:
+          - listitem [ref=e285]:
+            - link "Terms" [ref=e286] [cursor=pointer]:
               - /url: /terms
-          - listitem [ref=e325]:
-            - link "Privacy" [ref=e326] [cursor=pointer]:
+          - listitem [ref=e287]:
+            - link "Privacy" [ref=e288] [cursor=pointer]:
               - /url: /privacy
-    - paragraph [ref=e328]: © 2026 ethio.com — All rights reserved.
+    - paragraph [ref=e290]: © 2026 ethio.com — All rights reserved.
 ```
 ```
 
@@ -136,7 +226,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | shard 5 | 2026-12-03T17:14:58.809Z | 7.9 min |
 | shard 6 | 2026-12-03T17:16:06.355Z | 7.4 min |
 | shard 7 | 2026-12-03T17:14:12.461Z | 7.5 min |
-| shard 8 | 2026-12-03T17:17:24.956Z | 7.7 min |
+| shard 8 | 2026-12-03T18:54:37.381Z | 8.0 min |
 | shard 9 | 2026-12-03T17:17:07.607Z | 9.9 min |
 | shard 10 | 2026-12-03T17:14:35.920Z | 8.4 min |
 | shard 11 | 2026-12-03T17:14:10.779Z | 7.1 min |
@@ -155,12 +245,13 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `admin-roles.spec.ts` | 32 | 6.9 min | shard 9 |
 | `admin-translations-console.spec.ts` | 48 | 6.4 min | smoke, shard 5 |
 | `admin-screening.spec.ts` | 64 | 6.4 min | webkit, shard 12 |
-| `admin-listings.spec.ts` | 82 | 6.3 min | webkit, shard 8 |
 | `admin-attributes-library.spec.ts` | 42 | 6.0 min | shard 7 |
 | `auth-signout.spec.ts` | 48 | 6.0 min | webkit, shard 6 |
+| `admin-listings.spec.ts` | 82 | 6.0 min | webkit, shard 8 |
 | `dialogs.spec.ts` | 36 | 5.4 min | webkit, shard 1 |
 | `post-wizard-bundle2.spec.ts` | 70 | 5.4 min | shard 15 |
 | `admin-locations.spec.ts` | 46 | 5.4 min | shard 11 |
+| `admin-users.spec.ts` | 28 | 5.3 min | shard 8 |
 | `admin-categories-console.spec.ts` | 34 | 5.2 min | shard 10 |
 | `admin-categories-lifecycle.spec.ts` | 52 | 5.1 min | shard 9 |
 | `feed-screens.spec.ts` | 42 | 4.9 min | webkit, shard 13 |
@@ -170,7 +261,6 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `photo-pipeline.spec.ts` | 74 | 4.3 min | webkit, shard 6 |
 | `failure-crawl-admin-legal.spec.ts` | 6 | 4.2 min | shard 16 |
 | `admin-attributes-links.spec.ts` | 34 | 4.2 min | shard 14 |
-| `admin-users.spec.ts` | 28 | 4.2 min | shard 8 |
 | `import-security.spec.ts` | 36 | 4.1 min | shard 13 |
 | `admin-translations-governance.spec.ts` | 24 | 4.0 min | smoke, shard 16 |
 | `viewing-place.spec.ts` | 22 | 4.0 min | shard 12 |
@@ -205,12 +295,12 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `admin-shell.spec.ts` | 12 | 1.5 min | shard 13 |
 | `my-listings-promote.spec.ts` | 10 | 1.5 min | shard 9 |
 | `one-line-slots-admin.spec.ts` | 10 | 1.2 min | shard 2 |
-| `press.spec.ts` | 22 | 1.1 min | shard 8 |
 | `house-style.spec.ts` | 18 | 1.1 min | shard 9 |
 | `locations-tree.spec.ts` | 8 | 1.1 min | shard 10 |
-| `name-check-queue.spec.ts` | 8 | 1.1 min | smoke, shard 8 |
+| `press.spec.ts` | 22 | 1.1 min | shard 8 |
 | `user-guides.spec.ts` | 18 | 1.1 min | shard 5 |
 | `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 2 |
+| `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 8 |
 | `phone-frame.spec.ts` | 18 | 0.9 min | shard 1 |
 | `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 14 |
 | `i18n-sign-in-language.spec.ts` | 12 | 0.9 min | shard 4 |
@@ -242,12 +332,12 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 15 |
 | `legal-pages.spec.ts` | 14 | 0.3 min | shard 3 |
 | `primitives-law.spec.ts` | 24 | 0.3 min | shard 14 |
-| `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 8 |
 | `security-headers.spec.ts` | 6 | 0.3 min | shard 6 |
 | `a11y.spec.ts` | 4 | 0.3 min | smoke |
 | `shell-bands.spec.ts` | 16 | 0.3 min | smoke, shard 7 |
 | `feed-index.spec.ts` | 30 | 0.3 min | shard 12 |
 | `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 7 |
+| `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 8 |
 | `page-head.spec.ts` | 4 | 0.3 min | shard 6 |
 | `category-nav.spec.ts` | 10 | 0.3 min | shard 15 |
 | `admin-errors.spec.ts` | 4 | 0.2 min | shard 3 |
@@ -294,6 +384,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 114.8 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 108.5 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 89.9 s |
+| `admin-users.spec.ts` › AU-5 seam: a deactivated account cannot write a listing | desktop-1280 | 78.5 s |
 | `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 77.5 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 75.3 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 74.4 s |
@@ -303,202 +394,3 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 61.5 s |
 | `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 59.7 s |
 | `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 59.4 s |
-| `admin-translations-governance.spec.ts` › TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state | desktop-1280 | 58.6 s |
-
-## Post-test errors: smoke
-
-smoke: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 2 (pool 1, fresh 1)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 2 user(s) owned by process 47159254082-localproof
-```
-
-## Post-test errors: email
-
-email: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-email
-```
-
-## Post-test errors: webkit
-
-webkit: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 4 user(s) owned by process 47159254082-local-webkit
-```
-
-## Post-test errors: shard 1
-
-shard 1: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 11 (pool 4, fresh 7)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 11 user(s) owned by process 47159254082-local-1
-```
-
-## Post-test errors: shard 2
-
-shard 2: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-2
-```
-
-## Post-test errors: shard 3
-
-shard 3: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 5 (pool 3, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-3
-```
-
-## Post-test errors: shard 4
-
-shard 4: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 18 (pool 3, fresh 15)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 47159254082-local-4
-```
-
-## Post-test errors: shard 5
-
-shard 5: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47159254082-local-5
-```
-
-## Post-test errors: shard 6
-
-shard 6: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-6
-```
-
-## Post-test errors: shard 7
-
-shard 7: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47159254082-local-7
-```
-
-## Post-test errors: shard 8
-
-shard 8: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 16 (pool 4, fresh 12)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 27 user(s) owned by process 47159254082-local-8
-```
-
-## Post-test errors: shard 9
-
-shard 9: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 3, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47159254082-local-9
-```
-
-## Post-test errors: shard 10
-
-shard 10: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-10
-```
-
-## Post-test errors: shard 11
-
-shard 11: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 12 (pool 4, fresh 8)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 9 user(s) owned by process 47159254082-local-11
-```
-
-## Post-test errors: shard 12
-
-shard 12: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-12
-```
-
-## Post-test errors: shard 13
-
-shard 13: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 27 (pool 4, fresh 23)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 37 user(s) owned by process 47159254082-local-13
-```
-
-## Post-test errors: shard 14
-
-shard 14: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47159254082-local-14
-```
-
-## Post-test errors: shard 15
-
-shard 15: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 33 (pool 3, fresh 30)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 47 user(s) owned by process 47159254082-local-15
-```
-
-## Post-test errors: shard 16
-
-shard 16: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 3, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47159254082-local-16
-```
-
-## Server errors: shard 8
-
-No `[ssr-error]` lines in the `shard 8` log (or no log was uploaded).
-
-## Client errors: shard 8
-
-No `[client-error]` lines in the `shard 8` log (or no log was uploaded).
