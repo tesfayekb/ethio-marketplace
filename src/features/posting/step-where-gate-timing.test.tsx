@@ -8,6 +8,7 @@ import { ReaderError } from "@/lib/reader-failure";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
+import { readWithValues } from "@/i18n/read-with-values";
 
 /**
  * W6 (R4/R5) — THE NESTED PLACE LAYOUT, as a component (DEC-026).
@@ -98,6 +99,16 @@ vi.mock("@/i18n", () => ({
   useI18n: () => ({
     t: (key: string) =>
       geography.catalogue ? (ownValue(geography.amharic ? am : en, key) ?? key) : key,
+    tv: (key: string, values: Record<string, string | number>) =>
+      geography.catalogue
+        ? readWithValues(
+            key,
+            values,
+            geography.amharic ? "am" : "en",
+            (k) => ownValue(geography.amharic ? am : en, k),
+            (k) => ownValue(en, k),
+          )
+        : key,
     entities: {},
     language: geography.amharic ? "am" : "en",
   }),

@@ -6,7 +6,7 @@ import type { TreeNode } from "@/components/shell/location-data";
 import { ReaderError } from "@/lib/reader-failure";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
-import { fill } from "@/lib/fill";
+import { readWithValues } from "@/i18n/read-with-values";
 import { ownValue } from "@/lib/own-key";
 
 /**
@@ -98,11 +98,16 @@ vi.mock("@/i18n", () => ({
   useI18n: () => ({
     t: (key: string) =>
       geography.catalogue ? (ownValue(geography.amharic ? am : en, key) ?? key) : key,
-    tv: (key: string, values: Record<string, string | number>) => {
-      if (!geography.catalogue) return key;
-      const text = geography.amharic ? am : en;
-      return fill(ownValue(text, key) ?? ownValue(text, `${key}.other`) ?? key, values);
-    },
+    tv: (key: string, values: Record<string, string | number>) =>
+      geography.catalogue
+        ? readWithValues(
+            key,
+            values,
+            geography.amharic ? "am" : "en",
+            (k) => ownValue(geography.amharic ? am : en, k),
+            (k) => ownValue(en, k),
+          )
+        : key,
     entities: {},
     language: geography.amharic ? "am" : "en",
   }),

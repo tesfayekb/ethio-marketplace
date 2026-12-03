@@ -5,7 +5,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { en } from "@/i18n/locales/en";
-import { fill } from "@/lib/fill";
+import { readWithValues } from "@/i18n/read-with-values";
 import { ownValue } from "@/lib/own-key";
 import type { DraftValues } from "./use-draft";
 
@@ -31,10 +31,14 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
     t: (key: string) => ownValue(state.amharic ? am : en, key) ?? key,
-    tv: (key: string, values: Record<string, string | number>) => {
-      const text = state.amharic ? am : en;
-      return fill(ownValue(text, key) ?? ownValue(text, `${key}.other`) ?? key, values);
-    },
+    tv: (key: string, values: Record<string, string | number>) =>
+      readWithValues(
+        key,
+        values,
+        state.amharic ? "am" : "en",
+        (k) => ownValue(state.amharic ? am : en, k),
+        (k) => ownValue(en, k),
+      ),
     language: state.amharic ? "am" : "en",
     entities: { map: {}, lang: state.amharic ? "am" : "en" },
   }),

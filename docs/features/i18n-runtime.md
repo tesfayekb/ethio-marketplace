@@ -59,13 +59,11 @@ moves to an admin-managed surface, and these files become the fallback bundle.
 No component change is required when that lands, because components only ever
 call `t(key)`.
 
-## Plural rules (flagged, not yet implemented)
+## Plural rules
 
-Amharic, Afaan Oromo and Tigrinya do not share English plural categories. When
-the first count-bearing string appears, `Messages` values must widen from
-`string` to `string | Record<Intl.LDMLPluralRule, string>` and `t()` must accept
-a count argument resolved via `Intl.PluralRules`. The current flat key structure
-was chosen because it supports that widening without touching call sites.
+Amharic, Afaan Oromo and Tigrinya do not share English plural categories. Since L11a a message
+whose words change with a number has `.one` and `.other` keys, read by `tv` (see "Messages with
+values" below); the flat key structure stays.
 
 ## RTL
 
@@ -141,8 +139,8 @@ The console's **Sync keys** is still needed to create keys for translators and f
 
 ## Messages with values (L11a)
 
-- **`fill`** (src/lib/fill.ts, no imports) is the one filler: it replaces every occurrence of each `{name}`; a number is drawn by `Intl.NumberFormat(locale)` when a locale is passed, else `String(value)`; it returns plain text, never markup. src/lib/refusal.ts re-exports it for its present callers.
-- **`tv(key, values)`** sits beside `t` on the provider's value. A key has forms when `<key>.one` exists in English; `Intl.PluralRules(locale).select(values.count)` names the form, read from the reader's own text, else its own `.other`, English only when the reader's text lacks both. `locale` is `formatLocale(language)`. A key with forms and no number `count`, a placeholder with no value, or a value the text does not name throws in tests and development; in production the placeholder is drawn as written.
+- **`fill`** (src/lib/fill.ts, no imports) is the one filler: it replaces every occurrence of each `{name}` by its value as written (`String(value)`); it returns plain text, never markup. src/lib/refusal.ts re-exports it for its present callers.
+- **`tv(key, values)`** sits beside `t` on the provider's value. A key has forms when `<key>.one` exists in English; `Intl.PluralRules(locale).select(values.count)` names the form, read from the reader's own text, else its own `.other`, English only when the reader's text lacks both. `locale` is `formatLocale(language)`. Each number value is formatted in the reader's language by `formatNumber` (src/lib/format.ts, the one number formatter, CF-FMT-1) before `fill` fills the text. A key with forms and no number `count`, a placeholder with no value, or a value the text does not name throws in tests and development; in production the placeholder is drawn as written.
 - **The forms rule.** A message whose words change with a number is written as `<key>.one` and `<key>.other` (a new language brings its forms as keys, never code); never a bracketed plural (`place(s)`). A message that carries several counts names them as labels (`Cities: {used} · Regions: {regions}`) under a `.counts` key.
 - **The census of filled messages** (src/i18n/message-values.census.test.ts): a hand-fill (`.replace` / `.replaceAll` / `.split` of a `{name}` placeholder, or `fill(t(…))`) outside `fill` and `fillRefusal` must sit in a file listed in src/i18n/message-values-allowlist.txt (stale and expired lines fail); no bracketed plural in English or Amharic; every `.one` has its `.other`, Amharic holds every English form key, and a key's forms hold the same placeholders.
 - **The logical-directions census** (src/test/logical-directions.census.test.ts): every class string under src/ is read, variant prefixes stripped, and a physical-direction utility (one-sided margin, padding, border or radius, left/right inset or text alignment, float, clear) is refused unless src/test/logical-directions-allowlist.txt names its file and class.
