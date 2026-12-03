@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { rowIndex, walkChain } from "../doors/chain";
+import { exactWord } from "../lib/pattern";
 import { parseManifest, type ManifestLine } from "../doors/manifest";
 import { browserCallable, staticRows, type DoorRow } from "../doors/rows";
 import { codeOf, walkFiles } from "./kit";
@@ -61,7 +62,7 @@ export const routeSubject = (path: string): string => `route#${path}`;
 
 /** Whether a source names a door as a call (not only in a comment). */
 function callsDoor(source: string, name: string): boolean {
-  return new RegExp(`\\b${name}\\b`).test(codeOf(source));
+  return exactWord(name).test(codeOf(source));
 }
 
 export function hookFindings(input: HookInput): HookFinding[] {
