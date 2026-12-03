@@ -3147,6 +3147,8 @@ Defect: in `step-who.tsx` Next was blocked by `!countryLocked || unreadPhone`, a
 
 Defect: `has_permission(uuid, text, text)` is SECURITY DEFINER and EXECUTE to authenticated, and its body never compares `p_user_id` with the caller, so a signed-in user can ask whether any other account holds a given permission. Found in the evening of 2026-10-03 America/New_York. Evidence: the bundle 3 step 4 census of privileged functions (executor) and the supervisor's reading at dev 3f4c24c3: the function is used by 62 access policies and is called with other users' ids inside admin functions. Fix: none yet; a guard needs its own census of callers first, because the policies and the admin lists depend on the present behaviour. Status (2026-10-05): OPEN — queued for the close-out bundle ("one permission fix" in the operator-facing close-out list of 2026-10-04); bundle 4 turns 9b–12 did not touch it; last confirmed open on 2026-10-04.
 
+- **INC-409** (the supervisor's later word; records turn R20): FIXED — since Foundations 1 F1-1, `has_permission_core` answers false when an authenticated caller who is not a super admin asks about another account (read at dev `45c9eec96`: `supabase/migrations/20261125151400_ecbd4912-36c3-445a-8e87-fdd9be29801a.sql:52-58`); the grant of `has_permission` to `authenticated` stays (`supabase/migrations/20261124203700_35cf3a64-bf12-4a27-91fe-5fb7c778855f.sql:138`) because the row policies call it, and the defect was the answer about another account, not the grant (`claude/supervisor-running-record-2026-12-03-addendum-99.md:15`).
+
 ## INC-410 — the answer-list reader had no per-account limit (2026-10-04)
 
 Defect: `get_attribute_options` is signed-in by design, because the posting form needs it, but it had no per-account dial, unlike the posting-schema read (`schema_read`, INC-397), so one account could read every answer list without limit. Found in the evening of 2026-10-03 America/New_York. Evidence: the bundle 3 step 4 census and the supervisor's reading at dev 3f4c24c3. Fix (bundle 4 step 20, in M5): the function calls `rate_gate('options_read')` first and becomes VOLATILE on purpose; new dial options_read 400 per 3600 s; the options route answers a refusal as `rateLimited` (429) and the form shows `post.specs.rateLimited` under the opened control (PW-145). Status (2026-10-04): FIXED (M5 20261004144146_923dd4cb → mark 20261004090000 on ethio-prod and ethio-staging; on main at fcc9b822, CI run 37241062194).
@@ -3286,6 +3288,8 @@ Defect: a census gap in a CI guard, not an open door — the functions it misses
 ## INC-444 — owner doors that write without a dial (2026-10-05, LOW; security review finding 3)
 
 Defect: a degradation vector under the spend cap (unbounded growth of one table by an authenticated caller), not a data exposure. Detail held in the Project record until the fix is live (G51). Class: an owner-callable write door without the dial its siblings carry. Fix: bundle 6, migration M9 — the dial added at whole redeclarations from the live definitions; a route test per door that a scratch user with a low `rate_overrides` row is refused past the dial; the full entry imported with that landing. Status (2026-10-05): OPEN.
+
+- **INC-444** (the supervisor's later word; records turn R20): FIXED — bundle 6's migrations M9a and M9b gave the owner doors that write a revision row their dial, `revise` (DEC-136; read at dev `45c9eec96`: `supabase/migrations/20261006005138_b11e2482-5758-4e23-bf53-1d9725a4f50c.sql:1`, "M9a — bundle 6 Part A (INC-444, DEC-136): the revise dial."); the line of `scripts/public-surface-allowlist.txt` that names it (line 37) records M9b's restated grant, not work left.
 
 ## INC-445 — proof blocks that borrow real rows: the census, and the class at CI-guard count (2026-10-05, LOW; security review finding 4)
 
@@ -4981,6 +4985,8 @@ Defect: posting-service.ts :1140 readSellerIdentity now throws a ReaderError whe
 
 Defect: legal-editor-form.tsx reads the languages a draft may take through useLanguages() → admin_list_languages() (translations:view) — a legal-only editor cannot add a draft's optional texts. Evidence: the executor's pause (G34): the ruling's "useLanguages leaves src/features/admin/legal/" also reaches legal-editor-form.tsx (the draft editor's optional texts), outside scope; M23's missing_languages exists per version, a draft has none. RULING: the editor keeps its reader this turn; the removal is the card and the version page. Fix: a legal door answers the languages a draft may take (the enabled admin languages, less en/am/zxa — e.g. carried by admin_legal_settings or a small reader granted with legal:edit), the editor reads it, and useLanguages leaves the legal feature entirely; a legal-only editor test proves it. Owed to the next legal turn; roadmap line in F2. Class: the same class as LGA-21's finding (the card's missing-language rule used useLanguages() → admin_list_languages() (translations:view), which a legal-only publisher lacks). Status (2026-10-24): OPEN — owed to the next legal turn.
 
+- **INC-850** (the supervisor's later word; records turn R20): FIXED — the legal editor reads the languages a draft may take through the door's own reader behind `door_context(staff-reader, legal, edit)`, never the languages console (F1-1, DEC-333; read at dev `45c9eec96`: `src/features/admin/legal/legal-service.ts:226`); no file under `src/features/admin/legal/` calls `useLanguages`; the line of `scripts/public-surface-allowlist.txt` that names it (line 178, `base_languages`) records that reader, not work left.
+
 ## INC-851 — a language picked in the menu does not follow to a new tab when a device ★ is set (2026-10-24; Tier B — the language's reach; the operator's walk of turns 32–33b)
 
 Defect: with a device ★ set (U4h: the account carry writes the star at the first sign-in), a language picked in the menu does not follow to a new tab — provider.tsx :425-:447 boots URL → star → stored, so the star (English) wins over the stored current choice (Amharic). By U4h's design the ★ is the device choice and the menu switch this tab's; the operator expected the switch to follow. Evidence: the walk's line 2 — "the Amharic page's link opens the new tab in ENGLISH". Fix: a product question put to the operator (G49): (b) the last language picked becomes the device's (and the signed-in account's) — recommended — or (a) keep the two-level design with a hint beside the ★. Class: not stated in the record at registration; its tier line names the concern — the language's reach. Status (2026-10-24): OPEN — decision pending (D237 reserved).
@@ -5012,6 +5018,8 @@ Defect: INC-857: the form-kit turn moves src/look-law.test.ts, scripts/admin-tab
 ## INC-858 — guard debt: the door wave of the kit-adoption allowlist (2026-10-24; Tier B guard debt)
 
 Defect: INC-858: the door turn moves scripts/e2e-leases.ts, test-ids.ts, check-root-routes.ts, src/lib/refresh-after-write.test.ts, src/i18n/locales/admin-layer.test.ts. Fix: closes when its lines leave the allowlist (the test fails on a stale line). Class: G0.10 (as INC-856); mechanism scripts/conformance/kit.ts. Status (2026-10-24): OPEN — the door turn.
+
+- **INC-858** (the supervisor's later word; records turn R20): OPEN — 4 allowance lines of `scripts/conformance/kit-adoption-allowlist.txt` end in its number and wait on it (line 2 the first: "guard not yet moved (door turn)"; read at dev `45c9eec96`); on the launch list.
 
 ## INC-859 — guard debt: the route-boundary wave "the posting and media routes" (2026-10-24; Tier A guard debt — a routes-allowlist.txt group `until` its INC; registered with Foundations turn 2's brief)
 
@@ -5081,6 +5089,8 @@ Defect: the import audit RPC checks `translations:manage` for the translations f
 
 Defect: browser calls to server routes read the session token, build the Authorization header, parse the answer and build download anchors by hand in ~30 fetch sites (11 hand-built bearers). Evidence: turn 12 K2 (client hand-built bearer headers — count-view.ts:31/:50, attributes-page.tsx:220, categories-page.tsx:294, category-images-service.ts:64, countries-page.tsx:110, locations-page.tsx:164, import-dialog.tsx:130, translations-service.ts:446/:510); grep of `258db949`. Fix: src/lib/route-client.ts (turn 13 Part D), guard RCG-1…3. Class: browser → route calls; mechanism NONE YET → src/lib/route-client.ts. Status (2026-10-24): OPEN.
 
+- **INC-875** (the supervisor's later word; records turn R20): FIXED — every browser call to a server route goes through `src/lib/route-client.ts`, and its census refuses a hand-built one (RCG-1, RCG-5; read at dev `45c9eec96`: `scripts/conformance/route-client.test.ts:157`); the two allowance lines that end in its number (`scripts/conformance/call-deadline-allowlist.txt:2`, `scripts/conformance/route-client-allowlist.txt:1`) are the outside map tile host's probe, which is not a route: a standing exception, not work left (`scripts/conformance/route-client.test.ts:230`).
+
 ## INC-876 — the AI gateway: every model call through aiCall (2026-10-25; guard debt; defined only in the numbering line of the 00:14Z entry)
 
 Defect: not in the record as a Defect/Evidence entry — the record's only definition is the numbering line of 2026-10-25 00:14Z: "INC-876 = the AI gateway: every model call through aiCall". Fix: the AI gateway turns (turn 15 part 1, turn 16 part 2, turns 17–19). Class: not in the record; mechanism: aiCall (src/server/ai/gateway.ts, per the record's later lines). Status (2026-10-25): OPEN.
@@ -5088,6 +5098,8 @@ Defect: not in the record as a Defect/Evidence entry — the record's only defin
 ## INC-877 — not defined in the record (first named 2026-10-25 00:14Z)
 
 Referenced only: the numbering line of 2026-10-25 00:14Z names INC-877 as the next free number; turn 16's final (`40c2687e`, 03:12Z) reads "vendor-seams allowlist 71 (61 Supabase, 8 Lovable, INC-877)". No Defect, Evidence or Class text for INC-877 is in the record (by its use, the vendor-seams allowlist's expiry marker under DEC-250 — stated here as the reference only).
+
+- **INC-877** (the supervisor's later word; records turn R20): OPEN — the record never defined it (its heading says so); 50 allowance lines of `scripts/conformance/vendor-seams-allowlist.txt` end in its number and wait on it (line 3 the first: "direct vendor use before DEC-250"; read at dev `45c9eec96`); on the launch list.
 
 ## INC-878 — admin_update_profile changes profiles.home_country_code without user_directory and without the 30-day rule (2026-10-25 01:50Z; found by the residency code census)
 
@@ -5311,6 +5323,8 @@ Defect: `rehydrate` (src/features/auth/auth-service.ts, the mount read of /auth 
 
 Defect: the executor's platform rule ("never use TypeScript non-null assertions … sole exception process.env\['X'\]!") has no guard: the census at the 34c-3 expected tree counts 979 non-null assertions in 143 files (src 296, e2e 619, scripts 64) and 22 in the kit (.claude/hooks/lib.ts 21, land.ts 1). Evidence: a TypeScript-AST census (NonNullExpression, process.env reads excepted). Disposition: turn K2 (the kit to zero; the guard and its allowlist); the older ones fall file by file as turns touch them. Class: a platform rule with no CI guard — mechanism NONE YET → the non-null census with a ratchet allowlist (key `<file> (<count>)`). Status (2026-10-26): OPEN — turn K2.
 
+- **INC-932** (the supervisor's later word; records turn R20): OPEN — 139 allowance lines of `scripts/conformance/non-null-allowlist.txt` end in its number and wait on it (line 4 the first: "non-null assertions written before the platform rule was enforced"; read at dev `45c9eec96`); on the launch list.
+
 ## INC-933 — signed-in screens read the session or the user around the door (2026-10-26 20:3xZ; turn 34c-1's K2, not filed at its verification — G0.8; filed now)
 
 Defect: signed-in screens read the session or the user around the door: src/features/posting/posting-service.ts :531 (readLastListingPlaces), :722 (readLastListingContact), :937 (readSellerLine), :956 (readSellerIdentity — `auth.getUser()`, a server round trip for the user's id); src/features/posting/pricing-data.ts :142 (signedInId); src/features/auth/mfa/mfa-service.ts :171 (isStepUpFresh); src/features/account/account-overview.tsx :67 and src/routes/settings.tsx :180 (`auth.getUser()` for the account's created_at — a server round trip); src/features/auth/auth-service.ts :226, :412, :484, :518, :557, :563, :582, :675 (the auth flows' own reads; :675 completePasswordReset answers "the reset link is invalid" for a recovery session whose refresh only failed to reach the server — INC-914's class). Each takes `data.session` and drops the read's error: a failed read is "signed out". Evidence: the grep `auth\.getSession()\|auth\.getUser(` of src at the K2 expected tree (c115446f); the executor's 34c-1 K2 list (at `0d8d4f28`: settings.tsx :180; mfa-service.ts :171; auth-service.ts :224, :410, :481, :511, :550, :556, :575, :668; pricing-data.ts :142; posting-service.ts :531, :722, :937, :956; account-overview.tsx :67). Fix: turn 34c-5 (built next; goes after K2). Class: concern "a session read" (register row 53); mechanism currentSession() (src/lib/supabase-door.ts); the census CF-SESSION-1 counts only currentSession's callers, so a read around it is invisible (guard debt). Status (2026-10-26): OPEN — turn 34c-5.
@@ -5318,6 +5332,8 @@ Defect: signed-in screens read the session or the user around the door: src/feat
 ## INC-934 — e2e/helpers/on-demand.ts `refuseScripts` reads a script's body after its page has gone, so the test fails in its helper before any product check (2026-10-26 21:0xZ; the flake ledger's ODE-1 lines and turn 34c-3's local mobile-360 failure)
 
 Defect: e2e/helpers/on-demand.ts `refuseScripts` (:19–:23): the route handler fetches and reads a script's body after the page it belongs to has gone — the app's one reload for a failed chunk (INC-640) closes the old document mid-handler — so `route.fetch` or `response.text()` throws ("Target page, context or browser has been closed", "Response has been disposed") and the test fails in its helper before any product check. Evidence: the flake ledger — ODE-1 on run 40384938946 (`eb95b9e4`, desktop, shard 13) and on `cd3e00dd`'s run; the 34c-3 executor's local mobile-360 failure. Fix: folded into turn 34c-5 — the handler treats a closed page or disposed response as the request's end (no fulfil/abort owed), any other error rethrown; ODE-1 run whole locally. Class: concern "a test's network interception survives the page it intercepts" (Knowledge J-laws; no mechanism — the one route helper). Status (2026-10-26): OPEN — turn 34c-5.
+
+- **INC-934** (the supervisor's later word; records turn R20): OPEN — 3 allowance lines of `scripts/conformance/route-guard-allowlist.txt` end in its number and wait on it (line 4 the first: "handlers written before whilePageLives; they move when the file is next run whole (G37)"; read at dev `45c9eec96`); on the launch list.
 
 ## INC-935 — a CI lane step with no deadline of its own holds the whole run (2026-10-26 21:5xZ; CI — run 40397087967 on `9eeb83cc`, lane 16's "Install Chromium")
 
@@ -5381,6 +5397,8 @@ Defect: every `.boundingBox()` call under e2e/ outside e2e/ad-page.spec.ts — 1
 
 INC-940 (AP-36): FIXED in Foundations turn 34f — the cause, read in the four bodies (all `e2e/ad-page.spec.ts:960`, a box of the Details | Description | Location row of a different height from Details, desktop-1280, the first pass at 1280): the row was read box by box while the Location box grew, the still map's code arriving after the page painted (its place a one-line word) and its credit's line empty until Leaflet set it (one line for OpenStreetMap, two for Esri on a third of the article). The still map's places now hold its box (MapFrame over still-map.ts; the credit on the box at its foot — register row 60, HB-1) and the ad page's ten layout tests read their boxes through `layoutBoxes` (register row 61, BX-1); ALS-1 holds the map's three downloads and proves the Location box keeps its height. Its judge (frozen before the run): the operator's Flake check on dev's head with specs `e2e/ad-page.spec.ts e2e/ad-page-layout.spec.ts`, grep `AP-36 |AP-37 |AP-42 |AP-45 |AP-46 |ALS-1 `, repeat 12, workers 8 shows no failure, and no AP-36 line reaches the flake ledger in the next 20 CI runs on dev; otherwise it stays open and its new body is read first.
 
+- **INC-946** (the supervisor's later word; records turn R20): OPEN — 67 allowance lines of `scripts/conformance/layout-reads-allowlist.txt` end in its number and wait on it (line 2 the first: "reads its boxes one by one; it moves onto layoutBoxes with its file"; read at dev `45c9eec96`); on the launch list.
+
 ## INC-947 — text a page draws from data read after the first paint takes no room until it arrives (2026-10-27; Foundations turn 34f stop 1 — ALS-1 red on mobile-360)
 
 Defect: ALS-1 (e2e/ad-page-layout.spec.ts :56) measured the Location box 32 px taller after the still map arrived: the ad page's place line (src/features/posting/preview/listing-detail.tsx :1137, and the title box's place link :782) was drawn from the country tree (`useCountryTree(view.country)`, :265), which the browser reads after the page has painted — 20 px of text and the card's 12 px gap. The server's document already carried the names (`places.list`, public_listing_json, 20261017105751), unread. The census of turn 34f (scripts/conformance/holds-its-box.test.ts) sees code that arrives late (lazy components, Suspense), not data. Fix: the ad page's view carries the places' names from the document (`placeList`, turn 34f-2: AV-9, LDM-2), so both place lines are in the first paint; LEFT — the views built from a draft, which still read the names from the tree (src/features/my-listings/my-listing-page.tsx :632, src/features/admin-listings/listing-page.tsx :491, src/features/posting/preview/preview-sheet.tsx :92), and the census of client reads that render text without holding its place, both with the QueryState mechanism (INC-945's). Class: concern "a part that arrives after the first paint holds its box" (register row 60) — its data half; mechanism NONE YET (the QueryState mechanism). Status (2026-10-27): OPEN — the ad page fixed in turn 34f-2.
@@ -5405,6 +5423,8 @@ INC-950 (later word, 2026-10-28): FIXED in Foundations turn C2 — HB-1 hands re
 ## INC-951 — a staff-only door writes one row per call without a rate gate (2026-10-26 security review, N1; LOW)
 
 Registered with its detail held back from the public repository until the fix is live (G51; the INC-443…INC-448 precedent); the security review of 2026-10-26 in the Project holds it. Fix: the door gated by `rate_gate`, or the row written by the server after the route has verified the caller and its browser grant revoked — a Tier A migration turn; the door mechanism's manifest (Foundations, the door mechanism) lists it. Class: concern "a door that writes a row per call is rate-gated"; mechanism `rate_gate` and the door manifest. Status (2026-10-27): OPEN.
+
+- **INC-951** (the supervisor's later word; records turn R20): FIXED — the import audit row is written by the server after the route has verified the caller, the door closed to the browser roles (D1 M4b; read at dev `45c9eec96`: `src/server/supabase/user-client.ts:335`), and every family's commit and undo spend the shared dials before any door (D1 M6: `src/server/imports/route.ts:230`; IMR-13, `src/server/imports/route.test.ts:632`); the six lines of `scripts/migration-guard-allowlist.txt` that end "INC-951 closed" (lines 10 to 15) name the migrations that closed its window, not work left (`claude/supervisor-running-record-2026-12-03-addendum-99.md:16`).
 
 ## INC-952 — an AI verdict about a person is acted on when its audit row could not be written (2026-10-26 security review, N4)
 
@@ -5443,6 +5463,8 @@ Defect: src/features/posting/preview/listing-detail.tsx :1169, :1179 and :1218 d
 ## INC-959 — the e2e reads of the browser's client wait on nothing (2026-10-28; turn 34c-4's K2)
 
 Defect: the e2e reads of `window.__ethioSupabase` (91 mentions in 24 files at `562db573`, grep-counted) each reach for the client the app hands over after its first paint (DEC-261); the synchronous readers of turn 34c-1's K2 (admin-users.spec.ts, admin-translations-data.spec.ts, admin-translations-console.spec.ts) read it before it exists on a slow run. Fix: one helper that waits for the hand-off, with its census and an allowlist that falls file by file (G0.4) — roadmap line written by turn 34c-4. Class: concern "a test reads the browser's client only after the app hands it over"; mechanism NONE YET (e2e/helpers/session.ts is its home). Status (2026-10-28): OPEN.
+
+- **INC-959** (the supervisor's later word; records turn R20): OPEN — 9 allowance lines of `scripts/conformance/browser-client-allowlist.txt` end in its number and wait on it (line 3 the first: "reads the page's client by hand (written before the helper); it moves onto e2e/helpers/browser-client.ts with its file"; read at dev `45c9eec96`); on the launch list.
 
 ## INC-960 — the phone's account menu needs its code for an offline sign-out (2026-10-28; turn 34c-4's limit)
 
@@ -6340,6 +6362,7 @@ INC-1122 (later word, 2026-11-13; records turn R14): Open. Placement (DEC-379): 
 ## INC-1123 — 42 spec files branch on the Playwright project's name (`"desktop-1280"`, `"mobile-360"`), so a new project (WebKit) silently… (2026-11-13; the pictures turn)
 
 - **INC-1123** (the pictures turn, docs/governance/reports/pictures.report.md §14): (ruling 1's Records) INC-1123 — 42 spec files branch on the Playwright project's name (`"desktop-1280"`, `"mobile-360"`), so a new project (WebKit) silently skips their layout branches; fix: `layoutOf(page)` everywhere, CF-HELPERS-9's allowlist to zero; the e2e leftovers turn; OPEN.
+- **INC-1123** (the supervisor's later word; records turn R20): OPEN — 23 allowance lines of `scripts/conformance/e2e-helpers-allowlist.txt` end in its number and wait on it (line 8 the first: "branches on a Playwright project's name; until the e2e leftovers turn moves it onto layoutOf (e2e/helpers/layout.ts)"; read at dev `45c9eec96`); on the launch list.
 
 INC-1123 (later word, 2026-11-13; records turn R14): Open. Placement (DEC-379): the before-launch list, tests and CI.
 
@@ -9074,3 +9097,32 @@ The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`
 
 - **INC-1461** (the supervisor's later word; records turn R19): OPEN — on the launch list; owners a Cursor lane (the warning walks `src/` too, proven on a planted allowlist there) and Lovable lane L11b (touch-size's allowances onto the kit). The line that says so: `claude/supervisor-running-record-2026-12-02-addendum-91.md:660`: "- INC-1461 (the supervisor's record, 2 Dec) — the warning before an allowance ends (DEC-512, `scripts/ci/allowance-expiry.ts`) reads only `scripts/conformance/*-allowlist.txt`, so it cannot see the allowlists a census under `src/` keeps: L11a's `src/i18n/message-values-allowlist.txt` (96 lines ending 2026-12-31) and…".
 Numbering: next free INC-1462.
+
+## INC-1462
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`, word for word:
+
+- INC-1462 (the supervisor's record, 3 Dec) — the audit on every page the crawl opens (Cursor C12, #163) found serious or critical accessibility violations on five pages that were built before every page was audited: colour contrast on `/admin/categories`, `/admin/attributes` and `/dev/primitives`, a drawn picture with no text on `/admin/audit`, list markup on `/c/$slug`, a definition list on `/dev/primitives`; they stand as the seven `a11y` lines of `scripts/conformance/failure-crawl-allowlist.txt` (lines 91 to 97), each ending 2026-12-31. Cause: until C12 the audit ran on DEC-084's roster of five routes only, so a page outside it was never judged (read: scripts/conformance/failure-crawl-allowlist.txt:91). Fix: Lovable lane L12 fixes each at the shared piece it belongs to and removes the seven lines (a Lovable branch may remove allowance lines, DEC-396). Prevention: the crawl's one audit, `auditPage` (e2e/helpers/a11y.ts:36), runs on every page it opens and its census fails on any violation no line allows (C12); L12's removal leaves no line to fail on 2027-01-01.
+
+- **INC-1462** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:150`, word for word): INC — the every-page audit found serious or critical violations on today's screens; the list is the `a11y` lines of the crawl's allowlist; owner a Lovable lane.
+- **INC-1462** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner Lovable lane L12, before the seven lines end on 2026-12-31.
+
+## INC-1463
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`, word for word:
+
+- INC-1463 (the supervisor's record, 3 Dec) — `e2e/house-style.spec.ts` runs a private copy of the audit, `new AxeBuilder({ page }).analyze()` with its own `[a11y]` log line, which the failure reporter does not read. Cause: the spec was written before the one audit existed and was not moved when C12 made it (read: e2e/house-style.spec.ts:22). Fix: a Cursor lane (`e2e/` is Cursor's) moves the spec onto `auditPage` (e2e/helpers/a11y.ts:36). Prevention: in that lane, a census that refuses `new AxeBuilder(` anywhere but `e2e/helpers/a11y.ts`.
+
+- **INC-1463** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:152`, word for word): INC — `e2e/house-style.spec.ts:20-28` runs a private copy of the audit, with a line the reporter does not read; to move onto `auditPage`.
+- **INC-1463** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner a Cursor lane (`e2e/` is Cursor's).
+
+## INC-1464
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`, word for word:
+
+- INC-1464 (the supervisor's record, 3 Dec) — the failure reporter's Accessibility section counts the violations the allowance lines excuse under a heading that says "gating", and prints every page and project on one line of about 134 entries. Cause: the section predates the allowance lines and sums every serious and critical count it reads, allowed or not (read: scripts/e2e-failure-report.ts:996, `"## Accessibility (DEC-084, gating)"`). Fix: a Cursor lane (`scripts/` is Cursor's) reshapes it: allowed and gating violations counted apart, one line per page. Prevention: in that lane, the reporter's fixture test with one allowed and one gating violation, each counted under its own heading.
+
+- **INC-1464** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:154`, word for word): INC — the failure reporter's Accessibility section (`scripts/e2e-failure-report.ts:984-1009`) counts allowed violations under a "gating" heading and prints one line of about 134 entries; to be reshaped.
+- **INC-1464** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner a Cursor lane (`scripts/` is Cursor's).
+
+Numbering: next free INC-1465.
