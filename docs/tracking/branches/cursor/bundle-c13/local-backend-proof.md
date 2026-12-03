@@ -14,7 +14,7 @@
 | 4 | 679 | 69 | applied 589/589 | 80 | 0 | 0 | 17 | 97 |
 | 5 | 760 | 80 | applied 589/589 | 132 | 0 | 0 | 14 | 146 |
 | 6 | 729 | 84 | applied 589/589 | 149 | 0 | 0 | 3 | 152 |
-| 7 | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
+| 7 | 713 | 71 | applied 589/589 | 217 | 0 | 0 | 79 | 296 |
 | 8 | 662 | 68 | applied 589/589 | 145 | 0 | 0 | 5 | 150 |
 | 9 | 610 | 69 | applied 589/589 | 94 | 0 | 0 | 6 | 100 |
 | 10 | 749 | 80 | applied 589/589 | 181 | 0 | 0 | 17 | 198 |
@@ -25,13 +25,13 @@
 | 15 | 739 | 88 | applied 589/589 | 127 | 0 | 0 | 65 | 192 |
 | 16 | 652 | 68 | applied 589/589 | 261 | 0 | 0 | 3 | 264 |
 | repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 2562 | 0 | 1 | 344 | 2907 |
+| TOTAL | — | — | — | 2779 | 0 | 1 | 423 | 3203 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
 - Slowest lane: webkit 1108 s
 - Repeat lane (DEC-283): Not repeated: e2e/shell.spec.ts (117 tests); Repeat cost: weights from run 47073792433 (2026-12-03), docs/tracking/branches/lovable/next/lane-weights.json at evidence 9dfdfa995 (run 47073792433; 0 of 23 files unread); mean 0.0 s a repeated test, 0.0 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.3 s; Repeat: each 2 on both projects; 117 tests selected, 0 repeated; budget 912 s at 0.0 s a test; directly changed: 0 of 1 repeated; importers of a changed helper: 0 of 0
-- Database session samples during each start (INC-944): smoke 9, email 7, webkit 12, 1 9, 2 12, 3 12, 4 7, 5 10, 6 11, 7 not run, 8 7, 9 7, 10 10, 11 6, 12 7, 13 8, 14 7, 15 12, 16 7, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 134 files, weights from run 47073792433 (2026-12-03), docs/tracking/branches/lovable/next/lane-weights.json at evidence 9dfdfa995 (run 47073792433; 0 of 23 files unread); mean 910 s, largest 912 s (+0 %); alone: none; unweighed (median 48 s): none; repeat budget 912 s; planned/test seconds: 1 910/531, 2 910/593, 3 910/570, 4 909/522, 5 911/546, 6 911/530, 7 ?/not run, 8 912/503, 9 912/426, 10 912/535, 11 910/521, 12 910/457, 13 910/483, 14 910/493, 15 912/535, 16 910/471
+- Database session samples during each start (INC-944): smoke 9, email 7, webkit 12, 1 9, 2 12, 3 12, 4 7, 5 10, 6 11, 7 8, 8 7, 9 7, 10 10, 11 6, 12 7, 13 8, 14 7, 15 12, 16 7, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 134 files, weights from run 47073792433 (2026-12-03), docs/tracking/branches/lovable/next/lane-weights.json at evidence 9dfdfa995 (run 47073792433; 0 of 23 files unread); mean 910 s, largest 912 s (+0 %); alone: none; unweighed (median 48 s): none; repeat budget 912 s; planned/test seconds: 1 910/531, 2 910/593, 3 910/570, 4 909/522, 5 911/546, 6 911/530, 7 909/526, 8 912/503, 9 912/426, 10 912/535, 11 910/521, 12 910/457, 13 910/483, 14 910/493, 15 912/535, 16 910/471
 - Teardown:
   - smoke: [e2e:teardown] deleted 2 user(s) owned by process 47091367753-localproof
   - email: [e2e:teardown] deleted 3 user(s) owned by process 47091367753-local-email
@@ -42,7 +42,7 @@
   - 4: [e2e:teardown] deleted 7 user(s) owned by process 47091367753-local-4
   - 5: [e2e:teardown] deleted 5 user(s) owned by process 47091367753-local-5
   - 6: [e2e:teardown] deleted 7 user(s) owned by process 47091367753-local-6
-  - 7: not found
+  - 7: [e2e:teardown] deleted 3 user(s) owned by process 47091367753-local-7
   - 8: [e2e:teardown] deleted 25 user(s) owned by process 47091367753-local-8
   - 9: [e2e:teardown] deleted 23 user(s) owned by process 47091367753-local-9
   - 10: [e2e:teardown] deleted 7 user(s) owned by process 47091367753-local-10
@@ -77,12 +77,6 @@ Database container: supabase_db_ethio-ci-local
 pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
-
-## Lane 7
-- Step failure:
-Step setup-cli: outcome failure
-  (no log kept by step setup-cli)
-- No JSON results; smoke skipped
 
 ## Lane 13
 - app-worker.spec.ts / THE APP WORKER — a page left while the worker's code loads (REQ-039, INC-1416) / AW-3 a page left alone downloads the worker's code after its first paint and the registrar runs: a worker registered by hand is removed in the E2E build / desktop-1280 — Error: the worker is registered before the page is read again
