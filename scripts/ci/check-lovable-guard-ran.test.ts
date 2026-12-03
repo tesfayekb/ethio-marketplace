@@ -185,8 +185,9 @@ describe("CI judges a Lovable pull request's branch guard (INC-1460)", () => {
     expect(NOT_LOVABLE).toBe("not a lovable/* pull request: nothing to judge");
   });
 
-  it("CF-GUARDRAN-10b a lovable/* pull request with no head commit or repository in its environment fails without a call", async () => {
+  it("CF-GUARDRAN-10b an environment without the event name, or a lovable/* pull request without its head commit or repository, fails without a call", async () => {
     for (const where of [
+      { ...LOVABLE, event: "" },
       { ...LOVABLE, headSha: "" },
       { ...LOVABLE, headSha: "933218461" },
       { ...LOVABLE, repo: "" },

@@ -108,6 +108,7 @@ export async function guardRan(
   io: Io,
   pace: { pollMs: number; deadlineMs: number } = { pollMs: POLL_MS, deadlineMs: DEADLINE_MS },
 ): Promise<Answer> {
+  if (where.event === "") return { ok: false, message: "the event name is not in the environment" };
   if (where.event !== "pull_request" || !where.headRef.startsWith("lovable/"))
     return { ok: true, message: NOT_LOVABLE };
   if (!SHA.test(where.headSha))
