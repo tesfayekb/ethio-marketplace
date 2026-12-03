@@ -3275,13 +3275,15 @@ test.describe("L4b location picker", () => {
        */
       const offered = await uiPage.getByRole("menuitemradio").allInnerTexts();
       const inDom = await item.count();
-      const read = await uiPage.evaluate<{
+      type LocationsRead = {
         status: number;
         length: number;
         codes: string[];
         error?: string;
-      }>(async () => {
-        try {
+      };
+      let read: LocationsRead;
+      try {
+        read = await uiPage.evaluate<LocationsRead>(async () => {
           const response = await fetch("/api/locations", {
             headers: { accept: "application/json" },
           });
@@ -3292,16 +3294,17 @@ test.describe("L4b location picker", () => {
             length: text.length,
             codes: (parsed.countries ?? []).map((row) => String(row.code ?? "")),
           };
-        } catch (error) {
-          return { status: 0, length: 0, codes: [] as string[], error: String(error) };
-        }
-      });
+        });
+      } catch (error) {
+        read = { status: 0, length: 0, codes: [], error: errorText(error) };
+      }
       throw new Error(
         [
           `LS-11 step 2: the country menu never offered ${name} in six opens.`,
           `menu items in the DOM (${offered.length}): ${offered.join(" | ") || "(none)"}`,
           `the wanted item's DOM count: ${inDom}`,
           `browser /api/locations: status ${read.status}, body ${read.length} bytes, ${read.codes.length} codes: ${read.codes.join(",") || "(none)"}`,
+          ...(read.error === undefined ? [] : [`the browser's read failed: ${read.error}`]),
           `the scratch market ${first.code}/${second.code} in that body: ${String(
             read.codes.includes(first.code),
           )}/${String(read.codes.includes(second.code))}`,
