@@ -6691,3 +6691,53 @@ OPEN AT THE CLOSE OF THIS BLOCK: Cursor C12 (#163), held until this records turn
 CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
 
 NUMBERING after this block: next free DEC-544, INC-1462, S966, ACT-037, D323; the register's next row 228.
+
+## S95 — Engineering thread 2026-12-03: records turn R19 and Cursor C12 landed; DEC-544 → DEC-546; records turn R20 — one checked list of what is open, and its census
+
+S95 · 2026-12-03 00:08 New York (records turn R19's pull request) → 2026-12-03 (records turn R20's package, built on Cursor C12's merge) · PULL REQUESTS #165 AND #163, merged · THE RUNNING RECORD: the Project's `claude/supervisor-running-record-2026-12-03-addendum-93.md` → `claude/supervisor-running-record-2026-12-03-addendum-99.md`. Each number's entries below are the running record's own text, copied by script from the addendum named before them; "I", "me" and "mine" in them are the supervisor.
+
+What landed (merge times New York, UTC−5):
+- 3 Dec 01:24 — #165 (Lovable, `lovable/next`, merge `bd3b172aa`): records turn R19 — block S94; the merge's tree `c67b91e4dca3` is the supervisor's simulation of both parts; dev's run 47049745651 green.
+- 3 Dec 02:24 — #163 (Cursor, `cursor/bundle-c12`, merge `45c9eec96`): CURSOR BUNDLE C12 — every page the crawl opens is audited for accessibility by the one audit; today's findings stand as seven allowance lines ending 2026-12-31 (run 47053658116 on its head, every browser lane run, green; dev's run 47057742202 green).
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-96.md`, word for word:
+
+- DEC-544 (provisional; his word: "YES") — a small Cursor turn, C13, before 31 December: the three allowance lines under `scripts/conformance/` that Lovable may not change (two in `agents-lines-allowlist.txt`, one in `error-text-allowlist.txt`), INC-1461's Cursor half (the warning before an allowance ends reads `src/` too) and INC-1460's CI side (a `lovable/*` pull request whose branch guard run did not conclude success fails CI). This is card A4's word for a new Cursor lane. At most three fixes (the rule of 25 Nov). ESTIMATE one Cursor turn of about two hours, band one to two turns.
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-96.md`, word for word:
+
+- DEC-545 (provisional; his word: "AGREE") — Stage 2's first bundle, Cursor's, starts beside Lovable's close-out lanes (R20, L11b, L12) and does not wait for them. Cursor's order: C12's merge, then C13, then Stage 2 bundle 1. One piece of work in flight per executor, as before.
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-96.md`, word for word:
+
+- DEC-546 (provisional; his words: "REDESIGN WILL BE A STAGE IN STAGED WORK AND ADD IT AT SOMEPOINT IN THE STAGED WORK, NOT BEFORE THE MAJOR WORKS.") — the redesign is a stage of its own inside the staged work. It does not come before Stage 2 or the major works, and its place on the plan is set later. The Stage 2 spec's "One reminder" ("You wanted your redesign done before Stage 2, and you have told me it is") no longer stands before bundle 1. What the stage holds he did not say; it is settled with him when the stage is placed (his rule of 6 Oct: a stage's decisions are discussed when the stage is reached). Design work the record holds as open, for that conversation: the dialog improvement (one planned piece, his words of 21 Nov; on the before-launch list); the phone menu's split (postponed to after launch, 30 Oct); the theme layers (a later build, 30 Oct).
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-98.md`, word for word:
+
+- DEC-544, DEC-545 and DEC-546 of addendum 96 stand as the lanes chat gave them, no longer provisional, and so do the slips S972 (addendum 96) and S973 (addendum 97). `gate/numbers.py --assign` on their five entry lines advanced my next-free line to DEC-547, S974 (see S974 below).
+
+### `docs/governance/reports/cursor-bundle-c12.report.md` §Records (#163, merge `45c9eec96`), word for word
+
+register row — "a page's accessibility" → `e2e/helpers/a11y.ts` → the crawl and its census (`scripts/conformance/failure-crawl.test.ts`) → the `a11y` allowance lines of `scripts/conformance/failure-crawl-allowlist.txt`.
+
+changelog — Every page the crawl opens is audited for accessibility by the one audit; today's findings are allowance lines that end on 2026-12-31 (cursor bundle C12).
+
+INC — the every-page audit found serious or critical violations on today's screens; the list is the `a11y` lines of the crawl's allowlist; owner a Lovable lane.
+
+INC — `e2e/house-style.spec.ts:20-28` runs a private copy of the audit, with a line the reporter does not read; to move onto `auditPage`.
+
+INC — the failure reporter's Accessibility section (`scripts/e2e-failure-report.ts:984-1009`) counts allowed violations under a "gating" heading and prints one line of about 134 entries; to be reshaped.
+
+slip — none.
+
+C12's three INC lines are INC-1462 → INC-1464, numbered by the records chat in `claude/supervisor-running-record-2026-12-03-addendum-99.md`; their entries are in docs/tracking/incidental-findings.md, with each line of the report that names them and the supervisor's later word.
+
+The slips of 3 Dec, S966 → S974, are in docs/governance/instructions-amendments.md §Slips, word for word from the running record. No ACT was registered in this block.
+
+THIS TURN — records turn R20 (DEC-542): one checked list of what is open. The lines of docs/governance/launch-gate.md and roadmap.md that name findings were read against each finding's later word, and the older lines the review of 2026-12-02 named against the code at dev `45c9eec96`: the finished ones are ticked, each with what finished it; a line that still holds work says what remains after "remaining:". The later words of twelve older findings (INC-409, INC-444, INC-850, INC-875 and INC-951 FIXED; INC-858, INC-877, INC-932, INC-934, INC-946, INC-959 and INC-1123 OPEN). The census `scripts/conformance/open-items.test.ts` (register row 229) holds both files to the later words from this turn on. The launch gate's section of 2026-12-03, at the end of the file, names C12's findings.
+
+OPEN AT THE CLOSE OF THIS BLOCK: Lovable — lanes L11b (the other count messages; their allowance lines end 2026-12-31) and L12 (INC-1462; the seven lines end 2026-12-31). Cursor — lane C13 (DEC-544), then Stage 2's first bundle (docs/governance/stage2-spec.md, DEC-458), which starts beside Lovable's lanes and does not wait for them (DEC-545). The redesign is a stage of its own, placed later in the staged work (DEC-546). The before-launch list: docs/governance/launch-gate.md, held to the findings' later words by `scripts/conformance/open-items.test.ts`. The nightly's newest run, 2 Dec's on `a3eee6bcd`, failed (the staging mail sink, INC-1175; the Cloudflare parity smoke, INC-1459), both on that list. Both databases hold every migration through the mark 20261202010000 (read on 3 Dec; #165 and #163 hold no migration).
+
+CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
+
+NUMBERING after this block: next free DEC-547, INC-1465, S975, ACT-037, D323; the register's next row 230.
