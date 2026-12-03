@@ -386,6 +386,16 @@ jobs:
           overwrite: true
           path: playwright-report/
           retention-days: 7
+      - name: Keep wrangler's own log on failure (INC-1459)
+        timeout-minutes: 10
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: wrangler-log-cf-parity
+          overwrite: true
+          if-no-files-found: warn
+          path: /home/runner/.config/.wrangler/logs/
+          retention-days: 7
 
   # INC-1402 — THE STATUS NAMES EVERY JOB. The heartbeat used to be written inside the e2e job, so a night on which the
   # parity job failed (or a job never ran) still read SUCCESS. This job waits for every other job and writes
