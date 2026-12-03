@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { doorAnswer, doorRefusal } from "./helpers/door-answer";
+import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
@@ -316,7 +316,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       p_listing_id: bare,
       p_new_status: "active",
     });
-    doorRefusal(moved, "noVerdict", "the service role's move with no verdict");
+    // A raised refusal is the transport's error (the door shell answers 400 with the code).
+    expect(moved.error?.message, "SCP-5: the service role's move with no verdict").toBe(
+      "noVerdict:active",
+    );
     expect(await listingRow(bare), "SCP-5: the refused move changed the ad").toEqual(before);
     expect(await verdictsOf(bare)).toEqual(verdictsBefore);
   });
@@ -368,18 +371,15 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       ["p_directions", "directions"],
     ] as const) {
       const before = await listingRow(ad);
-      const refusal = doorRefusal(
-        await me.rpc("set_listing_pin", {
-          p_listing_id: ad,
-          ...pin,
-          p_street: "e2e scratch street",
-          p_directions: "e2e scratch gate",
-          [line]: "e2e a different line",
-        }),
-        "notEditable",
-        `set_listing_pin (changed ${key})`,
-      );
-      expect(JSON.stringify(refusal)).toContain(key);
+      const refused = await me.rpc("set_listing_pin", {
+        p_listing_id: ad,
+        ...pin,
+        p_street: "e2e scratch street",
+        p_directions: "e2e scratch gate",
+        [line]: "e2e a different line",
+      });
+      // A raised refusal is the transport's error (the door shell answers 400 with the code).
+      expect(refused.error, `SCP-7: the changed ${key}`).toBe(`notEditable:${key}`);
       expect(await listingRow(ad), `SCP-7: the refused ${key} change wrote`).toEqual(before);
     }
 
