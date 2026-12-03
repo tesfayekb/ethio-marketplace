@@ -35,6 +35,12 @@ import { gotoReady, stepUpIfPrompted, switchUser, signInJobSuperAdmin } from "./
 import { adminClient, leaseUser, grantScratchRole } from "./helpers/users";
 import { seedListingRow, updateListingRow } from "./helpers/listing-seed";
 import { levelNameFor } from "./helpers/level-overrides";
+import {
+  homeIn,
+  openPipelineMarket,
+  pipelineMove,
+  type PipelineMarket,
+} from "./helpers/screening-moves";
 
 /**
  * Bundle 10 E3a — ADMIN › SCREENING (SC-1..SC-6); bundle 11 A1 — the preview's doors (SC-7..SC-10);
@@ -131,6 +137,7 @@ test.describe("ADMIN SCREENING", () => {
   const regions: string[] = [];
   const branches: string[][] = [];
   const roles: string[] = [];
+  const markets: PipelineMarket[] = [];
   /** Bundle 13 turn 10 — photos a test stored through the upload route: their objects and the seller's dial. */
   const uploads: { userId: string; listingId: string }[] = [];
   const pictures = scratchPictures();
@@ -142,6 +149,8 @@ test.describe("ADMIN SCREENING", () => {
       await clearUploadCounter(ref.userId);
     }
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
+    // DEC-553 — a scratch market goes after the ads homed in it, its switch first.
+    for (const market of markets.splice(0)) await market.remove();
     for (const slug of regions.splice(0)) await destroyLocation(slug);
     for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
     const supabase = adminClient();
@@ -893,11 +902,12 @@ test.describe("ADMIN SCREENING", () => {
   test("SC-19 a move to live with no session leaves the photo held: no buyer reads it or gets it as the card's cover (D158)", async () => {
     const ad = await seedWaiting();
     const photos = await seedHeldPhotos(ad.id);
-    // The service, not a person (the screening gateway's seat): the photo stays held.
-    const moved = await adminClient().rpc("admin_review_listing", {
-      p_listing_id: ad.id,
-      p_new_status: "active",
-    });
+    // The service, not a person (the screening gateway's seat): the photo stays held. DEC-553 — the
+    // pipeline's move, in a scratch market whose switch is on (screening-moves.ts).
+    const market = await openPipelineMarket();
+    markets.push(market);
+    await homeIn(ad.id, market);
+    const moved = await pipelineMove(ad.id, "pass");
     expect(moved.error).toBeNull();
     expect((await listingTruth(ad.id)).status).toBe("active");
     expect(await heldTruth(photos.held), "SC-19: a move with no session approved the photo").toBe(

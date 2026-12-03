@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 
 import { gotoReady, signInViaSession, signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
+import { reapRoles, reviewMove, scratchReviewer } from "./helpers/screening-moves";
 import { seedListingRow } from "./helpers/listing-seed";
 import { passwordGrant } from "./helpers/session";
 import { inOneWindow, withinPreviewBudget } from "./helpers/rate-window";
@@ -71,6 +72,7 @@ test.describe("POSTING ROUTES", () => {
   const photoRemovals: { id: string }[] = [];
   const draftPhotos: { user: { id: string }; listingId: string }[] = [];
   const storagePhotos: { folder: string; name: string }[] = [];
+  const roles: string[] = [];
 
   test.afterEach(async () => {
     const admin = adminClient();
@@ -87,6 +89,8 @@ test.describe("POSTING ROUTES", () => {
     // J3 — an afterEach hook survives a body timeout; a `finally` inside the body
     // does not, and that is how markets leaked in INC-218.
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
+    // DEC-553 — a scratch reviewer's role (its person is the pool's, reaped with it).
+    await reapRoles(roles);
     // Listings first: their place rows point at the scratch chain.
     for (const slug of places.splice(0)) await destroyLocation(slug);
     // Links first: a category cannot be deleted while a definition link points at it.
@@ -1082,13 +1086,12 @@ test.describe("POSTING ROUTES", () => {
     });
     const cat = await category();
     const city = await activeCityOf("ET");
+    // DEC-553 — a person moves the ads out of review: the reviewer's move (screening-moves.ts).
+    const reviewer = await scratchReviewer(roles);
 
     // (a) no limit, no date → activated with no end.
     const open = await publishedDraft(page, token, cat.id, city.id);
-    const opened = await adminClient().rpc("transition_listing", {
-      p_listing_id: open,
-      p_new_status: "active",
-    });
+    const opened = await reviewMove(reviewer, open, "active");
     expect(opened.error, JSON.stringify(opened.error)).toBeNull();
     expect(
       (await listingTimes(open))?.expires_at,
@@ -1098,10 +1101,7 @@ test.describe("POSTING ROUTES", () => {
     // (b) the seller's own date is the end; (c) 90 days ahead is accepted.
     const date = new Date(Date.now() + 90 * 86_400_000).toISOString();
     const dated = await publishedDraft(page, token, cat.id, city.id, { posterExpiresAt: date });
-    const activated = await adminClient().rpc("transition_listing", {
-      p_listing_id: dated,
-      p_new_status: "active",
-    });
+    const activated = await reviewMove(reviewer, dated, "active");
     expect(activated.error, JSON.stringify(activated.error)).toBeNull();
     const times = await listingTimes(dated);
     expect(

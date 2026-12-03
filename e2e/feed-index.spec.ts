@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { expect, test } from "./fixtures";
 import { adminClient } from "./helpers/users";
+import { reapRoles, reviewMove, scratchReviewer } from "./helpers/screening-moves";
 import { seedListingRow, updateListingRow } from "./helpers/listing-seed";
 import { destroyLocation, scratchSlug, seedScratchChain } from "./helpers/locations";
 import {
@@ -33,9 +34,11 @@ test.describe("FEED INDEX", () => {
   const sellers: string[] = [];
   const regions: string[] = [];
   const branches: string[][] = [];
+  const roles: string[] = [];
 
   test.afterEach(async () => {
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
+    await reapRoles(roles);
     for (const slug of regions.splice(0)) await destroyLocation(slug);
     for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
   });
@@ -394,10 +397,8 @@ test.describe("FEED INDEX", () => {
     const { categories } = expectedSets(s);
     const id = await insertListing(s.seller.id, s.leaf.id, s.chain.city.id, "screening", null);
     expect(await rowsOf(id)).toEqual([]);
-    const opened = await adminClient().rpc("transition_listing", {
-      p_listing_id: id,
-      p_new_status: "active",
-    });
+    // DEC-553 — a person moves the ad out of review: the reviewer's move (screening-moves.ts).
+    const opened = await reviewMove(await scratchReviewer(roles), id, "active");
     expect(opened.error, JSON.stringify(opened.error)).toBeNull();
     const rows = await rowsOf(id);
     expect(pairsOf(rows)).toEqual(

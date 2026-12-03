@@ -158,6 +158,9 @@ test.describe("THE APP WORKER — a page left while the worker's code loads (REQ
     { tag: "@webkit" },
     async ({ page }) => {
       const watched = watch(page);
+      // INC-1472 — the first read's own registrar is held, so that the page's code cannot remove the
+      // hand-made registration before it is counted (the E2E build's registrar removes every one).
+      await holdRegistrar(page);
       await gotoReady(page, "/");
       // A worker of ours, registered as a person's earlier visit would have: the real /sw.js.
       await page.evaluate(async () => {
@@ -168,6 +171,10 @@ test.describe("THE APP WORKER — a page left while the worker's code loads (REQ
         await registrationCount(page),
         "the worker is registered before the page is read again",
       ).toBe(1);
+
+      // The hold ends with its route, not with a release: the first read's held download goes with
+      // the page that asked for it, and the second read's registrar is let through.
+      await page.unroute(REGISTRAR_GLOB);
 
       // The page read again downloads the registrar when the browser is idle; the E2E build's
       // registrar refuses and removes every registration of /sw.js (INC-1415).
