@@ -67,6 +67,10 @@ export const POOL_EXEMPT_TABLES = {
     "created_by / updated_by are attribution on a global market-settings row (turn P-1b)",
   markets: "changed_by is attribution on a market's registry row (cursor bundle C2b)",
   screening_verdicts: "reviewer is attribution; the account's own verdicts cascade with listings",
+  screening_appeals:
+    "appellant_id rows cascade with the account (ON DELETE CASCADE); the ad's appeals cascade with the ad",
+  screening_readings:
+    "marked_by is attribution on a person's mark; the rows cascade with their verdicts",
   legal_versions:
     "created_by / published_by are attribution on version history; published scratch rows are never pooled (bundle 22 turn 1)",
   legal_settings: "updated_by is attribution on the global legal-facts row (bundle 22 turn 1)",

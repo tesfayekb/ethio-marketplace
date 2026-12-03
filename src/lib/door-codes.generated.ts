@@ -682,6 +682,7 @@ export type DoorCodeMap = {
     | "badZoom"
     | "contactInNote"
     | "directionsTooLong"
+    | "notEditable"
     | "notYourListing"
     | "pinNotEditable"
     | "streetTooLong";

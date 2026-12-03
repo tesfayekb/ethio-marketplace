@@ -61,6 +61,7 @@ listing_photos | listings |
 listing_policy | listings |
 listing_reports | none | a member's own reports
 listing_revisions | listings |
+listing_translations | none | the ad's text in other languages, written by the translation worker
 listings | listings |
 location_import_revisions | locations | the location import's undo record
 locations | locations |
@@ -88,7 +89,13 @@ role_permissions | roles | which permissions a role holds
 roles | roles |
 saved_listings | none | a member's own rows
 scheduled_jobs | none | the job runner
-screening_verdicts | none | written by screening
+screening_appeals | none | a seller's own appeals
+screening_dials | screening | the screening dials: the pass marks, the retry ceiling and the switch for automatic decisions
+screening_jobs | none | the screening worker's queue
+screening_kinds | none | reference data set by migration
+screening_policy | screening | the policy list the screening reads
+screening_readings | screening | the list a person reads afterwards
+screening_verdicts | screening | every answer of the screening, and a person's decision
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
@@ -102,6 +109,14 @@ user_roles | roles | who holds a role (the act is roles:assign)
 #
 # EFFECTS: a door that also writes another resource's table, each with its reason.
 #   effect | <door> | <table> | <reason>
+effect | admin_edit_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_edit_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_move_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_move_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_review_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_review_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_undo_listing_edit | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_undo_listing_edit | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
 effect | admin_commit_attribute_import | category_attribute_links | an attribute import sets which categories carry the attribute
 effect | admin_undo_attribute_import | category_attribute_links | the undo restores those links
 effect | admin_commit_attribute_import | entity_translations | an imported attribute carries its names in other languages

@@ -232,7 +232,7 @@ seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | 
 set_cover_photo(uuid,uuid) | owner | authenticated | - | - | revise | - | - | guarded | notYourListing,photoGone | -
 set_listing_level(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,enforcementOnly,illegalTransition,levelNotAvailable,listingNotFound,listingNotPlaced,lowerLevel,notLive,notOffered,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,sameLevel,seasonEnded,serviceOnly,severeRemove,severeRestore,unknownLevel | -
 set_listing_photos_soon(uuid,boolean) | owner | authenticated | - | - | draft | - | - | guarded | notYourListing,photosSoonNotEditable | -
-set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | owner | authenticated | - | - | revise | - | - | guarded | badLatitude,badLongitude,badPrecision,badZoom,contactInNote,directionsTooLong,notYourListing,pinNotEditable,streetTooLong | -
+set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | owner | authenticated | - | - | revise | - | - | guarded | badLatitude,badLongitude,badPrecision,badZoom,contactInNote,directionsTooLong,notEditable,notYourListing,pinNotEditable,streetTooLong | -
 set_listing_reach(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,includedReach,listingNotPlaced,lowerReach,notLive,notOffered,notYourListing,sameReach,unknownReach | -
 set_listing_reserved(uuid,boolean) | owner | authenticated | - | - | revise | - | - | guarded | badValue,notLive,notYourListing | -
 sitemap_listing_count() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
