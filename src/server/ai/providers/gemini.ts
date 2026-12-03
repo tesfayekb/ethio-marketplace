@@ -6,6 +6,8 @@ import { IMAGE_ANSWER_MAX_BYTES, type AiImage } from "../tasks";
 export type GeminiTextAnswer =
   | { kind: "text"; status: number; text: string }
   | { kind: "unusable"; status: number }
+  /** INC-1270 — the provider answered that it blocked the prompt or the answer: its own kind, with its own code. */
+  | { kind: "blocked"; status: number; code: string }
   | { kind: "status"; status: number }
   | { kind: "timeout" }
   | { kind: "network" }
@@ -15,10 +17,58 @@ export type GeminiImageAnswer =
   | { kind: "image"; status: number; bytes: Uint8Array; mime: AiImage["mime"] }
   | Exclude<GeminiTextAnswer, { kind: "text" }>;
 
+/**
+ * INC-1270 — THE PROVIDER'S BLOCK. Google's reference (generateContent, read 3 Dec): a blocked prompt is
+ * answered with `promptFeedback.blockReason` and no candidate; a blocked answer with a candidate whose
+ * `finishReason` names the filter and which has no content. The words below are the finish reasons that
+ * are a filter's block of the content (SAFETY, BLOCKLIST, PROHIBITED_CONTENT, SPII and the two image
+ * words); the rest are not: STOP, MAX_TOKENS, RECITATION, LANGUAGE, OTHER, IMAGE_OTHER, NO_IMAGE,
+ * IMAGE_RECITATION, the tool-call words, MALFORMED_RESPONSE, ESCALATION, PUP_LIMITED_DISABLED,
+ * CONTINUATION. Any `blockReason` other than the unused default is a block (its words are SAFETY, OTHER,
+ * BLOCKLIST, PROHIBITED_CONTENT, IMAGE_SAFETY); one this list does not know is the code `OTHER`. A response
+ * that is not ok carries no block code in the reference: it stays a `status`. The code is one of these
+ * words, never the provider's own text.
+ */
+export const BLOCK_CODES = [
+  "SAFETY",
+  "BLOCKLIST",
+  "PROHIBITED_CONTENT",
+  "SPII",
+  "IMAGE_SAFETY",
+  "IMAGE_PROHIBITED_CONTENT",
+  "OTHER",
+] as const;
+
+const blockFields = {
+  promptFeedback: z.object({ blockReason: z.string().optional() }).optional(),
+};
+
+/** The block's code in an ok answer's envelope, or null when nothing was blocked. */
+export function blockOf(parsed: {
+  promptFeedback?: { blockReason?: string | undefined } | undefined;
+  candidates?: Array<{ finishReason?: string | undefined }> | undefined;
+}): string | null {
+  const reason = parsed.promptFeedback?.blockReason;
+  if (reason !== undefined && reason !== "" && reason !== "BLOCK_REASON_UNSPECIFIED")
+    return (BLOCK_CODES as readonly string[]).includes(reason) ? reason : "OTHER";
+  for (const candidate of parsed.candidates ?? []) {
+    const finish = candidate.finishReason;
+    if (
+      finish !== undefined &&
+      finish !== "OTHER" &&
+      (BLOCK_CODES as readonly string[]).includes(finish)
+    )
+      return finish;
+  }
+  return null;
+}
+
 const imageEnvelope = z.object({
+  ...blockFields,
   candidates: z
     .array(
       z.object({
+        finishReason: z.string().optional(),
         content: z
           .object({
             parts: z.array(
@@ -79,6 +129,8 @@ export async function geminiImage(input: {
     try {
       const parsed = imageEnvelope.safeParse(await response.json());
       if (!parsed.success) return { kind: "unusable", status: response.status };
+      const block = blockOf(parsed.data);
+      if (block !== null) return { kind: "blocked", status: response.status, code: block };
       const data = parsed.data.candidates?.[0]?.content?.parts?.find(
         (part) => part.inlineData !== undefined,
       )?.inlineData?.data;
@@ -102,9 +154,11 @@ export async function geminiImage(input: {
 }
 
 const envelope = z.object({
+  ...blockFields,
   candidates: z
     .array(
       z.object({
+        finishReason: z.string().optional(),
         content: z.object({ parts: z.array(z.object({ text: z.string().optional() })) }).optional(),
       }),
     )
@@ -206,6 +260,10 @@ export async function geminiText(input: {
     } catch (error) {
       if (isDeadline(error)) return { kind: "timeout" };
       return { kind: "unusable", status: response.status };
+    }
+    if (parsed.success) {
+      const block = blockOf(parsed.data);
+      if (block !== null) return { kind: "blocked", status: response.status, code: block };
     }
     return {
       kind: "text",

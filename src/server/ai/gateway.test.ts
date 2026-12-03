@@ -331,6 +331,98 @@ describe("the one AI call", () => {
     expect(state.spends).toEqual(["name_check"]);
     expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
   });
+  // INC-1270 — a provider's block is its own answer, billed as the provider bills it, never an outage.
+  describe("the provider's block (INC-1270)", () => {
+    const answerWith = (body: unknown) =>
+      vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+        state.requests.push(init);
+        return new Response(JSON.stringify(body), { status: 200 });
+      });
+    it.each([
+      ["a blocked prompt", { promptFeedback: { blockReason: "SAFETY" } }, "SAFETY"],
+      [
+        "a prompt blocked for an unknown reason",
+        { promptFeedback: { blockReason: "OTHER" } },
+        "OTHER",
+      ],
+      ["a word this list does not know", { promptFeedback: { blockReason: "NEW_WORD" } }, "OTHER"],
+      [
+        "an answer the filter cut",
+        { candidates: [{ finishReason: "PROHIBITED_CONTENT" }] },
+        "PROHIBITED_CONTENT",
+      ],
+      [
+        "an answer cut for sensitive personal data",
+        { candidates: [{ finishReason: "SPII", content: { parts: [{ text: "{}" }] } }] },
+        "SPII",
+      ],
+    ])(
+      "AIG-45 %s answers providerBlocked with the provider's code, billed",
+      async (_name, body, code) => {
+        vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+        answerWith(body);
+        expect(await aiCall("name_check", {}, ctx)).toEqual({
+          ok: false,
+          reason: "providerBlocked",
+          code,
+        });
+        expect(state.spends).toEqual(["name_check"]);
+        // the log keeps the closed list's own word for an answer we cannot use, with the provider's status
+        expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+        expect(state.writes[0]?.p_provider_status).toBe(200);
+      },
+    );
+    it.each([
+      [
+        "a natural stop",
+        { candidates: [{ finishReason: "STOP", content: { parts: [{ text: "not json" }] } }] },
+      ],
+      [
+        "a length stop",
+        { candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "" }] } }] },
+      ],
+      [
+        "a recitation flag",
+        { candidates: [{ finishReason: "RECITATION", content: { parts: [{ text: "x" }] } }] },
+      ],
+      [
+        "an unspecified block reason",
+        { promptFeedback: { blockReason: "BLOCK_REASON_UNSPECIFIED" }, candidates: [] },
+      ],
+    ])("AIG-46 %s is not a block: it stays an unusable answer", async (_name, body) => {
+      vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+      answerWith(body);
+      expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "unusableAnswer" });
+      expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+    });
+    it("AIG-47 the image model's block is the same answer; a response that is not ok stays a provider error", async () => {
+      vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+      answerWith({ promptFeedback: { blockReason: "IMAGE_SAFETY" } });
+      expect(await aiCall("category_image", { name: "Phones", parent: "" }, ctx)).toEqual({
+        ok: false,
+        reason: "providerBlocked",
+        code: "IMAGE_SAFETY",
+      });
+      expect(state.spends).toEqual(["category_images"]);
+      state.spends = [];
+      state.status = 400;
+      vi.stubGlobal(
+        "fetch",
+        async () => new Response('{"error":{"message":"blocked"}}', { status: 400 }),
+      );
+      expect(await aiCall("name_check", {}, ctx)).toEqual({
+        ok: false,
+        reason: "providerError",
+        status: 400,
+      });
+      expect(state.spends).toEqual([]);
+    });
+    it("AIG-48 the type: providerBlocked is a member of the answer's reasons, with an optional code", () => {
+      expectTypeOf<Extract<AiAnswer<unknown>, { ok: false }>["reason"]>().toMatchTypeOf<string>();
+      const blocked: AiAnswer<unknown> = { ok: false, reason: "providerBlocked", code: "SAFETY" };
+      expect(blocked.ok).toBe(false);
+    });
+  });
   it("AIG-8 English and Amharic injections remain quoted material under one rule", () => {
     const task = AI_TASKS.find((task) => task.id === "category_icon");
     if (task === undefined) throw new Error("missing task");

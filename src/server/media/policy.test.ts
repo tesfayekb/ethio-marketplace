@@ -37,6 +37,7 @@ import {
   PHOTO_POLICY_INSTRUCTION,
   POLICY_CODES,
   POLICY_WARNINGS,
+  screenAnswerOf,
   screenPhotoPolicy,
   type PolicyVerdict,
   type ScreenResult,
@@ -464,6 +465,44 @@ describe("the screen's switch and cap through the gateway (D158, D184)", () => {
       },
     );
     expect(lines).toEqual(['photo policy: unusable verdict code "invented_code"']);
+  });
+
+  // INC-1270 — the provider's block is its own answer: the photo is held for a person with the block as
+  // evidence, never `providerUnavailable` and never a retry; every other reason keeps its mapping.
+  it("PPOL-21 a provider's block holds the photo for a person, with the block's code; no other reason does", () => {
+    const answer = (reason: string, over: Record<string, unknown> = {}) =>
+      ({ ok: false, reason, ...over }) as never;
+    const log = () => {};
+    expect(screenAnswerOf(answer("providerBlocked", { code: "SAFETY" }), log)).toEqual({
+      kind: "held",
+      block: "SAFETY",
+    });
+    expect(screenAnswerOf(answer("providerBlocked"), log)).toEqual({ kind: "held" });
+    for (const reason of ["featureOff", "budget", "reserved"])
+      expect(screenAnswerOf(answer(reason), log)).toEqual({ kind: "held" });
+    for (const reason of ["unavailable", "timeout", "providerError", "unusableAnswer"])
+      expect(screenAnswerOf(answer(reason), log)).toEqual({
+        kind: "verdict",
+        verdict: { ok: false, code: "providerUnavailable", evidence: "screening is unavailable" },
+      });
+  });
+
+  it("PPOL-22 through the gateway: the provider answers that it blocked the photo, so the photo is held and the call is billed", async () => {
+    vi.stubEnv("E2E_FAKE_PHOTO_POLICY", "");
+    vi.stubEnv("GEMINI_API_KEY", "stub-key");
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(JSON.stringify({ promptFeedback: { blockReason: "IMAGE_SAFETY" } }), {
+          status: 200,
+        }),
+    );
+    const lines: string[] = [];
+    expect(await screenPhotoPolicy(variants, (line) => lines.push(line), ctx())).toEqual({
+      kind: "held",
+      block: "IMAGE_SAFETY",
+    });
+    expect(state.spends).toEqual(["photo_screen"]);
   });
 
   function answeringProvider(verdict: Record<string, unknown>) {

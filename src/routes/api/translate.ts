@@ -175,8 +175,10 @@ export const Route = createFileRoute("/api/translate")({
                 `translation chunk ${index / TRANSLATION_CHUNK + 1}: ${answer.reason}${status}`,
               );
               // Per-item honesty: every key in the chunk is reported, none written.
-              for (const item of chunk)
-                failed.push({ key: item.key, reason: "providerUnavailable" });
+              // INC-1270 — a block is content the provider cannot use: no text, never a retry.
+              const failure =
+                answer.reason === "providerBlocked" ? "providerNoText" : "providerUnavailable";
+              for (const item of chunk) failed.push({ key: item.key, reason: failure });
               continue;
             }
             chunk.forEach((item, position) => {

@@ -16,6 +16,8 @@ const state = {
   mark: true as unknown,
   finished: [] as Array<Record<string, unknown>>,
   logs: [] as string[],
+  answer: { ok: true, value: { imitates: false } } as unknown,
+  marked: [] as Array<Record<string, unknown>>,
 };
 
 vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
@@ -26,7 +28,7 @@ vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
 }));
 
 vi.mock("@/server/ai/gateway", () => ({
-  aiCall: async () => ({ ok: true, value: { imitates: false } }),
+  aiCall: async () => state.answer,
 }));
 
 const batch = [{ profile_id: "p-1", subject: "alias", checked_text: "a name" }];
@@ -36,7 +38,10 @@ const admin = {
     state.rpc.push(name);
     if (name === "job_pause_read") return { data: { paused: false }, error: null };
     if (name === "job_lease_take") return { data: state.lease, error: null };
-    if (name === "name_check_mark") return { data: state.mark, error: null };
+    if (name === "name_check_mark") {
+      state.marked.push(args ?? {});
+      return { data: state.mark, error: null };
+    }
     if (name === "job_run_finish") state.finished.push(args ?? {});
     return { data: true, error: null };
   },
@@ -59,6 +64,8 @@ beforeEach(() => {
   state.mark = true;
   state.finished = [];
   state.logs = [];
+  state.answer = { ok: true, value: { imitates: false } };
+  state.marked = [];
 });
 
 describe("the seller-name catch-up's boolean doors (INC-1383)", () => {
@@ -101,4 +108,16 @@ describe("the seller-name catch-up's boolean doors (INC-1383)", () => {
       expect(state.logs.join("\n")).toContain("name_check_mark: answer out of shape");
     },
   );
+  // INC-1270 — the provider's block of a name is an answer we cannot use (it counts toward staff review),
+  // never an outage; an outage is `unavailable` and moves nothing.
+  it.each([
+    ["providerBlocked", "unusable"],
+    ["unusableAnswer", "unusable"],
+    ["providerError", "unavailable"],
+    ["timeout", "unavailable"],
+  ])("NCC-4 the answer %s marks the name %s", async (reason, state_) => {
+    state.answer = { ok: false, reason };
+    await run();
+    expect(state.marked.map((args) => args["p_state"])).toEqual([state_]);
+  });
 });
