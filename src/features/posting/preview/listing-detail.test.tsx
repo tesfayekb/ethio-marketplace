@@ -451,7 +451,7 @@ describe("turn 14 sharing and counts", () => {
     rerender(<ListingDetail {...BASE} actor="buyer" publicCounts={{ views: 10, shares: 0 }} />);
     expect(screen.getByTestId("listing-detail-public-counts")).toHaveTextContent("Seen 10 times");
     rerender(<ListingDetail {...BASE} actor="buyer" publicCounts={{ views: 0, shares: 1 }} />);
-    expect(screen.getByTestId("listing-detail-public-counts")).toHaveTextContent("Shared 1 times");
+    expect(screen.getByTestId("listing-detail-public-counts")).toHaveTextContent("Shared 1 time");
     for (const actor of ["owner", "staff"] as const) {
       rerender(
         <ListingDetail
