@@ -6,6 +6,7 @@ import type { TreeNode } from "@/components/shell/location-data";
 import { ReaderError } from "@/lib/reader-failure";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
+import { readWithValues } from "@/i18n/read-with-values";
 import { ownValue } from "@/lib/own-key";
 
 /**
@@ -97,6 +98,16 @@ vi.mock("@/i18n", () => ({
   useI18n: () => ({
     t: (key: string) =>
       geography.catalogue ? (ownValue(geography.amharic ? am : en, key) ?? key) : key,
+    tv: (key: string, values: Record<string, string | number>) =>
+      geography.catalogue
+        ? readWithValues(
+            key,
+            values,
+            geography.amharic ? "am" : "en",
+            (k) => ownValue(geography.amharic ? am : en, k),
+            (k) => ownValue(en, k),
+          )
+        : key,
     entities: {},
     language: geography.amharic ? "am" : "en",
   }),
@@ -568,7 +579,7 @@ describe("StepWhere — a null cap is no limit, unknown caps show nothing (INC-1
     expect(screen.queryByTestId("post-where-add-region")).toBeNull();
     expect(screen.queryByTestId("post-where-add-country")).toBeNull();
     const count = screen.getByTestId("post-where-plan-count");
-    expect(count).toHaveTextContent("post.where.planLineNoLimit");
+    expect(count).toHaveTextContent("post.where.planLineNoLimit.counts");
     expect(count).toHaveAttribute("data-used", "2");
     expect(count).not.toHaveAttribute("data-max");
     fireEvent.click(screen.getByTestId("post-where-plan-toggle"));

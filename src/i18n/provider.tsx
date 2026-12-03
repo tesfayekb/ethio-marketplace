@@ -33,6 +33,7 @@ import {
   layerOutcome,
   type StringsLayer,
 } from "./compiled-catalog";
+import { readWithValues, type FormKey, type MessageValues } from "./read-with-values";
 import { type Language, type MessageKey, type Messages } from "./types";
 import {
   AuthIdentityWriterContext,
@@ -188,6 +189,8 @@ async function fetchPublicLanguages(): Promise<PublicLanguage[] | null> {
 export type I18nValue = {
   language: Language;
   t: (key: MessageKey) => string;
+  /** L11a — a message filled with values; a key with forms takes its form from `count`. */
+  tv: (key: MessageKey | FormKey, values: MessageValues) => string;
   /**
    * P-1c turn (d) (roadmap line 7's debt) — does this key exist in the text the
    * page holds: the applied catalog (the loaded layers and the database's rows
@@ -299,6 +302,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // of `<html lang|dir>`. `language` is the selection; this follows it only when
   // its catalog is applied, so the page never declares text it does not carry.
   const [appliedLanguage, setAppliedLanguage] = useState<Language>(BASE_LANGUAGE);
+  // L11a — `tv`'s two sources: the reader's own text (null while English is applied: all of
+  // `messages` is then the reader's own) and the English underneath it.
+  const [ownText, setOwnText] = useState<Record<string, string> | null>(null);
+  const [englishMessages, setEnglishMessages] = useState<Partial<Messages>>(enFirstPaint);
   // DEC-258 — a strings layer loads only when a route that shows it asks
   // (useStringsLayers, through the shell's gate). Each layer's request count is
   // its retry counter: each request, first or repeated, re-runs the load effect.
@@ -656,6 +663,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         language === BASE_LANGUAGE ? englishText : { ...compiled, ...merge((part) => part.lang) };
       const base = { ...englishText, ...shipped } as Messages;
       setMessages(base);
+      const ownShipped = shipped as Record<string, string>;
+      setOwnText(language === BASE_LANGUAGE ? null : ownShipped);
+      setEnglishMessages(englishText);
       setAppliedLanguage(language);
       // Same settle rule as the gate/entity reads (INC-101b): the compiled
       // catalog answers every key meanwhile, so the wait is invisible.
@@ -667,6 +677,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
           return;
         }
         setMessages(overlayBundle(base, bundle, shipped));
+        if (language !== BASE_LANGUAGE) setOwnText(overlayBundle(ownShipped, bundle, shipped));
       });
     };
 
@@ -788,6 +799,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     () => ({
       language,
       t: (key: MessageKey) => messages[key] ?? enFirstPaint()[key],
+      tv: (key: MessageKey | FormKey, values: MessageValues) =>
+        readWithValues(
+          key,
+          values,
+          appliedLanguage,
+          (k) => (ownText === null ? ownValue(messages, k) : ownValue(ownText, k)),
+          (k) => ownValue(englishMessages, k),
+        ),
       has: (key: string) =>
         ownValue(messages, key) !== undefined || ownValue(enFirstPaint(), key) !== undefined,
       entities,
@@ -800,6 +819,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [
       language,
       messages,
+      appliedLanguage,
+      ownText,
+      englishMessages,
       entities,
       publicLanguages,
       star,

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { readWithValues } from "@/i18n/read-with-values";
 
 /**
  * Turn C1-2's MINOR-11 (Foundations turn C2) — the wizard's pin preview whose map code cannot
@@ -26,7 +27,18 @@ vi.mock("@/components/shell/location-data", () => ({
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, entities: {} }),
+  useI18n: () => ({
+    t: (key: string) => ownValue(en, key) ?? key,
+    tv: (key: string, values: Record<string, string | number>) =>
+      readWithValues(
+        key,
+        values,
+        "en",
+        (k) => ownValue(en, k),
+        (k) => ownValue(en, k),
+      ),
+    entities: {},
+  }),
 }));
 
 vi.mock("@/i18n/entity", () => ({

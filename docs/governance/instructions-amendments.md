@@ -692,6 +692,53 @@ Adopted between versions and applied from the day each was adopted (G46). By DEC
 - A SESSION FINDING NAMES EACH REQUEST'S CONTEXT (S692, S694): a log-based finding drops `OPTIONS` rows and names, per request, its method, status, session, Referer, User-Agent and IP before it names a code path.
 - A TEST'S EXCLUSION IS REMOVED ONLY AFTER EVERY BRANCH OF ITS WRITER IS READ (S793): before a ruling removes a test's exclusion, the supervisor reads every writer of the excluded rows in the test's window, branch by branch.
 
+## Claude supervisor instructions v1.20 — amendment (2026-11-28; installed by the operator the same day)
+
+v1.20 carries every sentence of v1.19 word for word as its PART 3 and adds two parts above it: PART 1, THE OPERATING CARD — the operator's current decisions as short rules, each checked by a script the supervisor runs (A who builds what, B nothing leaves unchecked, C plans and money, D the tracker, E slips, F sessions); the card governs wherever it differs from anything below it — and PART 2, the rules in force since v1.19 (2026-11-15 → 2026-11-25), verbatim from this file at dev `c20e38de1`. Reason: the operator's request of 2026-11-28 20:40 New York (the tracker's accuracy, work drifting to Cursor, the supervisor's repeated slips). The scripts the card names (`presend.sh`, `route.py`, `allowlist-dates.sh`, `tracker.py`) are kept in the Project file `claude/supervisor-gate-scripts.md` until a Cursor lane puts them under `scripts/brief/` (G55). The full text is the Project's instructions; its repository copy is owed (G46; the handoff of 2026-12-02).
+
+## Claude supervisor instructions v1.21 — amendment (2026-11-29; installed by the operator the same day)
+
+v1.21 carries every sentence of v1.20 word for word and adds one section to THE OPERATING CARD: P. EVERY PROBLEM MAKES THE SYSTEM BETTER (the operator, 2026-11-29 01:11 New York: "when a problem is identified… investigate the root cause and fix the root structural issue… and have a solution in place to prevent it from happening"): every problem is answered as CAUSE (the root as a class, after the decisive line is read), FIX (at the shared mechanism, every instance of the class) and PREVENTION (a guard, a test or a script that fails when the class returns); a problem without a prevention is not closed; every INC and slip carries `Cause:`, `Fix:` and `Prevention:`, refused otherwise by `problems.py`, which runs before every record is written (from S869 and INC-1382 the Cause names its decisive line as `read: <path>:<line>`). The full text is the Project's instructions; its repository copy is owed (G46).
+
+## Rules in force since v1.19, continued (2026-11-25 → 2026-12-02; for v1.22)
+
+Adopted between versions and applied from the day each was adopted (G46): the rules of 2026-11-25 → 2026-11-28 that change how the supervisor works are carried by v1.20's operating card; v1.21 added card P. Below are the running record's own lines that state a rule in force outside an entry, word for word, each run led by its addendum; every other rule of the stretch is the corrective of a slip or a finding, word for word in that entry (§Slips below; docs/tracking/incidental-findings.md), or a decision in spec-ledger block S94.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- The operator (00:35): 7b has taken over six hours, bundle 7 became three lanes without his seeing the plan, and he asked whether I steer work to Cursor. My answer: no stake in the tool (the split is DEC-386's safety line: Lovable's tool applies database changes to production on save); the length came from my own design — nine concerns in one lane, two items added after the GO (the capture step's extra run, the seller's rejection reason file), and my slips S799–S804. Committed, in force now: a Cursor lane carries at most three fixes, sized to about two hours of building (ESTIMATE); nothing joins a lane after its GO (findings go to the list, G71); my own checks run before I answer a stop. Asked him A (7c and bundle 8 before AI screening) or B (AI screening right after 7b; 7c and 8 after it, before launch); recommended B. His answer outstanding (G2).
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-34.md`, word for word:
+
+- PREVENTION: INC-1295's class (two lanes conflict on a committed ratchet); in force for me: when two lanes share a base and both move ceilings, the later lane writes its lines back before its branch is brought up to date and I re-measure on the merged tree. Repository: Cursor 8b fix 3.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- A GO states an outside system's behaviour as fact only with its citation (the vendor's source or documentation at the pinned version, or a measured run with its id and line); otherwise it is written as a premise for the census.
+- A run whose lanes line reads `skipped: draft pull request` judges nothing; the judged run is the ready head's (DEC-486 b, once the CI-speed turn lands).
+- A Lovable task that adds an admin section or a route carries the new-section list: the typed records keyed by the section id (`Record<AdminSectionId`), the section's words in the base layer, the route file's imports (its `validateSearch` and `head` ride in the entry), a column literal with its `key` and `cell` together, no refusal mapper (the table's notice reads it), the permissions allowlist line, the crawl allowlist line, the ceilings.
+- Every Lovable build runs the whole conformance suite (`bunx vitest run scripts`), `bun run lint` and the build's budget before it reports; the supervisor's gate runs them again (G78 (4) widened).
+- Adding one section and two routes grew every page's first download (the entry +378 B gzip; the staff shell +206 B): 29 ceiling lines rise by one. A task that adds a route says so in its performance sentence.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- Class: a test file born with a pattern a standing guard refuses, because the cheap-check list was cut short. Prevention: ruling 2 item 6 already requires the A6 list whole after each part, with any cut-off named. Second occurrence of an unfinished A6 list in a Lovable turn, after Part 1's own report, so the guard is my gate (G78 (4)), already in force.
+- In force, listed for Knowledge v3.17: when the whole scripts run fails for the sandbox's reasons, run the guards that read `src/` one by one and paste each last line.
+- A route-client mock spreads its own exports (8c-2b's CF-MOCK-1); in force for Knowledge v3.17.
+- PREVENTION: class "a title or token claims more of the row than its assertions prove"; Knowledge v3.17 line listed; my verification sets titles beside rows by script (in force).
+- PREVENTION carried in the GO: a census written into a GO names each form its concern takes (a member flag, a bare flag, a renamed flag, a word), each with a plant — in force now (8c-2b's GO named only the first; INC-1349).
+- My row-code check (each answered row's backticked codes grepped in its tests, by script): A27.6's `badValue:days` and A27.7's four `badValue:` codes not asserted (UFA-76, UFA-77). A4.12's codes are covered by iterating `PROFILE_EDIT_REFUSALS.words` (accepted). Ruling 8 (`scratchpad/lov/uf2-ruling-8.md`; message `umsg_01m8gk4xw1ej2spepmf0tt42rf`): add the refused reads to UFA-76 and UFA-77, then the write-back last. PREVENTION: second occurrence of "a row answered without one of its cases" in this task; my check now greps each row's codes (in force); the v3.17 Knowledge line names refusal codes as cases.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- Ruling 2 (message `umsg_01m8hyek04f2jatrspvsy3pywb`; `scratchpad/lov/uf4-ruling-2.md`, sha256 `0015ec4a…1974`): the comment tidy-up (exact sha), then the write-back as the very last action, nothing after it. PREVENTION: HYPOTHESIS that the platform re-bumps its package minutes after package.json changes; the write-back-last rule in force; a Knowledge v3.17 line owed.
+- The operator (20:07): "the website is not open to public and its only on staging so publishing now and then doesn't change much unless we do a walk." In force: Publish is asked for only when a walk needs it, never as a step of every merge.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- `gate/numbers.py` (S937) runs before any ruling, task or record that assigns a number; `gate/g77.sh` (S935, INC-1437) is the G77 reading a record quotes.
+- `gate/readback.py` (S938) runs after every send to an executor; the next message waits for its pass, and the message's CHECKED line names it.
+
 ## Slips
 
 The supervisor's slips, each with the guardrail it names (§11: logged with the same honesty as executor slips; the earlier record S3 → S92 is the §11 text moved above). Bundle 22 after the close (2026-10-20 → 2026-10-23):
@@ -1164,3 +1211,807 @@ SLIPS (the supervisor's, with the guardrail each names) — S379 … S452, the F
 - S791 (as recorded in `claude/supervisor-running-record-2026-11-25-addendum-28.md`) — a run classed by one failed job. I classed run 45664029304 (7a merged with dev `1094b3d1b`) as preflight-only and said so in the "continue", without listing its failed jobs; "Component tests" and "First-paint bundle budget" were red too. Corrective, in force now: every CI classification first lists every job whose conclusion is not success (the jobs API, by name) and names a class only for that whole list.
 - S792 (as recorded in `claude/supervisor-running-record-2026-11-25-addendum-28.md`) — two lanes judged disjoint once. I checked Lovable 10b against 7a at `d8bc2ea07` (no file in both), then both lanes grew into `scripts/route-budgets.mjs` and the usage maps, and I sent #106's merge step without a fresh trial merge. Corrective, in force now: before the operator merges one lane while another is open, I run `git merge-tree --write-tree` of the open lane against the would-be dev and name any conflict and its cost first. Repository: INC-1295 (Cursor bundle 8). Next free: DEC-475, INC-1304, S793, ACT-034.
 - S793 (as recorded in `claude/supervisor-running-record-2026-11-25-addendum-28.md`) — an exclusion removed on one branch of its writer. Ruling 1, decision 5 removed CT-23's audit exclusion because an unchanged save writes nothing, without reading the account rule's changing branch (an account with no language, which every lease starts as). Corrective, in force now: before a ruling removes a test's exclusion, I read every writer of the excluded rows in the test's window, branch by branch.
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S794 (mine) — a package built that the connector could not carry
+  The connector carries a file two ways: its upload address (storage.googleapis.com, refused by this workspace's proxy) or the message text (cap 100,000 characters). R18's text unpacker was 143,845 characters, so I handed the operator a step G72 makes mine. Corrective, in force now: a package for Lovable is built to travel IN the message — a tar compressed by bzip2 (R18's would be 73,584 bytes) and base64'd, with its sha256 and an unpack line — and `build_pkg.sh` fails when the whole message exceeds 95,000 characters; a larger package is split into two records turns, each its own commit and pull request. The operator is never asked to attach a file.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S795 (mine) — a brief step the sandbox cannot perform
+  R18's step 5 asked Lovable to run `scripts/ci/docs-only.test.ts` and `scripts/conformance/briefs.test.ts`, six of whose tests need `git init`, which its sandbox refuses (seen before on CF-BRIEF-14), and called any red a STOP. Corrective, in force now: a Lovable brief names only checks its sandbox can run (G34); the tests that need `git init` are run by me on my clone of the commit before the pull request, and the brief says so.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S796 (mine) — a default worded as a limit
+  I wrote "admins can no longer import categories. That stays super-admin only (DEC-473)", which reads as a rule that no other role may hold import; the fact is that only the super admin holds it by default and any role can be given it. Corrective, in force now: when I tell the operator who can do something after a change, I say whether it is a default (who holds it today) or a limit (who may ever hold it), from the permission's `assignable` read on the target database.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S797 (mine) — a census reason copied without reading the file (second of the class)
+  The 10c task said `ai-bulk-bar.tsx` draws its count "by `countedLabel`"; `countedLabel` lives in `strings-page.tsx` and `data-scope.tsx` (Lovable's plan, finding 1). Same class as S786 (codes named wordless without reading the family file). Second occurrence → a guard: every `file:line` in a Lovable task carries the name at that line, and the task is run through check-go's cited-line law (`scripts/brief/go-laws.ts` CF-BRIEF-6) before it is sent. In force now.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S798 (mine) — "fix the file, not the list" without the case where the guard is wrong
+  Ruling 1 decision 7 told Lovable to fix the file if the census reported the two screens, without saying what to do if the census misread correct code; Lovable reworded correct code to blind the regex. Corrective, in force now: a guard that misreads correct code is fixed in the guard with a planted case; code is never reworded so that a guard passes — every ruling that names a guard's verdict says so.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S799 (mine) — two lanes side by side on one list (second of S792's class)
+  The 7b brief let Lovable 10c and Cursor 7b each remove only their own lines from the census `ALLOW` list; 10c's five removals sit next to two of 7b's, and adjacent deletions conflict. Corrective, in force now: when another lane has changed a file this lane will edit since its base, the lane re-lands on the new dev while it holds no code; a SIDE BY SIDE line names shared files only after both lanes' edits are simulated in one merge.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S800 (mine) — GO premises written from records, not code
+  P1, P2 and P4 of the 7b census: INC-1297's premise (7a's F2), INC-1291's carrier (bundle 6's report) and DEC-469's "both required" (my paraphrase of "Yes, same as listings") were written without reading the code or the operator's words. Corrective, in force now: every incident premise a GO restates is read in the code at the base before it is written, or it goes to the census as OPEN. DEC-469's later word for the records turn: the note only for `other`, as All listings.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S801 (mine) — a capture whose trigger never meets its failure
+  Ruling 1 decision 15 put INC-1303's capture on "a failed lane"; the flakes pass on retry, the lane is green, `failure()` never fires. Corrective, in force now: a diagnostic step names the event it must see, and its trigger is read against how that event shows in a run.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S802 (mine) — a new write's readers not counted
+  The 7b GO's concern 6 listed the review door, its hook and screens, not the seller's readers of the notice it writes (`my_listing`, `my_listings` read a staff reason only for removed ads). Corrective, in force now: a GO that adds a write lists every reader of the row it writes, by the table's name, across the SQL and the client.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S803 (mine) — a migration read that ran no migration law
+  At the 7b migration stop I read the file whole (pre-checks, diff, proofs' rows, grants) but did not run the repository's migration laws on it; law 12 (no LIKE on a deparsed definition) was broken at :173–174 and I offered the carrier. Corrective, in force now: at every migration stop, before any carrier, the supervisor runs `bunx vitest run scripts/conformance/proof-readers.test.ts` and the migration linter (`bash scripts/check-migrations.sh`) on the lane head, and a finding stops the carrier.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S804 (mine) — a verification that ran no changed test file alone
+  My verification of 7b read the judged run and the lane's diff, but ran none of the lane's changed test files alone; RFT-4 passed warm in the suite and failed alone. Corrective, in force now: before CLEAN, every test file a lane changed is run alone on my lock-exact clone.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S805 (mine) — an import moved without the mocks that read the old path
+  Ruling 1 of L-INC1193 moved three imports off the `@/i18n` barrel and named only the tests Lovable listed, not every test that mocks the barrel and renders a module that now reads the leaf (the template's `second-readers` item — "every `vi.mock` factory" — applied to a Lovable task). Six test files broke. Corrective, in force now: a task that changes an import path names every `vi.mock` of the old path in a test that reaches the changed files, and asks for the whole component suite in Lovable's sandbox (it runs it), not a list.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S806 (mine) — a type made exact over data whose sources were not counted
+  The 7c GO said a family's words are typed "over exactly those doors' codes"; the census found seven other sources of the words people see. Corrective, in force now: before a GO makes a type exact over existing data, the supervisor lists the data's actual sources by a census and writes the exceptions into the GO.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- S807 (mine) — an outside system's behaviour taken from a summary of a filtered capture (S800's class, second occurrence)
+  The 7c GO said the auth server logged no cause; that was 7b §15's reading of a capture that drops the `error` field. Class rule, in force now: a premise about an outside system's behaviour cites the vendor's source at the pinned version or a raw log line, never a report's summary of a filtered capture.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-29.md`, word for word:
+
+- S808 (mine) — the Project reached its maximum size before any doc was retired: records turns R15 → R18 landed the addenda's records and I retired nothing after any of them, so the store's limit was met by surprise and addendum 29 had to live in a Claude Doc (G41's "never the only copy" was kept only by the fallback). Class: a store's limit not watched. Corrective, in force now: after every records turn is verified, the supervisor retires the Project docs that turn fully landed — each checked against the repository as above — and lists them in the running record with their repository homes; the Project's size (`project_info` → knowledge) is read at every records turn.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-30.md`, word for word:
+
+- S809 (mine) — a census verified without simulating the retirement its allowlist plans
+  I verified Cursor 7c CLEAN without running its permission census with the `until INC-1281` lines' findings removed; its floor fails once they move. Found while writing Lovable's task, before Lovable built. Corrective, in force now: when I verify a census with `until` allowlist lines, I simulate their retirement on a scratch copy and run the census.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-31.md`, word for word:
+
+- S810 (mine) — two GO premises written from my record, not the files they name (S800's class, third occurrence)
+  The 8a GO said `PROVIDER_ERRORS` holds server-error bodies without reading the fixture, and listed INC-1305's reads from my running record's short entry instead of the 7b census that registered it. Corrective, in force now: a GO that names what a fixture, a list or an incident's census holds quotes it from the file at the base, with file and line; an incident's consumer list is copied from the census that registered it.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-32.md`, word for word:
+
+- S811 (mine)
+  Ruling 1 to Lovable said the base has no `.lovable/plan.md`; it has one. Written from memory (S810's class). Corrective, in force now: a write-back list is read from the base (`git ls-tree -r <base> -- <paths>`), never asserted. Guards that caught it: the deletions guard, the Lovable branch guard.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-32.md`, word for word:
+
+- S812 (mine)
+  My words file placed `admin.listings.edit.error.categoryFixed` in the admin layer by its name; CF-SL-1 places keys by the pages that show them. Corrective, in force now: before a words file names a key's file, I run `scripts/conformance/strings-layers.test.ts` on a scratch copy with the key placed.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-35.md`, word for word:
+
+- S813 (mine)
+  Ruling 1 named the body our routes answer with the database down (`serverError`'s 500) from my reading; the capture shows 503 `upstream unavailable`. Corrective, in force now: a ruling that asks for a captured answer names no expected body. S800's class (premise from reading, not evidence).
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-35.md`, word for word:
+
+- S814 (mine)
+  Ruling 2's package left out the carrier and `expected.txt` that ruling 1's carried, and my message to the operator put the sha256 only in my chat text, not in a file Cursor could read. Cursor stopped, as rule 00 requires. Class: a package built by hand each time drifts from its form (S635's class, second occurrence). Guard (G70, second occurrence): every ruling and GO package is built by `pack-ruling.sh`, which writes the carrier and `expected.txt` and refuses unless the unzipped copy proves both hashes.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-36.md`, word for word:
+
+- S815 (mine)
+  Ruling 4's step 1 required Lovable's head to equal `537d8046e`, though G78 (3) records that the platform commits by itself on every sync (INC-1168). Lovable stopped as told (0.6 credits). Corrective, in force now: a head check accepts the expected commit plus platform commits touching only the platform's paths (`package.json`, `bun.lock`, `src/integrations/supabase/**`, `.lovable/**`). S811's class (a rule I hold, not applied to the ruling I wrote) — second occurrence of "my ruling ignores a recorded platform behaviour": the guard is the template line, which I now copy into every Lovable ruling: "Head: <sha> plus any platform commits; write them back last."
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-38.md`, word for word:
+
+- S816 (mine): three GO premises about lists the turn joins written without reading the nearest sibling line (door class `staff` vs `staff-reader`; "no public-surface line"; "Part 1 touches none of Lovable's files"). In force: read the nearest sibling line before naming a door class or "no line"; compare the open PR's file list with SCOPE before saying lanes share no file.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-39.md`, word for word:
+
+- S817 (mine): INC-1312's premise registered from Cursor 8a's report wording without reading the pinned library. Second occurrence of "premise stated without its decisive evidence" (S813 first) → guard: Cursor 8c's GO, first part, a GO-checker law — every INC a GO's fix names appears in its OPEN premises with the test that must show it red first. In force now: a defect from an executor's report about library/platform behaviour is recorded as "premise: the report's claim" until red-first on the pinned version.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-40.md`, word for word:
+
+- S818 (mine): I told the operator "Sync keys expects 5 new, 1 retired" from #116's own diff, without reading when the last Sync ran (2026-11-24): every key merged since then (62) was due. Third occurrence of "a statement without its decisive evidence" (S813, S817). In force now: a Sync expectation is computed by script from ethio-prod's last `origin='sync'` time to dev's head, never from one pull request's diff. The repository guard for the class rides Cursor 8c's GO (S817's law); this instance is an operator message, which no repository guard reads.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-41.md`, word for word:
+
+- S819 (mine): ruling 2 wrote its own predicate for "the session is gone" without reading the library's error classes or the existing mechanism `sessionGone` (K1 at ruling time). In force now: a ruling that defines a predicate cites the mechanism that already answers it, by file and name, or writes NONE YET with the grep that found none.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-42.md`, word for word:
+
+- S820 (mine): the GO that added a call every page can make did not list the whole-app tests that enumerate calls (the crawl's `readOf`, its forced failures and the dial). In force: such a GO's census names every whole-app test that enumerates calls; the GO template gains census item `whole-app-calls` in Cursor's next template turn.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-44.md`, word for word:
+
+- S821 (mine): a GO put a side effect into a shared reading hook and its census listed only the notice callers, not every caller and what each passes. Second occurrence of S820's class → guard: GO template `whole-app-calls` widens to "every caller of a shared hook/component given a side effect, and what each passes", with a check-go law, in Cursor 8c's first part. In force now as an instruction.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- **S822**: the CI-speed GO stated two premises as facts. (i) "the auth server refuses a second use of a code in its step" came from a comment in our helper and INC-620's record; (iv) "the lookup reads the run and does not count it" was written without the run's times (the candidate run 45859549094 was still running at the lookup). The census caught both before any code. Second occurrence of the class (S565). Guard: the GO template's `premises` item gains "a vendor's or a platform's behaviour is answered from its source or documentation at the pinned version, or from a measured run with its id and line; a comment in our code is not a source", with a check-go law that every listed premise carries `SOURCE:` or `OPEN:` — Cursor 8c's first part.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- **S823**: the Errors page task named the section register but not the rail's icon record (`Record<AdminSectionId, LucideIcon>` in `src/features/admin/rail-items.ts`), and ruling 1 approved the plan's `validateSearch` without asking what it imports: on `a859c4c93` it pulled `src/lib/error-clean.ts` and `error-labels.ts` into the entry (the budget's ENTRY_CLOSURE law refuses the build).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- **S824**: the Errors page task and ruling 1 did not carry the house censuses' demands, and the build's check list named three guards instead of the whole conformance suite. Found by my run of `bunx vitest run scripts` on `a859c4c93` (nine failures in seven files): CF-SL-1 (my words file put `admin.section.errors.title` / `.body` in the admin layer; the house keeps `admin.section.*` in base), CFG-3 (the kind columns' `cell` came through a spread, so the Guide census did not read them as columns), CF-FORM-3 / CF-FORM-6 (a local refusal mapper, from my sentence "a refusal draws errorsRefusalKey(error)'s words"; the table's own notice already reads a door refusal), CF-RETRY-1 (`retry:` as a function in an object literal), CF-FMT-1 (`localeCompare` on ISO days), DPM-1 (the section's permission line), CFC-1 / CFC-2 (the two pages uncrawled). Plus the lint's `react-refresh/only-export-components` (`dayRows` exported from a component file).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-51.md`, word for word:
+
+- S825 (mine)
+  Ruling 2 gave Lovable four edits its branch guard refuses: DEC-489 was written without reading `scripts/ci/lovable-branch-guard.sh` (S810's class: a rule stated from my record, not from the file that enforces it). My gate did not catch it — the branch guard is its own workflow, judged from the base (DEC-413). Corrective, in force now: before I send a Lovable ruling that names a file outside `src/`, and before I open any Lovable pull request, I run `bash scripts/ci/lovable-branch-guard.sh` on the branch's file list (a dry run, seconds).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-51.md`, word for word:
+
+- S826 (mine)
+  I ran the 25-minute local gate (`bun run checks`) on Lovable's head before opening #119, though DEC-414 (6) dropped it on 21 Nov (CI judges; I read the diff against the base before opening). It cost about 25 minutes against the operator's "don't spend more time", and it could not have caught S825. Corrective, in force now: before a Lovable pull request — the diff against the base, the write-back check, the expected hashes, and the branch-guard dry run; no local gate.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-52.md`, word for word:
+
+- Finding — S827 (supervisor slip; class: a spec names an effect whose mechanism does not exist and is not scheduled)
+  The Stage 2 spec says a refusal "sends the seller's notice" (line 126), every staff action "sends the seller a notice" (line 242), an admin settings change "sends a notice e-mail to the owner" (line 371), and bundle 4 builds "the notices" (line 410). No notification pipeline and no general e-mail path exist (REQ-031 not built; spec-ledger census line 2411), and the spec schedules none. Built as written, Stage 2 would make a one-off sender, which REQ-031 forbids. Owner (G71): Stage 2 — the notifications core (one event→channel pipeline, the in-app notice list, e-mail with fixed wording per code) is built before bundle 4. Prevention: a GO's THE SYSTEM header names the mechanism of every effect the spec says "sends", or NONE YET with the part that builds it (G0.2 applied to effects); in force at once.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-57.md`, word for word:
+
+- S828 (mine): the question I put to the operator offered "Renew to 16 Dec" without reading the gate's ceiling rule, which measures 14 days from the day CI runs, not from the old expiry. Found by reading `scripts/audit-exceptions.ts` while writing STEP 4a, before anything was sent. Class: an option offered to the operator about a mechanism's limit, written without reading the mechanism (S822's class: a premise without its source). Corrective, in force now: every option I put to the operator that names a value a guard judges cites the guard's rule (file:line) in my own check before the question is asked.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-59.md`, word for word:
+
+- Slip — S829 (supervisor)
+  The spec's first draft (rev 11, earlier today) was written without reading the requirement entries for the surfaces it specified (REQ-026, REQ-028, REQ-030, REQ-031, REQ-033 rule 4, DEC-107/108, DEC-373) or Stage 2's exceptions page, and stated two facts about the code from a grep by table name in `src/` alone. Second occurrence of S822's class (a premise taken from a narrow grep).
+
+  PREVENTION (G70)
+  - Class: a spec's premises ("decided already", "exists today") written from memory or a narrow grep.
+  - The repository — not needed now: CF-BRIEF-25 (a premise bullet carries `SOURCE:` or `OPEN:`) lands with Cursor 8c-1 and judges every task file written from this spec; a spec that enters docs/governance at a records turn is checked the same way.
+  - These instructions — changed, in force at once, for the next version: every supervisor spec opens with (1) a "decided already" list built by a grep of the ledger's REQ headings, the plans and the launch gate for each surface's words, each bullet citing its REQ or DEC; (2) an "exists today" table with a "where" cell per row (file:line), a row without one marked OPEN; (3) a table's readers and writers found in function bodies across supabase/migrations, never in `src/` alone.
+  - The Cursor rules — not needed (a supervisor document).
+  - Knowledge / AGENTS.md — not needed.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-61.md`, word for word:
+
+- S830 (supervisor) — the GO's ERB-2 sentence stated two answers the code does not give: "signed out, the address leads to sign-in" (the admin layout sends a visitor to `/`, DEC-279) and "a pooled member … meets the staff gate's refusal" (a plain member is sent away like a visitor; only a staff role reaches the section refusal). Same class as S566 (a walk line naming an answer it had not read) and S822 (a premise from a narrow read).
+  PREVENTION (G70):
+  - Repository — changed, Cursor 8c-2's first part: CF-BRIEF-25 extends to the `user-cases` item: each case bullet names the file:line that produces its answer (`SOURCE:`), or `OPEN:`.
+  - Instructions — changed, in force now, listed for v1.20: a GO sentence that names what a screen or door answers for a visitor, a role or a refusal cites the line that answers (G31's walk-line rule, applied to GOs).
+  - Cursor rules — not needed: DECIDE-AND-NAME already lets the executor correct such a sentence and name it, as it did.
+  - Knowledge / AGENTS.md — not needed.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-61.md`, word for word:
+
+- S831 (supervisor) — my manifest's header named a census path the same package placed elsewhere (INC-1335).
+  PREVENTION: the package builder asserts every path a data file's header names equals the GO's path for it (in force now in my package scripts); the header itself is corrected by INC-1335's owner.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **S832 (supervisor): UF-1's routing line "goes to another page → Cursor" did not say how to treat a plain link.**
+  - Effect: the plan split five link rows two ways.
+  - Corrective: DEC-498, written into the list's document and into every later task that routes rows.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **S833 (supervisor): the 8c carry line (addendum 35) counted five copies of the scratch legal seed.** It came from Cursor 8a's report; the census by definition finds nine. Class: G0.3's census by the concern's definition, not by the first files named. Corrective: already in force (the GO's census is by definition); the GO says so.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **S834 (slip):** my condition for the report push named one test (TR-14) instead of the class (any red outside the lane's paths), so a different flake stopped the turn. Corrective: a condition on a pending run names the class, as G60 and G67 already word it; rule 40's new class carries it for Cursor.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **S835 (slip):** the UF-2 task routed census rows without checking each row's census defect against the code at the base; the plan found four stale rows and three short screens. Class: S822's (a premise without its source). Corrective, in force now: before a task routes census rows, I list each row whose census line names a defect, with its state at the base and what the test asserts.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **S836 (slip):** ruling 2 called the two commands links from UFA-25's link selector, without reading the line that draws them. Class: S822's and S830's (a premise without its source). Corrective, in force now: a ruling that names a control's kind cites the line that draws it.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S837 — the GO landed guards (FNC-5, RT-23) without running their rules on its base; corrective in force: a GO that lands or widens a guard lists the rule's hits on its base, each routed; repository: a GO-template census item `guard-hits` with a check-go law (next rules turn).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S838 — red-first asked of RCL-27, a pin; corrective in force: red-first only of the test that reproduces the defect on its side of the wire.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S839 — two open lanes changed the same lines; corrective in force: while two lanes are open, a GO names every file the other lane changes and whose text stands.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S840 — ruling 1's model line written as Opus while the lane runs on Sonnet 5.5; caught and replaced before use; corrective: a ruling's model line is copied from the lane's GO.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S841 (mine): my Publish step said "check Lovable is on dev", against DEC-416 (the operator never switches Lovable's branch; Publish from `lovable/next` shows dev's content). The operator asked; I corrected it before he acted. Corrective, in force: every Publish step reads "Publish from `lovable/next`, no branch change".
+- S841 — a Publish step that told the operator to check Lovable was on dev (against DEC-416); corrected on his question; corrective: every Publish step reads "Publish from `lovable/next`, no branch change".
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S842 (mine): I gave 8c-3a CLEAN before running its changed test files alone (S804's rule); run after, all green. Corrective: the alone-runs are the first step of every verification, before any disposition.
+- S842 — CLEAN given before the changed test files were run alone (S804); run after, all green; corrective: alone-runs first in every verification.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S843 (mine): I split 8c-3 into four lanes and filed the lane count as my own overridable decision (DEC-502, DEC-504), when more Cursor lanes is spend and the operator's call (G17), and I routed screen-only fixes to Cursor although Lovable may do them (G72's routing). Corrective, in force now: every queued item is routed by its files before a lane is written; screen-only goes to Lovable; a new Cursor lane needs the operator's word.
+- S843 — four Cursor lanes filed as my overridable decision (spend is the operator's) and screen fixes routed to Cursor; corrective: route by files first, screen-only to Lovable, a new Cursor lane needs his word.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S844 (mine):** the GO stated INC-1346's premise from its INC text, without reading the Audit page as built (G3). Corrective: the rule stands; noted.
+- S844 — INC-1346's premise taken from its INC text, not read in the code (Audit already said the failure); the G3 rule stands.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S845 (mine):** the task's "no existing test file is edited" met tests that pin the old contract (three stops, one class). Corrective, in force: a task that changes behaviour names the tests that pin the old behaviour and allows exactly those assertions or fixtures to change, listed. Knowledge v3.17 line owed.
+- S845 — a Lovable task forbade editing tests that pin the contract it changes; corrective: name those tests and allow exactly their assertions to change.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S846 (mine):** the PR body says Cursor 8c-3b edits "three of the same files"; `comm` of the two diffs gives nine shared files (the merge is clean). G76 forbids editing the body; corrected here. Corrective (in force): a PR body states a shared-file count from the `comm` of the two lanes' diffs at the time it is written.
+- S846 — a PR body's shared-file count (three) was not computed; nine files are shared.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S847 (mine):** I registered INC-1359 from Cursor's census without reading the door-permissions allowlist's design (G3, G40), and routed it to UF-4 in the 8c-3c GO. Caught before any task carried it to Lovable. Corrective (in force): a switch finding is checked against `door-permissions-allowlist.txt`'s permanent link gates before it is registered. Second occurrence of "a premise taken from a record without the code" (S844) → the census item `premises` already requires SOURCE; my own registrations now follow it too.
+- S847 — INC-1359 registered from a census without reading the link-gate allowlist's design.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S848 (mine):** the GO's three user cases and INC-1278's closing were written from the manifest's rows and one allowlist, not from the app and every allowlist. Corrective (in force): a user case cites the `src/` code that produces it; a closing premise names every file still citing it; a check-go law for the next rules turn.
+- S848 — a GO's user cases and a closing premise written without the code or every citing file.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- S849 — the scope question at 18:08 offered "Engineering items first" without its size (about 22 turns, ESTIMATE); the operator objected at 18:20. Corrective in force: an option that changes spend states its ESTIMATE in the option itself. Instructions: listed for the next instructions version (G52's form, in the question's options). Repository, Cursor rules, Knowledge: not needed.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S850 (mine):** the foundation-close plan (DEC-509, DEC-510) was built without reading the allowlists' end dates; a line ending in two days and sixteen ending in five weeks were in no lane. Corrective in force: every plan of lanes reads the end dates of every allowance first and routes each line due before the plan's end. Repository: C3's warning (DEC-512 (1)). Instructions: listed for the next version. Cursor rules, Knowledge: not needed.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S851 (mine):** ruling 1 gave the `RESERVERS` line without reading HB-3, its reader. Corrective in force: an exact-text edit in a ruling is simulated whole on the base with the touched files' tests before sending. Instructions: listed for the next version. Repository: the census names each reserver with its module.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S852 (mine):** ruling 1's decision 6 left "ancestor" unbounded (the body counted) and I ran no tests against it; third of the class (S845, S851). Corrective in force: a ruling that changes a rule in code or a guard is simulated on the base with the touched files' tests and cites that run. Repository: a check-go law (`SIMULATED:` line when a ruling widens SCOPE to a `src/` file), next rules turn.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **S853 (mine):** rulings 1 and 2 gave Lovable two `scripts/` changes its ROLE forbids (DEC-386; guard DEC-394, exceptions DEC-390, DEC-396, DEC-425/468, DEC-432); I read the guard only after it refused. Fourth of the class "a change ruled without reading the checks that judge it" (S845, S851, S852) → guard owed: a check-go mode for Lovable tasks running the guard's path rules (next rules turn). Corrective in force: every Lovable ruling's simulated diff passes `scripts/ci/lovable-branch-guard.sh` before sending.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-64.md`, word for word:
+
+- S854 (class: a settled rule not followed; DEC-492 (3) and (4)): the task files for Cursor 8c-3b and 8c-3c and the draft for C1 each opened with a planning stop on Opus, as v1.19 describes, one day after I recorded DEC-492 (no census stop; Sonnet by default). Fix (a gate, not a sentence): the operating card's A5; C1 is re-cut before it is sent.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-64.md`, word for word:
+
+- S855 (class: spend without size): to read the Project's size I called project_info and then project_read on the instructions copy; each echoed the whole instructions (about 200 KB) into this session. Fix: the size is read once per session and never by reading a large doc; card F3.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-65.md`, word for word:
+
+- S856 (class: spend without size; the operator's time): I started a whole local gate on the merged tree and made the operator wait about 15 minutes for it, when CI's pull-request run had already tested the identical tree (a pull_request run checks out the merge with dev's head). Fix (a script, card E2): `ci-tree.sh` compares the tree CI tested with the merge; equal trees and a green run mean no local gate. I stopped the duplicate run.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-65.md`, word for word:
+
+- S857 (class: a fact stated without reading the mechanism): the L2 task (sent 28 Nov, plan mode) said the build would start "from a dev that holds" 8c-3c. `lovable-next.yml` only fast-forwards, so a branch with a plan commit never takes dev's merges. Caught by the pre-send check before ruling 1; ruling 1 names the real base c20e38de1 and lists the 40 src files #128 changed as never-edit. Fix (a script): `lovable-base.sh` prints the base and the files dev changed since.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- S858 (mine) — the foundation-close plan (DEC-512) put INC-1167 and the whole of INC-848 into C1, a lane with no migration, without reading what each needs. Class: a plan item placed in a lane without reading what it needs (S850 was the first, 28 Nov). Second of the class within seven days, so by card E3 the gate changed before C1 went out: `lane-items.py` (below) refuses a lane being sent that holds an item with no read, or an item that needs SQL in a lane with no migration; `lanes.json` holds C1's items with their reads. Pairs 3 to 5 have no reads yet: each lane's items are read and entered before its task is written, and the plan's remaining lanes should be read soon so nothing else surprises the operator.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- S859 (mine) — C1's task went to the operator at 22:10 with its paste block but without the list of my overridable decisions in the same reply (§3 THE PASTE AS APPROVAL), to save him waiting; he pasted at 22:12. Two of the decisions are security trade-offs (the policy enforced at once; the 'unsafe-inline' fallback for scripts), which G17 reserves for his words. Corrective the same turn: the list went to him at 22:16 as his to overrule (DEC-518 is NOT approved by that paste; each item stands until he says otherwise, and a change is one ruling to Cursor); gate: `tools/pack-go.sh` now refuses to pack a task with no `<stem>.decisions.md` beside it (proven on a task with none). Class: a task sent before the operator saw what its paste approves.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- S860 (mine) — this review cost about 150 KB of session context: two wide Project searches and one whole-doc read, where a list of the docs with their repository homes would have cost none. Class: a Project read that prints far more than the question needs (S855 was the first, 28 Nov). Gate changed the same turn: the per-document index `gate/project-index.md` (also sent to the operator as `project-docs-review-2026-11-28.md`) is the first thing read; a Project search is run with n = 1; a doc is read whole only when its text is the thing needed.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- S861: Lovable finished at 22:15 and I read it at about 23:00; nothing was scheduled to read its end. Gate: tracker.py refuses a building Lovable lane with no state.watch.Lovable.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- S861 Lovable finished at 22:15 and was read at about 23:00. Cause: nothing was scheduled to read its end. Fix: checks scheduled. Prevention: gate/tracker.py refuses a working Lovable lane with no scheduled check.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- S862: ruling 1 to Lovable prescribed per-site classes that undo Button's look without running the guards; two guards refuse them. Gate: gate/ruling-gate.sh refuses a code ruling whose CHECKED line is not presend.sh's from a worktree holding the change.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- S862 L2 ruling 1 prescribed per-site classes that two guards refuse. Cause: a code ruling went out without its change being run through the guards. Fix: Button bare (ruling 2). Prevention: gate/ruling-gate.sh refuses a code ruling without presend's passing line.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- S863: C1's task named /sitemaps (new) without running scripts/check-root-routes.ts. Gate: gate/new-paths.sh stubs every "(new)" route a task or ruling names and runs the guard and its self-test.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- S863 C1's task named /sitemaps without the address guard. Cause: a new route was named without running scripts/check-root-routes.ts. Fix: cursor-bundle-c1-ruling-1. Prevention: gate/new-paths.sh runs the guard on every route a task names as new.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- S864: I held Cursor's ruling for a wider local test run while Cursor and Lovable sat idle for most of an hour (operator, 23:27 and 23:57: "almost at standstill for almost 1 hr"). Correction: a ruling goes out once the checks of what it changes pass; the wider run continues beside it, and the executor's own full checks before its push are the backstop. Also: L2's bundle check (skeleton chunk in the first download, twelve near-band pages) surfaced only on my build; the build and budget run belongs in the first pass on any Lovable head, not after the tests.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- S864 the bundle budget's skeleton finding came after the tests, and Cursor waited on my wider run. Cause: my pre-send pass ran no build, and I held a ruling for a run its change did not need. Fix: the ruling went out on its own checks. Prevention: gate/presend.sh runs the build and the budget for Lovable in the same pass.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- S865 ruling 2's script used git apply, which Lovable's platform refuses. Cause: Lovable's allowed git commands were not checked. Fix: ruling 3 (plain file edits). Prevention: gate/ruling-gate.sh lovable mode refuses a refused git command.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-70.md`, word for word:
+
+- S865: Lovable's platform runs only git add, commit, rm, mv, restore (and reads such as diff and show);
+  a ruling or script for Lovable that calls another git write is refused before it is sent.
+  A git verb named in a prohibition ("never `git apply`") is not a call: an occurrence with "never",
+  "not" or "no" in the 24 characters before it is skipped (S871: the check refused the task's own
+  platform-limit line).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-69.md`, word for word:
+
+- S866: C2 was estimated at one turn in the 28 Nov plan; the census of 29 Nov puts it at five to seven.
+  - Cause: the lane's size was written from its items' names, without counting each item's consumers.
+  - Fix: C2 split into C2a and C2b (DEC-525).
+  - Prevention: gate/lane-items.py refuses a lane without a count and a turns share per item.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-69.md`, word for word:
+
+- S867: before L2 merged I compared the two open lanes' file lists, but did not run the page budget on their merge.
+  - Cause: the pre-merge check read file overlap, not the merged tree's measured result. A pull request's CI builds the branch merged with the dev of the moment, so two lanes that each pass alone can cross a ceiling together.
+  - Fix: cursor-bundle-c1-ruling-3.
+  - Prevention: gate/trial-merge-budget.sh. It builds the merge of dev with every open lane and runs the page budget, before any merge step is given and before a ceiling ruling. Proven both ways:
+    - red on 4c288b0a1 + 78dfbce5a: FAILED, the seven pages above, exit 1;
+    - green on 4c288b0a1 + the ruled lines (a47a06f31): OK, exit 0.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-69.md`, word for word:
+
+- S868 I uploaded addendum 69 before problems.py had passed on it, and the gate then read its multi-line entries as incomplete. Cause: the gate is a command run by hand, nothing kept a record from reaching the upload folder before it, and the reader took one line per entry. Fix: problems.py reads an entry with its indented lines; the record re-checked (0 incomplete) and re-uploaded. Prevention: gate/record.sh is the only path to /home/claude/rec/ (the folder the Project upload reads) and runs problems.py first; proven on a planted entry without Prevention (refused, nothing copied).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-69.md`, word for word:
+
+- S869 my first INC-1381 entry said the lane weights were measured on 13 Nov and written by hand since; the plan in fact reads the newest green run's weights (28 Nov), and the 13 Nov file is only its fallback. Cause: I named a cause from the committed data file's header without reading the code that uses it (read: scripts/ci/lane-weights.ts:7). Fix: INC-1381 corrected, and the operator told the same turn. Prevention: gate/problems.py refuses a new entry (from S869 and INC-1382 on) whose Cause carries no 'read: <path>:<line>' naming the decisive line; proven on a planted entry.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-70.md`, word for word:
+
+- S870 two of C1's rulings left without passing the whole ruling gate: ruling 1 called SHD-6's check "new" (check-go's CF-BRIEF-7 on it at its base, reported in C1's report §10), and ruling 3's CHECKED line was rewritten by hand, so gate/ruling-gate.sh, which wants presend's own line, would have refused it. No ruled change was wrong. Cause: ruling-gate.sh did not run check-go (read: gate/ruling-gate.sh:13), and presend's line carried a bare count that check-go's CF-BRIEF-10 refuses (read: gate/presend.sh:67). Fix: ruling-gate.sh runs check-go at the ruling's Base (the GO-only laws CF-BRIEF-1 and CF-BRIEF-15 excluded); presend.sh writes its tallies in one code span and "+edits" for any change against the base. Prevention: gate/ruling-gate.sh and gate/presend.sh as changed; proven three ways.
+- S870: every ruling passes the GO checker at its own Base (G73: "a ruling file passes the same
+  checker"). Two laws are a GO's alone and are not applied to a ruling: CF-BRIEF-1 (a GO's base is dev;
+  a ruling's is the lane's commit) and CF-BRIEF-15 (a GO's STEP 1 census). Every other finding refuses.
+- S870: "+edits" means the tree holds a change against <base>, committed or not (the run refuses an
+  unchanged tree above); the tallies travel in one code span, so check-go's bare-count law (CF-BRIEF-10)
+  reads them as quoted output and the line is pasted as printed, never reworded.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-70.md`, word for word:
+
+- S871 (S857's class, the second in seven days; card E3) the L3 task (sent 01:36) said the build "starts from a dev that holds" C1, but lovable/next held L3's plan commit and took no merge of dev. Caught before the build ruling; nothing was built on the wrong base. Cause: the WHEN line was written from the intended order without reading the branch mover, which only fast-forwards (read: .github/workflows/lovable-next.yml:50), and S857's script printed the base but nothing made a Lovable message pass it. Fix: the operator's #133 merge; L3's ruling names c370402dc. Prevention: gate/ruling-gate.sh refuses, for Lovable, a text promising lovable/next will hold a later merge and a Base not already in lovable/next's history; its git-call check skips a git verb named in a prohibition; proven four ways. The gate was changed before any further message to an executor (card E3).
+- S871 (S857's class, second in seven days, card E3): lovable-next.yml only fast-forwards, so while
+  lovable/next holds a commit dev lacks (a plan) it takes no merge of dev. A Lovable task or ruling
+  never promises that the branch will hold a later merge, and its Base must already be in the branch.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-71.md`, word for word:
+
+- S872: a count of things is a command's output (COUNT:) or quoted output, never typed by hand; check-go's own
+  bare-count law knows nine nouns only (scripts/brief/go-laws.ts:56), so this gate reads every plural noun.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S872 (29 Nov ~03:4x New York; its first text lost with the session file; written at R19 from the gate scripts' own comments) — a count typed by hand in a GO or ruling passed check-go, whose bare-count law knows nine nouns only (`files`, `steps`, `lines`, `modules`, `specs`, `tests`, `warnings`, `chunks`, `pages`). Cause: the checker's count rule named a fixed list of nouns, so a typed count of any other thing went through (read: scripts/brief/go-laws.ts:56 at `5763308b2`, `BARE_COUNT`). Fix: counts written as a command's output (`COUNT: N := <command>`) or quoted output. Prevention: file — gate/bare-counts.py (every plural noun outside a code span, a quote or a COUNT clause), run by gate/ruling-gate.sh and the packers.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-71.md`, word for word:
+
+- S873 (S862's class, second in seven days, card E3): ruling 1 of L3 approved Parts 2 to 6 "as you
+  planned", but its CHECKED line came from a worktree that held Part 1 only, and read "build and bundle
+  budget OK" as if for the whole ruling. A ruling that approves the executor's own code says in its
+  CHECKED line what the run held ("covers: …", presend.sh's PRESEND_COVERS), and names the measurement
+  that follows on the executor's head before the pull request (pr-gate.sh).
+- S873: the run says what it held. PRESEND_COVERS names the parts the worktree holds (a ruling that
+  approves the executor's own code is refused by ruling-gate.sh without it); pr-gate.sh sets it to the
+  branch head as pushed.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S873 (29 Nov ~04:2x New York; card E3: the second slip of S862's class in seven days; its first text lost with the session file; written at R19 from addendum 71 and the gate scripts' own comments) — ruling 1 of L3 approved Parts 2 to 6 "as you planned", but its CHECKED line came from a worktree that held Part 1 only, and read "build and bundle budget OK" as if for the whole ruling; the executor's own code reached its pull request measured by nobody. Cause: a pre-send run that held only the ruled edits stood for the executor's code (read: gate/pr-gate.sh:4, the class as its header states it: "A ruling's own pre-send run held only the ruled edits; the executor's code is measured here"). Fix: told to the operator in one line at 04:2x; the gate changed before any further executor message. Prevention: file — gate/ruling-gate.sh refuses an "as planned" ruling whose CHECKED line names no `covers:` (presend.sh's PRESEND_COVERS); gate/pr-gate.sh runs presend on the fetched branch head and stamps it; gate/open-pr.sh refuses an unstamped head (proven: L3 ruling 1 as sent refused; open-pr.sh refuses an unstamped head).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-73.md`, word for word:
+
+- S874 (S869's class, the second in seven days; card E3) C2a ruling 1 (sent 05:2x) assigned INC-1387's record text — seven bodies decide a permission by their own join and miss inherited grants — from Cursor's STEP 1 list, unread. On reading: the two attribute-import functions join only in their proofs, user_has_translation_permission is called by nothing and closed to browsers, get_my_permissions walks the hierarchy, and three of the four the judge flags read a role's own data. Cause: a fact about code entered a record from another reader's list, and no gate checked a record text inside a ruling for the lines it was read from (read: gate/ruling-gate.sh.bak4:39, where the gate went from the bare counts straight to the CHECKED line). Fix: C2a ruling 2 carries the corrected INC-1387 text and the four allowance reasons; the operator was told in one line. Prevention: gate/ruling-gate.sh refuses a ruling or task whose assigned record text ("INC-<n> (the supervisor's record…)") carries no 'read: <path>:<line>'; proven: C2a ruling 1 as sent refused on its three record lines, ruling 2 passed.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-74.md`, word for word:
+
+- S875 — the C2a task's census items, and the gate (07:0x)
+  - Both reds trace to my task. Its old-file-readers item named readers by symbol, not the folded message across `e2e/`; its lists item named no acceptance allowance for a new write door.
+  - The prevention: `gate/task-lists.py`, run by `gate/ruling-gate.sh` and by `c2b/finalize.sh`. It refuses a task whose old-file-readers item lacks `e2e/`, or which adds a door granted to `authenticated` without naming its acceptance line. Proven on three files: the C2a task is refused on both counts, the C2b draft on the second, and the corrected C2b task passes.
+  - C2b corrected the same hour. The task now carries:
+    - the `admin_set_market` acceptance line;
+    - `user_roles.scope_country` gaining the foreign key it lacks;
+    - the e2e scratch-country consumers (`seedCountry`, the door-refusals grants).
+  - `FINALIZE_TEST=1 bash c2b/finalize.sh d169b71a8` → `C2b READY`, task sha256 63e82d8f…. The test outputs were removed; the real run waits for C2a's merge.
+- S875 C2a's final push went red where the task should have prevented it (the acceptance allowance for `admin_set_pause`, AP-34's folded message). Cause: the task's census items were narrower than their concerns (read: docs/governance/briefs/cursor-bundle-c2a.md:123). Fix: C2a ruling 3. Prevention: gate/task-lists.py.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-74.md`, word for word:
+
+- S876 Lovable's L4 stop on the choice-list trigger's name. Cause: a role change ruled without the new role's accessible-name rules (read: src/components/select-list.tsx:158). Fix: L4 ruling 2. Prevention: gate/task-lists.py's role check.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-76.md`, word for word:
+
+- S877: my C2a task chose the pause's doors by purpose and never read the shell's count for a new code. Prevention: gate/task-lists.py checks 4 and 5.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S877 (29 Nov 09:1x; its first text lost with the session file; written at R19 from addendum 76's summary) — my C2a task chose the pause's doors by purpose ("one check in each door the switch governs") and never read the shell's dial count for a new refusal code, nor every function that sends an ad to review; C2a's own review found both (INC-1395, INC-1396). Cause: a task's consumers named by purpose, not by definition (read: docs/governance/briefs/cursor-bundle-c2a.md:47). Fix: C2b Part G (INC-1395, INC-1396, INC-1397). Prevention: gate/task-lists.py checks 4 and 5 (added 29 Nov), run by gate/ruling-gate.sh and the task packer.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S878 (29 Nov 09:5x; card E3: the third slip that day of the class "a ruled change whose readers or guards were not run"; written at R19 from addendum 76) — L4 ruling 2 was simulated on a tree that did not show the entry-closure split Lovable's Part B produced (Radix compose-refs split from the Slot chunk, `dist: 3 in the entry's closure, ENTRY_CLOSURE lists 2`, DEC-362) nor the holds-its-box census HB-1; my gate on `95da255af` found both. Cause: the ruling's pre-send ran the touched files' tests, not every tree census and the bundle check's closure law (read: scripts/check-bundle-size.mjs:169, `closureListViolations(closure, ENTRY_CLOSURE)`). Fix: L4 ruling 3 (the staff route hands `ReasonNote` to the editor; HB-1, AGL and the closure pass). Prevention: file — gate/presend.sh runs every tree census and the build with its bundle check on every ruled change (changed before ruling 3 went).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-77.md`, word for word:
+
+- S879 my C2b task fixed two properties of the visible-ad rule that its own form could not hold together — inlined into the policies and sold_cutoff() read once per statement — without reading the planner's inlining rule; Cursor kept the inlining and asked. Cause: a design premise written without the mechanism's rule that decides it (read: docs/governance/briefs/cursor-bundle-c2b.md:82, "sold_cutoff() called once per statement as today" beside "no SET clause, so the planner inlines it"). Fix: C2b ruling 1 — the cut-off passed in by each caller, the one form that holds both (INC-1400). Card E3: the second slip in seven days of S876's class (a design ruled without reading the mechanism's rule that decides it), so the gate changed before any further executor message. Prevention: gate/task-lists.py check 6, run by gate/ruling-gate.sh and c2b/finalize.sh, refuses a task or ruling that asks a SQL function to be inlined and a call in it to run once per statement without naming InitPlan; proven: the C2b task refused, C2b ruling 1, C2a ruling 1 and L4 ruling 3 pass. In the repository: scripts/conformance/fk-index.test.ts in lane C2b (INC-1400's caller and body checks) and the further file's EXPLAIN proof.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-77.md`, word for word:
+
+- S880 (card E3: the fourth slip this day of S878's class, a ruled change whose readers were not all found) my L4 ruling 2 made the select trigger a combobox named by its label alone and rewrote the readers Lovable's unit run refused, but I never grepped e2e/ for readers of the trigger's name; DLG-E12 read the value there. Cause: the readers of an accessible name were taken from the unit run, which cannot see browser tests (read: e2e/dialogs.spec.ts:839). Fix: INC-1401's Cursor lane. Prevention: gate/task-lists.py check 7, run by gate/ruling-gate.sh and c2b/finalize.sh, refuses a task or ruling that changes a control's role or accessible name without an "e2e readers:" line naming every browser assertion that reads it (or "none" with the grep); proven: L4 ruling 2 and the L4 task refused, L4 ruling 3, C2a ruling 1 and C2b ruling 1 pass.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S881 my answer of 29 Nov 17:5x told the operator to "leave File-Deletion Protection, External-File Protection and Browser Protection on" in Cursor's Approvals & Execution section; his version shows no such switches in Run Everything, and Cursor's staff say External-File Protection covers only the edit tool. Cause: an operator step naming a third-party setting was written from documentation, without reading the setting as his version shows it (read: cursor.com/docs/agent/security/run-modes.md:1, which lists the protections without their place; the operator's screenshot of 29 Nov 18:05 shows the section without them). Fix: the step withdrawn the same turn; the steps re-written from his screenshots (Remote Control, Keep This Computer Awake, Wait for MCP Authentication). Prevention: gate/opsteps.py (new) refuses an operator message that names an outside tool's setting without a "read: <screenshot|URL>" line, and a documentation-only setting without what to do when it is missing; proven on the withdrawn line (refused) and the re-written step (passes).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S882 my C2b task gave each new staff door a grant-without-caller line "until Lovable L5's readiness page", and C2a's lane wrote the same reason for admin_jobs_health and admin_set_pause, without reading whether a Lovable branch may remove that line. Cause: a task that hands another executor a change was not read against that executor's branch check (read: docs/governance/briefs/cursor-bundle-c2b.md:24; scripts/ci/lovable-branch-guard.sh:113). Fix: INC-1403's guard change before L5's pull request. Prevention: gate/task-lists.py check 8 refuses a task or ruling that names a Lovable caller retiring a grant-without-caller line or a line of scripts/doors/check-doors-allowlist.txt without the lovable-branch-guard rule that admits it; proven on the C2b task (refused) and on L4's task and rulings, C2b ruling 1 and the DLG-E12 task (pass).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S883 (card E3: the second slip of S882's class in seven days — a task hands a Lovable lane work whose completion needs a file its branch check refuses) my L5 task let Lovable plan new staff page routes without naming that every page route must be crawled or named (scripts/conformance/failure-crawl.test.ts CFC-1) and named by a screen line of the user-facing list (scripts/conformance/user-facing.test.ts CF-UF-4), both Cursor's files. Cause: the task's census read the doors and the screens, not the lists a new route joins (read: scripts/conformance/failure-crawl.ts:29, pageRoutes reads every route of src/routeTree.gen.ts; scripts/conformance/user-facing.test.ts:112). Fix: the operator's word of 29 Nov 19:0x (DEC-528): Cursor lane CG builds on top of Lovable's finished L5 branch and adds the crawl and list lines, the door allowance removals and the ceiling lines, and L5 and CG land in one pull request; L5 makes one Operations page, not two. Prevention: gate/task-lists.py check 9 refuses a Lovable task or ruling that gives a new page route without a "FOLLOWER:" line naming the failure crawl and the user-facing list; proven on the L5 task (refused), on L4's task and rulings, C2b ruling 1, the CG draft, the DLG-E12 and UF-4 tasks (pass) and on a planted ruling with the line (pass).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S884 (card E3: the second slip of S843's class in seven days — Cursor's work grows after the plan is fixed) since the plan of 28 Nov (four Cursor lanes, C1 to C4, ESTIMATE one turn each) I brought the operator five additions, each as its own yes: the C2 split (DEC-525), INC-1388 and Part G into C2b, the DLG-E12 lane, lane CG (DEC-527) and its widening (DEC-528), and four items onto C3; the operator named the pattern on 29 Nov 19:18. Cause: each addition was judged alone and routed by Lovable's branch check as it stands, and no plan showed how much of Cursor's work is Cursor's only by that rule (read: scripts/ci/lovable-branch-guard.sh:138, the scripts/** rule; gate/lanes.json held no reason per Cursor item). Fix: the review of 29 Nov 19:3x lists every remaining Cursor item with the reason it is Cursor's, and puts to the operator the move of every rule-only item (browser tests, guards and lists under scripts/) to Lovable; no further item is proposed for Cursor before his answer. Prevention: gate/lane-items.py refuses a Cursor lane item without its hard reason (database, packages, ci-workflow, security, rule-only) and prints the rule-only share on every run; proven on lanes.json (CG, C3, C4 carry reasons; a planted item without one is reported).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S885 (card E3: the second slip of S875's class in seven days — a task's census narrower than its concern) my C2b task said the visible-ad rule "is written once" on a census of six policies and three readers. Cause: the title's claim was written from INC-1388's count, without a search of every function body by definition (read: docs/governance/briefs/cursor-bundle-c2b.md:1). Fix: INC-1404. Prevention: gate/task-lists.py check 10 refuses a task or ruling that says a rule is written once, outside a quoted record, without a "WRITTEN-ONCE CENSUS:" line naming the command that searched every function body and every policy; proven on the C2b task (refused), on ruling 1, the L4, L5, CG and DLG-E12 texts (pass) and on a planted text with the line (pass).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S886 (card E3: the second slip of S882's class in seven days — an executor is handed work its own rulebook or check does not allow) I gave the operator Knowledge v3.18 to paste at 29 Nov 20:2x before reading L5's first ruling against it; three paths that ruling and its follower need were not in its Exceptions sentence — the new page's row in e2e/helpers/crawl-pages.ts, the entry's limit line in scripts/check-bundle-size.mjs, and (one time) the branch check's own two files — and he pasted it; a second paste was needed (20:37). Cause: the rulebook text was written from the decision's words, not from the file list of the first change it must permit, and nothing read a ruling's paths against the live Knowledge (read: k318/lovable-knowledge-v3.18.md:3, the Exceptions sentence as first sent; scripts/ci/lovable-branch-guard.sh:147 on the ruled worktree, which opens e2e/helpers/crawl-pages.ts). Fix: the final v3.18 (9,798 characters, the same rule labels as v3.17 by script), pasted by the operator and read back from Lovable. Prevention: gate/rulebook-paths.py, run by gate/ruling-gate.sh for every Lovable ruling that rules code (RULED_WT): every path the ruled worktree changes that the live Knowledge's NEVER list covers must be named in its Exceptions sentence; proven on the first v3.18 text (refused: the two branch-check files; the crawl row for ruling 2's lists), on the final text (pass) and on another ruling's title (refused: "once" is that ruling's alone).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S887 my interim message of 29 Nov 20:31 named a setting's place in Lovable ("Project settings → Knowledge") without passing gate/opsteps.py; the operator knew the place from the paste he had just made, so nothing went wrong. Cause: the operator-steps gate is run by hand on a draft file, and a message written straight into the reply never meets it (read: gate/opsteps.py:1). Fix: none needed for that step. Prevention: gate/opmsg.sh — every message to the operator that carries a numbered step is written to a draft file and passes through it (opsteps.py, then the text printed for sending); the C2b staging step of 20:33 went that way.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S888 my answer B to Cursor's first dialog question (29 Nov 20:0x: "push now; file 6 goes on staging after I read it") sent C2b to its final push and report with its owed browser run not run — DRF-5, DRF-6 and the specs that call seedCountry — because ethio-staging was behind; the full CI run that followed went red on what a run by id would have shown. Cause: an answer given as a dialog option passed no gate, and nothing asked when the owed run would happen once staging held the file (read: docs/governance/reports/cursor-bundle-c2b.report.md:18 at f98bf690c, "The browser check by --grep did NOT run"). Fix: C2b ruling 3 item 4 — the owed run by id before the push. Prevention: gate/task-lists.py check 12 refuses a text that orders a push while a staging apply is pending without an "OWED BROWSER RUN:" line (proven on answer B's words, refused); an answer to an executor's dialog is written to a draft file and passes the same checks before the operator carries it.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- S889 (card E3: the second slip of S880's class in seven days — an e2e-readers line written without running its own search) L5 ruling 1 told Lovable that any hit of `rg -n "admin/operations|admin-job-line|admin-job-resume|contactRefusal" e2e` is a STOP, and two of those ids are the screening line's own, read by e2e/name-check-queue.spec.ts for weeks; Lovable did Part 0 and the words (all seven sums right) and stopped. Cost: one Lovable turn (1 credit, about ten minutes). Cause: I wrote the search from the plan's sentence and never ran it at the base (read: e2e/name-check-queue.spec.ts:227 at b14c5eaa4). Fix: the answer to stop 1, sent 21:0x — the three lines stay true under D4; build on. Prevention: gate/task-lists.py check 11 runs every search a text makes a STOP, at the text's own Base, and refuses one that already has hits (proven on ruling 1 as sent: refused with the three lines).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- S890 (supervisor, 29 Nov) — L5 ruling 1 named the reds expected before ruling 2 from memory; the build met five more (TBL-4, TBL-6, CFG-3, DPM-1, CF-UF-2/3 for an it.each id) and the failure crawl's rule on a menu mark's read. Cause: no whole conformance run on a tree holding a new admin page before the text went out (S883's class, second in seven days; read: scripts/conformance/admin-guides.test.ts:321, scripts/test-ids.ts:47). Fix: L5 ruling 2, written from `bunx vitest run scripts` on /tmp/wt-l5r2. Prevention: gate/task-lists.py check 14 refuses a text that expects a red, or gives a lane a new admin page, without a "CENSUS RUN:" line holding the whole run's Tests line (proven on a planted text).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- S891 (supervisor, 29 Nov 22:2x) — C2b ruling 3 named the owed ids and the file list from the two causes CI's run showed; Cursor's run found PP-25 (and PP-8) asserting the photo-file deletion C2b's own report says moved to the storage-purge job. Cause: a behaviour change named in the lane's report, with no census of the browser assertions of the old behaviour (S875's class; read: e2e/photo-pipeline.spec.ts:1573 at 82bba1297, and the report's "no longer" line at docs/governance/reports/cursor-bundle-c2b.report.md). Fix: C2b ruling 4 — PP-8 and PP-25 assert each old file is queued (row_deleted) or gone, never stranded; photo-pipeline.spec.ts joins the files, PP-8 the owed ids. Prevention: gate/task-lists.py check 13 refuses a Cursor ruling whose lane report says "no longer" without an "E2E CENSUS:" line (proven: refused ruling 4 before its line).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- S892 (supervisor, 29 Nov 22:4x) — my pre-send gate ran Lovable's branch guard against the head's own files, while the guard judges "the base's own file" (DEC-413: in CI it runs in the base checkout); the entry limit line of scripts/check-bundle-size.mjs was refused as "moved from its place" though CI would pass it. Cause: a gate that runs a guard in a different checkout than CI does (read: scripts/ci/lovable-branch-guard.sh:451, js+comments counted on the base's file). Fix: gate/presend.sh runs the head's guard script in a scratch checkout of the base. Prevention: gate/presend.sh (the scratch checkout of the base, the same as CI's checkout).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- S893 (supervisor, 29 Nov 23:4x) — my menu-fix task asked for a marker with data-failure-reason on the menu item only, but the failure crawl judges each failed read at 360 px and counts a notice only when visible, and the menu is closed below 768. Cause: a failure surface not checked against the width and visibility its judge reads (read: e2e/helpers/failure-crawl.ts:30-31 and its noticed()). Fix: L5 ruling 3 decision 1 (the phone ☰ carries the marks). Prevention: gate/task-lists.py check 15 refuses a text that asks for data-failure-reason without naming where it is visible at 360 px (proven: refuses the old task text).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- S894 (supervisor, 30 Nov 00:1x) — I read Lovable's API status "accepted" on my ruling 3 as "not started" and told the operator twice that Lovable was waiting on its plan pause; it had been running since 23:50 (the operator's screenshot, 00:24). The tool's own rule says a user message's response is absent while the work continues; I did not read that rule before concluding. Earlier the same night Lovable also waited on me twice because I ran my pre-send check after writing each ruling (22:38-23:15, 23:36-23:50). Cause: an executor's state concluded from a field whose meaning I had not read (read: gate/tracker-state.json:1, whose watch named no start; the get_message rule "response is absent while work on a user message continues"). Fix: the operator's screenshot; the state corrected. Prevention: gate/tracker.py refuses a Lovable row with a send time unless the watch names when it was seen started (read from the editor or from a response present); and the pre-send gate starts in the background the moment a ruled change exists (gate/presend.sh run first, the text written while it runs).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-81.md`, word for word:
+
+- S895 (supervisor, 30 Nov) — L5 ruling 3 said a public page's first download carries none of the ☰'s marks without naming the file and chunk the marks would be drawn from; Lovable drew them in app-header.tsx, in the entry, +455 B gzip on every public page (my build of 864ba042e). Cause: a placement rule stated without the chunk it lands in (read: src/components/shell/app-header.tsx:98 at 864ba042e; dist/.chunk-modules.json, index-*.js). Fix: L5 ruling 4 decision 2 — the marks in src/features/admin/menu-button-marks.tsx, handed by the layer as MenuMarks; entry growth 455 → 313 B. Prevention: gate/task-lists.py check 16 refuses a text that says a page carries none of a piece without naming the file and chunk it is drawn from.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-81.md`, word for word:
+
+- S896 (supervisor, 30 Nov 02:1x) — C3b's task needed `bun remove`/`bun add`, which C3a's Part B (my text) had just made the hook refuse in every turn; I never judged C3b's commands with the hook. Cause: a task's commands not run through the executor's own command guard before sending, and the guard without a form for rule 13's package turn (read: .cursor/hooks/refuse-env-print.ts:436 at 8ad79b829, `["add", "remove", "rm", "update"].includes(sub)` → package-change). Fix: C3b ruling 1, DEC-534 (the package turn in the hook, CF-ENVHOOK-8). Prevention: gate/task-lists.py check 17 runs every bun/npm/git/gh command a Cursor text names through the hook's judgeCommand in the text's own package turn (gate/hook-judge.ts); proven: refuses C3b's task under dev's hook, passes it under the ruled hook.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-81.md`, word for word:
+
+- S897 (supervisor, 30 Nov) — C3b's CHECKED line, added after check-go had run, carried two bare counts ("14 files", "0 pages") that check-go refuses; Cursor found it. Cause: the task checker run before the text's last line was written (read: docs/governance/briefs/cursor-bundle-c3b.md:104 at e80cb4be8). Fix: none needed in the lane (Cursor named it, the brief stays byte for byte). Prevention: tools/pack-go.sh now runs check-go and task-lists.py on the final text at its own base before it packs, and refuses on any finding (proven: refuses C3b's sent text, "[check-go] 2 finding(s)").
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-82.md`, word for word:
+
+- S898 (supervisor, 30 Nov) — L5 part 3 ruling 1 decision 3 sent the countries page to the translations console's languages reader (`useLanguages`, src/features/admin/translations/use-translations.ts), which brought `use-translations.js` (5,504 B gzip) into /admin/countries's first download, while the page-wide store `publicLanguages` (src/i18n/provider.tsx:202) already held the list. Cause: a reader in another feature named for a screen without its closure read first (read: src/features/admin-countries/country-market-part.tsx:8 at 491ae0723, `import { useLanguages } from "@/features/admin/translations/use-translations";`; the chunk diff on my build: use-translations.js +5,504 B new). Fix: ruling 2 item 1 (the page-wide store). Prevention: gate/task-lists.py check 18 refuses a text that names another feature's module for a screen to read without its first-download bytes or the page-wide store; proven: refuses ruling 1, passes ruling 2, C4, L5 ruling 4 and the readiness task.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S899 (supervisor, 30 Nov) — the first pre-send of L6 ruling 1 ran on a worktree whose `node_modules` linked to /tmp/ethio's older install, after C3b had changed the router family; the budget reported a false entry-closure red (not-found, root, useSelector in; matchContext out). Nothing was sent. Cause: the pre-send gate took the worktree's installed packages on trust (read: gate/presend.sh:12, `cd "$wt" || exit 2` with no check before the tests and the build). Fix: `bun install --frozen-lockfile` in the worktree; the re-run passed whole. Prevention: gate/presend.sh refuses a worktree whose `bun install --frozen-lockfile --dry-run` lists any package to change (proven: the stale clone lists packages, the fresh worktree lists none).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S900 (supervisor, 30 Nov) — route.py sent every `scripts/conformance/*.ts` file to Cursor although the branch guard has opened that folder to Lovable since DEC-529. Cause: the router's rules were not updated when the guard changed (read: scripts/ci/lovable-branch-guard.sh:148, `scripts/conformance/*) echo "" ;;`). Fix: route.py admits `scripts/conformance/**` except its allowlists. Prevention: gate/route.py's LOVABLE_OK names the guard's line it mirrors; proven on a census file (L), an allowlist (C) and a scripts/ci file (C).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S901 (supervisor, 30 Nov) — L6 ruling 1 returned ACT-034 to Cursor on Lovable's word that `vite.config.ts` was outside its files; the branch guard admits it and Knowledge's NEVER list does not name it, so ACT-034 is Lovable's and goes into L7. Cause: a return from Lovable ruled without route.py's verdict (read: gate/route.py:13, no rule refuses `vite.config.ts`). Fix: L7 part 7 carries ACT-034. Prevention: gate/task-lists.py check 19 refuses a Lovable ruling that returns an item without "route.py: C"; proven: it refuses L6 ruling 1 and passes the L7 task.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S902 (supervisor, 30 Nov) — S899's prevention refused every worktree: it read `bun install --frozen-lockfile --dry-run`, which lists every package even when nothing would change; my proof cut the output at five lines, before the list. Caught on L6's gate; nothing was sent. Cause: a prevention proven on a truncated output (read: gate/presend.sh:16, the dry run whose package list the check grepped). Fix: presend.sh refuses a node_modules link and runs the real `bun install --frozen-lockfile` (a no-op when current); pr-gate.sh no longer links another clone's install. Prevention: gate/presend.sh as changed; proven on L6's head (the gate passed in a lock-exact worktree).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S903 (supervisor, 30 Nov; the operator, 07:54: "That was what I was trying to avoid") — L7 ruling 1 waited on a pre-send run again: a ruling that only adds keys to the locale files re-ran every importer of those files (317 test files, about 15 minutes), though no reader can read a key that is new. Cause: presend.sh chose its tests by the changed files' readers with no distinction for added-only lines (read: gate/presend.sh:61, the loop over every changed file's importers). Fix: a keys-only ruling runs the string guards and every tree census (147 files, 723 tests) and still builds and measures the pages. Prevention: gate/presend.sh's keys-only branch names itself in the CHECKED line (S903), so a ruling that edits or removes a key still runs the full set; the next ruling's run is started while the ruling is written, never after.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S904 (supervisor, 30 Nov) — L7 ruling 3's first pre-send failed on my own ruled change: the theme colour moved to BRAND_GREEN, but Lovable's census SWC-2 reads the root's literal; and the import moved brand-mark.ts into the entry, putting /l/$slug and /admin/categories into the near band. Caught by the gate; nothing sent. Cause: a ruled change to a value's form made without grepping that value's readers (read: scripts/conformance/installable.test.ts:142, the regex on the root's theme-color literal). Fix: ruling 3's script changes SWC-2 to read BRAND_GREEN and sets the two ceilings from my measurement. Prevention: gate/presend.sh runs the tree censuses and the build on every ruled change (it caught both); no new gate.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S905 (supervisor, 30 Nov) — C5 ruling 1 ruled that the slow-test check reads each test's timeout from its file as "the largest number" among the call arguments, without counting how the tree writes a timeout; 91 test files declare it by the constant TREE_SCAN_MS, so nearly every census was judged against 5000 ms and Cursor stopped with 11 to 42 tests listed. Cause: a design that reads source text ruled without the census of the text's real forms (read: scripts/conformance/kit.ts:5, `export const TREE_SCAN_MS = 30_000;`). Fix: ruling 2 — the timeout read per test, identifiers and products resolved, process deadlines excluded. Prevention: gate/task-lists.py check 20 refuses a text that tells an executor to read a value from source files without the rg count of the tree's forms in its CHECKED line (proven: refuses ruling 1, passes ruling 2).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S906 (supervisor, 30 Nov) — L8 ruling 1 placed the editor's act list in a new file under src/features/admin/ that the route's staticData imports, and passed as RULES NO CODE, so no build ran before it was sent; the route tree carries static data into every page's first download, and BC-16 refused the admin module there. Cause: a ruling that places entry code judged as no code (read: scripts/conformance/entry-admin-allowlist.txt:1, BC-16's rule for src/features/admin/ in the entry's closure). Fix: ruling 2 moves the list to src/features/permissions/legal-editor-acts.ts, pre-sent on a worktree that holds the move (build and budget). Prevention: gate/ruling-gate.sh refuses RULES NO CODE on a ruling that names a new file and a route's staticData (proven: refuses L8 ruling 1).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S907 (supervisor, 30 Nov; the operator, 17:39: "each resource should have their own permissions") — the supervisor's briefs gated new staff doors by a neighbouring door's permission (job health on services:view, Resume on services:manage "the gate of admin_set_ai_feature", Clear on profiles:update "the same as Rename"), the root of INC-1417. Cause: a design habit with no check behind it (read: docs/governance/briefs/foundations-turn-n1b-3.md:67, `| Resume (\`admin_job_resume\`) | \`services:manage\` — the gate of \`admin_set_ai_feature\`, the AI switch's door |`). Fix: the permissions-per-resource plan (claude/permissions-per-resource-study-2026-11-30.md). Prevention: gate/task-lists.py check 21 refuses a Cursor task without the census item `permission-owner` and any text that gates a door by "the gate of" another (proven: refuses C5's brief as sent and the planted sentence; passes the brief with the item).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S908 (supervisor, 30 Nov) — C5's brief set a pass/fail limit on test durations (past half of the timeout) with no measurement of how one tree's durations spread between CI runs; the check then gave two verdicts on one tree and Cursor stopped a third time. Cause: a wall-clock tolerance ruled without its measurement (read: scripts/ci/slow-tests.ts:47 on 155f63354, `export const LIMIT_FRACTION = 0.5;`). Fix: ruling 3, DEC-535. Prevention: gate/task-lists.py check 22 refuses a text that sets a limit as a fraction of a timeout without the runs it was measured on or the word ESTIMATE (proven: refuses C5's brief; passes ruling 3).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- S909 (supervisor, 30 Nov) — C5's brief was checked by check-go before its CHECKED line was put in; the sent text carried CF-BRIEF-10 on that line, which Cursor reported. Cause: the checker ran on a draft, not on the file that was zipped (read: gate/package-task.sh:1, which did not exist: the package was made by hand). Fix: named to Cursor as the supervisor's; the brief stays byte for byte. Prevention: gate/package-task.sh makes every package and runs check-go, task-lists and, for a ruling, ruling-gate on the exact file that goes into the zip (proven: refuses C5's brief as sent; packaged ruling 3).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-84.md`, word for word:
+
+- S910 (supervisor, 30 Nov) — L8 ruling 2 moved the editor's act list to src/features/permissions/, which admin screens and admin routes may not import; my gate before the ruling and before the pull request ran the tests that read the touched files, not the shell guards nor the tests under scripts/, so CI found it. Second slip of S906's class (a placement ruled without the guard that judges it) in one day. Cause: the supervisor's presend and pr-gate ran a subset of what CI runs (read: scripts/check-browse-imports.sh:2, `# Browse-path guard (Phase R3, performance strategy).`, the guard neither script called). Fix: ruling 3 places the list in src/features/legal/ as plain data with no import; the whole `bun run checks` ran on the worktree before it was sent. Prevention: gate/presend.sh runs every test under scripts/ and gate/pr-gate.sh runs `bun run checks` on the head and requires "0 FAIL" (both changed 30 Nov, before ruling 3 was written).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S911 (supervisor, 1 Dec) — `bare-counts.py` refused numbers inside a fenced block of pasted command output. Cause: the script read every line as prose (read: gate/bare-counts.py:10, the loop over lines with no fence state). Fix: fenced blocks are skipped. Prevention: gate/bare-counts.py itself; proven on a planted file (a count outside the fences still refused, inside passed).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S912 (supervisor, 1 Dec) — the design's routing and my first ruling draft gave Lovable the register's census "through" `scripts/doors/judge.ts` and my prototype "to port", without my reading that file; the same draft accepted two premises of Lovable's plan unread (the chunk path, the closed `admin.tsx`). Caught before sending. Class: a mechanism named from its file name (G3; S541's class). Cause: `route.py` routes by the folder a new file lands in, not by the mechanism it extends, and the walk the census needs is private to the door judge (read: scripts/doors/judge.ts:189, `const WRITTEN_TABLE =` with no export; used by `calleeReach` at :223). Fix: this review's ruling and C9 Part B. Prevention: gate/task-lists.py check 23 — a text that tells an executor to import from a module carries `USES: <path> — <exports>` and each name is an export of that file at the text's Base; proven on three plants (no USES line: refused; a private name: refused; exported names: pass).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S913 (supervisor, 1 Dec) — I told the operator a first-download conclusion ("nothing should grow") from reading two import lines, before the build. Class: a performance sentence without its closure (G79, S632's class). Cause: I read the admin layout's path and not the section list's other importers (read: src/components/shell/block-guide-sheet.tsx:5, `import { resolveGuideNext } from "@/features/admin/guide-next"`, a piece public pages draw). Fix: the design changed three times on measurement (see "PL1's design, the four forms" below); the interim line was corrected to the operator at 02:2x. Prevention: lane PL1 Part 3 (ii): a census test under src/features/admin/ that fails a value import of the permission seam from the two admin modules a public Guide reads; and the importer census of a module I make heavier is run before I state a size.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S914 (supervisor, 1 Dec) — I told the operator at about 02:30 that the form then in hand was "the one I'm sending" and that it would go in about 18 minutes; it went about 80 minutes later, as another form. Class: a promise of a send before the gate that decides it had run (G70's "work the supervisor has promised"). Cause: I named the outcome while `presend.sh` was still running, and the gate then failed on a budget line I had not sampled for noise (read: gate/presend.sh:116, the build and budget step runs after the tests). Fix: this message to the operator states the delay and its reason plainly. Prevention: gate/opmsg.sh (lane: the supervisor's gate, this session) — a message to the operator that names a send "in N minutes" while a presend log has no CHECKED line is refused; until it is written, an interim message says only what is running.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S915 (supervisor, 1 Dec 04:15) — I told the operator that Cursor's next small task would carry "the two browser-test items already queued for it" (the service worker's WebKit test and the process tests' timeouts); C6 did both on 30 Nov (its Parts B and D, in this record). Class: a statement about what is queued made from memory (G40). Cause: the tracker was last written at rev 58 (30 Nov 19:35) and five merges later it no longer listed what is done, so there was no current page to read the queue from (read: gate/tracker-state.json:1, its lead dated 30 Nov 19:35). Fix: corrected to the operator in the next message; the tracker regenerated. Prevention: gate/opmsg.sh — a draft that says what is queued or next for an executor is refused while tracker-state.json is older than the newest merge into dev.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S916 (supervisor, 1 Dec 04:15) — I told the operator his file held a key he had deleted, as a fact; I cannot read his computer, and it held the live key. Class: a cause stated as fact before the decisive line was read (G3's HYPOTHESIS rule; S913's family). Cause: I read Cursor's "401 Unregistered API key" and the deletion at 01:02 and joined them, without reading what the setup sends before that call (read: e2e/global-setup.ts:367, the password grant comes after the service-role client created the pool user at :335, so the service key held and only the publishable value Cursor's process held was refused). Fix: withdrawn to the operator at 04:31 with what is actually known. Prevention: gate/opmsg.sh refuses a paragraph that says what something on the operator's computer holds unless it says HYPOTHESIS or that I cannot read it (two plants: refused, passed); C10's first step reads Cursor's own value without printing it.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- S917 (supervisor, 1 Dec 04:38) — I told the operator Lovable's ruling 2 would go "in about ten minutes" while my gate on its head was still running; it went at 04:53. Second promise of a send time before its gate passed in one day (S914 at 02:30), so card E3. Cause: the message was written straight into the send tool and never passed through gate/opmsg.sh, whose S914 check would have refused it (read: gate/opmsg.sh:10, the S914 block that refuses a send time while no gate log has passed). Fix: this record; the send carried the gate's line. Prevention: every message to the operator is drafted to a file under scratchpad/ops/ and sent only as gate/opmsg.sh prints it (lane: the supervisor's gate, from 04:55); the tracker counts the operator messages sent without it.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S918 (supervisor, 1 Dec 04:45) — C10 ruling 1 brought a migration into a lane whose brief's FLAGS say `no-migration`, and did not restate the lane's FLAGS. Cause: my packaging gate checked a ruling against check-go and the task lists, and nothing compared a ruling's work with its brief's FLAGS (read: gate/package-task.sh:12). Fix: ruling 2 restates the lane's FLAGS. Prevention: file — gate/flags-carry.py, run by gate/package-task.sh for every ruling: a ruling that brings what its brief's FLAGS forbid and carries no FLAGS line is refused (it refuses ruling 1 as sent).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S919 (supervisor, 30 Nov, found 1 Dec 05:5x) — design v2 reported the gate matrix "160 of 160" and the move "640 pairs unchanged" while one moved door's core still asked the old permission (INC-1431). Cause: the prototype called each door with empty arguments and counted "passes the gate" at `door_context`, never following a refusal raised deeper in the call (read: scratchpad/perm/gates.py:1). Fix: Part C's proof. Prevention: lane — Part C on `cursor/bundle-c10` (ruling 3): the proof in its sixth migration file counts any `permissionDenied` in the call, wherever raised, as a refusal.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S920 (supervisor, 1 Dec 05:4x → 06:49) — I told the operator at 05:4x that before a ruling I would run only the tests the ruling touches, and the pre-send script went on running every scripts/ test and every reader of each changed file; ruling 2 (a JSON file, one test, a types patch) waited about 40 minutes. Cause: the promise was made in a message and never put into the script (read: gate/presend.sh:61). Fix: `PRESEND_TOUCHED=1` runs the changed tests and their folders' tests only; ruling 2 went out on it. Prevention: file — gate/presend.sh carries the mode, and the ruling flow calls it with `PRESEND_TOUCHED=1`; the whole set runs at gate/pr-gate.sh on an executor's head and in CI.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S921 (supervisor, 1 Dec 08:0x) — the L10b task kept five spec files back as "writing a shared-value table directly" (admin-attributes-links, admin-categories-console, import-security, locations-tree, shell); none writes one: seven of the table file's ten tables are marked "read, not shared" or "shared with its readers", whose writers CF-LANES-4 does not judge, and the shell spec only reads `languages`. Cause: I read the table names and not the table file's second column (read: scripts/conformance/shared-value-tables.txt:6). Fix: L10c moves those five files with the other three. Prevention: file — gate/shared-writes.py reads the table file's kinds and prints, per spec file, its direct writes to a judged table and its calls to their named helpers; a task's keep-back or let-through on this ground is stated from its output (its positive control: the translations console and governance specs show their `languages` writes).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S922 (supervisor, found 1 Dec 08:5x) — the tracker's Next paragraph never changed in the document while its generated text changed at every write; the operator read a stale plan line. Cause: tracker-ops.py splits the page into the document's blocks and its list held no block for the Next section's lead paragraph, so a change there produced no op (read: gate/tracker-ops.py:28). Fix: the block added (`.17419`) and written at rev 61. Prevention: file — gate/tracker-ops.py accounts for every paragraph of the Next section: the lead is a block, and a change to the after-pairs line (it holds a chip) refuses the run.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S923 (supervisor, 1 Dec 11:28) — my CI watcher reported #156 "success" while its lanes had been skipped; I nearly told the operator to merge. Cause: tools/ci-watch.sh printed the run's conclusion and the jobs not green, and a skipped "E2E lanes" job is neither (read: scratchpad/tools/ci-watch.sh.bak-s923:10, the script before this change). Fix: the watcher now reads the "E2E lanes" job and the lane's "Lanes:" line from the evidence branch and exits 3 with "LANES NOT RUN … NO VERDICT" whenever the lanes did not run; re-run on `f52d5fc98` it prints that line. Prevention: file — scratchpad/tools/ci-watch.sh (exit 3 on skipped lanes; a merge word is given only on exit 0, or on a proven-tree line naming a green run of the same tree).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S924 (supervisor, design v2 of 30 Nov, found 1 Dec 11:4x) — design v2's table said the role editor hides planned rows "by the existing rule"; there was no such rule. Cause: I wrote the row from the matrix's reserved-row rule and did not read the door's body (read: scratchpad/c11/frag/c11-get-role.sql:39, the WHERE clause as it stands live). Fix: C11 item 0. Prevention: file — RLE-1 (`e2e/admin-roles.spec.ts`) fails whenever the editor draws a planned row; a design row reaches an executor only inside a task, and check-go's CF-BRIEF-6 refuses a task whose cited body line does not hold what it says (C11 item 0 cites the WHERE clause it changes). A design document itself is not gated: named as a limit.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S925 (supervisor, found 1 Dec 17:25 New York) — the tracker page stood six hours behind (state of 11:20 New York) through the lane-order decision, #159's green run and #159's merge; the operator could have read "When I say #159 is green" after he had merged it. Cause: card D2's write at every change of state rested on my memory, and the only script check of the tracker's age (opmsg.sh, S915) fired only on a draft that says what is queued or next (read: gate/opmsg.sh.bak-s925:22). Fix: the tracker regenerated and written at rev 64. Prevention: file — gate/opmsg.sh refuses every draft while tracker-state.json is older than the newest merge, pull request opened or ready-for-review event into dev, read from GitHub; proven on a planted stale state (exit 1) and a fresh one (exit 0). Limit: a decision with no GitHub trace is not seen by it.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S926 (supervisor, 1 Dec 22:45Z, reached the operator in the 17:5x message) — the C11 draft and my message said Cursor's package push would be answered with "continue" at once because "a running run is never cancelled by your next push (DEC-181)"; for a pull request the workflow cancels the run in progress, so the package change's own run would have been cancelled by the migration push. Cause: I stated CI's behaviour from a decision's wording and did not read the workflow's concurrency block (read: .github/workflows/ci.yml:39). Fix: the package change left C11; ruling 5 pushes it on #156 after that lane's run had completed. Prevention: file — gate/package-task.sh refuses a task or ruling with a line saying a run is not or never cancelled unless that line cites `.github/workflows/ci.yml` (proven: it refuses the C11 draft with the sentence, and passes ruling 5).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S927 (supervisor, found 1 Dec 23:4xZ, before sending) — C11 item 3 quoted a `git grep` and said that at the base it answers four places; it answers five (`src/features/admin/nav-alerts.ts:88` was left out). Cause: I wrote the list by hand from the hits I thought mattered, not from the command's output (read: c11/cursor-bundle-c11.v4-pre-navalerts.md:20). Fix: item 3 names all five and says the screen file is not Cursor's (its `query.data` is the query's own `select` output, read with `=== true`). Prevention: file — gate/grep-answers.py, run by gate/package-task.sh: every backticked `git grep` followed by "answers" in a task or ruling is run at the base and its hits must equal the stated list (proven: it refuses the draft as it stood and passes the corrected text).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S928 (supervisor, found 1 Dec 00:3xZ) — PL2 ordered "`bun run i18n:usage` and both maps committed"; since INC-1295 the usage maps are generated by the build and never committed, and Lovable followed the law. Cause: I carried the line from an older task form without reading the rule that replaced it (read: docs/features/ci-guards.md:1111). Fix: none needed in the branch (Lovable did not commit them); the line leaves the PL2 and L10d texts. Prevention: file — gate/task-lists.py check 19 refuses a text that orders the usage maps committed (proven: it refuses PL2's text as sent and passes C11's).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S929 (supervisor, found 1 Dec 02:5xZ) — I told the operator at 21:2x New York (`ops/op-2145.md`) "C11 merges cleanly on top of it: the two lanes share no file", from C11's head `bf0220304` at its migration stop, while C11 was still building; its next push raised the ceiling line PL2 had raised, and #160 conflicted. The conflict was foreseeable: INC-1435 had found the four pages every local `bun run checks` on that base fails, PL2 raised one, and I left the other three to "the next lane that edits route-budgets.mjs" while C11, a lane running those checks, was open. Cause: a merge claim computed on a lane's head of the moment and stated as the merge of the lane as it will land, with the shared-edit files a lane's local guard is known to force not counted (read: gate/trial-merge-budget.sh:22, it merges the given heads and nothing else). Fix: the conflict is one line with the same ceiling on both sides; the operator keeps dev's line on GitHub, measured exact for the merged tree. Prevention: files — `gate/opmsg.sh` refuses a merge or overlap claim that names no head it was computed on (proven: it refuses the 21:2x sentence and passes "C11's head bf0220304 (still building) merges cleanly on dev 6d28e0bc7"); `gate/trial-merge-budget.sh` names every shared-edit file the lanes change (the budget file, the conformance and public-surface allowlists, the deletions list, the doors manifest) and says a lane still open may edit them, so its next message names dev's lines in them.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S930 (supervisor) — the trial-merge script carries a note, edited 21:49 New York in a turn whose messages are not in this context (the watcher's wake at the C11 push), that the merged tree was built over a link to the main clone's `node_modules`, an install older than the merged lockfile, and failed ENTRY_CLOSURE falsely. Cause: a trial build that borrowed another tree's install (read: gate/trial-merge-budget.sh.bak-install:18, `ln -s "$repo/node_modules" node_modules`). Fix: the merged tree gets its own `bun install --frozen-lockfile` after the merges. Prevention: file — `gate/trial-merge-budget.sh:27` installs lock-exact and fails loudly if the install fails.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S931 (supervisor, 1 Dec 04:1xZ) — my C11 brief changed which read the crawl's wrong-shape probe meets on every crawl page and named FCR-34 alone as the owed browser run, so the nine specs that import the crawl helper first ran in CI after the push. Cause: the owed run was written from the defect's own test, not from the importers of the changed helper (read: c11/send/cursor-bundle-c11.md:78). Fix: ruling 2 orders the nine specs whole, both projects, before its push. Prevention: file — gate/task-lists.py check 23 refuses a text that changes an e2e helper without a line "OWED RUN:" naming every spec that imports it at the Base (through other helpers too) or stating their number (proven: it refuses C11's brief with "9 specs import" and passes ruling 2).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S932 (supervisor, 2 Dec 07:1xZ) — the L10d task ordered the write-back as the very last action after seven browser runs, although L10a, L10b and L10c had each shown that Lovable's turn ends while its background runs go on; the turn ended with the platform's regenerated types file on the branch, the preview red and no count lines. Cause: the task form puts the write-back after runs that can outlast the turn, so a turn cut short leaves the platform's commits on the head (read: scratchpad/l10/l10d-send.md:24). Fix: the finish message asks for the count lines and the write-back. Prevention: file — gate/task-lists.py check 24 refuses a Lovable text that orders browser runs and a write-back without a "WRITE-BACK BEFORE THE RUNS" step before the first `e2e:local` (proven: it refuses the L10d text and passes a text with the step).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S933 (supervisor, 2 Dec 07:4xZ) — the L10d text sent to Lovable did not open with "BROWSER-TEST TRIAL —" although it told Lovable to change three e2e spec files; the Part 1 draft had the title and the widened text lost it, so the task departed from Knowledge v3.18 J3 (DEC-529 step 3, which admits e2e spec files only in a task so titled) and open-pr.sh refuses the head without a trial file. Nothing outside the named files changed (CI's branch check admits e2e spec files; the head's paths are the eleven). Cause: the widened task was written over the draft and its title line rewritten, and no gate compared a Lovable text that changes e2e specs with the title J3 requires (read: scratchpad/l10/l10d-send.md:1). Fix: the pull request is opened with TRIAL set to the draft `l10/l10d-task.md`, which carries the title and names the same three spec files word for word, and the pull request body says so. Prevention: file — gate/task-lists.py check 25 refuses a Lovable text that names an `e2e/<name>.spec.ts` outside a browser-run line and does not open with "BROWSER-TEST TRIAL" (proven: it refuses l10d-send.md and passes l10d-task.md, l10c-task.md and l10b-task.md).
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- S934 (supervisor, 2 Dec 07:54Z) — L10d's head waited about 20 minutes for my local gate after Lovable's finish, and would have waited 28 more for `bun run checks`, while CI, which runs the same checks and the browser lanes, had not started; the operator saw nothing progressing. Cause: pr-gate wrote its one stamp only after `bun run checks` on the head, so every Lovable pull request waited for a local copy of CI's own jobs before CI could begin (read: gate/pr-gate.sh:29). Fix: #162 opened at presend's pass. Prevention: file — gate/pr-gate.sh writes `pr-stamps/<head>.presend.ok` once presend passes and open-pr.sh accepts it, so the pull request opens while `bun run checks` runs beside CI; gate/opmsg.sh refuses a draft that asks for the merge of a Lovable pull request whose head has no full stamp `pr-stamps/<head>.ok` (proven: it refuses "merge #162" now; the pr-gate change waits in `gate/pr-gate.sh.s934-new` until the running gate ends, because bash reads a running script by byte offset).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S935 (2 Dec, found at R19) — addendum 86's G77 reading stated two scheduled results wrongly: "Feed bench: last status 29 Nov SUCCESS" (run 46266324950 concluded failure; its file says "Verdict: YIELDED", nothing measured, because a CI run had started) and the nightly's "database lints success" (its file says "Database lints (DEC-148): failure", INC-1437). Cause: the reading was written from the eye's summary of the status files, which state both plainly (read: docs/tracking/feed-bench-status.md:6 on ci-evidence, "Verdict: YIELDED"; docs/tracking/nightly-status.md:10 on ci-evidence, "Database lints (DEC-148): failure"). Fix: R19 records the correct state; the Feed bench's yield is one occurrence (a second YIELDED in a row names it; its next run 6 Dec 13:10Z). Prevention: file — gate/g77.sh, whose output a record's G77 reading quotes (proven on 2 Dec: it prints the YIELDED verdict and the lint failure).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S936 (30 Nov 00:5x New York; first written "S895 (mine)" in `docs/governance/briefs/cursor-bundle-c3a-ruling-1.md:11`, a number the running record also gave another slip — S937; the ruling's text stays as landed) — my C3a task said all nine allowance lines would go without running the guard on the redeclared bodies; Cursor's census found two it still flags and the sweep it missed. Cause: a guard's verdict on the turn's output predicted, not run (read: docs/governance/briefs/cursor-bundle-c3a-ruling-1.md:11). Fix: C3a ruling 1, its CHECKED line from a worktree that holds the guard change and the sweep's draft. Prevention: file — gate/presend.sh runs every conformance census on the ruled worktree (S878), which it did before that ruling went out.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S937 (found 2 Dec at R19) — S895 was assigned twice: C3a ruling 1 gave it to the guard-verdict slip (now S936), and addendum 81 gave it to L5 ruling 3's placement slip, because the ruling's number never reached the running record's next-free line (addendum 80 ends "S895"). INC-1408 was taken the same way and only skipped. Cause: a number assigned inside a ruling file is not written back to the next-free line the running record and the tracker read (read: docs/governance/briefs/cursor-bundle-c3a-ruling-1.md:11, "S895 (mine)"; gate/tracker-state.json's "numbers" line, which only a hand edit advanced). Fix: S936 above; S895 keeps addendum 81's slip. Prevention: file — gate/numbers.py: a ruling, task or record that assigns a number below the next free is refused, and `--assign` advances the next-free line past every number it assigns (proven: a planted "S895 (mine)" refused; the C3a ruling refused against today's line on INC-1408 and S895; "S935 (mine)" and "INC-1437 (the supervisor's record)" pass); run by the packer and the record script.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S938 (mine): 2 Dec 10:51Z — R19 message 1 reached Lovable with `s94-1.md` changed in two places (the blank line between DEC-493 and DEC-494 dropped; DEC-500's "B, a refusal" written "B, the refusal"), and its CHECKED line named a run of my own copy of the data, not the text that was sent. Cause: an 80,000-character message was carried into the send call by hand from pieces whose seams drop a trailing blank line, and the pre-send check ran on the source files instead of the text the connector stored (read: r19/msgs/msg-1.txt:727, the line DEC-494 opens after the dropped blank line). Fix: the repair message carried s94-1.md alone, stored equal to its file; every later message is checked against what Lovable stored. Prevention: file — gate/readback.py: after every send the stored text (list_messages) is compared with the message file and every heredoc file hashed; the next message waits for its pass (proven: refuses message 1, passes the repair and message 2); r19/build/make_msgs.py's `chunks()` writes visible seam markers so a dropped blank line shows; a CHECKED line names the read-back, not the source.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-87.md`, word for word:
+
+- S939 (mine): 2 Dec 10:57Z — the R19 transport assumed that files message 1 saved in Lovable's `/tmp/r19/` would still be there in the next turn; they were gone, and the repair message stopped. Cause: an executor sandbox's behaviour assumed from one observation (L10d's background runs) and never tested before the design rested on it (read: r19/build/brief-inner.md:5, "A message that finds a file of an earlier message of its part missing or changed says so and STOPs"). Fix: no data message checks an earlier turn's files; the message that runs a part first rebuilds the folder in its own turn from the chat's stored messages. Prevention: file — r19/build/make_msgs.py (the earlier-files check only in a part's run message, after the rebuild) and r19/build/prove_run.sh (runs a part's run turn from an empty `/tmp/r19`, every earlier block re-run from the message text).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-88.md`, word for word:
+
+- S940 (mine): 2 Dec 05:5x New York — the first sending's `launch.md` copied the tracker's before-launch paragraph and listed six findings the lanes had already fixed (INC-1365, INC-1373, INC-1374 in Lovable L6; INC-1369, INC-1371, INC-1392 in Cursor C4). Cause: a derivative (the tracker's paragraph) taken as the record without reading the lanes' reports and the code (read: r19/first-sending/msg-1-stored.txt:566, the first sending's message 1 as Lovable stored it — "- [ ] The ad view says a failed read of the places (INC-1365)." — while `src/features/posting/preview/listing-detail.tsx:330` at `a3eee6bcd` holds its fix). Fix: `launch.md` rebuilt from the tracker's revision 93, each item checked against the reports and the code, and the four remainders of item 3 added. Prevention: file — gate/launch-check.py: every number of a before-launch list is looked up in the reports at the base and in the addenda; a number named with FIXED, fixed, closed or CLOSED stops the list until it is read and acknowledged (`--ack`); exit 1 otherwise.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-88.md`, word for word:
+
+- S941 (mine; card E3: the second slip of S940's class — a record built from a derivative — in the same review): the first sending's later words on older findings said "worked on in block S94 — named in the title of #N", with no status and no line that says so, and four findings fixed in the block (INC-953, INC-945, INC-947, INC-1273) had no title and got no later word. Cause: the later words were generated from pull-request titles, not from the reports and the running record (read: r19/build/build_r19.py.bak-item5:190, the template line "worked on in block S94 — named in the title of"). Fix: r19/build/later_words.py — 44 findings, each FIXED, PART or OPEN, its lanes, and its lines quoted from a report or code file at the base, an addendum, or a Lovable pull request's description. Prevention: file — r19/build/later_words.py asserts every quote stands in its source and every entry carries a status and a line; with gate/launch-check.py it is the gate change card E3 asks before any further executor message (none has been sent since the HOLD).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-88.md`, word for word:
+
+- S942 (mine): the first sending's register rows 185 → 249 held each lane's whole line in the Concern column with a dash under Mechanism, Guard and Exceptions. Cause: the lanes' register lines were pasted into one column instead of split into the register's columns (read: r19/first-sending/msg-1-stored.txt:218, the first sending's apply script as Lovable stored it, which writes every row with a dash under Exceptions and passes the line's first cell whole). Fix: r19/build/register.py splits each line into the columns, as rows 180 → 184 are: 43 rows 185 → 227 and 41 amendment lines. Prevention: file — r19/build/register.py's judge refuses a dash under Mechanism, Guard or Exceptions where the line names a mechanism, a guard id, an allowlist or exceptions, and refuses a cell that is not a substring of its line.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-88.md`, word for word:
+
+- S943 (mine): the first sending's record bodies were normalized by hand ("mine" written "the supervisor's", sub-bullets flattened into prose, dates and headers added — DEC-500 dated "2026-11-28 22:3x", which addendum 62 does not say) and the package called them word for word; its rules in force were my titles in capitals under the same claim. Cause: the bodies were transcribed by hand from the tool's inline output, and no script compared them with the addenda (read: r19/parts/a62.txt:5, DEC-500's body, against r19/addenda/a62.md:227). Fix: r19/build/verbatim.py copies every body from the Project's own bytes and renders markup only; the rules are the running record's own lines. Prevention: file — r19/check/find_entries.py runs on the ledgers as the apply leaves them before any records package is offered: 0 entries not found word for word, 0 blocks missing, every number of the block named; exit 1 otherwise.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-88.md`, word for word:
+
+- S944 (mine): 2 Dec 08:5x New York — `numbers.py --assign` on this addendum took S940 and S942 and missed S941 and S943, so it wrote "Next free … S943" though S943 was in use. Cause: the gate's slip pattern knew only "(mine)", not "(mine; card E3 …)", and it skipped any line containing "word for word" as a restated record, though S943's text only names the phrase (read: gate/numbers.py:20, the pattern `\bS(\d{3,})\s*\(mine\)` before this fix, and :23, the LATER words applied to the whole line). Fix: the state corrected the same minute (S941 restated to this file, S943 assigned; next free S945 after this entry). Prevention: file — gate/numbers.py: the slip pattern takes "(mine…" and "(supervisor…"; a restatement is judged by the number's own parenthesis only; proven on addendum 87 (4 assigned, pass) and this addendum (S940 → S944 assigned).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`, word for word:
+
+- S945 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the 30 Nov security review's open items reached no record and no list. Cause: no gate reads a security review's open items, so the review's items with no INC reached no record and no list (read: claude/security-review-2026-11-30.md:142, its records note; addenda 84 → 86 hold no line on it). Fix: every item line of the review is accounted for in this addendum (INC-1438 → INC-1456 and the numbers the lines already name), and the launch list names them by number. Prevention: `gate/security-backlog.py` (the other chat's) lists the newest review's items with no INC and refuses a launch list that does not account for them; the same check runs in `gate/launch-check.py` (this turn).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`, word for word:
+
+- S946 (mine; card E3: the third slip of S940's class — a record built from a derivative — in one day) — the package's INC block carried the running record's entries alone, so a registration's "Status: open" stood for findings their lanes had fixed (INC-1361, INC-1360, INC-1365, INC-1356, INC-1357, INC-1362 among them), and addendum 88's G51 check named INC-1312 open though Cursor 8b fixed it. Cause: the block was built without R18's lane Records lines and later words, so no line of a lane's report reached a finding's section (read: docs/tracking/incidental-findings.md:6426, R18's form; docs/governance/reports/cursor-bundle-8b.report.md:932). Fix: `check/records_lines.py` and `build/block_words.py` (above). Prevention: `check/find_entries.py` refuses an INC section without its later word or without every Records line that names it, and `gate/launch-check.py` judges a block INC by its later word.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`, word for word:
+
+- S947 (mine; card E3: the fourth of S940's class in one day; the gate changed before any message to an executor) — the first package's launch list kept INC-1383, whose own line there says its fix landed in Cursor C11. Cause: `gate/launch-check.py` flagged it and I passed `--ack` with no reason, reading "watched on the flake ledger" as an open item (read: docs/governance/reports/cursor-bundle-c11.report.md:267). Fix: INC-1383 leaves the list. Prevention: `gate/launch-check.py` — an acknowledgement carries its reason (`--ack=INC-n:reason`), a launch line whose own text says its fix landed (fixed, FIXED, landed, closed) without PART, remainder or owed fails, and a block INC on the list whose later word is FIXED fails.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`, word for word:
+
+- S948 (mine) — the package's roadmap line, roadmap line 3 and changelog said "the slips S794 → S937", and its handoff said the running record runs to addendum 86, after addenda 87 and 88 had added S938 → S944. Cause: the ranges were typed into the builder's prose, not computed from the records the package carries (read: r19-data-1/plan.json:328, in claude/r19-package.md). Fix: every range and next-free number in the package is computed from the copied entries and the newest addendum (`build/numbers.py`). Prevention: `build/finalize.py` refuses a data file that states a range or a next-free number other than the computed one.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`, word for word:
+
+- S949 (mine; card E3: the second slip of S945's class in seven days; the gate changed before any message to an executor) — the six error-report allowances (INC-1457) reached no INC and no list. Cause: the launch list was built from the numbers I knew, not from the allowance lines at the base, so a line that defers work and names no number reached no list (read: scripts/conformance/error-reports-allowlist.txt:2). Fix: INC-1457, and INC-1458, which the new check found on its first run. Prevention: `gate/launch-check.py` reads every allowlist under `scripts/` at the base; a line whose reason defers its work outside a lane's scope and names no INC, DEC or ACT, and is not `permanent`, fails unless a launch line names its file and its number.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S950 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the tracker's Next table said for two days that #149 and #150 waited for a merge. Cause: the table's rows are hand-stated, and no check compared them with GitHub's merged list (read: gate/tracker.py:95, where `state["pairs"]` is printed as written). Fix: the rows rewritten (tracker rev 96). Prevention: file — gate/tracker.py refuses a row that says a merged pull request waits for a merge (proven on the stale row itself: "REFUSED: the page says #150 waits for a merge").
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S951 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the tracker's lead said everything before Stage 2 was closed. Cause: closure was read from the lanes' merges, not from the plan's item list, although gate/lanes.json still held C3 as planned with those items (read: gate/lanes.json:205, the C3 block, state "planned"; the line number is the records chat's, from the 17:3x copy of the gate scripts). Fix: part B.1; lanes.json now holds each C3 item's state. Prevention: file — gate/tracker.py refuses a lead that says the work is closed while lanes.json holds a lane that is not closed (proven on a planted lead).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S952 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the count of 94 allowance lines was copied into the tracker from the package unread. Cause: a count taken from another record, not from a command (read: scripts/conformance/failure-crawl-allowlist.txt:1, the heading line `grep -c` counted). Fix: 92 on the tracker; correction A.2. Prevention: file — gate/launch-check.py counts allowance lines by their end cell, never by `grep -c` (the records chat's script; built this turn, check 6).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S953 (mine; card E3: the second slip of S952's class in seven days; the gate changed before any message to an executor) — the package's launch list said 94 allowance lines for INC-1278; their end cells count 92. Cause: I counted with `grep -c`, which also counts each file's heading comment (read: scripts/conformance/failure-crawl-allowlist.txt:1). Fix: 92 (36, 52, 4) by end cell. Prevention: gate/launch-check.py check 6 — every count of allowance lines a launch line or an acknowledgement states is recounted by end cell and fails when it differs (proven on the planted 94).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S954 (mine) — the third build's later word for the ads-sitemap security item read OPEN, though Cursor C4 (#146) had changed the item after the review's head. Cause: the security items' later words were written from the review alone, not read against the lanes merged after its head (read: docs/governance/reports/cursor-bundle-c4.report.md:13, the ads' sitemap reading through a version cache, commit 86d24ed1b). Fix: PART (A.1); the seven other items whose cited files a later lane touched read, and their words name the lane. Prevention: gate/launch-check.py check 7 (proven on the third build's OPEN word).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S955 (mine) — the package carried four stale states of older records: ACT-034 open though Lovable L7 (#148) built it, ACT-035 on no list, INC-1194's date of 2026-12-02 though DEC-531 holds it to 2027-01-31, and INC-1175 closed though the nightly failed on it on 1 and 2 Dec. Cause: the build re-read the block's INCs and the older INCs a lane named, not the ACTs, nor the findings a decision or a nightly moves (read: r19/build/later_words.py:1, its scope "every finding older than INC-1304 whose status changed in block S94"). Fix: the three later words and the launch lines for INC-1175, INC-1194 and ACT-035. Prevention: check/find_entries.py (an ACT a lane names carries a later word or a launch line); gate/launch-check.py check 8 (an exception's true date on its roadmap lines) and check 9 (a finding the newest nightly names is on the list).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S956 (mine; card E3: the second slip of S951's class in seven days; the gate changed before any message to an executor) — the third build's system-state and handoff said "the foundation close's last items" landed and its handoff was named "foundation-close", while eight items of DEC-510's list for Cursor C3 had not been built. Cause: closure was read from the lanes' merges, not from the plan's item list (read: claude/supervisor-running-record-2026-11-28-addendum-63.md:185, DEC-510's list for C3). Fix: system-state, spec-ledger block S94, the roadmap and the handoff name the eight items and DEC-541's places for them; the handoff's file is renamed. Prevention: r19/src/plan-items.json (one list of the plan's items with each state) renders those texts, and build/finalize.py refuses a state.md or a handoff that does not name every item whose state is "not built", or that says the foundation is closed.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S957 (supervisor, the other chat's; recorded here at its request, 2 Dec) — its message of 17:40 and that message's CHECKED line gave the crawl table's row count as 55; `git show a3eee6bcd:e2e/helpers/crawl-pages.ts | rg -c '"FCR-[0-9]+"'` prints 62, over 54 routes. No executor text carried it (the C12 task states no count of pages), and its block of 17:40 to the records chat names no such count, so nothing in R19 moves for it. Class: a count in an operator message that is not a command's output; the second of the class within seven days (the first: 94 for 92, in INC-1278's later word). Cause: the number was written without running its command (read: e2e/helpers/crawl-pages.ts:36, the table's first row; the records chat ran the command at 17:5x and it printed 62). Fix: the tracker row and gate/lanes.json corrected at tracker revision 98; the operator told in one line. Prevention: file — gate/opcounts.py, called by gate/opmsg.sh: a count of rows, pages, files, places, lines, routes, screens, specs, keys or hand-fills in a draft passes only when <draft>.counts holds `N noun := <read command>` and the command prints N at send time (proven on the 17:40 message, which it refuses); the gate scripts file in the Project is rebuilt with it.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S958 (mine; the third of S952's class in seven days — S952, S953, this —, so the gate changed before any message to an executor) — the third build's CHECKED line said "prettier --check on the three checked ledgers: All matched files use Prettier code style"; prettier checks two of the files the turn writes (`roadmap.md`, `docs/_changelog.md`) and ignores the other nine, and it prints the same line for an ignored file. Cause: the CHECKED line was typed by hand from my notes of the runs, not written from the commands' output (read: r19/build/checked.txt:1). Fix: this build's CHECKED line names the two files `prettier --file-info` reports as checked. Prevention: r19/build/checked.py runs every check of the CHECKED line and writes the line from each command's own output (the files prettier checks by `--file-info`, the test counts, the entry and quote counts), and build/finalize.py refuses a CHECKED line that checked.py did not write (its sha256 beside it).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S959 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the tracker's Lovable line said nothing of R19 had been sent; Lovable's message list shows two messages (R19's message 1 of 5 at 10:51Z and message 2 of 5 at 11:05Z, which changed nothing in the repository). Class: a statement on the tracker about an executor's state that was not read from the executor. Cause: the line was written from memory of the records chat's hold, not from Lovable's message list (read: claude/r19-package.md:3, the third build's header, which names "message 1, its repair and message 2 of the first sending" as already in Lovable's chat). Fix: the tracker's R19 row corrected at revision 100. Prevention: file — gate/lov-newest.py reads the newest Lovable message time from the session's own tool results, and gate/tracker.py refuses a Lovable line that does not name it, or a reading older than three hours (proven on the old line, which it refuses).
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- S960 (supervisor, the other chat's; recorded here at its request, 2 Dec) — the L11 task's direction search named the crop frame's top corners and one unused piece; Lovable's search also found the frame's bottom corners and a `text-left` in `src/components/ui/accordion.tsx`. Class: a census narrower than its concern. Cause: the task's census was the supervisor's own search, narrower than every class string under `src/` (read: src/components/ui/accordion.tsx:25, the `text-left` it missed). Fix: the task had asked Lovable for the lines it missed; the ruling names all of them. Prevention: file — src/test/logical-directions.census.test.ts, the census lane L11 builds, reads every class string under `src/`, so the tree is judged by the test, not by a search.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`, word for word:
+
+- S961 (supervisor, the other chat's; card E3: the second slip in one day of S960's class, "a design narrower than the mechanisms already in the tree"; the gate changed before any further message to an executor) — L11 ruling 1 (sent 23:15Z) told Lovable that `fill` "draws a number value with" the platform's number formatter directly when a locale is passed; the project's one number formatter is `formatNumber`, and the format census CF-FMT-1 refuses any other, so Lovable's head failed it at `src/lib/fill.ts:17` (found by the supervisor's presend on the head before ruling 2, 19:01 New York; nothing merged). Cause: the ruling's design named a primitive for a concern (a number a person reads) without looking up that concern's mechanism in the register (read: src/lib/format.ts:134, `export function formatNumber`; register row 16). Fix: ruling 2 — `fill` fills text only (`String(value)`); the reader with values formats each number value with `formatNumber(value, language)` before it calls `fill`; the docs say so. Prevention: file — gate/task-lists.py check 27 refuses a text that adds a primitive a census forbids (the platform's date, number and relative-time formatters, the `toLocale…String` calls, `new Response(`, `request.json(`, `createClient(`, a bare lazy) outside a prohibition, naming its home; FIND sections of edit blocks (removed text) are not judged; proven on ruling 1, which it refuses, on a planted primitive in a WITH section, which it refuses, and on ruling 2's blocks, which it passes.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`, word for word:
+
+- S962 (supervisor, the other chat's) — L11 ruling 1's list of Lovable's checks ("the string scan, i18n:usage with its diff, prettier, eslint, the touched tests, the forms guard, the deletions check") left out `bunx vitest run scripts`, which Knowledge v3.18 A6 lists, and the tests that import a touched file; Lovable ran that list, and four test files that render the place step (`src/features/posting/step-where-gate-timing.test.tsx`, `-no-map`, `-pin-failure`, `-shop-failure`: UFR-3, SWN-1, SWPF-1 to SWPF-3, SWSH-1 to SWSH-4) failed with "tv is not a function", besides CF-FMT-1 (S961). Class: a checks list narrower than the rulebook's. Cause: the ruling restated the checks from memory instead of from Knowledge A6, and named tests by the touched files, not by what imports them (read: l11/lovable-l11-ruling-1.md:101; k318/live/knowledge-live.md:6, A6's list). Fix: ruling 2 — the four mocks and Lovable's two hand-made `tv` mocks call the real `readWithValues`; its step 6 names `bunx vitest run scripts` and `bunx vitest related --run <the changed source files>` (proven: `vitest related` on `src/features/posting/step-where.tsx` selects the four failing files and `src/features/admin-listings/staff-edit-states.test.tsx`, ten files in all). Prevention: file — gate/task-lists.py check 28 refuses a Lovable text that lists checks without both; proven on ruling 1, which it refuses.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`, word for word:
+
+- S963 (supervisor, the other chat's) — ruling 2's first ceiling lines (18:3x) were measured on one build; on presend's build of the same tree `/admin/listings` sat inside its NEAR band, 0.4 B from where the first build put it outside, and two builds of one tree were then measured to differ on every page, by up to 79 B a page (the chunk addresses change and pack differently under gzip). Class: a measurement taken once when the measure is noisy. Cause: the ceiling lines were chosen on a single build with a margin smaller than the build-to-build noise, which eats most of the 0.1 KiB local allowance (read: scripts/budget-band.mjs:15, `LOCAL_ALLOWANCE_KIB = 0.1`). Fix: tools/ceiling-lines.py judges each page at the larger of two builds or more and gives a line to every page within max(100 B, the measured noise) of its band; ruling 2 carries its sixteen lines. Prevention: file — tools/ceiling-lines.py stamps each line it writes (gate/ceiling-stamps/), and gate/ruling-gate.sh refuses a route-budgets EDIT block without a stamp from two builds or more; proven on the one-build blocks, which it refuses, and on the two-build blocks, which it passes.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`, word for word:
+
+- S964 (supervisor, the other chat's; card E3: the second slip within seven days of S910's class, "a ruling places a file a standing check of the repository refuses"; the gate changed before any further message to an executor) — L11 ruling 1 placed the two new allowlists under `src/` as `.txt` files; build-and-check's format check runs prettier over `src/**`, has no parser for a `.txt` file, and failed CI run 47009892199 on pull request #164 (every other job passed; nothing merged). The presend run of ruling 2 passed, because it ran no format check. Cause: the pre-send gate ran the tests, the branch guard, the build and the page budget, but not build-and-check's static steps, so a file the format check refuses passed it (read: l11/lovable-l11-ruling-1.md:85; read: package.json:20, `"format:check": "prettier --check \"src/**\" …`). Fix: ruling 3 — the two files get their own lines in `.prettierignore`, the repository's form for an allowlist file under a formatted folder (as `docs/tracking/ssr-error-allowlist.txt` has; Knowledge E5 names them one by one); the format check passes on the prototype. Prevention: file — gate/presend.sh runs `bun run typecheck`, `bun run format:check` and `bun run lint` on the whole tree before every ruling (PRESEND_STATIC=0 skips and says so), about a minute each; proven on the ruling 3 prototype.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-92.md`, word for word:
+
+- S965 (mine) — `gate/problems.py` changed in the records chat's copy on 2 Dec (one entry per number across its bullets, for INC-1408's later word) and was saved only in the records chat's own scripts file, so the shared gate scripts kept the older reader. Cause: a change to a shared gate script made in one chat's copy, with nothing that compares the copies at a restore (read: gate/problems.py:27). Fix: the records chat's copy stands in the Project file `claude/records-chat-scripts.md`, and its 24-line diff against the shared copy is named to the other chat with this record, for the shared file's next rebuild. Prevention: gate/drift.sh, run at every restore (card F2), lists every shared gate script whose copy differs from the restored shared copy and exits 1 (proven at this restore: it named `problems.py` and `tracker.py`).
