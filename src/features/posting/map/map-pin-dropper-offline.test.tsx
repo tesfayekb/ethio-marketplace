@@ -3,6 +3,7 @@ import { ownValue } from "@/lib/own-key";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { DIALOG_LAYER } from "@/components/ui/dialog-look";
 
@@ -44,7 +45,7 @@ vi.mock("./leaflet", async (importOriginal) => {
 });
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (mapState.realWords ? (ownValue(en, key) ?? key) : key),
+    ...i18nStandIn((key: string) => (mapState.realWords ? (ownValue(en, key) ?? key) : key)),
     language: "en",
   }),
 }));

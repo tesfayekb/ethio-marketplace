@@ -22,7 +22,7 @@ const STATUS_KEYS: Record<string, MessageKey> = {
 
 /** Bundle 22 turn 3 — the person's legal documents: what he accepted and the legal e-mails sent to him. */
 export function MyLegalPage() {
-  const { t, language, publicLanguages } = useI18n();
+  const { t, tv, language, publicLanguages } = useI18n();
   const { user } = useShell();
   const history = useQuery({
     queryKey: [AUTH_DERIVED_ROOT, "legal", "history", user?.id ?? ""],
@@ -40,7 +40,7 @@ export function MyLegalPage() {
     </Button>
   );
   const version = (row: { version: number; label: string }) =>
-    t("legal.accept.version").replace("{n}", String(row.version)).replace("{label}", row.label);
+    tv("legal.accept.version", { n: String(row.version), label: row.label });
   return (
     <PageShell as="main" width="wide" data-testid="my-legal-page">
       <div className="min-w-0 space-y-6">
@@ -74,14 +74,13 @@ export function MyLegalPage() {
                         {legalDocName(row, t, language)} · {version(row)}
                       </p>
                       <p className="break-words text-sm text-muted-foreground">
-                        {t("myLegal.acceptedMeta")
-                          .replace("{date}", legalMoment(row.accepted_at, language))
-                          .replace(
-                            "{language}",
+                        {tv("myLegal.acceptedMeta", {
+                          date: legalMoment(row.accepted_at, language),
+                          language:
                             row.language === "en" || row.language === "am"
                               ? t(`legal.lang.${row.language}`)
                               : languageRowName(row.language, publicLanguages),
-                          )}
+                        })}
                       </p>
                       {row.adult_confirmed ? (
                         <p className="text-sm text-muted-foreground">{t("myLegal.adult")}</p>
@@ -116,9 +115,10 @@ export function MyLegalPage() {
                           {legalDocName(row, t, language)} · {version(row)}
                         </p>
                         <p className="break-words text-sm text-muted-foreground">
-                          {t("myLegal.noticeMeta")
-                            .replace("{status}", status ? t(status) : row.status)
-                            .replace("{date}", legalMoment(row.sent_at, language))}
+                          {tv("myLegal.noticeMeta", {
+                            status: status ? t(status) : row.status,
+                            date: legalMoment(row.sent_at, language),
+                          })}
                         </p>
                         {open(row.version_id)}
                       </li>

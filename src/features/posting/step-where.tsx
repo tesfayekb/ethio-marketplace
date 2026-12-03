@@ -334,7 +334,7 @@ export function CountryBox({
   onAddSubCity: (from: Row) => void;
   onAddRegion: (country: string | null) => void;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const nameOf = (node: TreeNode) =>
     entityName(
       "location",
@@ -596,7 +596,7 @@ export function CountryBox({
                                 }
                               >
                                 <option value="" data-testid="post-where-allof">
-                                  {fill(t("post.where.allOf"), { name: nameOf(cityNode) })}
+                                  {tv("post.where.allOf", { name: nameOf(cityNode) })}
                                 </option>
                                 {subCities.map((node) => (
                                   <option key={node.id} value={node.id}>
@@ -652,7 +652,7 @@ export function CountryBox({
                                   >
                                     {single ? (
                                       <option value="" data-testid="post-where-allof">
-                                        {fill(t("post.where.allOf"), { name: nameOf(cityNode) })}
+                                        {tv("post.where.allOf", { name: nameOf(cityNode) })}
                                       </option>
                                     ) : (
                                       <option value="">{t("post.where.levelNone")}</option>
@@ -1484,7 +1484,7 @@ export function StepWhere({
       nextTick = next[0]!.key;
       const id = placeOf(next[0]!);
       const node = nodes.find((entry) => entry.id === id) ?? null;
-      setAnnounce(fill(t("post.where.itemMoved"), { name: node === null ? "" : nameOf(node) }));
+      setAnnounce(tv("post.where.itemMoved", { name: node === null ? "" : nameOf(node) }));
     }
     setItemKey(nextTick);
     setRows(next);
@@ -1841,7 +1841,7 @@ export function StepWhere({
                 <p className="text-xs text-muted-foreground" data-testid="post-where-plan">
                   {caps.maxCities === null
                     ? t("post.where.reachCaptionNoLimit")
-                    : fill(t("post.where.reachCaption"), { cities: caps.maxCities })}
+                    : tv("post.where.reachCaption", { cities: caps.maxCities })}
                 </p>
               )}
               <p className="text-xs text-muted-foreground" data-testid="post-where-plan-levels">
@@ -1890,10 +1890,7 @@ export function StepWhere({
             >
               {pin === null
                 ? t("post.pin.none")
-                : fill(t("post.pin.at"), {
-                    lat: pin.lat.toFixed(5),
-                    lng: pin.lng.toFixed(5),
-                  })}
+                : tv("post.pin.at", { lat: pin.lat.toFixed(5), lng: pin.lng.toFixed(5) })}
             </p>
             {cityCleared && pin === null && (
               <p

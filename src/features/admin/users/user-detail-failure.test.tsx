@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1349 (cursor-bundle-8c-3a) — a person whose read fails draws the shared notice with Retry,
@@ -12,7 +13,7 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({

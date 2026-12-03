@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
@@ -17,7 +18,7 @@ import { listTranslationRevisions, type TranslationRevision } from "./translatio
  */
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

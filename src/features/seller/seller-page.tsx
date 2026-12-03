@@ -29,7 +29,7 @@ const GUIDE: BlockGuideSpec = { prefix: "sellerPage", next: { to: "/" } };
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "seller" }, { key: "ads" }];
 
 export function SellerPage({ sellerKey }: { sellerKey: string }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const {
     seller,
     cards,
@@ -98,12 +98,12 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
           data-testid="seller-page-title"
           className="text-xl font-semibold text-foreground wrap-anywhere"
         >
-          {fill(t("sellerPage.title"), { name })}
+          {tv("sellerPage.title", { name })}
         </h1>
         {/* D315 — the page's Guide closes the row that carries the page's name. */}
         <PageGuide
           spec={GUIDE}
-          title={fill(t("sellerPage.title"), { name })}
+          title={tv("sellerPage.title", { name })}
           parts={GUIDE_PARTS}
           className="shrink-0"
         />

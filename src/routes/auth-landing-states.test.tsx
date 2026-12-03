@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { en } from "@/i18n/locales/en";
 
@@ -29,7 +30,7 @@ vi.mock("@/i18n", async (original) => {
   const { ownValue: own } = await import("@/lib/own-key");
   return {
     ...(await original<typeof import("@/i18n")>()),
-    useI18n: () => ({ t: (key: string) => own(EN, key) ?? key, language: "en" }),
+    useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }),
   };
 });
 vi.mock("@/features/auth/email-verification", () => ({

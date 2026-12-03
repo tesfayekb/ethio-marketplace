@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const save = vi.hoisted(() => ({ mySaved: vi.fn(), unsaveListing: vi.fn() }));
 vi.mock("@/features/ad-page/save", () => save);
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));

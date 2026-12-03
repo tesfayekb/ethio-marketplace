@@ -7,11 +7,12 @@ import { cardLookOf } from "@/components/marketplace/card-tier";
 import { TierFlag, TierTag } from "@/components/marketplace/tier-flag";
 import { shapePostingSchema } from "../posting-service";
 import { ListingDetail, type ListingDetailView } from "./listing-detail";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

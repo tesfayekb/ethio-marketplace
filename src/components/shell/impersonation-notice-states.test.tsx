@@ -3,10 +3,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ active: vi.fn(), end: vi.fn(), refresh: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("@/features/admin/impersonation/impersonation-service", async (original) => ({
   ...(await original<typeof import("@/features/admin/impersonation/impersonation-service")>()),

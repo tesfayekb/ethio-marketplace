@@ -7,6 +7,7 @@ import { ownValue } from "@/lib/own-key";
 import { buildTree } from "@/features/categories/category-tree";
 import type { UseDraft } from "./use-draft";
 import type { UseEditDraft } from "./use-edit-draft";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const state = vi.hoisted(() => ({
   authLoading: false,
@@ -17,7 +18,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.amharic ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.amharic ? am : en, key),
+      state.amharic ? "am" : "en",
+    ),
     language: state.amharic ? "am" : "en",
     entities: { map: {}, lang: state.amharic ? "am" : "en" },
   }),

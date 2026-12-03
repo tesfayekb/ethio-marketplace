@@ -9,6 +9,7 @@ import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { failureReasonOf } from "@/test/failure-reason";
 import type { AdminListingDetail, AdminListingCertification } from "./use-admin-listing";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const levelState = vi.hoisted(() => ({
   error: null as unknown,
@@ -23,7 +24,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
     has: () => true,
     entities: { map: {}, lang: state.language },

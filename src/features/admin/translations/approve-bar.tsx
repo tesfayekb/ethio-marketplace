@@ -47,7 +47,7 @@ export function ApproveAllBar({
   guard: GuardFn;
   scope?: "ui" | "entity";
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const approveUi = useApproveAllTranslations(lang);
   const approveEntity = useApproveAllEntityTranslations(lang);
   const isEntity = scope === "entity";
@@ -91,11 +91,12 @@ export function ApproveAllBar({
           disabled={approve.isPending || reviewable === 0}
           onClick={() => setConfirming(true)}
         >
-          {t(
+          {tv(
             isEntity
               ? "admin.translations.approve.entityAction"
               : "admin.translations.approve.action",
-          ).replace("{count}", String(reviewable))}
+            { count: reviewable },
+          )}
         </Button>
         {approve.isPending ? (
           <span
@@ -120,13 +121,11 @@ export function ApproveAllBar({
           className="text-sm text-muted-foreground"
         >
           {isEntity
-            ? t("admin.translations.approve.entitySummary").replace(
-                "{approved}",
-                String(summary.approved),
-              )
-            : t("admin.translations.approve.summary")
-                .replace("{approved}", String(summary.approved))
-                .replace("{skipped}", String(summary.skippedFlagged))}
+            ? tv("admin.translations.approve.entitySummary", { approved: summary.approved })
+            : tv("admin.translations.approve.summary", {
+                approved: summary.approved,
+                skipped: summary.skippedFlagged,
+              })}
         </p>
       ) : null}
 
@@ -152,11 +151,12 @@ export function ApproveAllBar({
               )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t(
+              {tv(
                 isEntity
                   ? "admin.translations.approve.entityConfirmBody"
                   : "admin.translations.approve.confirmBody",
-              ).replace("{count}", String(reviewable))}
+                { count: reviewable },
+              )}
             </AlertDialogDescription>
           </PanelHeader>
           <PanelBody>{null}</PanelBody>
@@ -165,7 +165,7 @@ export function ApproveAllBar({
               {t("admin.translations.approve.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction data-testid={testid("approve-all-confirm-run")} onClick={start}>
-              {t("admin.translations.approve.confirmCta").replace("{count}", String(reviewable))}
+              {tv("admin.translations.approve.confirmCta", { count: reviewable })}
             </AlertDialogAction>
           </PanelFooter>
         </AlertDialogContent>

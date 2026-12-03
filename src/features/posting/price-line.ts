@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/i18n";
+import type { Translate } from "@/i18n/read-with-values";
 import { basisNoun, formatCommission } from "./price-basis";
 import { fill } from "./refusal-text";
 import { ownValue } from "@/lib/own-key";
@@ -36,14 +37,15 @@ export interface PriceLineInput {
 
 export function priceLine(
   input: PriceLineInput,
-  t: (key: MessageKey) => string,
+  words: Translate,
   empty: string,
   language: string,
 ): string {
+  const { t, tv } = words;
   if (input.mode === "commission") {
     return input.bp === null
       ? empty
-      : fill(t("price.commission"), { percent: formatCommission(input.bp, language) });
+      : tv("price.commission", { percent: formatCommission(input.bp, language) });
   }
   if (input.mode === "free") return t("price.free");
   if (input.mode === "contact") return t("price.contact");
@@ -51,7 +53,7 @@ export function priceLine(
   const amount = formatNumber(input.amount, language ?? FALLBACK_LANGUAGE);
   const currency = input.currency ?? "";
   if (input.unit !== null && input.unit.trim() !== "") {
-    return fill(t("post.review.pricePer"), { amount, currency, basis: input.unit.trim() });
+    return tv("post.review.pricePer", { amount, currency, basis: input.unit.trim() });
   }
   // Turn 5 item 1 — the period runs through the unit's own template, with the
   // noun of the period label ("per day" / "በቀን"); a one-off prints the amount.
@@ -59,7 +61,7 @@ export function priceLine(
   const periodNoun =
     periodKey === undefined || input.period === "once" ? null : basisNoun(t(periodKey));
   if (periodNoun !== null) {
-    return fill(t("post.review.pricePer"), { amount, currency, basis: periodNoun });
+    return tv("post.review.pricePer", { amount, currency, basis: periodNoun });
   }
   return moneyText(input.amount, currency, language ?? FALLBACK_LANGUAGE);
 }

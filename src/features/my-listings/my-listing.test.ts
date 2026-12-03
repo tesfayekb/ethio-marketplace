@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
@@ -354,9 +355,11 @@ it("ML-U25 a paused ad offers Resume first, Mark as sold and Delete, and is edit
   expect(EDITABLE_STATUSES.has("paused")).toBe(true);
   expect(ACTION_KEY.resume).toBe("myListings.ad.resume");
   expect(STATUS_WORD["paused"]).toBe("myListings.paused");
-  const t = (key: keyof typeof en) => en[key];
-  expect(stateLine(paused.listing, t, () => "")).toBe(`${en["myListings.paused"]} · Days kept: 10`);
-  expect(stateLine({ ...paused.listing, daysKept: null }, t, () => "")).toBe(
+  const words = i18nStandIn(en);
+  expect(stateLine(paused.listing, words, () => "")).toBe(
+    `${en["myListings.paused"]} · Days kept: 10`,
+  );
+  expect(stateLine({ ...paused.listing, daysKept: null }, words, () => "")).toBe(
     en["myListings.paused"],
   );
   expect(actionErrorKey("notPaused")).toBe("myListings.error.changed");
@@ -366,20 +369,20 @@ it("ML-U25 a paused ad offers Resume first, Mark as sold and Delete, and is edit
 });
 
 it("ML-U26 a live ad whose level has an end says when it ends, through the date it is given", () => {
-  const t = (key: keyof typeof en) => en[key];
+  const words = i18nStandIn(en);
   const day = (iso: string | null) => (iso === null ? "" : `day(${iso})`);
   const live = {
     ...ad({ status: "active", daysLeft: 5 }).listing,
     levelUntil: "2026-12-01T00:00:00Z",
   };
-  expect(stateLine(live, t, day)).toBe("Days left: 5 · Level ends day(2026-12-01T00:00:00Z)");
-  expect(stateLine({ ...live, levelUntil: null }, t, day)).toBe("Days left: 5");
+  expect(stateLine(live, words, day)).toBe("Days left: 5 · Level ends day(2026-12-01T00:00:00Z)");
+  expect(stateLine({ ...live, levelUntil: null }, words, day)).toBe("Days left: 5");
 });
 
 it("ML-U31 a rejected or a removed ad says the staff's reason in its line; no reason, or a word the list does not hold, says the plain state", () => {
-  const t = (key: keyof typeof en) => en[key];
+  const words = i18nStandIn(en);
   const line = (status: "rejected" | "removed", staffReason: string | null) =>
-    stateLine({ ...ad({ status }).listing, staffReason }, t, () => "");
+    stateLine({ ...ad({ status }).listing, staffReason }, words, () => "");
   const photo = en["admin.listings.reason.photo"];
   expect(line("rejected", "photo")).toBe(
     en["myListings.notApprovedBecause"].replace("{reason}", photo),

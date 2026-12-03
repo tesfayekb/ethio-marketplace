@@ -182,7 +182,7 @@ export function StepSpecifications({
    */
   around?: { after: string; node: ReactNode } | null;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const catalogScope = useCatalogScope();
   const [schema, setSchema] = useState<PostingSchema | null>(null);
   const [failed, setFailed] = useState(false);
@@ -1502,7 +1502,7 @@ export function StepSpecifications({
                     data-testid="post-attr-fact-hint"
                     data-attr={def.attrKey}
                   >
-                    {fill(t("post.specs.factHint"), { value: label })}
+                    {tv("post.specs.factHint", { value: label })}
                   </p>
                 )}
               </div>
@@ -1726,7 +1726,7 @@ export function StepSpecifications({
                 data-testid="post-attr-parent-first"
                 data-attr={def.attrKey}
               >
-                {fill(t("post.specs.parentFirst"), { parent: nameOf(parentDef) })}
+                {tv("post.specs.parentFirst", { parent: nameOf(parentDef) })}
               </p>
             )}
             {!waiting && parentDef !== null && held.state === "ready" && shown.length === 0 && (
@@ -1839,7 +1839,7 @@ export function StepSpecifications({
             )}
             {def.attrType === "number" && (bound.min !== null || bound.max !== null) && (
               <p className="text-xs text-muted-foreground" data-testid="post-attr-bounds">
-                {fill(t("post.specs.boundsHint"), {
+                {tv("post.specs.boundsHint", {
                   min: bound.min ?? t("post.specs.noBound"),
                   max: bound.max ?? t("post.specs.noBound"),
                 })}
@@ -1847,7 +1847,7 @@ export function StepSpecifications({
             )}
             {def.attrType === "text" && def.maxLength !== null && (
               <p className="text-xs text-muted-foreground">
-                {fill(t("post.specs.lengthHint"), { max: def.maxLength })}
+                {tv("post.specs.lengthHint", { max: def.maxLength })}
               </p>
             )}
             {def.attrType === "text" && def.preset !== null && (
@@ -1916,7 +1916,7 @@ export function StepSpecifications({
           className="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-sm text-foreground"
           data-testid="post-specs-reset"
         >
-          <span>{fill(t("post.specs.resetForModel"), { model: undoOffer.model })}</span>
+          <span>{tv("post.specs.resetForModel", { model: undoOffer.model })}</span>
           <Button
             bare
             type="button"

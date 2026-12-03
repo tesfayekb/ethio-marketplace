@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 const mutateAsync = vi.fn();
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, has: () => false, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), has: () => false, language: "en" }),
 }));
 vi.mock("@/components/ui/category-modal", () => ({
   CategoryModal: ({

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { LIST_ROW_CURRENT } from "@/components/shell/menu-row";
 import { en } from "@/i18n/locales/en";
@@ -23,7 +24,10 @@ vi.mock("@/lib/supabase-door", () => ({
 /** The reader's language; the words stay English, so a name is the only thing it moves. */
 const reader = vi.hoisted(() => ({ language: "en" }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: reader.language }),
+  useI18n: () => ({
+    ...i18nStandIn((key: string) => ownValue(en, key), reader.language),
+    language: reader.language,
+  }),
 }));
 
 import { PromoteSheet } from "./promote-sheet";

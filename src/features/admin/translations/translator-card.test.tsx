@@ -2,8 +2,9 @@ import { loadSelectList } from "@/components/select-list-loader";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const mocks = vi.hoisted(() => ({ save: vi.fn(), rpc: vi.fn(), error: false, empty: false }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn() }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc } }));
 vi.mock("@/lib/refresh-after-write", () => ({ refreshAfterWrite: vi.fn() }));
 vi.mock("./use-translations", () => ({

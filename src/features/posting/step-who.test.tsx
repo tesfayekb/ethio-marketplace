@@ -9,11 +9,15 @@ import { StepWho } from "./step-who";
 import { draftRefusalText } from "./refusal-text";
 import { focusFirstRefusal } from "./field-refusals";
 import { readFailed } from "@/lib/reader-failure";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const words = vi.hoisted(() => ({ real: false, amharic: false }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+    ...i18nStandIn(
+      (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+      words.amharic ? "am" : "en",
+    ),
     language: words.amharic ? "am" : "en",
     entities: {},
   }),

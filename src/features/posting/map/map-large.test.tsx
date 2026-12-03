@@ -3,10 +3,11 @@ import { expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const language = vi.hoisted(() => ({ amharic: false }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => ownValue(language.amharic ? am : en, key) ?? key }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(language.amharic ? am : en, key)) }),
 }));
 vi.mock("./leaflet", async (original) => {
   const real = await original<typeof import("./leaflet")>();

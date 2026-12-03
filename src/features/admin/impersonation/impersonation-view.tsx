@@ -53,7 +53,7 @@ const LOCKED = ["title"];
  * Nothing here writes: the session is read-only (the doors refuse every write).
  */
 export function ImpersonationView({ sessionId }: { sessionId: string }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
   const navigate = useNavigate();
   const profile = useImpersonatedProfile(sessionId);
@@ -141,7 +141,7 @@ export function ImpersonationView({ sessionId }: { sessionId: string }) {
         <span className="flex flex-wrap items-center gap-2 tabular-nums text-muted-foreground">
           <span>
             {row.priceMode === "commission" && row.priceBp !== null
-              ? t("price.commission").replace("{percent}", formatCommission(row.priceBp))
+              ? tv("price.commission", { percent: formatCommission(row.priceBp) })
               : row.priceAmount === null
                 ? "—"
                 : `${row.priceAmount} ${row.priceCurrency ?? ""}`}
@@ -169,7 +169,7 @@ export function ImpersonationView({ sessionId }: { sessionId: string }) {
     <div data-testid="impersonation-view" className="min-w-0 space-y-4">
       <TableActions
         testid="impersonation-header"
-        title={t("impersonation.title").replace("{name}", targetName)}
+        title={tv("impersonation.title", { name: targetName })}
       >
         {countdown ? (
           <span

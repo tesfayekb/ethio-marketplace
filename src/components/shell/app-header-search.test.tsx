@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the phone's search toggle (S6a.2). The shell holds `searchOpen`
@@ -14,7 +15,7 @@ vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
 vi.mock("@/i18n", async () => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { ownValue: own } = await import("@/lib/own-key");
-  return { useI18n: () => ({ t: (key: string) => own(EN, key) ?? key, language: "en" }) };
+  return { useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }) };
 });
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (

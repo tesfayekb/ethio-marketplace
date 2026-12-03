@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { readFailed } from "@/lib/reader-failure";
 import { KINDS, failureKind, loadFailureReader } from "./failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the rail's category list (S6b.4, S6b.5): skeleton rows while the tree
@@ -35,7 +36,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<Record<string, unknown>>()),
     useI18n: () => ({
-      t: (key: string) => own(EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(EN, key)),
       entities: { map: {}, lang: "en" },
       language: "en",
     }),

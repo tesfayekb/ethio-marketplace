@@ -2,9 +2,10 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import type { TableFilter } from "./table-filters";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const pending = vi.hoisted(() => ({ requested: 0, finish: undefined as (() => void) | undefined }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./filter-panel-body", async () => {
   pending.requested += 1;
   return await new Promise<{ FilterPanelBody: () => React.ReactNode }>((resolve) => {

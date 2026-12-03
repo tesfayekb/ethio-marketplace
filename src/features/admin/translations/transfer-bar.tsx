@@ -57,7 +57,7 @@ export function TransferBar({
   mayImport: boolean;
   mayUndo: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const importRows = useImportTranslations(lang);
   const undoRows = useUndoImport(lang);
   const fileInput = useRef<HTMLInputElement | null>(null);
@@ -116,11 +116,12 @@ export function TransferBar({
       // U4i-7 (INC-125) — a run that wrote nothing has nothing to take back.
       setBatchId(result.imported > 0 ? result.batchId : null);
       setSummary(
-        t("admin.translations.transfer.summary")
-          .replace("{imported}", String(result.imported))
-          .replace("{flagged}", String(result.flagged))
-          .replace("{unchanged}", String(result.unchanged))
-          .replace("{skipped}", String(result.skipped)),
+        tv("admin.translations.transfer.summary", {
+          imported: result.imported,
+          flagged: result.flagged,
+          unchanged: result.unchanged,
+          skipped: result.skipped,
+        }),
       );
     }).catch((failure: unknown) => {
       setErrorKey(translationRefusalKey(failure));
@@ -140,9 +141,10 @@ export function TransferBar({
     void guard(async () => {
       const result = await undoRows.mutateAsync(batch);
       setUndoLine(
-        t("admin.translations.transfer.undoResult")
-          .replace("{restored}", String(result.restored))
-          .replace("{conflicted}", String(result.conflicted)),
+        tv("admin.translations.transfer.undoResult", {
+          restored: result.restored,
+          conflicted: result.conflicted,
+        }),
       );
       setBatchId(null);
     }).catch((failure: unknown) => {

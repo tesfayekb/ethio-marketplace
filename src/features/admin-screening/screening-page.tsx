@@ -135,7 +135,7 @@ export function AdminScreeningPage({
   /** Bundle 17 turn 3 (D188) — a decision made on the Edit's Review: its outcome line. */
   decided?: "active" | "rejected" | null;
 }) {
-  const { t, language, entities } = useI18n();
+  const { t, tv, language, entities } = useI18n();
   const navigate = useNavigate();
   const { mayOpenSection } = useAdminShell();
   const { mayCall } = useMayCall();
@@ -553,7 +553,7 @@ export function AdminScreeningPage({
                   language,
                 ),
               },
-              t,
+              { t, tv },
               "—",
               language,
             ),
@@ -632,7 +632,7 @@ export function AdminScreeningPage({
               className="text-sm text-muted-foreground"
               data-testid="admin-screening-preview-unscreened"
             >
-              {fill(t("admin.screening.unscreenedNote"), { count: heldCount })}
+              {tv("admin.screening.unscreenedNote", { count: heldCount })}
             </p>
           ) : null;
         const decide = async (why: RejectWhy | null = null) => {
@@ -703,9 +703,10 @@ export function AdminScreeningPage({
                 <p data-testid="admin-screening-name-checks" className="text-sm">
                   {nameChecks.data.unchecked === 0 || nameChecks.data.oldestSince === null
                     ? t("admin.screening.nameChecks.none")
-                    : t("admin.screening.nameChecks.waiting")
-                        .replace("{n}", String(nameChecks.data.unchecked))
-                        .replace("{date}", dayFmt.format(new Date(nameChecks.data.oldestSince)))}
+                    : tv("admin.screening.nameChecks.waiting", {
+                        n: nameChecks.data.unchecked,
+                        date: dayFmt.format(new Date(nameChecks.data.oldestSince)),
+                      })}
                 </p>
               )}
             </div>
@@ -880,10 +881,9 @@ export function AdminScreeningPage({
                 <PanelHeader tone="confirm" icon={<TriangleAlert />}>
                   <AlertDialogTitle>
                     {decision !== null && decision.ids.length > 1
-                      ? t("admin.screening.confirm.titleApproveMany").replace(
-                          "{count}",
-                          String(decision.ids.length),
-                        )
+                      ? tv("admin.screening.confirm.titleApproveMany", {
+                          count: decision.ids.length,
+                        })
                       : t("admin.screening.confirm.titleApprove")}
                   </AlertDialogTitle>
                   <AlertDialogDescription>

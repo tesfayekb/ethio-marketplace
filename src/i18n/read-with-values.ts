@@ -16,6 +16,15 @@ export type FormKey = {
 /** L11a — the values a message is filled with; `count` picks a form. */
 export type MessageValues = Record<string, string | number>;
 
+/**
+ * L11b — THE ONE WAY a module that is not a component reaches the words: the hook's `t` and `tv`,
+ * passed whole (`useI18n()` satisfies it), never two loose functions.
+ */
+export type Translate = {
+  t: (key: MessageKey) => string;
+  tv: (key: MessageKey | FormKey, values: MessageValues) => string;
+};
+
 const PLACEHOLDER = /\{([A-Za-z][\w]*)\}/g;
 
 /**

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * DEC-451 — the gate arrives on demand, and a download that fails draws no staff screen: the
@@ -8,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
  * (DEC-026): the gate's module fails to load; i18n answers the key.
  */
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 vi.mock("./staff-factor-gate", () => {
   throw new Error("chunk download failed");

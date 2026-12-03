@@ -6,10 +6,11 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { TranslationRevision } from "./translations-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), status: vi.fn(), guard: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("./translations-service", async (original) => ({
   ...(await original<typeof import("./translations-service")>()),

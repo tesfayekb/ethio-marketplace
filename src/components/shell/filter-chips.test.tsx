@@ -2,12 +2,13 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { FilterChips, FiltersButton } from "./filter-chips";
 import type { TableFilter } from "./table-filters";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", setLanguage: () => {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
 }));
 const select = (values: string[], onChange: (next: string[]) => void = vi.fn()): TableFilter => ({
   kind: "select",

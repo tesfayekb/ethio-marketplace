@@ -88,7 +88,7 @@ export function ImportLocationsDialog({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
 
   return (
     <ImportDialog
@@ -97,7 +97,7 @@ export function ImportLocationsDialog({
       title={
         scope === ""
           ? t("admin.locations.import.titleAll")
-          : t("admin.locations.import.titleScoped").replace("{country}", country)
+          : tv("admin.locations.import.titleScoped", { country })
       }
       path={PATH}
       keyPrefix="admin.locations.import"

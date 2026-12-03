@@ -7,6 +7,7 @@ import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import type { AttrDef } from "./posting-service";
 import type { AttrOption } from "./attribute-options";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const state = vi.hoisted(() => ({
   amharic: false,
@@ -16,7 +17,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.amharic ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.amharic ? am : en, key),
+      state.amharic ? "am" : "en",
+    ),
     language: state.amharic ? "am" : "en",
     entities: { map: {}, lang: state.amharic ? "am" : "en" },
   }),

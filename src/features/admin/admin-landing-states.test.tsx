@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
@@ -11,7 +12,7 @@ const site = vi.hoisted(() => ({ language: "en" as "en" | "am" }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(site.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(site.language === "am" ? am : en, key), site.language),
     language: site.language,
     has: () => true,
   }),

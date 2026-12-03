@@ -92,7 +92,7 @@ function HitButton({
   path: string;
   onChoose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const scope = useCatalogScope();
   const line = useMatchLine(node.id, matches, lang, scope);
   return (
@@ -112,9 +112,7 @@ function HitButton({
       <span className="text-xs text-muted-foreground">{path}</span>
       {line !== null && (
         <span className="text-xs text-foreground" data-testid="post-category-hit-match">
-          {t("post.category.matchLine")
-            .replace("{attribute}", line.attribute)
-            .replace("{option}", line.option)}
+          {tv("post.category.matchLine", { attribute: line.attribute, option: line.option })}
         </span>
       )}
     </Button>

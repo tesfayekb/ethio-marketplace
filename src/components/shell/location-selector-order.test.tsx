@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * Bundle 3 Part D — the header's location selector lists a level A to Z by
@@ -12,7 +13,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ language: "en", names: {} as Record<string, string> }));
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, entities: {}, language: state.language }),
+  useI18n: () => ({
+    ...i18nStandIn(undefined, state.language),
+    entities: {},
+    language: state.language,
+  }),
 }));
 vi.mock("@/i18n/entity", () => ({
   entityName: (_type: string, row: { id: string; nameEn: string }) =>

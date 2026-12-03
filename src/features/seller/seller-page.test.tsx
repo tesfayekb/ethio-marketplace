@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { FeedListing } from "@/features/feed/feed-page";
 import type { UseSellerFeed } from "./use-seller-feed";
@@ -28,7 +29,7 @@ vi.mock("./use-seller-feed", () => ({
 }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (key === "sellerPage.title" ? "Ads by {name}" : key),
+    ...i18nStandIn((key: string) => (key === "sellerPage.title" ? "Ads by {name}" : key)),
     language: "en",
     setLanguage: () => {},
     entities: {},

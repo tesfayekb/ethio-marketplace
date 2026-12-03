@@ -135,7 +135,7 @@ export function StepPhotos({
   certification?: Certification;
   waitForStatement?: boolean;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const navigate = useNavigate();
   /** The one dial, for this render: the plan's number, or no cap of our own. */
   const MAX_PHOTOS = maxPhotos ?? NO_CAP;
@@ -684,8 +684,7 @@ export function StepPhotos({
         </div>
         <p className="text-xs text-muted-foreground" data-testid="post-photo-state">
           {item.state === "preparing" && t("post.photos.preparing")}
-          {item.state === "uploading" &&
-            fill(t("post.photos.uploading"), { percent: item.percent })}
+          {item.state === "uploading" && tv("post.photos.uploading", { percent: item.percent })}
           {item.state === "stored" && t("post.photos.done")}
           {(item.state === "failed" || item.state === "refused") &&
             item.refusalKey !== null &&
@@ -927,7 +926,7 @@ export function StepPhotos({
       {maxPhotos !== null && (
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground" data-testid="post-photos-count">
-            {fill(t("post.photos.count"), { count: total, max: maxPhotos })}
+            {tv("post.photos.count", { count: total, max: maxPhotos })}
           </p>
         </div>
       )}
@@ -1046,7 +1045,7 @@ export function StepPhotos({
             step 2 asks for nothing, so plain `Next` already moves a seller on with
             no photos and the category illustration stands in for them. */}
         <p className="text-xs text-muted-foreground" data-testid="post-photos-helper">
-          {fill(t("post.photos.helper"), { max: MAX_PHOTOS })}
+          {tv("post.photos.helper", { max: MAX_PHOTOS })}
         </p>
         {/* D148 — everything on a business card is allowed, so the step says
             plainly that what a photo shows is public. */}

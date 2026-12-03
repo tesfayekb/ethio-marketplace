@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const reads = vi.hoisted(() => ({
   list: vi.fn<
@@ -12,7 +13,7 @@ const reads = vi.hoisted(() => ({
   >(() => ({ data: undefined, isLoading: false, isFetching: false, error: null })),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", entities: {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {} }),
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
 vi.mock("@tanstack/react-query", () => ({

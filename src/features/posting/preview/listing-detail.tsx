@@ -320,7 +320,7 @@ export interface ListingDetailView {
 }
 
 export function ListingDetail(view: ListingDetailView) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const saveSignInLabel = t("adPage.save.signIn");
   const scope = useCatalogScope();
   const tree = useCountryTree(view.country);
@@ -367,7 +367,7 @@ export function ListingDetail(view: ListingDetailView) {
     unit: view.basisLabel ?? null,
     language,
     entities,
-    t,
+    words: { t, tv },
     tokens: scope,
   });
   // Bundle 4 step 10 — the one shared price line.
@@ -380,7 +380,7 @@ export function ListingDetail(view: ListingDetailView) {
       bp: view.priceBp ?? null,
       unit: view.basisLabel ?? null,
     },
-    t,
+    { t, tv },
     t("post.review.noPrice"),
     // INC-1412 — the reader's language, never the fallback.
     language,
@@ -747,7 +747,7 @@ export function ListingDetail(view: ListingDetailView) {
           </dl>
         )}
         <p className="text-xs text-muted-foreground" data-testid="post-review-channels">
-          {fill(t("post.review.channels"), { count: channels.length + 1 })}
+          {tv("post.review.channels", { count: channels.length + 1 })}
         </p>
       </div>
     );
@@ -772,13 +772,13 @@ export function ListingDetail(view: ListingDetailView) {
           ) : (
             <>
               <span data-testid="listing-detail-count" data-count="views">
-                {fill(t("feed.views"), { count: view.counts.views })}
+                {tv("feed.views", { count: view.counts.views })}
               </span>
               {view.counts.shares !== undefined && (
                 <>
                   {" · "}
                   <span data-testid="listing-detail-count" data-count="shares">
-                    {fill(t("adPage.counts.shares"), { count: view.counts.shares })}
+                    {tv("adPage.counts.shares", { count: view.counts.shares })}
                   </span>
                 </>
               )}
@@ -786,7 +786,7 @@ export function ListingDetail(view: ListingDetailView) {
                 <>
                   {" · "}
                   <span data-testid="listing-detail-count" data-count="saves">
-                    {fill(t("adPage.counts.saves"), { count: view.counts.saves })}
+                    {tv("adPage.counts.saves", { count: view.counts.saves })}
                   </span>
                 </>
               )}
@@ -794,7 +794,7 @@ export function ListingDetail(view: ListingDetailView) {
                 <>
                   {" · "}
                   <span data-testid="listing-detail-count" data-count="contacts">
-                    {fill(t("adPage.counts.contacts"), { count: view.counts.contacts })}
+                    {tv("adPage.counts.contacts", { count: view.counts.contacts })}
                   </span>
                 </>
               )}
@@ -979,7 +979,7 @@ export function ListingDetail(view: ListingDetailView) {
                 {posted !== null && (
                   <p data-testid="listing-detail-posted">
                     {places.length > 0 && <span aria-hidden="true">{" · "}</span>}
-                    {fill(t("adPage.posted"), { when: posted })}
+                    {tv("adPage.posted", { when: posted })}
                   </p>
                 )}
               </div>
@@ -994,13 +994,13 @@ export function ListingDetail(view: ListingDetailView) {
                     {/* INC-712 (D201 §19 Q-B) — "Seen" shows from ten views. */}
                     {view.publicCounts.views >= 10 && (
                       <span data-count="seen">
-                        {fill(t("adPage.counts.seen"), { count: view.publicCounts.views })}
+                        {tv("adPage.counts.seen", { count: view.publicCounts.views })}
                       </span>
                     )}
                     {view.publicCounts.views >= 10 && view.publicCounts.shares >= 1 && " · "}
                     {view.publicCounts.shares >= 1 && (
                       <span data-count="shared">
-                        {fill(t("adPage.counts.shared"), { count: view.publicCounts.shares })}
+                        {tv("adPage.counts.shared", { count: view.publicCounts.shares })}
                       </span>
                     )}
                   </p>
@@ -1076,7 +1076,7 @@ export function ListingDetail(view: ListingDetailView) {
                       className="ms-auto text-sm text-muted-foreground"
                       data-testid="listing-save-count"
                     >
-                      {fill(t("adPage.save.count"), { count: view.save.count })}
+                      {tv("adPage.save.count", { count: view.save.count })}
                     </span>
                   )}
                   {view.guide}

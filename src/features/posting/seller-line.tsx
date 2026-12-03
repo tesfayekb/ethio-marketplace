@@ -28,7 +28,7 @@ export function SellerLine({
   memberSince,
   testId,
 }: SellerLineProps) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const business = businessName !== null && businessName !== "" ? businessName : null;
   const shownAlias = alias !== null && alias !== "" ? alias : null;
   const since = memberSince === null ? null : new Date(memberSince);
@@ -50,12 +50,12 @@ export function SellerLine({
       )}
       {previousAlias !== null && previousAlias !== "" && (
         <p className="text-xs text-muted-foreground" data-testid={`${testId}-previous`}>
-          {fill(t("post.seller.previously"), { name: previousAlias })}
+          {tv("post.seller.previously", { name: previousAlias })}
         </p>
       )}
       {sinceText !== null && (
         <p className="text-xs text-muted-foreground" data-testid={`${testId}-since`}>
-          {fill(t("post.seller.memberSince"), { date: sinceText })}
+          {tv("post.seller.memberSince", { date: sinceText })}
         </p>
       )}
     </>

@@ -67,7 +67,7 @@ export function DeleteLanguageDialog({
   onClose: () => void;
   onDeleted: (summary: string) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [typed, setTyped] = useState("");
   const gate = useFormGate();
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -85,12 +85,13 @@ export function DeleteLanguageDialog({
     void guard(async () => {
       const counts = await remove.mutateAsync(row.code);
       onDeleted(
-        t("admin.translations.delete.done")
-          .replace("{code}", row.code)
-          .replace("{ui}", String(counts.uiRows))
-          .replace("{entity}", String(counts.entityRows))
-          .replace("{revisions}", String(counts.revisions))
-          .replace("{assignments}", String(counts.assignments)),
+        tv("admin.translations.delete.done", {
+          code: row.code,
+          ui: counts.uiRows,
+          entity: counts.entityRows,
+          revisions: counts.revisions,
+          assignments: counts.assignments,
+        }),
       );
       onClose();
     }).catch((failure: unknown) => {
@@ -109,9 +110,10 @@ export function DeleteLanguageDialog({
       <AlertDialogContent data-testid={`lang-delete-dialog-${row.code}`} bands size="default">
         <PanelHeader tone={"danger"} icon={<TriangleAlert />}>
           <AlertDialogTitle>
-            {t("admin.translations.delete.title")
-              .replace("{language}", row.nameNative || row.nameEn)
-              .replace("{code}", row.code)}
+            {tv("admin.translations.delete.title", {
+              language: row.nameNative || row.nameEn,
+              code: row.code,
+            })}
           </AlertDialogTitle>
           <AlertDialogDescription>{t("admin.translations.delete.body")}</AlertDialogDescription>
         </PanelHeader>
@@ -129,11 +131,12 @@ export function DeleteLanguageDialog({
                 subject={t("admin.translations.delete.countsError")}
               />
             ) : (
-              t("admin.translations.delete.counts")
-                .replace("{ui}", String(preview.data.uiRows))
-                .replace("{entity}", String(preview.data.entityRows))
-                .replace("{revisions}", String(preview.data.revisions))
-                .replace("{assignments}", String(preview.data.assignments))
+              tv("admin.translations.delete.counts", {
+                ui: preview.data.uiRows,
+                entity: preview.data.entityRows,
+                revisions: preview.data.revisions,
+                assignments: preview.data.assignments,
+              })
             )}
           </p>
           <Field
@@ -141,9 +144,7 @@ export function DeleteLanguageDialog({
             field="code"
             label={
               <>
-                <span>
-                  {t("admin.translations.delete.confirmLabel").replace("{code}", row.code)}
-                </span>
+                <span>{tv("admin.translations.delete.confirmLabel", { code: row.code })}</span>
               </>
             }
             required

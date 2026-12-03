@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { readFailed } from "@/lib/reader-failure";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the header's location row (S6c.4): a failed areas read says so and
@@ -16,7 +17,11 @@ vi.mock("@/i18n", async () => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { ownValue: own } = await import("@/lib/own-key");
   return {
-    useI18n: () => ({ t: (key: string) => own(EN, key) ?? key, entities: {}, language: "en" }),
+    useI18n: () => ({
+      ...i18nStandIn((key: string) => own(EN, key)),
+      entities: {},
+      language: "en",
+    }),
   };
 });
 vi.mock("@/components/shell-context", () => ({

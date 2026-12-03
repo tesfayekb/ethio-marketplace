@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { enAdmin } from "@/i18n/locales/en-admin";
 
@@ -15,7 +16,7 @@ const words = enAdmin as unknown as Record<string, string>;
 const t = (key: string): string => words[key] ?? `T(${key})`;
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t, has: (key: string) => key in words }),
+  useI18n: () => ({ ...i18nStandIn(t), has: (key: string) => key in words }),
 }));
 
 const callRoute = vi.fn();

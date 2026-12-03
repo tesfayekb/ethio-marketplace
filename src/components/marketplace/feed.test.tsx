@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1140 (cursor-bundle-5, FD-U1) — the feed's retry button after a failed category lookup
@@ -21,7 +22,7 @@ const shell = vi.hoisted(() => ({
 vi.mock("@/lib/on-demand-failure", () => cure);
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", entities: {}, star: null }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {}, star: null }),
 }));
 vi.mock("@/i18n/entity", () => ({ entityName: () => "" }));
 vi.mock("@tanstack/react-router", () => ({

@@ -27,7 +27,7 @@ export function CategoryMoveDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   return (
     <AlertDialog
       open={path !== null}
@@ -37,9 +37,7 @@ export function CategoryMoveDialog({
     >
       <AlertDialogContent bands size="narrow" data-testid="post-category-move-confirm">
         <PanelHeader tone="confirm" icon={<CircleHelp />}>
-          <AlertDialogTitle>
-            {fill(t("post.catalog.moveAsk"), { path: path ?? "" })}
-          </AlertDialogTitle>
+          <AlertDialogTitle>{tv("post.catalog.moveAsk", { path: path ?? "" })}</AlertDialogTitle>
           <AlertDialogDescription>{t("post.catalog.moveKeeps")}</AlertDialogDescription>
         </PanelHeader>
         <PanelFooter>

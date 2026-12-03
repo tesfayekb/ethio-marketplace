@@ -61,7 +61,7 @@ export function PhotoReviews({
 }) {
   // INC-995 — this section's outcomes are shown beside its own table (INC-570).
   const { notice, say: onNotice } = useSectionNotice();
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const reviews = usePhotoReviews(mayRead);
   const rows = reviews.data ?? [];
@@ -168,7 +168,7 @@ export function PhotoReviews({
                       className="min-w-0 break-words text-xs text-muted-foreground"
                       data-testid="admin-photo-review-evidence"
                     >
-                      {fill(t("admin.listings.photos.review.evidence"), { text: row.evidence })}
+                      {tv("admin.listings.photos.review.evidence", { text: row.evidence })}
                     </p>
                   ) : null}
                   <Link

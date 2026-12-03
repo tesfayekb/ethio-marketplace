@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { allowanceLines, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
 
 /**
  * L4 Part A (code laws C1, WCAG 2.5.8) — A CONTROL A FINGER PRESSES IS AT LEAST 44 PX. On a touch
@@ -23,18 +23,11 @@ import { walkFiles } from "../../../scripts/conformance/kit";
  * size plus twice the inset). A self-drawn control (a bare Button, a raw button) that sets no
  * height at all is refused too: a text-sized control is under 44 px. A tick or radio input inside
  * a `min-h-11` label or a `Field layout="choice"` (whose label is min-h-11) is its label's size.
- * Each exempt element is a line `file#<text in its opening tag> | reason | until`; a stale line
+ * Each exempt element is a line `file#<text in its opening tag> | reason | until` of
+ * touch-size-allowlist.txt (beside this file); a stale line
  * fails. TSZ-3 proves the census on inputs planted at run time under node_modules/.cache/TSZ/.
  */
-export const TOUCH_ALLOWLIST = `
-src/components/shell/app-rail.tsx#activeOptions={MENU_LINK_ACTIVE} | DEC-288/INC-1010: a compact (strip or phone menu) rail row is 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
-src/components/shell/app-rail.tsx#strip-submenu-trigger | DEC-288/INC-1010: a compact rail head is 32 to 40 px (COMPACT_HEAD), held by e2e/shell.spec.ts :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
-src/components/shell/app-rail.tsx#onClick={node.onSelect} | DEC-288/INC-1010: a compact rail row fills its item by flex (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344; meets WCAG 2.5.8's 24 px | DEC-537
-src/components/shell/app-rail.tsx#"strip-sign-out" | DEC-288/INC-1010: the strip sign-out fills the compact rail row (h-full min-h-0), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
-src/components/shell/app-rail.tsx#data-testid="rail-menu-back" | DEC-288/INC-1010: the compact back row fills COMPACT_ROW (min-h-0 flex-1), 32 to 40 px, held by e2e/shell.spec.ts :1072, :1344, :1556, :1567; meets WCAG 2.5.8's 24 px | DEC-537
-src/features/posting/step-specifications.tsx#data-testid="post-attr-open" | drawn by controlClass() (src/components/forms/control-class.ts :13, FIELD_LOOK form: min-h-11), a call the census does not read | 2027-04-24
-src/features/posting/step-specifications.tsx#data-testid="post-attr-help-more" | a link inside running help text: WCAG 2.5.8's inline exception | DEC-537
-`;
+const ALLOWLIST = "src/components/ui/touch-size-allowlist.txt";
 
 const PRESSED_TAGS = new Set([
   "Button",
@@ -306,20 +299,29 @@ export function judgeSource(file: string, source: string): Finding[] {
 
 type Line = { file: string; text: string; reason: string; until: string };
 
-export function readAllowlist(text: string, today = new Date().toISOString().slice(0, 10)): Line[] {
-  return text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => {
-      const cells = line.split(" | ").map((cell) => cell.trim());
-      const [key = "", reason = "", until = ""] = cells;
-      const hash = key.indexOf("#");
-      if (cells.length !== 3 || hash < 1 || reason === "") throw new Error(`malformed: ${line}`);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(until)) {
-        if (until < today) throw new Error(`expired: ${line}`);
-      } else if (!/^(?:INC|DEC)-\d+$/.test(until)) throw new Error(`invalid until: ${line}`);
-      return { file: key.slice(0, hash), text: key.slice(hash + 1), reason, until };
+/**
+ * The allowlist's lines (src/components/ui/touch-size-allowlist.txt), read by the kit's one parser
+ * (scripts/conformance/kit.ts readAllowlist, so the expiry warning sees them): a line's key,
+ * `file#<text in its opening tag>`, is found when a finding of that file holds that text; a line
+ * that covers nothing is stale and fails there.
+ */
+export function readTouchAllowlist(path: string, found: readonly Finding[]): Line[] {
+  const split = (key: string) => {
+    const hash = key.indexOf("#");
+    if (hash < 1) throw new Error(`${path}: malformed key: ${key}`);
+    return { file: key.slice(0, hash), text: key.slice(hash + 1) };
+  };
+  const keys = allowanceLines(path)
+    .map((row) => row.key)
+    .filter((key) => {
+      const { file, text } = split(key);
+      return found.some((f) => f.file === file && f.text.includes(text));
     });
+  return [...readAllowlist(path, keys).values()].map((row) => ({
+    ...split(row.key),
+    reason: row.reason,
+    until: row.until,
+  }));
 }
 
 /** Findings no line covers, and lines that cover nothing. */
@@ -362,7 +364,7 @@ describe("the touch size census (L4, C1, WCAG 2.5.8)", () => {
     const found = files.flatMap((file) => judgeSource(file, readFileSync(file, "utf8")));
     console.log(`[touch-size] files read: ${files.length}; short controls: ${found.length}`);
     expect(files.length).toBeGreaterThan(100);
-    expect(judge(found, readAllowlist(TOUCH_ALLOWLIST))).toEqual([]);
+    expect(judge(found, readTouchAllowlist(ALLOWLIST, found))).toEqual([]);
   });
 
   it("TSZ-3 the census refuses a planted short control and accepts a hit area and a labelled tick", () => {

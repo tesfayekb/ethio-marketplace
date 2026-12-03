@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { AiEditorDialog } from "./ai-editor";
 import { AiFeatureForm } from "./ai-feature-form";
@@ -8,7 +9,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (key === "admin.ai.error.reason" ? "Reason: {reason}" : key),
+    ...i18nStandIn((key: string) => (key === "admin.ai.error.reason" ? "Reason: {reason}" : key)),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

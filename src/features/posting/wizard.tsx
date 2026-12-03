@@ -247,7 +247,7 @@ function WizardShell({
   /** The id the route opened with (a resume, or the edit's ad); null on a fresh /post. */
   routeListingId: string | null;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const { user, authLoading } = useShell();
   const listingId = routeListingId;
   // Bundle 22 turn 4 — a seller's edit save carries the publishing certification (L1 v2 item 4).
@@ -1110,7 +1110,7 @@ function WizardShell({
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground" data-testid="post-step-header">
-                    {fill(t("post.stepOf"), {
+                    {tv("post.stepOf", {
                       step: positionOf(draft.step),
                       total: TOTAL_STEPS,
                       name: t(current.nameKey),
@@ -1195,7 +1195,7 @@ function WizardShell({
               it down and `Next` keeps working. */}
                   {draft.pauseSeconds > 0 && (
                     <p className="text-xs text-muted-foreground" data-testid="post-save-paused">
-                      {fill(t("post.save.paused"), { seconds: draft.pauseSeconds })}
+                      {tv("post.save.paused", { seconds: draft.pauseSeconds })}
                     </p>
                   )}
                   {!submitted && draft.saveState === "unsaved" && (
@@ -1257,7 +1257,7 @@ function WizardShell({
                           data-testid="post-category-dropped"
                         >
                           <span>
-                            {fill(t("post.category.changedReset"), {
+                            {tv("post.category.changedReset", {
                               category:
                                 chosenCategory === null
                                   ? ""

@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import type * as ListModule from "./select-list-body";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const loading = vi.hoisted(() => ({ load: vi.fn(), ready: vi.fn() }));
 vi.mock("./select-list-loader", () => ({
   loadSelectList: loading.load,
   readySelectList: loading.ready,
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 import { SelectList } from "./select-list";
 import { FieldSelect } from "./forms/field-select";
 

@@ -12,6 +12,7 @@ import { ownValue } from "@/lib/own-key";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import type { AttributeRow, EffectiveLink } from "./attributes-service";
 import type { CategoryRow } from "@/features/admin-categories/categories-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   roster: vi.fn(),
@@ -28,7 +29,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
   }),
 }));

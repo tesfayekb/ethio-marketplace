@@ -69,7 +69,7 @@ export function PriceDialog({
   openedBy: string;
   onClose: () => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const save = useSavePrice();
   const edit = useEditPrice();
   const { refusal, clear, fail, render } = useMonetisationError();
@@ -333,12 +333,10 @@ export function PriceDialog({
             data-testid={`${prefix}-summary`}
             aria-live="polite"
           >
-            {fill(
-              t(
-                summary.toDay === null
-                  ? "admin.monetisation.price.summary"
-                  : "admin.monetisation.price.summaryUntil",
-              ),
+            {tv(
+              summary.toDay === null
+                ? "admin.monetisation.price.summary"
+                : "admin.monetisation.price.summaryUntil",
               {
                 product: productName(form.packageKey),
                 where,

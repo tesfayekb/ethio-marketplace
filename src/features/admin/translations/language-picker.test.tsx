@@ -1,13 +1,14 @@
 import { loadSelectList } from "@/components/select-list-loader";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   loading: false,
   error: false,
   network: false,
   refetch: vi.fn(),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn() }) }));
 vi.mock("./use-translations", () => ({
   useProviderLanguages: () => ({
     data: Array.from({ length: 50 }, (_, n) => ({ code: `scratch-${n}`, name: `Scratch ${n}` })),

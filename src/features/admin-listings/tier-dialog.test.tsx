@@ -1,6 +1,7 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const tableAnswers: Array<{ data: unknown; error: unknown; throws?: unknown }> = [];
 vi.mock("@/lib/supabase-door", () => ({
@@ -61,7 +62,7 @@ beforeEach(() => {
  */
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

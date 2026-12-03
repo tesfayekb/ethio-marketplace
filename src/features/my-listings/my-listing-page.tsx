@@ -197,7 +197,7 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 ];
 
 export function MyListingPage({ listingId }: { listingId: string }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const { tree } = useCategoryTree();
   const [busy, setBusy] = useState(false);
@@ -330,7 +330,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   /** P-2 (b) — the sheet set a level (c3: or a reach): its end in the sheet's words, the ad read again. */
   const promoted = async (until: string, doneKey: MessageKey) => {
     setProblem(null);
-    setNotice(fill(t(doneKey), { date: day(until) }));
+    setNotice(tv(doneKey, { date: day(until) }));
     await reload();
   };
 
@@ -429,11 +429,8 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     if (entry.reserved !== null)
       return t(entry.reserved ? "myListings.history.reserved" : "myListings.history.unreserved");
     if (entry.to !== null)
-      return fill(t("admin.listings.history.status"), {
-        from: word(entry.from),
-        to: word(entry.to),
-      });
-    return fill(t("admin.listings.history.edited"), {
+      return tv("admin.listings.history.status", { from: word(entry.from), to: word(entry.to) });
+    return tv("admin.listings.history.edited", {
       fields: groupsOf(entry.fields)
         .map((group) => t(FIELD_WORD[group]))
         .join(", "),
@@ -531,9 +528,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 }}
               >
                 {action === "renew"
-                  ? fill(t(actionKey("renew", row.soldWord)), {
-                      days: String(ad.renewDays ?? ""),
-                    })
+                  ? tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })
                   : t(actionKey(action, row.soldWord))}
               </Button>
             ))}
@@ -607,7 +602,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
             ) : null}
           </div>
           <p data-testid="my-listing-state" className="text-sm text-muted-foreground">
-            {stateLine(row, t, day)}
+            {stateLine(row, { t, tv }, day)}
           </p>
           {row.status === "paused" ? (
             <p data-testid="my-listing-paused-help" className="text-sm text-muted-foreground">
@@ -629,9 +624,9 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 {seen === "seen"
                   ? t("myListings.ad.seen")
                   : seen === "soldSeen"
-                    ? fill(t("myListings.ad.soldSeenDays"), {
+                    ? tv("myListings.ad.soldSeenDays", {
                         word: t(SOLD_RIBBON[row.soldWord]),
-                        days: String(soldDays),
+                        days: soldDays ?? 0,
                       })
                     : t("myListings.ad.hidden")}
               </span>
@@ -640,22 +635,22 @@ export function MyListingPage({ listingId }: { listingId: string }) {
           <ul className="space-y-0.5 text-sm text-muted-foreground">
             {row.publishedFirstAt !== null ? (
               <li data-testid="my-listing-first-posted">
-                {fill(t("myListings.ad.firstPosted"), { date: day(row.publishedFirstAt) })}
+                {tv("myListings.ad.firstPosted", { date: day(row.publishedFirstAt) })}
               </li>
             ) : null}
             {row.renewedAt !== null ? (
               <li data-testid="my-listing-renewed">
-                {fill(t("myListings.ad.renewed"), { date: day(row.renewedAt) })}
+                {tv("myListings.ad.renewed", { date: day(row.renewedAt) })}
               </li>
             ) : null}
             {live && row.expiresAt !== null ? (
               <li data-testid="my-listing-ends">
-                {fill(t("myListings.ad.ends"), { date: day(row.expiresAt) })}
+                {tv("myListings.ad.ends", { date: day(row.expiresAt) })}
               </li>
             ) : null}
             {row.soldAt !== null ? (
               <li data-testid="my-listing-sold">
-                {fill(t(SOLD_ON[row.soldWord]), { date: day(row.soldAt) })}
+                {tv(SOLD_ON[row.soldWord], { date: day(row.soldAt) })}
               </li>
             ) : null}
           </ul>
@@ -763,7 +758,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                           language,
                         ),
                       },
-                      t,
+                      { t, tv },
                       language,
                     )}
                   />
@@ -815,12 +810,12 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                     <p className="break-words text-foreground">{historyWhat(entry)}</p>
                     {reason !== undefined ? (
                       <p className="text-muted-foreground">
-                        {fill(t("admin.listings.history.reason"), { reason: t(reason) })}
+                        {tv("admin.listings.history.reason", { reason: t(reason) })}
                       </p>
                     ) : null}
                     {entry.note !== null ? (
                       <p className="break-words text-muted-foreground">
-                        {fill(t("admin.listings.history.note"), { note: entry.note })}
+                        {tv("admin.listings.history.note", { note: entry.note })}
                       </p>
                     ) : null}
                   </li>
@@ -874,8 +869,8 @@ export function MyListingPage({ listingId }: { listingId: string }) {
         <CertifyConfirm
           listingId={listingId}
           subjectTitle={row.title ?? t("myListings.untitled")}
-          title={fill(t(actionKey("renew", row.soldWord)), { days: String(ad.renewDays ?? "") })}
-          yes={fill(t(actionKey("renew", row.soldWord)), { days: String(ad.renewDays ?? "") })}
+          title={tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })}
+          yes={tv(actionKey("renew", row.soldWord), { days: ad.renewDays ?? "" })}
           onCancel={() => setRenewing(false)}
           onConfirm={(certification) => {
             setRenewing(false);

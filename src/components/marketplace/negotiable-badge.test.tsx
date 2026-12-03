@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { adPageLookOf } from "./card-tier";
 import { NegotiableBadge } from "./negotiable-badge";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 
 it("NGB-1 the chip keeps the site's colours; a gold-framed ad page's tone replaces them, nothing else (S5)", () => {

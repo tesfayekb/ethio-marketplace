@@ -7,6 +7,7 @@ import { am } from "@/i18n/locales/am";
 import { routeFailure, type RouteAnswer } from "@/lib/route-client";
 import { KINDS, failureKind, loadFailureReader } from "@/components/shell/failure-reason";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493) — the feed's one-screen rows. Seams: the shell's context, the feed's
@@ -41,7 +42,7 @@ vi.mock("@/i18n", async (original) => {
     ...(await original<typeof import("@/i18n")>()),
     useStringsLayers: () => ({ state: "ready" }),
     useI18n: () => ({
-      t: (key: string) => own(lang.value === "am" ? AM : EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(lang.value === "am" ? AM : EN, key), lang.value),
       language: lang.value,
       entities: { map: {}, lang: lang.value },
       star: null,

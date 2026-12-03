@@ -5,10 +5,11 @@ import { ownValue } from "@/lib/own-key";
 import { MapFrame } from "./map-frame";
 import { STILL_MAP_BOX, STILL_MAP_CREDIT, stillMapCaptionKey } from "./still-map";
 import { MapPreview } from "./map-preview";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 // The map's library and tile plan never arrive: the component is read as it stands before them.
 vi.mock("./leaflet", async (original) => ({

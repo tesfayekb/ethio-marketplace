@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { ownValue } from "@/lib/own-key";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { MessageKey } from "@/i18n";
 import { en } from "@/i18n/locales/en";
@@ -95,10 +97,11 @@ const NAMES = {
   productName: (key: string) => `Name ${key}`,
 };
 // The two detail keys read the English texts (their placeholders are the contract); the rest echo.
-const t = (key: MessageKey) =>
+const words = i18nStandIn((key: string) =>
   key === "admin.monetisation.step.marketsOn" || key === "admin.monetisation.step.pricesMissing"
-    ? en[key]
-    : key;
+    ? ownValue(en, key)
+    : key,
+);
 
 function consoleOf(parts: Partial<MonetisationConsole>): MonetisationConsole {
   return { markets: [], products: [], overrides: [], prices: [], ...parts };
@@ -114,7 +117,7 @@ describe("monetisationSteps (D313)", () => {
       }),
       NOW,
       NAMES,
-      t,
+      words,
     );
     expect(steps.map((step) => [step.id, step.state])).toEqual([
       ["markets", "set"],
@@ -132,7 +135,7 @@ describe("monetisationSteps (D313)", () => {
       consoleOf({ ...base, products: [product("featured", "level")] }),
       NOW,
       NAMES,
-      t,
+      words,
     );
     expect(only_level.map((step) => step.id)).toEqual(["markets", "products", "prices"]);
     expect(only_level[1]?.state).toBe("needsRow");
@@ -144,7 +147,7 @@ describe("monetisationSteps (D313)", () => {
       }),
       NOW,
       NAMES,
-      t,
+      words,
     );
     expect(reach_off[1]?.state).toBe("needsRow");
   });
@@ -170,7 +173,7 @@ describe("monetisationSteps (D313)", () => {
       }),
       NOW,
       NAMES,
-      t,
+      words,
     );
     const prices = steps[2];
     expect(prices?.state).toBe("needsRow");
@@ -281,10 +284,11 @@ describe("the price path (L16)", () => {
       overrides: [],
       prices: [],
     };
-    const t = (key: MessageKey) => en[key];
+    const own = i18nStandIn(en);
     const hashOf = (products: ProductRow[]) =>
-      monetisationSteps({ ...base, products }, NOW, NAMES, t).find((step) => step.id === "products")
-        ?.hash;
+      monetisationSteps({ ...base, products }, NOW, NAMES, own).find(
+        (step) => step.id === "products",
+      )?.hash;
     expect(hashOf([product("gold", "level")])).toBe(MONETISATION_ANCHORS.reach);
     expect(hashOf([product("city", "reach")])).toBe(MONETISATION_ANCHORS.level);
     expect(hashOf([])).toBe(MONETISATION_ANCHORS.level);

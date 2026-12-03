@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
@@ -15,7 +16,7 @@ vi.mock("@/i18n", async (original) => {
   return {
     ...(await original<typeof import("@/i18n")>()),
     useI18n: () => ({
-      t: (key: string) => own(words.lang === "am" ? AM : EN, key) ?? key,
+      ...i18nStandIn((key: string) => own(words.lang === "am" ? AM : EN, key), words.lang),
       language: words.lang,
     }),
   };

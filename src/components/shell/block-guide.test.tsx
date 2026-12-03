@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * P-1c (D313) — the Guide of an admin block: one control, one side sheet with
@@ -21,7 +22,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", () => ({
   STRINGS_LAYERS: ["admin", "member", "guide"],
   isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);
     return { state: "ready" };

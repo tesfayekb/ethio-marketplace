@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import { readRefusal, refusalText } from "@/lib/refusal";
@@ -8,8 +9,8 @@ const catalogue = new Set(["admin.attributes.error.parentAfterChild"]);
 const language = vi.hoisted(() => ({ current: undefined as string | undefined }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
+    ...i18nStandIn((key: string) => `T(${key}) {detail}`, language.current),
     language: language.current,
-    t: (key: string) => `T(${key}) {detail}`,
     has: (key: string) => catalogue.has(key),
   }),
 }));

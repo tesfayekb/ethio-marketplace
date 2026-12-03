@@ -10,10 +10,11 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { LocationRow } from "./locations-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ list: vi.fn(), countries: vi.fn(), extra: [] as string[] }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => ownValue(en, key) ?? key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key)), language: "en" }),
 }));
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({

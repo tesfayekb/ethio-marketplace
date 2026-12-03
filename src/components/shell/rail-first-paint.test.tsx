@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-974 — RFT-1…RFT-5. The rail's category names are in the first paint: the
@@ -58,7 +59,7 @@ vi.mock("@/routes/api/locations", () => ({ openMarketsGet: vi.fn() }));
 vi.mock("@/routes/api/locations.$country", () => ({ countryTreeGet: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  useI18n: () => ({ t: (key: string) => key, entities: { map: {}, lang: "en" }, lang: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), entities: { map: {}, lang: "en" }, lang: "en" }),
 }));
 
 const { CategoryNav } = await import("./app-rail");

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const reads = vi.hoisted(() => ({
   list: vi.fn<
@@ -18,7 +19,7 @@ const reads = vi.hoisted(() => ({
   })),
   table: vi.fn<(props: Record<string, unknown>) => null>(() => null),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./use-audit", () => ({
   useAuditList: reads.list,
   useAuditFacets: reads.facets,

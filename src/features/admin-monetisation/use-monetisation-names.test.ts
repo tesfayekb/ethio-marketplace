@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { ProductRow } from "./monetisation-service";
 
@@ -15,7 +16,7 @@ const GONE_ID = "6d1f1c2e-0000-4000-8000-000000000099";
 
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(undefined, reader.language),
     language: reader.language,
     entities: { lang: reader.language, map: {} },
   }),

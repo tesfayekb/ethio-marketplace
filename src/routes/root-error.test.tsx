@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-918 / INC-914 (Foundations turn 34c) — the route error view's one cure is a fresh load:
@@ -10,7 +11,7 @@ import { expect, it, vi } from "vitest";
 vi.mock("../i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../i18n")>()),
   I18nProvider: ({ children }: { children: ReactNode }) => children,
-  useI18n: () => ({ t: (key: string) => key }),
+  useI18n: () => ({ ...i18nStandIn() }),
 }));
 vi.mock("../lib/lovable-error-reporting", () => ({ reportLovableError: () => undefined }));
 const reports = vi.hoisted(() => ({ report: vi.fn() }));

@@ -42,7 +42,7 @@ export function CountryActiveDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const setActive = useSetCountryActive();
   const { message, clear, fail } = useCountryRefusal();
   const [forced, setForced] = useState(false);
@@ -110,7 +110,7 @@ export function CountryActiveDialog({
           data-testid="country-close-scoped"
           className="text-sm text-muted-foreground"
         >
-          {t("admin.countries.close.scopedHint").replace("{count}", String(row.scopedRoleCount))}
+          {tv("admin.countries.close.scopedHint", { count: row.scopedRoleCount })}
         </p>
       ) : null}
       <CountryDialogAlert message={message} testid="country-verb-error" />

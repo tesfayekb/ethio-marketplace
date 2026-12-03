@@ -3,8 +3,9 @@ import { en } from "@/i18n/locales/en";
 import type { MessageKey } from "@/i18n";
 import { moneyText } from "@/lib/format";
 import { priceLine, storedUnitNoun, type PriceLineInput } from "./price-line";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-const t = (key: MessageKey) => (en as Record<string, string>)[key] ?? key;
+const words = i18nStandIn(en);
 const base: PriceLineInput = {
   mode: "fixed",
   amount: 4100,
@@ -33,14 +34,14 @@ describe("bundle 4 step 10 — the one price line", () => {
   ];
   for (const [name, patch, expected] of rows) {
     it(name, () => {
-      expect(priceLine({ ...base, ...patch }, t, "—", "en")).toBe(expected);
+      expect(priceLine({ ...base, ...patch }, words, "—", "en")).toBe(expected);
     });
   }
   it("the amount alone is the one money formatter's text in every language (DEC-349)", () => {
     for (const language of ["en", "am"]) {
-      expect(priceLine(base, t, "—", language)).toBe(moneyText(4100, "ETB", language));
+      expect(priceLine(base, words, "—", language)).toBe(moneyText(4100, "ETB", language));
     }
-    expect(priceLine({ ...base, currency: null }, t, "—", "en")).toBe("4,100");
+    expect(priceLine({ ...base, currency: null }, words, "—", "en")).toBe("4,100");
   });
 });
 

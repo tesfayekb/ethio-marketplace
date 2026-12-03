@@ -129,7 +129,7 @@ export function StepPricing({
    */
   onMissing?: (fields: string[]) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const currencies = useCurrencies();
   const { home } = useSellerHome();
   const { markets } = useMarketCurrencies();
@@ -571,7 +571,7 @@ export function StepPricing({
             id="post-price-amount"
             label={
               basisOn && basisLabel !== null
-                ? fill(t("post.price.amountPer"), { basis: basisLabel })
+                ? tv("post.price.amountPer", { basis: basisLabel })
                 : t("post.price.amountLabel")
             }
             required={true}
@@ -579,7 +579,7 @@ export function StepPricing({
             hint={
               shownAmount === "" ? undefined : (
                 <p className="text-xs text-muted-foreground" data-testid="post-price-amount-shown">
-                  {fill(t("post.price.amountShown"), {
+                  {tv("post.price.amountShown", {
                     amount: shownAmount,
                     currency: values.priceCurrency ?? "",
                   })}
@@ -716,7 +716,7 @@ export function StepPricing({
           data-period={derivedPeriod ?? ""}
         >
           {/* INC-297 — a shape-only basis has no noun, so no "per" line. */}
-          {basisLabel !== null && fill(t("post.price.basisFixed"), { basis: basisLabel })}
+          {basisLabel !== null && tv("post.price.basisFixed", { basis: basisLabel })}
         </span>
       )}
       {trailing}
@@ -726,7 +726,7 @@ export function StepPricing({
           data-testid="post-price-period-fixed"
           data-period={values.pricePeriod ?? facts?.defaultPricePeriod ?? ""}
         >
-          {fill(t("post.price.periodFixed"), {
+          {tv("post.price.periodFixed", {
             period: t(
               ownValue(PERIOD_KEYS, values.pricePeriod ?? facts?.defaultPricePeriod ?? "once") ??
                 "post.price.period.once",

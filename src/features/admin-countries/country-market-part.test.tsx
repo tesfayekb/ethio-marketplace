@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { am } from "@/i18n/locales/am";
@@ -17,7 +18,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.lang === "am" ? am : en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(state.lang === "am" ? am : en, key), state.lang),
     has: () => false,
     language: state.lang,
     publicLanguages: state.publicLanguages,

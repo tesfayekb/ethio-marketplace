@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const state = vi.hoisted(() => ({
   held: [] as string[],
   status: "draft" as "draft" | "published",
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({

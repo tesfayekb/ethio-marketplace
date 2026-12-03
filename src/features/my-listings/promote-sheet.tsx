@@ -151,7 +151,7 @@ function PromoteChoices({
   onRefused: () => Promise<PromoteOptions | undefined>;
   onDone: (until: string, doneKey: PromoteDoneKey) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const reachTitle = useId();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -160,7 +160,7 @@ function PromoteChoices({
   const refusalText = (kind: PromoteKind, key: MessageKey, fresh: PromoteOptions | undefined) => {
     if (key !== KIND[kind].same) return t(key);
     const until = (kind === "level" ? fresh?.level.until : fresh?.reach.until) ?? null;
-    return until === null ? t("door.refused") : fill(t(key), { date: day(until) });
+    return until === null ? t("door.refused") : tv(key, { date: day(until) });
   };
   const choose = async (kind: PromoteKind, row: Row) => {
     setBusy(true);
@@ -221,13 +221,13 @@ function ChoiceSection({
   busy: boolean;
   onChoose: (row: Row) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const words = KIND[kind];
   const offer = (row: Row) =>
     [
       row.days === null
         ? null
-        : fill(t("myListings.promote.days"), { count: formatNumber(row.days, language) }),
+        : tv("myListings.promote.days", { count: formatNumber(row.days, language) }),
       !paidLevels
         ? t("myListings.promote.freeLaunch")
         : row.amount === null || row.currency === null
@@ -275,9 +275,7 @@ function ChoiceSection({
                     data-testid={`${words.part}-until`}
                     className="text-sm text-muted-foreground"
                   >
-                    {fill(t("myListings.promote.until"), {
-                      date: formatDate("day", until, language),
-                    })}
+                    {tv("myListings.promote.until", { date: formatDate("day", until, language) })}
                   </span>
                 )}
               </div>

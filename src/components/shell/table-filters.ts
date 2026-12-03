@@ -101,7 +101,8 @@ export interface TableFilterWords {
   all: string;
   search: string;
   none: string;
-  max: string;
+  /** L11b — the limit's words, filled by the caller's `tv`. */
+  max: (n: number) => string;
 }
 export interface TableFiltersOptions {
   /** Said once a table: a filter change (or Clear all) shows the first page. */

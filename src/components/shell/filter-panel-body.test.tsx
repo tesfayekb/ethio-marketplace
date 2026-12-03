@@ -5,10 +5,16 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FilterPanelBody } from "./filter-panel-body";
 import type { TableSelectFilter, TableFilterWords } from "./table-filters";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 
-const words: TableFilterWords = { all: "All", search: "Search", none: "None", max: "Up to {n}" };
+const words: TableFilterWords = {
+  all: "All",
+  search: "Search",
+  none: "None",
+  max: (n) => `Up to ${n}`,
+};
 const options = Array.from({ length: 10 }, (_, i) => ({ value: `v${i}`, label: `Choice ${i}` }));
 const choices = (id: string, onChange = vi.fn()): TableSelectFilter => ({
   kind: "select",

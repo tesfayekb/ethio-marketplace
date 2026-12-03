@@ -115,7 +115,7 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 ];
 
 function AuthScreen() {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const navigate = useNavigate();
   const client = useQueryClient();
   const { view, return: returnParam, reason } = Route.useSearch();
@@ -494,7 +494,7 @@ function AuthScreen() {
               {busy
                 ? t("auth.working")
                 : cooldown > 0
-                  ? t("auth.resendCooldown").replace("{s}", String(cooldown))
+                  ? tv("auth.resendCooldown", { s: cooldown })
                   : t("auth.resetSend")}
             </Button>
           </form>
@@ -536,7 +536,7 @@ function AuthScreen() {
     const resendLabel = busy
       ? t("auth.working")
       : cooldown > 0
-        ? t("auth.resendCooldown").replace("{s}", String(cooldown))
+        ? tv("auth.resendCooldown", { s: cooldown })
         : t("auth.resend");
 
     return (
@@ -545,7 +545,7 @@ function AuthScreen() {
           <h1 className="text-xl font-semibold text-foreground">{t("auth.checkEmail")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {pendingEmail
-              ? t("auth.checkEmailSentTo").replace("{email}", pendingEmail)
+              ? tv("auth.checkEmailSentTo", { email: pendingEmail })
               : t("auth.checkEmailBody")}
           </p>
 
@@ -745,9 +745,7 @@ function AuthScreen() {
               disabled={busy || cooldown > 0 || resendCount >= MAX_RESENDS_PER_VISIT}
               className="min-h-11 rounded-md border border-input px-4 text-sm text-foreground hover:bg-accent disabled:opacity-60"
             >
-              {cooldown > 0
-                ? t("auth.resendCooldown").replace("{s}", String(cooldown))
-                : t("auth.resend")}
+              {cooldown > 0 ? tv("auth.resendCooldown", { s: cooldown }) : t("auth.resend")}
             </Button>
           ) : null}
 

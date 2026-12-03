@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, cleanup } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { draftRefusalText } from "./refusal-text";
 import { StepPhotos } from "./step-photos";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -17,7 +18,10 @@ vi.mock("@tanstack/react-router", () => ({
 const words = vi.hoisted(() => ({ real: false, amharic: false }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+    ...i18nStandIn(
+      (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+      words.amharic ? "am" : "en",
+    ),
     language: words.amharic ? "am" : "en",
     entities: {},
   }),

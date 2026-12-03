@@ -26,7 +26,7 @@ export function PauseConfirm({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   return (
     <AlertDialog
       open={name !== null}
@@ -37,7 +37,7 @@ export function PauseConfirm({
       <AlertDialogContent bands size="narrow" data-testid="admin-operations-pause-confirm">
         <PanelHeader tone="danger" icon={<TriangleAlert />}>
           <AlertDialogTitle>
-            {fill(t("admin.operations.pauses.confirm.title"), { name: name ?? "" })}
+            {tv("admin.operations.pauses.confirm.title", { name: name ?? "" })}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {t("admin.operations.pauses.confirm.body")}

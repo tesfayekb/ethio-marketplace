@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { TreeNode } from "@/components/shell/location-data";
 import { ReaderError } from "@/lib/reader-failure";
@@ -96,18 +97,11 @@ vi.mock("@/components/shell/location-data", () => ({
 
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) =>
-      geography.catalogue ? (ownValue(geography.amharic ? am : en, key) ?? key) : key,
-    tv: (key: string, values: Record<string, string | number>) =>
-      geography.catalogue
-        ? readWithValues(
-            key,
-            values,
-            geography.amharic ? "am" : "en",
-            (k) => ownValue(geography.amharic ? am : en, k),
-            (k) => ownValue(en, k),
-          )
-        : key,
+    ...i18nStandIn(
+      (key: string) =>
+        geography.catalogue ? (ownValue(geography.amharic ? am : en, key) ?? key) : key,
+      geography.amharic ? "am" : "en",
+    ),
     entities: {},
     language: geography.amharic ? "am" : "en",
   }),

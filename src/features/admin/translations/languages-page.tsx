@@ -244,7 +244,7 @@ function LanguagesTable({
   mayOrder: boolean;
   guard: GuardFn;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const retryFailed = useRetryFailed();
   const navigate = useNavigate();
   const flags = useSetLanguageFlags();
@@ -325,14 +325,14 @@ function LanguagesTable({
     return [
       {
         key: "up",
-        label: t("admin.translations.order.up").replace("{language}", row.nameNative),
+        label: tv("admin.translations.order.up", { language: row.nameNative }),
         icon: <ArrowUp />,
         disabled: order.isPending || above === undefined || above.isBase,
         onSelect: () => move(row, -1),
       },
       {
         key: "down",
-        label: t("admin.translations.order.down").replace("{language}", row.nameNative),
+        label: tv("admin.translations.order.down", { language: row.nameNative }),
         icon: <ArrowDown />,
         disabled: order.isPending || index < 0 || index >= ordered.length - 1,
         onSelect: () => move(row, 1),
@@ -454,9 +454,7 @@ function LanguagesTable({
               <span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </span>
             <span className="mt-1 block text-xs tabular-nums text-muted-foreground">
-              {t("admin.translations.coverage")
-                .replace("{approved}", String(approved))
-                .replace("{total}", String(total))}
+              {tv("admin.translations.coverage", { approved, total })}
             </span>
           </span>
         );
@@ -502,9 +500,7 @@ function LanguagesTable({
               />
             </span>
             <span className="mt-1 block text-xs tabular-nums text-muted-foreground">
-              {t("admin.translations.coverage")
-                .replace("{approved}", String(approved))
-                .replace("{total}", String(total))}
+              {tv("admin.translations.coverage", { approved, total })}
             </span>
           </span>
         );
@@ -569,9 +565,7 @@ function LanguagesTable({
         const blocked = !row.enabledPublic && (catalogEmpty || remaining > 0);
         const hint = catalogEmpty
           ? t("admin.translations.syncFirstTooltip")
-          : t("admin.translations.publicGate")
-              .replace("{remaining}", String(remaining))
-              .replace("{total}", String(total));
+          : tv("admin.translations.publicGate", { remaining, total });
         return (
           <span
             className="inline-flex min-w-0 flex-wrap items-center gap-x-2 xl:block"
@@ -754,7 +748,7 @@ function LanguagesTable({
  * which is the runtime truth once a bundle exists (D3).
  */
 function SyncKeysCard({ guard }: { guard: GuardFn }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const sync = useSyncUiKeys();
   const [done, setDone] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -791,10 +785,11 @@ function SyncKeysCard({ guard }: { guard: GuardFn }) {
               )
                 .then((result: SyncResult) => {
                   setDone(
-                    t("admin.translations.sync.done")
-                      .replace("{inserted}", String(result.inserted))
-                      .replace("{languages}", String(result.languages))
-                      .replace("{seeded}", String(result.seeded)),
+                    tv("admin.translations.sync.done", {
+                      inserted: result.inserted,
+                      languages: result.languages,
+                      seeded: result.seeded,
+                    }),
                   );
                 })
                 .catch((failure: unknown) => setErrorKey(translationRefusalKey(failure)));
@@ -839,7 +834,7 @@ function SyncKeysCard({ guard }: { guard: GuardFn }) {
  * reveals the original free-text form — the guide is help, never a wall.
  */
 function AddLanguageCard({ guard }: { guard: GuardFn }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   // PL2 — the guided list is the translate route's read (another console's permission): a viewer
   // who may not call it starts on the free-text form, never on a refused list.
   const { mayCall } = useMayCall();
@@ -974,7 +969,7 @@ function AddLanguageCard({ guard }: { guard: GuardFn }) {
         <>
           {picked ? (
             <p className="text-sm text-muted-foreground" data-testid="translations-add-picked">
-              {t("admin.translations.add.pickSelected").replace("{language}", picked.name)}
+              {tv("admin.translations.add.pickSelected", { language: picked.name })}
             </p>
           ) : null}
           <Field

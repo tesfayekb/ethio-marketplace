@@ -64,7 +64,7 @@ export function BackgroundDialog({
   /** The photo address already drawn by the opener; never resolved by the dialog. */
   sourceUrl?: string;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [phase, setPhase] = useState<Phase>("intro");
   const [result, setResult] = useState<HTMLCanvasElement | null>(null);
   const [triesLeft, setTriesLeft] = useState<number | null>(null);
@@ -208,7 +208,7 @@ export function BackgroundDialog({
 
           {triesLeft !== null && (
             <p className="text-xs text-muted-foreground" data-testid="post-photo-background-tries">
-              {fill(t("post.photos.background.triesLeft"), { count: triesLeft })}
+              {tv("post.photos.background.triesLeft", { count: triesLeft })}
             </p>
           )}
 

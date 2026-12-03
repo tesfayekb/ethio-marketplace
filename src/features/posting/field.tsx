@@ -64,7 +64,7 @@ export function RefusalSummary({
   fieldNames?: Readonly<Record<string, string>>;
   onGoTo?: (step: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const shown = summaryRefusals(refusals);
   if (shown.length === 0) return null;
   const named = shown.map((refusal) => {
@@ -103,10 +103,7 @@ export function RefusalSummary({
                 }}
               >
                 {elsewhere
-                  ? fill(t("post.refusalSummary.elsewhere"), {
-                      step: stepName,
-                      label: entry.label,
-                    })
+                  ? tv("post.refusalSummary.elsewhere", { step: stepName, label: entry.label })
                   : entry.label}
               </Button>
             </li>

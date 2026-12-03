@@ -215,12 +215,12 @@ function RoleMetaCard({ role, mayUpdate }: { role: RoleDetail; mayUpdate: boolea
 }
 
 function MembersCard({ role }: { role: RoleDetail }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   return (
     <PageCard testid="role-members" className="min-w-0 space-y-3">
       <h3 className="text-base font-semibold text-foreground">{t("admin.roles.members.title")}</h3>
       <p data-testid="role-member-count" className="text-sm text-muted-foreground">
-        {t("admin.roles.members.count").replace("{n}", String(role.memberCount))}
+        {tv("admin.roles.members.count", { n: role.memberCount })}
       </p>
       <Link
         to="/admin/users"

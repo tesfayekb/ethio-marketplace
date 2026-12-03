@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./use-translations", () => ({
   useImportTranslations: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUndoImport: () => ({ mutateAsync: vi.fn(), isPending: false }),

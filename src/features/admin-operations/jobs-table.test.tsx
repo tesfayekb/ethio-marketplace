@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -20,7 +21,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
     has: (key: string) => ownValue(en, key) !== undefined,
   }),

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { RoleDetail } from "./roles-service";
 
@@ -17,7 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     has: (key: string) => !state.missing.includes(key),
     language: "en",
   }),

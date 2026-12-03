@@ -88,7 +88,7 @@ export function FiltersButton({
   filters: readonly TableFilter[];
   resultCount?: number;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const label = t("prim.table.filters");
   const count = tableFilterChips(filters).length;
   const state = tableFilterState(filters);
@@ -144,7 +144,7 @@ export function FiltersButton({
             >
               {resultCount === undefined
                 ? t("prim.table.done")
-                : t("prim.table.showResults").replace("{n}", String(resultCount))}
+                : tv("prim.table.showResults", { n: resultCount })}
             </Button>
           </>
         )}
@@ -155,7 +155,7 @@ export function FiltersButton({
             all: t("prim.table.all"),
             search: t("prim.filter.search"),
             none: t("prim.filter.none"),
-            max: t("prim.filter.max"),
+            max: (n: number) => tv("prim.filter.max", { n }),
           }}
         />
       </ToolbarPanel>

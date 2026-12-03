@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const status = vi.fn();
 const accept = vi.fn();
@@ -18,10 +19,11 @@ vi.mock("@/i18n", async () => {
   const { en } = await import("@/i18n/locales/en");
   return {
     useI18n: () => ({
-      t: (k: string) =>
+      ...i18nStandIn((k: string) =>
         k.startsWith("legal.agree.") && k !== "legal.agree.required"
           ? ((en as Record<string, string>)[k] ?? k)
           : k,
+      ),
       language: "en",
     }),
   };

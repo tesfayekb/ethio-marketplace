@@ -4,6 +4,7 @@ import { doorPermission } from "@/features/permissions/use-may-call";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1351 (cursor-bundle-8c-3a) — the All listings page's one failed reports read is drawn ONCE for
@@ -15,7 +16,7 @@ const reads = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en", entities: {} }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {} }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({

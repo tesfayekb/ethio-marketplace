@@ -4,6 +4,7 @@ import { ownValue } from "@/lib/own-key";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { buildTree } from "@/features/categories/category-tree";
 
@@ -13,7 +14,10 @@ import { StepCategory } from "./step-category";
 const words = vi.hoisted(() => ({ real: false, amharic: false }));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+    ...i18nStandIn(
+      (key: string) => (words.real ? (ownValue(words.amharic ? am : en, key) ?? key) : key),
+      words.amharic ? "am" : "en",
+    ),
     language: words.amharic ? "am" : "en",
     entities: {},
   }),

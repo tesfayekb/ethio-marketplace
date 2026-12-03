@@ -51,7 +51,7 @@ export function AttributeOptionRows({
   blankCount: number;
   onChange: (next: AttributeOption[]) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [needleInput, setNeedleInput] = useState("");
   const [parentFilter, setParentFilter] = useState("");
   const [focusIndex, setFocusIndex] = useState<number | null>(null);
@@ -89,7 +89,7 @@ export function AttributeOptionRows({
           .filter((value) => parentFilter === "" || value === parentFilter)
           .map((value) => ({
             parent: value,
-            label: t("admin.attributes.dependsOn.optionsFor").replace("{parent}", value),
+            label: tv("admin.attributes.dependsOn.optionsFor", { parent: value }),
           })),
         { parent: "", label: t("admin.attributes.dependsOn.optionsForEvery") },
       ]
@@ -167,9 +167,7 @@ export function AttributeOptionRows({
         ) : null}
       </div>
       <p className="text-xs text-muted-foreground" data-testid="option-count">
-        {t("admin.attributes.options.countLine")
-          .replace("{shown}", String(shown))
-          .replace("{total}", String(rows.length))}
+        {tv("admin.attributes.options.countLine", { shown, total: rows.length })}
       </p>
 
       {groups.map((group) => {
@@ -220,7 +218,7 @@ export function AttributeOptionRows({
           never called (F4: no phantom success, no silent refusal). */}
       {blankCount > 0 ? (
         <p role="alert" className="text-sm text-destructive" data-testid="option-blank-message">
-          {t("admin.attributes.options.blankRows").replace("{count}", String(blankCount))}
+          {tv("admin.attributes.options.blankRows", { count: blankCount })}
         </p>
       ) : null}
     </div>

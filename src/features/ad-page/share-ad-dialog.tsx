@@ -36,7 +36,7 @@ export function ShareAdDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [url, setUrl] = useState("");
   const [canShare, setCanShare] = useState(false);
   const [qr, setQr] = useState(false);
@@ -51,8 +51,8 @@ export function ShareAdDialog({
     setStatus(null);
   }, [open, canonicalPath]);
   const key = priceText === null ? "adPage.share.textNoPrice" : "adPage.share.text";
-  const text = fill(t(key), { title, price: priceText ?? "", url });
-  const textWithoutUrl = fill(t(key), { title, price: priceText ?? "", url: "" })
+  const text = tv(key, { title, price: priceText ?? "", url });
+  const textWithoutUrl = tv(key, { title, price: priceText ?? "", url: "" })
     .replace(/(?:፦|:)\s*$/, "")
     .trim();
   const telegram = safeHref(

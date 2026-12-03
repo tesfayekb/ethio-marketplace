@@ -24,7 +24,8 @@ import { en } from "./locales/en";
 
 const ALLOWLIST = "src/i18n/message-values-allowlist.txt";
 const PLACEHOLDER = /\{[A-Za-z]\w*\}/;
-const REGEX_PLACEHOLDER = /\\?\{[A-Za-z]\w*\\?\}/;
+/** L11b — `\{name\}` or a bare `{name}`, never a Unicode property or code point (`\p{M}`, `\u{…}`). */
+const REGEX_PLACEHOLDER = /\\\{[A-Za-z]\w*\\?\}|(?<!\\[pPu])\{[A-Za-z]\w*\}/;
 const EXEMPT_FILE = "src/lib/fill.ts";
 const REFUSAL_FILE = "src/lib/refusal.ts";
 
@@ -219,6 +220,19 @@ describe("message-values census (L11a)", () => {
     expect(bracketPlurals({ k: "{count} city(ies)" }, BRACKET_PLURAL_EN)).toEqual(["k"]);
     expect(bracketPlurals({ k: "{count} ቦታ(ዎች)" }, BRACKET_PLURAL_AM)).toEqual(["k"]);
     expect(bracketPlurals({ k: "Version {n} (draft)" }, BRACKET_PLURAL_EN)).toEqual([]);
+  });
+
+  it("MVC-8 a regular expression's Unicode property is no placeholder; an escaped placeholder is", () => {
+    const root = plant({
+      "src/property.ts":
+        'export const p = (s: string) => s.normalize("NFKD").replace(/\\p{M}+/gu, "");\n',
+      "src/escaped.ts": 'export const q = (s: string) => s.replace(/\\{count\\}/g, "2");\n',
+      "src/bare.ts": 'export const r = (s: string) => s.replace(/{count}/g, "2");\n',
+    });
+    expect([...scan(join(root, "src"), root).keys()].sort()).toEqual([
+      "src/bare.ts",
+      "src/escaped.ts",
+    ]);
   });
 
   it("MVC-7 a planted .one without its .other, a missing Amharic form and differing placeholders fail", () => {

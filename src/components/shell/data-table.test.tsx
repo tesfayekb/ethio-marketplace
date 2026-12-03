@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import {
   COLUMN_SIZE,
@@ -24,7 +25,7 @@ import { RowActions } from "./row-actions";
  */
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    ...i18nStandIn(),
     language: "en",
     setLanguage: () => {},
     publicLanguages: [],

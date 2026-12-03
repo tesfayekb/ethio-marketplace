@@ -8,6 +8,7 @@ import { en } from "@/i18n/locales/en";
 import { readWithValues } from "@/i18n/read-with-values";
 import { ownValue } from "@/lib/own-key";
 import type { DraftValues } from "./use-draft";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const readMyListing = vi.hoisted(() => vi.fn());
 vi.mock("@/features/my-listings/my-listing", () => ({ readMyListing }));
@@ -30,15 +31,10 @@ vi.mock("@/features/admin-listings/reason-note", () => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.amharic ? am : en, key) ?? key,
-    tv: (key: string, values: Record<string, string | number>) =>
-      readWithValues(
-        key,
-        values,
-        state.amharic ? "am" : "en",
-        (k) => ownValue(state.amharic ? am : en, k),
-        (k) => ownValue(en, k),
-      ),
+    ...i18nStandIn(
+      (key: string) => ownValue(state.amharic ? am : en, key),
+      state.amharic ? "am" : "en",
+    ),
     language: state.amharic ? "am" : "en",
     entities: { map: {}, lang: state.amharic ? "am" : "en" },
   }),

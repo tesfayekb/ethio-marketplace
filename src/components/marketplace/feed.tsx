@@ -98,7 +98,7 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 ];
 
 export function Feed() {
-  const { t, entities } = useI18n();
+  const { t, tv, entities } = useI18n();
   const favourite = useFavouriteCategory();
   const { selectedCategoryId, categoryLookup, locationPath, feedInputsReady, setLocationPath } =
     useShell();
@@ -152,7 +152,7 @@ export function Feed() {
     entityName("location", { id: node.id, nameEn: node.name_en, nameAm: node.name_am }, entities);
   // D127 (the operator, 2026-10-10): "in" at every level — a posting in one city is not
   // "near" another city of the same country (INC-534, D125 before it).
-  const inHeading = (node: LocationNode) => t("feed.headingIn").replace("{location}", nameOf(node));
+  const inHeading = (node: LocationNode) => tv("feed.headingIn", { location: nameOf(node) });
 
   const moreRef = useRef<HTMLDivElement | null>(null);
   const [noObserver, setNoObserver] = useState(false);
@@ -212,10 +212,9 @@ export function Feed() {
   const hint =
     categoryNode === null
       ? ""
-      : t(favouriteOn ? "shell.favouriteIs" : "shell.favouriteHint").replace(
-          "{category}",
-          entityName("category", categoryNode, entities),
-        );
+      : tv(favouriteOn ? "shell.favouriteIs" : "shell.favouriteHint", {
+          category: entityName("category", categoryNode, entities),
+        });
   const hintId = useId();
   const firstStep = shownCards[0]?.step ?? 1;
 

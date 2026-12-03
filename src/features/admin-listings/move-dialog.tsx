@@ -65,7 +65,7 @@ export function MoveDialog({
   onCancel,
   onConfirm,
 }: MoveDialogProps) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<MessageKey | null>(null);
@@ -75,7 +75,7 @@ export function MoveDialog({
     <CategoryModal
       testid="listings-move-dialog"
       openedBy={`move-${kind}`}
-      title={t(title).replace("{count}", String(count))}
+      title={tv(title, { count })}
       onClose={() => {
         if (!busy) onCancel();
       }}

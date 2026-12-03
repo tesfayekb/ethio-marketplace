@@ -40,8 +40,11 @@ function DayBars({
   size,
   days,
   labelFor,
+  name,
 }: {
   size: { width: number; height: number };
+  /** L12 (INC-1462) — the drawing's accessible name: an image with no name fails the audit. */
+  name: string;
   days: { day: string; count: number }[];
   labelFor: (day: string, count: number) => string;
 }) {
@@ -56,6 +59,7 @@ function DayBars({
       width={size.width}
       height={size.height}
       role="img"
+      aria-label={name}
       className="max-w-full"
     >
       {days.map((entry, index) => {
@@ -98,7 +102,7 @@ function DayBars({
  * in this browser) and pages. The server pages the log (`admin_list_audit`).
  */
 export function AdminAuditPage() {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const [search, setSearch] = useState("");
   // Bundle 11 C1 — the page and its size kept in this browser, one hook for every table.
   const {
@@ -180,9 +184,7 @@ export function AdminAuditPage() {
   const dayFmt = dateFormatter("dayMonth", language);
   const days = stats.data?.days ?? [];
   const barLabel = (day: string, count: number) =>
-    t("admin.audit.chart.bar")
-      .replace("{date}", dayFmt.format(new Date(day)))
-      .replace("{count}", String(count));
+    tv("admin.audit.chart.bar", { date: dayFmt.format(new Date(day)), count });
   // Sparse axis labels: first, last, and weekly ticks — never one per bar.
   const dayTicks = days.map((entry, index) =>
     index === 0 || index === days.length - 1 || index % 7 === 0
@@ -324,7 +326,14 @@ export function AdminAuditPage() {
           </div>
         }
       >
-        {(size) => <DayBars size={size} days={days} labelFor={barLabel} />}
+        {(size) => (
+          <DayBars
+            size={size}
+            days={days}
+            labelFor={barLabel}
+            name={t("admin.audit.chart.title")}
+          />
+        )}
       </ChartFrame>
 
       <DataTable<AuditRow>

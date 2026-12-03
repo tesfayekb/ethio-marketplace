@@ -78,10 +78,15 @@ export function DetailPanel({
             <dt className="min-w-0 break-words text-xs font-medium uppercase text-muted-foreground">
               {pair.label}
             </dt>
-            <dd className="min-w-0 break-words text-sm text-foreground">{pair.value}</dd>
-            {pair.hint ? (
-              <p className="min-w-0 break-words text-xs text-muted-foreground">{pair.hint}</p>
-            ) : null}
+            <dd className="min-w-0 break-words text-sm text-foreground">
+              {pair.value}
+              {/* L12 (INC-1462): the hint is part of the description; a group holds only dt and dd. */}
+              {pair.hint ? (
+                <span className="mt-1 block min-w-0 break-words text-xs text-muted-foreground">
+                  {pair.hint}
+                </span>
+              ) : null}
+            </dd>
           </div>
         ))}
       </dl>

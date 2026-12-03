@@ -1,13 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { StepSpecifications } from "./step-specifications";
 
 /** DEC-464 — the schema read's own Retry reads the schema again, never the page. */
 const read = vi.hoisted(() => vi.fn());
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, entities: {}, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), entities: {}, language: "en" }),
   drawCatalog: (text: string) => text,
   catalogText: (text: string) => text,
   catalogWords: (text: string) => text,

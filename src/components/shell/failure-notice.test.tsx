@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 const refresh = vi.hoisted(() => ({ refreshPage: vi.fn(), reportOnDemandFailure: vi.fn() }));
 vi.mock("@/lib/on-demand-failure", () => refresh);
 vi.mock("@tanstack/react-router", () => ({

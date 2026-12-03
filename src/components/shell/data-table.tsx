@@ -373,7 +373,7 @@ export function DataTablePagination({
   pageSizeOptions?: number[];
   onPageSize?: (size: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const known = total !== undefined;
   const from = !known || total === 0 ? 0 : offset + 1;
   const to = known ? Math.min(offset + pageSize, total) : 0;
@@ -455,7 +455,7 @@ export function DataTablePagination({
                   type="button"
                   variant="outline"
                   data-testid={`${testid}-page-${entry}`}
-                  aria-label={t("prim.table.page").replace("{n}", String(entry))}
+                  aria-label={tv("prim.table.page", { n: String(entry) })}
                   aria-current={current ? "page" : undefined}
                   className={cn(
                     "-ms-px h-11 min-w-9 rounded-none px-3 md:pointer-fine:h-9",

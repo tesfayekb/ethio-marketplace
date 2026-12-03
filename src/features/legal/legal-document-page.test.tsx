@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const site = vi.hoisted(() => ({ language: "en" }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (k: string) => k, language: site.language }),
+  useI18n: () => ({ ...i18nStandIn(undefined, site.language), language: site.language }),
 }));
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children, ...rest }: { children: React.ReactNode }) => (

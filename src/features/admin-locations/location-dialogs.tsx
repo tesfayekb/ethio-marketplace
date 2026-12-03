@@ -111,7 +111,7 @@ export function LocationCreateDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const upsert = useUpsertLocation();
   const { message, clear, fail, render } = useLocationRefusal();
   const [chosen, setChosen] = useState(parentId);
@@ -217,7 +217,7 @@ export function LocationCreateDialog({
               {parents.map((row) => (
                 <option key={row.id} value={row.id}>
                   {row.level === "country"
-                    ? t("admin.locations.create.parentCountry").replace("{country}", row.nameEn)
+                    ? tv("admin.locations.create.parentCountry", { country: row.nameEn })
                     : row.isActive
                       ? row.path
                       : `${row.path} · ${t("admin.locations.filter.closedSuffix")}`}
@@ -228,10 +228,9 @@ export function LocationCreateDialog({
         }
       </Field>
       <p className="text-sm text-muted-foreground" data-testid="location-create-level">
-        {t("admin.locations.create.level").replace(
-          "{level}",
-          level === null ? "—" : t(`admin.locations.level.${level}` as MessageKey),
-        )}
+        {tv("admin.locations.create.level", {
+          level: level === null ? "—" : t(`admin.locations.level.${level}` as MessageKey),
+        })}
       </p>
 
       {created ? (

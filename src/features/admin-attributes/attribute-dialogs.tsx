@@ -147,7 +147,7 @@ export function AttributeEditorDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const attributeLabel = useAttributeLabel();
   const upsert = useUpsertAttribute();
   const { message, setMessage, fail } = useAttributeRefusal();
@@ -554,11 +554,7 @@ export function AttributeEditorDialog({
         id="attribute-help"
         label={t("admin.attributes.field.help")}
         required={false}
-        hint={
-          <Hint>
-            {t("admin.attributes.field.helpCounter").replace("{count}", String(helpText.length))}
-          </Hint>
-        }
+        hint={<Hint>{tv("admin.attributes.field.helpCounter", { count: helpText.length })}</Hint>}
         refusal={null}
         family={ATTRIBUTE_REFUSALS}
       >
@@ -577,11 +573,7 @@ export function AttributeEditorDialog({
         id="attribute-help-am"
         label={t("admin.attributes.field.helpAm")}
         required={false}
-        hint={
-          <Hint>
-            {t("admin.attributes.field.helpCounter").replace("{count}", String(helpTextAm.length))}
-          </Hint>
-        }
+        hint={<Hint>{tv("admin.attributes.field.helpCounter", { count: helpTextAm.length })}</Hint>}
         refusal={null}
         family={ATTRIBUTE_REFUSALS}
       >
@@ -598,10 +590,7 @@ export function AttributeEditorDialog({
       </Field>
       {removedValues.length > 0 && removedHolders.known && removedHolders.total > 0 ? (
         <p data-testid="attribute-edit-removed-holders" className="text-sm text-foreground">
-          {t("admin.attributes.edit.removedHolders").replace(
-            "{count}",
-            String(removedHolders.total),
-          )}
+          {tv("admin.attributes.edit.removedHolders", { count: removedHolders.total })}
         </p>
       ) : null}
       {removedValues.length > 0 && removedHolders.failed ? (
@@ -634,7 +623,7 @@ export function DeleteAttributeDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const attributeLabel = useAttributeLabel();
   const remove = useDeleteAttribute();
   const { message, setMessage, fail } = useAttributeRefusal();
@@ -708,12 +697,12 @@ export function DeleteAttributeDialog({
           data-testid="attribute-delete-blast"
           className="text-sm text-amber-600 dark:text-amber-400"
         >
-          {t("admin.attributes.delete.blastRadius").replace("{count}", String(blastCount))}
+          {tv("admin.attributes.delete.blastRadius", { count: blastCount })}
         </p>
       ) : null}
       <Field
         id="attribute-delete-confirm"
-        label={t("admin.attributes.delete.confirmLabel").replace("{key}", attribute.attrKey)}
+        label={tv("admin.attributes.delete.confirmLabel", { key: attribute.attrKey })}
         required
         refusal={null}
         family={ATTRIBUTE_REFUSALS}
@@ -749,7 +738,7 @@ export function MergeAttributesDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const attributeLabel = useAttributeLabel();
   const merge = useMergeAttributes();
   const { message, setMessage, fail } = useAttributeRefusal();
@@ -883,19 +872,21 @@ export function MergeAttributesDialog({
           data-testid="attribute-merge-confirm"
           className="text-sm text-muted-foreground"
         >
-          {t("admin.attributes.merge.confirm")
-            .replace("{n}", String(movingLinks))
-            .replace("{target}", attributeLabel(target.id, target.nameEn))
-            .replace("{m}", String(sources.length))}
+          {tv("admin.attributes.merge.confirm", {
+            n: movingLinks,
+            target: attributeLabel(target.id, target.nameEn),
+            m: sources.length,
+          })}
         </p>
       ) : null}
 
       {counts === null ? null : (
         <p role="status" data-testid="attribute-merge-result" className="text-sm text-foreground">
-          {t("admin.attributes.merge.result")
-            .replace("{moved}", String(counts.moved))
-            .replace("{folded}", String(counts.folded))
-            .replace("{removed}", String(counts.removed))}
+          {tv("admin.attributes.merge.result", {
+            moved: counts.moved,
+            folded: counts.folded,
+            removed: counts.removed,
+          })}
         </p>
       )}
 
@@ -1056,7 +1047,7 @@ export function RemoveAttributeCategoryDialog({
   guard: GuardFn;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const attributeLabel = useAttributeLabel();
   const unlink = useUnlinkAttribute();
   const { message, setMessage, fail } = useAttributeRefusal();
@@ -1144,14 +1135,15 @@ export function RemoveAttributeCategoryDialog({
           </Field>
           {chosen === null ? null : (
             <p data-testid="attribute-remove-confirm" className="text-sm text-foreground">
-              {t("admin.attributes.remove.confirm")
-                .replace("{attribute}", attributeLabel(attribute.id, attribute.nameEn))
-                .replace("{category}", chosen.nameEn)}
+              {tv("admin.attributes.remove.confirm", {
+                attribute: attributeLabel(attribute.id, attribute.nameEn),
+                category: chosen.nameEn,
+              })}
             </p>
           )}
           {chosen !== null && (holders.data ?? 0) > 0 ? (
             <p data-testid="attribute-remove-holders" className="text-sm text-foreground">
-              {t("admin.attributes.remove.holders").replace("{count}", String(holders.data))}
+              {tv("admin.attributes.remove.holders", { count: holders.data ?? 0 })}
             </p>
           ) : null}
           {chosen !== null && holders.isError ? (

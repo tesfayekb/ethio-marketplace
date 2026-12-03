@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -24,17 +25,19 @@ export function wiredDomain(root = ROOT): string[] {
   for (const file of walkFiles([scripts], { ext: ["sh", "ts", "mjs"] })) {
     const name = basename(file);
     const rel = relative(root, file).split("\\").join("/");
+    // INC-1466 — a test file's caller is the unit suite: no `*.test.ts` joins the domain, so a
+    // `check-*.test.ts` can never pass by naming itself.
+    if (name.endsWith(".test.ts")) continue;
     if (name.startsWith("check-") || name.endsWith(".sh")) {
       domain.push(rel);
       continue;
     }
     if (rel.startsWith("scripts/conformance/")) {
-      if (!name.endsWith(".test.ts") && name !== "kit.ts") domain.push(rel);
+      if (name !== "kit.ts") domain.push(rel);
       continue;
     }
     if (
       name.endsWith(".ts") &&
-      !name.endsWith(".test.ts") &&
       rel.split("/").length === 2 &&
       /export\s+(?:async\s+)?function\s+(?:check|inspect)\s*\(/.test(
         codeOf(readFileSync(file, "utf8")),
@@ -47,26 +50,38 @@ export function wiredDomain(root = ROOT): string[] {
 
 /** Every text a caller can name a script in: workflows, package.json scripts, tests. */
 export function callerText(root = ROOT): string {
-  const parts: string[] = [];
+  return [...callerFiles(root).values()].join("\n");
+}
+
+/** The caller texts by their root-relative path (`package.json#scripts` for the scripts). */
+export function callerFiles(root = ROOT): Map<string, string> {
+  const parts = new Map<string, string>();
+  const rel = (file: string) => relative(root, file).split("\\").join("/");
   for (const file of walkFiles([join(root, ".github", "workflows")], { ext: ["yml"] }))
-    parts.push(readFileSync(file, "utf8"));
+    parts.set(rel(file), readFileSync(file, "utf8"));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
     scripts?: Record<string, string>;
   };
-  parts.push(Object.values(pkg.scripts ?? {}).join("\n"));
+  parts.set("package.json#scripts", Object.values(pkg.scripts ?? {}).join("\n"));
   for (const rootDir of ["scripts", "src"]) {
     for (const file of walkFiles([join(root, rootDir)], { ext: ["ts", "tsx"] })) {
-      if (/\.test\.tsx?$/.test(file)) parts.push(readFileSync(file, "utf8"));
+      if (/\.test\.tsx?$/.test(file)) parts.set(rel(file), readFileSync(file, "utf8"));
     }
   }
-  return parts.join("\n");
+  return parts;
 }
 
-/** The domain scripts no caller names (matched by basename without extension). */
-export function missingCallers(domain: string[], callers: string): string[] {
+/**
+ * The domain scripts no caller names (matched by basename without extension). Given the callers by
+ * path, a `check-*` script's own test (`<stem>.test.ts`) is no caller of it (INC-1466): a check is
+ * run by a workflow, a package script or another test. Every other script keeps its own test.
+ */
+export function missingCallers(domain: string[], callers: string | Map<string, string>): string[] {
   return domain.filter((path) => {
     const stem = basename(path).replace(/\.(?:sh|ts|mjs)$/, "");
-    return !callers.includes(stem);
+    if (typeof callers === "string") return !callers.includes(stem);
+    const own = stem.startsWith("check-") ? `${stem}.test.ts` : null;
+    return ![...callers].some(([file, text]) => basename(file) !== own && text.includes(stem));
   });
 }
 
@@ -211,7 +226,7 @@ export function typecheckReachProblems(
 describe("every guard script is wired to a caller (INC-563)", () => {
   it("CF-WIRED-1 the domain is each named by a workflow, a package.json script or a test", () => {
     const domain = wiredDomain();
-    const missing = missingCallers(domain, callerText());
+    const missing = missingCallers(domain, callerFiles());
     console.log(`[wired] domain: ${domain.length} scripts, missing: ${missing.length}`);
     expect(domain.length).toBeGreaterThanOrEqual(20);
     expect(missing).toEqual([]);
@@ -875,6 +890,35 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       missingCallers(["scripts/check-planted-thing.sh"], "bash scripts/check-planted-thing.sh"),
     ).toEqual([]);
+  });
+
+  it("CF-WIRED-5 a check-*.test.ts naming only itself is outside the domain; a check-*.ts named only by its own test fails (INC-1466)", () => {
+    const root = mkdtempSync(join(tmpdir(), "wired-"));
+    try {
+      mkdirSync(join(root, "scripts"), { recursive: true });
+      mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+      mkdirSync(join(root, "src"), { recursive: true });
+      writeFileSync(join(root, "package.json"), JSON.stringify({ scripts: { lint: "eslint ." } }));
+      writeFileSync(
+        join(root, "scripts", "check-alone.test.ts"),
+        'it("check-alone.test names only itself", () => {});\n',
+      );
+      writeFileSync(join(root, "scripts", "check-planted.ts"), "export const x = 1;\n");
+      writeFileSync(
+        join(root, "scripts", "check-planted.test.ts"),
+        'import "./check-planted";\nit("check-planted", () => {});\n',
+      );
+      writeFileSync(join(root, "scripts", "shared-planted.ts"), "export function check() {}\n");
+      writeFileSync(
+        join(root, "scripts", "shared-planted.test.ts"),
+        'import "./shared-planted";\nit("shared-planted", () => {});\n',
+      );
+      const domain = wiredDomain(root);
+      expect(domain).toEqual(["scripts/check-planted.ts", "scripts/shared-planted.ts"]);
+      expect(missingCallers(domain, callerFiles(root))).toEqual(["scripts/check-planted.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("CF-WIRED-3 every .mjs a scripts/ TypeScript file imports is declared beside it", () => {

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
@@ -16,7 +17,7 @@ vi.mock("@/i18n", async (original) => {
   const { ownValue: own } = await import("@/lib/own-key");
   return {
     ...(await original<typeof import("@/i18n")>()),
-    useI18n: () => ({ t: (key: string) => own(words.lang === "am" ? AM : EN, key) ?? key }),
+    useI18n: () => ({ ...i18nStandIn((key: string) => own(words.lang === "am" ? AM : EN, key)) }),
   };
 });
 

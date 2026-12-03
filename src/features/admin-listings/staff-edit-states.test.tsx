@@ -6,6 +6,7 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import type { DraftValues } from "@/features/posting/use-draft";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const state = vi.hoisted(() => ({ decide: vi.fn(), navigate: vi.fn(), guard: vi.fn(), may: true }));
 /**
@@ -17,7 +18,7 @@ const TWENTY_DRAWS_MS = 15_000;
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

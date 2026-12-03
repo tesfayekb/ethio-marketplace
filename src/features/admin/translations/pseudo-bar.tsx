@@ -46,7 +46,7 @@ export function PseudoBar({
       base language's keys. */
   roster: readonly LanguageRow[] | undefined;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const generate = usePseudoGenerate();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
@@ -70,9 +70,7 @@ export function PseudoBar({
         onProgress: (done, total) => setProgress({ done, total }),
       });
       setSummary(
-        t("admin.translations.pseudo.summary")
-          .replace("{written}", String(result.written))
-          .replace("{failed}", String(result.failed)),
+        tv("admin.translations.pseudo.summary", { written: result.written, failed: result.failed }),
       );
       setFailedKeys(result.failedKeys.slice(0, NAMED_FAILURES));
     })
@@ -90,7 +88,7 @@ export function PseudoBar({
     >
       <p className="text-sm font-medium text-foreground">{t("admin.translations.pseudo.title")}</p>
       <p className="text-xs text-muted-foreground">
-        {t("admin.translations.pseudo.note").replace("{code}", PSEUDO_LANG)}
+        {tv("admin.translations.pseudo.note", { code: PSEUDO_LANG })}
       </p>
       <div className="flex min-w-0 flex-wrap gap-2">
         <Button
@@ -112,10 +110,10 @@ export function PseudoBar({
         <AlertDialogContent data-testid="pseudo-generate-confirm" bands size="narrow">
           <PanelHeader tone={"confirm"} icon={<TriangleAlert />}>
             <AlertDialogTitle>
-              {t("admin.translations.pseudo.confirmTitle").replace("{code}", PSEUDO_LANG)}
+              {tv("admin.translations.pseudo.confirmTitle", { code: PSEUDO_LANG })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t("admin.translations.pseudo.confirmBody").replaceAll("{code}", PSEUDO_LANG)}
+              {tv("admin.translations.pseudo.confirmBody", { code: PSEUDO_LANG })}
             </AlertDialogDescription>
           </PanelHeader>
           <PanelBody>{null}</PanelBody>
@@ -130,9 +128,7 @@ export function PseudoBar({
 
       {progress && progress.total > 0 ? (
         <p role="status" data-testid="strings-pseudo-progress" className="text-xs text-foreground">
-          {t("admin.translations.pseudo.progress")
-            .replace("{done}", String(progress.done))
-            .replace("{total}", String(progress.total))}
+          {tv("admin.translations.pseudo.progress", { done: progress.done, total: progress.total })}
         </p>
       ) : null}
       {summary ? (
@@ -142,7 +138,7 @@ export function PseudoBar({
       ) : null}
       {failedKeys.length > 0 ? (
         <p data-testid="strings-pseudo-failed" className="text-xs text-destructive">
-          {t("admin.translations.ai.failedList").replace("{keys}", failedKeys.join(", "))}
+          {tv("admin.translations.ai.failedList", { keys: failedKeys.join(", ") })}
         </p>
       ) : null}
       {errorKey ? (

@@ -11,6 +11,7 @@ import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import type { CategoryRow } from "./categories-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   pointers: vi.fn(),
@@ -21,7 +22,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(en, key) ?? key,
+    ...i18nStandIn((key: string) => ownValue(en, key)),
     language: "en",
     entities: { map: {}, lang: "en" },
   }),

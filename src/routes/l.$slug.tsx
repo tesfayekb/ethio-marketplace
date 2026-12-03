@@ -255,7 +255,7 @@ function AdPage() {
     countedId.current = doc.public_id;
     void countView(doc.public_id);
   }, [doc.public_id]);
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   // INC-958 — one view (and one pin) per document and language, so the map effects run once.
   const view = useMemo(() => adPageView(doc, language), [doc, language]);
   // Sage S5 (spec §12) — a badged ad's flag on its main photo and its tag above the title.
@@ -276,7 +276,7 @@ function AdPage() {
       bp: doc.price.bp,
       unit: view.basisLabel ?? null,
     },
-    t,
+    { t, tv },
     language,
   );
   const soldKey = doc.sold_word === null ? undefined : ownValue(SOLD_RIBBON, doc.sold_word);
@@ -350,7 +350,7 @@ function AdPage() {
           focusOnReturn: contactFocusOnReturn,
           state: contactState,
           onReveal,
-          whatsappText: fill(t("adPage.contact.whatsappText"), { url: canonical }),
+          whatsappText: tv("adPage.contact.whatsappText", { url: canonical }),
         }}
       />
       {/* D201 §12 — similar ads: never on a sold ad, never for the owner. The

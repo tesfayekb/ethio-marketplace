@@ -1,12 +1,13 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const mapState = vi.hoisted(() => ({
   click: undefined as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined,
   tiles: vi.fn((..._drawn: unknown[]) => []),
 }));
-vi.mock("@/i18n", () => ({ useI18n: () => ({ t: (key: string) => key, language: "en" }) }));
+vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./geocode", () => ({
   reverseStreet: async () => ({ street: null }),
   readOutline: async () => null,

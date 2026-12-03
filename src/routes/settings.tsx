@@ -140,7 +140,7 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 ];
 
 function SettingsScreen() {
-  const { t, language, star, publicLanguages } = useI18n();
+  const { t, tv, language, star, publicLanguages } = useI18n();
   const navigate = useNavigate();
   // INC-1247 — who is signed in comes from the shell's one session store, never a second subscription.
   const { user, authLoading } = useShell();
@@ -513,10 +513,9 @@ function SettingsScreen() {
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {identity.lastUsedAt
-                        ? t("settings.lastUsed").replace(
-                            "{when}",
-                            relativeTime(identity.lastUsedAt, language),
-                          )
+                        ? tv("settings.lastUsed", {
+                            when: relativeTime(identity.lastUsedAt, language),
+                          })
                         : t("settings.lastUsedNever")}
                     </span>
                   </div>
@@ -685,7 +684,7 @@ function SettingsScreen() {
                   {factor.friendlyName ?? t("mfa.factorName")}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {t("mfa.addedOn").replace("{when}", relativeTime(factor.createdAt, language))}
+                  {tv("mfa.addedOn", { when: relativeTime(factor.createdAt, language) })}
                 </span>
               </div>
               <Button
@@ -1012,7 +1011,7 @@ function SettingsScreen() {
                 data-testid="settings-email-pending"
                 className="text-sm text-muted-foreground"
               >
-                {t("settings.emailChangePending").replace("{email}", pendingAddress)}
+                {tv("settings.emailChangePending", { email: pendingAddress })}
               </p>
             ) : null}
             {pendingErrorKey !== null ? (

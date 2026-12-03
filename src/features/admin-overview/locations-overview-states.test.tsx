@@ -12,6 +12,7 @@ import { sectionGate } from "@/features/admin/section-gate";
 import type { CountryRow } from "@/features/admin-countries/countries-service";
 import type { MarketRow } from "@/features/admin-countries/market-readiness";
 import type { LocationRow } from "@/features/admin-locations/locations-service";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   countries: vi.fn(),
   markets: vi.fn(),
@@ -22,7 +23,10 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
-    t: (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key,
+    ...i18nStandIn(
+      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      state.language,
+    ),
     language: state.language,
   }),
 }));

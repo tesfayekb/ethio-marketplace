@@ -94,3 +94,5 @@ docs/tracking/incidental-findings.md
 # src/test/logical-directions.census.test.ts); the format check has no parser for a .txt file.
 src/i18n/message-values-allowlist.txt
 src/test/logical-directions-allowlist.txt
+# The touch size census's three-cell allowances (src/components/ui/touch-size.census.test.ts).
+src/components/ui/touch-size-allowlist.txt

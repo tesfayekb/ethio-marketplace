@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { MonetisationConsole } from "./monetisation-service";
 
@@ -75,7 +76,7 @@ const CONSOLE: MonetisationConsole = {
 vi.mock("@/i18n", () => ({
   STRINGS_LAYERS: ["admin", "member", "guide"],
   isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
-  useI18n: () => ({ t: (key: string) => key, language: "en", entities: new Map() }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en", entities: new Map() }),
   useStringsLayers: () => ({ state: "ready" }),
 }));
 vi.mock("@tanstack/react-router", () => ({

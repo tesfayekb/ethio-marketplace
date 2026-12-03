@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { renderPanel } from "@/components/ui/dialog-parts-test-render";
 import type { CertifyState } from "./certify-refusal";
 
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 vi.mock("./certify-block", () => ({
   CertifyBlock: ({ onChange }: { onChange: (state: CertifyState) => void }) => {

@@ -47,7 +47,7 @@ export function CountryMarketPart({
   mayWrite: boolean;
   guard: GuardFn;
 }) {
-  const { t, publicLanguages } = useI18n();
+  const { t, tv, publicLanguages } = useI18n();
   const setMarket = useSetMarket();
   const { message, clear, fail } = useCountryRefusal();
   const stored = useMemo(() => marketFieldsOf(market), [market]);
@@ -212,7 +212,7 @@ export function CountryMarketPart({
           ) : null}
           {confirm === "pause" ? (
             <p className="text-sm">
-              {t("admin.countries.market.confirmPause").split("{country}").join(row.nameEn)}
+              {tv("admin.countries.market.confirmPause", { country: row.nameEn })}
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">

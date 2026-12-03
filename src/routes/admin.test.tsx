@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sectionById } from "@/features/admin/sections";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * INC-1345 (cursor-bundle-8c-3b) — THE STAFF LAYOUT'S GATE, on a failed permission read. A first
@@ -23,7 +24,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ ...i18nStandIn(), language: "en" }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 vi.mock("@/lib/page-head", () => ({ pageHead: () => ({ meta: [] }) }));

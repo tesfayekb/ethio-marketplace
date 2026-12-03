@@ -20,7 +20,7 @@ export function ProductPriceCell({
   prices: readonly PriceRow[];
   nowIso: string;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const { standard, exceptions } = rowPrice(prices, productKey, nowIso);
   const testid = `product-${productKey}-price`;
   if (standard.length === 0 && exceptions === 0) {
@@ -45,7 +45,7 @@ export function ProductPriceCell({
       )}
       {exceptions === 0 ? null : (
         <span className="text-xs text-muted-foreground" data-testid={`${testid}-exceptions`}>
-          {fill(t("admin.monetisation.price.exceptions"), { count: exceptions })}
+          {tv("admin.monetisation.price.exceptions", { count: exceptions })}
         </span>
       )}
     </span>
