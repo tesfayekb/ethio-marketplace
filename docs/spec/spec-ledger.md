@@ -5647,3 +5647,1047 @@ OPEN AT THE CLOSE OF THIS BLOCK: Cursor bundle 7a's re-land (`cursor/bundle-7a-2
 CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
 
 NUMBERING after this block: next free DEC-475, INC-1304, S794, ACT-034, D323; the register's next row 185.
+
+## S94 — Engineering thread 2026-11-25 → 2026-12-02: records turn R18 landed; Cursor bundles 7a → C11 and the Lovable lanes 10b part 2 → L11a, PL1 and PL2; the foundation lanes, and the items of DEC-510's list they did not build, placed by DEC-541; the permission model (DEC-536, DEC-538)
+
+S94 · 2026-11-25 14:3x New York (records turn R18's package) → 2026-12-02 21:5x New York (records turn R19's package, built on Lovable L11a's merge) · PULL REQUESTS #107 → #164, merged (50 lanes; records turn R18 itself is #108; Cursor C12, #163, is open) · THE RUNNING RECORD: the Project's `claude/supervisor-running-record-2026-11-25-addendum-28.md` → `claude/supervisor-running-record-2026-12-02-addendum-92.md` (each lane's stops, rulings, CI reads and production read-backs). Each number's entries below are the running record's own text, copied by script from the addendum named before them: a header becomes a bullet with its lines set under it, an indented bullet moves to the margin, and nothing else changes; "I", "me" and "mine" in them are the supervisor. The numbers whose first text lived only in a session file were written into addendum 87 at this records turn, from the gate scripts' comments and the repository, each saying so.
+
+What landed (merge times New York, UTC−5; Cursor on the operator's computer for the database, sign-in, server, CI and package work — DEC-318, DEC-410, DEC-414, DEC-492, DEC-529 —, Lovable on `lovable/next` for the rest — DEC-416):
+- 25 Nov 17:20 — #107 (Cursor, `cursor/bundle-7a-2`, merge `996b9b2e3`): CURSOR BUNDLE 7a — the server's authority reads the role matrix exactly (DEC-466); a refusal's status names "gone" and "changed" (INC-1287); every policy asks who is signed in once per query (INC-1283); a door that decides by a row names its rule (INC-1282's class); a setter that changes nothing writes nothing (INC-1290); the two duplicate indexes (INC-1294).
+- 25 Nov 19:13 — #109 (Lovable, `lovable/next`, merge `87aa8bfc3`): Lovable bundle 10c: failed select choices and the translations console's last failure states draw the one failure notice.
+- 26 Nov 01:22 — #111 (Cursor, `cursor/bundle-7b-2`, merge `72fb1d470`): CURSOR BUNDLE 7b — a failed call reads the same everywhere: a deadline on every call (INC-1285), a retry only for what can succeed (INC-1288), the offline state said (INC-1286), one typed failure from a route, a status the client trusts across two deploys (INC-1296); Screening's Reject asks a reason (DEC-469); a refusal that does not reveal an ad exists (INC-1297); the last screens onto the failure notice (INC-1302); the harness's second-factor mint (INC-1303); the lazy check by module (INC-1289); the admin gate's light read (INC-1291). (re-land of #110).
+- 26 Nov 11:30 — #112 (Cursor, `cursor/bundle-7c`, merge `e482f930e`): CURSOR BUNDLE 7c — every code a door answers has words, checked at build (INC-1280, INC-1301); each control can read the permission its door asks (INC-1281, the mechanism); the sign-in server's 500 in test setup (INC-1303).
+- 26 Nov 11:31 — #113 (Lovable, `lovable/next`, merge `70df93185`): L-INC1193: the provider reads the English first paint when called.
+- 26 Nov 17:54 — #114 (Cursor, `cursor/bundle-8a`, merge `8f6c3f2fc`): CURSOR BUNDLE 8a — every page meets its failures: the failure crawl (DEC-459 (c), INC-1278 in part); a route answer that is not ok becomes one typed failure (INC-1305, INC-1304, the typed failure's detail); two guards that misjudge (INC-1308, INC-1306).
+- 26 Nov 19:12 — #116 (Lovable, `lovable/next`, merge `07162fd7a`): Lovable bundle 10b part 2: every admin control and read switch follows its door (INC-1281, INC-1307, D19, D41, D44).
+- 27 Nov 10:15 — #117 (Cursor, `cursor/bundle-8b`, merge `32f68bb96`): CURSOR BUNDLE 8b — our own error reports (DEC-474, Part F); allowlist keys that survive a move (INC-1293); two lanes stop conflicting on generated files (INC-1295).
+- 27 Nov 13:41 — #119 (Lovable, `lovable/next`, merge `0a010e702`): Lovable Errors page: the staff page that reads our own error reports (a section, two routes, their words, tests and ceilings).
+- 27 Nov 14:36 — #118 (Cursor, `cursor/ci-speed`, merge `f4775290e`): CI speed: staff sign-ins without the code-window wait, lanes planned from fresh measured times, full runs only where a verdict is due, and the browser libraries installed from the sources they need.
+- 27 Nov 18:53 — #120 (Cursor, `cursor/bundle-8c-1`, merge `3c9086dc0`): CURSOR BUNDLE 8c-1 — the user-facing list and its guard; three checks that judge a turn's text; the Errors pages' weight, entry guard and browser tests.
+- 27 Nov 21:50 — #122 (Lovable, `lovable/next`, merge `b6a2945c5`): Lovable UF-1 — component tests for the one-screen rows (public, posting, member); Save says a gone ad is gone; Retry on the place step.
+- 27 Nov 22:19 — #121 (Cursor, `cursor/bundle-8c-2a`, merge `b355cbe00`): CURSOR BUNDLE 8c-2a — one enrolment body for the tests' staff factor (INC-1326); the repeat lane planned in measured seconds (INC-1333, INC-1311); the scratch legal chain made and removed by one helper, and the sweeps that miss error reports and legal documents (INC-1334).
+- 28 Nov 02:05 — #123 (Cursor, `cursor/bundle-8c-2b`, merge `f61239565`): CURSOR BUNDLE 8c-2b — the red board first (KAU-6, TR-14, CO-6); a refusal or failure as the screen reads it (INC-1340, INC-1341, INC-1313, INC-1338, INC-1339); the harness's small debts (INC-1336, INC-1320, S830's law, DEC-498 in the list's document).
+- 28 Nov 04:16 — #125 (Lovable, `lovable/next`, merge `8474f91d7`): Lovable UF-2: component tests for the staff screens' one-screen rows (79 rows); tables keep their failure's class.
+- 28 Nov 05:05 — #124 (Cursor, `cursor/bundle-8c-3a`, merge `3dc448dc3`): CURSOR BUNDLE 8c-3a — the failure census sees every failure branch (INC-1349, INC-1347's guard); an action's failure keeps what failed (INC-1351); the route boundary's shape refusal carries a code (INC-1352).
+- 28 Nov 09:37 — #126 (Cursor, `cursor/bundle-8c-3b`, merge `3dd7bcacc`): CURSOR BUNDLE 8c-3b — a failed permission read is said, and each switch names the door it governs (INC-1345, INC-1310); a filter whose choices fail says so (INC-1346, INC-1355's two filter pages); the posting steps report to the gate in the commit that draws them (INC-1353).
+- 28 Nov 09:37 — #127 (Lovable, `lovable/next`, merge `6493ccfff`): Lovable UF-3: every screen fix of 8c-3 (INC-1346, INC-1350, INC-1353, INC-1355, INC-1356).
+- 28 Nov 17:57 — #129 (Lovable, `lovable/next`, merge `6f184c0ea`): Lovable UF-4: the last three screening switches name their doors (INC-1310).
+- 28 Nov 20:06 — #130 (Lovable, `lovable/next`, merge `c20e38de1`): Lovable L1: the feed holds its box, place lines hold theirs, logical directions, unused pieces out.
+- 28 Nov 21:39 — #128 (Cursor, `cursor/bundle-8c-3c`, merge `a9ea020c4`): CURSOR BUNDLE 8c-3c — every remaining row of the user-facing list gets its test (INC-1278); the flaky retries on WebKit and in three staff specs are fixed at their causes (INC-1328, INC-1357, INC-1327); a notice's reason is never read before its reader arrives (INC-1360); the harness's small debts (INC-1335, INC-1336's remainder, INC-1337, INC-1325).
+- 29 Nov 01:24 — #132 (Lovable, `lovable/next`, merge `4c288b0a1`): Lovable L2: one button, one loading state, one ad view, the panel-footer check, the gallery's widths.
+- 29 Nov 02:59 — #131 (Cursor, `cursor/bundle-c1`, merge `5763308b2`): CURSOR BUNDLE C1 — security headers, one log line with a request id, INC-1361, INC-965, INC-1363, the sitemap (INC-848), allowlist lines, the feed reserver.
+- 29 Nov 05:18 — #135 (Lovable, `lovable/next`, merge `f450a9ed0`): Lovable L3: typed failures in the screens' services (INC-849, INC-1263), the usage map's read (INC-1142).
+- 29 Nov 09:18 — #134 (Cursor, `cursor/bundle-c2a`, merge `cbb0c1f5b`): CURSOR BUNDLE C2a — environment-printing commands refused, job runs and health, pauses, feed refusals, ads' sitemap, browser-hosts census.
+- 29 Nov 17:41 — #139 (Cursor, `cursor/dlg-e12`, merge `67e2f4e53`): CURSOR DLG-E12 — the filter row's browser test reads a select's choice from its text and its name from its label, true before and after Lovable L4 (INC-1401).
+- 29 Nov 18:45 — #138 (Lovable, `lovable/next`, merge `b14c5eaa4`): L4: touch-size controls, required marks and screen-reader structure (accessibility sweep).
+- 29 Nov 23:24 — #137 (Cursor, `cursor/bundle-c2b`, merge `9049f8c26`): Cursor bundle C2b — market registry, review pause, keys, locale, photo queue.
+- 30 Nov 02:01 — #142 (Cursor, `cursor/bundle-c3a`, merge `8ad79b829`): CURSOR BUNDLE C3a — the nine function bodies that still write the visible-ad rule call `listing_is_public` (INC-1404); Cursor's command hook refuses every command rule 50 forbids (DEC-527); the nightly's status file names every job (INC-1402); db:proof gains a production-shaped pass (INC-1399).
+- 30 Nov 03:11 — #144 (Lovable, `lovable/next`, merge `d57fa484d`): Lovable L5: Operations page, failed menu marks (INC-1407), section gates by kind (DEC-530).
+- 30 Nov 03:58 — #143 (Cursor, `cursor/bundle-c3b`, merge `49e97980e`): CURSOR BUNDLE C3b — the package turn: the router family to its newest release with its own reload removed by a Bun patch (INC-1128, DEC-533); nine unused packages removed (DEC-532); the audit gate holds a build-only advisory up to 62 days while the build proves it absent (DEC-531).
+- 30 Nov 05:38 — #145 (Lovable, `lovable/next`, merge `c2e4f24fd`): L5 part 3: market readiness on Admin › Countries (C2b's reader and door).
+- 30 Nov 07:39 — #147 (Lovable, `lovable/next`, merge `85ae103e5`): Lovable L6: the screen findings of the foundation close.
+- 30 Nov 11:12 — #146 (Cursor, `cursor/bundle-c4`, merge `349289c82`): CURSOR BUNDLE C4 — the foundation close's last Cursor lane.
+- 30 Nov 16:06 — #148 (Lovable, `lovable/next`, merge `f9d56f04a`): Lovable L7: the installable app, the app version, the price line's language.
+- 30 Nov 20:17 — #150 (Lovable, `lovable/next`, merge `7fe6324e8`): Lovable L8: staff photo sizes (INC-1375) and the legal editor's gate (INC-1370).
+- 30 Nov 20:17 — #149 (Cursor, `cursor/bundle-c5`, merge `9c1d67ec3`): CURSOR BUNDLE C5 — the staff photo read carries each photo's size (INC-1375, the door half) and a CI check that no component test runs near its timeout (INC-1394's prevention).
+- 30 Nov 22:42 — #151 (Cursor, `cursor/bundle-c6`, merge `0efc30475`): CURSOR BUNDLE C6 — the browser tests that pass only on a second try are fixed at their cause, the WebKit failures leave their evidence, the service worker gets its browser test, the lanes are balanced again, and the process tests declare their timeouts.
+- 1 Dec 00:51 — #152 (Lovable, `lovable/next`, merge `044774add`): L9: band controls 44 px on touch (INC-1391).
+- 1 Dec 00:53 — #153 (Cursor, `cursor/bundle-c7`, merge `eb259e08f`): CURSOR BUNDLE C7 — every browser test the seven-day flake ledger repeats is fixed at its cause, and the style page's other tests open it the steady way.
+- 1 Dec 02:10 — #154 (Cursor, `cursor/bundle-c8`, merge `0a8bf76c0`): CURSOR BUNDLE C8 — the dependency audit is green again: cross-spawn moves to its patched release in the lockfile.
+- 1 Dec 04:20 — #155 (Cursor, `cursor/bundle-c9`, merge `e2fe414e3`): CURSOR BUNDLE C9 — the permission register and its census join the door judge with today's findings as their expected list, and the local browser-test run hands its keys to its children by environment.
+- 1 Dec 07:09 — #157 (Lovable, `lovable/next`, merge `273134183`): PL1: the screens follow the doors; the permission censuses land.
+- 1 Dec 09:44 — #158 (Lovable, `lovable/next`, merge `4a37c9372`): L10a: scratch rows removed in a hook a timeout cannot skip (INC-1367, five files).
+- 1 Dec 17:22 — #159 (Lovable, `lovable/next`, merge `015a44286`): L10c: scratch rows removed in a hook a timeout cannot skip (INC-1367, the last eight files outside the Cursor lane).
+- 1 Dec 18:40 — #156 (Cursor, `cursor/bundle-c10`, merge `8612180db`): CURSOR BUNDLE C10 — a staging key that was replaced on the server is named on the next push and at the nightly's start, by the key's own name, never by a wall of failed tests.
+- 1 Dec 21:23 — #161 (Lovable, `lovable/next`, merge `6d28e0bc7`): Lovable PL2: the role editor says what each permission governs; Add and Edit follow create and update; other consoles' reads drawn only for those who may call them.
+- 2 Dec 00:44 — #160 (Cursor, `cursor/bundle-c11`, merge `d2e1c007f`): CURSOR BUNDLE C11 — the role editor reads only live permission rows; a read whose answer has the wrong shape is a failure the screen says; the last two browser specs remove their scratch rows in hooks; the staging key is never described in a log and the Feed bench proves its key first.
+- 2 Dec 03:47 — #162 (Lovable, `lovable/next`, merge `a3eee6bcd`): Lovable L10d: three attribute specs remove scratch rows in hooks (INC-1367); six reads say a wrong-shaped answer (INC-1436).
+- 2 Dec 21:44 — #164 (Lovable, `lovable/next`, merge `b442922d3`): Lovable L11a: messages with values — one filler, plural forms and numbers in the reader's language; the filled-messages and logical-directions censuses.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-475 (the operator, 2026-11-25 17:19 New York: "keep as record … I agree with you as #1 recommendation … for now this task you mentioned is not top priority. lets finish the exiting tasks step by step")
+  EVERY PERMISSION BECOMES ASSIGNABLE TO ANY ROLE, WITH ANTI-ESCALATION GUARDS — AFTER LAUNCH. Supersedes DEC-017's reservation (and DEC-381's "assignable to no custom role" for `impersonation:use`) when it is built; until then DEC-017 stands unchanged.
+  - The rule when built: the 18 reserved rows (`roles:*` changes, `user_roles:*`, `permissions:*`, `impersonation:use`, `profiles:create`, `profiles:delete`) take `assignable = true`; a person may grant only a permission they hold themselves; nobody changes their own roles or their own role's ticks; the `super_admin` role itself is never assigned through the console; each such change asks a fresh second factor and is audited; the `impersonation_reach` lint's baseline changes by the same decision.
+  - Placed: the after-launch list (G71 — not a hole, no data loss, blocks nothing). The order stays: finish the open work, then AI screening, messaging and notifications before launch.
+  - Also recorded: `categories:import` is assignable today; ticking it on any non-system role in the Roles console gives that role import.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-476 (the supervisor's, G17, told to the operator 2026-11-25 17:4x) — bundle 7's typed lists are their own lane, 7c
+  The typed code lists and permissions (INC-1280, INC-1281) and the manifest's export codes (INC-1301) move out of Cursor 7b into Cursor 7c, the next lane after 7b. Why: 7b is already the largest client turn (nine concerns, one migration stop); a second turn on the same lane keeps a long-lived branch open against dev (the #105 re-land's cost). Lovable 10b part 2 (INC-1281's screens) follows 7c. Amends DEC-470's "then the typed codes and permissions as its second turn".
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-477 (the supervisor's, G17) — the deadline at the generated client's one fetch
+  Every browser call to Supabase ends within its class's deadline, applied once in `createSupabaseFetch` (`src/integrations/supabase/client.ts`), which imports the deadline module; the class is read from the request (auth, storage, a REST GET read, any other REST call a write); a caller's own signal is combined; a deadline's abort reads as the network kind. A named exception to rule 10's "never hand-edited", guarded by CF-DEADLINE-1 (a regeneration that drops the import fails CI); the rules turn writes it into rule 10. Why: one mechanism for 27 files and about 178 call sites, against a signal at each.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-478 (the operator's, 2026-11-25 20:13 New York)
+  THE OPERATOR'S FACTS HAVE ONE HOME. `legal_settings` (one row), edited only in Admin › Legal facts, is the one source of every operator fact — name, address, details, the legal, privacy and security e-mails, the phone, the copyright agent. Every page, e-mail, document and machine-readable listing that shows one reads it from there (a public read door returns only the public facts, never a copy); no fact is typed into code, a locale file, an e-mail template or a second table. A published legal version keeps its frozen snapshot (the record of what was agreed); a changed fact reaches the documents by publishing a new version. The guard: a conformance census that refuses an operator e-mail, phone or address literal under `src/`, the locale files and `supabase/templates/`, landing with the first public reader (the footer pages' turn, DEC-463). Register row at that turn: "an operator fact" → `legal_settings` with its public door → the census → exceptions: none.
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-479 (the operator's, 2026-11-26 01:37 New York: "a, fix all")
+  THE ORDER AFTER 7b: finish the open work first, then AI screening. Cursor 7c → Cursor 8a → Cursor 8b, with Lovable 10b part 2 after 7c and the Errors page after 8b; then Stage 2 (AI screening). "Fix all": every open item of these lanes is fixed in them, none left for later. Each Cursor lane carries at most three fixes (my rule of 00:35, in force) and nothing joins a lane after its GO:
+  - 7c: (1) every code a door answers has words, checked at build — the typed code lists read from the door list (INC-1280, with the export doors' codes, INC-1301); (2) the typed permission list each control reads (INC-1281, Cursor's half); (3) the sign-in server's 500 in test setup (INC-1303).
+  - 8a: (1) the failure crawl (forces each failure a screen can meet); (2) a route answer that is not ok — the silent fallbacks (INC-1305) and the translations service's hand-built failures and its static read's deadline (INC-1304); (3) the generated word maps and page limits that two lanes conflict on (INC-1295).
+  - 8b: (1) field error reporting, our own (DEC-474 Part F); (2) allowlist keys that survive a move (INC-1293); (3) CI runs each changed test file alone (INC-1306's guard).
+  - INC-1304 moves from Lovable to 8a: removing its allowlist line breaks `scripts/conformance/route-client.test.ts` :132 (the pinned INC list), a file Lovable may not edit (DEC-396). So Lovable has no task that does not wait on 7c tonight; I do not invent one.
+  - ESTIMATE: 3 Cursor turns and 2 Lovable turns before AI screening (band: 2–3 days of turns, by stops).
+
+The running record, `claude/supervisor-running-record-2026-11-25-addendum-28.md`, word for word:
+
+- DEC-480 (the supervisor's, G17; told to the operator)
+  The sign-in server's 500 on a second-factor challenge in test setup is retried once inside `aal2Session` with a fresh challenge, each retry printed in the lane log and counted by the auth capture, which now keeps the server's `error` field; when a capture names a cause the harness controls, it is fixed at that cause in the lane that next owns the harness.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-30.md`, word for word:
+
+- DEC-481 (the supervisor's, G17; told to the operator)
+  Cursor 8a takes INC-1306's guard and Cursor 8b takes INC-1295. Why: INC-1295 changes how the generated word maps and the page limits are committed, while Lovable 10b part 2 changes those same files beside 8a; in 8b no Lovable lane is open (the Errors page follows 8b). Amends DEC-479's composition of 8a and 8b; the order of the lanes is unchanged.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-31.md`, word for word:
+
+- DEC-482 (the operator's, 2026-11-26 12:01 New York: "8c yes")
+  CURSOR 8c TAKES DEC-459 (c)'S REMAINDER: the written list of every user-facing control and list row, the guard that fails when one has no test, and the missing tests (INC-1278's remaining part). It runs after Cursor 8b and before Stage 2 (AI screening). Its GO is written while 8b runs.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-32.md`, word for word:
+
+- DEC-483 (the supervisor's, G17)
+  INC-1273's trace (DLG-E12 on WebKit 26 on the operator's Mac) goes to Cursor 8c: it is that control's missing test, recorded with a trace on the operator's computer. Why: DEC-479's lanes left it with no lane, and 8c owns the per-control tests.
+
+The running record, `claude/supervisor-running-record-2026-11-26-addendum-32.md`, word for word:
+
+- DEC-484 (the supervisor's, G17)
+  `nav-alerts.ts`'s read switch (the last `| INC-1281` line) moves in Cursor 8b, with INC-1293's re-keyed allowlists, and its cost is named there (`use-may-call.js` on the overview, Audit, Images and View-as pages). Why: in Lovable's lane the move breaks a line-keyed allowlist Lovable may not change.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-43.md`, word for word:
+
+- DEC-485 (the operator's yes of 2026-11-26 22:48 New York: "yes to hould the CI-speed turn be Cursor's next turn, right after 8b"): the CI-speed turn is Cursor's next turn, right after Cursor 8b and before Cursor 8c and Stage 2 AI screening. Order now: Cursor 8b → Cursor CI-speed → Cursor 8c → Stage 2. Lovable: the Errors page after 8b's readers land.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-43.md`, word for word:
+
+- DEC-486 (the supervisor's, under DEC-485; overridable): the CI-speed turn's three decisions — (a) a newer push to a pull request cancels that pull request's run in progress (DEC-181's queue kept for dev); (b) a push to a draft pull request runs every job but the browser lanes, the lanes run on `ready_for_review` and on dev; (c) INC-1314 fixed (a records-only push reuses its code tree's green verdict). Plus: one lane plan per run from the newest measured per-file times on the evidence branch, the committed weights as fallback (DEC-375 b amended).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-46.md`, word for word:
+
+- DEC-487 (the operator's, 2026-11-27 10:18 New York: "override but make sure we dont get failures and dont spend more time and cursor credits")
+  DEC-487 — overrides DEC-462's frozen judge, which INC-1323 fired (the browser-libraries install INFRA-red twice on 2026-11-27: run 45939465263 Lane 16, run 46000329861 Lane 10, both a 403 from packages.microsoft.com, a source the libraries do not need). No package cache now: the install reads only the distribution's own sources (Cursor ci-speed, Part D). The count restarts; if the install step is INFRA-red twice in 7 days after Part D lands, the cache comes as its own turn, with no further exception. The operator's standing ask with it: the turn spends as little time and as few runs as it can and leaves no failure behind.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- **DEC-488** (2026-11-27; the supervisor under G17, on the operator's word "make sure we dont get failures and dont spend more time and cursor credits"): the node mint of a staff session makes its first verify at once. The code-step wait bundle 6 added (`untilUnusedStep`) is removed and the GO's several-factors design is withdrawn. supabase/auth v2.197.0 (the image CI pins) keeps no record of a used code step, and the pool minted without a wait before bundle 6 (the wait came from a comment and INC-620's record, never from a measured refusal). Judge, frozen: over the ten completed runs on dev after the merge, a staff sign-in that fails after its last attempt with the server's invalid-code answer, on two of them, brings a wait back as the retry's pause, never before the first verify.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-48.md`, word for word:
+
+- **DEC-489** (2026-11-27; the supervisor under G17, same class as DEC-390 and DEC-468; told to the operator as overridable): an allowlist line that a standing guard demands as a consequence of a Lovable turn's own change (a new section's page-gate line in `scripts/conformance/door-permissions-allowlist.txt`; a new page's `page` line in `scripts/conformance/failure-crawl-allowlist.txt` until its crawl row lands) is added by Lovable with the supervisor's exact text, by script, sha256-proven. The reason and the until are the supervisor's.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-49.md`, word for word:
+
+- DEC-489, as widened the same hour
+
+  DEC-489 also covers a guard test's exact list that a new table must join (`scripts/conformance/admin-guides.test.ts`, CFG-3's list of guided tables): by the supervisor's exact text, by script, sha256-proven. Told to the operator as overridable.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-51.md`, word for word:
+
+- DEC-489 — withdrawn (the supervisor's)
+  It contradicts DEC-396 (a Lovable branch may only remove allowlist lines), which the branch guard enforces. A guard line or an allowlist line a change needs goes to Cursor.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-53.md`, word for word:
+
+- DEC-490 (operator, 2026-11-27 13:28; re-decides DEC-449's lean, back to DEC-145 (3)) — (1) private messages are screened by the same AI pipeline, and Terms and Privacy say so; (2) the notifications core (one event→channel pipeline, the in-app notice list, e-mail with fixed wording per event) is built inside Stage 2, before bundle 4, and every Stage 2 notice uses it (S827's fix); (3) messaging and notifications (Stage 6) move to right after Stage 2's switch, ahead of Stages 3 to 5; (4) shops get members — owner, members with roles, one shared inbox — built with messaging; (5) the AI's scope: screening of every message, staff-inbox sorting and routine answers from approved text, the support assistant with hand-over to a person, seller reply suggestions and an opt-in auto-reply that says it is automatic; notifications keep fixed wording per event (DEC-440's pattern), never model-written; closing accounts (DEC-457), second appeals (DEC-450) and legal sign-offs stay with a person. Supervisor's decision under G17, overridable: ONE staff inbox (cases) carries the contact form (DEC-463), privacy requests (D229), appeals, reports, legal removal requests and support (G0). The supervisor writes the spec for messages, notifications, the staff inbox and team shops beside 8c (read-only); Stage 2 bundle 1 builds the pipeline to take a message as a kind of item.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-53.md`, word for word:
+
+- DEC-491 (operator, 2026-11-27 13:28–13:29) — pull request #119 (the Errors page, Lovable) is merged with a one-time exception to the red Lovable branch guard (run 46045246553): the four refused lines are the supervisor's ruling-2 text, proven by hash; CI run 46045246757 green (38 success, 1 skipped). INC-1332 (the guard refuses a new page's ceiling line because of its blank separator) is fixed in Cursor 8c. No further exception.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-53.md`, word for word:
+
+- DEC-492 (operator directive of 2026-11-27 13:28, "move most tasks to lovable to cut down cost"; the supervisor's implementation under G17, each point overridable) — (1) Lovable builds everything on screen: screens, forms, admin consoles, strings, client pieces in a feature's folder, with their component tests; Cursor keeps only migrations and SQL, doors, server routes, sign-in and permissions, the AI gateway's tasks, the browser tests and their harness, CI and guards (the floor: Lovable's tool applies a migration to ethio-prod the moment it saves; the rest is Tier A); (2) one Cursor "contract" turn per feature: database, doors and routes, plus the browser tests for Lovable's previous screens; (3) Cursor's default model is Claude Sonnet 5.5 (DEC-387 judged PASS twice — F1-4b, F1-5a); Opus 5.5 only when the executor must design SQL or a red needs diagnosing; (4) the supervisor runs the census on its lock-exact worktree and puts it in the GO, so a Cursor turn has no census stop; it stops only for a migration or a premise the census got wrong (a departure from G60's census stop, in force from today, for the next instructions version at the operator's word); (5) once 8c fixes the branch guard (INC-1332), routes and admin sections stay with Lovable — the note of this morning that they would go to Cursor is withdrawn; (6) every Lovable task carries the supervisor's census, exact text and page ceilings up front. Baseline: the operator's cost figures of 2026-11-15 07:05 (spec-ledger.md:5317) — the Cursor month at $1,906.91, a Lovable month at $500–700.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-54.md`, word for word:
+
+- DEC-493 (operator, 2026-11-27 13:41, "YES" to the proposal of addendum 53) — 8c's tests split: Cursor builds the check (the guard accepts a browser-test id or a component-test id per row) and the browser tests for rows that change data or move between pages, on Sonnet 5.5 with no census stop (DEC-492); Lovable writes component tests for rows whose behaviour stays on one screen. ESTIMATE 2 to 3 Cursor turns and 1 to 2 Lovable turns (was 3 to 4 Cursor turns).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-57.md`, word for word:
+
+- DEC-494 (the supervisor's, G17, overridable) — Cursor 8c is three lanes: 8c-1 (the list and its guard; S817, S820/S821, S822 with INC-1332; INC-1329, INC-1330, INC-1331), 8c-2 (INC-1325, INC-1326, the scratch legal seed, INC-1313, INC-1320, INC-1311, INC-1328, DEC-483), 8c-3 (the browser tests for rows that change data or cross pages; INC-1310's class guard). Lovable writes the component tests for single-screen rows after 8c-1 and may take INC-1310's two switches. R19 its own records lane. Why: at most three fixes a Cursor lane (my commitment of 2026-11-25); DEC-493 lets Lovable work as soon as the list lands.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-57.md`, word for word:
+
+- DEC-495 (the operator's choice of 2026-11-27 ~15:15 New York, renewing DEC-405) — GHSA-fc5q-39xc-vjpf stays an audit exception with DEC-405's reason until 2026-12-11, the furthest the gate's 14-day ceiling admits from 2026-11-27 (npm's newest picomatch is 4.0.7; dev's audit job on run 46057881592 still holds the advisory out). He chose "Renew to 16 Dec"; the gate judges `until` against the day it runs (`scripts/audit-exceptions.ts`, `EXCEPTION_CEILING_DAYS`), so 16 Dec is refused before 2 Dec. If no fix ships, the next Cursor lane after 2 Dec renews to its own ceiling under a new DEC.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-59.md`, word for word:
+
+- DEC-496 (the supervisor, G17, 2026-11-27 17:50 New York; overridable; amends the supervisor's own line in DEC-490, not the operator's five points) — the staff inbox carries conversations with people: the contact form (DEC-463), help, privacy requests (D229) and the letters of a legal removal request. Reports and appeals are intake to the Stage 2 pipeline (a report starts a new judgement; a first appeal is read by the second AI), and severe cases, second appeals and the judging of a legal removal stay on Stage 2's Screening exceptions page (stage2-spec.md:104), each linked to its conversation where one exists. Reason: the approved Stage 2 spec, REQ-026 and REQ-028 already say so; the earlier line contradicted them.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-60.md`, word for word:
+
+- DEC-497 (the operator's, 2026-11-27 17:58 New York; on the spec "Messages, notifications, staff inbox and team shops", Claude Doc 4437dcc1-d288-4b9a-8a5a-4084440b5f14, rev 24) — the nine decisions, each as recommended:
+  1. When neither AI can answer: between two people in good standing who have already exchanged messages, a message the rules passed is delivered and judged as soon as the AI is back (hidden then if it would not have passed); a first message, a new account's message and anything the rules flagged waits hidden and is retried, after three tries a staff list with an alarm (stage2-spec.md:137). The second recorded exception to "nothing is seen before it passes", beside the name check (stage2-spec.md:72).
+  2. Phone numbers and links in a message: held until the other side has replied in that conversation, and always while the sender's account is newer than a set age (a dial); the sender is told in fixed words (AH-24).
+  3. Conversations kept 12 months after the last message, an admin setting; on account deletion the person's side goes at once, the other side's copy stays marked "deleted user" until the retention time ends.
+  4. The seller's assistant: suggests for every seller; answers alone only where the seller switched it on, only from the fixed list.
+  5. The desk assistant answers alone only help questions that have an approved answer; every other kind is drafted for a person.
+  6. THE FROZEN BAR for raising an AI seat a level (§3 PRE-COMMITTED JUDGES): 200 answers read by a person, at least 97 in 100 marked right, none of the wrong ones harmful, over at least 14 days. Starting values, frozen before any number exists; the bar decides; a change is a new DEC.
+  7. A shop's reply shows the shop's name only.
+  8. Two-step sign-in: required of a shop's owner before the first member is added and of every manager; not of an agent.
+  9. Spend: Resend's free plan while building, Pro at $20 a month from launch; a daily AI budget for judging messages apart from the ads' $5, at $5 a day to start (ESTIMATE 5,000 to 15,000 messages a day).
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **DEC-498 (mine, G17; overridable): a link is tested on its own screen.** A row whose control is a plain link is answered by a component test that checks its role, its name (taken from the catalogue) and where it points; the test never follows the link. A row is Cursor's only when its proof needs the browser past the screen: a server write, a navigation done by code, a sign-in that ends, a download, or a return to the page you came from. This reads DEC-493's "cross pages" and does not change it.
+  - DEC-498 enters docs/features/user-facing-list.md through Cursor 8c-2, and goes into UF-2's task.
+  - Cursor 8c-3's 30 rows are re-split by it before its GO.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- DEC-499 (mine, G17; overridable; amends DEC-494): Cursor 8c-2 is two lanes.
+  - 8c-2a now, beside Lovable UF-1, touching nothing under `src/`: one enrolment body for the tests' staff factor (INC-1326, with the three comments that still say a code is used once); the repeat lane planned in measured seconds (INC-1333, INC-1311); the scratch legal chain made and removed by one helper, plus the sweeps that miss error reports and legal documents (INC-1334, widened to the legal chain).
+  - 8c-2b after UF-1 merges: INC-1338, INC-1339, INC-1336, INC-1313, INC-1320, INC-1328, DEC-483, S830's law, DEC-498 in the list's document.
+  - INC-1325's removal of `afterTotpStep` waits for DEC-488's judge: it reads the ten completed dev runs after the CI-speed merge, and two had completed (46057881592, 46084947152). The CI-speed ruling 1 kept it until that evidence is in.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **DEC-500 (mine, G17; overridable; amends DEC-499): Cursor 8c-2b carries three fixes.**
+  - A, the red board first (§8): KAU-6 (INC-1227's instance, INC-1199's class), TR-14 (INC-1342), CO-6 (INC-1343).
+  - B, a refusal or failure as the screen reads it: INC-1340, INC-1341, INC-1313, INC-1338, INC-1339.
+  - C, the harness's small debts: INC-1336, INC-1320, S830's law (CF-BRIEF-27), DEC-498 in `docs/features/user-facing-list.md`.
+  - WebKit (INC-1328, DEC-483) moves to Cursor 8c-3, the lane of browser tests.
+  - Why: a Cursor lane carries at most three fixes, and the red board goes first.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **DEC-501 (mine, G17; overridable; amends DEC-498):** a navigation done by code to a typed route is tested on its own screen: the test performs the person's action and asserts the navigate call's address and its params or search; the typed route tree proves the address exists. A browser test is still needed when the navigation depends on a server's answer, on where the person came from (a return path), or ends a session. Effect on Cursor 8c-3's rows: none moves (each of its code navigations also writes, starts a view-as session, or depends on a server answer); read again when its GO is written.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-62.md`, word for word:
+
+- **DEC-502 (mine, G17; overridable; amends DEC-494 and DEC-500): Cursor 8c-3 is three lanes.**
+  - 8c-3a finishes a failure or a refusal as the screen reads it: INC-1349 (the census sees bare and renamed flags and failure words; the three drop-ins), INC-1347's guard (FNC-6), INC-1351 (each of the seven dated branches ended at its cause), INC-1352 (the route boundary's shape refusal coded `badShape`; RT-23, RCL-27).
+  - 8c-3b: INC-1345 with INC-1310's guard, INC-1346, INC-1353.
+  - 8c-3c: the list's remaining rows (re-split by DEC-498 and DEC-501), WebKit (INC-1328, DEC-483), INC-1336's remainder, INC-1335, INC-1337.
+  - Why: a Cursor lane carries at most three fixes.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- DEC-503 — an action's failure is drawn by what it kept (refusal → family words; none → the action's own words; the notice draws reads; a device's failure keeps its words; census lines for these permanent on it).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- DEC-504 — Cursor 8c-3 is four lanes; 8c-3d carries INC-1354; order 8c-3b → 8c-3d → 8c-3c (amends DEC-502).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- DEC-505 (the supervisor's, G17, overridable; amends DEC-504; text word for word in the 8c-3b GO's RECORDS): no shared file or neighbouring allowlist line between UF-3 and 8c-3b; A4.2 and INC-1355's two filter pages to 8c-3b; INC-1356 from 8c-3b to 8c-3d (its reader calls the route whose sentence INC-1354 codes).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-506 (the operator's choice, 2026-11-28 05:31 New York; it supersedes DEC-504 and DEC-505 where they differ):** Lovable takes every screen fix of 8c-3 — INC-1346 with INC-1355 on All listings and Screening and row A11.4, INC-1353 (the four steps and their census test under `src/`), INC-1356 (the field-choices reader) — in its open task UF-3. Cursor keeps two lanes: 8c-3b — the staff permission gate (INC-1345, rows A1.3 and A4.2), INC-1310's two switches with their census, and the route refusals still written as sentences (INC-1354); 8c-3c — the remaining browser tests, WebKit (INC-1328), the harness debts (INC-1335, INC-1336's remainder, INC-1337) and INC-1357. Cursor 8c-3d is withdrawn. Why the two switches stay with Cursor: their census guard lives under `scripts/`, and a guard whose plants sit in another lane's files cannot merge in either order.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-507** (the supervisor's, G17, overridable; word for word in ruling 1's RECORDS): a control's switch names the door or route it calls; where that door asks another permission, who sees the control changes with it; the server stays the authority; the two word switches stay.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-508 (assigned; the supervisor's, G17, overridable; amends DEC-506's split):** 8c-3c answers every dated row, S6d.2 included (neighbouring lines), and carries INC-1327 and INC-1360's sweep; Lovable UF-4 takes INC-1310's last three switches and INC-1359's five permission-named switches (screen-only). Text in the GO's RECORDS.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-509 (assigned; the operator's, 28 Nov 18:08 New York; it supersedes DEC-414 (3) where they differ):** every remaining engineering foundation item is finished before Stage 2's first bundle: the foundations' rest, the findings no stage owns, the engineering items of the plan-gap list and of the ops list, and INC-1361, INC-1363, INC-1364. Items needing his input first (names and legal, the footer pages, analytics, view-as v2, the host study, ACT-033) stay after Stage 2. Lovable takes every screen-only part; Cursor the rest, one lane at a time.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-510 (assigned; the operator's yes of 28 Nov 18:25 New York; it supersedes DEC-509's turn list, DEC-509's scope stands):** the foundation close runs as five Lovable lanes beside four Cursor lanes, in pairs whose files are disjoint: L1 ∥ Cursor 8c-3c (running); L2 ∥ C1 (after 8c-3c merges); L3 ∥ C2; L4 ∥ C3; L5 ∥ C4. Each lane's content is fixed today. A finding made while a lane runs goes to the before-launch list, never into a running lane or a listed one, unless it is a security hole, a data loss or a block on the lane in flight (G71 (1)). ESTIMATE: one turn per lane; C2 has one migration stop.
+  - L1 (= Lovable 9-1): INC-945 (the feed holds its box), INC-947's pending place lines, logical directions, six unused primitives deleted.
+  - L2: the shared screen pieces with their src censuses (the loading state, the one button, one ad view — D232) and every screen moved onto them; the panel-footer census (INC-1265); the gallery's srcset (INC-1122).
+  - L3: typed failures in the screen services (ACT-027's screen half: INC-1256's screen lines, INC-849); INC-1142.
+  - L4: the accessibility sweep of every screen; INC-1227.
+  - L5: the screens of the pause switches, the market readiness page and the jobs page; the installable app's screens.
+  - C1: security headers with a CI check; INC-1361; INC-1363 (with 8c-3c's A7.6 test); INC-965; INC-1224; INC-1263; INC-1298; INC-1167; one server logger with a request id; /sitemap.xml with robots.txt's Sitemap line (INC-848).
+  - C2 (one migration stop): a run record and a watchdog per scheduled job; the pause-switch settings; the market registry and its census; the missing indexes and double reads; the locale work's database part.
+  - C3: INC-1364 (the spec-size guard and the four splits); INC-957's single-line fit check; plurals and numbers; the accessibility check on every page; the open test and CI INCs; INC-1278's remaining lines; a speed budget per page class; INC-964, INC-1154, ACT-031; ACT-034; input-otp.tsx deleted with its two forms.ts lines; the logical-directions guard.
+  - C4 (the package turn): INC-1128; the installable app's package; picomatch if patched; embla-carousel-react, react-resizable-panels and @radix-ui/react-scroll-area removed.
+  - Deferred past the stages: caching and speed groundwork, card-size photo copies (my spec first), load tests, and the items needing his input (DEC-509's list).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-511 (assigned; the supervisor's, G17, overridable; taken under DEC-510's exception — it blocks every lane's CI from 1 Dec 00:00 UTC):** the submenu census's line for `src/components/shell/app-rail.tsx` (3) is keyed to this decision, not to a date: it lasts while D255 stands (phones keep today's menu). Its until changes `2026-11-30` → `DEC-511`; the file's sha256 `1f168727…ae22` → `88ef6312…4ac1`; the submenu census passes with it (5 passed, on dev's tree). Carried by L1's ruling 2, the next landing.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-512 (assigned; the operator's choices of 28 Nov 18:4x New York; amends DEC-510's lane contents before any of those lanes starts):** (1) the sixteen lines ending 2026-12-31 go to the lanes that own their files: L3 the six screen lines; C1 the error page's two and the AI census's one; C2 the four migration lines; C3 the browser spec's line, the two AGENTS.md lines, and a CI warning when an allowance nears its end date; each lands before 2026-12-31. (2) INC-1224 and INC-1298 move from C1 to C2 (both need database function changes; C2 has the one database stop); INC-1263 moves from C1 to L3 (`src/features/posting/pricing-data.ts` line 155, beside INC-1256 by its record). C1 needs no database stop.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-63.md`, word for word:
+
+- **DEC-513 (assigned; the supervisor's, G17, overridable; amends DEC-511's carrier):** L1's two `scripts/` changes leave the Lovable lane, because a Lovable branch may only remove an allowance and may not change a census (DEC-386, DEC-394): DEC-511's line to Cursor 8c-3c (addendum 3, before 1 Dec 00:00 UTC), the holds-its-box census change (`RESERVERS` with modules; FeedFallback; the two feed lines out) to Cursor C1 (its fix H). The feed routes keep their two lines until C1.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-64.md`, word for word:
+
+- DEC-514 (28 Nov): the tracker is ONE generated page. The tracker doc (a34bb5c9…) has a new first tab "Tracker" (file 8d94a4f3-235a, body 3bc57b10-b8a2) written whole by `tracker.py` from `tracker-state.json` and GitHub; the old tab (0123eb57-8d39) is renamed "Plan to launch and history", carries a banner, its heading "Now — in flight (27 Nov…)" and "Where things stand" are retitled as history, its live-status bullet and next-free line point to the Tracker tab, and the five stale rows of the 22 Nov table say what happened (bundle 7: #107, #111, #112; 10b: #106, #116; bundle 8: seven lanes merged, 8c-3c open; the Errors page: #119; v1.20 not written, Knowledge v3.16 live, R18 #108).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-64.md`, word for word:
+
+- DEC-515 (the operator, 28 Nov 21:26: "yes to all"): (a) Instructions v1.20 = the operating card + the rules in force since v1.19 + v1.19 unchanged; he pastes the file (sha256 b33a55b4…c526). (b) PREVENTION leaves the executors' messages: it goes to this record, with one line to him; a message to an executor is the decision, the exact text and the CHECKED line (amends G70). (c) Lovable's branch guard is to admit a CHANGED allowlist line when the text is the supervisor's and its sha256 is proven (extends DEC-390 and DEC-396); the change rides Cursor C3. (d) Lovable's Knowledge v3.17 (K3: a new mechanism's guard is a census test under src/ beside the code, never under scripts/; A9: a supervisor's task or ruling with no line starting CHECKED is a STOP; 9,970 chars, sha256 591552b6…5755; his paste), and the same CHECKED line in Cursor's rule 00, which rides C3. (e) Cursor C1 to C4 run under DEC-492: the supervisor's census and design inside the task, no planning stop, Sonnet 5.5; C2 keeps its migration stop. (f) A new chat at each pair's close; the handover is the tracker, this record and the task files. (g) Room in the Project: the Project's copy of Instructions v1.19 deleted at 21:28 (the same text is the repository's docs/governance/claude-supervisor-instructions-v1.19.md, sha256 084b87a7…, and was the installed instructions).
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-65.md`, word for word:
+
+- DEC-516 (mine, G17, card A1; overridable; told to the operator at 21:35, who did not object): the four sign-in and settings pages (`src/routes/auth.tsx`, `auth_.callback.tsx`, `auth_.reset.tsx`, `settings.tsx`; 33 raw buttons) stay in Lovable L2 — the branch guard allows them; element and classes only, every attribute and label byte for byte. My earlier draft had sent them to a later Cursor lane (INC-899 allowlist lines); that draft was never sent.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- DEC-517 (the supervisor's, G17, overridable; 28 Nov) — the root error page (`src/lib/error-page.ts`) is its own document, dependency-free by law (INC-085c); its two census lines (error text, fonts) are keyed to this decision, not to a date.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- DEC-518 (the supervisor's, under DEC-492 and DEC-515 (e); overridable; approved by the operator's paste of C1) — C1's designs: the security headers are enforced at once on the built server (not report-only), with a per-request nonce and a pre-committed fallback to 'unsafe-inline' for scripts if a framework script cannot carry it; HSTS one year, no includeSubDomains, no preload; framing forbidden on the built server only; `X-Request-Id` on every answer; a log prefix `[req <id>]` before the tag, none outside a request; switched-off tools answer `featureOff` (409) or `providerUnavailable` (503) with `why`; the residency write has a 3 s deadline, and a failed write followed by the door's `residencyUnknown` answers 503; a staff page declares its acts (`staticData.acts`) and the /admin layout turns a viewer away to `/admin` with the existing notice; the sitemap is an index with one pages file (home, terms, privacy, active categories), robots.txt names `https://ethio.com/sitemap.xml`.
+
+The running record, `claude/supervisor-running-record-2026-11-28-addendum-66.md`, word for word:
+
+- DEC-519 (the operator's, 28 Nov 22:35) — fifteen done or superseded planning docs are archived word for word into the repository's `docs/governance/specs-archive/` by records turn R19 and deleted from the Project only after that: `my-listings-spec-v1.md`, `my-listings-spec-v2.md`, `my-listings-rethink-study-2026-10-15.md`, `photo-spec-d154-v1.md`, `photo-management-study-2026-10-13.md`, `seller-states-ribbons-study-2026-10-14.md`, `supabase-door-spec-v1.md`, `supabase-door-spec-v2.md`, `supabase-off-first-paint-study-2026-10-25.md`, `executor-kit-v1.md`, `executor-research-2026-10-25.md`, `order-of-work-2026-10-27.md`, `supervisor-answers-2026-10-27.md`, `foundations-records-drafts-2026-10-26.md`, `lovable-knowledge-v3.11.md`.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- DEC-520 (operator, 28 Nov 22:49): INC-1167 and the sitemap's files for ads and sellers join Cursor C2 (card A4).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- **DEC-520** (the operator, 28 Nov 22:49): INC-1167 and the sitemap's ads and sellers files join C2.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- DEC-521 (operator, 28 Nov 22:49, on C1's seven decisions): 1 enforce at once — agreed, "should not have future risk to change or run CI after launch"; 2 THE SCRIPT FALLBACK IS WITHDRAWN — script-src never 'unsafe-inline' (operator: "security risk should be avoided"; "security has to be 10/10"); 3 HSTS one year, no includeSubDomains, no preload — stands; subdomains and preload are a before-launch decision of his; 4 framing forbidden on the built server — stands; the editor preview is the platform's dev server (node_modules/@lovable.dev/vite-tanstack-config/dist/index.js:32-35; dist/dev-server-bridge.js:255-256), which sends neither header; 5 staff without edit right turned away from the editor — kept by me, his to overrule (he was unsure); 6 residency deadline 3 s — agreed; 7 robots.txt names https://ethio.com/sitemap.xml — stands (the old site names itself https://ethio.com; www shows the same page with the same canonical, read 28 Nov 22:58). In C1 the strict form held: CSP-1…3 passed, no fallback used.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- **DEC-521** (the operator, 28 Nov 22:49, C1's seven questions): (1) the policy is enforced at once; (2) no `unsafe-inline` fallback: "security has to be 10/10"; (3) HSTS one year, no subdomains, no preload list, as a before-launch decision; (4) framing refused on the built server only, so Lovable's preview is untouched; (5) staff without edit rights are redirected (the supervisor's call; he was unsure); (6) residency answers within 3 s; (7) robots.txt names https://ethio.com/sitemap.xml.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- DEC-522: the photo viewer's thumbnail strip and strip arrows are its controls; they stay in its footer (PFC allowance keyed by placed text).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- **DEC-522** (supervisor, G17): the gallery viewer's controls stay in the panel footer.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-67.md`, word for word:
+
+- DEC-523: Button gains `bare` (BARE_BUTTON in button-variants.ts): Button's behaviour with none of its box; every pressed control that draws itself renders `<Button bare` with its own classes. Replaces ruling 1's VARIANT RULE (per-site neutralising classes).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- **DEC-523** (supervisor, G17): `Button` gains a `bare` prop (`BARE_BUTTON`) for controls drawn as plain text; L2 ruling 2.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-68.md`, word for word:
+
+- **DEC-524** (the operator, 29 Nov 01:25: "OK"): C2 grows by two prevention checks. First part: a Cursor command hook that refuses commands printing an environment, with its self-test (INC-1377). Second: a census in `scripts/conformance` that fails when `src/` names an outside host the security policy does not allow (INC-1378).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-69.md`, word for word:
+
+- **DEC-525** (the operator, 29 Nov about 01:50, answering "C2 size"): C2 is split in two, each sized from a census.
+  - C2a (pair 3, one migration stop): the scheduled-jobs registry and late-job state; the pause switches; INC-1224 and INC-1298; the sitemap's ads file; the command hook (INC-1377); the browser-hosts census (INC-1378); the four allowances due 31 Dec. ESTIMATE 2 to 3 turns.
+  - C2b (pair 4, one migration stop): the market registry; the locale fixes in database functions; unindexed foreign keys and double-read policies; INC-1167. ESTIMATE 3 to 4 turns.
+  - C3 follows C2b.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-77.md`, word for word:
+
+- DEC-526 (the supervisor, 2026-11-29, under G17; INC-1400) — the visible-ad rule takes its cut-off as an argument: listing_is_public(p_status, p_sold_at, p_cutoff), IMMUTABLE, inlined, every caller passes (SELECT public.sold_cutoff()).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- DEC-527 (the operator, 29 Nov 18:1x, "Yes, both (Recommended)"): one small Cursor lane after C2b (lane CG) — the command hook that refuses environment-printing commands in every Cursor run mode (Guard 2) and the branch-check rule that lets a Lovable branch remove a door's waiting allowance line (INC-1403).
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- DEC-528 (the operator, 29 Nov 18:5x, "Yes, one lane (Recommended)"): lane CG widened by what L5's new page needs of the lists (the crawl's page table and the user-facing list), so L5 and the guards go as one sequence.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-78.md`, word for word:
+
+- DEC-529 (the operator, 29 Nov 20:16, "YES, LETS PROCEED … LETS DO STEP BY STEP", after his message of 19:18 that Cursor's lanes keep growing and that Lovable is fast): supersedes DEC-527's branch-check part and DEC-528. Step 1: Lovable changes the checks and lists under `scripts/conformance/**` that a ruling names, removes a door's waiting allowance line whose door it now calls, and adds a new page's row to the crawl's table; the branch-check change itself is one Lovable commit with the supervisor's exact text, merged with the old check red once on his decision. Step 3: a browser-test trial with the staging keys he entered in Lovable's secret store, under a frozen judge — Lovable runs the test itself and lands green by its second CI run, otherwise browser tests stay with Cursor. Cursor keeps the database, packages, CI workflow files, the branch check, sign-in, permission and server code. The command hook of DEC-527 stays Cursor's, in its last lane.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- DEC-530 (the supervisor, under G17, L5 ruling 2) — a section's page gate is judged by its kind: in src/features/admin/sections.ts a permission a door asks is the section's page gate; door-permissions.ts accepts it by that kind (isSectionGate); the fifteen permanent lines of door-permissions-allowlist.txt removed; DPM-6 proves it.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- DEC-531 (the operator, 30 Nov 00:22, "A EXTEND", then "Change the gate", 00:3x) — picomatch GHSA-fc5q-39xc-vjpf (no patched release; npm newest 4.0.7; the advisory unreviewed) held to 2027-01-31: C3b changes the audit gate so an advisory marked build-only may be held up to 62 days, only while CI proves the package absent from the built site; one DEC, no rolling renewals.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- DEC-532 (the operator, 00:22, "YES") — C3b removes nine packages nothing uses (confirmed against every file and the lockfile's dependents): react-hook-form, @hookform/resolvers, @radix-ui/react-context-menu, @radix-ui/react-menubar, @radix-ui/react-navigation-menu, @radix-ui/react-scroll-area, embla-carousel-react, react-resizable-panels, recharts. Kept: date-fns (react-day-picker needs it), @types/leaflet (map types), eslint-config-prettier (the plugin's recommended config), @tailwindcss/vite and @tanstack/router-plugin (Lovable's build preset).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-80.md`, word for word:
+
+- DEC-533 (the operator, 00:22, "YES") — INC-1128: the router family upgraded to its newest release in C3b; the router's own reload on a failed module download (node_modules/@tanstack/react-router/dist/esm/lazyRouteComponent.js, its lines 38-41, unchanged in 1.170.46) removed by a Bun patch with a guard test that fails if an upgrade drops or changes it; a request to TanStack for a setting to turn it off (the operator posts it; the supervisor drafts it). Frozen judge: adopt the upgrade only if every CI job is green and every page stays inside its limit; otherwise keep the current version with the patch.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-81.md`, word for word:
+
+- DEC-534 (the supervisor under G17, C3b ruling 1; overridable) — Cursor's command hook allows `bun add`, `bun remove` and `bun install <name>` only in a package turn (the brief in force has no `no-package-change` flag) and only for packages that brief writes in backticks; every other package form refuses; fail-closed.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-83.md`, word for word:
+
+- DEC-535 (the supervisor's, G17; 30 Nov) — the slow-test check (INC-1394's prevention) fails a test past 0.8 of the timeout it runs under and warns past 0.5; the brief's single limit of one half is withdrawn. Measurement: runs 46524254177 and 46526045270, one tree, none and twelve past half.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-84.md`, word for word:
+
+- DEC-536 (the operator, 30 Nov 18:11 and 18:26) — the permission model: five new resources (operations, markets, languages, attributes, name_checks); opening or pausing a market asks the second-factor step; no permission row is ever deleted — a row no door asks is `planned` (locked: held by no role, not shown, refused by the database on every path), a row once live is `retired`; the roles resource owns roles, role_permissions, user_roles and the reading of the permission catalogue, so `permissions:*` and `user_roles:*` stay planned; `catalog_find_rebuild` closes to browsers; one Cursor lane (PC1) between two Lovable lanes (PL1, PL2); the work starts after every foundation item, before Stage 2. The design is claude/permissions-design-v2-2026-11-30.md.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- DEC-537 (the operator, 30 Nov 20:21, "agree with your recommendation and go … can we do with Lovable"): the phone menu's rows and heads stay 32 to 40 px (D247, DEC-288), a recorded exception — their TOUCH_ALLOWLIST lines' `until` becomes DEC-537; and the touch-size work (INC-1391) is one Lovable lane, its band browser specs included (the branch check admits `e2e/*.spec.ts`; read at `scripts/ci/lovable-branch-guard.sh`, the e2e cases: only `e2e/helpers/**` and the global setup refused). No Cursor lane for it.
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- DEC-538 (number assigned now; the operator, 30 Nov 18:11 and 18:26): the permission standard — design v2's ten rules and its decisions 1 to 8 (`claude/permissions-design-v2-2026-11-30.md`).
+
+The running record, `claude/supervisor-running-record-2026-11-30-addendum-85.md`, word for word:
+
+- DEC-539 (the supervisor, under the operator's standing word of 30 Nov 20:25 "if it's a task that definitely needs Cursor, do it now in parallel"; his to overturn): the register and its census are built by Cursor inside the door judge (bundle C9 Part B: `scripts/doors/permission-register.txt` and `.ts`, new kinds of `judge()`, the expected list in `check-doors-allowlist.txt`), beside Lovable's PL1 (screens and tests name the door). Amends design v2's decision 7 and §11: Cursor's share is two lanes (C9: no migration, ESTIMATE 1 turn, band 1 to 2; PC1 as designed). PL1 shrinks to the screen half.
+
+The running record, `claude/supervisor-running-record-2026-12-01-addendum-86.md`, word for word:
+
+- DEC-540 (the operator, 1 Dec 22:55 New York, "ok, agree with A and you will let me know at that time to do it in steps"; amends DEC-521 item 3) — HTTPS for every subdomain and the browsers' built-in list, staged from the cutover day: an inventory of the Cloudflare zone's records first; `includeSubDomains` at 5 minutes, 1 week, 1 month, then 1 year (hstspreload.org's ramp); after a month at one year with nothing broken, `preload` and the operator's submission at hstspreload.org; a certificate-expiry check in the site's health monitoring lands in the same lane. Costs nothing (Cloudflare's free certificates renew automatically; the form is free); the standing habit: every web address under ethio.com is HTTPS, and a vendor subdomain is checked with the supervisor first. Owner: a Cursor lane at the cutover (src/server/security-headers.ts); the supervisor tells the operator each step at the time. Before-launch list.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- **DEC-541** (the operator's word of 2026-12-02 17:27 New York, "as recommended", relayed by the other supervisor chat at 17:4x) — DEC-510's eight items for Cursor C3 that were not built: three are built before Stage 2 — plurals and numbers in messages and the logical-directions check (Lovable, lane L11, the other chat's), and the accessibility check on every page (Cursor, on his yes: the page crawl's opener lives in `e2e/helpers`, which the branch check refuses to Lovable); four move to the before-launch list — a speed budget per page class, INC-964, INC-1154 and ACT-031; the eighth, `src/components/ui/input-otp.tsx`'s deletion, needs the package's removal (`input-otp`, `package.json:66`; `scripts/conformance/unused-deps.test.ts` fails without it) and rides the next package turn, before launch (the other chat's call under G17, told to the operator). DEC-509 stands for the three; this decision moves the other five.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- **DEC-542** (the operator's "yes", 2026-12-02 17:27 New York, relayed by the other supervisor chat at 17:4x) — records turn R20 after R19: one checked list of everything open, the finished old lines ticked, and a census that fails on a stale line (the review's proposal, `claude/r19-review-2026-12-02-fable.md`, "The cure proposed"); the records chat builds its package while Lovable works on L11. Lovable's order: R19, then L11, then R20. The records chat tells the operator when R19's pull request is merged, so that the other chat starts L11; the other chat tells him when L11 is merged. The order changed at 18:0x, Lovable being idle while R19 was on hold (the other chat's word): L11 first, then R19 built on L11's merge, then R20.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- **DEC-543** (the operator's "yes", 2026-12-02 17:37 New York, relayed by the other supervisor chat at 17:5x) — one Cursor lane for the accessibility check on every page: C12 (stem `cursor-bundle-c12`, branch `cursor/bundle-c12`, base dev `a3eee6bcd`, Sonnet 5.5; no migration, no new string, no package change). The page crawl audits every page it opens with the one audit, moved to `e2e/helpers/a11y.ts`, and what it finds on the day is named as allowance lines ending 2026-12-31 in `scripts/conformance/failure-crawl-allowlist.txt`; a Lovable lane after L11 fixes the findings and removes the lines. The task went to the operator at 17:5x and starts when he opens the Cursor chat; it makes two CI runs on purpose, and his word on that cost is asked in the same message. C12's STEP 0 writes roadmap line 3, as R19 does: R19 merges first, C12's pull request merges after it, and the conflict on that one line is resolved in C12's pull request.
+- DEC-543 and C12 in R19: system-state, spec-ledger block S94, the roadmap's order line and the handoff name Cursor lane C12 beside Lovable's order; the handoff names C12 as sent and the one-line conflict on roadmap line 3 that C12's pull request resolves after R19 merges.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-38.md`, word for word:
+
+- ACT-034: the build's own stamp reaches the error reports' app_version; owner the before-launch list.
+
+The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`, word for word:
+
+- **ACT-034** (the supervisor's later word; records turn R19): DONE in Lovable L7 (#148) — the build's one version reaches every error report: `vite.config.ts:181` ("// ACT-034 — the build's one version (APP_VERSION above)."), `src/lib/error-report-send.ts:78` ("appVersion: APP_VERSION,"); pull request #148's description, line 6: "- ACT-034: the build's version (CI's commit, else the build's UTC stamp) sent with every error report and naming the worker's caches." Cause: the block's later words read its INC numbers only, so an ACT that a Lovable description names as built kept its first word, "owner the before-launch list" (read: claude/supervisor-running-record-2026-11-27-addendum-38.md:18). Fix: this later word. Prevention: `check/find_entries.py` (the records chat's) refuses a package in which an ACT of the block that a lane's report or pull-request description names carries neither a later word nor a launch line.
+
+The running record, `claude/supervisor-running-record-2026-11-27-addendum-44.md`, word for word:
+
+- ACT-035 — lines made stale by 8b part 3 (maps built, not committed): .cursor/rules 10 and 00, lovable-knowledge A6 + live Knowledge cheap-check line, .prettierignore, dormant kit. Owner: next rules turn + next Knowledge update. NOTE for Lovable's next task: the maps are built; do not ask it to commit them.
+
+The running record, `claude/supervisor-running-record-2026-11-29-addendum-72.md`, word for word:
+
+- The operator's note on line 3: the sitemap's addresses carry the published Lovable host, not ethio.com. Read: both sitemap files build every address from the request's own origin (`src/routes/sitemap[.]xml.ts:26`, `src/routes/sitemap-pages[.]xml.ts:71`), so on ethio.com they name ethio.com with no change. The cutover list (`docs/governance/launch-gate.md:74`) carries the R9 redirects, the 2020 pages, the bot rule and the Supabase redirect URLs, but not the Lovable address itself: registered ACT-036 (before-launch list) — at the cutover, the Lovable published address answers a permanent redirect to ethio.com (or is unpublished), so search engines see one site, and ethio.com/sitemap.xml is submitted in Search Console (the domain is verified there since 2026-10-02).
+
+FACTS AND THE SUPERVISOR'S DECISIONS RECORDED BESIDE THE NUMBERS: in the Project's running record named above, each in its addendum (the handoff of 2026-12-02 says where).
+
+LANES' RECORDS (G66, DEC-346): the Records section of every lane report of this block, imported word for word from the report at its merge (each block below is the report's own text; the supervisor's later word on a number is under that number in docs/tracking/incidental-findings.md, and its register rows and changelog lines are in docs/governance/mechanisms.md and docs/_changelog.md).
+
+### `docs/governance/reports/cursor-bundle-7a.report.md` §Records (#107, merge `996b9b2e3`), word for word
+
+DEC — Cursor bundle 7a built: the permission cores read a grant exactly (DEC-466; the unasked `manage` permissions deleted, DEC-473), refusal statuses GONE 404 / CHANGED 409 (31 and 29 codes) with the 400 class in `refusal-classes.txt`, every policy asks `(SELECT auth.uid())` once per query, an unchanged `user_set_preferred_language` writes nothing, three duplicate indexes dropped, the advisor's two lints gate the smoke lane (DEC-472).
+INC — INC-1287 closed: refusal status classes GONE 404 / CHANGED 409 / else 400, the two tables held equal by CF-REFUSAL-2 and the class census CF-REFUSAL-6.
+INC — INC-1283 closed: the nine policies call `(SELECT auth.uid())`; CF-RLS-1 judges `auth.uid()`, `auth.jwt()`, `auth.role()`, `auth.email()` and `current_setting(`.
+INC — INC-1290 closed: an unchanged `user_set_preferred_language` writes no update and no audit and still spends `account_pref`; CT-23 awaits the account's first language save (`awaitSessionLanguage`) and reads the audit whole.
+INC — INC-1294 closed: `profiles_alias_unique`, `idx_ctp_child` and `category_tree_pointers_parent_idx` dropped.
+INC — INC-1299 closed: the step-up dialog draws a failed factor read as a failure with Retry.
+INC — INC-1300 closed: `policies.ts` and CF-RLS-1 read `ALTER POLICY`.
+INC — INC-1282's class: standing check CF-DOOR-ROWS-1 with its allowlist (DEC-471).
+register row — permission core: a grant answers only its own action (`get_my_permissions`' reading) → `has_permission_core`, `staff_session_holds`, `has_permission_scoped_core` → CF-GRANT-1 → exceptions: none.
+register row — refusal status: one table from a code to its status, GONE 404 / CHANGED 409 / 400 by class register → `door_refusal_status` and `REFUSAL_STATUS` → CF-REFUSAL-2 and CF-REFUSAL-6 → exceptions: none.
+register row — a policy evaluates auth once per query → `(SELECT auth.uid())` → CF-RLS-1 (a to e) → exceptions: none.
+register row — a non-staff door names the rule that limits its rows → the manifest → CF-DOOR-ROWS-1 → exceptions: `door-rows-allowlist.txt`.
+register row — a write that changes nothing writes nothing → the setters' form (lock the row, compare, answer ok) → each setter's proof in its migration, CT-23 → exceptions: `save_posting_identity`, `save_seller_place`.
+register row — the performance advisor's `auth_rls_initplan` and `duplicate_index` gate the smoke lane → `scripts/ci/advisor-lints.ts` → CF-ADVISOR-1 → exceptions: none.
+register row — an e2e wait for the account's session-start language save → `awaitSessionLanguage` in `e2e/helpers/account-language.ts` → CT-23 and `setAccountLanguage` → exceptions: none.
+changelog — Cursor bundle 7a: the server reads the role matrix exactly; refusals say "gone" (404) and "changed" (409); policies evaluate the signed-in person once per query; unchanged language saves write nothing; three redundant indexes dropped; the smoke lane runs the performance advisor.
+roadmap — tick Cursor bundle 7a (the database half of bundle 7); bundle 7b (the client half, the routes' own statuses, INC-1296, INC-1297, INC-1298) stays open.
+slip — CT-23's audit exclusion was removed on a premise that covered the unchanged branch of the writer only (S793, the supervisor's); the wait for the first save is the cause-level fix.
+
+### `docs/governance/reports/cursor-bundle-7b.report.md` §Records (#111, merge `72fb1d470`), word for word
+
+DEC — The deadline of every database call lives at the one fetch the generated client shares (`src/integrations/supabase/client.ts`, `createSupabaseFetch`), through `src/lib/call-deadline.ts`; `client.ts` is the one named exception to "never hand-edited", and CF-DEADLINE-1 fails when a regeneration drops it. Deadlines by class: read 15 s, write 30 s, auth 20 s, upload 30 s stall inside a 300 s cap, download 60 s, model 60 s. A run-out reads as the network kind; the caller's own abort stays an abort. (Assigned by ruling 1 as DEC-477.)
+
+INC — INC-1285 (a deadline on every browser call): fixed by DEC-477. INC-1286 (the offline state unsaid): fixed, `shell.offline` once above the download notice. INC-1288 (a retry for what cannot succeed): fixed, a refusal is asked once. INC-1289 (the must-stay-lazy check by chunk name): fixed, by module. INC-1291 (the admin gate loads the Supabase client on first download): fixed, the level from the token and the factors by one light request. INC-1296 (a refusal whose status moved read as malformed; `GONE_CODES`): fixed, the client trusts the status class. INC-1297 (a refusal told a stranger an ad exists): fixed, doors and routes answer the missing-row code. INC-1302 (the last screens' own alerts): fixed, the failure notice (`import-dialog.tsx`, INC-1280, remains for 7c). INC-1303 (the second-factor sign-in failing for a moment): OPEN; the capture shows the server's own error entries from this push on; no fix without the cause.
+
+INC — INC-1304: `src/features/admin/translations/translations-service.ts` builds a route failure by hand in three places and `use-translations.ts` fetches without the deadline; owner Lovable's next translations bundle; allowlist lines `until INC-1304`.
+
+INC — INC-1305: silent fallbacks on a route answer that is not ok: `pricing-data.ts:217` and `:276`, `similar.ts:28`, `step-photos.tsx:262`, `posting-service.ts:963` and `:1120`, `map/geocode.ts:39`, and `settings.tsx` (candidate); owner Cursor bundle 8's failure crawl.
+
+register row — route mechanism (`src/lib/route-client.ts`): gains the typed failure — a route's answer that is not ok becomes one `ReaderError` with its status and code (`routeFailure`), an unreachable call the network kind; guard `route-client.test.ts` (RCG-5/6).
+
+register row — the call deadline (`src/lib/call-deadline.ts`): one deadline by class for every browser call; guard `scripts/conformance/call-deadline.test.ts` (CF-DEADLINE-1..4).
+
+register row — the refusal-status row: a stranger's row is a missing row, and the client trusts the status class; guards `route-status.test.ts` (CF-ROUTE-STATUS-0..2), CF-REFUSAL-2/6.
+
+register row — the review door: `admin_review_listing(uuid,text,text,text)` asks a reason of the Remove list and a note for `other`; the move door's row names it; SF-8b, SRD-1..6.
+
+register row — the failure notice: the census (`src/components/shell/failure-notice.census.test.ts`, FNC-1) registered in `docs/features/ci-guards.md`; `wired.test.ts` does not name it (ruling 1, decision 12).
+
+register row — the budget check: "by module" (`scripts/bundle-closure.mjs`, `entryLazyModules`).
+
+changelog — Cursor bundle 7b: every browser call has a deadline (DEC-477), a refusal is asked once, the offline state is said once, a route's failure is one typed failure, Screening's Reject asks a reason (DEC-469), a stranger's ad answers as an absent one, and the seller's line says why an ad was not approved.
+
+roadmap — tick Cursor bundle 7b (parts 1–4; INC-1303 stays open).
+
+slip — S799–S802 are the supervisor's (ruling 1 and ruling 2); none of mine.
+
+Scratch folder (the operator removes it): `/tmp/ethio-scratch/cursor-bundle-7b/` (a base-tree copy, size and chunk scripts, the gate's outputs and the downloaded CI artifacts).
+
+INC — INC-1306 (the supervisor's record): a component test the turn made timing-dependent. RFT-4 (src/components/shell/rail-first-paint.test.tsx) waited one fixed tick before it read the failure notice; Cursor bundle 7b put an on-demand load between the read and the notice (routeFailure in src/lib/route-client.ts loads src/lib/reader-failure.ts through loadOnce), and the test's mock keeps the real routeFailure. In the full suite the module is already transformed and the test passes; alone it fails every time. Evidence: run 45758262652 (the report commit; the same code as 5ccc79542), Component tests: "Unable to find an accessible element with the role "alert""; the supervisor's clone, the file alone, red 3 of 3, then green 3 of 3 with findByRole. Class: concern "a test that waits for an answer the code delivers later"; mechanism: Testing Library's waiting queries (findBy…, waitFor); the guard is NONE YET. Fixed in the lane (ruling 3). Owner of the guard: Cursor bundle 8 — the component job also runs, each alone, the test files a push changes.
+
+INC — INC-1303's later word: open; its first captures are in run 45758262652; owner Cursor 7c, first part. No harness file changed in this lane (ruling 3, decision 4).
+
+### `docs/governance/reports/cursor-bundle-7c.report.md` §Records (#112, merge `e482f930e`), word for word
+
+INC — INC-1301 fixed: the door judge (`scripts/doors/judge.ts`) adds to each door's own codes those of every public function its last declaration calls, transitively and across overloads, and those of the triggers on every table it writes; a chain it cannot read is named (`callee-unread`), never skipped; 48 manifest lines were corrected by script, the export doors' `unknownCategory` among them (DOORS-22, the self-test's planted callee and trigger cases).
+
+INC — INC-1280 fixed for every family in cursor bundle 7c's scope: one generator (`scripts/doors/door-types.ts`) emits from the manifest the types-only `src/lib/door-codes.generated.ts`; a family is typed `DoorFamily<{doors; also?; generic?; unreachable?; owed?}>` (`src/lib/door-family.ts`), so a code of a listed door without words, or a word for a code no listed door answers and no `also` entry names, does not compile; DW-1 fails on drift, DW-2 on a door named under `src/` that no family lists and no allowlist line excuses; the import dialog's not-ok answer reads the route client's typed failure and a code no family words draws only the general failure line; `RATE_FAMILY` (`src/components/shell/failure-reason.ts`) remains, by its allowlist line, for the turn that next holds that file.
+
+INC — INC-1281's mechanism built: the generator emits each door's permission and step-up and each route's per-method permission (`src/features/permissions/door-permissions.generated.ts`, admin chunks only, BC-17); `useMayCall` (`src/features/permissions/use-may-call.ts`) answers whether the person may call a named door or route, and answers no while loading or after a failed read; DPM-1 lists every literal permission comparison under `src/` with its allowlist line (24 permanent gates, 56 `until INC-1281`); the controls move onto the hook in Lovable 10b part 2.
+
+INC — INC-1303 by branch (B): the auth server CI runs (gotrue v2.197.0, CLI 2.120.0) fails a TOTP challenge only through its one database transaction (`internal/api/mfa.go` :428–459, `internal/models/factor.go` :392–405) and writes the cause into the request line's `error` field (`internal/api/errors.go` :160, :231); the CLI sets no auth log level; no source line names a cause the harness controls; `aal2Session` retries a challenge's 500 once with a fresh challenge and prints `[e2e:setup] challenge 500 on attempt <n> for <label>`; the auth capture keeps a 500 line's `error` field, ids masked, redacted, cut to 200 characters.
+
+DEC — DEC-480 (the supervisor's) — the sign-in server's 500 on a second-factor challenge in test setup is retried once inside `aal2Session` with a fresh challenge, each retry printed in the lane log and counted by the auth capture, which now keeps the server's `error` field; when a capture names a cause the harness controls, it is fixed at that cause in the lane that next owns the harness.
+
+register row — the door manifest's row gains: codes include callees and the triggers on the tables a door writes (`scripts/doors/judge.ts`, DOORS-22).
+
+register row — a code a door answers has words → the generated door codes (`src/lib/door-codes.generated.ts`, `scripts/doors/door-types.ts`) and the typed family (`DoorFamily`, `src/lib/door-family.ts`) → the drift check and the census (`scripts/conformance/door-words.test.ts`, DW-1…7) → exceptions: `scripts/conformance/door-words-allowlist.txt`.
+
+register row — a control shows what its door allows → `useMayCall` (`src/features/permissions/use-may-call.ts`) over the generated permissions (`src/features/permissions/door-permissions.generated.ts`) → the census (`scripts/conformance/door-permissions.test.ts`, DPM-1…4; the browse-path guard admits the hook from admin folders only, BPG-1…4) → exceptions: `scripts/conformance/door-permissions-allowlist.txt`.
+
+register row — the staff helper's row gains: a challenge's 500 is retried once inside `aal2Session` with a fresh challenge, printed and counted (DEC-480; CF-AUTHLOG-5 keeps the server's cause).
+
+changelog — Cursor bundle 7c: the door judge reads each door's callees and triggers, so the manifest names every code a door can answer (INC-1301); every refusal family is typed over its doors' codes from a generated types-only module, so a code without words fails the build (INC-1280); a generated permission map and `useMayCall` let a control read its door's own permission, with a census of every literal comparison for Lovable 10b part 2 to move (INC-1281); test setup retries the sign-in server's 500 on a challenge once, visibly, and the auth capture keeps the server's cause (INC-1303, DEC-480).
+
+roadmap — none dictated by the brief.
+
+slip — cursor bundle 7c Part 2 moved the import dialog's reason onto the route client's typed failure without a case for a detail that is not a short code; CI's lane 5 (AT-77) found it before the final push, and IRW-9 now covers it.
+
+### `docs/governance/reports/cursor-bundle-8a.report.md` §Records (#114, merge `8f6c3f2fc`), word for word
+
+- INC — INC-1305 fixed (Cursor bundle 8a): the similar ads' read and the alias suggestions throw the route client's one typed failure, and their screens draw the failure notice with Retry (`similar.ts`, `similar-ads.tsx`, `posting-service.ts` `suggestAliases`, `step-who.tsx`). `peekAssist` and the reads of `pricing-data.ts`, `step-where.tsx`, `attribute-options.ts`, `map/leaflet.ts` and `map/geocode.ts` are designed defaults, each a `default` line of the crawl's allowlist with its reason.
+- INC — INC-1304 fixed (Cursor bundle 8a): the translations service's three failures go through `routeFailure`, and `/i18n-usage.json` is read through `fetchWithDeadline`. The route-client allowlist loses two lines and the call-deadline allowlist one.
+- INC — INC-1306's guard built (Cursor bundle 8a): the component job's step "Changed test files, each alone (INC-1306)" runs every test file a push changes in its own process, against the pull request's base or dev's previous head. A base that cannot be read fails loudly (`scripts/conformance/changed-tests.ts`, CF-ALONE-1…3).
+- INC — INC-1278 in part (Cursor bundle 8a): the failure crawl forces every page's reads to fail. Its allowlist holds 41 `| INC-1278` lines (40 reads and the impersonation page), each a silent default or wrong verdict with its file and line, listed in the report's §13.
+- INC — INC-1308 (the supervisor's record) — a census floor that its own allowlist's planned retirement breaks. `scripts/conformance/door-permissions.test.ts` requires at least 70 permission comparisons (`COMPARISON_FLOOR`) and counts only the copies (`permissionComparisons` skips the hook's file), so moving the comparisons allowlisted `until INC-1281` onto `useMayCall` — the planned work of Lovable 10b part 2 — fails DPM-1 though nothing is wrong. Evidence: the supervisor's reading of the census at 70df93185. Class: concern "a census floor proves its reader and never counts down with the work its allowlist plans"; mechanism the census kit's floors; fixed in Cursor bundle 8a, fix 3.
+- INC — INC-1309 (the supervisor's record) — the browse-path guard's admin exception matched only absolute paths, and CI runs it on a relative one. `scripts/check-browse-imports.sh` admits the hook from admin folders by patterns that need a character before `src`; its tests passed absolute paths, CI's step passes `src`; and it admitted no admin route file but `src/routes/admin.tsx`. Evidence: the supervisor's gate on Lovable 10b part 2's head `7622725bb` (20 admin-folder files flagged on the relative run, 1 admin route file on both). Class: concern 'a guard is proven on the input form CI gives it'; mechanism the browse-path guard; fixed in Cursor bundle 8a, ruling 2.
+- INC — INC-1311 (the supervisor's record) — a crawl test longer than the repeat budget's share is never repeated by the repeat lane. Evidence: run 45894289368's repeat lane passed capped, 76 test runs left by the cap; FCR-41 took 281.6 s. Class: concern 'every changed test is proven repeatable'; mechanism the repeat lane (DEC-283, `scripts/ci/repeat-cap.ts`); owner Cursor 8c (each crawl test fits the budget). Until then the nightly and the flake ledger watch them.
+- INC — INC-1312 (the supervisor's record) — an auth server failure is read as signed out. `src/server/supabase/user-client.ts` answers an auth 500 (`unexpected_failure`) with `reason: \"notSignedIn\"`, so a caller whose sign-in server failed is told they are signed out; it fails closed. Sibling: two names for the signed-out state (`signedOut`, `notSignedIn`; `src/lib/refusal.ts`, `translations-service.ts`). Evidence: Cursor bundle 8a's capture with the stack's auth server failing. Class: concern 'a failure is never read as signed out' (CF-SESSION-1's server side); mechanism the user client; owner Cursor 8b, fix 1.
+- INC — INC-1313 (the supervisor's record) — a whole-module mock hides the typed failure. `src/features/feed/use-feed.test.ts` mocks `@/lib/route-client` with `callRoute` only, so UFS-7's 500 case meets the mock's own error and never proves the route client's typed failure. Class: concern 'a test proves the mechanism it names'; mechanism the route client's test mocks (spread `importOriginal`, the form other route-client mocks use); owner Cursor 8c.
+- DEC — DEC-481 (the supervisor's, G17) — Cursor 8a takes INC-1306's guard and Cursor 8b takes INC-1295. Why: INC-1295 changes how the generated word maps and the page limits are committed, while Lovable 10b part 2 changes those same files beside 8a; in 8b no Lovable lane is open. Amends DEC-479's composition of 8a and 8b; the order of the lanes is unchanged.
+- INC — (my proposal, now INC-1312 by ruling 2, whose record above replaces it) an auth server's 500 is read as signed out: `src/server/supabase/user-client.ts:93–108` answers `notSignedIn` for an `AuthApiError` at 500, so a caller whose sign-in server failed is told they are signed out. Evidence: the capture of `GET /auth/v1/user` at 500 (Cursor bundle 8a, ruling 1 Q1). Class: concern "a failure is read as its kind"; mechanism the route boundary's caller read.
+- register row — a page meets its failures → the failure crawl (`e2e/helpers/failure-crawl.ts`, `e2e/helpers/failure-crawl-judge.ts`, `e2e/helpers/crawl-pages.ts`, `e2e/failure-crawl-*.spec.ts`) → guard: the page-coverage census `scripts/conformance/failure-crawl.ts` (CF-CRAWL-1, CFC-1…5) and the judge's tests (`src/test/failure-crawl.test.ts`, FCJ-1…12) → exceptions: `scripts/conformance/failure-crawl-allowlist.txt`.
+- register row — the route client's row gains: carries the route's detail as data (`ReaderFailure.detail`, read through `failureDetail`; RF-11, RCL-25).
+- register row — the census kit's row gains: a floor proves the reader (`floorProblem` over the copies and the hook's calls; DPM-5).
+- register row — the component job's row gains: changed test files alone (`scripts/conformance/changed-tests.ts`; CF-ALONE-1…3).
+- changelog — Cursor bundle 8a: the failure crawl opens every page for each audience at 360, 768 and 1280 px, fails each read it makes (a dropped network, the provider's captured server error, a malformed first answer) and requires the failure notice or a named default (DEC-459 (c)). The similar ads and the alias suggestions show their failure with Retry (INC-1305). The translations console's failures are the one typed failure, and its usage map is read under a deadline (INC-1304). The typed failure carries the route's detail. The permission census's floor proves its reader (INC-1308). Each changed test file runs alone in CI (INC-1306).
+- roadmap — none dictated by the brief.
+- slip — none.
+- Note — S810 is the supervisor's (ruling 1).
+- Note — S813 is the supervisor's (ruling 2). The four records of ruling 2 above are copied by script from its decision 7, without their quotes. INC-1312's `\"notSignedIn\"` keeps the ruling's characters as written.
+
+### `docs/governance/reports/cursor-bundle-8b.report.md` §Records (#117, merge `32f68bb96`), word for word
+
+- INC — INC-1281's last line closed: `src/features/admin/nav-alerts.ts`'s overdue-review alert reads its switch through `permissionOf({ door: "legal_review_overdue" })` (DEC-484). Its line in `scripts/conformance/door-permissions-allowlist.txt` is gone (25 → 24), and its `failure-crawl-allowlist.txt` line names the reader, not a line number.
+- INC — INC-1312 fixed (cursor-bundle-8b): an auth failure now answers `notSignedIn` (401) only when the sign-in server judged the bearer (`sessionGone`, or an `AuthApiError` with a 4xx status other than 429). Every other auth failure answers `upstream` (503) and is reported once, as kind `upstream`. The two signed-out names (`signedOut`, `notSignedIn`) were left: each is read by a different reader in files outside scope (`src/lib/refusal.ts:177`, `src/features/admin/translations/translations-service.ts:404,430,431,501`), named in §13.
+- INC-1312 correction (the supervisor's record) — the record's premise is not reproduced on the pinned auth library. `@supabase/auth-js` 2.110.9 throws its retryable error for 500–504 and 520–530 before it reads the body, so the user client already answered those as `upstream` (503); what was true is that no report saw them. The rest of the class stood: an auth answer that judged nothing (another 5xx, a 429, a body that is not JSON) still read as signed out. Fixed in Cursor bundle 8b: `notSignedIn` only when the sign-in server judged the bearer, meaning the session-gone check (`sessionGone`, `src/lib/ended-sign-in.ts`) or an `AuthApiError` with a 4xx status other than 429; every other auth failure answers `upstream` and is reported. Evidence: UP-8 red-first against the base (cursor-bundle-8b stop 2, rulings 2 and 3).
+- INC-1315 (the supervisor's record) — reading an Error's stack had no one reader: seven sites on dev read it by a local `instanceof Error` under an `eslint-disable-next-line no-restricted-syntax` comment, and Cursor bundle 8b added an eighth. Cursor bundle 8b adds `errorStack` to `src/lib/error-text.ts` and moves its own sites onto it. Left: `src/lib/error-capture.ts` (the cause-chain walk and its type guard), `src/lib/error-page.ts`, and the line in `src/lib/error-text.ts` that falls back to an Error's name. Class: concern 'a caught error is read through the error-text reader'; mechanism `src/lib/error-text.ts`. Owner: the before-launch list.
+- INC-1316 (the supervisor's record) — a bearer the sign-in server judged gone is logged as a server error on every route: `src/server/supabase/user-client.ts` writes `[ssr-error] <path> not signed in …` for each `notSignedIn` answer, so an ordinary ended session writes incident-shaped lines, and the server-error census counts them (3 lines in run 45929211475, from the error-report route after a sign-out). Class: concern 'the server-error census counts server failures only'; mechanism the user client. Owner: the before-launch list.
+- INC-1317 (the supervisor's record) — a call whose own deadline expires is read as a network failure and is never reported, even while the browser is online (`src/lib/route-client.ts`, `src/lib/reader-failure.ts`; found by Cursor bundle 8b's census). Class: concern 'a failure is named by its cause and every server-side failure is reported'; mechanism the route client's failure reading. Owner: the before-launch list.
+- INC-1318 (the supervisor's record) — the error reporter's per-address dial (`errorReportAddress`, 60 an hour) counts every person behind one shared carrier address as one sender, so during an incident most reports from one carrier are refused and the error page under-counts it. Evidence: the dial's design; all of a CI lane's browsers share one address and met it in run 45929211475. Class: concern 'an address-keyed dial rations a person'; mechanism `src/lib/dials.ts`. Owner: the before-launch list (the dial's key and value).
+- DEC — DEC-474 Part F built (cursor-bundle-8b).
+  - The table `error_reports` is born closed. Its write is `record_error_report`, service only, which computes the shape and the group key md5(kind, code, shape, place) in the database. Its cores are `error_groups_core`, `error_occurrences_core` and `error_stats_core`.
+  - Three staff doors, `staff-reader` on `errors:view`, granted to `admin`: `admin_error_groups`, `admin_error_occurrences` (keyset) and `admin_error_stats`.
+  - The 12-month erase is `error_reports_prune_core` with its wrapper, scheduled `29 4 * * *`, with a 14-day heartbeat.
+  - The cleaner is `src/lib/error-clean.ts`, run by the browser and again by the server. The shape is `src/lib/schemas/error-report.ts`.
+  - The public write route is `POST /api/error-reports`: byte ceiling, then optional caller, then the address dial `errorReportAddress` before the read, then the strict shape.
+  - The server's report sits in `serverError`, and in the user client's upstream answer. It is never awaited, runs within a 3000 ms deadline, and is limited to the same failure once a minute and 30 a minute per instance.
+  - The browser's trigger is `reportBrowserFailure` (`src/lib/error-report.ts`). It is called by the drawn notice (`useNoticeReport`: a present failure whose drawn reading is `server`; INC-1319), the root crash boundary and the two listeners. The sender loads on demand and sends at most 5 per visit, the same failure once, and nothing offline.
+  - The staff readers are in `src/features/admin-errors/` with their door-words family.
+  - The guard is `scripts/conformance/error-reports.ts` (ERCE-1…5).
+  - What a report holds, word for word: "when; the page path without its query or fragment; the kind; the code (a typed failure's code or status); the cleaned message and place (the first frame of our own code, file and line, no query); browser, engine and version; device type (phone, tablet, desktop); the page language; the app version (the build's commit if the build exposes one — the census answers whether it does; otherwise named OPEN, never invented); signed in or not. Never an account id, a name, an e-mail, a phone number, a network address, a token, a query string, a request body or a cookie." The app version is OPEN (ACT-034).
+- INC — INC-1293 fixed (cursor-bundle-8b): an allowlist key names its place by text, `<file>#<text>` or `<file>#<scope>::<text>` (`placeOf`, `readPlacedAllowlist`, `scripts/conformance/kit.ts`). Each key must match exactly once; a key that matches nothing or twice fails (CF-KIT-10). Every line-keyed allowlist under `scripts/` and the staff rules are re-keyed, and no `path:<n>` key remains.
+- INC — INC-1295 fixed (cursor-bundle-8b). Fix 3's rule decided (a), "the maps leave the tree", because all three proofs held:
+  - `bun run build` emits `dist/client/i18n-usage.json` and writes `docs/generated/i18n-usage.json`;
+  - a build with no bun on PATH emits the same;
+  - the dev server answers `/i18n-usage.json` (200, equal to a fresh generation).
+  - Both maps are git-ignored and their deletion is declared. CI's `i18n-usage-map` job builds and judges the build's copies against a fresh generation (`scripts/i18n-map-guard.ts`). `turn-checks` reuses the build, and the docs-only classifier no longer names them.
+  - (b) The page ceilings stay committed, one line per page with one blank line between page lines. Two lanes changing two different pages merge cleanly (RBL-2).
+- register row — "a failure in the field is recorded, cleaned and readable by staff" → the reporter (`reportBrowserFailure`, `src/lib/error-report.ts`; the server's report in `serverError`), the route `POST /api/error-reports`, the table `error_reports` and its doors `admin_error_groups`, `admin_error_occurrences`, `admin_error_stats` → the reporter census `scripts/conformance/error-reports.ts` (ERCE-1…5; its `unseen` rule names every notice drawn without its failure, INC-1319) → exceptions: `scripts/conformance/error-reports-allowlist.txt`.
+- register row — the census kit's row gains "keys survive a move (INC-1293): `<file>#<text>` / `<file>#<scope>::<text>`, matched exactly once (`placeOf`, CF-KIT-10)".
+- register row — the word maps' row: "built, never committed (INC-1295): `usageMapPlugin` (`scripts/i18n-usage-map.ts`, wired in `vite.config.ts`) emits `/i18n-usage.json` in the client build, writes `docs/generated/i18n-usage.json`, and answers `/i18n-usage.json` on the dev server; CI's `i18n-usage-map` job judges the build's copies (`scripts/i18n-map-guard.ts`)".
+- register row — the ceilings' row: "one line per page, a blank line between page lines, so two lanes changing two different pages never conflict (INC-1295, RBL-1/RBL-2 in `scripts/route-budgets.test.ts`)".
+- changelog — Cursor bundle 8b: our own error reports. Every failure in the field that is ours (a drawn notice's server failure, a crash, an unhandled error, a 500 our server answers, an auth server failure) is recorded once, cleaned and grouped, kept 12 months and readable by staff with `errors:view` (DEC-474 Part F; INC-1312). Allowlist keys survive a move (INC-1293). The word maps are built, not committed, and the page ceilings merge across lanes (INC-1295).
+- slip — for the next rules turn, the lines Part 3 makes stale:
+  - `.cursor/rules/10-code-laws.mdc:101`, `.cursor/rules/00-protocol.mdc:183`, `CLAUDE.md:89`;
+  - `docs/governance/lovable-knowledge.md` A6 (operator's word, DEC-414 (7));
+  - `.claude/hooks/land.ts`, `.claude/hooks/lib.ts`, `.claude/hooks/post-edit.ts`, `.claude/rules/00-executor-protocol.md`, `.claude/rules/10-code-laws.md`, `.claude/rules/40-ci-evidence.md`, `.claude/skills/turn-report/SKILL.md`;
+  - `.prettierignore:62–66`.
+- ACT-034 (the supervisor's record) — the build's own stamp (its commit) reaches the error reports' app_version. Today no build exposes its commit, so the column is open and nullable and the stats' version list is one null bucket (Cursor bundle 8b, premise a). First read where the published build gets its commit. Owner: the before-launch list (G71).
+- INC-1319 (the supervisor's record) — a page with no failure sent an error report: the notice's report sat in the reading hook `useFailureKind`, which reads `server` for an error of null or undefined, so the view-as bar (mounted for staff on every page), the view-as page, and every notice drawn with `error={null}` or with a given reading reported `{ kind: notice, code: null }`. Evidence: three rows on ethio-staging (2026-11-27 04:12–04:16 UTC, message `no message (null)`, signed in, path `/`); a test on the lane's head. Fixed in Cursor bundle 8b before the merge: a notice reports only a present failure whose drawn reading is `server`, and the reading hook sends nothing. Left: the notices drawn without their error (the seller page, the legal document page, the photo step's carried reading) are never reported; they are named in the reporter census's allowlist. Class: concern 'a failure report is sent only for a failure that happened'; mechanism the notice's report (`src/components/shell/failure-reason.ts`, `reportBrowserFailure`). Owner of what is left: the before-launch list.
+- INC-1320 (the supervisor's record) — `src/test/provider-errors.ts` quotes each entry's source as `file:line`, and PEF-5 holds the line to its text, so moving code above a quoted line turns the law red with nothing wrong (Cursor bundle 8b, `8e8e9118a`). INC-1293's class in a fixture, outside the allowlists' grammar. Class: concern 'a key names its place by text, never by line'; mechanism `placeOf` (`scripts/conformance/kit.ts`). Owner: the before-launch list.
+- INC-1321 (the supervisor's record) — the server's own error reports record 'signed in' as 'the request carried a bearer' (`carriesBearer`, `src/server/error-reports.ts`); the bearer is not verified there, so an ended or forged bearer reads as signed in. The browser route's field comes from the verified caller. It names no person either way. Class: concern 'a report's fields are facts we verified'; mechanism the server's report. Owner: the before-launch list.
+- ACT-035 (the supervisor's record) — the lines Cursor bundle 8b's part 3 made stale (the word maps are built, never committed): `.cursor/rules/10-code-laws.mdc` (the line that says to run `bun run i18n:usage` and commit both maps), `.cursor/rules/00-protocol.mdc` (the standing allowance naming both map files), `docs/governance/lovable-knowledge.md` A6 and the live Lovable Knowledge's cheap-check line for the maps, `.prettierignore` (two files no longer in the tree), and the dormant kit (`CLAUDE.md`, `.claude/**`). Owner: the next rules turn and the next Knowledge update.
+
+### `docs/governance/reports/cursor-ci-speed.report.md` §Records (#118, merge `f4775290e`), word for word
+
+DEC — DEC-488 (2026-11-27; the supervisor under G17, on the operator's word "make sure we dont get failures and dont spend more time and cursor credits"): the node mint of a staff session makes its first verify at once. The code-step wait bundle 6 added (`untilUnusedStep`) is removed, and the GO's several-factors design is withdrawn. supabase/auth v2.197.0, the image CI pins, keeps no record of a used code step (`verifyTOTPFactor`), and the pool minted without a wait before bundle 6. Judge, frozen before the result: over the ten completed runs on dev after the merge, a staff sign-in that fails after its last attempt with the server's invalid-code answer, on two of them, brings a wait back as the retry's pause, never before the first verify.
+
+INC — INC-1314, corrected: the lookup counted correctly; the run it read (45859549094) was still running. Closed by DEC-486 (b); the `ran` line now names what it read.
+
+INC — INC-1323: fixed (part D). `install-browser-deps.sh` has apt read only the distribution's own sources (a copy of `ubuntu.sources` named by its own `Dir::Etc::sourceparts` file, removed on every exit), so a third-party list such as packages.microsoft.com answering 403 no longer stops the install (CF-INSTALL-8/9).
+
+INC — INC-1324: cause — the shell shows the signed-out header as soon as `signingOut` is set, before the app's `signOut()` clears the stored session, so `signInStaff` wrote the new session into that gap and the sign-out's late clearing removed it. Fix — after a sign-out through the screen, `signInStaff` waits (`untilSignOutCleared`, `e2e/helpers/session.ts`) until the page's stored session is gone before it writes; a lost session's failure carries `[staff-dump]` lines; CF-HELPERS-12. FIXED (watched): it closes after ten completed runs on dev with no failure of this kind from `signInStaff`; a second one reopens it with the dump's lines.
+
+INC — INC-1325: `afterTotpStep` (`e2e/helpers/ui.ts`) and its spec callers wait a code step for a refusal the pinned auth server does not make (the CI-speed census, F1). OPEN, Cursor 8c: removed with a by-id proof, or kept with its reason.
+
+INC — INC-1326: two node enrolment bodies, `enrolFactor` (`e2e/helpers/staff-factor.ts`) and `mintPooledSuperAdmin` (`e2e/global-setup.ts`); K2 (the census, F2). OPEN, Cursor 8c.
+
+INC — INC-1327: LGA-21 (`e2e/legal-admin.spec.ts`) passed only on retry on 25, 26 and 27 Nov, with a different first line each time (runs 45527306417, 45736662097, 45935486979). OPEN (watched): §11 says which of the three part A's two changes cover, from artifacts you already hold or "not read"; judged on the ten runs on dev after the merge.
+
+INC — INC-1328: SAP-1 at webkit-390 (`e2e/sage-ad-page.spec.ts`) passed only on retry on 21, 23, 24 and 27 Nov. OPEN, Cursor 8c.
+
+slip — F3 (the other spec files' times rose since 13 Nov) is recorded with §3's per-file table; no incident. The table (summed seconds of every attempt, run 46000329861, two workers; then = the committed weights of 13 Nov): staff files 20,093 s (then 6,682 s, 3.01 times), other files 7,114 s (then 6,001 s, 1.19 times); the heaviest staff files admin-listings 1,573 (262), admin-categories-lifecycle 1,378 (217), admin-screening 1,264 (241), legal-admin 1,247 (123), admin-translations-console 1,140 (263), admin-attributes-import 1,037 (118), admin-attributes-library 1,019 (349), admin-attributes-links 959 (254), admin-attributes-editor 919 (211), admin-locations 875 (270).
+
+DEC — DEC-485, DEC-486 and DEC-487: cited. DEC-485: a run's 32 minutes and a bundle's six to eight runs (the operator's yes of 26 Nov 22:48 New York). DEC-486: the lane plan's row amended, and which pushes run the browser lanes — (a) a pull request's newer push cancels its run, (b) a draft runs no lane, (c) INC-1314. DEC-487: overrides DEC-462's cache with part D's root-cause fix, the count restarted.
+
+register row — the e2e staff sign-in and node mint (`e2e/helpers/ui.ts` `aal2Session`, `e2e/helpers/staff-factor.ts` `signInStaff`), amended: the mint's first challenge and verify go at once (DEC-488) and a refused verify prints `[e2e:pool] <label> verify refused on attempt <n>: <text>`; after a sign-out through the screen a session is written only once the page's stored session is gone (`untilSignOutCleared`, `e2e/helpers/session.ts`, INC-1324). Guards: CF-HELPERS-11, CF-HELPERS-12.
+
+register row — the lane plan (`scripts/ci/lane-plan.ts`, `scripts/ci/lane-weights.ts`, `scripts/ci/lane-weights-read.sh`), amended: the weights are read once a run in `backend-images` from the newest `lane-weights.json` on ci-evidence and handed to the lanes (`--weights`, `--weights-source`), the committed file the named fallback; a green run whose 16 numbered lanes recorded results writes its weights to its evidence; the measured spread is a finding line, never a verdict. Guards: CF-LANES-7, LWM-3 → 9.
+
+register row — the proven code tree and CI's runs (`scripts/ci/docs-only.ts`, `.github/workflows/ci.yml`), amended: a pull request's newer push cancels its run in progress (dev's queue, DEC-181); a draft pull request's run answers `skipped: draft pull request` (only for a `pull_request` event) and `ready_for_review` runs the lanes; the `ran` line names each run read and what it was. Guards: CF-DOCS-12/13, CF-PRRUN-1 → 5.
+
+register row — the CI install of the browser's system libraries (`scripts/ci/install-browser-deps.sh`; DEC-366, DEC-462 amended by DEC-487), amended: apt reads only the distribution's own sources for the install, through the script's own `sourceparts` file and scratch directory, both removed on every exit. Guards: CF-INSTALL-8/9.
+
+changelog — cursor-ci-speed: staff sign-ins mint without the code-step wait and wait for a screen sign-out to clear before writing a session (DEC-488, INC-1324); the lanes plan from the newest measured weights on the evidence branch, with the spread as a finding; a pull request's newer push cancels its run, a draft runs no lane, and the lookup names every run it read (INC-1314); the browser libraries install from the distribution's own sources (INC-1323, DEC-487).
+
+### `docs/governance/reports/cursor-bundle-8c-1.report.md` §Records (#120, merge `3c9086dc0`), word for word
+
+DEC — none this turn (the lane applies DEC-493's split, DEC-494's lanes and DEC-495's renewal as given).
+
+INC — INC-1332, INC-1329, INC-1330, INC-1331: fixed (the branch guard admits an empty line beside a new route line, one for each, red-first CF-LVB-23; `DEVICES`/`Device` moved to `src/lib/error-clean.ts`, `/admin/errors` 267.196 → 245.092 KiB and `/admin/errors/$group` 265.847 → 243.740 KiB, ceilings 246 and 245; `ADMIN_MODULE` takes every `admin-` folder, BC-18 red against the base pattern and the real build's `errors-search.ts` found, the reader moved to `src/lib/errors-search.ts`; `e2e/admin-errors.spec.ts` ERB-1, ERB-2, FCR-79, FCR-80 with no crawl allowlist line).
+
+INC — INC-1278: the list, its census and its allowlist built (`scripts/conformance/user-facing.ts`, `user-facing.test.ts` CF-UF-1…5; 511 rows, 288 answered, 223 owed: 219 rows and 4 pages `| INC-1278`, plus 4 rows and 3 development pages `| permanent`); the debt is the 223 lines, which only shrink.
+
+register row — concern "every user-facing control has a test": mechanism `scripts/conformance/user-facing.ts` over `user-facing-manifest.txt` and `user-facing-allowlist.txt` (docs/features/user-facing-list.md); guard `user-facing.test.ts` CF-UF-1…5, named in `wired.test.ts`. Amended rows: the GO checker (CF-BRIEF-25, CF-BRIEF-26, `whole-app-calls`); the Lovable branch guard (CF-LVB-23, CF-LVB-24; DEC-394, DEC-413); the entry guard (BC-16 widened by BC-18); the failure crawl (FCR-79, FCR-80, 60 rows).
+
+changelog — Cursor bundle 8c-1: the user-facing list and its census (CF-UF-1…5); three GO laws (CF-BRIEF-25, CF-BRIEF-26, `whole-app-calls`); the branch guard admits a new page's blank line (CF-LVB-23, CF-LVB-24); the entry guard sees every `admin-` folder (BC-18); the Errors pages lose zod from their first download (−22.1 KiB each) and gain their browser tests (ERB-1, ERB-2) and crawl rows (FCR-79, FCR-80); the picomatch audit exception renewed to 2026-12-11 (DEC-495).
+
+roadmap — tick Cursor 8c-1 (the user-facing list, three text laws with INC-1332, the Errors pages INC-1329, INC-1330, INC-1331, DEC-495's renewal); Cursor 8c-2 and 8c-3 stay open as DEC-494 lists them; the renewal of the picomatch exception falls due again after 2026-12-02 and ends at 2026-12-11 (a new DEC if no fix ships).
+
+slip — Part C ran before Part B (CF-UF-2 needs ERB-1 and ERB-2); two files outside SCOPE were touched by what the guards demanded (`e2e/helpers/crawl-fixtures.ts`, `scripts/ci/lane-weights.json`).
+
+### `docs/governance/reports/cursor-bundle-8c-2a.report.md` §Records (#121, merge `b355cbe00`), word for word
+
+DEC — DEC-499 (the supervisor's, G17; it amends DEC-494) — Cursor 8c-2 is two lanes.
+- 8c-2a carries one enrolment body for the tests' staff factor (INC-1326), the repeat lane planned in measured seconds (INC-1333, INC-1311), and the scratch legal chain made and removed by one helper with the sweeps that miss error reports and legal documents (INC-1334). It touches no file under src/ and runs beside Lovable's UF-1.
+- 8c-2b follows UF-1's merge, with the guards that judged wrong (INC-1338, INC-1339), the twin locator (INC-1336), INC-1313, INC-1320, WebKit (INC-1328, DEC-483), S830's law and DEC-498 in the list's document.
+- INC-1325's removal of afterTotpStep waits for DEC-488's judge over ten dev runs.
+- Why: a Cursor lane carries at most three fixes, and a lane beside an open Lovable lane keeps out of its folders.
+
+INC — INC-1326: fixed. The pool's mint and the staff helper enrol a TOTP factor through one body, `enrolTotpFactor` in `e2e/global-setup.ts`, which narrows the auth server's answer with no cast and names its caller on failure; CF-HELPERS-13 refuses any other e2e file that posts the factor enrolment; the three comments that said a factor accepts each code once now say what DEC-488 recorded.
+
+INC — INC-1333, INC-1311: fixed. The repeat lane plans in the run's measured seconds (`scripts/e2e-select.ts --repeat-plan`; each test costed by its file's seconds in a project over its tests there; WebKit tests by their file's mobile-360 measure; a missing file or project at the weights' median per test, named on the summary line); the plan fits its tests, at `each` repetitions, within the budget; a spec too large for what is left repeats the tests whose ids stand on the lines the push changed, by `--grep`, and names the rest as not repeated; no literal seconds remain in the workflow; CF-LANES-8 and RPL-4 judge it, RPL-3 re-pointed.
+
+INC — INC-1334: fixed, widened (G41) to the scratch legal chain. `e2e/helpers/legal-scratch.ts` seeds and removes the chain (acceptances, notices, versions, documents) for the nine files that did it themselves, refuses a kind without the scratch prefix, and throws on every failed delete with its phase; the shard-1 setup sweeps scratch legal documents and error reports (by the tags `e2e-erb` and `e2e-erep`, by `created_at`, never `seen_at`) older than three hours; CF-HELPERS-14 refuses any other file's seed or destroy of the two legal tables. The census of the 34 tables an e2e file seeds is in §13 (seven with nothing that removes a dead run's rows, left for numbering).
+
+register row — a scratch legal document in tests → `e2e/helpers/legal-scratch.ts` → CF-HELPERS-14 → exceptions: none.
+
+register row — the e2e reaper's row, amended: the shard-1 setup's sweeps now also cover two tables, `legal_documents` (with its versions, acceptances and notices, through `legal-scratch.ts`) and `error_reports` (by message tag); guards CF-HELPERS-6 (every scratch prefix swept) and CF-HELPERS-14.
+
+register row — the staff helper's row (`e2e/helpers/staff-factor.ts`), amended: it enrols through `enrolTotpFactor` in `e2e/global-setup.ts`; guard CF-HELPERS-13.
+
+register row — the lane plan's row (DEC-375 b), amended: the repeat plan joins it — `scripts/e2e-select.ts --repeat-plan` costs each test in the run's measured seconds from the same weights as the sixteen lanes; guards CF-LANES-8 and RPL-4.
+
+changelog — Cursor 8c-2a: the tests' staff factor is enrolled by one body; the repeat lane is planned in measured seconds and repeats a partly changed spec by its changed test ids; the scratch legal chain is made and removed by one helper and the setup sweeps scratch legal documents and error reports (INC-1326, INC-1333, INC-1311, INC-1334).
+
+roadmap — tick Cursor 8c-2a (INC-1326, INC-1333, INC-1311, INC-1334); the INC-1325 removal of `afterTotpStep` and Cursor 8c-2b stay open.
+
+### `docs/governance/reports/cursor-bundle-8c-2b.report.md` §Records (#123, merge `f61239565`), word for word
+
+- DEC — DEC-500 (the supervisor's, G17; it amends DEC-499) — Cursor 8c-2b carries three fixes: the red board first (KAU-6, TR-14, CO-6), a refusal or failure as the screen reads it (INC-1340, INC-1341, INC-1313, INC-1338, INC-1339), and the harness's small debts (INC-1336, INC-1320, S830's law, DEC-498 in the list's document). WebKit (INC-1328, DEC-483) moves to Cursor 8c-3, the lane of browser tests. Why: a Cursor lane carries at most three fixes, and the red board goes first (§8).
+- DEC — DEC-498 (the supervisor's, G17) — a link is tested on its own screen. A row whose control is a plain link is answered by a component test that checks its role, its name (taken from the catalogue) and where it points; the test never follows the link. A row is Cursor's only when its proof needs the browser past the screen: a server write, a navigation done by code, a sign-in that ends, a download, or a return to the page you came from. (This text is also in `docs/features/user-facing-list.md`.)
+- INC — INC-1227 (KAU-6's instance): fixed. Cause: `Field` reported its blank to the gate from a passive effect, after the commit that drew it; a submit dispatched in that window met a gate with no report and passed. Fix: the report is a layout effect inside the commit; KAU-13 red first.
+- INC — INC-1342 (TR-14): fixed. Cause: `createScratchLocation` parented onto the first active region of any kind, which could be a scratch region another test removed by parent. Fix: `regionUnder("ET")`, a seeded region.
+- INC — INC-1343 (CO-6): fixed. Cause: the rail dialog's save sends every active root category and the door refuses a list holding an id that is no longer an active root; a test beside it that seeds or removes a root category in that window made it refuse. Fix: CO-6 is `@global-state`, run serially.
+- INC — INC-1340: fixed. Cause: a route's own coded 400 was classed `malformed` (a Retry that cannot succeed), and the feed read a `.code` field a route failure does not carry, so a gone saved place was never cleared. Fix: `routeFailure` marks its source, a code-shaped body code below 500 is `refused`, the one accessor `refusalCode` (`src/lib/refusal.ts`) serves every reader; RCL-26, UFP-5, UFP-5b, RFR-13, RFR-14.
+- INC — INC-1341: fixed. Cause: `savePin` reduced the door's refusal to a boolean, so the sheet always drew the generic line. Fix: `PinAnswer` carries the code; the sheet words it in the posting family's words; PGT-U5, PGT-U6, RTW-23.
+- INC — INC-1313: fixed. Cause: eight route-client mocks returned only `{ callRoute … }`, leaving `routeFailure` absent so a failure was built by no real path. Fix: each spreads `importOriginal`; CF-MOCK-1 refuses the next.
+- INC — INC-1338: fixed (the census), its hits listed. Cause: FNC judged a file once it drew the notice anywhere, so a second failure branch drawing its own sentence went unseen. Fix: FNC-4 judges each branch; seven branches that need more than the drop-in are allowed, dated 2026-12-31 (§13).
+- INC — INC-1339: fixed (the census), its hits listed. Cause: a family's generic line worded a gone code ("could not be saved — try again") where the row is gone (INC-1279's class). Fix: DOORS-23; five codes allowed, dated 2026-12-31 (§13).
+- INC — INC-1336: fixed. Cause: eight copies of one rule with one boundary each. Fix: `isCardTwin(page, boundary)` in `e2e/helpers/layout.ts`; CF-HELPERS-15.
+- INC — INC-1320: fixed. Cause: `src/test/provider-errors.ts` quoted our own route by file and line, so PEF-5 reddened when the line moved. Fix: `<file>#<symbol>`; PEF-5 re-pointed, PEF-6 planted on a moved line.
+- INC — S830's law: landed as CF-BRIEF-27 (CF-BRIEF-25 widened to the `user-cases` item).
+- register row — the form gate's row (DEC-339), amended: "a Field reports its blank to its gate from a layout effect, inside the commit that draws it, so a gate holds a submit until its drawn Fields have reported (KAU-13)."
+- register row — the route client's row and the failure reader's row, amended: "a route's own answer below 500 with a code-shaped body code is a refusal (`refused`), read through the one accessor `refusalCode` in `src/lib/refusal.ts`; a route answer with no code stays `malformed` (RCL-26); a test's mock of the route client keeps the module's exports (CF-MOCK-1)."
+- register row — the failure notice's row and the refusal families' row, amended: "FNC-4 judges each failure branch, not the file; DOORS-23 refuses a gone code a family leaves to its generic words; the pin sheet words `set_listing_pin`'s refusals in the posting family's words."
+- register row — a new row: "a table's card twin in tests" → `isCardTwin(page, boundary)`, `e2e/helpers/layout.ts` → CF-HELPERS-15 → exceptions: none.
+- changelog — cursor-bundle-8c-2b: the form gate waits for its Fields (KAU-13); a route's own coded 400 is a refusal and the feed clears a gone saved place and shows no Retry for its own codes (INC-1340); the pin sheet words the door's refusal (INC-1341); CF-MOCK-1, FNC-4, DOORS-23, CF-HELPERS-15, PEF-6, CF-BRIEF-27 land; one `isCardTwin`; TR-14 and CO-6 fixed at their causes; `/admin/places` ceiling 323 → 324 (DEC-296).
+- roadmap — tick the Cursor 8c-2b line; WebKit (INC-1328, DEC-483) is Cursor 8c-3's.
+- slip — none.
+
+### `docs/governance/reports/cursor-bundle-8c-3a.report.md` §Records (#124, merge `3dc448dc3`), word for word
+
+- DEC — The supervisor's, G17, overridable; Cursor 8c-3a ruling 1. An action's failure is drawn by what it kept. A refusal is drawn through its door family's words, and a rate refusal through the family's dial words with its when. A failure with no refusal (the network, an answer with no code) is drawn in the action's own words beside its control, which is the retry. The failure notice draws a failed read, refused or failed. A device's failure (the clipboard, the share sheet, location, the camera) is no answer from our server and keeps its own words. A failure-census line for such a branch is permanent and names this DEC. (As ruled: "DEC-503 (the supervisor's, G17, overridable; Cursor 8c-3a ruling 1) — …"; the number is the supervisor's.)
+- DEC — The supervisor's, G17, overridable; it amends DEC-502. Cursor 8c-3 is four lanes. 8c-3d carries INC-1354: every route refusal answered as a sentence beyond the boundary's own becomes a code, with its client readers, and the boundary judges a refusal passed by name as well as by literal. Order: 8c-3b, then 8c-3d, then 8c-3c. Why: RT-23 found sentences the GO's census had not listed, and their readers include three browser specs and the translations console's sentence map, more room than one fix has in 8c-3a. (As ruled: "DEC-504 …".)
+- INC — Route refusals answered as sentences beyond the boundary's own. Evidence: RT-23 (Cursor 8c-3a) found sentence literals in `src/routes/api/admin/attributes/export.ts` line 71, `src/routes/api/admin/locations/export.ts` line 68, `src/routes/api/admin/categories/generate-image.ts` lines 46, 94 and 102, `src/routes/api/admin/categories/suggest-icon.ts` lines 34 to 37, `src/routes/api/attributes.$id.options.ts` lines 53 and 71, `src/routes/api/i18n.$lang.ts` line 81, `src/routes/api/translate.ts` line 122, and `src/server/imports/route.ts` lines 216, 218 and 349. Two more pass a sentence by name, which RT-23 cannot read: `modeSentence` in `src/server/imports/route.ts` line 348, and `word.error` in `src/routes/api/translate.ts` line 102 (from `issueWord` in `src/lib/schemas/translate.ts`). The names in `src/routes/api/feed.ts` line 84 and `src/routes/api/seller.ts` line 63 are typed by a local union of codes. The client reads each sentence as malformed and offers a Retry that cannot succeed; the translations console reads two by sentence (`src/features/admin/translations/translations-service.ts` lines 473 and 474). Class: a route refusal carries a code (mechanism `defineRoute` / `clientError`; guard RT-23). Owner: Cursor 8c-3d (DEC-504). Status: open; RT-23's allowlist lines name it. (As ruled: "INC-1354 — …".)
+- INC — A failed level-rows read drawn as an absence on three staff pages. Evidence: `src/features/admin-listings/listing-page.tsx` line 168, `src/features/admin-listings/listings-page.tsx` line 136 and `src/features/admin-screening/screening-page.tsx` line 160 call `useLevelRows` and never read its `error`; a failed read leaves the rows empty, so an ad's level reads as unknown and the level filter offers no choice, with no notice. Class: a failed read drawn as an absence (F4; mechanism `FailureNotice` with the read's `retry`, Cursor 8c-3a ruling 1). Owner: Lovable UF-3 (screens only). Status: open. (As ruled: "INC-1355 — …".)
+- INC — INC-1349, INC-1351, INC-1352: fixed (what was built), each with its cause as found; INC-1347's guard landed (FNC-6, with the StatCard case). INC-1352's fix covers the brief's four; the rest is INC-1354.
+- changelog — Cursor 8c-3a: the failure census sees every failure branch (a bare flag, a failure word, a literal boolean handed to an outlet; a StatCard failed with no error); an action's failure keeps its refusal on the photos-soon, shop and identity-save lines and the pin lines, drawn in the posting family's words; the tier dialog's levels read draws the failure notice with a Retry; a route's shape refusal carries `badShape`, and RT-23 judges every `clientError` sentence (fifteen held until INC-1354).
+- register row — failure branches: `src/components/shell/failure-notice.census.test.ts` (FNC-1…FNC-6b) judges every branch that draws a failure; a hit goes through `FailureNotice`, the posting family's words, or a permanent `BRANCH_ALLOW` line naming its DEC or INC. Route refusal codes: `defineRoute` / `clientError`, judged by RT-23 (`src/server/route.test.ts`).
+- roadmap — Cursor 8c-3a: done on the PR's green; next 8c-3b, then 8c-3d, then 8c-3c (DEC-504).
+- slip — none.
+
+### `docs/governance/reports/cursor-bundle-8c-3b.report.md` §Records (#126, merge `3dd7bcacc`), word for word
+
+DEC — DEC-506 (the operator's choice, 2026-11-28 05:31 New York; it supersedes DEC-504 and DEC-505 where they differ) — Lovable takes every screen fix of 8c-3: INC-1346 with INC-1355 on All listings and Screening and row A11.4, INC-1353 with the two further passive reporters, and INC-1356, in its open task UF-3. Cursor keeps two lanes: 8c-3b — the staff permission gate (INC-1345, rows A1.3 and A4.2), INC-1310's switches with their census, the session tier on a failed permission read (INC-1358), and the route refusals still written as sentences (INC-1354); 8c-3c — the remaining browser tests, WebKit (INC-1328), the harness debts (INC-1335, INC-1336's remainder, INC-1337) and INC-1357. Cursor 8c-3d is withdrawn. Why: Lovable may do every screen-only fix, and Cursor's lanes cost more.
+
+DEC — DEC-507 (the supervisor's, G17, overridable; Cursor 8c-3b ruling 1) — A control's switch names the door or route the control calls. Where that door asks another permission than the switch named, who sees the control changes with it; the server's permission check is unchanged and stays the authority. The two word switches (All listings' and Screening's seller filter words) stay, because they switch words, not a call.
+
+INC — INC-1359 — Five switches bypass `mayCall` by naming a permission instead of a door: `src/features/admin-listings/listing-page.tsx` lines 141 and 1002, `src/features/admin-screening/screening-page.tsx` line 147, `src/features/admin/legal/user-legal-card.tsx` line 25, `src/features/admin-overview/locations-overview.tsx` line 111 (found by Cursor 8c-3b's census). Class: each control's switch names the door it calls (mechanism `useMayCall`; guard `switch-doors.test.ts`, which reads `mayCall` only). Owner: the before-launch list. Status: open.
+
+INC — INC-1345 fixed: a permission read that failed with no grants sent the person from every staff page to the landing; the gate now draws the shared failure notice with a Retry (`usePermissions` gains `retry`) and navigates nowhere; ADG-1…4 (`uf:A1.3`), PRD-1…3.
+
+INC — INC-1310 fixed: a switch named one door while its control called another (role detail, user detail first); every control now has a switch naming its own door or route, a census (`switch-doors.test.ts`, SWD-1…5) judges every switch by the region rule (blind spot named); six controls' visibility follows their own door's permission (DEC-507, §3); three lines stand, until INC-1310 (§7).
+
+INC — INC-1354 fixed: the route refusals still written as sentences answer codes (`badShape`, `badFile`, `badMode`, `noFile`, `unknownCategory`, `unknownAttribute`, `languageNotAssigned`, and nine `issueWord` codes), statuses unchanged, readers moved with them; RT-23 reads a name by its type and its fifteen allowance lines are gone. Three sentences passed by name remain, dated 2026-12-31.
+
+INC — INC-1358: fixed.
+
+INC — new, unnumbered: three route refusals still pass a sentence by name (`generate-image.ts`, `suggest-icon.ts`, `translate.ts`: the AI-feature-off and machine-translation-off answers); each needs a code and a detail for its reason. Class: a route refusal carries a code (RT-23's name reading). Owner: to be ruled. Status: open, allowlisted until 2026-12-31.
+
+register row — the route boundary's row (`defineRoute`, `clientError`; RT-23), amended: a refusal's `error` is a code (a literal or a name typed by a union of codes); a name typed plain `string` is a relay with its own line in `SENTENCE_ALLOW` naming where its shape is judged.
+
+register row — the permission read's row (`usePermissions`, `useMayCall`, `AdminGate`), amended: `usePermissions` answers `retry`; the staff layout's gate says a failed first read with a Retry and sends no one away; each `mayCall` switch names the door or route its control calls (guard `switch-doors.test.ts` SWD-1…5); every reader of `usePermissions` takes `error` (guard `permission-readers.test.ts` PRD-1…3).
+
+changelog — 2026-11-28 — Cursor bundle 8c-3b: a failed permission read is said at the staff layout (Retry, no redirect; `usePermissions` `retry`); each staff control's switch names the door or route it calls (INC-1310; SWD-1…5, PRD-1…3); INC-1358; every route refusal that was a sentence answers a code (INC-1354; RT-23 reads a name by its type); rows A1.3 and A4.2 tagged; no migration, no new string.
+
+### `docs/governance/reports/cursor-bundle-8c-3c.report.md` §Records (#128, merge `a9ea020c4`), word for word
+
+DEC — DEC-508 (the supervisor's, G17, overridable; it amends the operator's split of 28 Nov, 05:31 New York) — Cursor 8c-3c answers every dated row of the user-facing list, S6d.2 included, because its allowlist line sits between two of this lane's rows and two lanes cannot remove neighbouring lines; it also carries LGA-21's retried passes (INC-1327) and the sweep of INC-1360. Lovable UF-4 takes INC-1310's last three switches, which are screen-only. Why: the split follows the files each item touches, and no two open lanes share a file or a neighbouring line.
+
+INC — INC-1359 — closed, not a defect (28 Nov): the five switches are link gates, held `permanent` in `scripts/conformance/door-permissions-allowlist.txt` by INC-1281's design (a page, section or link gate reads the page's own permission, not a door's).
+
+INC — INC-1363 — The listing editor's route (`src/routes/admin.listings_.$listingId_.edit.tsx`) opens for a staff member with `listings:view`; the wizard draws, and the save is refused only at the door (found by Cursor 8c-3c's census, P4). Class: a page whose acts a viewer cannot perform opens for that viewer (mechanism: the section gate and `useMayCall`). Owner: the before-launch list. Status: open.
+
+INC — INC-1364 — Rule 20's size law for a spec file has no guard, and four spec files are over it: `e2e/shell.spec.ts`, `e2e/ad-page.spec.ts`, `e2e/admin-listings.spec.ts`, `e2e/admin-categories-lifecycle.spec.ts` (found by Cursor 8c-3c's census, F6). Class: a written test law with no guard. Owner: the before-launch list. Status: open.
+
+INC — INC-1227 (later word, 28 Nov; Cursor 8c-3c stop 2): one more test of the class — UFA-71 in `src/features/admin-monetisation/monetisation-page-states.test.tsx` timed out at 5,298 ms (limit 5,000 ms) in Component tests on run 46158750266 (cursor/bundle-8c-3c, `c1e1e6131`, base code); the file's three tests take 1.28 s together alone; dev's three later runs passed. Owner: Lovable L4 (DEC-510). Status: open.
+
+INC — INC-1273: fixed — the select list's blur keeps the list open when focus falls to the rows' panel or a node between the panel and the rows, and closes it when focus leaves the panel (ruling 2, decision 1); DLG-E12 red on webkit-1280 before, green on the four projects after.
+
+INC — INC-1366 — the failure notice could keep its provisional reading: `useFailureKind` (`src/components/shell/failure-reason.ts`) returned from its effect without marking the reader arrived when `@/lib/reader-failure` loaded between the first draw and the effect, so a refusal could show the server's words until another draw (found by Cursor 8c-3c's `failureReasonOf` through RFT-4 in CI's changed-tests-alone step, runs on `3b3642a68` and `197a4e437`; 3 failures in 112 local runs under load). Class: a hook reads an on-demand module's readiness only at its first draw (mechanism: `useFailureKind`, `loadOnce`). Fixed in Cursor 8c-3c (ruling 3, decision 1). Status: fixed when the lane merges.
+
+DEC — DEC-511 (the supervisor's, G17, overridable; 28 Nov) — the submenu census's line for `src/components/shell/app-rail.tsx` (3) is keyed to this decision, not to a date: it lasts while D255 stands (phones keep today's menu). A dated line whose reason is a standing product decision expires with nobody owning it (S850). This lane carries the change because a Lovable branch may only remove an allowance (DEC-396).
+
+INC — INC-1328 fixed: SAP-1 retried on webkit-390 because `settled(page)` listed the running animations at once, before the ad page's segment fade had begun on its next style update; `settled` now waits two animation frames before it lists and awaits them (e2e/helpers/ui.ts), SAP-4 proves it, red on the base helper.
+
+INC — INC-1360 fixed: a component test read a failure notice's reason before `@/lib/reader-failure` arrived, so it could read the first, carried reading; `failureReasonOf(notice)` (src/test/failure-reason.ts) waits for the reader, then for the notice's reason, 25 test files moved onto it, and a census (`failure-reason-reads.ts`, CF-FRR-1…4, its allowlist of two `permanent` lines, wired) refuses a reason read any other way, red first on TD-8's line 208 at 3dc448dc3.
+
+INC — INC-1335 fixed: the user-facing manifest's header named a census copy under docs/features that the tree does not hold; it names `docs/governance/census/user-facing-8d64790.md`, and CF-UF-1 refuses a header whose `copy:` path is not in the tree, planted on the header as it stood at 6493ccfff.
+
+INC — INC-1337 fixed: test titles had two readers with two grammars; `titlesIn` (scripts/test-ids.ts) is the one reader, `idsIn` reads an id at a title's start by `ONE_ID`, and the user-facing reader imports `titlesIn` and `leadingIdOf`; TI-8 judges it; the switch reads two titles the old reader missed (CF-BRIEF-2 and CF-BRIEF-3 in scripts/conformance/briefs.test.ts), and every manifest id reads the same under both grammars (613 ids).
+
+INC — INC-1336's remainder fixed: thirteen inline card-twin rules, the eight more places included, use `isCardTwin`, and CF-HELPERS-15 refuses an inline twin rule beside the one definition, planted on e2e/admin-services.spec.ts lines 285–289 as they stood at 6493ccfff; blind spot: a width read into a name first (six such rules in three my-listings specs).
+
+INC — INC-1357 closed: its cause was INC-1324's, fixed by the CI-speed lane; this lane's control: the flake ledger at ci-evidence `d3f643d41` holds no AL-31 entry since 27 Nov 19:36Z, and its three entries of 27 Nov are all `[e2e:session] injected identity mismatch`, before that time.
+
+INC — INC-1327 open, with the failed-request record: on a failed test, `e2e/fixtures.ts` attaches the last twelve failed requests (method, path, the browser's reason), so LGA-21's next retried pass names its request; no retry, timeout or assertion changed.
+
+INC — INC-1325 by DEC-488's judge, as found: nine completed dev runs after `f4775290e` (`3c9086dc0` … `6f184c0ea`) where the judge needs ten; `afterTotpStep` and its callers stay.
+
+INC — INC-1278 open (ruling 1, decision 10): the user-facing allowlist holds no `| INC-1278` line after this lane (45 entries → 7, the seven `permanent` lines); the four pages are rows S15–S18 of the manifest, each answered.
+
+INC — new, unnumbered: J3 has two readings in the tree: docs/features/e2e-harness.md:742 says scratch entities are "deleted in a hook", e2e/admin-countries.spec.ts's header says its markets are "destroyed in `finally` (J3)", and `e2e/*.spec.ts` holds 254 `} finally {` blocks in 49 files (not each a scratch reap). Class: a test's cleanup that a body timeout skips.
+
+INC — new, unnumbered: `src/i18n/locales/en-guide.ts:191` `settings.guide.part.methods` still says "Password and Google: add or remove a way to sign in."; DEC-435 removed linking and unlinking. Class: a guide's words that outlive the screen they describe.
+
+INC — new, unnumbered: spec files over rule 20's size beyond INC-1364's four: e2e/post-wizard-bundle2.spec.ts (35), e2e/post-wizard-specs.spec.ts (39), e2e/post-wizard-pricing.spec.ts (26), e2e/admin-screening.spec.ts (30), counted by `titlesIn`.
+
+register row — the user-facing list's row (`scripts/conformance/user-facing-manifest.txt`, `user-facing.ts`, `user-facing.test.ts`, `user-facing-allowlist.txt`), amended: the four pages are rows S15–S18; the allowlist holds only its seven `permanent` lines; the header's `copy:` path is checked (CF-UF-1); titles are read by the one reader `titlesIn` (scripts/test-ids.ts).
+
+register row — the failure notice's row (row 183), amended: `useFailureKind` redraws with the reader's reading even when the reader lands between the first draw and the effect (INC-1366, FR-U21); a component test reads a notice's reason only through `failureReasonOf(notice)` (src/test/failure-reason.ts), after the failure reader has arrived; guard `scripts/conformance/failure-reason-reads.ts` (CF-FRR-1…4, wired), allowlist `failure-reason-reads-allowlist.txt` (two `permanent` lines, the notice's and the reader's own tests).
+
+register row — the e2e helpers' row (row 135), amended: a card twin is decided only by `isCardTwin` (e2e/helpers/layout.ts), inline form included (CF-HELPERS-15 widened); `settled(page)` waits two animation frames before it awaits the running animations (SAP-4); a failed test carries its last twelve failed requests (e2e/fixtures.ts); test titles have one reader, `titlesIn` (TI-8).
+
+changelog — 2026-11-28 — Cursor bundle 8c-3c: every remaining row of the user-facing list has its test, the four pages written as rows S15–S18 (INC-1278's dated lines gone); SAP-1's retries fixed in `settled` (INC-1328); a notice's reason read only after its reader (`failureReasonOf`, CF-FRR, INC-1360); the select list's blur bounded by the rows' panel (INC-1273); one title reader, the manifest's real census path, the twin rule inline (INC-1337, INC-1335, INC-1336); LGA-21's failed requests recorded (INC-1327); the failure notice redraws when its reader lands between draw and effect (INC-1366); the phone menu's allowlist line keyed to DEC-511.
+
+slip — during Part A a local run of SV-6's first form changed the price of a real AI feature on ethio-staging and saved it back in the same passing test; rule 50 and J3 allow only scratch rows. SV-6 now works on a scratch feature; the restoration was not checked by a read.
+
+slip — the first self-review (on `94b579a70`) missed that the nine new staff tests removed their scratch rows in a body `finally`, where J3 says "deleted in a hook"; this report's J-audit found it after the push, and `197a4e437` moved them into `afterEach` hooks.
+
+slip — run 46202811948 (`3b3642a68`) failed RFT-4 in the changed-tests-alone step and I did not read it when it completed; the same red on `197a4e437` led to stop 3 and INC-1366.
+
+### `docs/governance/reports/cursor-bundle-c1.report.md` §Records (#131, merge `5763308b2`), word for word
+
+DEC — the security headers are one module, `src/server/security-headers.ts`, applied at each `return` of `src/server.ts`'s `fetch` (CF-SHD-1/2) and read by `e2e/security-headers.spec.ts` on a built server; `script-src` is `'self'`, the request's nonce, the rail script's hash and the error page's one handler by `'unsafe-hashes'`, never `'unsafe-inline'`, `'unsafe-eval'` or `*` (the supervisor's DEC-521 withdrew the fallback); `style-src` keeps `'unsafe-inline'` by design; a dev server sends no policy.
+DEC — the request's id and nonce live in one `AsyncLocalStorage` scope (`src/server/request-scope.ts`), and every server line is written by `src/server/log.ts` with `[req <id>]` before the tag (CF-LOG-1/2).
+DEC — an address a sitemap file takes is at the root, `/sitemap-<name>.xml`, so a root file may list every page and no site word is needed (ruling 1); the ads' and sellers' files take the same form.
+DEC — `check-root-routes.ts` reads `[.]` in a route file's name as an address dot, not a path step (ruling 1).
+INC — INC-1370 (the supervisor's text): "the legal editor (`src/routes/admin.legal_.edit.tsx`) opens for any holder of `legal:view`; its page has two acts by two permissions (save a draft, publish), so which of them opens it is a product decision. Class: INC-1363's (mechanism: the layout's declared acts). Status: OPEN — the before-launch list."
+INC — INC-1361: fixed. A switch that is off or out of budget answers `clientError("featureOff", 409, …)`; one that could not be read answers `refused("providerUnavailable", 503, …)`; the sentence's detail travels as `why`; `generate-image` and `suggest-icon` keep `stage: "switched-off"`; RT-23's three lines are gone. Cause as found: three routes passed a sentence as `word`.
+INC — INC-965: fixed. The residency write carries `RESIDENCY_DEADLINE_MS` (3000); a failed or late write is logged and the door decides; when that write failed and the door refuses `residencyUnknown`, the route answers `upstreamUnavailable` (503). Cause as found: the write had no deadline.
+INC — INC-1363: fixed. A staff page declares its acts (`staticData.acts`, `src/features/permissions/route-acts.ts`); the `/admin` layout turns a viewer who may call none of them back to `/admin` with `admin-access-notice`; a failed permission read stays the failure notice; the listing editor declares `admin_edit_listing`. Cause as found: the editor drew for any holder of `listings:view`.
+INC — INC-848: the route, the index and the pages file are built (`/sitemap.xml`, `/sitemap-pages.xml`, `robots.txt` names the index); OPEN for the ads' and the sellers' files (a database read, a migration, is owed).
+INC — INC-945: its census line closed (the feed's placeholder is a reserver; the two lines left `holds-its-box-allowlist.txt`).
+INC — INC-1376 and INC-1377: the supervisor's, named by number only (ruling 1, items 4 and 5).
+register row — "security headers" → `src/server/security-headers.ts` → CF-SHD-1/2 and `e2e/security-headers.spec.ts` (CSP-1…3) → exceptions: none.
+register row — "server log line" → `src/server/log.ts` with `src/server/request-scope.ts` → CF-LOG-1/2 → exceptions: none in the three trees (`src/integrations/supabase/client.server.ts` is the platform's generated file; `src/routes/__root.tsx` is INC-1376).
+register row — "sitemap" → `src/routes/sitemap[.]xml.ts`, `src/routes/sitemap-pages[.]xml.ts`, `src/server/sitemap.ts` → the routes census and SMP-1…5 → exceptions: none.
+register row — the routes row amended: refusal codes `featureOff` and `providerUnavailable` for a switch (INC-1361); the draft route's residency deadline (INC-965); `xml` and `rebuilt` in `answer.ts`.
+register row — the permission readers' row amended: a route's declared acts, read by the `/admin` layout (INC-1363); CF-RAC-1/2.
+register row 60 — amended: allowlist lines keyed to DEC-517 (the error page's two lines), the gateway census's line gone, the two feed lines gone.
+changelog — Cursor bundle C1: every response carries the security headers (one module, a nonce per request, a CI census and a browser spec), every server line names its request, three switch refusals carry codes (INC-1361), the draft's residency write has a deadline (INC-965), a staff page opens only for staff who may do what it does (INC-1363), `/sitemap.xml` and `/sitemap-pages.xml` exist (INC-848), the feed's placeholder is a reserver (INC-945).
+roadmap — tick the C1 line: headers, log line, INC-1361, INC-965, INC-1363, INC-848 (the index and the pages file), INC-945.
+changelog — (ceilings) the seven staff-page ceilings of `scripts/route-budgets.mjs` moved by one KiB each by DEC-296's form, measured on the merge of Cursor C1 with dev 4c288b0a1 (ruling 3).
+slip — none.
+
+### `docs/governance/reports/cursor-bundle-c2a.report.md` §Records (#134, merge `cbb0c1f5b`), word for word
+
+DEC — the pause switches and the jobs registry are incident controls: three staff-set switches (`signups`, `posting`, `reveals`) read by the governed doors, and a registry of scheduled jobs (`scheduled_jobs`) whose runs `job_run` records, so a late job (`overdue`) is visible to staff through `admin_jobs_health()`; the sign-up pause is the existing `hook_before_user_created`, redeclared whole, because Auth holds one function per hook slot.
+
+INC — "INC-1387 (the supervisor's record; corrected by ruling 2) — the role cores' grant walk, user_roles joined to role_permissions through get_role_hierarchy (read: supabase/migrations/20261125151400_ecbd4912-36c3-445a-8e87-fdd9be29801a.sql:62), is written again in get_my_permissions, which lists the caller's grants for the menus (read: supabase/migrations/20261106051800_f3b8d2a1-6c4e-4d7b-9a1f-5e2c8b0d4a04.sql:76); it walks the hierarchy too, so it answers the same today, but a rule the core gains reaches it only if it is changed beside it. The door judge's rule permission-join-off-core (C2a Part D) flags any browser-callable body whose last declaration names both tables, so it also flags admin_list_roles_detailed, admin_get_role and admin_delete_role, which read a role's own members and grants and decide no person's permission (read: supabase/migrations/20261114070800_d66e79e1-b11c-44ab-9310-f43c84d86d67.sql:157, :195; supabase/migrations/20261114070500_49f4b94e-d1ee-4c15-ba74-e341ec6dd872.sql:136). user_has_translation_permission joins without the hierarchy, but no body calls it and no browser role executes it (read: supabase/migrations/20261114114600_c82190dd-d206-4a98-91c8-0d4d71d5a953.sql:242); the two attribute-import functions join the tables only in their proofs (read: supabase/migrations/20261115022900_05efbf28-d8b4-444f-a835-65083f5302df.sql:467). Class: one permission rule written in more than one body (mechanism: has_permission_core and has_permission_scoped_core; guard: the judge's rule, which reads 'names both tables' and so carries the role-editor readers as exceptions). Owner: the before-launch list (G71): get_my_permissions onto the cores, the rule narrowed to a body that decides the caller's permission, the unused function dropped."
+
+INC — "INC-1388 (the supervisor's record) — the rule for an ad a signed-out visitor may open is written four times: the policy listings_public_read (read: supabase/migrations/20261019223105_fee22f72-e321-4aa2-9f6a-9c2a066e9e7a.sql:22), public_listing (read: supabase/migrations/20261117040800_ffe4d0a8-1079-418d-ae51-f4bf552fd0e9.sql:43), sitemap_listing_page and sitemap_listing_count (read: supabase/migrations/20261129081400_5b0e8c3a-6f21-4d7b-9a14-c3e2d0b7f815.sql:42, :59). Class: one visibility rule (mechanism: NONE YET — one SQL predicate the four call). Owner: the before-launch list (G71)."
+
+INC — "INC-1389 (the supervisor's record) — the C2a migration stop was pushed without `bun run checks` (read: AGENTS.md:26), and its commit does not typecheck: three refusal-word maps lack a word for the new `paused` code, which the regenerated door codes require. Its report named only DW-2 as red. Nothing on Cursor's side refuses such a push: its one shell hook judges only environment-printing commands (read: .cursor/hooks.json:6). Class: a push that skips the gate (AGENTS.md, DEC-374). Owner: lane C3, a check in Cursor's shell hook that refuses `git push` without a passing `bun run checks` for the tree."
+
+INC — "INC-1390 (the supervisor's record) — a paused contact reveal shows 'failed', not its own words: contactRefusal answers failed for every code but its four (read: src/features/ad-page/ad-page-refusals.ts:109), and the buyer page's contact block has no paused branch (read: src/features/posting/preview/listing-detail.tsx:1555), so adPage.contact.paused (read: src/features/ad-page/ad-page-refusals.ts:54) ships unread (Cursor bundle C2a, report §13). Class: a refusal word its reader cannot reach. Owner: lane L5, with the pause screens."
+
+INC — "INC-1392 (the supervisor's record) — the ads' sitemap reads the database on every request (read: src/routes/sitemap-ads[.]xml.ts:53), behind only an HTTP cache header (read: src/routes/sitemap-ads[.]xml.ts:34): public-path database work is version-cached by the code laws, and versionCache needs a version source (read: src/server/version-cache.ts:7) that listings do not have yet (Cursor bundle C2a, report §13). Class: public-path database work outside versionCache. Owner: the before-launch list (G71)."
+
+INC — "INC-1393 (the supervisor's record) — the acceptance-doors guard runs only on CI's temporary backend, against the live catalogue (read: .github/workflows/local-backend-proof.yml:616), so a new write door without its allowance line passes every local check and is first refused by the smoke lane (Cursor bundle C2a, admin_set_pause). Class: a guard with no local half (mechanism: scripts/check-acceptance-doors.ts). Owner: lane C3's test-and-CI part — the guard's static half over the migrations' last declarations, run by bun run checks."
+
+INC — "INC-1394 (the supervisor's record) — UFA-71 (product prices: paging, search and the Columns panel on a two-page price table) takes about 2.6 s alone and about 5 s in CI's full run, at vitest's 5 s default, and timed out once in run 46267383259 on Cursor bundle C2a, whose diff does not touch it (read: src/features/admin-monetisation/monetisation-page-states.test.tsx:160). Class: a component test with no time budget of its own near the default timeout (mechanism: none yet). Owner: Lovable L5 for the test; lane C3's test-and-CI part for a duration census in CI."
+
+changelog — C2a — jobs registry and runs, incident pauses, feed refusals in the shell's shape, translator eligibility through the role cores, the ads' sitemap, the browser-hosts census, the env-print hook, the real-row allowances judged.
+
+register row — an incident pause → `pause_switches` + `pause_state` + `admin_set_pause` → `scripts/conformance/pause-switches.test.ts` → exceptions: none.
+
+register row — a command that prints an environment → `.cursor/hooks/refuse-env-print.ts` → `scripts/conformance/env-print-hook.test.ts` → exceptions: none.
+
+register row — (the row for job runs, `job_runs`, INC-977, widens to "every scheduled job") → `scheduled_jobs` + `job_run` → `scripts/conformance/scheduled-jobs.test.ts`.
+
+register row — (the door shell's row and the role matrix's row, DEC-466, gain these consumers) → `feed_page`, `seller_feed_page` on the gate; `admin_get_translator_scope` through `has_permission_scoped_core`; the door judge's rule `permission-join-off-core` (`scripts/doors/judge.ts`).
+
+register row — (the sitemap's row gains) the ads' file: `/sitemap-ads.xml?page=n` → `src/routes/sitemap-ads[.]xml.ts`, `src/server/sitemap.ts` → `src/routes/sitemap.test.ts` (SMP-6…SMP-9).
+
+register row — (the security headers' row gains) the browser-hosts guard → `scripts/conformance/browser-hosts.ts` → `scripts/conformance/browser-hosts.test.ts` (CF-HOSTS-1…4), allowlist `scripts/conformance/browser-hosts-allowlist.txt`.
+
+register row — (the real-row guard's row, DEC-151, records the floor) every allowance line ends `permanent (landed file)`; a line for a file stamped after `20261129081400`, a line with no reason, a stale line or a wrong end fails (`scripts/conformance/migration-guards.ts`, `splitByAllowlist`; MGR-13, MGR-14).
+
+roadmap — tick C2a: the env-print hook, the jobs registry and runs, the pause switches, the feed refusals and translator eligibility, the ads' sitemap, the browser-hosts census, the real-row judge.
+
+slip — the ruling named seven permission-join bodies for the judge's allowlist; the judge finds four on the real tree (three of the seven are not browser-callable bodies that join); the four are allowlisted until INC-1387.
+
+### `docs/governance/reports/cursor-dlg-e12.report.md` §Records (#139, merge `67e2f4e53`), word for word
+
+INC — INC-1401 FIXED (its test half; L4 lands the select's naming).
+
+### `docs/governance/reports/cursor-bundle-c2b.report.md` §Records (#137, merge `9049f8c26`), word for word
+
+- "INC-1399 (the supervisor's record) — C2b's file 1 proof would refuse on ethio-prod: its edit that needs no review sends no publishing certification while a published global publishing statement applies (read: supabase/migrations/20261019140533_709c3922-984d-4e4d-a62a-a89543f08e83.sql:74), and its after-check expects every real pause switch never changed (read: supabase/migrations/20261129081200_6eec6ddd-7a1c-4e0b-8b6e-2f3b9c1d0a52.sql:112). Class: a proof whose path depends on reference rows production holds and the local stack does not (INC-1067's; mechanism: db:proof). Fixed in place in C2b (DEC-345); prevention: lane C3, db:proof's production-shaped pass."
+- "INC-1400 (the supervisor's record) — C2b's file 2 made listing_is_public call sold_cutoff() in its inlined body, so the cut-off was evaluated for every sold row a read touched (read: supabase/migrations/20261129145100_f78f7c0e-a103-4c2d-970f-f8b17d7bec3b.sql:258); measured on ethio-staging, 1,438.8 ms per 20,000 rows against 8.7 ms as one InitPlan. Class: a per-row call where one per statement was intended (mechanism: listing_is_public). Fixed in C2b's file 6 (DEC-526); prevention: scripts/conformance/fk-index.test.ts."
+- "DEC-526 (the supervisor, 2026-11-29, under G17; INC-1400) — the visible-ad rule takes its cut-off as an argument: listing_is_public(p_status, p_sold_at, p_cutoff), IMMUTABLE, inlined, and every caller passes (SELECT public.sold_cutoff()), so the rule is written once and the cut-off is read once per statement."
+- INC — nine function bodies write the visible-ad rule themselves (`count_listing_share`, `count_listing_view`, `feed_index_check`, `feed_index_refresh`, `feed_page`, `my_saved_listings`, `report_listing`, `save_listing`, `seller_feed_page`), each reading `(SELECT public.sold_cutoff())` once per statement; class: a rule written in more bodies than its one function (mechanism: `listing_is_public`; guard: CF-FK-INDEX-3's allowlist, until 2026-12-31).
+- INC — 77 public tables created before the schema template's floor lack `created_at`, `updated_at` or the `update_updated_at_column` trigger; class: a table without the shared template (mechanism: `scripts/conformance/schema-template.ts`).
+- register row — `markets` (the market registry, `admin_markets`, `admin_set_market`, `market_partition`) and `market_row_check`: mechanism for "everything that differs by market"; guards CF-MARKETS-1…5, CF-MARKET-COLUMNS-1…4.
+- register row — `storage_purges` and the `storage-purge` job: the one deleter of stored photo files; guard CF-STORAGE-DELETE-1…3.
+- register row — `listing_is_public(status, sold_at, cutoff)`: the one visible-ad rule; guard CF-FK-INDEX-3…5.
+- register row — `is_country_code` and `language_code`: the one place SQL names a country code's shape and the language codes; guard CF-SQL-LOCALE-1…2.
+- register row — `schema-state.ts` (the migrations' replayed tables, columns, keys, indexes, policies and triggers) and the schema template; guards CF-SCHEMA-TEMPLATE-1…3, CF-FK-INDEX-1…2.
+- register row — the pause guard widened: the posting switch governs every writer of `'screening'`; CF-PAUSE-6…9.
+- changelog — Cursor bundle C2b: a market registry (`markets`) every per-market row names, with its readiness reader and staff door; every foreign key has its index and each table one read policy per role; the visible-ad rule is written once and its cut-off read once per statement; a stored photo file never outlives its row (a queue and a job delete it); a seller's ad enters review only through Publish and Edit, both closed by the posting pause, and a pause's refusal costs no dial.
+- roadmap — tick the C2b line after the operator applies file 6 on ethio-staging and CI is green; the supervisor writes any new line for the nine rule-holder bodies.
+- slip — the browser check did not run locally: ethio-staging lacked file 6 at the time of the check.
+
+---
+
+# Addendum — rulings 3 and 4 (cursor-bundle-c2b, base f98bf690c)
+
+Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on af9a13a
+
+The three MINORs are in §A13 (a spec-local helper, what PP-8 and PP-25 now prove, a stale doc line fixed).
+
+### `docs/governance/reports/cursor-bundle-c3a.report.md` §Records (#142, merge `8ad79b829`), word for word
+
+- DEC — "DEC-527 (the operator's word, 2026-11-29 18:1x New York; its branch-check part superseded by DEC-529) — Cursor's beforeShellExecution hook refuses every command rule 50 forbids, because Cursor runs in Run Everything on the operator's computer."
+- INC — INC-1404 FIXED (the nine bodies call `listing_is_public`; the allowlist's `function#` lines removed).
+- INC — INC-1402 FIXED (the nightly's status names every job).
+- INC — INC-1399 FIXED (db:proof's production-shaped pass).
+- INC — INC-1408 FIXED (`feed_index_check_sweep` calls `listing_is_public`; `holdsRule` reads the rule, not its words).
+- register row — concern: a command rule 50 forbids never runs on the operator's computer, whatever the run mode; mechanism: `.cursor/hooks/refuse-env-print.ts` (`judgeCommand` → `judgeText` → `judgeSegment`, one function per family of rule 50's never-run list, fixed messages naming rule 50); guard: `scripts/conformance/env-print-hook.test.ts` (CF-ENVHOOK-1…7), wired in `scripts/conformance/wired.test.ts`; doc: `docs/features/executor.md`.
+- register row — concern: a scheduled workflow's status states every job of its run; mechanism: `nightly-status` in `.github/workflows/nightly-e2e.yml` (needs every job, `always()` inside the DEC-277 hour gate, the only writer); guard: `scripts/e2e-failure-report.test.ts` EFR-7; doc: `docs/features/nightly-e2e.md`.
+- register row — concern: a migration is proven against production's shape as well as a bare stack; mechanism: `bun run db:proof`'s `--shaped` pass (`scripts/db-proof.sh`) and `plant_reference_rows` (`scripts/ci/local-backend-db.sh`); guard: `scripts/conformance/db-proof.test.ts` CF-DBP-9; doc: `docs/features/ci-local-backend.md`.
+- changelog — "C3a — the visible-ad rule called by every body; the command hook enforces rule 50; the nightly states every job; db:proof proves against production's shape."
+- roadmap — none dictated by the brief.
+- slip — my `python3` standard-input program and one `bun -e` before the hook existed (§10, item 3).
+
+### `docs/governance/reports/cursor-bundle-c3b.report.md` §Records (#143, merge `49e97980e`), word for word
+
+DEC — (the operator's word, 2026-11-30 00:22 New York) DEC-531, DEC-532 and DEC-533 are recorded as the brief states; the supervisor numbers and lands them. DEC-534 (ruling 1): the hook allows `bun add`, `bun remove` and `bun install <name>` only in a package turn, for the packages the brief names in backticks.
+INC — INC-1128 FIXED: the router's own reload on a module-load error is removed by `patches/@tanstack%2Freact-router@1.170.46.patch`; CF-RELOAD-ROUTER fails a router version that drops the patch.
+register row — scripts/conformance/unused-deps.test.ts + unused-deps-allowlist.txt | a declared dependency no file imports (CF-DEPS-1…3) | DEC-532 · scripts/check-build-only.ts + the build-only cell of scripts/audit-exceptions.txt | a longer audit hold proven by the build's client and server module records (AGX-11…15) | DEC-531 · scripts/chunk-modules-plugin.mjs `serverModulesPlugin` | the server's module record `dist/.chunk-modules-server.json` | DEC-531.
+changelog — 2026-11-30 — cursor bundle C3b: router family to 1.170.46 / 1.170.0 / 1.170.0 with its own reload removed by a Bun patch (CF-RELOAD-ROUTER); nine unused packages removed with a census that refuses an unused dependency (CF-DEPS-1…3); the audit gate holds a build-only advisory up to 62 days while the build proves it absent (AGX-11…15); picomatch held to 2027-01-31; the hook allows package commands in a package turn (DEC-534).
+roadmap — tick: Cursor's last lane, turn 2 (C3b): INC-1128 fixed; DEC-531, DEC-532, DEC-533 built. Part D (REQ-039) stays open for the operator's decision.
+INC — the E2E test DLG-E5 (`dialogs.spec.ts`, "focus goes in on open and back to the trigger on Escape; the page does not move") flaked 4 times in 7 days (2026-11-27 to 2026-11-30) with no incident; the page's scroll position differs after the dialog closes (`style-dialog: the page did not scroll`).
+slip — a pull request whose push run sees a draft cancels the `ready_for_review` run through `concurrency`, so the run that judges never starts until it is re-run (class (d), once); the sequence `git push` then `gh pr ready` a second apart does this; marking the draft ready before the push, or pushing to a pull request that is already ready, avoids it.
+slip — the brief's CHECKED line fails CF-BRIEF-10 twice (`14 files`, `0 pages`), though it says no finding (§13); the lockfile's registry addresses were restored by script after each Bun write, a judgement call named in §10.
+
+### `docs/governance/reports/cursor-bundle-c4.report.md` §Records (#146, merge `349289c82`), word for word
+
+DEC — Browser-test hygiene is judged by three censuses of `scripts/conformance/`: a spec writes no real `ai_features` key (CF-E2E-AI-1), a test body removes no scratch row in a `finally` beyond the files counted in an allowlist that only falls (CF-E2E-FINALLY-1), and a spec file holds no more tests than the limit read from rule 20 (CF-E2E-SIZE-1). Why: a switch left off by a timed-out test, a removal a timeout skips, and a lane's long pole each cost an unrelated lane a run (INC-1369, INC-1367, INC-1364).
+
+INC — INC-1387 FIXED (`get_my_permissions` reads the role cores; the judge tells a role editor's read from a permission decision). The migration awaits the supervisor's apply: `apply b1f63b3d → expect mark 20261130120000`.
+
+INC — INC-1392 FIXED (the ads' sitemap is read through a `versionCache` entry per page).
+
+INC — INC-1376 FIXED (the root route's server lines are written by `src/server/log.ts`).
+
+INC — INC-1398 FIXED. INC-1372 FIXED (the Lovable branch guard refuses the rulebooks, `src/server.ts`, `src/routes/admin.tsx` and a server route outside `src/routes/api/`).
+
+INC — INC-1410 FIXED (`scripts/restore-lock-addresses.ts` puts back the addresses Bun elides; CF-LOCK-1 refuses an empty address; CF-LOCK-3).
+
+INC — INC-1393 FIXED for the acceptance check (`bun run db:proof` and the smoke step run `acceptance_doors_check`); the production's shape (INC-1399) is proven by `db:proof --shaped` only. OPEN: the same proof in CI needs a job with a database of its own — planting the reference rows on a lane's backend sends every signed-in user to `/legal/accept` and turns the lanes red (this turn's first CI run).
+
+INC — INC-1371 FIXED (`normaliseSsr` drops the request prefix; EFR-8).
+
+INC — INC-1369 FIXED (CF-E2E-AI-1; `admin-services.spec.ts` writes scratch keys only).
+
+INC — INC-1367 PART FIXED: five specs moved whole to `afterEach`; CF-E2E-FINALLY-1 ratchets the other 200 blocks in 26 files (§13 lists them).
+
+INC — INC-1364 PART FIXED: CF-E2E-SIZE-1 refuses a spec over rule 20's limit and ratchets ten files; none was split. The files: `shell` 113, `ad-page` 41, `posting-routes` 40, `admin-listings` 40, `post-wizard-specs` 39, `photo-pipeline` 35, `post-wizard-bundle2` 35, `admin-screening` 30, `post-wizard-pricing` 26, `admin-categories-lifecycle` 26.
+
+INC — INC-1383 OPEN, cause named: `hasPassword()` takes any answer of `has_password` for a boolean (`Boolean(data)`), so a malformed answer draws the password row with no notice; FCR-34 fails when the crawl's one malformed pass lands on that read. Owner: Lovable (the screen). INC-1411, INC-1382, INC-1384 OPEN: the tests are not named in anything the lane can read; three candidates in §12.
+
+INC — INC-1413 OPEN, cause not identified: the sign-in helper's e-mail field held another e-mail-shaped value after the password was typed (repeat lane, `webkit-1280`, MF-1, once in eight repetitions, 6c47f8dec); `fillUntilStable` had proved the typed value twice. The form's code writes the field in one place per view. `e2e/helpers/value-drift.ts` (`watchValue`, `expectValueHeld`, `describeValueDrift`) makes the next failure carry the field's lengths, first differing index, node identity, focus and write trail; `src/test/value-drift.test.ts`. Owner: the next failure's body.
+
+INC — INC-1414 FIXED. Cause: the C2b proof `20261129145400` (and the same shape in 38 further landed proofs) drew its tag from ten hex characters and used it as a listing's title; a staff edit re-reads the stored title through `attr_contact_like`, which refuses a run of digits as a phone number, so the proof failed on the backends whose draw was all digits (Lane 13, the S663 class); the `randomTexts` guard judged only call-shaped door text (a `jsonb_build_object` pair, a named `p_title =>` argument), never an `INSERT INTO listings (…) VALUES (…)`, and its floor `20261118160000` excluded 26 of the 39 files. Fix: `v_tag` is letters only in 42 lines of 39 landed files, `translate(substr(v_hex, 1, N), '0123456789', 'ghijklmnop')`, under DEC-345 (one line each; schema, marks and grants byte-identical); `scripts/ci/turn-migrations.sh` no longer names a changed landed file that sorts before the base's newest. Prevention: `randomTexts` reads the `title` and `description` values of `INSERT INTO listings` by column place (MGR-15, 15b, 15c, red on the old line 182); `RANDOM_TEXT_FLOOR=20261115000000`. Open (MINOR): other tables' text columns and `INSERT … SELECT` are not judged.
+
+INC — a server entry the branch guard does not list: `src/start.ts`. Class: a guard that names files by hand. Owner: the next guard turn.
+
+INC — `src/routes/api/feed.ts` and `src/routes/api/seller.ts` read the database without `versionCache`; the sitemap index reads one count uncached. Class: public-path database work not version-cached. Owner: the before-launch list.
+
+register row — `e2e/helpers/value-drift.ts` | a form field's failed value check names how the value differs, by shape, never by value | `e2e/helpers/ui.ts` (`signIn`) | `src/test/value-drift.test.ts`.
+
+register row — `scripts/conformance/migration-reader.ts` `randomTexts` (changed) | a proof's random draw's digits never reach a door's text, by a call's text or by a listing insert's `title` / `description` | `scripts/check-migrations.sh` (`RANDOM_TEXT_FLOOR=20261115000000`) | MGR-8, MGR-15, MGR-15b, MGR-15c.
+
+register row — `scripts/client-record.mjs` | the one spelling of the client's chunk-module record path | read by `scripts/check-bundle-size.mjs`, `scripts/bundle-closure.mjs` (`readChunkModules`), `scripts/check-build-only.ts` | BC-REC-1.
+
+register row — `scripts/restore-lock-addresses.ts` | puts back the registry addresses Bun elides from `bun.lock` after a package turn | CF-LOCK-1, CF-LOCK-3.
+
+register row — `scripts/ci/turn-migrations.sh` | the one definition of the migration files a turn adds or changes against a ref | `scripts/db-proof.sh` | CF-DBP-10 (no lane plants rows), CF-DBP-11.
+
+register row — `scripts/ci/allowance-expiry.ts` | a CI warning for a dated allowance within 14 days of its end | `.github/workflows/ci.yml` build job | CF-EXPIRY-1…3.
+
+register row — `scripts/conformance/e2e-ai-keys.test.ts`, `e2e-scratch-removal.test.ts`, `e2e-spec-size.test.ts` | the three browser-test hygiene censuses | CF-E2E-AI-1, CF-E2E-FINALLY-1, CF-E2E-SIZE-1.
+
+register row — `.cursor/hooks/` | the shell hook, split by family: `refuse-env-print.ts` (entry), `hook-types.ts`, `lex.ts`, `env-forms.ts`, `args.ts`, `judge-git.ts`, `judge-packages.ts`, `judge-programs.ts`, `judge.ts`, `answer.ts` | CF-ENVHOOK-1…8.
+
+changelog — Cursor bundle C4: the menus' permission list reads the role cores (migration awaiting apply); the ads' sitemap is version-cached; the root route's server lines use the one logger; Lovable's branch check also refuses the rulebooks and the server's files; package turns can restore the lockfile's addresses; `db:proof` runs the acceptance check and proves a change's migrations against the production's shape; a CI warning 14 days before an allowance ends; the failure report folds repeats again; three browser-test censuses (no real AI switch, scratch removal in hooks, spec size) with five specs moved to hooks; the shell hook split by family; one path for the client chunk record.
+
+roadmap — tick: Cursor bundle C4 (parts A to D, E1, E5 done; E2, E3, E4 partial, see the report's §10, §12 and §13).
+
+slip — E2 (200 blocks in 26 files), E3 (ten files, none split) and E4 (INC-1411, INC-1382, INC-1384 unidentified; INC-1383 for Lovable) carry over; the ratchet allowlists end 2027-03-31.
+
+### `docs/governance/reports/cursor-bundle-c5.report.md` §Records (#149, merge `9c1d67ec3`), word for word
+
+DEC-535 — the slow-test check fails past 0.8 of a test's timeout and warns past 0.5 (runs 46524254177 and 46526045270: one tree, none and twelve past half)
+DEC — The component-test job writes vitest's JSON report and a second step (`scripts/ci/slow-tests.ts`) fails a test whose measured duration is more than 0.8 of the timeout it runs under and prints a `::warning` for each past 0.5 (DEC-535). The timeout is read per test from its own call (a literal, a named constant such as `TREE_SCAN_MS`, a product or sum), else its describe, `vi.setConfig`, `vitest.config.ts`, vitest's 5000 ms default; a title that is built or used twice takes the file's largest; an unreadable declaration is exit 2. A test over its limit is named in `scripts/conformance/slow-tests-allowlist.txt` (`key | reason | until`), which is empty.
+INC — INC-1375 (the staff gallery's missing sizes), the door half: FIXED — `admin_listing_photos(uuid)` answers `width` and `height` (migration `20261130162100_c4197d5c-0eaf-4279-a5cc-ee9b358b39d7.sql`, mark `20261130180000`); the staff gallery's half is Lovable's next turn.
+INC — INC-1394 (a component test that passes only just inside its timeout), the prevention: FIXED — `scripts/ci/slow-tests.ts`, run by the component-test job; its two live instances of the class among the process tests (`lovable-next.test.ts` CF-LVB-16, `install-browser-deps.test.ts` IBD-1) now declare their own timeout.
+register row — `scripts/ci/slow-tests.ts` | no component test runs near its timeout | `ci.yml` component-tests job (the step after vitest's JSON report) | `scripts/ci/slow-tests.test.ts` CF-SLOW-1…7, `scripts/conformance/slow-tests-allowlist.txt`, `scripts/conformance/wired.test.ts` | docs/features/ci-guards.md.
+changelog — Cursor bundle C5: `admin_listing_photos` answers each photo's width and height (staff gallery's data half); the component-test job fails a test that runs past 0.8 of its timeout and warns past 0.5 (`scripts/ci/slow-tests.ts`, CF-SLOW-1…7); `localUnitTests` keeps the local worker bound after a step's own arguments.
+roadmap — tick the C5 line: the staff photo read carries sizes (door half) and the slow-test check is wired into the component-test job.
+slip — none.
+
+### `docs/governance/reports/cursor-bundle-c6.report.md` §Records (#151, merge `0efc30475`), word for word
+
+- INC — INC-1382 PART: AG-1's recorded failures are one failed `GET /auth/v1/user` read under the staff gate, whose own notice stands in place of the section until Retry; AG-1 names that state at once (planted failed read shown); the read's own cause and the gate's one-shot read are open (this report §12, §13; owner of the gate: Lovable).
+- INC — INC-1384 FIXED: CL-E10's cause is the theme grid mounting after hydration above the row-actions specimen; `gotoStyle` waits for it and a still page; red 3 of 12 with the download's timing varied, green 12 of 12.
+- INC — INC-1411 FIXED: DLG-E5's cause is the same grid; its scroll and its trigger's box were read from the page without it; red 2 of 2, green 2 of 2; the same sibling exposure in `house-style.spec.ts`, `sage-tiers.spec.ts` and `dark-cards.spec.ts` is open (§6).
+- INC — INC-1413 PART: every lane (1 → 16, smoke, email, webkit, repeat) uploads `test-results/**/trace.zip` and `test-results/**/test-failed-*.png` as `lane-traces-<lane>`; the cause of the original MF-1 failure on `webkit-1280` stays open (C4's PART) until a trace of it is read.
+- INC — INC-1416 prevention FIXED: `e2e/app-worker.spec.ts` (AW-1 → AW-4, `@webkit`); the race is real on WebKit: the leaving page reports its cancelled download as a failed one; the page reached is clean; the fix is the root route's (Lovable).
+- INC — INC-1381 PART: the cause was one spec file's single worker group (`failure-crawl-admin-content`, 657.8 s against a 459 s lane share, lane 1 at +35 %); the crawl is three areas of 185, 243 and 230 s; LWM-11 fails such a group by name; the lane planner's "alone" rule reads seconds over two workers (finding). The spread on this turn's own run: mean 487 s, largest 633 s (lane 10, +30 %), over the 25 % limit, because that run was planned from the previous weights (lane 1: 195 s); not yet shown inside the limit — the next dev run's measured spread decides FIXED.
+- INC — C5's §13 process-test timeouts FIXED: `INSTALL_TEST_MS = 15_000` for CF-INSTALL-5, -7, -8, -9 and `DEADLINE_TEST_MS = 10_000` for WDL-3, each with its measured cause; `slow-tests.ts` on this turn's report names none past 0.5.
+- register row — Lane plan (`docs/governance/mechanisms.md`, the existing "lane plan" row): add "`heavyGroups` (`lane-plan.ts`): a (spec file, project) group runs on one worker, so one over a lane's wall share plus `SPREAD_LIMIT` is split by area (LWM-11)"; `e2e/helpers/ui.ts` `gotoStyle`: "`/dev/style` is opened by `gotoStyle` — the theme grid drawn and the page still — before a test acts on a control below it"; `local-backend-proof.yml` upload steps: "`lane-traces-<lane>`: the trace and the screenshot of a failed attempt, every lane (LFE-5)".
+- changelog — cursor bundle C6: three flaky browser tests read at their cause (two fixed, one named); every lane keeps the trace and screenshot of a failed attempt; the service worker has its browser test (`@webkit`); the admin-content crawl is split into three areas and a guard fails a group a lane's two workers cannot share; the process tests declare their timeouts.
+- roadmap — none beyond line 3 (which names this brief).
+- slip — none.
+
+### `docs/governance/reports/cursor-bundle-c7.report.md` §Records (#153, merge `eb259e08f`), word for word
+
+INC — INC-1420 (LGA-21): PART. One entry (the factor challenge 500, 2026-11-26) is the staff sign-in's, fixed by `b1ec003a4`; one (a 60 s timeout, 2026-11-25) predates `4d68f24cf` and is attributed to the sign-in chain without a step list; the two desktop entries (card not visible, a `net::ERR_FAILED` note, no trace) have no provable cause; the positive control is 16 of 16 local passes. Stays open until a run with a kept trace shows or does not show it again.
+INC — INC-1421 (AL-31): FIXED. Its three entries (all 2026-11-27) read `injected identity mismatch` (a sign-out in flight, INC-1324), fixed by `4d68f24cf`; the test passes first try on both projects on the current tree.
+INC — OLS-10 (two entries) with OLS-6…9: FIXED. The language list was read, and Escape pressed, before the menu's on-demand code had drawn; `publicLanguages` in `e2e/one-line-slots-admin.spec.ts` now waits for the menu's own row and for stillness. Shown red with the overlay module slowed by three seconds.
+INC — AT-50 and AT-51: FIXED earlier (`b1ec003a4`, DEC-480). TR-14: FIXED earlier (cursor-bundle-8c-2b, INC-1342). CO-6: FIXED earlier (cursor-bundle-8c-2b, INC-1343). SAP-1: FIXED earlier (`ca90a8d40`). Each passes on the current tree; the entries in the window predate or equal the fix, none after it.
+INC — INC-1411's siblings: FIXED. `e2e/house-style.spec.ts` (HS-1…6, HS-29, SLH-1, SLH-2), `e2e/dark-cards.spec.ts` (DCC-1, DCC-2) and `e2e/sage-tiers.spec.ts` (STG-6) open `/dev/style` through `gotoStyle`; CF-HELPERS-16 fails any bare open.
+INC — a language-list read before the menu drew also stands in `e2e/one-line-slots.spec.ts:36–47` and `e2e/sage-cards.spec.ts:303–312`; one helper under `e2e/helpers/` for all three is a small follow-up lane.
+register row — CF-HELPERS-16 | outside `gotoStyle` (`e2e/helpers/ui.ts`), no e2e file opens `/dev/style` by `gotoReady` or `page.goto`; read by syntax tree; planted on `dark-cards.spec.ts` at 0efc30475 | scripts/conformance/e2e-helpers.test.ts (`styleOpenFindings`) | named by scripts/conformance/wired.test.ts.
+changelog — The tests that open `/dev/style` (house-style, dark-cards, sage-tiers STG-6) now open it through `gotoStyle`, and CF-HELPERS-16 fails any other open; the language list in OLS-6…10 is read once the menu has drawn.
+roadmap — the flake ledger's repeated tests at their cause (INC-1420 PART, INC-1421 FIXED) and the style page opened the steady way: built in cursor-bundle-c7; tick after its CI.
+slip — none.
+
+### `docs/governance/reports/cursor-bundle-c8.report.md` §Records (#154, merge `0a8bf76c0`), word for word
+
+INC — INC-1422 FIXED — a new critical advisory in cross-spawn (through eslint) turned the dependency audit red on every push from 1 Dec; the lockfile moves to the patched release 7.1.2.
+
+### `docs/governance/reports/cursor-bundle-c9.report.md` §Records (#155, merge `e2fe414e3`), word for word
+
+INC — INC-1423 FIXED. The local browser run wrote each backend key as a `NAME=$VALUE` word of two `env` commands in `package.json`'s `e2e:local`, so a key was an argument of `env` until `env` executed its program. A probe (a fake value, counts only) found no sampled command line holding a value for the old forms (0 in 191 and 193 samples; a control holding a value in a process's arguments counted 1), so the exposure is the milliseconds of `env`'s own words, not a standing process. Cause closed by construction: the launcher `scripts/e2e-local.ts` builds each child's environment in its own process and writes no value into an argument; prevention: the census `scripts/conformance/secret-args.ts` (CF-SECARGS-1…8) fails any script of `package.json`, shell file under `scripts/` or workflow `run:` block that expands a secret-named variable (a name ending in KEY, TOKEN, SECRET or PASSWORD, except a name holding PUBLISHABLE and ending in KEY) into a command's arguments, and the hook refuses the other environment readers (`env-reader`).
+INC — INC-1425 FIXED. The hook refused a frozen install with a redirect inside a `;` list with rule `package-change`: `judgeListedPackage` handed the package judge the arguments with their redirect words in them, and `2>&1` (or `> file`) counted as a package operand of `bun install --frozen-lockfile`. The judge now reads operands through the existing `withoutRedirects`; prevention: CF-ENVHOOK-9 plants C8's line and every redirect form beside a named package after a redirect, an add, a remove and an update, which stay refused.
+INC — INC-1424 PART. The judge and its expected list landed: `scripts/doors/permission-register.ts` (twelve kinds in `FINDING_KINDS`, each planted) reads `scripts/doors/permission-register.txt` against the doors' chains in `check-doors`' static mode, and today's 92 findings stand as allowance lines `until INC-1424`. The doors move in PC1.
+register row — Permission register (DEC-538, INC-1424): concern — a staff door's write asks the resource that owns the table, a staff read asks `view` of the resource whose rows it answers, a door's name and permission say the same act, every exception is a line with its reason and a line nothing needs fails; mechanism — `scripts/doors/permission-register.txt` read by `scripts/doors/permission-register.ts` (grammar `register-file.ts`, readers `register-readers.ts`) over the one chain walk `scripts/doors/chain.ts`, joined to `FINDING_KINDS` and run by `scripts/doors/check-doors.ts` in its static mode; guard — `check-doors`' self-test (each kind planted by `register-plants.ts`, DOORS-1) and `permission-register.test.ts` (CF-REGISTER-1…5); wired in `scripts/conformance/wired.test.ts`; doc `docs/features/doors.md`.
+register row — Keys by environment (INC-1423): concern — a secret a local run needs is never part of a process's command line; mechanism — `scripts/e2e-local.ts` (`launchPlan`), the script `e2e:local` in `package.json`; guard — `scripts/conformance/secret-args.ts` (CF-SECARGS-1…8) and `scripts/e2e-local.test.ts` (ELL-1…8), the executor's hook rule `env-reader` (`.cursor/hooks/env-forms.ts`, `env-print-hook.test.ts`); doc `docs/features/e2e-harness.md`.
+changelog — cursor bundle C9: the local browser-test run hands its keys to its children by environment (`scripts/e2e-local.ts`; no key in any command line), a census fails a secret-named variable expanded into a command's arguments, the executor's hook refuses the other environment readers and passes a frozen install with a redirect; the door judge gains the permission register (`scripts/doors/permission-register.txt`) and twelve finding kinds over one shared chain walk, with today's 92 findings as allowance lines until INC-1424. No migration, no app change, no new string.
+roadmap — tick the line of the permission register's judge (DEC-538: the register and its census landed; the doors' move is PC1) and the line of INC-1423 / INC-1425 (keys by environment, the frozen-install form).
+slip — none.
+
+### `docs/governance/reports/cursor-bundle-c10.report.md` §Records (#156, merge `8612180db`), word for word
+
+- INC — INC-1428 (part): the preflight proves both staging keys on every push (the publishable key by the auth service's public settings read, the service key by the ledger call; one request each, a 10 s deadline) and the nightly proves them before its first test; a refused copy is named by its variable (`STAGING KEY REFUSED: <variable> — …`); an unset one `(unset)`; an unanswered request is `STAGING UNREACHABLE`, never a key verdict. The operator's own copy (`~/.ethio-e2e.env`) and Lovable's are his to replace; `docs/features/ci-guards.md` names all three holders and the rule that a replaced key is replaced in all three the same day.
+- INC — a finding, from §13: the Feed bench (`scripts/feed-bench.ts:442`) and `e2e/global-setup.ts:449-452` (the key's length in the log) sit outside this proof and this brief.
+- register row — `scripts/e2e-migration-preflight.ts` (the key proof): concern: every stored copy of a staging key is proven before a suite uses it, and a refused copy is named by its variable; mechanism: `STAGING_KEYS` (variable, request, accepted statuses, ask) and `keyVerdict`, one verdict function and one line form, run by the parity preflight, by `e2e/global-setup.ts` and by `--keys` in the nightly; guard: `scripts/e2e-migration-preflight.test.ts` STK-1…STK-7 and the preflight's `--self-test` over `scripts/fixtures/staging-key-answers/`.
+- changelog — The preflight proves both staging keys (publishable and service) before it reads the migration ledger; a refused key is named by its variable and exits 1 at once; the nightly runs the same proof before its first test.
+- roadmap — none beyond line 3, which names `docs/governance/briefs/cursor-bundle-c10.md`.
+- slip — none.
+
+---
+
+# PART C — every staff door asks its own resource's permission (rulings 3 and 4)
+
+Base: `155ba020b` · Final code commit: `05a5c1ff9` (the commits after it record this report and the stop report only) · Briefs: `docs/governance/briefs/cursor-bundle-c10-ruling-3.md` (sha256 `ac9057b6…e234`, equal to the message's) and `docs/governance/briefs/cursor-bundle-c10-ruling-4.md` (sha256 `3bb7ccaad72c580fe4fc1a841839ddb2d60482e97330e81ca2af039c3731142c`, equal to the carrier's `expected.txt`)
+Review: READY · 0 BLOCKER · 1 MAJOR · 5 MINOR · on 05a5c1f (the MAJOR, file G, was accepted by ruling 4, departure 1; it stands as the review found it)
+
+Part B's records are in `docs/governance/reports/cursor-bundle-c10.stop-1.md` §4 and its departures in `stop-2.md` §4; Part C's stop report is `docs/governance/reports/cursor-bundle-c10.stop-3.md` (the files' sha256, the pairing lines, the guard lines, the census and the self-review in full).
+
+### `docs/governance/reports/cursor-bundle-c11.report.md` §Records (#160, merge `d2e1c007f`), word for word
+
+DEC — the Feed bench proves the key it holds before its first read, through the preflight's one key proof (`proveKeys` with the variables it holds); the publishable key is not added to the bench's environment; a refused key ends the run on the preflight's line, written to `feed-bench-status.md` as `FAILED (<line>)`.
+
+DEC — a database answer reaches a screen, a route or a job only through its shape check: a wrong shape is a typed failure (`ReaderError` class `malformed` for the readers that throw; the sign-in service's `{ ok: false }` for `hasPassword`); the guard is `scripts/conformance/answer-shapes.test.ts` with its allowlist; the crawl's malformed probe goes to the first read in code-unit key order that no allowlist line excuses.
+
+INC — `hasPassword()` answered `Boolean(data)` for any answer, and the failure crawl sent its one malformed answer to the first read in the order a run recorded them: FCR-34 failed on some runs only; closed here (shape check and fixed order); the class's remaining places are on `answer-shapes-allowlist.txt` (`storage-purge.ts`, `identity.ts`, `nav-alerts.ts`).
+
+INC — `admin_get_role` returned planned permission rows, drawn in the role editor as reserved ones; closed here by the migration (`AND p.status = 'live'`).
+
+INC — the setup printed the service key's length; closed (`serviceKeyLine`); one captured log (`scripts/fixtures/e2e-ssr-census/job.log.txt:376`) still shows it.
+
+register row — Answer shapes | a database answer coerced to a boolean or a number has a shape check or an allowlist line | `scripts/conformance/answer-shapes.test.ts`, `scripts/conformance/answer-shapes-allowlist.txt` | CF-BOOL-1 to 3 | docs/features/ci-guards.md
+
+register row — Staging key proof, callers | `proveKeys(env, ask, only)`; the preflight, the nightly and the Feed bench | `scripts/e2e-migration-preflight.ts`, `scripts/feed-bench.ts` | STK-8, FBK-1 | docs/features/ci-guards.md
+
+changelog — cursor bundle C11: `admin_get_role` answers only live permission rows; a wrong-shaped `has_password`, share-count, view-count, lease or name-mark answer is a failure the screen or the route says, never a value; the failure crawl's malformed probe is the same read on every run; the governance and legal-admin specs remove their scratch rows in hooks; the setup prints no key length; the Feed bench proves its key before its first read.
+
+roadmap — tick the C11 line (wrong-shaped answers, the last two specs' hooks, the bench's key); the three attributes specs stay on INC-1367's list.
+
+INC-1436 (the supervisor's record) — seven page reads say nothing when their answer has the wrong shape, found when the crawl's probe moved to a fixed order (C11 item 2): the market's place tree on four ad pages, the admin shell's user read on /admin/, the translations console's machine-translation read, the user page's translator scope; recorded as allowlist lines until fixed (read: e2e/helpers/failure-crawl.ts:370; e2e/helpers/failure-crawl-judge.ts:193).
+
+slip — none.
+
+OPEN AT THE CLOSE OF THIS BLOCK: Cursor C12 (#163), held until this records turn merges (both write roadmap line 3); Lovable idle. The foundation lanes' last merge was `a3eee6bcd` (#162; its run 46844610332 green); Lovable L11a (#164) merged as `b442922d3` (its run 47022170419 green), the base of this records turn. The foundation is not closed: of DEC-510's list for Cursor C3, eight items were not built at the foundation lanes' last merge; by DEC-541 (the operator, 2026-12-02 17:27 New York): plurals and numbers in messages and the logical-directions guard — before Stage 2, Lovable lane L11; the accessibility check on every page — before Stage 2, Cursor lane C12 (DEC-543); a speed budget per page class, INC-964, INC-1154 and ACT-031 (the icons' chunks) — the before-launch list; input-otp.tsx deleted — the next package turn, before launch (with the input-otp package). Since then — plurals and numbers in messages: Lovable L11a (#164) built the reader of messages with values (src/i18n/read-with-values.ts) with its first consumers; Lovable lane L11b moves the other count messages; the accessibility check on every page: Cursor C12 (#163), held until this records turn merges; the logical-directions guard: Lovable L11a (#164): src/test/logical-directions.census.test.ts. Next: records turn R19 (this turn), then records turn R20 (DEC-542); Lovable lane L11b moves the other count messages; Cursor C12 merges after this turn; then Stage 2 (the automatic AI screening; `docs/governance/stage2-spec.md`, DEC-458), then Stages 3 to 8. The before-launch list: docs/governance/launch-gate.md, its section of 2026-12-02 at the end of the file (every finding of this block still OPEN or PART is there, or its later word in docs/tracking/incidental-findings.md says why it is not a launch item).
+
+CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
+
+NUMBERING after this block: next free DEC-544, INC-1462, S966, ACT-037, D323; the register's next row 228.
