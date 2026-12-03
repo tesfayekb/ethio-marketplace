@@ -95,6 +95,37 @@ jobs:
           overwrite: true
           retention-days: 30
 
+  # INC-1460 (cursor bundle C13): a `lovable/*` pull request is judged by the Lovable branch guard
+  # (lovable-branch-guard.yml), which GitHub starts only while a repository Actions policy allows a
+  # `pull_request_target` workflow; without it the guard ends in `startup_failure` with no jobs. This
+  # job reads the guard's run for the pull request's head commit from the Actions API (data only,
+  # nothing of the pull request runs) and fails unless the newest run ended `success`
+  # (scripts/ci/check-lovable-guard-ran.ts, CF-GUARDRAN). Any other event or branch answers
+  # `nothing to judge` and passes.
+  lovable-guard-ran:
+    name: Lovable branch guard ran (INC-1460)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        timeout-minutes: 5
+      - uses: oven-sh/setup-bun@v2
+        timeout-minutes: 5
+        with:
+          bun-version: 1.3.14
+      - name: Judge the guard's run (INC-1460)
+        timeout-minutes: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bun scripts/ci/check-lovable-guard-ran.ts
+
   build-and-check:
     name: Build, typecheck, lint
     runs-on: ubuntu-24.04
@@ -842,6 +873,7 @@ jobs:
     needs:
       [
         scope,
+        lovable-guard-ran,
         build-and-check,
         component-tests,
         i18n-usage-map,
@@ -862,6 +894,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/dev' && !cancelled()
       && needs.scope.result == 'success'
+      && needs.lovable-guard-ran.result == 'success'
       && needs.build-and-check.result == 'success'
       && needs.component-tests.result == 'success'
       && needs.i18n-usage-map.result == 'success'

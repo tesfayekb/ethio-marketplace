@@ -10,4 +10,5 @@ dependency-audit › * | the advisory service it asks is not reachable from the 
 e2e-preflight › * | compares migrations with ethio-staging through the staging credentials, which the script never holds | 2027-04-30
 e2e › * | merges the browser lanes' artifacts from GitHub; the lanes need the temporary backend and browsers | 2027-04-30
 scope › * | looks the commit's code tree up in the Actions API's artifacts and uploads its index (DEC-375 a), which exist only in a GitHub run; CF-DOCS-1…10 are its local proof | 2027-04-30
+lovable-guard-ran › * | reads the Lovable branch guard's run of the pull request from the Actions API, which exists only in a GitHub run; CF-GUARDRAN-1… are its local proof | 2027-04-30
 promote › * | pushes main with the promote token; only CI promotes (DEC-020) | 2027-04-30
