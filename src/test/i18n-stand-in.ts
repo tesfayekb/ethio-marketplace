@@ -23,10 +23,16 @@ export function i18nStandIn(
     return { language, t: (key: MessageKey) => key, tv: (key: string) => key };
   const own =
     typeof catalogue === "function" ? catalogue : (key: string) => ownValue(catalogue, key);
+  // A reader that echoes keys would claim every `.one`; only a real text counts as known.
+  const known = (key: string) => {
+    const text = own(key);
+    return text === key ? undefined : text;
+  };
   return {
     language,
     t: (key: MessageKey) => own(key) ?? key,
     // A reader that answers the key itself for a key stands in as the key, as with no catalogue.
-    tv: (key, values) => (own(key) === key ? key : readWithValues(key, values, language, own, own)),
+    tv: (key, values) =>
+      own(key) === key ? key : readWithValues(key, values, language, known, known),
   };
 }
