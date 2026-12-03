@@ -37,7 +37,7 @@ committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file o
    (`settled`) and before any failure is forced, the one audit runs (`auditPage`, a11y.ts): it
    prints `[a11y] <row id> <mobile|desktop> serious=<n> critical=<n>` (the line the reporter's
    `grepA11y` reads), `[a11y-rules] …` naming each rule and its nodes, and `[a11y-nodes] <row id>
-   <width> <rule> <selector> …` naming the first three elements of each serious or critical rule
+<width> <rule> <selector> …` naming the first three elements of each serious or critical rule
    with their colours and ratio (INC-1467; the report prints them). `judgeA11y` fails a
    serious or critical violation no `a11y` allowance line names (the rule, its node tally, the
    width), an audit that threw (a page is never skipped), and an `a11y` line whose page shows

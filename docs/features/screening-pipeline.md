@@ -9,14 +9,14 @@ switch is off (it ships off everywhere).
 
 ## The tables (all born closed: service role only, RLS on)
 
-| Table | Holds |
-|---|---|
-| `screening_kinds` | the kinds of thing judged (`listing` built, `message` not); a new surface is one row |
-| `screening_policy` | the codes: `severe`, `rule`, `fixable`; five severe codes are seeded; a severe row cannot be removed, retired or given a country; `provider_block` is one (DEC-455) |
-| `screening_dials` | the site's rows (`auto_decide.listing` off, `tries.max`, the pass marks) and a market's own rows, only inside the site's floor and ceiling; limits are sealed once |
-| `screening_jobs` | one job per ad in review: `queued` → `claimed` → `done` or `failed`; stage `rules`, `first`, `second`, `apply`; outcome `applied`, `shadow`, `stale`, `superseded`, `failed` |
-| `screening_verdicts` | what each pass answered; append-only for every session (an update, a delete or a truncate is refused) |
-| `screening_appeals`, `screening_readings`, `listing_translations` | later parts' homes, born closed now |
+| Table                                                             | Holds                                                                                                                                                                        |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screening_kinds`                                                 | the kinds of thing judged (`listing` built, `message` not); a new surface is one row                                                                                         |
+| `screening_policy`                                                | the codes: `severe`, `rule`, `fixable`; five severe codes are seeded; a severe row cannot be removed, retired or given a country; `provider_block` is one (DEC-455)          |
+| `screening_dials`                                                 | the site's rows (`auto_decide.listing` off, `tries.max`, the pass marks) and a market's own rows, only inside the site's floor and ceiling; limits are sealed once           |
+| `screening_jobs`                                                  | one job per ad in review: `queued` → `claimed` → `done` or `failed`; stage `rules`, `first`, `second`, `apply`; outcome `applied`, `shadow`, `stale`, `superseded`, `failed` |
+| `screening_verdicts`                                              | what each pass answered; append-only for every session (an update, a delete or a truncate is refused)                                                                        |
+| `screening_appeals`, `screening_readings`, `listing_translations` | later parts' homes, born closed now                                                                                                                                          |
 
 ## The material and the fingerprint
 
