@@ -47,7 +47,7 @@ export function AiSpendDays() {
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-foreground">{t("admin.ai.days.title")}</h2>
         <p className="text-xs text-muted-foreground">
-          {tv("admin.ai.days.hint", { days: SPEND_DAYS })}
+          {tv("admin.ai.days.hint", { count: SPEND_DAYS })}
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export function AiSpendDays() {
       ) : null}
       {!query.isLoading && !query.error && days.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="ai-days-empty">
-          {tv("admin.ai.days.empty", { days: SPEND_DAYS })}
+          {tv("admin.ai.days.empty", { count: SPEND_DAYS })}
         </p>
       ) : null}
 

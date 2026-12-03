@@ -182,7 +182,7 @@ test.describe("Bundle 7 attribute safety", () => {
     await expect(page.getByTestId("attribute-edit-removed-holders")).toHaveCount(0);
     await page.getByTestId("attribute-type").selectOption("text");
     await expect(page.getByTestId("attribute-edit-removed-holders")).toHaveText(
-      fill(en["admin.attributes.edit.removedHolders"], { count: 1 }),
+      fill(en["admin.attributes.edit.removedHolders.one"], { count: 1 }),
       { timeout: 20000 },
     );
     await page.getByTestId("attribute-type").selectOption("single_select");
@@ -212,7 +212,7 @@ test.describe("Bundle 7 attribute safety", () => {
       .getByTestId(`attribute-actions-${held}-more-remove`)
       .click();
     await expect(page.getByTestId("attribute-remove-holders")).toHaveText(
-      fill(en["admin.attributes.remove.holders"], { count: 1 }),
+      fill(en["admin.attributes.remove.holders.one"], { count: 1 }),
       { timeout: 20000 },
     );
     await page.getByTestId("attribute-remove-submit").click();
@@ -354,7 +354,7 @@ test.describe("Bundle 7 attribute safety", () => {
       `${kept},${kept},,single_select,"[{""value"":""a1"",""label_en"":""A1""}]",,,,,,,,,,,,\r\n`;
     await attachLinks(page, links, definitions);
     const holders = page.getByTestId("import-holders");
-    const count = fill(en["admin.attributes.import.holders"], { count: 1 });
+    const count = fill(en["admin.attributes.import.holders.one"], { count: 1 });
     const unlinkedRow = holders.locator("li").filter({ hasText: gone });
     await expect(unlinkedRow, "AT-75 the unlinked question's row").toHaveCount(1, {
       timeout: 20000,

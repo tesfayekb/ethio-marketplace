@@ -100,12 +100,14 @@ export function LegalFactsCard({ facts, guard }: { facts: LegalSettings; guard: 
                         data-testid={`legal-fact-error-${key}`}
                         className="text-sm text-destructive"
                       >
-                        {tv(
-                          fieldError.type === "tooLong"
-                            ? "admin.legal.error.tooLong"
-                            : `admin.legal.facts.${fieldError.type}`,
-                          offered({ min: fieldError.min ?? 0, max: fieldError.max ?? 0 }),
-                        )}
+                        {fieldError.type === "shorterThanClaims" && fieldError.min !== undefined
+                          ? tv("admin.legal.facts.shorterThanClaims", { count: fieldError.min })
+                          : tv(
+                              fieldError.type === "tooLong"
+                                ? "admin.legal.error.tooLong"
+                                : `admin.legal.facts.${fieldError.type}`,
+                              offered({ min: fieldError.min ?? 0, max: fieldError.max ?? 0 }),
+                            )}
                       </p>
                     ) : null}
                   </>

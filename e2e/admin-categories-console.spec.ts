@@ -7,6 +7,7 @@ import { isCardTwin } from "./helpers/layout";
 import { withinPreviewBudget } from "./helpers/rate-window";
 
 import { en } from "../src/i18n/locales/en";
+import { fill } from "../src/lib/fill";
 import { CATEGORY_ICON_NAMES, CATCHALL_ICON_NAME } from "../src/lib/category-icon-names";
 import {
   awaitGuardedOutcome,
@@ -397,7 +398,7 @@ test.describe("C2 categories console", () => {
     await expect(page.getByTestId("category-retire-dialog")).toBeVisible({ timeout: 20000 });
     // The picker is present and its label carries the live count.
     await expect(page.getByTestId("category-retire-dialog")).toContainText(
-      en["admin.categories.retire.reassignCount"].replace("{count}", "1"),
+      fill(en["admin.categories.retire.reassignCount.one"], { count: "1" }),
     );
     await expect(page.getByTestId("category-retire-target")).toBeVisible();
     // INC-151: select by the target's identity (slug == name_en == option label).

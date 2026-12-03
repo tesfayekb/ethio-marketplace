@@ -1,5 +1,5 @@
 import { fill } from "@/features/posting/refusal-text";
-import type { Translate } from "@/i18n/read-with-values";
+import { offered, type FormKey, type Translate } from "@/i18n/read-with-values";
 import type { Refusal } from "@/features/posting/types";
 import type { MessageKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -522,7 +522,14 @@ export const DONE_KEY: Record<Exclude<ListingAction, "delete">, MessageKey> = {
 export const DELETED_KEY: MessageKey = "myListings.done.delete";
 
 /** Each action's button. */
-export const ACTION_KEY: Record<ListingAction, MessageKey> = {
+/**
+ * L11c — a map whose renew entry is a message with forms (its words change with the days): typed
+ * by the action, so the renew key is a `FormKey` and every other one a `MessageKey`, and a form key
+ * handed to `t` is a type error. The renew words are drawn by `renewLabel` and `renewBody`.
+ */
+type KeysOf<A extends string> = { [K in A]: K extends "renew" ? FormKey : MessageKey };
+
+export const ACTION_KEY = {
   reserve: "myListings.action.reserve",
   unreserve: "myListings.action.unreserve",
   sell: "myListings.action.sell",
@@ -531,7 +538,7 @@ export const ACTION_KEY: Record<ListingAction, MessageKey> = {
   renew: "myListings.action.renew",
   resume: "myListings.ad.resume",
   delete: "myListings.action.delete",
-};
+} as const satisfies KeysOf<ListingAction>;
 
 /** Turn 3b (call H) — Mark as sold, rented or filled, by the ad's word. */
 export const SELL_KEY: Record<SoldWord, MessageKey> = {
@@ -546,8 +553,25 @@ export const SOLD_DONE_KEY: Record<SoldWord, MessageKey> = {
 };
 
 /** The button's word and the done line, the sold word applied. */
-export function actionKey(action: ListingAction, word: SoldWord): MessageKey {
+export function actionKey(action: Exclude<ListingAction, "renew">, word: SoldWord): MessageKey {
   return action === "sell" ? SELL_KEY[word] : ACTION_KEY[action];
+}
+
+/**
+ * L11c — the renew button's words: by its days when the read carries them, else the action's
+ * words with no number (never a zero or an empty value).
+ */
+export function renewLabel({ t, tv }: Translate, days: number | null): string {
+  return days === null
+    ? t("myListings.action.renewNoDays")
+    : tv(ACTION_KEY.renew, offered({ count: days }));
+}
+
+/** L11c — the bulk renew confirm's words, by the same rule. */
+export function renewBody({ t, tv }: Translate, days: number | null): string {
+  return days === null
+    ? t("myListings.bulk.renewBodyNoDays")
+    : tv(BULK_BODY_KEY.renew, offered({ count: days }));
 }
 export function doneKey(action: Exclude<ListingAction, "delete">, word: SoldWord): MessageKey {
   return action === "sell" ? SOLD_DONE_KEY[word] : DONE_KEY[action];
@@ -602,19 +626,19 @@ export function soldWordsOf(rows: MyListingRow[]): SoldWord[] {
 }
 
 /** A bulk action's button: Mark as sold (rented, filled) by the ads' one word, or all three. */
-export function bulkLabelKey(action: BulkAction, words: SoldWord[]): MessageKey {
+export function bulkLabelKey(action: Exclude<BulkAction, "renew">, words: SoldWord[]): MessageKey {
   if (action !== "sell") return ACTION_KEY[action];
   const [only, ...rest] = words;
   return only !== undefined && rest.length === 0 ? SELL_KEY[only] : "myListings.bulk.sellMixed";
 }
 
 /** What a bulk action's confirm says. */
-export const BULK_BODY_KEY: Record<BulkAction, MessageKey> = {
+export const BULK_BODY_KEY = {
   sell: "myListings.bulk.sellBody",
   close: "myListings.bulk.closeBody",
   renew: "myListings.bulk.renewBody",
   delete: "myListings.bulk.deleteBody",
-};
+} as const satisfies KeysOf<BulkAction>;
 
 /** The seller's word for a status in the history (reach is staff's lever and is not shown). */
 export const STATUS_WORD: Record<string, MessageKey> = {

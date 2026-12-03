@@ -175,7 +175,9 @@ describe("my_listing answer", () => {
     ])
       expect(actionErrorKey(message), message).toBe("myListings.error.failed");
     const keys = [
-      ...Object.values(ACTION_KEY),
+      ...Object.values(ACTION_KEY).filter(
+        (key): key is Exclude<typeof key, typeof ACTION_KEY.renew> => key !== ACTION_KEY.renew,
+      ),
       ...Object.values(DONE_KEY),
       ...Object.values(SELL_KEY),
       ...Object.values(SOLD_DONE_KEY),
@@ -307,14 +309,20 @@ describe("the list's actions (bundle 16 turn R1, D181, D182)", () => {
     expect(bulkLabelKey("close", ["sold"])).toBe("myListings.action.close");
     expect(bulkLabelKey("delete", [])).toBe("myListings.action.delete");
     const keys = [
-      ...Object.values(BULK_BODY_KEY),
+      ...Object.values(BULK_BODY_KEY).filter(
+        (key): key is Exclude<typeof key, typeof BULK_BODY_KEY.renew> =>
+          key !== BULK_BODY_KEY.renew,
+      ),
       DELETED_KEY,
       "myListings.bulk.sellMixed" as const,
-      "myListings.bulk.title" as const,
       "myListings.bulk.done" as const,
       "myListings.bulk.refused" as const,
     ];
     for (const key of keys) expect(en[key], key).toBeTruthy();
+    // L11c — the messages with forms: both forms of each, in English.
+    for (const stem of [BULK_BODY_KEY.renew, "myListings.bulk.title"] as const)
+      for (const form of [`${stem}.one`, `${stem}.other`] as const)
+        expect(en[form], form).toBeTruthy();
   });
 
   it("ML-U16 the ad page's main next step is filled: Reopen, then Renew, then Mark as sold", () => {

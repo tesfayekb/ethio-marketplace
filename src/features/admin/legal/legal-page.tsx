@@ -72,6 +72,14 @@ export function LegalPage() {
   const { mayCall } = useMayCall();
   const documents = useLegalDocuments();
   const settings = useLegalSettings();
+  /** L11c — the review period as a number once the settings are read; null draws the line without it. */
+  const storedMonths = settings.data?.review_months;
+  const reviewMonths =
+    storedMonths === undefined || storedMonths === null || storedMonths === ""
+      ? null
+      : Number.isFinite(Number(storedMonths))
+        ? Number(storedMonths)
+        : null;
   const countries = useCountries();
   const [reading, setReading] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Record<string, string>>({});
@@ -432,7 +440,9 @@ export function LegalPage() {
               <PanelHeader>
                 <DialogTitle>{t("admin.legal.review.title")}</DialogTitle>
                 <DialogDescription>
-                  {tv("admin.legal.review.help", { months: settings.data?.review_months ?? "" })}
+                  {reviewMonths === null
+                    ? t("admin.legal.review.helpNoDue")
+                    : tv("admin.legal.review.help", { count: reviewMonths })}
                 </DialogDescription>
               </PanelHeader>
               <PanelBody>

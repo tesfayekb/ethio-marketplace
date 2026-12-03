@@ -275,7 +275,7 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
     const count = page.getByTestId("listing-detail-counts");
     await expect(count).toHaveAttribute("data-state", "ready");
     await expect(count).toHaveText(
-      `${fill(en["feed.views"], { count: 2 })} · ${fill(en["adPage.counts.shares"], { count: 0 })} · ${fill(en["adPage.counts.saves"], { count: 0 })} · ${fill(en["adPage.counts.contacts"], { count: 0 })}`,
+      `${fill(en["feed.views.other"], { count: 2 })} · ${fill(en["adPage.counts.shares.other"], { count: 0 })} · ${fill(en["adPage.counts.saves.other"], { count: 0 })} · ${fill(en["adPage.counts.contacts.other"], { count: 0 })}`,
     );
     await expect(page.getByTestId("listing-detail")).toHaveAttribute("data-actor", "owner");
     for (const data of [{ publicId: "nope" }, {}]) {
@@ -715,13 +715,13 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
     await page.reload();
     await reViewed;
     await expect(page.getByTestId("listing-detail-public-counts")).toHaveText(
-      fill(en["adPage.counts.shared"], { count: 2 }),
+      fill(en["adPage.counts.shared.other"], { count: 2 }),
     );
     await signInViaSession(page, seller.email, seller.password);
     await gotoReady(page, `/my-listings/${ad.id}`);
     await expect(
       page.locator('[data-testid="listing-detail-count"][data-count="shares"]'),
-    ).toHaveText(fill(en["adPage.counts.shares"], { count: 2 }));
+    ).toHaveText(fill(en["adPage.counts.shares.other"], { count: 2 }));
   });
 
   test("AP-31 Share route refuses bad channel and id; a nonpublic ad is not counted", async ({

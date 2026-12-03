@@ -1847,7 +1847,7 @@ export function StepSpecifications({
             )}
             {def.attrType === "text" && def.maxLength !== null && (
               <p className="text-xs text-muted-foreground">
-                {tv("post.specs.lengthHint", { max: def.maxLength })}
+                {tv("post.specs.lengthHint", { count: def.maxLength })}
               </p>
             )}
             {def.attrType === "text" && def.preset !== null && (

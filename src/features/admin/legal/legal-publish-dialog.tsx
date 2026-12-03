@@ -76,7 +76,7 @@ export function LegalPublishDialog({
                   <span>
                     <span className="block font-medium">{t("admin.legal.change.material")}</span>
                     <span className="text-sm text-muted-foreground">
-                      {tv("admin.legal.publish.materialHelp", { days: noticeDays })}
+                      {tv("admin.legal.publish.materialHelp", { count: noticeDays })}
                     </span>
                   </span>
                 }

@@ -187,7 +187,7 @@ export function CategoryEditorDialog({
   }));
   const positionEndLabel = tv("admin.categories.create.positionEnd", { n: siblings.length + 1 });
   const positionCaption = tv("admin.categories.create.positionCount", {
-    n: siblings.length,
+    count: siblings.length,
     parent: parentName ?? t("admin.categories.create.parentRoot"),
   });
 

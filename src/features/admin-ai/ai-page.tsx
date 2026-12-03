@@ -188,7 +188,7 @@ export function AdminAiPage() {
           })}
           {row.unit === "character" ? (
             <span className="block text-muted-foreground">
-              {tv("admin.ai.calls.characters", { count: countText(row.monthUnits) })}
+              {tv("admin.ai.calls.characters", { count: row.monthUnits })}
             </span>
           ) : null}
         </span>

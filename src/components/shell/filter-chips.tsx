@@ -144,7 +144,7 @@ export function FiltersButton({
             >
               {resultCount === undefined
                 ? t("prim.table.done")
-                : tv("prim.table.showResults", { n: resultCount })}
+                : tv("prim.table.showResults", { count: resultCount })}
             </Button>
           </>
         )}

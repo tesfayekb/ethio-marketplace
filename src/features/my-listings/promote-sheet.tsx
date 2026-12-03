@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { levelNameOf } from "@/features/levels/level-fields";
 import { fill } from "@/features/posting/refusal-text";
 import { useI18n, type MessageKey } from "@/i18n";
-import { formatDate, formatNumber, moneyText } from "@/lib/format";
+import { formatDate, moneyText } from "@/lib/format";
 import { authKey } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
@@ -226,9 +226,7 @@ function ChoiceSection({
   const words = KIND[kind];
   const offer = (row: Row) =>
     [
-      row.days === null
-        ? null
-        : tv("myListings.promote.days", { count: formatNumber(row.days, language) }),
+      row.days === null ? null : tv("myListings.promote.days", { count: row.days }),
       !paidLevels
         ? t("myListings.promote.freeLaunch")
         : row.amount === null || row.currency === null

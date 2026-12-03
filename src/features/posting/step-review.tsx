@@ -799,7 +799,7 @@ export function StepReview({
           <p className="text-sm text-muted-foreground" data-testid="post-active-until-line">
             {expiryDays === null
               ? t("post.review.staysUp")
-              : tv("post.review.staysUpDays", { days: expiryDays })}
+              : tv("post.review.staysUpDays", { count: expiryDays })}
           </p>
           <Field
             id="post-take-down-switch"
@@ -832,7 +832,7 @@ export function StepReview({
               hint={
                 expiryDays === null ? undefined : (
                   <p className="text-xs text-muted-foreground">
-                    {tv("post.review.lifetimeCapHint", { days: expiryDays })}
+                    {tv("post.review.lifetimeCapHint", { count: expiryDays })}
                   </p>
                 )
               }
