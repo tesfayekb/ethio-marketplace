@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SERIAL_CAP_LINE } from "./ci/repeat-cap";
 import {
+  a11ySection,
+  grepA11yNodes,
   repeatLines,
   selfTestFailureLines,
   STAGING_SINK_LABEL,
@@ -249,5 +251,29 @@ describe("the nightly's verdict without its serial run (DEC-393, INC-1175)", () 
       ["other", 1],
       ["serverEnv", 1],
     ]);
+  });
+});
+
+describe("the accessibility section carries the audit's element lines (INC-1467)", () => {
+  it("A11N-3 each `[a11y-nodes]` line of a log is in the evidence text once, with a quiet run naming none", () => {
+    const log = [
+      "  [a11y] home mobile-360 serious=1 critical=0",
+      "  [a11y-rules] home mobile-360 serious:color-contrast×2",
+      "  [a11y-nodes] home mobile-360 color-contrast .price fg=#aaaaaa bg=#ffffff ratio=2.32 | .old",
+      "  [a11y-nodes] home mobile-360 color-contrast .price fg=#aaaaaa bg=#ffffff ratio=2.32 | .old",
+    ].join("\n");
+    expect(grepA11yNodes(log)).toEqual([
+      "[a11y-nodes] home mobile-360 color-contrast .price fg=#aaaaaa bg=#ffffff ratio=2.32 | .old",
+    ]);
+    expect(grepA11yNodes(null)).toEqual([]);
+    const text = a11ySection([
+      {
+        label: "shard 1",
+        a11yLines: ["home mobile-360 serious=1 critical=0"],
+        a11yNodes: grepA11yNodes(log),
+        logRead: true,
+      },
+    ]).join("\n");
+    expect(text).toContain(".price fg=#aaaaaa bg=#ffffff ratio=2.32 | .old");
   });
 });
