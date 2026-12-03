@@ -1300,9 +1300,11 @@ test.describe("POSTING WIZARD", () => {
     await expect(count).toHaveAttribute("data-used", "1");
     await expect(count).not.toHaveAttribute("data-max");
     const line = (text: string) => text.replace("{used}", "1").replace("{regions}", "1");
-    await expect(count).toHaveText(line(en["post.where.planLineNoLimit"]));
+    await expect(count).toHaveText(line(en["post.where.planLineNoLimit.counts"]));
     await switchLanguage(page, "am");
-    await expect(count).toHaveText(line(am["post.where.planLineNoLimit"]), { timeout: 20_000 });
+    await expect(count).toHaveText(line(am["post.where.planLineNoLimit.counts"]), {
+      timeout: 20_000,
+    });
   });
 
   /* ======================= U6-C1-R3b-4 — THE MAP PIN ======================= */

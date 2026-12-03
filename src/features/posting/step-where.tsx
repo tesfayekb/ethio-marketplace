@@ -842,7 +842,7 @@ export function StepWhere({
    */
   onMissing?: (fields: string[]) => void;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const markets = useOpenMarkets();
   const [pinOpen, setPinOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
@@ -1803,10 +1803,10 @@ export function StepWhere({
             data-testid="post-where-plan-line"
           >
             {caps === null ? (
-              <span>{fill(t("post.where.planLineUnknown"), { regions: regionsNamed })}</span>
+              <span>{tv("post.where.planLineUnknown", { count: regionsNamed })}</span>
             ) : caps.maxCities === null ? (
               <span data-testid="post-where-plan-count" data-used={desired.length}>
-                {fill(t("post.where.planLineNoLimit"), {
+                {tv("post.where.planLineNoLimit.counts", {
                   used: desired.length,
                   regions: regionsNamed,
                 })}
@@ -1817,7 +1817,7 @@ export function StepWhere({
                 data-used={desired.length}
                 data-max={caps.maxCities}
               >
-                {fill(t("post.where.planLine"), {
+                {tv("post.where.planLine.counts", {
                   used: desired.length,
                   max: caps.maxCities,
                   regions: regionsNamed,
@@ -1845,7 +1845,7 @@ export function StepWhere({
                 </p>
               )}
               <p className="text-xs text-muted-foreground" data-testid="post-where-plan-levels">
-                {fill(t("post.where.planLevels"), {
+                {tv("post.where.planLevels.counts", {
                   regions: regionsNamed,
                   cities: levelCounts.city,
                   subCities: levelCounts.sub_city,

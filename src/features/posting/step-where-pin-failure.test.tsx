@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { readWithValues } from "@/i18n/read-with-values";
 
 import { draftRefusalText } from "./refusal-text";
 
@@ -30,6 +31,14 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
     t: (key: string) => ownValue(en, key) ?? key,
+    tv: (key: string, values: Record<string, string | number>) =>
+      readWithValues(
+        key,
+        values,
+        "en",
+        (k) => ownValue(en, k),
+        (k) => ownValue(en, k),
+      ),
     entities: {},
     language: "en",
   }),

@@ -207,7 +207,7 @@ export function StepReview({
     onDecide?: ((next: "active" | "rejected") => void) | null;
   } | null;
 }) {
-  const { t, entities, language } = useI18n();
+  const { t, tv, entities, language } = useI18n();
   const scope = useCatalogScope();
   const [definitions, setDefinitions] = useState<AttrDef[]>([]);
   const [attributeOptions, setAttributeOptions] = useState<Record<string, AttrOption[]>>({});
@@ -481,7 +481,7 @@ export function StepReview({
       value:
         values.coverage.length === 0
           ? ""
-          : fill(t("post.review.placesCount"), { count: values.coverage.length }),
+          : tv("post.review.placesCount", { count: values.coverage.length }),
     },
     {
       step: 7,

@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/i18n";
 import { doorCode } from "@/lib/door-codes";
+import { fill } from "./fill";
 import { DOOR_REFUSED_KEY } from "@/lib/door-refused-key";
 import { ownValue } from "@/lib/own-key";
 import { relativeTime } from "@/lib/relative-time";
@@ -103,18 +104,7 @@ export function fillRefusal(text: string, tail: string | undefined, language?: s
     .join(tail);
 }
 
-/**
- * `{name}`-style interpolation, the same shape every other surface uses
- * (`t(key).replace("{x}", v)`), gathered into one call so a message with three
- * placeholders does not become three chained replaces at the call site.
- */
-export function fill(template: string, values: Record<string, string | number>): string {
-  let out = template;
-  for (const [name, value] of Object.entries(values)) {
-    out = out.replace(`{${name}}`, String(value));
-  }
-  return out;
-}
+export { fill } from "./fill";
 
 function recordOf(input: unknown): Record<string, unknown> | null {
   return typeof input === "object" && input !== null ? (input as Record<string, unknown>) : null;
