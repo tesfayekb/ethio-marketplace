@@ -1,30 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `e1e0cc44e6dd3ffb3c5f5769334ff77e5964a9ed` (short `e1e0cc4`)
+- Commit: `b085c2146902eacef6be9c167e87259765619015` (short `b085c21`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-03T10:16:48Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47082844552
-- Lanes: skipped — the code tree was proven by run 47073792433 (pull_request, lovable/next, head 882a3e1)
+- Completed (UTC): 2026-12-03T12:24:51Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47103192291
+- Lanes: skipped — the code tree was proven by run 47091367753 (pull_request, cursor/bundle-c13, head e1de193)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Gitleaks secrets scan | success |
+| Migration linter (with self-test) | success |
 | Listing-write seam guard (with self-test) | success |
-| Build, typecheck, lint | success |
 | i18n used-on map is fresh (U4i ②) | success |
+| Build, typecheck, lint | success |
+| Hardcoded string scan (enforcing) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Scope (docs-only push, DEC-365) | success |
 | Component tests | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Migration linter (with self-test) | success |
+| Lovable branch guard ran (INC-1460) | success |
 | Import gate guard (with self-test) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
 | E2E preflight (migration parity, staging) | success |
-| Scope (docs-only push, DEC-365) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Hardcoded string scan (enforcing) | success |
+| Gitleaks secrets scan | success |
+| Semgrep (enforcing on ERROR) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
 | E2E (Playwright, ethio-staging) | success |
-| First-paint bundle budget (gzipped ceiling) | skipped (proven tree) |
 | E2E lanes | skipped (proven tree) |
+| First-paint bundle budget (gzipped ceiling) | skipped (proven tree) |
 | Promote to main (fast-forward on green) | success |
