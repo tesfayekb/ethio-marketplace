@@ -85,7 +85,6 @@ export const enAdmin = {
   "admin.users.loading": "Loading users…",
   "admin.users.error": "Users could not be loaded.",
   "admin.users.empty": "No user matches these filters.",
-  "admin.users.total": "{n} users",
   "admin.users.prev": "Previous",
   "admin.users.next": "Next",
   "admin.users.openDetail": "Open user",
@@ -315,7 +314,8 @@ export const enAdmin = {
   "admin.roles.perm.help.translations.view":
     "See the translations, their history and coverage, and export them.",
   "admin.roles.members.title": "Members",
-  "admin.roles.members.count": "{n} members hold this role",
+  "admin.roles.members.count.one": "{count} member holds this role",
+  "admin.roles.members.count.other": "{count} members hold this role",
   "admin.roles.members.view": "View members",
   "admin.roles.action.open": "Open",
   "admin.roles.danger.title": "Delete this role",
@@ -338,7 +338,8 @@ export const enAdmin = {
   "admin.audit.stat.topAction": "Top action",
   "admin.audit.chart.title": "Events per day",
   "admin.audit.chart.description": "Audit events recorded on each of the last 14 days.",
-  "admin.audit.chart.bar": "{date}: {count} events",
+  "admin.audit.chart.bar.one": "{date}: {count} event",
+  "admin.audit.chart.bar.other": "{date}: {count} events",
   "admin.audit.col.time": "Time",
   "admin.audit.col.actor": "Actor",
   "admin.audit.col.action": "Action",
@@ -397,7 +398,8 @@ export const enAdmin = {
   "admin.ai.alert.tipMost": "This month's spend has passed 80 % of the budget.",
   "admin.ai.alert.tipFull": "This month's spend has reached the budget.",
   "admin.ai.calls.line": "{month} this month · {today} today",
-  "admin.ai.calls.characters": "{count} characters this month",
+  "admin.ai.calls.characters.one": "{count} character this month",
+  "admin.ai.calls.characters.other": "{count} characters this month",
   "admin.ai.price.perCall": "{price} a call",
   "admin.ai.price.perMillion": "{price} per million characters",
   "admin.ai.action.edit": "Edit",
@@ -421,13 +423,16 @@ export const enAdmin = {
   "admin.ai.error.badPrice": "Enter a price of 0 or more, at most {max}.",
   "admin.ai.error.badPriceDoor": "That price is out of range.",
   "admin.ai.days.title": "Spend by day",
-  "admin.ai.days.hint":
-    "The last {days} days (UTC), counted by our server: each call at its feature's price, the same count the month's spend and the budgets use. The provider's own bill is the final figure.",
+  "admin.ai.days.hint.one":
+    "The last {count} day (UTC), counted by our server: each call at its feature's price, the same count the month's spend and the budgets use. The provider's own bill is the final figure.",
+  "admin.ai.days.hint.other":
+    "The last {count} days (UTC), counted by our server: each call at its feature's price, the same count the month's spend and the budgets use. The provider's own bill is the final figure.",
   "admin.ai.days.all": "All features",
   "admin.ai.days.day": "Day",
   "admin.ai.days.spend": "Spend",
-  "admin.ai.days.empty": "No AI calls in the last {days} days.",
-  "admin.ai.days.total": "Last {days} days: {spend} for {calls} calls",
+  "admin.ai.days.empty.one": "No AI calls in the last {count} day.",
+  "admin.ai.days.empty.other": "No AI calls in the last {count} days.",
+  "admin.ai.days.total": "Days: {days} · Spend: {spend} · Calls: {calls}",
   "admin.ai.days.error": "The spend by day could not be loaded.",
   "admin.listings.view": "View",
   "admin.listings.view.live": "Live",
@@ -530,7 +535,7 @@ export const enAdmin = {
   "admin.listings.history.before": "Before",
   "admin.listings.history.after": "After",
   "admin.listings.history.empty": "No changes are recorded yet.",
-  "admin.listings.history.more": "The latest {shown} of {total} changes.",
+  "admin.listings.history.more": "Changes shown: {shown} of {total}, newest first.",
   "admin.listings.history.photosRemoved": "{count} removed",
   "admin.listings.action.edit": "Edit",
   "admin.listings.edit.hint":
@@ -711,7 +716,7 @@ export const enAdmin = {
   "admin.translations.badge.base": "Base",
   "admin.translations.badge.source": "Source language — synced, not edited here",
   "admin.translations.coverage": "{approved} of {total} approved",
-  "admin.translations.publicGate": "{remaining} of {total} keys still need approval",
+  "admin.translations.publicGate": "Keys still needing approval: {remaining} of {total}",
   "admin.translations.syncFirstTooltip": "Sync keys before publishing",
   "admin.translations.switch.admin": "Available to staff",
   "admin.translations.switch.public": "Published to visitors",
@@ -857,7 +862,9 @@ export const enAdmin = {
   "admin.translations.ai.bulkAction": "AI-translate all untranslated ({count})",
   "admin.translations.ai.bulkActionFiltered": "AI-fill untranslated among filtered ({count})",
   "admin.translations.ai.confirmTitle": "Machine-translate the untranslated strings?",
-  "admin.translations.ai.confirmBody":
+  "admin.translations.ai.confirmBody.one":
+    "{count} string will be sent for machine translation. The result lands as a provisional machine translation and still needs approval before it ships.",
+  "admin.translations.ai.confirmBody.other":
     "{count} strings will be sent for machine translation. Results land as provisional machine translations and still need approval before they ship.",
   "admin.translations.ai.confirmCta": "Translate {count}",
   "admin.translations.ai.cancel": "Cancel",
@@ -884,7 +891,7 @@ export const enAdmin = {
   "admin.translations.scope.data": "Data",
   "admin.translations.data.caption": "Category and location names for this language",
   "admin.translations.data.empty": "No content names match this filter.",
-  "admin.translations.data.coverage": "{approved} of {total} content names approved.",
+  "admin.translations.data.coverage": "Content names approved: {approved} of {total}.",
   "admin.translations.data.aiNote":
     "Machine translations of content names are provisional — approve them before they ship.",
   "admin.translations.data.gateNote":
@@ -914,7 +921,9 @@ export const enAdmin = {
   // U4g — bulk approval, roster order, orphaned keys.
   "admin.translations.approve.action": "Approve all reviewed ({count})",
   "admin.translations.approve.confirmTitle": "Approve every reviewed string?",
-  "admin.translations.approve.confirmBody":
+  "admin.translations.approve.confirmBody.one":
+    "{count} reviewed string will be approved. Unreviewed machine text will become live for this language. Flagged strings are skipped.",
+  "admin.translations.approve.confirmBody.other":
     "{count} reviewed strings will be approved. Unreviewed machine text will become live for this language. Flagged strings are skipped.",
   "admin.translations.approve.confirmCta": "Approve {count}",
   "admin.translations.approve.cancel": "Cancel",
@@ -924,7 +933,9 @@ export const enAdmin = {
   // U4k — content-name (Data scope) bulk approval + dual meters.
   "admin.translations.approve.entityAction": "Approve all content names ({count})",
   "admin.translations.approve.entityConfirmTitle": "Approve every reviewed content name?",
-  "admin.translations.approve.entityConfirmBody":
+  "admin.translations.approve.entityConfirmBody.one":
+    "{count} content name will go live for this language.",
+  "admin.translations.approve.entityConfirmBody.other":
     "{count} content names will go live for this language.",
   "admin.translations.approve.entitySummary": "{approved} content names approved.",
   "admin.translations.meters":
@@ -1002,15 +1013,20 @@ export const enAdmin = {
   "admin.categories.error.delete_active": "Retire this category before deleting it.",
   "admin.categories.error.delete_slug_mismatch": "The slug does not match.",
   "admin.categories.error.delete_has_listings":
-    "{count} listings are in this category. Move them before deleting it.",
+    "Listings in this category: {count}. Move them before deleting it.",
   "admin.categories.error.delete_has_children":
-    "{count} categories sit under this one. Move or delete them first.",
-  "admin.attributes.remove.holders":
+    "Categories under this one: {count}. Move or delete them first.",
+  "admin.attributes.remove.holders.one":
+    "{count} listing there holds an answer to it. It will stop showing it; no seller is blocked.",
+  "admin.attributes.remove.holders.other":
     "{count} listings there hold an answer to it. They will stop showing it; no seller is blocked.",
   "admin.attributes.error.mergeHasHolders":
-    "{count} listings hold an answer to an attribute being merged away. Merging is refused while they do.",
-  "admin.attributes.import.holders": "Held by {count} listings",
-  "admin.attributes.edit.removedHolders":
+    "Listings that hold an answer to an attribute being merged away: {count}. Merging is refused while they do.",
+  "admin.attributes.import.holders.one": "Held by {count} listing",
+  "admin.attributes.import.holders.other": "Held by {count} listings",
+  "admin.attributes.edit.removedHolders.one":
+    "{count} listing holds an answer this change removes. To keep its words on that listing, untick “Offered when posting” instead of removing the option.",
+  "admin.attributes.edit.removedHolders.other":
     "{count} listings hold an answer this change removes. To keep its words on those listings, untick “Offered when posting” instead of removing the option.",
   "admin.attributes.error.parentAfterChild":
     "Order refused in {detail}: the second attribute depends on the first and is asked before it. Put the first one above it.",
@@ -1069,10 +1085,12 @@ export const enAdmin = {
   "admin.categories.import.choose": "Choose {file}…",
   "admin.categories.import.noFile": "No file chosen",
   "admin.categories.import.discardHint": "Close without writing anything",
-  "admin.categories.import.applied": "Import applied — {count} changes written",
+  "admin.categories.import.applied.one": "Import applied — {count} change written",
+  "admin.categories.import.applied.other": "Import applied — {count} changes written",
   "admin.categories.import.close": "Close",
   "admin.categories.import.undo": "Undo last import",
-  "admin.categories.import.undone": "{count} categories were restored.",
+  "admin.categories.import.undone.one": "{count} category was restored.",
+  "admin.categories.import.undone.other": "{count} categories were restored.",
   "admin.categories.import.reason.missingSlug":
     "No category address: category_slug is empty (path “{category_path}”, name “{name_en}”)",
   "admin.categories.import.reason.duplicateSlug":
@@ -1119,7 +1137,8 @@ export const enAdmin = {
     "Columns marked “(read-only)” are worked out for you: you can edit them in the file, but they are never applied.",
   "admin.categories.import.ignored": "Ignored (read-only)",
   "admin.categories.import.ignoredRow": "Row {row} — {column} was not applied",
-  "admin.categories.import.ignoredColumn": "{column} — {count} rows not applied",
+  "admin.categories.import.ignoredColumn.one": "{column} — {count} row not applied",
+  "admin.categories.import.ignoredColumn.other": "{column} — {count} rows not applied",
   "admin.categories.import.error.denied": "You do not have permission to import categories.",
   "admin.categories.import.error.stepUp": "Verify a code and try again.",
   "admin.categories.import.error.fileChanged": "The file changed since the preview. Preview again.",
@@ -1148,7 +1167,8 @@ export const enAdmin = {
   "admin.categories.create.position": "Position",
   "admin.categories.create.positionEnd": "At the end (position {n})",
   "admin.categories.create.positionBefore": "Before {name}",
-  "admin.categories.create.positionCount": "{n} subcategories in {parent}",
+  "admin.categories.create.positionCount.one": "{count} subcategory in {parent}",
+  "admin.categories.create.positionCount.other": "{count} subcategories in {parent}",
   "admin.categories.create.countries": "Hide in countries",
   "admin.categories.create.countriesHint":
     "The category stays hidden in every country you tick; you can change this later.",
@@ -1166,7 +1186,8 @@ export const enAdmin = {
     "The category is deactivated and its listings move to the category you choose.",
   "admin.categories.retire.reassign": "Reassign listings to",
   "admin.categories.retire.reassignPlaceholder": "Choose a category",
-  "admin.categories.retire.reassignCount": "Move {count} listings to",
+  "admin.categories.retire.reassignCount.one": "Move {count} listing to",
+  "admin.categories.retire.reassignCount.other": "Move {count} listings to",
   "admin.categories.retire.noListings":
     "No listings to move — the category will simply be hidden from browse and posting.",
   "admin.categories.retire.confirm": "Retire",
@@ -1218,10 +1239,12 @@ export const enAdmin = {
   "admin.attributes.import.choose": "Choose {file}…",
   "admin.attributes.import.noFile": "No file chosen",
   "admin.attributes.import.discardHint": "Close without writing anything",
-  "admin.attributes.import.applied": "Import applied — {count} changes written",
+  "admin.attributes.import.applied.one": "Import applied — {count} change written",
+  "admin.attributes.import.applied.other": "Import applied — {count} changes written",
   "admin.attributes.import.close": "Close",
   "admin.attributes.import.undo": "Undo last import",
-  "admin.attributes.import.undone": "{count} rows were restored.",
+  "admin.attributes.import.undone.one": "{count} row was restored.",
+  "admin.attributes.import.undone.other": "{count} rows were restored.",
   "admin.attributes.import.reason.missingKey": "No attribute key: the key cell is empty",
   "admin.attributes.import.reason.duplicateKey": "This key appears twice in the file",
   "admin.attributes.import.reason.badAction":
@@ -1389,7 +1412,8 @@ export const enAdmin = {
     "Columns marked “(read-only)” are worked out for you: you can edit them in the file, but they are never applied.",
   "admin.attributes.import.ignored": "Ignored (read-only)",
   "admin.attributes.import.ignoredRow": "Row {row} — {column} was not applied",
-  "admin.attributes.import.ignoredColumn": "{column} — {count} rows not applied",
+  "admin.attributes.import.ignoredColumn.one": "{column} — {count} row not applied",
+  "admin.attributes.import.ignoredColumn.other": "{column} — {count} rows not applied",
   "admin.attributes.import.error.denied": "You do not have permission to import attributes.",
   "admin.attributes.import.error.stepUp": "Verify a code and try again.",
   "admin.attributes.import.error.fileChanged": "The file changed since the preview. Preview again.",
@@ -1461,7 +1485,8 @@ export const enAdmin = {
   "admin.attributes.options.parentFilterAll": "All parent values",
   "admin.attributes.options.countLine": "{shown} of {total}",
   /* INC-195 — blank option rows are refused here, before the door. */
-  "admin.attributes.options.blankRows": "{count} options have no value — fill or remove them",
+  "admin.attributes.options.blankRows.one": "{count} option has no value — fill or remove it",
+  "admin.attributes.options.blankRows.other": "{count} options have no value — fill or remove them",
   /* C3-UX-9 — only co-linked definitions can carry a bound or a restriction. */
   "admin.attributes.options.boundsNoTargets":
     "No number attribute is used alongside this one, so there is nothing to limit.",
@@ -1504,7 +1529,7 @@ export const enAdmin = {
   "admin.attributes.field.maxLength": "Maximum length",
   "admin.attributes.field.maxLengthHelp": "Between 1 and 1000 characters.",
   "admin.attributes.col.coverage": "Amharic options",
-  "admin.attributes.coverage.tooltip": "{count} of {total} options have an Amharic label",
+  "admin.attributes.coverage.tooltip": "Options with an Amharic label: {count} of {total}",
   /* DEC-045 — dependent options. */
   "admin.attributes.field.dependsOn": "Depends on",
   "admin.attributes.field.dependsOnHelp":
@@ -1546,12 +1571,14 @@ export const enAdmin = {
   "admin.attributes.remove.confirm": "{attribute} will no longer be asked for in {category}.",
   "admin.attributes.error.removeNoCategory": "Choose a category first.",
   "admin.attributes.usage.none": "Not used by any category yet.",
-  "admin.attributes.usage.count": "Used by {count} categories",
+  "admin.attributes.usage.count.one": "Used by {count} category",
+  "admin.attributes.usage.count.other": "Used by {count} categories",
   "admin.attributes.action.merge": "Merge",
   "admin.attributes.delete.title": "Delete attribute",
   "admin.attributes.delete.hint":
     "The definition disappears from the library. Categories that use it must be unlinked first.",
-  "admin.attributes.delete.blastRadius": "{count} categories still use this attribute.",
+  "admin.attributes.delete.blastRadius.one": "{count} category still uses this attribute.",
+  "admin.attributes.delete.blastRadius.other": "{count} categories still use this attribute.",
   "admin.attributes.delete.confirmLabel": "Type {key} to confirm",
   "admin.attributes.merge.title": "Merge attributes",
   "admin.attributes.merge.hint":
@@ -1559,7 +1586,7 @@ export const enAdmin = {
   "admin.attributes.merge.target": "Keep this attribute",
   "admin.attributes.merge.targetNone": "Choose the surviving attribute",
   "admin.attributes.merge.sources": "Duplicates to merge",
-  "admin.attributes.merge.confirm": "{n} links move to {target}; {m} definitions removed.",
+  "admin.attributes.merge.confirm": "Moving to {target} — links: {n} · definitions removed: {m}.",
   "admin.attributes.merge.result":
     "{moved} links moved · {folded} folded into an existing link · {removed} definitions removed.",
   "admin.attributes.links.error": "The linked attributes could not be loaded.",
@@ -1590,9 +1617,7 @@ export const enAdmin = {
   "admin.attributes.error.notFound": "That attribute no longer exists.",
   "admin.attributes.error.confirmMismatch": "The typed key does not match.",
   "admin.attributes.error.deleteHasLinks":
-    "{count} categories still use this attribute. Unlink it everywhere first.",
-  "admin.attributes.error.inUse":
-    "{count} categories still use this attribute. Unlink it everywhere first.",
+    "Categories that still use this attribute: {count}. Unlink it everywhere first.",
   "admin.attributes.error.alreadyLinked": "This category already links that attribute.",
   "admin.attributes.error.linkNotFound": "That link no longer exists.",
   "admin.attributes.error.cardLimit": "A listing card shows at most three attributes.",
@@ -1797,13 +1822,16 @@ export const enAdmin = {
   "admin.locations.import.discardHint": "Close without writing anything",
   "admin.locations.import.choose": "Choose {file}…",
   "admin.locations.import.noFile": "No file chosen",
-  "admin.locations.import.applied": "Import applied — {count} changes written",
+  "admin.locations.import.applied.one": "Import applied — {count} change written",
+  "admin.locations.import.applied.other": "Import applied — {count} changes written",
   "admin.locations.import.close": "Close",
   "admin.locations.import.undo": "Undo last import",
-  "admin.locations.import.undone": "{count} rows were restored.",
+  "admin.locations.import.undone.one": "{count} row was restored.",
+  "admin.locations.import.undone.other": "{count} rows were restored.",
   "admin.locations.import.ignored": "Ignored (read-only)",
   "admin.locations.import.ignoredRow": "Row {row} — {column} was not applied",
-  "admin.locations.import.ignoredColumn": "{column} — {count} rows not applied",
+  "admin.locations.import.ignoredColumn.one": "{column} — {count} row not applied",
+  "admin.locations.import.ignoredColumn.other": "{column} — {count} rows not applied",
   "admin.locations.import.error.denied": "You do not have permission to import places.",
   "admin.locations.import.error.stepUp": "Verify a code and try again.",
   "admin.locations.import.error.fileChanged": "The file changed since the preview. Preview again.",
@@ -1929,7 +1957,9 @@ export const enAdmin = {
   "admin.countries.close.title": "Close this market",
   "admin.countries.close.hint": "It disappears from browse. Nothing is deleted.",
   "admin.countries.close.confirm": "Close",
-  "admin.countries.close.scopedHint":
+  "admin.countries.close.scopedHint.one":
+    "{count} role grant is scoped to this market. Closing it hides the market and keeps the grant.",
+  "admin.countries.close.scopedHint.other":
     "{count} role grants are scoped to this market. Closing it hides the market and keeps every grant.",
   "admin.countries.close.forceConfirm": "Close anyway",
   "admin.countries.rail.title": "Rail order",
@@ -2228,7 +2258,7 @@ export const enAdmin = {
   "admin.legal.field.changelog": "What changed",
   "admin.legal.field.changelogHelp":
     "Seen by staff only. Required to publish; final once published.",
-  "admin.legal.count": "{count} of {max} characters",
+  "admin.legal.count": "Characters: {count} of {max}",
   "admin.legal.unknownTokens": "Not among the Legal facts: {tokens}",
   "admin.legal.saved": "Draft saved.",
   "admin.legal.discardTitle": "Discard this draft?",
@@ -2241,8 +2271,10 @@ export const enAdmin = {
   "admin.legal.publish.first":
     "This is the first version: it takes effect at once, and everyone is asked to accept it at their next sign-in.",
   "admin.legal.publish.question": "What kind of change is this?",
-  "admin.legal.publish.materialHelp":
-    "It changes a right or a duty. Everyone is asked to accept it again; it takes effect no sooner than {days} days from now.",
+  "admin.legal.publish.materialHelp.one":
+    "It changes a right or a duty. Everyone is asked to accept it again; it takes effect no sooner than {count} day from now.",
+  "admin.legal.publish.materialHelp.other":
+    "It changes a right or a duty. Everyone is asked to accept it again; it takes effect no sooner than {count} days from now.",
   "admin.legal.publish.correctionHelp":
     "Wording or spelling only; no right or duty changes. It takes effect at once; nobody is asked again.",
   "admin.legal.publish.effective": "Takes effect on",
@@ -2264,7 +2296,8 @@ export const enAdmin = {
   "admin.legal.facts.required": "Required.",
   "admin.legal.facts.range": "A whole number from {min} to {max}.",
   "admin.legal.facts.badPhone": "Enter a phone number: digits, spaces, + ( ) and -.",
-  "admin.legal.facts.shorterThanClaims": "At least the claims limit: {min} months.",
+  "admin.legal.facts.shorterThanClaims.one": "At least the claims limit: {count} month.",
+  "admin.legal.facts.shorterThanClaims.other": "At least the claims limit: {count} months.",
   "admin.legal.fact.operator_name": "Operator's legal name",
   "admin.legal.fact.operator_address": "Operator's address",
   "admin.legal.fact.legal_email": "Legal e-mail",
@@ -2298,8 +2331,11 @@ export const enAdmin = {
   "admin.legal.review.overdue": "Review overdue since {date}",
   "admin.legal.action.markReviewed": "Mark reviewed",
   "admin.legal.review.title": "Reviewed — no change",
-  "admin.legal.review.help":
-    "Record that you read this document and it needs no change. The next review falls due {months} months from today.",
+  "admin.legal.review.help.one":
+    "Record that you read this document and it needs no change. The next review falls due {count} month from today.",
+  "admin.legal.review.help.other":
+    "Record that you read this document and it needs no change. The next review falls due {count} months from today.",
+  "admin.legal.review.helpNoDue": "Record that you read this document and it needs no change.",
   "admin.legal.review.noteLabel": "What you checked",
   "admin.legal.action.saveReview": "Save review",
   "admin.legal.review.saved": "Review recorded.",
@@ -2330,7 +2366,8 @@ export const enAdmin = {
   "admin.legal.action.download": "Download",
   "admin.legal.action.print": "Print",
   "admin.legal.action.export": "Export acceptances",
-  "admin.legal.export.done": "Exported {count} acceptances.",
+  "admin.legal.export.done.one": "Exported {count} acceptance.",
+  "admin.legal.export.done.other": "Exported {count} acceptances.",
   "admin.legal.import.label": "Fill this text from a file (.md or .txt)",
   "admin.legal.import.done": "Filled from {file}.",
   "admin.legal.import.tooBig": "The file is longer than {max} characters.",
