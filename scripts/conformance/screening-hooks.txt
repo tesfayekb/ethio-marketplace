@@ -43,7 +43,6 @@ door#unsave_listing(text) | no-content | a saved-ad mark
 door#user_set_preferred_language(text) | no-content | a language code
 door#user_set_viewing_location(uuid) | no-content | a place id
 route#src/routes/api/error-reports.ts | no-content | an error report goes to staff only
-route#src/routes/api/i18n.$lang.ts | no-content | a reader that takes its question by POST
 route#src/routes/api/listings/alias.ts | no-content | answers the name check's question; the name is stored by the identity door
 route#src/routes/api/listings/assist.ts | no-content | the writing helper answers the person who asked; the ad it becomes is judged at Publish (stage2-spec.md, Every consumer today)
 route#src/routes/api/listings/background.ts | no-content | answers a cut-out to the person who asked; a cut-out is stored through the upload route
