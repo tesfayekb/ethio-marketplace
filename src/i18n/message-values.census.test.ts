@@ -322,7 +322,7 @@ describe("message-values census (L11a)", () => {
     expect(countFaults(en as Record<string, string>, am as Record<string, string>)).toEqual([]);
   });
 
-  it("MVC-11 planted: a form without {count} and a stem left beside its forms fail; the right shape passes", () => {
+  it("MVC-12 planted: a form without {count} and a stem left beside its forms fail; the right shape passes", () => {
     expect(
       countFaults(
         { "a.one": "{n} x", "a.other": "{n} xs" },

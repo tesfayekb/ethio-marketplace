@@ -100,7 +100,7 @@ export function LegalFactsCard({ facts, guard }: { facts: LegalSettings; guard: 
                         data-testid={`legal-fact-error-${key}`}
                         className="text-sm text-destructive"
                       >
-                        {fieldError.type === "shorterThanClaims" && fieldError.min !== undefined
+                        {fieldError.type === "shorterThanClaims"
                           ? tv("admin.legal.facts.shorterThanClaims", { count: fieldError.min })
                           : tv(
                               fieldError.type === "tooLong"

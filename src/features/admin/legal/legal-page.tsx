@@ -22,6 +22,7 @@ import { legalTextFor } from "@/features/legal/legal-reader";
 import { LegalText } from "@/features/legal/legal-text";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
+import { numberOf, parseNumber } from "@/lib/parse-input";
 import {
   LEGAL_KINDS,
   kindKey,
@@ -72,14 +73,13 @@ export function LegalPage() {
   const { mayCall } = useMayCall();
   const documents = useLegalDocuments();
   const settings = useLegalSettings();
-  /** L11c — the review period as a number once the settings are read; null draws the line without it. */
-  const storedMonths = settings.data?.review_months;
-  const reviewMonths =
-    storedMonths === undefined || storedMonths === null || storedMonths === ""
-      ? null
-      : Number.isFinite(Number(storedMonths))
-        ? Number(storedMonths)
-        : null;
+  /**
+   * L11c — the review period as a number once the settings are read, by the one parser (a whole
+   * number of at least 1); null draws the line without it.
+   */
+  const reviewMonths = numberOf(
+    parseNumber(String(settings.data?.review_months ?? ""), { integer: true, min: 1 }),
+  );
   const countries = useCountries();
   const [reading, setReading] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Record<string, string>>({});

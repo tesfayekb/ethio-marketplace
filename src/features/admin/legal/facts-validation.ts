@@ -26,11 +26,10 @@ export const OPTIONAL_FACTS: readonly FactKey[] = [
 ];
 const EMAIL_FACTS: readonly FactKey[] = ["legal_email", "privacy_email", "security_email"];
 const PHONE = /^\+?[0-9][0-9 ()-]{4,37}[0-9]$/;
-export type FactError = {
-  type: "required" | "badEmail" | "badPhone" | "range" | "tooLong" | "shorterThanClaims";
-  min?: number;
-  max?: number;
-};
+export type FactError =
+  | { type: "required" | "badEmail" | "badPhone" | "range" | "tooLong"; min?: number; max?: number }
+  /** L11c — the one error whose words are a count message: its number is always there, by type. */
+  | { type: "shorterThanClaims"; min: number };
 export function validateLegalFacts(
   values: Record<string, string>,
 ): Partial<Record<FactKey, FactError>> {
