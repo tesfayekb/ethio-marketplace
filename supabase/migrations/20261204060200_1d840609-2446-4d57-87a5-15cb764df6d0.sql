@@ -568,7 +568,12 @@ BEGIN
     END LOOP;
     UPDATE public.listings SET status = 'active' WHERE id = v_held;
 
-    -- (d) the refused-tries limit (the switch is on; the dial's site value is 5)
+    -- (d) the refused-tries limit (the switch is on; the scratch market's own row holds the limit, 5)
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('refused_tries.per_day', v_code, 5, 3, 20, false, true);
+    IF public.screening_dial('refused_tries.per_day', v_code) <> 5 THEN
+      RAISE EXCEPTION 'cursor-stage2-a4 file 3 proof (d): the scratch market''s own limit is not the one read';
+    END IF;
     PERFORM set_config('request.jwt.claims', v_cb, true);
     FOR v_case IN SELECT * FROM (VALUES
       -- ad, refusals of the machine in the last day, a person's refusal, an old refusal, want tooManyTries

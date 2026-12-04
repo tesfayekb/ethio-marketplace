@@ -573,23 +573,33 @@ BEGIN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (d): a code''s kind was not changed';
     END IF;
 
-    -- (e) the stop: the site's row and two markets' rows on
+    -- (e) the stop: a scratch switch dial (its site row and two scratch markets' rows) on
     PERFORM pg_temp.s2a4_service();
-    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code IS NULL;
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('e2e_mig_s2a4_switch', NULL, 1, 0, 1, true, true), ('e2e_mig_s2a4_switch', v_code, 1, 0, 1, true, true),
+           ('e2e_mig_s2a4_switch', v_code2, 1, 0, 1, true, true);
+    -- the two scratch markets' rows of the real switch, on (the site's own row is never written here)
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
     VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true), ('auto_decide.listing', v_code2, 1, 0, 1, true, true);
-    IF public.screening_dial('auto_decide.listing', v_code) <> 1 OR public.screening_dial('auto_decide.listing', v_code2) <> 1 THEN
-      RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): the planted markets are not on';
+    IF (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a4_switch' AND d.value = 1) <> 3
+       OR public.screening_dial('auto_decide.listing', v_code) <> 1 OR public.screening_dial('auto_decide.listing', v_code2) <> 1 THEN
+      RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): the planted switch rows are not on';
     END IF;
     PERFORM pg_temp.s2a4_as(v_w);
     v_json := public.admin_stop_screening('scratch reason');
-    IF (v_json ->> 'closed')::integer <> 3
-       OR EXISTS (SELECT 1 FROM public.screening_dials d WHERE d.is_switch AND d.value <> 0)
+    IF (v_json ->> 'closed')::integer < 5
+       OR (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a4_switch' AND d.value = 0) <> 3
        OR public.screening_dial('auto_decide.listing', v_code) <> 0 OR public.screening_dial('auto_decide.listing', v_code2) <> 0
-       OR public.screening_dial('auto_decide.listing') <> 0
-       OR (SELECT jsonb_array_length(a.meta -> 'closed') FROM public.audit_log a WHERE a.action = 'screening.stop' AND a.actor_id = v_w) <> 3
+       OR (SELECT jsonb_array_length(a.meta -> 'closed') FROM public.audit_log a WHERE a.action = 'screening.stop' AND a.actor_id = v_w)
+          <> (v_json ->> 'closed')::integer
+       OR (SELECT count(*) FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
+            WHERE a.action = 'screening.stop' AND a.actor_id = v_w AND e ->> 'dial' = 'e2e_mig_s2a4_switch') <> 3
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
-                       WHERE a.action = 'screening.stop' AND e ->> 'country' IS NULL AND e ->> 'dial' = 'auto_decide.listing') THEN
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' IS NULL AND e ->> 'dial' = 'e2e_mig_s2a4_switch')
+       OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code AND e ->> 'dial' = 'e2e_mig_s2a4_switch')
+       OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code2 AND e ->> 'dial' = 'e2e_mig_s2a4_switch') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): the stop left a switch on or did not list the rows it closed: %', v_json;
     END IF;
     IF (public.admin_stop_screening('scratch reason') ->> 'closed')::integer <> 0 THEN
@@ -645,7 +655,7 @@ BEGIN
      OR EXISTS (SELECT 1 FROM public.currencies WHERE code = v_cur)
      OR EXISTS (SELECT 1 FROM public.roles WHERE name LIKE 'e2e-mig-s2a46-%')
      OR EXISTS (SELECT 1 FROM auth.users WHERE id = ANY (v_users))
-     OR EXISTS (SELECT 1 FROM public.screening_dials WHERE country_code IN (v_code, v_code2))
+     OR EXISTS (SELECT 1 FROM public.screening_dials WHERE country_code IN (v_code, v_code2) OR dial LIKE 'e2e_mig_%')
      OR EXISTS (SELECT 1 FROM public.screening_policy WHERE code LIKE 'e2e_mig_%')
      OR to_regprocedure('pg_temp.s2a4_call(text)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof: the rollback left a scratch row';

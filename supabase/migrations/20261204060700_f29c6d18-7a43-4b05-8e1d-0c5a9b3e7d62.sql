@@ -511,6 +511,13 @@ BEGIN
     $snap$;
     REVOKE ALL ON FUNCTION pg_temp.s2a4_snap(uuid) FROM PUBLIC;
 
+    -- the window is the scratch market's own row (14 days), never the site's
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('appeal.window_days', v_code, 14, 7, 30, false, true);
+    IF public.screening_dial('appeal.window_days', v_code) <> 14 THEN
+      RAISE EXCEPTION 'cursor-stage2-a4 file 8 proof: the scratch market''s own window is not the one read';
+    END IF;
+
     -- the ads of the appeal door (the switch is off until the case that turns it on)
     v_a_ok := pg_temp.s2a4_ad('ok', 'rejected', v_cat, v_city, v_a);
     PERFORM pg_temp.s2a4_verdict(v_a_ok, 'first', 'refuse', interval '1 hour', '[{"code":"e2e_rule","box":"description","evidence":"scratch evidence"}]'::jsonb);

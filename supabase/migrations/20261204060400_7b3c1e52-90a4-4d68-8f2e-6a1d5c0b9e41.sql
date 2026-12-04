@@ -571,6 +571,16 @@ BEGIN
     VALUES ('listing', v_rej1, v_rej1, v_vr1, v_a, v_code, 'scratch sentence of the second appeal', 2, now() - interval '2 hours'),
            ('listing', v_rej2, v_rej2, v_vr2, v_a, v_code, 'scratch sentence of the first appeal', 1, now() - interval '1 hour');
 
+    -- the pass marks: the site's two rows parked sealed (DEC-350: one statement, its number never read back), then a
+    -- scratch private dial the proof owns, its site row left unsealed
+    PERFORM pg_temp.s2a4_service();
+    UPDATE public.screening_dials SET value = v_mark, floor = 0, ceiling = 1, sealed = true WHERE dial IN ('first.pass_mark.new', 'second.pass_mark') AND country_code IS NULL; -- park (DEC-350)
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('e2e_mig_s2a4.pass_mark', NULL, v_mark, 0, 1, false, false);
+    IF NOT public.screening_dial_private('e2e_mig_s2a4.pass_mark') THEN
+      RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof: the scratch dial holding pass_mark is not private';
+    END IF;
+
     -- (b) every reader refused to those who may not read, answered to a viewer
     FOR v_case IN SELECT * FROM (VALUES
       (1, 'public.admin_screening_overview()'), (2, 'public.admin_screening_dials()'), (3, 'public.admin_screening_policy()'),
@@ -644,9 +654,9 @@ BEGIN
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json -> 'switches' -> 'markets') e WHERE e ->> 'country' = v_code2 AND e ->> 'on' = 'false') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof (c): the market''s switch did not move the first appeal off the person''s list or the markets'' reading: %', v_json;
     END IF;
-    -- both pass marks sealed (a number drawn at run time inside this block): the flag turns
+    -- the scratch private dial sealed (its number drawn at run time inside this block): the flag turns
     PERFORM pg_temp.s2a4_service();
-    UPDATE public.screening_dials SET value = v_mark, floor = 0, ceiling = 1, sealed = true WHERE dial IN ('first.pass_mark.new', 'second.pass_mark') AND country_code IS NULL;
+    UPDATE public.screening_dials SET sealed = true WHERE dial = 'e2e_mig_s2a4.pass_mark';
     PERFORM pg_temp.s2a4_as(v_v);
     IF (public.admin_screening_overview() ->> 'pass_marks_set') IS DISTINCT FROM 'true' THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof (c): the pass marks flag did not turn when both were sealed';
@@ -654,11 +664,12 @@ BEGIN
 
     -- (f) the private-number law: the dials reader and the log, as a viewer and as a holder of screening:dials
     PERFORM pg_temp.s2a4_service();
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('first.pass_mark.new', v_code, v_mark, 0, 1, false, true);
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('e2e_mig_s2a4.pass_mark', v_code, v_mark, 0, 1, false, true);
     PERFORM pg_temp.s2a4_as(v_v);
     v_json := public.admin_screening_dials();
     IF jsonb_path_exists(v_json, '$[*] ? (@.private == true && (exists(@.value) || exists(@.floor) || exists(@.ceiling)))')
-       OR (SELECT count(*) FROM jsonb_array_elements(v_json) e WHERE (e ->> 'private')::boolean AND (e ->> 'set')::boolean) <> 3
+       OR (SELECT count(*) FROM jsonb_array_elements(v_json) e
+            WHERE e ->> 'dial' = 'e2e_mig_s2a4.pass_mark' AND (e ->> 'private')::boolean AND (e ->> 'set')::boolean) <> 2
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'tries.max' AND (e ->> 'value')::numeric = 3 AND (e ->> 'floor')::numeric = 1 AND (e ->> 'ceiling')::numeric = 5)
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'appeal.window_days' AND e ->> 'sealed' = 'true')
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'auto_decide.listing' AND e ->> 'country' = v_code AND (e ->> 'is_switch')::boolean) THEN
@@ -668,7 +679,8 @@ BEGIN
     v_json2 := public.admin_screening_dials();
     IF (SELECT count(*) FROM jsonb_array_elements(v_json2) e WHERE (e ->> 'private')::boolean AND e ? 'set') <> 0
        OR (SELECT count(*) FROM jsonb_array_elements(v_json2) e
-            WHERE (e ->> 'private')::boolean AND (e ->> 'value')::numeric = v_mark AND (e ->> 'floor')::numeric = 0 AND (e ->> 'ceiling')::numeric = 1) <> 3 THEN
+            WHERE e ->> 'dial' = 'e2e_mig_s2a4.pass_mark' AND (e ->> 'private')::boolean AND (e ->> 'value')::numeric = v_mark
+              AND (e ->> 'floor')::numeric = 0 AND (e ->> 'ceiling')::numeric = 1) <> 2 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof (f): a holder of screening:dials does not read the private dials'' numbers';
     END IF;
     -- the log: a viewer reads no risk, a holder reads it
@@ -778,7 +790,7 @@ BEGIN
      OR EXISTS (SELECT 1 FROM public.currencies WHERE code = v_cur)
      OR EXISTS (SELECT 1 FROM public.roles WHERE name LIKE 'e2e-mig-s2a45-%')
      OR EXISTS (SELECT 1 FROM auth.users WHERE id = ANY (v_users))
-     OR EXISTS (SELECT 1 FROM public.screening_dials WHERE country_code IN (v_code, v_code2))
+     OR EXISTS (SELECT 1 FROM public.screening_dials WHERE country_code IN (v_code, v_code2) OR dial LIKE 'e2e_mig_%')
      OR EXISTS (SELECT 1 FROM public.screening_policy WHERE code LIKE 'e2e_mig_%')
      OR to_regprocedure('pg_temp.s2a4_call(text)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof: the rollback left a scratch row';
