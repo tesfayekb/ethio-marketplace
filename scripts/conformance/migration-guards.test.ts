@@ -1,7 +1,17 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { declarationsOf, lastDeclarations, type LastDeclaration } from "./migration-reader";
 import {
+  dialLiteralHeads,
   headSha,
+  lockOrderOffenders,
+  newRuleLines,
+  parkHeads,
   realPickHeads,
   realRowHeads,
   ALLOWANCE_CEILING,
@@ -137,4 +147,94 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     // without the judge nothing is a problem, as before
     expect(splitByAllowlist(offenders, `20261007000001_a.sql | ${head} |`).problems).toEqual([]);
   });
+
+  it("MGR-15 a proof statement that writes a SITE dial row (country_code IS NULL) is refused unless marked -- park (DEC-350), on its own line after the ';' or in its own lines; a mark on the previous statement's line, a market row and a read are not (INC-1478)", () => {
+    const sql = proof(
+      "  UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL;\n" +
+        "  UPDATE public.screening_dials SET value = 2 WHERE dial = 'b' AND country_code IS NULL; -- park (DEC-350)\n" +
+        "  -- park (DEC-350)\n  DELETE FROM public.screening_dials d WHERE d.dial = 'c' AND d.country_code IS NULL;\n" +
+        "  UPDATE public.screening_dials SET value = 3 WHERE dial = 'd' AND country_code IS NULL;\n" +
+        "  UPDATE public.screening_dials SET value = 4 WHERE dial = 'e' AND country_code = v; -- park (DEC-350)\n" +
+        "  PERFORM 1 FROM public.screening_dials WHERE country_code IS NULL;",
+    );
+    expect(parkHeads(bytes(sql))).toEqual([
+      "BEGIN UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL",
+      "UPDATE public.screening_dials SET value = 3 WHERE dial = 'd' AND country_code IS NULL",
+    ]);
+  });
+
+  it("MGR-16 a proof statement that calls a dial-writing door with a literal dial that does not start e2e_mig_ is refused, in a call and in the doubled quotes of a call built as text (INC-1478)", () => {
+    const sql = proof(
+      "  v := public.admin_set_screening_dial('e2e_mig_x', NULL, 1, 'why');\n" +
+        "  v := public.admin_seal_screening_dial('first.pass_mark.new', 0.5, 0, 1, 'why');\n" +
+        "  v := public.admin_set_screening_dial('tries.max', 'XW', 2, 'why');\n" +
+        "  EXECUTE 'SELECT public.admin_set_screening_dial(''e2e_mig_y'', NULL, 1, ''why'')';\n" +
+        "  EXECUTE 'SELECT public.admin_set_screening_dial(''refused_tries.per_day'', NULL, 1, ''why'')';\n" +
+        "  v := public.admin_set_screening_dial(p_dial, NULL, 1, 'why');",
+    );
+    expect(dialLiteralHeads(bytes(sql))).toEqual([
+      "v := public.admin_seal_screening_dial('first.pass_mark.new', 0.5, 0, 1, 'why')",
+      "v := public.admin_set_screening_dial('tries.max', 'XW', 2, 'why')",
+      "EXECUTE 'SELECT public.admin_set_screening_dial(''refused_tries.per_day'', NULL, 1, ''why'')'",
+    ]);
+  });
+
+  const decl = (file: string, text: string): Map<string, LastDeclaration> =>
+    new Map(declarationsOf(text).map((d) => [d.fn, { ...d, file }]));
+  const FN = (body: string) =>
+    "CREATE OR REPLACE FUNCTION public.s2_x(p uuid) RETURNS void LANGUAGE plpgsql AS $f$\nBEGIN\n" +
+    body +
+    "\nEND;\n$f$;\n";
+
+  it("MGR-17 a function that locks a screening_appeals row before the ad's is refused; the ad first, one table only, a lock only a comment names, and the tree's own functions are not (INC-1480, DEC-566)", () => {
+    const lock = (table: string) => `  PERFORM 1 FROM public.${table} t WHERE t.id = p FOR UPDATE;`;
+    const wrong = FN(`${lock("screening_appeals")}\n${lock("listings")}`);
+    expect(lockOrderOffenders(decl("20261204060000_a.sql", wrong))).toEqual([
+      { fn: "s2_x", file: "20261204060000_a.sql" },
+    ]);
+    for (const right of [
+      FN(`${lock("listings")}\n${lock("screening_appeals")}`),
+      FN(lock("screening_appeals")),
+      FN(lock("listings")),
+      FN(
+        `  -- FOR UPDATE on listings\n${lock("screening_appeals")}\n  PERFORM 1 FROM public.listings WHERE id = p;`,
+      ),
+    ])
+      expect(lockOrderOffenders(decl("20261204060000_a.sql", right))).toEqual([]);
+    expect(lockOrderOffenders(lastDeclarations(process.cwd()))).toEqual([]);
+  }, 30_000);
+
+  it("MGR-18 the shell's reader mode (--real-rows) names the three rules on a planted file stamped at the floor or later, and none on one stamped before it", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mgr18-"));
+    try {
+      const planted = [
+        proof(
+          "  UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL;\n" +
+            "  v := public.admin_set_screening_dial('tries.max', NULL, 1, 'why');",
+        ),
+        FN(
+          "  PERFORM 1 FROM public.screening_appeals WHERE id = p FOR UPDATE;\n  PERFORM 1 FROM public.listings WHERE id = p FOR UPDATE;",
+        ),
+      ].join("\n");
+      const at = (stamp: string) => join(dir, `${stamp}_planted.sql`);
+      writeFileSync(at("20261204060000"), planted);
+      writeFileSync(at("20261204055959"), planted);
+      const run = (file: string) =>
+        execFileSync("bun", ["scripts/conformance/migration-reader.ts", "--real-rows", file], {
+          encoding: "latin1",
+        })
+          .split("\n")
+          .filter((line) => line !== "")
+          .map((line) => line.replace(dir, "<dir>"));
+      expect(run(at("20261204060000"))).toEqual([
+        "<dir>/20261204060000_planted.sql: BEGIN UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL",
+        "<dir>/20261204060000_planted.sql: v := public.admin_set_screening_dial('tries.max', NULL, 1, 'why')",
+        "<dir>/20261204060000_planted.sql: lock-order s2_x locks a screening_appeals row before the ad's (INC-1480)",
+      ]);
+      expect(run(at("20261204055959"))).toEqual([]);
+      expect(newRuleLines([{ file: "20261204055959_a.sql", sql: planted }])).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
 });

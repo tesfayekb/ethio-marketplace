@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { flaggedPattern } from "../lib/pattern";
-import { doBlocksOf, sqlCodeOf } from "./migration-reader";
+import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./migration-reader";
 
 /**
  * THE MIGRATION GUARD'S PROOF RULES ON THE READER (the tests and CI turn 2, INC-1207) — the three
@@ -19,6 +19,15 @@ import { doBlocksOf, sqlCodeOf } from "./migration-reader";
  *   identity or reference table, without the scratch key `e2e-mig-` (`realRowHeads`).
  * - INC-1040, the real pick: a proof statement that picks a country, language or currency by
  *   ORDER BY … LIMIT 1 without a scratch key `e2e-mig-` / `e2e_mig_` (`realPickHeads`).
+ *
+ * - DEC-350, INC-1478, the park (files stamped `NEW_RULE_FLOOR` or later): a proof statement that
+ *   UPDATEs or DELETEs `public.screening_dials` WHERE `country_code IS NULL` writes a SITE row; it
+ *   is refused unless it is marked `-- park (DEC-350)` (`parkHeads`).
+ * - The dial a proof writes (same floor): a proof statement that calls a door which writes a dial
+ *   (`admin_set_screening_dial`, `admin_seal_screening_dial`) with a literal dial that does not
+ *   start `e2e_mig_` writes a real dial (`dialLiteralHeads`).
+ * - INC-1480, `lock-order`: a function whose body locks (`FOR UPDATE`) a row of `public.listings`
+ *   and a row of `public.screening_appeals` locks the ad first (`lockOrderOffenders`, DEC-566).
  *
  * The rules read a file's bytes, one character per byte (`readMigrationBytes`), and fold only
  * ASCII whitespace: a refused statement is named by its head — whitespace runs made one space,
@@ -88,18 +97,97 @@ export function statementHead(statement: string): string {
  * (comments kept: the head, the allowlist's key) and its code (comments
  * blanked: what the rules judge).
  */
-function proofStatements(sql: string): Array<{ text: string; code: string }> {
+function proofStatements(
+  sql: string,
+): Array<{ text: string; code: string; tail: string; first: boolean }> {
   return doBlocksOf(sql).flatMap((block) => {
     const text = sql.slice(block.bodyOffset, block.bodyOffset + block.body.length);
-    const statements: Array<{ text: string; code: string }> = [];
+    const statements: Array<{ text: string; code: string; tail: string; first: boolean }> = [];
     let start = 0;
     for (const cut of [...text.matchAll(/;/g), { index: text.length }]) {
       const end = cut.index ?? text.length;
-      statements.push({ text: text.slice(start, end), code: block.body.slice(start, end) });
+      const after = text.slice(end + 1);
+      statements.push({
+        text: text.slice(start, end),
+        code: block.body.slice(start, end),
+        // what follows the `;` on its line: where a trailing marker is written
+        tail: after.slice(0, after.indexOf("\n") < 0 ? after.length : after.indexOf("\n")),
+        first: start === 0,
+      });
       start = end + 1;
     }
     return statements;
   });
+}
+
+/** The first stamp the park, dial-literal and lock-order rules judge: the Stage 2 base's first file. */
+export const NEW_RULE_FLOOR = "20261204060000";
+
+/** The mark of a statement that writes the site's rows on purpose (DEC-350). */
+export const PARK_MARK = "-- park (DEC-350)";
+
+const SITE_DIAL_WRITE =
+  /\b(?:UPDATE|DELETE[ \t\n\r\f\v]+FROM)[ \t\n\r\f\v]+public\.screening_dials\b[\s\S]*?\bWHERE\b[\s\S]*?\bcountry_code[ \t\n\r\f\v]+IS[ \t\n\r\f\v]+NULL\b/i;
+const DIAL_DOOR_CALL =
+  /\b(?:public\.)?(?:admin_set_screening_dial|admin_seal_screening_dial)[ \t\n\r\f\v]*\([ \t\n\r\f\v]*('{1,2})([^']*)\1/gi;
+
+/**
+ * The heads of a file's proof statements that write a SITE row of `public.screening_dials` (its
+ * `country_code` is NULL) without the mark `-- park (DEC-350)`: on its own line after the `;`, or
+ * in the statement's own lines (INC-1478). A mark on the line of the PREVIOUS statement is not this one's.
+ */
+export function parkHeads(sql: string): string[] {
+  return proofStatements(sql)
+    .filter(({ code }) => SITE_DIAL_WRITE.test(code))
+    .filter(({ text, tail, first }) => {
+      const own = first ? text : text.split("\n").slice(1).join("\n");
+      return !tail.includes(PARK_MARK) && !own.includes(PARK_MARK);
+    })
+    .map(({ text }) => statementHead(text));
+}
+
+/**
+ * The heads of a file's proof statements that call a dial-writing door with a dial that is not a
+ * scratch one (a literal in quotes, or in the doubled quotes of a call a proof builds as text).
+ */
+export function dialLiteralHeads(sql: string): string[] {
+  return proofStatements(sql)
+    .filter(({ code }) =>
+      Array.from(code.matchAll(DIAL_DOOR_CALL)).some(
+        (call) => !(call[2] ?? "").startsWith("e2e_mig_"),
+      ),
+    )
+    .map(({ text }) => statementHead(text));
+}
+
+const LOCK_OF = /\bFROM[ \t\n\r\f\v]+(?:public\.)?(listings|screening_appeals)\b/i;
+
+/**
+ * The functions whose LAST declaration locks (`FOR UPDATE`) a row of `public.screening_appeals`
+ * before one of `public.listings` (INC-1480, DEC-566: the ad's lock comes first, so a decider and a
+ * seller that meet on one ad wait in one order). By text: the first locking statement of each table.
+ */
+export function lockOrderOffenders(
+  last: ReadonlyMap<string, LastDeclaration>,
+): Array<{ fn: string; file: string }> {
+  const offenders: Array<{ fn: string; file: string }> = [];
+  for (const [fn, declaration] of last) {
+    if (declaration.computed === true) continue;
+    const first = new Map<string, number>();
+    let at = 0;
+    for (const statement of declaration.body.split(";")) {
+      const table = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i.test(statement)
+        ? LOCK_OF.exec(statement)?.[1]?.toLowerCase()
+        : undefined;
+      if (table !== undefined && !first.has(table)) first.set(table, at);
+      at += statement.length + 1;
+    }
+    const ad = first.get("listings");
+    const appeal = first.get("screening_appeals");
+    if (ad !== undefined && appeal !== undefined && appeal < ad)
+      offenders.push({ fn, file: declaration.file });
+  }
+  return offenders;
 }
 
 /**
@@ -202,4 +290,33 @@ export function splitByAllowlist(
           `allowlist line ${String(line.number)}: matches no statement of the tree (stale): ${line.text}`,
         );
   return { refused, allowed, problems };
+}
+
+/** The stamp of a migration path (its file name's first fourteen digits), or "" for a name with none. */
+export function stampOfPath(path: string): string {
+  return /^(\d{14})_/.exec(path.replace(/^.*[\\/]/, ""))?.[1] ?? "";
+}
+
+/**
+ * The new rules over the files the shell hands the reader (`--real-rows`): one `<file>: <head>` line
+ * per refusal, for the files stamped `NEW_RULE_FLOOR` or later. The lock order reads those files' own
+ * last declarations (file order); the tree's whole reading is its own test (MGR-17).
+ */
+export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>): string[] {
+  const judged = files
+    .filter(({ file }) => stampOfPath(file) >= NEW_RULE_FLOOR)
+    .sort((a, b) => (a.file < b.file ? -1 : 1));
+  const lines: string[] = [];
+  const last = new Map<string, LastDeclaration>();
+  for (const { file, sql } of judged) {
+    for (const head of [...parkHeads(sql), ...dialLiteralHeads(sql)])
+      lines.push(`${file}: ${head}`);
+    for (const declaration of declarationsOf(sql))
+      last.set(declaration.fn, { ...declaration, file });
+  }
+  for (const { fn, file } of lockOrderOffenders(last))
+    lines.push(
+      `${file}: lock-order ${fn} locks a screening_appeals row before the ad's (INC-1480)`,
+    );
+  return lines;
 }

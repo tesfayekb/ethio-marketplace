@@ -581,7 +581,8 @@ const GUARD_MODES = ["--table-creates", "--real-rows", "--real-picks", "--real-r
  * The proof rules' modes (scripts/conformance/migration-guards.ts, INC-1207):
  * `--table-creates <file>…` one line per CREATE TABLE outside a proof's scratch
  * tables; `--real-rows <file>…` and `--real-picks <file>…` one `<file>: <head>`
- * line per refused statement; `--real-row-split <allowlist> [--whole-tree]` reads
+ * line per refused statement (`--real-rows` also the park, dial-literal and lock-order
+ * rules of the files stamped 20261204060000 or later, DEC-350, INC-1478, INC-1480); `--real-row-split <allowlist> [--whole-tree]` reads
  * offender lines on stdin, prints the refused ones and writes the allowlisted ones to
  * stderr as `  - <file> | <head> | <reason>`. With `--whole-tree` (the tree's own run)
  * the allowlist's lines are judged too and each problem is printed as a refused line
@@ -615,6 +616,12 @@ async function guardMode(mode: string, args: string[]): Promise<void> {
         : guards.realPickHeads(sql))
         out(`${file}: ${head}`);
   }
+  // The rules of the Stage 2 base (park, dial literal, lock-order): offenders of the same line form.
+  if (mode === "--real-rows")
+    for (const line of guards.newRuleLines(
+      args.map((file) => ({ file, sql: guards.readMigrationBytes(file) })),
+    ))
+      out(line);
 }
 
 /**
