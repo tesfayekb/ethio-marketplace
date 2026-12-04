@@ -309,6 +309,15 @@ export const enAdmin = {
   "admin.roles.perm.help.roles.delete": "Delete a role that has no members.",
   "admin.roles.perm.help.roles.update": "Change a role's details and its permissions.",
   "admin.roles.perm.help.roles.view": "See the roles and their permissions.",
+  "admin.roles.perm.help.screening.decide":
+    "Allow or refuse an ad held for a person, and decide an appeal.",
+  "admin.roles.perm.help.screening.dials":
+    "Change the ad screening's settings, and see its pass marks and risk numbers.",
+  "admin.roles.perm.help.screening.policy": "Add or change a rule of the screening policy.",
+  "admin.roles.perm.help.screening.stop": "Stop the automatic decisions in every market at once.",
+  "admin.roles.perm.help.screening.switch": "Turn on a market's automatic decisions.",
+  "admin.roles.perm.help.screening.view":
+    "See the ad screening: what is waiting, the decisions, the settings and the policy.",
   "admin.roles.perm.help.services.manage":
     "Switch an AI feature on or off, and set its budget and price.",
   "admin.roles.perm.help.services.view": "See the AI features, their spend and the recent calls.",

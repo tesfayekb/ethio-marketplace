@@ -290,6 +290,14 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.roles.perm.help.roles.delete": "አባላት የሌሉትን ሚና ይሰርዙ።",
   "admin.roles.perm.help.roles.update": "የሚናውን ዝርዝሮችና ፈቃዶቹን ይለውጡ።",
   "admin.roles.perm.help.roles.view": "ሚናዎቹንና ፈቃዶቻቸውን ይመልከቱ።",
+  "admin.roles.perm.help.screening.decide":
+    "ለሰው ውሳኔ የተያዘን ማስታወቂያ ይፍቀዱ ወይም ውድቅ ያድርጉ፤ በይግባኝ ላይም ይወስኑ።",
+  "admin.roles.perm.help.screening.dials":
+    "የማስታወቂያ ምርመራውን ቅንብሮች ይለውጡ፤ የማለፊያ ነጥቦቹንና የስጋት ቁጥሮቹንም ይመልከቱ።",
+  "admin.roles.perm.help.screening.policy": "በምርመራው ፖሊሲ ውስጥ ደንብ ይጨምሩ ወይም ይለውጡ።",
+  "admin.roles.perm.help.screening.stop": "በሁሉም ገበያዎች በራስ-ሰር የሚሰጡ ውሳኔዎችን በአንድ ጊዜ ያቁሙ።",
+  "admin.roles.perm.help.screening.switch": "የአንድን ገበያ በራስ-ሰር የሚሰጡ ውሳኔዎች ያብሩ።",
+  "admin.roles.perm.help.screening.view": "የማስታወቂያ ምርመራውን ይመልከቱ፦ የሚጠብቁትን፣ ውሳኔዎቹን፣ ቅንብሮቹንና ፖሊሲውን።",
   "admin.roles.perm.help.services.manage": "የሰው ሰራሽ አስተውሎት አገልግሎትን ያብሩ ወይም ያጥፉ፤ በጀቱንና ዋጋውንም ያስቀምጡ።",
   "admin.roles.perm.help.services.view": "የሰው ሰራሽ አስተውሎት አገልግሎቶችን፣ ወጪያቸውንና የቅርብ ጊዜ ጥሪዎችን ይመልከቱ።",
   "admin.roles.perm.help.translations.approve": "ትርጉሞችን አንድ በአንድ ወይም ሁሉንም በአንድ ጊዜ ያጽድቁ።",

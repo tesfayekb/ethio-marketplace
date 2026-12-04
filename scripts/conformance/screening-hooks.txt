@@ -9,6 +9,8 @@
 #        later      - a surface whose part has not landed.
 # The reason of an own-path or a later line names the decision that records or builds it (DEC-n or INC-n).
 door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptance of a legal document
+door#appeal_listing(uuid,text) | later | the seller's sentence of a first appeal is read by the second AI, whose worker lands in the second pull request (DEC-563)
+door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
 door#clear_seller_place() | no-content | clears a place
@@ -23,7 +25,7 @@ door#public_listing(text) | no-content | a reader
 door#publish_listing(uuid,uuid[],text) | hook | Publish sends the ad to review
 door#remove_listing_photo(uuid,uuid) | no-content | removes a photo
 door#remove_own_password() | no-content | removes a sign-in method
-door#renew_listing(uuid,uuid[],text) | later | a renewed ad returns live with the content it was approved with (D176); it passes through the pipeline with the seller's doors of this pull request (DEC-551)
+door#renew_listing(uuid,uuid[],text) | hook | with the market's switch on, a renewed ad without a passing verdict for its content goes to screening (D176, DEC-551)
 door#report_listing(text,text,text) | later | a report starts a new judgement of the ad in bundle 5 (stage2-spec.md, The bundles) (DEC-458)
 door#resume_listing(uuid) | no-content | a state
 door#reveal_listing_contact(text) | no-content | records a reveal

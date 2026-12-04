@@ -137,3 +137,18 @@ noVerdict | a rule between the values the caller sent, or between the caller's o
 personOnly | a door open to one standing only (owner, reviewer, service, enforcement): the caller's request is not one it may make
 staleJob | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 unknownDial | a value from a short list the caller sent, not a row it named
+alreadyOn | the request changes nothing: the caller changes it
+alreadySealed | the request changes nothing: the caller changes it
+appealNotForPerson | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+dialUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+notHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+notYourAppeal | a value from a short list the caller sent, not a row it named
+passMarkUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+postingHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+providerBlockIsSevere | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+severeCodeRequired | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+staleAppeal | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+superAdminOnly | a door open to one standing only (owner, reviewer, service, enforcement): the caller's request is not one it may make
+switchByItsDoors | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+tooManyTries | a size, count or shape limit on the caller's input
+unknownMarket | a value from a short list the caller sent, not a row it named
