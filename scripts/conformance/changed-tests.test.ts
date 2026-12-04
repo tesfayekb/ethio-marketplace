@@ -9,9 +9,12 @@ import {
   baseOf,
   changedAgainst,
   changedTestFiles,
+  BUDGET_VARIABLE,
+  budgetOf,
   parentsOf,
   pullRequestBase,
   resolveBase,
+  runAlone,
 } from "./changed-tests";
 import { readWorkflow } from "./workflow-reader";
 
@@ -31,7 +34,11 @@ import { readWorkflow } from "./workflow-reader";
  *              a loud problem;
  *   CF-ALONE-5 (INC-1476) in a planted repository where dev moved after the pull request opened,
  *              the merge commit checked out one commit deep yields the pull request's test file
- *              alone, where the recorded base yields dev's as well.
+ *              alone, where the recorded base yields dev's as well;
+ *   CF-ALONE-6 (INC-1473) the cap: with a planted clock, the files run until the budget is spent and
+ *              the rest are returned, in order, as left unrun; no cap runs them all; a file that
+ *              failed alone is named though the cap cut the rest; the cap's value is a whole number
+ *              of seconds or a loud problem; the job's step sets it.
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -72,12 +79,16 @@ describe("changed test files, each alone (INC-1306)", () => {
     });
   });
 
-  it("CF-ALONE-3 the component job runs the changed test files alone, after the whole suite", () => {
+  it("CF-ALONE-3 the changed test files run alone in a job of their own (INC-1473), after the install", () => {
     const jobs = readWorkflow(WORKFLOW, readFileSync(join(ROOT, WORKFLOW), "utf8"));
-    const job = jobs.find((candidate) => candidate.id === "component-tests");
+    const job = jobs.find((candidate) => candidate.id === "changed-tests");
     expect(job).toBeDefined();
+    const component = jobs.find((candidate) => candidate.id === "component-tests");
+    expect(
+      component?.steps.some((step) => step.text.includes("name: Changed test files, each alone")),
+    ).toBe(false);
     const steps = job?.steps ?? [];
-    const suite = steps.findIndex((step) => step.text.includes("run: bun run test:unit"));
+    const suite = steps.findIndex((step) => step.text.includes("name: Install dependencies"));
     const alone = steps.findIndex((step) =>
       step.text.includes("name: Changed test files, each alone"),
     );
@@ -183,5 +194,46 @@ describe("changed test files, each alone (INC-1306)", () => {
       base: opened,
       files: ["src/dev.test.ts", "src/lane.test.ts"],
     });
+  });
+
+  it("CF-ALONE-6 the cap names the files it left unrun, in order; no cap runs all; a failure is still named; a bad cap is loud; the step sets it", () => {
+    const files = ["a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts"];
+    let clock = 0;
+    const now = () => clock;
+    const seen: string[] = [];
+    const one =
+      (cost: number, fails: string[] = []) =>
+      (file: string) => {
+        seen.push(file);
+        clock += cost * 1000;
+        return !fails.includes(file);
+      };
+    // 40 s a file, a 100 s cap: a, b, c run (0, 40, 80 s are under it); d starts at 120 s and is left
+    expect(runAlone(files, one(40), 100, now)).toEqual({
+      ran: ["a.test.ts", "b.test.ts", "c.test.ts"],
+      failed: [],
+      left: ["d.test.ts"],
+    });
+    clock = 0;
+    seen.length = 0;
+    expect(runAlone(files, one(40, ["b.test.ts"]), 50, now)).toEqual({
+      ran: ["a.test.ts", "b.test.ts"],
+      failed: ["b.test.ts"],
+      left: ["c.test.ts", "d.test.ts"],
+    });
+    expect(seen).toEqual(["a.test.ts", "b.test.ts"]);
+    clock = 0;
+    expect(runAlone(files, one(40), null, now)).toEqual({ ran: files, failed: [], left: [] });
+    expect(runAlone([], one(1), 1, now)).toEqual({ ran: [], failed: [], left: [] });
+    expect(budgetOf(undefined)).toEqual({ seconds: null });
+    expect(budgetOf(" ")).toEqual({ seconds: null });
+    expect(budgetOf("600")).toEqual({ seconds: 600 });
+    for (const bad of ["0", "-5", "10m", "1.5", "six"])
+      expect(budgetOf(bad)).toHaveProperty("problem");
+    const jobs = readWorkflow(WORKFLOW, readFileSync(join(ROOT, WORKFLOW), "utf8"));
+    const step = jobs
+      .find((job) => job.id === "changed-tests")
+      ?.steps.find((candidate) => candidate.text.includes("changed-tests.ts run"));
+    expect(step?.text).toMatch(new RegExp(`${BUDGET_VARIABLE}: [1-9]\\d*\\n`));
   });
 });

@@ -213,7 +213,7 @@ export function uncovered(steps: Step[], allow: Map<string, string>): string[] {
     .map((s) => s.key);
 }
 
-export const CHANGED_TESTS_STEP = "component-tests › Changed test files, each alone (INC-1306)";
+export const CHANGED_TESTS_STEP = "changed-tests › Changed test files, each alone (INC-1306)";
 
 /** The local forms, by step key; TCK-1 fails a key ci.yml no longer holds. */
 const BUILD_REUSED = "build-and-check › Build, reused";

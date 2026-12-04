@@ -608,3 +608,131 @@ describe("the Feed bench's limit holds the gate's whole wait and the run (INC-12
     expect(benchJobMinutes(planted)).not.toBe(limit);
   });
 });
+
+/**
+ * INC-1473 (cursor stage2-a4, Part F) — A STEP WHOSE WORK GROWS WITH WHAT THE PUSH CHANGES SITS IN A
+ * JOB OF ITS OWN AND CARRIES A CAP. The changed test files, each alone, ran 254 files in the component
+ * job and met its ceiling by its own honest work. Such a step (a command line that runs
+ * `changed-tests.ts run`; another step of that kind joins `GROWS_WITH_THE_PUSH`) is judged by four
+ * rules: its job holds no other work (an action, an install and this step are the whole job);
+ * every step of the job carries its own `timeout-minutes`; the job's `timeout-minutes` covers their
+ * sum; and the step names a cap, `CHANGED_TESTS_BUDGET_SECONDS` (DEC-283's form: past it the files not
+ * yet run are named as left unrun), that ends five minutes before the step's own ceiling.
+ */
+const GROWS_WITH_THE_PUSH = /\bchanged-tests\.ts run\b/;
+/** The cap's variable, and the room the step's own ceiling keeps beyond it for the file it is in. */
+const CAP_VARIABLE = "CHANGED_TESTS_BUDGET_SECONDS";
+const CAP_ROOM_SECONDS = 300;
+
+const minutesOf = (step: Step): number | null => {
+  const minutes = /^\s*timeout-minutes:\s*(\d+)\s*$/m.exec(step.text);
+  return minutes ? Number(minutes[1]) : null;
+};
+
+export function growingStepFindings(files: Array<{ file: string; text: string }>): Finding[] {
+  const findings: Finding[] = [];
+  for (const { file, text } of files)
+    for (const job of readWorkflow(file, text)) {
+      for (const step of job.steps) {
+        if (!commandLines(step).some((line) => GROWS_WITH_THE_PUSH.test(line))) continue;
+        const name = /- name: (.+)/.exec(step.text)?.[1] ?? "(unnamed)";
+        const at = (what: string) => findings.push({ file, line: step.line, what });
+        const others = job.steps.filter(
+          (other) =>
+            other !== step &&
+            actionOf(other) === null &&
+            !commandLines(other).some((line) => INSTALL.test(line)),
+        );
+        for (const other of others)
+          at(
+            `"${name}" grows with the push and shares job "${job.id}" with a step of other work (line ${String(other.line)})`,
+          );
+        for (const other of job.steps)
+          if (minutesOf(other) === null)
+            at(
+              `job "${job.id}" holds a growing step, and its step at line ${String(other.line)} has no timeout-minutes of its own`,
+            );
+        const sum = job.steps.reduce((total, other) => total + (minutesOf(other) ?? 0), 0);
+        if (job.minutes === null || job.minutes < sum)
+          at(
+            `job "${job.id}"'s timeout-minutes (${String(job.minutes)}) does not cover its steps' ${String(sum)}`,
+          );
+        const cap = new RegExp(`^\\s*${CAP_VARIABLE}:\\s*(\\d+)\\s*$`, "m").exec(step.text);
+        const ceiling = minutesOf(step);
+        if (cap === null)
+          at(
+            `"${name}" grows with the push and sets no ${CAP_VARIABLE} (the cap that names what it left unrun)`,
+          );
+        else if (ceiling === null || Number(cap[1]) + CAP_ROOM_SECONDS > ceiling * 60)
+          at(
+            `"${name}"'s cap (${String(cap[1])} s) leaves under ${String(CAP_ROOM_SECONDS)} s inside its ceiling (${String(ceiling)} min)`,
+          );
+      }
+    }
+  return findings;
+}
+
+describe("a step that grows with the push has a job of its own and a cap (INC-1473)", () => {
+  it("CF-CID-12 the tree's growing step is alone in its job, every step has its ceiling, the job's covers their sum, and the cap sits inside it", () => {
+    const grows = workflows
+      .flatMap(({ file, text }) => readWorkflow(file, text))
+      .flatMap((job) => job.steps.map((step) => ({ job, step })))
+      .filter(({ step }) => commandLines(step).some((line) => GROWS_WITH_THE_PUSH.test(line)));
+    expect(grows.map(({ job }) => job.id)).toEqual(["changed-tests"]);
+    expect(report(growingStepFindings(workflows))).toBe("");
+  });
+
+  it("CF-CID-13 a planted job's five breaches are named, and a kept twin and a job without such a step are not", () => {
+    const kept = [
+      "  kept:",
+      "    timeout-minutes: 40",
+      "    steps:",
+      "      - uses: actions/checkout@v5",
+      "        timeout-minutes: 5",
+      "      - name: Install dependencies",
+      "        timeout-minutes: 12",
+      `        run: bash ${WRAPPER} 300 2 -- bun install --frozen-lockfile`,
+      "      - name: Alone",
+      "        timeout-minutes: 15",
+      "        env:",
+      `          ${CAP_VARIABLE}: 600`,
+      "        run: bun scripts/conformance/changed-tests.ts run",
+    ];
+    const text = (...jobs: string[][]) => ["jobs:", ...jobs.flat(), ""].join("\n");
+    const found = (...jobs: string[][]) =>
+      report(growingStepFindings([{ file: "planted.yml", text: text(...jobs) }]));
+    expect(found(kept)).toBe("");
+    // an ordinary job with the step's neighbours' work and no growing step is not judged
+    expect(
+      found(["  other:", "    steps:", "      - name: Suite", "        run: bun run test:unit"]),
+    ).toBe("");
+    // the growing step shares its job with the whole suite
+    expect(
+      found([
+        ...kept,
+        "      - name: Suite",
+        "        timeout-minutes: 1",
+        "        run: bun run test:unit",
+      ]),
+    ).toContain('shares job "kept" with a step of other work');
+    // a step with no ceiling of its own
+    expect(found(kept.filter((line) => line !== "        timeout-minutes: 12"))).toContain(
+      "has no timeout-minutes of its own",
+    );
+    // a job whose ceiling does not cover the sum (5 + 12 + 15 = 32)
+    expect(
+      found(
+        kept.map((line) => (line === "    timeout-minutes: 40" ? "    timeout-minutes: 31" : line)),
+      ),
+    ).toContain("does not cover its steps' 32");
+    // no cap, and a cap too near the ceiling (900 s ceiling: 700 + 300 > 900)
+    expect(found(kept.filter((line) => !line.includes(CAP_VARIABLE)))).toContain(
+      `sets no ${CAP_VARIABLE}`,
+    );
+    expect(
+      found(
+        kept.map((line) => (line.includes(CAP_VARIABLE) ? `          ${CAP_VARIABLE}: 700` : line)),
+      ),
+    ).toContain("leaves under 300 s inside its ceiling");
+  });
+});

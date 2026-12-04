@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -23,7 +23,17 @@ import { join } from "node:path";
  * pull request the base is the merge commit's first parent, read from the commit itself (the
  * checkout is one commit deep, and a commit names its parents), and its second parent must be the
  * pull request's head (`PR_HEAD`): a checkout that is not that merge fails loudly.
- * Read by CF-ALONE-1…5 (changed-tests.test.ts) and the component job of .github/workflows/ci.yml;
+ *
+ * INC-1473 (cursor stage2-a4, Part F) — A JOB'S CEILING MET BY ITS OWN HONEST WORK. The step grew with
+ * what a push changes: a pull request that changed 254 test files ran every one of them alone and was
+ * cut at the component job's ceiling, a red that named no test. The step now has a job of its own
+ * (`changed-tests`, every step with its own ceiling and the job's covering their sum) and a CAP,
+ * `CHANGED_TESTS_BUDGET_SECONDS`: before each file the run reads the clock, and once the budget is
+ * spent the files not yet run are NAMED as left unrun (a warning and the step summary), never run
+ * and never silent; a file that failed alone still fails the step. The cap is DEC-283's form (the
+ * repeat lane's: the work that fits its budget runs, the rest is named). The census rule is CF-CID-12
+ * (ci-deadlines.test.ts): a step whose work grows with the push sits in such a job and carries such a cap.
+ * Read by CF-ALONE-1…6 (changed-tests.test.ts) and the component job of .github/workflows/ci.yml;
  * the workflows' census of the recorded base is CF-EVB-1…2 (event-base.test.ts).
  */
 
@@ -111,6 +121,44 @@ function headText(): string {
   return read.stdout;
 }
 
+/** The name of the step's time cap (seconds), read from its environment (INC-1473). */
+export const BUDGET_VARIABLE = "CHANGED_TESTS_BUDGET_SECONDS";
+
+/** The cap in seconds, null for none (the local gate), or the loud reason it is not a number. */
+export function budgetOf(
+  value: string | undefined,
+): { seconds: number | null } | { problem: string } {
+  if (value === undefined || value.trim() === "") return { seconds: null };
+  if (!/^[1-9]\d*$/.test(value.trim()))
+    return { problem: `${BUDGET_VARIABLE} is not a whole number of seconds (“${value}”)` };
+  return { seconds: Number(value.trim()) };
+}
+
+export type AloneRun = { ran: string[]; failed: string[]; left: string[] };
+
+/**
+ * Runs the files one at a time. Before each file the clock is read: once `budgetSeconds` have
+ * passed since the first, this file and every file after it are left unrun and returned, in order.
+ */
+export function runAlone(
+  files: readonly string[],
+  runOne: (file: string) => boolean,
+  budgetSeconds: number | null,
+  now: () => number,
+): AloneRun {
+  const began = now();
+  const result: AloneRun = { ran: [], failed: [], left: [] };
+  for (const [index, file] of files.entries()) {
+    if (budgetSeconds !== null && now() - began >= budgetSeconds * 1000) {
+      result.left = files.slice(index);
+      break;
+    }
+    result.ran.push(file);
+    if (!runOne(file)) result.failed.push(file);
+  }
+  return result;
+}
+
 function main(mode: string | undefined): void {
   const read = resolveBase(process.env, headText);
   if ("problem" in read) fail(read.problem);
@@ -119,25 +167,37 @@ function main(mode: string | undefined): void {
     return;
   }
   if (mode !== "run") fail(`unknown mode “${mode ?? ""}”: base or run`);
+  const budget = budgetOf(process.env[BUDGET_VARIABLE]);
+  if ("problem" in budget) fail(budget.problem);
   const changed = changedAgainst(read.base);
   if ("problem" in changed) fail(changed.problem);
   const files = changed.files ?? [];
   console.log(`changed tests alone: ${files.length} test file(s) changed against ${read.base}`);
   const began = Date.now();
-  const failed: string[] = [];
-  for (const file of files) {
-    const started = Date.now();
-    const run = spawnSync("bunx", ["vitest", "run", file], { stdio: "inherit" });
-    const seconds = ((Date.now() - started) / 1000).toFixed(1);
-    console.log(
-      `changed tests alone: ${file} ${run.status === 0 ? "passed" : "FAILED"} (${seconds} s)`,
-    );
-    if (run.status !== 0) failed.push(file);
-  }
-  console.log(
-    `changed tests alone: ${files.length} file(s) in ${((Date.now() - began) / 1000).toFixed(1)} s`,
+  const outcome = runAlone(
+    files,
+    (file) => {
+      const started = Date.now();
+      const run = spawnSync("bunx", ["vitest", "run", file], { stdio: "inherit" });
+      const seconds = ((Date.now() - started) / 1000).toFixed(1);
+      console.log(
+        `changed tests alone: ${file} ${run.status === 0 ? "passed" : "FAILED"} (${seconds} s)`,
+      );
+      return run.status === 0;
+    },
+    budget.seconds,
+    Date.now,
   );
-  if (failed.length > 0) fail(`failed alone: ${failed.join(", ")}`);
+  console.log(
+    `changed tests alone: ${outcome.ran.length} file(s) in ${((Date.now() - began) / 1000).toFixed(1)} s`,
+  );
+  if (outcome.left.length > 0) {
+    const said = `the ${String(budget.seconds)} s cap left ${outcome.left.length} of ${files.length} changed test file(s) unrun (INC-1473): ${outcome.left.join(", ")}`;
+    console.log(`::warning::changed tests alone: ${said}`);
+    const summary = process.env["GITHUB_STEP_SUMMARY"];
+    if (summary) appendFileSync(summary, `### Changed test files left unrun\n\n${said}\n`);
+  }
+  if (outcome.failed.length > 0) fail(`failed alone: ${outcome.failed.join(", ")}`);
 }
 
 if (import.meta.main) main(process.argv[2]);

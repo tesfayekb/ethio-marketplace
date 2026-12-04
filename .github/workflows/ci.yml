@@ -282,6 +282,28 @@ jobs:
       - name: Slow component tests (INC-1394, DEC-535)
         timeout-minutes: 2
         run: bun scripts/ci/slow-tests.ts "${RUNNER_TEMP:-/tmp}/vitest-report.json"
+
+  # INC-1473 (cursor stage2-a4, Part F) — THE CHANGED TEST FILES, EACH ALONE, IN A JOB OF THEIR OWN. The
+  # step's work grows with what a push changes: a pull request that changed 254 test files ran all 254
+  # alone and was cut at the component job's ceiling (INC-1476's run). So it has its own job, every
+  # step with its own ceiling and the job's the sum of them (5 + 5 + 12 + 15 = 37, and 40), and the step
+  # carries a cap, DEC-283's form: past CHANGED_TESTS_BUDGET_SECONDS the files not yet run are named as
+  # left unrun, a file that failed alone still fails (scripts/conformance/changed-tests.ts, CF-ALONE-6;
+  # the census is CF-CID-12).
+  changed-tests:
+    name: Changed test files, each alone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        timeout-minutes: 5
+      - uses: oven-sh/setup-bun@v2
+        timeout-minutes: 5
+        with:
+          bun-version: 1.3.14
+      - name: Install dependencies
+        timeout-minutes: 12
+        run: bash scripts/ci/with-deadline.sh 300 2 -- bun install --frozen-lockfile
       # INC-1306 (cursor bundle 8a) — a test file that passes warm in the whole suite and fails
       # alone does not reach dev: each test file this push changes runs in its own process,
       # against dev's previous head on a push or, on a pull request, the commit its merge is built
@@ -291,6 +313,7 @@ jobs:
       - name: Changed test files, each alone (INC-1306)
         timeout-minutes: 15
         env:
+          CHANGED_TESTS_BUDGET_SECONDS: 600
           CHANGED_BASE: ${{ github.event.before }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -879,6 +902,7 @@ jobs:
         lovable-guard-ran,
         build-and-check,
         component-tests,
+        changed-tests,
         i18n-usage-map,
         import-gate,
         secrets-scan,
@@ -900,6 +924,7 @@ jobs:
       && needs.lovable-guard-ran.result == 'success'
       && needs.build-and-check.result == 'success'
       && needs.component-tests.result == 'success'
+      && needs.changed-tests.result == 'success'
       && needs.i18n-usage-map.result == 'success'
       && needs.import-gate.result == 'success'
       && needs.secrets-scan.result == 'success'

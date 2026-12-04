@@ -2,6 +2,7 @@
 # `job › step | reason | until` (a whole job: `job › *`); a stale or expired line fails (TCK-2).
 build-and-check › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
 component-tests › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
+changed-tests › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
 bundle-budget › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
 i18n-usage-map › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
 semgrep › Upload SARIF | GitHub's code-scanning upload, only GitHub can receive it | 2027-04-30
