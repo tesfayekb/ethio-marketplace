@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
   pathname: "/",
   adminRoute: false,
   activePanel: "marketplace" as string,
+  selectedCategorySlug: null as string | null,
+  path: [] as { id: string; slug: string; name: string }[],
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -39,11 +41,14 @@ vi.mock("@/components/shell/use-shown-pathname", () => ({
   useShownPathname: () => state.pathname,
 }));
 vi.mock("@/components/shell-context", () => ({
-  useShell: () => ({ activePanel: state.activePanel, selectedCategorySlug: null }),
+  useShell: () => ({
+    activePanel: state.activePanel,
+    selectedCategorySlug: state.selectedCategorySlug,
+  }),
 }));
 vi.mock("@/features/categories/category-tree", () => ({
-  useCategoryTree: () => ({ tree: { nodes: [] } }),
-  pathOf: () => [],
+  useCategoryTree: () => ({ tree: { nodes: state.path } }),
+  pathOf: () => state.path,
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -56,6 +61,8 @@ function at(pathname: string) {
   state.pathname = pathname;
   state.adminRoute = pathname.startsWith("/admin");
   state.activePanel = state.adminRoute ? "admin" : "marketplace";
+  state.selectedCategorySlug = null;
+  state.path = [];
 }
 
 beforeEach(() => at("/"));
@@ -115,5 +122,24 @@ describe("the breadcrumbs and the admin navigation layer (INC-1042)", () => {
     const html = renderToString(<Breadcrumbs />);
     expect(html).toContain('data-testid="breadcrumb-admin-section"');
     expect(html).toContain("admin.section.audit.title");
+  });
+});
+
+describe("the category trail is a list of list items (DEC-556)", () => {
+  it("BRC-4 a category page with a path of two categories: every element child of the trail's list is a list item", () => {
+    at("/c/phones");
+    state.path = [
+      { id: "c1", slug: "electronics", name: "Electronics" },
+      { id: "c2", slug: "phones", name: "Phones" },
+    ];
+    state.selectedCategorySlug = "phones";
+    render(<Breadcrumbs />);
+    expect(screen.getByTestId("breadcrumb-category-parent")).toBeTruthy();
+    expect(screen.getByTestId("breadcrumb-category")).toBeTruthy();
+    const list = screen.getByTestId("breadcrumb-track");
+    expect(list.tagName).toBe("OL");
+    const children = Array.from(list.children);
+    expect(children.length).toBeGreaterThan(2);
+    for (const child of children) expect(child.tagName).toBe("LI");
   });
 });

@@ -2,7 +2,7 @@ import { BAND_CRUMB, BAND_CRUMB_CURRENT, BAND_CRUMB_TRACK } from "@/components/s
 import { CutText } from "@/components/ui/cut-text";
 import { useRouterState } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 
 import { useShell } from "@/components/shell-context";
 import { useShownPathname } from "@/components/shell/use-shown-pathname";
@@ -502,7 +502,7 @@ export function Breadcrumbs() {
           const label = entityName("category", node, entities);
           const isLast = index === path.length - 1;
           return (
-            <span key={node.id} className="contents">
+            <Fragment key={node.id}>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 {isLast ? (
@@ -525,7 +525,7 @@ export function Breadcrumbs() {
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-            </span>
+            </Fragment>
           );
         })}
       </BreadcrumbList>

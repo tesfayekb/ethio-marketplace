@@ -36,7 +36,7 @@ import { RowActions, type RowMoreAction } from "@/components/shell/row-actions";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { PageShell } from "@/components/layout/page-shell";
-import { TipBadge } from "@/components/shell/tip-badge";
+import { TipBadge, type TipTone } from "@/components/shell/tip-badge";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -179,7 +179,7 @@ function isScheduled(row: { visibleFrom: string | null }): boolean {
  * call site, test id and rendered attribute is unchanged, plus `data-tone`.
  */
 function tipBadge(
-  variant: "secondary" | "destructive" | "outline",
+  variant: TipTone,
   label: string,
   description: string,
   className?: string,
@@ -618,10 +618,9 @@ export function AdminCategoriesPage() {
             : null}
           {missingAssets(row)
             ? tipBadge(
-                "outline",
+                "attention",
                 t("admin.categories.badge.missingAssets"),
                 t("admin.categories.tip.missingAssets"),
-                "border-amber-500 text-amber-600 dark:text-amber-400",
                 `category-missing-${row.slug}`,
               )
             : null}
@@ -633,10 +632,9 @@ export function AdminCategoriesPage() {
           */}
           {needsCardAttributes(row)
             ? tipBadge(
-                "outline",
+                "attention",
                 t("admin.categories.badge.needsCard"),
                 t("admin.categories.tip.needsCard"),
-                "border-amber-500 text-amber-600 dark:text-amber-400",
                 `category-needs-card-${row.slug}`,
               )
             : null}

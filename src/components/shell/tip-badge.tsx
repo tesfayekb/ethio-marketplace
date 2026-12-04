@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
  *   secondary   — a live, unremarkable state (active)
  *   destructive — a state that stops something working (retired)
  *   outline     — a classification, never a state (level, catch-all)
+ *   attention — a state that asks for attention and stops nothing (a missing picture)
  *
  * `data-tone` is the tone as STRUCTURE, so a test asserts the meaning and never
  * a colour class or an English word (J5).
@@ -22,7 +23,10 @@ const DRAWN = {
   secondary: "success",
   destructive: "danger",
   outline: "neutral",
+  attention: "warning",
 } as const;
+
+export type TipTone = keyof typeof DRAWN;
 
 export function TipBadge({
   variant,
@@ -31,7 +35,7 @@ export function TipBadge({
   className,
   testid,
 }: {
-  variant: "secondary" | "destructive" | "outline";
+  variant: TipTone;
   label: string;
   /** The sentence behind the word — rendered as the title and the aria label. */
   tip: string;
