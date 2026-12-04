@@ -1,42 +1,206 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47282525137
-- Commit: `e26ea3bb5b67dad4490528ce289b2c10eae58790`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47305017185
+- Commit: `5c6290a3a364dee1267263dfb5c3079632750903`
 - Attempt: 1
-- Written (UTC): 2026-12-04T06:58:02.422Z
+- Written (UTC): 2026-12-04T09:37:02.270Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
+
+## Component tests — failure
+
+### Evidence lines
+
+```text
+ [31m❯[39m scripts/doors/check-doors.test.ts [2m([22m[2m26 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 14259[2mms[22m[39m
+[90mstderr[2m | src/components/shell/data-table.test.tsx[2m > [22m[2mDataTable C7 contract[2m > [22m[2mDTK-12 a failed read never recovers as an empty past-end page
+[90mstdout[2m | scripts/conformance/on-demand-failure.test.ts[2m > [22m[2ma piece fetched on demand that fails to download tells the person (INC-911)[2m > [22m[2mODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure)
+     [33m[2m✓[22m[39m ODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure) [33m 657[2mms[22m[39m
+[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
+[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
+[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-28 the failed tree read says so and Retry asks that reader uf:S7s6.2
+     [33m[2m✓[22m[39m TCK-12 the Typecheck step runs CI's own `bun run typecheck` (both projects): a planted failing scripts project is FAIL (housekeeping turn 3c) [33m 2403[2mms[22m[39m
+[90mstdout[2m | src/routes/api/translate.route.test.ts[2m > [22m[2mPOST /api/translate on defineRoute and aiCall (Foundations turn 19)[2m > [22m[2mTRR-5 a failed chunk marks only its keys providerUnavailable, writes nothing for them and writes the other chunk
+[90mstdout[2m | src/routes/api/translate.route.test.ts[2m > [22m[2mPOST /api/translate on defineRoute and aiCall (Foundations turn 19)[2m > [22m[2mRFL-2 a flag read-back that fails answers flagged null with flagRead failed, logged — never 0, the writes reported
+[90mstdout[2m | scripts/conformance/refusal-readers.test.ts[2m > [22m[2ma failed read is one typed failure (CF-REFUSAL-3)[2m > [22m[2mCFRR-5 no client file throws a bare Error built from a failed call, or builds a typed failure by hand
+ [31m❯[39m scripts/conformance/refusal-readers.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7596[2mms[22m[39m
+     [32m✓[39m CFRR-5 no client file throws a bare Error built from a failed call, or builds a typed failure by hand[32m 298[2mms[22m[39m
+     [32m✓[39m CFRR-9 the census names a failed call's raw error re-thrown inline or at the end of its block, and passes a typed failure, another condition, a catch and the server side[32m 1[2mms[22m[39m
+[22m[39m[screening] decision failed { message: [32m'ownListing'[39m }
+[22m[39m[screening] decision failed { message: [32m'rateLimited'[39m }
+     [33m[2m✓[22m[39m SMP-10 an ads page is read once a window however many ask, each origin builds its own addresses, a new window reads again, and a failed or past-the-last page is never held (INC-1392) [33m 1606[2mms[22m[39m
+[22m[39m[screening] decision failed StepUpUnavailable: step-up unavailable: no verified factor
+[90mstderr[2m | src/features/admin-screening/screening-decisions.test.tsx[2m > [22m[2mSCRN-U2 a failed name-check read draws the shared notice with Retry, never a zero
+[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2
+[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2
+[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-59 attribute roster and category link manager show loading, empty and failed states with their own Retry uf:A19.14
+[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-59 attribute roster and category link manager show loading, empty and failed states with their own Retry uf:A19.14
+   [33m[2m✓[22m[39m UFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2 [33m 501[2mms[22m[39m
+[90mstderr[2m | src/features/posting/step-review.test.tsx[2m > [22m[2mUFW-41 a failed summary identity read says so and Retry rereads uf:S7s8.2
+[90mstderr[2m | src/features/posting/step-review.test.tsx[2m > [22m[2mUFW-41 a failed summary identity read says so and Retry rereads uf:S7s8.2
+[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
+[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
+[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
+[90mstdout[2m | scripts/conformance/session-reads.test.ts[2m > [22m[2ma session that could not be read is unknown, never signed out (INC-914)[2m > [22m[2mCF-SESSION-1 every reader of currentSession() reads its `failed`
+[22m[39m[session-reads] currentSession() calls: 22; without failed: 0
+[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWO-2 a failed ask for free names draws the failure notice with Retry, never no names (INC-1305)
+[22m[39mfailure-notice post-who-alias-suggestions-failed server (reader pending)
+[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWO-2 a failed ask for free names draws the failure notice with Retry, never no names (INC-1305)
+[22m[39mfailure-notice post-who-alias-suggestions-failed network
+[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mUFW-33 a failed identity read says so and Retry reads it again uf:S7s7.1
+[22m[39mfailure-notice post-who-read-failed network
+     [33m[2m✓[22m[39m CF-SESSION-1 every reader of currentSession() reads its `failed` [33m 1636[2mms[22m[39m
+[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWSF-3 a failed save that named no refusal keeps the line's own words
+[90mstderr[2m | src/components/ui/overlay-facade-failure.test.tsx[2m > [22m[2mthe overlay facades when the module fails to arrive (DEC-259, DEC-260)[2m > [22m[2mOVF-16 a failed download keeps the closed dialog; the next click asks again and opens it
+[22m[39m[screening] decision failed Error: listingNotFound
+[22m[39m[screening] decision failed Error: ownListing
+[22m[39m[screening] decision failed Error: illegalTransition
+[22m[39m[screening] decision failed Error: severeRestore
+[22m[39m[screening] decision failed Error: rateLimited
+[22m[39m[screening] decision failed Error: permissionDenied
+[22m[39m[screening] decision failed Error: noteRequired
+[22m[39m[screening] decision failed Error: noteTooLong
+[22m[39m[screening] decision failed Error: noFreeSlot
+[22m[39m[screening] decision failed Error: badValue:status
+[90mstderr[2m | src/features/admin-screening/screening-page-states.test.tsx[2m > [22m[2mUFA-23 queue loading, empty, failed words and Retry reread, then pager reads the next page uf:A8.10
+[90mstderr[2m | src/features/admin-screening/screening-page-states.test.tsx[2m > [22m[2mUFA-23 queue loading, empty, failed words and Retry reread, then pager reads the next page uf:A8.10
+[90mstderr[2m | src/features/admin-listings/listings-page-states.test.tsx[2m > [22m[2mAll listings (UF-2)[2m > [22m[2mUFA-15 loading, empty, a failed read with Retry, and a pager that asks for the next page uf:A5.11
+[90mstderr[2m | src/features/admin-listings/listings-page-states.test.tsx[2m > [22m[2mAll listings (UF-2)[2m > [22m[2mUFA-15 loading, empty, a failed read with Retry, and a pager that asks for the next page uf:A5.11
+[90mstdout[2m | src/routes/api/listings/identity.test.ts[2m > [22m[2mPOST /api/listings/identity on defineRoute (D1)[2m > [22m[2mAIV-1 an imitation verdict whose audit row failed is not acted on
+[22m[39mfailure-notice listing-photos-failed server (reader pending)
+[22m[39mfailure-notice listing-photos-failed server 503
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-monetisation/monetisation-page-states.test.tsx[2m > [22m[2mUFA-73 markets, levels and reach show loading, empty and failed catalogue states with Retry uf:A25.10
+[90mstderr[2m | src/features/admin-monetisation/monetisation-page-states.test.tsx[2m > [22m[2mUFA-73 markets, levels and reach show loading, empty and failed catalogue states with Retry uf:A25.10
+[90mstderr[2m | src/features/admin-listings/listing-photos.test.tsx[2m > [22m[2mLPH-U2 a failed photo read says failure and Retry refetches that query; a successful empty read stays null
+[22m[39mfailure-notice listing-photos-failed malformed
+[90mstderr[2m | src/features/admin-listings/listing-photos.test.tsx[2m > [22m[2mLPH-U2 a failed photo read says failure and Retry refetches that query; a successful empty read stays null
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
+[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
+[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
+[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
+[22m[39m[error-report] send failed unreachable
+[22m[39m[operations] resume refused ReaderError: permissionDenied
+[90mstderr[2m | src/features/admin-operations/pauses-block.test.tsx[2m > [22m[2mOPS-P the incident pauses[2m > [22m[2mOPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again
+[90mstderr[2m | src/features/admin-operations/pauses-block.test.tsx[2m > [22m[2mOPS-P the incident pauses[2m > [22m[2mOPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again
+[22m[39m[operations] pause set refused ReaderError: permissionDenied
+[22m[39m[operations] pause set refused ReaderError: stepUpRequired
+[22m[39m[operations] pause set refused ReaderError: rateLimited
+[22m[39m[operations] pause set refused ReaderError: badValue:switch
+[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
+[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
+[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
+[22m[39m[categories] bulk image failed category-2 secret raw generation failure
+```
+
+### Tail (last 60 lines)
+
+```text
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m scripts/conformance/screening-hooks.test.ts[2m > [22mthe screening-hook census (DEC-458)[2m > [22mCF-SHK-1 the tree: every door a member or a visitor calls and every write route has exactly one line in scripts/conformance/screening-hooks.txt, and each line is true
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "writer-unhooked door#renew_listing(uuid,uuid[],text)",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m scripts/conformance/screening-hooks.test.ts:[2m88:28[22m[39m
+    [90m 86|[39m       )[33m.[39m[34mtoBeGreaterThan[39m([34m20[39m)[33m;[39m
+    [90m 87|[39m       [34mexpect[39m(input[33m.[39mroutes[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m10[39m)[33m;[39m
+    [90m 88|[39m       [34mexpect[39m([34mkinds[39m(input))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 89|[39m       [90m// the list holds only the five classes[39m
+    [90m 90|[39m       [35mconst[39m classes [33m=[39m [35mnew[39m [33mSet[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m842 passed[39m[22m[90m (845)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m5242 passed[39m[22m[90m (5246)[39m
+[2m   Start at [22m 09:16:58
+[2m   Duration [22m 547.42s[2m (transform 18.98s, setup 319.02s, import 170.87s, tests 488.56s, environment 543.35s)[22m
+
+JSON report written to /home/runner/work/_temp/vitest-report.json
+error: script "test:unit" exited with code 1
+##[error]Process completed with exit code 1.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/50a6c5ad-44f1-4721-92c2-cb0927258997' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+
+```
 
 ## Build, typecheck, lint — failure
 
 ### Evidence lines
 
 ```text
+check-doors static FAIL: callee-code-missing admin_commit_attribute_import(jsonb,jsonb,text,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261201144300_cc6d5176-30fd-4e14-b655-20fd5667614c.sql:22)
+check-doors static FAIL: callee-code-missing admin_commit_category_import(jsonb,text,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115021800_c4b183c2-9633-4e24-a19f-d804ba1c36af.sql:43)
+check-doors static FAIL: callee-code-missing admin_delete_attribute(uuid,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261201144500_314bed3b-2379-4fe8-9219-d308943d1f3a.sql:22)
+check-doors static FAIL: callee-code-missing admin_edit_listing(uuid,jsonb,text,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261118012400_64aca671-da4e-4957-9b60-d2507bbdec58.sql:52)
+check-doors static FAIL: callee-code-missing admin_merge_attributes(uuid,uuid[]) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261201144500_314bed3b-2379-4fe8-9219-d308943d1f3a.sql:76)
 check-doors static FAIL: callee-code-missing admin_move_listing(uuid,text,text,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261118012400_64aca671-da4e-4957-9b60-d2507bbdec58.sql:34)
+check-doors static FAIL: callee-code-missing admin_retire_category(uuid,uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115021400_e6e74b07-1ee3-4c3d-b12f-9ad8684eead4.sql:149)
 check-doors static FAIL: callee-code-missing admin_review_listing(uuid,text,text,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261126003400_97e8761d-647e-41cc-baab-ae64a424e85c.sql:45)
+check-doors static FAIL: callee-code-missing admin_set_listing_tier(uuid,text,text,text,integer) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261118012500_f28efa6b-af25-4885-a95e-c9651318213a.sql:36)
+check-doors static FAIL: callee-code-missing admin_undo_attribute_import(uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261201144400_44bfbb59-ad61-46b3-af66-1b0f4c35a9c7.sql:22)
+check-doors static FAIL: callee-code-missing admin_undo_category_import(uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115021900_be051beb-53e0-4b2e-8626-c8790cbc26f8.sql:41)
+check-doors static FAIL: callee-code-missing admin_undo_listing_edit(uuid,timestamp with time zone,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261118012200_8af8d6de-451a-42f7-9f4a-6d34dcd7cdc5.sql:32)
+check-doors static FAIL: callee-code-missing admin_upsert_attribute(uuid,text,text,text,jsonb,text,text,text,text,text,text,smallint,text,text,integer,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261201144400_44bfbb59-ad61-46b3-af66-1b0f4c35a9c7.sql:286)
 check-doors static FAIL: callee-code-missing copy_my_listing(uuid) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:164)
+check-doors static FAIL: callee-code-missing copy_my_listing(uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:164)
 check-doors static FAIL: callee-code-missing copy_my_listing(uuid) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:164)
 check-doors static FAIL: callee-code-missing edit_my_listing(uuid,jsonb,uuid[],text) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:37)
+check-doors static FAIL: callee-code-missing edit_my_listing(uuid,jsonb,uuid[],text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:37)
 check-doors static FAIL: callee-code-missing edit_my_listing(uuid,jsonb,uuid[],text) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:37)
-check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:68)
-check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:68)
-check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:68)
+check-doors static FAIL: callee-code-missing mark_sold(uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203600_538bb297-4aee-455b-b147-34a6188e261d.sql:40)
+check-doors static FAIL: callee-code-missing move_listing_photo(uuid,uuid,integer) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203300_8ab7c960-9744-4017-a6e9-208155eccc58.sql:39)
+check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:80)
+check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:80)
+check-doors static FAIL: callee-code-missing publish_listing(uuid,uuid[],text) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:80)
+check-doors static FAIL: callee-code-missing remove_listing_photo(uuid,uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203300_8ab7c960-9744-4017-a6e9-208155eccc58.sql:93)
 check-doors static FAIL: callee-code-missing renew_listing(uuid,uuid[],text) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:394)
+check-doors static FAIL: callee-code-missing renew_listing(uuid,uuid[],text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:394)
 check-doors static FAIL: callee-code-missing renew_listing(uuid,uuid[],text) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:394)
 check-doors static FAIL: callee-code-missing resume_listing(uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203700_3e9620aa-fd11-40d9-9b50-7f766c838db9.sql:104)
+check-doors static FAIL: callee-code-missing set_cover_photo(uuid,uuid) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203300_8ab7c960-9744-4017-a6e9-208155eccc58.sql:133)
 check-doors static FAIL: callee-code-missing set_listing_level(uuid,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115204000_5cf2054f-b6e7-4140-a187-6d0ec7a419dd.sql:40)
+check-doors static FAIL: callee-code-missing set_listing_photos_soon(uuid,boolean) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203800_c57c863c-b032-4ed8-a6a6-fd3e6ebab4c7.sql:38)
 check-doors static FAIL: callee-code-missing set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:226)
+check-doors static FAIL: callee-code-missing set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:226)
 check-doors static FAIL: callee-code-missing set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:226)
+check-doors static FAIL: callee-code-missing set_listing_reach(uuid,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115204000_5cf2054f-b6e7-4140-a187-6d0ec7a419dd.sql:128)
+check-doors static FAIL: callee-code-missing set_listing_reserved(uuid,boolean) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261115203600_538bb297-4aee-455b-b147-34a6188e261d.sql:74)
 check-doors static FAIL: callee-code-missing submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) postingHeld — screening_posting_gate(uuid) refuses postingHeld, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:257)
+check-doors static FAIL: callee-code-missing submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:257)
 check-doors static FAIL: callee-code-missing submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) unknownDial — screening_dial(text,text) refuses unknownDial, which the line lacks (supabase/migrations/20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql:257)
 check-doors static FAIL: callee-code-missing transition_listing(uuid,text) staleAppeal — screening_appeal_close_core(uuid,text,uuid) refuses staleAppeal, which the line lacks (supabase/migrations/20261118012600_f4b5a77e-d92d-434c-b464-faed97296c53.sql:37)
 check-doors static FAIL: chain-asks-further admin_move_listing screening:decide gate — listings:enforce door also asks screening:decide (supabase/migrations/20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql:83)
 check-doors static FAIL: chain-asks-further admin_move_listing screening:decide step — listings:enforce door also asks screening:decide (supabase/migrations/20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql:83)
 check-doors static FAIL: chain-asks-further admin_review_listing screening:decide gate — listings:review door also asks screening:decide (supabase/migrations/20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql:83)
 check-doors static FAIL: chain-asks-further admin_review_listing screening:decide step — listings:review door also asks screening:decide (supabase/migrations/20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql:83)
-check-doors static FAIL: class-mismatch publish_listing(uuid,uuid[],text) — codes badValue,illegalTransition,listingNotPlaced,notYourListing,paused,postingHeld,staleAppeal,tooManyTries,unknownDial for the line's illegalTransition,listingNotPlaced,notYourListing,paused (supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:68)
+check-doors static FAIL: class-mismatch publish_listing(uuid,uuid[],text) — codes badValue,illegalTransition,listingNotPlaced,notYourListing,paused,postingHeld,staleAppeal,tooManyTries,unknownDial for the line's illegalTransition,listingNotPlaced,notYourListing,paused (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:80)
 check-doors static FAIL: door-writes-unowned admin_move_listing screening_appeals — [listings:enforce] writes screening_appeals (owner none) (supabase/migrations/20261118012400_64aca671-da4e-4957-9b60-d2507bbdec58.sql:34)
 check-doors static FAIL: door-writes-unowned admin_move_listing screening_readings — [listings:enforce] writes screening_readings (owner screening) (supabase/migrations/20261118012400_64aca671-da4e-4957-9b60-d2507bbdec58.sql:34)
 check-doors static FAIL: door-writes-unowned admin_review_listing screening_appeals — [listings:review] writes screening_appeals (owner none) (supabase/migrations/20261126003400_97e8761d-647e-41cc-baab-ae64a424e85c.sql:45)
@@ -44,7 +208,7 @@ check-doors static FAIL: door-writes-unowned admin_review_listing screening_read
 check-doors static FAIL: filter-off-helper admin_open_screening_market(character,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
 check-doors static FAIL: filter-off-helper admin_set_screening_dial(text,character,numeric,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
 check-doors static FAIL: filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
-check-doors static FAIL: grant-without-caller admin_decide_appeal(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:77)
+check-doors static FAIL: grant-without-caller admin_decide_appeal(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:172)
 check-doors static FAIL: grant-without-caller admin_decide_exception(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:34)
 check-doors static FAIL: grant-without-caller admin_open_screening_market(character,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
 check-doors static FAIL: grant-without-caller admin_screening_dials() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:147)
@@ -52,15 +216,15 @@ check-doors static FAIL: grant-without-caller admin_screening_exceptions(text,in
 check-doors static FAIL: grant-without-caller admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:277)
 check-doors static FAIL: grant-without-caller admin_screening_overview() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:65)
 check-doors static FAIL: grant-without-caller admin_screening_policy() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:181)
-check-doors static FAIL: grant-without-caller admin_seal_screening_dial(text,numeric,numeric,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:97)
+check-doors static FAIL: grant-without-caller admin_seal_screening_dial(text,numeric,numeric,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:233)
 check-doors static FAIL: grant-without-caller admin_set_screening_dial(text,character,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
 check-doors static FAIL: grant-without-caller admin_set_screening_policy(text,text,character,boolean,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
 check-doors static FAIL: grant-without-caller admin_stop_screening(text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:182)
-check-doors static FAIL: grant-without-caller appeal_listing(uuid,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:174)
+check-doors static FAIL: grant-without-caller appeal_listing(uuid,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:267)
 check-doors static FAIL: grant-without-caller appeal_to_person(uuid) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:211)
 check-doors static FAIL: grant-without-caller my_listing_result(uuid) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:118)
 check-doors static FAIL: grant-without-caller screening_reasons() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:241)
-check-doors static FAIL: missing-line admin_decide_appeal(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:77)
+check-doors static FAIL: missing-line admin_decide_appeal(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:172)
 check-doors static FAIL: missing-line admin_decide_exception(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:34)
 check-doors static FAIL: missing-line admin_open_screening_market(character,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
 check-doors static FAIL: missing-line admin_screening_dials() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:147)
@@ -68,25 +232,15 @@ check-doors static FAIL: missing-line admin_screening_exceptions(text,integer,in
 check-doors static FAIL: missing-line admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:277)
 check-doors static FAIL: missing-line admin_screening_overview() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:65)
 check-doors static FAIL: missing-line admin_screening_policy() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:181)
-check-doors static FAIL: missing-line admin_seal_screening_dial(text,numeric,numeric,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:97)
+check-doors static FAIL: missing-line admin_seal_screening_dial(text,numeric,numeric,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:233)
 check-doors static FAIL: missing-line admin_set_screening_dial(text,character,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
 check-doors static FAIL: missing-line admin_set_screening_policy(text,text,character,boolean,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
-check-doors static FAIL: missing-line admin_stop_screening(text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:182)
-check-doors static FAIL: missing-line appeal_listing(uuid,text) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:174)
-check-doors static FAIL: missing-line appeal_to_person(uuid) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:211)
-check-doors static FAIL: missing-line my_listing_result(uuid) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:118)
-check-doors static FAIL: missing-line screening_reasons() — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:241)
-##[error]Process completed with exit code 1.
 ```
 
 ### Tail (last 60 lines)
 
 ```text
-check-doors static FAIL: door-writes-unowned admin_review_listing screening_readings — [listings:review] writes screening_readings (owner screening) (supabase/migrations/20261126003400_97e8761d-647e-41cc-baab-ae64a424e85c.sql:45)
-check-doors static FAIL: filter-off-helper admin_open_screening_market(character,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
-check-doors static FAIL: filter-off-helper admin_set_screening_dial(text,character,numeric,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
-check-doors static FAIL: filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) — p_country (country) not read through the list rule (door_filter_countries / door_filter_categories) (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
-check-doors static FAIL: grant-without-caller admin_decide_appeal(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:77)
+check-doors static FAIL: grant-without-caller admin_decide_appeal(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:172)
 check-doors static FAIL: grant-without-caller admin_decide_exception(uuid,text,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:34)
 check-doors static FAIL: grant-without-caller admin_open_screening_market(character,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
 check-doors static FAIL: grant-without-caller admin_screening_dials() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:147)
@@ -94,15 +248,15 @@ check-doors static FAIL: grant-without-caller admin_screening_exceptions(text,in
 check-doors static FAIL: grant-without-caller admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:277)
 check-doors static FAIL: grant-without-caller admin_screening_overview() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:65)
 check-doors static FAIL: grant-without-caller admin_screening_policy() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:181)
-check-doors static FAIL: grant-without-caller admin_seal_screening_dial(text,numeric,numeric,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:97)
+check-doors static FAIL: grant-without-caller admin_seal_screening_dial(text,numeric,numeric,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:233)
 check-doors static FAIL: grant-without-caller admin_set_screening_dial(text,character,numeric,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
 check-doors static FAIL: grant-without-caller admin_set_screening_policy(text,text,character,boolean,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
 check-doors static FAIL: grant-without-caller admin_stop_screening(text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:182)
-check-doors static FAIL: grant-without-caller appeal_listing(uuid,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:174)
+check-doors static FAIL: grant-without-caller appeal_listing(uuid,text) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:267)
 check-doors static FAIL: grant-without-caller appeal_to_person(uuid) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:211)
 check-doors static FAIL: grant-without-caller my_listing_result(uuid) — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:118)
 check-doors static FAIL: grant-without-caller screening_reasons() — a browser grant nothing in the tree calls by name (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:241)
-check-doors static FAIL: missing-line admin_decide_appeal(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:77)
+check-doors static FAIL: missing-line admin_decide_appeal(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:172)
 check-doors static FAIL: missing-line admin_decide_exception(uuid,text,text) — browser-callable, no manifest line (supabase/migrations/20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql:34)
 check-doors static FAIL: missing-line admin_open_screening_market(character,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:213)
 check-doors static FAIL: missing-line admin_screening_dials() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:147)
@@ -110,11 +264,11 @@ check-doors static FAIL: missing-line admin_screening_exceptions(text,integer,in
 check-doors static FAIL: missing-line admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:277)
 check-doors static FAIL: missing-line admin_screening_overview() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:65)
 check-doors static FAIL: missing-line admin_screening_policy() — browser-callable, no manifest line (supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:181)
-check-doors static FAIL: missing-line admin_seal_screening_dial(text,numeric,numeric,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:97)
+check-doors static FAIL: missing-line admin_seal_screening_dial(text,numeric,numeric,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:233)
 check-doors static FAIL: missing-line admin_set_screening_dial(text,character,numeric,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:36)
 check-doors static FAIL: missing-line admin_set_screening_policy(text,text,character,boolean,text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:132)
 check-doors static FAIL: missing-line admin_stop_screening(text) — browser-callable, no manifest line (supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:182)
-check-doors static FAIL: missing-line appeal_listing(uuid,text) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:174)
+check-doors static FAIL: missing-line appeal_listing(uuid,text) — browser-callable, no manifest line (supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:267)
 check-doors static FAIL: missing-line appeal_to_person(uuid) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:211)
 check-doors static FAIL: missing-line my_listing_result(uuid) — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:118)
 check-doors static FAIL: missing-line screening_reasons() — browser-callable, no manifest line (supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:241)
@@ -122,7 +276,7 @@ check-doors static FAIL: missing-line screening_reasons() — browser-callable, 
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/1783b2d9-3560-4e2f-9696-9e4ca9f514f0' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/3625d0b1-a5b1-45d0-be2e-7b1ab27517ab' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -148,16 +302,10 @@ Cleaning up orphan processes
 ### Tail (last 60 lines)
 
 ```text
-  - 20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql
-  - 20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql
-  - 20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql
-  - 20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql
-  - 20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql
-  - 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql
-STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 26 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
   - 20261204060000_a09fe317-4b0d-410d-a7be-6d794e6263e9.sql
@@ -168,10 +316,11 @@ STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to
   - 20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql
   - 20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql
   - 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql
-STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to ethio-staging before E2E can pass
+  - 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql
+STAGING BEHIND: apply 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 27 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
   - 20261204060000_a09fe317-4b0d-410d-a7be-6d794e6263e9.sql
@@ -182,158 +331,14 @@ STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to
   - 20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql
   - 20261204060600_e1a97b34-5c60-4d28-9f3e-8b2d4c7a1f05.sql
   - 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql
-STAGING BEHIND: apply 20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql to ethio-staging before E2E can pass
+  - 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql
+STAGING BEHIND: apply 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 28 of 28)
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/18f85ece-4d65-4232-9d98-6188ba5b95f0' before making global git config changes
-Adding repository directory to the temporary git global config as a safe directory
-[command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
-[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-http.https://github.com/.extraheader
-[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-Cleaning up orphan processes
-
-```
-
-## Component tests — failure
-
-### Evidence lines
-
-```text
- [31m❯[39m scripts/doors/check-doors.test.ts [2m([22m[2m26 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 13737[2mms[22m[39m
-[90mstderr[2m | src/components/shell/data-table.test.tsx[2m > [22m[2mDataTable C7 contract[2m > [22m[2mDTK-12 a failed read never recovers as an empty past-end page
-[90mstdout[2m | scripts/conformance/on-demand-failure.test.ts[2m > [22m[2ma piece fetched on demand that fails to download tells the person (INC-911)[2m > [22m[2mODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure)
-     [33m[2m✓[22m[39m ODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure) [33m 814[2mms[22m[39m
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-28 the failed tree read says so and Retry asks that reader uf:S7s6.2
-     [33m[2m✓[22m[39m TCK-12 the Typecheck step runs CI's own `bun run typecheck` (both projects): a planted failing scripts project is FAIL (housekeeping turn 3c) [33m 2200[2mms[22m[39m
-[90mstdout[2m | src/routes/api/translate.route.test.ts[2m > [22m[2mPOST /api/translate on defineRoute and aiCall (Foundations turn 19)[2m > [22m[2mTRR-5 a failed chunk marks only its keys providerUnavailable, writes nothing for them and writes the other chunk
-[90mstdout[2m | src/routes/api/translate.route.test.ts[2m > [22m[2mPOST /api/translate on defineRoute and aiCall (Foundations turn 19)[2m > [22m[2mRFL-2 a flag read-back that fails answers flagged null with flagRead failed, logged — never 0, the writes reported
-[90mstdout[2m | scripts/conformance/refusal-readers.test.ts[2m > [22m[2ma failed read is one typed failure (CF-REFUSAL-3)[2m > [22m[2mCFRR-5 no client file throws a bare Error built from a failed call, or builds a typed failure by hand
- [31m❯[39m scripts/conformance/refusal-readers.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7264[2mms[22m[39m
-     [32m✓[39m CFRR-5 no client file throws a bare Error built from a failed call, or builds a typed failure by hand[32m 198[2mms[22m[39m
-     [32m✓[39m CFRR-9 the census names a failed call's raw error re-thrown inline or at the end of its block, and passes a typed failure, another condition, a catch and the server side[32m 1[2mms[22m[39m
-     [33m[2m✓[22m[39m SMP-10 an ads page is read once a window however many ask, each origin builds its own addresses, a new window reads again, and a failed or past-the-last page is never held (INC-1392) [33m 1572[2mms[22m[39m
-[22m[39m[screening] decision failed { message: [32m'ownListing'[39m }
-[22m[39m[screening] decision failed { message: [32m'rateLimited'[39m }
-[22m[39m[screening] decision failed StepUpUnavailable: step-up unavailable: no verified factor
-[90mstderr[2m | src/features/admin-screening/screening-decisions.test.tsx[2m > [22m[2mSCRN-U2 a failed name-check read draws the shared notice with Retry, never a zero
-[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2
-[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2
-[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-59 attribute roster and category link manager show loading, empty and failed states with their own Retry uf:A19.14
-[90mstderr[2m | src/features/admin-attributes/attributes-page-states.test.tsx[2m > [22m[2mUFA-59 attribute roster and category link manager show loading, empty and failed states with their own Retry uf:A19.14
-   [33m[2m✓[22m[39m UFA-56 coverage column shows returned counts and incomplete tooltip; failed and loading coverage never shows zero uf:A19.2 [33m 458[2mms[22m[39m
-[90mstderr[2m | src/features/posting/step-review.test.tsx[2m > [22m[2mUFW-41 a failed summary identity read says so and Retry rereads uf:S7s8.2
-[90mstderr[2m | src/features/posting/step-review.test.tsx[2m > [22m[2mUFW-41 a failed summary identity read says so and Retry rereads uf:S7s8.2
-[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
-[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
-[90mstderr[2m | src/features/my-listings/promote-sheet.test.tsx[2m > [22m[2mP-2 (b) the promote sheet (DEC-349)[2m > [22m[2mPMS-6 a refused read is named, a failed one is the retry line, and nothing to choose is a caption beside the list
-[90mstdout[2m | scripts/conformance/session-reads.test.ts[2m > [22m[2ma session that could not be read is unknown, never signed out (INC-914)[2m > [22m[2mCF-SESSION-1 every reader of currentSession() reads its `failed`
-[22m[39m[session-reads] currentSession() calls: 22; without failed: 0
-[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWO-2 a failed ask for free names draws the failure notice with Retry, never no names (INC-1305)
-[22m[39mfailure-notice post-who-alias-suggestions-failed server (reader pending)
-[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWO-2 a failed ask for free names draws the failure notice with Retry, never no names (INC-1305)
-[22m[39mfailure-notice post-who-alias-suggestions-failed network
-[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mUFW-33 a failed identity read says so and Retry reads it again uf:S7s7.1
-[22m[39mfailure-notice post-who-read-failed network
-     [33m[2m✓[22m[39m CF-SESSION-1 every reader of currentSession() reads its `failed` [33m 1442[2mms[22m[39m
-[90mstderr[2m | src/features/posting/step-who.test.tsx[2m > [22m[2mSWSF-3 a failed save that named no refusal keeps the line's own words
-[90mstderr[2m | src/components/ui/overlay-facade-failure.test.tsx[2m > [22m[2mthe overlay facades when the module fails to arrive (DEC-259, DEC-260)[2m > [22m[2mOVF-16 a failed download keeps the closed dialog; the next click asks again and opens it
-[22m[39m[screening] decision failed Error: listingNotFound
-[22m[39m[screening] decision failed Error: ownListing
-[22m[39m[screening] decision failed Error: illegalTransition
-[22m[39m[screening] decision failed Error: severeRestore
-[22m[39m[screening] decision failed Error: rateLimited
-[22m[39m[screening] decision failed Error: permissionDenied
-[22m[39m[screening] decision failed Error: noteRequired
-[22m[39m[screening] decision failed Error: noteTooLong
-[22m[39m[screening] decision failed Error: noFreeSlot
-[22m[39m[screening] decision failed Error: badValue:status
-[90mstderr[2m | src/features/admin-screening/screening-page-states.test.tsx[2m > [22m[2mUFA-23 queue loading, empty, failed words and Retry reread, then pager reads the next page uf:A8.10
-[90mstderr[2m | src/features/admin-screening/screening-page-states.test.tsx[2m > [22m[2mUFA-23 queue loading, empty, failed words and Retry reread, then pager reads the next page uf:A8.10
-[90mstderr[2m | src/features/admin-listings/listings-page-states.test.tsx[2m > [22m[2mAll listings (UF-2)[2m > [22m[2mUFA-15 loading, empty, a failed read with Retry, and a pager that asks for the next page uf:A5.11
-[90mstderr[2m | src/features/admin-listings/listings-page-states.test.tsx[2m > [22m[2mAll listings (UF-2)[2m > [22m[2mUFA-15 loading, empty, a failed read with Retry, and a pager that asks for the next page uf:A5.11
-[90mstdout[2m | src/routes/api/listings/identity.test.ts[2m > [22m[2mPOST /api/listings/identity on defineRoute (D1)[2m > [22m[2mAIV-1 an imitation verdict whose audit row failed is not acted on
-[90mstderr[2m | src/features/admin-monetisation/monetisation-page-states.test.tsx[2m > [22m[2mUFA-73 markets, levels and reach show loading, empty and failed catalogue states with Retry uf:A25.10
-[90mstderr[2m | src/features/admin-monetisation/monetisation-page-states.test.tsx[2m > [22m[2mUFA-73 markets, levels and reach show loading, empty and failed catalogue states with Retry uf:A25.10
-[22m[39mfailure-notice listing-photos-failed server (reader pending)
-[22m[39mfailure-notice listing-photos-failed server 503
-[22m[39m[error-report] send failed unreachable
-[90mstderr[2m | src/features/admin-listings/listing-photos.test.tsx[2m > [22m[2mLPH-U2 a failed photo read says failure and Retry refetches that query; a successful empty read stays null
-[22m[39mfailure-notice listing-photos-failed malformed
-[90mstderr[2m | src/features/admin-listings/listing-photos.test.tsx[2m > [22m[2mLPH-U2 a failed photo read says failure and Retry refetches that query; a successful empty read stays null
-[22m[39m[error-report] send failed unreachable
-[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
-[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
-[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
-[90mstderr[2m | src/features/admin-operations/jobs-table.test.tsx[2m > [22m[2mOPS-J the scheduled jobs[2m > [22m[2mOPS-J3 a failed read is said with Retry, never an empty table; Retry reads again
-[22m[39m[error-report] send failed unreachable
-[22m[39m[operations] resume refused ReaderError: permissionDenied
-[90mstderr[2m | src/features/admin-operations/pauses-block.test.tsx[2m > [22m[2mOPS-P the incident pauses[2m > [22m[2mOPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again
-[90mstderr[2m | src/features/admin-operations/pauses-block.test.tsx[2m > [22m[2mOPS-P the incident pauses[2m > [22m[2mOPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again
-[22m[39m[operations] pause set refused ReaderError: permissionDenied
-[22m[39m[operations] pause set refused ReaderError: stepUpRequired
-[22m[39m[operations] pause set refused ReaderError: rateLimited
-[22m[39m[operations] pause set refused ReaderError: badValue:switch
-[22m[39m[error-report] send failed unreachable
-[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
-[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
-[90mstderr[2m | src/features/admin-categories/categories-page-states.test.tsx[2m > [22m[2mUFA-55 category loading, empty and failed reads show real words and Retry; paths dialog opens uf:A18.14
-```
-
-### Tail (last 60 lines)
-
-```text
-    [90m422|[39m       )[33m.[39m[34mtoEqual[39m([])[33m;[39m
-    [90m   |[39m         [31m^[39m
-    [90m423|[39m       [90m// Timeout: reads the migrations tree (INC-1394).[39m
-    [90m424|[39m     }[33m,[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
-
-[41m[1m FAIL [22m[49m scripts/conformance/screening-hooks.test.ts[2m > [22mthe screening-hook census (DEC-458)[2m > [22mCF-SHK-1 the tree: every door a member or a visitor calls and every write route has exactly one line in scripts/conformance/screening-hooks.txt, and each line is true
-[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- [][39m
-[31m+ [[39m
-[31m+   "writer-unhooked door#renew_listing(uuid,uuid[],text)",[39m
-[31m+ ][39m
-
-[36m [2m❯[22m scripts/conformance/screening-hooks.test.ts:[2m88:28[22m[39m
-    [90m 86|[39m       )[33m.[39m[34mtoBeGreaterThan[39m([34m20[39m)[33m;[39m
-    [90m 87|[39m       [34mexpect[39m(input[33m.[39mroutes[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m10[39m)[33m;[39m
-    [90m 88|[39m       [34mexpect[39m([34mkinds[39m(input))[33m.[39m[34mtoEqual[39m([])[33m;[39m
-    [90m   |[39m                            [31m^[39m
-    [90m 89|[39m       [90m// the list holds only the five classes[39m
-    [90m 90|[39m       [35mconst[39m classes [33m=[39m [35mnew[39m [33mSet[39m(
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
-
-
-[2m Test Files [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m841 passed[39m[22m[90m (845)[39m
-[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m5241 passed[39m[22m[90m (5246)[39m
-[2m   Start at [22m 06:35:47
-[2m   Duration [22m 523.51s[2m (transform 17.89s, setup 302.39s, import 163.58s, tests 464.47s, environment 524.02s)[22m
-
-JSON report written to /home/runner/work/_temp/vitest-report.json
-error: script "test:unit" exited with code 1
-##[error]Process completed with exit code 1.
-Post job cleanup.
-[command]/usr/bin/git version
-git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/10170308-67e3-4e1f-ab8d-45f8700f0b73' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/896c04f6-f7fb-499e-a468-7f85d2ac9e0e' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -366,10 +371,6 @@ Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sum
 ### Tail (last 60 lines)
 
 ```text
-ok — R1b census: all N logs read
-ok — R1b a11y: all N logs read
-Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-Wrote docs/tracking/e2e-last-failure.md (19/20 source(s) with usable results, 4 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
 publish-evidence: published docs/tracking/branches/cursor/stage2-a/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/cursor/stage2-a/lane-weights.json to ci-evidence.
 ##[group]Run echo "lanes=failure"
@@ -397,7 +398,7 @@ publish-evidence: published docs/tracking/branches/cursor/stage2-a/e2e-last-fail
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-af43cc2d0c53… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-e6cd261378a4… (0 read)
   EVIDENCE_REF: cursor/stage2-a
 ##[endgroup]
 lanes=failure
@@ -406,7 +407,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/486f1c23-ad9e-486a-b5ea-95b9910feb7a' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/58ec4c86-2b87-48d9-91b1-d13b2e4eb949' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
