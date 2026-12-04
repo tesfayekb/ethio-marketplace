@@ -211,6 +211,12 @@ changelog — Stage 2, the base — the screening pipeline's tables, born closed
 roadmap — tick the Stage 2, pull request A, part 1 line (the base of automatic screening); Part 2 (the pass marks, the language proof, the model passes) follows.
 slip — none.
 
-## 15. CI state when this report was written
+## 15. CI state
 
-Not green: **Component tests** failed on the job's 20-minute deadline inside `Changed test files, each alone (INC-1306)` (section 11). The cause is the pull request's stale base (254 changed test files, 248 of them dev's, against 6 of this branch's own), not a test failure. Nothing in this branch was changed for it. Needed: the supervisor's ruling (the operator merges `origin/dev` into the pull request on GitHub, which I take with `merge --ff-only`, or a re-run, or the step's deadline).
+Run 47233734833 on `c9e7a60c1`: every check passed except Component tests (section 11, the job's 20-minute deadline inside `Changed test files, each alone`, 254 files against the pull request's stale base). I did not re-run it; the next push did.
+
+Run 47240874374 on `b92ca3d1b` (the report commit, the first push after it; the code tree is `c9e7a60c1`'s, no code file changed): `gh pr checks 168` read 88 pass, 4 skipping (`Lovable branch guard (DEC-413)` and `Promote to main`, each twice); `Component tests` passed in 16m27s and `Scope (docs-only push, DEC-365)` passed. Every E2E lane of the run passed. No check failed.
+
+The second run's job log prints the same `changed tests alone: 254 test file(s) changed against b085c2146…`, so the first red was the 20-minute deadline met by a slower runner on the same 254 files, not a failing test; the job needs about 16.5 minutes on a fast runner, 3.5 minutes under its deadline. That margin is a finding for the supervisor (section 13 addition below), caused by the pull request's stale base, not by this lane's six test files.
+
+Finding added: a pull request whose base is behind `dev` runs every test file `dev` changed in its `Changed test files, each alone` step; with `dev` 248 test files ahead, that step plus the suite took 16.5 to over 20 minutes against the job's 20.
