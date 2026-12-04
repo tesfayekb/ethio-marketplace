@@ -63,7 +63,7 @@ function isTitle(node: ts.Node): boolean {
   if (!call || !ts.isCallExpression(call) || call.arguments[0] !== node) return false;
   let callee: ts.Expression = call.expression;
   while (ts.isPropertyAccessExpression(callee) || ts.isCallExpression(callee))
-    callee = ts.isCallExpression(callee) ? callee.expression : callee.expression;
+    callee = callee.expression;
   return ts.isIdentifier(callee) && TITLED.has(callee.text);
 }
 
