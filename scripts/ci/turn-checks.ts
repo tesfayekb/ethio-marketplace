@@ -256,6 +256,15 @@ export function localChangedTests(run: string): string {
     .join("\n");
 }
 
+/**
+ * INC-1476 — the environment the changed tests' step gets here. The script reads a pull request's
+ * base from its merge commit and a push's from `CHANGED_BASE`; a local checkout is no merge commit,
+ * so the turn's base reads as dev's previous head of a push.
+ */
+export function localChangedEnv(base: string): Record<string, string> {
+  return { GITHUB_EVENT_NAME: "push", CHANGED_BASE: base };
+}
+
 /** R3 — a pinned fetch or checksum that failed is NOT RUN, never PASS and never a stand-in. */
 export function fetchFailure(step: Step, output: string): string | undefined {
   const pinned = Object.keys(step.env).some((k) => /_SHA256$|_VERSION$/.test(k));
@@ -677,11 +686,11 @@ function main(): number {
             : step.run;
     const local: Record<string, string> =
       step.key === CHANGED_TESTS_STEP
-        ? {
-            CHANGED_BASE: spawnSync("git", ["rev-parse", `${turnBase()}^{commit}`], {
+        ? localChangedEnv(
+            spawnSync("git", ["rev-parse", `${turnBase()}^{commit}`], {
               encoding: "utf8",
             }).stdout.trim(),
-          }
+          )
         : {};
     const r = sh(
       text,

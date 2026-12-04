@@ -33,6 +33,7 @@ import {
   fetchFailure,
   lawsNotRun,
   lineText,
+  localChangedEnv,
   localChangedTests,
   localSecretsScan,
   localUnitTests,
@@ -52,6 +53,7 @@ import {
   type Line,
   type Step,
 } from "./turn-checks";
+import { resolveBase } from "../conformance/changed-tests";
 
 /**
  * Foundations turn CI-2 — `bun run checks` (scripts/ci/turn-checks.sh → turn-checks.ts) mirrors
@@ -93,6 +95,14 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
     expect(localChangedTests(alone)).not.toContain("git fetch");
     expect(localChangedTests(alone)).toContain("bun scripts/conformance/changed-tests.ts base");
     expect(localChangedTests(alone)).toContain("bun scripts/conformance/changed-tests.ts run");
+    // INC-1476: the local gate's environment is a push's, so the script reads the turn's base; the
+    // bare CHANGED_BASE that the gate gave before the script asked for the event is a loud problem.
+    const turnSha = "0123456789abcdef0123456789abcdef01234567";
+    const noHead = () => {
+      throw new Error("a push reads no merge commit");
+    };
+    expect(resolveBase(localChangedEnv(turnSha), noHead)).toEqual({ base: turnSha });
+    expect(resolveBase({ CHANGED_BASE: turnSha }, noHead)).toHaveProperty("problem");
     // Planted: a new job's run step joins the plan by being written; a new `uses:` step must be excused.
     const planted = ciText.replace(
       /^jobs:\n/m,
