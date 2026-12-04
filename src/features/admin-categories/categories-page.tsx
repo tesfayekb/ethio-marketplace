@@ -178,22 +178,8 @@ function isScheduled(row: { visibleFrom: string | null }): boolean {
  * the locations console uses too. This is the call-shape adapter only: every
  * call site, test id and rendered attribute is unchanged, plus `data-tone`.
  */
-function tipBadge(
-  variant: TipTone,
-  label: string,
-  description: string,
-  className?: string,
-  testid?: string,
-) {
-  return (
-    <TipBadge
-      variant={variant}
-      label={label}
-      tip={description}
-      className={className}
-      testid={testid}
-    />
-  );
+function tipBadge(variant: TipTone, label: string, description: string, testid?: string) {
+  return <TipBadge variant={variant} label={label} tip={description} testid={testid} />;
 }
 
 export function AdminCategoriesPage() {
