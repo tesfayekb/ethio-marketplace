@@ -30,6 +30,11 @@ import { screeningWriters } from "./pause-switches";
  * The reason of an `own-path` or a `later` line names its decision (`DEC-n` or `INC-n`). The
  * inverse law: every function `screeningWriters` names that a browser role may execute has a
  * `hook` line.
+ *
+ * Stage 2, the doors for the screens (cursor stage 2 A4, Part D): the posting hold. A door whose line is
+ * `hook` or `at-publish` stores or publishes an ad's content, so its chain also reaches
+ * `screening_posting_gate` (`postingHeld` for a seller whose ad is held as severe in a market that
+ * decides automatically): a door of the set whose chain does not is `gate-unreached`.
  */
 
 export const HOOKS_FILE = "scripts/conformance/screening-hooks.txt";
@@ -38,6 +43,9 @@ export type HookClass = (typeof HOOK_CLASSES)[number];
 
 /** The function every hook reaches. */
 export const ENQUEUE = "screening_enqueue";
+
+/** The function every door that stores or publishes an ad's content reaches (Part D). */
+export const POSTING_GATE = "screening_posting_gate";
 
 /** A decision the reason names. */
 const DECISION = /\b(?:DEC|INC)-\d+\b/;
@@ -108,6 +116,13 @@ export function hookFindings(input: HookInput): HookFinding[] {
       if (calls.length === 0)
         add("hook-unreached", subject, "its source calls no door whose line is hook");
     }
+  }
+  for (const [subject, kind] of subjects) {
+    const cls = byKey.get(subject)?.cls;
+    if (kind !== "door" || (cls !== "hook" && cls !== "at-publish")) continue;
+    const row = rowOf.get(subject.slice("door#".length));
+    if (row !== undefined && !walkChain(row, index).some((step) => step.row.name === POSTING_GATE))
+      add("gate-unreached", subject, `its chain does not reach ${POSTING_GATE}`);
   }
   for (const writer of input.writers) {
     for (const row of input.rows.filter((r) => r.name === writer && browserCallable(r))) {

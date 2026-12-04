@@ -48,7 +48,10 @@ const doorsOf = (text: string) => [...parseManifest(text).lines.values()];
 
 /** One owner door whose body writes the planted table, whose trigger calls the enqueue. */
 const ROWS: DoorRow[] = [
-  row("e2e_planted_owner(uuid)", "BEGIN UPDATE public.e2e_planted SET x = 1; END"),
+  row(
+    "e2e_planted_owner(uuid)",
+    "BEGIN PERFORM public.screening_posting_gate(auth.uid()); UPDATE public.e2e_planted SET x = 1; END",
+  ),
   row(
     "e2e_planted_trigger()",
     "BEGIN PERFORM public.screening_enqueue('listing', NEW.id); RETURN NEW; END",
@@ -59,6 +62,7 @@ const ROWS: DoorRow[] = [
     },
   ),
   row("screening_enqueue(text,uuid)", "BEGIN RETURN NULL; END", { authenticated: false }),
+  row("screening_posting_gate(uuid)", "BEGIN RETURN; END", { authenticated: false }),
 ];
 
 const planted = (over: Partial<HookInput> = {}, lines = "") =>
@@ -117,6 +121,34 @@ describe("the screening-hook census (DEC-458)", () => {
     expect(
       kinds(
         planted({ rows: unreached }, "door#e2e_planted_owner(uuid) | no-content | stores nothing"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("CF-SHK-9 planted: a hook or at-publish door whose chain does not reach the posting gate is named (Part D); a no-content door claims nothing", () => {
+    const ungated = ROWS.map((r) =>
+      r.name === "e2e_planted_owner"
+        ? { ...r, body: "BEGIN UPDATE public.e2e_planted SET x = 1; END" }
+        : r,
+    );
+    const subject = doorSubject("e2e_planted_owner(uuid)");
+    // the gate is named in a comment only: no call, so it is not reached
+    const commented = ROWS.map((r) =>
+      r.name === "e2e_planted_owner"
+        ? {
+            ...r,
+            body: "BEGIN /* screening_posting_gate */ UPDATE public.e2e_planted SET x = 1; END",
+          }
+        : r,
+    );
+    expect(kinds(planted({ rows: ungated }))).toEqual([`gate-unreached ${subject}`]);
+    expect(kinds(planted({ rows: commented }))).toEqual([`gate-unreached ${subject}`]);
+    expect(
+      kinds(planted({ rows: ungated }, "door#e2e_planted_owner(uuid) | at-publish | a draft")),
+    ).toEqual([`gate-unreached ${subject}`]);
+    expect(
+      kinds(
+        planted({ rows: ungated }, "door#e2e_planted_owner(uuid) | no-content | stores nothing"),
       ),
     ).toEqual([]);
   });
