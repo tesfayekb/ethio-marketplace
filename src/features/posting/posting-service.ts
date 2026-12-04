@@ -947,22 +947,36 @@ export async function readPostingSchema(categoryId: string): Promise<PostingSche
  * instead of "could not be loaded", the refusal read by the one reader (`isRateRefusal`).
  * `schema` is null on any failure.
  */
-export async function readPostingSchemaAnswer(
-  categoryId: string,
-): Promise<{ schema: PostingSchema | null; rateLimited: boolean; until?: string }> {
+export async function readPostingSchemaAnswer(categoryId: string): Promise<{
+  schema: PostingSchema | null;
+  rateLimited: boolean;
+  until?: string;
+  failure?: ReaderError;
+}> {
   const { data, error } = await supabase.rpc("get_posting_schema", {
     p_category_id: categoryId,
   });
   if (error) {
     const rateLimited = isRateRefusal(error);
-    if (!rateLimited) console.error("[posting] schema read failed:", error.message);
+    if (!rateLimited) {
+      console.error("[posting] schema read failed:", error.message);
+      return { schema: null, rateLimited, failure: readFailed(error) };
+    }
     // L22 (bundle 1 part B) — the dial's reset instant, only when it names one.
-    const until = rateLimited ? rateUntilOf(error.message) : undefined;
+    const until = rateUntilOf(error.message);
     return until === undefined
       ? { schema: null, rateLimited }
       : { schema: null, rateLimited, until };
   }
-  return { schema: shapePostingSchema(data), rateLimited: false };
+  // LS2 (Q4) — an answer that does not have the shape asked for is a typed failure made at the read.
+  const schema = shapePostingSchema(data);
+  return schema === null
+    ? {
+        schema,
+        rateLimited: false,
+        failure: readFailed("posting schema: an answer that does not parse"),
+      }
+    : { schema, rateLimited: false };
 }
 
 /**

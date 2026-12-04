@@ -206,3 +206,36 @@ it("UFW-17 the specifications screen uses Amharic catalogue words uf:S7s3.16", a
   if (am["post.specs.none"] !== en["post.specs.none"])
     expect(screen.queryByText(en["post.specs.none"])).not.toBeInTheDocument();
 });
+
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
+
+it("NRP-10 the details step's notice reports a schema read's server failure once, and neither a network failure nor a rate refusal (LS2)", async () => {
+  const { loadFailureReader } = await import("@/components/shell/failure-reason");
+  const { readFailed } = await import("@/lib/reader-failure");
+  await loadFailureReader();
+  reports.report.mockClear();
+  const server = readFailed("posting schema: an answer that does not parse");
+  state.read.mockResolvedValueOnce({ schema: null, rateLimited: false, failure: server });
+  render(
+    <StepSpecifications categoryId="nrp-server" values={{}} refusals={[]} onChange={vi.fn()} />,
+  );
+  expect(await screen.findByTestId("post-specs-error")).toBeVisible();
+  await waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+  expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+  cleanup();
+  for (const read of [
+    { schema: null, rateLimited: false, failure: readFailed(new TypeError("Failed to fetch")) },
+    { schema: null, rateLimited: true },
+  ]) {
+    reports.report.mockClear();
+    state.read.mockResolvedValueOnce(read);
+    render(
+      <StepSpecifications categoryId="nrp-quiet" values={{}} refusals={[]} onChange={vi.fn()} />,
+    );
+    expect(await screen.findByTestId("post-specs-error")).toBeVisible();
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
+    cleanup();
+  }
+});
