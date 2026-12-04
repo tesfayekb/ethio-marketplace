@@ -168,3 +168,32 @@ it("SPSF-3 a failure that names no code keeps the line's own words", async () =>
   const line = await tickSoon({ ok: false, refusal: null });
   expect(line).toHaveTextContent(en["post.photos.soonFailed"]);
 });
+
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
+
+it("NRP-9 a send stopped by the session's end or by no connection draws its tile's words and sends no report (LS2)", async () => {
+  const { loadFailureReader } = await import("@/components/shell/failure-reason");
+  await loadFailureReader();
+  words.real = true;
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:scratch" }));
+  for (const [answer, key] of [
+    [{ ok: false, signedOut: true }, "session.expired"],
+    [{ ok: false, unreachable: true }, "post.photos.couldNotSend"],
+  ] as const) {
+    reports.report.mockClear();
+    upload.photo.mockReset();
+    upload.photo.mockResolvedValue(answer);
+    render(<StepPhotos {...props} />);
+    const photo = new File(["x"], "car.jpg", { type: "image/jpeg" });
+    await act(async () => {
+      fireEvent.change(screen.getByTestId("post-photos-input"), { target: { files: [photo] } });
+    });
+    expect(await screen.findByTestId("post-photo-failed")).toHaveTextContent(en[key]);
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
+    cleanup();
+  }
+  words.real = false;
+  vi.unstubAllGlobals();
+});
