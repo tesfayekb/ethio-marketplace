@@ -44,7 +44,9 @@ const ACT = /(?:delete|remove|reject|revoke|unlink|deactivate|discard)(?!e?d(?:[
 const DESTRUCTIVE = flaggedPattern(
   "i",
 )`\\.${ACT}[A-Za-z]*$|\\.${ACT}[A-Za-z]*\\.(?:confirm|go|yes|submit)$`;
-const KEY = /\bt\(\s*["'`]([A-Za-z0-9_.-]+)["'`]\s*\)/g;
+// INC-1470: `tv("key", values)` draws a label too (the hook's reader with values).
+const KEY =
+  /\b(?:t\(\s*["'`]([A-Za-z0-9_.-]+)["'`]\s*\)|tv\(\s*["'`]([A-Za-z0-9_.-]+)["'`]\s*[,)])/g;
 const CONTROL = /<(Button|button|AlertDialogAction|DropdownMenuItem|IconButton)(?![A-Za-z])/g;
 const RED = /destructive|danger/i;
 
@@ -149,7 +151,8 @@ export function judge(text: string, at: number): { how: string; red: boolean } |
 export function findingsIn(file: string, text: string): Finding[] {
   const out: Finding[] = [];
   for (const m of text.matchAll(KEY)) {
-    const key = m[1]!;
+    const key = m[1] ?? m[2];
+    if (key === undefined) continue;
     if (!DESTRUCTIVE.test(key)) continue;
     const verdict = judge(text, m.index);
     if (verdict === null) continue;

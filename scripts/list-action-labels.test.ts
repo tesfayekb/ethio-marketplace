@@ -36,6 +36,14 @@ describe("action label check — samples", () => {
     expect(flagsOf("button", "Save", "አንድ ሁለት ሶስት አራት")).toEqual([]);
   });
 
+  it('ALL-1 a tv("key", values) in a control is a label of that kind, and its aria-label an aria one (INC-1470)', () => {
+    const uses = sample(
+      `export function P() { return <Button aria-label={tv("x.aria", { n })}>{tv("x.go", { n })}</Button>; }`,
+    );
+    expect(uses.get("x.go")?.[0]?.kind).toBe("button");
+    expect(uses.get("x.aria")?.[0]?.kind).toBe("aria");
+  });
+
   it("counts a button's own words", () => {
     const uses = sample(`export function P() { return <Button>{t("x.go")}</Button>; }`);
     expect(uses.get("x.go")?.[0]?.kind).toBe("button");

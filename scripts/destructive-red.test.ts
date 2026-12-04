@@ -51,6 +51,19 @@ describe("the destructive-red check — planted files", () => {
     expect(one(`verb("x-delete", t("x.action.delete"), icon, run, false, true)`)).toEqual([]);
   });
 
+  it('DR-5 a control drawn with tv("key", values) is judged like one drawn with t("key") (INC-1470)', () => {
+    expect(one(`<Button variant="outline">{tv("x.action.delete", { count: n })}</Button>`)).toEqual(
+      [`${F}:1 x.action.delete (Button) is not drawn red`],
+    );
+    expect(
+      one(`<Button variant="destructive">{tv("x.action.delete", { count: n })}</Button>`),
+    ).toEqual([]);
+    expect(one(`<DialogActions submitLabel={tv("x.action.remove", { name })} />`)).toEqual([
+      `${F}:1 x.action.remove (submit) is not drawn red`,
+    ]);
+    expect(one(`<Button>{tv("x.action.save", { count: n })}</Button>`)).toEqual([]);
+  });
+
   it("DR-3 a declared exception passes, and one that no longer matches a control is refused", () => {
     const [file, keys] = Object.entries(NOT_DESTRUCTIVE)[0]!;
     const key = Object.keys(keys)[0]!;

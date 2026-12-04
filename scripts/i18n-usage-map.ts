@@ -2,7 +2,7 @@
 /**
  * U4i ② — BUILD-TIME "USED ON" MAP.
  *
- * Scans `src/` for literal `t("key")` call sites and records WHERE each key is
+ * Scans `src/` for literal `t("key")` and `tv("key", values)` call sites and records WHERE each key is
  * rendered, so a translator can see the surface a string lands on before
  * choosing a wording.
  *
@@ -39,8 +39,9 @@ export const USAGE_MAP_FILE = "i18n-usage.json";
 /** The reviewable copy, relative to the project root. */
 export const DOCS_COPY = "docs/generated/i18n-usage.json";
 
-const LITERAL_T = /\bt\(\s*"([^"\\]+)"/g;
-const DYNAMIC_T = /\bt\(\s*[^"')\s]/g;
+// INC-1470: `tv("key", values)` (the hook's reader with values) is a call site of its key too.
+const LITERAL_T = /\btv?\(\s*"([^"\\]+)"/g;
+const DYNAMIC_T = /\btv?\(\s*[^"')\s]/g;
 /** Static and dynamic `import`s plus `export … from`, specifier in group 1|2|3. */
 const IMPORT_FROM = /(?:from\s*|import\s*\(\s*)["']([^"']+)["']/g;
 const SKIP_DIRS = new Set(["node_modules", "generated"]);

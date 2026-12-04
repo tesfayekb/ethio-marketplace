@@ -63,6 +63,21 @@ describe("the strings' usage map is built, never committed (INC-1295)", () => {
     expect(usageMap(root).json).toBe(map.json);
   });
 
+  it('UMAP-7 a tv("key", values) call site is a call site of its key, and a tv(variable) is a dynamic one (INC-1470)', () => {
+    const root = plantedTree({
+      "src/routes/index.tsx":
+        'import { Plan } from "@/components/plan";\nconst a = tv("plan.line", { count: 2 });\n',
+      "src/components/plan.tsx":
+        'export const Plan = () => tv("plan.count.counts", { count: 1 }) + tv(someKey, {}) + t("plan.title");\n',
+    });
+    expect(JSON.parse(usageMap(root).json)).toEqual({
+      generator: "scripts/i18n-usage-map.ts",
+      scanned: 2,
+      dynamicCallSites: 1,
+      keys: { "plan.count.counts": ["/"], "plan.line": ["/"], "plan.title": ["/"] },
+    });
+  });
+
   it('UMAP-2 a tree with no t("key") call site is refused, never served as an empty map', () => {
     const root = plantedTree({ "src/routes/index.tsx": "export const x = 1;\n" });
     expect(usageMap(root).keyCount).toBe(0);
