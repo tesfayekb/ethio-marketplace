@@ -13,6 +13,8 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * the card photos and the category tree; the words are the real catalogues.
  */
 const lang = vi.hoisted(() => ({ value: "en" as "en" | "am" }));
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 const hook = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("./use-seller-feed", () => ({ useSellerFeed: () => hook.current }));
 vi.mock("@/i18n", async (original) => {
@@ -48,7 +50,9 @@ function state(over: Partial<UseSellerFeed> = {}): UseSellerFeed {
     isLoading: false,
     isLoadingMore: false,
     error: false,
+    failure: null,
     moreError: false,
+    moreFailure: null,
     notFound: false,
     loadMore: vi.fn(),
     retry: vi.fn(),
@@ -154,6 +158,36 @@ describe("UF-1 a seller's page", () => {
     for (const key of ["sellerPage.failed", "common.retry"] as const) {
       expect(document.body.textContent).toContain(am[key]);
       if (am[key] !== en[key]) expect(document.body.textContent).not.toContain(en[key]);
+    }
+  });
+});
+
+describe("LS2 the seller page's notices are handed their own failure", () => {
+  it("NRP-8 a server failure of the page or its next page is reported once; an offline or refused one is not", async () => {
+    const { loadFailureReader } = await import("@/components/shell/failure-reason");
+    const { readFailed } = await import("@/lib/reader-failure");
+    await loadFailureReader();
+    for (const testid of ["seller-page-error", "seller-page-more-error"]) {
+      const over = (failure: unknown): Partial<UseSellerFeed> =>
+        testid === "seller-page-error"
+          ? { error: true, failure }
+          : { moreError: true, moreFailure: failure };
+      reports.report.mockClear();
+      const server = readFailed("route 503", 503);
+      hook.current = state(over(server));
+      const first = render(<SellerPage sellerKey="scratch" />);
+      await vi.waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+      expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+      first.unmount();
+      for (const quiet of [new TypeError("Failed to fetch"), readFailed("route 429", 429)]) {
+        reports.report.mockClear();
+        hook.current = state(over(quiet));
+        const drawn = render(<SellerPage sellerKey="scratch" />);
+        expect(screen.getByTestId(testid)).toBeVisible();
+        await loadFailureReader();
+        expect(reports.report).not.toHaveBeenCalled();
+        drawn.unmount();
+      }
     }
   });
 });

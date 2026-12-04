@@ -37,7 +37,9 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
     isLoading,
     isLoadingMore,
     error,
+    failure,
     moreError,
+    moreFailure,
     notFound,
     loadMore,
     retry,
@@ -73,7 +75,7 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
     return (
       <PageShell as="main" width="wide">
         <FailureNotice
-          error={null}
+          error={failure}
           testid="seller-page-error"
           retryTestid="seller-page-retry"
           subject={t("sellerPage.failed")}
@@ -137,7 +139,7 @@ export function SellerPage({ sellerKey }: { sellerKey: string }) {
       <div ref={moreRef} aria-hidden className="h-px" />
       {moreError ? (
         <FailureNotice
-          error={null}
+          error={moreFailure}
           testid="seller-page-more-error"
           className="mt-4"
           subject={t("sellerPage.failed")}
