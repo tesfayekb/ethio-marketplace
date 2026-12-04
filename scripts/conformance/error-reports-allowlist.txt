@@ -1,6 +1,4 @@
 # DEC-474 Part F (cursor-bundle-8b): a place the reporter census (scripts/conformance/error-reports.ts) finds that does not report, outside this lane's scope. <rule> <file>#<declaration> | <reason> | <until>
-reading src/features/admin/translations/ai-bulk-bar.tsx#COUNT_UNREAD | a count error handed in without its read draws a server notice that is not reported; the file is outside cursor-bundle-8b's scope (its §13) | 2027-02-26
-reading src/features/admin/translations/delete-language-dialog.tsx#PREVIEW_EMPTY | a preview that answered no counts draws a server notice that is not reported; the file is outside cursor-bundle-8b's scope (its §13) | 2027-02-26
 500 src/server.ts#normalizeCatastrophicSsrResponse | the server entry's error page is HTML, not the route envelope serverError answers; moving it changes the answer a client reads | INC-1278
 500 src/server.ts#fetch | the server entry's error page is HTML, not the route envelope serverError answers; moving it changes the answer a client reads | INC-1278
 500 src/server/ad-photo.ts#adPhotoResponse | the photo address answers its own refusal shape; serverError's envelope changes the answer a client reads | INC-1278

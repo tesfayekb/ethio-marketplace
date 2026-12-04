@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -7,8 +7,10 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 import { AiBulkBar } from "./ai-bulk-bar";
+import { loadFailureReader } from "@/components/shell/failure-reason";
 import { collectEntities, collectUi } from "./bulk-collect";
 import {
+  aiTranslate,
   entityRowKey,
   listEntityTranslations,
   listTranslations,
@@ -33,6 +35,9 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
+
 vi.mock("./translations-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./translations-service")>()),
   listTranslations: vi.fn(),
@@ -48,12 +53,23 @@ function wrapper({ children }: { children: ReactNode }) {
 
 // L5 (DEC-041): guard resolves with the action's own result.
 const guard: GuardFn = async (action) => action();
+/** A count read with no failure to hand (the states that are not `error`). */
+const noRead = { error: null, onRetry: () => {} };
 
 describe("AiBulkBar", () => {
   it("renders the digits and no error caption for a success count", () => {
-    render(<AiBulkBar lang="am" untranslated={12} guard={guard} countState="success" />, {
-      wrapper,
-    });
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={12}
+        guard={guard}
+        countState="success"
+        countRead={noRead}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     const start = screen.getByTestId("ai-bulk-start");
     expect(start).toBeEnabled();
@@ -63,9 +79,18 @@ describe("AiBulkBar", () => {
   });
 
   it("never renders a zero for a pending count", () => {
-    render(<AiBulkBar lang="am" untranslated={0} guard={guard} countState="pending" />, {
-      wrapper,
-    });
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={0}
+        guard={guard}
+        countState="pending"
+        countRead={noRead}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     const start = screen.getByTestId("ai-bulk-start");
     expect(start).toBeDisabled();
@@ -73,11 +98,18 @@ describe("AiBulkBar", () => {
     expect(start.textContent ?? "").not.toContain("0");
   });
 
-  for (const countState of ["error", "missing"] as const) {
+  for (const countState of ["error"] as const) {
     it(`never renders a zero for a ${countState} count, and says so`, () => {
-      render(<AiBulkBar lang="am" untranslated={0} guard={guard} countState={countState} />, {
-        wrapper,
-      });
+      render(
+        <AiBulkBar
+          lang="am"
+          untranslated={0}
+          guard={guard}
+          countState={countState}
+          countRead={{ error: new Error("count failed"), onRetry: () => {} }}
+        />,
+        { wrapper },
+      );
 
       const start = screen.getByTestId("ai-bulk-start");
       expect(start).toBeDisabled();
@@ -104,23 +136,115 @@ describe("AiBulkBar", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("ABB-U2 a count that never arrived draws the one notice, with no Retry to offer", () => {
-    render(<AiBulkBar lang="am" untranslated={0} guard={guard} countState="missing" />, {
-      wrapper,
-    });
-    const notice = screen.getByTestId("ai-bulk-count-error");
-    expect(notice).toHaveAttribute("role", "alert");
-    expect(notice).toHaveTextContent("admin.translations.strings.error");
-    expect(screen.queryByTestId("ai-bulk-count-error-retry")).toBeNull();
+  it("ABB-U2 a language the count answers no row for draws its caption, never a notice, and the action stays off", () => {
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={0}
+        guard={guard}
+        countState="missing"
+        countRead={noRead}
+      />,
+      { wrapper },
+    );
+    expect(screen.getByTestId("ai-bulk-start")).toBeDisabled();
+    const caption = screen.getByTestId("ai-bulk-count-none");
+    expect(caption).toHaveTextContent("admin.translations.ai.noStrings");
+    expect(caption).not.toHaveAttribute("role");
+    expect(screen.queryByTestId("ai-bulk-count-error")).toBeNull();
+  });
+
+  it("ABB-U3 the content scope's caption names content, not strings", () => {
+    render(
+      <AiBulkBar
+        lang="am"
+        scope="entity"
+        untranslated={0}
+        guard={guard}
+        countState="missing"
+        countRead={noRead}
+      />,
+      { wrapper },
+    );
+    expect(screen.getByTestId("ai-bulk-count-none")).toHaveTextContent(
+      "admin.translations.ai.noContent",
+    );
   });
 
   it("disables the action on a believed zero without claiming an error", () => {
-    render(<AiBulkBar lang="am" untranslated={0} guard={guard} countState="success" />, {
-      wrapper,
-    });
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={0}
+        guard={guard}
+        countState="success"
+        countRead={noRead}
+      />,
+      { wrapper },
+    );
 
     expect(screen.getByTestId("ai-bulk-start")).toBeDisabled();
     expect(screen.queryByTestId("ai-bulk-count-error")).toBeNull();
+  });
+});
+
+describe("the bar's notices report through the one notice (LS2)", () => {
+  it("NRP-1 a count read's server failure is reported once; an offline one is not", async () => {
+    await loadFailureReader();
+    reports.report.mockClear();
+    const server = Object.assign(new Error("upstream unavailable"), { status: 503 });
+    const { unmount } = render(
+      <AiBulkBar
+        lang="am"
+        untranslated={0}
+        guard={guard}
+        countState="error"
+        countRead={{ error: server, onRetry: () => {} }}
+      />,
+      { wrapper },
+    );
+    await waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+    expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+    unmount();
+    reports.report.mockClear();
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={0}
+        guard={guard}
+        countState="error"
+        countRead={{ error: new TypeError("Failed to fetch"), onRetry: () => {} }}
+      />,
+      { wrapper },
+    );
+    expect(screen.getByTestId("ai-bulk-count-error")).toBeVisible();
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
+  });
+
+  it("NRP-2 a run whose flags were not read back draws the flags notice with a typed failure, reported once", async () => {
+    await loadFailureReader();
+    reports.report.mockClear();
+    vi.mocked(listTranslations).mockResolvedValue({
+      rows: [untranslatedRow("k1")],
+      totalCount: 1,
+    });
+    vi.mocked(aiTranslate).mockResolvedValue({ done: 1, flagged: null, failed: [] });
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={1}
+        guard={guard}
+        countState="success"
+        countRead={noRead}
+      />,
+      { wrapper },
+    );
+    fireEvent.click(screen.getByTestId("ai-bulk-start"));
+    fireEvent.click(await screen.findByTestId("ai-bulk-confirm-run"));
+    expect(await screen.findByTestId("ai-bulk-flags-unread")).toBeVisible();
+    await waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+    expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice" });
   });
 });
 

@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/dialog-parts-facade";
 import { Field } from "@/components/forms/field";
 import { FailureNotice } from "@/components/shell/failure-notice";
-import type { FailureReading } from "@/components/shell/failure-reason";
 import { useFormGate } from "@/components/forms/use-form-gate";
 import { useState } from "react";
 
@@ -49,13 +48,6 @@ import { useDeleteLanguage, useLanguageDeletePreview } from "./use-translations"
  * Delete (RowActions) and is drawn only while it is open; the result line is
  * handed to the roster (`onDeleted`), because the deleted row leaves the list.
  */
-/** A preview that answered without its counts: the read already decided it. */
-const PREVIEW_EMPTY: FailureReading = {
-  kind: "server",
-  diagnostic: "answered no counts",
-  until: undefined,
-};
-
 export function DeleteLanguageDialog({
   row,
   guard,
@@ -122,11 +114,11 @@ export function DeleteLanguageDialog({
           <p data-testid={`lang-delete-counts-${row.code}`} className="text-sm text-foreground">
             {preview.isPending ? (
               t("admin.translations.delete.countsLoading")
-            ) : preview.isError || !preview.data ? (
+            ) : preview.isError ? (
               <FailureNotice
                 size="line"
                 testid={`lang-delete-counts-error-${row.code}`}
-                {...(preview.isError ? { error: preview.error } : { reading: PREVIEW_EMPTY })}
+                error={preview.error}
                 onRetry={() => void preview.refetch()}
                 subject={t("admin.translations.delete.countsError")}
               />
