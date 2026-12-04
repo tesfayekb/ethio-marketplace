@@ -94,3 +94,59 @@ marks are sealed at 0, so the helper records it as a verdict row and applies it 
 `screening_apply`. `e2e/screening-pipeline.spec.ts` (SCP-1..SCP-7) proves the closed tables, the
 refused doors, the job on publish and on edit, shadow, a market's switch, the final verdict and the
 pin door.
+
+## The doors for the screens (Stage 2, pull request A, part 4; DEC-563, DEC-564, DEC-566)
+
+**Concern.** The screens of the screening area (Lovable's Stage 2 screens bundle, which follows this
+pull request's merge) read and write only through doors. This part lays them, and no screen.
+
+- **The permission `screening`** has the actions `view`, `decide`, `switch`, `dials`, `policy` and
+  `stop`; each door asks its own one at its shell (`door_context`), a write after a fresh second factor.
+- **Staff readers** (`screening:view`): `admin_screening_overview`, `admin_screening_dials`,
+  `admin_screening_policy`, `admin_screening_exceptions` and `admin_screening_log`. A pass mark's
+  number and a verdict's risk are answered only to a holder of `screening:dials`; every other caller
+  reads whether the row is set (the private-number law). `admin_screening_queue` and
+  `admin_screening_facts` read the review queue under `listings:review`.
+- **Staff writers**: `admin_set_screening_dial` and `admin_seal_screening_dial` (`screening:dials`; a
+  market's row lies inside the site's limits, a seal is once), `admin_set_screening_policy`
+  (`screening:policy`), `admin_stop_screening` (`screening:stop`: every switch row that is on goes
+  off, the site's and each market's, in one audit row) and `admin_open_screening_market`
+  (`screening:switch`: a market's switch opens by its own door, never typed, and never while a pass
+  mark is unset: `passMarkUnsealed`).
+- **A person's decision**: `admin_decide_exception` releases or refuses a held ad;
+  `admin_decide_appeal` upholds or overturns a person's appeal (`staleAppeal` when the appeal was
+  closed meanwhile). Both are `screening:decide`, and a decider who is not a reviewer decides.
+- **The seller's doors**: `appeal_listing` (one open appeal for a refused ad, under the dial `appeal`
+  of 10 a day per account, every attempt counted, and the window `appeal.window_days`),
+  `appeal_to_person` (only after the second AI has upheld; `notYourAppeal` for another's) and
+  `my_listing_result` (the result of each path as its own keys: never a number, a model, a rules
+  version or evidence). `screening_reasons` is the public reader of the active rule and fixable
+  codes, as code and kind only.
+- **The posting gate** (`screening_posting_gate`): an ad held in a market that decides posts nothing
+  at any posting door (`postingHeld`), the day's refusals by the machine stop a send at the dial
+  `refused_tries.per_day` (`tooManyTries` on the publish door), and a renewal with the switch on goes
+  back to review with its time kept unless a pass stands for its present content. The hook census
+  (`scripts/conformance/screening-hooks.txt`, CF-SHK-9) asks every hook and at-publish door for it.
+- **The lock order** (DEC-566): an ad's row is locked first, then its appeals
+  (`screening_appeal_close_core` is the one writer of an appeal's state), so a decider and a seller
+  who meet on one ad wait in one order.
+
+**What guards it.** The migration guard gains three rules in the reader's `--real-rows` mode, for the
+files stamped `20261204060000` or later (`scripts/conformance/migration-guards.ts`, MGR-15 to MGR-18):
+a proof statement that writes a site row of `screening_dials` (`country_code IS NULL`) must carry
+`-- park (DEC-350)`; a proof that calls a dial-writing door with a literal dial must use an
+`e2e_mig_` one; a function that locks a `screening_appeals` row before the ad's is refused.
+
+**The tests.** `e2e/screening-pipeline.spec.ts` SCD-1 to SCD-14 prove each door's refusals in the
+door's order (a refused call writes nothing), the private-number law, the stop, the switch, the
+decisions, the appeal and its race with a publish, the posting gate, the refused-tries dial, the
+renewal and the public reasons. `e2e/helpers/screening-paths.ts` holds what they need beside
+`screening-moves.ts` (scratch staff, scratch markets, planted dial rows, verdicts and refusals), and
+`e2e/helpers/scratch-market-rows.ts` is the one remover of a scratch market's screening rows: the
+market's own remover and the stale-market reaper of `e2e/global-setup.ts` call it first (INC-1475;
+SCD-14).
+
+**Beside it** (Part F): the changed test files, each alone, have a job of their own and a cap
+(`changed-tests`, `CHANGED_TESTS_BUDGET_SECONDS`; `scripts/conformance/changed-tests.ts`, CF-CID-12,
+INC-1473); `src/lib/fill.ts` is a shared shell module (INC-1469); the usage map, the destructive-red
+check and the action-label check also read `tv("key", values)` (INC-1470).

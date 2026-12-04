@@ -376,6 +376,16 @@ reason`; the reader is a place key the kit's `placeOf` resolves to one line, nev
   and `liveRoleRules` hands the same judge the rules really standing — a rule created by computed
   text, which the migrations' census cannot name, is judged too. `FilterRow` is a list filter's host in the forms census (CF-FORM-7, INC-1259).
 
+- **cursor stage 2 A4 — the doors for the screening screens** (`docs/governance/briefs/cursor-stage2-a4.md`;
+  ten files `20261204060000` → `20261204060900`; the feature is `docs/features/screening-pipeline.md`): the
+  permission `screening` (`view`, `decide`, `switch`, `dials`, `policy`, `stop`) with its staff readers and
+  writers on the shell, the seller's `appeal_listing`, `appeal_to_person` and `my_listing_result`, the public
+  `screening_reasons`, and the posting gate's codes `postingHeld` and `unknownDial` on the doors that ask it
+  and `tooManyTries` on the publish door. Every line has its codes cell from the judge; a code a door cannot
+  answer (`staleAppeal` of the listings trigger's path) takes an allowance line, and a door no file under
+  `src/` or `e2e/` called by name took a `grant-without-caller` line until Part E's SCD-1…SCD-14 called it
+  (the sixteen lines are gone). The refusal classes gain `notYourAppeal`; the hook list gains the posting gate.
+
 ## The permission register (cursor bundle C9, DEC-538, INC-1424)
 
 A staff door's write asks a permission of the resource that owns the table; a staff read asks `view` of the resource whose rows it answers; a door's name and its permission say the same act. `scripts/doors/permission-register.txt` is the register: one line per table of schema `public` (`table | owner | note`, the owner a seeded resource, `shared` or `none`), then the exception lines, each with its reason: `effect` (a door's write to another resource's table), `reader` (a reader that asks an action but `view`), `reference` (a reader that names another resource's rows), `also` (a further permission on the door's chain, kind `gate`, `enrich` or `step`) and `verb` (a name that says an act its permission does not). `permission-register.ts` judges it through `check-doors.ts` in its static mode on every push (the live mode does not judge it: the live catalogue holds production's assembled bodies, where a chunked or patched function reads whole). Its kinds are in `FINDING_KINDS` and each is planted by `register-plants.ts` (DOORS-1): `register-table-missing`, `register-table-gone`, `register-owner-unknown`, `register-malformed`, `door-writes-unowned`, `reader-asks-not-view`, `reader-names-other`, `reference-not-held`, `chain-asks-further`, `door-verb-off-act`, `register-line-stale`, `chain-writes-unread`.
