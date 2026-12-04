@@ -22,6 +22,7 @@ import { legalTextFor } from "@/features/legal/legal-reader";
 import { LegalText } from "@/features/legal/legal-text";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
+import { numberOf, parseNumber } from "@/lib/parse-input";
 import {
   LEGAL_KINDS,
   kindKey,
@@ -72,6 +73,13 @@ export function LegalPage() {
   const { mayCall } = useMayCall();
   const documents = useLegalDocuments();
   const settings = useLegalSettings();
+  /**
+   * L11c — the review period as a number once the settings are read, by the one parser (a whole
+   * number of at least 1); null draws the line without it.
+   */
+  const reviewMonths = numberOf(
+    parseNumber(String(settings.data?.review_months ?? ""), { integer: true, min: 1 }),
+  );
   const countries = useCountries();
   const [reading, setReading] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Record<string, string>>({});
@@ -432,7 +440,9 @@ export function LegalPage() {
               <PanelHeader>
                 <DialogTitle>{t("admin.legal.review.title")}</DialogTitle>
                 <DialogDescription>
-                  {tv("admin.legal.review.help", { months: settings.data?.review_months ?? "" })}
+                  {reviewMonths === null
+                    ? t("admin.legal.review.helpNoDue")
+                    : tv("admin.legal.review.help", { count: reviewMonths })}
                 </DialogDescription>
               </PanelHeader>
               <PanelBody>

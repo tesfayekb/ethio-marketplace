@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fill } from "@/lib/fill";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -195,7 +196,7 @@ it("UFA-56 coverage column shows returned counts and incomplete tooltip; failed 
   expect(cell).toHaveAttribute("data-incomplete", "true");
   expect(cell).toHaveAttribute(
     "title",
-    en["admin.attributes.coverage.tooltip"].replace("{count}", "1").replace("{total}", "2"),
+    fill(en["admin.attributes.coverage.tooltip"], { count: "1", total: "2" }),
   );
   cleanup();
   state.coverage.mockReturnValueOnce(new Promise(() => {}));

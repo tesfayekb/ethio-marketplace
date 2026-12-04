@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fill } from "@/lib/fill";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -136,7 +137,11 @@ it("UFA-44 legal facts show every value, local validation, Save and Cancel with 
       "x".repeat(2001),
       en["admin.legal.error.tooLong"].replace("{max}", "2,000"),
     ],
-    ["account_keep_months", "1", en["admin.legal.facts.shorterThanClaims"].replace("{min}", "24")],
+    [
+      "account_keep_months",
+      "1",
+      fill(en["admin.legal.facts.shorterThanClaims.other"], { count: "24" }),
+    ],
   ] as const) {
     const control = screen.getByTestId(`legal-fact-input-${key}`);
     control.focus();

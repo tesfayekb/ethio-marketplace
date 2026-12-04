@@ -1,4 +1,4 @@
-import { offered } from "@/i18n/read-with-values";
+import { offered, type FormKey } from "@/i18n/read-with-values";
 import { useState } from "react";
 
 import { callRoute, routeFailure, type RouteAnswer, type RoutePath } from "@/lib/route-client";
@@ -153,6 +153,12 @@ export interface ImportDialogProps {
   path: RoutePath;
   /** The i18n namespace, e.g. `admin.categories.import`. */
   keyPrefix: string;
+  /**
+   * L11c — the holders line's own form key. Only a dialog whose catalogue holds that line passes
+   * it (the attributes import); a dialog without one draws no holders list, so it cannot ask for
+   * a line its prefix lacks.
+   */
+  holdersKey?: FormKey;
   files: ImportFileField[];
   /** The count names this console renders inside its `counts` message. */
   countFields: readonly string[];
@@ -175,6 +181,7 @@ export function ImportDialog({
   title,
   path,
   keyPrefix,
+  holdersKey,
   files,
   countFields,
   reasonKeys,
@@ -204,6 +211,9 @@ export function ImportDialog({
   const [reason, setReason] = useState<string | null>(null);
 
   const key = (suffix: string): MessageKey => `${keyPrefix}.${suffix}` as MessageKey;
+  /** L11c — the count lines every import prefix holds with their forms. */
+  const formKey = (suffix: "applied" | "undone" | "ignoredColumn"): FormKey =>
+    `${keyPrefix}.${suffix}` as FormKey;
 
   const reasonLabel = (refusal: ImportRefusal): string => {
     const name = reasonKeys.has(refusal.reason) ? refusal.reason : "unknown";
@@ -614,7 +624,9 @@ export function ImportDialog({
         </ul>
       ) : null}
 
-      {preview !== null && (preview.holders ?? []).some((holder) => holder.count > 0) ? (
+      {holdersKey !== undefined &&
+      preview !== null &&
+      (preview.holders ?? []).some((holder) => holder.count > 0) ? (
         <ul className="flex flex-col gap-1" data-testid="import-holders">
           {(preview.holders ?? [])
             .filter((holder) => holder.count > 0)
@@ -630,7 +642,7 @@ export function ImportDialog({
                   ? holder.key
                   : `${holder.key} · ${holder.value}`}
                 {" — "}
-                {tv(key("holders"), offered({ count: holder.count }))}
+                {tv(holdersKey, offered({ count: holder.count }))}
               </li>
             ))}
         </ul>
@@ -647,7 +659,7 @@ export function ImportDialog({
           {ignoredGroups.map(([column, cells]) => (
             <details key={column} data-testid={`${idPrefix}-ignored-column-${column}`}>
               <summary className="min-h-11 text-sm text-muted-foreground">
-                {tv(key("ignoredColumn"), offered({ column, count: cells.length }))}
+                {tv(formKey("ignoredColumn"), offered({ column, count: cells.length }))}
               </summary>
               <ul className="flex flex-col gap-1 ps-4">
                 {cells.map((cell) => (
@@ -676,13 +688,13 @@ export function ImportDialog({
           data-testid={`${idPrefix}-applied`}
           className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
         >
-          {tv(key("applied"), offered({ count: written(committed.counts) }))}
+          {tv(formKey("applied"), offered({ count: written(committed.counts) }))}
         </p>
       )}
 
       {undone === null ? null : (
         <p className="text-sm" role="status" data-testid={`${idPrefix}-undone`}>
-          {tv(key("undone"), offered({ count: undone }))}
+          {tv(formKey("undone"), offered({ count: undone }))}
         </p>
       )}
 

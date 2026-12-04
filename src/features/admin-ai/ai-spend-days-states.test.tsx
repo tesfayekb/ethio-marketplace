@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fill } from "@/lib/fill";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
@@ -67,10 +68,7 @@ it("UFA-76 daily spend shows calls and cost, feature choices narrow days, failed
   expect(within(first).getByTestId("ai-days-calls")).toHaveTextContent("4");
   expect(within(first).getByTestId("ai-days-cost")).toHaveTextContent("$0.03");
   expect(screen.getByTestId("ai-days-total")).toHaveTextContent(
-    en["admin.ai.days.total"]
-      .replace("{days}", "30")
-      .replace("{spend}", "$0.03")
-      .replace("{calls}", "6"),
+    fill(en["admin.ai.days.total"], { days: "30", spend: "$0.03", calls: "6" }),
   );
   const picker = screen.getByRole("combobox", { name: en["admin.ai.col.feature"] });
   for (const key of [
@@ -90,7 +88,7 @@ it("UFA-76 daily spend shows calls and cost, feature choices narrow days, failed
   expect(screen.getByTestId("ai-days-cost")).toHaveTextContent("$0.02");
   fireEvent.change(picker, { target: { value: "writing_helper" } });
   expect(screen.getByTestId("ai-days-empty")).toHaveTextContent(
-    en["admin.ai.days.empty"].replace("{days}", "30"),
+    fill(en["admin.ai.days.empty.other"], { count: "30" }),
   );
   cleanup();
   state.list.mockReturnValueOnce(new Promise(() => {}));

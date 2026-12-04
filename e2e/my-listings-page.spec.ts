@@ -3,6 +3,7 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { chooseFilter } from "./helpers/filters";
 import { en } from "../src/i18n/locales/en";
+import { fill } from "../src/lib/fill";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
 import {
   destroyCategoryBranch,
@@ -804,7 +805,7 @@ test.describe("MY LISTINGS — the list page (bundle 16 turn 2)", () => {
 
     await bar.getByTestId("my-listings-bulk-close").click();
     const confirm = page.getByTestId("my-listings-confirm");
-    await expect(confirm).toContainText(en["myListings.bulk.title"].replace("{count}", "2"), {
+    await expect(confirm).toContainText(fill(en["myListings.bulk.title.other"], { count: "2" }), {
       timeout: 15000,
     });
     await expect(confirm).toContainText(en["myListings.bulk.closeBody"]);

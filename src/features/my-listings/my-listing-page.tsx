@@ -54,6 +54,7 @@ import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import {
   actionOutcomeText,
   actionKey,
+  renewLabel,
   actionsFor,
   ASKS_FIRST,
   confirmKeys,
@@ -407,10 +408,10 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     reserved: row.reserved,
     priceReduced: reduced,
   })[0];
+  /** L11c — the days a sold ad stays seen: the one value the line is chosen by and draws. */
+  const shownDays = soldDays ?? SOLD_SHOWN_DAYS;
   const seen =
-    soldDays === null && row.status === "sold"
-      ? null
-      : visibilityOf(row, Date.now(), soldDays ?? SOLD_SHOWN_DAYS);
+    soldDays === null && row.status === "sold" ? null : visibilityOf(row, Date.now(), shownDays);
 
   // Why an action is not there: an ad in review waits for its answer (call G); renewing may be switched off.
   const info =
@@ -529,7 +530,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                 }}
               >
                 {action === "renew"
-                  ? tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))
+                  ? renewLabel({ t, tv }, ad.renewDays ?? null)
                   : t(actionKey(action, row.soldWord))}
               </Button>
             ))}
@@ -627,7 +628,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                   : seen === "soldSeen"
                     ? tv("myListings.ad.soldSeenDays", {
                         word: t(SOLD_RIBBON[row.soldWord]),
-                        days: soldDays ?? 0,
+                        count: shownDays,
                       })
                     : t("myListings.ad.hidden")}
               </span>
@@ -870,8 +871,8 @@ export function MyListingPage({ listingId }: { listingId: string }) {
         <CertifyConfirm
           listingId={listingId}
           subjectTitle={row.title ?? t("myListings.untitled")}
-          title={tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))}
-          yes={tv(actionKey("renew", row.soldWord), offered({ days: ad.renewDays ?? "" }))}
+          title={renewLabel({ t, tv }, ad.renewDays ?? null)}
+          yes={renewLabel({ t, tv }, ad.renewDays ?? null)}
           onCancel={() => setRenewing(false)}
           onConfirm={(certification) => {
             setRenewing(false);

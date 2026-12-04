@@ -221,7 +221,7 @@ function MembersCard({ role }: { role: RoleDetail }) {
     <PageCard testid="role-members" className="min-w-0 space-y-3">
       <h3 className="text-base font-semibold text-foreground">{t("admin.roles.members.title")}</h3>
       <p data-testid="role-member-count" className="text-sm text-muted-foreground">
-        {tv("admin.roles.members.count", { n: role.memberCount })}
+        {tv("admin.roles.members.count", { count: role.memberCount })}
       </p>
       <Link
         to="/admin/users"

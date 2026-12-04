@@ -153,6 +153,7 @@ export function ImportAttributesDialog({
       idPrefix="attribute-import"
       path={PATH}
       keyPrefix="admin.attributes.import"
+      holdersKey="admin.attributes.import.holders"
       files={[
         {
           field: "definitions",

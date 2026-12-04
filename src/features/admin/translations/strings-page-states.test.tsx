@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fill } from "@/lib/fill";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -144,7 +145,7 @@ it("UFA-41 AI bulk shows known and failed counts, confirms before step-up, progr
   fireEvent.click(start, { detail: 0 });
   const confirm = await screen.findByRole("alertdialog");
   expect(confirm).toHaveTextContent(
-    en["admin.translations.ai.confirmBody"].replace("{count}", "2"),
+    fill(en["admin.translations.ai.confirmBody.other"], { count: "2" }),
   );
   expect(state.guard).not.toHaveBeenCalled();
   expect(state.translate).not.toHaveBeenCalled();

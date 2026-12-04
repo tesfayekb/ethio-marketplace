@@ -20,6 +20,8 @@ import { en } from "./locales/en";
  * (d) a plural written in brackets in an English or Amharic message;
  * (e) a `.one` without its `.other`, an English form key Amharic lacks, or two forms of a key whose
  *     placeholders differ.
+ * (g) a form of a count message that does not name `{count}`, or a plain key left beside its forms
+ *     (MVC-11, L11c).
  */
 
 const ALLOWLIST = "src/i18n/message-values-allowlist.txt";
@@ -177,6 +179,30 @@ function formFaults(english: Record<string, string>, amharic: Record<string, str
   return faults;
 }
 
+/**
+ * (g), L11c — a count message's shape: every form names `{count}`, the number that picks it, and no
+ * plain `<stem>` stays beside its `<stem>.one` in either language (a retired key leaves both).
+ */
+function countFaults(english: Record<string, string>, amharic: Record<string, string>): string[] {
+  const faults: string[] = [];
+  for (const [language, table] of [
+    ["en", english],
+    ["am", amharic],
+  ] as const)
+    for (const [key, text] of Object.entries(table)) {
+      const stem = key.endsWith(".one")
+        ? key.slice(0, -4)
+        : key.endsWith(".other")
+          ? key.slice(0, -6)
+          : null;
+      if (stem === null || !Object.hasOwn(english, `${stem}.one`)) continue;
+      if (!text.includes("{count}")) faults.push(`${language}: ${key} does not name {count}`);
+      if (key.endsWith(".one") && Object.hasOwn(table, stem))
+        faults.push(`${language}: ${stem} stays beside its forms`);
+    }
+  return faults;
+}
+
 let planted: string | null = null;
 afterEach(() => {
   if (planted !== null) rmSync(planted, { recursive: true, force: true });
@@ -290,6 +316,36 @@ describe("message-values census (L11a)", () => {
       "src/template.ts:1 a key chosen at run time needs offered(…)",
       "src/ternary.ts:1 a key chosen at run time needs offered(…)",
     ]);
+  });
+
+  it("MVC-11 every count message's forms name {count}, and no plain key stays beside its forms", () => {
+    expect(countFaults(en as Record<string, string>, am as Record<string, string>)).toEqual([]);
+  });
+
+  it("MVC-12 planted: a form without {count} and a stem left beside its forms fail; the right shape passes", () => {
+    expect(
+      countFaults(
+        { "a.one": "{n} x", "a.other": "{n} xs" },
+        { "a.one": "{n} y", "a.other": "{n} y" },
+      ),
+    ).toEqual([
+      "en: a.one does not name {count}",
+      "en: a.other does not name {count}",
+      "am: a.one does not name {count}",
+      "am: a.other does not name {count}",
+    ]);
+    expect(
+      countFaults(
+        { a: "{count} x", "a.one": "{count} x", "a.other": "{count} xs" },
+        { a: "{count} y", "a.one": "{count} y", "a.other": "{count} y" },
+      ),
+    ).toEqual(["en: a stays beside its forms", "am: a stays beside its forms"]);
+    expect(
+      countFaults(
+        { "a.one": "{count} x", "a.other": "{count} xs" },
+        { "a.one": "{count} y", "a.other": "{count} y" },
+      ),
+    ).toEqual([]);
   });
 
   it("MVC-7 a planted .one without its .other, a missing Amharic form and differing placeholders fail", () => {

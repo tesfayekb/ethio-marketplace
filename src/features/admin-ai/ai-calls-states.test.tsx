@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fill } from "@/lib/fill";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
@@ -137,7 +138,7 @@ it("UFA-77 call history renders facts, filters reset cursors, previous and next 
   expect(screen.queryByTestId("data-table-empty")).toBeNull();
   fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
   expect(await screen.findByTestId("data-table-empty")).toHaveTextContent(
-    en["admin.ai.days.empty"].replace("{days}", "90"),
+    fill(en["admin.ai.days.empty.other"], { count: "90" }),
   );
   for (const code of [
     "badValue:limit",

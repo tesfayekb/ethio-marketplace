@@ -144,7 +144,7 @@ export function AiCalls() {
         retry={() => void query.refetch()}
         errorState={<span>{t("admin.ai.log.error")}</span>}
         emptyState={
-          <p className="text-muted-foreground">{tv("admin.ai.days.empty", { days: "90" })}</p>
+          <p className="text-muted-foreground">{tv("admin.ai.days.empty", { count: 90 })}</p>
         }
         toolbar={
           <TableToolbar

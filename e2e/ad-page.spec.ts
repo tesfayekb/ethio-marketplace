@@ -275,7 +275,7 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
     const count = page.getByTestId("listing-detail-counts");
     await expect(count).toHaveAttribute("data-state", "ready");
     await expect(count).toHaveText(
-      `${fill(en["feed.views"], { count: 2 })} · ${fill(en["adPage.counts.shares"], { count: 0 })} · ${fill(en["adPage.counts.saves"], { count: 0 })} · ${fill(en["adPage.counts.contacts"], { count: 0 })}`,
+      `${fill(en["feed.views.other"], { count: 2 })} · ${fill(en["adPage.counts.shares.other"], { count: 0 })} · ${fill(en["adPage.counts.saves.other"], { count: 0 })} · ${fill(en["adPage.counts.contacts.other"], { count: 0 })}`,
     );
     await expect(page.getByTestId("listing-detail")).toHaveAttribute("data-actor", "owner");
     for (const data of [{ publicId: "nope" }, {}]) {
@@ -550,7 +550,7 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
       await signInViaSession(owner, seller.email, seller.password);
       await gotoReady(owner, `/my-listings/${ad.id}`);
       const count = owner.locator('[data-testid="listing-detail-count"][data-count="saves"]');
-      await expect(count).toHaveText("0 saves");
+      await expect(count).toHaveText(fill(en["adPage.counts.saves.other"], { count: 0 }));
       const url = process.env["E2E_SUPABASE_URL"];
       const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"];
       if (!url || !key) throw new Error("AP-26 staging configuration missing");
@@ -563,7 +563,7 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
       expect(result.error).toBeNull();
       expect(result.data).toMatchObject({ ok: true, saved: true, count: 1 });
       await owner.reload();
-      await expect(count).toHaveText("1 saves");
+      await expect(count).toHaveText(fill(en["adPage.counts.saves.one"], { count: 1 }));
       // F1-7a (INC-1191) — the page asks the viewer's state once, and the seller's own answer takes
       // the heart away on load: no Save is offered to a seller, no refused write is the way to learn it.
       const viewerRead = owner.waitForResponse(
@@ -715,13 +715,13 @@ test.describe("AD PAGE — the buyer's page (bundle 19 turn 5)", () => {
     await page.reload();
     await reViewed;
     await expect(page.getByTestId("listing-detail-public-counts")).toHaveText(
-      fill(en["adPage.counts.shared"], { count: 2 }),
+      fill(en["adPage.counts.shared.other"], { count: 2 }),
     );
     await signInViaSession(page, seller.email, seller.password);
     await gotoReady(page, `/my-listings/${ad.id}`);
     await expect(
       page.locator('[data-testid="listing-detail-count"][data-count="shares"]'),
-    ).toHaveText(fill(en["adPage.counts.shares"], { count: 2 }));
+    ).toHaveText(fill(en["adPage.counts.shares.other"], { count: 2 }));
   });
 
   test("AP-31 Share route refuses bad channel and id; a nonpublic ad is not counted", async ({

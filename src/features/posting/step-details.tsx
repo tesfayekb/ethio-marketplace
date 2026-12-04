@@ -467,7 +467,7 @@ export function StepDetails({
             data-left={left}
           >
             {spent
-              ? tv("post.assist.exhausted", { max: ASSIST_TRIES })
+              ? tv("post.assist.exhausted", { count: ASSIST_TRIES })
               : tv("post.assist.triesLeft", { left, max: ASSIST_TRIES })}
           </p>
         )}

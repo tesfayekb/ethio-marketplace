@@ -66,6 +66,8 @@ import {
   BULK_ACTIONS,
   BULK_BODY_KEY,
   bulkLabelKey,
+  renewBody,
+  renewLabel,
   bulkNotice,
   bulkTargets,
   confirmKeys,
@@ -389,9 +391,7 @@ export function MyListingsPage() {
   };
 
   const actionLabel = (action: ListingAction, row: MyListingRow) =>
-    action === "renew"
-      ? tv(actionKey("renew", row.soldWord), offered({ days: renewDays ?? "" }))
-      : t(actionKey(action, row.soldWord));
+    action === "renew" ? renewLabel({ t, tv }, renewDays) : t(actionKey(action, row.soldWord));
 
   /**
    * One action on one ad or on several, ad by ad (each re-read first, its door
@@ -671,26 +671,24 @@ export function MyListingsPage() {
     asking === null || askingFirst === undefined
       ? ""
       : asking.bulk
-        ? tv(
-            BULK_BODY_KEY[asking.action as BulkAction],
-            offered({
-              word: soldWordsOf(askingRows)
-                .map((word) => t(SOLD_RIBBON[word]))
-                .join(" / "),
-              days: renewDays ?? "",
-            }),
-          )
+        ? asking.action === "renew"
+          ? renewBody({ t, tv }, renewDays)
+          : tv(
+              BULK_BODY_KEY[asking.action as Exclude<BulkAction, "renew">],
+              offered({
+                word: soldWordsOf(askingRows)
+                  .map((word) => t(SOLD_RIBBON[word]))
+                  .join(" / "),
+              }),
+            )
         : t(confirmKeys(asking.action === "sell" ? "sell" : "delete", askingFirst.soldWord).body);
   const confirmYes =
     asking === null || askingFirst === undefined
       ? ""
       : asking.bulk
-        ? tv(
-            bulkLabelKey(asking.action as BulkAction, soldWordsOf(askingRows)),
-            offered({
-              days: renewDays ?? "",
-            }),
-          )
+        ? asking.action === "renew"
+          ? renewLabel({ t, tv }, renewDays)
+          : t(bulkLabelKey(asking.action as Exclude<BulkAction, "renew">, soldWordsOf(askingRows)))
         : t(confirmKeys(asking.action === "sell" ? "sell" : "delete", askingFirst.soldWord).yes);
 
   return (
@@ -833,10 +831,9 @@ export function MyListingsPage() {
                       disabled={busy}
                       onClick={() => take(action, targets, true)}
                     >
-                      {tv(
-                        bulkLabelKey(action, soldWordsOf(targets)),
-                        offered({ days: renewDays ?? "" }),
-                      )}
+                      {action === "renew"
+                        ? renewLabel({ t, tv }, renewDays)
+                        : t(bulkLabelKey(action, soldWordsOf(targets)))}
                     </Button>
                   );
                 })}

@@ -2,6 +2,7 @@ import { type Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { en } from "../src/i18n/locales/en";
+import { fill } from "../src/lib/fill";
 import {
   destroyLocation,
   seedGuessFixture,
@@ -538,7 +539,9 @@ test.describe("MY LISTINGS — one ad's page (bundle 16 turn 3)", () => {
       startsWith(en["myListings.expiredOn"].replace("{date}", "")),
     );
     await expect(page.getByTestId("my-listing-action-renew")).toHaveText(
-      en["myListings.action.renew"].replace("{days}", String(days)),
+      fill(en[days === 1 ? "myListings.action.renew.one" : "myListings.action.renew.other"], {
+        count: String(days),
+      }),
     );
     await page.getByTestId("my-listing-action-renew").click();
     await expect(page.getByTestId("my-listing-notice")).toHaveText(en["myListings.done.renew"], {
@@ -807,9 +810,14 @@ test.describe("MY LISTINGS — one ad's page (bundle 16 turn 3)", () => {
     if (soldSettings.error || !soldSettings.data)
       throw new Error(`[e2e:mla] sold setting read failed: ${soldSettings.error?.message}`);
     await expect(line).toHaveText(
-      en["myListings.ad.soldSeenDays"]
-        .replace("{word}", en["feed.ribbon.sold"])
-        .replace("{days}", String(soldSettings.data.sold_visible_days)),
+      fill(
+        en[
+          soldSettings.data.sold_visible_days === 1
+            ? "myListings.ad.soldSeenDays.one"
+            : "myListings.ad.soldSeenDays.other"
+        ],
+        { word: en["feed.ribbon.sold"], count: String(soldSettings.data.sold_visible_days) },
+      ),
     );
     await expect(page.getByTestId("my-listing-sold-mark")).toHaveText(en["feed.ribbon.sold"]);
     await expect(seen.getByTestId("listing-ribbon-text")).toHaveText(en["feed.ribbon.sold"]);

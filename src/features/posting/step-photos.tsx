@@ -1045,7 +1045,7 @@ export function StepPhotos({
             step 2 asks for nothing, so plain `Next` already moves a seller on with
             no photos and the category illustration stands in for them. */}
         <p className="text-xs text-muted-foreground" data-testid="post-photos-helper">
-          {tv("post.photos.helper", { max: MAX_PHOTOS })}
+          {tv("post.photos.helper", { count: MAX_PHOTOS })}
         </p>
         {/* D148 — everything on a business card is allowed, so the step says
             plainly that what a photo shows is public. */}

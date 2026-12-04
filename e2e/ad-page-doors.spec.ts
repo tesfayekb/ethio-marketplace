@@ -9,6 +9,8 @@ import { gotoReady, signInViaSession } from "./helpers/ui";
 import { doorAnswer, doorRefusal } from "./helpers/door-answer";
 import { reportRefusal, saveRefusal } from "../src/features/ad-page/ad-page-refusals";
 import { splitRefusal } from "../src/lib/refusal";
+import { fill } from "../src/lib/fill";
+import { en } from "../src/i18n/locales/en";
 
 /**
  * Bundle 19, turn 4 (M1) — THE AD PAGE'S DOORS (AP-3..AP-8).
@@ -586,7 +588,9 @@ test.describe("AD PAGE DOORS — M1 (bundle 19 turn 4)", () => {
     // The seller's page shows the count the buyer's reveals made.
     await signInViaSession(page, seller.email, seller.password);
     await gotoReady(page, `/my-listings/${ads[0]!.id}`);
-    await expect(page.getByTestId("listing-detail-counts")).toContainText("1 contacts");
+    await expect(page.getByTestId("listing-detail-counts")).toContainText(
+      fill(en["adPage.counts.contacts.one"], { count: 1 }),
+    );
   });
 
   test("AP-24 Save by public id: a buyer saves once and the count says so; the owner cannot save his own ad; unsave; a sold ad within its 30 days can be saved; anything not public cannot; my_saved_listings lists newest first and greys an ad that left the public (D201 §8)", async () => {
