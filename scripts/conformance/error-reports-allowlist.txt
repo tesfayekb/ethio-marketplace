@@ -5,6 +5,5 @@ reading src/features/admin/translations/delete-language-dialog.tsx#PREVIEW_EMPTY
 500 src/server.ts#fetch | the server entry's error page is HTML, not the route envelope serverError answers; moving it changes the answer a client reads | INC-1278
 500 src/server/ad-photo.ts#adPhotoResponse | the photo address answers its own refusal shape; serverError's envelope changes the answer a client reads | INC-1278
 500 src/server/supabase/user-client.ts#refuseUserClient | serverError's answer carries an incident this one does not; moving it changes the answer a client reads | INC-1278
-unseen src/components/marketplace/feed.tsx#Feed::feed-category-failed | a category tree that failed to load draws the feed's notice without its failure (the page's one cure), so the reporter never sees it | INC-1319
 unseen src/features/seller/seller-page.tsx#SellerPage::seller-page-error | a seller page that failed to load draws its notice without its failure, so the reporter never sees it | INC-1319
 unseen src/features/seller/seller-page.tsx#SellerPage::seller-page-more-error | a seller page's next page that failed draws its notice without its failure, so the reporter never sees it | INC-1319

@@ -190,7 +190,7 @@ export function Feed() {
   // feed's answer already signed are the preset; only the rest are asked for.
   const coverOf = useCardPhotos(shownCards, shownLinks);
 
-  const { tree } = useCategoryTree();
+  const { tree, failure: treeFailure } = useCategoryTree();
   const categoryNode =
     selectedCategoryId === null ? null : (tree.byId.get(selectedCategoryId) ?? null);
   // D119 / D215 — the invitation is on every list, place or none; on a category
@@ -235,7 +235,7 @@ export function Feed() {
     );
   } else if (categoryLookup === "failed") {
     // INC-1140 — the page's one cure, never the feed's own reload.
-    body = <FeedError testid="feed-category-failed" error={null} onRetry={refreshPage} />;
+    body = <FeedError testid="feed-category-failed" error={treeFailure} onRetry={refreshPage} />;
   } else if (isLoading && !showHeld) {
     body = (
       <div className="flex justify-center py-12">

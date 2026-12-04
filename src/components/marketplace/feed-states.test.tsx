@@ -25,6 +25,9 @@ const shell = vi.hoisted(() => ({
     feedInputsReady: true,
   },
 }));
+const treeRead = vi.hoisted(() => ({ failure: null as unknown }));
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 const feed = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }));
@@ -68,7 +71,7 @@ vi.mock("@/components/shell/favourite-category", () => ({
   useFavouriteCategory: () => ({ slug: null, set: vi.fn() }),
 }));
 vi.mock("@/features/categories/category-tree", () => ({
-  useCategoryTree: () => ({ tree: { byId: new Map() } }),
+  useCategoryTree: () => ({ tree: { byId: new Map() }, failure: treeRead.failure }),
 }));
 vi.mock("@/features/feed/use-card-photos", () => ({ useCardPhotos: () => () => null }));
 vi.mock("@/features/feed/use-feed", () => ({
@@ -121,6 +124,7 @@ beforeEach(() => {
   cure.refreshPage.mockReset();
   shell.value.setLocationPath.mockReset();
   shell.value.categoryLookup = "none";
+  treeRead.failure = null;
   shell.value.locationPath = [];
   feed.value = { ...IDLE, loadMore: vi.fn(), retry: vi.fn() };
 });
@@ -254,5 +258,25 @@ describe("UF-1 the feed", () => {
     for (const key of [...keys, "feed.loading", "feed.emptyTitle"] as const) {
       if (am[key] !== en[key]) expect(document.body.textContent).not.toContain(en[key]);
     }
+  });
+});
+
+describe("LS2 the category lookup's notice is handed the tree's own failure", () => {
+  it("NRP-6 a server failure of the category tree is reported once; an offline one is not", async () => {
+    await loadFailureReader();
+    reports.report.mockClear();
+    shell.value.categoryLookup = "failed";
+    const server = Object.assign(new Error("upstream unavailable"), { status: 503 });
+    treeRead.failure = server;
+    const first = render(<Feed />);
+    await vi.waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+    expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+    first.unmount();
+    reports.report.mockClear();
+    treeRead.failure = new TypeError("Failed to fetch");
+    render(<Feed />);
+    expect(screen.getByTestId("feed-category-failed")).toBeVisible();
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
   });
 });
