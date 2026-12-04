@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { flaggedPattern, pattern } from "../lib/pattern";
 import { visitTs, walkFiles } from "./kit";
 
 /**
@@ -15,8 +16,7 @@ export type CountForm = { key: string; one: string; other: string };
 export type Finding = { file: string; line: number; what: string };
 
 const TITLED = new Set(["describe", "it", "test"]);
-const ESCAPE = /[.*+?^${}()|[\]\\]/g;
-const NOT_ONE = String.raw`(?!1(?![\d.,]))\d+(?:[.,]\d+)*`;
+const NOT_ONE = /(?!1(?![\d.,]))\d+(?:[.,]\d+)*/;
 
 /** The keys with both English forms, each holding `{count}`. */
 export function countForms(catalog: Readonly<Record<string, string>>): CountForm[] {
@@ -35,27 +35,25 @@ export function countForms(catalog: Readonly<Record<string, string>>): CountForm
 
 type Matcher = { key: string; form: "one" | "other"; probe: string; pattern: RegExp };
 
-function matcher(key: string, form: "one" | "other", text: string, count: string): Matcher {
+function matcher(key: string, form: "one" | "other", text: string, count: RegExp): Matcher {
   const parts = text.split(/(\{\w+\})/);
   const source = parts
-    .map((part) =>
-      part === "{count}" ? count : /^\{\w+\}$/.test(part) ? ".+?" : part.replace(ESCAPE, "\\$&"),
-    )
-    .join("");
+    .map((part) => (part === "{count}" ? count : /^\{\w+\}$/.test(part) ? /.+?/ : pattern`${part}`))
+    .reduce((joined, part) => pattern`${joined}${part}`, /(?:)/);
   const literals = parts.filter((part) => !/^\{\w+\}$/.test(part));
   const probe = literals.reduce((a, b) => (b.trim().length > a.trim().length ? b : a), "").trim();
   return {
     key,
     form,
     probe,
-    pattern: new RegExp(String.raw`(?:^|[^\p{L}\p{N}.,\-])${source}(?![\p{L}\p{N}])`, "u"),
+    pattern: flaggedPattern("u")`(?:^|[^\\p{L}\\p{N}.,\\-])${source}(?![\\p{L}\\p{N}])`,
   };
 }
 
 /** The wrong fillings of every form: `.other` with 1, `.one` with any other number. */
 export function matchers(forms: CountForm[]): Matcher[] {
   return forms.flatMap(({ key, one, other }) => [
-    matcher(key, "other", other, "1(?![\\d.,]\\d)"),
+    matcher(key, "other", other, /1(?![\d.,]\d)/),
     matcher(key, "one", one, NOT_ONE),
   ]);
 }
