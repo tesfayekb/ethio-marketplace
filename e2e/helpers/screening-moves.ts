@@ -65,7 +65,12 @@ export async function reviewMove(
   listingId: string,
   status: "active" | "rejected" | "held",
 ): Promise<DoorCall> {
-  return reviewer.rpc("admin_review_listing", { p_listing_id: listingId, p_new_status: status });
+  // A rejection is a removal's decision (DEC-469): it names a reason from the remove list.
+  return reviewer.rpc("admin_review_listing", {
+    p_listing_id: listingId,
+    p_new_status: status,
+    ...(status === "rejected" ? { p_reason: "rules" } : {}),
+  });
 }
 
 /** Removes the scratch roles `scratchReviewer` made (their permissions and assignments first). */
@@ -180,11 +185,14 @@ async function record(
  * The pipeline's move: one decision for the ad, recorded and applied by the worker's own doors. The ad's
  * home market must be a `PipelineMarket` (else the apply is a shadow and moves nothing). Answers
  * `{ error }` as a door call does (null when the door answered yes), whether the move `applied`, and
- * the door's `reason` when it did not (`shadow`, `stale`).
+ * the door's `reason` when it did not (`shadow`, `stale`). A `refuse` with `flagged` codes is the
+ * rules check's own refusal on those codes (a scratch `fixable` code is a refusal that says what to
+ * edit); with none it walks the three passes.
  */
 export async function pipelineMove(
   listingId: string,
   decision: PipelineDecision,
+  flagged: ReadonlyArray<{ code: string; box: string }> = [],
 ): Promise<{ error: string | null; applied: boolean; reason: string | null }> {
   const supabase = adminClient();
   const jobId = await jobFirst(listingId);
@@ -216,6 +224,11 @@ export async function pipelineMove(
     if (decision === "hold") {
       await record(jobId, claimed.fingerprint, "rules", {
         codes: [{ code: "child_safety", box: "title", evidence: SCRATCH_PREFIXES.stem }],
+      });
+    } else if (flagged.length > 0) {
+      // A flagged rules check decides at once: any code that is not severe is a refusal (screening_route).
+      await record(jobId, claimed.fingerprint, "rules", {
+        codes: flagged.map((code) => ({ ...code, evidence: SCRATCH_PREFIXES.stem })),
       });
     } else {
       await record(jobId, claimed.fingerprint, "rules", { codes: [] });

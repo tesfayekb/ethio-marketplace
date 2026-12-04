@@ -3,6 +3,7 @@ import { type Locator, type Page } from "@playwright/test";
 import { expect } from "../fixtures";
 import { countrySlotCodes, userAssignedCodes } from "./country-slot";
 import { isCardTwin } from "./layout";
+import { removeScreeningRowsOf } from "./scratch-market-rows";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { assertNoStringifiedLeak, settled } from "./ui";
 import { adminClient } from "./users";
@@ -315,6 +316,8 @@ export async function destroyCountry(code: string) {
   if (railOrder.error) fail("rail order", railOrder.error.message);
   const roles = await supabase.from("user_roles").delete().eq("scope_country", code);
   if (roles.error) fail("scoped roles", roles.error.message);
+  // INC-1475: the market's screening rows hold its registry row in place; they go before the row.
+  await removeScreeningRowsOf(supabase, code);
 
   const row = await supabase.from("countries").delete().eq("code", code);
   if (row.error) fail("country row", row.error.message);

@@ -195,9 +195,9 @@ export const DRAFT_REFUSALS = {
     | "get_posting_schema"
     | "my_listing_private";
   generic: {
-    postingHeld: "met only in a market whose automatic switch is on; its words come with Lovable's Stage 2 screens (cursor stage 2 A4)";
-    tooManyTries: "met only in a market whose automatic switch is on; its words come with Lovable's Stage 2 screens (cursor stage 2 A4)";
-    unknownDial: "met only in a market whose automatic switch is on; its words come with Lovable's Stage 2 screens (cursor stage 2 A4)";
+    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    tooManyTries: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
   };
   also: {
     required: "returned";

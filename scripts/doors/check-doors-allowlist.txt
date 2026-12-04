@@ -150,19 +150,3 @@ chain-asks-further admin_review_listing screening:decide step | the state law na
 filter-off-helper admin_open_screening_market(character,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
-grant-without-caller admin_decide_appeal(uuid,text,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_decide_exception(uuid,text,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_open_screening_market(character,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_screening_dials() | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_screening_exceptions(text,integer,integer) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_screening_overview() | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_screening_policy() | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_seal_screening_dial(text,numeric,numeric,numeric,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_set_screening_dial(text,character,numeric,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_set_screening_policy(text,text,character,boolean,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller admin_stop_screening(text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller appeal_listing(uuid,text) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller appeal_to_person(uuid) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller my_listing_result(uuid) | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
-grant-without-caller screening_reasons() | its screen is in Lovable's Stage 2 screens bundle, which follows this pull request's merge (cursor stage 2 A4) | 2027-02-28
