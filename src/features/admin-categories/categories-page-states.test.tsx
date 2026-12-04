@@ -124,6 +124,17 @@ afterEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
 });
+it("TPB-2 the missing-picture and needs-card flags keep their test ids and draw the attention tone, with no class of their own (DEC-556)", async () => {
+  draw();
+  for (const id of ["category-missing-category-1", "category-needs-card-category-1"]) {
+    const flags = await screen.findAllByTestId(id);
+    expect(flags.length).toBeGreaterThan(0);
+    for (const flag of flags) {
+      expect(flag.getAttribute("data-tone")).toBe("attention");
+      expect(flag.className).not.toContain("category-");
+    }
+  }
+});
 it("UFA-55r INC-1347 refused category read shows refusal words, not generic failure uf:A18.14", async () => {
   state.list.mockRejectedValue(readFailed(new Error("denied"), 403));
   draw();

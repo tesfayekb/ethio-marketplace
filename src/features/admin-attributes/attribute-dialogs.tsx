@@ -692,11 +692,7 @@ export function DeleteAttributeDialog({
       }
     >
       {blastCount !== null ? (
-        <p
-          role="status"
-          data-testid="attribute-delete-blast"
-          className="text-sm text-amber-600 dark:text-amber-400"
-        >
+        <p role="status" data-testid="attribute-delete-blast" className="text-sm text-warning">
           {tv("admin.attributes.delete.blastRadius", { count: blastCount })}
         </p>
       ) : null}

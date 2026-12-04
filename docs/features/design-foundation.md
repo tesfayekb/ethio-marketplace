@@ -80,6 +80,8 @@ Dark mode therefore uses the lighter leaf `#7FC9A6` with near-black text
 | `--neutral` / `-soft`           | #3B424A / #EEF1F4           | #C5CBD1 / #262C32           | draft, off, nothing to say           |
 
 - **Three tokens per meaning:** the strong colour (text, icon, solid fill), `-soft` (a tinted surface), `-line` (a tinted edge). Badge variants `success`, `warning`, `info`, `danger`, `neutral` use them.
+- **No palette classes (DEC-556):** a status colour a person reads is a token (`text-warning`, `text-success`, a Badge variant), never a Tailwind palette class with a step (`text-amber-600`); a token carries both themes, so no `dark:` twin is written. LLP-1 in `src/look-law.test.ts` judges; a new status colour is a token in the stylesheet.
+- **Tone badge (`TipBadge`):** `secondary` (a live state), `destructive` (a state that stops something), `outline` (a classification) and `attention` — a state that asks for attention and stops nothing (a missing picture), drawn by the Badge's `warning` variant; tests read `data-tone`, never a colour class.
 - **Corners:** 6 px (`--radius`) for controls, cards and tables (`rounded-md`, `rounded-lg`); 4 px for small marks (`rounded-sm`); 8 px for the large surfaces (`rounded-xl`).
 - **Shadows:** soft (`shadow-card`, `shadow-sm`, `shadow-xs`, bare `shadow`) on cards, tables and figures; `shadow-button` on a primary or danger button; `shadow-md` on menus, `shadow-lg` on dialogs and sheets; `shadow-bar` / `shadow-bar-up` are for the frame in a later part. Shadows are black or the foreground at an alpha — the one exception to oklch-only.
 - **Secondary text is `text-muted-foreground`.**

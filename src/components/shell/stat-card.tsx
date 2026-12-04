@@ -37,7 +37,7 @@ export interface StatCardProps {
 }
 
 const TREND_CLASS: Record<StatTrend, string> = {
-  up: "text-emerald-600 dark:text-emerald-400",
+  up: "text-success",
   down: "text-destructive",
   flat: "text-muted-foreground",
 };

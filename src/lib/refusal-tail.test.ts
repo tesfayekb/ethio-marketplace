@@ -3,6 +3,8 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { MessageKey } from "@/i18n";
 import { readRefusal, refusalText, type RefusalFamily } from "@/lib/refusal";
 import { relativeTime } from "@/lib/relative-time";
+import { ownValue } from "@/lib/own-key";
+import { en } from "@/i18n/locales/en";
 
 import { ADMIN_REFUSALS, fillRefusal, splitRefusal } from "./refusal-tail";
 
@@ -31,8 +33,10 @@ describe("splitRefusal", () => {
 
 describe("fillRefusal", () => {
   it("puts the number in {count}", () => {
-    expect(fillRefusal("{count} categories sit under this one.", "1")).toBe(
-      "1 categories sit under this one.",
+    const sentence = ownValue(en, "admin.categories.error.delete_has_children");
+    expect(sentence).toBeDefined();
+    expect(fillRefusal(sentence ?? "", "1")).toBe(
+      "Categories under this one: 1. Move or delete them first.",
     );
   });
 

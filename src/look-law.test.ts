@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { visitTs, walkFiles } from "../scripts/conformance/kit";
+import { report, visitTs, walkFiles } from "../scripts/conformance/kit";
 
 /** D135 / G29: a card lifts by its shadow, never a plain one-pixel border. */
 function plainCardBorder(value: string): boolean {
@@ -57,4 +57,36 @@ it("LL-2 the look-law matcher distinguishes surfaces and state borders", () => {
   expect(plainCardBorder("mt-4 rounded-card border border-dashed border-border bg-card p-6")).toBe(
     false,
   );
+});
+
+/**
+ * DEC-556 — a status colour comes from the theme's tokens (src/styles.css), never a Tailwind
+ * palette class: the step (`-600`) is what tells a palette class from a token (`text-warning`,
+ * `bg-neutral-soft`), and a token carries both themes, so no `dark:` twin is written.
+ */
+const PALETTE =
+  /(?<![\w-])(?:[\w-]+:)*(?:text|bg|border(?:-[xysetblr])?|ring|fill|stroke|from|via|to|divide|outline|decoration|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)(?:\/\d+)?(?![\w-])/g;
+
+function paletteClasses(value: string): string[] {
+  return value.match(PALETTE) ?? [];
+}
+
+it("LLP-1 no Tailwind palette colour class in a source file under src/", () => {
+  const findings: Array<{ file: string; line: number; what: string }> = [];
+  for (const path of walkFiles([resolve("src")], { ext: ["ts", "tsx"], skipTests: true })) {
+    const lines = readFileSync(path, "utf8").split("\n");
+    lines.forEach((text, index) => {
+      for (const what of paletteClasses(text))
+        findings.push({ file: relative(process.cwd(), path), line: index + 1, what });
+    });
+  }
+  expect(report(findings)).toBe("");
+});
+
+it("LLP-2 the palette matcher finds a palette step and passes a token", () => {
+  expect(paletteClasses("text-sm text-amber-600")).toEqual(["text-amber-600"]);
+  expect(paletteClasses("dark:bg-emerald-400/20")).toEqual(["dark:bg-emerald-400/20"]);
+  expect(paletteClasses("border-s-red-500")).toEqual(["border-s-red-500"]);
+  for (const token of ["text-warning", "border-warning-line", "bg-neutral-soft", "text-neutral"])
+    expect(paletteClasses(token)).toEqual([]);
 });

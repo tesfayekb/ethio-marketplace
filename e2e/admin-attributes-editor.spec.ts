@@ -788,7 +788,7 @@ test.describe("C3 attributes console", () => {
       timeout: 20000,
     });
     await expect(cell).toHaveAttribute("data-incomplete", "true");
-    await expect(cell).toHaveClass(/amber/);
+    await expect(cell).toHaveClass(/text-warning/);
 
     const { error: patchError } = await adminClient()
       .from("attributes")

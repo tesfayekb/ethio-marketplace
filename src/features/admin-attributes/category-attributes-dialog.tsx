@@ -270,7 +270,7 @@ export function CategoryAttributesDialog({
         <p
           role="status"
           data-testid="category-attributes-needs-card"
-          className="text-sm text-amber-600 dark:text-amber-400"
+          className="text-sm text-warning"
         >
           {t("admin.categories.flag.needsCard")}
         </p>

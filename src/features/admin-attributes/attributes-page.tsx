@@ -359,7 +359,7 @@ export function AdminAttributesPage() {
         return (
           <span
             className={`block tabular-nums ${
-              incomplete ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
+              incomplete ? "text-warning" : "text-muted-foreground"
             }`}
             data-testid={`attribute-coverage-${row.attrKey}`}
             {...(incomplete ? { "data-incomplete": "true" } : {})}
