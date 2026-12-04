@@ -148,7 +148,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     expect(splitByAllowlist(offenders, `20261007000001_a.sql | ${head} |`).problems).toEqual([]);
   });
 
-  it("MGR-15 a proof statement that writes a SITE dial row (country_code IS NULL) is refused unless marked -- park (DEC-350), on its own line after the ';' or in its own lines; a mark on the previous statement's line, a market row and a read are not (INC-1478)", () => {
+  it("MGR-19 a proof statement that writes a SITE dial row (country_code IS NULL) is refused unless marked -- park (DEC-350), on its own line after the ';' or in its own lines; a mark on the previous statement's line, a market row and a read are not (INC-1478)", () => {
     const sql = proof(
       "  UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL;\n" +
         "  UPDATE public.screening_dials SET value = 2 WHERE dial = 'b' AND country_code IS NULL; -- park (DEC-350)\n" +

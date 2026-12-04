@@ -132,7 +132,7 @@ pull request's merge) read and write only through doors. This part lays them, an
   who meet on one ad wait in one order.
 
 **What guards it.** The migration guard gains three rules in the reader's `--real-rows` mode, for the
-files stamped `20261204060000` or later (`scripts/conformance/migration-guards.ts`, MGR-15 to MGR-18):
+files stamped `20261204060000` or later (`scripts/conformance/migration-guards.ts`, MGR-16 to MGR-19):
 a proof statement that writes a site row of `screening_dials` (`country_code IS NULL`) must carry
 `-- park (DEC-350)`; a proof that calls a dial-writing door with a literal dial must use an
 `e2e_mig_` one; a function that locks a `screening_appeals` row before the ad's is refused.
