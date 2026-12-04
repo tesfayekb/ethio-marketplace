@@ -221,6 +221,10 @@ export const SHARED_SHELL_MODULES = [
   ["src/lib/locale.ts", "the locale constants module (K4)"],
   ["src/lib/format-locale.ts", "the one language rule for dates and numbers (DEC-229)"],
   [
+    "src/lib/fill.ts",
+    "the one filler of a message's {name} placeholders; the page head fills through it on every page (INC-1469)",
+  ],
+  [
     "src/i18n/locales/en-base.ts",
     "the base catalogue's English; every page draws strings (it rode the provider's chunk before)",
   ],

@@ -9,6 +9,7 @@ import { planAttributeReap, type ReapRow } from "./helpers/attribute-reap-plan";
 import { chunkByLength } from "./helpers/chunk-by-length";
 import { destroyLegalChain } from "./helpers/legal-scratch";
 import { retryingFetch } from "./helpers/net-retry";
+import { removeScreeningRowsOf } from "./helpers/scratch-market-rows";
 import migrationPreflight from "../scripts/e2e-migration-preflight";
 import { totp } from "./helpers/totp";
 import { mintEmail } from "./helpers/users";
@@ -845,6 +846,8 @@ export default async function globalSetup() {
         `[e2e:setup] reaping roles scoped to ${row.code} failed: ${roleScopeError.message}`,
       );
     }
+    // INC-1475: a scratch market's screening rows hold its registry row in place; they go first.
+    await removeScreeningRowsOf(supabase, row.code);
     const { error: countryError } = await supabase.from("countries").delete().eq("code", row.code);
     if (countryError) {
       throw new Error(

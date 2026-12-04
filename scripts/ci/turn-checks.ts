@@ -213,7 +213,7 @@ export function uncovered(steps: Step[], allow: Map<string, string>): string[] {
     .map((s) => s.key);
 }
 
-export const CHANGED_TESTS_STEP = "component-tests › Changed test files, each alone (INC-1306)";
+export const CHANGED_TESTS_STEP = "changed-tests › Changed test files, each alone (INC-1306)";
 
 /** The local forms, by step key; TCK-1 fails a key ci.yml no longer holds. */
 const BUILD_REUSED = "build-and-check › Build, reused";
@@ -254,6 +254,15 @@ export function localChangedTests(run: string): string {
     .split("\n")
     .filter((line) => !line.includes("git fetch"))
     .join("\n");
+}
+
+/**
+ * INC-1476 — the environment the changed tests' step gets here. The script reads a pull request's
+ * base from its merge commit and a push's from `CHANGED_BASE`; a local checkout is no merge commit,
+ * so the turn's base reads as dev's previous head of a push.
+ */
+export function localChangedEnv(base: string): Record<string, string> {
+  return { GITHUB_EVENT_NAME: "push", CHANGED_BASE: base };
 }
 
 /** R3 — a pinned fetch or checksum that failed is NOT RUN, never PASS and never a stand-in. */
@@ -677,11 +686,11 @@ function main(): number {
             : step.run;
     const local: Record<string, string> =
       step.key === CHANGED_TESTS_STEP
-        ? {
-            CHANGED_BASE: spawnSync("git", ["rev-parse", `${turnBase()}^{commit}`], {
+        ? localChangedEnv(
+            spawnSync("git", ["rev-parse", `${turnBase()}^{commit}`], {
               encoding: "utf8",
             }).stdout.trim(),
-          }
+          )
         : {};
     const r = sh(
       text,

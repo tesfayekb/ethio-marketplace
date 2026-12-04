@@ -1009,7 +1009,12 @@ test.describe("Legal certification", () => {
     const before = await guardedTruth(live);
     const calls: { fn: string; args: Record<string, unknown> }[] = [
       { fn: "edit_my_listing", args: priceArgs(live, 90) },
-      { fn: "set_listing_pin", args: pinArgs(live) },
+      // INC-1468 — an ad that is not a draft takes no new typed place line (the door refuses it as
+      // notEditable); a cleared line is not typed text (DEC-554), so this call sends none.
+      {
+        fn: "set_listing_pin",
+        args: { ...pinArgs(live), p_street: null, p_directions: null },
+      },
       { fn: "set_listing_reserved", args: { p_listing_id: live, p_reserved: true } },
       {
         fn: "set_listing_photos_soon",

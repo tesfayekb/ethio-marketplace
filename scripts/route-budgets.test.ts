@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ROUTE_BUDGETS_KIB } from "./route-budgets.mjs";
+import { ROUTE_BUDGETS_KIB, SHARED_SHELL_MODULES } from "./route-budgets.mjs";
 
 const FILE = "scripts/route-budgets.mjs";
 const OPEN = "export const ROUTE_BUDGETS_KIB = {";
@@ -129,5 +129,15 @@ describe("the page ceilings merge page by page (INC-1295)", () => {
     const conflicted = mergeTwoLanes(old, first, second);
     expect(conflicted.status).not.toBe(0);
     expect(conflicted.merged).toContain("<<<<<<<");
+  });
+
+  // INC-1469's follow-up (cursor stage2-a4, Part F): the one filler of a message's placeholders rides
+  // in the shared shell chunk, so the page head may fill through it; it imports nothing, which is
+  // what lets it sit there. Its measured effect: no page's first download moved up (every ceiling stays).
+  it("RBL-3 src/lib/fill.ts is a shared shell module, once, with its reason, and imports nothing", () => {
+    const rows = SHARED_SHELL_MODULES.filter(([path]) => path === "src/lib/fill.ts");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.[1]).toContain("INC-1469");
+    expect(readFileSync("src/lib/fill.ts", "utf8")).not.toMatch(/^\s*import\b/m);
   });
 });

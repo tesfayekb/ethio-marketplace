@@ -117,6 +117,9 @@ const DRAFT_REASONS = {
   directionsTooLong: "post.refusal.directionsTooLong",
   streetTooLong: "post.refusal.streetTooLong",
   pinNotEditable: "post.refusal.pinNotEditable",
+  // INC-1468 — the pin door refuses a typed place line on an ad that is not a draft. No screen sends one (the Edit's
+  // lines ride its own Save), so it reads as the family's own "not saved".
+  notEditable: "post.refusal.unknown",
   // INC-1280 — `publish_listing` (D22) and `submit_listing`.
   illegalTransition: "post.refusal.alreadySubmitted",
   notADraft: "post.refusal.alreadySubmitted",
@@ -191,6 +194,11 @@ export const DRAFT_REFUSALS = {
     | "set_listing_photos_soon"
     | "get_posting_schema"
     | "my_listing_private";
+  generic: {
+    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    tooManyTries: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+  };
   also: {
     required: "returned";
     badShape: "returned";

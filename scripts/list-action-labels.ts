@@ -7,7 +7,7 @@
  * 1. A control is an element whose tag is a pressable primitive (Button, button,
  *    menu items, dialog action/cancel/close, tab triggers, toggles), a Link that
  *    carries buttonVariants, or an element whose attributes name a chip.
- * 2. Every t("key") between the control's opening tag and its closing tag is a
+ * 2. Every t("key") or tv("key", …) between the control's opening tag and its closing tag is a
  *    label of that kind; a t("key") inside the opening tag's aria-label is `aria`.
  * 3. Labels handed down as props: a `{name}` rendered inside a control, where
  *    `name` is a typed prop of the file's component whose name says it is words
@@ -77,8 +77,9 @@ export const VERB_FILES = [
   "src/features/admin-locations/location-verb-bar.tsx",
 ];
 
-const KEY_RE = /\bt\(\s*["'`]([A-Za-z0-9_.-]+)["'`]/g;
-const DYNAMIC_RE = /\bt\(\s*[A-Za-z_$][\w$.[\]]*\s*[,)]/g;
+// INC-1470: `tv("key", values)` is read like `t("key")`.
+const KEY_RE = /\btv?\(\s*["'`]([A-Za-z0-9_.-]+)["'`]/g;
+const DYNAMIC_RE = /\btv?\(\s*[A-Za-z_$][\w$.[\]]*\s*[,)]/g;
 const LITERAL_KEY_RE = /["'`]([A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+)["'`]/g;
 
 function lineOf(text: string, index: number): number {
@@ -208,7 +209,7 @@ export function scan(sources: Source[]): Scan {
       if (!kind && tag === "Link" && /buttonVariants/.test(attrs)) kind = "link";
       if (!kind && /chip/i.test(attrs) && /onClick|role=["']button/.test(attrs)) kind = "chip";
       if (!kind) continue;
-      for (const a of attrs.matchAll(/aria-label=\{\s*t\(\s*["'`]([A-Za-z0-9_.-]+)["'`]/g)) {
+      for (const a of attrs.matchAll(/aria-label=\{\s*tv?\(\s*["'`]([A-Za-z0-9_.-]+)["'`]/g)) {
         add(a[1], { kind: "aria", file, line: lineOf(text, m.index) });
       }
       if (text[end - 1] === "/") continue;
@@ -248,7 +249,7 @@ export function scan(sources: Source[]): Scan {
 
   for (const { file, text } of sources) {
     if (!VERB_FILES.includes(file)) continue;
-    dynamic -= (text.match(/\bt\(\s*labelKey\s*[,)]/g) ?? []).length;
+    dynamic -= (text.match(/\btv?\(\s*labelKey\s*[,)]/g) ?? []).length;
     for (const m of text.matchAll(/\bverb\(/g)) {
       const from = (m.index ?? 0) + m[0].length;
       const arg = argText(text, from, 1);

@@ -61,6 +61,7 @@ listing_photos | listings |
 listing_policy | listings |
 listing_reports | none | a member's own reports
 listing_revisions | listings |
+listing_translations | none | the ad's text in other languages, written by the translation worker
 listings | listings |
 location_import_revisions | locations | the location import's undo record
 locations | locations |
@@ -88,7 +89,13 @@ role_permissions | roles | which permissions a role holds
 roles | roles |
 saved_listings | none | a member's own rows
 scheduled_jobs | none | the job runner
-screening_verdicts | none | written by screening
+screening_appeals | screening | a seller's own appeals: opened by the seller's doors, closed by one core, decided by a person who holds screening:decide
+screening_dials | screening | the screening dials: the pass marks, the retry ceiling and the switch for automatic decisions
+screening_jobs | none | the screening worker's queue
+screening_kinds | none | reference data set by migration
+screening_policy | screening | the policy list the screening reads
+screening_readings | screening | the list a person reads afterwards
+screening_verdicts | screening | every answer of the screening, and a person's decision
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
@@ -102,6 +109,24 @@ user_roles | roles | who holds a role (the act is roles:assign)
 #
 # EFFECTS: a door that also writes another resource's table, each with its reason.
 #   effect | <door> | <table> | <reason>
+effect | admin_edit_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_edit_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_decide_appeal | listings | a person's decision moves the ad through the one state machine (transition_listing_core), which writes the ad, its revision and its job (DEC-563)
+effect | admin_decide_appeal | listing_revisions | the state machine keeps a revision of every move of the ad
+effect | admin_decide_appeal | screening_jobs | a move changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_decide_exception | listings | a person's decision moves the ad through the one state machine (transition_listing_core), which writes the ad, its revision and its job (DEC-563)
+effect | admin_decide_exception | listing_revisions | the state machine keeps a revision of every move of the ad
+effect | admin_decide_exception | screening_jobs | a move changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_move_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_move_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_move_listing | screening_appeals | a person's move of a refused ad closes the ad's open appeals (screening_appeal_close_core): the overturn answers them, a move out of rejected closes them upheld
+effect | admin_move_listing | screening_readings | an overturned appeal is read afterwards: the close core writes the appealed verdict's reading (the spec)
+effect | admin_review_listing | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_review_listing | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
+effect | admin_review_listing | screening_appeals | a person's move of a refused ad closes the ad's open appeals (screening_appeal_close_core): the overturn answers them, a move out of rejected closes them upheld
+effect | admin_review_listing | screening_readings | an overturned appeal is read afterwards: the close core writes the appealed verdict's reading (the spec)
+effect | admin_undo_listing_edit | screening_jobs | a move or an edit changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
+effect | admin_undo_listing_edit | screening_verdicts | a person's decision on the ad is a verdict, written beside the machine's (DEC-455)
 effect | admin_commit_attribute_import | category_attribute_links | an attribute import sets which categories carry the attribute
 effect | admin_undo_attribute_import | category_attribute_links | the undo restores those links
 effect | admin_commit_attribute_import | entity_translations | an imported attribute carries its names in other languages
@@ -151,6 +176,11 @@ reference | admin_list_roles | profiles:view | the users console shows each pers
 reference | admin_list_languages | translations:view | the translations console's language list (the languages are its columns)
 reference | admin_markets | countries:view | the countries page shows each country's market state
 reference | base_languages | legal:view | the legal editor's list of extra languages
+reference | admin_screening_dials | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_exceptions | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_log | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_overview | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_policy | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 #
 # ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.
 #   also | <door> | <permission> | <kind: gate, enrich, step> | <when>
@@ -208,6 +238,8 @@ also | admin_undo_category_import | translations:manage | gate | the undo restor
 also | admin_commit_location_import | translations:update | gate | the file writes a translation
 also | admin_commit_location_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
 also | admin_name_check_list | profiles:view | enrich | the person's identity columns are answered only to a holder
+also | admin_screening_dials | screening:dials | enrich | a pass mark's value, floor and ceiling and a verdict's risk are answered only to a holder of screening:dials; every other caller reads whether the row is set (the private-number law)
+also | admin_screening_log | screening:dials | enrich | a pass mark's value, floor and ceiling and a verdict's risk are answered only to a holder of screening:dials; every other caller reads whether the row is set (the private-number law)
 #
 # VERBS: a door whose name says an act that its permission does not, each with its reason.
 #   verb | <door> | <reason>

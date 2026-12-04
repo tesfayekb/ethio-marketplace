@@ -2542,6 +2542,57 @@ export type Database = {
           },
         ]
       }
+      listing_translations: {
+        Row: {
+          answers: Json
+          checked: boolean
+          created_at: string
+          description: string
+          fingerprint: string
+          language: string
+          listing_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          answers?: Json
+          checked?: boolean
+          created_at?: string
+          description: string
+          fingerprint: string
+          language: string
+          listing_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          answers?: Json
+          checked?: boolean
+          created_at?: string
+          description?: string
+          fingerprint?: string
+          language?: string
+          listing_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_translations_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "listing_translations_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listings: {
         Row: {
           attested_at: string | null
@@ -3878,47 +3929,404 @@ export type Database = {
         }
         Relationships: []
       }
-      screening_verdicts: {
+      screening_appeals: {
         Row: {
-          confidence: number | null
+          answer_verdict_id: string | null
+          appellant_id: string
           created_at: string
-          flags: Json
+          home_country_code: string
           id: string
-          listing_id: string
-          model: string | null
-          model_version: string | null
-          rationale: string | null
-          reviewer: string | null
-          tier: string
-          verdict: string
+          item_id: string
+          item_kind: string
+          level: number
+          listing_id: string | null
+          sentence: string
+          state: string
+          updated_at: string
+          verdict_id: string
         }
         Insert: {
-          confidence?: number | null
+          answer_verdict_id?: string | null
+          appellant_id: string
           created_at?: string
-          flags?: Json
+          home_country_code: string
           id?: string
-          listing_id: string
-          model?: string | null
-          model_version?: string | null
-          rationale?: string | null
-          reviewer?: string | null
-          tier: string
-          verdict: string
+          item_id: string
+          item_kind?: string
+          level: number
+          listing_id?: string | null
+          sentence: string
+          state?: string
+          updated_at?: string
+          verdict_id: string
         }
         Update: {
-          confidence?: number | null
+          answer_verdict_id?: string | null
+          appellant_id?: string
           created_at?: string
-          flags?: Json
+          home_country_code?: string
           id?: string
-          listing_id?: string
-          model?: string | null
-          model_version?: string | null
-          rationale?: string | null
-          reviewer?: string | null
-          tier?: string
-          verdict?: string
+          item_id?: string
+          item_kind?: string
+          level?: number
+          listing_id?: string | null
+          sentence?: string
+          state?: string
+          updated_at?: string
+          verdict_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "screening_appeals_answer_verdict_id_fkey"
+            columns: ["answer_verdict_id"]
+            isOneToOne: false
+            referencedRelation: "screening_verdicts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screening_appeals_appellant_id_fkey"
+            columns: ["appellant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "screening_appeals_home_country_code_fkey"
+            columns: ["home_country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+          {
+            foreignKeyName: "screening_appeals_item_kind_fkey"
+            columns: ["item_kind"]
+            isOneToOne: false
+            referencedRelation: "screening_kinds"
+            referencedColumns: ["kind"]
+          },
+          {
+            foreignKeyName: "screening_appeals_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screening_appeals_verdict_id_fkey"
+            columns: ["verdict_id"]
+            isOneToOne: false
+            referencedRelation: "screening_verdicts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      screening_dials: {
+        Row: {
+          ceiling: number
+          country_code: string | null
+          created_at: string
+          dial: string
+          floor: number
+          id: string
+          is_switch: boolean
+          sealed: boolean
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          ceiling: number
+          country_code?: string | null
+          created_at?: string
+          dial: string
+          floor: number
+          id?: string
+          is_switch?: boolean
+          sealed?: boolean
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          ceiling?: number
+          country_code?: string | null
+          created_at?: string
+          dial?: string
+          floor?: number
+          id?: string
+          is_switch?: boolean
+          sealed?: boolean
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_dials_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+        ]
+      }
+      screening_jobs: {
+        Row: {
+          claimed_at: string | null
+          created_at: string
+          fingerprint: string | null
+          forced_second: boolean
+          heartbeat_at: string | null
+          id: string
+          item_id: string
+          item_kind: string
+          last_failure: string | null
+          lease_until: string | null
+          listing_id: string | null
+          outcome: string | null
+          run_after: string
+          stage: string
+          state: string
+          tries: number
+          updated_at: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          created_at?: string
+          fingerprint?: string | null
+          forced_second?: boolean
+          heartbeat_at?: string | null
+          id?: string
+          item_id: string
+          item_kind?: string
+          last_failure?: string | null
+          lease_until?: string | null
+          listing_id?: string | null
+          outcome?: string | null
+          run_after?: string
+          stage?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+        }
+        Update: {
+          claimed_at?: string | null
+          created_at?: string
+          fingerprint?: string | null
+          forced_second?: boolean
+          heartbeat_at?: string | null
+          id?: string
+          item_id?: string
+          item_kind?: string
+          last_failure?: string | null
+          lease_until?: string | null
+          listing_id?: string | null
+          outcome?: string | null
+          run_after?: string
+          stage?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_jobs_item_kind_fkey"
+            columns: ["item_kind"]
+            isOneToOne: false
+            referencedRelation: "screening_kinds"
+            referencedColumns: ["kind"]
+          },
+          {
+            foreignKeyName: "screening_jobs_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      screening_kinds: {
+        Row: {
+          built: boolean
+          created_at: string
+          kind: string
+          updated_at: string
+        }
+        Insert: {
+          built?: boolean
+          created_at?: string
+          kind: string
+          updated_at?: string
+        }
+        Update: {
+          built?: boolean
+          created_at?: string
+          kind?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      screening_policy: {
+        Row: {
+          active: boolean
+          code: string
+          country_code: string | null
+          created_at: string
+          kind: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          country_code?: string | null
+          created_at?: string
+          kind: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          country_code?: string | null
+          created_at?: string
+          kind?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_policy_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+        ]
+      }
+      screening_readings: {
+        Row: {
+          created_at: string
+          mark: string | null
+          marked_at: string | null
+          marked_by: string | null
+          reason: string
+          updated_at: string
+          verdict_id: string
+        }
+        Insert: {
+          created_at?: string
+          mark?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
+          reason: string
+          updated_at?: string
+          verdict_id: string
+        }
+        Update: {
+          created_at?: string
+          mark?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
+          reason?: string
+          updated_at?: string
+          verdict_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_readings_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "screening_readings_verdict_id_fkey"
+            columns: ["verdict_id"]
+            isOneToOne: true
+            referencedRelation: "screening_verdicts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      screening_verdicts: {
+        Row: {
+          blocked: boolean
+          codes: Json
+          confidence: number | null
+          created_at: string
+          decision: string | null
+          fingerprint: string
+          fit: Json | null
+          flags: Json
+          id: string
+          item_id: string
+          item_kind: string
+          job_id: string | null
+          language: string | null
+          listing_id: string | null
+          model: string | null
+          model_version: string | null
+          pass: string
+          rationale: string | null
+          reviewer: string | null
+          risk: number | null
+          rules_version: string
+          tier: string | null
+          verdict: string | null
+        }
+        Insert: {
+          blocked?: boolean
+          codes?: Json
+          confidence?: number | null
+          created_at?: string
+          decision?: string | null
+          fingerprint: string
+          fit?: Json | null
+          flags?: Json
+          id?: string
+          item_id: string
+          item_kind?: string
+          job_id?: string | null
+          language?: string | null
+          listing_id?: string | null
+          model?: string | null
+          model_version?: string | null
+          pass: string
+          rationale?: string | null
+          reviewer?: string | null
+          risk?: number | null
+          rules_version: string
+          tier?: string | null
+          verdict?: string | null
+        }
+        Update: {
+          blocked?: boolean
+          codes?: Json
+          confidence?: number | null
+          created_at?: string
+          decision?: string | null
+          fingerprint?: string
+          fit?: Json | null
+          flags?: Json
+          id?: string
+          item_id?: string
+          item_kind?: string
+          job_id?: string | null
+          language?: string | null
+          listing_id?: string | null
+          model?: string | null
+          model_version?: string | null
+          pass?: string
+          rationale?: string | null
+          reviewer?: string | null
+          risk?: number | null
+          rules_version?: string
+          tier?: string | null
+          verdict?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_verdicts_item_kind_fkey"
+            columns: ["item_kind"]
+            isOneToOne: false
+            referencedRelation: "screening_kinds"
+            referencedColumns: ["kind"]
+          },
           {
             foreignKeyName: "screening_verdicts_listing_id_fkey"
             columns: ["listing_id"]
@@ -4576,6 +4984,14 @@ export type Database = {
           p_display_name?: string
           p_name: string
         }
+        Returns: Json
+      }
+      admin_decide_appeal: {
+        Args: { p_appeal: string; p_outcome: string; p_reason: string }
+        Returns: Json
+      }
+      admin_decide_exception: {
+        Args: { p_decision: string; p_listing: string; p_reason: string }
         Returns: Json
       }
       admin_delete_attribute: {
@@ -5260,6 +5676,10 @@ export type Database = {
         Args: { p_listing_ids: string[] }
         Returns: Json
       }
+      admin_open_screening_market: {
+        Args: { p_country: string; p_reason: string }
+        Returns: Json
+      }
       admin_photo_changes: {
         Args: never
         Returns: {
@@ -5459,7 +5879,25 @@ export type Database = {
         Args: { p_key: string; p_lang: string; p_value: string }
         Returns: undefined
       }
+      admin_screening_dials: { Args: never; Returns: Json }
+      admin_screening_exceptions: {
+        Args: { p_kind: string; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
       admin_screening_facts: { Args: { p_listing_id: string }; Returns: Json }
+      admin_screening_log: {
+        Args: {
+          p_decision?: string
+          p_from?: string
+          p_limit?: number
+          p_listing?: string
+          p_offset?: number
+          p_to?: string
+        }
+        Returns: Json
+      }
+      admin_screening_overview: { Args: never; Returns: Json }
+      admin_screening_policy: { Args: never; Returns: Json }
       admin_screening_queue: {
         Args: {
           p_country?: string[]
@@ -5468,6 +5906,16 @@ export type Database = {
           p_search?: string
           p_seller?: string
           p_tier?: string
+        }
+        Returns: Json
+      }
+      admin_seal_screening_dial: {
+        Args: {
+          p_ceiling: number
+          p_dial: string
+          p_floor: number
+          p_reason: string
+          p_value: number
         }
         Returns: Json
       }
@@ -5591,6 +6039,25 @@ export type Database = {
         Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
         Returns: Json
       }
+      admin_set_screening_dial: {
+        Args: {
+          p_country: string
+          p_dial: string
+          p_reason: string
+          p_value: number
+        }
+        Returns: Json
+      }
+      admin_set_screening_policy: {
+        Args: {
+          p_active: boolean
+          p_code: string
+          p_country: string
+          p_kind: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       admin_set_translation_status: {
         Args: { p_action: string; p_key: string; p_lang: string }
         Returns: Json
@@ -5599,6 +6066,7 @@ export type Database = {
         Args: { p_langs: string[]; p_user: string }
         Returns: Json
       }
+      admin_stop_screening: { Args: { p_reason: string }; Returns: Json }
       admin_sync_ui_keys: { Args: { p_am?: Json; p_en: Json }; Returns: Json }
       admin_translation_stats: {
         Args: { p_lang?: string }
@@ -5785,6 +6253,11 @@ export type Database = {
         Returns: boolean
       }
       alias_verdict: { Args: { p_alias: string; p_uid: string }; Returns: Json }
+      appeal_listing: {
+        Args: { p_listing: string; p_sentence: string }
+        Returns: Json
+      }
+      appeal_to_person: { Args: { p_appeal: string }; Returns: Json }
       approve_all_entity_translations_impl: {
         Args: { p_lang: string }
         Returns: Json
@@ -6538,6 +7011,7 @@ export type Database = {
         Returns: Json
       }
       my_listing_private: { Args: { p_listing_id: string }; Returns: Json }
+      my_listing_result: { Args: { p_listing: string }; Returns: Json }
       my_listings: {
         Args: {
           p_category?: string[]
@@ -6772,6 +7246,90 @@ export type Database = {
         Returns: Json
       }
       save_seller_place: { Args: { p_listing_id: string }; Returns: Json }
+      screening_appeal_check: { Args: { p_listing: string }; Returns: Json }
+      screening_appeal_close_core: {
+        Args: { p_answer_verdict: string; p_appeal: string; p_state: string }
+        Returns: undefined
+      }
+      screening_appeal_person_decides: {
+        Args: { p_country: string; p_level: number }
+        Returns: boolean
+      }
+      screening_apply: { Args: { p_job: string }; Returns: Json }
+      screening_ask_check: {
+        Args: { p_appeal: string; p_user: string }
+        Returns: string
+      }
+      screening_claim: {
+        Args: { p_limit: number; p_rules_version: string }
+        Returns: Json
+      }
+      screening_codes_ok: { Args: { p_codes: Json }; Returns: boolean }
+      screening_decision_status: {
+        Args: { p_decision: string }
+        Returns: string
+      }
+      screening_dial: {
+        Args: { p_country?: string; p_dial: string }
+        Returns: number
+      }
+      screening_dial_private: { Args: { p_dial: string }; Returns: boolean }
+      screening_enqueue: {
+        Args: { p_item: string; p_kind: string }
+        Returns: string
+      }
+      screening_fingerprint: {
+        Args: { p_item: string; p_kind: string }
+        Returns: string
+      }
+      screening_fingerprint_of: { Args: { p_material: Json }; Returns: string }
+      screening_gate: {
+        Args: { p_item: string; p_kind: string; p_new_status: string }
+        Returns: undefined
+      }
+      screening_item_country: {
+        Args: { p_item: string; p_kind: string }
+        Returns: string
+      }
+      screening_language_proven: {
+        Args: { p_language: string }
+        Returns: boolean
+      }
+      screening_material: {
+        Args: { p_item: string; p_kind: string }
+        Returns: Json
+      }
+      screening_person_verdict: {
+        Args: {
+          p_decision: string
+          p_item: string
+          p_kind: string
+          p_reviewer: string
+        }
+        Returns: string
+      }
+      screening_posting_gate: { Args: { p_seller: string }; Returns: undefined }
+      screening_reasons: { Args: never; Returns: Json }
+      screening_record: {
+        Args: {
+          p_answer: Json
+          p_fingerprint: string
+          p_job: string
+          p_pass: string
+        }
+        Returns: Json
+      }
+      screening_route: {
+        Args: {
+          p_codes: Json
+          p_job: string
+          p_language: string
+          p_pass: string
+          p_risk: number
+        }
+        Returns: Json
+      }
+      screening_status_decision: { Args: { p_status: string }; Returns: string }
       security_lints: { Args: never; Returns: Json }
       seller_feed_page: {
         Args: { p_after?: Json; p_seller_key: string; p_size?: number }

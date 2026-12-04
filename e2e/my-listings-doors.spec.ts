@@ -15,6 +15,7 @@ import { signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient, leaseUser, grantScratchRole } from "./helpers/users";
 import { levelAboveBaseline, seedListingRow, updateListingRow } from "./helpers/listing-seed";
 import { doorRefusal } from "./helpers/door-answer";
+import { reviewMove, scratchReviewer } from "./helpers/screening-moves";
 
 /**
  * Bundle 16 (My listings), turn 1 — THE SELLER'S DOORS (ML-1..ML-10).
@@ -521,17 +522,15 @@ test.describe("MY LISTINGS — the seller's doors (bundle 16 turn 1)", () => {
   test("ML-6 An edit's review gives back the days the ad had; an expired ad is renewed before it is edited (D174)", async () => {
     const seller = await scratchSeller();
     const me = await asPerson(seller);
-    const service = adminClient();
 
     const e = await seed(seller);
     const edited = await editTitle(me, e.id);
     expect(edited.error).toBeNull();
     expect(edited.data).toEqual({ ok: true, status: "screening", review: true });
     expect(await listingTruth(e.id)).toMatchObject({ status: "screening", clock_kept: true });
-    const moved = await service.rpc("transition_listing", {
-      p_listing_id: e.id,
-      p_new_status: "active",
-    });
+    // DEC-553 — a person moves the ads out of review: the reviewer's move (screening-moves.ts).
+    const reviewer = await scratchReviewer(roles);
+    const moved = await reviewMove(reviewer, e.id, "active");
     expect(moved.error).toBeNull();
     const eRow = await listingTruth(e.id);
     expect(eRow).toMatchObject({ status: "active", clock_kept: false });
@@ -543,10 +542,7 @@ test.describe("MY LISTINGS — the seller's doors (bundle 16 turn 1)", () => {
     expect((await close(me, f.id)).error).toBeNull();
     const fEdited = await editTitle(me, f.id);
     expect(fEdited.data).toEqual({ ok: true, status: "screening", review: true });
-    const fMoved = await service.rpc("transition_listing", {
-      p_listing_id: f.id,
-      p_new_status: "active",
-    });
+    const fMoved = await reviewMove(reviewer, f.id, "active");
     expect(fMoved.error).toBeNull();
     const fRow = await listingTruth(f.id);
     expect(fRow["status"]).toBe("active");

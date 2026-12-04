@@ -13,3 +13,6 @@ listings | read, not shared | the feed index triggers rewrite the written ads' o
 listing_locations | read, not shared | the feed index triggers rewrite the written places' own ads only
 category_tree_pointers | shared with its readers | a root added to the rail IS shared by every test that measures the rail: its rows share the rail's height (D247), so one more root moves every row; the reindex triggers queue the ads under the moved pointers only | e2e/submenu.spec.ts::SMN-E4, e2e/submenu-look.spec.ts::SMN-E7, e2e/submenu-look.spec.ts::SMN-E9, e2e/submenu-look.spec.ts::SMN-E10, e2e/submenu-look.spec.ts::SMN-E13, e2e/submenu-touch.spec.ts::ROWS-E1, e2e/menu-rows.spec.ts::ROWS-E3, e2e/menu-rows.spec.ts::ROWS-E4, e2e/shell-bands.spec.ts::BND-E3
 locations | read, not shared | the reindex trigger queues the ads in the moved places only
+screening_verdicts | read, not shared | its statement-level trigger only refuses TRUNCATE (CF-SQL-1): no write moves a value another row carries
+screening_policy | read, not shared | its statement-level triggers only keep an active severe code and refuse TRUNCATE: a scratch row's write moves no value a real row carries
+screening_dials | read, not shared | its statement-level trigger only refuses TRUNCATE (CF-SQL-1): a scratch market's row moves no value a real row carries

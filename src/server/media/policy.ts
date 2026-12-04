@@ -117,32 +117,50 @@ function isPolicyCode(value: string): value is (typeof POLICY_CODES)[number] {
 }
 
 /** What the upload does with the call's answer: a verdict, or the held outcome. */
-export type ScreenResult = { kind: "held" } | { kind: "verdict"; verdict: PolicyVerdict };
+export type ScreenResult =
+  /** `block` (INC-1270): the provider's own code when it blocked the photo; a person decides. */
+  { kind: "held"; block?: string } | { kind: "verdict"; verdict: PolicyVerdict };
 
 /**
  * Turn 17, CHANGE (5) — the ONE mapping of the gateway's answer, serving the
  * provider's and the stand-in's JSON alike: ok → today's verdict mapping
  * (allowed → warnings via `warningsOf`, `unsure` with its evidence; refused
  * with an unknown code → `providerUnavailable`, logged); `featureOff`,
- * `budget` and a refused reservation (the site's spent day cap) → held; any
- * other non-ok → `providerUnavailable` with retry.
+ * `budget` and a refused reservation (the site's spent day cap) → held; the
+ * provider's block (INC-1270) → held for a person with the block as evidence, never
+ * `providerUnavailable` and never a retry; any other non-ok → `providerUnavailable`
+ * with retry. The branches end in a `never` check: a reason added to the gateway's
+ * answer fails the typecheck here until it is mapped.
  */
 export function screenAnswerOf(
   answer: AiAnswer<OutputOf<"photo_screen">>,
   log: (message: string) => void,
 ): ScreenResult {
   if (!answer.ok) {
-    if (
-      answer.reason === "featureOff" ||
-      answer.reason === "budget" ||
-      answer.reason === "reserved"
-    ) {
-      return { kind: "held" };
+    switch (answer.reason) {
+      case "featureOff":
+      case "budget":
+      case "reserved":
+        return { kind: "held" };
+      case "providerBlocked":
+        return answer.code === undefined ? { kind: "held" } : { kind: "held", block: answer.code };
+      case "unavailable":
+      case "timeout":
+      case "providerError":
+      case "unusableAnswer":
+        return {
+          kind: "verdict",
+          verdict: {
+            ok: false,
+            code: "providerUnavailable",
+            evidence: "screening is unavailable",
+          },
+        };
+      default: {
+        const unmapped: never = answer;
+        throw new Error(`photo policy: an unmapped answer ${JSON.stringify(unmapped)}`);
+      }
     }
-    return {
-      kind: "verdict",
-      verdict: { ok: false, code: "providerUnavailable", evidence: "screening is unavailable" },
-    };
   }
   const value = answer.value;
   if (value.allowed) {

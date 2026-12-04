@@ -123,7 +123,11 @@ export async function runNameCheckCatchup(
       } else {
         // J-1 (INC-1002): an answer out of shape counts toward staff review (N = 5, in SQL);
         // every other failure is ours or the provider's and never moves the name.
-        state = answer.reason === "unusableAnswer" ? "unusable" : "unavailable";
+        // INC-1270 — the provider's block of a name is an answer we cannot use: it counts the same.
+        state =
+          answer.reason === "unusableAnswer" || answer.reason === "providerBlocked"
+            ? "unusable"
+            : "unavailable";
         const status = answer.reason === "providerError" ? answer.status : undefined;
         if (status === 402) pauseWith = "credits";
         else if (status === 403) pauseWith = "policy";

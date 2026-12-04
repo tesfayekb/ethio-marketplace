@@ -775,6 +775,8 @@ export type Source = {
   ssrAll?: string[];
   /** DEC-084 — every `[a11y]` summary line the a11y smoke printed. */
   a11yLines?: string[];
+  /** INC-1467 — every `[a11y-nodes]` line the audit printed: the elements of each finding. */
+  a11yNodes?: string[];
   /** DEC-083/084 R1 — true when this source's log was read; absent = unavailable. */
   logRead?: boolean;
   /** INC-589 — the count in the log's "N error(s) … not a part of any test" line; 0 when absent. */
@@ -980,11 +982,23 @@ export function grepA11y(text: string | null): string[] {
   return [...new Set(out)];
 }
 
-/** DEC-084 — the one-line accessibility summary, in both forms. */
+/** INC-1467 — `[a11y-nodes] <page> <project> <rule> <selector>… | …`, each once, as printed. */
+export function grepA11yNodes(text: string | null): string[] {
+  if (!text) return [];
+  const out: string[] = [];
+  for (const line of text.split("\n")) {
+    const at = line.indexOf("[a11y-nodes] ");
+    if (at >= 0) out.push(line.slice(at).trimEnd());
+  }
+  return [...new Set(out)];
+}
+
+/** DEC-084 — the one-line accessibility summary, in both forms; INC-1467 — the elements, on a green run too. */
 export function a11ySection(
-  sources: { label: string; a11yLines?: string[]; logRead?: boolean }[],
+  sources: { label: string; a11yLines?: string[]; a11yNodes?: string[]; logRead?: boolean }[],
 ): string[] {
   const lines = sources.flatMap((s) => s.a11yLines ?? []);
+  const nodes = [...new Set(sources.flatMap((s) => s.a11yNodes ?? []))];
   let serious = 0;
   let critical = 0;
   for (const line of lines) {
@@ -1002,6 +1016,16 @@ export function a11ySection(
       ? []
       : [
           `${lines.length} page×project check(s): serious=${serious} critical=${critical} — ${lines.join(" · ")}`,
+          "",
+        ]),
+    ...(nodes.length === 0
+      ? []
+      : [
+          `Elements of the findings (INC-1467), ${nodes.length} line(s):`,
+          "",
+          "```text",
+          ...nodes,
+          "```",
           "",
         ]),
   ];
@@ -3462,6 +3486,7 @@ async function main() {
         // INC-398 — which tests finished next after each server line.
         ssrNext: ssrNeighbours(log),
         a11yLines: grepA11y(log),
+        a11yNodes: grepA11yNodes(log),
         logRead: log !== null,
         // INC-589 — the log's own count of errors outside any test.
         outsideSummary: outsideSummaryCount(log),

@@ -1,0 +1,61 @@
+# THE SCREENING-HOOK LIST (Stage 2, the base; DEC-458). One line for every door a member or a visitor calls (the
+# manifest's classes owner and public-door) and for every server route outside admin/ that takes a write method.
+# Judged by scripts/conformance/screening-hooks.ts. Grammar, as market-columns.txt: <subject> | <class> | <reason>,
+# the subject door#<name(arg types)> or route#<path>.
+# class: hook       - its chain reaches screening_enqueue (the census proves it);
+#        at-publish - it stores a draft's content; a draft is judged when it is published;
+#        own-path   - a recorded exception with a check of its own (the photo check, the name check);
+#        no-content - it stores no text or file of a person that another person reads;
+#        later      - a surface whose part has not landed.
+# The reason of an own-path or a later line names the decision that records or builds it (DEC-n or INC-n).
+door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptance of a legal document
+door#appeal_listing(uuid,text) | later | the seller's sentence of a first appeal is read by the second AI, whose worker lands in the second pull request (DEC-563)
+door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
+door#change_home_country(character) | no-content | stores a country code
+door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
+door#clear_seller_place() | no-content | clears a place
+door#copy_my_listing(uuid) | at-publish | copies an ad into a draft; a draft is judged when it is published
+door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text sends the ad to review
+door#end_impersonation(uuid) | no-content | ends a view-as session
+door#get_attribute_options(uuid) | no-content | a reader
+door#get_posting_schema(uuid) | no-content | a reader
+door#mark_sold(uuid) | no-content | a state
+door#move_listing_photo(uuid,uuid,integer) | no-content | an order
+door#public_listing(text) | no-content | a reader
+door#publish_listing(uuid,uuid[],text) | hook | Publish sends the ad to review
+door#remove_listing_photo(uuid,uuid) | no-content | removes a photo
+door#remove_own_password() | no-content | removes a sign-in method
+door#renew_listing(uuid,uuid[],text) | hook | with the market's switch on, a renewed ad without a passing verdict for its content goes to screening (D176, DEC-551)
+door#report_listing(text,text,text) | later | a report starts a new judgement of the ad in bundle 5 (stage2-spec.md, The bundles) (DEC-458)
+door#resume_listing(uuid) | no-content | a state
+door#reveal_listing_contact(text) | no-content | records a reveal
+door#save_listing(text) | no-content | a saved-ad mark
+door#save_posting_identity(text,text,text,text,text,jsonb,character) | own-path | seller and business names go through the name check, the spec's one recorded exception (stage2-spec.md, Exceptions) (DEC-458)
+door#save_seller_place(uuid) | no-content | stores a place id
+door#set_cover_photo(uuid,uuid) | no-content | a choice among the ad's photos
+door#set_listing_level(uuid,text) | no-content | a level
+door#set_listing_photos_soon(uuid,boolean) | no-content | a flag
+door#set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | at-publish | a draft's place lines are judged at Publish; a published ad's place lines change only through the edit door (INC-1468)
+door#set_listing_reach(uuid,text) | no-content | a reach
+door#set_listing_reserved(uuid,boolean) | no-content | a flag
+door#submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | at-publish | saves a draft; a draft is judged when it is published
+door#suggest_seller_aliases(text,text,text,uuid) | no-content | answers suggestions; stores nothing a person reads
+door#transition_listing(uuid,text) | no-content | the owner's own state moves (close, sold, reopen, delete); it sends no ad to review (DEC-402)
+door#unsave_listing(text) | no-content | a saved-ad mark
+door#user_set_preferred_language(text) | no-content | a language code
+door#user_set_viewing_location(uuid) | no-content | a place id
+route#src/routes/api/error-reports.ts | no-content | an error report goes to staff only
+route#src/routes/api/listings/alias.ts | no-content | answers the name check's question; the name is stored by the identity door
+route#src/routes/api/listings/assist.ts | no-content | the writing helper answers the person who asked; the ad it becomes is judged at Publish (stage2-spec.md, Every consumer today)
+route#src/routes/api/listings/background.ts | no-content | answers a cut-out to the person who asked; a cut-out is stored through the upload route
+route#src/routes/api/listings/draft.ts | at-publish | saves a draft through submit_listing
+route#src/routes/api/listings/identity.ts | own-path | seller and business names go through the name check (stage2-spec.md, Exceptions) (DEC-458)
+route#src/routes/api/listings/photos.$id.ts | no-content | removes a photo, makes it the cover or moves it in the order
+route#src/routes/api/listings/publish.ts | hook | calls publish_listing
+route#src/routes/api/listings/share.ts | no-content | counts a share
+route#src/routes/api/listings/view.ts | no-content | counts a view
+route#src/routes/api/map/tiles.ts | no-content | a reader that takes its question by POST
+route#src/routes/api/media/photo-links.ts | no-content | answers signed links
+route#src/routes/api/public/jobs.$job.ts | no-content | the scheduled jobs' signed route; no person calls it
+route#src/routes/api/translate.ts | no-content | answers a translation to the person who asked
+route#src/routes/api/upload/photo.ts | own-path | a photo is judged by the photo check at upload; a photo it doubts is judged with the ad (DEC-550) (DEC-458)

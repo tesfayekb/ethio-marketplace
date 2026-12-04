@@ -373,6 +373,11 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
     },
   );
   const held = screened.kind === "held";
+  // INC-1270 — a block is held for a person, with the provider's own code in the log, never a retry.
+  if (screened.kind === "held" && screened.block !== undefined)
+    log(
+      `photo screening: the provider blocked the photo (${screened.block}); it is held for a person`,
+    );
   const verdict: PolicyVerdict = held ? { ok: true } : screened.verdict;
   // D154 B3 — the screen's warnings: stored with the photo, never a refusal.
   const warnings = verdict.ok ? (verdict.warnings ?? []) : [];

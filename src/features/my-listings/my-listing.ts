@@ -318,6 +318,8 @@ const SELLER_DOOR_REFUSALS = {
     serviceOnly: "the seller's actions never send paused";
   };
   generic: {
+    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     reviewerOnly: "met only when the ad left closed or paused while the page was open, so Reopen became a review";
     ownListing: "met only when the ad left closed or paused while the page was open, so Reopen became a review";
   };
@@ -337,7 +339,13 @@ const SELLER_DRAFT_COPY_REFUSALS = {
     listingNotFound: SELLER_DOOR_REFUSALS.words.listingNotFound,
     notCopied: "myListings.refusal.notCopiedDraft",
   },
-} as const satisfies DoorFamily<{ doors: "copy_my_listing" }>;
+} as const satisfies DoorFamily<{
+  doors: "copy_my_listing";
+  generic: {
+    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+    unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
+  };
+}>;
 
 function sellerFamily(refusal: string): RefusalFamily {
   const { key, tail } = splitRefusal(refusal.trim());

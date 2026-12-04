@@ -143,6 +143,7 @@ export const AREAS: Area[] = [
       "e2e/admin-screening.spec.ts",
       "e2e/admin-screening-reject.spec.ts",
       "e2e/name-check-queue.spec.ts",
+      "e2e/screening-pipeline.spec.ts",
     ],
   },
   {

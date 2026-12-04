@@ -1,0 +1,1683 @@
+import { expect, test } from "./fixtures";
+import { destroyCountry, readCountry } from "./helpers/countries";
+import { doorAnswer } from "./helpers/door-answer";
+import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
+import { seedListingRow } from "./helpers/listing-seed";
+import { destroyLocation, seedScratchChain } from "./helpers/locations";
+import {
+  destroyCategoryBranch,
+  destroyListingsOf,
+  leaseSeller,
+  RUN,
+  rand,
+  seedCategoryBranch,
+} from "./helpers/posting";
+import {
+  appealsOf,
+  freshMember,
+  freshSeller,
+  plantMarketDial,
+  plantPolicyCode,
+  plantRefusals,
+  plantUpheldAnswer,
+  plantVerdict,
+  scratchMarket,
+  scratchStaffer,
+} from "./helpers/screening-paths";
+import {
+  homeIn,
+  openPipelineMarket,
+  pipelineMove,
+  reapRoles,
+  reviewMove,
+  scratchReviewer,
+  type PipelineMarket,
+} from "./helpers/screening-moves";
+import { removeScreeningRowsOf } from "./helpers/scratch-market-rows";
+import { asStaff } from "./helpers/staff-factor";
+import { pooledSuperAdmin } from "./helpers/ui";
+import { adminClient, leaseUser } from "./helpers/users";
+
+/**
+ * CURSOR STAGE 2 A1 (DEC-550, DEC-551, DEC-553, DEC-554) — THE BASE OF AUTOMATIC SCREENING (SCP-1..SCP-7).
+ *
+ * Through the harness's three clients — the service role, the anonymous visitor and a signed-in member:
+ * the new tables are closed to both browser roles (SCP-1); the worker's doors and helpers refuse both
+ * (SCP-2); a member's publish makes one job in the same save and a text edit of the live ad makes the
+ * next (SCP-3); the worker's three doors in shadow leave the ad in review with its verdicts and its job
+ * `shadow` (SCP-4); in a scratch market with its own `auto_decide.listing` row on, a recorded refuse and
+ * a recorded hold move an ad, and the service role's own move with no verdict is refused and changes
+ * nothing (SCP-5); a verdict is final (SCP-6); the pin door of a live ad moves the pin, refuses a changed
+ * place line and takes a cleared one (SCP-7, INC-1468 and DEC-554).
+ *
+ * Scratch rows only, removed in `afterEach` (J3). A site dial row is never written: the switch is a
+ * scratch market's own row (e2e/helpers/screening-moves.ts, which holds both ways of moving an ad).
+ */
+
+const NIL = "00000000-0000-0000-0000-000000000000";
+const PERMISSION = /permission denied|row-level security/i;
+
+/** The tables the pipeline's first part made, closed to every browser role. */
+const NEW_TABLES = [
+  "screening_kinds",
+  "screening_policy",
+  "screening_dials",
+  "screening_jobs",
+  "screening_appeals",
+  "screening_readings",
+  "listing_translations",
+] as const;
+
+/** The worker's doors and the helpers beneath them, each with arguments of its own shape. */
+const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
+  ["screening_claim", { p_limit: 1, p_rules_version: "x" }],
+  [
+    "screening_record",
+    { p_job: NIL, p_fingerprint: "0".repeat(64), p_pass: "rules", p_answer: {} },
+  ],
+  ["screening_apply", { p_job: NIL }],
+  ["screening_gate", { p_kind: "listing", p_item: NIL, p_new_status: "active" }],
+  [
+    "screening_person_verdict",
+    { p_kind: "listing", p_item: NIL, p_decision: "pass", p_reviewer: NIL },
+  ],
+  ["screening_enqueue", { p_kind: "listing", p_item: NIL }],
+  ["screening_material", { p_kind: "listing", p_item: NIL }],
+  ["screening_fingerprint", { p_kind: "listing", p_item: NIL }],
+  ["screening_fingerprint_of", { p_material: {} }],
+  ["screening_item_country", { p_kind: "listing", p_item: NIL }],
+  ["screening_route", { p_job: NIL, p_pass: "rules", p_codes: [], p_risk: null, p_language: null }],
+  ["screening_dial", { p_dial: "auto_decide.listing" }],
+  ["screening_language_proven", { p_language: "en" }],
+  ["screening_decision_status", { p_decision: "pass" }],
+  ["screening_status_decision", { p_status: "active" }],
+  ["screening_codes_ok", { p_codes: [] }],
+];
+
+test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
+  const sellers: string[] = [];
+  const regions: string[] = [];
+  const branches: string[][] = [];
+  const roles: string[] = [];
+  const markets: PipelineMarket[] = [];
+
+  test.afterEach(async () => {
+    for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
+    // A scratch market goes after the ads homed in it, its switch first.
+    for (const market of markets.splice(0)) await market.remove();
+    await reapRoles(roles);
+    for (const slug of regions.splice(0)) await destroyLocation(slug);
+    for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
+  });
+
+  /** A scratch seller with a public name, its own category branch and its own place. */
+  async function scratchSeller() {
+    return withPlace(await leaseSeller({ alias: true, named: true }));
+  }
+
+  /** The same seller on a fresh account, not a pooled lease: a test leases at most two (EL-4). */
+  async function scratchFreshSeller() {
+    return withPlace(await freshSeller());
+  }
+
+  async function withPlace<T extends { id: string }>(seller: T) {
+    sellers.push(seller.id);
+    const { parent, leaf } = await seedCategoryBranch();
+    branches.push([String(parent.slug), String(leaf.slug)]);
+    const chain = await seedScratchChain("ET");
+    regions.push(String(chain.region.slug));
+    return { ...seller, leafId: String(leaf.id), cityId: String(chain.city.id) };
+  }
+
+  type Seller = Awaited<ReturnType<typeof scratchSeller>>;
+
+  /** A scratch ad of the seller in `status`, with its place; extra columns ride in `more`. */
+  async function seedAd(seller: Seller, status: string, more: Record<string, unknown> = {}) {
+    const live = status === "active";
+    const published = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    const row = await seedListingRow(
+      {
+        category_id: seller.leafId,
+        seller_id: seller.id,
+        location_id: seller.cityId,
+        home_country_code: "ET",
+        title: `E2E screening ${RUN.replace(/[0-9]/g, "x")} ${rand().replace(/[0-9]/g, "q")}`,
+        description: "e2e scratch listing for the screening pipeline",
+        attributes: {},
+        price_mode: "fixed",
+        price_amount: 100,
+        price_currency: "ETB",
+        price_period: "once",
+        price_set_at: published,
+        contact_pref: { messages: true },
+        status,
+        tier: "regular",
+        published_at: live ? published : null,
+        published_first_at: live ? published : null,
+        expires_at: live ? new Date(Date.now() + 10 * 86_400_000).toISOString() : null,
+        ...more,
+      },
+      { tag: "scp", beyondFreeSlots: "level" },
+    );
+    const located = await adminClient()
+      .from("listing_locations")
+      .insert({ listing_id: row.id, location_id: seller.cityId, position: 1 });
+    if (located.error) throw new Error(`[e2e:scp] coverage failed: ${located.error.message}`);
+    return String(row.id);
+  }
+
+  async function jobsOf(listingId: string) {
+    const { data, error } = await adminClient()
+      .from("screening_jobs")
+      .select("id, state, stage, outcome, fingerprint")
+      .eq("item_id", listingId)
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(`[e2e:scp] reading the jobs failed: ${error.message}`);
+    return data ?? [];
+  }
+
+  async function verdictsOf(listingId: string) {
+    const { data, error } = await adminClient()
+      .from("screening_verdicts")
+      .select("id, pass, decision, fingerprint, rules_version")
+      .eq("item_id", listingId)
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(`[e2e:scp] reading the verdicts failed: ${error.message}`);
+    return data ?? [];
+  }
+
+  async function listingRow(listingId: string) {
+    const { data, error } = await adminClient()
+      .from("listings")
+      .select("status, street_address, directions, pin_lat, pin_lng, updated_at")
+      .eq("id", listingId)
+      .single();
+    if (error) throw new Error(`[e2e:scp] reading the listing failed: ${error.message}`);
+    return data;
+  }
+
+  async function refusedOn(caller: RestCaller, who: string) {
+    for (const table of NEW_TABLES) {
+      const read = await caller.rest(`${table}?select=*&limit=1`);
+      expect(read.error, `SCP-1: ${who} read ${table}`).toMatch(PERMISSION);
+      const write = await caller.rest(table, {
+        method: "POST",
+        body: {},
+        headers: { Prefer: "return=minimal" },
+      });
+      expect(write.error, `SCP-1: ${who} wrote ${table}`).toMatch(PERMISSION);
+      const change = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
+        method: "PATCH",
+        body: { created_at: "1900-01-01T00:00:00Z" },
+        headers: { Prefer: "return=minimal" },
+      });
+      expect(change.error, `SCP-1: ${who} changed ${table}`).toMatch(PERMISSION);
+      const removal = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+      expect(removal.error, `SCP-1: ${who} removed from ${table}`).toMatch(PERMISSION);
+    }
+    // The verdicts table is older than this part: it may answer a read with no rows, and never a write.
+    const verdicts = await caller.rest("screening_verdicts?select=id&limit=1");
+    expect(
+      verdicts.error !== null || (Array.isArray(verdicts.data) && verdicts.data.length === 0),
+      `SCP-1: ${who} read a verdict`,
+    ).toBe(true);
+    const planted = await caller.rest("screening_verdicts", {
+      method: "POST",
+      body: {},
+      headers: { Prefer: "return=minimal" },
+    });
+    expect(planted.error, `SCP-1: ${who} wrote a verdict`).not.toBeNull();
+  }
+
+  test("SCP-1 every new table refuses an anonymous visitor and a member, read and write", async () => {
+    const service = adminClient();
+    for (const table of NEW_TABLES) {
+      const control = await service.from(table).select("*").limit(1);
+      expect(control.error, `SCP-1: the service role reads ${table}`).toBeNull();
+    }
+    await refusedOn(await asAnonymous(), "a visitor");
+    await refusedOn(await asPerson(await leaseUser()), "a member");
+  });
+
+  test("SCP-2 the worker's doors and helpers refuse an anonymous visitor and a member", async () => {
+    const service = adminClient();
+    // The service role's control: the doors without a side effect answer it, so the names and the
+    // argument shapes above are right and the two refusals below are the grants'.
+    const controls = {
+      screening_fingerprint_of: await service.rpc("screening_fingerprint_of", { p_material: {} }),
+      screening_decision_status: await service.rpc("screening_decision_status", {
+        p_decision: "pass",
+      }),
+      screening_status_decision: await service.rpc("screening_status_decision", {
+        p_status: "active",
+      }),
+      screening_codes_ok: await service.rpc("screening_codes_ok", { p_codes: [] }),
+      screening_dial: await service.rpc("screening_dial", { p_dial: "auto_decide.listing" }),
+    };
+    for (const [name, control] of Object.entries(controls))
+      expect(control.error, `SCP-2: the service role calls ${name}`).toBeNull();
+    const member = await asPerson(await leaseUser());
+    for (const caller of [
+      { who: "a visitor", door: await asAnonymous() },
+      { who: "a member", door: member },
+    ]) {
+      for (const [name, args] of WORKER_FUNCTIONS) {
+        const answer = await caller.door.rpc(name, args);
+        expect(answer.error, `SCP-2: ${caller.who} called ${name}`).toMatch(PERMISSION);
+      }
+    }
+  });
+
+  test("SCP-3 a member's publish makes one job in the same save, and an edit of typed text on the live ad makes the next", async () => {
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const ad = await seedAd(seller, "draft");
+    expect(await jobsOf(ad), "SCP-3: a draft has no job").toEqual([]);
+
+    const published = doorAnswer(await me.rpc("publish_listing", { p_listing_id: ad }), "publish");
+    expect(published["status"]).toBe("screening");
+    const first = await jobsOf(ad);
+    expect(
+      first.map((job) => job.state),
+      "SCP-3: one job, waiting",
+    ).toEqual(["queued"]);
+
+    // A person's decision ends the first job (it is superseded) and puts the ad live.
+    const reviewer = await scratchReviewer(roles);
+    doorAnswer(await reviewMove(reviewer, ad, "active"), "review");
+    expect((await listingRow(ad)).status).toBe("active");
+    expect((await jobsOf(ad)).filter((job) => job.state === "queued")).toEqual([]);
+
+    const edited = doorAnswer(
+      await me.rpc("edit_my_listing", {
+        p_listing_id: ad,
+        p_changes: { title: `E2E edited ${rand().replace(/[0-9]/g, "q")}` },
+      }),
+      "edit",
+    );
+    expect(edited["status"], "SCP-3: the words go back to review").toBe("screening");
+    const next = await jobsOf(ad);
+    expect(next, "SCP-3: the edit made the next job, the first stays on record").toHaveLength(2);
+    expect(next.filter((job) => job.state === "queued")).toHaveLength(1);
+  });
+
+  test("SCP-4 claim, record and apply in shadow leave the ad in review with its verdicts and its job shadow", async () => {
+    const seller = await scratchSeller();
+    const ad = await seedAd(seller, "screening");
+    // Its home market is a real one, whose switch is off: the worker judges and decides nothing.
+    const moved = await pipelineMove(ad, "refuse");
+    expect(moved.error).toBeNull();
+    expect(moved.applied).toBe(false);
+    expect(moved.reason).toBe("shadow");
+    expect((await listingRow(ad)).status).toBe("screening");
+    const jobs = await jobsOf(ad);
+    expect(jobs.map((job) => [job.state, job.outcome])).toEqual([["done", "shadow"]]);
+    const verdicts = await verdictsOf(ad);
+    expect(verdicts.map((verdict) => verdict.pass)).toEqual(["rules", "first", "second"]);
+    expect(verdicts.at(-1)?.decision).toBe("refuse");
+  });
+
+  test("SCP-5 in a market whose switch is on, a recorded refuse and a recorded hold move the ad; the service role's move with no verdict is refused and changes nothing", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const seller = await scratchSeller();
+    const refused = await seedAd(seller, "screening");
+    const held = await seedAd(seller, "screening");
+    const bare = await seedAd(seller, "screening");
+    for (const id of [refused, held, bare]) await homeIn(id, market);
+
+    expect((await pipelineMove(refused, "refuse")).applied, "SCP-5: the refuse applied").toBe(true);
+    expect((await listingRow(refused)).status).toBe("rejected");
+    expect((await pipelineMove(held, "hold")).applied, "SCP-5: the hold applied").toBe(true);
+    expect((await listingRow(held)).status).toBe("held");
+
+    const before = await listingRow(bare);
+    const verdictsBefore = await verdictsOf(bare);
+    const moved = await adminClient().rpc("admin_review_listing", {
+      p_listing_id: bare,
+      p_new_status: "active",
+    });
+    // A raised refusal is the transport's error (the door shell answers 400 with the code).
+    expect(moved.error?.message, "SCP-5: the service role's move with no verdict").toBe(
+      "noVerdict:active",
+    );
+    expect(await listingRow(bare), "SCP-5: the refused move changed the ad").toEqual(before);
+    expect(await verdictsOf(bare)).toEqual(verdictsBefore);
+  });
+
+  test("SCP-6 a verdict is final: an update or a delete of one is refused", async () => {
+    const seller = await scratchSeller();
+    const ad = await seedAd(seller, "screening");
+    await pipelineMove(ad, "refuse");
+    const [verdict] = await verdictsOf(ad);
+    expect(verdict, "SCP-6: the move left a verdict").toBeDefined();
+    const id = String(verdict?.id);
+    const service = adminClient();
+    const changed = await service
+      .from("screening_verdicts")
+      .update({ decision: "pass" })
+      .eq("id", id);
+    expect(changed.error, "SCP-6: the update").not.toBeNull();
+    const removed = await service.from("screening_verdicts").delete().eq("id", id);
+    expect(removed.error, "SCP-6: the delete").not.toBeNull();
+    expect((await verdictsOf(ad)).find((row) => row.id === id)?.decision).toBe(verdict?.decision);
+  });
+
+  test("SCP-7 the pin door of a live ad moves the pin, refuses a changed place line and takes a cleared one (INC-1468, DEC-554)", async () => {
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const ad = await seedAd(seller, "active", {
+      street_address: "e2e scratch street",
+      directions: "e2e scratch gate",
+    });
+    const pin = { p_lat: 9.012345, p_lng: 38.765432, p_precision: "exact", p_zoom: 15 };
+
+    // Unchanged place lines with a moved pin: the pin moves.
+    doorAnswer(
+      await me.rpc("set_listing_pin", {
+        p_listing_id: ad,
+        ...pin,
+        p_street: "e2e scratch street",
+        p_directions: "e2e scratch gate",
+      }),
+      "set_listing_pin (same lines)",
+    );
+    const moved = await listingRow(ad);
+    expect(Number(moved.pin_lat)).toBe(9.012345);
+    expect(moved.street_address).toBe("e2e scratch street");
+
+    // A changed line: refused with the edit door's own code, nothing written.
+    for (const [line, key] of [
+      ["p_street", "street_address"],
+      ["p_directions", "directions"],
+    ] as const) {
+      const before = await listingRow(ad);
+      const refused = await me.rpc("set_listing_pin", {
+        p_listing_id: ad,
+        ...pin,
+        p_street: "e2e scratch street",
+        p_directions: "e2e scratch gate",
+        [line]: "e2e a different line",
+      });
+      // A raised refusal is the transport's error (the door shell answers 400 with the code).
+      expect(refused.error, `SCP-7: the changed ${key}`).toBe(`notEditable:${key}`);
+      expect(await listingRow(ad), `SCP-7: the refused ${key} change wrote`).toEqual(before);
+    }
+
+    // A cleared line is not typed text: both lines sent empty clear them and the pin is taken off.
+    doorAnswer(
+      await me.rpc("set_listing_pin", {
+        p_listing_id: ad,
+        p_lat: null,
+        p_lng: null,
+        p_street: null,
+        p_directions: null,
+      }),
+      "set_listing_pin (cleared)",
+    );
+    const cleared = await listingRow(ad);
+    expect(cleared.street_address).toBeNull();
+    expect(cleared.directions).toBeNull();
+    expect(cleared.pin_lat).toBeNull();
+  });
+
+  // ------------------------------------------------------------------------------------------------
+  // STAGE 2 A4, PART E — the doors of the screens (SCD-1 onward). Every account is a scratch one; every
+  // dial row and policy code is a scratch market's own; the site's dial rows are never written or read.
+
+  /** The audit rows the screening doors wrote for these accounts: a refused attempt leaves none. */
+  async function screeningAudit(actors: string[]): Promise<number> {
+    const { count, error } = await adminClient()
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .in("actor_id", actors)
+      .like("action", "screening.%");
+    if (error) throw new Error(`[e2e:scd] reading the audit rows failed: ${error.message}`);
+    return count ?? 0;
+  }
+
+  /** A scratch market's own dial rows, by dial, with their values. */
+  async function dialRowsOf(code: string) {
+    const { data, error } = await adminClient()
+      .from("screening_dials")
+      .select("dial, value, floor, ceiling, sealed")
+      .eq("country_code", code)
+      .order("dial", { ascending: true });
+    if (error) throw new Error(`[e2e:scd] reading the dial rows failed: ${error.message}`);
+    return data ?? [];
+  }
+
+  /** A market's own policy codes, by code. */
+  async function policyOf(code: string) {
+    const { data, error } = await adminClient()
+      .from("screening_policy")
+      .select("code, kind, country_code, active")
+      .eq("country_code", code)
+      .order("code", { ascending: true });
+    if (error) throw new Error(`[e2e:scd] reading the policy codes failed: ${error.message}`);
+    return data ?? [];
+  }
+
+  /** The newest audit row of an action by an account: its meta. */
+  async function latestAudit(actor: string, action: string): Promise<unknown> {
+    const { data, error } = await adminClient()
+      .from("audit_log")
+      .select("meta")
+      .eq("actor_id", actor)
+      .eq("action", action)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw new Error(`[e2e:scd] reading the audit row failed: ${error.message}`);
+    return data?.[0]?.meta;
+  }
+
+  const keysOf = (value: unknown): string[] =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? Object.keys(value).sort()
+      : [];
+
+  const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+  const OVERVIEW_KEYS = [
+    "appeals_for_person",
+    "automatic_7d",
+    "automatic_share_7d",
+    "blocked_1d",
+    "decided_1d",
+    "decided_7d",
+    "held",
+    "jobs_failed",
+    "jobs_waiting",
+    "pass_marks_set",
+    "person_7d",
+    "switches",
+  ];
+
+  test("SCD-1 each staff reader is refused to a member and to staff without screening:view, and answers a holder", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "fixable");
+    const seller = await scratchSeller();
+    const held = await seedAd(seller, "screening");
+    await homeIn(held, market);
+    expect((await pipelineMove(held, "hold")).applied, "SCD-1: the hold applied").toBe(true);
+
+    const member = await asPerson(await leaseUser());
+    const outsider = await scratchStaffer(roles, [["listings", "review"]]);
+    const holder = await scratchStaffer(roles, [["screening", "view"]]);
+    const readers: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
+      ["admin_screening_overview", {}],
+      ["admin_screening_dials", {}],
+      ["admin_screening_policy", {}],
+      ["admin_screening_exceptions", { p_kind: "held", p_limit: 50 }],
+      ["admin_screening_log", { p_listing: held }],
+    ];
+    for (const [door, args] of readers) {
+      expect((await member.rpc(door, args)).error, `SCD-1: a member read ${door}`).toBe(
+        "permissionDenied",
+      );
+      expect(
+        (await outsider.staff.rpc(door, args)).error,
+        `SCD-1: staff without screening:view read ${door}`,
+      ).toBe("permissionDenied");
+    }
+
+    const overview = await holder.staff.rpc("admin_screening_overview");
+    expect(overview.error).toBeNull();
+    expect(keysOf(overview.data), "SCD-1: the overview's keys").toEqual(OVERVIEW_KEYS);
+    const overviewBody = overview.data as {
+      switches: { markets: { country: string; on: boolean }[] };
+    };
+    expect(
+      overviewBody.switches.markets.filter((row) => row.country === market.code),
+      "SCD-1: the scratch market's switch reads on",
+    ).toEqual([{ country: market.code, on: true }]);
+
+    const dials = await holder.staff.rpc("admin_screening_dials");
+    expect(dials.error).toBeNull();
+    const own = asList(dials.data).filter(
+      (row) =>
+        typeof row === "object" && row !== null && "country" in row && row.country === market.code,
+    );
+    expect(own.map(keysOf), "SCD-1: the market's switch row").toEqual([
+      ["ceiling", "country", "dial", "floor", "is_switch", "private", "sealed", "value"],
+    ]);
+
+    const policy = await holder.staff.rpc("admin_screening_policy");
+    expect(policy.error).toBeNull();
+    expect(
+      asList(policy.data).filter((row) => JSON.stringify(row).includes(code)),
+      "SCD-1: the scratch code is on the list, with its market",
+    ).toEqual([{ code, kind: "fixable", country: market.code, active: true }]);
+
+    const exceptions = await holder.staff.rpc("admin_screening_exceptions", {
+      p_kind: "held",
+      p_limit: 50,
+    });
+    expect(exceptions.error).toBeNull();
+    expect(keysOf(exceptions.data)).toEqual(["rows", "total"]);
+    const heldRows = asList((exceptions.data as { rows: unknown[] }).rows).filter(
+      (row) =>
+        typeof row === "object" && row !== null && "listing_id" in row && row.listing_id === held,
+    );
+    expect(heldRows.map(keysOf), "SCD-1: the held ad's row").toEqual([
+      ["codes", "country", "held_at", "listing_id", "severe", "title"],
+    ]);
+
+    const log = await holder.staff.rpc("admin_screening_log", { p_listing: held });
+    expect(log.error).toBeNull();
+    expect(keysOf(log.data)).toEqual(["more", "rows"]);
+    expect(asList((log.data as { rows: unknown[] }).rows)).toHaveLength(1);
+
+    // The log's own refusals are typed.
+    expect((await holder.staff.rpc("admin_screening_log", { p_limit: 51 })).error).toBe(
+      "badValue:limit",
+    );
+    expect((await holder.staff.rpc("admin_screening_exceptions", { p_kind: "x" })).error).toBe(
+      "badValue:kind",
+    );
+  });
+
+  test("SCD-2 each staff writer is refused without its permission and without a fresh second factor, and writes nothing; a holder's dial and policy writes each leave one audit row", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const seller = await scratchSeller();
+    const held = await seedAd(seller, "screening");
+    await homeIn(held, market);
+    expect((await pipelineMove(held, "hold")).applied).toBe(true);
+
+    // One holder per permission the five writers ask, and each writer's permission.
+    const asked = [
+      ["screening", "stop"],
+      ["screening", "switch"],
+      ["screening", "dials"],
+      ["screening", "policy"],
+      ["screening", "decide"],
+    ] as const;
+    const holders = new Map<string, Awaited<ReturnType<typeof scratchStaffer>>>();
+    for (const permission of asked) {
+      holders.set(permission[1], await scratchStaffer(roles, [permission]));
+    }
+    const holderOf = (action: string) => {
+      const holder = holders.get(action);
+      if (holder === undefined) throw new Error(`[e2e:scd] no holder of screening:${action}`);
+      return holder;
+    };
+    const member = await asPerson(await leaseUser());
+    const note = "e2e scratch";
+    const writers: ReadonlyArray<readonly [string, string, Record<string, unknown>]> = [
+      ["admin_stop_screening", "stop", { p_reason: note }],
+      ["admin_open_screening_market", "switch", { p_country: market.code, p_reason: note }],
+      [
+        "admin_set_screening_dial",
+        "dials",
+        { p_dial: "tries.max", p_country: market.code, p_value: 4, p_reason: note },
+      ],
+      [
+        "admin_seal_screening_dial",
+        "dials",
+        { p_dial: "tries.max", p_value: 3, p_floor: 1, p_ceiling: 5, p_reason: note },
+      ],
+      [
+        "admin_set_screening_policy",
+        "policy",
+        {
+          p_code: "e2e_none",
+          p_kind: "rule",
+          p_country: market.code,
+          p_active: true,
+          p_reason: note,
+        },
+      ],
+      [
+        "admin_decide_exception",
+        "decide",
+        { p_listing: held, p_decision: "release", p_reason: note },
+      ],
+      ["admin_decide_appeal", "decide", { p_appeal: NIL, p_outcome: "upheld", p_reason: note }],
+    ];
+
+    const actors = [member.userId, ...[...holders.values()].map((holder) => holder.id)];
+    const auditBefore = await screeningAudit(actors);
+    const dialsBefore = await dialRowsOf(market.code);
+    const adBefore = await listingRow(held);
+    const policyBefore = await policyOf(market.code);
+    for (const [door, action, args] of writers) {
+      expect((await member.rpc(door, args)).error, `SCD-2: a member called ${door}`).toBe(
+        "permissionDenied",
+      );
+      for (const [other, holder] of holders) {
+        if (other === action) continue;
+        expect(
+          (await holder.staff.rpc(door, args)).error,
+          `SCD-2: a holder of screening:${other} called ${door}`,
+        ).toBe("permissionDenied");
+      }
+      expect(
+        (await holderOf(action).signedIn.rpc(door, args)).error,
+        `SCD-2: the holder of screening:${action} without a fresh second factor called ${door}`,
+      ).toMatch(/^step-up required/);
+    }
+    expect(await screeningAudit(actors), "SCD-2: a refused attempt left an audit row").toBe(
+      auditBefore,
+    );
+    expect(await dialRowsOf(market.code), "SCD-2: a refused attempt wrote a dial row").toEqual(
+      dialsBefore,
+    );
+    expect(await listingRow(held), "SCD-2: a refused attempt moved the held ad").toEqual(adBefore);
+    expect(await policyOf(market.code)).toEqual(policyBefore);
+
+    const dialAuditBefore = await screeningAudit([holderOf("dials").id]);
+    const policyAuditBefore = await screeningAudit([holderOf("policy").id]);
+    // The dial door, as its holder at a fresh second factor: a market's own row of a plain dial.
+    const dials = holderOf("dials").staff;
+    const setDial = (value: number, reason = note, dial = "tries.max", country = market.code) =>
+      dials.rpc("admin_set_screening_dial", {
+        p_dial: dial,
+        p_country: country,
+        p_value: value,
+        p_reason: reason,
+      });
+    expect((await setDial(4, " ")).error).toBe("noteRequired");
+    expect((await setDial(4, "x".repeat(501))).error).toBe("noteTooLong");
+    expect((await setDial(4, note, "e2e_no_such_dial")).error).toBe("unknownDial");
+    expect((await setDial(4, note, "tries.max", "ZZ")).error).toBe("unknownMarket");
+    expect((await setDial(1, note, "auto_decide.listing")).error).toBe("switchByItsDoors");
+    expect((await setDial(99)).error).toBe("badValue:value");
+    expect(await dialRowsOf(market.code), "SCD-2: a refusal wrote a dial row").toEqual(dialsBefore);
+    expect(doorAnswer(await setDial(4), "admin_set_screening_dial")).toEqual({
+      ok: true,
+      dial: "tries.max",
+      country: market.code,
+    });
+    expect(doorAnswer(await setDial(2), "admin_set_screening_dial")["ok"]).toBe(true);
+    const tries = (await dialRowsOf(market.code)).filter((row) => row.dial === "tries.max");
+    expect(
+      tries.map((row) => [row.value, row.sealed]),
+      "SCD-2: one row, changed in place",
+    ).toEqual([[2, true]]);
+    // The seal door refuses a dial that is already sealed and a dial that is not there.
+    const seal = (dial: string, reason = note) =>
+      dials.rpc("admin_seal_screening_dial", {
+        p_dial: dial,
+        p_value: 3,
+        p_floor: 1,
+        p_ceiling: 5,
+        p_reason: reason,
+      });
+    expect((await seal("tries.max", " ")).error).toBe("noteRequired");
+    expect((await seal("e2e_no_such_dial")).error).toBe("unknownDial");
+    expect((await seal("tries.max")).error).toBe("alreadySealed");
+
+    // The policy door: a market's own scratch code, set and then set off.
+    const policy = holderOf("policy").staff;
+    const code = `e2e_rule_${rand()}`;
+    const setCode = (active: boolean, kind = "rule", country: string | null = market.code) =>
+      policy.rpc("admin_set_screening_policy", {
+        p_code: code,
+        p_kind: kind,
+        p_country: country,
+        p_active: active,
+        p_reason: note,
+      });
+    expect((await setCode(true, "other")).error).toBe("badValue:kind");
+    expect((await setCode(true, "rule", "ZZ")).error).toBe("unknownMarket");
+    expect(doorAnswer(await setCode(true), "admin_set_screening_policy")["ok"]).toBe(true);
+    expect(doorAnswer(await setCode(false), "admin_set_screening_policy")["ok"]).toBe(true);
+    expect(await policyOf(market.code)).toEqual([
+      { code, kind: "rule", country_code: market.code, active: false },
+    ]);
+
+    // One audit row for each write that landed, with the numbers of a plain dial.
+    expect(
+      (await screeningAudit([holderOf("dials").id])) - dialAuditBefore,
+      "SCD-2: the two dial writes",
+    ).toBe(2);
+    expect(await latestAudit(holderOf("dials").id, "screening.dial_set")).toEqual({
+      dial: "tries.max",
+      country: market.code,
+      reason: note,
+      from: 4,
+      to: 2,
+    });
+    expect(
+      (await screeningAudit([holderOf("policy").id])) - policyAuditBefore,
+      "SCD-2: the two policy writes",
+    ).toBe(2);
+  });
+
+  test("SCD-3 the private-number law: a private dial's number and a verdict's risk reach a holder of screening:dials and no one else, in the dials reader and in the log", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    // The market's own row of a private dial; the site's limits for a pass mark are zero to zero, so the number is 0.
+    await plantMarketDial(market, "first.pass_mark.new", { value: 0, floor: 0, ceiling: 0 });
+    const seller = await scratchSeller();
+    const ad = await seedAd(seller, "screening");
+    await homeIn(ad, market);
+    expect((await pipelineMove(ad, "refuse")).applied, "SCD-3: the refusal applied").toBe(true);
+
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const keeper = await scratchStaffer(roles, [
+      ["screening", "view"],
+      ["screening", "dials"],
+    ]);
+    type DialRow = Record<string, unknown>;
+    const rowsOf = async (who: typeof viewer): Promise<DialRow[]> => {
+      const answer = await who.staff.rpc("admin_screening_dials");
+      expect(answer.error, "SCD-3: the dials reader").toBeNull();
+      return asList(answer.data).filter(
+        (row): row is DialRow => typeof row === "object" && row !== null,
+      );
+    };
+    const mine = (rows: DialRow[], dial: string) =>
+      rows.filter((row) => row["dial"] === dial && row["country"] === market.code);
+
+    const seen = await rowsOf(viewer);
+    const private_ = mine(seen, "first.pass_mark.new");
+    expect(
+      private_.map(keysOf),
+      "SCD-3: a viewer reads a private row as set, nothing more",
+    ).toEqual([["country", "dial", "is_switch", "private", "sealed", "set"]]);
+    expect(private_[0]?.["set"]).toBe(true);
+    for (const row of seen.filter((r) => r["private"] === true)) {
+      for (const key of ["value", "floor", "ceiling"]) {
+        expect(row, `SCD-3: a viewer read ${key} of a private dial`).not.toHaveProperty(key);
+      }
+    }
+    const plain = mine(seen, "auto_decide.listing");
+    expect(
+      plain.map((row) => [row["private"], row["value"]]),
+      "SCD-3: a plain row shows its value",
+    ).toEqual([[false, 1]]);
+
+    const kept = await rowsOf(keeper);
+    expect(
+      mine(kept, "first.pass_mark.new").map(keysOf),
+      "SCD-3: a holder reads the numbers",
+    ).toEqual([["ceiling", "country", "dial", "floor", "is_switch", "private", "sealed", "value"]]);
+    expect(mine(kept, "first.pass_mark.new")[0]?.["value"]).toBe(0);
+
+    // The log: the risk beside a decision is a pass mark's shadow, read by the same holder alone.
+    const logOf = async (who: typeof viewer) => {
+      const answer = await who.staff.rpc("admin_screening_log", { p_listing: ad });
+      expect(answer.error, "SCD-3: the log reader").toBeNull();
+      const body = answer.data as { rows: DialRow[] };
+      return body.rows;
+    };
+    const viewed = await logOf(viewer);
+    expect(
+      viewed.map((row) => row["pass"]),
+      "SCD-3: the passes, in the order they ran",
+    ).toEqual(["rules", "first", "second"]);
+    for (const row of viewed) {
+      expect(row, "SCD-3: a viewer read a risk").not.toHaveProperty("risk");
+      expect(keysOf(row)).toEqual([
+        "at",
+        "blocked",
+        "codes",
+        "decision",
+        "id",
+        "job_outcome",
+        "language",
+        "listing_id",
+        "model",
+        "pass",
+        "rules_version",
+      ]);
+    }
+    const risks = (await logOf(keeper)).map((row) => row["risk"]);
+    expect(risks, "SCD-3: a holder reads the risks").toEqual([null, 1, 1]);
+  });
+
+  test(
+    "SCD-4 the emergency stop closes every switch row that is on, two scratch markets' among them, writes one audit row that lists them, and the next ad is judged in shadow",
+    { tag: "@global-state" },
+    async ({ request: _request }, testInfo) => {
+      testInfo.annotations.push({
+        type: "global-state",
+        description:
+          "the stop sets to 0 every switch row that is on, including other tests' scratch markets' rows",
+      });
+      const first = await openPipelineMarket();
+      markets.push(first);
+      const second = await openPipelineMarket();
+      markets.push(second);
+      const seller = await scratchSeller();
+      const ad = await seedAd(seller, "screening");
+      await homeIn(ad, first);
+      const stopper = await scratchStaffer(roles, [["screening", "stop"]]);
+      const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+      const switchOf = async (code: string) =>
+        (await dialRowsOf(code)).filter((row) => row.dial === "auto_decide.listing");
+
+      expect(
+        (await stopper.staff.rpc("admin_stop_screening", { p_reason: " " })).error,
+        "SCD-4: a stop with no reason",
+      ).toBe("noteRequired");
+      expect((await switchOf(first.code)).map((row) => row.value)).toEqual([1]);
+
+      const stopped = doorAnswer(
+        await stopper.staff.rpc("admin_stop_screening", { p_reason: "e2e scratch" }),
+        "admin_stop_screening",
+      );
+      expect(Number(stopped["closed"]), "SCD-4: the rows it closed").toBeGreaterThanOrEqual(2);
+      for (const market of [first, second]) {
+        expect(
+          (await switchOf(market.code)).map((row) => row.value),
+          `SCD-4: the switch of ${market.code}`,
+        ).toEqual([0]);
+      }
+      const closed = asList(
+        ((await latestAudit(stopper.id, "screening.stop")) as { closed?: unknown } | undefined)
+          ?.closed,
+      );
+      for (const market of [first, second]) {
+        expect(
+          closed.map((row) => JSON.stringify([row])).filter((row) => row.includes(market.code)),
+          `SCD-4: the audit row lists ${market.code}`,
+        ).toHaveLength(1);
+      }
+      const overview = await viewer.staff.rpc("admin_screening_overview");
+      expect(overview.error).toBeNull();
+      const markets_ = (
+        overview.data as { switches: { markets: { country: string; on: boolean }[] } }
+      ).switches.markets;
+      expect(
+        markets_
+          .filter((row) => [first.code, second.code].includes(row.country))
+          .sort((a, b) => a.country.localeCompare(b.country)),
+      ).toEqual([first.code, second.code].sort().map((country) => ({ country, on: false })));
+
+      // With the switch off the worker judges and decides nothing: the ad waits in review.
+      const moved = await pipelineMove(ad, "refuse");
+      expect(moved.applied).toBe(false);
+      expect(moved.reason).toBe("shadow");
+      expect((await listingRow(ad)).status).toBe("screening");
+
+      // A second stop closes nothing and still says so.
+      const again = doorAnswer(
+        await stopper.staff.rpc("admin_stop_screening", { p_reason: "e2e scratch again" }),
+        "admin_stop_screening",
+      );
+      expect(Number(again["closed"])).toBeGreaterThanOrEqual(0);
+    },
+  );
+
+  test("SCD-5 the market's switch opens by its own door and the super admin's hand alone, refuses typed, and never while a pass mark is unset", async () => {
+    const market = await scratchMarket();
+    markets.push(market);
+    const switcher = await scratchStaffer(roles, [["screening", "switch"]]);
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const superAdmin = await asStaff(pooledSuperAdmin());
+    const open = (who: { rpc: RestCaller["rpc"] }, country: unknown, reason = "e2e scratch") =>
+      who.rpc("admin_open_screening_market", { p_country: country, p_reason: reason });
+
+    // A holder of the permission who is not the super admin is refused, whatever the market and reason.
+    expect((await open(switcher.staff, market.code)).error).toBe("superAdminOnly");
+    expect((await open(switcher.staff, "ZZ")).error).toBe("superAdminOnly");
+    expect(await dialRowsOf(market.code), "SCD-5: a refusal wrote a row").toEqual([]);
+
+    // The super admin: each input refused in its own words, in the door's order.
+    expect((await open(superAdmin, market.code, " ")).error).toBe("noteRequired");
+    expect((await open(superAdmin, market.code, "x".repeat(501))).error).toBe("noteTooLong");
+    expect((await open(superAdmin, null)).error).toBe("badValue:country");
+    expect((await open(superAdmin, "ZZ")).error).toBe("unknownMarket");
+    expect(await dialRowsOf(market.code), "SCD-5: a refusal wrote a row").toEqual([]);
+
+    // Whether the pass marks are set is read through the overview (never a number).
+    const overview = await viewer.staff.rpc("admin_screening_overview");
+    expect(overview.error).toBeNull();
+    const set = (overview.data as { pass_marks_set: unknown }).pass_marks_set;
+    expect(typeof set).toBe("boolean");
+    if (set === false) {
+      // An unset pass mark: the door refuses every market (ethio-staging and CI's backend are here).
+      expect((await open(superAdmin, market.code)).error).toBe("passMarkUnsealed");
+      expect(await dialRowsOf(market.code), "SCD-5: the refusal wrote a row").toEqual([]);
+    } else {
+      // Every pass mark set: the market's own row is inserted on, once; the second call says it is on.
+      expect(doorAnswer(await open(superAdmin, market.code), "open")).toEqual({
+        ok: true,
+        country: market.code,
+      });
+      expect(
+        (await dialRowsOf(market.code)).map((row) => [row.dial, row.value, row.sealed]),
+      ).toEqual([["auto_decide.listing", 1, true]]);
+      expect((await open(superAdmin, market.code)).error).toBe("alreadyOn");
+    }
+  });
+
+  /** An ad of the seller, homed in the market, that the worker held (the severe code is a real one: a read-only row). */
+  async function heldAd(seller: Seller, market: PipelineMarket): Promise<string> {
+    const ad = await seedAd(seller, "screening");
+    await homeIn(ad, market);
+    expect((await pipelineMove(ad, "hold")).applied, "the hold applied").toBe(true);
+    return ad;
+  }
+
+  /** An ad of the seller, homed in the market, that the worker refused (on the codes, when there are any). */
+  async function refusedAd(
+    seller: Seller,
+    market: PipelineMarket,
+    flagged: ReadonlyArray<{ code: string; box: string }> = [],
+  ): Promise<string> {
+    const ad = await seedAd(seller, "screening");
+    await homeIn(ad, market);
+    expect((await pipelineMove(ad, "refuse", flagged)).applied, "the refusal applied").toBe(true);
+    return ad;
+  }
+
+  /** The ad's screening mark, as the hold and its release write it. */
+  async function markOf(listingId: string): Promise<unknown> {
+    const { data, error } = await adminClient()
+      .from("listings")
+      .select("screening")
+      .eq("id", listingId)
+      .single();
+    if (error) throw new Error(`[e2e:scd] reading the mark failed: ${error.message}`);
+    return data.screening;
+  }
+
+  const NOTE = "e2e scratch";
+
+  test("SCD-6 a held ad is released, and another refused, by a decider who is not a reviewer; each decision is one person's verdict, and a decision leaves no hold behind", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const seller = await scratchSeller();
+    const release = await heldAd(seller, market);
+    const refuse = await heldAd(seller, market);
+    const live = await seedAd(seller, "active");
+    await homeIn(live, market);
+    const decider = await scratchStaffer(roles, [["screening", "decide"]]);
+    const decide = (listing: string, decision: string, reason = NOTE) =>
+      decider.staff.rpc("admin_decide_exception", {
+        p_listing: listing,
+        p_decision: decision,
+        p_reason: reason,
+      });
+
+    // The decider holds no review permission: the reviewer's door is closed to it.
+    expect(
+      (
+        await decider.staff.rpc("admin_review_listing", {
+          p_listing_id: release,
+          p_new_status: "active",
+        })
+      ).error,
+    ).toBe("permissionDenied");
+    expect(((await markOf(release)) as { severe?: unknown }).severe, "SCD-6: the hold's mark").toBe(
+      true,
+    );
+
+    // Refusals, each in its own words, each leaving the held ad as it was.
+    const before = await listingRow(release);
+    expect((await decide(release, "release", " ")).error).toBe("noteRequired");
+    expect((await decide(release, "release", "x".repeat(501))).error).toBe("noteTooLong");
+    expect((await decide(release, "approve")).error).toBe("badValue:decision");
+    expect((await decide(live, "release")).error).toBe("notHeld");
+    expect((await decide(NIL, "release")).error).toBe("listingNotFound");
+    expect(await listingRow(release), "SCD-6: a refusal moved the ad").toEqual(before);
+
+    doorAnswer(await decide(release, "release"), "admin_decide_exception release");
+    expect((await listingRow(release)).status).toBe("active");
+    expect(await markOf(release), "SCD-6: the release ends the hold's two keys").toEqual({});
+    const released = await verdictsOf(release);
+    expect(released.at(-1)?.pass, "SCD-6: the verdict is a person's").toBe("person");
+    expect(released.at(-1)?.decision).toBe("pass");
+    expect(await latestAudit(decider.id, "screening.exception_decide")).toEqual({
+      decision: "release",
+      from: "held",
+      to: "active",
+      reason: NOTE,
+    });
+
+    doorAnswer(await decide(refuse, "refuse"), "admin_decide_exception refuse");
+    expect((await listingRow(refuse)).status).toBe("rejected");
+    expect(
+      ((await markOf(refuse)) as { severe?: unknown }).severe,
+      "SCD-6: a refusal keeps the mark (the ad stays as evidence)",
+    ).toBe(true);
+    const refused = await verdictsOf(refuse);
+    expect(refused.at(-1)?.pass).toBe("person");
+    expect(refused.at(-1)?.decision).toBe("refuse");
+
+    // A decided ad is no longer held.
+    expect((await decide(release, "refuse")).error).toBe("notHeld");
+    expect((await decide(refuse, "release")).error).toBe("notHeld");
+  });
+
+  test("SCD-7 the seller's result on each path answers its own keys and no number, model, rules version or evidence", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const resultOf = async (ad: string) => {
+      const answer = await me.rpc("my_listing_result", { p_listing: ad });
+      expect(answer.error, "SCD-7: the result reader").toBeNull();
+      return answer.data;
+    };
+    const seen: unknown[] = [];
+
+    // 1. in review, no decision applied
+    const waiting = await seedAd(seller, "screening");
+    await homeIn(waiting, market);
+    seen.push(await resultOf(waiting));
+    expect(seen.at(-1)).toEqual({ decision: null });
+
+    // 2. passed by the pipeline
+    const passed = await seedAd(seller, "screening");
+    await homeIn(passed, market);
+    expect((await pipelineMove(passed, "pass")).applied).toBe(true);
+    seen.push(await resultOf(passed));
+    expect(seen.at(-1)).toEqual({ decision: "pass", by: "automatic" });
+
+    // 3. held for a person
+    const held = await heldAd(seller, market);
+    seen.push(await resultOf(held));
+    expect(seen.at(-1)).toEqual({ decision: "hold", by: "automatic" });
+
+    // 4. reduced (the judge's decision, written the way the judge will write it)
+    const reduced = await seedAd(seller, "reduced");
+    await homeIn(reduced, market);
+    await plantVerdict(reduced, "second", "reduce");
+    seen.push(await resultOf(reduced));
+    expect(seen.at(-1)).toEqual({ decision: "reduce", by: "automatic", codes: [] });
+
+    // 5. refused on a fixable code: what to edit, and the way to appeal
+    const needsEdits = await refusedAd(seller, market, [{ code: fixable, box: "title" }]);
+    const refusal = await resultOf(needsEdits);
+    seen.push(refusal);
+    expect(keysOf(refusal)).toEqual([
+      "appeal",
+      "appeal_last_day",
+      "by",
+      "codes",
+      "decision",
+      "may_appeal",
+      "may_ask_person",
+    ]);
+    expect(refusal).toMatchObject({
+      decision: "refuse",
+      by: "automatic",
+      codes: [{ code: fixable, kind: "fixable", box: "title" }],
+      appeal: null,
+      may_appeal: true,
+      may_ask_person: false,
+    });
+    expect(typeof (refusal as { appeal_last_day: unknown }).appeal_last_day).toBe("string");
+
+    // 6. the same refusal once the appeal is open
+    doorAnswer(
+      await me.rpc("appeal_listing", { p_listing: needsEdits, p_sentence: "e2e scratch sentence" }),
+      "appeal_listing",
+    );
+    const appealed = await resultOf(needsEdits);
+    seen.push(appealed);
+    expect(appealed).toMatchObject({
+      appeal: { level: 1, state: "open" },
+      may_appeal: false,
+      appeal_last_day: null,
+      may_ask_person: false,
+    });
+
+    // 7. refused by a person: no appeal is offered
+    const personal = await seedAd(seller, "screening");
+    await homeIn(personal, market);
+    const reviewer = await scratchStaffer(roles, [["listings", "review"]]);
+    doorAnswer(await reviewMove(reviewer.staff, personal, "rejected"), "admin_review_listing");
+    const byPerson = await resultOf(personal);
+    seen.push(byPerson);
+    expect(byPerson).toMatchObject({
+      decision: "refuse",
+      by: "person",
+      appeal: null,
+      may_appeal: false,
+      may_ask_person: false,
+    });
+
+    // Never a number, a model, a rules version or an evidence piece, on any path.
+    expect(JSON.stringify(seen)).not.toMatch(
+      /risk|model|rules_version|fingerprint|evidence|e2e-moves/,
+    );
+
+    // Another seller's ad, an ad that is not there and a visitor all get the refusals that tell nothing.
+    const stranger = await asPerson(await freshMember());
+    expect((await stranger.rpc("my_listing_result", { p_listing: needsEdits })).error).toBe(
+      "notYourListing",
+    );
+    expect((await me.rpc("my_listing_result", { p_listing: NIL })).error).toBe("notYourListing");
+    expect(
+      (await (await asAnonymous()).rpc("my_listing_result", { p_listing: needsEdits })).error,
+    ).toMatch(PERMISSION);
+  });
+
+  test("SCD-8 the appeal: each refusal in the door's order writing nothing, then one open row; two sends at once make one; a decider's upheld and the seller's publish sent together close the appeal once", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const idle = await scratchMarket();
+    markets.push(idle);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const flagged = [{ code: fixable, box: "title" }];
+
+    // The refusals, by one seller and about ads of its own (the appeal dial counts every attempt of an account).
+    const sellerA = await scratchSeller();
+    const a = await asPerson(sellerA);
+    const refused = await refusedAd(sellerA, market, flagged);
+    const stranger = await asPerson(await freshMember());
+    const appeal = (who: RestCaller, ad: string, sentence = "e2e scratch sentence") =>
+      who.rpc("appeal_listing", { p_listing: ad, p_sentence: sentence });
+    expect((await appeal(stranger, refused)).error, "SCD-8: another seller's ad").toBe(
+      "notYourListing",
+    );
+    expect((await appeal(a, NIL)).error, "SCD-8: an ad that is not there").toBe("notYourListing");
+    expect((await appeal(a, refused, " \t ")).error, "SCD-8: no sentence").toBe(
+      "badValue:sentence",
+    );
+    expect((await appeal(a, refused, "x".repeat(501))).error).toBe("badValue:sentence");
+    const live = await seedAd(sellerA, "active");
+    await homeIn(live, market);
+    expect((await appeal(a, live)).error, "SCD-8: an ad that is not refused").toBe("notRefused");
+
+    // a severe refusal, a person's refusal, a market that decides nothing, a window that has closed
+    const decider = await scratchStaffer(roles, [["screening", "decide"]]);
+    const severe = await heldAd(sellerA, market);
+    doorAnswer(
+      await decider.staff.rpc("admin_decide_exception", {
+        p_listing: severe,
+        p_decision: "refuse",
+        p_reason: NOTE,
+      }),
+      "admin_decide_exception refuse",
+    );
+    expect((await appeal(a, severe)).error, "SCD-8: a severe case").toBe("severeNoAppeal");
+    const personal = await seedAd(sellerA, "screening");
+    await homeIn(personal, market);
+    const reviewer = await scratchStaffer(roles, [["listings", "review"]]);
+    doorAnswer(await reviewMove(reviewer.staff, personal, "rejected"), "admin_review_listing");
+    expect((await appeal(a, personal)).error, "SCD-8: a person's refusal").toBe("personDecided");
+    const off = await seedAd(sellerA, "rejected");
+    await homeIn(off, idle);
+    await plantVerdict(off, "second", "refuse");
+    expect((await appeal(a, off)).error, "SCD-8: a market that decides nothing").toBe("autoOff");
+    const late = await seedAd(sellerA, "rejected");
+    await homeIn(late, market);
+    await plantVerdict(
+      late,
+      "second",
+      "refuse",
+      new Date(Date.now() - 40 * 86_400_000).toISOString(),
+    );
+    expect((await appeal(a, late)).error, "SCD-8: past the window").toBe("appealWindowClosed");
+    for (const ad of [refused, live, severe, personal, off, late]) {
+      expect(await appealsOf(ad), "SCD-8: a refusal wrote an appeal").toEqual([]);
+    }
+
+    // The open row: cleaned words, the appellant, the level; no job, the ad stays refused.
+    const sellerB = await scratchSeller();
+    const b = await asPerson(sellerB);
+    const mine = await refusedAd(sellerB, market, flagged);
+    const jobsBefore = await jobsOf(mine);
+    expect(
+      doorAnswer(await appeal(b, mine, "  e2e \t scratch\n  words  "), "appeal_listing"),
+    ).toEqual({
+      ok: true,
+      level: 1,
+    });
+    const rows = await appealsOf(mine);
+    expect(
+      rows.map((row) => [
+        row.level,
+        row.state,
+        row.sentence,
+        row.appellant_id,
+        row.answer_verdict_id,
+      ]),
+    ).toEqual([[1, "open", "e2e scratch words", sellerB.id, null]]);
+    expect(await jobsOf(mine), "SCD-8: the appeal made a job").toEqual(jobsBefore);
+    expect((await listingRow(mine)).status).toBe("rejected");
+    expect((await appeal(b, mine)).error, "SCD-8: the second send").toBe("alreadyAppealed");
+    expect(await appealsOf(mine)).toHaveLength(1);
+
+    // Two sends of one appeal at once: one row.
+    const both = await refusedAd(sellerB, market, flagged);
+    const sent = await Promise.all([appeal(b, both), appeal(b, both)]);
+    expect(sent.map((answer) => answer.error ?? "ok").sort(), "SCD-8: two sends at once").toEqual([
+      "alreadyAppealed",
+      "ok",
+    ]);
+    expect(await appealsOf(both)).toHaveLength(1);
+
+    // A decider's upheld and the seller's publish sent together: the appeal closes once, the ad ends in review.
+    const sellerC = await scratchFreshSeller();
+    const c = await asPerson(sellerC);
+    const contested = await refusedAd(sellerC, market, flagged);
+    doorAnswer(await appeal(c, contested), "appeal_listing");
+    const [first] = await appealsOf(contested);
+    await plantUpheldAnswer(contested, String(first?.id));
+    doorAnswer(await c.rpc("appeal_to_person", { p_appeal: first?.id }), "appeal_to_person");
+    const [, second] = await appealsOf(contested);
+    expect(second?.level).toBe(2);
+    const [decided, published] = await Promise.all([
+      decider.staff.rpc("admin_decide_appeal", {
+        p_appeal: second?.id,
+        p_outcome: "upheld",
+        p_reason: NOTE,
+      }),
+      c
+        .rpc("publish_listing", { p_listing_id: contested })
+        .then((answer) => doorAnswer(answer, "publish_listing")),
+    ]);
+    expect(
+      [null, "staleAppeal"],
+      `SCD-8: the decider's answer was ${String(decided.error)}`,
+    ).toContain(decided.error);
+    expect(published["status"]).toBe("screening");
+    expect((await listingRow(contested)).status, "SCD-8: the ad ends in review").toBe("screening");
+    const closed = await appealsOf(contested);
+    expect(closed.map((row) => [row.level, row.state])).toEqual([
+      [1, "upheld"],
+      [2, "upheld"],
+    ]);
+  });
+
+  test("SCD-9 the ask for a person: refused until the second AI has upheld, then one level-2 row; a person's upheld and overturned each close it once", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const flagged = [{ code: fixable, box: "title" }];
+    const decider = await scratchStaffer(roles, [["screening", "decide"]]);
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const stranger = await asPerson(await freshMember());
+    const decide = (appealId: unknown, outcome: string, reason = NOTE) =>
+      decider.staff.rpc("admin_decide_appeal", {
+        p_appeal: appealId,
+        p_outcome: outcome,
+        p_reason: reason,
+      });
+
+    /** A refused ad whose first appeal the second AI upheld, and the seller's ask: the level-2 row. */
+    async function asked(seller: Seller) {
+      const me = await asPerson(seller);
+      const ad = await refusedAd(seller, market, flagged);
+      doorAnswer(
+        await me.rpc("appeal_listing", { p_listing: ad, p_sentence: "e2e scratch sentence" }),
+        "appeal_listing",
+      );
+      const [first] = await appealsOf(ad);
+      const firstId = String(first?.id);
+      expect((await me.rpc("appeal_to_person", { p_appeal: firstId })).error).toBe(
+        "appealNotSettled",
+      );
+      expect((await stranger.rpc("appeal_to_person", { p_appeal: firstId })).error).toBe(
+        "notYourAppeal",
+      );
+      expect((await me.rpc("appeal_to_person", { p_appeal: NIL })).error).toBe("notYourAppeal");
+      // A first appeal in a market whose switch is on is the second AI's, not a person's.
+      expect((await decide(firstId, "upheld")).error).toBe("appealNotForPerson");
+      await plantUpheldAnswer(ad, firstId);
+      expect(doorAnswer(await me.rpc("appeal_to_person", { p_appeal: firstId }), "ask")).toEqual({
+        ok: true,
+        level: 2,
+      });
+      expect((await me.rpc("appeal_to_person", { p_appeal: firstId })).error).toBe("alreadyAsked");
+      const rows = await appealsOf(ad);
+      expect(rows.map((row) => [row.level, row.state, row.sentence])).toEqual([
+        [1, "upheld", "e2e scratch sentence"],
+        [2, "open", "e2e scratch sentence"],
+      ]);
+      return { me, ad, level2: String(rows[1]?.id) };
+    }
+
+    const kept = await asked(await scratchSeller());
+    // The person's queue holds the ask, with the seller's words and the refused codes.
+    const queue = await viewer.staff.rpc("admin_screening_exceptions", {
+      p_kind: "appeal",
+      p_limit: 50,
+    });
+    expect(queue.error).toBeNull();
+    const queued = asList((queue.data as { rows: unknown[] }).rows).filter(
+      (row) =>
+        typeof row === "object" &&
+        row !== null &&
+        "appeal_id" in row &&
+        row.appeal_id === kept.level2,
+    );
+    expect(queued.map(keysOf)).toEqual([
+      ["appeal_id", "asked_at", "codes", "country", "level", "listing_id", "sentence"],
+    ]);
+
+    expect((await decide(kept.level2, "maybe")).error).toBe("badValue:outcome");
+    expect((await decide(kept.level2, "upheld", " ")).error).toBe("noteRequired");
+    expect((await listingRow(kept.ad)).status).toBe("rejected");
+    doorAnswer(await decide(kept.level2, "upheld"), "admin_decide_appeal upheld");
+    expect((await listingRow(kept.ad)).status, "SCD-9: upheld keeps the refusal").toBe("rejected");
+    const upheld = await appealsOf(kept.ad);
+    expect(upheld.map((row) => [row.level, row.state])).toEqual([
+      [1, "upheld"],
+      [2, "upheld"],
+    ]);
+    const answers = (await verdictsOf(kept.ad)).filter(
+      (v) => v.id === upheld[1]?.answer_verdict_id,
+    );
+    expect(
+      answers.map((v) => [v.pass, v.decision]),
+      "SCD-9: the answer is a person's verdict",
+    ).toEqual([["person", "refuse"]]);
+    expect((await decide(kept.level2, "upheld")).error, "SCD-9: closed once").toBe("staleAppeal");
+    expect(await latestAudit(decider.id, "screening.appeal_decide")).toEqual({
+      appeal: kept.level2,
+      level: 2,
+      outcome: "upheld",
+      reason: NOTE,
+    });
+
+    const turned = await asked(await scratchSeller());
+    expect((await decide(turned.level2, "overturned", NOTE)).error).toBeNull();
+    expect((await listingRow(turned.ad)).status, "SCD-9: overturned puts the ad live").toBe(
+      "active",
+    );
+    const overturned = await appealsOf(turned.ad);
+    expect(overturned.map((row) => [row.level, row.state])).toEqual([
+      [1, "upheld"],
+      [2, "overturned"],
+    ]);
+    const people = (await verdictsOf(turned.ad)).filter(
+      (v) => v.id === overturned[1]?.answer_verdict_id,
+    );
+    expect(people.map((v) => [v.pass, v.decision])).toEqual([["person", "pass"]]);
+    expect((await decide(turned.level2, "overturned")).error).toBe("staleAppeal");
+    const result = await turned.me.rpc("my_listing_result", { p_listing: turned.ad });
+    expect(result.error).toBeNull();
+    expect(result.data).toEqual({ decision: "pass", by: "person" });
+  });
+
+  /** The seller's clock columns of an ad, as a renewal writes them. */
+  async function clockOf(listingId: string) {
+    const { data, error } = await adminClient()
+      .from("listings")
+      .select("status, clock_kept, kept_remaining, renewed_count, expires_at")
+      .eq("id", listingId)
+      .single();
+    if (error) throw new Error(`[e2e:scd] reading the clock failed: ${error.message}`);
+    return data;
+  }
+
+  /** A scratch market's own switch row, set by the service (a scratch row: the site's is never touched). */
+  async function switchTo(market: PipelineMarket, value: 0 | 1): Promise<void> {
+    const { error } = await adminClient()
+      .from("screening_dials")
+      .update({ value })
+      .eq("country_code", market.code)
+      .eq("dial", "auto_decide.listing");
+    if (error)
+      throw new Error(`[e2e:scd] setting the switch of ${market.code} failed: ${error.message}`);
+  }
+
+  test("SCD-10 a seller with an ad held in a market that decides posts nothing at any posting door, writing nothing; with the switch off or the hold released each door acts as before", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const held = await heldAd(seller, market);
+    const draft = await seedAd(seller, "draft");
+    const live = await seedAd(seller, "active");
+    const expired = await seedAd(seller, "expired", {
+      expires_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+      published_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
+    });
+    for (const ad of [draft, live, expired]) await homeIn(ad, market);
+    const doors: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
+      [
+        "submit_listing",
+        {
+          p_listing_id: null,
+          p_step: 1,
+          p_category_id: seller.leafId,
+          p_title: "e2e scratch posting hold",
+          p_description: "e2e scratch description of the new ad",
+          p_video_url: null,
+          p_attributes: {},
+          p_price_mode: "fixed",
+          p_price_amount: 100,
+          p_price_currency: "ETB",
+          p_price_period: "once",
+          p_poster_expires_at: null,
+          p_coverage: [seller.cityId],
+          p_contact_pref: {},
+        },
+      ],
+      ["publish_listing", { p_listing_id: draft }],
+      ["edit_my_listing", { p_listing_id: live, p_changes: { price_amount: 150 } }],
+      ["copy_my_listing", { p_listing_id: live }],
+      ["renew_listing", { p_listing_id: expired }],
+      [
+        "set_listing_pin",
+        { p_listing_id: live, p_lat: 9.012345, p_lng: 38.765432, p_precision: "exact", p_zoom: 15 },
+      ],
+    ];
+    const countAds = async () => {
+      const { count, error } = await adminClient()
+        .from("listings")
+        .select("id", { count: "exact", head: true })
+        .eq("seller_id", seller.id);
+      if (error) throw new Error(`[e2e:scd] counting the ads failed: ${error.message}`);
+      return count ?? 0;
+    };
+    const adsBefore = await countAds();
+    const rowsBefore = [await listingRow(draft), await listingRow(live), await listingRow(expired)];
+    for (const [door, args] of doors) {
+      expect((await me.rpc(door, args)).error, `SCD-10: ${door} with a held ad`).toBe(
+        "postingHeld",
+      );
+    }
+    expect(await countAds(), "SCD-10: a refused door wrote an ad").toBe(adsBefore);
+    expect([await listingRow(draft), await listingRow(live), await listingRow(expired)]).toEqual(
+      rowsBefore,
+    );
+
+    // The switch off: the hold is not the door's business, the draft is published as before.
+    await switchTo(market, 0);
+    expect(
+      doorAnswer(await me.rpc("publish_listing", { p_listing_id: draft }), "publish")["status"],
+    ).toBe("screening");
+    // The switch on again: the hold gates the next door.
+    await switchTo(market, 1);
+    expect((await me.rpc("edit_my_listing", doors[2]?.[1])).error).toBe("postingHeld");
+
+    // The hold released by a person: the door acts as before.
+    const decider = await scratchStaffer(roles, [["screening", "decide"]]);
+    doorAnswer(
+      await decider.staff.rpc("admin_decide_exception", {
+        p_listing: held,
+        p_decision: "release",
+        p_reason: NOTE,
+      }),
+      "admin_decide_exception release",
+    );
+    expect(
+      doorAnswer(await me.rpc("edit_my_listing", doors[2]?.[1]), "edit_my_listing")["ok"],
+    ).toBe(true);
+  });
+
+  test("SCD-11 a refused ad is not sent again without limit: the day's refusals by the machine stop it at the dial, one under it does not, and a person's are not counted", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    // The market's own row of the dial, at the site's lowest limit (the table checks the limits).
+    await plantMarketDial(market, "refused_tries.per_day", { value: 3, floor: 3, ceiling: 20 });
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const adIn = async (status: string) => {
+      const ad = await seedAd(seller, status);
+      await homeIn(ad, market);
+      return ad;
+    };
+    const under = await adIn("rejected");
+    const at = await adIn("rejected");
+    const person = await adIn("rejected");
+    await plantRefusals(under, 2);
+    await plantRefusals(at, 3);
+    await plantRefusals(person, 3, "person");
+
+    const atBefore = await listingRow(at);
+    expect(
+      (await me.rpc("publish_listing", { p_listing_id: at })).error,
+      "SCD-11: at the dial",
+    ).toBe("tooManyTries");
+    expect(await listingRow(at), "SCD-11: the refusal wrote").toEqual(atBefore);
+    expect(await jobsOf(at)).toEqual([]);
+
+    expect(
+      doorAnswer(await me.rpc("publish_listing", { p_listing_id: under }), "publish under")[
+        "status"
+      ],
+      "SCD-11: one under the dial",
+    ).toBe("screening");
+    expect(
+      doorAnswer(await me.rpc("publish_listing", { p_listing_id: person }), "publish person")[
+        "status"
+      ],
+      "SCD-11: a person's refusals are not counted",
+    ).toBe("screening");
+  });
+
+  test("SCD-12 a renewal with the switch off renews as before; with it on it renews as before only on a pass for its present content, otherwise it goes back to review with its time kept", async () => {
+    const policy = await adminClient()
+      .from("listing_policy")
+      .select("renew_allowed, renew_days")
+      .single();
+    if (policy.error)
+      throw new Error(`[e2e:scd] reading the renew setting: ${policy.error.message}`);
+    if (policy.data.renew_allowed !== true) {
+      throw new Error("staging's renew setting is off — this test never writes it");
+    }
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const seller = await scratchSeller();
+    const me = await asPerson(seller);
+    const expiredAd = async () => {
+      const ad = await seedAd(seller, "expired", {
+        expires_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+        published_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
+      });
+      await homeIn(ad, market);
+      return ad;
+    };
+    const renew = async (ad: string) =>
+      doorAnswer(await me.rpc("renew_listing", { p_listing_id: ad }), "renew_listing");
+
+    // The switch off: as today.
+    await switchTo(market, 0);
+    const off = await expiredAd();
+    expect(await renew(off)).toEqual({ ok: true, status: "active", renewed_count: 1 });
+    expect(await jobsOf(off), "SCD-12: no job with the switch off").toEqual([]);
+    expect(await clockOf(off)).toMatchObject({
+      status: "active",
+      clock_kept: false,
+      kept_remaining: null,
+    });
+    // A renewed ad takes a free slot: each case starts with the seller's slots free.
+    await destroyListingsOf(seller.id);
+    await switchTo(market, 1);
+
+    // The switch on, with a pass for exactly this content: as today.
+    const passed = await expiredAd();
+    await plantVerdict(passed, "second", "pass");
+    expect(await renew(passed)).toEqual({ ok: true, status: "active", renewed_count: 1 });
+    expect(await jobsOf(passed)).toEqual([]);
+    expect(await clockOf(passed)).toMatchObject({ status: "active", clock_kept: false });
+    await destroyListingsOf(seller.id);
+
+    // The switch on, with no verdict, and with a refusal: back to review, its time kept.
+    for (const [label, verdict] of [
+      ["no verdict", null],
+      ["a refusal", "refuse"],
+    ] as const) {
+      const ad = await expiredAd();
+      if (verdict !== null) await plantVerdict(ad, "second", verdict);
+      expect(await renew(ad), `SCD-12: ${label}`).toEqual({
+        ok: true,
+        status: "screening",
+        renewed_count: 1,
+      });
+      const clock = await clockOf(ad);
+      expect(clock.status).toBe("screening");
+      expect(clock.clock_kept, `SCD-12: ${label} keeps the clock`).toBe(true);
+      expect(clock.kept_remaining, `SCD-12: ${label} keeps the days`).not.toBeNull();
+      expect(clock.expires_at).toBeNull();
+      expect(
+        (await jobsOf(ad)).map((job) => job.state),
+        `SCD-12: ${label} queues its job`,
+      ).toEqual(["queued"]);
+      await destroyListingsOf(seller.id);
+    }
+  });
+
+  test("SCD-13 the public reasons: a visitor reads each active rule and fixable code once, as code and kind, and never a severe or an inactive one, a market, a count or a dial", async () => {
+    const market = await scratchMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const rule = await plantPolicyCode(market, "rule");
+    const severe = await plantPolicyCode(market, "severe");
+    const off = await plantPolicyCode(market, "fixable", false);
+    const asked = await asAnonymous();
+    const member = await asPerson(await leaseUser());
+    for (const [who, caller] of [
+      ["a visitor", asked],
+      ["a member", member],
+    ] as const) {
+      const answer = await caller.rpc("screening_reasons");
+      expect(answer.error, `SCD-13: ${who}`).toBeNull();
+      const rows = asList(answer.data);
+      expect(
+        rows.every((row) => JSON.stringify(keysOf(row)) === JSON.stringify(["code", "kind"])),
+        "SCD-13: each row is a code and a kind",
+      ).toBe(true);
+      const codes = rows.map((row) => (row as { code: string }).code);
+      expect(codes, `SCD-13: ${who} reads the fixable code`).toContain(fixable);
+      expect(codes).toContain(rule);
+      expect(codes, "SCD-13: a severe code").not.toContain(severe);
+      expect(codes, "SCD-13: an inactive code").not.toContain(off);
+      expect(new Set(codes).size, "SCD-13: each code once").toBe(codes.length);
+      expect(
+        rows.map((row) => (row as { kind: string }).kind).filter((kind) => kind === "severe"),
+      ).toEqual([]);
+      expect(rows.filter((row) => (row as { code: string }).code === fixable)).toEqual([
+        { code: fixable, kind: "fixable" },
+      ]);
+    }
+  });
+
+  test("SCD-14 a scratch market's screening rows go before the market: the sweep removes its dial rows, its policy codes and its appeals, and the market goes", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    await plantMarketDial(market, "tries.max", { value: 3, floor: 1, ceiling: 5 });
+    const seller = await scratchSeller();
+    const ad = await refusedAd(seller, market, [{ code: fixable, box: "title" }]);
+    const me = await asPerson(seller);
+    doorAnswer(
+      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: "e2e scratch sentence" }),
+      "appeal_listing",
+    );
+    expect(await appealsOf(ad), "SCD-14: the planted appeal").toHaveLength(1);
+    expect((await dialRowsOf(market.code)).length, "SCD-14: the planted dial rows").toBe(2);
+    expect(await policyOf(market.code)).toHaveLength(1);
+
+    await removeScreeningRowsOf(adminClient(), market.code);
+    expect(await appealsOf(ad), "SCD-14: the appeal went").toEqual([]);
+    expect(await dialRowsOf(market.code), "SCD-14: the dial rows went").toEqual([]);
+    expect(await policyOf(market.code), "SCD-14: the policy codes went").toEqual([]);
+
+    // The ad goes, then the market (afterEach): with its rows planted again, the market's own remover takes them.
+    await destroyListingsOf(seller.id);
+    await plantMarketDial(market, "tries.max", { value: 3, floor: 1, ceiling: 5 });
+    await plantPolicyCode(market, "rule");
+    await destroyCountry(market.code);
+    expect(await readCountry(market.code), "SCD-14: the market went").toBeNull();
+    // Already gone: the market's own remover has nothing left to remove and says nothing.
+    markets.splice(markets.indexOf(market), 1);
+  });
+});
