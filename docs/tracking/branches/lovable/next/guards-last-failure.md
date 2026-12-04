@@ -1,80 +1,79 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47227300191
-- Commit: `6b29b6236a631451ad4cad4a5bc005e5c31d2e43`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47334718102
+- Commit: `a1975144f10fb68f8a23d30ca074e8dde04df91a`
 - Attempt: 1
-- Written (UTC): 2026-12-03T23:48:20.108Z
+- Written (UTC): 2026-12-04T12:50:17.183Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
 
-## E2E (Playwright, ethio-staging) — failure
+## Semgrep (enforcing on ERROR) — failure
 
 ### Evidence lines
 
 ```text
-[36;1m  || echo "::warning::DEC-030 flake-ledger pass failed"[0m
-[36;1mPUBLISH_EVIDENCE_PREPARE='if [ -f "$EVIDENCE_DIR/docs/tracking/flake-ledger.md" ]; then cp "$EVIDENCE_DIR/docs/tracking/flake-ledger.md" docs/tracking/flake-ledger.md && { E2E_FLAKE_ONLY=1 bun scripts/e2e-failure-report.ts || echo "::warning::DEC-030 flake-ledger re-append failed"; }; fi' \[0m
-[36;1m  echo "::error::E2E failure reporter self-test failed (exit ${selftest})"[0m
-Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-[36;1m      echo "::error::E2E: ${lanes} lane(s) died in infrastructure before any test (${steps}) — re-run the failed jobs"[0m
-[36;1m      echo "::error::E2E failed — see ${evidence}"[0m
-##[error]E2E failed — see docs/tracking/branches/lovable/next/e2e-last-failure.md
+Complete job name: Semgrep (enforcing on ERROR)
+[36;1m  --config /tmp/semgrep-rules/javascript --severity ERROR --json \[0m
+[36;1m  --severity ERROR --severity WARNING \[0m
+[36;1m# ERROR, WARNINGs outside test code, no reviewed (suppressed) site.[0m
+Self-test OK: an ERROR in test code is kept; a WARNING in test code is dropped; a suppressed result is dropped; a WARNING in product code is kept.
+Semgrep counts: ERROR=1 WARNING kept=13 WARNING dropped as test code=83 suppressed=10
+##[error]Semgrep: 1 ERROR finding(s). Bodies are not printed in this log (DEC-132 rule 2). Reproduce locally with the pinned version and rules, or read Security → Code scanning (branch dev, tool Semgrep).
 ##[error]Process completed with exit code 1.
 ```
 
 ### Tail (last 60 lines)
 
 ```text
-  layout OK — merged flat: 1 context file(s), report rendered.
-  layout OK — zero artifacts: 0 context file(s), report rendered.
-  layout OK — missing directory: 0 context file(s), report rendered.
-DEC-078: flaky body rendered after the ledger; ledger line byte-identical; cap flip of 11 rendered 10 bodies + 1 "body omitted: cap".
-DEC-078 part 2: green form carries passed → Flake ledger → Flaky bodies → the flipped first line; a clean green renders non-gating): 0 and no flake section.
-ok — R1a census names the missing log
-ok — R1a a11y never states zero with a gap
-ok — R1b census: all N logs read
-ok — R1b a11y: all N logs read
-Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 10 context file(s) found).
-Verdict class: TESTS (e2e-verdict-class.txt).
-publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
-##[group]Run echo "lanes=failure"
-[36;1mecho "lanes=failure"[0m
-[36;1mif [ "failure" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
-[36;1m  echo "Lanes: ${LANES_LINE}"[0m
-[36;1m  exit 0[0m
-[36;1mfi[0m
-[36;1mif [ "failure" != "success" ]; then[0m
-[36;1m  class=$(head -n 1 e2e-verdict-class.txt 2>/dev/null || echo TESTS)[0m
-[36;1m  case "$class" in[0m
-[36;1m    "INFRA "*)[0m
-[36;1m      read -r _ lanes steps <<< "$class"[0m
-[36;1m      echo "::error::E2E: ${lanes} lane(s) died in infrastructure before any test (${steps}) — re-run the failed jobs"[0m
-[36;1m      ;;[0m
-[36;1m    *)[0m
-[36;1m      evidence=$(bash scripts/publish-evidence.sh --print-path "$EVIDENCE_REF" docs/tracking/e2e-last-failure.md) ||[0m
-[36;1m        evidence="no evidence file (publish-evidence.sh refused the ref)"[0m
-[36;1m      echo "::error::E2E failed — see ${evidence}"[0m
-[36;1m      ;;[0m
-[36;1m  esac[0m
-[36;1m  exit 1[0m
-[36;1mfi[0m
-[36;1mecho "Every temporary-backend lane passed (the email lane included)."[0m
-shell: /usr/bin/bash -e {0}
-env:
-  DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-39f31fe4f964… (0 read)
-  EVIDENCE_REF: lovable/next
-##[endgroup]
-lanes=failure
-##[error]E2E failed — see docs/tracking/branches/lovable/next/e2e-last-failure.md
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 2
+   ◦ Files matching .semgrepignore patterns: 27
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 234 rules on 2248 files: 97 findings.
+Self-test OK: an ERROR in test code is kept; a WARNING in test code is dropped; a suppressed result is dropped; a WARNING in product code is kept.
+Semgrep counts: ERROR=1 WARNING kept=13 WARNING dropped as test code=83 suppressed=10
+##[error]Semgrep: 1 ERROR finding(s). Bodies are not printed in this log (DEC-132 rule 2). Reproduce locally with the pinned version and rules, or read Security → Code scanning (branch dev, tool Semgrep).
 ##[error]Process completed with exit code 1.
+##[group]Run github/codeql-action/upload-sarif@v3
+with:
+  sarif_file: semgrep.sarif
+  category: semgrep
+  checkout_path: /home/runner/work/ethio-marketplace/ethio-marketplace
+  token: ***
+  matrix: null
+  wait-for-processing: true
+env:
+  SEMGREP_VERSION: 1.179.0
+  SEMGREP_RULES_SHA: a84ff9cc2453ca91d581380de4b8b3f272f6f4be
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+Job run UUID is 8be39ef8-35d4-4d31-9c0e-ab4173a863e2.
+##[warning]CodeQL Action v3 will be deprecated in December 2026. Please update all occurrences of the CodeQL Action in your workflow files to v4. For more information, see https://github.blog/changelog/2025-10-28-upcoming-deprecation-of-codeql-action-v3/
+Post-processing sarif files: ["semgrep.sarif"]
+Validating semgrep.sarif
+Adding fingerprints to SARIF file. See https://docs.github.com/en/code-security/reference/code-scanning/sarif-support-for-code-scanning#data-for-preventing-duplicated-alerts for more information.
+##[group]Uploading code scanning results
+Uploading results
+Successfully uploaded results
+##[endgroup]
+##[group]Waiting for processing to finish
+Analysis upload status is complete.
+##[endgroup]
+Post job cleanup.
+##[group]Uploading combined SARIF debug artifact
+##[endgroup]
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/145d7e9d-cf7a-44a3-972e-010f6620c0f8' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/d6086296-d5c2-47c0-b0af-cecb7a7e7d3b' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -86,5 +85,6 @@ http.https://github.com/.extraheader
 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
 Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@v5, github/codeql-action/upload-sarif@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 
 ```
