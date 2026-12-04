@@ -4986,6 +4986,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_decide_appeal: {
+        Args: { p_appeal: string; p_outcome: string; p_reason: string }
+        Returns: Json
+      }
+      admin_decide_exception: {
+        Args: { p_decision: string; p_listing: string; p_reason: string }
+        Returns: Json
+      }
       admin_delete_attribute: {
         Args: { p_confirm_key: string; p_id: string }
         Returns: Json
@@ -5668,6 +5676,10 @@ export type Database = {
         Args: { p_listing_ids: string[] }
         Returns: Json
       }
+      admin_open_screening_market: {
+        Args: { p_country: string; p_reason: string }
+        Returns: Json
+      }
       admin_photo_changes: {
         Args: never
         Returns: {
@@ -5867,7 +5879,25 @@ export type Database = {
         Args: { p_key: string; p_lang: string; p_value: string }
         Returns: undefined
       }
+      admin_screening_dials: { Args: never; Returns: Json }
+      admin_screening_exceptions: {
+        Args: { p_kind: string; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
       admin_screening_facts: { Args: { p_listing_id: string }; Returns: Json }
+      admin_screening_log: {
+        Args: {
+          p_decision?: string
+          p_from?: string
+          p_limit?: number
+          p_listing?: string
+          p_offset?: number
+          p_to?: string
+        }
+        Returns: Json
+      }
+      admin_screening_overview: { Args: never; Returns: Json }
+      admin_screening_policy: { Args: never; Returns: Json }
       admin_screening_queue: {
         Args: {
           p_country?: string[]
@@ -5876,6 +5906,16 @@ export type Database = {
           p_search?: string
           p_seller?: string
           p_tier?: string
+        }
+        Returns: Json
+      }
+      admin_seal_screening_dial: {
+        Args: {
+          p_ceiling: number
+          p_dial: string
+          p_floor: number
+          p_reason: string
+          p_value: number
         }
         Returns: Json
       }
@@ -5999,6 +6039,25 @@ export type Database = {
         Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
         Returns: Json
       }
+      admin_set_screening_dial: {
+        Args: {
+          p_country: string
+          p_dial: string
+          p_reason: string
+          p_value: number
+        }
+        Returns: Json
+      }
+      admin_set_screening_policy: {
+        Args: {
+          p_active: boolean
+          p_code: string
+          p_country: string
+          p_kind: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       admin_set_translation_status: {
         Args: { p_action: string; p_key: string; p_lang: string }
         Returns: Json
@@ -6007,6 +6066,7 @@ export type Database = {
         Args: { p_langs: string[]; p_user: string }
         Returns: Json
       }
+      admin_stop_screening: { Args: { p_reason: string }; Returns: Json }
       admin_sync_ui_keys: { Args: { p_am?: Json; p_en: Json }; Returns: Json }
       admin_translation_stats: {
         Args: { p_lang?: string }
@@ -6193,6 +6253,11 @@ export type Database = {
         Returns: boolean
       }
       alias_verdict: { Args: { p_alias: string; p_uid: string }; Returns: Json }
+      appeal_listing: {
+        Args: { p_listing: string; p_sentence: string }
+        Returns: Json
+      }
+      appeal_to_person: { Args: { p_appeal: string }; Returns: Json }
       approve_all_entity_translations_impl: {
         Args: { p_lang: string }
         Returns: Json
@@ -6946,6 +7011,7 @@ export type Database = {
         Returns: Json
       }
       my_listing_private: { Args: { p_listing_id: string }; Returns: Json }
+      my_listing_result: { Args: { p_listing: string }; Returns: Json }
       my_listings: {
         Args: {
           p_category?: string[]
@@ -7180,7 +7246,20 @@ export type Database = {
         Returns: Json
       }
       save_seller_place: { Args: { p_listing_id: string }; Returns: Json }
+      screening_appeal_check: { Args: { p_listing: string }; Returns: Json }
+      screening_appeal_close_core: {
+        Args: { p_answer_verdict: string; p_appeal: string; p_state: string }
+        Returns: undefined
+      }
+      screening_appeal_person_decides: {
+        Args: { p_country: string; p_level: number }
+        Returns: boolean
+      }
       screening_apply: { Args: { p_job: string }; Returns: Json }
+      screening_ask_check: {
+        Args: { p_appeal: string; p_user: string }
+        Returns: string
+      }
       screening_claim: {
         Args: { p_limit: number; p_rules_version: string }
         Returns: Json
@@ -7194,6 +7273,7 @@ export type Database = {
         Args: { p_country?: string; p_dial: string }
         Returns: number
       }
+      screening_dial_private: { Args: { p_dial: string }; Returns: boolean }
       screening_enqueue: {
         Args: { p_item: string; p_kind: string }
         Returns: string
@@ -7228,6 +7308,8 @@ export type Database = {
         }
         Returns: string
       }
+      screening_posting_gate: { Args: { p_seller: string }; Returns: undefined }
+      screening_reasons: { Args: never; Returns: Json }
       screening_record: {
         Args: {
           p_answer: Json
