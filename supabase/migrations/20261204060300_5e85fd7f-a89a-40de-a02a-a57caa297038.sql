@@ -573,6 +573,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 4 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -649,7 +652,7 @@ BEGIN
     REVOKE ALL ON FUNCTION pg_temp.s2a4_cert(uuid) FROM PUBLIC;
 
     -- (b) the switch on, the seller's ad held: each door refuses postingHeld and writes nothing
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     PERFORM set_config('request.jwt.claims', v_ca, true);
     v_before := pg_temp.s2a4_snap4();
     FOR v_case IN SELECT * FROM (VALUES (1), (2), (3)) AS t(n)
@@ -679,7 +682,7 @@ BEGIN
       IF (v_answer ->> 'message') = 'postingHeld' OR (v_case.n = 2 AND (v_answer ->> 'ok') IS DISTINCT FROM 'true') THEN
         RAISE EXCEPTION 'cursor-stage2-a4 file 4 proof (c): the control seller''s door % answered %', v_case.n, v_answer;
       END IF;
-      DELETE FROM public.screening_dials WHERE dial = 'auto_decide.listing' AND country_code = v_code;
+      UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
       PERFORM set_config('request.jwt.claims', v_ca, true);
       v_answer := CASE v_case.n
         WHEN 1 THEN public.submit_listing(NULL, 1::smallint, v_cat, v_tag || ' new', 'scratch description of the new ad', NULL, '{}'::jsonb, 'fixed', 100, v_cur,
@@ -689,7 +692,7 @@ BEGIN
       IF v_got IS DISTINCT FROM v_want THEN
         RAISE EXCEPTION 'cursor-stage2-a4 file 4 proof (c): door % with the switch off answered % (the control answered %)', v_case.n, v_answer, v_want;
       END IF;
-      INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+      UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
       UPDATE public.listings SET status = 'active', published_at = now(), published_first_at = now(), expires_at = now() + interval '10 days' WHERE id = v_held;
       v_answer := CASE v_case.n
         WHEN 1 THEN public.submit_listing(NULL, 1::smallint, v_cat, v_tag || ' new', 'scratch description of the new ad', NULL, '{}'::jsonb, 'fixed', 100, v_cur,
@@ -702,12 +705,12 @@ BEGIN
       UPDATE public.listings SET status = 'held' WHERE id = v_held;
     END LOOP;
     -- the held seller's renewal with the switch off comes back live; after the release, with the switch on and no verdict, it goes to screening
-    DELETE FROM public.screening_dials WHERE dial = 'auto_decide.listing' AND country_code = v_code;
+    UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     v_answer := public.renew_listing(v_e_a, pg_temp.s2a4_cert(v_e_a), v_lang);
     IF (v_answer ->> 'ok', v_answer ->> 'status') IS DISTINCT FROM ('true', 'active') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 4 proof (c): the held seller''s renewal with the switch off answered %', v_answer;
     END IF;
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     UPDATE public.listings SET status = 'active', published_at = now(), published_first_at = now(), expires_at = now() + interval '10 days' WHERE id = v_held;
     v_answer := public.renew_listing(v_e_a2, pg_temp.s2a4_cert(v_e_a2), v_lang);
     IF (v_answer ->> 'ok', v_answer ->> 'status') IS DISTINCT FROM ('true', 'screening') THEN
@@ -716,7 +719,7 @@ BEGIN
 
     -- (d) the renewal (the control seller; the switch is on)
     PERFORM set_config('request.jwt.claims', v_cb, true);
-    DELETE FROM public.screening_dials WHERE dial = 'auto_decide.listing' AND country_code = v_code;
+    UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     v_answer := public.renew_listing(v_e_off, pg_temp.s2a4_cert(v_e_off), v_lang);
     SELECT * INTO v_row FROM public.listings l WHERE l.id = v_e_off;
     IF (v_answer ->> 'ok', v_answer ->> 'status', v_answer ->> 'renewed_count') IS DISTINCT FROM ('true', 'active', '1')
@@ -725,7 +728,7 @@ BEGIN
        OR v_row.expires_at NOT BETWEEN now() + make_interval(days => v_days) - interval '1 minute' AND now() + make_interval(days => v_days) + interval '1 minute' THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 4 proof (d): the renewal with the switch off answered % and left %', v_answer, to_jsonb(v_row);
     END IF;
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     -- a pass for exactly its content: as before
     v_answer := public.renew_listing(v_e_pass, pg_temp.s2a4_cert(v_e_pass), v_lang);
     SELECT * INTO v_row FROM public.listings l WHERE l.id = v_e_pass;

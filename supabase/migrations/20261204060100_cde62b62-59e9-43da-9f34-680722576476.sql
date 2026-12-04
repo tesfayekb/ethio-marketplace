@@ -441,6 +441,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 2 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -620,7 +623,7 @@ BEGIN
     END IF;
     -- the switch on: the service role with no passing verdict (the only verdict is a refusal)
     PERFORM set_config('request.jwt.claims', '{}', true);
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     v_before := pg_temp.s2a4_snap(v_rej5);
     v_got := NULL;
     BEGIN

@@ -434,6 +434,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 3 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -511,7 +514,7 @@ BEGIN
     REVOKE ALL ON FUNCTION pg_temp.s2a4_cert(uuid) FROM PUBLIC;
 
     -- (b) the switch on, the seller's ad held: each door of this file refuses postingHeld and writes nothing
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     PERFORM set_config('request.jwt.claims', v_ca, true);
     v_before := pg_temp.s2a4_snap3();
     FOR v_case IN SELECT * FROM (VALUES (1), (2), (3)) AS t(n)
@@ -542,7 +545,7 @@ BEGIN
         RAISE EXCEPTION 'cursor-stage2-a4 file 3 proof (c): the control seller''s door % answered %', v_case.n, v_answer;
       END IF;
       -- the switch off (no row for the market falls to the site's, which is 0)
-      DELETE FROM public.screening_dials WHERE dial = 'auto_decide.listing' AND country_code = v_code;
+      UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
       PERFORM set_config('request.jwt.claims', v_ca, true);
       v_answer := CASE v_case.n
         WHEN 1 THEN public.publish_listing(v_draft_a, NULL, NULL)
@@ -553,7 +556,7 @@ BEGIN
         RAISE EXCEPTION 'cursor-stage2-a4 file 3 proof (c): door % with the switch off answered % (the control answered %)', v_case.n, v_answer, v_want;
       END IF;
       -- the switch on again, the held ad released by a person's decision (set as the state machine leaves it)
-      INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+      UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
       UPDATE public.listings SET status = 'active', published_at = now(), published_first_at = now(), expires_at = now() + interval '10 days' WHERE id = v_held;
       v_answer := CASE v_case.n
         WHEN 1 THEN public.publish_listing(v_draft_a, NULL, NULL)
@@ -605,7 +608,7 @@ BEGIN
       END IF;
     END LOOP;
     -- the switch off: the same ad, at the limit, is not refused for it
-    DELETE FROM public.screening_dials WHERE dial = 'auto_decide.listing' AND country_code = v_code;
+    UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, risk, decision, rules_version, created_at)
     SELECT 'listing', v_rej6, v_rej6, 'first', public.screening_fingerprint('listing', v_rej6), 0.1, 'refuse', 'e2e-rules', now() - interval '10 minutes' - g * interval '1 minute'
       FROM generate_series(1, 4) g;
@@ -613,7 +616,7 @@ BEGIN
     IF coalesce((v_answer ->> 'message') = 'tooManyTries', false) THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 3 proof (d): the limit refused with the switch off: %', v_answer;
     END IF;
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
 
     -- (e) a refused ad sent again: the ad moves to screening and its open appeals close upheld with no answer
     v_answer := public.publish_listing(v_rej2, pg_temp.s2a4_cert(v_rej2), v_lang);

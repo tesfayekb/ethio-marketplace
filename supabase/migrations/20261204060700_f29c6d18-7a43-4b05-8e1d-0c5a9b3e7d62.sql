@@ -374,6 +374,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true), (v_code2, v_tag || ' two', true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open'), (v_code2, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true), ('auto_decide.listing', v_code2, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 8 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -629,7 +632,7 @@ BEGIN
     END LOOP;
     -- the switch on: the market decides automatically, so a first appeal is the second AI's
     PERFORM pg_temp.s2a4_service();
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     PERFORM pg_temp.s2a4_as(v_a);
     FOR v_case IN SELECT * FROM (VALUES
       (10, v_a_old, 'scratch sentence', 'appealWindowClosed'), (11, v_a_ok, '   ', 'badValue:sentence'), (12, v_a_ok, NULL, 'badValue:sentence'),

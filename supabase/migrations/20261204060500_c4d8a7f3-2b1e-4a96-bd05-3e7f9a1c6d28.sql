@@ -295,6 +295,7 @@ DECLARE
   v_city    uuid;
   v_cat     uuid;
   v_msg     text;
+  v_site_sw numeric;
   v_n       integer;
   v_r0      text;
   v_fn      text;
@@ -332,6 +333,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true), (v_code2, v_tag || ' two', true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open'), (v_code2, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true), ('auto_decide.listing', v_code2, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -436,32 +440,39 @@ BEGIN
     $used$;
     REVOKE ALL ON FUNCTION pg_temp.s2a4_used(uuid, text) FROM PUBLIC;
 
+    -- the proof's own dials (the site's rows of the real dials are never written or expected): a limit dial, a switch dial (its site row and the
+    -- two scratch markets' rows, off) and a private dial holding pass_mark whose site row is unsealed
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('e2e_mig_s2a46_tries', NULL, 3, 1, 5, false, true),
+           ('e2e_mig_s2a46_switch', NULL, 0, 0, 1, true, true), ('e2e_mig_s2a46_switch', v_code, 0, 0, 1, true, true),
+           ('e2e_mig_s2a46_switch', v_code2, 0, 0, 1, true, true),
+           ('e2e_mig_s2a46_pass_mark', NULL, 0, 0, 1, false, false);
     -- (b) the refusals, one by one (who: m member, v viewer, o holder of all six with a stale second factor, w holder of all six, h holder of the
     -- switch who is not the super admin, s super admin)
     FOR v_case IN SELECT * FROM (VALUES
-      (1, 'v', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, ''why'')', 'permissionDenied'),
-      (2, 'm', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, ''why'')', 'permissionDenied'),
-      (3, 'o', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, ''why'')', 'P0009'),
-      (4, 'w', 'staff_config', 'public.admin_set_screening_dial(''nope.dial'', NULL, 1, ''why'')', 'unknownDial'),
-      (5, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', ''XW'', 2, ''why'')', 'unknownMarket'),
-      (6, 'w', 'staff_config', 'public.admin_set_screening_dial(''auto_decide.listing'', NULL, 1, ''why'')', 'switchByItsDoors'),
-      (7, 'w', 'staff_config', 'public.admin_set_screening_dial(''auto_decide.listing'', ''XZ'', 1, ''why'')', 'switchByItsDoors'),
-      (8, 'w', 'staff_config', 'public.admin_set_screening_dial(''first.pass_mark.new'', NULL, 0, ''why'')', 'dialUnsealed'),
-      (9, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 9, ''why'')', 'badValue:value'),
-      (10, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 0, ''why'')', 'badValue:value'),
-      (11, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, NULL, ''why'')', 'badValue:value'),
-      (12, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, ''  '')', 'noteRequired'),
-      (13, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, NULL)', 'noteRequired'),
-      (14, 'w', 'staff_config', 'public.admin_set_screening_dial(''tries.max'', NULL, 2, repeat(''x'', 501))', 'noteTooLong'),
-      (15, 'v', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.5, 0.1, 0.9, ''why'')', 'permissionDenied'),
-      (16, 'o', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.5, 0.1, 0.9, ''why'')', 'P0009'),
-      (17, 'w', 'staff_config', 'public.admin_seal_screening_dial(''nope.dial'', 0.5, 0.1, 0.9, ''why'')', 'unknownDial'),
-      (18, 'w', 'staff_config', 'public.admin_seal_screening_dial(''tries.max'', 3, 1, 5, ''why'')', 'alreadySealed'),
-      (19, 'w', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.5, 0.9, 0.1, ''why'')', 'badValue:limits'),
-      (20, 'w', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.95, 0.1, 0.9, ''why'')', 'badValue:limits'),
-      (21, 'w', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', NULL, 0.1, 0.9, ''why'')', 'badValue:limits'),
-      (22, 'w', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.5, 0.1, 0.9, '' '')', 'noteRequired'),
-      (23, 'w', 'staff_config', 'public.admin_seal_screening_dial(''first.pass_mark.new'', 0.5, 0.1, 0.9, repeat(''x'', 501))', 'noteTooLong'),
+      (1, 'v', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, ''why'')', 'permissionDenied'),
+      (2, 'm', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, ''why'')', 'permissionDenied'),
+      (3, 'o', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, ''why'')', 'P0009'),
+      (4, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_nope'', NULL, 1, ''why'')', 'unknownDial'),
+      (5, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', ''XW'', 2, ''why'')', 'unknownMarket'),
+      (6, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_switch'', NULL, 1, ''why'')', 'switchByItsDoors'),
+      (7, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_switch'', ''XZ'', 1, ''why'')', 'switchByItsDoors'),
+      (8, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_pass_mark'', NULL, 0, ''why'')', 'dialUnsealed'),
+      (9, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 9, ''why'')', 'badValue:value'),
+      (10, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 0, ''why'')', 'badValue:value'),
+      (11, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, NULL, ''why'')', 'badValue:value'),
+      (12, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, ''  '')', 'noteRequired'),
+      (13, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, NULL)', 'noteRequired'),
+      (14, 'w', 'staff_config', 'public.admin_set_screening_dial(''e2e_mig_s2a46_tries'', NULL, 2, repeat(''x'', 501))', 'noteTooLong'),
+      (15, 'v', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.5, 0.1, 0.9, ''why'')', 'permissionDenied'),
+      (16, 'o', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.5, 0.1, 0.9, ''why'')', 'P0009'),
+      (17, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_nope'', 0.5, 0.1, 0.9, ''why'')', 'unknownDial'),
+      (18, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_tries'', 3, 1, 5, ''why'')', 'alreadySealed'),
+      (19, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.5, 0.9, 0.1, ''why'')', 'badValue:limits'),
+      (20, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.95, 0.1, 0.9, ''why'')', 'badValue:limits'),
+      (21, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', NULL, 0.1, 0.9, ''why'')', 'badValue:limits'),
+      (22, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.5, 0.1, 0.9, '' '')', 'noteRequired'),
+      (23, 'w', 'staff_config', 'public.admin_seal_screening_dial(''e2e_mig_s2a46_pass_mark'', 0.5, 0.1, 0.9, repeat(''x'', 501))', 'noteTooLong'),
       (24, 'v', 'staff_config', 'public.admin_set_screening_policy(''e2e_mig_rule'', ''rule'', NULL, true, ''why'')', 'permissionDenied'),
       (25, 'o', 'staff_config', 'public.admin_set_screening_policy(''e2e_mig_rule'', ''rule'', NULL, true, ''why'')', 'P0009'),
       (26, 'w', 'staff_config', 'public.admin_set_screening_policy(''BAD!'', ''rule'', NULL, true, ''why'')', 'badValue:code'),
@@ -508,45 +519,44 @@ BEGIN
 
     -- (c) the dials
     PERFORM pg_temp.s2a4_as(v_w);
-    v_json := public.admin_set_screening_dial('tries.max', NULL, 4, 'scratch reason');
+    v_json := public.admin_set_screening_dial('e2e_mig_s2a46_tries', NULL, 4, 'scratch reason');
     IF (SELECT count(*) FROM jsonb_object_keys(v_json)) <> 3 OR NOT (v_json ?& ARRAY['ok', 'dial', 'country'])
-       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'tries.max' AND d.country_code IS NULL) <> 4
+       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_tries' AND d.country_code IS NULL) <> 4
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.dial_set' AND a.actor_id = v_w
-                       AND a.meta ->> 'dial' = 'tries.max' AND (a.meta ->> 'from')::numeric = 3 AND (a.meta ->> 'to')::numeric = 4
+                       AND a.meta ->> 'dial' = 'e2e_mig_s2a46_tries' AND (a.meta ->> 'from')::numeric = 3 AND (a.meta ->> 'to')::numeric = 4
                        AND a.meta ->> 'reason' = 'scratch reason') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): the site row was not set, or its answer or audit row is wrong: %', v_json;
     END IF;
-    v_json := public.admin_set_screening_dial('tries.max', v_code, 2, 'scratch reason');
-    IF NOT EXISTS (SELECT 1 FROM public.screening_dials d WHERE d.dial = 'tries.max' AND d.country_code = v_code AND d.value = 2 AND d.floor = 1
+    v_json := public.admin_set_screening_dial('e2e_mig_s2a46_tries', v_code, 2, 'scratch reason');
+    IF NOT EXISTS (SELECT 1 FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_tries' AND d.country_code = v_code AND d.value = 2 AND d.floor = 1
                                                               AND d.ceiling = 5 AND NOT d.is_switch AND d.sealed) THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): the market row was not inserted with the site''s limits';
     END IF;
-    v_json := public.admin_set_screening_dial('tries.max', v_code, 3, 'scratch reason');
-    IF (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'tries.max' AND d.country_code = v_code) <> 1
-       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'tries.max' AND d.country_code = v_code) <> 3
-       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'tries.max' AND d.country_code IS NULL) <> 4
-       OR public.screening_dial('tries.max', v_code) <> 3 THEN
+    v_json := public.admin_set_screening_dial('e2e_mig_s2a46_tries', v_code, 3, 'scratch reason');
+    IF (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_tries' AND d.country_code = v_code) <> 1
+       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_tries' AND d.country_code = v_code) <> 3
+       OR (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_tries' AND d.country_code IS NULL) <> 4
+       OR public.screening_dial('e2e_mig_s2a46_tries', v_code) <> 3 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): the market row was not changed in place';
     END IF;
     -- the pass marks are sealed once, with numbers drawn at run time
-    v_json := public.admin_seal_screening_dial('first.pass_mark.new', v_mark, v_floor, v_ceil, 'scratch reason');
+    v_json := public.admin_seal_screening_dial('e2e_mig_s2a46_pass_mark', v_mark, v_floor, v_ceil, 'scratch reason');
     IF (SELECT count(*) FROM jsonb_object_keys(v_json)) <> 2 OR (SELECT count(*) FROM public.screening_dials d
-         WHERE d.dial = 'first.pass_mark.new' AND d.country_code IS NULL AND d.sealed AND d.value = v_mark AND d.floor = v_floor AND d.ceiling = v_ceil) <> 1 THEN
+         WHERE d.dial = 'e2e_mig_s2a46_pass_mark' AND d.country_code IS NULL AND d.sealed AND d.value = v_mark AND d.floor = v_floor AND d.ceiling = v_ceil) <> 1 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): the first pass mark was not sealed as given: %', v_json;
     END IF;
-    IF pg_temp.s2a4_code(public.admin_seal_screening_dial('first.pass_mark.new', v_mark, v_floor, v_ceil, 'scratch reason')) IS DISTINCT FROM 'alreadySealed' THEN
+    IF pg_temp.s2a4_code(public.admin_seal_screening_dial('e2e_mig_s2a46_pass_mark', v_mark, v_floor, v_ceil, 'scratch reason')) IS DISTINCT FROM 'alreadySealed' THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): a pass mark was sealed twice';
     END IF;
-    PERFORM public.admin_seal_screening_dial('second.pass_mark', v_mark, v_floor, v_ceil, 'scratch reason');
     -- a market's private dial: the audit row holds the fact and no number
-    v_json := public.admin_set_screening_dial('first.pass_mark.new', v_code, v_mark2, 'scratch reason');
-    IF (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'first.pass_mark.new' AND d.country_code = v_code) <> v_mark2
-       OR pg_temp.s2a4_code(public.admin_set_screening_dial('first.pass_mark.new', v_code, v_ceil + 0.1, 'scratch reason')) IS DISTINCT FROM 'badValue:value' THEN
+    v_json := public.admin_set_screening_dial('e2e_mig_s2a46_pass_mark', v_code, v_mark2, 'scratch reason');
+    IF (SELECT d.value FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_pass_mark' AND d.country_code = v_code) <> v_mark2
+       OR pg_temp.s2a4_code(public.admin_set_screening_dial('e2e_mig_s2a46_pass_mark', v_code, v_ceil + 0.1, 'scratch reason')) IS DISTINCT FROM 'badValue:value' THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): a market''s pass mark was not set inside the sealed limits only';
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.dial_set' AND a.meta ->> 'dial' = 'first.pass_mark.new'
+    IF NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.dial_set' AND a.meta ->> 'dial' = 'e2e_mig_s2a46_pass_mark'
                       AND (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(a.meta) k) = ARRAY['country', 'dial', 'private', 'reason'])
-       OR NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.dial_seal' AND a.meta ->> 'dial' = 'first.pass_mark.new'
+       OR NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.dial_seal' AND a.meta ->> 'dial' = 'e2e_mig_s2a46_pass_mark'
                       AND (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(a.meta) k) = ARRAY['dial', 'reason']) THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (c): the audit rows of a private dial are not number-free';
     END IF;
@@ -575,42 +585,40 @@ BEGIN
 
     -- (e) the stop: a scratch switch dial (its site row and two scratch markets' rows) on
     PERFORM pg_temp.s2a4_service();
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
-    VALUES ('e2e_mig_s2a4_switch', NULL, 1, 0, 1, true, true), ('e2e_mig_s2a4_switch', v_code, 1, 0, 1, true, true),
-           ('e2e_mig_s2a4_switch', v_code2, 1, 0, 1, true, true);
-    -- the two scratch markets' rows of the real switch, on (the site's own row is never written here)
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
-    VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true), ('auto_decide.listing', v_code2, 1, 0, 1, true, true);
-    IF (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a4_switch' AND d.value = 1) <> 3
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'e2e_mig_s2a46_switch';
+    -- the two scratch markets' own rows of the real switch, on (the site's own row is never written here)
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code IN (v_code, v_code2);
+    IF (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_switch' AND d.value = 1) <> 3
        OR public.screening_dial('auto_decide.listing', v_code) <> 1 OR public.screening_dial('auto_decide.listing', v_code2) <> 1 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): the planted switch rows are not on';
     END IF;
     PERFORM pg_temp.s2a4_as(v_w);
     v_json := public.admin_stop_screening('scratch reason');
     IF (v_json ->> 'closed')::integer < 5
-       OR (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a4_switch' AND d.value = 0) <> 3
+       OR (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'e2e_mig_s2a46_switch' AND d.value = 0) <> 3
        OR public.screening_dial('auto_decide.listing', v_code) <> 0 OR public.screening_dial('auto_decide.listing', v_code2) <> 0
        OR (SELECT jsonb_array_length(a.meta -> 'closed') FROM public.audit_log a WHERE a.action = 'screening.stop' AND a.actor_id = v_w)
           <> (v_json ->> 'closed')::integer
        OR (SELECT count(*) FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
-            WHERE a.action = 'screening.stop' AND a.actor_id = v_w AND e ->> 'dial' = 'e2e_mig_s2a4_switch') <> 3
+            WHERE a.action = 'screening.stop' AND a.actor_id = v_w AND e ->> 'dial' = 'e2e_mig_s2a46_switch') <> 3
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
-                       WHERE a.action = 'screening.stop' AND e ->> 'country' IS NULL AND e ->> 'dial' = 'e2e_mig_s2a4_switch')
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' IS NULL AND e ->> 'dial' = 'e2e_mig_s2a46_switch')
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
-                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code AND e ->> 'dial' = 'e2e_mig_s2a4_switch')
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code AND e ->> 'dial' = 'e2e_mig_s2a46_switch')
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a, jsonb_array_elements(a.meta -> 'closed') e
-                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code2 AND e ->> 'dial' = 'e2e_mig_s2a4_switch') THEN
+                       WHERE a.action = 'screening.stop' AND e ->> 'country' = v_code2 AND e ->> 'dial' = 'e2e_mig_s2a46_switch') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): the stop left a switch on or did not list the rows it closed: %', v_json;
     END IF;
     IF (public.admin_stop_screening('scratch reason') ->> 'closed')::integer <> 0 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (e): a second stop closed a row';
     END IF;
 
-    -- (f) the open door: the pass marks are sealed now
+    -- (f) the open door: it refuses while any dial row is unsealed, so the site's two pass-mark rows are parked sealed (DEC-350: one statement,
+    -- a number drawn at run time, never read back); the site's own switch value is read once and expected to stay as it is
+    PERFORM pg_temp.s2a4_service();
+    UPDATE public.screening_dials SET value = v_mark, floor = 0, ceiling = 1, sealed = true WHERE dial IN ('first.pass_mark.new', 'second.pass_mark') AND country_code IS NULL; -- park (DEC-350)
+    v_site_sw := public.screening_dial('auto_decide.listing');
     PERFORM pg_temp.s2a4_as(v_s);
-    IF EXISTS (SELECT 1 FROM public.screening_dials d WHERE NOT d.sealed) THEN
-      RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (f): a dial row is still unsealed';
-    END IF;
     FOR v_case IN SELECT * FROM (VALUES
       (1, 'w', 'public.admin_open_screening_market(''XZ'', ''why'')', 'superAdminOnly'),
       (2, 'h', 'public.admin_open_screening_market(''XZ'', ''why'')', 'superAdminOnly'),
@@ -626,7 +634,7 @@ BEGIN
     PERFORM pg_temp.s2a4_as(v_s);
     v_json := public.admin_open_screening_market(v_code, 'scratch reason');
     IF (v_json ->> 'ok') IS DISTINCT FROM 'true' OR public.screening_dial('auto_decide.listing', v_code) <> 1
-       OR public.screening_dial('auto_decide.listing') <> 0
+       OR public.screening_dial('auto_decide.listing') IS DISTINCT FROM v_site_sw
        OR (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'auto_decide.listing' AND d.country_code = v_code AND d.is_switch AND d.sealed
                                                               AND d.floor = 0 AND d.ceiling = 1) <> 1
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.market_open' AND a.actor_id = v_s AND a.meta ->> 'country' = v_code) THEN
@@ -641,7 +649,7 @@ BEGIN
     v_json := public.admin_open_screening_market(v_code2, 'scratch reason');
     IF public.screening_dial('auto_decide.listing', v_code2) <> 1
        OR (SELECT count(*) FROM public.screening_dials d WHERE d.dial = 'auto_decide.listing' AND d.country_code = v_code2) <> 1
-       OR public.screening_dial('auto_decide.listing') <> 0 THEN
+       OR public.screening_dial('auto_decide.listing') IS DISTINCT FROM v_site_sw THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 6 proof (f): a closed market row was not opened in place';
     END IF;
 

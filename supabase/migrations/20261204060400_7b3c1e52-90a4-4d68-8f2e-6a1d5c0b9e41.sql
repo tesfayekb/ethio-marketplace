@@ -439,6 +439,9 @@ BEGIN
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true), (v_code2, v_tag || ' two', true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open'), (v_code2, 'open') ON CONFLICT DO NOTHING;
+    -- the scratch market's own switch row, off: no expectation rests on the site's row
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    VALUES ('auto_decide.listing', v_code, 0, 0, 1, true, true), ('auto_decide.listing', v_code2, 0, 0, 1, true, true);
     SELECT a.id INTO v_anc FROM public.locations a WHERE a.country_code = v_code AND a.level = 'country' AND a.name_en = v_tag AND a.name_en LIKE 'e2e-mig-%';
     IF v_anc IS NULL THEN RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof: the scratch market has no anchor'; END IF;
     UPDATE public.locations SET is_active = true WHERE id = v_anc AND name_en = v_tag AND name_en LIKE 'e2e-mig-%';
@@ -576,7 +579,7 @@ BEGIN
     PERFORM pg_temp.s2a4_service();
     UPDATE public.screening_dials SET value = v_mark, floor = 0, ceiling = 1, sealed = true WHERE dial IN ('first.pass_mark.new', 'second.pass_mark') AND country_code IS NULL; -- park (DEC-350)
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
-    VALUES ('e2e_mig_s2a4.pass_mark', NULL, v_mark, 0, 1, false, false);
+    VALUES ('e2e_mig_s2a4.pass_mark', NULL, v_mark, 0, 1, false, false), ('e2e_mig_s2a45_plain', NULL, 3, 1, 5, false, true);
     IF NOT public.screening_dial_private('e2e_mig_s2a4.pass_mark') THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof: the scratch dial holding pass_mark is not private';
     END IF;
@@ -637,7 +640,7 @@ BEGIN
        OR (v_json -> 'appeals_for_person' ->> 'oldest_seconds')::bigint < 3600 THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof (c): the overview does not show the planted rows: %', v_json;
     END IF;
-    IF (v_json -> 'switches' ->> 'site') IS DISTINCT FROM 'false'
+    IF NOT ((v_json -> 'switches') ? 'site')
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json -> 'switches' -> 'markets') e WHERE e ->> 'country' = v_code AND e ->> 'on' = 'false')
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json -> 'switches' -> 'markets') e WHERE e ->> 'country' = v_code2 AND e ->> 'on' = 'false')
        OR (v_json ->> 'pass_marks_set') IS DISTINCT FROM 'false' THEN
@@ -646,7 +649,7 @@ BEGIN
     -- the market's switch on: its first appeal is the second AI's, no longer a person's; the market reads on
     v_before := (v_json -> 'appeals_for_person' ->> 'count')::integer;
     PERFORM pg_temp.s2a4_service();
-    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
+    UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     PERFORM pg_temp.s2a4_as(v_v);
     v_json := public.admin_screening_overview();
     IF (v_json -> 'appeals_for_person' ->> 'count')::integer <> v_before - 1
@@ -670,8 +673,8 @@ BEGIN
     IF jsonb_path_exists(v_json, '$[*] ? (@.private == true && (exists(@.value) || exists(@.floor) || exists(@.ceiling)))')
        OR (SELECT count(*) FROM jsonb_array_elements(v_json) e
             WHERE e ->> 'dial' = 'e2e_mig_s2a4.pass_mark' AND (e ->> 'private')::boolean AND (e ->> 'set')::boolean) <> 2
-       OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'tries.max' AND (e ->> 'value')::numeric = 3 AND (e ->> 'floor')::numeric = 1 AND (e ->> 'ceiling')::numeric = 5)
-       OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'appeal.window_days' AND e ->> 'sealed' = 'true')
+       OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'e2e_mig_s2a45_plain' AND (e ->> 'value')::numeric = 3 AND (e ->> 'floor')::numeric = 1 AND (e ->> 'ceiling')::numeric = 5)
+       OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'e2e_mig_s2a45_plain' AND e ->> 'sealed' = 'true')
        OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_json) e WHERE e ->> 'dial' = 'auto_decide.listing' AND e ->> 'country' = v_code AND (e ->> 'is_switch')::boolean) THEN
       RAISE EXCEPTION 'cursor-stage2-a4 file 5 proof (f): a viewer reads a private dial''s number, or the reader does not list the rows: %', v_json;
     END IF;
