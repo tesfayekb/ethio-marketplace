@@ -1,4 +1,9 @@
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  notFound,
+  redirect,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { LegalDocumentPage } from "@/features/legal/legal-document-page";
 import { SCRATCH_KIND, shapedCountries, signedInOnlyKind } from "@/features/legal/legal-kinds";
@@ -73,13 +78,13 @@ function LegalKindPage() {
       data={answer.global ?? null}
       sections={answer.countries.map((section) => ({
         countryCode: section.code,
-        data: section.data ?? null,
+        data: section.data,
       }))}
     />
   );
 }
-function LegalKindError() {
+function LegalKindError({ error }: ErrorComponentProps) {
   const { kind } = Route.useParams();
   const title = useKindTitle(kind);
-  return <LegalDocumentPage kind={kind} title={title} data={null} />;
+  return <LegalDocumentPage kind={kind} title={title} data={null} error={error} />;
 }

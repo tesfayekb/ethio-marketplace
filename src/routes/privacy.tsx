@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/page-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { LegalDocumentPage } from "@/features/legal/legal-document-page";
 import { useI18n } from "@/i18n";
@@ -48,7 +48,9 @@ function PrivacyPage() {
     />
   );
 }
-function PrivacyError() {
+function PrivacyError({ error }: ErrorComponentProps) {
   const { t } = useI18n();
-  return <LegalDocumentPage kind="privacy" title={t("legal.kind.privacy")} data={null} />;
+  return (
+    <LegalDocumentPage kind="privacy" title={t("legal.kind.privacy")} data={null} error={error} />
+  );
 }

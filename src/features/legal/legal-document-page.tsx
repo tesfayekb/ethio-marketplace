@@ -19,15 +19,18 @@ export type LegalPageAnswer = {
 export function LegalDocumentPage({
   title,
   data,
+  error,
   countryCode,
   sections = [],
 }: {
   kind: string;
   title: string;
   data: LegalPageAnswer | null;
+  /** LS2 — the boundary's own failure (`data` null), handed to the notice, which decides the report. */
+  error?: unknown;
   /** Bundle 22 turn 32 — a country's publishing statement names its country under the title. */
   countryCode?: string;
-  sections?: Array<{ countryCode: string; data: LegalPageAnswer | null }>;
+  sections?: Array<{ countryCode: string; data: LegalPageAnswer }>;
 }) {
   const { t, tv, language } = useI18n();
   // DEC-464 — the route's loader is the read: Retry runs it again, never the whole page.
@@ -47,7 +50,7 @@ export function LegalDocumentPage({
         ) : null}
         {data === null ? (
           <FailureNotice
-            error={null}
+            error={error}
             testid="legal-public-load-error"
             subject={t("legal.page.loadError")}
             onRetry={retryRead}
@@ -121,7 +124,7 @@ export function LegalDocumentPage({
           </>
         )}
         {sections.map((section) => {
-          const version = section.data?.inForce;
+          const version = section.data.inForce;
           const selection = version ? legalTextFor(version, language) : null;
           return (
             <Section
@@ -134,14 +137,7 @@ export function LegalDocumentPage({
                   country: formatCountryName(section.countryCode, language),
                 })}
               </p>
-              {section.data === null ? (
-                <FailureNotice
-                  error={null}
-                  testid="legal-public-load-error"
-                  subject={t("legal.page.loadError")}
-                  onRetry={retryRead}
-                />
-              ) : !version ? (
+              {!version ? (
                 <p data-testid="legal-public-none" className="text-muted-foreground">
                   {tv("legal.page.none", { document: title })}
                 </p>

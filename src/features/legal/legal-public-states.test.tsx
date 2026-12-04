@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { readFailed } from "@/lib/reader-failure";
+import { loadFailureReader } from "@/components/shell/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
@@ -11,6 +12,8 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * check of the publishing route; the words are the real catalogue.
  */
 const router = vi.hoisted(() => ({ invalidate: vi.fn() }));
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 vi.mock("@tanstack/react-router", () => ({
   useRouter: () => router,
   createFileRoute: () => (options: Record<string, unknown>) => ({ options }),
@@ -55,7 +58,7 @@ describe("UF-1 the public legal pages", () => {
     expect(router.invalidate).toHaveBeenCalledTimes(1);
   });
 
-  it("UFP-23 each country draws its own section under its name: its text, none, or its failed read uf:S4.6", () => {
+  it("UFP-23 each country draws its own section under its name: its text or none uf:S4.6", () => {
     render(
       <LegalDocumentPage
         kind="publishing"
@@ -64,17 +67,15 @@ describe("UF-1 the public legal pages", () => {
         sections={[
           { countryCode: "ET", data: { inForce: version(2, "Country body"), scheduled: null } },
           { countryCode: "KE", data: { inForce: null, scheduled: null } },
-          { countryCode: "ER", data: null },
         ]}
       />,
     );
     const sections = screen.getAllByTestId("legal-public-section");
-    expect(sections).toHaveLength(3);
+    expect(sections).toHaveLength(2);
     expect(sections[0]).toHaveTextContent("Country body");
     expect(sections[1]).toHaveTextContent(
       en["legal.page.none"].replace("{document}", "Publishing"),
     );
-    expect(sections[2]).toHaveTextContent(en["legal.page.loadError"]);
     for (const section of sections) {
       expect(section.querySelector('[data-testid="legal-public-country"]')?.textContent).toMatch(
         new RegExp(en["legal.certify.forCountry"].replace("{country}", ".+")),
@@ -94,5 +95,34 @@ describe("UF-1 the public legal pages", () => {
     );
     expect(screen.getByTestId("legal-public-error-class").dataset.failureClass).toMatch(/ 503$/);
     expect(screen.getByRole("button", { name: en["common.retry"] })).toBeInTheDocument();
+  });
+});
+
+describe("LS2 the legal page's notice is handed the boundary's failure", () => {
+  it("NRP-5 a server failure the boundary hands on is reported once; an offline one is not", async () => {
+    await loadFailureReader();
+    reports.report.mockClear();
+    const { Route } = await import("@/routes/legal.publishing");
+    const PublishingError = Route.options.errorComponent;
+    if (typeof PublishingError !== "function") {
+      throw new Error("the publishing route has no error view");
+    }
+    const server = readFailed("route 503", 503);
+    const first = render(<PublishingError error={server} reset={() => {}} />);
+    await vi.waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+    expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+    first.unmount();
+    reports.report.mockClear();
+    render(
+      <LegalDocumentPage
+        kind="terms"
+        title={"Terms"}
+        data={null}
+        error={new TypeError("Failed to fetch")}
+      />,
+    );
+    expect(screen.getByTestId("legal-public-load-error")).toBeVisible();
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
   });
 });
