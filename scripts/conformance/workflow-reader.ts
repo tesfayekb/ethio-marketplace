@@ -2,7 +2,7 @@
  * The one workflow reader (K1): a workflow's jobs and their steps, read by indentation. Read by
  * CF-CID-1 and CF-CID-11 (ci-deadlines.test.ts), CF-CI-IMG-1 (ci-images.test.ts, DEC-309) and
  * CF-ALONE-3 (changed-tests.test.ts, INC-1306: the component job's "Changed test files, each
- * alone" step).
+ * alone" step); its triggers by CF-EVB-1…2 (event-base.test.ts, INC-1476).
  */
 export type Step = { line: number; text: string; timeout: boolean };
 export type Job = {
@@ -63,4 +63,25 @@ export function readWorkflow(file: string, text: string): Job[] {
     if (/^ {8}timeout-minutes:\s*\d+\s*$/.test(text)) step.timeout = true;
   }
   return jobs;
+}
+
+/** A workflow's triggers: the keys of its top-level `on:` block (`on: push` and `on: [a, b]` read too). */
+export function triggersOf(text: string): string[] {
+  const lines = text.split("\n");
+  const at = lines.findIndex((line) => /^on:/.test(line));
+  if (at < 0) return [];
+  const inline = /^on:\s*(\S.*)$/.exec(lines[at] ?? "")?.[1]?.replace(/\s+#.*$/, "");
+  if (inline)
+    return inline
+      .replace(/^\[|\]$/g, "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+  const names: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    if (/^\S/.test(line)) break;
+    const name = /^ {2}([A-Za-z_]+):/.exec(line)?.[1];
+    if (name) names.push(name);
+  }
+  return names;
 }

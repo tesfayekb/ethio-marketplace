@@ -284,15 +284,18 @@ jobs:
         run: bun scripts/ci/slow-tests.ts "${RUNNER_TEMP:-/tmp}/vitest-report.json"
       # INC-1306 (cursor bundle 8a) — a test file that passes warm in the whole suite and fails
       # alone does not reach dev: each test file this push changes runs in its own process,
-      # against the pull request's base or dev's previous head; an unreadable base fails loudly
-      # (scripts/conformance/changed-tests.ts, CF-ALONE-1…3).
+      # against dev's previous head on a push or, on a pull request, the commit its merge is built
+      # on (the merge commit's first parent, INC-1476: the event's recorded base does not move
+      # when dev does); an unreadable base fails loudly (scripts/conformance/changed-tests.ts,
+      # CF-ALONE-1…5).
       - name: Changed test files, each alone (INC-1306)
         timeout-minutes: 15
         env:
-          CHANGED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CHANGED_BASE: ${{ github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          bun scripts/conformance/changed-tests.ts base
-          bash scripts/ci/with-deadline.sh 120 2 -- git fetch --no-tags --depth=1 origin "$CHANGED_BASE"
+          base="$(bun scripts/conformance/changed-tests.ts base)"
+          bash scripts/ci/with-deadline.sh 120 2 -- git fetch --no-tags --depth=1 origin "$base"
           bun scripts/conformance/changed-tests.ts run
 
   secrets-scan:

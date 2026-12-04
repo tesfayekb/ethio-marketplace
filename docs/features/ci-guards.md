@@ -1049,13 +1049,21 @@ Supabase, the network, or the build pipeline.
 **Changed test files, each alone (INC-1306, cursor bundle 8a).** After the
 whole suite, the job's step "Changed test files, each alone" runs every test
 file the push changes in its own process (`scripts/conformance/changed-tests.ts`):
-the changed files are read against the pull request's base, or dev's previous
-head on a push (`CHANGED_BASE`), fetched through `with-deadline.sh`; a base
-that is no commit (a new branch's zeros) fails the step loudly, never skips it;
-a file that fails alone fails the job, and the step prints each file's time and
-its whole time. CF-ALONE-1 proves the selection on a planted list, CF-ALONE-2
-the loud base, CF-ALONE-3 the step's place and order in the job
-(`scripts/conformance/changed-tests.test.ts`, through the workflow reader).
+the changed files are read against dev's previous head on a push
+(`CHANGED_BASE`) or, on a pull request, against the commit its merge is built
+on — the merge commit's first parent, read from the commit itself, whose second
+parent must be the pull request's head (`PR_HEAD`) — and never against the
+event's recorded base, which does not move when dev does (INC-1476: read from
+it, a lane that changed six test files ran 254); the base is fetched through
+`with-deadline.sh`; a base that cannot be read (a new branch's zeros, a checkout
+that is not the merge) fails the step loudly, never skips it; a file that fails
+alone fails the job, and the step prints each file's time and its whole time.
+CF-ALONE-1 proves the selection on a planted list, CF-ALONE-2 the loud base,
+CF-ALONE-3 the step's place and order in the job, CF-ALONE-4 the pull request's
+base, CF-ALONE-5 the same in a planted repository where dev moved
+(`scripts/conformance/changed-tests.test.ts`, through the workflow reader);
+CF-EVB-1…2 (`scripts/conformance/event-base.test.ts`) keep
+`pull_request.base.sha` out of every workflow but a `pull_request_target` one.
 
 **LAW.** Every NEW component ships a states test (loading / empty / error /
 populated) in the SAME landing. A6 gains "test:unit ✓" for any
