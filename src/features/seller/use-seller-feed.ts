@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { readFailed } from "@/lib/reader-failure";
+import { loadOnce } from "@/lib/load-once";
+import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { callRoute, routeFailure } from "@/lib/route-client";
 import { levelsOf, parseCard, type FeedListing } from "@/features/feed/feed-page";
 import { seedLevelRows, type LevelRow } from "@/features/levels/levels-store";
@@ -73,6 +74,21 @@ export type SellerFeedResult =
   /** LS2 — the failure itself, typed (the route client's, or `readFailed` at the read), for the notice. */
   | { kind: "error"; failure: unknown };
 
+/** LS2 — the failure reader, on demand (off the page's first download, as the route client's). */
+const readerModule = loadOnce(() => import("@/lib/reader-failure"));
+
+/** LS2 — an answer that does not parse, as the typed failure `readFailed` makes at the read. */
+function unparsed(): Promise<unknown> {
+  return readerModule.load().then(
+    (mod) => mod.readFailed("seller page: an answer that does not parse"),
+    (missing: unknown) => {
+      // INC-911 — the reader's own download failed: the shell's one notice says so.
+      reportOnDemandFailure("reader-failure", missing);
+      return missing;
+    },
+  );
+}
+
 /** One page from /api/seller; never throws its classification away. */
 async function readPage(key: string, after: string | null): Promise<SellerFeedResult> {
   try {
@@ -86,8 +102,7 @@ async function readPage(key: string, after: string | null): Promise<SellerFeedRe
     if (answer.status === 404) return { kind: "notFound" };
     if (answer.status !== 200) return { kind: "error", failure: await routeFailure(answer) };
     const page = parseSellerPage(answer.payload);
-    if (page === null)
-      return { kind: "error", failure: readFailed("seller page: an answer that does not parse") };
+    if (page === null) return { kind: "error", failure: await unparsed() };
     seedLevelRows(page.levels);
     return { kind: "ok", page };
   } catch (thrown: unknown) {
