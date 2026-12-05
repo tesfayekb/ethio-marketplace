@@ -594,8 +594,20 @@ export interface AiTranslateResult {
   failed: { key: string; reason: string }[];
 }
 
-/** The route's own hard cap; the caller chunks to this size. */
+/**
+ * The route's own hard cap on one press's items; the caller chunks to this size. The route asks the
+ * models for them in chunks of 25 (Stage 2, part 3), four chunks together.
+ */
 export const AI_CHUNK_SIZE = 100;
+
+/**
+ * The translate call's own deadline (a caller's `timeoutMs` wins over the class's 30 s write, DEC-477).
+ * One press is up to four translator calls asked together under a 60-second deadline, one review round
+ * under 30, then up to 100 writes each followed by a verdict: 150 seconds holds the models' two deadlines
+ * and leaves a minute for the writes, which the generic write deadline would cut off while the route
+ * is still writing.
+ */
+export const TRANSLATE_CALL_MS = 150_000;
 
 /** One per-item failure as the route sends it: a key and its reason code. */
 function isTranslateFailure(value: unknown): value is { key: string; reason: string } {
@@ -614,6 +626,7 @@ async function postTranslate(body: Record<string, unknown>): Promise<AiTranslate
     method: "POST",
     json: body,
     auth: "required",
+    timeoutMs: TRANSLATE_CALL_MS,
   });
   // F4, INC-1304 — a failure is the route client's one typed failure, with the SERVER's own code;
   // D1 M5a ruling 4 — the route's press dial answers 429: its own key says it.
