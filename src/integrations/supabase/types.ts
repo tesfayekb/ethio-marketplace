@@ -957,8 +957,11 @@ export type Database = {
       }
       entity_translations: {
         Row: {
+          ai_approved_value: string | null
+          ai_note: Json | null
           approved_at: string | null
           approved_by: string | null
+          approved_kind: string | null
           created_at: string
           entity_id: string
           entity_type: string
@@ -973,8 +976,11 @@ export type Database = {
           value: string | null
         }
         Insert: {
+          ai_approved_value?: string | null
+          ai_note?: Json | null
           approved_at?: string | null
           approved_by?: string | null
+          approved_kind?: never
           created_at?: string
           entity_id: string
           entity_type: string
@@ -989,8 +995,11 @@ export type Database = {
           value?: string | null
         }
         Update: {
+          ai_approved_value?: string | null
+          ai_note?: Json | null
           approved_at?: string | null
           approved_by?: string | null
+          approved_kind?: never
           created_at?: string
           entity_id?: string
           entity_type?: string
@@ -1386,6 +1395,7 @@ export type Database = {
       }
       languages: {
         Row: {
+          ai_approval: boolean
           code: string
           country_codes: string[]
           created_at: string
@@ -1399,6 +1409,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ai_approval?: boolean
           code: string
           country_codes?: string[]
           created_at?: string
@@ -1412,6 +1423,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ai_approval?: boolean
           code?: string
           country_codes?: string[]
           created_at?: string
@@ -4520,6 +4532,85 @@ export type Database = {
         }
         Relationships: []
       }
+      translation_style: {
+        Row: {
+          created_at: string
+          guide: string
+          lang_code: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          guide: string
+          lang_code: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          guide?: string
+          lang_code?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_style_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: true
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      translation_terms: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          kind: string
+          lang_code: string | null
+          note: string | null
+          source: string
+          target: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind: string
+          lang_code?: string | null
+          note?: string | null
+          source: string
+          target?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          lang_code?: string | null
+          note?: string | null
+          source?: string
+          target?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_terms_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       translator_languages: {
         Row: {
           created_at: string
@@ -4590,8 +4681,11 @@ export type Database = {
       }
       ui_translations: {
         Row: {
+          ai_approved_value: string | null
+          ai_note: Json | null
           approved_at: string | null
           approved_by: string | null
+          approved_kind: string | null
           context: string | null
           created_at: string
           flag_note: string | null
@@ -4607,8 +4701,11 @@ export type Database = {
           value: string | null
         }
         Insert: {
+          ai_approved_value?: string | null
+          ai_note?: Json | null
           approved_at?: string | null
           approved_by?: string | null
+          approved_kind?: never
           context?: string | null
           created_at?: string
           flag_note?: string | null
@@ -4624,8 +4721,11 @@ export type Database = {
           value?: string | null
         }
         Update: {
+          ai_approved_value?: string | null
+          ai_note?: Json | null
           approved_at?: string | null
           approved_by?: string | null
+          approved_kind?: never
           context?: string | null
           created_at?: string
           flag_note?: string | null
@@ -5162,6 +5262,10 @@ export type Database = {
           status_reason: string
           user_id: string
         }[]
+      }
+      admin_import_translation_terms: {
+        Args: { p_items: Json; p_lang: string }
+        Returns: Json
       }
       admin_import_translations: {
         Args: { p_items: Json; p_lang: string }
@@ -6062,12 +6166,25 @@ export type Database = {
         Args: { p_action: string; p_key: string; p_lang: string }
         Returns: Json
       }
+      admin_set_translation_style: {
+        Args: { p_guide: string; p_lang: string }
+        Returns: Json
+      }
+      admin_set_translation_term: {
+        Args: { p_item: Json; p_lang: string }
+        Returns: Json
+      }
       admin_set_translator_languages: {
         Args: { p_langs: string[]; p_user: string }
         Returns: Json
       }
       admin_stop_screening: { Args: { p_reason: string }; Returns: Json }
       admin_sync_ui_keys: { Args: { p_am?: Json; p_en: Json }; Returns: Json }
+      admin_translation_kit: { Args: { p_lang: string }; Returns: Json }
+      admin_translation_pipeline_kit: {
+        Args: { p_keys: string[]; p_lang: string }
+        Returns: Json
+      }
       admin_translation_stats: {
         Args: { p_lang?: string }
         Returns: {
@@ -6586,6 +6703,20 @@ export type Database = {
       end_impersonation: { Args: { p_session: string }; Returns: Json }
       entity_source_value: {
         Args: { p_field: string; p_id: string; p_type: string }
+        Returns: string
+      }
+      entity_translation_verdict: {
+        Args: {
+          p_actor: string
+          p_codes: string[]
+          p_field: string
+          p_id: string
+          p_lang: string
+          p_review: string
+          p_tasks: Json
+          p_type: string
+          p_value: string
+        }
         Returns: string
       }
       error_groups_core: {
@@ -7449,9 +7580,30 @@ export type Database = {
         Args: { p_listing_id: string; p_new_status: string }
         Returns: Json
       }
+      translation_kit_core: {
+        Args: { p_keys: string[]; p_lang: string }
+        Returns: Json
+      }
+      translation_kit_language: {
+        Args: { p_lang: string; p_null_ok: boolean }
+        Returns: undefined
+      }
       translation_placeholders: { Args: { p_text: string }; Returns: string[] }
       translation_scope_ok: { Args: { p_lang: string }; Returns: boolean }
       translation_scope_ok_read: { Args: { p_lang: string }; Returns: boolean }
+      translation_term_put_core: {
+        Args: {
+          p_actor: string
+          p_item: Json
+          p_lang: string
+          p_replace: boolean
+        }
+        Returns: Json
+      }
+      translation_verdict_note: {
+        Args: { p_codes: string[]; p_review: string; p_tasks: Json }
+        Returns: Json
+      }
       ui_sync_mark_orphans: { Args: { p_en: Json }; Returns: Json }
       ui_text_written: {
         Args: { p_key: string; p_lang: string }
@@ -7460,6 +7612,18 @@ export type Database = {
       ui_translation_reviewable: {
         Args: { p_flagged: boolean; p_orphaned: boolean; p_status: string }
         Returns: boolean
+      }
+      ui_translation_verdict: {
+        Args: {
+          p_actor: string
+          p_codes: string[]
+          p_key: string
+          p_lang: string
+          p_review: string
+          p_tasks: Json
+          p_value: string
+        }
+        Returns: string
       }
       unsave_listing: { Args: { p_public_id: string }; Returns: Json }
       user_has_translation_permission: {
