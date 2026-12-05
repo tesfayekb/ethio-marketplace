@@ -820,11 +820,15 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     const menu = await openRailScope(page);
     await expect(menu.getByTestId("rail-item-ad-safety")).toHaveCount(0);
     await expect(menu.getByTestId("rail-item-ad-safetyStop")).toHaveCount(0);
+    await expect(menu.getByTestId("rail-item-ad-safetyDials")).toHaveCount(0);
+    await expect(menu.getByTestId("rail-item-ad-safetyPolicy")).toHaveCount(0);
     if (!menuIsOverlay(page) && (await menu.getByTestId("admin-group-services").count()) > 0) {
       await menu.getByTestId("admin-group-services").hover();
       const panel = page.getByTestId("submenu-panel");
       await expect(panel.getByTestId("rail-item-ad-safety")).toHaveCount(0);
       await expect(panel.getByTestId("rail-item-ad-safetyStop")).toHaveCount(0);
+      await expect(panel.getByTestId("rail-item-ad-safetyDials")).toHaveCount(0);
+      await expect(panel.getByTestId("rail-item-ad-safetyPolicy")).toHaveCount(0);
     }
 
     for (const path of [

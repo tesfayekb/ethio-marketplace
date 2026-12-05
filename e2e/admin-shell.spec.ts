@@ -139,7 +139,8 @@ test.describe("Admin shell (U0)", () => {
     await expect(crumb.getByTestId("breadcrumb-home")).toBeVisible();
     await expect(crumb.getByTestId("breadcrumb-admin")).toBeVisible();
     const current = crumb.getByTestId("breadcrumb-admin-section");
-    await expect(current).toHaveText(en[section.titleKey]);
+    // INC-1502's K2 — the crumb shows the menu's word (navKey) when the section has one.
+    await expect(current).toHaveText(en["navKey" in section ? section.navKey : section.titleKey]);
     await expect(current).toHaveAttribute("aria-current", "page");
     // G38 D265: underlined current crumb becomes the shared raised segment.
     for (const part of BAND_SEGMENT_CURRENT.split(" "))
@@ -203,14 +204,16 @@ test.describe("Admin shell (U0)", () => {
   // moderator holds listings:view, so All listings is the second section.
   // INC-1495: Stage 2's screening permissions were copied from the listing ones
   // (screening:view from listings:view, migration 20261204060000), so a moderator
-  // reads the AI and safety overview: Safety is the third section.
-  test("A-7 moderator fixture: three sections (All listings, audit, safety), other deep links refused, admin tab still visible", async ({
+  // reads the AI and safety overview: Safety is the third section. Admin menu by relation: the
+  // Dials and Policy pages became sections, each read under the same screening:view, so the
+  // moderator holds five, in the menu's order.
+  test("A-7 moderator fixture: five sections (All listings, safety, dials, policy, audit), other deep links refused, admin tab still visible", async ({
     page,
   }) => {
     const mod = await leaseUser();
     await grantRole(mod.id, "moderator");
     const perms = await permissionsOfRole("moderator");
-    const mine = ["listings", "audit", "safety"];
+    const mine = ["listings", "safety", "safetyDials", "safetyPolicy", "audit"];
     expect(expectedSectionIds(perms), "moderator section census drifted").toEqual(mine);
 
     await signInStaff(page, mod);
@@ -224,7 +227,7 @@ test.describe("Admin shell (U0)", () => {
     await expect(page.getByTestId("admin-panel-root")).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("admin-no-sections")).toHaveCount(0);
 
-    // Exactly THREE cards: All listings, Audit & Security, and AI and safety.
+    // Exactly FIVE cards: All listings, AI and safety, Screening dials, Screening policy, Audit & Security.
     const cards = page.getByTestId("admin-nav-cards").getByRole("link");
     await expect(cards).toHaveCount(mine.length, { timeout: 15000 });
     for (const id of mine) {

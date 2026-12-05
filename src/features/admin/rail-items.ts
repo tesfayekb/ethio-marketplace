@@ -1,11 +1,15 @@
 import {
   Activity,
   BadgeDollarSign,
+  BookCheck,
   Bug,
   ClipboardCheck,
   Coins,
+  Contact,
+  FileText,
   Flag,
   FolderTree,
+  Gauge,
   Globe2,
   Image,
   Languages,
@@ -18,6 +22,7 @@ import {
   Store,
   ScrollText,
   Scale,
+  Server,
   ShieldCheck,
   ShieldHalf,
   SlidersHorizontal,
@@ -67,6 +72,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   ai: Sparkles,
   // Stage 2 screens, part A — the AI and safety area.
   safety: ShieldHalf,
+  safetyDials: Gauge,
+  safetyPolicy: BookCheck,
   safetyStop: OctagonAlert,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,
@@ -83,12 +90,17 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
   listings: Store,
   monetisation: BadgeDollarSign,
   services: Plug,
+  // Admin menu by relation — each differs from every child's glyph.
+  people: Contact,
+  content: FileText,
+  system: Server,
 };
 
 function toItem(section: AdminSection): NavItem {
   return {
     id: `ad-${section.id}`,
-    labelKey: section.titleKey,
+    // The menu's word when the section has one (navKey); the home card keeps the title.
+    labelKey: "navKey" in section ? section.navKey : section.titleKey,
     icon: SECTION_ICONS[section.id],
     path: section.path,
     requiredPermission: doorPermission(section.door),

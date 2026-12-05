@@ -105,6 +105,11 @@ const LEGAL = (() => {
   if (found === undefined) throw new Error("no legal alert item");
   return found;
 })();
+/**
+ * INC-1502 — the row that shows Legal's mark on the wide rail: Legal itself when it is a top row, else
+ * the group that holds it (its items open in a side panel, so the group's row carries their marks).
+ */
+const LEGAL_ROW = ADMIN_NAV_ITEMS.find((item) => item.children?.includes(LEGAL)) ?? LEGAL;
 
 describe("the staff rail (UF-2)", () => {
   beforeEach(() => {
@@ -114,7 +119,7 @@ describe("the staff rail (UF-2)", () => {
     state.permissions = ALL;
   });
 
-  it("UFA-1 the legal entry carries the review alert in its name while the server raises it, never without uf:A1.6", () => {
+  it("UFA-1 the row that shows the legal entry carries the review alert in its name while the server raises it, never without uf:A1.6", () => {
     const rail = () => within(screen.getByTestId("app-rail"));
     const { unmount } = render(<AppRail />);
     const alertWords = en["admin.nav.alert.legalReview"];
@@ -123,7 +128,7 @@ describe("the staff rail (UF-2)", () => {
     state.alerts = new Map([["legalReview", { state: "raised" }]]);
     render(<AppRail />);
     const marked = rail().getAllByRole("link", {
-      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${alertWords}`,
+      name: `${ownValue(en, LEGAL_ROW.labelKey) ?? LEGAL_ROW.labelKey} — ${alertWords}`,
     });
     expect(marked.length).toBeGreaterThan(0);
   });
@@ -156,7 +161,7 @@ describe("the staff rail (UF-2)", () => {
     render(<AppRail />);
     const rail = within(screen.getByTestId("app-rail"));
     const item = rail.getAllByRole("link", {
-      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${en["admin.nav.alert.failed"]}`,
+      name: `${ownValue(en, LEGAL_ROW.labelKey) ?? LEGAL_ROW.labelKey} — ${en["admin.nav.alert.failed"]}`,
     })[0];
     if (item === undefined) throw new Error("no failed legal entry");
     expect(item).toHaveAttribute("data-alert-failed", "true");
@@ -175,7 +180,7 @@ describe("the staff rail (UF-2)", () => {
     render(<AppRail />);
     const rail = within(screen.getByTestId("app-rail"));
     const item = rail.getAllByRole("link", {
-      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${en["admin.nav.alert.legalReview"]}`,
+      name: `${ownValue(en, LEGAL_ROW.labelKey) ?? LEGAL_ROW.labelKey} — ${en["admin.nav.alert.legalReview"]}`,
     })[0];
     if (item === undefined) throw new Error("no raised legal entry");
     expect(item).toHaveAttribute("data-alert", "true");

@@ -1080,7 +1080,7 @@ export const enAdmin = {
   "admin.categories.error.imageFailed": "Image generation failed",
   "admin.categories.bulk.generateMissing": "Generate missing",
   "admin.categories.bulk.generateHint":
-    "Generates card, thumbnail and OG images for up to 25 categories without assets per run (DEC-032 spend cap)",
+    "Generates card, thumbnail and OG images for up to 25 categories without assets per run",
   "admin.categories.bulk.progress": "Generating",
   "admin.categories.bulk.generated": "generated",
   "admin.categories.bulk.failed": "failed",
@@ -2430,7 +2430,7 @@ export const enAdmin = {
   "impersonation.readOnlyNote":
     "Read-only support view — you are seeing this account's data, not acting as this account. No action here can change their data.",
   "impersonation.roadmapNote":
-    "Full view-as-user is planned (DEC-021) and will block all changes server-side while impersonating.",
+    "Full view-as-user is planned and will block all changes server-side while impersonating.",
   "impersonation.endsIn": "Ends in",
   "impersonation.expired": "This impersonation session has ended.",
   "impersonation.backToUser": "Back to the user",
@@ -2545,8 +2545,6 @@ export const enAdmin = {
   "admin.errors.read.groups": "Error groups could not be loaded.",
   "admin.errors.read.reports": "This group's reports could not be loaded.",
   "admin.safety.tabs.label": "AI and safety pages",
-  "admin.safety.tabs.overview": "Overview",
-  "admin.safety.tabs.dials": "Dials",
   "admin.safety.confirm.reason": "Reason",
   "admin.safety.confirm.reasonHint": "Kept in the audit trail. At most {max} characters.",
   "admin.safety.confirm.reasonRequired": "Give a reason.",
@@ -2657,7 +2655,6 @@ export const enAdmin = {
   "admin.safety.dials.dial.refusedTries.name": "Refused tries each day",
   "admin.safety.dials.dial.refusedTries.help":
     "How many refused tries a seller may make in one day.",
-  "admin.safety.tabs.policy": "Policy",
   "admin.safety.tabs.stop": "Emergency stop",
   "admin.safety.dials.stopLink": "Open Emergency stop",
   "admin.safety.policy.title": "Policy",

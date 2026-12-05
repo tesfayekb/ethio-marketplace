@@ -18,6 +18,7 @@ import {
   ITEM_TILE,
   ITEM_TILE_ICON,
 } from "@/components/shell/menu-row";
+import type { RowMarkState } from "@/components/shell/row-mark";
 import type { SubmenuSignal } from "@/components/shell/submenu/submenu-signal";
 import { CutText } from "@/components/ui/cut-text";
 import { cn } from "@/lib/utils";
@@ -43,9 +44,11 @@ import {
  * inline end enters, to the inline start or Escape returns focus to the opener). The
  * panel locks nothing, so it opens without moving the page (INC-1005).
  */
-export type SubmenuItem = {
+export type SubmenuItem = RowMarkState & {
   key: string;
   label: string;
+  /** INC-1502 — the row's name with its mark's words, when it carries a mark. */
+  accessibleLabel?: string;
   testid: string;
   to: string;
   params?: Record<string, string>;
@@ -189,6 +192,7 @@ function Panel({
   onEnter,
   onLeave,
   onClose,
+  Mark,
 }: {
   opener: Opened;
   level: SubmenuLevel;
@@ -208,6 +212,8 @@ function Panel({
   onEnter: () => void;
   onLeave: (at: Point) => void;
   onClose: (focusOpener: boolean) => void;
+  /** INC-1502 — the menu's mark drawer, handed in (SubmenuLayer's `Mark`). */
+  Mark?: ComponentType<RowMarkState>;
 }) {
   const own = useRef<HTMLDivElement | null>(null);
   /** The top bar's bottom: the first panel reads it from the rail; deeper ones inherit it. */
@@ -437,7 +443,9 @@ function Panel({
                       child.leave({ x: event.clientX, y: event.clientY });
                   }}
                   onClick={() => onClose(false)}
-                  aria-label={item.label}
+                  data-alert={item.alert ? "true" : undefined}
+                  data-alert-failed={item.alertFailed ? "true" : undefined}
+                  aria-label={item.accessibleLabel ?? item.label}
                   title={item.label}
                   className={cn(
                     ITEM_CORE,
@@ -447,6 +455,7 @@ function Panel({
                   {Icon ? (
                     <span aria-hidden="true" className={ITEM_TILE}>
                       <Icon className={ITEM_TILE_ICON} aria-hidden="true" />
+                      {Mark ? <Mark alert={item.alert} alertFailed={item.alertFailed} /> : null}
                     </span>
                   ) : null}
                   <CutText text={item.label} />
@@ -478,6 +487,7 @@ function Panel({
             closing={fading}
             showHeader={false}
             itemsOf={itemsOf}
+            Mark={Mark}
             edgeOf={() => own.current ?? document.body}
             panelRef={fading ? stray : child.panel}
             onEnter={() => {
@@ -511,8 +521,11 @@ export function SubmenuLayer({
   edgeOf,
   showHeader,
   signals,
+  Mark,
 }: {
   itemsOf: (key: string) => SubmenuLevel | null;
+  /** INC-1502 — the menu's mark drawer (RowMark), handed in so this chunk imports none of the shell's marks. */
+  Mark?: ComponentType<RowMarkState>;
   edgeOf: (opener: HTMLElement) => Element;
   showHeader: boolean;
   /** The first-paint half (submenu-signal.ts), handed in so this chunk imports none of it. */
@@ -603,6 +616,7 @@ export function SubmenuLayer({
             closing={fading}
             showHeader={showHeader}
             itemsOf={itemsOf}
+            Mark={Mark}
             edgeOf={edgeOf}
             panelRef={fading ? stray : intent.panel}
             onEnter={intent.stay}

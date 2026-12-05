@@ -1014,7 +1014,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.categories.error.imageFailed": "ምስል ማመንጨት አልተሳካም",
   "admin.categories.bulk.generateMissing": "የጎደሉትን አመንጭ",
   "admin.categories.bulk.generateHint":
-    "በአንድ አሂድ ንብረት ለሌላቸው እስከ 25 ምድቦች የካርድ፣ የትንሽ ምስል እና የOG ምስሎችን ያመነጫል (DEC-032 የወጪ ወሰን)",
+    "በአንድ አሂድ ንብረት ለሌላቸው እስከ 25 ምድቦች የካርድ፣ የትንሽ ምስል እና የOG ምስሎችን ያመነጫል",
   "admin.categories.bulk.progress": "በማመንጨት ላይ",
   "admin.categories.bulk.generated": "ተመንጭተዋል",
   "admin.categories.bulk.failed": "አልተሳኩም",
@@ -2268,8 +2268,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "impersonation.title": "እንደ {name} በመመልከት ላይ",
   "impersonation.readOnlyNote":
     "ለንባብ ብቻ የሆነ የድጋፍ እይታ — የዚህን መለያ መረጃ እያዩ ነው እንጂ እንደዚህ መለያ ሆነው እየሠሩ አይደለም። እዚህ የሚደረግ ምንም እርምጃ የእነሱን መረጃ አይለውጥም።",
-  "impersonation.roadmapNote":
-    "ሙሉ እንደ-ተጠቃሚ እይታ ታቅዷል (DEC-021)፤ በመወከል ጊዜ ሁሉንም ለውጦች በሰርቨር በኩል ይከለክላል።",
+  "impersonation.roadmapNote": "ሙሉ እንደ-ተጠቃሚ እይታ ታቅዷል፤ በመወከል ጊዜ ሁሉንም ለውጦች በሰርቨር በኩል ይከለክላል።",
   "impersonation.endsIn": "የሚያበቃው በ",
   "impersonation.expired": "ይህ የመወከል ክፍለ ጊዜ አብቅቷል።",
   "impersonation.backToUser": "ወደ ተጠቃሚው ተመለስ",
@@ -2376,8 +2375,6 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.errors.read.groups": "የስህተት ቡድኖች ሊጫኑ አልቻሉም።",
   "admin.errors.read.reports": "የዚህ ቡድን ሪፖርቶች ሊጫኑ አልቻሉም።",
   "admin.safety.tabs.label": "የሰው ሰራሽ አስተውሎት እና ደህንነት ገጾች",
-  "admin.safety.tabs.overview": "አጠቃላይ እይታ",
-  "admin.safety.tabs.dials": "ቅንብሮች",
   "admin.safety.confirm.reason": "ምክንያት",
   "admin.safety.confirm.reasonHint": "በኦዲት መዝገብ ይቀመጣል። ቢበዛ {max} ቁምፊዎች።",
   "admin.safety.confirm.reasonRequired": "ምክንያት ይጻፉ።",
@@ -2483,7 +2480,6 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.dials.dial.appealWindow.help": "ሻጭ ይግባኝ ለማለት ያለው የቀናት ብዛት።",
   "admin.safety.dials.dial.refusedTries.name": "በቀን ውድቅ የሚደረጉ ሙከራዎች",
   "admin.safety.dials.dial.refusedTries.help": "ሻጭ በአንድ ቀን ውስጥ ስንት ውድቅ የተደረጉ ሙከራዎችን ማድረግ እንደሚችል።",
-  "admin.safety.tabs.policy": "ፖሊሲ",
   "admin.safety.tabs.stop": "አስቸኳይ ማቆሚያ",
   "admin.safety.dials.stopLink": "አስቸኳይ ማቆሚያን ክፈት",
   "admin.safety.policy.title": "ፖሊሲ",

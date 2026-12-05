@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { destroyCategoryBranch, seedScratchBranch } from "./helpers/posting";
 import { grantRole } from "./helpers/categories";
-import { gotoReady, openRailScope } from "./helpers/ui";
+import { gotoReady, layoutBoxes, openRailScope } from "./helpers/ui";
 import { leaseUser } from "./helpers/users";
 
 /**
@@ -196,12 +196,16 @@ test("ROWS-E2 the admin menu from 768 px fits at 32 px or more, or scrolls with 
       .locator("[data-submenu]")
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-submenu") ?? ""));
     expect(keys.length, "ROWS-E2 the admin menu has groups").toBeGreaterThan(0);
-    const railRow = await region
-      .locator("nav ul > li > a:not([data-submenu])")
-      .evaluateAll((els) => Math.max(0, ...els.map((el) => el.getBoundingClientRect().height)));
     for (const key of keys) {
       const opener = region.locator(`[data-submenu="${key}"]`);
       await opener.scrollIntoViewIfNeeded();
+      // S1042: a panel's rows equal the rail row that opens it, measured on that row — a menu whose every root is a
+      // group (the admin menu by relation, INC-1499) has no plain row to compare with.
+      const railRow = (await layoutBoxes({ opener })).opener.height;
+      expect(
+        railRow,
+        `ROWS-E2 at ${height}: the opener keeps the 32 px floor`,
+      ).toBeGreaterThanOrEqual(31.5);
       await opener.hover();
       const panel = page.getByTestId("submenu-panel");
       await expect(panel).toBeVisible();

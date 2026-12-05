@@ -17,6 +17,7 @@ export const ADMIN_NAV_LAYER: AdminNavLayer = {
   sections: ADMIN_SECTIONS.map((section) => ({
     path: section.path,
     titleKey: section.titleKey,
+    ...("navKey" in section ? { navKey: section.navKey } : {}),
     permission: doorPermission(section.door),
     group: groupForSection(section),
   })),

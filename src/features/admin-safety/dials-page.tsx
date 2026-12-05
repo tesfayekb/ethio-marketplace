@@ -90,7 +90,7 @@ export function SafetyDialsPage() {
   return (
     <StepUpGate>
       {(guard) => (
-        <div data-testid="admin-section-safety-dials" className="min-w-0 space-y-6">
+        <div data-testid="admin-section-safetyDials" className="min-w-0 space-y-6">
           <TableActions testid="safety-dials-header" title={t("admin.safety.dials.title")} />
           <SafetyTabs active="dials" />
           {error === null || error === undefined ? null : (
