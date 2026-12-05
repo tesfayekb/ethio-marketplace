@@ -167,6 +167,7 @@ describe("the machine-translation client (Foundations turn 19)", () => {
         method: "POST",
         json: { scope: "ui", target_lang: "am", items: [{ key: "k", source: "s" }] },
         auth: "required",
+        timeoutMs: 150_000,
       },
     });
     expect(route.calls[1]).toEqual({
