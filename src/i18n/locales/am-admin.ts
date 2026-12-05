@@ -2523,6 +2523,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "The ad is refused, with an appeal, and counts toward a strike.",
   "admin.safety.policy.kindHelp.fixable":
     "The ad needs edits, with Fix it, and never counts as a strike.",
+  "admin.safety.policy.marketsLoading":
+    "The markets are still loading. Until they load, only “Every market” and an entry’s own market can be chosen.",
   "admin.safety.policy.marketsUnavailable":
     "The markets could not be read. Only “Every market” and an entry’s own market can be chosen now. Retry is on the page.",
   "admin.safety.policy.code.childSafety": "Child safety",

@@ -29,6 +29,7 @@ export function PolicyEditor({
   entries,
   markets,
   marketsAnswered,
+  marketsFailed,
   busy,
   refusal,
   onCancel,
@@ -38,6 +39,7 @@ export function PolicyEditor({
   entries: readonly SafetyPolicyEntry[];
   markets: readonly MarketSwitch[];
   marketsAnswered: boolean;
+  marketsFailed: boolean;
   busy: boolean;
   refusal: string | null;
   onCancel: () => void;
@@ -162,7 +164,11 @@ export function PolicyEditor({
               data-testid={`${prefix}-markets-unavailable`}
               className="text-xs text-muted-foreground"
             >
-              {t("admin.safety.policy.marketsUnavailable")}
+              {t(
+                marketsFailed
+                  ? "admin.safety.policy.marketsUnavailable"
+                  : "admin.safety.policy.marketsLoading",
+              )}
             </p>
           )
         }

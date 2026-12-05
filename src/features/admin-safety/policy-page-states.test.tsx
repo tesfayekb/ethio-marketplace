@@ -331,7 +331,7 @@ describe("SAF-P the Policy page", () => {
     expect(screen.queryByTestId(`${prefix}-markets-unavailable`)).toBeNull();
   });
 
-  it("SAF-P11 pending and failed market reads keep the entry's market and explain the limited choice uf:A33.10", async () => {
+  it("SAF-P11 pending and failed market reads keep the entry's market, show their own words and offer Retry only after failure uf:A33.10", async () => {
     state.rpc.mockImplementation((name: string) =>
       name === "admin_screening_overview"
         ? new Promise(() => undefined)
@@ -341,8 +341,12 @@ describe("SAF-P the Policy page", () => {
     let prefix = await openEdit("scratch_rule");
     expect(await screen.findByTestId(`${prefix}-market`)).toHaveValue("ZZ");
     expect(await screen.findByTestId(`${prefix}-markets-unavailable`)).toHaveTextContent(
-      word("admin.safety.policy.marketsUnavailable"),
+      word("admin.safety.policy.marketsLoading"),
     );
+    expect(
+      screen.getByTestId(`${prefix}-market`).querySelector('option[value="ZZ"]'),
+    ).toHaveTextContent(formatCountryName("ZZ", "en"));
+    expect(screen.queryByTestId("safety-policy-markets-error-retry")).toBeNull();
     cleanup();
 
     state.rpc.mockImplementation(async (name: string) => {
