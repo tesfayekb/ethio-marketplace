@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
-import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
+import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { fill } from "@/lib/refusal";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { DIALS_ANSWER } from "./dials-answer.fixture";
@@ -208,17 +209,35 @@ describe("SAF-D the Dials page", () => {
     }
   });
 
-  it("SAF-D5 an abandoned second factor says nothing changed and sends no write uf:A32.5", async () => {
-    state.guard.mockRejectedValue(new StepUpCancelled());
-    draw();
-    const prefix = await openEdit();
-    await giveReason(prefix);
-    fireEvent.click(screen.getByTestId(`${prefix}-go`));
-    expect(await screen.findByTestId(`${prefix}-problem`)).toHaveTextContent(
-      word("admin.safety.dials.stepUpCancelled"),
-    );
-    expect(writes()).toHaveLength(0);
-  });
+  for (const mode of ["set", "seal"] as const) {
+    it("SAF-D5 cancellation keeps the reason and values, resets buttons silently and sends no write uf:A32.5", async () => {
+      state.guard.mockRejectedValue(new StepUpCancelled());
+      draw();
+      const prefix = mode === "set" ? await openEdit() : await openSeal();
+      if (mode === "seal") await fillSeal(prefix);
+      else fireEvent.change(screen.getByTestId(`${prefix}-value`), { target: { value: "4" } });
+      await giveReason(prefix);
+      fireEvent.click(screen.getByTestId(`${prefix}-go`));
+      await waitFor(() => expect(state.guard).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(screen.getByTestId(`${prefix}-go`)).toBeEnabled());
+      expect(screen.getByTestId(`${prefix}-reason`)).toHaveValue("scratch reason");
+      expect(screen.getByTestId(`${prefix}-value`)).toHaveValue(mode === "set" ? "4" : "0.5");
+      if (mode === "seal") {
+        expect(screen.getByTestId(`${prefix}-floor`)).toHaveValue("0");
+        expect(screen.getByTestId(`${prefix}-ceiling`)).toHaveValue("1");
+      }
+      expect(screen.queryByTestId(`${prefix}-problem`)).toBeNull();
+      expect(screen.getByTestId("safety-dials-notice")).toBeEmptyDOMElement();
+      expect(screen.getByTestId("safety-dials-notice")).not.toHaveAttribute("role");
+      expect(writes()).toHaveLength(0);
+      state.guard.mockImplementation((action: () => unknown) => Promise.resolve(action()));
+      fireEvent.click(screen.getByTestId(`${prefix}-go`));
+      await waitFor(() => expect(writes()).toHaveLength(1));
+      expect(await screen.findByTestId("safety-dials-notice")).toHaveTextContent(
+        word(mode === "set" ? "admin.safety.dials.done.set" : "admin.safety.dials.done.seal"),
+      );
+    });
+  }
 
   it("SAF-D6 an unsealed numeric dial offers Seal to a holder; valid limits are guarded and sent uf:A32.7", async () => {
     draw();
@@ -274,8 +293,95 @@ describe("SAF-D the Dials page", () => {
     ];
     draw();
     expect(await screen.findByTestId("safety-dials-read-only")).toBeInTheDocument();
+    expect(screen.getByTestId("safety-dials-read-only")).toHaveTextContent(
+      word("admin.safety.dials.readOnly"),
+    );
     expect(screen.queryByTestId("safety-dial-actions-tries.max-site-edit")).toBeNull();
     expect(screen.queryByTestId("safety-dial-actions-first.pass_mark.new-site-more")).toBeNull();
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("SAF-D9 Seal is offered only on the whole-site row, not an inherited market row uf:A32.7", async () => {
+    draw();
+    await screen.findByTestId("safety-dials");
+    expect(
+      screen.getAllByTestId("safety-dial-actions-first.pass_mark.new-site-more").length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByTestId("safety-dial-actions-first.pass_mark.new-ZZ-more")).toBeNull();
+    expect(writes()).toHaveLength(0);
+  });
+
+  for (const mode of ["set", "seal"] as const) {
+    it("SAF-D10 no second factor draws the shared hint, keeps the form and sends no write uf:A32.5", async () => {
+      state.guard.mockRejectedValue(new StepUpUnavailable());
+      draw();
+      const prefix = mode === "set" ? await openEdit() : await openSeal();
+      if (mode === "seal") await fillSeal(prefix);
+      await giveReason(prefix);
+      fireEvent.click(screen.getByTestId(`${prefix}-go`));
+      expect(await screen.findByTestId(`${prefix}-problem`)).toHaveTextContent(
+        word("mfa.stepUpUnavailableHint"),
+      );
+      expect(screen.getByTestId(`${prefix}-reason`)).toHaveValue("scratch reason");
+      expect(screen.getByTestId(`${prefix}-go`)).toBeEnabled();
+      expect(writes()).toHaveLength(0);
+    });
+  }
+
+  for (const mode of ["set", "seal"] as const) {
+    for (const [code, key] of [
+      ["dialUnsealed", "admin.safety.dials.error.dialUnsealed"],
+      ["switchByItsDoors", "admin.safety.dials.error.switchByItsDoors"],
+      ["unknownDial", "admin.safety.dials.error.unknownDial"],
+      ["noteRequired", "admin.safety.confirm.reasonRequired"],
+      ["noteTooLong", "admin.safety.confirm.reasonTooLong"],
+      ["badValue:limits", "admin.safety.dials.error.badLimits"],
+      ["rateLimited", "admin.error.rateLimited"],
+      ["permissionDenied", "failure.noAccess"],
+      ["notSignedIn", "failure.noAccess"],
+      ["accountDeactivated", "failure.noAccess"],
+      ["stepUpRequired", "failure.stepUp"],
+    ] as const) {
+      describe(`${mode}: ${code}`, () => {
+        it("SAF-D11 a refused write draws its own words and keeps the form uf:A32.10", async () => {
+          answer(DIALS_ANSWER, () => ({ data: null, error: { message: code, code: "P0D01" } }));
+          draw();
+          const prefix = mode === "set" ? await openEdit() : await openSeal();
+          if (mode === "seal") await fillSeal(prefix);
+          await giveReason(prefix);
+          fireEvent.click(screen.getByTestId(`${prefix}-go`));
+          expect(await screen.findByTestId(`${prefix}-problem`)).toHaveTextContent(
+            fill(word(key), { max: "500" }),
+          );
+          expect(screen.getByTestId(prefix)).toBeInTheDocument();
+          expect(screen.getByTestId(`${prefix}-reason`)).toHaveValue("scratch reason");
+          expect(screen.getByTestId(`${prefix}-go`)).toBeEnabled();
+          expect(screen.getByTestId("safety-dials-notice")).toBeEmptyDOMElement();
+          expect(screen.getByTestId("safety-dials-notice")).not.toHaveAttribute("role");
+          expect(writes()).toHaveLength(1);
+        });
+      });
+    }
+  }
+
+  it("SAF-D12 a failed markets read leaves the answered dials table drawn and Retry restores the market rows uf:A32.11", async () => {
+    let failed = true;
+    state.rpc.mockImplementation(async (name: string) => {
+      if (name === "admin_screening_dials") return { data: DIALS_ANSWER, error: null };
+      if (name === "admin_screening_overview")
+        return failed
+          ? { data: null, error: { message: "rateLimited", code: "P0D01" } }
+          : { data: OVERVIEW_ANSWER, error: null };
+      throw new Error(`unexpected ${name}`);
+    });
+    draw();
+    expect(await screen.findByTestId("safety-dials-markets-error")).toBeInTheDocument();
+    expect(screen.getByTestId("safety-dials")).toBeInTheDocument();
+    expect(screen.getAllByTestId("safety-dial-value-tries.max-site")[0]).toHaveTextContent("3");
+    failed = false;
+    fireEvent.click(screen.getByTestId("safety-dials-markets-error-retry"));
+    await waitFor(() => expect(screen.queryByTestId("safety-dials-markets-error")).toBeNull());
+    expect(await screen.findAllByTestId("safety-dial-first.pass_mark.new-ZZ")).not.toHaveLength(0);
     expect(writes()).toHaveLength(0);
   });
 });

@@ -464,10 +464,10 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.dials.guide.col.market":
     "The whole site, this market's own value, or a market following the whole site.",
   "admin.safety.dials.guide.col.value":
-    "The value and its sealed limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
+    "An unsealed dial reads Not set, with no value or limits. A sealed dial shows its value and limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
   "admin.safety.dials.guide.col.sealed":
-    "Fixed means the limits are sealed; Not sealed means a holder can seal them once.",
+    "Fixed means the limits are sealed; Not set yet means a holder can seal the whole-site entry once.",
   "admin.safety.dials.guide.how":
-    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits. Switches are controlled by their own doors, not here.",
+    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits on the whole-site row alone, with empty required fields. A switch is turned on and off on the Emergency stop page and cannot be changed here.",
   "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
 };

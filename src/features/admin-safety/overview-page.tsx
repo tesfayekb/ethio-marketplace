@@ -109,10 +109,13 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
   return (
     <div className="min-w-0 space-y-6">
       <section className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile testid="safety-overview-switch-site" label={t("admin.safety.overview.siteSwitch")}>
-          {overview.siteSwitch === null
-            ? t("admin.safety.overview.notSet")
-            : onOff(overview.siteSwitch)}
+        <Tile testid="safety-overview-switch-site" label={t("admin.safety.overview.marketsOn")}>
+          {overview.markets.length === 0
+            ? t("admin.safety.overview.noMarkets")
+            : tv("admin.safety.overview.marketsOnCount", {
+                on: number(overview.markets.filter((market) => market.on).length),
+                total: number(overview.markets.length),
+              })}
         </Tile>
         <Tile testid="safety-overview-pass-marks" label={t("admin.safety.overview.passMarks")}>
           {t(

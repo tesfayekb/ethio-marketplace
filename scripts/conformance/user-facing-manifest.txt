@@ -665,7 +665,7 @@ A30.10 | OPS-P11,OPS-J9 | Amharic: the section's, the pauses' and the jobs' word
 screen A31 | /admin/safety | Screen A31 — AI and safety, Overview: `admin.safety.tsx` → admin-safety/overview-page.tsx (Stage 2 screens, part A, turn 1)
 A31.1 | SAF-M1 | Menu entry `admin.section.safety.title` "AI and safety" under Services, gated by `admin_screening_overview` (sections.ts)
 A31.2 | SAF-O1 | Loading line `safety-overview-loading` while the overview reads
-A31.3 | SAF-O2,SAF-O8,SAF-S1 | Tiles: the site's switch, pass marks set, ads held and appeals for a person with the oldest's age, decisions of the last day and seven days as list items, the localized percent share decided with no person, provider blocks; each market's name and switch `safety-overview-market-<country>`; waiting cards in pipeline order, unknown values last
+A31.3 | SAF-O2,SAF-O8,SAF-O9,SAF-S1 | Tiles: markets with automatic decisions on, counted as on of total from answered markets with localized numbers, or the existing no-markets words; pass marks set, ads held and appeals for a person with the oldest's age, decisions of the last day and seven days as list items, the localized percent share decided with no person, provider blocks; each market's name and switch `safety-overview-market-<country>`; waiting cards in pipeline order, unknown values last
 A31.4 | SAF-O2 | Link `safety-overview-ai-link` `admin.safety.overview.spendLink` to the AI page (today's AI spend is the AI page's); Overview and Dials tab links
 A31.5 | SAF-O3 | Failed jobs `safety-overview-failed`: each closed failure code drawn with the AI log's outcome words, or No cause recorded; no Show all control; full table kit and Guide
 A31.6 | SAF-O4 | An answered empty overview: zeros, `admin.safety.overview.waitingNone`, `.failedNone`, `.shareNone`, `.noDecisions`, `.noMarkets`
@@ -677,8 +677,10 @@ A32.1 | SAF-D1,SAF-D2 | Dials tab and page; DataTable toolbar, Columns, kept pag
 A32.2 | SAF-D2 | Whole-site and market entries: dial name and help, market name, own or inherited value, sealed limits; an unsealed dial reads Not set and never draws its seeded numbers; a switch reads On or Off and has no edit or Seal
 A32.3 | SAF-D3 | Edit a sealed numeric dial for the whole site or a market: blank and non-number values send nothing and never become zero; a valid value, reason and second factor call `admin_set_screening_dial`, then the dials are read again
 A32.4 | SAF-D4 | `badValue:value` and `unknownMarket` draw their own next steps; the editor stays open
-A32.5 | SAF-D5 | An abandoned second factor says nothing changed and sends no write
+A32.5 | SAF-D5,SAF-D10 | A cancelled second factor draws no line and sends no write; the dialog keeps its typed reason and values and its buttons work again; no second factor set up draws the shared hint
 A32.6 | SAF-PN-1 | A private dial draws Set or Not set when the answer carries only `set`, with no private number in a test id, query key or call; numbers draw only when the answer carries them
-A32.7 | SAF-D6,SAF-D7 | An unsealed numeric dial offers Seal limits to a holder; valid value, lowest, highest and reason call `admin_seal_screening_dial`; alreadySealed reads again and says the limits are fixed
+A32.7 | SAF-D6,SAF-D7,SAF-D9 | An unsealed numeric dial offers Seal limits to a holder on the whole-site row alone, never an inherited market row; required numeric fields open empty; valid value, lowest, highest and reason call `admin_seal_screening_dial`; alreadySealed reads again and says the limits are fixed
 A32.8 | SAF-D8 | A viewer without either write door gets no edit or Seal control and sends nothing
 A32.9 | SAF-D1 | Loading and a failed or malformed dials read: the one failure notice, never invented zeros
+A32.10 | SAF-D11 | Each of the set and seal writes refused with dialUnsealed, switchByItsDoors, unknownDial, noteRequired, noteTooLong, badValue:limits, the hourly limit or permission lost since loading: its own words, form and reason kept, buttons enabled, no success
+A32.11 | SAF-D12 | The markets read fails while the dials read answers: safety-dials-markets-error with Retry, the dials table still drawn; Retry restores the inherited market rows

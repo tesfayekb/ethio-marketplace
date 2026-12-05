@@ -143,9 +143,8 @@ function DialsBody({
       setNotice({ text: t(done), tone: "done" });
     } catch (error) {
       const abort = stepUpAbortKey(error);
-      if (abort === null) {
-        setProblem(t("admin.safety.dials.stepUpCancelled"));
-      } else if (abort !== undefined) {
+      if (abort === null) return;
+      if (abort !== undefined) {
         setProblem(t(abort));
       } else {
         const read = readRefusal(error, SAFETY_REFUSALS);
@@ -387,7 +386,8 @@ function DialsTable({
           const words = dialWords(row.dial);
           const name = words === undefined ? row.dial : t(words.name);
           const canEdit = mayWrite && row.sealed && !row.isSwitch && row.numbers;
-          const canSeal = maySeal && !row.sealed && !row.isSwitch && row.numbers;
+          const canSeal =
+            maySeal && row.country === null && !row.sealed && !row.isSwitch && row.numbers;
           return (
             <RowActions
               testid={`safety-dial-actions-${row.dial}-${row.country ?? "site"}`}

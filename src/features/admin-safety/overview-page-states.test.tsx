@@ -95,8 +95,11 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
     draw();
     const held = await screen.findByTestId("safety-overview-held");
     expect(held.textContent).toContain("2");
-    expect(screen.getByTestId("safety-overview-switch-site").textContent).toContain(
-      word("admin.safety.overview.off"),
+    expect(screen.getByTestId("safety-overview-switch-site")).toHaveTextContent(
+      fill(word("admin.safety.overview.marketsOnCount"), {
+        on: formatNumber(1, "en"),
+        total: formatNumber(1, "en"),
+      }),
     );
     expect(screen.getByTestId("safety-overview-pass-marks").textContent).toContain(
       word("admin.safety.overview.passMarksUnset"),
@@ -169,6 +172,9 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
       word("admin.safety.overview.noDecisions"),
     );
     expect(screen.getByTestId("safety-overview-held").textContent).toContain("0");
+    expect(screen.getByTestId("safety-overview-switch-site")).toHaveTextContent(
+      word("admin.safety.overview.noMarkets"),
+    );
     expect(
       within(screen.getByTestId("safety-overview-markets")).getByText(
         word("admin.safety.overview.noMarkets"),
@@ -240,6 +246,31 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
       fill(word("admin.safety.overview.decisionCount"), {
         decision: word("admin.safety.overview.decision.pass"),
         count: "4",
+      }),
+    );
+  });
+
+  it("SAF-O9 the first tile counts only answered markets, independently of the whole-site switch uf:A31.3", async () => {
+    answer({
+      data: {
+        ...OVERVIEW_ANSWER,
+        switches: {
+          site: false,
+          markets: [
+            { country: "ZZ", on: true },
+            { country: "XX", on: false },
+          ],
+        },
+      },
+      error: null,
+    });
+    draw();
+    const tile = await screen.findByTestId("safety-overview-switch-site");
+    expect(tile).toHaveTextContent(word("admin.safety.overview.marketsOn"));
+    expect(tile).toHaveTextContent(
+      fill(word("admin.safety.overview.marketsOnCount"), {
+        on: formatNumber(1, "en"),
+        total: formatNumber(2, "en"),
       }),
     );
   });
