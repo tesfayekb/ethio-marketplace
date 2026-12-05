@@ -3,7 +3,8 @@ import { relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { codeOf, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
 import { AI_FEATURES } from "./meter";
-import { AI_TASKS, type AiMaterial } from "./tasks";
+import { taskStamp } from "./gateway";
+import { AI_TASKS, reviewerIsTranslator, type AiMaterial } from "./tasks";
 import { migrationAiFeatures } from "./features-census";
 import { render } from "./template";
 import { UNTRUSTED_RULE } from "@/lib/untrusted-text";
@@ -203,8 +204,8 @@ describe("AI gateway conformance", () => {
     };
     const tasks: readonly UnitsTask[] = AI_TASKS;
     expect(tasks.flatMap((task) => problems(task))).toEqual([]);
-    // The translation task counts the characters it sends: 5 + 13.
-    expect(tasks.find((task) => task.id === "translation")?.units?.(material)).toBe(18);
+    // The site's text task counts the characters it sends: 5 + 13.
+    expect(tasks.find((task) => task.id === "site_translation")?.units?.(material)).toBe(18);
     // The planted task: units that read the network are reported on every count.
     const planted: UnitsTask = {
       id: "planted_units",
@@ -230,6 +231,30 @@ describe("AI gateway conformance", () => {
     expect(gateway).toMatch(/let units = 1;/);
     expect(gateway).toMatch(/units = task\.units !== undefined \? task\.units\(resolved\) : 1;/);
     expect(gateway).toMatch(/recordAiSpend\(task\.feature, units, log\)/);
+  });
+  /**
+   * Stage 2, part 3 (DEC-580) — the reviewer is never the translator: the registry's load refuses a
+   * pair that names one model fallback or one environment name, and the stamps differ as registered.
+   */
+  it("GWC-11 the reviewer is never the translator: a planted registry whose review names the translator's fallback or environment name is refused, and the stamps of the registered pair differ", () => {
+    const translator = AI_TASKS.find((task) => task.id === "site_translation");
+    const reviewer = AI_TASKS.find((task) => task.id === "translation_review");
+    if (translator === undefined || reviewer === undefined) throw new Error("missing task");
+    expect(reviewerIsTranslator(AI_TASKS)).toBe(false);
+    expect(translator.model.fallback).not.toBe(reviewer.model.fallback);
+    expect(translator.model.env).not.toBe(reviewer.model.env);
+    const sameFallback = {
+      ...reviewer,
+      model: { ...reviewer.model, fallback: translator.model.fallback },
+    };
+    const sameEnv = { ...reviewer, model: { ...reviewer.model, env: translator.model.env } };
+    expect(reviewerIsTranslator([translator, sameFallback])).toBe(true);
+    expect(reviewerIsTranslator([translator, sameEnv])).toBe(true);
+    expect(taskStamp("translation_review").model).not.toBe(taskStamp("site_translation").model);
+    // The load itself calls the check, so a registry that fails it never loads.
+    expect(codeOf(readFileSync("src/server/ai/tasks.ts", "utf8"))).toMatch(
+      /if \(reviewerIsTranslator\(AI_TASKS\)\)\s*throw new Error/,
+    );
   });
   it("GWC-5 planted provider call and secret read are both reported", () => {
     const planted =
