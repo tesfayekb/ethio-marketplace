@@ -15,7 +15,9 @@ import {
   waitForHydration,
   signInJobSuperAdmin,
 } from "./helpers/ui";
-import { adminClient } from "./helpers/users";
+import { doorAnswer } from "./helpers/door-answer";
+import { asStaff } from "./helpers/staff-factor";
+import { adminClient, grantScratchRole, leaseUser, type Permission } from "./helpers/users";
 import {
   langRow,
   actionsOf,
@@ -129,6 +131,9 @@ test.describe("U4g bulk approval, order and orphans", () => {
   const ghostKeys: string[] = [];
   const fenceSeeds: Array<{ fence: string; keys: string[] }> = [];
   const scratchLanguages: Array<{ code: string; keys: string[] }> = [];
+  /** TR-46 and TR-47: the leased staff account and its scratch roles, removed in the hook (J3). */
+  const kitUsers: string[] = [];
+  const kitRoles: string[] = [];
   test.afterEach(async () => {
     test.setTimeout(60_000);
     const supabase = adminClient();
@@ -149,7 +154,75 @@ test.describe("U4g bulk approval, order and orphans", () => {
       }
       await supabase.from("languages").delete().eq("code", code);
     }
+    for (const userId of kitUsers.splice(0)) {
+      await supabase.from("translator_languages").delete().eq("user_id", userId);
+    }
+    for (const roleId of kitRoles.splice(0)) {
+      await supabase.from("user_roles").delete().eq("role_id", roleId);
+      await supabase.from("role_permissions").delete().eq("role_id", roleId);
+      await supabase.from("roles").delete().eq("id", roleId);
+    }
   });
+
+  /** A scratch language of this test's own (J1), registered for the hook; `ai_approval` set by the harness's service client only. */
+  async function kitLanguage(tag: string, aiApproval: boolean) {
+    const suffix = scratchAxes(tag)
+      .replace(/[^a-z0-9]/gi, "")
+      .toLowerCase()
+      .slice(-8);
+    const code = `zzq-${suffix}`;
+    const entry = { code, keys: [] as string[] };
+    scratchLanguages.push(entry);
+    const { error } = await adminClient()
+      .from("languages")
+      .upsert(
+        {
+          code,
+          name_en: `E2E Scratch ${code}`,
+          name_native: "E2E",
+          enabled_admin: true,
+          enabled_public: false,
+          ai_approval: aiApproval,
+        },
+        { onConflict: "code" },
+      );
+    if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
+    return entry;
+  }
+
+  /** The leased staff account holds exactly `wanted` from now on: its earlier scratch role is unassigned, a new one granted. */
+  async function holdsOnly(userId: string, wanted: readonly Permission[]) {
+    const { error } =
+      kitRoles.length > 0
+        ? await adminClient()
+            .from("user_roles")
+            .delete()
+            .eq("user_id", userId)
+            .in("role_id", kitRoles)
+        : { error: null };
+    if (error)
+      throw new Error(`[e2e:stage2-t2] unassigning the earlier role failed: ${error.message}`);
+    if (wanted.length > 0) await grantScratchRole(userId, wanted, kitRoles);
+  }
+
+  /** A staff reader's answer: no error, an object (a reader answers its data, not an envelope). */
+  function readOf(call: { data: unknown; error: unknown }, what: string): Record<string, unknown> {
+    const { data, error } = call;
+    if (error) throw new Error(`[e2e:stage2-t2] ${what}: ${errorText(error)}`);
+    if (typeof data !== "object" || data === null || Array.isArray(data))
+      throw new Error(`[e2e:stage2-t2] ${what}: no object answer: ${JSON.stringify(data)}`);
+    return Object.fromEntries(Object.entries(data));
+  }
+
+  /** A door answer's list at `name`, each item narrowed to an object. */
+  function itemsOf(answer: Record<string, unknown>, name: string): Array<Record<string, unknown>> {
+    const list = answer[name];
+    if (!Array.isArray(list))
+      throw new Error(`[e2e:stage2-t2] no list ${name}: ${JSON.stringify(answer)}`);
+    return list.filter(
+      (item): item is Record<string, unknown> => typeof item === "object" && item !== null,
+    );
+  }
 
   test("TR-19 approve-all approves reviewed rows and skips flagged ones @global-state", async ({
     page,
@@ -1243,6 +1316,363 @@ test.describe("U4g bulk approval, order and orphans", () => {
     if (langReadError)
       throw new Error(`[e2e:u4i4] TR-31 language read failed: ${langReadError.message}`);
     expect(languagesRow, "the languages row survived its own deletion").toBeNull();
+  });
+
+  /**
+   * TR-46 (stage 2, T2) — THE KIT'S DOORS through the app's own connection.
+   *
+   * One leased staff account holds, in turn, exactly one thing (a scratch role each, swapped by
+   * `holdsOnly`; J9 allows two pooled accounts a test and this needs one): translations:manage
+   * writes, translations:view reads the kit, translations:machine reads the pipeline's kit inside
+   * its assigned language, and nothing is refused by every door. Both languages and every row are
+   * this test's own and go in the hook (J3).
+   */
+  test("TR-46 the kit's doors answer a manager, a viewer and a machine holder, and refuse the rest", async () => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    const own = await kitLanguage("tr46a", false);
+    const elsewhere = await kitLanguage("tr46b", false);
+    const lang = own.code;
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    const stem = `e2e-kit-${scratchAxes("tr46")}`;
+    const [source, imported, keepOnly, bad] = [`${stem}-a`, `${stem}-b`, `${stem}-c`, `${stem}-d`];
+
+    const termRow = async (src: string) => {
+      const { data, error } = await supabase
+        .from("translation_terms")
+        .select("id, kind, target, active")
+        .eq("lang_code", lang)
+        .eq("source", src);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 term read failed: ${error.message}`);
+      return data;
+    };
+
+    // ---- a manager: add, change, retire, restore, import with one bad item, write and empty the guide
+    await holdsOnly(user.id, [["translations", "manage"]]);
+    let staff = await asStaff(user);
+    const added = doorAnswer(
+      await staff.rpc("admin_set_translation_term", {
+        p_lang: lang,
+        p_item: { kind: "term", source, target: "first" },
+      }),
+      "TR-46 add",
+    );
+    expect(added["result"]).toBe("added");
+    const termId = String(added["id"]);
+    expect(await termRow(source)).toEqual([
+      { id: termId, kind: "term", target: "first", active: true },
+    ]);
+    // an Add never overwrites: the door's raised refusal is the transport's error
+    const second = await staff.rpc("admin_set_translation_term", {
+      p_lang: lang,
+      p_item: { kind: "term", source, target: "again" },
+    });
+    expect(second.error).toContain("termExists");
+    const put = async (item: Record<string, unknown>, what: string) =>
+      doorAnswer(
+        await staff.rpc("admin_set_translation_term", { p_lang: lang, p_item: item }),
+        what,
+      );
+    expect(
+      (await put({ id: termId, kind: "term", source, target: "second" }, "TR-46 change"))["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.target).toBe("second");
+    expect(
+      (
+        await put(
+          { id: termId, kind: "term", source, target: "second", active: false },
+          "TR-46 retire",
+        )
+      )["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.active).toBe(false);
+    expect(
+      (
+        await put(
+          { id: termId, kind: "term", source, target: "second", active: true },
+          "TR-46 restore",
+        )
+      )["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.active).toBe(true);
+
+    // a file with one bad item: the other two are written, the bad one is listed by its place
+    const file = doorAnswer(
+      await staff.rpc("admin_import_translation_terms", {
+        p_lang: lang,
+        p_items: [
+          { kind: "term", source: imported, target: "from file" },
+          { kind: "term", source: bad },
+          { kind: "keep", source: keepOnly },
+        ],
+      }),
+      "TR-46 import",
+    );
+    expect([file["added"], file["changed"], file["unchanged"], file["refusedCount"]]).toEqual([
+      2, 0, 0, 1,
+    ]);
+    const refused = itemsOf(file, "refused");
+    expect(refused).toHaveLength(1);
+    expect([refused[0]?.["place"], refused[0]?.["code"], refused[0]?.["detail"]]).toEqual([
+      2,
+      "required",
+      "target",
+    ]);
+    expect(await termRow(bad)).toEqual([]);
+    expect((await termRow(imported))?.[0]?.target).toBe("from file");
+    expect((await termRow(keepOnly))?.[0]?.kind).toBe("keep");
+
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "Plain and short." }),
+      "TR-46 guide",
+    );
+    const guideOf = async () => {
+      const { data, error } = await supabase
+        .from("translation_style")
+        .select("guide")
+        .eq("lang_code", lang);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 guide read failed: ${error.message}`);
+      return data;
+    };
+    expect(await guideOf()).toEqual([{ guide: "Plain and short." }]);
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "   " }),
+      "TR-46 empty guide",
+    );
+    expect(await guideOf()).toEqual([]);
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "Plain and short." }),
+      "TR-46 guide again",
+    );
+
+    // ---- a viewer reads the kit: the guide and every entry, the retired ones too
+    await holdsOnly(user.id, [["translations", "view"]]);
+    staff = await asStaff(user);
+    const kit = readOf(await staff.rpc("admin_translation_kit", { p_lang: lang }), "TR-46 the kit");
+    expect(kit["guide"]).toBe("Plain and short.");
+    const sources = itemsOf(kit, "terms").map((row) => row["source"]);
+    expect(sources).toEqual(expect.arrayContaining([source, imported, keepOnly]));
+
+    // ---- a holder of machine translation: the pipeline's kit inside the assigned language, refused outside it
+    await holdsOnly(user.id, [["translations", "machine"]]);
+    const { error: assignError } = await supabase
+      .from("translator_languages")
+      .insert({ user_id: user.id, lang_code: lang });
+    if (assignError)
+      throw new Error(`[e2e:stage2-t2] TR-46 assignment failed: ${assignError.message}`);
+    staff = await asStaff(user);
+    const pipeline = readOf(
+      await staff.rpc("admin_translation_pipeline_kit", { p_lang: lang, p_keys: [] }),
+      "TR-46 the pipeline's kit",
+    );
+    expect(pipeline["guide"]).toBe("Plain and short.");
+    expect(itemsOf(pipeline, "terms").map((row) => row["source"])).toEqual(
+      expect.arrayContaining([source, imported]),
+    );
+    expect(itemsOf(pipeline, "keep").map((row) => row["source"])).toEqual([keepOnly]);
+    const outside = await staff.rpc("admin_translation_pipeline_kit", {
+      p_lang: elsewhere.code,
+      p_keys: [],
+    });
+    expect(outside.error).toContain("permissionDenied");
+
+    // ---- staff with none of it: every door refuses and nothing is written
+    await holdsOnly(user.id, []);
+    staff = await asStaff(user);
+    const before = JSON.stringify({ terms: await termRow(source), guide: await guideOf() });
+    const kitAudit = async () => {
+      const { count, error } = await supabase
+        .from("audit_log")
+        .select("id", { count: "exact", head: true })
+        .eq("actor_id", user.id)
+        .in("action", ["translation.term", "translation.terms_import", "translation.style"]);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 audit read failed: ${error.message}`);
+      return count;
+    };
+    const auditBefore = await kitAudit();
+    const refusals = [
+      await staff.rpc("admin_set_translation_term", {
+        p_lang: lang,
+        p_item: { kind: "term", source: bad, target: "no" },
+      }),
+      await staff.rpc("admin_import_translation_terms", {
+        p_lang: lang,
+        p_items: [{ kind: "keep", source: bad }],
+      }),
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "No." }),
+      await staff.rpc("admin_translation_kit", { p_lang: lang }),
+      await staff.rpc("admin_translation_pipeline_kit", { p_lang: lang, p_keys: [] }),
+    ];
+    for (const refusal of refusals) expect(refusal.error).toContain("permissionDenied");
+    expect(await termRow(bad)).toEqual([]);
+    expect(JSON.stringify({ terms: await termRow(source), guide: await guideOf() })).toBe(before);
+    expect(await kitAudit()).toBe(auditBefore);
+  });
+
+  /**
+   * TR-47 (stage 2, T2) — THE VERDICT through PostgREST.
+   *
+   * `ui_translation_verdict` is the service role's function: as the service role a machine text
+   * the checks passed is approved in a scratch language whose switch is on and held in one whose
+   * switch is off, and a text changed since the checks ran is stale. A person's approval then
+   * reads as a person's; an import over an approved text and its undo restore the mark. A
+   * signed-in staff member cannot run the function. The two languages and every row are this
+   * test's own (J1) and are removed in the hook (J3); `languages.ai_approval` is set by the
+   * harness's service client on the scratch language only, never on a real one.
+   */
+  test("TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone", async () => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    const on = await kitLanguage("tr47a", true);
+    const off = await kitLanguage("tr47b", false);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [
+      ["translations", "view"],
+      ["translations", "update"],
+      ["translations", "approve"],
+      ["translations", "machine"],
+      ["translations", "manage"],
+    ]);
+    const staff = await asStaff(user);
+    const own = scratchKey("tr47");
+    const keys = {
+      approved: `${own}-approved`,
+      held: `${own}-held`,
+      stale: `${own}-stale`,
+      imported: `${own}-imported`,
+      closed: `${own}-closed`,
+    };
+    on.keys.push(keys.approved, keys.stale, keys.imported, keys.closed);
+    off.keys.push(keys.held);
+    for (const key of [keys.approved, keys.stale, keys.imported, keys.closed])
+      await seedScratchKey(key, `Base ${key}`, on.code);
+    await seedScratchKey(keys.held, `Base ${keys.held}`, off.code);
+
+    const rowOf = async (key: string, lang: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("value, status, machine, approved_by, approved_kind, ai_approved_value, ai_note")
+        .eq("key", key)
+        .eq("lang_code", lang)
+        .single();
+      if (error) throw new Error(`[e2e:stage2-t2] TR-47 row read failed: ${error.message}`);
+      return data;
+    };
+    const machineText = async (key: string, lang: string, value: string) =>
+      doorAnswer(
+        await staff.rpc("admin_machine_translation", { p_key: key, p_lang: lang, p_value: value }),
+        `TR-47 machine write ${key}`,
+      );
+    const verdict = (key: string, lang: string, value: string) => ({
+      p_key: key,
+      p_lang: lang,
+      p_value: value,
+      p_codes: [] as string[],
+      p_review: "ok",
+      p_tasks: [{ task: "translation", version: 1, model: "e2e-scratch" }],
+      p_actor: user.id,
+    });
+    const verdictOf = async (key: string, lang: string, value: string) => {
+      const { data, error } = await supabase.rpc(
+        "ui_translation_verdict",
+        verdict(key, lang, value),
+      );
+      if (error) throw new Error(`[e2e:stage2-t2] TR-47 verdict failed: ${error.message}`);
+      return data;
+    };
+
+    // the switch is on: the checks approve the machine text; it is not a person's approval
+    await machineText(keys.approved, on.code, "Checked text");
+    expect(await verdictOf(keys.approved, on.code, "Checked text")).toBe("approved");
+    expect(await rowOf(keys.approved, on.code)).toMatchObject({
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+      ai_approved_value: "Checked text",
+    });
+
+    // the switch is off: the same checks hold the text for a person
+    await machineText(keys.held, off.code, "Held text");
+    expect(await verdictOf(keys.held, off.code, "Held text")).toBe("passed");
+    expect(await rowOf(keys.held, off.code)).toMatchObject({
+      status: "machine",
+      approved_by: null,
+      approved_kind: null,
+      ai_approved_value: null,
+    });
+
+    // a text changed since the checks ran is stale and nothing is approved
+    await machineText(keys.stale, on.code, "Text one");
+    await machineText(keys.stale, on.code, "Text two");
+    expect(await verdictOf(keys.stale, on.code, "Text one")).toBe("stale");
+    expect(await rowOf(keys.stale, on.code)).toMatchObject({
+      value: "Text two",
+      status: "machine",
+      approved_kind: null,
+    });
+
+    // a person's approval of the text the checks approved reads as a person's
+    doorAnswer(
+      await staff.rpc("admin_set_translation_status", {
+        p_key: keys.approved,
+        p_lang: on.code,
+        p_action: "approve",
+      }),
+      "TR-47 person's approval",
+    );
+    expect(await rowOf(keys.approved, on.code)).toMatchObject({
+      approved_by: user.id,
+      approved_kind: "person",
+      ai_approved_value: null,
+    });
+
+    // an import over an approved text, then its undo, restores the mark
+    await machineText(keys.imported, on.code, "Before import");
+    expect(await verdictOf(keys.imported, on.code, "Before import")).toBe("approved");
+    const file = readOf(
+      await staff.rpc("admin_import_translations", {
+        p_lang: on.code,
+        p_items: [{ key: keys.imported, value: "Imported text" }],
+      }),
+      "TR-47 import",
+    );
+    expect(file["imported"]).toBe(1);
+    expect(await rowOf(keys.imported, on.code)).toMatchObject({
+      value: "Imported text",
+      status: "edited",
+      machine: false,
+      approved_kind: null,
+      ai_note: null,
+    });
+    const undone = readOf(
+      await staff.rpc("admin_undo_import", { p_batch: String(file["batch_id"]) }),
+      "TR-47 undo",
+    );
+    expect(undone["restored"]).toBe(1);
+    expect(await rowOf(keys.imported, on.code)).toMatchObject({
+      value: "Before import",
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+      ai_approved_value: "Before import",
+    });
+
+    // a signed-in staff member cannot run the function, and the row stays as it was
+    await machineText(keys.closed, on.code, "Closed text");
+    const refused = await staff.rpc(
+      "ui_translation_verdict",
+      verdict(keys.closed, on.code, "Closed text"),
+    );
+    expect(refused.error).not.toBeNull();
+    expect(await rowOf(keys.closed, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: null,
+    });
   });
 
   /**
