@@ -102,11 +102,17 @@ describe("the translation verdict hand", () => {
     }
   });
 
+  // the database's own refusal, quoted with its SQL line (PROVERR-1)
+  const REFUSAL = "ui_translation_verdict: the service side alone runs a verdict"; // raised: supabase/migrations/20261205140822_9522fcc0-ae29-461e-a8b9-d85ac1d75b33.sql:74
+
   it("TXV-4 the database's refusal and a thrown client are typed failures that carry their words for the log", async () => {
-    state.answer = { data: null, error: { message: "permission denied for function" } };
+    state.answer = {
+      data: null,
+      error: { message: REFUSAL },
+    };
     expect(await recordTranslationVerdict(UI)).toEqual({
       ok: false,
-      message: "permission denied for function",
+      message: REFUSAL,
     });
     state.throws = true;
     expect(await recordTranslationVerdict(UI)).toEqual({
