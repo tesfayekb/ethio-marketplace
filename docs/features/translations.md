@@ -69,13 +69,13 @@ stored and rendered as text, never HTML.
 
 ### Placeholder protection in machine translation (U4g-24 / INC-115)
 
-`/api/translate` never sends a raw `{token}` to the provider. Each token is
-masked as `<span translate="no">⟦i⟧</span>` (request `format=html`) and
-restored by index in the response. The restore is total-or-nothing: if any
-sentinel is missing or duplicated, the provider's text is passed through
-untouched and the validator above flags the row — the endpoint never guesses a
-token back into place. Fake mode (`E2E_FAKE_TRANSLATE=1`) runs the identical
-mask/restore path, so CI exercises the mechanism without a provider key.
+`/api/translate` never sends a raw `{token}` to a model. Each token is masked as a bare
+`⟦i⟧` marker and restored by index in the answer (stage 2 part 3: the Google Translate html
+form `<span translate="no">⟦i⟧</span>` is gone). The restore is total-or-nothing: if any marker
+is missing or duplicated, the model's text is passed through untouched and the validator above
+flags the row — the endpoint never guesses a token back into place. Fake mode
+(`E2E_FAKE_TRANSLATE=1`) runs the identical mask/restore path, so CI exercises the mechanism
+without a provider key.
 
 On a flagged row the editor offers **Restore placeholders**: a positional
 rewrite (token _i_ of the draft becomes token _i_ of the English source),
@@ -270,9 +270,9 @@ the one U4c specified for the edge function; only the host moved.
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth     | Caller-context Supabase client: publishable key + the request's own `Authorization` bearer. **No service-role anywhere on this path.**                           |
 | Gate     | Before ANY provider call: `translations:machine` AND (`translations:manage` OR target ∈ `get_my_translator_languages()`); refusal is a structured `403 {error}`. |
-| Provider | Google Cloud Translation **v2 REST** with `?key=GOOGLE_TRANSLATE_API_KEY`; `/languages` fetched once at cold start and cached in memory.                         |
+| Provider | (U4c record, superseded by stage 2 part 3) Google Cloud Translation v2. Now two Gemini text tasks on `aiCall`; see "Stage 2 part 3" below.                       |
 | Writer   | `admin_machine_translation` ONLY — it re-gates, placeholder-validates (flags on mismatch), sets `machine` status, provenance and audit.                          |
-| Batching | ≤100 items per Google call; hard cap 600 items/request (`413` beyond).                                                                                           |
+| Batching | (superseded) Now 25 texts per model call; a press is at most 100 items from the console; hard cap 600 items/request (`413` beyond).                              |
 | Failures | Per item: `{key, ok:false, reason}` and **nothing is written for that key**. Response `{done, flagged, failed[]}`.                                               |
 
 **Language census (2026-08-30, cloud.google.com/translate/docs/languages):** `am`
@@ -282,8 +282,8 @@ cached list is refused per item with a clear reason rather than sent.
 
 ### Secret access pattern
 
-`GOOGLE_TRANSLATE_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and
-`E2E_FAKE_TRANSLATE` are read through one `serverEnv(name)` helper that reads
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `E2E_FAKE_TRANSLATE` (and, under
+`src/server/ai/` only, the Gemini key) are read through one `serverEnv(name)` helper that reads
 `process.env` **inside the handler**:
 
 - **node serve** (DEC-019 Nitro node-server, used by CI): real `process.env`.
@@ -296,7 +296,7 @@ bundle and would ship the key to the browser.
 
 ### FAKE MODE (CI spends nothing)
 
-`E2E_FAKE_TRANSLATE=1` skips Google and returns a deterministic
+`E2E_FAKE_TRANSLATE=1` skips the models and returns a deterministic
 `⟪<target>⟫ <source>` per item. The rest of the pipeline — gates, chunking,
 writer RPC, validator, provenance, revisions — runs unchanged. A source
 containing the literal `E2EBREAK` yields output with all `{tokens}` dropped, so
@@ -327,6 +327,14 @@ The table above is the U4c record; since turn 19 the route reads as follows.
 - **The client.** `postTranslate` / `listProviderLanguages` (translations-service.ts) call `callRoute("/api/translate")` with `auth: "required"`: a refusal throws the route's words (fallback `translation request failed (<status>)` / `language list failed (<status>)`), signed out throws `not signed in`, unreachable throws `… failed (0)`, and a 2xx payload is narrowed by shape guards. `translationRefusalKey` reads them through `readRefusal` with `TRANSLATION_REFUSALS` (`permission`, `stepUp`, `scope`, `baseLocked` → their keys; every other reason → `admin.translations.error.generic`), and `serverMessage` gives anything the reader knows — a reason, a door code, a route word — no detail line (ruling R4; F1-3), so the row screens show the translated message alone. The writer's refusals reach the route as the machine doors' codes (`permissionDenied` → `permission`, `permissionDenied:language` → `scope`, `baseLocked`, `unknownKey` / `unknownEntity` / `badValue:field` → `unknownTarget`, `required:value` → `emptyValue`, anything else → `writerFailed`; TRR-6).
 - **Key handling.** The key is read inside the adapter and travels only in the `x-goog-api-key` header (INC-829); both provider calls have deadlines.
 
+### Stage 2 part 3 — the route in ten steps, the two models, the checks and the verdict (ACT-037, DEC-575, DEC-580, DEC-581)
+
+`POST /api/translate` after this part: (1) `defineRoute` as above, the body gaining the optional item key `usedOn` (up to 12 screen names of up to 80 characters; anything else is `badItem`); (2) the scope door, then **the kit as the caller** — `admin_translation_pipeline_kit(lang, keys)` answers the language's names, guide, terms, keep list and examples (`badLanguage` → 422, `permissionDenied:language` → 403 `languageNotAssigned`, `baseLocked` → every item fails `baseLocked` and no model is asked; the interface scope reads it with the request's keys up to 100 items, the Data scope and a larger request with none); (3) the press dial, after the kit, so a refused target spends no press; (4–6) `src/server/translation-pipeline.ts`: each text's white space is set aside and put back and its placeholders travel as markers, an item over 5000 characters is not sent (`providerNoText`), an empty one fails `emptyValue`; chunks of `TRANSLATION_BATCH` = 25, at most four asked together, through `aiCall("site_translation")`; code's level-one checks (`checkSiteText`, `src/server/translation-checks.ts`) against the kit's whole term and keep lists; then ONE `aiCall("translation_review")` per chunk for the items no check holds, never when the two stamps name one model; a failed translator chunk writes nothing for its items (the first chunk's gate answer is today's 409/503), a failed review fails nothing (the items carry `reviewUnavailable`); (7) the caller's own writer per item, as before; (8) for each text the door wrote, and no other, the verdict through `recordTranslationVerdict` (`src/server/translation-verdict.ts`, the one hand that holds the server's key; `ui_translation_verdict` / `entity_translation_verdict`) with the exact text written, the request's English text as `p_source` (the database answers `stale` unless it is its own, DEC-581), the codes, the review word, the task stamps and the caller as actor; a failed verdict call is logged and the item's outcome is `unrecorded`; (9) the flag read-back; (10) `{ done, flagged, [flagRead], failed, outcomes: [{ key, outcome, codes, review }] }`, `outcome` one of `gone | stale | approved | passed | held | unrecorded`.
+
+`GET /api/translate` answers `{ languages: [{ code, name }] }` from the runtime (`translation-languages.ts`: two-letter codes that are their own canonical form, named by `Intl.DisplayNames` in the fallback language, ordered by name, once per process) — no provider, no key, no stand-in branch; a language that has only a three-letter code cannot be added through the picker until it is reworked.
+
+The console's call (`postTranslate`) carries its own 150-second deadline (`TRANSLATE_CALL_MS`): one press is up to four translator calls together under 60 seconds, one review round under 30, then up to 100 writes each followed by a verdict. Tests: TRR-12…20 (route), TXC-1…15 (checks), TXV-1…4 (verdict module), TXL-1…2 (list), TRS-12 (deadline), GWC-11…13, AIG-50…55; browser TR-48 (verdicts through the app) beside TR-47.
+
 ## Revisions (U4c)
 
 Migration: `supabase/migrations/20260830045700_f5a61050-8b29-4773-befc-d8200d364596.sql`
@@ -340,8 +348,9 @@ tooling and by the audit trail, never by the browser.
 
 ### Runbook
 
-1. Set `GOOGLE_TRANSLATE_API_KEY` as a deploy secret (never in code, never
-   `VITE_`-prefixed); publish so the server runtime picks it up.
+1. The Gemini key is the one deploy secret machine translation needs (stage 2 part 3;
+   `GOOGLE_TRANSLATE_API_KEY` is no longer read and may be removed after the bundle's
+   production apply). Never in code, never `VITE_`-prefixed.
 2. Sync keys from the languages page, then open a language.
 3. Bulk-fill or per-row translate; review flagged rows first (placeholder
    mismatches), then approve.

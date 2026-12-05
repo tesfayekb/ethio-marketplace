@@ -16,7 +16,7 @@ import {
   signInJobSuperAdmin,
 } from "./helpers/ui";
 import { doorAnswer } from "./helpers/door-answer";
-import { asStaff } from "./helpers/staff-factor";
+import { asStaff, staffSession } from "./helpers/staff-factor";
 import { adminClient, grantScratchRole, leaseUser, type Permission } from "./helpers/users";
 import {
   langRow,
@@ -164,12 +164,19 @@ test.describe("U4g bulk approval, order and orphans", () => {
     }
   });
 
-  /** A scratch language of this test's own (J1), registered for the hook; `ai_approval` set by the harness's service client only. */
-  async function kitLanguage(tag: string, aiApproval: boolean) {
-    const suffix = scratchAxes(tag)
+  /**
+   * A scratch language of this test's own (J1), registered for the hook; `ai_approval` set by the harness's service client only.
+   * `lettersOnly` writes each digit of the suffix as the letter of the same place in the alphabet's first ten
+   * (a for 0 … j for 9): the translate route takes `^[a-z]{2,8}(-[a-z]{2,8})?$` as a language, and a digit refuses it.
+   */
+  async function kitLanguage(tag: string, aiApproval: boolean, lettersOnly = false) {
+    const raw = scratchAxes(tag)
       .replace(/[^a-z0-9]/gi, "")
       .toLowerCase()
       .slice(-8);
+    const suffix = lettersOnly
+      ? raw.replace(/[0-9]/g, (digit) => String.fromCharCode(97 + Number(digit)))
+      : raw;
     const code = `zzq-${suffix}`;
     const entry = { code, keys: [] as string[] };
     scratchLanguages.push(entry);
@@ -1569,6 +1576,8 @@ test.describe("U4g bulk approval, order and orphans", () => {
       p_key: key,
       p_lang: lang,
       p_value: value,
+      // the English text the scratch key was seeded with (stage 2, T3: the database answers stale unless it is its own)
+      p_source: `Base ${key}`,
       p_codes: [] as string[],
       p_review: "ok",
       p_tasks: [{ task: "translation", version: 1, model: "e2e-scratch" }],
@@ -1672,6 +1681,140 @@ test.describe("U4g bulk approval, order and orphans", () => {
       status: "machine",
       approved_kind: null,
       ai_note: null,
+    });
+  });
+
+  /**
+   * TR-48 (stage 2, T3) — THE ROUTE'S VERDICTS through the app.
+   *
+   * `POST /api/translate`, called as a signed-in staff member whose scratch role holds
+   * `translations:machine` for the two scratch languages and nothing else (a test that opened the
+   * admin area would also hold `admin_panel:access`), with the stand-ins of the E2E build: a clean
+   * text is approved by the checks where the language's AI approval is on, with no approver, and
+   * stays a machine text that passed where it is off; a text the stand-in breaks is held with the
+   * code placeholders; a text the stand-in's review faults is held with the review meaning; a text
+   * whose English text in the request is not the database's is written as a machine text and its
+   * outcome is stale. The answer's outcomes are the rows': each is read back with the harness's
+   * client. Both languages (letters only: the route's language shape) and every row are this test's
+   * own (J1) and go in the hook (J3).
+   */
+  test("TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text", async ({
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    const on = await kitLanguage("tr48a", true, true);
+    const off = await kitLanguage("tr48b", false, true);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [["translations", "machine"]]);
+    for (const language of [on, off]) {
+      const { error } = await supabase
+        .from("translator_languages")
+        .insert({ user_id: user.id, lang_code: language.code });
+      if (error) throw new Error(`[e2e:stage2-t3] TR-48 assignment failed: ${error.message}`);
+    }
+    const token = (await staffSession(user)).access_token;
+
+    const own = scratchKey("tr48");
+    const keys = {
+      clean: `${own}-clean`,
+      broken: `${own}-broken`,
+      faulty: `${own}-faulty`,
+      off: `${own}-off`,
+      stale: `${own}-stale`,
+    };
+    const english = {
+      clean: "Save the draft",
+      broken: "Hello {count} items E2EBREAK",
+      faulty: "E2EREVIEW Keep going",
+      off: "Save the draft",
+      stale: "Delete the draft",
+    };
+    on.keys.push(keys.clean, keys.broken, keys.faulty, keys.stale);
+    off.keys.push(keys.off);
+    for (const name of ["clean", "broken", "faulty", "stale"] as const)
+      await seedScratchKey(keys[name], english[name], on.code);
+    await seedScratchKey(keys.off, english.off, off.code);
+
+    type Outcome = { key: string; outcome: string; codes: string[]; review: string | null };
+    const press = async (lang: string, items: { key: string; source: string }[]) => {
+      const response = await request.post("/api/translate", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { scope: "ui", target_lang: lang, items },
+      });
+      expect(response.status(), `TR-48 the press in ${lang}`).toBe(200);
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("outcomes" in body))
+        throw new Error(
+          `[e2e:stage2-t3] TR-48: no outcomes in the answer: ${JSON.stringify(body)}`,
+        );
+      const { outcomes, failed, done } = body as {
+        outcomes: Outcome[];
+        failed: unknown[];
+        done: number;
+      };
+      return { outcomes, failed, done };
+    };
+    const rowOf = async (key: string, lang: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("value, status, machine, approved_by, approved_kind, ai_note")
+        .eq("key", key)
+        .eq("lang_code", lang)
+        .single();
+      if (error) throw new Error(`[e2e:stage2-t3] TR-48 row read failed: ${error.message}`);
+      return data;
+    };
+
+    // the switch is on: a clean text, a broken one, a faulted one, and one whose English text moved on
+    const first = await press(on.code, [
+      { key: keys.clean, source: english.clean },
+      { key: keys.broken, source: english.broken },
+      { key: keys.faulty, source: english.faulty },
+      { key: keys.stale, source: `${english.stale}!` },
+    ]);
+    expect(first.done).toBe(4);
+    expect(first.failed).toEqual([]);
+    expect(first.outcomes).toEqual([
+      { key: keys.clean, outcome: "approved", codes: [], review: "ok" },
+      { key: keys.broken, outcome: "held", codes: ["placeholders"], review: null },
+      { key: keys.faulty, outcome: "held", codes: [], review: "meaning" },
+      { key: keys.stale, outcome: "stale", codes: [], review: "ok" },
+    ]);
+    expect(await rowOf(keys.clean, on.code)).toMatchObject({
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+    });
+    expect(await rowOf(keys.broken, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: { passed: false, codes: ["placeholders"] },
+    });
+    expect(await rowOf(keys.faulty, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: { passed: false, codes: [], review: "meaning" },
+    });
+    expect(await rowOf(keys.stale, on.code)).toMatchObject({
+      status: "machine",
+      machine: true,
+      approved_kind: null,
+      ai_note: null,
+    });
+
+    // the switch is off: the same clean text is a machine text that passed, for a person to approve
+    const second = await press(off.code, [{ key: keys.off, source: english.off }]);
+    expect(second.outcomes).toEqual([
+      { key: keys.off, outcome: "passed", codes: [], review: "ok" },
+    ]);
+    expect(await rowOf(keys.off, off.code)).toMatchObject({
+      status: "machine",
+      machine: true,
+      approved_kind: null,
+      ai_note: { passed: true, codes: [], review: "ok" },
     });
   });
 
