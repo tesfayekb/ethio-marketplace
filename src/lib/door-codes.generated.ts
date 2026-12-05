@@ -404,6 +404,7 @@ export type DoorCodeMap = {
     | "badValue"
     | "noteRequired"
     | "noteTooLong"
+    | "switchByItsDoors"
     | "unknownDial";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
