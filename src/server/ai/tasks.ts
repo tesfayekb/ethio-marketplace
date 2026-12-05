@@ -255,6 +255,104 @@ export function translationTexts(material: AiMaterial): readonly string[] {
 
 const translationOutput = z.array(z.string().nullable());
 
+/**
+ * Stage 2, part 3 (DEC-575) — THE SEVEN REVIEW WORDS, one list: the review task's second judgement,
+ * the translate route's answer and the database's `translation_verdict_note` read the same seven.
+ */
+export const TRANSLATION_REVIEW_CODES = [
+  "ok",
+  "meaning",
+  "term",
+  "tone",
+  "grammar",
+  "untranslated",
+  "other",
+] as const;
+export type TranslationReviewCode = (typeof TRANSLATION_REVIEW_CODES)[number];
+
+/** A list the material carries; anything else reads as none. */
+function materialList(material: AiMaterial, key: string): readonly string[] {
+  const value = ownValue(material, key);
+  return Array.isArray(value) ? value : [];
+}
+
+/** The characters of the lists named, summed (pure: the meter's unit for a text task). */
+function charactersOf(material: AiMaterial, keys: readonly string[]): number {
+  return keys.reduce(
+    (sum, key) => sum + materialList(material, key).reduce((inner, text) => inner + text.length, 0),
+    0,
+  );
+}
+
+/** An answer holds exactly one entry for each number from 1 to `count`, and no other. */
+function numbersAre(items: readonly { n: number }[], count: number): boolean {
+  if (items.length !== count) return false;
+  const seen = new Set<number>();
+  for (const item of items) {
+    if (item.n < 1 || item.n > count || seen.has(item.n)) return false;
+    seen.add(item.n);
+  }
+  return true;
+}
+
+const siteTranslationOutput = z
+  .object({
+    items: z.array(z.object({ n: z.number().int(), text: z.string().max(8000) }).strict()).max(25),
+  })
+  .strict();
+
+const translationReviewOutput = z
+  .object({
+    items: z.array(z.object({ n: z.number().int(), code: z.string().max(20) }).strict()).max(25),
+  })
+  .strict();
+
+/** The material both translation tasks read the same way: the language's names, guide, terms, keep list. */
+const KIT_FIELDS: readonly AiField[] = [
+  { key: "language", label: "Target language", max: 160 },
+  { key: "guide", label: "Style guide", kind: "lines", max: 4000, none: true },
+  {
+    key: "terms",
+    label: "Term list (English = agreed word)",
+    kind: "list",
+    max: 420,
+    maxItems: 60,
+    none: true,
+  },
+  {
+    key: "keep",
+    label: "Keep list (never translated)",
+    kind: "list",
+    max: 130,
+    maxItems: 60,
+    none: true,
+  },
+];
+
+const NOTES_FIELD: AiField = {
+  key: "notes",
+  label: "About each text",
+  kind: "numbered",
+  max: 700,
+  maxItems: 25,
+};
+
+/**
+ * THE REVIEWER IS NEVER THE TRANSLATOR (DEC-580): the registry names a different model fallback and a
+ * different environment name for the two translation tasks. Pure, so the census can plant a registry.
+ */
+export function reviewerIsTranslator(
+  tasks: readonly { id: string; model: { env: string; fallback: string } }[],
+): boolean {
+  const translator = tasks.find((task) => task.id === "site_translation");
+  const reviewer = tasks.find((task) => task.id === "translation_review");
+  if (translator === undefined || reviewer === undefined) return false;
+  return (
+    translator.model.fallback === reviewer.model.fallback ||
+    translator.model.env === reviewer.model.env
+  );
+}
+
 export const AI_TASKS = [
   defineTask({
     id: "category_image",
@@ -559,6 +657,89 @@ export const AI_TASKS = [
       return translationTexts(material).map((text) => fakeTranslate(code, text));
     },
   }),
+  defineTask({
+    id: "site_translation",
+    version: 1,
+    feature: "translations",
+    judgesPerson: false,
+    provider: "gemini-text",
+    // The page's most capable stable text model on the build day (5 Dec 2026); never a preview id.
+    model: { env: "GEMINI_TRANSLATE_MODEL", fallback: "gemini-4-carbon" },
+    timeoutMs: 60_000,
+    temperature: 0.2,
+    instruction:
+      'You translate the texts of an online classifieds marketplace\'s own screens from English into the target language named below: buttons, labels, titles, messages, menus, and the names of categories, attributes, options and places. Write what a native speaker expects to read in a widely used app in that language: natural, short and consistent, never word for word. Each numbered text has a note with the same number that says what kind of text it is and where it shows; use it to choose the sense and the form: a button names an action, a title names a thing, a message is a full sentence. Follow the style guide when one is given. Where a text uses a term of the term list, use the list\'s word for it, in the form the sentence needs. Leave every entry of the keep list exactly as it is written. A marker such as ⟦0⟧ stands for a value that is filled in later: keep every marker of a text exactly once, where the sentence needs it, and never change or translate it. Keep every number as it is. Keep a closing colon or ellipsis. Add no explanation, no quotation marks, no link and no markup that the text does not have. The examples are approved translations of nearby texts: match their words and their tone. Answer with JSON only: {"items": [{"n": the text\'s number, "text": its translation}]}, one entry for every numbered text, in the order given.',
+    // `target` (the language's code) is material, never a field: it is never rendered.
+    fields: [
+      ...KIT_FIELDS,
+      {
+        key: "examples",
+        label: "Examples (English = approved translation)",
+        kind: "list",
+        max: 420,
+        maxItems: 8,
+        none: true,
+      },
+      { key: "texts", label: "Texts", kind: "numbered", max: 5000, maxItems: 25 },
+      NOTES_FIELD,
+    ],
+    output: siteTranslationOutput,
+    // One entry for each numbered text, and no other.
+    validate: (value, material) => numbersAre(value.items, materialList(material, "texts").length),
+    // The meter's count of today: the characters of the texts.
+    units: (material) => charactersOf(material, ["texts"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // Today's fakeTranslate per text, numbered (translate-tokens.ts), E2EBREAK included.
+    fake: (material) => {
+      const target = ownValue(material, "target");
+      const code = typeof target === "string" ? target : "";
+      return {
+        items: materialList(material, "texts").map((text, index) => ({
+          n: index + 1,
+          text: fakeTranslate(code, text),
+        })),
+      };
+    },
+  }),
+  defineTask({
+    id: "translation_review",
+    version: 1,
+    feature: "translations",
+    judgesPerson: false,
+    provider: "gemini-text",
+    // The page's most capable stable Flash model on the build day (5 Dec 2026); never a preview id.
+    model: { env: "GEMINI_REVIEW_MODEL", fallback: "gemini-3.8-flash" },
+    timeoutMs: 30_000,
+    temperature: 0,
+    instruction:
+      'You review translations of an online classifieds marketplace\'s own screens from English into the target language named below. For each numbered English text you are given the translation with the same number and a note with the same number that says what kind of text it is and where it shows. Judge each translation as a native speaker who uses apps in that language every day. Answer one code for each: ok when the translation says what the English says, reads naturally and is right for its place; meaning when it says something else, leaves something out or adds something; term when it does not use the term list\'s word for a term, or changes an entry of the keep list; tone when it is too formal, too casual or not what such an app would write there; grammar when it has a mistake of grammar, spelling or form; untranslated when part of it that should be translated is still English; other for any other fault. A marker such as ⟦0⟧ stands for a value that is filled in later and is correct when it appears once. Give no explanation. Answer with JSON only: {"items": [{"n": the text\'s number, "code": its code}]}, one entry for every numbered text, in the order given.',
+    fields: [
+      ...KIT_FIELDS,
+      { key: "sources", label: "English texts", kind: "numbered", max: 5000, maxItems: 25 },
+      {
+        key: "candidates",
+        label: "Translations to review",
+        kind: "numbered",
+        max: 8000,
+        maxItems: 25,
+      },
+      NOTES_FIELD,
+    ],
+    output: translationReviewOutput,
+    // One entry for each numbered text, each one of the seven review words.
+    validate: (value, material) =>
+      numbersAre(value.items, materialList(material, "sources").length) &&
+      value.items.every((item) => TRANSLATION_REVIEW_CODES.some((code) => code === item.code)),
+    units: (material) => charactersOf(material, ["sources", "candidates"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // `ok` for every item; `meaning` for a candidate that holds E2EREVIEW.
+    fake: (material) => ({
+      items: materialList(material, "candidates").map((text, index) => ({
+        n: index + 1,
+        code: text.includes("E2EREVIEW") ? "meaning" : "ok",
+      })),
+    }),
+  }),
 ] as const;
 
 const ids = new Set<string>();
@@ -572,6 +753,8 @@ for (const task of AI_TASKS) {
     throw new Error(`Invalid AI task registration: ${task.id}`);
   ids.add(task.id);
 }
+if (reviewerIsTranslator(AI_TASKS))
+  throw new Error("Invalid AI task registration: translation_review names the translator's model");
 
 /** The registered task ids as a literal union: an unknown id is a compile error. */
 export type TaskId = (typeof AI_TASKS)[number]["id"];

@@ -25,6 +25,7 @@
  */
 const TOKEN_RE = /\{[^{}]*\}/g;
 const SENTINEL_RE = /⟦(\d+)⟧/g;
+const MARKER_RE = /⟦\d+⟧/g;
 
 interface Masked {
   text: string;
@@ -66,9 +67,10 @@ function fakeTranslate(target: string, source: string): string {
   // call, so CI proves the protection itself and not just the writer.
   const { text, tokens } = maskTokens(source, false);
   const restored = restoreTokens(`⟪${target}⟫ ${text}`, tokens);
-  // E2EBREAK still drops every placeholder — on the RESTORED text (TR-13).
+  // E2EBREAK still drops every placeholder (TR-13) and, since the route masks a text's placeholders
+  // before the call (Stage 2, part 3), every `⟦n⟧` marker with the doubled spaces it leaves.
   return source.includes("E2EBREAK")
-    ? restored.replace(TOKEN_RE, "").replace(/\s+/g, " ").trim()
+    ? restored.replace(TOKEN_RE, "").replace(MARKER_RE, "").replace(/\s+/g, " ").trim()
     : restored;
 }
 
