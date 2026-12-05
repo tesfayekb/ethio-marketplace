@@ -563,6 +563,30 @@ describe("the one AI call", () => {
     ]);
     expect(render(task, { items: [], note: "", lang: "en" }).user).toBe("Language: en");
   });
+  it("AIG-49 a numbered field writes each item quoted on its own numbered line, keeps single line breaks, cuts to its ceiling and stops at its item limit", () => {
+    const task: Pick<(typeof AI_TASKS)[number], "instruction" | "fields"> = {
+      instruction: "Judge.",
+      fields: [
+        { key: "texts", label: "Texts", kind: "numbered", max: 8, maxItems: 3 },
+        { key: "notes", label: "Notes", kind: "numbered", max: 50, none: true },
+      ],
+    };
+    const prompt = render(task, {
+      texts: ['a"\nb', "one\ntwo", "123456789012", "fourth"],
+      notes: [],
+    });
+    expect(prompt.user.split("\n")).toEqual([
+      "Texts:",
+      '1. "a\\"\\nb"',
+      '2. "one\\ntwo"',
+      '3. "12345678"',
+      "Notes: (none)",
+    ]);
+    expect(render(task, { texts: [], notes: ["x"] }).user.split("\n")).toEqual([
+      "Notes:",
+      '1. "x"',
+    ]);
+  });
   it("AIG-18 images are bounded before the call, sent as inlineData after the text, and hashed", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
     state.text = '{"title":"A car","description":"A good car."}';

@@ -15,7 +15,8 @@ export type AiMaterial = Record<string, string | readonly string[]>;
 /**
  * A declared material field (turn 16, CHANGE 4). `text` is one quoted string,
  * `lines` the same with single line breaks kept, `list` each item quoted on
- * its own `- ` line under the label (at most `maxItems`), `code` a value that
+ * its own `- ` line under the label (at most `maxItems`), `numbered` the same on
+ * `n. ` lines from 1 with single line breaks kept, `code` a value that
  * must match `allow` (a RegExp or a literal list) and is written unquoted,
  * otherwise the field's `fallback`. An empty optional field writes
  * `<label>: (none)` when `none` is set.
@@ -23,7 +24,7 @@ export type AiMaterial = Record<string, string | readonly string[]>;
 export type AiField = {
   key: string;
   label: string;
-  kind?: "text" | "lines" | "list" | "code";
+  kind?: "text" | "lines" | "list" | "numbered" | "code";
   max: number;
   maxItems?: number;
   allow?: RegExp | readonly string[];
