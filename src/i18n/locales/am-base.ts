@@ -489,6 +489,10 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.nav.group.services": "ሰው ሰራሽ አስተውሎት እና አገልግሎቶች",
   "admin.section.ai.title": "ሰው ሰራሽ አስተውሎት",
   "admin.section.ai.body": "የእያንዳንዱ የሰው ሰራሽ አስተውሎት አገልግሎት ሁኔታ፣ ወርሃዊ በጀት እና ወጪ።",
+  "admin.section.safety.title": "ሰው ሰራሽ አስተውሎት እና ደህንነት",
+  "admin.section.safety.body": "ራስ-ሰር ምርመራውን ይከታተሉና ይምሩ፦ አጠቃላይ እይታው፣ ቅንብሮቹ፣ ፖሊሲውና አስቸኳይ ማቆሚያው።",
+  "admin.section.safetyStop.title": "አስቸኳይ ማቆሚያ",
+  "admin.section.safetyStop.body": "በራስ-ሰር የሚሰጡ ውሳኔዎችን በሁሉም ቦታ ያጥፉ፣ ወይም አንድ ገበያ ያብሩ።",
   "admin.section.operations.title": "የጣቢያ አሠራር",
   "admin.section.operations.body":
     "በችግር ጊዜ አካውንት መክፈትን፣ ማስታወቂያ መለጠፍን ወይም ግንኙነት ማሳየትን ያቁሙ፤ የእያንዳንዱን መደበኛ ሥራ የመጨረሻ ዙር ይመልከቱ።",
