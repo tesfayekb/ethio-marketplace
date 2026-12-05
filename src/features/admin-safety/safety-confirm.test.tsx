@@ -16,7 +16,7 @@ vi.mock("@/i18n", async (original) => ({
 import { SafetyConfirm } from "./safety-confirm";
 
 const word = (key: string) => ownValue(en, key) ?? key;
-const TITLE = word("admin.safety.confirm.reason");
+const TITLE = word("admin.safety.overview.held");
 
 afterEach(cleanup);
 
