@@ -46,7 +46,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { aiCall, renderTask, type AiAnswer } from "./gateway";
+import { aiCall, renderTask, taskStamp, type AiAnswer } from "./gateway";
 import { translateBatch } from "./providers/google-translate";
 import { AI_TASKS, TRANSLATION_REVIEW_CODES, type OutputOf, type TaskId } from "./tasks";
 import { render } from "./template";
@@ -1333,6 +1333,23 @@ describe("the two translation tasks", () => {
       reason: "unusableAnswer",
     });
     expect(state.spends).toEqual(["translations", "translations", "translations"]);
+  });
+
+  it("AIG-55 the stamp reader answers the task, its version and the model a call now would use, and the pair's stamps differ", () => {
+    expect(taskStamp("site_translation")).toEqual({
+      task: "site_translation",
+      version: 1,
+      model: "gemini-4-carbon",
+    });
+    vi.stubEnv("GEMINI_REVIEW_MODEL", "  named-by-the-environment  ");
+    expect(taskStamp("translation_review")).toEqual({
+      task: "translation_review",
+      version: 1,
+      model: "named-by-the-environment",
+    });
+    vi.stubEnv("GEMINI_REVIEW_MODEL", "");
+    expect(taskStamp("translation_review").model).toBe("gemini-3.8-flash");
+    expect(taskStamp("translation_review").model).not.toBe(taskStamp("site_translation").model);
   });
 
   it("AIG-54 the seven review words are the database's own list", () => {

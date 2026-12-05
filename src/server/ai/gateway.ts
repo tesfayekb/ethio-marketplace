@@ -92,6 +92,21 @@ function translationMaterial(
   return strings.length === texts.length ? { target, texts: strings } : null;
 }
 
+/** The model a call made now would use: the environment's value, else the task's fallback. */
+function modelOf(task: { model: { env: string; fallback: string } }): string {
+  return (process.env[task.model.env] ?? "").trim() || task.model.fallback;
+}
+
+/**
+ * THE ONE READER OF A TASK'S STAMP (Stage 2, part 3): its task, its version and the model a call made
+ * now would use. A caller that records which tasks answered about a text reads it here, so no file
+ * outside src/server/ai/ reads the environment for a model (GWC-2).
+ */
+export function taskStamp(taskId: TaskId): { task: string; version: number; model: string } {
+  const task = taskOf(taskId);
+  return { task: task.id, version: task.version, model: modelOf(task) };
+}
+
 /** The exact rendered user text used by the registered task's provider call. */
 export function renderTask<T extends TaskId>(taskId: T, material: AiMaterial): string {
   return render(taskOf(taskId), material).user;
@@ -212,7 +227,7 @@ export async function aiCall<T extends TaskId>(
   let units = 1;
   let resolvedMaterial: unknown = null;
   try {
-    model = (process.env[task.model.env] ?? "").trim() || task.model.fallback;
+    model = modelOf(task);
     // A gate read that throws is a switch that could not be read: off, with
     // the gate's mark (ruling R2), never a call.
     let gate: AiGate;
