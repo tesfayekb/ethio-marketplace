@@ -32,3 +32,16 @@ it("SEC-ER-1 the errors entry sits right after audit, with the error groups' doo
 it("SEC-RD-1 every section's door is a read: the manifest names no step-up for it", () => {
   for (const section of ADMIN_SECTIONS) expect(stepUpOf(section.door), section.id).toBeNull();
 });
+
+// Stage 2 screens, part A — the AI and safety area: one entry under Services, gated by the
+// overview's read (screening:view), its words in both base catalogues.
+it("SAF-M1 the safety entry sits under Services with the overview's door and its own words", () => {
+  const safety = ADMIN_SECTIONS.find((section) => section.id === "safety");
+  expect(safety?.path).toBe("/admin/safety");
+  expect(safety?.door).toBe("admin_screening_overview");
+  expect(safety !== undefined && "group" in safety ? safety.group : null).toBe("services");
+  for (const catalog of [enBase, amBase]) {
+    expect(catalog["admin.section.safety.title"]).not.toBe("");
+    expect(catalog["admin.section.safety.body"]).not.toBe("");
+  }
+});

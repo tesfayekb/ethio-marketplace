@@ -661,3 +661,13 @@ A30.7 | OPS-J1 | Jobs table (`admin.operations.jobs.title`): one row per job, it
 A30.8 | OPS-J2,OPS-J3,OPS-J4,OPS-J11 | Jobs table loading; its read failing alone or out of shape (`admin.operations.jobs.error`, Retry); an answered empty list (`admin.operations.jobs.empty`), never for a read that did not run
 A30.9 | OPS-J5,OPS-J6,OPS-J7,OPS-J8,OPS-J10 | Resume on a paused row, only with `services:manage`: `admin_job_resume` then `admin.operations.jobs.resume.done` or `.notPaused`; a refusal's words
 A30.10 | OPS-P11,OPS-J9 | Amharic: the section's, the pauses' and the jobs' words from the catalogue
+
+screen A31 | /admin/safety | Screen A31 — AI and safety, Overview: `admin.safety.tsx` → admin-safety/overview-page.tsx (Stage 2 screens, part A, turn 1)
+A31.1 | SAF-M1 | Menu entry `admin.section.safety.title` "AI and safety" under Services, gated by `admin_screening_overview` (sections.ts)
+A31.2 | SAF-O1 | Loading line `safety-overview-loading` while the overview reads
+A31.3 | SAF-O2,SAF-S1 | Tiles: the site's switch, pass marks set, ads held and appeals for a person with the oldest's age, decisions of the last day and seven days, the share decided with no person, provider blocks; each market's switch `safety-overview-market-<country>`; jobs waiting by stage and band
+A31.4 | SAF-O2 | Link `safety-overview-ai-link` `admin.safety.overview.spendLink` to the AI page (today's AI spend is the AI page's)
+A31.5 | SAF-O3 | Failed jobs `safety-overview-failed`: the worker's text as plain text, cut to one line; Show all / Show less `safety-overview-failed-more-<job>`
+A31.6 | SAF-O4 | An answered empty overview: zeros, `admin.safety.overview.waitingNone`, `.failedNone`, `.shareNone`, `.noDecisions`, `.noMarkets`
+A31.7 | SAF-O5,SAF-O6,SAF-S2,SAF-S3 | A failed read, or one out of shape: the one failure notice `safety-overview-error` with Retry, never zeros
+A31.8 | SAF-O7 | Without `screening:view`: no read is made and no tile is drawn

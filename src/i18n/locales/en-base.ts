@@ -516,6 +516,9 @@ export const enBase = {
   "admin.nav.group.services": "AI & services",
   "admin.section.ai.title": "AI",
   "admin.section.ai.body": "Each AI feature's switch, monthly budget and spend.",
+  "admin.section.safety.title": "AI and safety",
+  "admin.section.safety.body":
+    "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
   "admin.section.operations.title": "Operations",
   "admin.section.operations.body":
     "Pause sign-ups, posting or contact reveals during an incident, and see each scheduled job's last run.",

@@ -18,6 +18,7 @@ import {
   ScrollText,
   Scale,
   ShieldCheck,
+  ShieldHalf,
   SlidersHorizontal,
   Users,
   type LucideIcon,
@@ -63,6 +64,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   monetisation: Coins,
   listings: List,
   ai: Sparkles,
+  // Stage 2 screens, part A — the AI and safety area.
+  safety: ShieldHalf,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,
 };

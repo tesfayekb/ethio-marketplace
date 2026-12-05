@@ -42,6 +42,7 @@ import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPlacesRouteImport } from './routes/admin.places'
 import { Route as AdminRolesRouteImport } from './routes/admin.roles'
+import { Route as AdminSafetyRouteImport } from './routes/admin.safety'
 import { Route as AdminScreeningRouteImport } from './routes/admin.screening'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -270,6 +271,11 @@ const AdminPlacesRoute = AdminPlacesRouteImport.update({
 const AdminRolesRoute = AdminRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSafetyRoute = AdminSafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminScreeningRoute = AdminScreeningRouteImport.update({
@@ -635,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/safety': typeof AdminSafetyRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -733,6 +740,7 @@ export interface FileRoutesByTo {
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/safety': typeof AdminSafetyRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -833,6 +841,7 @@ export interface FileRoutesById {
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
+  '/admin/safety': typeof AdminSafetyRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -934,6 +943,7 @@ export interface FileRouteTypes {
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
+    | '/admin/safety'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -1032,6 +1042,7 @@ export interface FileRouteTypes {
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
+    | '/admin/safety'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -1131,6 +1142,7 @@ export interface FileRouteTypes {
     | '/admin/packages'
     | '/admin/places'
     | '/admin/roles'
+    | '/admin/safety'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -1496,6 +1508,13 @@ declare module '@tanstack/react-router' {
       path: '/roles'
       fullPath: '/admin/roles'
       preLoaderRoute: typeof AdminRolesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/safety': {
+      id: '/admin/safety'
+      path: '/safety'
+      fullPath: '/admin/safety'
+      preLoaderRoute: typeof AdminSafetyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/screening': {
@@ -1966,6 +1985,7 @@ interface AdminRouteChildren {
   AdminPackagesRoute: typeof AdminPackagesRoute
   AdminPlacesRoute: typeof AdminPlacesRoute
   AdminRolesRoute: typeof AdminRolesRoute
+  AdminSafetyRoute: typeof AdminSafetyRoute
   AdminScreeningRoute: typeof AdminScreeningRoute
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -1998,6 +2018,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPackagesRoute: AdminPackagesRoute,
   AdminPlacesRoute: AdminPlacesRoute,
   AdminRolesRoute: AdminRolesRoute,
+  AdminSafetyRoute: AdminSafetyRoute,
   AdminScreeningRoute: AdminScreeningRoute,
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminUsersRoute: AdminUsersRoute,
