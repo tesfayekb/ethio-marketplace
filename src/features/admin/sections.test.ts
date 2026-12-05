@@ -35,7 +35,7 @@ it("SEC-RD-1 every section's door is a read: the manifest names no step-up for i
 
 // Stage 2 screens, part A — the AI and safety area: one entry under Services, gated by the
 // overview's read (screening:view), its words in both base catalogues.
-it("SAF-M1 the safety entry sits under Services with the overview's door and its own words", () => {
+it("SAF-M1 the safety entry sits under Services with the overview's door and its own words uf:A31.1", () => {
   const safety = ADMIN_SECTIONS.find((section) => section.id === "safety");
   expect(safety?.path).toBe("/admin/safety");
   expect(safety?.door).toBe("admin_screening_overview");

@@ -14,10 +14,9 @@ import { Button } from "@/components/ui/button";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
-import type { DoorFamily } from "@/lib/door-family";
 import type { Refusal } from "@/lib/refusal";
 
-import { REASON_MAX } from "./safety-service";
+import { REASON_MAX, SAFETY_REFUSALS } from "./safety-service";
 
 /**
  * Stage 2 screens, part A — THE AREA'S ONE REASON-AND-CONFIRM PIECE, in the form of PauseConfirm:
@@ -38,31 +37,19 @@ export interface SafetyConfirmProps {
   busy: boolean;
   /** The door's refusal in words; null when there is none. */
   refusal: string | null;
+  /** The writer's other fields, drawn above the shared reason. */
+  children?: ReactNode;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
 }
 
-/** The reason's own words (the form's check, before any call). */
-const REASON_WORDS = {
-  words: {
-    reasonRequired: "admin.safety.confirm.reasonRequired",
-    reasonTooLong: "admin.safety.confirm.reasonTooLong",
-  },
-} as const satisfies DoorFamily<{
-  doors: "admin_screening_overview";
-  also: { reasonRequired: "formGate"; reasonTooLong: "formGate" };
-  generic: {
-    unknownDial: "the reason's own words answer no door; the overview's code is said by the generic words";
-  };
-}>;
-
-type ReasonCode = keyof typeof REASON_WORDS.words;
+type ReasonCode = "noteRequired" | "noteTooLong";
 
 /** The reason's own check, before any call: blank, or longer than the doors take. */
 export function reasonProblem(reason: string): ReasonCode | null {
   const kept = reason.trim();
-  if (kept.length === 0) return "reasonRequired";
-  if (kept.length > REASON_MAX) return "reasonTooLong";
+  if (kept.length === 0) return "noteRequired";
+  if (kept.length > REASON_MAX) return "noteTooLong";
   return null;
 }
 
@@ -74,6 +61,7 @@ function ConfirmBody({
   action,
   busy,
   refusal,
+  children,
   onConfirm,
 }: Omit<SafetyConfirmProps, "open" | "onCancel">) {
   const { t, tv } = useI18n();
@@ -90,6 +78,7 @@ function ConfirmBody({
       </PanelHeader>
       <PanelBody>
         <div className="min-w-0 space-y-3">
+          {children}
           <Field
             id={`${testid}-reason`}
             field="reason"
@@ -101,7 +90,7 @@ function ConfirmBody({
               </p>
             }
             refusal={local}
-            family={REASON_WORDS}
+            family={SAFETY_REFUSALS}
             refusalValues={{ max: REASON_MAX }}
             testId={`${testid}-reason-field`}
             refusalTestId={`${testid}-reason-refusal`}

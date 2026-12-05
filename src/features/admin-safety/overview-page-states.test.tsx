@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { en } from "@/i18n/locales/en";
+import { formatNumber } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
+import { formatCountryName } from "@/lib/reader-locale";
 import { fill } from "@/lib/refusal";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -14,7 +16,6 @@ import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
   permissions: [] as string[],
-  report: vi.fn(),
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -83,13 +84,13 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
   });
   afterEach(cleanup);
 
-  it("SAF-O1 loading draws the loading line until the read answers", async () => {
+  it("SAF-O1 loading draws the loading line until the read answers uf:A31.2", async () => {
     answer(() => new Promise(() => undefined));
     draw();
     expect(await screen.findByTestId("safety-overview-loading")).toBeInTheDocument();
   });
 
-  it("SAF-O2 the read's answer is drawn tile by tile, and only what it answered", async () => {
+  it("SAF-O2 the read's answer is drawn tile by tile, with the tabs and the failed table's whole kit uf:A31.3 uf:A31.4", async () => {
     answer({ data: OVERVIEW_ANSWER, error: null });
     draw();
     const held = await screen.findByTestId("safety-overview-held");
@@ -102,39 +103,57 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
     );
     expect(screen.getByTestId("safety-overview-share").textContent).toContain(
       fill(word("admin.safety.overview.shareValue"), {
-        percent: "75",
+        percent: formatNumber(0.75, "en", "percent"),
         automatic: "6",
         person: "2",
       }),
     );
     expect(screen.getByTestId("safety-overview-blocked").textContent).toContain("1");
     expect(screen.getByTestId("safety-overview-market-ZZ")).toHaveAttribute("data-on", "1");
-    expect(screen.getByTestId("safety-overview-ai-link")).toHaveAttribute("href", "/admin/ai");
-    expect(screen.getAllByTestId("safety-overview-waiting-rules-under_1m").length).toBeGreaterThan(
-      0,
+    expect(screen.getByTestId("safety-overview-market-ZZ")).toHaveTextContent(
+      formatCountryName("ZZ", "en"),
     );
+    expect(screen.getByTestId("safety-overview-ai-link")).toHaveAttribute("href", "/admin/ai");
+    expect(screen.getByTestId("safety-tab-overview")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("safety-tab-dials")).toHaveAttribute("href", "/admin/safety/dials");
+    expect(screen.getByTestId("safety-overview-waiting-rules-under_1m")).toHaveTextContent(
+      fill(word("admin.safety.overview.waitingBand"), {
+        band: word("admin.safety.overview.band.under1m"),
+        count: "3",
+      }),
+    );
+    expect(screen.getByTestId("safety-overview-failed-toolbar")).toBeInTheDocument();
+    expect(screen.getByTestId("safety-overview-failed-columns")).toBeInTheDocument();
+    expect(screen.getByTestId("safety-overview-failed-pagination")).toBeInTheDocument();
+    expect(screen.getByTestId("admin-safety-overview-failed-guide")).toBeInTheDocument();
   });
 
-  it("SAF-O3 a worker's failure text is plain text, cut to one line, whole one press away", async () => {
+  it("SAF-O3 a failed job draws its code in the AI log's words, or the no-cause words; there is no Show all uf:A31.5", async () => {
     answer({ data: OVERVIEW_ANSWER, error: null });
     draw();
     const id = "00000000-0000-4000-8000-000000000001";
     const [text] = await screen.findAllByTestId(`safety-overview-failed-text-${id}`);
-    expect(text?.textContent).toBe(OVERVIEW_ANSWER.jobs_failed.rows[0]?.failure);
+    expect(text?.textContent).toBe(word("admin.ai.log.outcome.providerError"));
     expect(text?.querySelector("b")).toBeNull();
     expect(text?.querySelector("a")).toBeNull();
-    expect(text).toHaveClass("truncate");
-    const [more] = screen.getAllByTestId(`safety-overview-failed-more-${id}`);
-    if (more === undefined) throw new Error("no Show all");
-    expect(more).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(more);
-    expect(more).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getAllByTestId(`safety-overview-failed-text-${id}`)[0]).not.toHaveClass(
-      "truncate",
-    );
+    expect(screen.queryByTestId(`safety-overview-failed-more-${id}`)).toBeNull();
+    cleanup();
+    answer({
+      data: {
+        ...OVERVIEW_ANSWER,
+        jobs_failed: {
+          count: 1,
+          rows: [{ ...OVERVIEW_ANSWER.jobs_failed.rows[0], failure: null }],
+        },
+      },
+      error: null,
+    });
+    draw();
+    const [none] = await screen.findAllByTestId(`safety-overview-failed-text-${id}`);
+    expect(none).toHaveTextContent(word("admin.safety.overview.failureNoneRecorded"));
   });
 
-  it("SAF-O4 an answered empty overview reads zeros and says each list is empty", async () => {
+  it("SAF-O4 an answered empty overview reads zeros and says each list is empty uf:A31.6", async () => {
     answer({ data: EMPTY, error: null });
     draw();
     expect(await screen.findByTestId("safety-overview-waiting-empty")).toHaveTextContent(
@@ -157,8 +176,8 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
     ).toBeInTheDocument();
   });
 
-  it("SAF-O5 a failed read is the one failure notice with Retry, never zeros", async () => {
-    answer({ data: null, error: { message: "server down", code: "XX000" } });
+  it("SAF-O5 a failed read is the one failure notice with Retry, never zeros uf:A31.7", async () => {
+    answer({ data: null, error: { message: "rateLimited", code: "P0001" } });
     draw();
     expect(await screen.findByTestId("safety-overview-error")).toBeInTheDocument();
     expect(screen.queryByTestId("safety-overview-held")).toBeNull();
@@ -167,19 +186,61 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
     expect(await screen.findByTestId("safety-overview-held")).toBeInTheDocument();
   });
 
-  it("SAF-O6 an answer out of shape is the failure notice, never a drawn tile", async () => {
+  it("SAF-O6 an answer out of shape is the failure notice, never a drawn tile uf:A31.7", async () => {
     answer({ data: { ...OVERVIEW_ANSWER, pass_marks_set: "yes" }, error: null });
     draw();
     expect(await screen.findByTestId("safety-overview-error")).toBeInTheDocument();
     expect(screen.queryByTestId("safety-overview-pass-marks")).toBeNull();
   });
 
-  it("SAF-O7 without the overview's permission no read is made and no tile is drawn", async () => {
+  it("SAF-O7 without the overview's permission no read is made and no tile is drawn uf:A31.8", async () => {
     state.permissions = [];
     answer({ data: OVERVIEW_ANSWER, error: null });
     draw();
     await waitFor(() => expect(screen.getByTestId("admin-section-safety")).toBeInTheDocument());
     expect(state.rpc).not.toHaveBeenCalled();
     expect(screen.queryByTestId("safety-overview-held")).toBeNull();
+  });
+
+  it("SAF-O8 waiting cards and their bands follow the pipeline's order, unknown values last, and decisions are list items uf:A31.3", async () => {
+    answer({
+      data: {
+        ...OVERVIEW_ANSWER,
+        jobs_waiting: [
+          { stage: "future", band: "future", count: 9 },
+          { stage: "apply", band: "older", count: 4 },
+          { stage: "rules", band: "under_1h", count: 2 },
+          { stage: "rules", band: "under_1m", count: 1 },
+          { stage: "first", band: "under_10m", count: 3 },
+        ],
+      },
+      error: null,
+    });
+    draw();
+    await screen.findByTestId("safety-overview-waiting-stage-rules");
+    const stages = screen
+      .getAllByTestId(/safety-overview-waiting-stage-/)
+      .map((node) => node.getAttribute("data-testid"));
+    expect(stages).toEqual([
+      "safety-overview-waiting-stage-rules",
+      "safety-overview-waiting-stage-first",
+      "safety-overview-waiting-stage-apply",
+      "safety-overview-waiting-stage-future",
+    ]);
+    const bands = within(screen.getByTestId("safety-overview-waiting-stage-rules"))
+      .getAllByRole("listitem")
+      .map((node) => node.getAttribute("data-testid"));
+    expect(bands).toEqual([
+      "safety-overview-waiting-rules-under_1m",
+      "safety-overview-waiting-rules-under_1h",
+    ]);
+    expect(
+      within(screen.getByTestId("safety-overview-decided-1d")).getByRole("listitem"),
+    ).toHaveTextContent(
+      fill(word("admin.safety.overview.decisionCount"), {
+        decision: word("admin.safety.overview.decision.pass"),
+        count: "4",
+      }),
+    );
   });
 });

@@ -12,7 +12,7 @@ export const OVERVIEW_ANSWER = {
         listing_id: "00000000-0000-4000-8000-000000000002",
         stage: "first",
         tries: 2,
-        failure: "<b>provider timed out</b>",
+        failure: "providerError",
         at: "2026-12-01T10:00:00Z",
       },
     ],

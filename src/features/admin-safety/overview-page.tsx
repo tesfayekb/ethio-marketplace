@@ -1,19 +1,28 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { CARD_SURFACE } from "@/components/layout/surface";
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
-import { Button } from "@/components/ui/button";
+import { TableToolbar } from "@/components/shell/table-toolbar";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { dateFormatter, formatNumber } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
+import { formatCountryName } from "@/lib/reader-locale";
 import { relativeTime } from "@/lib/relative-time";
 
-import { BAND_KEY, DECISION_KEY, STAGE_KEY } from "./overview-words";
+import { BAND_KEY, DECISION_KEY, FAILURE_KEY, STAGE_KEY } from "./overview-words";
+import { SafetyTabs } from "./safety-tabs";
 import {
   useSafetyOverview,
   type DecisionCount,
@@ -23,18 +32,7 @@ import {
   type Waiting,
 } from "./safety-service";
 
-/**
- * Stage 2 screens, part A (A2) — ADMIN › AI AND SAFETY › OVERVIEW. It draws what
- * `admin_screening_overview` answers and nothing it does not; it has no control. The /admin layout
- * owns the page's gate (the section's door); the read runs only when that door may be called. A
- * failed read is the one failure notice, handed the read's own failure. Today's AI spend is the AI
- * page's: a link there, never its read here (decision 3).
- *
- * Testids: `admin-section-safety`, `safety-overview-loading`, `safety-overview-error`,
- * `safety-overview-<tile>`, `safety-overview-market-<country>`, `safety-overview-waiting`,
- * `safety-overview-failed`, `safety-overview-failed-<job>`, `safety-overview-failed-more-<job>`,
- * `safety-overview-ai-link`.
- */
+/** Stage 2 screens, part A — ADMIN › AI AND SAFETY › OVERVIEW. */
 export function SafetyOverviewPage() {
   const { t } = useI18n();
   const { mayCall, loading } = useMayCall();
@@ -43,6 +41,7 @@ export function SafetyOverviewPage() {
   return (
     <div data-testid="admin-section-safety" className="min-w-0 space-y-6">
       <TableActions testid="safety-header" title={t("admin.section.safety.title")} />
+      <SafetyTabs active="overview" />
       {overview.isLoading || loading ? (
         <LoadingState testid="safety-overview-loading" label={t("common.loading")} />
       ) : overview.error ? (
@@ -67,13 +66,35 @@ function Tile({ testid, label, children }: { testid: string; label: string; chil
   );
 }
 
+function mappedWord(
+  map: Readonly<Record<string, MessageKey>>,
+  value: string,
+  t: (key: MessageKey) => string,
+): string {
+  const key = ownValue(map, value);
+  return key === undefined ? value : t(key);
+}
+
+function Decisions({ rows }: { rows: readonly DecisionCount[] }) {
+  const { t, tv, language } = useI18n();
+  if (rows.length === 0) return <p>{t("admin.safety.overview.noDecisions")}</p>;
+  return (
+    <ul className="space-y-1 text-base font-normal">
+      {rows.map((row) => (
+        <li key={row.decision} data-testid={`safety-overview-decision-${row.decision}`}>
+          {tv("admin.safety.overview.decisionCount", {
+            decision: mappedWord(DECISION_KEY, row.decision, t),
+            count: formatNumber(row.count, language),
+          })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function OverviewBody({ overview }: { overview: SafetyOverview }) {
   const { t, tv, language } = useI18n();
   const number = (value: number) => formatNumber(value, language);
-  const word = (map: Readonly<Record<string, Parameters<typeof t>[0]>>, value: string) => {
-    const key = ownValue(map, value);
-    return key === undefined ? value : t(key);
-  };
   const ago = (seconds: number) =>
     relativeTime(new Date(Date.now() - seconds * 1000).toISOString(), language);
   const waitingText = (row: Waiting) =>
@@ -83,10 +104,6 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
           count: number(row.count),
           oldest: ago(row.oldestSeconds),
         });
-  const decisionsText = (rows: readonly DecisionCount[]) =>
-    rows.length === 0
-      ? t("admin.safety.overview.noDecisions")
-      : rows.map((row) => `${word(DECISION_KEY, row.decision)} ${number(row.count)}`).join(" · ");
   const onOff = (on: boolean) => t(on ? "admin.safety.overview.on" : "admin.safety.overview.off");
 
   return (
@@ -111,16 +128,16 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
           {waitingText(overview.appealsForPerson)}
         </Tile>
         <Tile testid="safety-overview-decided-1d" label={t("admin.safety.overview.decided1d")}>
-          {decisionsText(overview.decided1d)}
+          <Decisions rows={overview.decided1d} />
         </Tile>
         <Tile testid="safety-overview-decided-7d" label={t("admin.safety.overview.decided7d")}>
-          {decisionsText(overview.decided7d)}
+          <Decisions rows={overview.decided7d} />
         </Tile>
         <Tile testid="safety-overview-share" label={t("admin.safety.overview.share")}>
           {overview.automaticShare7d === null
             ? t("admin.safety.overview.shareNone")
             : tv("admin.safety.overview.shareValue", {
-                percent: formatNumber(Math.round(overview.automaticShare7d * 1000) / 10, language),
+                percent: formatNumber(overview.automaticShare7d, language, "percent"),
                 automatic: number(overview.automatic7d),
                 person: number(overview.person7d),
               })}
@@ -153,7 +170,7 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
                 className={`${CARD_SURFACE} px-3 py-2 text-sm`}
               >
                 {tv("admin.safety.overview.marketState", {
-                  market: market.country,
+                  market: formatCountryName(market.country, language),
                   state: onOff(market.on),
                 })}
               </li>
@@ -162,7 +179,7 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
         )}
       </section>
 
-      <WaitingTable rows={overview.jobsWaiting} />
+      <WaitingCards rows={overview.jobsWaiting} />
       <FailedTable
         total={overview.jobsFailed.count}
         rows={overview.jobsFailed.rows}
@@ -172,86 +189,68 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
   );
 }
 
-function WaitingTable({ rows }: { rows: readonly JobsWaitingRow[] }) {
-  const { t, language } = useI18n();
-  const word = (map: Readonly<Record<string, Parameters<typeof t>[0]>>, value: string) => {
-    const key = ownValue(map, value);
-    return key === undefined ? value : t(key);
-  };
-  const columns: DataTableColumn<JobsWaitingRow>[] = [
-    {
-      key: "stage",
-      header: t("admin.safety.overview.col.stage"),
-      cell: (row) => word(STAGE_KEY, row.stage),
-      priority: "primary",
-      size: "text",
-      card: "title",
-    },
-    {
-      key: "band",
-      header: t("admin.safety.overview.col.band"),
-      cell: (row) => word(BAND_KEY, row.band),
-      priority: "primary",
-      size: "text",
-    },
-    {
-      key: "count",
-      header: t("admin.safety.overview.col.count"),
-      cell: (row) => formatNumber(row.count, language),
-      priority: "primary",
-      size: "short",
-    },
-  ];
+function orderOf(map: Readonly<Record<string, MessageKey>>, value: string): number {
+  const keys = Object.keys(map);
+  const found = keys.indexOf(value);
+  return found === -1 ? keys.length : found;
+}
+
+function WaitingCards({ rows }: { rows: readonly JobsWaitingRow[] }) {
+  const { t, tv, language } = useI18n();
+  const ordered = rows
+    .map((row, index) => ({ row, index }))
+    .sort(
+      (a, b) =>
+        orderOf(STAGE_KEY, a.row.stage) - orderOf(STAGE_KEY, b.row.stage) ||
+        orderOf(BAND_KEY, a.row.band) - orderOf(BAND_KEY, b.row.band) ||
+        a.index - b.index,
+    );
+  const stages = new Map<string, JobsWaitingRow[]>();
+  for (const { row } of ordered) stages.set(row.stage, [...(stages.get(row.stage) ?? []), row]);
   return (
-    <section className="min-w-0 space-y-3">
+    <section data-testid="safety-overview-waiting" className="min-w-0 space-y-3">
       <TableActions
         testid="safety-overview-waiting-header"
         level="h2"
         title={t("admin.safety.overview.waiting")}
       />
-      <DataTable<JobsWaitingRow>
-        columns={columns}
-        rows={[...rows]}
-        rowKey={(row) => `${row.stage}|${row.band}`}
-        rowTestId={(row) => `safety-overview-waiting-${row.stage}-${row.band}`}
-        caption={t("admin.safety.overview.waiting")}
-        cardUntil="lg"
-        emptyState={
-          <p data-testid="safety-overview-waiting-empty" className="text-sm text-muted-foreground">
-            {t("admin.safety.overview.waitingNone")}
-          </p>
-        }
-      />
+      {ordered.length === 0 ? (
+        <p data-testid="safety-overview-waiting-empty" className="text-sm text-muted-foreground">
+          {t("admin.safety.overview.waitingNone")}
+        </p>
+      ) : (
+        <ul className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[...stages].map(([stage, bands]) => (
+            <li
+              key={stage}
+              data-testid={`safety-overview-waiting-stage-${stage}`}
+              className={`${CARD_SURFACE} min-w-0 space-y-2 p-4`}
+            >
+              <h3 className="text-sm font-semibold">{mappedWord(STAGE_KEY, stage, t)}</h3>
+              <ul className="space-y-1 text-sm">
+                {bands.map((row) => (
+                  <li
+                    key={row.band}
+                    data-testid={`safety-overview-waiting-${row.stage}-${row.band}`}
+                  >
+                    {tv("admin.safety.overview.waitingBand", {
+                      band: mappedWord(BAND_KEY, row.band, t),
+                      count: formatNumber(row.count, language),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-function FailureText({ job }: { job: FailedJob }) {
-  const { t } = useI18n();
-  const [whole, setWhole] = useState(false);
-  return (
-    <div className="min-w-0 space-y-1">
-      <p
-        data-testid={`safety-overview-failed-text-${job.jobId}`}
-        className={whole ? "whitespace-pre-wrap break-words" : "truncate"}
-      >
-        {job.failure}
-      </p>
-      {job.failure.length > 0 ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="touch"
-          aria-expanded={whole}
-          data-testid={`safety-overview-failed-more-${job.jobId}`}
-          onClick={() => setWhole((open) => !open)}
-        >
-          {t(whole ? "admin.safety.overview.failureLess" : "admin.safety.overview.failureMore")}
-        </Button>
-      ) : null}
-    </div>
-  );
-}
+const FAILED_PAGE_KEY = "ethio.admin.safety.overview.failed.pageSize";
+const FAILED_TABLE_ID = "admin-safety-overview-failed";
+const FAILED_LOCKED = ["stage", "failure"];
 
 function FailedTable({
   total,
@@ -263,15 +262,13 @@ function FailedTable({
   when: (iso: string) => string;
 }) {
   const { t, tv, language } = useI18n();
-  const word = (value: string) => {
-    const key = ownValue(STAGE_KEY, value);
-    return key === undefined ? value : t(key);
-  };
-  const columns: DataTableColumn<FailedJob>[] = [
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(FAILED_PAGE_KEY);
+  const [hidden, toggleColumn] = useHiddenColumns(FAILED_TABLE_ID);
+  const allColumns: DataTableColumn<FailedJob>[] = [
     {
       key: "stage",
       header: t("admin.safety.overview.col.stage"),
-      cell: (row) => word(row.stage),
+      cell: (row) => mappedWord(STAGE_KEY, row.stage, t),
       priority: "primary",
       size: "text",
       card: "title",
@@ -279,7 +276,16 @@ function FailedTable({
     {
       key: "failure",
       header: t("admin.safety.overview.col.failure"),
-      cell: (row) => <FailureText job={row} />,
+      cell: (row) => (
+        <span
+          data-testid={`safety-overview-failed-text-${row.jobId}`}
+          className="min-w-0 break-words"
+        >
+          {row.failure === null
+            ? t("admin.safety.overview.failureNoneRecorded")
+            : mappedWord(FAILURE_KEY, row.failure, t)}
+        </span>
+      ),
       priority: "primary",
       size: "text",
     },
@@ -298,6 +304,7 @@ function FailedTable({
       size: "date",
     },
   ];
+  const columns = visibleColumns(allColumns, hidden, FAILED_LOCKED);
   return (
     <section data-testid="safety-overview-failed" className="min-w-0 space-y-3">
       <TableActions
@@ -311,11 +318,44 @@ function FailedTable({
         rowKey={(row) => row.jobId}
         rowTestId={(row) => `safety-overview-failed-${row.jobId}`}
         caption={t("admin.safety.overview.failedCaption")}
+        guide={{ prefix: "admin.safety.overview.failed", next: { section: "safety" } }}
         cardUntil="lg"
         emptyState={
           <p data-testid="safety-overview-failed-empty" className="text-sm text-muted-foreground">
             {t("admin.safety.overview.failedNone")}
           </p>
+        }
+        toolbar={
+          <TableToolbar
+            testid="safety-overview-failed-toolbar"
+            columns={
+              <ColumnsButton
+                testid="safety-overview-failed-columns"
+                columns={allColumns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: FAILED_LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
+        page={page}
+        pageSize={pageSize}
+        pagination={
+          <DataTablePagination
+            testid="safety-overview-failed-pagination"
+            offset={page * pageSize}
+            pageSize={pageSize}
+            total={rows.length}
+            onPrevious={() => setPage((current) => Math.max(0, current - 1))}
+            onNext={() => setPage((current) => current + 1)}
+            onPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSize={setPageSize}
+          />
         }
       />
     </section>

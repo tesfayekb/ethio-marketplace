@@ -1,0 +1,43 @@
+/** Door-shaped scratch values only; no real pass mark. */
+export const DIALS_ANSWER = [
+  {
+    dial: "auto_decide.listing",
+    country: null,
+    is_switch: true,
+    sealed: true,
+    private: false,
+    value: 0,
+    floor: 0,
+    ceiling: 1,
+  },
+  {
+    dial: "tries.max",
+    country: null,
+    is_switch: false,
+    sealed: true,
+    private: false,
+    value: 3,
+    floor: 1,
+    ceiling: 5,
+  },
+  {
+    dial: "tries.max",
+    country: "ZZ",
+    is_switch: false,
+    sealed: true,
+    private: false,
+    value: 4,
+    floor: 1,
+    ceiling: 5,
+  },
+  {
+    dial: "first.pass_mark.new",
+    country: null,
+    is_switch: false,
+    sealed: false,
+    private: true,
+    value: 0,
+    floor: 0,
+    ceiling: 0,
+  },
+];

@@ -71,6 +71,7 @@ import { Route as AdminLegalVersionIdRouteImport } from './routes/admin.legal_.$
 import { Route as AdminLegalEditRouteImport } from './routes/admin.legal_.edit'
 import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings_.$listingId'
 import { Route as AdminRolesRoleIdRouteImport } from './routes/admin.roles_.$roleId'
+import { Route as AdminSafetyDialsRouteImport } from './routes/admin.safety_.dials'
 import { Route as AdminTranslationsLangRouteImport } from './routes/admin.translations_.$lang'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
@@ -419,6 +420,11 @@ const AdminRolesRoleIdRoute = AdminRolesRoleIdRouteImport.update({
   path: '/roles/$roleId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSafetyDialsRoute = AdminSafetyDialsRouteImport.update({
+  id: '/safety_/dials',
+  path: '/safety/dials',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTranslationsLangRoute = AdminTranslationsLangRouteImport.update({
   id: '/translations_/$lang',
   path: '/translations/$lang',
@@ -671,6 +677,7 @@ export interface FileRoutesByFullPath {
   '/admin/legal/edit': typeof AdminLegalEditRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
+  '/admin/safety/dials': typeof AdminSafetyDialsRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -770,6 +777,7 @@ export interface FileRoutesByTo {
   '/admin/legal/edit': typeof AdminLegalEditRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
+  '/admin/safety/dials': typeof AdminSafetyDialsRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -871,6 +879,7 @@ export interface FileRoutesById {
   '/admin/legal_/edit': typeof AdminLegalEditRoute
   '/admin/listings_/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles_/$roleId': typeof AdminRolesRoleIdRoute
+  '/admin/safety_/dials': typeof AdminSafetyDialsRoute
   '/admin/translations_/$lang': typeof AdminTranslationsLangRoute
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -973,6 +982,7 @@ export interface FileRouteTypes {
     | '/admin/legal/edit'
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
+    | '/admin/safety/dials'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1072,6 +1082,7 @@ export interface FileRouteTypes {
     | '/admin/legal/edit'
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
+    | '/admin/safety/dials'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1172,6 +1183,7 @@ export interface FileRouteTypes {
     | '/admin/legal_/edit'
     | '/admin/listings_/$listingId'
     | '/admin/roles_/$roleId'
+    | '/admin/safety_/dials'
     | '/admin/translations_/$lang'
     | '/admin/users_/$userId'
     | '/api/catalog/find'
@@ -1713,6 +1725,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRolesRoleIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/safety_/dials': {
+      id: '/admin/safety_/dials'
+      path: '/safety/dials'
+      fullPath: '/admin/safety/dials'
+      preLoaderRoute: typeof AdminSafetyDialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/translations_/$lang': {
       id: '/admin/translations_/$lang'
       path: '/translations/$lang'
@@ -1996,6 +2015,7 @@ interface AdminRouteChildren {
   AdminLegalEditRoute: typeof AdminLegalEditRoute
   AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
   AdminRolesRoleIdRoute: typeof AdminRolesRoleIdRoute
+  AdminSafetyDialsRoute: typeof AdminSafetyDialsRoute
   AdminTranslationsLangRoute: typeof AdminTranslationsLangRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminListingsListingIdEditRoute: typeof AdminListingsListingIdEditRoute
@@ -2029,6 +2049,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLegalEditRoute: AdminLegalEditRoute,
   AdminListingsListingIdRoute: AdminListingsListingIdRoute,
   AdminRolesRoleIdRoute: AdminRolesRoleIdRoute,
+  AdminSafetyDialsRoute: AdminSafetyDialsRoute,
   AdminTranslationsLangRoute: AdminTranslationsLangRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminListingsListingIdEditRoute: AdminListingsListingIdEditRoute,

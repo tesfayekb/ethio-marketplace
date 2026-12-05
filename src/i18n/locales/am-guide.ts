@@ -449,4 +449,25 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.operations.jobs.guide.how":
     "እዚህ ሥራ አይጨመርም፣ አይወገድምም፤ ሥራዎቹ የጣቢያው አካል ናቸው። የሰው ሰራሽ አስተውሎትን የሚጠቀም ሥራ አቅራቢው ሲመልሰው ራሱን ያቆማል — ክሬዲቱ ሲያልቅ፣ ጥያቄውን ሳይቀበል ሲቀር ወይም እንድንቀንስ ሲጠይቅ። «ቀጥል» ሥራው በሚቀጥለው ዙሩ እንደገና እንዲሠራ ያደርጋል፤ የማረጋገጫ ኮድዎን ይጠይቃል። «ዘግይቷል» እና «ተልኳል፤ መልስ አልተገኘም» እዚህ አይስተካከሉም፤ በጣቢያው ራሱ ላይ ያለ ችግርን ያመለክታሉ።",
   "admin.operations.jobs.guide.next": "የእያንዳንዱን የሰው ሰራሽ አስተውሎት አገልግሎት ማብሪያ፣ በጀት እና ወጪ ይመልከቱ።",
+  "admin.safety.overview.failed.guide.what":
+    "Automatic screening jobs whose last try failed, newest first.",
+  "admin.safety.overview.failed.guide.col.stage": "The pipeline stage where the job failed.",
+  "admin.safety.overview.failed.guide.col.failure": "The recorded cause, or No cause recorded.",
+  "admin.safety.overview.failed.guide.col.tries": "How many times the worker tried the job.",
+  "admin.safety.overview.failed.guide.col.at": "When the last try failed.",
+  "admin.safety.overview.failed.guide.how":
+    "Read the failures and choose which columns to show. This table has no write action.",
+  "admin.safety.overview.failed.guide.next": "Open AI and safety to review its other pages.",
+  "admin.safety.dials.guide.what":
+    "The whole site's automatic-screening dials and every market's own value or inherited value.",
+  "admin.safety.dials.guide.col.dial": "The dial's name and what it controls.",
+  "admin.safety.dials.guide.col.market":
+    "The whole site, this market's own value, or a market following the whole site.",
+  "admin.safety.dials.guide.col.value":
+    "The value and its sealed limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
+  "admin.safety.dials.guide.col.sealed":
+    "Fixed means the limits are sealed; Not sealed means a holder can seal them once.",
+  "admin.safety.dials.guide.how":
+    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits. Switches are controlled by their own doors, not here.",
+  "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
 };

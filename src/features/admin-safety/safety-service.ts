@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 
+import type { MessageKey } from "@/i18n";
+import { badValueWords } from "@/lib/bad-value-words";
 import type { DoorFamily } from "@/lib/door-family";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
+import { readRefusal } from "@/lib/refusal";
 import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
 import { rpc } from "@/lib/supabase-door";
 
@@ -12,21 +15,21 @@ import { rpc } from "@/lib/supabase-door";
  * of the area calls doors through here and reads no table. A failed read, or one out of shape, is a
  * typed ReaderError made at the read, so each notice is handed that read's own failure (LS2).
  *
- *   admin_screening_overview()  screening:view → the overview below; no number of a pass mark
- *
- * Turn 2 adds the dials' read and writes, turn 3 the policy's and the emergency's.
+ * A private dial's numbers are read only when its own answer carries them. No private number enters
+ * a query key, and the write answers carry no value.
  */
 
 export const SAFETY_KEY = [AUTH_DERIVED_ROOT, "admin", "safety"] as const;
 export const SAFETY_OVERVIEW_KEY = [...SAFETY_KEY, "overview"] as const;
+export const SAFETY_DIALS_KEY = [...SAFETY_KEY, "dials"] as const;
 
 export type JobsWaitingRow = Readonly<{ stage: string; band: string; count: number }>;
 export type FailedJob = Readonly<{
   jobId: string;
   stage: string;
   tries: number;
-  /** What the worker wrote down: drawn as plain text only, never HTML or a link. */
-  failure: string;
+  /** The worker's closed set of failure codes, or null when it recorded no cause. */
+  failure: string | null;
   at: string;
 }>;
 export type DecisionCount = Readonly<{ decision: string; count: number }>;
@@ -51,7 +54,20 @@ export type SafetyOverview = Readonly<{
   passMarksSet: boolean;
 }>;
 
-/** The area's refusal words: the shell's codes now; each screen's doors and codes join as it lands. */
+type DialBase = Readonly<{
+  dial: string;
+  country: string | null;
+  isSwitch: boolean;
+  sealed: boolean;
+  private: boolean;
+}>;
+export type SafetyDial = DialBase &
+  (
+    | Readonly<{ numbers: true; value: number; floor: number; ceiling: number }>
+    | Readonly<{ numbers: false; set: boolean }>
+  );
+
+/** The area's refusal words: the shared gate codes and every code its three write doors answer. */
 export const SAFETY_REFUSALS = {
   when: ADMIN_WHEN,
   words: {
@@ -61,21 +77,54 @@ export const SAFETY_REFUSALS = {
     stepUpRequired: "failure.stepUp",
     P0009: "failure.stepUp",
     rateLimited: RATE_LIMITED_KEY,
+    required: "post.refusal.required",
+    badType: "post.refusal.badType",
+    badDialValue: "admin.safety.dials.error.badValue",
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    dialUnsealed: "admin.safety.dials.error.dialUnsealed",
+    switchByItsDoors: "admin.safety.dials.error.switchByItsDoors",
+    unknownDial: "admin.safety.dials.error.unknownDial",
+    unknownMarket: "admin.safety.dials.error.unknownMarket",
+    alreadySealed: "admin.safety.dials.error.alreadySealed",
   },
   sentences: [[/step[ -]?up/i, "failure.stepUp"]],
   generic: "common.error",
 } as const satisfies DoorFamily<{
-  doors: "admin_screening_overview";
-  also: { P0009: "raise" };
-  generic: {
-    unknownDial: "the overview reads the site's switch dial by name; a missing row is a broken database, said by the generic words";
+  doors:
+    | "admin_screening_overview"
+    | "admin_screening_dials"
+    | "admin_set_screening_dial"
+    | "admin_seal_screening_dial";
+  also: {
+    P0009: "raise";
+    required: "formGate";
+    badType: "parser";
+    badDialValue: "parser";
+  };
+  unreachable: {
+    badValue: "safetyRefusalOf words badValue:value and badValue:limits through SAFETY_BAD_VALUES first";
   };
 }>;
+
+export const SAFETY_BAD_VALUES = {
+  value: "admin.safety.dials.error.badValue",
+  limits: "admin.safety.dials.error.badLimits",
+} as const satisfies Record<string, MessageKey>;
+
+/** A writer's refusal in the area's words, with badValue's two details kept distinct. */
+export function safetyRefusalOf(error: unknown): MessageKey {
+  return badValueWords(error, SAFETY_BAD_VALUES) ?? readRefusal(error, SAFETY_REFUSALS).key;
+}
 
 /** The longest reason every writer of the area takes (its doors' `noteTooLong`). */
 export const REASON_MAX = 500;
 
 type Raw = Record<string, unknown>;
+
+function malformed(door: string): ReaderError {
+  return new ReaderError({ class: "malformed", message: `${door}: answer out of shape` });
+}
 
 function record(value: unknown, door: string): Raw {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw malformed(door);
@@ -88,13 +137,22 @@ function list(value: unknown, door: string): Raw[] {
 }
 
 function count(value: unknown, door: string): number {
-  const number = typeof value === "string" ? Number(value) : value;
-  if (typeof number !== "number" || !Number.isFinite(number) || number < 0) throw malformed(door);
-  return number;
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw malformed(door);
+  return value;
+}
+
+function numeric(value: unknown, door: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) throw malformed(door);
+  return value;
 }
 
 function text(value: unknown, door: string): string {
   if (typeof value !== "string") throw malformed(door);
+  return value;
+}
+
+function boolean(value: unknown, door: string): boolean {
+  if (typeof value !== "boolean") throw malformed(door);
   return value;
 }
 
@@ -136,13 +194,18 @@ export function safetyOverviewOf(raw: unknown): SafetyOverview {
     })),
     jobsFailed: {
       count: count(failed["count"], door),
-      rows: list(failed["rows"], door).map((row) => ({
-        jobId: text(row["job_id"], door),
-        stage: text(row["stage"], door),
-        tries: count(row["tries"], door),
-        failure: typeof row["failure"] === "string" ? row["failure"] : "",
-        at: text(row["at"], door),
-      })),
+      rows: list(failed["rows"], door).map((row) => {
+        const rawFailure = row["failure"];
+        if (rawFailure !== null && typeof rawFailure !== "string") throw malformed(door);
+        if (rawFailure === "") throw malformed(door);
+        return {
+          jobId: text(row["job_id"], door),
+          stage: text(row["stage"], door),
+          tries: count(row["tries"], door),
+          failure: rawFailure,
+          at: text(row["at"], door),
+        };
+      }),
     },
     decided1d: decisions(answer["decided_1d"], door),
     decided7d: decisions(answer["decided_7d"], door),
@@ -172,6 +235,82 @@ export function useSafetyOverview(enabled: boolean) {
   return useQuery({ queryKey: SAFETY_OVERVIEW_KEY, queryFn: fetchSafetyOverview, enabled });
 }
 
-function malformed(door: string): ReaderError {
-  return new ReaderError({ class: "malformed", message: `${door}: answer out of shape` });
+function safetyDialOf(raw: Raw, door: string): SafetyDial {
+  const country = raw["country"];
+  if (country !== null && typeof country !== "string") throw malformed(door);
+  const base = {
+    dial: text(raw["dial"], door),
+    country,
+    isSwitch: boolean(raw["is_switch"], door),
+    sealed: boolean(raw["sealed"], door),
+    private: boolean(raw["private"], door),
+  };
+  if (raw["set"] !== undefined) {
+    if (raw["value"] !== undefined || raw["floor"] !== undefined || raw["ceiling"] !== undefined) {
+      throw malformed(door);
+    }
+    return { ...base, numbers: false, set: boolean(raw["set"], door) };
+  }
+  return {
+    ...base,
+    numbers: true,
+    value: numeric(raw["value"], door),
+    floor: numeric(raw["floor"], door),
+    ceiling: numeric(raw["ceiling"], door),
+  };
+}
+
+export function safetyDialsOf(raw: unknown): SafetyDial[] {
+  const door = "admin_screening_dials";
+  return list(raw, door).map((row) => safetyDialOf(row, door));
+}
+
+export async function fetchSafetyDials(): Promise<SafetyDial[]> {
+  const { data, error } = await rpc("admin_screening_dials");
+  if (error) throw readFailed(error);
+  return safetyDialsOf(data);
+}
+
+export function useSafetyDials(enabled: boolean) {
+  return useQuery({ queryKey: SAFETY_DIALS_KEY, queryFn: fetchSafetyDials, enabled });
+}
+
+export type SetSafetyDialInput = Readonly<{
+  dial: string;
+  country: string | null;
+  value: number;
+  reason: string;
+}>;
+
+export async function setSafetyDial(input: SetSafetyDialInput): Promise<void> {
+  const door = "admin_set_screening_dial";
+  const { data, error } = await rpc(door, {
+    p_dial: input.dial,
+    p_country: input.country,
+    p_value: input.value,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  if (record(data, door)["ok"] !== true) throw malformed(door);
+}
+
+export type SealSafetyDialInput = Readonly<{
+  dial: string;
+  value: number;
+  floor: number;
+  ceiling: number;
+  reason: string;
+}>;
+
+export async function sealSafetyDial(input: SealSafetyDialInput): Promise<void> {
+  const door = "admin_seal_screening_dial";
+  const { data, error } = await rpc(door, {
+    p_dial: input.dial,
+    p_value: input.value,
+    p_floor: input.floor,
+    p_ceiling: input.ceiling,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  if (record(data, door)["ok"] !== true) throw malformed(door);
 }

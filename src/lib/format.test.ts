@@ -82,6 +82,14 @@ describe("formatters by intent (INC-985)", () => {
     expect(moneyText(5, "", "en")).toBe("5");
   });
 
+  it("FMT-14 a percent share uses the reader's percent style with at most one decimal", () => {
+    expect(formatNumber(0.75, "en", "percent")).toBe("75%");
+    expect(formatNumber(0.7567, "en", "percent")).toBe("75.7%");
+    expect(formatNumber(0.7567, "am", "percent")).toBe(
+      new Intl.NumberFormat("am", { style: "percent", maximumFractionDigits: 1 }).format(0.7567),
+    );
+  });
+
   it("FMT-13 money keeps the digits' own spaces: a narrow no-break space never becomes a breaking one", () => {
     const french = moneyText(1500, "XTS", "fr");
     expect(french).toBe(`${formatNumber(1500, "fr")} XTS`);

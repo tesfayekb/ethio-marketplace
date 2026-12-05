@@ -502,4 +502,25 @@ export const enGuide = {
   "admin.operations.jobs.guide.how":
     "No job is added or removed here: the jobs are part of the site. A job that uses AI pauses itself when the AI provider turns it away — its credits ran out, it refused the request or it asked us to slow down. Resume lets the job run again at its next turn and asks for your second factor. Late and Sent, not answered cannot be set right here: they point to a fault in the site itself.",
   "admin.operations.jobs.guide.next": "See each AI service's switch, budget and spending.",
+  "admin.safety.overview.failed.guide.what":
+    "Automatic screening jobs whose last try failed, newest first.",
+  "admin.safety.overview.failed.guide.col.stage": "The pipeline stage where the job failed.",
+  "admin.safety.overview.failed.guide.col.failure": "The recorded cause, or No cause recorded.",
+  "admin.safety.overview.failed.guide.col.tries": "How many times the worker tried the job.",
+  "admin.safety.overview.failed.guide.col.at": "When the last try failed.",
+  "admin.safety.overview.failed.guide.how":
+    "Read the failures and choose which columns to show. This table has no write action.",
+  "admin.safety.overview.failed.guide.next": "Open AI and safety to review its other pages.",
+  "admin.safety.dials.guide.what":
+    "The whole site's automatic-screening dials and every market's own value or inherited value.",
+  "admin.safety.dials.guide.col.dial": "The dial's name and what it controls.",
+  "admin.safety.dials.guide.col.market":
+    "The whole site, this market's own value, or a market following the whole site.",
+  "admin.safety.dials.guide.col.value":
+    "The value and its sealed limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
+  "admin.safety.dials.guide.col.sealed":
+    "Fixed means the limits are sealed; Not sealed means a holder can seal them once.",
+  "admin.safety.dials.guide.how":
+    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits. Switches are controlled by their own doors, not here.",
+  "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
 } as const;

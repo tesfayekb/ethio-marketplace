@@ -340,6 +340,8 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.monetisation.reach",
         "admin.operations.jobs",
         "admin.roles",
+        "admin.safety.dials",
+        "admin.safety.overview.failed",
         "admin.screening",
         "admin.screening.names",
         "admin.translations.data",
