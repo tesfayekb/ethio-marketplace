@@ -150,3 +150,34 @@ SCD-14).
 (`changed-tests`, `CHANGED_TESTS_BUDGET_SECONDS`; `scripts/conformance/changed-tests.ts`, CF-CID-12,
 INC-1473); `src/lib/fill.ts` is a shared shell module (INC-1469); the usage map, the destructive-red
 check and the action-label check also read `tv("key", values)` (INC-1470).
+
+## Three laws of the doors (Stage 2, pull request T, part 1; INC-1483, INC-1484, INC-1485)
+
+**Concern.** Who decides, what a hold's mark means and what a switch row is are the database's own
+laws, so no door, present or future, has to remember them.
+
+- **Who decides** (INC-1483). `transition_listing_core` names the person who may move two ads: a
+  held ad that carries the severe mark moves only for a decider (`screening:decide`), and an
+  overturn of a refused ad with an open appeal is made only by the service role or a decider. A
+  caller for whom the move is not legal is answered as every illegal move is, `illegalTransition`
+  with `<from>-<to>`. The reviewer's door `admin_review_listing` reads the ad's status and mark
+  under its row lock and refuses a refused ad, or a held ad with the severe mark, with the same
+  answer before it reaches the state law; a reviewer's own hold from review carries no mark and
+  stays the reviewer's to release. The service role's `personOnly` answer for a held ad is
+  unchanged.
+- **The posting hold reads the mark** (INC-1484). `screening_posting_gate` stops a seller's posting
+  (`postingHeld`) for an ad held in a market that decides only when the ad's `screening` holds
+  `severe` true, the mark the worker writes when it holds an ad. A hold a reviewer places by hand
+  stops no posting.
+- **A switch row is its own doors' alone** (INC-1485). `admin_seal_screening_dial` answers
+  `switchByItsDoors` for a switch row (after `unknownDial`, before `alreadySealed`), as
+  `admin_set_screening_dial` does, and the table's trigger `screening_dials_limits` refuses an
+  unsealed switch row (`switchIsSealed`) and a site switch row that is not 0
+  (`siteSwitchStaysOff`). A market's switch opens by `admin_open_screening_market` and every
+  switch closes by `admin_stop_screening`; no other writer reaches one.
+
+**The tests.** SCD-15 of `e2e/screening-pipeline.spec.ts` drives each refusal through the app's
+connection on a scratch market, with the exact answer, and reads the rows back unchanged (the ad's
+status and mark, the appeal, the verdicts, the audit rows, the state revisions and the door's
+dial count). The proofs of the two migration files prove the same on scratch rows under a sentinel
+rollback.
