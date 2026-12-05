@@ -242,8 +242,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/check-migrations.sh"), "utf8")).toContain(
       'public-surface.ts" --migration',
     );
-    // INC-1089, INC-1202, INC-1207: the migration guard runs the reader's spanning-literal and
-    // random-text censuses and its proof rules (migration-guards.ts), one reader for all.
+    // INC-1089, INC-1202, INC-1207: the migration guard runs the reader's spanning-literal,
+    // raw-md5 (the carrier law: a body's md5 compared with a literal removes chr(13)) and random-text censuses and its proof rules (migration-guards.ts), one reader for all.
     const migrationGuard = readFileSync(join(ROOT, "scripts/check-migrations.sh"), "utf8");
     expect(migrationGuard).toContain(
       'MIGRATION_READER="${MIGRATION_READER:-$SCRIPT_DIR/conformance/migration-reader.ts}"',
@@ -251,6 +251,7 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     for (const mode of [
       "--spanning",
       "--random-text",
+      "--raw-md5",
       "--table-creates",
       "--real-rows",
       "--real-picks",

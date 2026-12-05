@@ -11,7 +11,7 @@ BEGIN
     RAISE EXCEPTION 'cursor-stage2-t2 file 3: the previous file''s mark (20261205100100, cursor-stage2-t2 file 2) must be applied first';
   END IF;
   IF to_regprocedure('public.security_lints()') IS NULL
-     OR (SELECT md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = 'public.security_lints()'::regprocedure) <> 'f0e94187c34303e7a846775f129a42ab' THEN
+     OR (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_catalog.pg_proc p WHERE p.oid = 'public.security_lints()'::regprocedure) <> 'f0e94187c34303e7a846775f129a42ab' THEN
     RAISE EXCEPTION 'cursor-stage2-t2 file 3: security_lints is not the body this file redeclares (md5 f0e94187c34303e7a846775f129a42ab)';
   END IF;
   IF to_regprocedure('public.translation_ai_mark()') IS NULL
@@ -122,8 +122,8 @@ BEGIN
     IF NOT v_def OR v_vol <> 's' OR v_cfg::text <> '{"search_path=public, pg_catalog"}' THEN
       RAISE EXCEPTION '(a) security_lints: the header changed (definer %, volatility %, config %)', v_def, v_vol, v_cfg;
     END IF;
-    IF md5(v_src) <> '4786ac7af0fdd20ebfc5c2f864b3f5c3' THEN
-      RAISE EXCEPTION '(a) security_lints: the body is not the one this file declares (md5 %)', md5(v_src);
+    IF md5(replace(v_src, chr(13), '')) <> '4786ac7af0fdd20ebfc5c2f864b3f5c3' THEN
+      RAISE EXCEPTION '(a) security_lints: the body is not the one this file declares (md5 %)', md5(replace(v_src, chr(13), ''));
     END IF;
     IF has_function_privilege('anon', 'public.security_lints()', 'EXECUTE')
        OR has_function_privilege('authenticated', 'public.security_lints()', 'EXECUTE')
