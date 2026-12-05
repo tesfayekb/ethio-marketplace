@@ -11,11 +11,16 @@ import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 import {
   fetchSafetyDials,
   fetchSafetyOverview,
+  fetchSafetyPolicy,
+  openScreeningMarket,
   safetyDialsOf,
   safetyOverviewOf,
+  safetyPolicyOf,
   safetyRefusalOf,
   sealSafetyDial,
   setSafetyDial,
+  setSafetyPolicy,
+  stopScreening,
 } from "./safety-service";
 
 const DIALS = [
@@ -168,5 +173,71 @@ describe("SAF-S the area's service", () => {
     await expect(
       setSafetyDial({ dial: "tries.max", country: null, value: 4, reason: "why" }),
     ).rejects.toBeInstanceOf(ReaderError);
+  });
+
+  it("SAF-S8 policy entries keep their closed kind and market; a bad entry is a typed failure", async () => {
+    const entries = [
+      { code: "child_safety", kind: "severe", country: null, active: true },
+      { code: "scratch_rule", kind: "rule", country: "ZZ", active: false },
+    ];
+    expect(safetyPolicyOf(entries)).toEqual(entries);
+    state.rpc.mockResolvedValueOnce({ data: entries, error: null });
+    await expect(fetchSafetyPolicy()).resolves.toHaveLength(2);
+    expect(state.rpc).toHaveBeenCalledWith("admin_screening_policy", undefined);
+    for (const bad of [
+      {},
+      [{ ...entries[0], kind: "other" }],
+      [{ ...entries[0], active: "yes" }],
+      [{ ...entries[0], country: 2 }],
+    ]) {
+      expect(() => safetyPolicyOf(bad)).toThrow(ReaderError);
+    }
+  });
+
+  it("SAF-S9 the policy writer sends one whole code and accepts only the same code back", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "scratch_rule" }, error: null });
+    await setSafetyPolicy({
+      code: "scratch_rule",
+      kind: "fixable",
+      country: "ZZ",
+      active: false,
+      reason: "why",
+    });
+    expect(state.rpc).toHaveBeenCalledWith("admin_set_screening_policy", {
+      p_code: "scratch_rule",
+      p_kind: "fixable",
+      p_country: "ZZ",
+      p_active: false,
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "another" }, error: null });
+    await expect(
+      setSafetyPolicy({
+        code: "scratch_rule",
+        kind: "rule",
+        country: null,
+        active: true,
+        reason: "why",
+      }),
+    ).rejects.toBeInstanceOf(ReaderError);
+  });
+
+  it("SAF-S10 stop accepts a JSON number, never a numeric string", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, closed: 2 }, error: null });
+    await expect(stopScreening("why")).resolves.toBe(2);
+    expect(state.rpc).toHaveBeenCalledWith("admin_stop_screening", { p_reason: "why" });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, closed: "2" }, error: null });
+    await expect(stopScreening("why")).rejects.toBeInstanceOf(ReaderError);
+  });
+
+  it("SAF-S11 opening sends the listed market and accepts only that market back", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, country: "ZZ" }, error: null });
+    await openScreeningMarket("ZZ", "why");
+    expect(state.rpc).toHaveBeenCalledWith("admin_open_screening_market", {
+      p_country: "ZZ",
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, country: "XX" }, error: null });
+    await expect(openScreeningMarket("ZZ", "why")).rejects.toBeInstanceOf(ReaderError);
   });
 });

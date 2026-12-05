@@ -17,14 +17,29 @@ const TABS = [
     door: "admin_screening_dials",
     key: "admin.safety.tabs.dials",
   },
+  {
+    id: "policy",
+    to: "/admin/safety/policy",
+    door: "admin_screening_policy",
+    key: "admin.safety.tabs.policy",
+  },
+  {
+    id: "stop",
+    to: "/admin/safety-stop",
+    door: "admin_stop_screening",
+    key: "admin.safety.tabs.stop",
+  },
 ] as const;
 
-/** The area's own navigation: links, not a console's tab control. Policy and Emergency join in turn 3. */
-export function SafetyTabs({ active }: { active: "overview" | "dials" }) {
+type SafetyTabId = (typeof TABS)[number]["id"];
+
+/** The area's own navigation: links, not a console's tab control; one available page draws no tabs. */
+export function SafetyTabs({ active }: { active: SafetyTabId }) {
   const { t } = useI18n();
   const { mayCall, loading } = useMayCall();
   if (loading) return null;
   const tabs = TABS.filter((tab) => mayCall({ door: tab.door }));
+  if (tabs.length < 2) return null;
   return (
     <nav aria-label={t("admin.safety.tabs.label")} data-testid="safety-tabs">
       <ul className="flex min-w-0 flex-wrap gap-2">

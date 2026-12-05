@@ -470,4 +470,13 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.dials.guide.how":
     "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits on the whole-site row alone, with empty required fields. A switch is turned on and off on the Emergency stop page and cannot be changed here.",
   "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
+  "admin.safety.policy.guide.what":
+    "Every automatic-screening policy code: its name, kind, market and whether it is active.",
+  "admin.safety.policy.guide.col.code": "The code's staff name and its fixed identity.",
+  "admin.safety.policy.guide.col.kind": "Severe, Rule or Fixable — how the code decides an ad.",
+  "admin.safety.policy.guide.col.market": "Every market, or the one market the code applies to.",
+  "admin.safety.policy.guide.col.active": "Active, or Retired and kept on record.",
+  "admin.safety.policy.guide.how":
+    "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
+  "admin.safety.policy.guide.next": "Review the whole site's and markets' dials.",
 };

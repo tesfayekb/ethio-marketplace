@@ -22,6 +22,7 @@ import { rpc } from "@/lib/supabase-door";
 export const SAFETY_KEY = [AUTH_DERIVED_ROOT, "admin", "safety"] as const;
 export const SAFETY_OVERVIEW_KEY = [...SAFETY_KEY, "overview"] as const;
 export const SAFETY_DIALS_KEY = [...SAFETY_KEY, "dials"] as const;
+export const SAFETY_POLICY_KEY = [...SAFETY_KEY, "policy"] as const;
 
 export type JobsWaitingRow = Readonly<{ stage: string; band: string; count: number }>;
 export type FailedJob = Readonly<{
@@ -313,4 +314,150 @@ export async function sealSafetyDial(input: SealSafetyDialInput): Promise<void> 
   });
   if (error) throw readFailed(error);
   if (record(data, door)["ok"] !== true) throw malformed(door);
+}
+
+export type SafetyPolicyEntry = Readonly<{
+  code: string;
+  kind: "severe" | "rule" | "fixable";
+  country: string | null;
+  active: boolean;
+}>;
+
+export const POLICY_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    required: "post.refusal.required",
+    badType: "post.refusal.badType",
+    codeShape: "admin.safety.policy.error.badCode",
+    codeExists: "admin.safety.policy.error.codeExists",
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownMarket: "admin.safety.policy.error.unknownMarket",
+    providerBlockIsSevere: "admin.safety.policy.error.providerBlockIsSevere",
+    severeCodeRequired: "admin.safety.policy.error.severeCodeRequired",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_set_screening_policy";
+  also: {
+    P0009: "raise";
+    required: "formGate";
+    badType: "parser";
+    codeShape: "parser";
+    codeExists: "parser";
+  };
+  unreachable: {
+    badValue: "badValue:code through POLICY_BAD_VALUES; kind and active cannot be reached from a select and switch";
+  };
+}>;
+
+export const POLICY_BAD_VALUES = {
+  code: "admin.safety.policy.error.badCode",
+} as const satisfies Record<string, MessageKey>;
+
+export function safetyPolicyOf(raw: unknown): SafetyPolicyEntry[] {
+  const door = "admin_screening_policy";
+  return list(raw, door).map((row) => {
+    const kind = text(row["kind"], door);
+    if (kind !== "severe" && kind !== "rule" && kind !== "fixable") throw malformed(door);
+    const country = row["country"];
+    if (country !== null && typeof country !== "string") throw malformed(door);
+    return {
+      code: text(row["code"], door),
+      kind,
+      country,
+      active: boolean(row["active"], door),
+    };
+  });
+}
+
+export async function fetchSafetyPolicy(): Promise<SafetyPolicyEntry[]> {
+  const { data, error } = await rpc("admin_screening_policy");
+  if (error) throw readFailed(error);
+  return safetyPolicyOf(data);
+}
+
+export function useSafetyPolicy(enabled: boolean) {
+  return useQuery({ queryKey: SAFETY_POLICY_KEY, queryFn: fetchSafetyPolicy, enabled });
+}
+
+export type SetSafetyPolicyInput = Readonly<{
+  code: string;
+  kind: SafetyPolicyEntry["kind"];
+  country: string | null;
+  active: boolean;
+  reason: string;
+}>;
+
+export async function setSafetyPolicy(input: SetSafetyPolicyInput): Promise<void> {
+  const door = "admin_set_screening_policy";
+  const { data, error } = await rpc(door, {
+    p_code: input.code,
+    p_kind: input.kind,
+    p_country: input.country,
+    p_active: input.active,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["code"] !== input.code) throw malformed(door);
+}
+
+export const STOP_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    required: "post.refusal.required",
+    badType: "post.refusal.badType",
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    superAdminOnly: "admin.safety.stop.error.superAdminOnly",
+    passMarkUnsealed: "admin.safety.stop.error.passMarkUnsealed",
+    alreadyOn: "admin.safety.stop.error.alreadyOn",
+    unknownMarket: "admin.safety.stop.error.unknownMarket",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_stop_screening" | "admin_open_screening_market";
+  also: {
+    P0009: "raise";
+    required: "formGate";
+    badType: "parser";
+  };
+  generic: {
+    unknownDial: "A missing automatic-decision dial is a broken database, not a staff input problem";
+  };
+  unreachable: {
+    badValue: "The stop body raises no badValue; badValue:country cannot be reached from a listed market";
+  };
+}>;
+
+export async function stopScreening(reason: string): Promise<number> {
+  const door = "admin_stop_screening";
+  const { data, error } = await rpc(door, { p_reason: reason });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true) throw malformed(door);
+  return count(answer["closed"], door);
+}
+
+export async function openScreeningMarket(country: string, reason: string): Promise<void> {
+  const door = "admin_open_screening_market";
+  const { data, error } = await rpc(door, { p_country: country, p_reason: reason });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["country"] !== country) throw malformed(door);
 }

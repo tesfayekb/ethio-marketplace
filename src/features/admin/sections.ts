@@ -203,6 +203,15 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    // Top-level, not nested under safety: a holder of the stop alone must pass the shell's gate.
+    id: "safetyStop",
+    path: "/admin/safety-stop",
+    door: "admin_stop_screening",
+    titleKey: "admin.section.safetyStop.title",
+    bodyKey: "admin.section.safetyStop.body",
+    group: "services",
+  },
+  {
     id: "operations",
     path: "/admin/operations",
     door: "admin_jobs_health",

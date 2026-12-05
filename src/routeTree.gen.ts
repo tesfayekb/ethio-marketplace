@@ -43,6 +43,7 @@ import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPlacesRouteImport } from './routes/admin.places'
 import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminSafetyRouteImport } from './routes/admin.safety'
+import { Route as AdminSafetyStopRouteImport } from './routes/admin.safety-stop'
 import { Route as AdminScreeningRouteImport } from './routes/admin.screening'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -72,6 +73,7 @@ import { Route as AdminLegalEditRouteImport } from './routes/admin.legal_.edit'
 import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings_.$listingId'
 import { Route as AdminRolesRoleIdRouteImport } from './routes/admin.roles_.$roleId'
 import { Route as AdminSafetyDialsRouteImport } from './routes/admin.safety_.dials'
+import { Route as AdminSafetyPolicyRouteImport } from './routes/admin.safety_.policy'
 import { Route as AdminTranslationsLangRouteImport } from './routes/admin.translations_.$lang'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
@@ -279,6 +281,11 @@ const AdminSafetyRoute = AdminSafetyRouteImport.update({
   path: '/safety',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSafetyStopRoute = AdminSafetyStopRouteImport.update({
+  id: '/safety-stop',
+  path: '/safety-stop',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminScreeningRoute = AdminScreeningRouteImport.update({
   id: '/screening',
   path: '/screening',
@@ -423,6 +430,11 @@ const AdminRolesRoleIdRoute = AdminRolesRoleIdRouteImport.update({
 const AdminSafetyDialsRoute = AdminSafetyDialsRouteImport.update({
   id: '/safety_/dials',
   path: '/safety/dials',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSafetyPolicyRoute = AdminSafetyPolicyRouteImport.update({
+  id: '/safety_/policy',
+  path: '/safety/policy',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTranslationsLangRoute = AdminTranslationsLangRouteImport.update({
@@ -648,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/safety': typeof AdminSafetyRoute
+  '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -678,6 +691,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -748,6 +762,7 @@ export interface FileRoutesByTo {
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/safety': typeof AdminSafetyRoute
+  '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -778,6 +793,7 @@ export interface FileRoutesByTo {
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -850,6 +866,7 @@ export interface FileRoutesById {
   '/admin/places': typeof AdminPlacesRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/safety': typeof AdminSafetyRoute
+  '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -880,6 +897,7 @@ export interface FileRoutesById {
   '/admin/listings_/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles_/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety_/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety_/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations_/$lang': typeof AdminTranslationsLangRoute
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -953,6 +971,7 @@ export interface FileRouteTypes {
     | '/admin/places'
     | '/admin/roles'
     | '/admin/safety'
+    | '/admin/safety-stop'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -983,6 +1002,7 @@ export interface FileRouteTypes {
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
     | '/admin/safety/dials'
+    | '/admin/safety/policy'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1053,6 +1073,7 @@ export interface FileRouteTypes {
     | '/admin/places'
     | '/admin/roles'
     | '/admin/safety'
+    | '/admin/safety-stop'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -1083,6 +1104,7 @@ export interface FileRouteTypes {
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
     | '/admin/safety/dials'
+    | '/admin/safety/policy'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1154,6 +1176,7 @@ export interface FileRouteTypes {
     | '/admin/places'
     | '/admin/roles'
     | '/admin/safety'
+    | '/admin/safety-stop'
     | '/admin/screening'
     | '/admin/translations'
     | '/admin/users'
@@ -1184,6 +1207,7 @@ export interface FileRouteTypes {
     | '/admin/listings_/$listingId'
     | '/admin/roles_/$roleId'
     | '/admin/safety_/dials'
+    | '/admin/safety_/policy'
     | '/admin/translations_/$lang'
     | '/admin/users_/$userId'
     | '/api/catalog/find'
@@ -1529,6 +1553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSafetyRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/safety-stop': {
+      id: '/admin/safety-stop'
+      path: '/safety-stop'
+      fullPath: '/admin/safety-stop'
+      preLoaderRoute: typeof AdminSafetyStopRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/screening': {
       id: '/admin/screening'
       path: '/screening'
@@ -1730,6 +1761,13 @@ declare module '@tanstack/react-router' {
       path: '/safety/dials'
       fullPath: '/admin/safety/dials'
       preLoaderRoute: typeof AdminSafetyDialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/safety_/policy': {
+      id: '/admin/safety_/policy'
+      path: '/safety/policy'
+      fullPath: '/admin/safety/policy'
+      preLoaderRoute: typeof AdminSafetyPolicyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/translations_/$lang': {
@@ -2005,6 +2043,7 @@ interface AdminRouteChildren {
   AdminPlacesRoute: typeof AdminPlacesRoute
   AdminRolesRoute: typeof AdminRolesRoute
   AdminSafetyRoute: typeof AdminSafetyRoute
+  AdminSafetyStopRoute: typeof AdminSafetyStopRoute
   AdminScreeningRoute: typeof AdminScreeningRoute
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -2016,6 +2055,7 @@ interface AdminRouteChildren {
   AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
   AdminRolesRoleIdRoute: typeof AdminRolesRoleIdRoute
   AdminSafetyDialsRoute: typeof AdminSafetyDialsRoute
+  AdminSafetyPolicyRoute: typeof AdminSafetyPolicyRoute
   AdminTranslationsLangRoute: typeof AdminTranslationsLangRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminListingsListingIdEditRoute: typeof AdminListingsListingIdEditRoute
@@ -2039,6 +2079,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPlacesRoute: AdminPlacesRoute,
   AdminRolesRoute: AdminRolesRoute,
   AdminSafetyRoute: AdminSafetyRoute,
+  AdminSafetyStopRoute: AdminSafetyStopRoute,
   AdminScreeningRoute: AdminScreeningRoute,
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminUsersRoute: AdminUsersRoute,
@@ -2050,6 +2091,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsListingIdRoute: AdminListingsListingIdRoute,
   AdminRolesRoleIdRoute: AdminRolesRoleIdRoute,
   AdminSafetyDialsRoute: AdminSafetyDialsRoute,
+  AdminSafetyPolicyRoute: AdminSafetyPolicyRoute,
   AdminTranslationsLangRoute: AdminTranslationsLangRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminListingsListingIdEditRoute: AdminListingsListingIdEditRoute,

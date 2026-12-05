@@ -364,6 +364,20 @@ describe("SAF-D the Dials page", () => {
     }
   }
 
+  it("SAF-D13 the switch's help links to Emergency stop only for a viewer who may open it uf:A32.12", async () => {
+    draw();
+    await screen.findByTestId("safety-dials");
+    expect(screen.queryByTestId("safety-dials-stop-link")).toBeNull();
+    cleanup();
+    state.permissions = [...state.permissions, doorPermission("admin_stop_screening")];
+    answer();
+    draw();
+    const links = await screen.findAllByTestId("safety-dials-stop-link");
+    expect(links.length).toBeGreaterThan(0);
+    expect(links[0]).toHaveAttribute("href", "/admin/safety-stop");
+    expect(links[0]).toHaveTextContent(word("admin.safety.dials.stopLink"));
+  });
+
   it("SAF-D12 a failed markets read leaves the answered dials table drawn and Retry restores the market rows uf:A32.11", async () => {
     let failed = true;
     state.rpc.mockImplementation(async (name: string) => {

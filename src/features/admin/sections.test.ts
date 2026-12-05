@@ -28,9 +28,12 @@ it("SEC-ER-1 the errors entry sits right after audit, with the error groups' doo
   expect(errors !== undefined && "group" in errors).toBe(false);
 });
 
-// PL1 — a section names the door its page reads first: a read, which asks no step-up.
-it("SEC-RD-1 every section's door is a read: the manifest names no step-up for it", () => {
-  for (const section of ADMIN_SECTIONS) expect(stepUpOf(section.door), section.id).toBeNull();
+// PL1 — a section names the door its page reads first: a read, which asks no step-up. The ruled
+// stop-only section is the one exception: its page has no first read and its entry names Stop.
+it("SEC-RD-1 every section's door is a read except Emergency stop's ruled write gate", () => {
+  for (const section of ADMIN_SECTIONS) {
+    expect(stepUpOf(section.door), section.id).toBe(section.id === "safetyStop" ? "row" : null);
+  }
 });
 
 // Stage 2 screens, part A — the AI and safety area: one entry under Services, gated by the
@@ -43,5 +46,17 @@ it("SAF-M1 the safety entry sits under Services with the overview's door and its
   for (const catalog of [enBase, amBase]) {
     expect(catalog["admin.section.safety.title"]).not.toBe("");
     expect(catalog["admin.section.safety.body"]).not.toBe("");
+  }
+});
+
+it("SAF-M2 Emergency stop is a top-level sibling section with the stop's own gate uf:A34.1", () => {
+  const stop = ADMIN_SECTIONS.find((section) => section.id === "safetyStop");
+  expect(stop?.path).toBe("/admin/safety-stop");
+  expect(stop?.door).toBe("admin_stop_screening");
+  expect(stop !== undefined && "group" in stop ? stop.group : null).toBe("services");
+  expect(stop?.path.startsWith("/admin/safety/")).toBe(false);
+  for (const catalog of [enBase, amBase]) {
+    expect(catalog["admin.section.safetyStop.title"]).toBe("Emergency stop");
+    expect(catalog["admin.section.safetyStop.body"]).not.toBe("");
   }
 });

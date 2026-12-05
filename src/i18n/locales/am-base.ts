@@ -492,6 +492,9 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.section.safety.title": "AI and safety",
   "admin.section.safety.body":
     "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
+  "admin.section.safetyStop.title": "Emergency stop",
+  "admin.section.safetyStop.body":
+    "Turn automatic decisions off everywhere, or turn one market on.",
   "admin.section.operations.title": "የጣቢያ አሠራር",
   "admin.section.operations.body":
     "በችግር ጊዜ አካውንት መክፈትን፣ ማስታወቂያ መለጠፍን ወይም ግንኙነት ማሳየትን ያቁሙ፤ የእያንዳንዱን መደበኛ ሥራ የመጨረሻ ዙር ይመልከቱ።",

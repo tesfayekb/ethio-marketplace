@@ -12,6 +12,7 @@ import {
   LibraryBig,
   List,
   MapPin,
+  OctagonAlert,
   Plug,
   Sparkles,
   Store,
@@ -66,6 +67,7 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   ai: Sparkles,
   // Stage 2 screens, part A — the AI and safety area.
   safety: ShieldHalf,
+  safetyStop: OctagonAlert,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,
 };

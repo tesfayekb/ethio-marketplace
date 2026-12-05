@@ -684,3 +684,26 @@ A32.8 | SAF-D8 | A viewer without either write door gets no edit or Seal control
 A32.9 | SAF-D1 | Loading and a failed or malformed dials read: the one failure notice, never invented zeros
 A32.10 | SAF-D11 | Each of the set and seal writes refused with dialUnsealed, switchByItsDoors, unknownDial, noteRequired, noteTooLong, badValue:limits, the hourly limit or permission lost since loading: its own words, form and reason kept, buttons enabled, no success
 A32.11 | SAF-D12 | The markets read fails while the dials read answers: safety-dials-markets-error with Retry, the dials table still drawn; Retry restores the inherited market rows
+A32.12 | SAF-D13 | The automatic-decision switch's help links to Emergency stop only for a viewer who may call the stop; no link for another viewer
+
+screen A33 | /admin/safety/policy | Screen A33 — AI and safety, Policy: `admin.safety_.policy.tsx` → admin-safety/policy-page.tsx (Stage 2 screens, part A, turn 3)
+A33.1 | SAF-P1 | Policy tab and page; loading while the policy reads
+A33.2 | SAF-P2 | DataTable toolbar, Columns, kept page size, pagination and Guide; mapped code names and raw unknown codes, kind, market and Active or Retired; provider_block says it is fixed and has no Edit
+A33.3 | SAF-P3 | Add a code: an invalid shape or existing code is refused before any call; a valid new code, kind, market, active state, reason and second factor call `admin_set_screening_policy`, then the policy is read again
+A33.4 | SAF-P4 | Edit shows the fixed code and the read values; Active off retires and on restores, never deletes
+A33.5 | SAF-P5,SAF-P6 | A cancelled second factor keeps every answer, draws no line and sends no write; no second factor set up draws the shared hint
+A33.6 | SAF-P7 | badValue:code, unknownMarket, providerBlockIsSevere, severeCodeRequired, noteRequired, noteTooLong, the hourly limit and each shared gate refusal draws its own next step and leaves the editor open
+A33.7 | SAF-P8 | A viewer without the writer's permission gets no Add or Edit, the read-only line and no write
+A33.8 | SAF-P1,SAF-P9 | A failed or malformed policy read is the one failure notice; no entries has its own words; a failed market read leaves the policy table drawn with Retry
+
+screen A34 | /admin/safety-stop | Screen A34 — Emergency stop: `admin.safety-stop.tsx` → admin-safety/stop-page.tsx (Stage 2 screens, part A, turn 3)
+A34.1 | SAF-M2,SAF-M3,SAF-E1 | A top-level Emergency stop menu item and section gated by `admin_stop_screening`, never nested beneath Overview
+A34.2 | SAF-E1 | A stop-only viewer opens the page, gets no tabs and no other area page, makes no overview read and can stop
+A34.3 | SAF-E2 | A viewer with the states' read sees each market On or Off; a viewer who may also open gets the super-admin line and Turn on only where Off; available area tabs draw only when two or more
+A34.4 | SAF-E3 | Stop with reason, confirmation and second factor: zero says already off and nothing changed; above zero says off everywhere with the count form and that held ads and appeals wait for a person; states are read again when permitted
+A34.5 | SAF-E4 | Turn on explains that automatic screening decides ads in that market without a person, sends the listed market with reason and second factor, then reads states again
+A34.6 | SAF-E5,SAF-E6 | A cancelled second factor keeps the typed reason, draws no line and sends no write; no second factor set up draws the shared hint
+A34.7 | SAF-E7 | Stop's noteRequired, noteTooLong, hourly limit and shared gate refusals draw their own words and leave the form open; badValue is unreachable because the door body never raises it
+A34.8 | SAF-E8 | Opening's superAdminOnly, passMarkUnsealed with a Dials link, alreadyOn or unknownMarket with a states reread, note and shared gate refusals, and unknownDial's generic broken-database words; badValue:country is unreachable from a listed market
+A34.9 | SAF-E9 | The states' loading, failure with Retry and none states never disable Stop; Stop still works when the read fails
+A34.10 | SAF-E10 | Opening permission without the states' read offers no market list or Turn on control and makes no overview read

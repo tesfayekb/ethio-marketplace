@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -266,6 +267,8 @@ function DialsTable({
   onSeal: (row: DialRow) => void;
 }) {
   const { t, tv, language } = useI18n();
+  const { mayCall, loading: permissionsLoading } = useMayCall();
+  const mayStop = !permissionsLoading && mayCall({ door: "admin_stop_screening" });
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(PAGE_KEY);
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
   const rows = dialRows(entries, markets);
@@ -283,7 +286,18 @@ function DialsTable({
           <div className="min-w-0 space-y-1">
             <span className="break-words font-medium">{nameOf(row.dial)}</span>
             {words === undefined ? null : (
-              <p className="text-xs font-normal text-muted-foreground">{t(words.help)}</p>
+              <div className="space-y-1 text-xs font-normal text-muted-foreground">
+                <p>{t(words.help)}</p>
+                {row.dial === "auto_decide.listing" && mayStop ? (
+                  <Link
+                    to="/admin/safety-stop"
+                    data-testid="safety-dials-stop-link"
+                    className="inline-flex min-h-11 items-center text-primary underline"
+                  >
+                    {t("admin.safety.dials.stopLink")}
+                  </Link>
+                ) : null}
+              </div>
             )}
           </div>
         );

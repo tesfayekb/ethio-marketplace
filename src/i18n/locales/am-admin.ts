@@ -2488,4 +2488,77 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.dials.dial.refusedTries.name": "Refused tries each day",
   "admin.safety.dials.dial.refusedTries.help":
     "How many refused tries a seller may make in one day.",
+  "admin.safety.tabs.policy": "Policy",
+  "admin.safety.tabs.stop": "Emergency stop",
+  "admin.safety.dials.stopLink": "Open Emergency stop",
+  "admin.safety.policy.title": "Policy",
+  "admin.safety.policy.add": "Add a code",
+  "admin.safety.policy.addTitle": "Add a policy code",
+  "admin.safety.policy.editTitle": "Edit policy code",
+  "admin.safety.policy.editorBody":
+    "Set the code's kind, market and whether it is active. Retiring a code keeps its record.",
+  "admin.safety.policy.addAction": "Add code",
+  "admin.safety.policy.saveAction": "Save code",
+  "admin.safety.policy.editAction": "Edit",
+  "admin.safety.policy.done": "Policy code saved.",
+  "admin.safety.policy.readOnly": "You can read this policy but not change it.",
+  "admin.safety.policy.empty": "No policy codes to show.",
+  "admin.safety.policy.col.code": "Code",
+  "admin.safety.policy.col.kind": "Kind",
+  "admin.safety.policy.col.market": "Market",
+  "admin.safety.policy.col.active": "State",
+  "admin.safety.policy.everyMarket": "Every market",
+  "admin.safety.policy.active": "Active",
+  "admin.safety.policy.retired": "Retired",
+  "admin.safety.policy.activeField": "Active",
+  "admin.safety.policy.providerFixed": "Always severe, active and for every market.",
+  "admin.safety.policy.codeHint":
+    "Start with a lowercase letter; then use lowercase letters, digits or underscores. 2 to 41 characters.",
+  "admin.safety.policy.kind.severe": "Severe",
+  "admin.safety.policy.kind.rule": "Rule",
+  "admin.safety.policy.kind.fixable": "Fixable",
+  "admin.safety.policy.code.childSafety": "Child safety",
+  "admin.safety.policy.code.trafficking": "Trafficking",
+  "admin.safety.policy.code.violenceTerror": "Violence and terrorism",
+  "admin.safety.policy.code.intimateNoConsent": "Intimate content without consent",
+  "admin.safety.policy.code.providerBlock": "Provider block",
+  "admin.safety.policy.error.badCode":
+    "Use 2 to 41 characters: start with a lowercase letter, then lowercase letters, digits or underscores.",
+  "admin.safety.policy.error.codeExists": "That code already exists. Edit it in the list instead.",
+  "admin.safety.policy.error.unknownMarket":
+    "This market is no longer on record. The lists have been read again. Choose another market.",
+  "admin.safety.policy.error.providerBlockIsSevere":
+    "Provider block always stays severe, active and for every market.",
+  "admin.safety.policy.error.severeCodeRequired":
+    "One severe code must stay active for every market. Add or activate another severe code first, then retire or change this one.",
+  "admin.safety.stop.title": "Emergency stop",
+  "admin.safety.stop.actionTitle": "Stop automatic decisions everywhere",
+  "admin.safety.stop.actionHelp":
+    "This turns automatic decisions off in every market at once. Held ads and appeals then wait for a person.",
+  "admin.safety.stop.action": "Stop everywhere",
+  "admin.safety.stop.confirmTitle": "Stop automatic decisions everywhere",
+  "admin.safety.stop.confirmBody":
+    "Automatic decisions will turn off in every market at once. Held ads and appeals will wait for a person.",
+  "admin.safety.stop.done.none":
+    "Automatic decisions were already off everywhere. Nothing changed.",
+  "admin.safety.stop.done.closed.one":
+    "Automatic decisions are off everywhere now. {count} market was turned off.",
+  "admin.safety.stop.done.closed.other":
+    "Automatic decisions are off everywhere now. {count} markets were turned off.",
+  "admin.safety.stop.done.waiting": "Held ads and appeals now wait for a person.",
+  "admin.safety.stop.done.opened": "Automatic decisions are now on in {market}.",
+  "admin.safety.stop.markets": "Automatic decisions by market",
+  "admin.safety.stop.superAdminHelp": "Only the super admin can turn a market on.",
+  "admin.safety.stop.turnOn": "Turn on",
+  "admin.safety.stop.openTitle": "Turn automatic decisions on",
+  "admin.safety.stop.openBody":
+    "From then on, automatic screening decides ads in {market} without a person.",
+  "admin.safety.stop.dialsLink": "Open Dials",
+  "admin.safety.stop.error.superAdminOnly": "Only the super admin can turn a market on.",
+  "admin.safety.stop.error.passMarkUnsealed":
+    "Every dial must be sealed before a market can be turned on. Open Dials and seal every value and its limits first.",
+  "admin.safety.stop.error.alreadyOn":
+    "This market is already on. The states have been read again.",
+  "admin.safety.stop.error.unknownMarket":
+    "This market is no longer on record. The states have been read again. Choose another market.",
 };
