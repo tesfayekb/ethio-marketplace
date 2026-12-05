@@ -256,6 +256,47 @@ describe("AI gateway conformance", () => {
       /if \(reviewerIsTranslator\(AI_TASKS\)\)\s*throw new Error/,
     );
   });
+  /**
+   * Stage 2, part 3 — the checks module is pure (DEC-580): the only module it may import is the token
+   * rules, which import nothing; no client, no gateway, no module that reads the environment or the
+   * network, and no call that does.
+   */
+  it("GWC-13 the checks module is pure: it imports no client, no gateway and no server module that reads the environment or the network; a planted import is reported", () => {
+    const ALLOWED = new Set(["./ai/translate-tokens"]);
+    const impure = (source: string): string[] => {
+      const code = codeOf(source);
+      const imports = [
+        ...[...code.matchAll(/\bfrom\s+["']([^"']+)["']/g)].map((match) => match[1] ?? ""),
+        ...[...code.matchAll(/\b(?:import|require)\(\s*["']([^"']+)["']/g)].map(
+          (match) => match[1] ?? "",
+        ),
+        ...[...code.matchAll(/^\s*import\s+["']([^"']+)["']/gm)].map((match) => match[1] ?? ""),
+      ];
+      const calls = [/process\.env/, /\bfetch\(/, /\bupstream\(/, /\bsupabase/i, /\.rpc\(/];
+      return [
+        ...imports.filter((specifier) => !ALLOWED.has(specifier)).map((s) => `import ${s}`),
+        ...calls.filter((pattern) => pattern.test(code)).map((pattern) => `call ${pattern.source}`),
+      ];
+    };
+    expect(impure(readFileSync("src/server/translation-checks.ts", "utf8"))).toEqual([]);
+    // The one module it may import imports nothing itself.
+    expect(impure(readFileSync("src/server/ai/translate-tokens.ts", "utf8"))).toEqual([]);
+    const planted = [
+      'import { aiCall } from "./ai/gateway";',
+      'import { supabaseAdmin } from "@/integrations/supabase/client.server";',
+      'import { aiGate } from "./ai/meter";',
+      'const lazy = await import("@/server/upstream");',
+      "const key = process.env.GEMINI_API_KEY;",
+    ].join("\n");
+    expect(impure(planted)).toEqual([
+      "import ./ai/gateway",
+      "import @/integrations/supabase/client.server",
+      "import ./ai/meter",
+      "import @/server/upstream",
+      "call process\\.env",
+      "call \\bsupabase",
+    ]);
+  });
   it("GWC-5 planted provider call and secret read are both reported", () => {
     const planted =
       'fetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent", { headers: { key: process.env.GEMINI_API_KEY } });';
