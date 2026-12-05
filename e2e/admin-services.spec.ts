@@ -628,10 +628,18 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     const reader = await asStaff(account);
     const answered = await reader.rpc("admin_screening_overview");
     expect(answered.error, "ASF-1: the staff member's overview door").toBeNull();
-    const overview = answered.data as OverviewAnswer;
 
     await signInStaff(page, account);
     await gotoReady(page, "/admin");
+    // INC-1496: the page is judged against the answer it drew — its own call of the door, as this staff member — never
+    // against the read above: every count here is the whole site's (verdicts, jobs, held ads, markets), and the lane's
+    // other worker moves them between two reads (DEC-378 (a)); the read above proves the door answers this caller.
+    const drawn = page.waitForResponse(
+      (response) =>
+        response.url().includes("/rest/v1/rpc/admin_screening_overview") &&
+        response.request().method() === "POST",
+      { timeout: 30_000 },
+    );
     const menu = await openRailScope(page);
     if (menuIsOverlay(page)) {
       await menu.getByTestId("rail-item-ad-safety").click();
@@ -645,6 +653,9 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     await expect(page).toHaveURL(/\/admin\/safety$/);
     await waitForHydration(page);
     await expect(page.getByTestId("admin-section-safety")).toBeVisible({ timeout: 20_000 });
+    const response = await drawn;
+    expect(response.ok(), "ASF-1: the page's own call of the overview door").toBe(true);
+    const overview = (await response.json()) as OverviewAnswer;
     if (overview.jobs_failed.rows.length > 0) {
       await page.getByTestId("safety-overview-failed-pagination-size").selectOption("50");
     }
@@ -1076,7 +1087,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       }
       await expect(page).toHaveURL(/\/admin\/safety-stop$/);
       await waitForHydration(page);
-      await expect(page.getByTestId("admin-section-safety-stop")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("admin-section-safetyStop")).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId("safety-tabs")).toHaveCount(0);
       await expect(page.getByTestId("safety-stop-markets")).toHaveCount(0);
 

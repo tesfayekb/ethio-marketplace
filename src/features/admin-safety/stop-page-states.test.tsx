@@ -118,7 +118,7 @@ describe("SAF-E the Emergency stop page", () => {
   it("SAF-E1 a stop-only viewer gets the menu's page, no tabs, no overview read, and can stop uf:A34.1 uf:A34.2", async () => {
     state.permissions = [doorPermission("admin_stop_screening")];
     draw();
-    expect(await screen.findByTestId("admin-section-safety-stop")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-section-safetyStop")).toBeInTheDocument();
     expect(screen.queryByTestId("safety-tabs")).toBeNull();
     expect(screen.queryByTestId("safety-stop-markets")).toBeNull();
     expect(calls("admin_screening_overview")).toHaveLength(0);

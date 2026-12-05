@@ -43,7 +43,7 @@ export function SafetyStopPage() {
   return (
     <StepUpGate>
       {(guard) => (
-        <div data-testid="admin-section-safety-stop" className="min-w-0 space-y-6">
+        <div data-testid="admin-section-safetyStop" className="min-w-0 space-y-6">
           <TableActions testid="safety-stop-header" title={t("admin.safety.stop.title")} />
           <SafetyTabs active="stop" />
           {error === null || error === undefined ? null : (
