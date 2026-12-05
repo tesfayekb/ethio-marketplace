@@ -6,57 +6,59 @@ import {
   issueWord,
   type TranslateReason,
 } from "@/lib/schemas/translate";
-import { aiCall, translationLanguages, type TranslationLanguages } from "@/server/ai/gateway";
-import { TRANSLATION_CHUNK } from "@/server/ai/tasks";
 import { DIALS } from "@/lib/dials";
 import { errorText } from "@/lib/error-text";
 import { splitRefusal } from "@/lib/refusal";
-import { pickerLanguages } from "@/server/translation-languages";
-import { clientError, ok, readFailure, refused } from "@/server/answer";
+import { clientError, ok, readFailure, refused, serverError } from "@/server/answer";
 import { spend } from "@/server/dials";
 import { defineRoute } from "@/server/route";
 import { logRouteError } from "@/server/supabase/user-client";
+import { kitOf, translateItems } from "@/server/translation-pipeline";
+import { pickerLanguages } from "@/server/translation-languages";
+import { recordTranslationVerdict, type VerdictOutcome } from "@/server/translation-verdict";
 
 /**
- * U4c — AI TRANSLATION ENDPOINT, on the one route boundary since Foundations
- * turn 19 (INC-861) and on the one audited AI call (INC-876).
+ * U4c — AI TRANSLATION ENDPOINT, on the one route boundary since Foundations turn 19 (INC-861) and on
+ * the one audited AI call (INC-876). Stage 2, part 3 (DEC-575, DEC-580, DEC-581): the strongest text
+ * model translates in chunks, code checks every answer, a second, different model reviews what the
+ * checks pass, each text is written through the staff member's own door exactly as before, and then
+ * the database is told what the checks said about that exact text.
  *
- * TRANSPORT RULING (INC-096): the spec asked for a Supabase Edge Function; the
- * endpoint lives on the app server instead. U4j PATH RULING: the provider's
- * language list is served by `GET /api/translate` (one route file), not
- * `/api/translate/languages`.
+ * TRANSPORT RULING (INC-096): the spec asked for a Supabase Edge Function; the endpoint lives on the
+ * app server instead. U4j PATH RULING: the picker's language list is served by `GET /api/translate`
+ * (one route file), not `/api/translate/languages`.
  *
- * POST — the order:
- *   defineRoute     the byte ceiling, the caller with translations:machine,
- *                   JSON, strict UTF-8, the body schema (today's words)
- *   the scope door  translation_scope_ok_read(target) as the caller — the check
- *                   already ORs translations:manage; before any provider call or spend
- *   the targets     translationLanguages() unless the stand-in: an unsupported
- *                   target is 422 with nothing spent
- *   the chunks      100 texts per aiCall("translation") — gate, key, audit row,
- *                   meter (characters sent) and the stand-in inside the gateway.
- *                   The FIRST chunk's gate answer (gate: true) is today's
- *                   409/503 before anything is written; any other failure marks
- *                   its chunk's keys `providerUnavailable` and writes nothing
- *                   for them (F4)
- *   the writes      the single writer RPC per item, as the caller — it re-gates
- *                   (permission → step-up → scope), validates placeholders,
- *                   flags, stamps provenance, captures a revision and audits
- *   the flags       read back from the rows the writer just validated (UI only)
+ * POST — the order (the authority answers before any side effect):
+ *   1  defineRoute     the byte ceiling, the caller with translations:machine, JSON, strict UTF-8, the
+ *                      body schema (today's words; an item may carry `usedOn`)
+ *   2  the scope door  translation_scope_ok_read(target) as the caller, then THE KIT as the caller
+ *                      (`admin_translation_pipeline_kit`): badLanguage is 422, the language scope 403,
+ *                      baseLocked fails every item with no model asked
+ *   3  the press dial  one per press, after the kit: a refused target spends no press
+ *   4-6 the pipeline   src/server/translation-pipeline.ts — the texts prepared by code, chunks of
+ *                      TRANSLATION_BATCH asked together, level one's checks, one review a chunk; the
+ *                      first chunk's gate answer is today's 409/503 before anything is written
+ *   7  the writes      the single writer RPC per item, as the caller, in the request's order — it
+ *                      re-gates (permission → step-up → scope), validates placeholders, flags,
+ *                      stamps provenance, captures a revision and audits
+ *   8  the verdict     for every item the door wrote and for no other: what the checks said about
+ *                      that exact text, through the one hand that holds the server's key
+ *                      (src/server/translation-verdict.ts); a failed call is logged and the item's
+ *                      outcome is `unrecorded` — the text waits for a person, as before
+ *   9  the flags       read back from the rows the writer just validated (UI only)
+ *  10  the answer      done, flagged, failed (flagRead when a read failed) and `outcomes`
  *
- * Every per-item reason is a fixed code (CHANGE 4, INC-447); the writer's own
- * text is logged with its key, never sent. There is no service-role client
- * here: nothing is written past RLS or past the gates.
- *
- * The translator note (`context`) is accepted, validated and carried to this
- * boundary, and there it stops: Cloud Translation v2 has no context field —
- * the field a future v3 adapter reads with no client change.
+ * Every per-item reason is a fixed code (INC-447); a writer's or a model's own text is logged with its
+ * key, never sent. The writes run as the caller; the one use of the server's key is the verdict.
  */
 
 const PATH = "/api/translate";
 
 /** Ruling R3 (e): 600 items with 500-character notes fit; defineRoute's 413 beyond. */
 const MAX_BODY_BYTES = 1_048_576;
+
+/** The kit's reader takes at most 100 keys (more is `badValue`): a larger request reads it with none. */
+const KIT_KEYS_MAX = 100;
 
 /**
  * CHANGE (4) — the writer's refusal by its code (admin_machine_translation and
@@ -81,14 +83,12 @@ function writerReason(message: string): TranslateReason {
   return entry?.reason ?? "writerFailed";
 }
 
-/** A language list that could not be read: today's 503 without a key, 502 otherwise. */
-function languagesFailure(reason: Extract<TranslationLanguages, { ok: false }>["reason"]) {
-  if (reason === "noKey") {
-    logRouteError(PATH, "translation provider is not configured");
-    return refused("internal error", 503);
-  }
-  return refused("internal error", 502);
-}
+type Outcome = {
+  key: string;
+  outcome: VerdictOutcome | "unrecorded";
+  codes: string[];
+  review: string | null;
+};
 
 export const Route = createFileRoute("/api/translate")({
   server: {
@@ -103,10 +103,10 @@ export const Route = createFileRoute("/api/translate")({
           return clientError(word.error, word.status);
         },
         handler: async ({ body, supabase, userId }) => {
-          if (supabase === null) throw new Error("staff client missing");
+          if (supabase === null || userId === null) throw new Error("staff client missing");
           const { scope, target, items } = body;
 
-          // ---- THE SCOPE (before any provider call or spend) ----------
+          // ---- THE SCOPE (before any model call or spend) -------------
           // F1-7a (DEC-409) — the browser's reader on the gate (`translation_scope_ok` keeps its
           // body for the SQL callers and is closed to the browser).
           const { data: inScope, error: scopeError } = await supabase.rpc(
@@ -123,19 +123,46 @@ export const Route = createFileRoute("/api/translate")({
             return clientError("languageNotAssigned", 403);
           }
 
-          // ---- THE TARGETS (the stand-in translates any code, as today) --
-          const languages = await translationLanguages({ path: PATH });
-          if (!languages.ok) return languagesFailure(languages.reason);
-          if (!languages.fake && !languages.languages.some((entry) => entry.code === target)) {
-            return refused(`target language ${target} is not supported by the provider`, 422);
+          // ---- THE KIT, as the caller (the language's guide, terms, keep list, examples) ----------
+          // The interface scope reads it with the request's keys (examples from nearby keys); the Data
+          // scope and a request of more than 100 items read it with none (DEC-577): an empty list.
+          const { data: kitData, error: kitError } = await supabase.rpc(
+            "admin_translation_pipeline_kit",
+            {
+              p_lang: target,
+              p_keys:
+                scope === "ui" && items.length <= KIT_KEYS_MAX ? items.map((item) => item.key) : [],
+            },
+          );
+          if (kitError) {
+            logRouteError(PATH, `translation kit: ${kitError.message}`);
+            const { key, tail } = splitRefusal(kitError.message.trim());
+            if (key === "badLanguage") return refused("badLanguage", 422);
+            if (key === "permissionDenied" && tail === "language") {
+              return clientError("languageNotAssigned", 403);
+            }
+            if (key === "baseLocked") {
+              // As the writers answer it today: every item failed, and no model is asked.
+              return ok({
+                done: 0,
+                flagged: 0,
+                failed: items.map((item) => ({ key: item.key, reason: "baseLocked" })),
+                outcomes: [],
+              });
+            }
+            return readFailure(PATH, "admin_translation_pipeline_kit", kitError);
+          }
+          const kit = kitOf(kitData);
+          if (kit === null) {
+            return serverError(PATH, new Error("translation kit: unreadable answer"));
           }
 
-          // ---- THE PRESS DIAL (D1 M5a, INC-951) — one per press, before any provider call
+          // ---- THE PRESS DIAL (D1 M5a, INC-951) — one per press, before any model call
           // or write; a spent dial refuses the whole request. The writers' own per-key dial
           // (staff_machine_translation) is sized from this one × TRANSLATE_MAX_ITEMS.
           let press;
           try {
-            press = await spend(DIALS.machineTranslatePress, userId as string);
+            press = await spend(DIALS.machineTranslatePress, userId);
           } catch (error) {
             logRouteError(
               PATH,
@@ -151,49 +178,31 @@ export const Route = createFileRoute("/api/translate")({
             );
           }
 
-          // ---- THE CHUNKS (one audited, metered call each) ------------
-          const failed: { key: string; reason: TranslateReason }[] = [];
-          const translated = new Map<string, string>();
-          for (let index = 0; index < items.length; index += TRANSLATION_CHUNK) {
-            const chunk = items.slice(index, index + TRANSLATION_CHUNK);
-            const answer = await aiCall(
-              "translation",
-              { target, texts: chunk.map((item) => item.source) },
-              { actorId: userId, path: PATH },
-            );
-            if (!answer.ok) {
-              if (index === 0 && "gate" in answer && answer.gate === true) {
-                const reason = answer.reason === "featureOff" ? "staff" : answer.reason;
-                // INC-1361 — a code, never a sentence: the switch's state travels as `why`.
-                return answer.reason === "unavailable"
-                  ? refused("providerUnavailable", 503, { why: reason })
-                  : clientError("featureOff", 409, { why: reason });
-              }
-              const status =
-                "status" in answer && answer.status !== undefined ? ` ${answer.status}` : "";
-              logRouteError(
-                PATH,
-                `translation chunk ${index / TRANSLATION_CHUNK + 1}: ${answer.reason}${status}`,
-              );
-              // Per-item honesty: every key in the chunk is reported, none written.
-              // INC-1270 — a block is content the provider cannot use: no text, never a retry.
-              const failure =
-                answer.reason === "providerBlocked" ? "providerNoText" : "providerUnavailable";
-              for (const item of chunk) failed.push({ key: item.key, reason: failure });
-              continue;
-            }
-            chunk.forEach((item, position) => {
-              const value = answer.value[position];
-              if (typeof value === "string") translated.set(item.key, value);
-              else failed.push({ key: item.key, reason: "providerNoText" });
-            });
+          // ---- THE PIPELINE (nothing is written before every chunk has answered) --------------------
+          const piped = await translateItems({ target, kit, items, actorId: userId, path: PATH });
+          if (piped.kind === "refused") {
+            const why = piped.reason === "featureOff" ? "staff" : piped.reason;
+            // INC-1361 — a code, never a sentence: the switch's state travels as `why`.
+            return piped.reason === "unavailable"
+              ? refused("providerUnavailable", 503, { why })
+              : clientError("featureOff", 409, { why });
           }
+          const failed: { key: string; reason: TranslateReason }[] = [];
+          items.forEach((item, index) => {
+            const result = piped.results[index];
+            if (result === undefined) failed.push({ key: item.key, reason: "providerUnavailable" });
+            else if (result.state === "failed")
+              failed.push({ key: item.key, reason: result.reason });
+          });
 
-          // ---- THE WRITES (the RPC is the single writer) --------------
-          const byKey = new Map(items.map((item) => [item.key, item]));
+          // ---- THE WRITES (the RPC is the single writer), each followed by its verdict --------------
+          const written = new Set<string>();
+          const outcomes: Outcome[] = [];
           let done = 0;
-          for (const [key, value] of translated) {
-            const entity = scope === "entity" ? (byKey.get(key)?.entity ?? null) : null;
+          for (const [index, item] of items.entries()) {
+            const result = piped.results[index];
+            if (result === undefined || result.state !== "ready") continue;
+            const { entity } = item;
             const { error } =
               scope === "entity" && entity !== null
                 ? await supabase.rpc("admin_machine_entity_translation", {
@@ -201,20 +210,43 @@ export const Route = createFileRoute("/api/translate")({
                     p_id: entity.id,
                     p_field: entity.field,
                     p_lang: target,
-                    p_value: value,
+                    p_value: result.text,
                   })
                 : await supabase.rpc("admin_machine_translation", {
-                    p_key: key,
+                    p_key: item.key,
                     p_lang: target,
-                    p_value: value,
+                    p_value: result.text,
                   });
             if (error) {
-              // The writer's own words stay in the log, beside the key.
-              logRouteError(PATH, `writer ${key}: ${error.message}`);
-              failed.push({ key, reason: writerReason(error.message) });
+              // The writer's own words stay in the log, beside the key. A refused write gets no verdict.
+              logRouteError(PATH, `writer ${item.key}: ${error.message}`);
+              failed.push({ key: item.key, reason: writerReason(error.message) });
               continue;
             }
             done += 1;
+            written.add(item.key);
+            const verdict = await recordTranslationVerdict({
+              address:
+                scope === "entity" && entity !== null
+                  ? { scope: "entity", ...entity, lang: target }
+                  : { scope: "ui", key: item.key, lang: target },
+              value: result.text,
+              source: item.source,
+              codes: result.codes,
+              review: result.review,
+              tasks: result.stamps,
+              actor: userId,
+            });
+            if (!verdict.ok) {
+              // The text is written and waits for a person, as before: logged with its key, fails nothing.
+              logRouteError(PATH, `verdict ${item.key}: ${verdict.message}`);
+            }
+            outcomes.push({
+              key: item.key,
+              outcome: verdict.ok ? verdict.outcome : "unrecorded",
+              codes: result.codes,
+              review: result.review,
+            });
           }
 
           let flagged: number | null = 0;
@@ -238,15 +270,14 @@ export const Route = createFileRoute("/api/translate")({
               flagged = null;
               flagRead = "failed";
             } else {
-              const keys = new Set(translated.keys());
-              flagged = (rows ?? []).filter((row) => keys.has(row.key)).length;
+              flagged = (rows ?? []).filter((row) => written.has(row.key)).length;
             }
           }
 
           return ok(
             flagRead === undefined
-              ? { done, flagged, failed }
-              : { done, flagged, flagRead, failed },
+              ? { done, flagged, failed, outcomes }
+              : { done, flagged, flagRead, failed, outcomes },
           );
         },
       }),
