@@ -6713,6 +6713,7 @@ export type Database = {
           p_id: string
           p_lang: string
           p_review: string
+          p_source: string
           p_tasks: Json
           p_type: string
           p_value: string
@@ -7620,6 +7621,7 @@ export type Database = {
           p_key: string
           p_lang: string
           p_review: string
+          p_source: string
           p_tasks: Json
           p_value: string
         }
