@@ -101,6 +101,8 @@ seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
 site_words | none | reference data set by migration
 storage_purges | none | the purge job's queue
+translation_style | translations | each language's style guide for the machine pipeline
+translation_terms | translations | the translation glossary: source words and the target a language uses
 translator_languages | translations | which languages a translator works in
 ui_translation_revisions | translations |
 ui_translations | translations |

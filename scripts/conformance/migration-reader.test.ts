@@ -11,6 +11,7 @@ import {
   functionDropsOf,
   lastDeclarations,
   randomTexts,
+  rawBodyMd5s,
   spanningLiterals,
   sqlCodeOf,
   staleComputedByHand,
@@ -109,6 +110,33 @@ describe("a compared literal never spans a line break (INC-1089)", () => {
       "END $proof$;\n" +
       "COMMENT ON TABLE public.t IS $c$over\ntwo lines$c$;\n";
     expect(spanningLiterals(clean)).toEqual([]);
+  });
+});
+
+describe("a body's md5 compared with a literal removes the carriage return (INC-1089, rule 30's carrier law)", () => {
+  const fixture = (name: string) => readFileSync(join("scripts/fixtures", name), "utf8");
+
+  it("MGR-20 each raw md5 compared with a 32-hex literal is found on its line (a sub-select, a direct call, the reversed form); replace(…, chr(13), ''), a variable, a bare call and a comment are not", () => {
+    expect(rawBodyMd5s(fixture("bad-raw-md5-example.sql"))).toEqual([
+      { line: 8 },
+      { line: 11 },
+      { line: 14 },
+    ]);
+    expect(rawBodyMd5s(fixture("good-raw-md5-example.sql"))).toEqual([]);
+  });
+
+  it("MGR-20b the stripped form is the only one passed: a replace that removes another character is found", () => {
+    const hex = "'f0e94187c34303e7a846775f129a42ab'";
+    expect(
+      rawBodyMd5s(
+        `DO $p$\nBEGIN\n  IF md5(replace(v, chr(10), '')) <> ${hex} THEN NULL; END IF;\nEND $p$;\n`,
+      ),
+    ).toEqual([{ line: 3 }]);
+    expect(
+      rawBodyMd5s(
+        `DO $p$\nBEGIN\n  IF md5(replace(v, chr(13), '')) <> ${hex} THEN NULL; END IF;\nEND $p$;\n`,
+      ),
+    ).toEqual([]);
   });
 });
 

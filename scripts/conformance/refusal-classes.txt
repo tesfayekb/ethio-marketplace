@@ -20,7 +20,9 @@ labelTaken | a conflict with another row: the caller changes its value
 overlappingWindow | a conflict with another row: the caller changes its value
 priceBasisDuplicate | a conflict with another row: the caller changes its value
 slugTaken | a conflict with another row: the caller changes its value
+termExists | a conflict with another row: the caller changes its value
 translationExists | a conflict with another row: the caller changes its value
+unknownTerm | a value from a short list the caller sent, not a row it named
 categoryNotPostable | a rule over the rows related to the one named: the caller changes the request
 hasDependents | a rule over the rows related to the one named: the caller changes the request
 levelNotAvailable | a rule over the rows related to the one named: the caller changes the request

@@ -25,6 +25,7 @@ admin_delete_role(uuid) | staff | Writes role_permissions, roles; rejects caller
 admin_discard_legal_draft(uuid) | staff | Writes legal_versions, audit_log; rejects callers lacking legal:edit before its mutations
 admin_edit_listing(uuid,jsonb,text,text) | staff | Writes listings, listing_photos, listing_revisions, audit_log, seller_notices; rejects callers lacking listings:enforce before its mutations
 admin_export_legal_acceptances(uuid,timestamp with time zone,uuid,integer) | staff | Writes audit_log; rejects callers lacking legal:export before its mutations
+admin_import_translation_terms(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_import_translations(text,jsonb) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_machine_entity_translation(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:machine before its mutations
@@ -73,6 +74,8 @@ admin_set_role_permission(uuid,uuid,boolean) | staff | Writes role_permissions; 
 admin_set_screening_dial(text,character,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
 admin_set_screening_policy(text,text,character,boolean,text) | staff | Writes screening_policy, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_translation_status(text,text,text) | staff | Writes ui_translations; rejects callers lacking translations:approve before its mutations
+admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
+admin_set_translation_term(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_set_translator_languages(uuid,text[]) | staff | Writes translator_languages; rejects callers lacking translations:manage before its mutations
 admin_stop_screening(text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:stop before its mutations
 admin_sync_ui_keys(jsonb,jsonb) | staff | Writes ui_translations; rejects callers lacking translations:manage before its mutations
