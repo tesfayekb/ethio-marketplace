@@ -1150,3 +1150,68 @@ read the untranslated work by that key (cursor-bundle-5 part 3): each next page 
 (`listTranslations({ after })`, `listEntityTranslations({ after: entityAfterOf(lastRow) })`), a page shorter than
 `AI_CHUNK_SIZE` is the last, and a page that fails stops the collection with its own failure (the bar's guard reports it).
 BT-U1 (`ai-bulk-bar.test.tsx`) walks a fake door whose list changes between two pages.
+
+## Stage 2 (T2) — the kit and the mark, as data (ACT-037; DEC-565, DEC-575, DEC-577, DEC-579)
+
+The database half of the AI translation pipeline. Migrations `20261205090000` (the kit), `20261205090100` (the mark) and
+`20261205090200` (the lint); the console's readers and the pipeline's callers arrive in the last part of the stage.
+
+### The kit (file 1)
+
+A language's kit is configuration (plan §3.3): `translation_terms` holds a language's entries — a `term` (an agreed
+translation, 1–200 characters) or a `keep` entry (a word never translated; with no language it holds for every language)
+— one active entry per language-or-every-language and source, case folded, at most 2,000 active entries a language.
+`translation_style` holds a language's style guide (1–4,000 characters; an empty guide is no row). Both tables are closed
+to browser roles; the doors below are their only readers and writers.
+
+| Door                                          | Permission                                                 | Does                                                                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin_set_translation_term(lang, item)`      | `translations:manage`                                      | adds, changes, retires or restores one entry; an Add over an active source is `termExists`                                                                           |
+| `admin_import_translation_terms(lang, items)` | `translations:manage`                                      | a file of entries, one act; an item the core refuses is listed (`refused[].place, code, detail`) and the rest is written, so a file imports twice                    |
+| `admin_set_translation_style(lang, guide)`    | `translations:manage`                                      | writes or empties the guide                                                                                                                                          |
+| `admin_translation_kit(lang)`                 | `translations:view`                                        | the guide and every entry of the language and of every language, active and retired                                                                                  |
+| `admin_translation_pipeline_kit(lang, keys)`  | `translations:machine`, inside the caller's language scope | the pipeline's kit: names, guide, active terms, keep entries and at most eight examples (`permissionDenied:language` outside the scope, as the machine core asks it) |
+
+One language rule (`translation_kit_language`) serves the writers and the pipeline reader: no such language is
+`badLanguage`, the base language is `baseLocked`. One core (`translation_term_put_core`) writes an entry for the screen's
+Add and the file import. The glossary import asks `manage`, not a translator's edit (the register's `verb` line).
+
+### The mark (file 2)
+
+Every text of `ui_translations` and `entity_translations` says who approved it. `approved_kind` is a generated stored
+column: null unless the row is approved; `ai` for a machine row with no approver whose value is the text the checks
+approved (`ai_approved_value`); otherwise `person`. The trigger `translation_ai_mark()` keeps it true after every writer,
+with none of the twenty-two writers redeclared:
+
+1. only the service side writes `ai_approved_value` and `ai_note`;
+2. a note is about the present text: an update that changes the value without setting the note clears it;
+3. a person's approval retires the checks' mark (`ai_approved_value` cleared; the row reads `person`);
+4. a restore of the text the checks approved restores their mark (no approver).
+
+`ui_translation_verdict` and `entity_translation_verdict` are the service role's alone; no browser role runs them. They
+answer `gone`, `stale` (the text changed since the checks ran), `approved` (the language's `ai_approval` switch is on),
+`passed` (the checks passed and the switch is off) or `held`. A verdict never flags a row (DEC-577). A flagged row whose
+checks passed with the switch on answers `passed`, stays a machine row, keeps `flagged` and `flag_note` and gets its note;
+the person's flag stands until a person lifts it through the status door (DEC-579). The note is made by
+`translation_verdict_note`.
+
+Known exception (INC-1491, recorded and not fixed here): a catalogue undo that re-creates a row an import deleted writes
+it without `ai_approved_value`, so a name the checks approved reads `person` after that undo. The lane that next
+redeclares the catalogue imports fixes it.
+
+### The lint (file 3)
+
+`security_lints()` gains `translation_ai_mark_writers` (ERROR): the count of functions of schema `public`, not an
+extension's, whose body names `ai_approved_value` and which are not the two verdict functions or the trigger function (baseline 0, `scripts/security-lints-baseline.json`). Its
+pre-check and proof compare the body's md5 without the carriage return a paste in the SQL editor adds; the raw-md5 guard
+(`scripts/check-migrations.sh`, the migration reader's `--raw-md5`, MGR-20 and MGR-20b; floor `20261205090000`)
+holds every later migration to it.
+
+### Coverage
+
+TR-46 (`e2e/admin-translations-governance.spec.ts`): the five kit doors through the app's connection — a manager adds,
+changes, retires, restores, imports a file with one bad item, writes and empties the guide; a viewer reads the kit; a
+machine holder reads the pipeline's kit in its language and is refused outside it; staff with none of it are refused by
+every door and nothing is written. TR-47: the verdict through PostgREST — approved where a scratch language's switch is
+on, held where it is off, stale after a change, a person's approval reads `person`, an import and its undo restore the
+mark, and a signed-in staff member cannot run the function.
