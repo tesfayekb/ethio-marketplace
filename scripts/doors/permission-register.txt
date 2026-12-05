@@ -160,6 +160,7 @@ reader | admin_get_category_images | the images console's own read (categories:a
 reader | admin_preview_attribute_import | the import's preview
 reader | admin_preview_category_import | the import's preview
 reader | admin_preview_location_import | the import's preview
+reader | admin_translation_pipeline_kit | the machine pipeline's own read (translations:machine)
 reader | admin_language_delete_preview | the delete's preview
 reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
 reader | admin_get_translator_scope | the translator-languages editor's read
@@ -223,6 +224,7 @@ also | admin_set_entity_translation_status | translations:manage | gate | a hold
 also | admin_machine_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
 also | admin_machine_entity_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
 also | admin_import_translations | translations:manage | gate | a holder of manage imports every language; others only the languages assigned to them
+also | admin_translation_pipeline_kit | translations:manage | gate | a holder of manage reads the kit in every language; others only in the languages assigned to them
 also | admin_commit_attribute_import | translations:update | gate | the file writes a translation
 also | admin_commit_attribute_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
 also | admin_commit_category_import | categories:create | gate | a row of the file adds a category
@@ -246,4 +248,5 @@ also | admin_screening_log | screening:dials | enrich | a pass mark's value, flo
 # VERBS: a door whose name says an act that its permission does not, each with its reason.
 #   verb | <door> | <reason>
 verb | admin_import_translations | the translations import asks update: a translator imports what a translator may edit (a decision on the within-resource list)
+verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)
