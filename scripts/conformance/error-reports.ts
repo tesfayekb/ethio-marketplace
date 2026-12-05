@@ -210,7 +210,7 @@ function unseenSpread(spread: ts.JsxSpreadAttribute, built: ReadonlySet<string>)
 function boundaryFunction(
   value: ts.Expression,
   source: ts.SourceFile,
-): ts.SignatureDeclaration | null {
+): ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression | null {
   if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return value;
   if (!ts.isIdentifier(value)) return null;
   for (const statement of source.statements) {
