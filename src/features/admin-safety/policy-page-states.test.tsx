@@ -9,6 +9,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { formatCountryName } from "@/lib/reader-locale";
 import { fill } from "@/lib/refusal";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -22,6 +23,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => i18nStandIn((key: string) => ownValue(en, key), "en"),
+  useStringsLayers: () => ({ state: "ready" }),
 }));
 vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
@@ -32,8 +34,13 @@ vi.mock("@/features/permissions/usePermissions", () => ({
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) => children(state.guard),
 }));
+vi.mock("@/features/admin/admin-context", () => ({
+  useAdminShellIfAny: () => ({ mayOpenSection: (section: string) => section === "safety" }),
+}));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
+  useRouterState: ({ select }: { select: (state: { matches: unknown[] }) => unknown }) =>
+    select({ matches: [] }),
   Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
     <a href={to} {...rest}>
       {children}
@@ -310,5 +317,73 @@ describe("SAF-P the Policy page", () => {
     fireEvent.click(screen.getByTestId("safety-policy-markets-error-retry"));
     await waitFor(() => expect(screen.queryByTestId("safety-policy-markets-error")).toBeNull());
     expect(writes()).toHaveLength(0);
+  });
+
+  it("SAF-P10 Edit lists the entry's own market by name when the answered markets omit it uf:A33.9", async () => {
+    answer(POLICY.map((row) => (row.code === "scratch_rule" ? { ...row, country: "YY" } : row)));
+    draw();
+    const prefix = await openEdit("scratch_rule");
+    const market = await screen.findByTestId(`${prefix}-market`);
+    expect(market).toHaveValue("YY");
+    expect(market.querySelector('option[value="YY"]')).toHaveTextContent(
+      formatCountryName("YY", "en"),
+    );
+    expect(screen.queryByTestId(`${prefix}-markets-unavailable`)).toBeNull();
+  });
+
+  it("SAF-P11 pending and failed market reads keep the entry's market and explain the limited choice uf:A33.10", async () => {
+    state.rpc.mockImplementation((name: string) =>
+      name === "admin_screening_overview"
+        ? new Promise(() => undefined)
+        : Promise.resolve({ data: POLICY, error: null }),
+    );
+    draw();
+    let prefix = await openEdit("scratch_rule");
+    expect(await screen.findByTestId(`${prefix}-market`)).toHaveValue("ZZ");
+    expect(await screen.findByTestId(`${prefix}-markets-unavailable`)).toHaveTextContent(
+      word("admin.safety.policy.marketsUnavailable"),
+    );
+    cleanup();
+
+    state.rpc.mockImplementation(async (name: string) => {
+      if (name === "admin_screening_policy") return { data: POLICY, error: null };
+      if (name === "admin_screening_overview") {
+        return { data: null, error: { message: "rateLimited", code: "P0D01" } };
+      }
+      throw new Error(`unexpected ${name}`);
+    });
+    draw();
+    prefix = await openEdit("scratch_rule");
+    expect(await screen.findByTestId(`${prefix}-market`)).toHaveValue("ZZ");
+    expect(
+      screen.getByTestId(`${prefix}-market`).querySelector('option[value="ZZ"]'),
+    ).toHaveTextContent(formatCountryName("ZZ", "en"));
+    expect(await screen.findByTestId(`${prefix}-markets-unavailable`)).toHaveTextContent(
+      word("admin.safety.policy.marketsUnavailable"),
+    );
+    expect(screen.getByTestId("safety-policy-markets-error-retry")).toBeInTheDocument();
+  });
+
+  it("SAF-P12 the selected kind says exactly what that kind does uf:A33.11", async () => {
+    draw();
+    const prefix = await openAdd();
+    for (const kind of ["rule", "severe", "fixable"] as const) {
+      fireEvent.change(await screen.findByTestId(`${prefix}-kind`), { target: { value: kind } });
+      expect(screen.getByTestId(`${prefix}-kind-help`)).toHaveTextContent(
+        word(`admin.safety.policy.kindHelp.${kind}`),
+      );
+    }
+  });
+
+  it("SAF-P13 the Guide repeats every kind's meaning and names Overview as its next page uf:A33.11", async () => {
+    draw();
+    await screen.findByTestId("safety-policy");
+    fireEvent.click(screen.getByTestId("admin-safety-policy-guide"));
+    expect(await screen.findByTestId("admin-safety-policy-guide-col-kind")).toHaveTextContent(
+      word("admin.safety.policy.guide.col.kind"),
+    );
+    const next = await screen.findByTestId("admin-safety-policy-guide-next");
+    expect(next).toHaveTextContent(word("admin.safety.policy.guide.next"));
+    expect(next).toHaveAttribute("href", "/admin/safety");
   });
 });

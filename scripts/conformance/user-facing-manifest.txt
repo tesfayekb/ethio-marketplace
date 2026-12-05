@@ -695,6 +695,9 @@ A33.5 | SAF-P5,SAF-P6 | A cancelled second factor keeps every answer, draws no l
 A33.6 | SAF-P7 | badValue:code, unknownMarket, providerBlockIsSevere, severeCodeRequired, noteRequired, noteTooLong, the hourly limit and each shared gate refusal draws its own next step and leaves the editor open
 A33.7 | SAF-P8 | A viewer without the writer's permission gets no Add or Edit, the read-only line and no write
 A33.8 | SAF-P1,SAF-P9 | A failed or malformed policy read is the one failure notice; no entries has its own words; a failed market read leaves the policy table drawn with Retry
+A33.9 | SAF-P10 | Edit always lists the entry's own market by its name, even when the markets read answered without it
+A33.10 | SAF-P11 | While the markets read is pending or failed, Edit keeps the entry's own market and says that only Every market and that market can be chosen, with Retry on the page
+A33.11 | SAF-P12,SAF-P13 | The selected kind explains its consequence; the Guide repeats all three meanings and its next link names the Overview page it opens
 
 screen A34 | /admin/safety-stop | Screen A34 — Emergency stop: `admin.safety-stop.tsx` → admin-safety/stop-page.tsx (Stage 2 screens, part A, turn 3)
 A34.1 | SAF-M2,SAF-M3,SAF-E1 | A top-level Emergency stop menu item and section gated by `admin_stop_screening`, never nested beneath Overview

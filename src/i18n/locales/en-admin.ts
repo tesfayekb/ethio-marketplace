@@ -2686,6 +2686,14 @@ export const enAdmin = {
   "admin.safety.policy.kind.severe": "Severe",
   "admin.safety.policy.kind.rule": "Rule",
   "admin.safety.policy.kind.fixable": "Fixable",
+  "admin.safety.policy.kindHelp.severe":
+    "The ad is held until a person decides, and the seller's posting is paused.",
+  "admin.safety.policy.kindHelp.rule":
+    "The ad is refused, with an appeal, and counts toward a strike.",
+  "admin.safety.policy.kindHelp.fixable":
+    "The ad needs edits, with Fix it, and never counts as a strike.",
+  "admin.safety.policy.marketsUnavailable":
+    "The markets could not be read. Only “Every market” and an entry’s own market can be chosen now. Retry is on the page.",
   "admin.safety.policy.code.childSafety": "Child safety",
   "admin.safety.policy.code.trafficking": "Trafficking",
   "admin.safety.policy.code.violenceTerror": "Violence and terrorism",
@@ -2723,7 +2731,8 @@ export const enAdmin = {
   "admin.safety.stop.openBody":
     "From then on, automatic screening decides ads in {market} without a person.",
   "admin.safety.stop.dialsLink": "Open Dials",
-  "admin.safety.stop.error.superAdminOnly": "Only the super admin can turn a market on.",
+  "admin.safety.stop.error.superAdminOnly":
+    "Only the super admin can turn a market on. Ask the super admin to do it.",
   "admin.safety.stop.error.passMarkUnsealed":
     "Every dial must be sealed before a market can be turned on. Open Dials and seal every value and its limits first.",
   "admin.safety.stop.error.alreadyOn":

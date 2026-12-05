@@ -169,6 +169,7 @@ function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) 
           entry={active.entry}
           entries={policy.data ?? []}
           markets={overview.data?.markets ?? []}
+          marketsAnswered={overview.data !== undefined}
           busy={busy}
           refusal={problem}
           onCancel={() => {

@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import { formatCountryName } from "@/lib/reader-locale";
 
-import { POLICY_KIND_WORDS } from "./policy-words";
+import { POLICY_KIND_HELP, POLICY_KIND_WORDS } from "./policy-words";
 import { SafetyConfirm } from "./safety-confirm";
 import {
   POLICY_REFUSALS,
@@ -28,6 +28,7 @@ export function PolicyEditor({
   entry,
   entries,
   markets,
+  marketsAnswered,
   busy,
   refusal,
   onCancel,
@@ -36,6 +37,7 @@ export function PolicyEditor({
   entry: SafetyPolicyEntry | null;
   entries: readonly SafetyPolicyEntry[];
   markets: readonly MarketSwitch[];
+  marketsAnswered: boolean;
   busy: boolean;
   refusal: string | null;
   onCancel: () => void;
@@ -51,6 +53,10 @@ export function PolicyEditor({
   const gate = useFormGate();
   const gateRefusal = gate.marks.find((mark) => mark.field === "code") ?? null;
   const localCodeRefusal = codeProblem === null ? null : { field: "code", reason: codeProblem };
+  const marketCountries = markets.map((market) => market.country);
+  const ownMarket = entry?.country ?? null;
+  if (ownMarket !== null && !marketCountries.includes(ownMarket))
+    marketCountries.unshift(ownMarket);
 
   return (
     <SafetyConfirm
@@ -120,6 +126,11 @@ export function PolicyEditor({
         required
         marked={false}
         refusal={null}
+        hint={
+          <p data-testid={`${prefix}-kind-help`} className="text-xs text-muted-foreground">
+            {t(POLICY_KIND_HELP[kind])}
+          </p>
+        }
       >
         {(control) => (
           <NativeSelect
@@ -145,6 +156,16 @@ export function PolicyEditor({
         required
         marked={false}
         refusal={null}
+        hint={
+          marketsAnswered ? null : (
+            <p
+              data-testid={`${prefix}-markets-unavailable`}
+              className="text-xs text-muted-foreground"
+            >
+              {t("admin.safety.policy.marketsUnavailable")}
+            </p>
+          )
+        }
       >
         {(control) => (
           <NativeSelect
@@ -156,9 +177,9 @@ export function PolicyEditor({
             onChange={(event) => setCountry(event.target.value === "" ? null : event.target.value)}
           >
             <option value="">{t("admin.safety.policy.everyMarket")}</option>
-            {markets.map((market) => (
-              <option key={market.country} value={market.country}>
-                {formatCountryName(market.country, language)}
+            {marketCountries.map((country) => (
+              <option key={country} value={country}>
+                {formatCountryName(country, language)}
               </option>
             ))}
           </NativeSelect>

@@ -526,10 +526,11 @@ export const enGuide = {
   "admin.safety.policy.guide.what":
     "Every automatic-screening policy code: its name, kind, market and whether it is active.",
   "admin.safety.policy.guide.col.code": "The code's staff name and its fixed identity.",
-  "admin.safety.policy.guide.col.kind": "Severe, Rule or Fixable — how the code decides an ad.",
+  "admin.safety.policy.guide.col.kind":
+    "Severe: the ad is held until a person decides, and the seller's posting is paused. Rule: the ad is refused, with an appeal, and counts toward a strike. Fixable: the ad needs edits, with Fix it, and never counts as a strike.",
   "admin.safety.policy.guide.col.market": "Every market, or the one market the code applies to.",
   "admin.safety.policy.guide.col.active": "Active, or Retired and kept on record.",
   "admin.safety.policy.guide.how":
     "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
-  "admin.safety.policy.guide.next": "Review the whole site's and markets' dials.",
+  "admin.safety.policy.guide.next": "Open the AI and safety Overview page.",
 } as const;

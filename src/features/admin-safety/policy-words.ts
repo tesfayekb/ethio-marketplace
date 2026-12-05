@@ -14,3 +14,9 @@ export const POLICY_KIND_WORDS = {
   rule: "admin.safety.policy.kind.rule",
   fixable: "admin.safety.policy.kind.fixable",
 } as const;
+
+export const POLICY_KIND_HELP = {
+  severe: "admin.safety.policy.kindHelp.severe",
+  rule: "admin.safety.policy.kindHelp.rule",
+  fixable: "admin.safety.policy.kindHelp.fixable",
+} as const;

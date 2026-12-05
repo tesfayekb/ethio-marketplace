@@ -279,6 +279,11 @@ describe("SAF-E the Emergency stop page", () => {
         fill(word(key), { max: "500" }),
       );
       expect(screen.getByTestId(prefix)).toBeInTheDocument();
+      if (code === "superAdminOnly") {
+        expect(screen.getByTestId(`${prefix}-problem`)).toHaveTextContent(
+          "Only the super admin can turn a market on. Ask the super admin to do it.",
+        );
+      }
       if (code === "passMarkUnsealed") {
         expect(screen.getByTestId("safety-stop-dials-link")).toHaveAttribute(
           "href",
