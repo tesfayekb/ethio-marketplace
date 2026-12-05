@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { authErrorText } from "./global-setup";
 import { signInStaff, staffSession } from "./helpers/staff-factor";
@@ -7,8 +7,15 @@ import { grantRole } from "./helpers/categories";
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { bearerClient, passwordGrant } from "./helpers/session";
 import { ensureFenceLanguage } from "./helpers/translations";
-import { gotoReady, openRailScope, signInJobSuperAdmin, stepUpIfPrompted } from "./helpers/ui";
+import {
+  gotoReady,
+  menuIsOverlay,
+  openRailScope,
+  signInJobSuperAdmin,
+  stepUpIfPrompted,
+} from "./helpers/ui";
 import { adminClient, createUser, leaseUser, grantScratchRole } from "./helpers/users";
+import { ADMIN_SECTIONS, sectionGroupId } from "../src/features/admin/sections";
 import { PSEUDO_LANG } from "../src/features/admin/translations/pseudo";
 import { errorText } from "../src/lib/error-text";
 
@@ -207,6 +214,79 @@ async function reviewRows(id: string) {
   return result.data ?? [];
 }
 
+/**
+ * Admin menu by relation (INC-1499; S1042) — Legal's row where the menu draws it: below 768 px in the drawer, whose
+ * groups hold their rows in place; from 768 px in its group's side panel, which the group's row opens (D240). Offered
+ * or not, the reading is made where the row would be, once the menu has drawn its admin rows.
+ */
+function legalSection() {
+  const section = ADMIN_SECTIONS.find((entry) => entry.id === "legal");
+  if (!section) throw new Error("ADMIN_SECTIONS holds no Legal section");
+  return section;
+}
+
+async function legalRows(
+  page: Page,
+  read: (row: Locator, kind: "row" | "group") => Promise<void>,
+): Promise<void> {
+  const groupId = sectionGroupId(legalSection());
+  const scope = await openRailScope(page);
+  await expect
+    .poll(
+      () => scope.locator('[data-testid^="rail-item-ad-"], [data-testid^="admin-group-"]').count(),
+      {
+        timeout: 15000,
+      },
+    )
+    .toBeGreaterThan(0);
+  if (menuIsOverlay(page) || !groupId) {
+    await read(scope.getByTestId("rail-item-ad-legal"), "row");
+    if (menuIsOverlay(page)) await page.keyboard.press("Escape");
+    return;
+  }
+  // From 768 px a grouped section's row is in its group's side panel, never in the rail.
+  await expect(scope.getByTestId("rail-item-ad-legal")).toHaveCount(0);
+  const group = scope.getByTestId(`admin-group-${groupId}`);
+  if ((await group.count()) === 0) {
+    // None of the group's sections is offered, so Legal's row is drawn nowhere.
+    await read(page.getByTestId("rail-item-ad-legal"), "row");
+    return;
+  }
+  await read(group, "group");
+  await group.hover();
+  const panel = page.getByTestId("submenu-panel");
+  await expect(panel).toBeVisible();
+  await read(panel.getByTestId("rail-item-ad-legal"), "row");
+  await page.mouse.move(900, 700);
+  await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+}
+
+/** The menu offers Legal's row, linked to its page, to a legal:view reader; for anyone else it draws none. */
+async function expectMenuOffersLegal(page: Page, offered: boolean) {
+  await legalRows(page, async (row, kind) => {
+    if (kind === "group") return;
+    if (offered) await expect(row).toHaveAttribute("href", legalSection().path, { timeout: 15000 });
+    else await expect(row).toHaveCount(0);
+  });
+}
+
+/**
+ * The review's mark for Legal's reader: on Legal's row, and from 768 px on its group's row too, which carries its
+ * panel's mark while the panel is shut (INC-1502).
+ */
+async function expectLegalMark(page: Page, raised: boolean) {
+  await legalRows(page, async (row) => {
+    await expect(row).toBeVisible({ timeout: 15000 });
+    if (raised) {
+      await expect(row).toHaveAttribute("data-alert", "true", { timeout: 15000 });
+      await expect(row.getByTestId("rail-alert")).toHaveCount(1);
+    } else {
+      await expect(row).not.toHaveAttribute("data-alert", "true", { timeout: 15000 });
+      await expect(row.getByTestId("rail-alert")).toHaveCount(0);
+    }
+  });
+}
+
 test.describe("Admin Legal", () => {
   test("LGA-1 Legal cards, facts and the permission-gated admin menu", async ({ page }) => {
     await signInJobSuperAdmin(page);
@@ -255,14 +335,14 @@ test.describe("Admin Legal", () => {
       );
     }
     await expect(page.getByTestId("legal-fact-providers")).toHaveCount(0);
-    // The shared admin rail has viewport twins; inspect their href census, not a prefix .first().
-    expect(await page.locator('a[href="/admin/legal"]').count()).toBeGreaterThan(0);
+    // Admin menu by relation (INC-1499, S1042): Legal is a row of its group, read where the menu draws it.
+    await expectMenuOffersLegal(page, true);
     const admin = await leaseUser();
     await grantRole(admin.id, "admin");
     await signInStaff(page, admin);
     await gotoReady(page, "/admin/legal");
     await expect(page.getByTestId("admin-access-notice")).toBeVisible();
-    await expect(page.locator('a[href="/admin/legal"]')).toHaveCount(0);
+    await expectMenuOffersLegal(page, false);
   });
   test("LGA-2 bilingual draft round trip, preview and first-version publishing", async ({
     page,
@@ -820,17 +900,11 @@ test.describe("Admin Legal", () => {
       published_at: longAgo,
       settings_snapshot: { seed: "true" },
     });
-    const marked = '[data-testid="rail-item-ad-legal"][data-alert="true"]';
     await gotoReady(page, "/admin/legal");
     const block = page.getByTestId(`legal-doc-${kind}-global`).getByTestId("legal-review");
     await expect(block).toHaveAttribute("data-state", "overdue");
     await expect(block.getByTestId("legal-review-overdue")).toBeVisible();
-    let scope = await openRailScope(page);
-    await expect.poll(() => scope.locator(marked).count()).toBeGreaterThan(0);
-    const rows = scope.locator(marked);
-    for (let i = 0; i < (await rows.count()); i++)
-      await expect(rows.nth(i).getByTestId("rail-alert")).toHaveCount(1);
-    await page.keyboard.press("Escape");
+    await expectLegalMark(page, true);
     const held = await staffSession(staff);
     expect((await rpcAs(staff, "legal_review_overdue", {}, { staffSession: held })).body).toBe(
       true,
@@ -840,12 +914,7 @@ test.describe("Admin Legal", () => {
     await page.getByTestId("legal-review-save").click();
     await expect(page.getByTestId("legal-review-saved")).toBeVisible();
     await expect(block).toHaveAttribute("data-state", "due");
-    scope = await openRailScope(page);
-    await expect
-      .poll(() => scope.locator('[data-testid="rail-item-ad-legal"]').count())
-      .toBeGreaterThan(0);
-    await expect(page.locator(marked)).toHaveCount(0);
-    await page.keyboard.press("Escape");
+    await expectLegalMark(page, false);
     expect((await rpcAs(staff, "legal_review_overdue", {}, { staffSession: held })).body).toBe(
       false,
     );
