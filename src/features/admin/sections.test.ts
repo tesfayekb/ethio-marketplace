@@ -55,8 +55,9 @@ it("SAF-M2 Emergency stop is a top-level sibling section with the stop's own gat
   expect(stop?.door).toBe("admin_stop_screening");
   expect(stop !== undefined && "group" in stop ? stop.group : null).toBe("services");
   expect(stop?.path.startsWith("/admin/safety/")).toBe(false);
+  expect(enBase["admin.section.safetyStop.title"]).toBe("Emergency stop");
   for (const catalog of [enBase, amBase]) {
-    expect(catalog["admin.section.safetyStop.title"]).toBe("Emergency stop");
+    expect(catalog["admin.section.safetyStop.title"]).not.toBe("");
     expect(catalog["admin.section.safetyStop.body"]).not.toBe("");
   }
 });

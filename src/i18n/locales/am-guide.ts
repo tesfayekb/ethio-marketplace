@@ -449,35 +449,32 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.operations.jobs.guide.how":
     "እዚህ ሥራ አይጨመርም፣ አይወገድምም፤ ሥራዎቹ የጣቢያው አካል ናቸው። የሰው ሰራሽ አስተውሎትን የሚጠቀም ሥራ አቅራቢው ሲመልሰው ራሱን ያቆማል — ክሬዲቱ ሲያልቅ፣ ጥያቄውን ሳይቀበል ሲቀር ወይም እንድንቀንስ ሲጠይቅ። «ቀጥል» ሥራው በሚቀጥለው ዙሩ እንደገና እንዲሠራ ያደርጋል፤ የማረጋገጫ ኮድዎን ይጠይቃል። «ዘግይቷል» እና «ተልኳል፤ መልስ አልተገኘም» እዚህ አይስተካከሉም፤ በጣቢያው ራሱ ላይ ያለ ችግርን ያመለክታሉ።",
   "admin.operations.jobs.guide.next": "የእያንዳንዱን የሰው ሰራሽ አስተውሎት አገልግሎት ማብሪያ፣ በጀት እና ወጪ ይመልከቱ።",
-  "admin.safety.overview.failed.guide.what":
-    "Automatic screening jobs whose last try failed, newest first.",
-  "admin.safety.overview.failed.guide.col.stage": "The pipeline stage where the job failed.",
-  "admin.safety.overview.failed.guide.col.failure": "The recorded cause, or No cause recorded.",
-  "admin.safety.overview.failed.guide.col.tries": "How many times the worker tried the job.",
-  "admin.safety.overview.failed.guide.col.at": "When the last try failed.",
+  "admin.safety.overview.failed.guide.what": "የመጨረሻ ሙከራቸው ያልተሳካ የራስ-ሰር ምርመራ ሥራዎች፣ አዳዲሶቹ መጀመሪያ።",
+  "admin.safety.overview.failed.guide.col.stage": "ሥራው ያልተሳካበት የምርመራ ደረጃ።",
+  "admin.safety.overview.failed.guide.col.failure": "የተመዘገበው ምክንያት፤ ወይም “ምክንያት አልተመዘገበም”።",
+  "admin.safety.overview.failed.guide.col.tries": "ሥራው ስንት ጊዜ እንደተሞከረ።",
+  "admin.safety.overview.failed.guide.col.at": "የመጨረሻው ሙከራ ያልተሳካበት ጊዜ።",
   "admin.safety.overview.failed.guide.how":
-    "Read the failures and choose which columns to show. This table has no write action.",
-  "admin.safety.overview.failed.guide.next": "Open AI and safety to review its other pages.",
+    "ያልተሳኩትን ያንብቡ፤ የሚታዩትን አምዶችም ይምረጡ። በዚህ ሰንጠረዥ ላይ የሚቀየር ነገር የለም።",
+  "admin.safety.overview.failed.guide.next": "ሌሎቹን ገጾች ለማየት “ሰው ሰራሽ አስተውሎት እና ደህንነት”ን ይክፈቱ።",
   "admin.safety.dials.guide.what":
-    "The whole site's automatic-screening dials and every market's own value or inherited value.",
-  "admin.safety.dials.guide.col.dial": "The dial's name and what it controls.",
-  "admin.safety.dials.guide.col.market":
-    "The whole site, this market's own value, or a market following the whole site.",
+    "የመላው ድረ-ገጹ የራስ-ሰር ምርመራ ቅንብሮች፤ እንዲሁም የእያንዳንዱ ገበያ የራሱ ወይም ከድረ-ገጹ የወረሰው እሴት።",
+  "admin.safety.dials.guide.col.dial": "የቅንብሩ ስምና የሚቆጣጠረው ነገር።",
+  "admin.safety.dials.guide.col.market": "መላው ድረ-ገጽ፣ የገበያው የራሱ እሴት፣ ወይም መላውን ድረ-ገጽ የሚከተል ገበያ።",
   "admin.safety.dials.guide.col.value":
-    "An unsealed dial reads Not set, with no value or limits. A sealed dial shows its value and limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
+    "ገደቦቹ ቋሚ ያልሆኑ ቅንብር “አልተቀመጠም” ይላል፤ እሴትም ገደብም አያሳይም። ገደቦቹ ቋሚ የሆኑ ቅንብር እሴቱንና ገደቦቹን ያሳያል፤ ማብሪያ “በርቷል” ወይም “ጠፍቷል” ይላል፤ ቁጥሮቹ የማይጋሩ የግል ቅንብር ደግሞ “ተቀምጧል” ወይም “አልተቀመጠም” ይላል።",
   "admin.safety.dials.guide.col.sealed":
-    "Fixed means the limits are sealed; Not set yet means a holder can seal the whole-site entry once.",
+    "“ቋሚ” ማለት ገደቦቹ ቋሚ ሆነዋል ማለት ነው፤ “ገና አልተቀመጠም” ማለት ፈቃድ ያለው ሰው የመላው ድረ-ገጹን ቅንብር አንድ ጊዜ ቋሚ ማድረግ ይችላል ማለት ነው።",
   "admin.safety.dials.guide.how":
-    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits on the whole-site row alone, with empty required fields. A switch is turned on and off on the Emergency stop page and cannot be changed here.",
-  "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
-  "admin.safety.policy.guide.what":
-    "Every automatic-screening policy code: its name, kind, market and whether it is active.",
-  "admin.safety.policy.guide.col.code": "The code's staff name and its fixed identity.",
+    "ፈቃድ ያለው ሰው ገደቦቹ ቋሚ የሆኑ የቁጥር ቅንብርን ምክንያት በመጻፍና ማንነቱን በማረጋገጥ ማስተካከል ይችላል። ገደቦቹ ቋሚ ያልሆኑ የቁጥር ቅንብር በመላው ድረ-ገጽ ረድፍ ላይ ብቻ “ገደቦቹን ቋሚ አድርግ” አለው፤ መሞላት ያለባቸው ባዶ መስኮችም አሉት። ማብሪያ የሚበራውና የሚጠፋው በ“አስቸኳይ ማቆም” ገጽ ላይ ነው፤ እዚህ መቀየር አይቻልም።",
+  "admin.safety.dials.guide.next": "ወደ “ሰው ሰራሽ አስተውሎት እና ደህንነት” አጠቃላይ እይታ ይመለሱ።",
+  "admin.safety.policy.guide.what": "እያንዳንዱ የራስ-ሰር ምርመራ ፖሊሲ ኮድ፦ ስሙ፣ ዓይነቱ፣ ገበያው እና ንቁ መሆኑ።",
+  "admin.safety.policy.guide.col.code": "ኮዱ ለሠራተኞች የሚታይበት ስም እና የማይቀየር መለያው።",
   "admin.safety.policy.guide.col.kind":
-    "Severe: the ad is held until a person decides, and the seller's posting is paused. Rule: the ad is refused, with an appeal, and counts toward a strike. Fixable: the ad needs edits, with Fix it, and never counts as a strike.",
-  "admin.safety.policy.guide.col.market": "Every market, or the one market the code applies to.",
-  "admin.safety.policy.guide.col.active": "Active, or Retired and kept on record.",
+    "ከባድ፦ ማስታወቂያው ሰው እስኪወስን ድረስ ይያዛል፣ የሻጩ ማስታወቂያ መለጠፍም ለጊዜው ይቆማል። ደንብ፦ ማስታወቂያው ውድቅ ይደረጋል፣ ሻጩ ይግባኝ ማለት ይችላል፣ እንደ ጥሰትም ይቆጠራል። ሊስተካከል የሚችል፦ ማስታወቂያው ማስተካከያ ያስፈልገዋል፣ ሻጩ በ“አስተካክል” ያርመዋል፣ ፈጽሞ እንደ ጥሰት አይቆጠርም።",
+  "admin.safety.policy.guide.col.market": "ሁሉም ገበያዎች፣ ወይም ኮዱ የሚመለከተው አንድ ገበያ።",
+  "admin.safety.policy.guide.col.active": "ንቁ፣ ወይም ከአገልግሎት የወጣ እና በመዝገብ የተያዘ።",
   "admin.safety.policy.guide.how":
-    "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
-  "admin.safety.policy.guide.next": "Open the AI and safety Overview page.",
+    "“ኮድ ጨምር” አዲስ መለያ ይፈጥራል፤ ያለ ኮድ የሚቀየረው በ“አርትዕ” ነው፣ በ“ኮድ ጨምር” ፈጽሞ አይተካም። ኮድን ከአገልግሎት ለማውጣት “ንቁ”ን ያጥፉ፣ ለመመለስ ያብሩት፤ ምንም አይሰረዝም። የአቅራቢ እገዳ ሁልጊዜ ከባድ፣ ንቁ እና ለሁሉም ገበያዎች ሆኖ ይቆያል። እያንዳንዱ ለውጥ ምክንያት እና ማንነትዎን ማረጋገጥ ይጠይቃል።",
+  "admin.safety.policy.guide.next": "የሰው ሰራሽ አስተውሎት እና ደህንነት አጠቃላይ እይታ ገጽን ይክፈቱ።",
 };

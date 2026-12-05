@@ -1010,7 +1010,6 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       await expect(addedRow).toContainText(en["admin.safety.policy.retired"]);
 
       await page
-        .getByTestId(twinId(page, `safety-policy-${code}`))
         .getByTestId(
           isCardTwin(page, TABLE_BOUNDARY)
             ? `safety-policy-${code}-actions`
@@ -1031,7 +1030,6 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       );
 
       await page
-        .getByTestId(twinId(page, `safety-policy-${code}`))
         .getByTestId(
           isCardTwin(page, TABLE_BOUNDARY)
             ? `safety-policy-${code}-actions`

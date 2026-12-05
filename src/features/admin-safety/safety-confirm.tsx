@@ -46,7 +46,7 @@ export interface SafetyConfirmProps {
 type ReasonCode = "noteRequired" | "noteTooLong";
 
 /** The reason's own check, before any call: blank, or longer than the doors take. */
-export function reasonProblem(reason: string): ReasonCode | null {
+function reasonProblem(reason: string): ReasonCode | null {
   const kept = reason.trim();
   if (kept.length === 0) return "noteRequired";
   if (kept.length > REASON_MAX) return "noteTooLong";
