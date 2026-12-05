@@ -57,7 +57,7 @@ export function SafetyPolicyPage() {
   return (
     <StepUpGate>
       {(guard) => (
-        <div data-testid="admin-section-safety-policy" className="min-w-0 space-y-6">
+        <div data-testid="admin-section-safetyPolicy" className="min-w-0 space-y-6">
           <TableActions testid="safety-policy-header" title={t("admin.safety.policy.title")} />
           <SafetyTabs active="policy" />
           {error === null || error === undefined ? null : (

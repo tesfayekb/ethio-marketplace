@@ -32,6 +32,11 @@ type AdminSectionShape = {
   readonly titleKey: MessageKey;
   readonly bodyKey: MessageKey;
   /**
+   * Admin menu by relation — the menu's word for the section when it differs from its title: the
+   * rail item and the breadcrumb show it; the page heading and the home card keep `titleKey`.
+   */
+  readonly navKey?: MessageKey;
+  /**
    * C3-UX-2 — the MENU GROUP this section hangs under, when it has one. The
    * group is presentation only: it carries NO permission of its own and every
    * sub-item keeps its own gate (law F3 unchanged).
@@ -43,28 +48,34 @@ type AdminSectionShape = {
 
 /** The admin nav's groups. Brands and Tags join `categories` when they land. */
 export const ADMIN_GROUPS = {
+  // Admin menu by relation (INC-1499) — the menu follows the flow of the work: daily work first
+  // (Listings, AI and safety, People), then the marketplace's set-up (Catalog, Locations,
+  // Monetisation, Content), then watching the site (System). The rail's order is the sections'
+  // order below; a group sits at its first section's place.
+  // Bundle 11, the Listings console, L2 (D134) — All listings and the Screening
+  // queue under one group, as Catalog holds Categories; no page of its own.
+  listings: { id: "listings", titleKey: "admin.nav.group.listings" },
+  // Bundle 13 turn 5 (D158, DEC-091) — the id stays `services`; its label is "AI and safety":
+  // the automatic screening's pages and the AI features. No page of its own (F3).
+  services: { id: "services", titleKey: "admin.nav.group.services" },
+  // Users and Roles & Permissions. No page of its own (F3).
+  people: { id: "people", titleKey: "admin.nav.group.people" },
   // IE-1r PART C — the LABEL is "Catalog"; the id, route and testid carrier
   // (`admin-group-categories`) are unchanged.
   categories: { id: "categories", titleKey: "admin.nav.group.catalog" },
-  // LOCATIONS ERA L2b-C1 — geography folds into ONE group the way Catalog did:
-  // Places (the tree) and Countries (the markets); the plans moved to
-  // Monetisation's Posting caps in P-1b. The group owns the overview page; it still carries no permission of its
-  // own, and each child section keeps its gate (F3).
+  // LOCATIONS ERA L2b-C1 — Places (the tree) and Countries (the markets). The group owns the
+  // overview page; it still carries no permission of its own, and each child keeps its gate (F3).
   locations: {
     id: "locations",
     titleKey: "admin.nav.group.locations",
     path: "/admin/locations",
   },
-  // Bundle 11, the Listings console, L2 (D134) — All listings and the Screening
-  // queue under one group, as Catalog holds Categories; no page of its own.
-  listings: { id: "listings", titleKey: "admin.nav.group.listings" },
-  // P-1b (D290) — the credits model's products and console: one section today
-  // (Markets, Levels, Per-category perks, Reach, Prices, Posting caps), right
-  // after Listings in the menu. No page of its own; the section keeps its gate (F3).
+  // P-1b (D290) — the credits model's products and console: one section. No page of its own (F3).
   monetisation: { id: "monetisation", titleKey: "admin.nav.group.monetisation" },
-  // Bundle 13 turn 5 (D158, DEC-091) — the outside services the product pays
-  // for; AI first. No page of its own; each section keeps its gate (F3).
-  services: { id: "services", titleKey: "admin.nav.group.services" },
+  // Translations and Legal. No page of its own (F3).
+  content: { id: "content", titleKey: "admin.nav.group.content" },
+  // Operations, Errors and Audit & Security. No page of its own (F3).
+  system: { id: "system", titleKey: "admin.nav.group.system" },
 } as const satisfies Record<
   string,
   { readonly id: string; readonly titleKey: MessageKey; readonly path?: string }
@@ -90,16 +101,53 @@ export const ADMIN_SECTIONS = [
     group: "listings",
   },
   {
-    // P-1b (D290, D303): the levels, the reach, their per-category perks and
-    // prices per market, the free baseline and the paid-levels switch per
-    // country, and (until P-2) the free plan's posting caps. /admin/packages
-    // and /admin/coverage redirect here.
-    id: "monetisation",
-    path: "/admin/monetisation",
-    door: "admin_list_monetisation",
-    titleKey: "admin.section.monetisation.title",
-    bodyKey: "admin.section.monetisation.body",
-    group: "monetisation",
+    // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and
+    // emergency. Its door is the overview's read (screening:view).
+    id: "safety",
+    path: "/admin/safety",
+    door: "admin_screening_overview",
+    titleKey: "admin.section.safety.title",
+    bodyKey: "admin.section.safety.body",
+    // The menu says Overview; the page heading and the home card keep the title.
+    navKey: "admin.safety.tabs.overview",
+    group: "services",
+  },
+  {
+    // Admin menu by relation — the Dials page as a section of its own, gated by its reader door.
+    id: "safetyDials",
+    path: "/admin/safety/dials",
+    door: "admin_screening_dials",
+    titleKey: "admin.section.safetyDials.title",
+    bodyKey: "admin.section.safetyDials.body",
+    navKey: "admin.safety.tabs.dials",
+    group: "services",
+  },
+  {
+    // The Policy page as a section of its own, gated by its reader door.
+    id: "safetyPolicy",
+    path: "/admin/safety/policy",
+    door: "admin_screening_policy",
+    titleKey: "admin.section.safetyPolicy.title",
+    bodyKey: "admin.section.safetyPolicy.body",
+    navKey: "admin.safety.tabs.policy",
+    group: "services",
+  },
+  {
+    // Top-level, not nested under safety: a holder of the stop alone must pass the shell's gate.
+    id: "safetyStop",
+    path: "/admin/safety-stop",
+    door: "admin_stop_screening",
+    titleKey: "admin.section.safetyStop.title",
+    bodyKey: "admin.section.safetyStop.body",
+    group: "services",
+  },
+  {
+    id: "ai",
+    path: "/admin/ai",
+    door: "admin_ai_features",
+    titleKey: "admin.section.ai.title",
+    bodyKey: "admin.section.ai.body",
+    group: "services",
   },
   {
     id: "users",
@@ -107,6 +155,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_users",
     titleKey: "admin.section.users.title",
     bodyKey: "admin.section.users.body",
+    group: "people",
   },
   {
     id: "roles",
@@ -114,36 +163,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_roles_detailed",
     titleKey: "admin.section.roles.title",
     bodyKey: "admin.section.roles.body",
-  },
-  {
-    id: "audit",
-    path: "/admin/audit",
-    door: "admin_list_audit",
-    titleKey: "admin.section.audit.title",
-    bodyKey: "admin.section.audit.body",
-  },
-  {
-    id: "errors",
-    path: "/admin/errors",
-    door: "admin_error_groups",
-    titleKey: "admin.section.errors.title",
-    bodyKey: "admin.section.errors.body",
-  },
-  {
-    id: "locations",
-    path: "/admin/places",
-    door: "admin_list_locations",
-    titleKey: "admin.section.places.title",
-    bodyKey: "admin.section.places.body",
-    group: "locations",
-  },
-  {
-    id: "countries",
-    path: "/admin/countries",
-    door: "admin_list_countries",
-    titleKey: "admin.section.countries.title",
-    bodyKey: "admin.section.countries.body",
-    group: "locations",
+    group: "people",
   },
   {
     id: "categories",
@@ -170,11 +190,40 @@ export const ADMIN_SECTIONS = [
     group: "categories",
   },
   {
+    id: "locations",
+    path: "/admin/places",
+    door: "admin_list_locations",
+    titleKey: "admin.section.places.title",
+    bodyKey: "admin.section.places.body",
+    group: "locations",
+  },
+  {
+    id: "countries",
+    path: "/admin/countries",
+    door: "admin_list_countries",
+    titleKey: "admin.section.countries.title",
+    bodyKey: "admin.section.countries.body",
+    group: "locations",
+  },
+  {
+    // P-1b (D290, D303): the levels, the reach, their per-category perks and
+    // prices per market, the free baseline and the paid-levels switch per
+    // country, and (until P-2) the free plan's posting caps. /admin/packages
+    // and /admin/coverage redirect here.
+    id: "monetisation",
+    path: "/admin/monetisation",
+    door: "admin_list_monetisation",
+    titleKey: "admin.section.monetisation.title",
+    bodyKey: "admin.section.monetisation.body",
+    group: "monetisation",
+  },
+  {
     id: "translations",
     path: "/admin/translations",
     door: "admin_list_translations",
     titleKey: "admin.section.translations.title",
     bodyKey: "admin.section.translations.body",
+    group: "content",
   },
   {
     id: "legal",
@@ -182,34 +231,8 @@ export const ADMIN_SECTIONS = [
     door: "admin_legal_documents",
     titleKey: "admin.section.legal.title",
     bodyKey: "admin.section.legal.body",
+    group: "content",
     alert: "legalReview",
-  },
-  {
-    id: "ai",
-    path: "/admin/ai",
-    door: "admin_ai_features",
-    titleKey: "admin.section.ai.title",
-    bodyKey: "admin.section.ai.body",
-    group: "services",
-  },
-  {
-    // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and
-    // emergency. Its door is the overview's read (screening:view).
-    id: "safety",
-    path: "/admin/safety",
-    door: "admin_screening_overview",
-    titleKey: "admin.section.safety.title",
-    bodyKey: "admin.section.safety.body",
-    group: "services",
-  },
-  {
-    // Top-level, not nested under safety: a holder of the stop alone must pass the shell's gate.
-    id: "safetyStop",
-    path: "/admin/safety-stop",
-    door: "admin_stop_screening",
-    titleKey: "admin.section.safetyStop.title",
-    bodyKey: "admin.section.safetyStop.body",
-    group: "services",
   },
   {
     id: "operations",
@@ -217,8 +240,24 @@ export const ADMIN_SECTIONS = [
     door: "admin_jobs_health",
     titleKey: "admin.section.operations.title",
     bodyKey: "admin.section.operations.body",
-    group: "services",
+    group: "system",
     alert: "jobsAttention",
+  },
+  {
+    id: "errors",
+    path: "/admin/errors",
+    door: "admin_error_groups",
+    titleKey: "admin.section.errors.title",
+    bodyKey: "admin.section.errors.body",
+    group: "system",
+  },
+  {
+    id: "audit",
+    path: "/admin/audit",
+    door: "admin_list_audit",
+    titleKey: "admin.section.audit.title",
+    bodyKey: "admin.section.audit.body",
+    group: "system",
   },
 ] as const satisfies readonly AdminSectionShape[];
 

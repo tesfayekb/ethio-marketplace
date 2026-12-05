@@ -316,12 +316,12 @@ export function Breadcrumbs() {
                 {deeper ? (
                   <BreadcrumbLink asChild className={BAND_CRUMB}>
                     <Link to={section.path} data-testid="breadcrumb-admin-section">
-                      <CutText text={t(section.titleKey)} />
+                      <CutText text={t(section.navKey ?? section.titleKey)} />
                     </Link>
                   </BreadcrumbLink>
                 ) : (
                   <BreadcrumbPage data-testid="breadcrumb-admin-section" className={CURRENT}>
-                    <CutText text={t(section.titleKey)} />
+                    <CutText text={t(section.navKey ?? section.titleKey)} />
                   </BreadcrumbPage>
                 )}
               </BreadcrumbItem>

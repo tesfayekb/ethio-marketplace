@@ -1,81 +1,77 @@
-# Admin menu by relation (INC-1499) — plan
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Branch: sandbox `edit/ast-XPUZ7QUR` standing on lovable/next; head `53d9453c07012241eab9f3531c6d36ea41fbebf1` (merge of #174). Nothing changed this turn.
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## Premises (read this turn)
-- The four safety routes exist: `admin.safety.tsx`, `admin.safety_.dials.tsx`, `admin.safety_.policy.tsx`, `admin.safety-stop.tsx`.
-- COUNT: `rg -l -e ADMIN_SECTIONS -e ADMIN_GROUPS -e ADMIN_NAV_ITEMS -e admin/sections src scripts e2e | wc -l` = 27 (list in K2 / files section).
-- OPEN answered: `sectionForPath` → `sectionAt` (`src/components/shell/admin-nav-layer.ts` :76) returns the FIRST section in list order whose path equals the pathname or is its prefix + `/`. With Overview (`/admin/safety`) listed before Dials (`/admin/safety/dials`), `/admin/safety/dials` resolves to Overview. M2's marking needs either list order Dials, Policy before Overview (which breaks M1's menu order, since the rail's order is the list's) or a longest-match rule in `sectionAt` (file outside SCOPE). Question 1.
-- Mechanisms: the rail's order is `ADMIN_SECTIONS` order; a group sits at its first member's place (`rail-items.ts` :104-130); the current item is `sectionForPath`; a group's own page is `groupAt` (exact path). Nothing new is needed besides Question 1.
-- Dials and Policy pages draw `admin-section-safety-dials` / `admin-section-safety-policy` (`dials-page.tsx` :93, `policy-page.tsx` :60). SEC-FR-1 requires `admin-section-<id>`. Question 2.
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-## M1 — eight groups, one list
-Reorder `ADMIN_SECTIONS` so the derived rail reads:
-1. listings group: listings, screening
-2. services group (id kept, title "AI and safety"): safety (Overview), safetyDials, safetyPolicy, safetyStop, ai
-3. categories group (Catalog): categories, attributes, images
-4. locations group (path `/admin/locations` kept): locations, countries
-5. people group (new): users, roles
-6. content group (new): translations, legal
-7. monetisation group: monetisation
-8. system group (new): operations, errors, audit
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-`operations` leaves `services` for `system`. Three new `ADMIN_GROUPS` entries and three `GROUP_ICONS` (Question 4).
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-## M2 — Dials and Policy as sections
-Two entries: `/admin/safety/dials` door `admin_screening_dials`; `/admin/safety/policy` door `admin_screening_policy`; group `services`; two `SECTION_ICONS`. Tabs unchanged. Marking per Question 1.
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-## M3 — home cards
-Card texts replace "arrives in U1/U2/U3/U5/U8"; new cards for Dials and Policy (see THE WORDS). Home reads `section.bodyKey`, no code change in `admin-nav.tsx`.
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-## M4 — ids and keys
-Kept: `admin-group-listings`, `-services`, `-categories`, `-locations`, `-monetisation`; every `ad-<section>` id; `admin.nav.group.*` keys kept with services' value changed.
-Added: `admin-group-people`, `-content`, `-system`; `ad-safetyDials`, `ad-safetyPolicy`; keys below.
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-## Census (INC-1499)
-`src/i18n/stage-codes.census.test.ts`: every value of every `en-*`/`am-*` catalog checked against a stage-code pattern (U\d+, L\d+, P-\d+, D\d{2,}, DEC-\d+, INC-\d+, S\d+ as whole words); a planted value proves the red; allowance lines `key | reason | until` (stale/expired fail, kit.ts). First build step runs it at base and reports every hit before any allowance (Question 5).
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-## User cases (tests that read them)
-- All doors: 8 groups as M1 at 360/768/1280; home 21 cards. rail-items.test (order), sections.test, admin-shell-states.test; e2e A-1-family in admin-shell.spec.
-- `screening:view` alone (+ admin_panel:access): listings group absent unless listings doors held; services group with Overview, Dials, Policy (all three readers ask screening:view per the door manifest read in turn 4); no Emergency stop, no AI features; home 3 cards. A-7 (moderator: listings, screening?, audit, safety + dials + policy) updates its `mine`.
-- No safety door: services group shows AI features only if `admin_ai_features` held, else absent; ASF-2 proves menu absence and four refusals (now five addresses incl. both new entries already covered).
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-## Files and tests
-- `src/features/admin/sections.ts`, `rail-items.ts`; tests `sections.test.ts`, `rail-items.test.ts` (Monetisation-after-Listings test rewritten to the new order — Question 3), `admin-shell-states.test.tsx`, `section-frames.census.test.ts` (unchanged, must pass).
-- `src/i18n/locales/en-base.ts` (+ `am-base.ts` by your text), new `src/i18n/stage-codes.census.test.ts`.
-- `scripts/conformance/`: none expected (admin-guides and door-permissions read ids generically); confirmed by their runs.
-- e2e: `admin-shell.spec.ts` (A-7 list, group places), `admin-services.spec.ts` (Operations no longer under services: :823 hover path), `admin-listings.spec.ts` (:1479 unchanged), `submenu.spec.ts` (unchanged), `admin-guides.spec.ts` (sections walk), `one-line-slots-admin.spec.ts` (read; change if it names a place).
-- Checks at the end: those files' tests, the censuses by name, `bun run typecheck`, format check.
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
 
-## First download
-Not measured this turn (plan mode runs no build). Last figure on record: `/admin/ai` local 319.640 KiB, ceiling 321 (route-budgets.mjs :48). Expected growth: sections.js and admin.js (two entries, three icons, new words in shared-shell.js). Question 6.
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
 
-## THE WORDS
-Changed shipped strings (sync after Publish):
-- `admin.nav.group.services`: "AI & services" → "AI and safety" (menu group)
-- `admin.section.safety.title`: "AI and safety" → "Overview" (menu item, home card, page title)
-- `admin.section.ai.title`: "AI" → "AI features"
-- `admin.section.ai.body`: → "Each AI feature's switch, budget, price, spend and recent calls."
-- `admin.section.users.body`: → "Find staff and members, see their roles and sessions, and act on an account."
-- `admin.section.roles.body`: → "The roles, the permissions each one holds, and who holds them."
-- `admin.section.audit.body`: → "Every staff action and security event, with who, what and when."
-- `admin.section.categories.body`: → "The category tree: names, order, parents and what each category asks for."
-- `admin.section.images.body`: → "The pictures the categories show."
-New keys:
-- `admin.nav.group.people`: "People"; `admin.nav.group.content`: "Content"; `admin.nav.group.system`: "System"
-- `admin.section.safetyDials.title`: "Dials"; `.body`: "The screening's numbers and limits, each with its seal."
-- `admin.section.safetyPolicy.title`: "Policy"; `.body`: "The codes the screening uses and what each kind does."
-Amharic: yours (DEC-559).
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
 
-## Questions
-1. Marking Dials/Policy: change `sectionAt` to the longest matching path (`src/components/shell/admin-nav-layer.ts`, plus its test) — grant that file? The alternative (list order) breaks M1.
-2. New ids `safetyDials`/`safetyPolicy` with the two pages' frames renamed to match (as `safetyStop` was; `dials-page.tsx` :93, `policy-page.tsx` :60 and their readers in tests and e2e) — grant, or ids `safety-dials`/`safety-policy` to keep the frames?
-3. Monetisation moves from 2nd to 7th: D290's "right after Listings" is withdrawn by M1 — confirm.
-4. Icons for People, Content, System: Users, Languages, Server (lucide; reuse where already imported) — accept?
-5. If the stage-code census finds hits beyond the five, rewrite them in this turn or allowance lines?
-6. Measure the admin first download now from a build (a state-changing command), or on the build turn?
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
 
-## K2
-- `sectionAt` first-match rule (admin-nav-layer.ts :76) is the only path→section resolver; prefix sections rely on order.
-- Section frames spelled by hand in `admin-safety/*-page.tsx` (`safety-dials`, `safety-policy`) do not follow `admin-section-<id>` once they are sections.
-- `policy-page.tsx` :259 guide next `{ section: "safety" }` stays valid.
+## Turns
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
+
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.

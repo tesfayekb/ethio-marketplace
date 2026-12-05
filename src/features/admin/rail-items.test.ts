@@ -4,6 +4,7 @@ import { doorPermission } from "@/features/permissions/use-may-call";
 import { ADMIN_LEGAL_KEY } from "./legal/use-legal";
 import { LEGAL_REVIEW_OVERDUE_KEY } from "./nav-alerts";
 import { ADMIN_NAV_ITEMS } from "./rail-items";
+import { sectionById } from "./sections";
 
 const all = (items: readonly NavItem[]): NavItem[] =>
   items.flatMap((item) => [item, ...all(item.children ?? [])]);
@@ -28,16 +29,63 @@ it("keeps the legal review mark under the admin legal query key", () => {
   expect(LEGAL_REVIEW_OVERDUE_KEY.slice(0, ADMIN_LEGAL_KEY.length)).toEqual([...ADMIN_LEGAL_KEY]);
 });
 
-it("places the Monetisation group right after Listings with its one entry and no alert (P-1b, D290)", () => {
-  const groups = ADMIN_NAV_ITEMS.map((item) => item.id);
-  const listings = groups.indexOf("ad-group-listings");
-  expect(listings).toBeGreaterThan(-1);
-  expect(groups[listings + 1]).toBe("ad-group-monetisation");
-  const group = ADMIN_NAV_ITEMS[listings + 1];
-  expect(group?.children?.map((child) => child.path)).toEqual(["/admin/monetisation"]);
-  expect(group?.children?.[0]?.alert).toBeUndefined();
+it("MR-1 the menu follows the flow of the work: eight groups in order, each child in order (admin menu by relation)", () => {
+  expect(ADMIN_NAV_ITEMS.map((item) => item.id)).toEqual([
+    "ad-group-listings",
+    "ad-group-services",
+    "ad-group-people",
+    "ad-group-categories",
+    "ad-group-locations",
+    "ad-group-monetisation",
+    "ad-group-content",
+    "ad-group-system",
+  ]);
+  expect(ADMIN_NAV_ITEMS.map((item) => item.children?.map((child) => child.path))).toEqual([
+    ["/admin/listings", "/admin/screening"],
+    [
+      "/admin/safety",
+      "/admin/safety/dials",
+      "/admin/safety/policy",
+      "/admin/safety-stop",
+      "/admin/ai",
+    ],
+    ["/admin/users", "/admin/roles"],
+    ["/admin/categories", "/admin/attributes", "/admin/images"],
+    ["/admin/places", "/admin/countries"],
+    ["/admin/monetisation"],
+    ["/admin/translations", "/admin/legal"],
+    ["/admin/operations", "/admin/errors", "/admin/audit"],
+  ]);
+  expect(ADMIN_NAV_ITEMS.map((item) => item.testid)).toContain("admin-group-services");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/packages");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/coverage");
+});
+
+it("MR-2 Dials and Policy are entries gated by their own reader doors", () => {
+  const items = all(ADMIN_NAV_ITEMS);
+  expect(items.find((item) => item.id === "ad-safetyDials")?.requiredPermission).toBe(
+    doorPermission("admin_screening_dials"),
+  );
+  expect(items.find((item) => item.id === "ad-safetyPolicy")?.requiredPermission).toBe(
+    doorPermission("admin_screening_policy"),
+  );
+});
+
+it("MR-3 the menu shows the section's navKey; the home card and heading keep its title", () => {
+  const items = all(ADMIN_NAV_ITEMS);
+  const label = (id: string) => items.find((item) => item.id === `ad-${id}`)?.labelKey;
+  expect(label("safety")).toBe("admin.safety.tabs.overview");
+  expect(label("safetyDials")).toBe("admin.safety.tabs.dials");
+  expect(label("safetyPolicy")).toBe("admin.safety.tabs.policy");
+  expect(sectionById("safety").titleKey).toBe("admin.section.safety.title");
+  expect(sectionById("safetyDials").titleKey).toBe("admin.section.safetyDials.title");
+  expect(label("listings")).toBe(sectionById("listings").titleKey);
+});
+
+it("MR-4 a group never shares its glyph with one of its children", () => {
+  for (const group of ADMIN_NAV_ITEMS) {
+    for (const child of group.children ?? []) expect(child.icon, child.id).not.toBe(group.icon);
+  }
 });
 
 it("SAF-M3 the Emergency stop menu item has the stop's own permission uf:A34.1", () => {

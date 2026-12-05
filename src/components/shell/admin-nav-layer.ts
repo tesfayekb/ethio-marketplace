@@ -57,6 +57,8 @@ export type AdminNavGroup = { readonly titleKey: MessageKey; readonly path?: str
 export type AdminNavSection = {
   readonly path: string;
   readonly titleKey: MessageKey;
+  /** The menu's word when it differs from the title; the crumb shows it. */
+  readonly navKey?: MessageKey;
   readonly permission: string;
   readonly group: AdminNavGroup | null;
 };
@@ -72,16 +74,20 @@ export type AdminNavLayer = {
   readonly MenuMarks: ComponentType<{ id: string }>;
 };
 
-/** The section that owns a pathname (its own path or a page below it), or null. */
+/**
+ * The section that owns a pathname (its own path or a page below it), or null. When paths overlap
+ * (`/admin/safety` and `/admin/safety/dials`), the LONGEST match wins, whatever the list's order.
+ */
 export function sectionAt<S extends { readonly path: string }>(
   sections: readonly S[],
   pathname: string,
 ): S | null {
-  return (
-    sections.find(
-      (section) => pathname === section.path || pathname.startsWith(`${section.path}/`),
-    ) ?? null
-  );
+  let found: S | null = null;
+  for (const section of sections) {
+    const owns = pathname === section.path || pathname.startsWith(`${section.path}/`);
+    if (owns && (found === null || section.path.length > found.path.length)) found = section;
+  }
+  return found;
 }
 
 /** The group whose own page is exactly this pathname, or null. */

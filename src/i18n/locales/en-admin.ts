@@ -1080,7 +1080,7 @@ export const enAdmin = {
   "admin.categories.error.imageFailed": "Image generation failed",
   "admin.categories.bulk.generateMissing": "Generate missing",
   "admin.categories.bulk.generateHint":
-    "Generates card, thumbnail and OG images for up to 25 categories without assets per run (DEC-032 spend cap)",
+    "Generates card, thumbnail and OG images for up to 25 categories without assets per run",
   "admin.categories.bulk.progress": "Generating",
   "admin.categories.bulk.generated": "generated",
   "admin.categories.bulk.failed": "failed",
@@ -2430,7 +2430,7 @@ export const enAdmin = {
   "impersonation.readOnlyNote":
     "Read-only support view — you are seeing this account's data, not acting as this account. No action here can change their data.",
   "impersonation.roadmapNote":
-    "Full view-as-user is planned (DEC-021) and will block all changes server-side while impersonating.",
+    "Full view-as-user is planned and will block all changes server-side while impersonating.",
   "impersonation.endsIn": "Ends in",
   "impersonation.expired": "This impersonation session has ended.",
   "impersonation.backToUser": "Back to the user",

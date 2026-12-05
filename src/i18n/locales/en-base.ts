@@ -444,11 +444,12 @@ export const enBase = {
   "admin.nav.alert.jobsAttention": "Needs attention",
   "admin.nav.alert.failed": "Could not be checked",
   "admin.section.users.title": "Users",
-  "admin.section.users.body": "User management arrives in U1.",
+  "admin.section.users.body":
+    "Everyone with an account: their state, their roles and when they joined.",
   "admin.section.roles.title": "Roles & Permissions",
-  "admin.section.roles.body": "Role and permission management arrives in U2.",
+  "admin.section.roles.body": "The staff roles and what each one may do.",
   "admin.section.audit.title": "Audit & Security",
-  "admin.section.audit.body": "Audit and security tools arrive in U3.",
+  "admin.section.audit.body": "Every staff action and security event, newest first.",
   "admin.section.errors.title": "Errors",
   "admin.section.errors.body":
     "Where the site fails: counts by day and kind, the top pages, browsers and versions, and each group of like failures with its reports.",
@@ -463,12 +464,14 @@ export const enBase = {
   "admin.nav.group.catalog": "Catalog",
   "admin.nav.group.locations": "Locations",
   "admin.section.categories.title": "Categories",
-  "admin.section.categories.body": "Category management arrives in U5.",
+  "admin.section.categories.body":
+    "The tree people browse and post into: main categories and their subcategories.",
   "admin.section.attributes.title": "Attributes",
   "admin.section.attributes.body":
     "The shared attribute library: definitions, their categories, and what a listing card shows.",
   "admin.section.images.title": "Images",
-  "admin.section.images.body": "Image tooling arrives in U8.",
+  "admin.section.images.body":
+    "Nothing here yet. Category pictures are made on the Categories page.",
   "common.dismiss": "Dismiss",
   "session.idleWarning": "You'll be signed out for inactivity in {s}s",
   "session.staySignedIn": "Stay signed in",
@@ -513,12 +516,22 @@ export const enBase = {
     "Ads waiting for review. Approve puts an ad on the site; Reject keeps it off.",
   "admin.nav.group.listings": "Listings",
   "admin.nav.group.monetisation": "Monetisation",
-  "admin.nav.group.services": "AI & services",
-  "admin.section.ai.title": "AI",
-  "admin.section.ai.body": "Each AI feature's switch, monthly budget and spend.",
+  "admin.nav.group.services": "AI and safety",
+  "admin.nav.group.people": "People",
+  "admin.nav.group.content": "Content",
+  "admin.nav.group.system": "System",
+  "admin.section.ai.title": "AI features",
+  "admin.section.ai.body":
+    "Each AI feature's switch, monthly budget, price, spend and recent calls.",
   "admin.section.safety.title": "AI and safety",
   "admin.section.safety.body":
     "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
+  "admin.section.safetyDials.title": "Screening dials",
+  "admin.section.safetyDials.body":
+    "Each automatic-screening dial's value and limits, for the whole site and each market.",
+  "admin.section.safetyPolicy.title": "Screening policy",
+  "admin.section.safetyPolicy.body":
+    "Every automatic-screening policy code, its kind and the markets it applies to.",
   "admin.section.safetyStop.title": "Emergency stop",
   "admin.section.safetyStop.body":
     "Turn automatic decisions off everywhere, or turn one market on.",

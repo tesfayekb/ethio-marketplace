@@ -1014,7 +1014,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.categories.error.imageFailed": "ምስል ማመንጨት አልተሳካም",
   "admin.categories.bulk.generateMissing": "የጎደሉትን አመንጭ",
   "admin.categories.bulk.generateHint":
-    "በአንድ አሂድ ንብረት ለሌላቸው እስከ 25 ምድቦች የካርድ፣ የትንሽ ምስል እና የOG ምስሎችን ያመነጫል (DEC-032 የወጪ ወሰን)",
+    "በአንድ አሂድ ንብረት ለሌላቸው እስከ 25 ምድቦች የካርድ፣ የትንሽ ምስል እና የOG ምስሎችን ያመነጫል",
   "admin.categories.bulk.progress": "በማመንጨት ላይ",
   "admin.categories.bulk.generated": "ተመንጭተዋል",
   "admin.categories.bulk.failed": "አልተሳኩም",
@@ -2268,8 +2268,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "impersonation.title": "እንደ {name} በመመልከት ላይ",
   "impersonation.readOnlyNote":
     "ለንባብ ብቻ የሆነ የድጋፍ እይታ — የዚህን መለያ መረጃ እያዩ ነው እንጂ እንደዚህ መለያ ሆነው እየሠሩ አይደለም። እዚህ የሚደረግ ምንም እርምጃ የእነሱን መረጃ አይለውጥም።",
-  "impersonation.roadmapNote":
-    "ሙሉ እንደ-ተጠቃሚ እይታ ታቅዷል (DEC-021)፤ በመወከል ጊዜ ሁሉንም ለውጦች በሰርቨር በኩል ይከለክላል።",
+  "impersonation.roadmapNote": "ሙሉ እንደ-ተጠቃሚ እይታ ታቅዷል፤ በመወከል ጊዜ ሁሉንም ለውጦች በሰርቨር በኩል ይከለክላል።",
   "impersonation.endsIn": "የሚያበቃው በ",
   "impersonation.expired": "ይህ የመወከል ክፍለ ጊዜ አብቅቷል።",
   "impersonation.backToUser": "ወደ ተጠቃሚው ተመለስ",

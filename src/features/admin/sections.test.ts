@@ -5,27 +5,33 @@ import { stepUpOf } from "@/features/permissions/use-may-call";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId } from "./sections";
 
 // ANM-1 (ACT-025) — a menu group's name tells what it holds: the group that
-// holds the AI section names it, in English and in Amharic alike, so a person
-// sees AI is inside without opening it.
+// holds the AI section names AI, in English and in Amharic alike, so a person
+// sees AI is inside without opening it. Admin menu by relation: the group is
+// "AI and safety" and the section "AI features", so the shared words are AI's
+// own ("AI"; "ሰው ሰራሽ አስተውሎት"), in both the group's name and the section's title.
 it("ANM-1 the group holding the AI section names it in English and Amharic", () => {
   const ai = ADMIN_SECTIONS.find((section) => section.id === "ai");
   expect(ai).toBeDefined();
   if (!ai || !ai.group) return;
   const group = ADMIN_GROUPS[ai.group as AdminGroupId];
-  for (const catalog of [enBase, amBase]) {
+  for (const [catalog, words] of [
+    [enBase, "AI"],
+    [amBase, "ሰው ሰራሽ አስተውሎት"],
+  ] as const) {
     const groupName: string = catalog[group.titleKey as keyof typeof catalog];
     const sectionTitle: string = catalog[ai.titleKey as keyof typeof catalog];
-    expect(groupName).toContain(sectionTitle);
+    expect(groupName).toContain(words);
+    expect(sectionTitle).toContain(words);
   }
 });
 
-it("SEC-ER-1 the errors entry sits right after audit, with the error groups' door and no group", () => {
-  const at = ADMIN_SECTIONS.findIndex((section) => section.id === "errors");
-  expect(at).toBeGreaterThan(0);
-  expect(ADMIN_SECTIONS[at - 1]?.id).toBe("audit");
+it("SEC-ER-1 the errors entry sits between Operations and Audit in System, with the error groups' door", () => {
+  const ids = ADMIN_SECTIONS.map((section) => section.id);
+  const at = ids.indexOf("errors");
+  expect(ids.slice(at - 1, at + 2)).toEqual(["operations", "errors", "audit"]);
   const errors = ADMIN_SECTIONS[at];
   expect(errors?.door).toBe("admin_error_groups");
-  expect(errors !== undefined && "group" in errors).toBe(false);
+  expect(errors !== undefined && "group" in errors ? errors.group : null).toBe("system");
 });
 
 // PL1 — a section names the door its page reads first: a read, which asks no step-up. The ruled
