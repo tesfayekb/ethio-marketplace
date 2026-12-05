@@ -270,6 +270,12 @@ export const TRANSLATION_REVIEW_CODES = [
 ] as const;
 export type TranslationReviewCode = (typeof TRANSLATION_REVIEW_CODES)[number];
 
+/**
+ * How many texts one call of either translation task is asked about: the numbered fields' item limit
+ * and the translate route's chunk size (Stage 2, part 3).
+ */
+export const TRANSLATION_BATCH = 25;
+
 /** A list the material carries; anything else reads as none. */
 function materialList(material: AiMaterial, key: string): readonly string[] {
   const value = ownValue(material, key);
@@ -297,13 +303,17 @@ function numbersAre(items: readonly { n: number }[], count: number): boolean {
 
 const siteTranslationOutput = z
   .object({
-    items: z.array(z.object({ n: z.number().int(), text: z.string().max(8000) }).strict()).max(25),
+    items: z
+      .array(z.object({ n: z.number().int(), text: z.string().max(8000) }).strict())
+      .max(TRANSLATION_BATCH),
   })
   .strict();
 
 const translationReviewOutput = z
   .object({
-    items: z.array(z.object({ n: z.number().int(), code: z.string().max(20) }).strict()).max(25),
+    items: z
+      .array(z.object({ n: z.number().int(), code: z.string().max(20) }).strict())
+      .max(TRANSLATION_BATCH),
   })
   .strict();
 
@@ -334,7 +344,7 @@ const NOTES_FIELD: AiField = {
   label: "About each text",
   kind: "numbered",
   max: 700,
-  maxItems: 25,
+  maxItems: TRANSLATION_BATCH,
 };
 
 /**
@@ -680,7 +690,7 @@ export const AI_TASKS = [
         maxItems: 8,
         none: true,
       },
-      { key: "texts", label: "Texts", kind: "numbered", max: 5000, maxItems: 25 },
+      { key: "texts", label: "Texts", kind: "numbered", max: 5000, maxItems: TRANSLATION_BATCH },
       NOTES_FIELD,
     ],
     output: siteTranslationOutput,
@@ -715,13 +725,19 @@ export const AI_TASKS = [
       'You review translations of an online classifieds marketplace\'s own screens from English into the target language named below. For each numbered English text you are given the translation with the same number and a note with the same number that says what kind of text it is and where it shows. Judge each translation as a native speaker who uses apps in that language every day. Answer one code for each: ok when the translation says what the English says, reads naturally and is right for its place; meaning when it says something else, leaves something out or adds something; term when it does not use the term list\'s word for a term, or changes an entry of the keep list; tone when it is too formal, too casual or not what such an app would write there; grammar when it has a mistake of grammar, spelling or form; untranslated when part of it that should be translated is still English; other for any other fault. A marker such as ⟦0⟧ stands for a value that is filled in later and is correct when it appears once. Give no explanation. Answer with JSON only: {"items": [{"n": the text\'s number, "code": its code}]}, one entry for every numbered text, in the order given.',
     fields: [
       ...KIT_FIELDS,
-      { key: "sources", label: "English texts", kind: "numbered", max: 5000, maxItems: 25 },
+      {
+        key: "sources",
+        label: "English texts",
+        kind: "numbered",
+        max: 5000,
+        maxItems: TRANSLATION_BATCH,
+      },
       {
         key: "candidates",
         label: "Translations to review",
         kind: "numbered",
         max: 8000,
-        maxItems: 25,
+        maxItems: TRANSLATION_BATCH,
       },
       NOTES_FIELD,
     ],

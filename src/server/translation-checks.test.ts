@@ -6,6 +6,7 @@ import {
   TRANSLATION_CHECK_CODES,
   checkAdText,
   checkSiteText,
+  standsIn,
   type AdTextInput,
   type SiteTextInput,
   type TranslationCheckCode,
@@ -321,6 +322,14 @@ describe("the translation checks", () => {
     expect(only("link", "See", 'Tazama <a href="x">hapa</a>')).toEqual(["link"]);
     // Level two has no term list, no unchanged and no edges.
     expect(checkAdText(ad({ original: "Cancel:", translation: "Cancel" }))).toEqual([]);
+  });
+
+  it("TXC-15 an entry stands in a text only as a whole word, case folded", () => {
+    expect(standsIn("Post a listing", "listing")).toBe(true);
+    expect(standsIn("Post a LISTING.", "listing")).toBe(true);
+    expect(standsIn("Post listings", "listing")).toBe(false);
+    expect(standsIn("Post a listing", "")).toBe(false);
+    expect(standsIn("", "listing")).toBe(false);
   });
 
   it("TXC-14 a check never throws and never runs long: empty texts, lone surrogates and 5000-character texts built against each pattern", () => {

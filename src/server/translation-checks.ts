@@ -317,6 +317,11 @@ function wholeWordForms(text: string, entry: string): string[] {
   return [...forms];
 }
 
+/** Whether an entry stands in a text as a whole word (case folded): the route's choice of the entries a model is shown. */
+export function standsIn(text: string, entry: string): boolean {
+  return wholeWordForms(text, entry).length > 0;
+}
+
 function keepChangedBy(source: string, translation: string, keep: readonly string[]): boolean {
   return keep.some((entry) =>
     wholeWordForms(source, entry).some((form) => !translation.includes(form)),
