@@ -78,6 +78,8 @@ export const POOL_EXEMPT_TABLES = {
     "created_by / updated_by are attribution on a global price row (turn P-1, created_by in P-1b)",
   legal_reviews:
     "reviewed_by is attribution on a legal review; scratch reviews go with their e2e- document (bundle 22 turn 20)",
+  translation_style: "updated_by is attribution on a language's style guide (cursor-stage2-t2)",
+  translation_terms: "updated_by is attribution on a glossary entry (cursor-stage2-t2)",
   ui_translation_revisions: "changed_by is attribution on revision history",
   ui_translations: "updated_by / approved_by are attribution",
 } as const;
