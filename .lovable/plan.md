@@ -1,106 +1,77 @@
-# Stage 2 screens, part A: plan (nothing changed)
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Branch lovable/next, head 4c1f91454. Only this plan file was written (a platform path, put back from the base at the part's last step). No build was run, because the ruling says change nothing.
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## A1 The area
-- Routes: `/admin/safety` (Overview), `/admin/safety/dials`, `/admin/safety/policy`, `/admin/safety/emergency`. Each is its own file under src/routes/, which gives each page its own chunk and ceiling.
-- Menu: one sections entry, `{ id: "safety", path: "/admin/safety", door: "admin_screening_overview", group: "services" }`, placed beside `ai`. The page draws the area's own tabs as links. A tab is offered only when its page's door may be called (`useMayCall`): Dials and Policy read `admin_screening_dials` and `admin_screening_policy`, and Emergency is offered to a holder of `screening:stop` or `screening:switch`.
-- Opened by address without the permission: the admin shell's existing gate, `mayOpenPage` (src/features/permissions/route-acts.ts, called at src/routes/admin.tsx:109), draws the shell's no-access words. Each new route joins route-acts with its door. Tests are in the form of section-gate.test.tsx.
-- The present `/admin/ai` and `/admin/screening` pages are left alone.
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-## Service module
-`src/features/admin-safety/safety-service.ts`, in the form of pauses-service.ts:
-- typed reads for overview, dials and policy, with the shapes taken from the generated client types and the keys the doors answer (overview: appeals_for_person, automatic_7d, automatic_share_7d, blocked_1d, decided_1d, decided_7d, held, jobs_failed, jobs_waiting, pass_marks_set, person_7d, switches; dial rows: ceiling, country, dial, floor, is_switch, private, sealed, value; policy rows: code, kind, country, active)
-- the five writes
-- the query keys, which never hold a value
-- one `SAFETY_REFUSALS` word map for `readRefusal` and `refusalText`
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-An answer that does not parse becomes `readFailed(...)`, and every notice is handed that read's own failure.
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-One reason-and-confirm piece, `safety-confirm.tsx`, reuses PauseConfirm's form (a reason through Field, a confirm, and the second factor through `stepUpOf`). If its props cannot serve these writes, it is extended rather than copied.
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-## A2 Overview
-- Draws only what the read answers: jobs by stage and by age band, failed jobs, decisions over 1 and 7 days, the share decided automatically, held ads and the oldest one's age, appeals for a person and the oldest one's age, the provider's blocks over 1 day, each market's switch, and whether the pass marks are set. It has no controls.
-- AI spend: I propose a link to `/admin/ai` and no reuse of that page's hook. Reusing it would pull ai-service into this page's first download, and I can't measure that cost until the build.
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-## A3 Dials
-- Shown in a DataTable: dial, market (the site's row or a market's), switch, sealed, and value with its floor and ceiling.
-- Private dials: when the answer carries only a set/not-set value, the screen draws "Set" or "Not set", never a number. It decides by what the answer carries, not by the caller's permission.
-- Editing: a holder gets one edit icon per row, and the editor sets the value with a reason, for the site's row or a market's.
-- Switch rows: shown as on or off, with a link to Emergency and no edit control.
-- Sealing: a holder sees one Seal form on an unsealed dial (value, lowest, highest, reason). Once sealed, the form is gone and the screen says the limits are fixed.
-- Refusals in words: unknown dial, unknown market, a switch, not yet sealed, outside the limits, limits that do not hold the value, reason missing or too long, second factor not given or abandoned.
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-## A4 Policy
-- Shown in a DataTable of code, kind, market and active.
-- A holder of `screening:policy` can add a code, change its kind, retire it or bring it back, each with a reason.
-- Not offered, because the rows already show it cannot be done: retiring the last active severe code of a market, and retiring the provider-block code or moving it off severe. The door's refusal words are shown as well.
-- A link to Translations; no wording editor.
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-## A5 Emergency
-- Stop: "Stop automatic decisions everywhere", with a reason and a second factor, drawn for a holder of `screening:stop`. Afterwards the screen shows the `closed` rows the door answered, and every market reads off.
-- Open a market: one market at a time, with a reason and a second factor, drawn when `useMayCall` allows `admin_open_screening_market`. The screen explains what opening does before the press.
-- Refusals and their next steps: not the super admin; a pass mark not yet set (`passMarkUnsealed`, with a link to Dials); already on (`alreadyOn`); unknown market (`badValue`).
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-## Files
-- `src/features/admin-safety/`:
-  - safety-service.ts, safety-confirm.tsx, safety-tabs.tsx
-  - overview-page.tsx, dials-page.tsx, dial-editor.tsx, dial-seal.tsx, policy-page.tsx, policy-editor.tsx, emergency-page.tsx
-  - a `*-states.test.tsx` for each page, plus safety-service.test.ts and dials-private.test.tsx
-- `src/routes/`: admin.safety.tsx, admin.safety.dials.tsx, admin.safety.policy.tsx, admin.safety.emergency.tsx
-- `src/features/admin/`: sections.ts and its test; route-acts if it needs the new pages (a mechanical edit)
-- Locales: en-admin.ts, and am-admin.ts with your text only
-- `scripts/conformance/user-facing-manifest.txt`: new rows
-- `e2e/admin-safety.spec.ts`
-- `docs/features/admin-safety.md`
-- Both i18n usage maps regenerated
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
 
-## Lists to join, confirmed at the build's start
-- the sections test
-- route-acts and the admin route-page list
-- page-states tests
-- the DataTable, Field, touch-size, failure-notice (error-reports) and door-call (routes.test and ESLint `rpc`) censuses
-- strings-layers, i18n usage and hardcoded strings
-- user-facing manifest and allowlist
-- crawl pages: the new rows by your text
-- route-budgets: four ceilings, by your measured text only
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
 
-Allowance lines for these doors: I searched `scripts` for the eight door names. I found the public-surface, acceptance-doors, permission-register and check-doors `filter-off-helper` lines, and none says a door is called by no screen, so I expect no allowance line to be removed. I will check this again at the build's first commit.
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
 
-## Test ids (proposed; to be checked free in src/, e2e/ and scripts/ at the build)
-- SAF-1..n: component tests, one per state per page, at 360, 768 and 1280
-- SAF-PN-1: the private-number law
-- ASF-1..6: the browser spec. Each screen is reached by a holder and refused to someone without the permission; a scratch market's dial is set and read back; the stop is pressed on a scratch market and read back.
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
 
-No Seal, no change to the site's own row, no real market opened; no new helper (I expect screening-paths.ts to serve).
+## Turns
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
 
-## Proposed turns
-1. The service, the confirm piece, the routes, the sections entry and the Overview.
-2. Dials (editor, seal, private-number law).
-3. Policy and Emergency, then the strings with your Amharic, the docs and the manifest rows.
-4. The browser runs alone, then the write-back.
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
 
-## Questions
-1. Routes and a single menu entry with tabs, as proposed?
-2. AI spend: link only, as proposed?
-3. Emergency tab: offered for `screening:stop` or `screening:switch`?
-4. May route-acts be edited as a mechanical edit?
-5. What does the stop answer when nothing was on? Reading SCD-4, `closed` is a list, so I propose "Nothing was on" when it is empty. Please confirm.
-
-## Strings (English; keys under admin.safety.*), the full list given at turn 1
-- section.title "AI and safety"
-- section.body "Read and steer automatic screening."
-- the tabs: Overview, Dials, Policy, Emergency
-- dial.set "Set", dial.unset "Not set", dial.sealed "Limits are fixed"
-- stop.action "Stop automatic decisions everywhere"
-- open.action "Open market"
-- one key for each refusal named above
-
-No shipped string changes.
-
-## K2 and doc lines
-- The places that draw review buttons on a held ad: src/features/admin-screening/screening-page.tsx and the listing detail page's review controls. I will give file and line at turn 1.
-- screening-pipeline.md, line 98 onwards ("lays them, and no screen") becomes untrue.
-
-## First download
-Not measured in this turn. Present ceilings: /admin/ai 319, /admin/screening 370, /admin/operations 308 KiB. The new pages would share the admin shell, DataTable, Field and the overlay facades.
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
