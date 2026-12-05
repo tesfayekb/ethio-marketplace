@@ -571,20 +571,21 @@ describe("GET /api/translate on defineRoute (Foundations turn 19)", () => {
     });
   });
 
-  it("TRR-7 GET without translations:manage is 403 and with it answers the provider's list", async () => {
+  it("TXL-2 GET /api/translate answers the list to a holder of translations:manage and reads no provider", async () => {
     state.permissions = new Set(["translations:machine"]);
     expect(await get()).toEqual({ status: 403, body: { error: "forbidden" } });
-    expect(state.languageRequests).toBe(0);
     state.permissions = new Set(["translations:manage"]);
-    expect(await get()).toEqual({
-      status: 200,
-      body: {
-        languages: [
-          { code: "am", name: "Amharic" },
-          { code: "om", name: "om" },
-        ],
-      },
+    const answer = await get();
+    expect(answer.status).toBe(200);
+    expect(answer.body).toEqual({ languages: expect.any(Array) });
+    const languages = answer.body.languages as { code: string; name: string }[];
+    expect(languages.find((entry) => entry.code === "sw")).toEqual({
+      code: "sw",
+      name: "Swahili",
     });
+    expect(languages.length).toBeGreaterThan(100);
+    // no provider was read, no audit row written, nothing spent
+    expect(state.languageRequests + state.translateRequests).toBe(0);
     expect(state.audits).toEqual([]);
     expect(state.spends).toEqual([]);
   });

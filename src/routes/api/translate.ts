@@ -11,6 +11,7 @@ import { TRANSLATION_CHUNK } from "@/server/ai/tasks";
 import { DIALS } from "@/lib/dials";
 import { errorText } from "@/lib/error-text";
 import { splitRefusal } from "@/lib/refusal";
+import { pickerLanguages } from "@/server/translation-languages";
 import { clientError, ok, readFailure, refused } from "@/server/answer";
 import { spend } from "@/server/dials";
 import { defineRoute } from "@/server/route";
@@ -253,10 +254,9 @@ export const Route = createFileRoute("/api/translate")({
         path: PATH,
         auth: { staff: { resource: "translations", action: "manage" } },
         handler: async () => {
-          // U4j — the guided "add a language" picker's list; the stand-in's list in fake mode.
-          const languages = await translationLanguages({ path: PATH });
-          if (!languages.ok) return languagesFailure(languages.reason);
-          return ok({ languages: languages.languages });
+          // U4j — the guided "add a language" picker's list. Stage 2, part 3: read from the runtime,
+          // never from a provider (no key, no stand-in branch).
+          return ok({ languages: pickerLanguages() });
         },
       }),
     },
