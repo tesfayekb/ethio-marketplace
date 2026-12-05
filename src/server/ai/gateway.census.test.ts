@@ -297,6 +297,47 @@ describe("AI gateway conformance", () => {
       "call \\bsupabase",
     ]);
   });
+  /**
+   * Stage 2, part 3 (DEC-581) — the server's key speaks about a translation's verdict in ONE place:
+   * no file under src/ but the verdict module names a verdict function (the generated types and the
+   * tests aside), and no file but the translate route imports that module.
+   */
+  it("GWC-12 no source file under src/ but the one verdict module names a verdict function, and no file but the translate route imports that module; a planted second caller is reported", () => {
+    const MODULE = "src/server/translation-verdict.ts";
+    const ROUTE = "src/routes/api/translate.ts";
+    const GENERATED = "src/integrations/supabase/types.ts";
+    const read = (file: string, text: string) => {
+      const code = codeOf(text);
+      return {
+        file,
+        names: /\b(?:ui|entity)_translation_verdict\b/.test(code),
+        imports: /["'][^"']*\btranslation-verdict["']/.test(code),
+      };
+    };
+    const judge = (rows: ReturnType<typeof read>[]) => ({
+      namers: rows
+        .filter((row) => row.names && row.file !== MODULE && row.file !== GENERATED)
+        .map((row) => row.file),
+      importers: rows.filter((row) => row.imports && row.file !== ROUTE).map((row) => row.file),
+    });
+    const tree = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true }).map((file) =>
+      read(relative(process.cwd(), file) || file, readFileSync(file, "utf8")),
+    );
+    expect(judge(tree)).toEqual({ namers: [], importers: [] });
+    // The module itself names a verdict function, so the guard is reading what it claims to read.
+    expect(tree.find((row) => row.file === MODULE)?.names).toBe(true);
+    // The planted second caller: one file that names a function, one that imports the module.
+    expect(
+      judge([
+        read("src/lib/planted-a.ts", 'await client.rpc("ui_translation_verdict", {});'),
+        read(
+          "src/lib/planted-b.ts",
+          'import { recordTranslationVerdict } from "@/server/translation-verdict";',
+        ),
+        read(ROUTE, 'import { recordTranslationVerdict } from "@/server/translation-verdict";'),
+      ]),
+    ).toEqual({ namers: ["src/lib/planted-a.ts"], importers: ["src/lib/planted-b.ts"] });
+  });
   it("GWC-5 planted provider call and secret read are both reported", () => {
     const planted =
       'fetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent", { headers: { key: process.env.GEMINI_API_KEY } });';
