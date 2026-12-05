@@ -2545,8 +2545,6 @@ export const enAdmin = {
   "admin.errors.read.groups": "Error groups could not be loaded.",
   "admin.errors.read.reports": "This group's reports could not be loaded.",
   "admin.safety.tabs.label": "AI and safety pages",
-  "admin.safety.tabs.overview": "Overview",
-  "admin.safety.tabs.dials": "Dials",
   "admin.safety.confirm.reason": "Reason",
   "admin.safety.confirm.reasonHint": "Kept in the audit trail. At most {max} characters.",
   "admin.safety.confirm.reasonRequired": "Give a reason.",
@@ -2657,7 +2655,6 @@ export const enAdmin = {
   "admin.safety.dials.dial.refusedTries.name": "Refused tries each day",
   "admin.safety.dials.dial.refusedTries.help":
     "How many refused tries a seller may make in one day.",
-  "admin.safety.tabs.policy": "Policy",
   "admin.safety.tabs.stop": "Emergency stop",
   "admin.safety.dials.stopLink": "Open Emergency stop",
   "admin.safety.policy.title": "Policy",

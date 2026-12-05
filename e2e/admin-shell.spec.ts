@@ -139,7 +139,8 @@ test.describe("Admin shell (U0)", () => {
     await expect(crumb.getByTestId("breadcrumb-home")).toBeVisible();
     await expect(crumb.getByTestId("breadcrumb-admin")).toBeVisible();
     const current = crumb.getByTestId("breadcrumb-admin-section");
-    await expect(current).toHaveText(en[section.titleKey]);
+    // INC-1502's K2 — the crumb shows the menu's word (navKey) when the section has one.
+    await expect(current).toHaveText(en["navKey" in section ? section.navKey : section.titleKey]);
     await expect(current).toHaveAttribute("aria-current", "page");
     // G38 D265: underlined current crumb becomes the shared raised segment.
     for (const part of BAND_SEGMENT_CURRENT.split(" "))

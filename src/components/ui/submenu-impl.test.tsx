@@ -5,8 +5,10 @@ import {
   createRootRoute,
   createRouter,
 } from "@tanstack/react-router";
+import { Car } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { RowMark } from "@/components/shell/row-mark";
 import { SUBMENU_SIGNALS, submenuTriggerProps } from "@/components/shell/submenu/submenu-signal";
 
 import {
@@ -22,7 +24,8 @@ import {
 import { loadOverlays } from "./overlay-loader";
 
 // Reached as the app reaches it: through the overlay loader (CF-OV-1).
-const { SubmenuLayer } = (await loadOverlays()).submenu;
+const overlays = await loadOverlays();
+const { SubmenuLayer } = overlays.submenu;
 type SubmenuLevel = Parameters<typeof SubmenuLayer>[0] extends { itemsOf: (key: string) => infer L }
   ? NonNullable<L>
   : never;
@@ -61,6 +64,26 @@ const LEVELS: Record<string, SubmenuLevel> = {
         to: "/c/$slug",
         hasChildren: false,
       },
+      {
+        key: "coupes",
+        label: "Coupes",
+        accessibleLabel: "Coupes — Needs attention",
+        alert: true,
+        icon: Car,
+        testid: "rail-category-coupes",
+        to: "/c/$slug",
+        hasChildren: false,
+      },
+      {
+        key: "vans",
+        label: "Vans",
+        accessibleLabel: "Vans — Could not check",
+        alertFailed: { reason: "server", diagnostic: "server 503" },
+        icon: Car,
+        testid: "rail-category-vans",
+        to: "/c/$slug",
+        hasChildren: false,
+      },
     ],
   },
 };
@@ -73,6 +96,7 @@ function Harness() {
       </button>
       <SubmenuLayer
         itemsOf={(key) => LEVELS[key] ?? null}
+        Mark={RowMark}
         edgeOf={(el) => el.closest("aside") ?? el}
         showHeader={false}
         signals={SUBMENU_SIGNALS}
@@ -285,6 +309,61 @@ describe("the sub-menu mechanism (DEC-288)", () => {
     act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
     expect(panels().map((p) => p.dataset["level"])).toEqual(["2", "3"]);
     expect(screen.getByTestId("rail-category-sedans")).toBeTruthy();
+  });
+
+  it("SMN-10 a panel row carries its own mark: the red dot and its words, or the grey marker on a failed read (INC-1502)", async () => {
+    const opener = await mount();
+    fireEvent.pointerEnter(opener, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
+    fireEvent.pointerEnter(screen.getByTestId("rail-category-cars"), { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
+    const raised = screen.getByTestId("rail-category-coupes");
+    expect(raised).toHaveAttribute("aria-label", "Coupes — Needs attention");
+    expect(raised).toHaveAttribute("data-alert", "true");
+    expect(raised.querySelector('[data-testid="rail-alert"]')).not.toBeNull();
+    expect(raised.querySelector('[data-testid="rail-alert-failed"]')).toBeNull();
+    const failed = screen.getByTestId("rail-category-vans");
+    expect(failed).toHaveAttribute("data-alert-failed", "true");
+    expect(failed).not.toHaveAttribute("data-alert");
+    expect(failed.querySelector('[data-testid="rail-alert-failed"]')).not.toBeNull();
+    expect(failed.querySelector('[data-testid="rail-alert"]')).toBeNull();
+    const plain = screen.getByTestId("rail-category-sedans");
+    expect(plain).toHaveAttribute("aria-label", "Sedans");
+    expect(plain).not.toHaveAttribute("data-alert");
+  });
+
+  it("NLV-1 navLevelOf hands each panel row its item's mark and the name with its words (INC-1502)", () => {
+    const level = overlays.submenuLevels.navLevelOf(
+      [
+        {
+          id: "group",
+          labelKey: "admin.nav.group.content",
+          group: true,
+          children: [
+            {
+              id: "legal",
+              labelKey: "admin.section.legal.title",
+              path: "/l",
+              alert: "legalReview",
+            },
+            { id: "translations", labelKey: "admin.section.translations.title", path: "/t" },
+          ],
+        },
+      ],
+      "group",
+      {
+        label: (item) => item.id,
+        isCurrent: () => false,
+        holdsCurrent: () => false,
+        opensPanel: () => false,
+        pageOf: (item) => item,
+        markOf: (item) => (item.alert ? { alert: true, accessibleLabel: `${item.id} — due` } : {}),
+      },
+    );
+    expect(level?.items.map((row) => [row.key, row.alert, row.accessibleLabel])).toEqual([
+      ["legal", true, "legal — due"],
+      ["translations", undefined, undefined],
+    ]);
   });
 
   it("SMN-5 the arrow key enters the panel's first row; Escape closes it and focus returns to the opener", async () => {

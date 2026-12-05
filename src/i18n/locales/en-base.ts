@@ -520,6 +520,10 @@ export const enBase = {
   "admin.nav.group.people": "People",
   "admin.nav.group.content": "Content",
   "admin.nav.group.system": "System",
+  // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
+  "admin.safety.tabs.overview": "Overview",
+  "admin.safety.tabs.dials": "Dials",
+  "admin.safety.tabs.policy": "Policy",
   "admin.section.ai.title": "AI features",
   "admin.section.ai.body":
     "Each AI feature's switch, monthly budget, price, spend and recent calls.",

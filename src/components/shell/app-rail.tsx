@@ -23,8 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANELS, categoryIcon, visibleItems } from "@/config/panels";
-import { FailedMark } from "@/components/shell/failed-mark";
-import type { FailureKind } from "@/components/shell/failure-reason";
+import { RowMark, type RowMarkState } from "@/components/shell/row-mark";
 import type { NavAlertStates, NavItem } from "@/config/panels.types";
 import {
   NAV_ALERT_FAILED_LABEL,
@@ -171,7 +170,7 @@ type RailNode = {
   group?: boolean; /** Bundle 22 turn 20 (DEC-219) — the server says this section needs attention: a dot on its icon. */
   alert?: boolean;
   /** INC-1407 — the mark's read failed: its reader's failure class, drawn as the grey marker. */
-  alertFailed?: { readonly reason: FailureKind; readonly diagnostic: string };
+  alertFailed?: RowMarkState["alertFailed"];
 };
 
 /**
@@ -225,20 +224,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
               aria-hidden="true"
             />
           ) : null}
-          {node.alert ? (
-            <span
-              aria-hidden="true"
-              data-testid="rail-alert"
-              className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive"
-            />
-          ) : null}
-          {node.alertFailed ? (
-            <FailedMark
-              testId="rail-alert-failed"
-              reason={node.alertFailed.reason}
-              diagnostic={node.alertFailed.diagnostic}
-            />
-          ) : null}
+          <RowMark alert={node.alert} alertFailed={node.alertFailed} />
         </span>
       ) : null}
       <CutText className={cn(hide, strip && "sr-only")} text={node.label} />
@@ -842,20 +828,34 @@ function PanelMenuNav({
       ? item
       : (item.children ?? []).map(pageOf).find((page) => page !== undefined);
 
+  /**
+   * INC-1502 — a row's mark: its own alert's; for a row whose items are out of sight (a group that opens
+   * a side panel, a closed sub-menu), the first raised alert among its items, else the first failed
+   * read, in the row's own name. The panel's rows carry their own marks (navLevelOf's `mark`).
+   */
+  const markOf = (item: NavItem): RowMarkState & { accessibleLabel?: string } => {
+    const own = (from: NavItem) =>
+      from.alert === undefined ? undefined : { id: from.alert, mark: alerts.get(from.alert) };
+    const all = (from: NavItem): NavItem[] => [from, ...(from.children ?? []).flatMap(all)];
+    const hides = (item.children?.length ?? 0) > 0 && (opensPanel(item) || !item.group);
+    const found = (hides ? all(item) : [item]).map(own);
+    const raised = found.find((entry) => entry?.mark?.state === "raised");
+    if (raised)
+      return {
+        alert: true,
+        accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_LABELS[raised.id])}`,
+      };
+    const failed = found.find((entry) => entry?.mark?.state === "failed")?.mark;
+    return failed?.state === "failed"
+      ? {
+          alertFailed: { reason: failed.reason, diagnostic: failed.diagnostic },
+          accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_FAILED_LABEL)}`,
+        }
+      : {};
+  };
+
   const toNode = (item: NavItem): RailNode => {
-    const mark = item.alert === undefined ? undefined : alerts.get(item.alert);
-    const alert =
-      item.alert === undefined || mark === undefined
-        ? {}
-        : mark.state === "raised"
-          ? {
-              alert: true,
-              accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_LABELS[item.alert])}`,
-            }
-          : {
-              alertFailed: { reason: mark.reason, diagnostic: mark.diagnostic },
-              accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_FAILED_LABEL)}`,
-            };
+    const alert = markOf(item);
     if (opensPanel(item)) {
       const page = pageOf(item);
       return {
@@ -938,9 +938,11 @@ function PanelMenuNav({
               holdsCurrent,
               opensPanel,
               pageOf,
+              markOf,
             })
           }
           edgeOf={railEdge}
+          Mark={RowMark}
           showHeader={collapsed}
           signals={SUBMENU_SIGNALS}
         />

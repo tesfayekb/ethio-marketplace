@@ -490,6 +490,10 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.nav.group.people": "ሰዎች",
   "admin.nav.group.content": "ይዘት",
   "admin.nav.group.system": "ሲስተም",
+  // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
+  "admin.safety.tabs.overview": "አጠቃላይ እይታ",
+  "admin.safety.tabs.dials": "ቅንብሮች",
+  "admin.safety.tabs.policy": "ፖሊሲ",
   "admin.section.ai.title": "የሰው ሰራሽ አስተውሎት አገልግሎቶች",
   "admin.section.ai.body": "የእያንዳንዱ የሰው ሰራሽ አስተውሎት አገልግሎት ሁኔታ፣ ወርሃዊ በጀት፣ ዋጋ፣ ወጪ እና የቅርብ ጊዜ ጥሪዎች።",
   "admin.section.safety.title": "ሰው ሰራሽ አስተውሎት እና ደህንነት",

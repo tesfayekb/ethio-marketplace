@@ -41,11 +41,11 @@ function stageHits(catalogs: Readonly<Record<string, Readonly<Record<string, str
 }
 
 describe("SC — no locale value names an internal build stage (INC-1499)", () => {
-  it("SC-1 no value of any locale file, English or Amharic, names a stage code", () => {
+  it("SCC-1 no value of any locale file, English or Amharic, names a stage code", () => {
     expect(stageHits(CATALOGS)).toEqual([]);
   });
 
-  it("SC-2 a planted stage code is found, glued to an Amharic word too (the planted bypass)", () => {
+  it("SCC-2 a planted stage code is found, glued to an Amharic word too (the planted bypass)", () => {
     expect(
       stageHits({
         planted: {

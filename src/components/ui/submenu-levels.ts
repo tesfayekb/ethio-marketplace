@@ -1,3 +1,4 @@
+import type { RowMarkState } from "@/components/shell/row-mark";
 import type { NavItem } from "@/config/panels.types";
 
 import type { SubmenuLevel } from "./submenu-impl";
@@ -13,6 +14,8 @@ export type NavLevelRules = {
   holdsCurrent: (item: NavItem) => boolean;
   opensPanel: (item: NavItem) => boolean;
   pageOf: (item: NavItem) => NavItem | undefined;
+  /** INC-1502 — a row's mark and the name it gives the row (MenuNav's markOf, so nothing is copied). */
+  markOf: (item: NavItem) => RowMarkState & { accessibleLabel?: string };
 };
 export function navLevelOf(
   items: NavItem[],
@@ -32,6 +35,7 @@ export function navLevelOf(
   return {
     header: rules.label(opened),
     items: opened.children.map((child) => ({
+      ...rules.markOf(child),
       key: child.id,
       label: rules.label(child),
       testid: child.testid ?? `rail-item-${child.id}`,
