@@ -1,26 +1,18 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47377579761
-- Commit: `4a8b0f1ff3ff67c88a750a93b07644a57f19a3ce`
+last E2E run 47542868764 passed
+
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47542868764
+- Commit: `53d9453c07012241eab9f3531c6d36ea41fbebf1`
 - Attempt: 1
-- Written (UTC): 2026-12-04T16:36:30.661Z
-- Passed: 0 · Skipped: 0 · Failed: 0
-- Gating failures: 0 · STAGING-SINK (INC-1175, still gating): 0
+- Written (UTC): 2026-12-05T16:39:42.666Z
+- Post-test warnings: 3
 - Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): nightly
-- Sources without results: nightly
-- Errors outside any test (INC-589): nightly (1)
+- Errors outside any test (INC-589): none
 
 ## Errors outside any test (INC-589)
 
-Playwright fails a run whose every test passed when an error happens outside any test (global setup or teardown, a worker's own fixture). A source named here can have a red job while every one of its tests passed.
-
-### nightly: 1 in the results file; the log's summary says 0
-
-```text
-Error: [e2e:setup] reaping scratch country XK failed: update or delete on table "markets" violates foreign key constraint "screening_policy_country_code_fkey" on table "screening_policy"
-    at globalSetup (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/global-setup.ts:850:13)
-```
+None: no results file lists one and no log's summary names one (1 of 1 results files read, 1 of 1 logs read).
 
 ## Server errors — census (DEC-083, non-gating)
 
@@ -40,59 +32,14 @@ Results read: nightly · unavailable: none
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| nightly | 2026-12-04T16:36:06.966Z | 0.4 min |
+| nightly | 2026-12-05T16:35:58.105Z | 3.7 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
+| `auth-resend-exhaustion.spec.ts` | 1 | 3.4 min | nightly |
 
 15 slowest tests:
 
 | Test | Project | Duration |
 | --- | --- | --- |
-
-## Post-test errors: nightly
-
-nightly: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 2 (pool 0, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47377579761-nightly
-Error: [e2e:setup] reaping scratch country XK failed: update or delete on table "markets" violates foreign key constraint "screening_policy_country_code_fkey" on table "screening_policy"
-   at ../global-setup.ts:850
-  848 |     const { error: countryError } = await supabase.from("countries").delete().eq("code", row.code);
-  849 |     if (countryError) {
-> 850 |       throw new Error(
-      |             ^
-  851 |         `[e2e:setup] reaping scratch country ${row.code} failed: ${countryError.message}`,
-  852 |       );
-  853 |     }
-    at globalSetup (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/global-setup.ts:850:13)
-```
-
-## Server errors: nightly
-
-No `[ssr-error]` lines in the `nightly` log (or no log was uploaded).
-
-## Client errors: nightly
-
-No `[client-error]` lines in the `nightly` log (or no log was uploaded).
-
-## nightly: results file with zero tests
-
-nightly: SOURCE PRODUCED NO TESTS — the runner died before executing (webServer/setup): its results.json parsed but recorded zero tests.
-
-```text
---- error lines (2) ---
-Error: [e2e:setup] reaping scratch country XK failed: update or delete on table "markets" violates foreign key constraint "screening_policy_country_code_fkey" on table "screening_policy"
-  848 |     const { error: countryError } = await supabase.from("countries").delete().eq("code", row.code);
---- final 10 lines ---
-|             ^
-  851 |         `[e2e:setup] reaping scratch country ${row.code} failed: ${countryError.message}`,
-  852 |       );
-  853 |     }
-    at globalSetup (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/global-setup.ts:850:13)
-[e2e:teardown] accounts signed in this run: 2 (pool 0, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47377579761-nightly
-```
+| `auth-resend-exhaustion.spec.ts` › A-3: three resends exhaust the per-visit limit | nightly-mobile-360 | 203.7 s |
