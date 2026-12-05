@@ -519,9 +519,6 @@ export const enBase = {
   "admin.section.safety.title": "AI and safety",
   "admin.section.safety.body":
     "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
-  "admin.safety.tabs.label": "AI and safety pages",
-  "admin.safety.tabs.overview": "Overview",
-  "admin.safety.tabs.dials": "Dials",
   "admin.section.operations.title": "Operations",
   "admin.section.operations.body":
     "Pause sign-ups, posting or contact reveals during an incident, and see each scheduled job's last run.",

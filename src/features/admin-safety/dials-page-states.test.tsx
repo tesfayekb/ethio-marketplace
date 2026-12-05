@@ -95,6 +95,12 @@ async function giveReason(prefix: string) {
   });
 }
 
+async function fillSeal(prefix: string) {
+  fireEvent.change(await screen.findByTestId(`${prefix}-value`), { target: { value: "0.5" } });
+  fireEvent.change(screen.getByTestId(`${prefix}-floor`), { target: { value: "0" } });
+  fireEvent.change(screen.getByTestId(`${prefix}-ceiling`), { target: { value: "1" } });
+}
+
 beforeEach(() => {
   state.rpc.mockReset();
   state.guard.mockReset();
@@ -136,6 +142,13 @@ describe("SAF-D the Dials page", () => {
     expect(
       screen.getAllByTestId("safety-dial-follows-first.pass_mark.new-ZZ")[0],
     ).toHaveTextContent(word("admin.safety.dials.followsSite"));
+    expect(
+      screen.getAllByTestId("safety-dial-value-first.pass_mark.new-site")[0],
+    ).toHaveTextContent(word("admin.safety.dials.unset"));
+    const unsealed = screen.getAllByTestId("safety-dial-first.pass_mark.new-site")[0];
+    expect(unsealed).not.toHaveTextContent("0.25");
+    expect(unsealed).not.toHaveTextContent("0.1");
+    expect(unsealed).not.toHaveTextContent("0.75");
     expect(screen.queryByTestId("safety-dial-actions-auto_decide.listing-site-edit")).toBeNull();
     expect(screen.queryByTestId("safety-dial-actions-auto_decide.listing-site-more")).toBeNull();
     for (const id of [
@@ -210,9 +223,10 @@ describe("SAF-D the Dials page", () => {
   it("SAF-D6 an unsealed numeric dial offers Seal to a holder; valid limits are guarded and sent uf:A32.7", async () => {
     draw();
     const prefix = await openSeal();
-    fireEvent.change(await screen.findByTestId(`${prefix}-value`), { target: { value: "0.5" } });
-    fireEvent.change(screen.getByTestId(`${prefix}-floor`), { target: { value: "0" } });
-    fireEvent.change(screen.getByTestId(`${prefix}-ceiling`), { target: { value: "1" } });
+    for (const field of ["value", "floor", "ceiling"]) {
+      expect(await screen.findByTestId(`${prefix}-${field}`)).toHaveValue("");
+    }
+    await fillSeal(prefix);
     await giveReason(prefix);
     fireEvent.click(screen.getByTestId(`${prefix}-go`));
     await waitFor(() =>
@@ -237,6 +251,7 @@ describe("SAF-D the Dials page", () => {
     }));
     draw();
     const prefix = await openSeal();
+    await fillSeal(prefix);
     await giveReason(prefix);
     const readsBefore = state.rpc.mock.calls.filter(
       ([name]) => name === "admin_screening_dials",

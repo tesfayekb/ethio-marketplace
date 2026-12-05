@@ -30,11 +30,7 @@ export function DialSeal({
 }) {
   const { t, tv } = useI18n();
   const prefix = `safety-dial-seal-${entry.dial}`;
-  const [values, setValues] = useState({
-    value: String(entry.value),
-    floor: String(entry.floor),
-    ceiling: String(entry.ceiling),
-  });
+  const [values, setValues] = useState({ value: "", floor: "", ceiling: "" });
   const [invalid, setInvalid] = useState<keyof typeof values | null>(null);
   const gate = useFormGate();
   const change = (field: keyof typeof values, next: string) => {

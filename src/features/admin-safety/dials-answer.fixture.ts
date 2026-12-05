@@ -36,8 +36,8 @@ export const DIALS_ANSWER = [
     is_switch: false,
     sealed: false,
     private: true,
-    value: 0,
-    floor: 0,
-    ceiling: 0,
+    value: 0.25,
+    floor: 0.1,
+    ceiling: 0.75,
   },
 ];

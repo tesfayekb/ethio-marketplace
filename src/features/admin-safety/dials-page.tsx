@@ -313,13 +313,15 @@ function DialsTable({
       cell: (row) => (
         <div className="min-w-0 space-y-1">
           <p data-testid={`safety-dial-value-${row.dial}-${row.country ?? "site"}`}>
-            {!row.numbers
-              ? t(row.set ? "admin.safety.dials.set" : "admin.safety.dials.unset")
-              : row.isSwitch
-                ? t(row.value === 1 ? "admin.safety.overview.on" : "admin.safety.overview.off")
-                : formatNumber(row.value, language, "exact")}
+            {!row.sealed
+              ? t("admin.safety.dials.unset")
+              : !row.numbers
+                ? t(row.set ? "admin.safety.dials.set" : "admin.safety.dials.unset")
+                : row.isSwitch
+                  ? t(row.value === 1 ? "admin.safety.overview.on" : "admin.safety.overview.off")
+                  : formatNumber(row.value, language, "exact")}
           </p>
-          {row.numbers && !row.isSwitch ? (
+          {row.sealed && row.numbers && !row.isSwitch ? (
             <p className="text-xs text-muted-foreground">
               {tv("admin.safety.dials.sealedLimits", {
                 lowest: formatNumber(row.floor, language, "exact"),
