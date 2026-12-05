@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/page-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { LegalDocumentPage } from "@/features/legal/legal-document-page";
 import { useI18n } from "@/i18n";
@@ -44,7 +44,7 @@ function TermsPage() {
     <LegalDocumentPage kind="terms" title={t("legal.kind.terms")} data={Route.useLoaderData()} />
   );
 }
-function TermsError() {
+function TermsError({ error }: ErrorComponentProps) {
   const { t } = useI18n();
-  return <LegalDocumentPage kind="terms" title={t("legal.kind.terms")} data={null} />;
+  return <LegalDocumentPage kind="terms" title={t("legal.kind.terms")} data={null} error={error} />;
 }

@@ -208,6 +208,16 @@ export function rateReading(until: string | undefined): FailureReading {
   return { kind: "rateLimited", diagnostic: "refused 429", until };
 }
 
+/** LS2 — a send the session's end stopped: the caller already knows the person is signed out. */
+export function signedOutReading(): FailureReading {
+  return { kind: "signedOut", diagnostic: "signedOut", until: undefined };
+}
+
+/** LS2 — a send that reached no server, twice: the caller already knows it is offline. */
+export function offlineReading(): FailureReading {
+  return { kind: "network", diagnostic: "unreachable", until: undefined };
+}
+
 /** The rate words for a reading, `{when}` only for an instant still to come. */
 export function rateWords(until: string | undefined): RefusalRead {
   return {

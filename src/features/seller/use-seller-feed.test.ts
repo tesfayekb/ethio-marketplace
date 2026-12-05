@@ -1,6 +1,7 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ReaderError } from "@/lib/reader-failure";
 import { useSellerFeed } from "./use-seller-feed";
 
 /**
@@ -141,5 +142,39 @@ describe("useSellerFeed", () => {
     });
     await waitFor(() => expect(callRoute).toHaveBeenCalledTimes(2));
     expect(result.current.cards.map((one) => one.id)).toEqual(["l-new"]);
+  });
+
+  it("NRP-7 each failure the page meets is kept for the notice: the route's answer, an unparsable page, a thrown fetch and a failed next page (LS2)", async () => {
+    callRoute.mockImplementationOnce(() => respond(503, { error: "internal error" }));
+    const failed = renderHook(() => useSellerFeed("abebe"));
+    await waitFor(() => expect(failed.result.current.isLoading).toBe(false));
+    expect(failed.result.current.failure).toBeInstanceOf(ReaderError);
+    expect((failed.result.current.failure as ReaderError).failure.status).toBe(503);
+    failed.unmount();
+
+    callRoute.mockImplementationOnce(() => respond(200, { cards: "no" }));
+    const unparsed = renderHook(() => useSellerFeed("abebe"));
+    await waitFor(() => expect(unparsed.result.current.isLoading).toBe(false));
+    expect(unparsed.result.current.failure).toBeInstanceOf(ReaderError);
+    unparsed.unmount();
+
+    const thrown = new Error("the transport threw");
+    callRoute.mockImplementationOnce(() => Promise.reject(thrown));
+    const threw = renderHook(() => useSellerFeed("abebe"));
+    await waitFor(() => expect(threw.result.current.isLoading).toBe(false));
+    expect(threw.result.current.error).toBe(true);
+    expect(threw.result.current.failure).toBe(thrown);
+    threw.unmount();
+
+    callRoute
+      .mockImplementationOnce(() => respond(200, pageBody([card("l-1")], "cursor-1")))
+      .mockImplementationOnce(() => respond(502, { error: "internal error" }));
+    const more = renderHook(() => useSellerFeed("abebe"));
+    await waitFor(() => expect(more.result.current.isLoading).toBe(false));
+    expect(more.result.current.failure).toBeNull();
+    await act(async () => more.result.current.loadMore());
+    await waitFor(() => expect(more.result.current.moreError).toBe(true));
+    expect(more.result.current.moreFailure).toBeInstanceOf(ReaderError);
+    expect(more.result.current.failure).toBeNull();
   });
 });

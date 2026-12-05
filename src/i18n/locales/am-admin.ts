@@ -823,6 +823,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   // U4c — በማሽን መተርጎም (ውጤቶቹ ጊዜያዊ ናቸው)።
   "admin.translations.ai.row": "በAI ተርጉም",
   "admin.translations.ai.pending": "በመተርጎም ላይ…",
+  "admin.translations.ai.noStrings": "ይህ ቋንቋ እስካሁን ሐረጎች የሉትም፤ መጀመሪያ ቁልፎችን አመሳስል።",
+  "admin.translations.ai.noContent": "ለዚህ ቋንቋ እስካሁን የሚተረጎም ነገር የለም።",
   "admin.translations.ai.bulkAction": "ያልተተረጎሙትን ሁሉ በAI ተርጉም ({count})",
   "admin.translations.ai.bulkActionFiltered": "ከተጣራው ውስጥ ያልተተረጎሙትን በAI ሙላ ({count})",
   "admin.translations.ai.confirmTitle": "ያልተተረጎሙትን ሐረጎች በማሽን ይተርጎሙ?",

@@ -874,6 +874,8 @@ export const enAdmin = {
   // U4c — AI translation (machine fill; results are provisional).
   "admin.translations.ai.row": "AI translate",
   "admin.translations.ai.pending": "Translating…",
+  "admin.translations.ai.noStrings": "This language has no strings yet: run Sync keys first.",
+  "admin.translations.ai.noContent": "Nothing to translate for this language yet.",
   "admin.translations.ai.bulkAction": "AI-translate all untranslated ({count})",
   "admin.translations.ai.bulkActionFiltered": "AI-fill untranslated among filtered ({count})",
   "admin.translations.ai.confirmTitle": "Machine-translate the untranslated strings?",

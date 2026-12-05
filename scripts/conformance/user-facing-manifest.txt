@@ -97,7 +97,7 @@ S6b.5 | - | Tree read failed: `common.error` "Something went wrong" / "የሆነ
 S6b.6 | SO-4 | Rail sign-out `rail-sign-out` / `strip-sign-out` `auth.signOut` (:942-959)
 screen S6c | - | 6c Search row, panel tabs, breadcrumbs, location row and its notice
 S6c.1 | BND-E1,PS-5,PS-7,PS-9 | Panel tabs `shell.panelLabel` "Section" / "ክፍል" (en:350, am:328), panel-tabs.tsx:45-70
-S6c.2 | - | Breadcrumbs `shell.breadcrumbLabel` "Breadcrumb", Home `nav.home` "Home" / "መነሻ" (en:32, am:30); breadcrumbs.tsx:141-279 (home, ad, auth, account, admin crumbs)
+S6c.2 | BRC-4 | Breadcrumbs `shell.breadcrumbLabel` "Breadcrumb", Home `nav.home` "Home" / "መነሻ" (en:32, am:30); breadcrumbs.tsx:141-279 (home, ad, auth, account, admin crumbs)
 S6c.3 | BND-E1,FS-11 | Location row `location.rowLabel` "Showing listings in" / "ማስታወቂያዎች በ" (en:365, am:343); levels, `location.anyArea` "Any area" (en:358, am:336); location-selector.tsx:249-292
 S6c.4 | - | Location read failed `location.readFailed` "Areas could not be loaded — try again shortly" (en:364, am:342), :280-286; empty `location.empty` (en:363, am:341)
 S6c.5 | PN-1,PN-AM-1 | Place notice `location.noticeAsk` "Show listings in {place}?" with Switch / Keep `location.noticeSwitch` / `noticeKeep` (en:367-369, am:345-347), location-selector.tsx:343-364
@@ -536,7 +536,7 @@ A17.6 | - | Back (F:384-386)
 A17.7 | - | Amharic; 360
 screen A18 | /admin/categories | Screen A18 — Categories: `admin.categories.tsx` → admin-categories/categories-page.tsx (CP), category-dialogs.tsx (CD)
 A18.1 | CT-2,CT-9a | Roster rows `category-row-*`, actions `category-actions-*` (CP:433-655, :1070-1099); `admin_list_categories` (M231:42)
-A18.2 | CT-11,CT-2,CT-31 | Search, subtree, missing-assets filter, chips (CP:211-225, :1100-1162)
+A18.2 | CT-11,CT-2,CT-31,TPB-2 | Search, subtree, missing-assets filter, chips (CP:211-225, :1100-1162)
 A18.3 | - | Columns, pagination, page size (CP:1151-1183)
 A18.4 | CT-17,CT-3 | Add / edit / save (CD:277-395; category-form-fields.tsx:124-390); `admin_create_category` M220:89 (core refusals M220:29-74), `admin_update_category` M214:86
 A18.5 | CT-16,CT-4 | Visibility window, country exclusions (CD:495-604); M216:166, M221:75
@@ -554,7 +554,7 @@ A18.16 | AIOFF-2 | Icon suggestion switched off: `admin.categories.error.iconFea
 A18.17 | AIOFF-3 | Picture generation switched off: `admin.categories.error.imageFeatureOff` (use-image-failure.ts, INC-1373)
 screen A19 | /admin/attributes | Screen A19 — Attributes: `admin.attributes.tsx` → admin-attributes/attributes-page.tsx (AP), attribute-dialogs.tsx (AD)
 A19.1 | AT-17,AT-9 | Library rows, options, coverage, used by, inherited (AP:245-392, :538-566); `admin_list_attributes` M232:102
-A19.2 | - | Coverage column; `admin_attribute_option_coverage` M232:171
+A19.2 | AT-48 | Coverage column; `admin_attribute_option_coverage` M232:171
 A19.3 | - | Search, category filter, clear (AP:578-620)
 A19.4 | AT-79 | Columns, pagination (AP:95-105, :620-650)
 A19.5 | AT-2,AT-31,AT-81 | Add / edit definition (AD:330-442, :568-591); `admin_upsert_attribute` M223:39, 17 refusals :62-205

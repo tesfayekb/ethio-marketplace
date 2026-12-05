@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { callRoute } from "@/lib/route-client";
+import { loadOnce } from "@/lib/load-once";
+import { reportOnDemandFailure } from "@/lib/on-demand-failure";
+import { callRoute, routeFailure } from "@/lib/route-client";
 import { levelsOf, parseCard, type FeedListing } from "@/features/feed/feed-page";
 import { seedLevelRows, type LevelRow } from "@/features/levels/levels-store";
 
@@ -69,23 +71,44 @@ function parseSellerPage(value: unknown): SellerPage | null {
 export type SellerFeedResult =
   | { kind: "ok"; page: SellerPage }
   | { kind: "notFound" }
-  | { kind: "error" };
+  /** LS2 — the failure itself, typed (the route client's, or `readFailed` at the read), for the notice. */
+  | { kind: "error"; failure: unknown };
+
+/** LS2 — the failure reader, on demand (off the page's first download, as the route client's). */
+const readerModule = loadOnce(() => import("@/lib/reader-failure"));
+
+/** LS2 — an answer that does not parse, as the typed failure `readFailed` makes at the read. */
+function unparsed(): Promise<unknown> {
+  return readerModule.load().then(
+    (mod) => mod.readFailed("seller page: an answer that does not parse"),
+    (missing: unknown) => {
+      // INC-911 — the reader's own download failed: the shell's one notice says so.
+      reportOnDemandFailure("reader-failure", missing);
+      return missing;
+    },
+  );
+}
 
 /** One page from /api/seller; never throws its classification away. */
 async function readPage(key: string, after: string | null): Promise<SellerFeedResult> {
-  const params = new URLSearchParams({ key });
-  if (after !== null) params.set("after", after);
-  const answer = await callRoute(`/api/seller?${params.toString()}`, { auth: "none" });
-  if (answer.kind !== "answered") {
-    console.error("[seller] page fetch failed", answer.kind);
-    return { kind: "error" };
+  try {
+    const params = new URLSearchParams({ key });
+    if (after !== null) params.set("after", after);
+    const answer = await callRoute(`/api/seller?${params.toString()}`, { auth: "none" });
+    if (answer.kind !== "answered") {
+      console.error("[seller] page fetch failed", answer.kind);
+      return { kind: "error", failure: await routeFailure(answer) };
+    }
+    if (answer.status === 404) return { kind: "notFound" };
+    if (answer.status !== 200) return { kind: "error", failure: await routeFailure(answer) };
+    const page = parseSellerPage(answer.payload);
+    if (page === null) return { kind: "error", failure: await unparsed() };
+    seedLevelRows(page.levels);
+    return { kind: "ok", page };
+  } catch (thrown: unknown) {
+    // LS2 — a thrown fetch keeps its own failure (it never leaves the page loading).
+    return { kind: "error", failure: thrown };
   }
-  if (answer.status === 404) return { kind: "notFound" };
-  if (answer.status !== 200) return { kind: "error" };
-  const page = parseSellerPage(answer.payload);
-  if (page === null) return { kind: "error" };
-  seedLevelRows(page.levels);
-  return { kind: "ok", page };
 }
 
 export interface UseSellerFeed {
@@ -95,7 +118,11 @@ export interface UseSellerFeed {
   isLoading: boolean;
   isLoadingMore: boolean;
   error: boolean;
+  /** LS2 — the first page's own failure, for the notice; null when none. */
+  failure: unknown;
   moreError?: boolean;
+  /** LS2 — the next page's own failure, for the notice; null when none. */
+  moreFailure: unknown;
   notFound: boolean;
   loadMore: () => void;
   retry: () => void;
@@ -115,6 +142,8 @@ export function useSellerFeed(key: string): UseSellerFeed {
   const [error, setError] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [moreError, setMoreError] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
+  const [moreFailure, setMoreFailure] = useState<unknown>(null);
   const [firstToken, setFirstToken] = useState(0);
   /** Bumped on every start-over; an answer to an earlier generation is ignored. */
   const generation = useRef(0);
@@ -129,8 +158,10 @@ export function useSellerFeed(key: string): UseSellerFeed {
     setIsLoading(true);
     setIsLoadingMore(false);
     setError(false);
+    setFailure(null);
     setNotFound(false);
     setMoreError(false);
+    setMoreFailure(null);
     void readPage(key, null).then((result) => {
       if (generation.current !== mine) return;
       if (result.kind === "notFound") {
@@ -140,6 +171,7 @@ export function useSellerFeed(key: string): UseSellerFeed {
       }
       if (result.kind === "error") {
         setError(true);
+        setFailure(result.failure);
         setIsLoading(false);
         return;
       }
@@ -157,10 +189,12 @@ export function useSellerFeed(key: string): UseSellerFeed {
     const mine = generation.current;
     setIsLoadingMore(true);
     setMoreError(false);
+    setMoreFailure(null);
     void readPage(key, next).then((result) => {
       if (generation.current !== mine) return;
       if (result.kind !== "ok") {
         setMoreError(true);
+        setMoreFailure(result.kind === "error" ? result.failure : null);
         setIsLoadingMore(false);
         return;
       }
@@ -190,8 +224,10 @@ export function useSellerFeed(key: string): UseSellerFeed {
     isLoading,
     isLoadingMore,
     error,
+    failure,
     /** D5 — a failed next page, drawn by the page (never silent). */
     moreError,
+    moreFailure,
     notFound,
     loadMore,
     retry,

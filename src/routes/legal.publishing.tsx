@@ -79,7 +79,7 @@ function PublishingPage() {
       data={answer.global ?? null}
       sections={answer.countries.map((section) => ({
         countryCode: section.code,
-        data: section.data ?? null,
+        data: section.data,
       }))}
     />
   );
@@ -90,7 +90,12 @@ function PublishingError({ error }: ErrorComponentProps) {
   const failure = error instanceof ReaderError ? error.failure : null;
   return (
     <>
-      <LegalDocumentPage kind="publishing" title={t("legal.kind.publishing")} data={null} />
+      <LegalDocumentPage
+        kind="publishing"
+        title={t("legal.kind.publishing")}
+        data={null}
+        error={error}
+      />
       {/* D9 — the page draws the failure notice; the class rides only a data- attribute (DEC-464). */}
       {failure ? (
         <span

@@ -13,11 +13,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { FailureNotice } from "@/components/shell/failure-notice";
-import type { FailureReading } from "@/components/shell/failure-reason";
 import { Button } from "@/components/ui/button";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
+import { readFailed } from "@/lib/reader-failure";
 
 import { collectEntities, collectUi } from "./bulk-collect";
 import {
@@ -48,13 +48,6 @@ import { ADMIN_TRANSLATIONS_KEY, useAiTranslate, useAiTranslateEntities } from "
  * summary is an inline live region instead. Same information, same failure
  * list, no silent success (F4).
  */
-/** A count (or a flagged count) that is not known and has no read to hand: the caller's state already decided it. */
-const COUNT_UNREAD: FailureReading = {
-  kind: "server",
-  diagnostic: "count error",
-  until: undefined,
-};
-
 export type CountState = "success" | "pending" | "error" | "missing";
 
 export function AiBulkBar({
@@ -83,8 +76,8 @@ export function AiBulkBar({
    * a whole-catalog run. Empty string = today's behaviour, the whole language.
    */
   filter?: string;
-  /** INC-1279 — the count read's own failure and its refetch, for the one notice. */
-  countRead?: { error: unknown; onRetry: () => void };
+  /** INC-1279, LS2 — the count read's own failure and its refetch, for the one notice. */
+  countRead: { error: unknown; onRetry: () => void };
 }) {
   const { t, tv } = useI18n();
   const translateUi = useAiTranslate(lang);
@@ -96,6 +89,8 @@ export function AiBulkBar({
     done: number;
     /** Foundations turn A1 (INC-885) — null: a chunk's flag count could not be read. */
     flagged: number | null;
+    /** LS2 — the typed failure of the first chunk whose flags were not read back; null when none. */
+    flagFailure: unknown;
     failed: { key: string; reason: string }[];
   } | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -139,12 +134,13 @@ export function AiBulkBar({
       scope === "entity" ? await collectEntities(lang, search) : await collectUi(lang, search);
 
     if (items.length === 0) {
-      setSummary({ done: 0, flagged: 0, failed: [] });
+      setSummary({ done: 0, flagged: 0, flagFailure: null, failed: [] });
       return;
     }
 
     let done = 0;
     let flagged: number | null = 0;
+    let flagFailure: unknown = null;
     const failed: { key: string; reason: string }[] = [];
     setProgress({ done: 0, total: items.length });
     try {
@@ -172,6 +168,9 @@ export function AiBulkBar({
           done += result.done;
           // One unread chunk makes the run's count unknown: never a partial sum shown as whole.
           flagged = flagged === null || result.flagged === null ? null : flagged + result.flagged;
+          // LS2 — a chunk the route could not read its flags back for is a typed failure, made here.
+          if (result.flagged === null && flagFailure === null)
+            flagFailure = readFailed("machine translate: flags not read back");
           failed.push(...result.failed);
         }
         setProgress({ done: index + chunk.length, total: items.length });
@@ -179,7 +178,7 @@ export function AiBulkBar({
     } finally {
       setProgress(null);
     }
-    setSummary({ done, flagged, failed });
+    setSummary({ done, flagged, flagFailure, failed });
   };
 
   const start = () => {
@@ -265,7 +264,7 @@ export function AiBulkBar({
               onRetry={() => void filteredCount.refetch()}
               subject={t("admin.translations.strings.error")}
             />
-          ) : countRead ? (
+          ) : (
             <FailureNotice
               size="line"
               testid="ai-bulk-count-error"
@@ -273,21 +272,13 @@ export function AiBulkBar({
               onRetry={countRead.onRetry}
               subject={t("admin.translations.strings.error")}
             />
-          ) : (
-            <FailureNotice
-              size="line"
-              testid="ai-bulk-count-error"
-              reading={COUNT_UNREAD}
-              subject={t("admin.translations.strings.error")}
-            />
           )
         ) : effectiveCountState === "missing" ? (
-          <FailureNotice
-            size="line"
-            testid="ai-bulk-count-error"
-            reading={COUNT_UNREAD}
-            subject={t("admin.translations.strings.error")}
-          />
+          <p data-testid="ai-bulk-count-none" className="text-sm text-muted-foreground">
+            {scope === "entity"
+              ? t("admin.translations.ai.noContent")
+              : t("admin.translations.ai.noStrings")}
+          </p>
         ) : null}
         {progress ? (
           <span
@@ -313,7 +304,7 @@ export function AiBulkBar({
             <FailureNotice
               size="line"
               testid="ai-bulk-flags-unread"
-              reading={COUNT_UNREAD}
+              error={summary.flagFailure}
               subject={t("admin.translations.strings.error")}
             />
           ) : null}

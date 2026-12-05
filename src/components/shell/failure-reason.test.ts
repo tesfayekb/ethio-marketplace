@@ -3,7 +3,15 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { failureKind, isRetryable, loadFailureReader, useFailureKind } from "./failure-reason";
+import {
+  failureKind,
+  isRetryable,
+  loadFailureReader,
+  offlineReading,
+  signedOutReading,
+  useFailureKind,
+  useNoticeReport,
+} from "./failure-reason";
 
 const reports = vi.hoisted(() => ({ report: vi.fn() }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
@@ -168,5 +176,27 @@ describe("the rate family (INC-1280)", () => {
       words: { rateLimited: "failure.rateLimitedSoon" },
       when: { rateLimited: "failure.rateLimited" },
     });
+  });
+});
+
+describe("the photo tile's refusals by construction (LS2)", () => {
+  it("FRC-1 signedOutReading and offlineReading are the signed-out and network readings, and a notice reports neither", async () => {
+    expect(signedOutReading()).toEqual({
+      kind: "signedOut",
+      diagnostic: "signedOut",
+      until: undefined,
+    });
+    expect(offlineReading()).toEqual({
+      kind: "network",
+      diagnostic: "unreachable",
+      until: undefined,
+    });
+    await loadFailureReader();
+    reports.report.mockClear();
+    const failure = Object.assign(new Error("x"), { status: 503 });
+    for (const reading of [signedOutReading(), offlineReading()])
+      renderHook(() => useNoticeReport(failure, reading));
+    await loadFailureReader();
+    expect(reports.report).not.toHaveBeenCalled();
   });
 });

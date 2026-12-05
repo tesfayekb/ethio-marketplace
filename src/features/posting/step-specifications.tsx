@@ -189,6 +189,7 @@ export function StepSpecifications({
   const [rateLimited, setRateLimited] = useState(false);
   /** L22 — the dial's reset instant, when its refusal named one. */
   const [rateUntil, setRateUntil] = useState<string | undefined>(undefined);
+  const [schemaFailure, setSchemaFailure] = useState<unknown>(undefined);
   /** DEC-464 — the schema read's own Retry: a key its effect depends on. */
   const [schemaAttempt, setSchemaAttempt] = useState(0);
   const retrySchema = useCallback(() => setSchemaAttempt((n) => n + 1), []);
@@ -264,6 +265,7 @@ export function StepSpecifications({
       setFailed(read.schema === null);
       setRateLimited(read.rateLimited);
       setRateUntil(read.until);
+      setSchemaFailure(read.failure);
     });
     return () => {
       cancelled = true;
@@ -1213,7 +1215,7 @@ export function StepSpecifications({
       <div className="space-y-5" data-testid={testId} data-options="0">
         {failed ? (
           <FailureNotice
-            {...(rateLimited ? { reading: rateReading(rateUntil) } : { error: undefined })}
+            {...(rateLimited ? { reading: rateReading(rateUntil) } : { error: schemaFailure })}
             testid="post-specs-error"
             subject={rateLimited ? undefined : t("post.specs.loadFailed")}
             onRetry={retrySchema}
@@ -1229,7 +1231,7 @@ export function StepSpecifications({
   if (failed) {
     return (
       <FailureNotice
-        {...(rateLimited ? { reading: rateReading(rateUntil) } : { error: undefined })}
+        {...(rateLimited ? { reading: rateReading(rateUntil) } : { error: schemaFailure })}
         testid="post-specs-error"
         subject={rateLimited ? undefined : t("post.specs.loadFailed")}
         onRetry={retrySchema}

@@ -541,12 +541,31 @@ describe("the owner's draft read (turn T1)", () => {
         expect(await readPostingSchemaAnswer("cat-1"), message).toEqual({
           schema: null,
           rateLimited: false,
+          failure: expect.any(ReaderError),
         });
       }
       expect(logged).toHaveBeenCalledTimes(5);
     } finally {
       tables.doorAnswer = null;
       logged.mockRestore();
+    }
+  });
+
+  it("PSV-11 a schema answer that does not parse is a typed failure the step hands on; a parsed one carries none", async () => {
+    try {
+      for (const data of [null, "a sentence", { attributes: "none" }]) {
+        tables.doorAnswer = { data, error: null };
+        const read = await readPostingSchemaAnswer("cat-1");
+        expect(read.schema, JSON.stringify(data)).toBeNull();
+        expect(read.rateLimited).toBe(false);
+        expect(read.failure).toBeInstanceOf(ReaderError);
+      }
+      tables.doorAnswer = { data: { attributes: [] }, error: null };
+      const read = await readPostingSchemaAnswer("cat-1");
+      expect(read.schema).not.toBeNull();
+      expect(read).not.toHaveProperty("failure");
+    } finally {
+      tables.doorAnswer = null;
     }
   });
 });

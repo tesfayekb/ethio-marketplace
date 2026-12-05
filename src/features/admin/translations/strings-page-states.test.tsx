@@ -134,7 +134,12 @@ it("UFA-41 AI bulk shows known and failed counts, confirms before step-up, progr
   );
   render(
     <QueryClientProvider client={client()}>
-      <AiBulkBar lang="am" untranslated={2} guard={state.guard} />
+      <AiBulkBar
+        lang="am"
+        untranslated={2}
+        guard={state.guard}
+        countRead={{ error: null, onRetry: () => {} }}
+      />
     </QueryClientProvider>,
   );
   const start = screen.getByRole("button", {

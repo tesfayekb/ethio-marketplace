@@ -102,16 +102,26 @@ keeps 14 days.
 
 ## The guard
 
-The reporter census (`scripts/conformance/error-reports.ts`, ERCE-1…5, allowlist
+The reporter census (`scripts/conformance/error-reports.ts`, ERCE-1…8, allowlist
 `error-reports-allowlist.txt`; `docs/features/ci-guards.md`) checks five things:
 
 - a module that builds a `server` reading by hand reaches the reporter;
-- every crash boundary reports;
+- every crash boundary reports, or (LS2, ERCE-6) its `errorComponent` hands the error it
+  receives to a drawn element as `error={error}` (or `error={props.error}`), whose notice
+  decides the report — the four legal pages' boundaries do;
 - a notice report is made only by the notice's one reading, and never for a refusal kind;
 - no 500 is built outside `serverError`;
 - every notice drawn without its failure — `error={null}` or `error={undefined}`, or a given
-  reading that is neither `goneReading()` / `rateReading()` nor an object the file builds — is
-  named (`unseen`, keyed by the element's testid), because the reporter never sees it.
+  reading that is neither a refusal by construction (`goneReading()`, `rateReading()`,
+  `signedOutReading()`, `offlineReading()`, or a conditional of them; ERCE-7) nor an object the
+  file builds — is named (`unseen`, keyed by the element's testid), because the reporter never
+  sees it. `error` and `reading` handed through a spread (`{...(c ? { reading } : { error })}`)
+  are judged as attributes are (ERCE-8).
+
+Since LS2 the allowlist holds no screen line: a failed read hands its own failure to its notice
+(a count, a preview, a schema or a seller page that answered without the shape asked for is a
+typed failure made at the read, `readFailed`), and a count answered with no row for its language
+is an answer, drawn as a caption, never a notice.
 
 The browser proof is `e2e/error-reports.spec.ts`:
 

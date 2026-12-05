@@ -224,4 +224,139 @@ describe("the reporter census (DEC-474 Part F)", () => {
     );
     expect(twins.map((f) => f.key)).toEqual(["reading src/features/x/unseen.tsx#NONE"]);
   });
+
+  it("ERCE-6 a boundary that hands the error it receives to a drawn element passes; one that drops it fails; the root's own report still passes (LS2)", () => {
+    const path = "src/routes/planted.tsx";
+    const dropped = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export const Route = createFileRoute("/planted")({ errorComponent: PlantedError });
+         function PlantedError() {
+           return <LegalDocumentPage data={null} />;
+         }`,
+      ),
+    );
+    expect(dropped.map((f) => f.key)).toEqual([`boundary ${path}#Route`]);
+    const nulled = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export const Route = createFileRoute("/planted")({ errorComponent: PlantedError });
+         function PlantedError({ error }: ErrorComponentProps) {
+           return <LegalDocumentPage data={null} error={null} />;
+         }`,
+      ),
+    );
+    expect(nulled.map((f) => f.key)).toEqual([
+      `boundary ${path}#Route`,
+      `unseen ${path}#PlantedError`,
+    ]);
+    const handed = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export const Route = createFileRoute("/planted")({
+           errorComponent: PlantedError,
+           notFoundComponent: () => null,
+         });
+         function PlantedError({ error }: ErrorComponentProps) {
+           return <LegalDocumentPage data={null} error={error} />;
+         }
+         export const Other = createFileRoute("/other")({
+           errorComponent: (props: ErrorComponentProps) => <Page error={props.error} />,
+         });`,
+      ),
+    );
+    expect(handed.map((f) => f.key)).toEqual([]);
+    const root = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export const Route = createRootRoute({ errorComponent: RootError });
+         function RootError({ error }: ErrorComponentProps) {
+           useEffect(() => reportBrowserFailure({ kind: "crash", error }), [error]);
+           return <p>crashed</p>;
+         }`,
+      ),
+    );
+    expect(root.map((f) => f.key)).toEqual([]);
+  });
+
+  it("ERCE-7 the photo tile's refusals by construction pass, alone or as a conditional of them; a carried or built branch fails (LS2)", () => {
+    const path = "src/features/x/tile.tsx";
+    const seen = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export function Tile({ item }: { item: { failedAs: "signedOut" | "offline" } }) {
+           return (
+             <>
+               <FailureNotice reading={signedOutReading()} testid="x-out" />
+               <FailureNotice reading={offlineReading()} testid="x-off" />
+               <FailureNotice reading={item.failedAs === "signedOut" ? signedOutReading() : offlineReading()} testid="x-either" />
+             </>
+           );
+         }`,
+      ),
+    );
+    expect(seen.map((f) => f.key)).toEqual([]);
+    const unseen = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export function Tile({ item }: { item: { reading: FailureReading; out: boolean } }) {
+           return (
+             <>
+               <FailureNotice reading={item.out ? signedOutReading() : { kind: "network", diagnostic: "x" }} testid="x-object" />
+               <FailureNotice reading={item.out ? signedOutReading() : item.reading} testid="x-ident" />
+               <FailureNotice reading={item.reading} testid="x-carried" />
+             </>
+           );
+         }`,
+      ),
+    );
+    expect(unseen.map((f) => f.key)).toEqual([
+      `unseen ${path}#Tile::x-object`,
+      `unseen ${path}#Tile::x-ident`,
+      `unseen ${path}#Tile::x-carried`,
+    ]);
+  });
+
+  it("ERCE-8 a notice that hands error or reading through a spread is judged as an attribute: a spread of error undefined fails; a spread of the failure or a refusal by construction passes", () => {
+    const path = "src/features/x/spread.tsx";
+    const unseen = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export function Spread({ limited, until }: { limited: boolean; until?: string }) {
+           return (
+             <>
+               <FailureNotice {...(limited ? { reading: rateReading(until) } : { error: undefined })} testid="x-spread" />
+               <FailureNotice {...{ error: null }} testid="x-plain" />
+             </>
+           );
+         }`,
+      ),
+    );
+    expect(unseen.map((f) => f.key)).toEqual([
+      `unseen ${path}#Spread::x-spread`,
+      `unseen ${path}#Spread::x-plain`,
+    ]);
+    const twins = readingFindings(
+      path,
+      sourceOf(
+        path,
+        `export function Seen({ limited, until, failure }: { limited: boolean; until?: string; failure: unknown }) {
+           return (
+             <>
+               <FailureNotice {...(limited ? { reading: rateReading(until) } : { error: failure })} testid="x-spread" />
+               <FailureNotice {...props} testid="x-props" />
+             </>
+           );
+         }`,
+      ),
+    );
+    expect(twins.map((f) => f.key)).toEqual([]);
+  });
 });

@@ -9,7 +9,8 @@ import ts from "typescript";
  *   reading  — a module that builds a failure reading of kind `server` by hand (an object with
  *              `kind: "server"` and a `diagnostic`) reaches the reporter;
  *   boundary — a module that holds a crash boundary (`errorComponent`, `componentDidCatch`)
- *              reaches the reporter;
+ *              reaches the reporter, or (LS2) the boundary's component hands the error it
+ *              receives to a drawn element as `error={…}` (the unseen rule judges that element);
  *   notice   — a notice report is made only by the notice's one reading
  *              (src/components/shell/failure-reason.ts), in a function that compares the kind with
  *              "server" and with no refusal kind;
@@ -18,8 +19,10 @@ import ts from "typescript";
  *   unseen   — (INC-1319) a notice drawn without its failure is a place the reporter never sees:
  *              an element given `error={null}` or `error={undefined}` (a notice, or a wrapper
  *              that hands it to one), and a given `reading={…}` that is neither a refusal by
- *              construction (`goneReading()`, `rateReading()`) nor an object this file builds
- *              (the reading rule judges those).
+ *              construction (`goneReading()`, `rateReading()`, `signedOutReading()`,
+ *              `offlineReading()`, or a conditional of them) nor an object this file builds
+ *              (the reading rule judges those); `error` and `reading` handed through a spread
+ *              are judged as attributes are (LS2).
  * Keys survive a move: `<rule> <file>#<the enclosing declaration's name>`, and for unseen
  * `::<the element's testid>` when it has one. Allowances `key | reason | until` in
  * error-reports-allowlist.txt.
@@ -43,7 +46,12 @@ const REFUSAL_KINDS = new Set([
   "refused",
 ]);
 /** Given readings that are refusals by construction: the notice never reports them. */
-const REFUSAL_READINGS = new Set(["goneReading", "rateReading"]);
+const REFUSAL_READINGS = new Set([
+  "goneReading",
+  "rateReading",
+  "signedOutReading",
+  "offlineReading",
+]);
 const COMPARISONS = new Set([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
@@ -131,7 +139,7 @@ function attributeExpression(attribute: ts.JsxAttribute): ts.Expression | undefi
 }
 
 /** The element's literal `testid`, for the unseen rule's key. */
-function testidOf(attribute: ts.JsxAttribute): string | null {
+function testidOf(attribute: ts.JsxAttribute | ts.JsxSpreadAttribute): string | null {
   for (const sibling of attribute.parent.properties) {
     if (!ts.isJsxAttribute(sibling) || nameText(sibling.name) !== "testid") continue;
     const value = sibling.initializer;
@@ -142,6 +150,13 @@ function testidOf(attribute: ts.JsxAttribute): string | null {
 
 /** Whether a given reading is one the unseen rule leaves alone (see the rule above). */
 function judgedElsewhere(expression: ts.Expression, built: ReadonlySet<string>): boolean {
+  if (ts.isParenthesizedExpression(expression))
+    return judgedElsewhere(expression.expression, built);
+  // LS2 — a conditional of readings is judged branch by branch.
+  if (ts.isConditionalExpression(expression))
+    return (
+      judgedElsewhere(expression.whenTrue, built) && judgedElsewhere(expression.whenFalse, built)
+    );
   if (ts.isCallExpression(expression)) {
     const name = calleeName(expression);
     return name !== null && REFUSAL_READINGS.has(name);
@@ -153,13 +168,102 @@ function judgedElsewhere(expression: ts.Expression, built: ReadonlySet<string>):
 function unseenAttribute(attribute: ts.JsxAttribute, built: ReadonlySet<string>): boolean {
   const expression = attributeExpression(attribute);
   if (expression === undefined) return false;
-  const name = nameText(attribute.name);
+  return unseenValue(nameText(attribute.name), expression, built);
+}
+
+/** Whether an `error` or `reading` value never shows the reporter its failure. */
+function unseenValue(
+  name: string | null,
+  expression: ts.Expression,
+  built: ReadonlySet<string>,
+): boolean {
   if (name === "error")
     return (
       expression.kind === ts.SyntaxKind.NullKeyword ||
       (ts.isIdentifier(expression) && expression.text === "undefined")
     );
   return name === "reading" && !judgedElsewhere(expression, built);
+}
+
+/** The object literals a spread draws: the literal itself, or each branch of a conditional of them. */
+function spreadObjects(expression: ts.Expression): ts.ObjectLiteralExpression[] {
+  let inner = expression;
+  while (ts.isParenthesizedExpression(inner)) inner = inner.expression;
+  if (ts.isObjectLiteralExpression(inner)) return [inner];
+  if (ts.isConditionalExpression(inner))
+    return [...spreadObjects(inner.whenTrue), ...spreadObjects(inner.whenFalse)];
+  return [];
+}
+
+/** LS2 (Q4) — `error` and `reading` handed through a spread are judged as attributes are. */
+function unseenSpread(spread: ts.JsxSpreadAttribute, built: ReadonlySet<string>): boolean {
+  return spreadObjects(spread.expression).some((object) =>
+    object.properties.some(
+      (property) =>
+        ts.isPropertyAssignment(property) &&
+        unseenValue(nameText(property.name), property.initializer, built),
+    ),
+  );
+}
+
+/** The function an `errorComponent` names: inline, or a function or variable of this file. */
+function boundaryFunction(
+  value: ts.Expression,
+  source: ts.SourceFile,
+): ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression | null {
+  if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return value;
+  if (!ts.isIdentifier(value)) return null;
+  for (const statement of source.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === value.text)
+      return statement;
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      const init = declaration.initializer;
+      if (
+        nameText(declaration.name) === value.text &&
+        init !== undefined &&
+        (ts.isArrowFunction(init) || ts.isFunctionExpression(init))
+      )
+        return init;
+    }
+  }
+  return null;
+}
+
+/**
+ * LS2 — a boundary that hands the error it receives to a drawn element (`error={error}`, or
+ * `error={props.error}`): the element's own notice decides the report.
+ */
+function handsOnError(boundary: ts.PropertyAssignment, source: ts.SourceFile): boolean {
+  const fn = boundaryFunction(boundary.initializer, source);
+  const [param] = fn?.parameters ?? [];
+  if (fn === null || param === undefined) return false;
+  let binding: string | null = null;
+  let holder: string | null = null;
+  if (ts.isObjectBindingPattern(param.name)) {
+    for (const element of param.name.elements)
+      if (nameText(element.propertyName ?? element.name) === "error")
+        binding = nameText(element.name);
+  } else if (ts.isIdentifier(param.name)) holder = param.name.text;
+  let handed = false;
+  const walk = (node: ts.Node) => {
+    if (ts.isJsxAttribute(node) && nameText(node.name) === "error") {
+      const expression = attributeExpression(node);
+      if (
+        expression !== undefined &&
+        ((binding !== null && ts.isIdentifier(expression) && expression.text === binding) ||
+          (holder !== null &&
+            ts.isPropertyAccessExpression(expression) &&
+            ts.isIdentifier(expression.expression) &&
+            expression.expression.text === holder &&
+            expression.name.text === "error"))
+      )
+        handed = true;
+    }
+    ts.forEachChild(node, walk);
+  };
+  if (fn.body !== undefined) walk(fn.body);
+  return handed;
 }
 
 /** Rules reading, boundary and notice, over one source file. */
@@ -169,6 +273,7 @@ export function readingFindings(file: string, source: ts.SourceFile): ReportFind
   const boundaries: ts.Node[] = [];
   const notices: ts.CallExpression[] = [];
   const attributes: ts.JsxAttribute[] = [];
+  const spreads: ts.JsxSpreadAttribute[] = [];
   const built = new Set<string>();
   const walk = (node: ts.Node) => {
     if (
@@ -180,6 +285,7 @@ export function readingFindings(file: string, source: ts.SourceFile): ReportFind
       built.add(node.name.text);
     if (ts.isJsxAttribute(node) && ["error", "reading"].includes(nameText(node.name) ?? ""))
       attributes.push(node);
+    if (ts.isJsxSpreadAttribute(node)) spreads.push(node);
     if (ts.isCallExpression(node) && calleeName(node) === REPORTER) {
       reports = true;
       const [argument] = node.arguments;
@@ -196,7 +302,11 @@ export function readingFindings(file: string, source: ts.SourceFile): ReportFind
       hasProperty(node, "diagnostic")
     )
       readings.push(node);
-    if (ts.isPropertyAssignment(node) && nameText(node.name) === "errorComponent")
+    if (
+      ts.isPropertyAssignment(node) &&
+      nameText(node.name) === "errorComponent" &&
+      !handsOnError(node, source)
+    )
       boundaries.push(node);
     if (ts.isMethodDeclaration(node) && nameText(node.name) === "componentDidCatch")
       boundaries.push(node);
@@ -227,8 +337,11 @@ export function readingFindings(file: string, source: ts.SourceFile): ReportFind
     if (!compared.has("server") || refusal)
       add("notice", call, "reports a notice its server kind did not decide");
   }
-  for (const attribute of attributes) {
-    if (!unseenAttribute(attribute, built)) continue;
+  for (const attribute of [...attributes, ...spreads]) {
+    const unseen = ts.isJsxSpreadAttribute(attribute)
+      ? unseenSpread(attribute, built)
+      : unseenAttribute(attribute, built);
+    if (!unseen) continue;
     const testid = testidOf(attribute);
     findings.push({
       file,

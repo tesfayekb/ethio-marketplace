@@ -4,6 +4,8 @@ import { expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const mocks = vi.hoisted(() => ({ preview: vi.fn() }));
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("./translations-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./translations-service")>()),
@@ -41,4 +43,36 @@ it("DLD-U1 failed counts show the notice with Retry; the counts sentence returns
   );
   expect(screen.queryByTestId("lang-delete-counts-error-scratch-x")).toBeNull();
   expect(mocks.preview).toHaveBeenCalledTimes(2);
+});
+
+it("NRP-4 a preview's server failure is reported once by the notice; an offline one is not (LS2)", async () => {
+  const { loadFailureReader } = await import("@/components/shell/failure-reason");
+  await loadFailureReader();
+  const draw = () =>
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <DeleteLanguageDialog
+          row={row}
+          guard={async (run) => run()}
+          onClose={vi.fn()}
+          onDeleted={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+  reports.report.mockClear();
+  const server = Object.assign(new Error("upstream unavailable"), { status: 503 });
+  mocks.preview.mockReset();
+  mocks.preview.mockRejectedValue(server);
+  const first = draw();
+  await waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+  expect(reports.report.mock.calls[0]?.[0]).toMatchObject({ kind: "notice", error: server });
+  first.unmount();
+  reports.report.mockClear();
+  mocks.preview.mockReset();
+  mocks.preview.mockRejectedValue(new TypeError("Failed to fetch"));
+  draw();
+  expect(await screen.findByTestId("lang-delete-counts-error-scratch-x")).toBeVisible();
+  expect(reports.report).not.toHaveBeenCalled();
 });
