@@ -141,7 +141,7 @@ function prepare(item: PipelineItem, index: number): Prepared {
   const core = item.source.trim();
   const lead = item.source.slice(0, item.source.length - item.source.trimStart().length);
   const trail = item.source.slice(item.source.trimEnd().length);
-  const { text, tokens } = maskTokens(core, false);
+  const { text, tokens } = maskTokens(core);
   return { index, item, lead, trail, masked: text, tokens, note: noteOf(item) };
 }
 

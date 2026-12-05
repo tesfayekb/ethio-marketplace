@@ -7,22 +7,7 @@ import { aiGate, recordAiSpend, type AiGate } from "./meter";
 import { geminiImage, geminiText } from "./providers/gemini";
 import { providerSchemaOf } from "./response-schema";
 import { photoroomSegment } from "./providers/photoroom";
-import {
-  providerLanguages,
-  translateBatch,
-  type ProviderLanguage,
-} from "./providers/google-translate";
-import {
-  FAKE_LANGUAGES,
-  TRANSLATION_CHUNK,
-  TRANSLATION_TARGET,
-  taskOf,
-  translationTexts,
-  type AiImage,
-  type AiMaterial,
-  type OutputOf,
-  type TaskId,
-} from "./tasks";
+import { taskOf, type AiImage, type AiMaterial, type OutputOf, type TaskId } from "./tasks";
 import { render } from "./template";
 
 export type AiAnswer<O> =
@@ -74,23 +59,7 @@ const PROVIDER_KEY_ENV = {
   "gemini-text": "GEMINI_API_KEY",
   "gemini-image": "GEMINI_API_KEY",
   "photoroom-segment": "PHOTOROOM_API_KEY",
-  "google-translate": "GOOGLE_TRANSLATE_API_KEY",
 } as const;
-
-/**
- * A translation's material (turn 19): a target code and at most one chunk of
- * texts, every one a string; null for anything else — never a default.
- */
-function translationMaterial(
-  material: AiMaterial,
-): { target: string; texts: readonly string[] } | null {
-  const target = ownValue(material, "target");
-  const texts: readonly unknown[] = translationTexts(material);
-  if (typeof target !== "string" || !TRANSLATION_TARGET.test(target)) return null;
-  if (texts.length > TRANSLATION_CHUNK) return null;
-  const strings = texts.filter((text): text is string => typeof text === "string");
-  return strings.length === texts.length ? { target, texts: strings } : null;
-}
 
 /** The model a call made now would use: the environment's value, else the task's fallback. */
 function modelOf(task: { model: { env: string; fallback: string } }): string {
@@ -283,12 +252,7 @@ export async function aiCall<T extends TaskId>(
           // material (GWC-9); a task without it is metered as 1.
           units = task.units !== undefined ? task.units(resolved) : 1;
           let raw: unknown;
-          const translation =
-            task.provider === "google-translate" ? translationMaterial(resolved) : null;
-          if (task.provider === "google-translate" && translation === null) {
-            log("material refused: a target code and at most one chunk of texts");
-            answer = { ok: false, reason: "unavailable" };
-          } else if (fake) {
+          if (fake) {
             raw = task.fake(resolved);
             billed = true;
           } else if (task.provider === "photoroom-segment") {
@@ -320,30 +284,6 @@ export async function aiCall<T extends TaskId>(
                   reason: provider.kind === "timeout" ? "timeout" : "unavailable",
                 };
               }
-            }
-          } else if (translation !== null) {
-            const provider = await translateBatch({
-              target: translation.target,
-              texts: translation.texts,
-              timeoutMs: task.timeoutMs,
-              label: `google-translate ${task.id}`,
-            });
-            if (provider.kind === "texts") {
-              status = provider.status;
-              billed = true;
-              raw = provider.texts;
-            } else if (provider.kind === "unusable") {
-              status = provider.status;
-              billed = true;
-              answer = { ok: false, reason: "unusableAnswer" };
-            } else if (provider.kind === "status") {
-              status = provider.status;
-              answer = { ok: false, reason: "providerError", status };
-            } else {
-              answer = {
-                ok: false,
-                reason: provider.kind === "timeout" ? "timeout" : "unavailable",
-              };
             }
           } else if (task.provider === "gemini-image") {
             const provider = await geminiImage({
@@ -478,26 +418,4 @@ export async function aiCall<T extends TaskId>(
     return { ok: false, reason: "unavailable" };
   }
   return answer;
-}
-
-export type TranslationLanguages =
-  | { ok: true; languages: ProviderLanguage[]; fake: boolean }
-  | { ok: false; reason: "noKey" | "unavailable" };
-
-/**
- * Turn 19, CHANGE (2) — the provider's supported targets for the language
- * picker and the route's target check: a free metadata call, so no gate, no
- * meter and no audit row (as today). The stand-in answers today's
- * FAKE_LANGUAGES with no provider call; a real list is read once per process
- * (the adapter's cache), with the translation task's deadline.
- */
-export async function translationLanguages(ctx: { path: string }): Promise<TranslationLanguages> {
-  const task = taskOf("translation");
-  if (standInMode(task.fakeFlag)) return { ok: true, languages: FAKE_LANGUAGES, fake: true };
-  const answer = await providerLanguages({ timeoutMs: task.timeoutMs });
-  if (answer.kind === "languages") return { ok: true, languages: answer.languages, fake: false };
-  if (answer.kind === "noKey") return { ok: false, reason: "noKey" };
-  const status = "status" in answer ? ` ${answer.status}` : "";
-  logRouteError(ctx.path, `ai translation languages ${answer.kind}${status}`);
-  return { ok: false, reason: "unavailable" };
 }
