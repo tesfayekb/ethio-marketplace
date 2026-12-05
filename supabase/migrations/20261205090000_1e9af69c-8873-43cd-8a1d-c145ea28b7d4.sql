@@ -1144,4 +1144,4 @@ BEGIN
 END;
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261205090000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261205100000') ON CONFLICT DO NOTHING;

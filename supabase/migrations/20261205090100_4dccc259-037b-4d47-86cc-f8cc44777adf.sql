@@ -11,8 +11,8 @@ DO $pre$
 DECLARE
   v_fn text;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261205090000') THEN
-    RAISE EXCEPTION 'cursor-stage2-t2 file 2: the previous file''s mark (20261205090000, cursor-stage2-t2 file 1) must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261205100000') THEN
+    RAISE EXCEPTION 'cursor-stage2-t2 file 2: the previous file''s mark (20261205100000, cursor-stage2-t2 file 1) must be applied first';
   END IF;
   IF EXISTS (SELECT 1 FROM information_schema.columns
               WHERE table_schema = 'public' AND table_name IN ('ui_translations', 'entity_translations')
@@ -870,4 +870,4 @@ BEGIN
 END;
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261205090100') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261205100100') ON CONFLICT DO NOTHING;
