@@ -1706,12 +1706,14 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       .eq("listing_id", listingId);
     if (revisions.error)
       throw new Error(`[e2e:scd] reading the revisions failed: ${revisions.error.message}`);
+    if (audit.count === null || revisions.count === null)
+      throw new Error("[e2e:scd] a count came back absent");
     return {
       ad: ad.data,
       appeals: await appealsOf(listingId),
       verdicts: (await verdictsOf(listingId)).length,
-      audit: audit.count ?? 0,
-      revisions: revisions.count ?? 0,
+      audit: audit.count,
+      revisions: revisions.count,
     };
   }
 
@@ -1723,7 +1725,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       .eq("key", person)
       .eq("action", action);
     if (error) throw new Error(`[e2e:scd] reading the dial's count failed: ${error.message}`);
-    return (data ?? []).reduce((sum, row) => sum + Number(row.count ?? 0), 0);
+    return data.reduce((sum, row) => sum + row.count, 0);
   }
 
   test("SCD-15 a reviewer who is not a decider cannot overturn a refusal or decide a severe hold, a hold placed by hand stops no posting, and a switch is not sealed by the dials' holder; each refusal writes nothing", async () => {
