@@ -6,5 +6,6 @@
   "impersonation_reach": 0,
   "permission_held_not_live": 0,
   "custom_role_holds_reserved": 0,
-  "member_role_overreach": 0
+  "member_role_overreach": 0,
+  "translation_ai_mark_writers": 0
 }

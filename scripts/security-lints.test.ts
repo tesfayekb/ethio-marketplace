@@ -92,7 +92,7 @@ describe("compareLints", () => {
     ).toBe(true);
   });
 
-  it("SLB-9 the baseline holds the database's nine names; one role reaching impersonation, or one role holding a row that is not live, fails", () => {
+  it("SLB-9 the baseline holds the database's ten names; one role reaching impersonation, or one role holding a row that is not live, fails", () => {
     const committed = JSON.parse(
       readFileSync(
         join(dirname(fileURLToPath(import.meta.url)), "security-lints-baseline.json"),
@@ -108,6 +108,7 @@ describe("compareLints", () => {
       "rls_disabled_in_public",
       "security_definer_view",
       "table_writable_by_client",
+      "translation_ai_mark_writers",
     ]);
     const live = (reach: number, held = 0): LintCount[] => [
       { name: "rls_disabled_in_public", level: "ERROR", count: 0 },
@@ -119,6 +120,7 @@ describe("compareLints", () => {
       { name: "permission_held_not_live", level: "ERROR", count: held },
       { name: "custom_role_holds_reserved", level: "ERROR", count: 0 },
       { name: "member_role_overreach", level: "ERROR", count: 0 },
+      { name: "translation_ai_mark_writers", level: "ERROR", count: 0 },
     ];
     expect(compareLints(live(0), committed).failed).toBe(false);
     expect(compareLints(live(1), committed).lines).toContain(
