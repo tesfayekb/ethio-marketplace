@@ -502,4 +502,35 @@ export const enGuide = {
   "admin.operations.jobs.guide.how":
     "No job is added or removed here: the jobs are part of the site. A job that uses AI pauses itself when the AI provider turns it away — its credits ran out, it refused the request or it asked us to slow down. Resume lets the job run again at its next turn and asks for your second factor. Late and Sent, not answered cannot be set right here: they point to a fault in the site itself.",
   "admin.operations.jobs.guide.next": "See each AI service's switch, budget and spending.",
+  "admin.safety.overview.failed.guide.what":
+    "Automatic screening jobs whose last try failed, newest first.",
+  "admin.safety.overview.failed.guide.col.stage": "The pipeline stage where the job failed.",
+  "admin.safety.overview.failed.guide.col.failure": "The recorded cause, or No cause recorded.",
+  "admin.safety.overview.failed.guide.col.tries": "How many times the worker tried the job.",
+  "admin.safety.overview.failed.guide.col.at": "When the last try failed.",
+  "admin.safety.overview.failed.guide.how":
+    "Read the failures and choose which columns to show. This table has no write action.",
+  "admin.safety.overview.failed.guide.next": "Open AI and safety to review its other pages.",
+  "admin.safety.dials.guide.what":
+    "The whole site's automatic-screening dials and every market's own value or inherited value.",
+  "admin.safety.dials.guide.col.dial": "The dial's name and what it controls.",
+  "admin.safety.dials.guide.col.market":
+    "The whole site, this market's own value, or a market following the whole site.",
+  "admin.safety.dials.guide.col.value":
+    "An unsealed dial reads Not set, with no value or limits. A sealed dial shows its value and limits; a switch reads On or Off, and a private dial reads Set or Not set when its numbers are not shared.",
+  "admin.safety.dials.guide.col.sealed":
+    "Fixed means the limits are sealed; Not set yet means a holder can seal the whole-site entry once.",
+  "admin.safety.dials.guide.how":
+    "A holder can edit a sealed numeric dial with a reason and a second factor. An unsealed numeric dial has Seal limits on the whole-site row alone, with empty required fields. A switch is turned on and off on the Emergency stop page and cannot be changed here.",
+  "admin.safety.dials.guide.next": "Return to AI and safety's Overview.",
+  "admin.safety.policy.guide.what":
+    "Every automatic-screening policy code: its name, kind, market and whether it is active.",
+  "admin.safety.policy.guide.col.code": "The code's staff name and its fixed identity.",
+  "admin.safety.policy.guide.col.kind":
+    "Severe: the ad is held until a person decides, and the seller's posting is paused. Rule: the ad is refused, with an appeal, and counts toward a strike. Fixable: the ad needs edits, with Fix it, and never counts as a strike.",
+  "admin.safety.policy.guide.col.market": "Every market, or the one market the code applies to.",
+  "admin.safety.policy.guide.col.active": "Active, or Retired and kept on record.",
+  "admin.safety.policy.guide.how":
+    "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
+  "admin.safety.policy.guide.next": "Open the AI and safety Overview page.",
 } as const;

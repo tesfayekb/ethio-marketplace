@@ -38,8 +38,11 @@ import { adminClient, leaseUser } from "./helpers/users";
  */
 
 const TAG = "[e2e:ag]";
-/** The sections that draw no DataTable (Images is a tool page; Legal draws versions and texts). */
-const TABLELESS_SECTIONS = new Set<string>(["images", "legal"]);
+/**
+ * The sections that draw no DataTable (Images is a tool page; Legal draws versions and texts; Emergency stop draws
+ * its stop and the markets' switches, INC-1494).
+ */
+const TABLELESS_SECTIONS = new Set<string>(["images", "legal", "safetyStop"]);
 const MARKETS = "admin-monetisation-markets";
 /** AG-6: the Listings table's next is the Screening queue (listings:review). */
 const LISTINGS = "admin-listings";

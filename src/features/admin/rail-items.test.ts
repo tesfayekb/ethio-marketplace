@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import type { NavItem } from "@/config/panels.types";
+import { doorPermission } from "@/features/permissions/use-may-call";
 import { ADMIN_LEGAL_KEY } from "./legal/use-legal";
 import { LEGAL_REVIEW_OVERDUE_KEY } from "./nav-alerts";
 import { ADMIN_NAV_ITEMS } from "./rail-items";
@@ -37,4 +38,11 @@ it("places the Monetisation group right after Listings with its one entry and no
   expect(group?.children?.[0]?.alert).toBeUndefined();
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/packages");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/coverage");
+});
+
+it("SAF-M3 the Emergency stop menu item has the stop's own permission uf:A34.1", () => {
+  const stop = all(ADMIN_NAV_ITEMS).find((item) => item.path === "/admin/safety-stop");
+  expect(stop?.id).toBe("ad-safetyStop");
+  expect(stop?.requiredPermission).toBe(doorPermission("admin_stop_screening"));
+  expect(stop?.icon).toBeDefined();
 });

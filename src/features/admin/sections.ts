@@ -193,6 +193,25 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and
+    // emergency. Its door is the overview's read (screening:view).
+    id: "safety",
+    path: "/admin/safety",
+    door: "admin_screening_overview",
+    titleKey: "admin.section.safety.title",
+    bodyKey: "admin.section.safety.body",
+    group: "services",
+  },
+  {
+    // Top-level, not nested under safety: a holder of the stop alone must pass the shell's gate.
+    id: "safetyStop",
+    path: "/admin/safety-stop",
+    door: "admin_stop_screening",
+    titleKey: "admin.section.safetyStop.title",
+    bodyKey: "admin.section.safetyStop.body",
+    group: "services",
+  },
+  {
     id: "operations",
     path: "/admin/operations",
     door: "admin_jobs_health",

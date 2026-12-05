@@ -113,11 +113,14 @@ export type NumberIntent =
   /** A count or an amount as written: grouping, up to three decimals. */
   | "count"
   /** A stored number shown exactly (every decimal it has). */
-  | "exact";
+  | "exact"
+  /** A 0..1 share: the language's own percent sign and placement, at most one decimal. */
+  | "percent";
 
 const NUMBER_INTENTS: Record<NumberIntent, Intl.NumberFormatOptions> = {
   count: {},
   exact: { maximumFractionDigits: 20 },
+  percent: { style: "percent", maximumFractionDigits: 1 },
 };
 
 /** The one cached number formatter for an intent in a language. */

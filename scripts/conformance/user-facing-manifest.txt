@@ -661,3 +661,52 @@ A30.7 | OPS-J1 | Jobs table (`admin.operations.jobs.title`): one row per job, it
 A30.8 | OPS-J2,OPS-J3,OPS-J4,OPS-J11 | Jobs table loading; its read failing alone or out of shape (`admin.operations.jobs.error`, Retry); an answered empty list (`admin.operations.jobs.empty`), never for a read that did not run
 A30.9 | OPS-J5,OPS-J6,OPS-J7,OPS-J8,OPS-J10 | Resume on a paused row, only with `services:manage`: `admin_job_resume` then `admin.operations.jobs.resume.done` or `.notPaused`; a refusal's words
 A30.10 | OPS-P11,OPS-J9 | Amharic: the section's, the pauses' and the jobs' words from the catalogue
+
+screen A31 | /admin/safety | Screen A31 — AI and safety, Overview: `admin.safety.tsx` → admin-safety/overview-page.tsx (Stage 2 screens, part A, turn 1)
+A31.1 | SAF-M1 | Menu entry `admin.section.safety.title` "AI and safety" under Services, gated by `admin_screening_overview` (sections.ts)
+A31.2 | SAF-O1 | Loading line `safety-overview-loading` while the overview reads
+A31.3 | SAF-O2,SAF-O8,SAF-O9,SAF-S1 | Tiles: markets with automatic decisions on, counted as on of total from answered markets with localized numbers, or the existing no-markets words; pass marks set, ads held and appeals for a person with the oldest's age, decisions of the last day and seven days as list items, the localized percent share decided with no person, provider blocks; each market's name and switch `safety-overview-market-<country>`; waiting cards in pipeline order, unknown values last
+A31.4 | SAF-O2 | Link `safety-overview-ai-link` `admin.safety.overview.spendLink` to the AI page (today's AI spend is the AI page's); Overview and Dials tab links
+A31.5 | SAF-O3 | Failed jobs `safety-overview-failed`: each closed failure code drawn with the AI log's outcome words, or No cause recorded; no Show all control; full table kit and Guide
+A31.6 | SAF-O4 | An answered empty overview: zeros, `admin.safety.overview.waitingNone`, `.failedNone`, `.shareNone`, `.noDecisions`, `.noMarkets`
+A31.7 | SAF-O5,SAF-O6,SAF-S2,SAF-S3 | A failed read, or one out of shape: the one failure notice `safety-overview-error` with Retry, never zeros
+A31.8 | SAF-O7 | Without `screening:view`: no read is made and no tile is drawn
+
+screen A32 | /admin/safety/dials | Screen A32 — AI and safety, Dials: `admin.safety_.dials.tsx` → admin-safety/dials-page.tsx (Stage 2 screens, part A, turn 2)
+A32.1 | SAF-D1,SAF-D2 | Dials tab and page; DataTable toolbar, Columns, kept page size, pagination and Guide
+A32.2 | SAF-D2 | Whole-site and market entries: dial name and help, market name, own or inherited value, sealed limits; an unsealed dial reads Not set and never draws its seeded numbers; a switch reads On or Off and has no edit or Seal
+A32.3 | SAF-D3 | Edit a sealed numeric dial for the whole site or a market: blank and non-number values send nothing and never become zero; a valid value, reason and second factor call `admin_set_screening_dial`, then the dials are read again
+A32.4 | SAF-D4 | `badValue:value` and `unknownMarket` draw their own next steps; the editor stays open
+A32.5 | SAF-D5,SAF-D10 | A cancelled second factor draws no line and sends no write; the dialog keeps its typed reason and values and its buttons work again; no second factor set up draws the shared hint
+A32.6 | SAF-PN-1 | A private dial draws Set or Not set when the answer carries only `set`, with no private number in a test id, query key or call; numbers draw only when the answer carries them
+A32.7 | SAF-D6,SAF-D7,SAF-D9 | An unsealed numeric dial offers Seal limits to a holder on the whole-site row alone, never an inherited market row; required numeric fields open empty; valid value, lowest, highest and reason call `admin_seal_screening_dial`; alreadySealed reads again and says the limits are fixed
+A32.8 | SAF-D8 | A viewer without either write door gets no edit or Seal control and sends nothing
+A32.9 | SAF-D1 | Loading and a failed or malformed dials read: the one failure notice, never invented zeros
+A32.10 | SAF-D11 | Each of the set and seal writes refused with dialUnsealed, switchByItsDoors, unknownDial, noteRequired, noteTooLong, badValue:limits, the hourly limit or permission lost since loading: its own words, form and reason kept, buttons enabled, no success
+A32.11 | SAF-D12 | The markets read fails while the dials read answers: safety-dials-markets-error with Retry, the dials table still drawn; Retry restores the inherited market rows
+A32.12 | SAF-D13 | The automatic-decision switch's help links to Emergency stop only for a viewer who may call the stop; no link for another viewer
+
+screen A33 | /admin/safety/policy | Screen A33 — AI and safety, Policy: `admin.safety_.policy.tsx` → admin-safety/policy-page.tsx (Stage 2 screens, part A, turn 3)
+A33.1 | SAF-P1 | Policy tab and page; loading while the policy reads
+A33.2 | SAF-P2 | DataTable toolbar, Columns, kept page size, pagination and Guide; mapped code names and raw unknown codes, kind, market and Active or Retired; provider_block says it is fixed and has no Edit
+A33.3 | SAF-P3 | Add a code: an invalid shape or existing code is refused before any call; a valid new code, kind, market, active state, reason and second factor call `admin_set_screening_policy`, then the policy is read again
+A33.4 | SAF-P4 | Edit shows the fixed code and the read values; Active off retires and on restores, never deletes
+A33.5 | SAF-P5,SAF-P6 | A cancelled second factor keeps every answer, draws no line and sends no write; no second factor set up draws the shared hint
+A33.6 | SAF-P7 | badValue:code, unknownMarket, providerBlockIsSevere, severeCodeRequired, noteRequired, noteTooLong, the hourly limit and each shared gate refusal draws its own next step and leaves the editor open
+A33.7 | SAF-P8 | A viewer without the writer's permission gets no Add or Edit, the read-only line and no write
+A33.8 | SAF-P1,SAF-P9 | A failed or malformed policy read is the one failure notice; no entries has its own words; a failed market read leaves the policy table drawn with Retry
+A33.9 | SAF-P10 | Edit always lists the entry's own market by its name, even when the markets read answered without it
+A33.10 | SAF-P11 | While the markets read is pending, Edit keeps the entry's own market and says the markets are still loading and only Every market and that market can be chosen, with no Retry; when failed, it says the markets could not be read and offers Retry on the page
+A33.11 | SAF-P12,SAF-P13 | The selected kind explains its consequence; the Guide repeats all three meanings and its next link names the Overview page it opens
+
+screen A34 | /admin/safety-stop | Screen A34 — Emergency stop: `admin.safety-stop.tsx` → admin-safety/stop-page.tsx (Stage 2 screens, part A, turn 3)
+A34.1 | SAF-M2,SAF-M3,SAF-E1 | A top-level Emergency stop menu item and section gated by `admin_stop_screening`, never nested beneath Overview
+A34.2 | SAF-E1 | A stop-only viewer opens the page, gets no tabs and no other area page, makes no overview read and can stop
+A34.3 | SAF-E2 | A viewer with the states' read sees each market On or Off; a viewer who may also open gets the super-admin line and Turn on only where Off; available area tabs draw only when two or more
+A34.4 | SAF-E3 | Stop with reason, confirmation and second factor: zero says already off and nothing changed; above zero says off everywhere with the count form and that held ads and appeals wait for a person; states are read again when permitted
+A34.5 | SAF-E4 | Turn on explains that automatic screening decides ads in that market without a person, sends the listed market with reason and second factor, then reads states again
+A34.6 | SAF-E5,SAF-E6 | A cancelled second factor keeps the typed reason, draws no line and sends no write; no second factor set up draws the shared hint
+A34.7 | SAF-E7 | Stop's noteRequired, noteTooLong, hourly limit and shared gate refusals draw their own words and leave the form open; badValue is unreachable because the door body never raises it
+A34.8 | SAF-E8 | Opening's superAdminOnly, passMarkUnsealed with a Dials link, alreadyOn or unknownMarket with a states reread, note and shared gate refusals, and unknownDial's generic broken-database words; badValue:country is unreachable from a listed market
+A34.9 | SAF-E9 | The states' loading, failure with Retry and none states never disable Stop; Stop still works when the read fails
+A34.10 | SAF-E10 | Opening permission without the states' read offers no market list or Turn on control and makes no overview read
