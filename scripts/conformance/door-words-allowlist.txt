@@ -6,6 +6,7 @@ door admin_ai_spend_days | a reader that only fails: readFailed (ai-service.ts:2
 door admin_list_ai_calls | a reader that only fails: readFailed (ai-service.ts:409), drawn by the failure notice | permanent
 door admin_list_listings | a reader that only fails: readFailed (use-admin-listings.ts:83); the filters send closed values capped at twenty | permanent
 door admin_list_locations | a reader that only fails: readAllPages (locations-service.ts:106) with the scope's own country list | permanent
+door admin_list_translations | a reader that only fails: readFailed (translations-service.ts:210); the console sends no mark, so the mark filter's badValue is never met until the languages lane draws the filter (stage2-t4) | permanent
 door admin_listing_detail | a reader that only fails: readFailed (use-admin-listing.ts:180), drawn by the failure notice | permanent
 door admin_listing_photos | a reader that only fails: readFailed (posting-service.ts:528), drawn by the failure notice | permanent
 door admin_open_report_counts | a reader that only fails: readFailed (use-listing-reports.ts:15), drawn by the failure notice | permanent
