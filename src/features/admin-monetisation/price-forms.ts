@@ -6,6 +6,7 @@ import {
 } from "@/features/categories/category-tree";
 import type { MessageKey } from "@/i18n";
 import { numberOf, parseNumber } from "@/lib/parse-input";
+import { isoDay, nextDayStart, parseDay } from "@/components/shell/date-day";
 
 import type { PriceRow, SavePriceInput } from "./monetisation-service";
 
@@ -44,9 +45,7 @@ export const NEW_PRICE_FORM: PriceFormValues = {
 
 /** A day as the local clock spells an instant (the editor's opening values). */
 function dayOf(iso: string): string {
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return isoDay(new Date(iso));
 }
 
 /**
@@ -100,15 +99,11 @@ export function priceSummaryOf(
 
 export function dayStart(day: string, today: string): string | null {
   if (day === "" || day === today) return null;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (match === null) return null;
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toISOString();
+  return parseDay(day)?.toISOString() ?? null;
 }
 
 export function dayEnd(day: string): string | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (match === null) return null;
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1).toISOString();
+  return nextDayStart(day)?.toISOString() ?? null;
 }
 
 export type PriceFormOutcome = { ok: true; input: SavePriceInput } | { ok: false; key: MessageKey };

@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { readFailed } from "@/lib/reader-failure";
+import { nextDayStart, parseDay } from "@/components/shell/date-day";
 
 /**
  * U3 — the Audit & Security section's client seam.
@@ -53,12 +54,16 @@ export async function listAudit({
   limit = 25,
   offset = 0,
 }: AuditFilters): Promise<AuditPage> {
+  const first = from ? parseDay(from) : null;
+  const afterLast = to ? nextDayStart(to) : null;
+  // admin_list_audit (20261114070800, lines 304 and 320) includes its end instant.
+  const last = afterLast === null ? null : new Date(afterLast.getTime() - 1);
   const { data, error } = await supabase.rpc("admin_list_audit", {
     p_search: search,
     p_action: action,
     p_entity_type: entityType,
-    p_from: from && from !== "" ? new Date(from).toISOString() : undefined,
-    p_to: to && to !== "" ? new Date(`${to}T23:59:59`).toISOString() : undefined,
+    ...(first === null ? {} : { p_from: first.toISOString() }),
+    ...(last === null ? {} : { p_to: last.toISOString() }),
     p_limit: limit,
     p_offset: offset,
   });
@@ -75,7 +80,7 @@ export async function listAudit({
       meta: asRecord(row.meta),
       createdAt: row.created_at,
     })),
-    totalCount: rows.length > 0 ? Number(rows[0]!.total_count) : 0,
+    totalCount: Number(rows[0]?.total_count ?? 0),
   };
 }
 

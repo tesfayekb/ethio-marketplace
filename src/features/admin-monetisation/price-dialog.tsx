@@ -3,7 +3,7 @@ import { PanelSubject } from "@/components/ui/dialog-parts-facade";
 import { useState } from "react";
 
 import { DateField } from "@/components/shell/date-field";
-import { todayIso } from "@/components/shell/date-day";
+import { parseDay, todayIso } from "@/components/shell/date-day";
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
 import { Input } from "@/components/ui/input";
@@ -322,7 +322,10 @@ export function PriceDialog({
         const summary = priceSummaryOf({ ...form, currency }, today);
         if (summary === null || form.packageKey === "") return null;
         const date = dateFormatter("day", language);
-        const day = (value: string) => date.format(new Date(`${value}T00:00:00`));
+        const day = (value: string) => {
+          const picked = parseDay(value);
+          return picked === null ? "" : date.format(picked);
+        };
         const where = `${marketName(form.countryCode === "" ? null : form.countryCode, "everyMarket")} · ${categoryName(form.categoryId === "" ? null : form.categoryId, "everyCategory")}`;
         const amount =
           summary.amount === 0

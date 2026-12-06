@@ -1159,6 +1159,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     const panel = page.getByTestId("submenu-panel");
     await group.hover();
     await expect(panel).toBeVisible({ timeout: 15_000 });
+    await panel.getByTestId("rail-item-ad-safety").hover({ trial: true });
     await page.mouse.move(1200, 880);
     await expect(panel).toHaveCount(0, { timeout: 15_000 });
     await page.getByTestId("admin-section-link-listings").click();
@@ -1167,6 +1168,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     await expect(panel, "INC-1506: the panel opens on hover after a page opened").toBeVisible({
       timeout: 15_000,
     });
+    await panel.getByTestId("rail-item-ad-safety").hover({ trial: true });
     await panel.getByTestId("rail-item-ad-safety").click();
     await expect(page.getByTestId("admin-section-safety")).toBeVisible({ timeout: 20_000 });
     await page.mouse.move(1200, 880);
@@ -1175,5 +1177,6 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     await expect(panel, "INC-1506: the panel opens on hover after a second page").toBeVisible({
       timeout: 15_000,
     });
+    await panel.getByTestId("rail-item-ad-safety").hover({ trial: true });
   });
 });
