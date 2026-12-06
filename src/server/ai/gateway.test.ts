@@ -47,7 +47,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 
 import { aiCall, renderTask, taskStamp, type AiAnswer } from "./gateway";
-import { maskTokens, restoreTokens } from "./translate-tokens";
+import { maskByTable, maskTokens, restoreTokens, stripFakeMark } from "./translate-tokens";
 import { AI_TASKS, TRANSLATION_REVIEW_CODES, type OutputOf, type TaskId } from "./tasks";
 import { render } from "./template";
 
@@ -1147,5 +1147,26 @@ describe("the two translation tasks", () => {
     expect(listed.split(",").map((word) => word.trim().replace(/'/g, ""))).toEqual([
       ...TRANSLATION_REVIEW_CODES,
     ]);
+  });
+});
+
+/** Stage 2, part 4 (DEC-582) — a language's test: its token rule and its three tasks. */
+describe("the translation test's token rule", () => {
+  it("AIG-56 a text is masked by another text's table: each entry takes its marker at the first placeholder not yet taken, and a placeholder the table does not hold stays as written", () => {
+    const { tokens } = maskTokens("Hello {name}, {count} left");
+    // A translation that moved its placeholders: each becomes the marker its English text gave it.
+    expect(maskByTable("{count} ቀርቷል፣ ሰላም {name}", tokens)).toBe("⟦1⟧ ቀርቷል፣ ሰላም ⟦0⟧");
+    // A repeated placeholder: the table's entries are taken in order, one occurrence each.
+    const twice = maskTokens("{n} of {n}").tokens;
+    expect(twice).toEqual(["{n}", "{n}"]);
+    expect(maskByTable("{n} / {n}", twice)).toBe("⟦0⟧ / ⟦1⟧");
+    // A third occurrence the table does not hold, and a placeholder it does not know, stay as written.
+    expect(maskByTable("{n} {n} {n} {other}", twice)).toBe("⟦0⟧ ⟦1⟧ {n} {other}");
+    // Nothing to mask: the text as written; an empty table masks nothing.
+    expect(maskByTable("Selam", tokens)).toBe("Selam");
+    expect(maskByTable("Hello {name}", [])).toBe("Hello {name}");
+    // The stand-in translator's mark comes off, and only a leading one.
+    expect(stripFakeMark("⟪am⟫ Hello ⟦0⟧")).toBe("Hello ⟦0⟧");
+    expect(stripFakeMark("Hello ⟪am⟫ there")).toBe("Hello ⟪am⟫ there");
   });
 });

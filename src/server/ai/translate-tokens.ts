@@ -54,4 +54,44 @@ function fakeTranslate(target: string, source: string): string {
     : restored;
 }
 
-export { TOKEN_RE, fakeTranslate, maskTokens, restoreTokens };
+/**
+ * A TEXT MASKED BY ANOTHER TEXT'S TABLE (Stage 2, part 4, DEC-582). `tokens` is the table `maskTokens`
+ * made of an English text. Each table entry n takes the marker n at the first occurrence of its
+ * placeholder in `text` that no earlier entry has taken; everything else is left as written, and a
+ * placeholder the table does not hold stays as it is. A translation with no code holds exactly its
+ * English text's placeholders, so each becomes the marker its English text gave it: a marker then
+ * means ONE placeholder in the English text, the translation, the text that came back and the
+ * comparison.
+ */
+function maskByTable(text: string, tokens: readonly string[]): string {
+  const taken: { start: number; end: number; n: number }[] = [];
+  tokens.forEach((token, n) => {
+    if (token === "") return;
+    let from = 0;
+    for (;;) {
+      const start = text.indexOf(token, from);
+      if (start < 0) return;
+      if (taken.some((span) => span.start === start)) {
+        from = start + 1;
+        continue;
+      }
+      taken.push({ start, end: start + token.length, n });
+      return;
+    }
+  });
+  taken.sort((a, b) => a.start - b.start);
+  let out = "";
+  let at = 0;
+  for (const span of taken) {
+    out += `${text.slice(at, span.start)}⟦${span.n}⟧`;
+    at = span.end;
+  }
+  return out + text.slice(at);
+}
+
+/** The stand-in translator's leading mark (`⟪code⟫ `) taken off: a stand-in round trip answers its English. */
+function stripFakeMark(text: string): string {
+  return text.replace(/^⟪[^⟫]*⟫ /, "");
+}
+
+export { TOKEN_RE, fakeTranslate, maskByTable, maskTokens, restoreTokens, stripFakeMark };
