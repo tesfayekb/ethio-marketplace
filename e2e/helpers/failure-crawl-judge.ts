@@ -304,7 +304,23 @@ export type A11yLoad = {
   violations: A11yViolation[];
   /** The audit threw: the page was not audited at this width. */
   failed?: string;
+  /** The layout word the audit's `[a11y]` line printed, set where the crawl audits (INC-1464). */
+  where?: string;
 };
+
+/**
+ * One load's violations told apart by the allowance map: the rules no allowance line names (they
+ * fail the run) and the rules one does. The one rule both the verdict and its line are made from.
+ */
+function splitA11y(
+  load: A11yLoad,
+  allowed: Map<string, CrawlAllowance>,
+): { gating: A11yViolation[]; excused: A11yViolation[] } {
+  return {
+    gating: load.violations.filter((found) => !allowed.has(found.id)),
+    excused: load.violations.filter((found) => allowed.has(found.id)),
+  };
+}
 
 /**
  * The verdict on a page's audits (cursor bundle C12): a serious or critical violation no allowance
@@ -327,15 +343,42 @@ export function judgeA11y(
       problems.push(`${at}: the accessibility audit failed: ${load.failed}`);
       continue;
     }
-    for (const found of load.violations) {
-      seen.add(found.id);
-      if (!allowed.has(found.id))
-        problems.push(`${at}: accessibility ${found.impact} ${found.id} on ${found.nodes} node(s)`);
-    }
+    for (const found of load.violations) seen.add(found.id);
+    for (const found of splitA11y(load, allowed).gating)
+      problems.push(`${at}: accessibility ${found.impact} ${found.id} on ${found.nodes} node(s)`);
   }
   if (loads.every((load) => load.failed === undefined))
     for (const [rule, line] of allowed)
       if (!seen.has(rule))
         problems.push(`failure-crawl-allowlist.txt:${line.line} stale allowance: ${line.key}`);
   return problems;
+}
+
+/** The rules of one side of a verdict line: `<rule>×<nodes>,…`, or `none` for an empty side. */
+function ruleSide(found: A11yViolation[]): string {
+  return found.length === 0 ? "none" : found.map((v) => `${v.id}×${v.nodes}`).join(",");
+}
+
+/**
+ * INC-1464 — the verdict, as the CI report counts it: for each audited width of a page, one line
+ * `[a11y-verdict] <name> <where> gating=<rule>×<n>,… allowed=<rule>×<n>,…` (`none` for an empty
+ * side), its two words the page's `[a11y]` line's own (`auditPage`, a11y.ts) and its two sides the
+ * same split `judgeA11y` fails on (`splitA11y`, from the same loads and allowance map). An audit
+ * that threw has no line (the crawl's problem line names it), nor a load that kept no layout word.
+ * The reporter reads these beside the `[a11y]` lines (`grepA11yVerdicts`, scripts/e2e-failure-report.ts).
+ */
+export function a11yVerdictLines(
+  name: string,
+  loads: A11yLoad[],
+  allowed: Map<string, CrawlAllowance>,
+): string[] {
+  const lines: string[] = [];
+  for (const load of loads) {
+    if (load.failed !== undefined || load.where === undefined) continue;
+    const { gating, excused } = splitA11y(load, allowed);
+    lines.push(
+      `[a11y-verdict] ${name} ${load.where} gating=${ruleSide(gating)} allowed=${ruleSide(excused)}`,
+    );
+  }
+  return lines;
 }

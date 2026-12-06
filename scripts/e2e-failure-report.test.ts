@@ -3,10 +3,18 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  a11yVerdictLines,
+  allowedA11y,
+  judgeA11y,
+  parseCrawlAllowlist,
+  type A11yLoad,
+} from "../e2e/helpers/failure-crawl-judge";
 import { SERIAL_CAP_LINE } from "./ci/repeat-cap";
 import {
   a11ySection,
   grepA11yNodes,
+  grepA11yVerdicts,
   repeatLines,
   selfTestFailureLines,
   STAGING_SINK_LABEL,
@@ -275,5 +283,178 @@ describe("the accessibility section carries the audit's element lines (INC-1467)
       },
     ]).join("\n");
     expect(text).toContain(".price fg=#aaaaaa bg=#ffffff ratio=2.32 | .old");
+  });
+});
+
+/**
+ * INC-1464 — the section counts the violations that fail the run and the ones an allowance line
+ * excuses apart. The two loads below are the CAPTURED audit of /dev/primitives (axe-core 4.13.0, a
+ * phone's width and a desktop's; `bun run e2e:local -- e2e/failure-crawl-public.spec.ts --grep "FCR-11 "`
+ * on 2 Dec 2026, the `[a11y-rules]` lines src/test/failure-crawl.test.ts :262 holds): two
+ * color-contrast places and one definition-list place at each width.
+ */
+const CAPTURED_FCR_11: A11yLoad[] = [
+  {
+    width: 360,
+    where: "mobile",
+    violations: [
+      { id: "color-contrast", impact: "serious", nodes: 2 },
+      { id: "definition-list", impact: "serious", nodes: 1 },
+    ],
+  },
+  {
+    width: 1280,
+    where: "desktop",
+    violations: [
+      { id: "color-contrast", impact: "serious", nodes: 2 },
+      { id: "definition-list", impact: "serious", nodes: 1 },
+    ],
+  },
+];
+
+/** The section's text for one source, split at its headings: gating, allowed and the rest. */
+function a11yParts(source: Parameters<typeof a11ySection>[0][number]) {
+  const text = a11ySection([{ logRead: true, ...source }]).join("\n");
+  const allowedAt = text.indexOf("Allowed by an allowance line");
+  const cleanAt = text.indexOf("Clean page checks");
+  return {
+    text,
+    gating: text.slice(text.indexOf("Gating — fails the run"), allowedAt),
+    allowed: text.slice(allowedAt, cleanAt),
+    clean: text.slice(cleanAt),
+  };
+}
+
+describe("the accessibility section counts gating and allowed apart (INC-1464)", () => {
+  it("A11V-1 one allowed and one gating violation are each counted under their own heading, page by page", () => {
+    // The verdicts as `grepA11yVerdicts` reads them off the crawl's lines (A11V-4 proves the pair).
+    const parts = a11yParts({
+      label: "shard 1",
+      a11yLines: [
+        "FCR-11 mobile serious=2 critical=0",
+        "FCR-11 desktop serious=2 critical=0",
+        "FCR-8 mobile serious=0 critical=0",
+      ],
+      a11yVerdicts: [
+        "FCR-11 mobile gating=definition-list×1 allowed=color-contrast×2",
+        "FCR-11 desktop gating=definition-list×1 allowed=color-contrast×2",
+      ],
+    });
+    // The gating heading holds the rule no allowance line names, on each page check, and not the allowed one.
+    expect(parts.gating).not.toContain("color-contrast");
+    expect(parts.text).toContain("## Accessibility (DEC-084)\n");
+    expect(parts.text).not.toContain("DEC-084, gating");
+    expect(parts.gating).toContain("Gating — fails the run: 2 violation(s) on 2 page check(s)");
+    expect(parts.gating).toContain("- FCR-11 mobile: definition-list×1");
+    expect(parts.gating).toContain("- FCR-11 desktop: definition-list×1");
+    expect(parts.gating).not.toContain("color-contrast");
+    // The allowed heading holds the excused rule, and not the gating one.
+    expect(parts.allowed).toContain(
+      "Allowed by an allowance line: 2 violation(s) on 2 page check(s)",
+    );
+    expect(parts.allowed).toContain("- FCR-11 mobile: color-contrast×2");
+    expect(parts.allowed).toContain("- FCR-11 desktop: color-contrast×2");
+    expect(parts.allowed).not.toContain("definition-list");
+    expect(parts.clean).toContain("Clean page checks: 1 of 3");
+  });
+
+  it("A11V-2 a page check with no verdict line, as the smoke's, is gating whole", () => {
+    const parts = a11yParts({
+      label: "shard 1",
+      a11yLines: [
+        "home mobile-360 serious=1 critical=1",
+        "auth mobile-360 serious=0 critical=0",
+        "FCR-3 mobile serious=1 critical=0",
+        "FCR-4 mobile serious=1 critical=0",
+      ],
+      a11yVerdicts: [
+        // A verdict whose rule list is not in the printed form is read as gating whole, never dropped.
+        "FCR-3 mobile gating=Color_Contrast allowed=none",
+        // A verdict whose rules do not add up to the page's own counts is read the same way.
+        "FCR-4 mobile gating=none allowed=link-name×1,color-contrast×1",
+      ],
+    });
+    expect(parts.gating).toContain("Gating — fails the run: 4 violation(s) on 3 page check(s)");
+    expect(parts.gating).toContain(
+      "- home mobile-360: serious=1 critical=1 (no verdict line: gating whole)",
+    );
+    expect(parts.gating).toContain(
+      "- FCR-3 mobile: serious=1 critical=0 (no verdict line: gating whole)",
+    );
+    expect(parts.gating).toContain(
+      "- FCR-4 mobile: serious=1 critical=0 (no verdict line: gating whole)",
+    );
+    expect(parts.allowed).toContain(
+      "Allowed by an allowance line: 0 violation(s) on 0 page check(s)",
+    );
+    expect(parts.clean).toContain("Clean page checks: 1 of 4");
+  });
+
+  it("A11V-3 every page check with a violation is its own line, never one joined line", () => {
+    const checks = [
+      "FCR-1 mobile serious=1 critical=0",
+      "FCR-1 desktop serious=0 critical=1",
+      "FCR-2 mobile serious=1 critical=0",
+    ];
+    const parts = a11yParts({ label: "shard 1", a11yLines: checks });
+    const bullets = parts.gating.split("\n").filter((line) => line.startsWith("- "));
+    expect(bullets).toHaveLength(3);
+    for (const [index, check] of checks.entries()) {
+      expect(bullets[index]?.startsWith(`- ${check.split(" serious")[0]}:`)).toBe(true);
+    }
+    // The base's one line joined every check with " · "; no line carries two page checks now.
+    expect(parts.gating).not.toContain(" · ");
+    expect(parts.text).not.toContain("page×project check(s)");
+  });
+
+  it("A11V-4 the crawl's verdict line names the gating and the allowed rules apart from the judge's allowance map, and none for an empty side", () => {
+    const lines = parseCrawlAllowlist(
+      [
+        "a11y /dev/primitives color-contrast | pale text | 2026-12-31",
+        "a11y /dev/primitives definition-list | one list | 2026-12-31",
+      ].join("\n"),
+    );
+    const some = allowedA11y(lines.slice(0, 1), "/dev/primitives");
+    const all = allowedA11y(lines, "/dev/primitives");
+    expect(a11yVerdictLines("FCR-11", CAPTURED_FCR_11, some)).toEqual([
+      "[a11y-verdict] FCR-11 mobile gating=definition-list×1 allowed=color-contrast×2",
+      "[a11y-verdict] FCR-11 desktop gating=definition-list×1 allowed=color-contrast×2",
+    ]);
+    expect(a11yVerdictLines("FCR-11", CAPTURED_FCR_11, all)[0]).toBe(
+      "[a11y-verdict] FCR-11 mobile gating=none allowed=color-contrast×2,definition-list×1",
+    );
+    expect(a11yVerdictLines("FCR-11", CAPTURED_FCR_11, new Map())[0]).toBe(
+      "[a11y-verdict] FCR-11 mobile gating=color-contrast×2,definition-list×1 allowed=none",
+    );
+    expect(
+      a11yVerdictLines("FCR-8", [{ width: 360, where: "mobile", violations: [] }], all),
+    ).toEqual(["[a11y-verdict] FCR-8 mobile gating=none allowed=none"]);
+    // The same split the judge fails on: the problems it answers are the gating rules, width by width.
+    for (const map of [some, all, new Map()]) {
+      const gating = a11yVerdictLines("FCR-11", CAPTURED_FCR_11, map).map((line) =>
+        line.includes("gating=none") ? 0 : /gating=(\S+)/.exec(line)?.[1]?.split(",").length,
+      );
+      const problems = judgeA11y("/dev/primitives", CAPTURED_FCR_11, map).filter((line) =>
+        line.includes(": accessibility "),
+      );
+      expect(problems).toHaveLength(gating.reduce((sum: number, n) => sum + (n ?? 0), 0));
+    }
+    // An audit that threw, and a load that kept no layout word, print no verdict line.
+    const broken: A11yLoad[] = [
+      { width: 360, violations: [], failed: "the page closed", where: "mobile" },
+      { width: 768, violations: [{ id: "link-name", impact: "serious", nodes: 1 }] },
+    ];
+    expect(a11yVerdictLines("FCR-9", broken, new Map())).toEqual([]);
+    // The reporter reads the line as printed, each once, beside the page's own two words.
+    const log = [
+      "  [a11y-verdict] FCR-11 mobile gating=definition-list×1 allowed=color-contrast×2",
+      "  [a11y-verdict] FCR-11 mobile gating=definition-list×1 allowed=color-contrast×2",
+      "  [a11y-verdict] FCR-8 mobile gating=none allowed=none",
+    ].join("\n");
+    expect(grepA11yVerdicts(log)).toEqual([
+      "FCR-11 mobile gating=definition-list×1 allowed=color-contrast×2",
+      "FCR-8 mobile gating=none allowed=none",
+    ]);
+    expect(grepA11yVerdicts(null)).toEqual([]);
   });
 });
