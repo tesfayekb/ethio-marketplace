@@ -513,6 +513,7 @@ export type DoorCodeMap = {
     | "tooManyRows"
     | "unknownTerm";
   readonly admin_set_translator_languages: "badLanguage" | "unknownUser";
+  readonly admin_start_translation_test: "badLanguage" | "baseLocked" | "sampleTooSmall";
   readonly admin_stop_screening: "badValue" | "noteRequired" | "noteTooLong";
   readonly admin_sync_ui_keys: "badValue";
   readonly admin_translation_kit: "badLanguage";

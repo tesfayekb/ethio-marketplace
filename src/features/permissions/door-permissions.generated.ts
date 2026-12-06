@@ -152,6 +152,7 @@ export const DOOR_PERMISSIONS = {
   admin_set_translation_style: { permission: "translations:manage", stepUp: "row" },
   admin_set_translation_term: { permission: "translations:manage", stepUp: "row" },
   admin_set_translator_languages: { permission: "translations:manage", stepUp: "row" },
+  admin_start_translation_test: { permission: "translations:manage", stepUp: "row" },
   admin_stop_screening: { permission: "screening:stop", stepUp: "row" },
   admin_sync_ui_keys: { permission: "translations:manage", stepUp: "row" },
   admin_translation_kit: { permission: "translations:view", stepUp: null },
