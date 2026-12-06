@@ -68,7 +68,7 @@ it("SAF-M2 Emergency stop is a top-level sibling section with the stop's own gat
   }
 });
 
-it("SAF-E-M1 Exceptions resolves independently of Overview with its own reader", () => {
+it("SAF-X-M1 Exceptions resolves independently of Overview with its own reader uf:A35.1", () => {
   const section = sectionForPath("/admin/safety/exceptions");
   expect(section?.id).toBe("safetyExceptions");
   expect(section?.door).toBe("admin_screening_exceptions");

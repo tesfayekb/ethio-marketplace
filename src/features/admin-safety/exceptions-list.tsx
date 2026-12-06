@@ -4,7 +4,10 @@ import { useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
 import { TableToolbar } from "@/components/shell/table-toolbar";
-import { Button } from "@/components/ui/button";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
@@ -38,6 +41,7 @@ export function ExceptionsList({
   onDecide: (row: ExceptionRow, action: ExceptionAction) => void;
 }) {
   const { t, tv, language } = useI18n();
+  const [hidden, toggleColumn] = useHiddenColumns(`safety-exceptions-${kind}`);
   const [offset, setOffset] = useState(0);
   const [previous, setPrevious] = useState<number[]>([]);
   const query = useQuery<ExceptionsPage<ExceptionRow>>({
@@ -119,7 +123,7 @@ export function ExceptionsList({
   return (
     <section data-testid={prefix} className="min-w-0 space-y-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <TableActions testid={`${prefix}-header`} title={title} level="h2" />
         {query.data === undefined ? null : (
           <p data-testid={`${prefix}-total`} className="text-sm text-muted-foreground">
             {tv("admin.safety.exceptions.total", {
@@ -139,12 +143,33 @@ export function ExceptionsList({
       </div>
       <DataTable<ExceptionRow>
         caption={title}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, ["ad"])}
+        guide={{
+          prefix:
+            kind === "held" ? "admin.safety.exceptions.held" : "admin.safety.exceptions.appeals",
+          next: { section: "safety" },
+        }}
         rows={query.data === undefined ? [] : [...query.data.rows]}
         rowKey={(row) => ("appealId" in row ? row.appealId : row.listingId)}
         rowTestId={(row) => `${prefix}-row-${"appealId" in row ? row.appealId : row.listingId}`}
         cardUntil="lg"
-        toolbar={<TableToolbar testid={`${prefix}-toolbar`} />}
+        toolbar={
+          <TableToolbar
+            testid={`${prefix}-toolbar`}
+            columns={
+              <ColumnsButton
+                testid={`${prefix}-columns`}
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: column.key === "ad",
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
         loading={query.isLoading}
         loadingState={<LoadingState testid={`${prefix}-loading`} label={t("common.loading")} />}
         error={query.error}
@@ -181,22 +206,35 @@ export function ExceptionsList({
         rowActions={
           mayDecide
             ? (row) => (
-                <div className="flex min-w-0 flex-wrap gap-2">
-                  {(kind === "held"
+                <RowActions
+                  testid={`${prefix}-actions-${"appealId" in row ? row.appealId : row.listingId}`}
+                  name={
+                    "title" in row
+                      ? row.title
+                      : t(
+                          row.level === 1
+                            ? "admin.safety.exceptions.appeal.level1"
+                            : "admin.safety.exceptions.appeal.level2",
+                        )
+                  }
+                  more={(kind === "held"
                     ? (["release", "refuse"] as const)
                     : (["uphold", "overturn"] as const)
-                  ).map((action) => (
-                    <Button
-                      key={action}
-                      variant="outline"
-                      className="min-h-11"
-                      data-testid={`${prefix}-${action}-${"appealId" in row ? row.appealId : row.listingId}`}
-                      onClick={() => onDecide(row, action)}
-                    >
-                      {t(`admin.safety.exceptions.${action}`)}
-                    </Button>
-                  ))}
-                </div>
+                  ).map((action) => ({
+                    key: action,
+                    label: t(
+                      action === "release"
+                        ? "admin.safety.exceptions.release"
+                        : action === "refuse"
+                          ? "admin.safety.exceptions.refuse"
+                          : action === "uphold"
+                            ? "admin.safety.exceptions.uphold"
+                            : "admin.safety.exceptions.overturn",
+                    ),
+                    tone: action === "refuse" ? "danger" : "neutral",
+                    onSelect: () => onDecide(row, action),
+                  }))}
+                />
               )
             : undefined
         }

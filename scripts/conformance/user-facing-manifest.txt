@@ -710,3 +710,19 @@ A34.7 | SAF-E7 | Stop's noteRequired, noteTooLong, hourly limit and shared gate 
 A34.8 | SAF-E8 | Opening's superAdminOnly, passMarkUnsealed with a Dials link, alreadyOn or unknownMarket with a states reread, note and shared gate refusals, and unknownDial's generic broken-database words; badValue:country is unreachable from a listed market
 A34.9 | SAF-E9 | The states' loading, failure with Retry and none states never disable Stop; Stop still works when the read fails
 A34.10 | SAF-E10 | Opening permission without the states' read offers no market list or Turn on control and makes no overview read
+
+screen A35 | /admin/safety/exceptions | Screen A35 — AI and safety, Exceptions: `admin.safety_.exceptions.tsx` → admin-safety/exceptions-page.tsx (Stage 2 screens, part B, turn 3)
+A35.1 | SAF-X-M1,SAF-X-M2,SAF-X1 | Exceptions section with its own rail icon, gated by `admin_screening_exceptions` and resolved apart from Overview; its tab marks the current page
+A35.2 | SAF-X12 | Each list's heading in its header, DataTable toolbar, Columns, keyset pager and Guide; a row's decisions in its three-dots menu; at 360, 768 and 1280 px
+A35.3 | SAF-X1 | Held ads: title, market, waiting since, Held as severe or Held, not severe, and each code with its box and its evidence drawn as text; appeals: First or Second appeal, market, waiting since, the person's sentence drawn as text and its codes
+A35.4 | SAF-X1,SAF-X2,SAF-X4 | Each list's total is the number its door returns, in its count form, never counted from the rows
+A35.5 | SAF-X2 | Each list empty draws its own words
+A35.6 | SAF-X3 | Loading draws no total; a failed read draws the failure with Retry and leaves the other list drawn
+A35.7 | SAF-X4 | Previous and Next read that list's own server page and leave the other list's pager as it was
+A35.8 | SAF-X1,SAF-X8 | Open ad goes to the ad's admin page and is drawn only for a viewer who may open it
+A35.9 | SAF-X5 | Release, Refuse, Uphold and Overturn each confirm with their own words and a trimmed reason, ask the second factor, call their door, say what was done, and read both lists and the Overview again
+A35.10 | SAF-X10,SAF-X11 | A blank reason or one over 500 characters is refused before the second factor; while the second factor is pending, the dialog's controls are disabled
+A35.11 | SAF-X7 | Cancel or a cancelled second factor sends no decision, draws no line and keeps the typed reason; no second factor set up draws the shared hint and sends no decision
+A35.12 | SAF-X6 | Each refusal of the two decision doors draws its own words in both languages, keeps the dialog and its reason and claims no success; a refusal that means the row changed reads the list again
+A35.13 | SAF-X8 | A viewer without `screening:decide` sees no decision; without the ad's door, no Open ad
+A35.14 | SAF-X9 | A failed permission read draws its failure, never a read-only or denied page

@@ -103,9 +103,33 @@ export function SafetyExceptionsPage() {
               key={`${active.action}|${"appealId" in active.row ? active.row.appealId : active.row.listingId}`}
               testid="safety-exceptions-confirm"
               open
-              title={t(`admin.safety.exceptions.${active.action}`)}
-              action={t(`admin.safety.exceptions.${active.action}`)}
-              body={t(`admin.safety.exceptions.${active.action}.body`)}
+              title={t(
+                active.action === "release"
+                  ? "admin.safety.exceptions.release"
+                  : active.action === "refuse"
+                    ? "admin.safety.exceptions.refuse"
+                    : active.action === "uphold"
+                      ? "admin.safety.exceptions.uphold"
+                      : "admin.safety.exceptions.overturn",
+              )}
+              action={t(
+                active.action === "release"
+                  ? "admin.safety.exceptions.release"
+                  : active.action === "refuse"
+                    ? "admin.safety.exceptions.refuse"
+                    : active.action === "uphold"
+                      ? "admin.safety.exceptions.uphold"
+                      : "admin.safety.exceptions.overturn",
+              )}
+              body={t(
+                active.action === "release"
+                  ? "admin.safety.exceptions.release.body"
+                  : active.action === "refuse"
+                    ? "admin.safety.exceptions.refuse.body"
+                    : active.action === "uphold"
+                      ? "admin.safety.exceptions.uphold.body"
+                      : "admin.safety.exceptions.overturn.body",
+              )}
               busy={busy}
               refusal={problem}
               onCancel={() => {

@@ -1,6 +1,7 @@
 import type { enBase } from "./en-base";
 
 export const amBase: { [K in keyof typeof enBase]: string } = {
+  "admin.safety.tabs.exceptions": "Exceptions",
   "admin.section.safetyExceptions.title": "Exceptions",
   "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
 

@@ -1,7 +1,6 @@
 import type { enAdmin } from "./en-admin";
 
 export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
-  "admin.safety.tabs.exceptions": "Exceptions",
   "admin.safety.exceptions.held.title": "Held for a person",
   "admin.safety.exceptions.appeals.title": "Appeals",
   "admin.safety.exceptions.total.one": "{count} waiting",

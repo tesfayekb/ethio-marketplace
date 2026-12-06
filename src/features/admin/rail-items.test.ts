@@ -96,7 +96,7 @@ it("SAF-M3 the Emergency stop menu item has the stop's own permission uf:A34.1",
   expect(stop?.icon).toBeDefined();
 });
 
-it("SAF-E-M2 Exceptions uses its reader door and a distinct rail icon", () => {
+it("SAF-X-M2 Exceptions uses its reader door and a distinct rail icon uf:A35.1", () => {
   const items = all(ADMIN_NAV_ITEMS);
   const item = items.find((entry) => entry.id === "ad-safetyExceptions");
   expect(item?.path).toBe("/admin/safety/exceptions");

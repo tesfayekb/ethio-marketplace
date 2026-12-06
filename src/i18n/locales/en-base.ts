@@ -1,4 +1,5 @@
 export const enBase = {
+  "admin.safety.tabs.exceptions": "Exceptions",
   "admin.section.safetyExceptions.title": "Exceptions",
   "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
 
