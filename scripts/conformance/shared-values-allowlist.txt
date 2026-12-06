@@ -3,7 +3,7 @@ e2e/admin-translations-governance.spec.ts::TR-20m::languages | moves its own fen
 e2e/admin-translations-governance.spec.ts::TR-31::languages | writes its own scratch language, never public | INC-1136
 e2e/admin-translations-governance.spec.ts::TR-46::languages | writes its own scratch language through kitLanguage, switch off, never public | INC-1136
 e2e/admin-translations-governance.spec.ts::TR-47::languages | writes its own scratch languages through kitLanguage (one with ai_approval on, set on the scratch language only), never public | INC-1136
-e2e/admin-translations-governance.spec.ts::TR-48::languages | writes its own scratch languages through kitLanguage (letters only; one with ai_approval on, set on the scratch language only), never public | INC-1136
+e2e/admin-translations-governance.spec.ts::TR-48::languages | writes its own scratch languages through kitLanguage (letters only, switch off) and opens one under the stamps a press ran on, on the scratch language only; never public | INC-1136
 e2e/admin-translations-governance.spec.ts::afterEach::languages | removes the scratch language TR-31 made, in a hook; never public | INC-1136
 e2e/i18n-bundle.spec.ts::afterEach::languages | removes IB-1's and IB-2's scratch languages (cursor bundle C4 E2, INC-1367); both run in the serial lane, and after IB-3 the list is empty | INC-1136
 e2e/legal-admin.spec.ts::LGA-22::languages | turns off the admin flag of its own fence language, never public | INC-1136
