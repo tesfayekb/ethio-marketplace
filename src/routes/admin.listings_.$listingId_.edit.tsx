@@ -23,10 +23,7 @@ import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { ReasonNote } from "@/features/admin-listings/reason-note";
 import { useAdminListing } from "@/features/admin-listings/use-admin-listing";
-import {
-  ReviewStateLine,
-  type ReviewState,
-} from "@/features/admin-screening/review-state-line";
+import { ReviewStateLine, type ReviewState } from "@/features/admin-screening/review-state-line";
 import { EditWizard } from "@/features/posting/wizard";
 import { useI18n, type MessageKey } from "@/i18n";
 import { useMayCall } from "@/features/permissions/use-may-call";

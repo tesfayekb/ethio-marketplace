@@ -477,7 +477,9 @@ it("RSL-S1 a single decision refused illegalTransition says the ad left review, 
   expect(seams.refresh).toHaveBeenCalled();
 });
 it("RSL-S2 a decision of several stops at an illegalTransition with the same line; without the Exceptions read, no link", async () => {
-  seams.decide.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("illegalTransition"));
+  seams.decide
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error("illegalTransition"));
   open(["first", "last"]);
   await waitFor(() => expectNotInReview(false));
   expect(seams.decide).toHaveBeenCalledTimes(2);
