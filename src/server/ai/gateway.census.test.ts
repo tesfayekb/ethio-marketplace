@@ -424,6 +424,60 @@ describe("AI gateway conformance", () => {
     ).toEqual({ namers: ["src/lib/planted-a.ts"], importers: ["src/lib/planted-b.ts"] });
   });
   /**
+   * Stage 2, part 4 (DEC-582) — the server's key speaks about a language's test in ONE place: no file
+   * under src/ but the test's hand names a function of the test or the kit's core that the service role
+   * alone runs (the generated types and the tests aside), and no file but the test's route imports that
+   * module by value. A type-only import carries no key and no call, and is not an import here.
+   */
+  it("GWC-15 no source file under src/ but the one test module names a function of the translation test or the kit's core that the service role alone runs, and no file but the test's route imports that module; a planted second caller is reported", () => {
+    const MODULE = "src/server/translation-test-hand.ts";
+    const ROUTE = "src/routes/api/translate-test.ts";
+    const GENERATED = "src/integrations/supabase/types.ts";
+    const read = (file: string, text: string) => {
+      const code = codeOf(text);
+      return {
+        file,
+        names: /\b(?:translation_test_chunk|translation_test_record|translation_kit_core)\b/.test(
+          code,
+        ),
+        imports: /(?<!import type [^;]*)from\s+["'][^"']*\btranslation-test-hand["']/.test(code),
+      };
+    };
+    const judge = (rows: ReturnType<typeof read>[]) => ({
+      namers: rows
+        .filter((row) => row.names && row.file !== MODULE && row.file !== GENERATED)
+        .map((row) => row.file),
+      importers: rows.filter((row) => row.imports && row.file !== ROUTE).map((row) => row.file),
+    });
+    const tree = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true }).map((file) =>
+      read(relative(process.cwd(), file) || file, readFileSync(file, "utf8")),
+    );
+    expect(judge(tree)).toEqual({ namers: [], importers: [] });
+    // The module itself names its functions, and the route imports it, so the guard reads what it claims.
+    expect(tree.find((row) => row.file === MODULE)?.names).toBe(true);
+    expect(tree.find((row) => row.file === ROUTE)?.imports).toBe(true);
+    // The planted second callers: a file that names a function, a file that imports the module by value,
+    // and a type-only import, which is allowed.
+    expect(
+      judge([
+        read("src/lib/planted-a.ts", 'await client.rpc("translation_test_record", {});'),
+        read("src/lib/planted-b.ts", 'await client.rpc("translation_kit_core", {});'),
+        read(
+          "src/lib/planted-c.ts",
+          'import { recordTestChunk } from "@/server/translation-test-hand";',
+        ),
+        read(
+          "src/lib/planted-d.ts",
+          'import type { TestChunkItem } from "@/server/translation-test-hand";',
+        ),
+        read(ROUTE, 'import { recordTestChunk } from "@/server/translation-test-hand";'),
+      ]),
+    ).toEqual({
+      namers: ["src/lib/planted-a.ts", "src/lib/planted-b.ts"],
+      importers: ["src/lib/planted-c.ts"],
+    });
+  });
+  /**
    * Stage 2, part 4 (DEC-582) — the test measures the pair's two models and no third: the registry's
    * load refuses a test task that names another model than the pair's.
    */

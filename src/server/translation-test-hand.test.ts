@@ -160,7 +160,9 @@ describe("the translation test hand", () => {
   });
 
   it("TTH-5 a database error and a client that throws are typed failures carrying their words, for each of the three", async () => {
-    state.answer = { data: null, error: { message: "run is not the actor's" } };
+    // raised: supabase/migrations/20261206020200_8f53b1d5-f0ec-400c-a3e6-5b5bda4a1362.sql:57
+    const raised = "translation_test_chunk: the service side alone reads a chunk";
+    state.answer = { data: null, error: { message: raised } };
     const stamp = STAMP("site_translation", "model-a");
     const record = {
       run: RUN,
@@ -170,7 +172,7 @@ describe("the translation test hand", () => {
       tasks: [stamp],
       items: [],
     };
-    const database = { ok: false, message: "run is not the actor's" };
+    const database = { ok: false, message: raised };
     expect(await readTestChunk({ run: RUN, actor: ACTOR })).toEqual(database);
     expect(await readTestKit({ lang: "sw", keys: [] })).toEqual(database);
     expect(await recordTestChunk(record)).toEqual(database);

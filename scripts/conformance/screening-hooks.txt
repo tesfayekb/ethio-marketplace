@@ -57,5 +57,6 @@ route#src/routes/api/listings/view.ts | no-content | counts a view
 route#src/routes/api/map/tiles.ts | no-content | a reader that takes its question by POST
 route#src/routes/api/media/photo-links.ts | no-content | answers signed links
 route#src/routes/api/public/jobs.$job.ts | no-content | the scheduled jobs' signed route; no person calls it
+route#src/routes/api/translate-test.ts | no-content | runs a language's test over the catalogue's own texts for a manager and answers codes and counts
 route#src/routes/api/translate.ts | no-content | answers a translation to the person who asked
 route#src/routes/api/upload/photo.ts | own-path | a photo is judged by the photo check at upload; a photo it doubts is judged with the ad (DEC-550) (DEC-458)

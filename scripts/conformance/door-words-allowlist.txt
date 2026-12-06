@@ -30,6 +30,7 @@ door admin_name_check_clear | the screen sends the row's own profile, subject an
 door remove_own_password | handled elsewhere: lastSignInMethod is worded by name (auth-service.ts:532) | permanent
 door user_set_preferred_language | a background call: a refusal is logged, never drawn (provider.tsx:441, :551) | permanent
 door admin_translation_pipeline_kit | a route reader: badLanguage answers the route's own 422, permissionDenied:language its own 403 languageNotAssigned and baseLocked fails each item with its code (translate.ts:140-149); any other failure is readFailure; the console draws the route's codes, never the door's | permanent
+door admin_start_translation_test | a route door: badLanguage, baseLocked and sampleTooSmall are answered by readFailure with their own codes at the status the one table gives them, a step-up by the one 428, any other failure by the one server error (translate-test.ts:78); the console draws the route's codes, never the door's | permanent
 door user_set_viewing_location | a background call: a refusal is logged, never drawn (app-shell.tsx:281) | permanent
 family src/features/auth/auth-error-key.ts#AUTH_REFUSALS | provider family, no door | permanent
 family src/features/auth/mfa/mfa-refusals.ts#MFA_REFUSALS | provider family, no door | permanent

@@ -243,6 +243,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/public/jobs/$job": { POST: null },
   "/api/seller": { GET: null },
   "/api/translate": { GET: "translations:manage", POST: "translations:machine" },
+  "/api/translate-test": { POST: "translations:manage" },
   "/api/upload/photo": { POST: null },
 } as const;
 
