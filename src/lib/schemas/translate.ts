@@ -12,6 +12,9 @@ import { UUID_RE } from "./primitives";
 
 export const TRANSLATE_MAX_ITEMS = 600;
 export const TRANSLATE_CONTEXT_MAX = 500;
+/** Stage 2, part 3 — the screens a key is used on: at most 12 names of at most 80 characters. */
+export const TRANSLATE_USED_ON_MAX = 12;
+export const TRANSLATE_USED_ON_ITEM_MAX = 80;
 export const TRANSLATE_TARGET = /^[a-z]{2,8}(-[a-z]{2,8})?$/;
 export const TRANSLATE_ENTITY_TYPES = ["category", "location", "attribute"] as const;
 
@@ -21,6 +24,11 @@ const item = z
   .object({
     /** U4i ① — the key's translator note: carried to the provider boundary, never sent by v2. */
     context: z.string().optional(),
+    /** Stage 2, part 3 — the screens the key is used on, a line of the translator's note. */
+    usedOn: z
+      .array(z.string().max(TRANSLATE_USED_ON_ITEM_MAX))
+      .max(TRANSLATE_USED_ON_MAX)
+      .optional(),
     key: z.string(),
     source: z.string(),
     /** The entity scope's address; a UI item's are ignored, as today. */
@@ -43,8 +51,9 @@ function entityOf(raw: RawItem): { type: TranslateEntityType; id: string; field:
 /**
  * Today's per-item checks, item by item, stopping at the first failure: the
  * note's type, the note's length, the key and source, then (new: strict keys)
- * an unknown key, then for the entity scope the address. Each answers one
- * issue whose path `issueWord` reads.
+ * an unknown key — a `usedOn` that is not up to 12 names of up to 80 characters
+ * is one — then for the entity scope the address. Each answers one issue whose
+ * path `issueWord` reads.
  */
 function firstItemIssue(raw: unknown, index: number, entity: boolean): (string | number)[] | null {
   const fields = typeof raw === "object" && raw !== null ? raw : null;
@@ -89,6 +98,7 @@ export const TranslateBody = z
         key: parsed.key,
         source: parsed.source,
         ...(parsed.context === undefined ? {} : { context: parsed.context }),
+        ...(parsed.usedOn === undefined ? {} : { usedOn: parsed.usedOn }),
         entity: body.scope === "entity" ? entityOf(parsed) : null,
       };
     }),

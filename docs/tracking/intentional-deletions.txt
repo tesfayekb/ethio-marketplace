@@ -166,3 +166,7 @@ src/components/ui/scroll-area.tsx
 src/components/ui/skeleton.tsx
 src/server/function-refusal.ts
 src/server/function-refusal.test.ts
+# stage2-t3 part C [intentional-delete] (DEC-575, DEC-580): Google Translate leaves the translate route; its adapter and the adapter's own test go
+# (the key-in-a-header law, INC-829, stays proven for the one provider left in src/server/ai/gateway.test.ts)
+src/server/ai/providers/google-translate.ts
+src/routes/api/translate.test.ts

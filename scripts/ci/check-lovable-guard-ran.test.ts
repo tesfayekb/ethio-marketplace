@@ -16,7 +16,7 @@ import {
 
 /**
  * INC-1460 (cursor bundle C13) — CI fails a Lovable pull request whose branch guard did not pass
- * (this file is scripts/ci/check-lovable-guard-ran.test.ts; the script it judges is named by ci.yml).
+ * (the script it judges is named by ci.yml).
  * - CF-GUARDRAN-1…6: the judge on planted runs — success passes; startup_failure fails and names
  *   INC-1460; cancelled and failure fail; no run and a run in progress are not yet a verdict; of two
  *   runs the newer decides, either way.

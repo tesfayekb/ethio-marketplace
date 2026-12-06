@@ -101,6 +101,10 @@ seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
 site_words | none | reference data set by migration
 storage_purges | none | the purge job's queue
+translation_style | translations | each language's style guide for the machine pipeline
+translation_terms | translations | the translation glossary: source words and the target a language uses
+translation_test_items | translations | the texts of a language's test run and what the test found of each (stage2-t4)
+translation_test_runs | translations | a language's test runs: the evidence its AI switch is bound to (stage2-t4)
 translator_languages | translations | which languages a translator works in
 ui_translation_revisions | translations |
 ui_translations | translations |
@@ -151,6 +155,7 @@ effect | admin_delete_language | ui_translation_revisions | a deleted language's
 effect | admin_delete_language | translator_languages | a deleted language leaves every translator's list
 effect | admin_set_country_active | locations | opening a country creates its root place
 effect | admin_update_profile | name_checks | a rename re-checks the name
+effect | admin_set_language_ai_approval | languages | the switch is the translation system's setting kept on the language's row: it opens only under a passed test and asks translations:manage, as the kit's own settings do (stage2-t4)
 #
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
@@ -158,6 +163,7 @@ reader | admin_get_category_images | the images console's own read (categories:a
 reader | admin_preview_attribute_import | the import's preview
 reader | admin_preview_category_import | the import's preview
 reader | admin_preview_location_import | the import's preview
+reader | admin_translation_pipeline_kit | the machine pipeline's own read (translations:machine)
 reader | admin_language_delete_preview | the delete's preview
 reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
 reader | admin_get_translator_scope | the translator-languages editor's read
@@ -221,6 +227,7 @@ also | admin_set_entity_translation_status | translations:manage | gate | a hold
 also | admin_machine_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
 also | admin_machine_entity_translation | translations:manage | gate | a holder of manage asks for a draft in every language; others only in the languages assigned to them
 also | admin_import_translations | translations:manage | gate | a holder of manage imports every language; others only the languages assigned to them
+also | admin_translation_pipeline_kit | translations:manage | gate | a holder of manage reads the kit in every language; others only in the languages assigned to them
 also | admin_commit_attribute_import | translations:update | gate | the file writes a translation
 also | admin_commit_attribute_import | translations:manage | gate | the file writes a translation in a language not assigned to the caller
 also | admin_commit_category_import | categories:create | gate | a row of the file adds a category
@@ -244,4 +251,5 @@ also | admin_screening_log | screening:dials | enrich | a pass mark's value, flo
 # VERBS: a door whose name says an act that its permission does not, each with its reason.
 #   verb | <door> | <reason>
 verb | admin_import_translations | the translations import asks update: a translator imports what a translator may edit (a decision on the within-resource list)
+verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)

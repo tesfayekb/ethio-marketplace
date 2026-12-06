@@ -1003,6 +1003,61 @@ if [ -n "$spanning_found" ]; then
 fi
 echo "Spanning-literal guard OK (floor $SPANNING_LITERAL_FLOOR)."
 
+# INC-1089, rule 30's carrier law — a proof's verdict never depends on how its
+# file is carried. The paste path carries a file with CRLF line ends, so a body
+# read as md5(p.prosrc) and compared with a literal is not the body the file
+# wrote, and a correct apply is refused. In a migration at or after
+# RAW_MD5_FLOOR, an md5(...) compared with a 32-hex-digit literal reads
+# md5(replace(<the body>, chr(13), '')) (scripts/conformance/migration-reader.ts
+# rawBodyMd5s). Files below the floor are judged by their result.
+RAW_MD5_FLOOR="${RAW_MD5_FLOOR:-20261205090000}"
+
+raw_md5() {
+  bun "$MIGRATION_READER" --raw-md5 "$@"
+}
+
+raw_md5_in() {
+  # $1 = migrations dir. The reader's lines for the files at or after the floor.
+  local dir="$1" file base stamp files=()
+  while IFS= read -r -d '' file; do
+    base="$(basename "$file")"
+    stamp="${base%%_*}"
+    if ! [[ "$stamp" =~ ^[0-9]{14}$ ]] || [[ "$stamp" < "$RAW_MD5_FLOOR" ]]; then
+      continue
+    fi
+    files+=("$file")
+  done < <(find "$dir" -type f -name '*.sql' -print0)
+  [ "${#files[@]}" -eq 0 ] || raw_md5 "${files[@]}"
+}
+
+if [ -z "$(raw_md5 "$FIXTURE_DIR/bad-raw-md5-example.sql")" ]; then
+  echo "Raw-md5 guard self-test FAILED: the bad fixture passed."
+  exit 1
+fi
+if [ -n "$(raw_md5 "$FIXTURE_DIR/good-raw-md5-example.sql")" ]; then
+  echo "Raw-md5 guard self-test FAILED: the good fixture was refused."
+  exit 1
+fi
+RM_DIR="$(mktemp -d)"
+cp "$FIXTURE_DIR/good-raw-md5-example.sql" "$RM_DIR/29990101000000_rmrm1111.sql"
+if (MIGRATION_READER="$NO_READER"; raw_md5_in "$RM_DIR") >/dev/null 2>&1; then
+  echo "Raw-md5 guard self-test FAILED: the guard passed when its reader did not finish (INC-1207)."
+  rm -rf "$RM_DIR"; exit 1
+fi
+rm -rf "$RM_DIR"
+echo "Raw-md5 guard self-test OK (the bad fixture is refused, the good one passes, a reader that does not finish fails)."
+
+if ! raw_md5_found="$(raw_md5_in "$MIGRATIONS_DIR")"; then
+  echo "Raw-md5 guard FAILED: the migration reader did not finish (INC-1207)."
+  exit 1
+fi
+if [ -n "$raw_md5_found" ]; then
+  echo "Raw-md5 guard FAILED:"
+  printf '%s\n' "$raw_md5_found"
+  exit 1
+fi
+echo "Raw-md5 guard OK (floor $RAW_MD5_FLOOR)."
+
 # INC-1202 — a proof's verdict never depends on its random draw. A door's content
 # rules read the text a proof sends (ten digits read as a phone number), so in a
 # migration at or after RANDOM_TEXT_FLOOR no proof sends a random draw's digits

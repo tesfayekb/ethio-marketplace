@@ -71,6 +71,37 @@ export function spanningLiterals(sql: string): Array<{ line: number }> {
   return [...lines].map((line) => ({ line }));
 }
 
+const MD5_CALL = /\bmd5\s*\(/gi;
+const STRIPPED_BODY = /^\s*replace\s*\([\s\S]*,\s*chr\s*\(\s*13\s*\)\s*,\s*''\s*\)\s*$/i;
+const COMPARED_AFTER = /^(?:\s*|[^;]*?\)\s*)(?:<>|!=|=)\s*'[0-9a-f]{32}'/i;
+const COMPARED_BEFORE = /'[0-9a-f]{32}'\s*(?:<>|!=|=)\s*(?:\(\s*SELECT\s+)?$/i;
+
+/**
+ * Every line holding an `md5(…)` that is compared with a 32-hex-digit literal
+ * and whose argument does not remove the carriage return (INC-1089, rule 30's
+ * carrier law): the paste path carries a file with CRLF line ends, so a body
+ * read as `md5(p.prosrc)` is not the body the file wrote and a correct apply
+ * is refused. The comparison is read in the condition the call stands in: its
+ * own `)` or a closing `)` of the sub-select it opens, then `<>`, `!=` or `=`
+ * and the literal; or the literal and the operator just before it.
+ */
+export function rawBodyMd5s(sql: string): Array<{ line: number }> {
+  const code = sqlCodeOf(sql);
+  const lines = new Set<number>();
+  for (const call of code.matchAll(MD5_CALL)) {
+    const at = call.index ?? 0;
+    const open = at + call[0].length - 1;
+    const { args, end } = argumentsAt(code, open);
+    const [from, to] = args[0] ?? [open + 1, open + 1];
+    if (STRIPPED_BODY.test(code.slice(from, to))) continue;
+    const after = code.slice(end).split(/;|\bTHEN\b|\bLOOP\b/i)[0] ?? "";
+    const before = code.slice(Math.max(0, at - 80), at);
+    if (COMPARED_AFTER.test(after) || COMPARED_BEFORE.test(before))
+      lines.add(code.slice(0, at).split("\n").length);
+  }
+  return [...lines].sort((a, b) => a - b).map((line) => ({ line }));
+}
+
 const DO_BLOCK = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)[\s\S]*?\1\s*;/gi;
 const DO_BLOCK_PARTS = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)([\s\S]*?)\1\s*;/gi;
 
@@ -633,9 +664,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [mode, ...files] = process.argv.slice(2);
   if (mode !== undefined && GUARD_MODES.includes(mode) && files.length > 0)
     await guardMode(mode, files);
-  else if ((mode !== "--spanning" && mode !== "--random-text") || files.length === 0)
+  else if (
+    (mode !== "--spanning" && mode !== "--random-text" && mode !== "--raw-md5") ||
+    files.length === 0
+  )
     throw new Error(
-      `migration reader: use --spanning, --random-text or ${GUARD_MODES.join(", ")} with their arguments`,
+      `migration reader: use --spanning, --random-text, --raw-md5 or ${GUARD_MODES.join(", ")} with their arguments`,
     );
   else
     for (const file of files) {
@@ -644,6 +678,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         for (const { line } of spanningLiterals(sql))
           console.log(
             `${file}:${line}: a string literal spans a line break — write chr(10) or E'\\n' (INC-1089)`,
+          );
+      else if (mode === "--raw-md5")
+        for (const { line } of rawBodyMd5s(sql))
+          console.log(
+            `${file}:${line}: an md5 of a body is compared with a literal without removing the carriage return — read md5(replace(<the body>, chr(13), '')): a proof's verdict never depends on how its file is carried (INC-1089, rule 30's carrier law)`,
           );
       else
         for (const { line } of randomTexts(sql))

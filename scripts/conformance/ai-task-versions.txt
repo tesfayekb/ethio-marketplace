@@ -1,0 +1,17 @@
+# THE TASK VERSION RECORD (Stage 2, part 4; INC-1504, DEC-582). One line for each task of the AI registry
+# (src/server/ai/tasks.ts): id | version | sha256 of the task's words — its instruction, its fields (key, label,
+# kind and limits), its temperature, its prompt mode and, for a gemini text task, the response schema its answer
+# shape gives, as one canonical JSON. Judged by GWC-16 in src/server/ai/gateway.census.test.ts: a task whose words
+# give another hash than its line fails — raise the task's version and write the new line in the same commit; a
+# task with no line, and a line with no task, fail. The switch of a language's AI approval is bound to versions.
+background_removal | 1 | b8478fd9fcf5816cb9328993540f220fc3c3c345720985715d0fa1825744eff4
+category_icon | 1 | 6b3f4bc756b32da186aff5d162ed3f4986d9a7f1d57848f555ffba3d09728c95
+category_image | 1 | 87396bb8c79a781957c8a94af411cebcaa85ca4fc4fb6942665bf59bcff219bc
+name_check | 1 | 31b0b3a9fe6d52127b3f2e99ece9254cf7ec038c3af31ef8c423b13393a045d1
+photo_screen | 1 | 951dc0853fdadb3bcbceda5cc4f1238113b66a89e6d8d6b3dda61c221ef231dd
+site_translation | 1 | b1b2e6ee5366c40a8183a44a36679854c3848392511f707c9ab6e2a8a4f5fd92
+translation_back | 1 | 2d6efe426513a4093a1dc272a56141d1ee1fda2625b0b37461c141cb6f587173
+translation_review | 1 | 041d5f40089f2e769df13e8acaa6fc7dea91c51c760a31050e632963bd3dcca5
+translation_same | 1 | f78ee6fad63218c016d05150fea8ac96bf630de916c65ce80ad9da3b60f6befe
+translation_versus | 1 | c3662130e937957648284edce5a4774ca8f91738f915b6f623647f13d4fa83cf
+writing_helper | 1 | f0ef9c6c9d9668297ca85e8a30a66569786cfc64d0e360d83b7a3ab38148fb88

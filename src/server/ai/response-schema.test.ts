@@ -24,7 +24,17 @@ describe("providerSchemaOf (INC-1002)", () => {
   it("AIRS-1: every gemini-text task's output derives a schema", () => {
     const text = AI_TASKS.filter((task) => task.provider === "gemini-text");
     expect(text.map((task) => task.id).sort()).toEqual(
-      ["category_icon", "name_check", "photo_screen", "writing_helper"].sort(),
+      [
+        "category_icon",
+        "name_check",
+        "photo_screen",
+        "site_translation",
+        "translation_back",
+        "translation_review",
+        "translation_same",
+        "translation_versus",
+        "writing_helper",
+      ].sort(),
     );
     for (const task of text) expect(providerSchemaOf(task.output).type).toBe("OBJECT");
   });
@@ -58,6 +68,27 @@ describe("providerSchemaOf (INC-1002)", () => {
     expect(parsed.success && "of" in parsed.data && parsed.data.of !== undefined).toBe(false);
     expect(output.safeParse({ imitates: false, of: "", reason: "x" }).success).toBe(false);
     expect(output.safeParse({ imitates: true, of: "Coca-Cola" }).success).toBe(true);
+  });
+
+  it("AIRS-6: the two translation tasks ask the provider for an items array of numbered objects", () => {
+    const entry = (key: string, type: string) => ({
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { n: { type: "NUMBER" }, [key]: { type } },
+        required: ["n", key],
+      },
+    });
+    expect(providerSchemaOf(taskOf("site_translation").output)).toEqual({
+      type: "OBJECT",
+      properties: { items: entry("text", "STRING") },
+      required: ["items"],
+    });
+    expect(providerSchemaOf(taskOf("translation_review").output)).toEqual({
+      type: "OBJECT",
+      properties: { items: entry("code", "STRING") },
+      required: ["items"],
+    });
   });
 
   it("AIRS-5: an underivable shape throws, never a silent no-schema", () => {

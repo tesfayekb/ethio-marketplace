@@ -48,6 +48,7 @@ import {
   saveTranslation,
   serverMessage,
   syncUiKeys,
+  TRANSLATE_CALL_MS,
   TRANSLATION_REFUSALS,
   translationRefusalKey,
 } from "./translations-service";
@@ -166,6 +167,7 @@ describe("the machine-translation client (Foundations turn 19)", () => {
         method: "POST",
         json: { scope: "ui", target_lang: "am", items: [{ key: "k", source: "s" }] },
         auth: "required",
+        timeoutMs: 150_000,
       },
     });
     expect(route.calls[1]).toEqual({
@@ -363,6 +365,18 @@ describe("the console's bundle read (INC-1023, turn D2)", () => {
     expect(await fetchUiBundle("am")).toEqual({ a: "W", b: "C2", s: "W2" });
     expect(db.calls).toEqual(["get_ui_bundle_parts"]);
   });
+});
+
+it("TRS-12 the translate call carries its own 150-second deadline, for both scopes", async () => {
+  route.calls = [];
+  route.answer = answered(200, { done: 0, flagged: 0, failed: [] });
+  await aiTranslate({ lang: "am", items: [{ key: "k", source: "s" }] });
+  await aiTranslateEntities({ lang: "am", items: [] });
+  expect(TRANSLATE_CALL_MS).toBe(150_000);
+  expect(route.calls.map((call) => [call.path, call.init?.timeoutMs])).toEqual([
+    ["/api/translate", 150_000],
+    ["/api/translate", 150_000],
+  ]);
 });
 
 it("AIOFF-1 machine translation switched off reads its own words, never the general line (INC-1373) uf:A14.13", () => {

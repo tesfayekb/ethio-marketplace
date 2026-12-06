@@ -775,6 +775,8 @@ export type Source = {
   ssrAll?: string[];
   /** DEC-084 — every `[a11y]` summary line the a11y smoke printed. */
   a11yLines?: string[];
+  /** INC-1464 — every `[a11y-verdict]` line the crawl printed: the gating and the allowed rules of a page check. */
+  a11yVerdicts?: string[];
   /** INC-1467 — every `[a11y-nodes]` line the audit printed: the elements of each finding. */
   a11yNodes?: string[];
   /** DEC-083/084 R1 — true when this source's log was read; absent = unavailable. */
@@ -993,21 +995,79 @@ export function grepA11yNodes(text: string | null): string[] {
   return [...new Set(out)];
 }
 
-/** DEC-084 — the one-line accessibility summary, in both forms; INC-1467 — the elements, on a green run too. */
+/**
+ * INC-1464 — `[a11y-verdict] <page> <where> gating=<rule>×<n>,… allowed=<rule>×<n>,…` (`none` for an
+ * empty side), each once, as the crawl prints it beside the page's `[a11y]` line. A line whose lists
+ * do not follow that form is not read here, and its page check is gating whole (`a11ySection`).
+ */
+export function grepA11yVerdicts(text: string | null): string[] {
+  if (!text) return [];
+  const out: string[] = [];
+  for (const line of text.split("\n")) {
+    const m = /\[a11y-verdict\] (\S+) (\S+) gating=(\S+) allowed=(\S+)/.exec(line);
+    if (m) out.push(`${m[1]} ${m[2]} gating=${m[3]} allowed=${m[4]}`);
+  }
+  return [...new Set(out)];
+}
+
+/** One side of a verdict line as its rules (`none` is no rule), or null when it is not that form. */
+function verdictRules(side: string): string[] | null {
+  if (side === "none") return [];
+  const rules = side.split(",");
+  return rules.every((rule) => /^[a-z][a-z0-9-]*×\d+$/.test(rule)) ? rules : null;
+}
+
+/** A page check of the section: its two words, its `[a11y]` counts and, when read, its verdict. */
+type A11yCheck = { at: string; serious: number; critical: number; verdict: string[][] | null };
+
+/**
+ * DEC-084, INC-1464 — the accessibility section: the coverage line, then the violations that fail the
+ * run ("Gating") and the ones an allowance line excuses ("Allowed"), each counted under its own
+ * heading with one line per page check, then the clean page checks in one line; INC-1467 — the
+ * elements, on a green run too. A page check with no verdict line (the smoke's, which has no allowance
+ * lines), with a malformed one, or with one whose rules do not add up to its `[a11y]` counts, is gating
+ * whole: it is named by its counts, never dropped.
+ */
 export function a11ySection(
-  sources: { label: string; a11yLines?: string[]; a11yNodes?: string[]; logRead?: boolean }[],
+  sources: {
+    label: string;
+    a11yLines?: string[];
+    a11yVerdicts?: string[];
+    a11yNodes?: string[];
+    logRead?: boolean;
+  }[],
 ): string[] {
   const lines = sources.flatMap((s) => s.a11yLines ?? []);
   const nodes = [...new Set(sources.flatMap((s) => s.a11yNodes ?? []))];
-  let serious = 0;
-  let critical = 0;
-  for (const line of lines) {
-    serious += Number(/serious=(\d+)/.exec(line)?.[1] ?? 0);
-    critical += Number(/critical=(\d+)/.exec(line)?.[1] ?? 0);
+  const verdicts = new Map<string, string[][]>();
+  for (const line of sources.flatMap((s) => s.a11yVerdicts ?? [])) {
+    const m = /^(\S+ \S+) gating=(\S+) allowed=(\S+)$/.exec(line);
+    const gating = verdictRules(m?.[2] ?? "");
+    const allowed = verdictRules(m?.[3] ?? "");
+    if (m && gating && allowed) verdicts.set(m[1], [gating, allowed]);
   }
+  const checks: A11yCheck[] = lines.map((line) => {
+    const m = /^(\S+ \S+) serious=(\d+) critical=(\d+)/.exec(line);
+    const at = m?.[1] ?? line;
+    const serious = Number(m?.[2] ?? 0);
+    const critical = Number(m?.[3] ?? 0);
+    const read = verdicts.get(at) ?? null;
+    const adds = read !== null && read[0].length + read[1].length === serious + critical;
+    return { at, serious, critical, verdict: adds ? read : null };
+  });
+  const gatingChecks = checks.filter((c) =>
+    c.verdict === null ? c.serious + c.critical > 0 : c.verdict[0].length > 0,
+  );
+  const allowedChecks = checks.filter((c) => c.verdict !== null && c.verdict[1].length > 0);
+  const gatingCount = gatingChecks.reduce(
+    (sum, c) => sum + (c.verdict === null ? c.serious + c.critical : c.verdict[0].length),
+    0,
+  );
+  const allowedCount = allowedChecks.reduce((sum, c) => sum + (c.verdict?.[1].length ?? 0), 0);
+  const clean = checks.length - new Set([...gatingChecks, ...allowedChecks]).size;
   const cov = logCoverage(sources);
   return [
-    "## Accessibility (DEC-084, gating)",
+    "## Accessibility (DEC-084)",
     "",
     cov.line,
     "",
@@ -1015,7 +1075,19 @@ export function a11ySection(
     ...(lines.length === 0
       ? []
       : [
-          `${lines.length} page×project check(s): serious=${serious} critical=${critical} — ${lines.join(" · ")}`,
+          `Gating — fails the run: ${gatingCount} violation(s) on ${gatingChecks.length} page check(s)`,
+          "",
+          ...gatingChecks.map((c) =>
+            c.verdict === null
+              ? `- ${c.at}: serious=${c.serious} critical=${c.critical} (no verdict line: gating whole)`
+              : `- ${c.at}: ${c.verdict[0].join(", ")}`,
+          ),
+          ...(gatingChecks.length > 0 ? [""] : []),
+          `Allowed by an allowance line: ${allowedCount} violation(s) on ${allowedChecks.length} page check(s)`,
+          "",
+          ...allowedChecks.map((c) => `- ${c.at}: ${(c.verdict?.[1] ?? []).join(", ")}`),
+          ...(allowedChecks.length > 0 ? [""] : []),
+          `Clean page checks: ${clean} of ${checks.length}`,
           "",
         ]),
     ...(nodes.length === 0
@@ -2997,6 +3069,7 @@ async function main() {
         ssrAll: allSsrLines(log),
         ssrNext: ssrNeighbours(log),
         a11yLines: grepA11y(log),
+        a11yVerdicts: grepA11yVerdicts(log),
         logRead: true,
       };
       const rows = ssrCensus([censusSource], allow);
@@ -3055,10 +3128,19 @@ async function main() {
         ],
         [
           "a11y line in both forms",
-          green.includes("## Accessibility (DEC-084, gating)") &&
-            red.includes("## Accessibility (DEC-084, gating)"),
+          green.includes("## Accessibility (DEC-084)") &&
+            red.includes("## Accessibility (DEC-084)"),
         ],
-        ["a11y counts read", green.includes("10 page×project check(s): serious=1 critical=0")],
+        [
+          // The capture has the smoke's lines and no verdict line: every violation is gating whole.
+          "a11y counts read, gating and allowed apart",
+          green.includes("Gating — fails the run: 1 violation(s) on 1 page check(s)") &&
+            green.includes(
+              "- wizard-1 mobile-360: serious=1 critical=0 (no verdict line: gating whole)",
+            ) &&
+            green.includes("Allowed by an allowance line: 0 violation(s) on 0 page check(s)") &&
+            green.includes("Clean page checks: 9 of 10"),
+        ],
       ];
       // R1 (G20) — coverage: (a) one real log + one expected source without a log.
       const noLog: Source = { label: "shard 5", json: null, logTail: null, logRead: false };
@@ -3316,6 +3398,7 @@ async function main() {
           logTail: null,
           ssrAll: allSsrLines(quietLog),
           a11yLines: grepA11y(quietLog),
+          a11yVerdicts: grepA11yVerdicts(quietLog),
           logRead: true,
         }),
       );
@@ -3486,6 +3569,8 @@ async function main() {
         // INC-398 — which tests finished next after each server line.
         ssrNext: ssrNeighbours(log),
         a11yLines: grepA11y(log),
+        // INC-1464 — the crawl's verdict on each page check (the smoke's has none: gating whole).
+        a11yVerdicts: grepA11yVerdicts(log),
         a11yNodes: grepA11yNodes(log),
         logRead: log !== null,
         // INC-589 — the log's own count of errors outside any test.

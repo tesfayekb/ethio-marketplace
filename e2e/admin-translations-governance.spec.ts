@@ -15,7 +15,9 @@ import {
   waitForHydration,
   signInJobSuperAdmin,
 } from "./helpers/ui";
-import { adminClient } from "./helpers/users";
+import { doorAnswer } from "./helpers/door-answer";
+import { asStaff, staffSession } from "./helpers/staff-factor";
+import { adminClient, grantScratchRole, leaseUser, type Permission } from "./helpers/users";
 import {
   langRow,
   actionsOf,
@@ -129,9 +131,20 @@ test.describe("U4g bulk approval, order and orphans", () => {
   const ghostKeys: string[] = [];
   const fenceSeeds: Array<{ fence: string; keys: string[] }> = [];
   const scratchLanguages: Array<{ code: string; keys: string[] }> = [];
+  /** TR-46 and TR-47: the leased staff account and its scratch roles, removed in the hook (J3). */
+  const kitUsers: string[] = [];
+  const kitRoles: string[] = [];
+  /** TR-49: the base texts it planted (a sample needs 200), removed in batches in the hook (J3). */
+  const plantedBase: string[] = [];
   test.afterEach(async () => {
     test.setTimeout(60_000);
     const supabase = adminClient();
+    const planted = plantedBase.splice(0);
+    for (let at = 0; at < planted.length; at += 100) {
+      const batch = planted.slice(at, at + 100);
+      await supabase.from("ui_translation_revisions").delete().in("key", batch);
+      await supabase.from("ui_translations").delete().in("key", batch);
+    }
     for (const key of revisedKeys.splice(0)) {
       await supabase.from("ui_translation_revisions").delete().eq("key", key);
       await reapScratchKey(key);
@@ -149,7 +162,124 @@ test.describe("U4g bulk approval, order and orphans", () => {
       }
       await supabase.from("languages").delete().eq("code", code);
     }
+    for (const userId of kitUsers.splice(0)) {
+      await supabase.from("translator_languages").delete().eq("user_id", userId);
+    }
+    for (const roleId of kitRoles.splice(0)) {
+      await supabase.from("user_roles").delete().eq("role_id", roleId);
+      await supabase.from("role_permissions").delete().eq("role_id", roleId);
+      await supabase.from("roles").delete().eq("id", roleId);
+    }
   });
+
+  /** A stamp of a task that answered, as a verdict hands it and a switch holds it (stage 2, T4). */
+  type AiStamp = { task: string; version: number; model: string };
+
+  /** The stamps a verdict's note names (`tasks`), each read by shape; a note without them fails the test. */
+  function stampsOf(note: unknown): AiStamp[] {
+    const tasks =
+      typeof note === "object" && note !== null && !Array.isArray(note)
+        ? Object.entries(note).find(([name]) => name === "tasks")?.[1]
+        : undefined;
+    if (!Array.isArray(tasks) || tasks.length === 0)
+      throw new Error(`[e2e:stage2-t4] a note with no stamps: ${JSON.stringify(note)}`);
+    return tasks.map((entry): AiStamp => {
+      if (typeof entry !== "object" || entry === null) throw new Error("[e2e:stage2-t4] a stamp");
+      const fields = Object.fromEntries(Object.entries(entry));
+      const { task, version, model } = fields;
+      if (typeof task !== "string" || typeof version !== "number" || typeof model !== "string")
+        throw new Error(`[e2e:stage2-t4] a stamp of the wrong shape: ${JSON.stringify(entry)}`);
+      return { task, version, model };
+    });
+  }
+
+  /** The row of `languages` that names the switch: its flag, its stamps and its closing time. */
+  async function switchOf(code: string) {
+    const { data, error } = await adminClient()
+      .from("languages")
+      .select("ai_approval, ai_approval_tasks, ai_approval_shut_at")
+      .eq("code", code)
+      .single();
+    if (error) throw new Error(`[e2e:stage2-t4] switch read failed: ${error.message}`);
+    return data;
+  }
+
+  /**
+   * A scratch language of this test's own (J1), registered for the hook; `ai_approval` set by the harness's service client only.
+   * `lettersOnly` writes each digit of the suffix as the letter of the same place in the alphabet's first ten
+   * (a for 0 … j for 9): the translate route takes `^[a-z]{2,8}(-[a-z]{2,8})?$` as a language, and a digit refuses it.
+   */
+  async function kitLanguage(
+    tag: string,
+    aiApproval: boolean,
+    lettersOnly = false,
+    stamps: readonly AiStamp[] | null = null,
+  ) {
+    // A switch that is on holds the stamps of the pair it was opened under (stage 2, T4: DEC-582).
+    if (aiApproval && (stamps === null || stamps.length === 0))
+      throw new Error(`[e2e:stage2-t4] ${tag}: a language opened with no stamps`);
+    const raw = scratchAxes(tag)
+      .replace(/[^a-z0-9]/gi, "")
+      .toLowerCase()
+      .slice(-8);
+    const suffix = lettersOnly
+      ? raw.replace(/[0-9]/g, (digit) => String.fromCharCode(97 + Number(digit)))
+      : raw;
+    const code = `zzq-${suffix}`;
+    const entry = { code, keys: [] as string[] };
+    scratchLanguages.push(entry);
+    const { error } = await adminClient()
+      .from("languages")
+      .upsert(
+        {
+          code,
+          name_en: `E2E Scratch ${code}`,
+          name_native: "E2E",
+          enabled_admin: true,
+          enabled_public: false,
+          ai_approval: aiApproval,
+          ai_approval_tasks:
+            aiApproval && stamps !== null ? stamps.map((stamp) => ({ ...stamp })) : null,
+        },
+        { onConflict: "code" },
+      );
+    if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
+    return entry;
+  }
+
+  /** The leased staff account holds exactly `wanted` from now on: its earlier scratch role is unassigned, a new one granted. */
+  async function holdsOnly(userId: string, wanted: readonly Permission[]) {
+    const { error } =
+      kitRoles.length > 0
+        ? await adminClient()
+            .from("user_roles")
+            .delete()
+            .eq("user_id", userId)
+            .in("role_id", kitRoles)
+        : { error: null };
+    if (error)
+      throw new Error(`[e2e:stage2-t2] unassigning the earlier role failed: ${error.message}`);
+    if (wanted.length > 0) await grantScratchRole(userId, wanted, kitRoles);
+  }
+
+  /** A staff reader's answer: no error, an object (a reader answers its data, not an envelope). */
+  function readOf(call: { data: unknown; error: unknown }, what: string): Record<string, unknown> {
+    const { data, error } = call;
+    if (error) throw new Error(`[e2e:stage2-t2] ${what}: ${errorText(error)}`);
+    if (typeof data !== "object" || data === null || Array.isArray(data))
+      throw new Error(`[e2e:stage2-t2] ${what}: no object answer: ${JSON.stringify(data)}`);
+    return Object.fromEntries(Object.entries(data));
+  }
+
+  /** A door answer's list at `name`, each item narrowed to an object. */
+  function itemsOf(answer: Record<string, unknown>, name: string): Array<Record<string, unknown>> {
+    const list = answer[name];
+    if (!Array.isArray(list))
+      throw new Error(`[e2e:stage2-t2] no list ${name}: ${JSON.stringify(answer)}`);
+    return list.filter(
+      (item): item is Record<string, unknown> => typeof item === "object" && item !== null,
+    );
+  }
 
   test("TR-19 approve-all approves reviewed rows and skips flagged ones @global-state", async ({
     page,
@@ -1243,6 +1373,807 @@ test.describe("U4g bulk approval, order and orphans", () => {
     if (langReadError)
       throw new Error(`[e2e:u4i4] TR-31 language read failed: ${langReadError.message}`);
     expect(languagesRow, "the languages row survived its own deletion").toBeNull();
+  });
+
+  /**
+   * TR-46 (stage 2, T2) — THE KIT'S DOORS through the app's own connection.
+   *
+   * One leased staff account holds, in turn, exactly one thing (a scratch role each, swapped by
+   * `holdsOnly`; J9 allows two pooled accounts a test and this needs one): translations:manage
+   * writes, translations:view reads the kit, translations:machine reads the pipeline's kit inside
+   * its assigned language, and nothing is refused by every door. Both languages and every row are
+   * this test's own and go in the hook (J3).
+   */
+  test("TR-46 the kit's doors answer a manager, a viewer and a machine holder, and refuse the rest", async () => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    const own = await kitLanguage("tr46a", false);
+    const elsewhere = await kitLanguage("tr46b", false);
+    const lang = own.code;
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    const stem = `e2e-kit-${scratchAxes("tr46")}`;
+    const [source, imported, keepOnly, bad] = [`${stem}-a`, `${stem}-b`, `${stem}-c`, `${stem}-d`];
+
+    const termRow = async (src: string) => {
+      const { data, error } = await supabase
+        .from("translation_terms")
+        .select("id, kind, target, active")
+        .eq("lang_code", lang)
+        .eq("source", src);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 term read failed: ${error.message}`);
+      return data;
+    };
+
+    // ---- a manager: add, change, retire, restore, import with one bad item, write and empty the guide
+    await holdsOnly(user.id, [["translations", "manage"]]);
+    let staff = await asStaff(user);
+    const added = doorAnswer(
+      await staff.rpc("admin_set_translation_term", {
+        p_lang: lang,
+        p_item: { kind: "term", source, target: "first" },
+      }),
+      "TR-46 add",
+    );
+    expect(added["result"]).toBe("added");
+    const termId = String(added["id"]);
+    expect(await termRow(source)).toEqual([
+      { id: termId, kind: "term", target: "first", active: true },
+    ]);
+    // an Add never overwrites: the door's raised refusal is the transport's error
+    const second = await staff.rpc("admin_set_translation_term", {
+      p_lang: lang,
+      p_item: { kind: "term", source, target: "again" },
+    });
+    expect(second.error).toContain("termExists");
+    const put = async (item: Record<string, unknown>, what: string) =>
+      doorAnswer(
+        await staff.rpc("admin_set_translation_term", { p_lang: lang, p_item: item }),
+        what,
+      );
+    expect(
+      (await put({ id: termId, kind: "term", source, target: "second" }, "TR-46 change"))["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.target).toBe("second");
+    expect(
+      (
+        await put(
+          { id: termId, kind: "term", source, target: "second", active: false },
+          "TR-46 retire",
+        )
+      )["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.active).toBe(false);
+    expect(
+      (
+        await put(
+          { id: termId, kind: "term", source, target: "second", active: true },
+          "TR-46 restore",
+        )
+      )["result"],
+    ).toBe("changed");
+    expect((await termRow(source))?.[0]?.active).toBe(true);
+
+    // a file with one bad item: the other two are written, the bad one is listed by its place
+    const file = doorAnswer(
+      await staff.rpc("admin_import_translation_terms", {
+        p_lang: lang,
+        p_items: [
+          { kind: "term", source: imported, target: "from file" },
+          { kind: "term", source: bad },
+          { kind: "keep", source: keepOnly },
+        ],
+      }),
+      "TR-46 import",
+    );
+    expect([file["added"], file["changed"], file["unchanged"], file["refusedCount"]]).toEqual([
+      2, 0, 0, 1,
+    ]);
+    const refused = itemsOf(file, "refused");
+    expect(refused).toHaveLength(1);
+    expect([refused[0]?.["place"], refused[0]?.["code"], refused[0]?.["detail"]]).toEqual([
+      2,
+      "required",
+      "target",
+    ]);
+    expect(await termRow(bad)).toEqual([]);
+    expect((await termRow(imported))?.[0]?.target).toBe("from file");
+    expect((await termRow(keepOnly))?.[0]?.kind).toBe("keep");
+
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "Plain and short." }),
+      "TR-46 guide",
+    );
+    const guideOf = async () => {
+      const { data, error } = await supabase
+        .from("translation_style")
+        .select("guide")
+        .eq("lang_code", lang);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 guide read failed: ${error.message}`);
+      return data;
+    };
+    expect(await guideOf()).toEqual([{ guide: "Plain and short." }]);
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "   " }),
+      "TR-46 empty guide",
+    );
+    expect(await guideOf()).toEqual([]);
+    doorAnswer(
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "Plain and short." }),
+      "TR-46 guide again",
+    );
+
+    // ---- a viewer reads the kit: the guide and every entry, the retired ones too
+    await holdsOnly(user.id, [["translations", "view"]]);
+    staff = await asStaff(user);
+    const kit = readOf(await staff.rpc("admin_translation_kit", { p_lang: lang }), "TR-46 the kit");
+    expect(kit["guide"]).toBe("Plain and short.");
+    const sources = itemsOf(kit, "terms").map((row) => row["source"]);
+    expect(sources).toEqual(expect.arrayContaining([source, imported, keepOnly]));
+
+    // ---- a holder of machine translation: the pipeline's kit inside the assigned language, refused outside it
+    await holdsOnly(user.id, [["translations", "machine"]]);
+    const { error: assignError } = await supabase
+      .from("translator_languages")
+      .insert({ user_id: user.id, lang_code: lang });
+    if (assignError)
+      throw new Error(`[e2e:stage2-t2] TR-46 assignment failed: ${assignError.message}`);
+    staff = await asStaff(user);
+    const pipeline = readOf(
+      await staff.rpc("admin_translation_pipeline_kit", { p_lang: lang, p_keys: [] }),
+      "TR-46 the pipeline's kit",
+    );
+    expect(pipeline["guide"]).toBe("Plain and short.");
+    expect(itemsOf(pipeline, "terms").map((row) => row["source"])).toEqual(
+      expect.arrayContaining([source, imported]),
+    );
+    expect(itemsOf(pipeline, "keep").map((row) => row["source"])).toEqual([keepOnly]);
+    const outside = await staff.rpc("admin_translation_pipeline_kit", {
+      p_lang: elsewhere.code,
+      p_keys: [],
+    });
+    expect(outside.error).toContain("permissionDenied");
+
+    // ---- staff with none of it: every door refuses and nothing is written
+    await holdsOnly(user.id, []);
+    staff = await asStaff(user);
+    const before = JSON.stringify({ terms: await termRow(source), guide: await guideOf() });
+    const kitAudit = async () => {
+      const { count, error } = await supabase
+        .from("audit_log")
+        .select("id", { count: "exact", head: true })
+        .eq("actor_id", user.id)
+        .in("action", ["translation.term", "translation.terms_import", "translation.style"]);
+      if (error) throw new Error(`[e2e:stage2-t2] TR-46 audit read failed: ${error.message}`);
+      return count;
+    };
+    const auditBefore = await kitAudit();
+    const refusals = [
+      await staff.rpc("admin_set_translation_term", {
+        p_lang: lang,
+        p_item: { kind: "term", source: bad, target: "no" },
+      }),
+      await staff.rpc("admin_import_translation_terms", {
+        p_lang: lang,
+        p_items: [{ kind: "keep", source: bad }],
+      }),
+      await staff.rpc("admin_set_translation_style", { p_lang: lang, p_guide: "No." }),
+      await staff.rpc("admin_translation_kit", { p_lang: lang }),
+      await staff.rpc("admin_translation_pipeline_kit", { p_lang: lang, p_keys: [] }),
+    ];
+    for (const refusal of refusals) expect(refusal.error).toContain("permissionDenied");
+    expect(await termRow(bad)).toEqual([]);
+    expect(JSON.stringify({ terms: await termRow(source), guide: await guideOf() })).toBe(before);
+    expect(await kitAudit()).toBe(auditBefore);
+  });
+
+  /**
+   * TR-47 (stage 2, T2) — THE VERDICT through PostgREST.
+   *
+   * `ui_translation_verdict` is the service role's function: as the service role a machine text
+   * the checks passed is approved in a scratch language whose switch is on and held in one whose
+   * switch is off, and a text changed since the checks ran is stale. A person's approval then
+   * reads as a person's; an import over an approved text and its undo restore the mark. A
+   * signed-in staff member cannot run the function. The two languages and every row are this
+   * test's own (J1) and are removed in the hook (J3); `languages.ai_approval` is set by the
+   * harness's service client on the scratch language only, never on a real one.
+   */
+  test("TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone", async () => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    // The stamps the verdicts below are handed: the switch is opened under them (stage 2, T4).
+    const stamps: AiStamp[] = [{ task: "translation", version: 1, model: "e2e-scratch" }];
+    const on = await kitLanguage("tr47a", true, false, stamps);
+    const off = await kitLanguage("tr47b", false);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [
+      ["translations", "view"],
+      ["translations", "update"],
+      ["translations", "approve"],
+      ["translations", "machine"],
+      ["translations", "manage"],
+    ]);
+    const staff = await asStaff(user);
+    const own = scratchKey("tr47");
+    const keys = {
+      approved: `${own}-approved`,
+      held: `${own}-held`,
+      stale: `${own}-stale`,
+      imported: `${own}-imported`,
+      closed: `${own}-closed`,
+    };
+    on.keys.push(keys.approved, keys.stale, keys.imported, keys.closed);
+    off.keys.push(keys.held);
+    for (const key of [keys.approved, keys.stale, keys.imported, keys.closed])
+      await seedScratchKey(key, `Base ${key}`, on.code);
+    await seedScratchKey(keys.held, `Base ${keys.held}`, off.code);
+
+    const rowOf = async (key: string, lang: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("value, status, machine, approved_by, approved_kind, ai_approved_value, ai_note")
+        .eq("key", key)
+        .eq("lang_code", lang)
+        .single();
+      if (error) throw new Error(`[e2e:stage2-t2] TR-47 row read failed: ${error.message}`);
+      return data;
+    };
+    const machineText = async (key: string, lang: string, value: string) =>
+      doorAnswer(
+        await staff.rpc("admin_machine_translation", { p_key: key, p_lang: lang, p_value: value }),
+        `TR-47 machine write ${key}`,
+      );
+    const verdict = (key: string, lang: string, value: string) => ({
+      p_key: key,
+      p_lang: lang,
+      p_value: value,
+      // the English text the scratch key was seeded with (stage 2, T3: the database answers stale unless it is its own)
+      p_source: `Base ${key}`,
+      p_codes: [] as string[],
+      p_review: "ok",
+      p_tasks: stamps,
+      p_actor: user.id,
+    });
+    const verdictOf = async (key: string, lang: string, value: string) => {
+      const { data, error } = await supabase.rpc(
+        "ui_translation_verdict",
+        verdict(key, lang, value),
+      );
+      if (error) throw new Error(`[e2e:stage2-t2] TR-47 verdict failed: ${error.message}`);
+      return data;
+    };
+
+    // the switch is on: the checks approve the machine text; it is not a person's approval
+    await machineText(keys.approved, on.code, "Checked text");
+    expect(await verdictOf(keys.approved, on.code, "Checked text")).toBe("approved");
+    expect(await rowOf(keys.approved, on.code)).toMatchObject({
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+      ai_approved_value: "Checked text",
+    });
+
+    // the switch is off: the same checks hold the text for a person
+    await machineText(keys.held, off.code, "Held text");
+    expect(await verdictOf(keys.held, off.code, "Held text")).toBe("passed");
+    expect(await rowOf(keys.held, off.code)).toMatchObject({
+      status: "machine",
+      approved_by: null,
+      approved_kind: null,
+      ai_approved_value: null,
+    });
+
+    // a text changed since the checks ran is stale and nothing is approved
+    await machineText(keys.stale, on.code, "Text one");
+    await machineText(keys.stale, on.code, "Text two");
+    expect(await verdictOf(keys.stale, on.code, "Text one")).toBe("stale");
+    expect(await rowOf(keys.stale, on.code)).toMatchObject({
+      value: "Text two",
+      status: "machine",
+      approved_kind: null,
+    });
+
+    // a person's approval of the text the checks approved reads as a person's
+    doorAnswer(
+      await staff.rpc("admin_set_translation_status", {
+        p_key: keys.approved,
+        p_lang: on.code,
+        p_action: "approve",
+      }),
+      "TR-47 person's approval",
+    );
+    expect(await rowOf(keys.approved, on.code)).toMatchObject({
+      approved_by: user.id,
+      approved_kind: "person",
+      ai_approved_value: null,
+    });
+
+    // an import over an approved text, then its undo, restores the mark
+    await machineText(keys.imported, on.code, "Before import");
+    expect(await verdictOf(keys.imported, on.code, "Before import")).toBe("approved");
+    const file = readOf(
+      await staff.rpc("admin_import_translations", {
+        p_lang: on.code,
+        p_items: [{ key: keys.imported, value: "Imported text" }],
+      }),
+      "TR-47 import",
+    );
+    expect(file["imported"]).toBe(1);
+    expect(await rowOf(keys.imported, on.code)).toMatchObject({
+      value: "Imported text",
+      status: "edited",
+      machine: false,
+      approved_kind: null,
+      ai_note: null,
+    });
+    const undone = readOf(
+      await staff.rpc("admin_undo_import", { p_batch: String(file["batch_id"]) }),
+      "TR-47 undo",
+    );
+    expect(undone["restored"]).toBe(1);
+    expect(await rowOf(keys.imported, on.code)).toMatchObject({
+      value: "Before import",
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+      ai_approved_value: "Before import",
+    });
+
+    // a signed-in staff member cannot run the function, and the row stays as it was
+    await machineText(keys.closed, on.code, "Closed text");
+    const refused = await staff.rpc(
+      "ui_translation_verdict",
+      verdict(keys.closed, on.code, "Closed text"),
+    );
+    expect(refused.error).not.toBeNull();
+    expect(await rowOf(keys.closed, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: null,
+    });
+  });
+
+  /**
+   * TR-48 (stage 2, T3) — THE ROUTE'S VERDICTS through the app.
+   *
+   * `POST /api/translate`, called as a signed-in staff member whose scratch role holds
+   * `translations:machine` for the two scratch languages and nothing else (a test that opened the
+   * admin area would also hold `admin_panel:access`), with the stand-ins of the E2E build: a clean
+   * text is approved by the checks where the language's AI approval is on, with no approver, and
+   * stays a machine text that passed where it is off; a text the stand-in breaks is held with the
+   * code placeholders; a text the stand-in's review faults is held with the review meaning; a text
+   * whose English text in the request is not the database's is written as a machine text and its
+   * outcome is stale. The answer's outcomes are the rows': each is read back with the harness's
+   * client. Both languages (letters only: the route's language shape) and every row are this test's
+   * own (J1) and go in the hook (J3).
+   */
+  test("TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text", async ({
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    // Both start with the switch off: `on` is opened below, under the stamps a press runs on.
+    const on = await kitLanguage("tr48a", false, true);
+    const off = await kitLanguage("tr48b", false, true);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [["translations", "machine"]]);
+    for (const language of [on, off]) {
+      const { error } = await supabase
+        .from("translator_languages")
+        .insert({ user_id: user.id, lang_code: language.code });
+      if (error) throw new Error(`[e2e:stage2-t3] TR-48 assignment failed: ${error.message}`);
+    }
+    const token = (await staffSession(user)).access_token;
+
+    const own = scratchKey("tr48");
+    const keys = {
+      clean: `${own}-clean`,
+      broken: `${own}-broken`,
+      faulty: `${own}-faulty`,
+      off: `${own}-off`,
+      stale: `${own}-stale`,
+    };
+    const english = {
+      clean: "Save the draft",
+      broken: "Hello {count} items E2EBREAK",
+      faulty: "E2EREVIEW Keep going",
+      off: "Save the draft",
+      stale: "Delete the draft",
+    };
+    on.keys.push(keys.clean, keys.broken, keys.faulty, keys.stale);
+    off.keys.push(keys.off);
+    for (const name of ["clean", "broken", "faulty", "stale"] as const)
+      await seedScratchKey(keys[name], english[name], on.code);
+    await seedScratchKey(keys.off, english.off, off.code);
+
+    type Outcome = { key: string; outcome: string; codes: string[]; review: string | null };
+    const press = async (lang: string, items: { key: string; source: string }[]) => {
+      const response = await request.post("/api/translate", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { scope: "ui", target_lang: lang, items },
+      });
+      expect(response.status(), `TR-48 the press in ${lang}`).toBe(200);
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("outcomes" in body))
+        throw new Error(
+          `[e2e:stage2-t3] TR-48: no outcomes in the answer: ${JSON.stringify(body)}`,
+        );
+      const { outcomes, failed, done } = body as {
+        outcomes: Outcome[];
+        failed: unknown[];
+        done: number;
+      };
+      return { outcomes, failed, done };
+    };
+    const rowOf = async (key: string, lang: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("value, status, machine, approved_by, approved_kind, ai_note")
+        .eq("key", key)
+        .eq("lang_code", lang)
+        .single();
+      if (error) throw new Error(`[e2e:stage2-t3] TR-48 row read failed: ${error.message}`);
+      return data;
+    };
+
+    // the switch is off: the same clean text is a machine text that passed, for a person to approve;
+    // pressed first, because the stamps a press runs on are written in the note of the text it wrote
+    const second = await press(off.code, [{ key: keys.off, source: english.off }]);
+    expect(second.outcomes).toEqual([
+      { key: keys.off, outcome: "passed", codes: [], review: "ok" },
+    ]);
+    const offRow = await rowOf(keys.off, off.code);
+    expect(offRow).toMatchObject({
+      status: "machine",
+      machine: true,
+      approved_kind: null,
+      ai_note: { passed: true, codes: [], review: "ok" },
+    });
+    // the other language is opened under those stamps (stage 2, T4: a switch holds the stamps it was opened under)
+    const runOn = stampsOf(offRow.ai_note);
+    const { error: openError } = await supabase
+      .from("languages")
+      .update({ ai_approval: true, ai_approval_tasks: runOn.map((stamp) => ({ ...stamp })) })
+      .eq("code", on.code);
+    if (openError)
+      throw new Error(`[e2e:stage2-t4] TR-48 opening ${on.code} failed: ${openError.message}`);
+
+    // the switch is on: a clean text, a broken one, a faulted one, and one whose English text moved on
+    const first = await press(on.code, [
+      { key: keys.clean, source: english.clean },
+      { key: keys.broken, source: english.broken },
+      { key: keys.faulty, source: english.faulty },
+      { key: keys.stale, source: `${english.stale}!` },
+    ]);
+    expect(first.done).toBe(4);
+    expect(first.failed).toEqual([]);
+    expect(first.outcomes).toEqual([
+      { key: keys.clean, outcome: "approved", codes: [], review: "ok" },
+      { key: keys.broken, outcome: "held", codes: ["placeholders"], review: null },
+      { key: keys.faulty, outcome: "held", codes: [], review: "meaning" },
+      { key: keys.stale, outcome: "stale", codes: [], review: "ok" },
+    ]);
+    expect(await rowOf(keys.clean, on.code)).toMatchObject({
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+    });
+    expect(await rowOf(keys.broken, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: { passed: false, codes: ["placeholders"] },
+    });
+    expect(await rowOf(keys.faulty, on.code)).toMatchObject({
+      status: "machine",
+      approved_kind: null,
+      ai_note: { passed: false, codes: [], review: "meaning" },
+    });
+    expect(await rowOf(keys.stale, on.code)).toMatchObject({
+      status: "machine",
+      machine: true,
+      approved_kind: null,
+      ai_note: null,
+    });
+  });
+
+  /**
+   * TR-49 (stage 2, T4) — A LANGUAGE'S TEST AND ITS SWITCH through the app.
+   *
+   * A staff member whose scratch role holds `translations:manage` and `translations:machine` and
+   * nothing else (it opens no page, so it needs no `admin_panel:access`), assigned to a scratch
+   * language of letters only, runs the test: `POST /api/translate-test` with no run starts it and
+   * does the first 25 texts, the same call with the run goes on until the state is not `running`.
+   * The database counts and judges: the run's `counts` are read back from its items as the test
+   * counts them, and the state is what `translation_test_bar` gives for them (the bar's numbers
+   * are the database's alone). The sample is drawn from every base text on the backend, so a run
+   * is `passed` here only where every sampled text is this test's own; the test plants base texts
+   * of its own when the backend holds too few for a sample, and removes them in the hook (J3).
+   * One text of a person is written for a sampled key not yet recorded, the very text the
+   * stand-in translator writes for it, so the comparison finds one text the same as a person's.
+   * The switch's door then opens the switch under what passed (or refuses a failed run and the
+   * harness opens it under the run's stamps, as TR-47 does), a press approves a clean text with
+   * no approver, and the first press under other stamps closes the switch. The press dial is
+   * spent once for each call and once for each press, inside the dial for a leased account.
+   * The language and every row are this test's own (J1) and go in the hook (J3).
+   */
+  test("TR-49 a language's test and its switch through the app: a manager's test of a scratch language runs to its end call by call, the database's count decides it, the switch opens under what passed, a press approves a clean text with no approver, and the first press under other stamps closes the switch @global-state", async ({
+    request,
+  }) => {
+    test.setTimeout(420_000);
+    const supabase = adminClient();
+    const language = await kitLanguage("tr49", false, true);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [
+      ["translations", "manage"],
+      ["translations", "machine"],
+    ]);
+    {
+      const { error } = await supabase
+        .from("translator_languages")
+        .insert({ user_id: user.id, lang_code: language.code });
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 assignment failed: ${error.message}`);
+    }
+    const staff = await asStaff(user);
+    const token = (await staffSession(user)).access_token;
+    const own = scratchKey("tr49");
+
+    // ---- the base texts: this test's own, when the backend holds too few for a sample
+    const baseOf = async (withPlaceholder: boolean) => {
+      const read = supabase
+        .from("ui_translations")
+        .select("key", { count: "exact", head: true })
+        .eq("lang_code", "en")
+        .eq("orphaned", false);
+      const { count, error } = withPlaceholder
+        ? await read.like("value", "%{%}%")
+        : await read.not("value", "like", "%{%}%");
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 base count failed: ${error.message}`);
+      return count ?? 0;
+    };
+    const plant = async (shortOf: number, withPlaceholder: boolean) => {
+      const rows = Array.from({ length: Math.max(0, shortOf) }, (_, index) => {
+        const key = `${own}-base-${withPlaceholder ? "p" : "t"}${index}`;
+        plantedBase.push(key);
+        return {
+          key,
+          lang_code: "en",
+          value: withPlaceholder
+            ? `Your plan keeps {count} places free for the draft numbered ${index}`
+            : `The saved draft numbered ${index} is ready to publish whenever you are`,
+          status: "approved",
+          machine: false,
+        };
+      });
+      for (let at = 0; at < rows.length; at += 100) {
+        const { error } = await supabase
+          .from("ui_translations")
+          .upsert(rows.slice(at, at + 100), { onConflict: "key,lang_code" });
+        if (error) throw new Error(`[e2e:stage2-t4] TR-49 planting failed: ${error.message}`);
+      }
+    };
+    await plant(50 - (await baseOf(true)), true);
+    await plant(150 - (await baseOf(false)), false);
+
+    // ---- the calls: no run starts it, the run goes on
+    type Answer = {
+      run: string;
+      state: string;
+      done: number;
+      total: number;
+      counts: Record<string, unknown> | null;
+    };
+    const call = async (run?: string): Promise<Answer> => {
+      const response = await request.post("/api/translate-test", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: run === undefined ? { lang: language.code } : { lang: language.code, run },
+        timeout: 150_000,
+      });
+      const text = await response.text();
+      expect(response.status(), `TR-49 the test's call: ${text}`).toBe(200);
+      const body: unknown = JSON.parse(text);
+      if (typeof body !== "object" || body === null || Array.isArray(body))
+        throw new Error(`[e2e:stage2-t4] TR-49: no answer object: ${text}`);
+      const fields = Object.fromEntries(Object.entries(body));
+      const { run: runId, state, done, total, counts } = fields;
+      if (
+        typeof runId !== "string" ||
+        typeof state !== "string" ||
+        typeof done !== "number" ||
+        typeof total !== "number"
+      )
+        throw new Error(`[e2e:stage2-t4] TR-49: the answer is not the shape: ${text}`);
+      const counted =
+        typeof counts === "object" && counts !== null && !Array.isArray(counts)
+          ? Object.fromEntries(Object.entries(counts))
+          : null;
+      return { run: runId, state, done, total, counts: counted };
+    };
+    const itemsOfRun = async (run: string) => {
+      const { data, error } = await supabase
+        .from("translation_test_items")
+        .select("n, key, source, with_value, codes, review, same, versus, recorded_at")
+        .eq("run_id", run)
+        .order("n");
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 items read failed: ${error.message}`);
+      return data;
+    };
+
+    const first = await call();
+    expect([first.state, first.done]).toEqual(["running", 25]);
+    const run = first.run;
+
+    // a text of a person for a sampled key not yet recorded: the stand-in translator's own text for it
+    const pick = (await itemsOfRun(run)).find(
+      (item) =>
+        item.recorded_at === null &&
+        !item.with_value &&
+        item.source === item.source.trim() &&
+        !item.source.includes("E2E"),
+    );
+    if (pick === undefined) throw new Error("[e2e:stage2-t4] TR-49: no plain text left to set");
+    {
+      const { error } = await supabase.from("ui_translations").upsert(
+        {
+          key: pick.key,
+          lang_code: language.code,
+          value: `\u27ea${language.code}\u27eb ${pick.source}`,
+          status: "approved",
+          machine: false,
+          approved_by: user.id,
+        },
+        { onConflict: "key,lang_code" },
+      );
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 person's text failed: ${error.message}`);
+      // `approved_kind` is the database's own reading of the row: an approver makes it a person's
+      const { data, error: readError } = await supabase
+        .from("ui_translations")
+        .select("approved_kind")
+        .eq("key", pick.key)
+        .eq("lang_code", language.code)
+        .single();
+      if (readError) throw new Error(`[e2e:stage2-t4] TR-49 person's row: ${readError.message}`);
+      expect(data.approved_kind).toBe("person");
+    }
+
+    // ---- the run to its end
+    let answer = first;
+    for (let calls = 1; answer.state === "running"; calls += 1) {
+      if (calls > 12) throw new Error("[e2e:stage2-t4] TR-49: the run does not end");
+      const before = answer.done;
+      answer = await call(run);
+      expect(answer.run).toBe(run);
+      if (answer.state === "running") expect(answer.done).toBe(before + 25);
+    }
+    expect(["passed", "failed"]).toContain(answer.state);
+
+    // ---- the database's count decides it
+    const rows = await itemsOfRun(run);
+    expect(rows.map((item) => item.recorded_at !== null)).toEqual(rows.map(() => true));
+    const clean = rows.filter((item) => item.codes !== null && item.codes.length === 0);
+    const counted = {
+      total: rows.length,
+      clean: clean.length,
+      review_ok: clean.filter((item) => item.review === "ok").length,
+      same_ok: clean.filter((item) => item.same === true).length,
+      ai_better: rows.filter((item) => item.versus === "aiBetter").length,
+      same_as_person: rows.filter((item) => item.versus === "same").length,
+      person_better: rows.filter((item) => item.versus === "personBetter").length,
+    };
+    expect(answer.counts).toMatchObject(counted);
+    expect(counted.same_as_person).toBe(1);
+    const bar = await supabase.rpc("translation_test_bar", {
+      p_total: counted.total,
+      p_clean: counted.clean,
+      p_review_ok: counted.review_ok,
+      p_same: counted.same_ok,
+    });
+    if (bar.error) throw new Error(`[e2e:stage2-t4] TR-49 bar failed: ${bar.error.message}`);
+    expect(answer.state).toBe(bar.data === true ? "passed" : "failed");
+    // where every sampled text is this test's own, nothing is held against the stand-ins
+    if (rows.every((item) => item.key.startsWith(`${own}-base-`)))
+      expect(answer.state).toBe("passed");
+    const { data: runRow, error: runError } = await supabase
+      .from("translation_test_runs")
+      .select("state, translator, reviewer")
+      .eq("id", run)
+      .single();
+    if (runError) throw new Error(`[e2e:stage2-t4] TR-49 run read failed: ${runError.message}`);
+    expect(runRow.state).toBe(answer.state);
+    const pair = [runRow.translator, runRow.reviewer];
+    // the run's two stamps, read by shape: the translator's and the reviewer's
+    const [translator, reviewer] = stampsOf({ tasks: pair });
+    if (translator === undefined || reviewer === undefined)
+      throw new Error("[e2e:stage2-t4] TR-49: the run holds no pair");
+    expect([translator.task, reviewer.task]).toEqual(["site_translation", "translation_review"]);
+
+    // ---- the switch's door, as the caller
+    const asked = await staff.rpc("admin_set_language_ai_approval", {
+      p_lang: language.code,
+      p_on: true,
+    });
+    if (answer.state === "passed") {
+      expect(doorAnswer(asked, "TR-49 the switch after a pass")).toMatchObject({ on: true });
+      expect(await switchOf(language.code)).toMatchObject({
+        ai_approval: true,
+        ai_approval_tasks: pair,
+      });
+    } else {
+      // a raised refusal is the transport's error: the code and its detail
+      expect(errorText(asked.error)).toContain("testNotPassed:failed");
+      const { error } = await supabase
+        .from("languages")
+        .update({ ai_approval: true, ai_approval_tasks: pair })
+        .eq("code", language.code);
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 opening failed: ${error.message}`);
+    }
+
+    // ---- a press of a clean text is approved with no approver
+    const press = async (key: string, source: string) => {
+      const response = await request.post("/api/translate", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { scope: "ui", target_lang: language.code, items: [{ key, source }] },
+      });
+      expect(response.status(), `TR-49 the press of ${key}`).toBe(200);
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("outcomes" in body))
+        throw new Error(
+          `[e2e:stage2-t4] TR-49: no outcomes in the answer: ${JSON.stringify(body)}`,
+        );
+      return body.outcomes;
+    };
+    const rowOf = async (key: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("status, machine, approved_by, approved_kind")
+        .eq("key", key)
+        .eq("lang_code", language.code)
+        .single();
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 row read failed: ${error.message}`);
+      return data;
+    };
+    const keys = { clean: `${own}-clean`, second: `${own}-second` };
+    language.keys.push(keys.clean, keys.second);
+    await seedScratchKey(keys.clean, "Save the draft", language.code);
+    await seedScratchKey(keys.second, "Close the window", language.code);
+    expect(await press(keys.clean, "Save the draft")).toEqual([
+      { key: keys.clean, outcome: "approved", codes: [], review: "ok" },
+    ]);
+    expect(await rowOf(keys.clean)).toMatchObject({
+      status: "approved",
+      machine: true,
+      approved_by: null,
+      approved_kind: "ai",
+    });
+
+    // ---- the first press under other stamps closes the switch: the reviewer's version moved on
+    {
+      const { error } = await supabase
+        .from("languages")
+        .update({ ai_approval_tasks: [translator, { ...reviewer, version: reviewer.version + 1 }] })
+        .eq("code", language.code);
+      if (error) throw new Error(`[e2e:stage2-t4] TR-49 re-stamping failed: ${error.message}`);
+    }
+    expect(await press(keys.second, "Close the window")).toEqual([
+      { key: keys.second, outcome: "passed", codes: [], review: "ok" },
+    ]);
+    expect(await switchOf(language.code)).toMatchObject({
+      ai_approval: false,
+      ai_approval_tasks: null,
+    });
+    expect((await switchOf(language.code)).ai_approval_shut_at).not.toBeNull();
+    const again = await staff.rpc("admin_set_language_ai_approval", {
+      p_lang: language.code,
+      p_on: true,
+    });
+    expect(errorText(again.error)).toContain(
+      answer.state === "passed" ? "testNotPassed:outdated" : "testNotPassed:failed",
+    );
   });
 
   /**

@@ -10,6 +10,7 @@ import { ERROR_REPORTS_PATH } from "../../src/lib/schemas/error-report";
 import { auditPage } from "./a11y";
 import type { CrawlPage } from "./crawl-pages";
 import {
+  a11yVerdictLines,
   allowedA11y,
   allowedReads,
   failuresOf,
@@ -283,8 +284,10 @@ export type CrawlResult = {
  */
 async function auditLoad(page: Page, row: CrawlPage, width: number): Promise<A11yLoad> {
   try {
-    const answer = await auditPage(page, row.id, layoutOf(page));
-    return { width, violations: answer.violations };
+    // The layout word is read once: the line prints it and the load keeps it (INC-1464).
+    const where = layoutOf(page);
+    const answer = await auditPage(page, row.id, where);
+    return { width, violations: answer.violations, where };
   } catch (error) {
     return { width, violations: [], failed: errorText(error).split("\n")[0] ?? "" };
   }
@@ -387,7 +390,10 @@ async function crawlOne(page: Page, row: CrawlPage, path: string): Promise<Crawl
       baseline = new Set(await alertTexts(page));
     }
   }
-  problems.push(...judgeA11y(row.route, audits, allowedA11y(lines, row.route, row.audience)));
+  const excusedRules = allowedA11y(lines, row.route, row.audience);
+  problems.push(...judgeA11y(row.route, audits, excusedRules));
+  // INC-1464 — the verdict, one line per audited width, for the CI report's two counts.
+  for (const line of a11yVerdictLines(row.id, audits, excusedRules)) console.log(line);
   await page.setViewportSize({ width: CRAWL_WIDTHS[0], height: HEIGHT });
   if (reads === null) throw new Error("[e2e:crawl] no load was recorded");
 

@@ -224,7 +224,8 @@ jobs:
         run: bun run lint
       # DEC-512 (cursor bundle C4, D4): a conformance allowlist line whose date falls within 14 days
       # warns by file, key and date before its census turns red. The step proves its own judgement on
-      # planted lines first; the warning never fails the run.
+      # planted lines first. A date within 14 days warns and does not fail; the step fails on an
+      # allowlist of a grammar it does not know (OWN_GRAMMAR of scripts/ci/allowance-expiry.ts).
       - name: Allowances ending soon (DEC-512, with self-test)
         run: |
           bun scripts/ci/allowance-expiry.ts --self-test
