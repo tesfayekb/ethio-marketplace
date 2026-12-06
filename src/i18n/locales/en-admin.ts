@@ -2738,4 +2738,18 @@ export const enAdmin = {
     "This market is already on. The states have been read again.",
   "admin.safety.stop.error.unknownMarket":
     "This market is no longer on record. The states have been read again. Choose another market.",
+  "admin.safety.error.badFilter":
+    "These filters are not valid. Check the dates and choose the filters again.",
+  "admin.safety.exceptions.error.notHeld":
+    "This ad was decided elsewhere. The list is updated. Choose another ad.",
+  "admin.safety.exceptions.error.staleAppeal":
+    "This appeal was settled or its ad changed. The list is updated. Choose another appeal.",
+  "admin.safety.exceptions.error.appealNotForPerson":
+    "This appeal is no longer for a person to decide. The list is updated. Choose another appeal.",
+  "admin.safety.exceptions.error.ownListing":
+    "This is your own ad. Ask another decider to decide it.",
+  "admin.safety.exceptions.error.listingNotFound":
+    "This ad no longer exists. The list is updated. Choose another ad.",
+  "admin.safety.exceptions.error.illegal":
+    "This ad can no longer be moved this way. The list is updated. Choose another ad.",
 } as const;

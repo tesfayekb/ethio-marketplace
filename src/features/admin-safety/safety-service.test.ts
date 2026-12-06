@@ -9,6 +9,18 @@ vi.mock("@/lib/supabase-door", () => ({
 
 import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 import {
+  fetchHeldExceptions,
+  fetchPersonAppeals,
+  fetchSafetyLog,
+  heldExceptionsOf,
+  personAppealsOf,
+  safetyLogOf,
+  safetyExceptionsKey,
+  safetyLogKey,
+  SAFETY_EXCEPTIONS_KEY,
+  SAFETY_LOG_KEY,
+  decideException,
+  decideAppeal,
   fetchSafetyDials,
   fetchSafetyOverview,
   fetchSafetyPolicy,
@@ -239,5 +251,126 @@ describe("SAF-S the area's service", () => {
     });
     state.rpc.mockResolvedValueOnce({ data: { ok: true, country: "XX" }, error: null });
     await expect(openScreeningMarket("ZZ", "why")).rejects.toBeInstanceOf(ReaderError);
+  });
+});
+
+describe("Part B service contracts", () => {
+  it("reads held and appeal pages separately, preserving the door total and default limit", async () => {
+    state.rpc.mockResolvedValue({ data: { total: 0, rows: [] }, error: null });
+    await expect(fetchHeldExceptions(25)).resolves.toEqual({ total: 0, rows: [] });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_exceptions", {
+      p_kind: "held",
+      p_offset: 25,
+    });
+    await expect(fetchPersonAppeals(50)).resolves.toEqual({ total: 0, rows: [] });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_exceptions", {
+      p_kind: "appeal",
+      p_offset: 50,
+    });
+    expect(safetyExceptionsKey("held", 25)).toEqual([...SAFETY_EXCEPTIONS_KEY, "held", 25]);
+    expect(safetyExceptionsKey("held", 0)).not.toEqual(safetyExceptionsKey("appeal", 0));
+  });
+  it("never invents an unanswered total or accepts an invalid appeal level", () => {
+    for (const raw of [{ rows: [] }, { total: "0", rows: [] }, { total: 0, rows: null }]) {
+      expect(() => heldExceptionsOf(raw)).toThrow(ReaderError);
+      expect(() => personAppealsOf(raw)).toThrow(ReaderError);
+    }
+    expect(() => personAppealsOf({ total: 1, rows: [{ level: 3 }] })).toThrow(ReaderError);
+  });
+  it("keeps absent risk absent and answered null risk distinct", () => {
+    const fields = {
+      id: "verdict",
+      listing_id: "ad",
+      pass: "person",
+      decision: null,
+      codes: [],
+      language: null,
+      blocked: false,
+      rules_version: null,
+      model: null,
+      at: "2026-12-06T00:00:00Z",
+      job_outcome: "none",
+    };
+    const hidden = safetyLogOf({ rows: [fields], more: false });
+    expect(hidden.rows[0]).not.toHaveProperty("risk");
+    expect(safetyLogOf({ rows: [{ ...fields, risk: null }], more: false }).rows[0]).toHaveProperty(
+      "risk",
+      null,
+    );
+    expect(safetyLogOf({ rows: [{ ...fields, risk: 0.25 }], more: true }).rows[0]).toHaveProperty(
+      "risk",
+      0.25,
+    );
+    for (const change of [
+      { risk: "0.25" },
+      { pass: "other" },
+      { decision: "other" },
+      { job_outcome: "stale" },
+    ]) {
+      expect(() => safetyLogOf({ rows: [{ ...fields, ...change }], more: false })).toThrow(
+        ReaderError,
+      );
+    }
+  });
+  it("sends both log days as local instants, with an exclusive next-day end", async () => {
+    state.rpc.mockResolvedValue({ data: { rows: [], more: false }, error: null });
+    const filters = { from: "2024-02-29", to: "2024-02-29", offset: 25 };
+    await expect(fetchSafetyLog(filters)).resolves.toEqual({ rows: [], more: false });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_log", {
+      p_from: new Date(2024, 1, 29).toISOString(),
+      p_to: new Date(2024, 2, 1).toISOString(),
+      p_offset: 25,
+    });
+    expect(safetyLogKey(filters)).toEqual([...SAFETY_LOG_KEY, filters]);
+  });
+  it("refuses a non-day or reversed range before calling the log", async () => {
+    for (const filters of [
+      { from: "2024-02-30" },
+      { to: "not-a-day" },
+      { from: "2024-03-02", to: "2024-03-01" },
+    ]) {
+      await expect(fetchSafetyLog(filters)).rejects.toBeInstanceOf(ReaderError);
+    }
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it("sends each decision's exact door arguments and surfaces a refused write", async () => {
+    state.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    for (const decision of ["release", "refuse"] as const) {
+      await decideException({ listingId: "ad", decision, reason: "because" });
+      expect(state.rpc).toHaveBeenLastCalledWith("admin_decide_exception", {
+        p_listing: "ad",
+        p_decision: decision,
+        p_reason: "because",
+      });
+    }
+    for (const outcome of ["upheld", "overturned"] as const) {
+      await decideAppeal({ appealId: "appeal", outcome, reason: "because" });
+      expect(state.rpc).toHaveBeenLastCalledWith("admin_decide_appeal", {
+        p_appeal: "appeal",
+        p_outcome: outcome,
+        p_reason: "because",
+      });
+    }
+    state.rpc.mockResolvedValue({ data: null, error: { message: "ownListing" } });
+    await expect(
+      decideException({ listingId: "ad", decision: "release", reason: "because" }),
+    ).rejects.toBeInstanceOf(ReaderError);
+    await expect(
+      decideAppeal({ appealId: "appeal", outcome: "upheld", reason: "because" }),
+    ).rejects.toBeInstanceOf(ReaderError);
+  });
+  it("names every changed-row refusal without dropping the generic fallback", () => {
+    for (const [code, key] of [
+      ["notHeld", "admin.safety.exceptions.error.notHeld"],
+      ["staleAppeal", "admin.safety.exceptions.error.staleAppeal"],
+      ["appealNotForPerson", "admin.safety.exceptions.error.appealNotForPerson"],
+      ["ownListing", "admin.safety.exceptions.error.ownListing"],
+      ["listingNotFound", "admin.safety.exceptions.error.listingNotFound"],
+      ["notYourListing", "admin.safety.exceptions.error.listingNotFound"],
+      ["illegalTransition", "admin.safety.exceptions.error.illegal"],
+      ["badValue:range", "admin.safety.error.badFilter"],
+    ])
+      expect(safetyRefusalOf({ message: code })).toBe(key);
+    expect(safetyRefusalOf({ message: "unwordedFailure" })).toBe("common.error");
   });
 });

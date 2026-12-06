@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { expect, it } from "vitest";
+import { walkFiles } from "../../../scripts/conformance/kit";
 
 const ROOT = join(process.cwd(), "src");
 const HAND_DAY =
@@ -17,14 +18,6 @@ const EXCEPTIONS = [
     until: "2027-06-30",
   },
 ] as const;
-
-function files(directory: string): string[] {
-  return readdirSync(directory).flatMap((name) => {
-    const path = join(directory, name);
-    if (statSync(path).isDirectory()) return files(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name) ? [path] : [];
-  });
-}
 
 function handDayBypasses(sources: Readonly<Record<string, string>>): string[] {
   const allowed = new Set<string>(EXCEPTIONS.map((entry) => entry.key));
@@ -49,7 +42,10 @@ it("DATE-DAY-C2 picked days become instants only through date-day.ts", () => {
     expect(entry.until > today, entry.key).toBe(true);
   }
   const sources = Object.fromEntries(
-    files(ROOT).map((path) => [relative(process.cwd(), path), readFileSync(path, "utf8")]),
+    walkFiles([ROOT], { ext: ["ts", "tsx"], skipTests: true }).map((path) => [
+      relative(process.cwd(), path),
+      readFileSync(path, "utf8"),
+    ]),
   );
   for (const entry of EXCEPTIONS)
     expect(HAND_DAY.test(sources[entry.key] ?? ""), entry.key).toBe(true);

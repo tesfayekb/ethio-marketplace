@@ -80,7 +80,7 @@ export async function listAudit({
       meta: asRecord(row.meta),
       createdAt: row.created_at,
     })),
-    totalCount: Number(rows[0]?.total_count ?? 0),
+    totalCount: rows.length > 0 && rows[0] !== undefined ? Number(rows[0].total_count) : 0,
   };
 }
 

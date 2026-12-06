@@ -1149,6 +1149,8 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
         ["admin_panel", "access"],
         ["listings", "view"],
         ["screening", "view"],
+        ["countries", "view"],
+        ["categories", "view"],
       ],
       roles,
     );
@@ -1157,6 +1159,26 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     const rail = page.getByTestId("app-rail");
     const group = rail.getByTestId("admin-group-services");
     const panel = page.getByTestId("submenu-panel");
+    // INC-1506: the operator first opens a home card without pointing at the rail.
+    for (const id of ["countries", "categories"] as const) {
+      await gotoReady(page, "/admin");
+      await page.getByTestId(`admin-section-link-${id}`).click();
+      await expect(page.getByTestId(`admin-section-${id}`)).toBeVisible({ timeout: 20_000 });
+      for (const [opener, row] of [
+        ["admin-group-services", "rail-item-ad-safety"],
+        [
+          id === "countries" ? "admin-group-locations" : "admin-group-categories",
+          `rail-item-ad-${id}`,
+        ],
+      ] as const) {
+        await rail.getByTestId(opener).hover();
+        await expect(panel).toBeVisible({ timeout: 15_000 });
+        await panel.getByTestId(row).hover({ trial: true });
+        await page.mouse.move(1200, 880);
+        await expect(panel).toHaveCount(0, { timeout: 15_000 });
+      }
+    }
+    await gotoReady(page, "/admin");
     await group.hover();
     await expect(panel).toBeVisible({ timeout: 15_000 });
     await panel.getByTestId("rail-item-ad-safety").hover({ trial: true });

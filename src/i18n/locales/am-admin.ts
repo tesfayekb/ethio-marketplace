@@ -2556,4 +2556,18 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.stop.error.alreadyOn": "ይህ ገበያ አስቀድሞ በርቷል። ሁኔታዎቹ እንደገና ተነበዋል።",
   "admin.safety.stop.error.unknownMarket":
     "ይህ ገበያ ከአሁን በኋላ በመዝገብ ላይ የለም። ሁኔታዎቹ እንደገና ተነበዋል። ሌላ ገበያ ይምረጡ።",
+  "admin.safety.error.badFilter":
+    "These filters are not valid. Check the dates and choose the filters again.",
+  "admin.safety.exceptions.error.notHeld":
+    "This ad was decided elsewhere. The list is updated. Choose another ad.",
+  "admin.safety.exceptions.error.staleAppeal":
+    "This appeal was settled or its ad changed. The list is updated. Choose another appeal.",
+  "admin.safety.exceptions.error.appealNotForPerson":
+    "This appeal is no longer for a person to decide. The list is updated. Choose another appeal.",
+  "admin.safety.exceptions.error.ownListing":
+    "This is your own ad. Ask another decider to decide it.",
+  "admin.safety.exceptions.error.listingNotFound":
+    "This ad no longer exists. The list is updated. Choose another ad.",
+  "admin.safety.exceptions.error.illegal":
+    "This ad can no longer be moved this way. The list is updated. Choose another ad.",
 };

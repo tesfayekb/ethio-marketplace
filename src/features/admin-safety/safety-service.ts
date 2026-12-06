@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { nextDayStart, parseDay } from "@/components/shell/date-day";
 import type { MessageKey } from "@/i18n";
 import { badValueWords } from "@/lib/bad-value-words";
 import type { DoorFamily } from "@/lib/door-family";
@@ -23,6 +24,8 @@ export const SAFETY_KEY = [AUTH_DERIVED_ROOT, "admin", "safety"] as const;
 export const SAFETY_OVERVIEW_KEY = [...SAFETY_KEY, "overview"] as const;
 export const SAFETY_DIALS_KEY = [...SAFETY_KEY, "dials"] as const;
 export const SAFETY_POLICY_KEY = [...SAFETY_KEY, "policy"] as const;
+export const SAFETY_EXCEPTIONS_KEY = [...SAFETY_KEY, "exceptions"] as const;
+export const SAFETY_LOG_KEY = [...SAFETY_KEY, "log"] as const;
 
 export type JobsWaitingRow = Readonly<{ stage: string; band: string; count: number }>;
 export type FailedJob = Readonly<{
@@ -88,6 +91,14 @@ export const SAFETY_REFUSALS = {
     unknownDial: "admin.safety.dials.error.unknownDial",
     unknownMarket: "admin.safety.dials.error.unknownMarket",
     alreadySealed: "admin.safety.dials.error.alreadySealed",
+    badValue: "admin.safety.error.badFilter",
+    notHeld: "admin.safety.exceptions.error.notHeld",
+    staleAppeal: "admin.safety.exceptions.error.staleAppeal",
+    appealNotForPerson: "admin.safety.exceptions.error.appealNotForPerson",
+    ownListing: "admin.safety.exceptions.error.ownListing",
+    listingNotFound: "admin.safety.exceptions.error.listingNotFound",
+    notYourListing: "admin.safety.exceptions.error.listingNotFound",
+    illegalTransition: "admin.safety.exceptions.error.illegal",
   },
   sentences: [[/step[ -]?up/i, "failure.stepUp"]],
   generic: "common.error",
@@ -96,7 +107,11 @@ export const SAFETY_REFUSALS = {
     | "admin_screening_overview"
     | "admin_screening_dials"
     | "admin_set_screening_dial"
-    | "admin_seal_screening_dial";
+    | "admin_seal_screening_dial"
+    | "admin_screening_exceptions"
+    | "admin_screening_log"
+    | "admin_decide_exception"
+    | "admin_decide_appeal";
   also: {
     P0009: "raise";
     required: "formGate";
@@ -104,7 +119,13 @@ export const SAFETY_REFUSALS = {
     badDialValue: "parser";
   };
   unreachable: {
-    badValue: "safetyRefusalOf words badValue:value and badValue:limits through SAFETY_BAD_VALUES first";
+    ownerOnly: "transition_listing_core (20261204060100:137 and :215): closed/paused reopen and close branches, not held/rejected decisions";
+    ownerDeleted: "transition_listing_core (20261204060100:178): removed-to-screening branch only";
+    enforcementOnly: "transition_listing_core (20261204060100:186 and :238): restore/remove branches only";
+    severeRestore: "transition_listing_core (20261204060100:194): removed-to-screening branch only";
+    severeRemove: "transition_listing_core (20261204060100:232): removed branch only";
+    serviceOnly: "transition_listing_core (20261204060100:224): paused branch only";
+    reviewerOnly: "transition_listing_core (20261204060100:139-147): door_context verifies screening:decide and the decision doors check held/rejected before this branch";
   };
 }>;
 
@@ -460,4 +481,201 @@ export async function openScreeningMarket(country: string, reason: string): Prom
   if (error) throw readFailed(error);
   const answer = record(data, door);
   if (answer["ok"] !== true || answer["country"] !== country) throw malformed(door);
+}
+
+export type ExceptionKind = "held" | "appeal";
+export type SafetyCode = Readonly<{ code: string; box: string | null; evidence: string | null }>;
+export type HeldException = Readonly<{
+  listingId: string;
+  title: string;
+  country: string;
+  heldAt: string;
+  severe: boolean;
+  codes: readonly SafetyCode[];
+}>;
+export type PersonAppeal = Readonly<{
+  appealId: string;
+  listingId: string;
+  country: string;
+  level: 1 | 2;
+  sentence: string;
+  askedAt: string;
+  codes: readonly SafetyCode[];
+}>;
+export type ExceptionsPage<T> = Readonly<{ total: number; rows: readonly T[] }>;
+
+function nullableText(value: unknown, door: string): string | null {
+  return value === null ? null : text(value, door);
+}
+function codesOf(value: unknown, door: string): SafetyCode[] {
+  return list(value, door).map((row) => ({
+    code: text(row["code"], door),
+    box: row["box"] === undefined ? null : nullableText(row["box"], door),
+    evidence: row["evidence"] === undefined ? null : nullableText(row["evidence"], door),
+  }));
+}
+export function heldExceptionsOf(raw: unknown): ExceptionsPage<HeldException> {
+  const door = "admin_screening_exceptions";
+  const answer = record(raw, door);
+  return {
+    total: count(answer["total"], door),
+    rows: list(answer["rows"], door).map((row) => ({
+      listingId: text(row["listing_id"], door),
+      title: text(row["title"], door),
+      country: text(row["country"], door),
+      heldAt: text(row["held_at"], door),
+      severe: boolean(row["severe"], door),
+      codes: codesOf(row["codes"], door),
+    })),
+  };
+}
+export function personAppealsOf(raw: unknown): ExceptionsPage<PersonAppeal> {
+  const door = "admin_screening_exceptions";
+  const answer = record(raw, door);
+  return {
+    total: count(answer["total"], door),
+    rows: list(answer["rows"], door).map((row) => {
+      const level = row["level"];
+      if (level !== 1 && level !== 2) throw malformed(door);
+      return {
+        appealId: text(row["appeal_id"], door),
+        listingId: text(row["listing_id"], door),
+        country: text(row["country"], door),
+        level,
+        sentence: text(row["sentence"], door),
+        askedAt: text(row["asked_at"], door),
+        codes: codesOf(row["codes"], door),
+      };
+    }),
+  };
+}
+export const safetyExceptionsKey = (kind: ExceptionKind, offset: number) =>
+  [...SAFETY_EXCEPTIONS_KEY, kind, offset] as const;
+export async function fetchHeldExceptions(offset = 0): Promise<ExceptionsPage<HeldException>> {
+  const { data, error } = await rpc("admin_screening_exceptions", {
+    p_kind: "held",
+    p_offset: offset,
+  });
+  if (error) throw readFailed(error);
+  return heldExceptionsOf(data);
+}
+export async function fetchPersonAppeals(offset = 0): Promise<ExceptionsPage<PersonAppeal>> {
+  const { data, error } = await rpc("admin_screening_exceptions", {
+    p_kind: "appeal",
+    p_offset: offset,
+  });
+  if (error) throw readFailed(error);
+  return personAppealsOf(data);
+}
+export type LogFilters = Readonly<{
+  ad?: string;
+  decision?: "pass" | "reduce" | "refuse" | "hold";
+  from?: string;
+  to?: string;
+  offset?: number;
+}>;
+export type SafetyVerdict = Readonly<{
+  id: string;
+  listingId: string;
+  pass: "rules" | "first" | "second" | "appeal" | "person";
+  decision: "pass" | "reduce" | "refuse" | "hold" | null;
+  codes: readonly SafetyCode[];
+  language: string | null;
+  blocked: boolean;
+  rulesVersion: string | null;
+  model: string | null;
+  at: string;
+  jobOutcome: "applied" | "shadow" | "none";
+  risk?: number | null;
+}>;
+export type SafetyLogPage = Readonly<{ rows: readonly SafetyVerdict[]; more: boolean }>;
+export function safetyLogOf(raw: unknown): SafetyLogPage {
+  const door = "admin_screening_log";
+  const answer = record(raw, door);
+  return {
+    more: boolean(answer["more"], door),
+    rows: list(answer["rows"], door).map((row) => {
+      const pass = row["pass"],
+        decision = row["decision"],
+        outcome = row["job_outcome"];
+      if (
+        pass !== "rules" &&
+        pass !== "first" &&
+        pass !== "second" &&
+        pass !== "appeal" &&
+        pass !== "person"
+      )
+        throw malformed(door);
+      if (
+        decision !== null &&
+        decision !== "pass" &&
+        decision !== "reduce" &&
+        decision !== "refuse" &&
+        decision !== "hold"
+      )
+        throw malformed(door);
+      if (outcome !== "applied" && outcome !== "shadow" && outcome !== "none")
+        throw malformed(door);
+      return {
+        id: text(row["id"], door),
+        listingId: text(row["listing_id"], door),
+        pass,
+        decision,
+        codes: codesOf(row["codes"], door),
+        language: nullableText(row["language"], door),
+        blocked: boolean(row["blocked"], door),
+        rulesVersion: nullableText(row["rules_version"], door),
+        model: nullableText(row["model"], door),
+        at: text(row["at"], door),
+        jobOutcome: outcome,
+        ...("risk" in row
+          ? { risk: row["risk"] === null ? null : numeric(row["risk"], door) }
+          : {}),
+      };
+    }),
+  };
+}
+export const safetyLogKey = (filters: LogFilters) => [...SAFETY_LOG_KEY, filters] as const;
+export async function fetchSafetyLog(filters: LogFilters = {}): Promise<SafetyLogPage> {
+  const first = filters.from === undefined ? null : parseDay(filters.from);
+  const afterLast = filters.to === undefined ? null : nextDayStart(filters.to);
+  if (
+    (filters.from !== undefined && first === null) ||
+    (filters.to !== undefined && afterLast === null) ||
+    (first !== null && afterLast !== null && first >= afterLast)
+  )
+    throw malformed("admin_screening_log");
+  const { data, error } = await rpc("admin_screening_log", {
+    ...(filters.ad === undefined ? {} : { p_listing: filters.ad }),
+    ...(filters.decision === undefined ? {} : { p_decision: filters.decision }),
+    ...(first === null ? {} : { p_from: first.toISOString() }),
+    ...(afterLast === null ? {} : { p_to: afterLast.toISOString() }),
+    p_offset: filters.offset ?? 0,
+  });
+  if (error) throw readFailed(error);
+  return safetyLogOf(data);
+}
+export async function decideException(
+  input: Readonly<{ listingId: string; decision: "release" | "refuse"; reason: string }>,
+): Promise<void> {
+  const door = "admin_decide_exception";
+  const { data, error } = await rpc(door, {
+    p_listing: input.listingId,
+    p_decision: input.decision,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  if (record(data, door)["ok"] !== true) throw readFailed(data);
+}
+export async function decideAppeal(
+  input: Readonly<{ appealId: string; outcome: "upheld" | "overturned"; reason: string }>,
+): Promise<void> {
+  const door = "admin_decide_appeal";
+  const { data, error } = await rpc(door, {
+    p_appeal: input.appealId,
+    p_outcome: input.outcome,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  if (record(data, door)["ok"] !== true) throw readFailed(data);
 }
