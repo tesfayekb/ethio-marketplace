@@ -80,6 +80,7 @@ export const POOL_EXEMPT_TABLES = {
     "reviewed_by is attribution on a legal review; scratch reviews go with their e2e- document (bundle 22 turn 20)",
   translation_style: "updated_by is attribution on a language's style guide (cursor-stage2-t2)",
   translation_terms: "updated_by is attribution on a glossary entry (cursor-stage2-t2)",
+  translation_test_runs: "started_by is attribution on a language's test run (cursor-stage2-t4)",
   ui_translation_revisions: "changed_by is attribution on revision history",
   ui_translations: "updated_by / approved_by are attribution",
 } as const;
