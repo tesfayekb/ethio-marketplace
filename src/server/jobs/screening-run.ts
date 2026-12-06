@@ -3,10 +3,10 @@ import { aiCall, taskStamp } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
 import type { RunCounts, RunOutcome, RunResult } from "@/server/jobs/name-check-catchup";
 import type { RouteContext } from "@/server/route";
-import { isRecord, parseClaim, parseNext } from "@/server/screening/claim-shape";
+import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
 import { runScreening } from "@/server/screening/worker";
-import type { DoorResult, Doors, JudgeName, Judges } from "@/server/screening/worker-types";
+import type { Judges } from "@/server/screening/worker-types";
 import { logRouteError } from "@/server/supabase/user-client";
 
 /**
@@ -31,52 +31,14 @@ export const LEASE_SECONDS = 120;
 const PATH = "/api/public/jobs/screening-run";
 
 type Admin = Awaited<ReturnType<RouteContext["service"]>>;
-type Door = { data: unknown; error: { message: string } | null };
 
-/**
- * A door's answer, read whole: a transport error or an envelope refusal is a refusal CODE (its
- * reason word, never its text); an answer the shape guard does not recognise is `badAnswer`.
- */
-function readDoor<T>(result: Door, parse: (data: unknown) => T | null): DoorResult<T> {
-  if (result.error !== null) return { ok: false, code: "transport" };
-  const data = result.data;
-  if (isRecord(data) && data["ok"] === false) {
-    const first = Array.isArray(data["refusals"]) ? data["refusals"][0] : undefined;
-    const reason = isRecord(first) ? first["reason"] : undefined;
-    return { ok: false, code: typeof reason === "string" ? reason : "refused" };
-  }
-  const value = parse(data);
-  return value === null ? { ok: false, code: "badAnswer" } : { ok: true, value };
-}
-
-function appliedOf(data: unknown): { closed: boolean } | null {
-  if (!isRecord(data) || data["ok"] !== true || typeof data["applied"] !== "boolean") return null;
-  // The door closes a job as a shadow with `applied: false, reason: shadow`; a stale one is queued again.
-  return { closed: data["applied"] || data["reason"] === "shadow" };
-}
-
-export function screeningDoors(admin: Admin): Doors {
-  return {
-    claim: async (limit, codeVersion) =>
-      readDoor(
-        await admin.rpc("screening_claim", { p_limit: limit, p_rules_version: codeVersion }),
-        parseClaim,
-      ),
-    record: async (job, fingerprint, pass, answer) => {
-      const result = await admin.rpc("screening_record", {
-        p_job: job,
-        p_fingerprint: fingerprint,
-        p_pass: pass,
-        p_answer: answer,
-      });
-      return readDoor(result, (data) => {
-        const next = parseNext(data);
-        return next === null ? null : { next };
-      });
-    },
-    apply: async (job) => readDoor(await admin.rpc("screening_apply", { p_job: job }), appliedOf),
-  };
-}
+/** The three registry doors, over the service client: the worker's folder holds what reads their answers. */
+const doors = (admin: Admin) =>
+  screeningDoors({
+    claim: (args) => admin.rpc("screening_claim", args),
+    record: (args) => admin.rpc("screening_record", args),
+    apply: (args) => admin.rpc("screening_apply", args),
+  });
 
 export const screeningJudges: Judges = {
   stamp: (judge) => {
@@ -127,7 +89,7 @@ export async function runScreeningJob(
     leased = true;
 
     const result = await runScreening({
-      doors: screeningDoors(admin),
+      doors: doors(admin),
       judges: screeningJudges,
       gates: async () => ({
         first: await aiGate("screening_first", (line) => logRouteError(PATH, line)),

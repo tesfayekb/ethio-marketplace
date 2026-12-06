@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { readDoor, screeningDoors, type DoorClient, type DoorReply } from "./doors";
+
+/**
+ * Cursor stage 2, pull request B, part 2 (Part F) — SJW-11: a door's answer read whole. A transport
+ * error, an envelope refusal and an answer out of shape are each a refusal code and never a text;
+ * an apply that closes a job as a shadow is closed; a stale one is not.
+ */
+
+const reply = (data: unknown, error: DoorReply["error"] = null): PromiseLike<DoorReply> =>
+  Promise.resolve({ data, error });
+
+function client(over: Partial<DoorClient>): DoorClient {
+  return {
+    claim: () => reply({ ok: true, jobs: [], policies: {} }),
+    record: () => reply({ ok: true, next: "first" }),
+    apply: () => reply({ ok: true, applied: true }),
+    ...over,
+  };
+}
+
+describe("the worker reads its three doors whole (SJW-11)", () => {
+  it("SJW-11 a transport error, an envelope refusal and a shape out of line are each a code, never the door's text", async () => {
+    expect(readDoor({ data: null, error: { message: "secret text" } }, () => 1)).toEqual({
+      ok: false,
+      code: "transport",
+    });
+    expect(
+      readDoor(
+        { data: { ok: false, refusals: [{ reason: "staleJob", detail: "x" }] }, error: null },
+        () => 1,
+      ),
+    ).toEqual({ ok: false, code: "staleJob" });
+    expect(readDoor({ data: { ok: false }, error: null }, () => 1)).toEqual({
+      ok: false,
+      code: "refused",
+    });
+    expect(readDoor({ data: { ok: true }, error: null }, () => null)).toEqual({
+      ok: false,
+      code: "badAnswer",
+    });
+    const doors = screeningDoors(
+      client({
+        record: () => reply({ ok: true, next: "nowhere" }),
+        apply: () => reply({ ok: true, applied: "yes" }),
+        claim: () => reply({ ok: true }),
+      }),
+    );
+    expect(await doors.record("j", "f", "rules", {})).toEqual({ ok: false, code: "badAnswer" });
+    expect(await doors.apply("j")).toEqual({ ok: false, code: "badAnswer" });
+    expect(await doors.claim(4, "v")).toEqual({ ok: false, code: "badAnswer" });
+  });
+
+  it("an apply closes a job when it applied or closed it as a shadow, and not when it answered stale; a record answers its next stage", async () => {
+    const closed = (data: unknown) =>
+      screeningDoors(client({ apply: () => reply(data) })).apply("j");
+    expect(await closed({ ok: true, applied: true })).toEqual({
+      ok: true,
+      value: { closed: true },
+    });
+    expect(await closed({ ok: true, applied: false, reason: "shadow" })).toEqual({
+      ok: true,
+      value: { closed: true },
+    });
+    expect(await closed({ ok: true, applied: false, reason: "stale" })).toEqual({
+      ok: true,
+      value: { closed: false },
+    });
+    expect(await screeningDoors(client({})).record("j", "f", "rules", { codes: [] })).toEqual({
+      ok: true,
+      value: { next: "first" },
+    });
+    const sent: unknown[] = [];
+    await screeningDoors(
+      client({
+        claim: (args) => {
+          sent.push(args);
+          return reply({ ok: true, jobs: [], policies: {} });
+        },
+      }),
+    ).claim(4, "v1");
+    expect(sent).toEqual([{ p_limit: 4, p_rules_version: "v1" }]);
+  });
+});
