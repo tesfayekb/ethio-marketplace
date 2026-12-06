@@ -85,8 +85,11 @@ function hexOf(hash: ArrayBuffer): string {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** Key-sorted JSON, so one material hashes the same whatever order its keys were built in. */
-function canonicalJson(value: unknown): string {
+/**
+ * Key-sorted JSON, so one material hashes the same whatever order its keys were built in. The
+ * version record's census (GWC-16) writes a task's words in the same form.
+ */
+export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (value !== null && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)

@@ -29,7 +29,10 @@ describe("providerSchemaOf (INC-1002)", () => {
         "name_check",
         "photo_screen",
         "site_translation",
+        "translation_back",
         "translation_review",
+        "translation_same",
+        "translation_versus",
         "writing_helper",
       ].sort(),
     );

@@ -1,10 +1,19 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { codeOf, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
 import { AI_FEATURES } from "./meter";
-import { taskStamp } from "./gateway";
-import { AI_TASKS, reviewerIsTranslator, type AiMaterial } from "./tasks";
+import { canonicalJson, taskStamp } from "./gateway";
+import { providerSchemaOf } from "./response-schema";
+import {
+  AI_TASKS,
+  reviewerIsTranslator,
+  translationTestLeavesThePair,
+  type AiMaterial,
+  type AiTask,
+} from "./tasks";
 import { migrationAiFeatures } from "./features-census";
 import { render } from "./template";
 import { UNTRUSTED_RULE } from "@/lib/untrusted-text";
@@ -67,6 +76,82 @@ function findings(file: string, text: string): { host: boolean; env: string[]; s
       !file.startsWith("src/server/ai/") &&
       new RegExp(`standInMode\\(\\s*["'](?:${AI_STAND_IN_FLAGS.join("|")})["']`).test(source),
   };
+}
+
+/**
+ * INC-1504 (Stage 2, part 4) — THE VERSION RECORD. A task's words: its instruction, its fields (key,
+ * label, kind and limits), its temperature, its prompt mode and, where the gateway derives one (a
+ * gemini text task), the response schema its answer shape gives, as one canonical JSON. The record
+ * `scripts/conformance/ai-task-versions.txt` holds one line `id | version | sha256` for each task.
+ */
+type TaskWords = Pick<
+  AiTask<unknown>,
+  "id" | "version" | "instruction" | "fields" | "temperature" | "promptMode" | "provider" | "output"
+>;
+
+function wordsOf(task: TaskWords): string {
+  return canonicalJson({
+    instruction: task.instruction,
+    fields: task.fields.map((field) => ({
+      key: field.key,
+      label: field.label,
+      kind: field.kind ?? "text",
+      max: field.max,
+      maxItems: field.maxItems ?? null,
+      allow:
+        field.allow instanceof RegExp
+          ? `/${field.allow.source}/${field.allow.flags}`
+          : (field.allow ?? null),
+      fallback: field.fallback ?? null,
+      none: field.none === true,
+    })),
+    temperature: task.temperature ?? null,
+    promptMode: task.promptMode ?? null,
+    schema: task.provider === "gemini-text" ? providerSchemaOf(task.output) : null,
+  });
+}
+
+function wordsHash(task: TaskWords): string {
+  return createHash("sha256").update(wordsOf(task)).digest("hex");
+}
+
+function readVersionRecord(text: string): Map<string, { version: number; hash: string }> {
+  const record = new Map<string, { version: number; hash: string }>();
+  for (const line of text.split("\n")) {
+    if (line.trim() === "" || line.startsWith("#")) continue;
+    const [id = "", version = "", hash = ""] = line.split(" | ").map((part) => part.trim());
+    record.set(id, { version: Number(version), hash });
+  }
+  return record;
+}
+
+function versionFindings(
+  tasks: readonly TaskWords[],
+  record: Map<string, { version: number; hash: string }>,
+): string[] {
+  const found: string[] = [];
+  for (const task of tasks) {
+    const line = record.get(task.id);
+    const hash = wordsHash(task);
+    if (line === undefined) {
+      found.push(
+        `${task.id}: no line in the version record: write ${task.id} | ${task.version} | ${hash}`,
+      );
+    } else if (line.version !== task.version) {
+      found.push(
+        `${task.id}: version ${task.version}, its line says ${line.version}: write ${task.id} | ${task.version} | ${hash}`,
+      );
+    } else if (line.hash !== hash) {
+      found.push(
+        `${task.id}: its words changed under version ${task.version}: raise the task's version and write ${task.id} | ${task.version + 1} | ${hash} in the same commit`,
+      );
+    }
+  }
+  for (const id of record.keys()) {
+    if (!tasks.some((task) => task.id === id))
+      found.push(`${id}: a line with no task in the registry`);
+  }
+  return found;
 }
 
 describe("AI gateway conformance", () => {
@@ -337,6 +422,105 @@ describe("AI gateway conformance", () => {
         read(ROUTE, 'import { recordTranslationVerdict } from "@/server/translation-verdict";'),
       ]),
     ).toEqual({ namers: ["src/lib/planted-a.ts"], importers: ["src/lib/planted-b.ts"] });
+  });
+  /**
+   * Stage 2, part 4 (DEC-582) — the test measures the pair's two models and no third: the registry's
+   * load refuses a test task that names another model than the pair's.
+   */
+  it("GWC-14 the test's tasks ride the pair's models: a planted registry in which translation_back or translation_versus leaves the reviewer's model, or translation_same the translator's, is refused", () => {
+    const task = (id: string) => {
+      const found = AI_TASKS.find((entry) => entry.id === id);
+      if (found === undefined) throw new Error(`missing task ${id}`);
+      return found;
+    };
+    const translator = task("site_translation");
+    const reviewer = task("translation_review");
+    const [back, same, versus] = [
+      task("translation_back"),
+      task("translation_same"),
+      task("translation_versus"),
+    ];
+    expect(translationTestLeavesThePair(AI_TASKS)).toBe(false);
+    expect(back.model).toEqual(reviewer.model);
+    expect(versus.model).toEqual(reviewer.model);
+    expect(same.model).toEqual(translator.model);
+    // The registered pair's stamps: the test's tasks answer under the pair's models.
+    expect(taskStamp("translation_back").model).toBe(taskStamp("translation_review").model);
+    expect(taskStamp("translation_versus").model).toBe(taskStamp("translation_review").model);
+    expect(taskStamp("translation_same").model).toBe(taskStamp("site_translation").model);
+    const registry = (id: string, model: { env: string; fallback: string }) =>
+      AI_TASKS.map((entry) => (entry.id === id ? { ...entry, model } : entry));
+    const other = { env: "GEMINI_OTHER_MODEL", fallback: "gemini-other" };
+    for (const id of ["translation_back", "translation_versus", "translation_same"]) {
+      expect(translationTestLeavesThePair(registry(id, other))).toBe(true);
+      expect(
+        translationTestLeavesThePair(registry(id, { ...task(id).model, env: other.env })),
+      ).toBe(true);
+      expect(
+        translationTestLeavesThePair(registry(id, { ...task(id).model, fallback: other.fallback })),
+      ).toBe(true);
+    }
+    // back and versus on the translator's model, same on the reviewer's: each is refused.
+    expect(translationTestLeavesThePair(registry("translation_back", translator.model))).toBe(true);
+    expect(translationTestLeavesThePair(registry("translation_same", reviewer.model))).toBe(true);
+    // A registry that lacks a test task is refused too.
+    expect(
+      translationTestLeavesThePair(AI_TASKS.filter((entry) => entry.id !== "translation_same")),
+    ).toBe(true);
+    // The load itself calls the check, so a registry that fails it never loads.
+    expect(codeOf(readFileSync("src/server/ai/tasks.ts", "utf8"))).toMatch(
+      /if \(translationTestLeavesThePair\(AI_TASKS\)\)\s*throw new Error/,
+    );
+  });
+  /**
+   * INC-1504 — a task's version names its words (DEC-582): the record holds one line for each task of
+   * the registry, its id, its version and the sha256 of its words; a change of the words under the
+   * same version fails, and the failure names the new line.
+   */
+  it("GWC-16 a task's version names its words: every task of the registry has its line of id, version and hash; a planted change of an instruction, of a field's label, of a temperature and of an answer's shape under the same version is each refused, and so are a task with no line and a line with no task", () => {
+    const RECORD = "scripts/conformance/ai-task-versions.txt";
+    const record = readVersionRecord(readFileSync(RECORD, "utf8"));
+    const findings = versionFindings(AI_TASKS, record);
+    expect(findings, findings.join("\n")).toEqual([]);
+    expect(record.size).toBe(AI_TASKS.length);
+    const task = AI_TASKS.find((entry) => entry.id === "translation_review");
+    if (task === undefined) throw new Error("missing task");
+    const planted = (change: Partial<TaskWords>): TaskWords[] => [{ ...task, ...change }];
+    const lines = readVersionRecord(
+      `${task.id} | ${task.version} | ${wordsHash(task)}\nplanted_line | 1 | ${"0".repeat(64)}\n`,
+    );
+    const first = (change: Partial<TaskWords>) => versionFindings(planted(change), lines)[0] ?? "";
+    // Unchanged: only the line with no task is reported.
+    expect(versionFindings(planted({}), lines)).toEqual([
+      "planted_line: a line with no task in the registry",
+    ]);
+    expect(first({ instruction: `${task.instruction} Be brief.` })).toContain(
+      `${task.id}: its words changed under version ${task.version}`,
+    );
+    expect(
+      first({
+        fields: task.fields.map((field, at) =>
+          at === 0 ? { ...field, label: "Language" } : field,
+        ),
+      }),
+    ).toContain(`${task.id}: its words changed under version ${task.version}`);
+    expect(first({ temperature: 0.5 })).toContain(
+      `${task.id}: its words changed under version ${task.version}`,
+    );
+    expect(first({ output: z.object({ items: z.array(z.string()) }).strict() })).toContain(
+      `${task.id}: its words changed under version ${task.version}`,
+    );
+    // The fix the failure asks for: the version raised with its new line is accepted.
+    const raised = { ...task, version: task.version + 1, temperature: 0.5 };
+    const newLine = readVersionRecord(`${raised.id} | ${raised.version} | ${wordsHash(raised)}\n`);
+    expect(versionFindings([raised], newLine)).toEqual([]);
+    // A raised version without its line's new hash, and a task with no line, are refused.
+    expect(versionFindings([{ ...task, version: task.version + 1 }], lines).join("\n")).toContain(
+      `${task.id}: version ${task.version + 1}, its line says ${task.version}: write `,
+    );
+    expect(versionFindings([{ ...task, id: "planted_task" }], lines).join("\n")).toContain(
+      "planted_task: no line in the version record: write ",
+    );
   });
   it("GWC-5 planted provider call and secret read are both reported", () => {
     const planted =

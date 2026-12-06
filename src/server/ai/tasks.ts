@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ownValue } from "@/lib/own-key";
 import { ICON_ALLOWLIST } from "@/server/category-images/icons";
 import { AI_FEATURES, type AiFeature } from "./meter";
-import { fakeTranslate } from "./translate-tokens";
+import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
 /** An image a task may send beside the text, type-allowlisted at the door. */
 export type AiImage = { bytes: Uint8Array; mime: "image/jpeg" | "image/png" | "image/webp" };
@@ -242,6 +242,15 @@ export type TranslationReviewCode = (typeof TRANSLATION_REVIEW_CODES)[number];
  */
 export const TRANSLATION_BATCH = 25;
 
+/**
+ * Stage 2, part 4 (DEC-582) — THE WORDS OF THE TEST'S TWO COMPARISONS, one list each: the second
+ * judgement of the task reads it, and so does the step that turns a word into what it records.
+ */
+export const TRANSLATION_SAME_CODES = ["same", "different"] as const;
+export type TranslationSameCode = (typeof TRANSLATION_SAME_CODES)[number];
+export const TRANSLATION_VERSUS_CODES = ["first", "second", "same"] as const;
+export type TranslationVersusCode = (typeof TRANSLATION_VERSUS_CODES)[number];
+
 /** A list the material carries; anything else reads as none. */
 function materialList(material: AiMaterial, key: string): readonly string[] {
   const value = ownValue(material, key);
@@ -282,6 +291,29 @@ const translationReviewOutput = z
       .max(TRANSLATION_BATCH),
   })
   .strict();
+
+/** The back-translation's answer: the same shape as the translator's (a number and a text each). */
+const translationBackOutput = siteTranslationOutput;
+
+/** The two comparisons' answers: a number and a code each, the word judged by the task's own list. */
+const translationCodesOutput = translationReviewOutput;
+
+/**
+ * THE PAIR'S MODELS, one place each (DEC-580, DEC-582): the translator's (`site_translation`, and the
+ * test's comparison of the round trip) and the reviewer's (`translation_review`, and the test's
+ * back-translation and comparison with a person's text). The test measures these two models and no
+ * third; the registry's load refuses a test task that names another (`translationTestRidesThePair`).
+ */
+const TRANSLATOR_MODEL = {
+  // The page's most capable stable text model on the build day (5 Dec 2026); never a preview id.
+  env: "GEMINI_TRANSLATE_MODEL",
+  fallback: "gemini-4-carbon",
+} as const;
+const REVIEWER_MODEL = {
+  // The page's most capable stable Flash model on the build day (5 Dec 2026); never a preview id.
+  env: "GEMINI_REVIEW_MODEL",
+  fallback: "gemini-3.8-flash",
+} as const;
 
 /** The material both translation tasks read the same way: the language's names, guide, terms, keep list. */
 const KIT_FIELDS: readonly AiField[] = [
@@ -326,6 +358,26 @@ export function reviewerIsTranslator(
   return (
     translator.model.fallback === reviewer.model.fallback ||
     translator.model.env === reviewer.model.env
+  );
+}
+
+/**
+ * THE TEST'S TASKS RIDE THE PAIR'S MODELS (DEC-582): true when `translation_back` or
+ * `translation_versus` names another environment name or fallback than `translation_review`, or
+ * `translation_same` another than `site_translation`. Pure, so the census can plant a registry.
+ */
+export function translationTestLeavesThePair(
+  tasks: readonly { id: string; model: { env: string; fallback: string } }[],
+): boolean {
+  const modelOf = (id: string) => tasks.find((task) => task.id === id)?.model;
+  const same = (a: { env: string; fallback: string } | undefined, b: typeof a) =>
+    a !== undefined && b !== undefined && a.env === b.env && a.fallback === b.fallback;
+  const translator = modelOf("site_translation");
+  const reviewer = modelOf("translation_review");
+  return !(
+    same(modelOf("translation_back"), reviewer) &&
+    same(modelOf("translation_versus"), reviewer) &&
+    same(modelOf("translation_same"), translator)
   );
 }
 
@@ -614,8 +666,7 @@ export const AI_TASKS = [
     feature: "translations",
     judgesPerson: false,
     provider: "gemini-text",
-    // The page's most capable stable text model on the build day (5 Dec 2026); never a preview id.
-    model: { env: "GEMINI_TRANSLATE_MODEL", fallback: "gemini-4-carbon" },
+    model: TRANSLATOR_MODEL,
     timeoutMs: 60_000,
     temperature: 0.2,
     instruction:
@@ -658,8 +709,7 @@ export const AI_TASKS = [
     feature: "translations",
     judgesPerson: false,
     provider: "gemini-text",
-    // The page's most capable stable Flash model on the build day (5 Dec 2026); never a preview id.
-    model: { env: "GEMINI_REVIEW_MODEL", fallback: "gemini-3.8-flash" },
+    model: REVIEWER_MODEL,
     timeoutMs: 30_000,
     temperature: 0,
     instruction:
@@ -697,6 +747,138 @@ export const AI_TASKS = [
       })),
     }),
   }),
+  // Stage 2, part 4 (DEC-582) — THE LANGUAGE'S TEST: three tasks, each on the pair's models.
+  defineTask({
+    id: "translation_back",
+    version: 1,
+    feature: "translations",
+    judgesPerson: false,
+    provider: "gemini-text",
+    // The second model translates a translation back into English; it never sees the English.
+    model: REVIEWER_MODEL,
+    timeoutMs: 60_000,
+    temperature: 0,
+    instruction:
+      'You translate texts of an online classifieds marketplace\'s screens from the language named below back into English. Each numbered text is a translation that someone else wrote; you are not shown the English it came from. Translate each text into plain English as literally as its meaning allows: say exactly what the text says, even where it reads oddly or seems wrong, and do not improve it, complete it or guess what was meant. A marker such as ⟦0⟧ stands for a value that is filled in later: keep every marker of a text exactly once, where the sentence needs it, and never change or translate it. Keep every number as it is. Add no explanation and no quotation marks. Answer with JSON only: {"items": [{"n": the text\'s number, "text": its English}]}, one entry for every numbered text, in the order given.',
+    fields: [
+      { key: "language", label: "Language of the texts", max: 160 },
+      { key: "texts", label: "Texts", kind: "numbered", max: 8000, maxItems: TRANSLATION_BATCH },
+    ],
+    output: translationBackOutput,
+    // One entry for each numbered text, and no other.
+    validate: (value, material) => numbersAre(value.items, materialList(material, "texts").length),
+    units: (material) => charactersOf(material, ["texts"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // Each text without the stand-in translator's mark: a stand-in round trip answers the English text.
+    fake: (material) => ({
+      items: materialList(material, "texts").map((text, index) => ({
+        n: index + 1,
+        text: stripFakeMark(text),
+      })),
+    }),
+  }),
+  defineTask({
+    id: "translation_same",
+    version: 1,
+    feature: "translations",
+    judgesPerson: false,
+    provider: "gemini-text",
+    // The first model says whether the round trip kept the meaning.
+    model: TRANSLATOR_MODEL,
+    timeoutMs: 30_000,
+    temperature: 0,
+    instruction:
+      'You compare pairs of short English texts from an online classifieds marketplace\'s screens. For each number you are given an original text and a second text with the same number, which was made by translating the original into another language and back. Decide whether the second text means the same as the original for a person who uses the screen: the same action, thing, statement or question, with the same numbers and the same markers. Differences of wording, word order, capital letters and punctuation do not matter. Answer one code for each: same when the meaning is the same; different when the second text says something else, leaves something out, adds something, or cannot be understood. A marker such as ⟦0⟧ stands for a value that is filled in later. Give no explanation. Answer with JSON only: {"items": [{"n": the pair\'s number, "code": its code}]}, one entry for every numbered pair, in the order given.',
+    fields: [
+      {
+        key: "originals",
+        label: "Original texts",
+        kind: "numbered",
+        max: 5000,
+        maxItems: TRANSLATION_BATCH,
+      },
+      {
+        key: "returns",
+        label: "Second texts",
+        kind: "numbered",
+        max: 8000,
+        maxItems: TRANSLATION_BATCH,
+      },
+    ],
+    output: translationCodesOutput,
+    // One entry for each number, each one of the two words.
+    validate: (value, material) =>
+      numbersAre(value.items, materialList(material, "originals").length) &&
+      value.items.every((item) => TRANSLATION_SAME_CODES.some((code) => code === item.code)),
+    units: (material) => charactersOf(material, ["originals", "returns"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // `same` for a pair whose two texts are equal once trimmed, `different` for any other.
+    fake: (material) => {
+      const returns = materialList(material, "returns");
+      return {
+        items: materialList(material, "originals").map((text, index) => ({
+          n: index + 1,
+          code: text.trim() === (returns[index] ?? "").trim() ? "same" : "different",
+        })),
+      };
+    },
+  }),
+  defineTask({
+    id: "translation_versus",
+    version: 1,
+    feature: "translations",
+    judgesPerson: false,
+    provider: "gemini-text",
+    // The second model compares the AI's text with a person's approved text: recorded beside the
+    // result, never part of the bar.
+    model: REVIEWER_MODEL,
+    timeoutMs: 30_000,
+    temperature: 0,
+    instruction:
+      'You compare two translations of the same English text of an online classifieds marketplace\'s screens into the target language named below. For each numbered English text you are given a first translation and a second translation with the same number, and a note with the same number that says what kind of text it is and where it shows. Judge them as a native speaker who uses apps in that language every day: which one says what the English says, reads more naturally and is right for its place. Answer one code for each: first when the first translation is better; second when the second is better; same when they are equally good or the same text. A marker such as ⟦0⟧ stands for a value that is filled in later and is correct when it appears once. Give no explanation. Answer with JSON only: {"items": [{"n": the text\'s number, "code": its code}]}, one entry for every numbered text, in the order given.',
+    fields: [
+      ...KIT_FIELDS,
+      {
+        key: "sources",
+        label: "English texts",
+        kind: "numbered",
+        max: 5000,
+        maxItems: TRANSLATION_BATCH,
+      },
+      {
+        key: "first",
+        label: "First translations",
+        kind: "numbered",
+        max: 8000,
+        maxItems: TRANSLATION_BATCH,
+      },
+      {
+        key: "second",
+        label: "Second translations",
+        kind: "numbered",
+        max: 8000,
+        maxItems: TRANSLATION_BATCH,
+      },
+      NOTES_FIELD,
+    ],
+    output: translationCodesOutput,
+    // One entry for each numbered text, each one of the three words.
+    validate: (value, material) =>
+      numbersAre(value.items, materialList(material, "sources").length) &&
+      value.items.every((item) => TRANSLATION_VERSUS_CODES.some((code) => code === item.code)),
+    units: (material) => charactersOf(material, ["sources", "first", "second"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // `same` for an item whose two translations are equal once trimmed, `first` for any other.
+    fake: (material) => {
+      const second = materialList(material, "second");
+      return {
+        items: materialList(material, "first").map((text, index) => ({
+          n: index + 1,
+          code: text.trim() === (second[index] ?? "").trim() ? "same" : "first",
+        })),
+      };
+    },
+  }),
 ] as const;
 
 const ids = new Set<string>();
@@ -712,6 +894,8 @@ for (const task of AI_TASKS) {
 }
 if (reviewerIsTranslator(AI_TASKS))
   throw new Error("Invalid AI task registration: translation_review names the translator's model");
+if (translationTestLeavesThePair(AI_TASKS))
+  throw new Error("Invalid AI task registration: a test task names a model outside the pair");
 
 /** The registered task ids as a literal union: an unknown id is a compile error. */
 export type TaskId = (typeof AI_TASKS)[number]["id"];
