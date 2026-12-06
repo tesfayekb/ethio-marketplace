@@ -1,819 +1,66 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47596614195
-- Commit: `302fe39837486d6d4998ca6888eacc2f06441cbf`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47612101701
+- Commit: `275b9a8de97563f6ee93f4691440e227c032d40c`
 - Attempt: 1
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-b3a20d673c56… (0 read)
-- Repeat: 37 of 37 tests repeated — specs directly changed 2/2, importers of a changed helper 0/0; budget 960 s
-- Measured lane spread (DEC-375 b): mean 517 s, largest 622 s (lane 12, +20 %); within the 25 % limit
-- Written (UTC): 2026-12-06T02:31:50.551Z
-- Passed: 2991 · Skipped: 422 · Failed: 16
-- Gating failures: 16 · STAGING-SINK (INC-1175, still gating): 0
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-160326e47018… (0 read)
+- Repeat: 38 of 38 tests repeated — specs directly changed 2/2, importers of a changed helper 0/0; budget 960 s
+- Measured lane spread (DEC-375 b): not measured — lane(s) 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 recorded no results
+- Written (UTC): 2026-12-06T05:21:33.999Z
+- Passed: 0 · Skipped: 0 · Failed: 0
+- Gating failures: 0 · STAGING-SINK (INC-1175, still gating): 0
 - Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat
-- Sources without results: smoke
+- Post-test errors (DEC-059, non-gating): none
+- Sources without results: smoke (INFRA: cache-playwright-browsers), email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
+- Infrastructure: 1 lane(s) died before any test at cache-playwright-browsers — (no log kept by step cache-playwright-browsers)
 - Errors outside any test (INC-589): none
-
-## Gating failures
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `shard 14`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-mobile-360` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `shard 14`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-mobile-360` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `shard 14`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-desktop-1280` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `shard 14`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-desktop-1280` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-mobile-360` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-mobile-360` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-mobile-360` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-mobile-360` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-mobile-360` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-mobile-360` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-desktop-1280` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-desktop-1280` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-desktop-1280` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-desktop-1280` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-47 the verdict approves where the switch is on, holds where it is off, and is the service role's alone
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr47a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1534:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-47-the-verdict-approves-where-the-switch-is-on-holds-where-it-is-off-and-is-the-service-role-s-alone-desktop-1280` — Playwright's name `admin-translations-governa-80935-is-the-service-role-s-alone-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### admin-translations-governance.spec.ts › U4g bulk approval, order and orphans › TR-48 the route's verdicts through the app: approved by the checks, held on a code or a review fault, passed where the switch is off, stale on another English text
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
---- further error 1 ---
-Error: [e2e:stage2-t2] tr48a language create failed: new row for relation "languages" violates check constraint "languages_ai_approval_tasks_check"
-
-  194 |         { onConflict: "code" },
-  195 |       );
-> 196 |     if (error) throw new Error(`[e2e:stage2-t2] ${tag} language create failed: ${error.message}`);
-      |                      ^
-  197 |     return entry;
-  198 |   }
-  199 |
-    at kitLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:196:22)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-governance.spec.ts:1706:16
-```
-
-Context: context file not found for `admin-translations-governance-U4g-bulk-approval-order-and-orphans-TR-48-the-route-s-verdicts-through-the-app-approved-by-the-checks-held-on-a-code-or-a-review-fault-passed-where-the-switch-is-off-stale-on-another-English-text-desktop-1280` — Playwright's name `admin-translations-governa-019c2-ale-on-another-English-text-desktop-1280`; this run carried 0 context file(s); of the same spec: none
 
 ## Errors outside any test (INC-589)
 
-None: no results file lists one and no log's summary names one (19 of 20 results files read, 19 of 20 logs read).
+None: no results file lists one and no log's summary names one (0 of 19 results files read, 17 of 19 logs read).
 
 ## Server errors — census (DEC-083, non-gating)
 
-Logs read: email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: smoke
+Logs read: webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16 · unavailable: smoke, email
 
-`smoke`: log unavailable.
+`smoke`, `email`: log unavailable.
 
-62 line(s), 27 message(s): 0 off the allowlist, 27 allowlisted.
+6 line(s), 5 message(s): 1 off the allowlist, 4 allowlisted.
 
 | Message | Count | Sources |
 | --- | --- | --- |
-| `categories badHeader` (quiet) | 4 | shard 12, shard 13 |
-| `categories wrongFile` (quiet) | 4 | shard 12, shard 13 |
-| `definitions badHeader` (quiet) | 4 | shard 11, shard 12 |
-| `definitions wrongFile` (quiet) | 4 | shard 11, shard 12 |
-| `categories file too large` (quiet) | 2 | shard 12 |
-| `categories nulByte` (quiet) | 2 | shard 12 |
-| `categories unknownColumn` (quiet) | 2 | shard 12 |
-| `countries badHeader` (quiet) | 2 | shard 12 |
-| `countries nulByte` (quiet) | 2 | shard 12 |
-| `countries tooManyRows` (quiet) | 2 | shard 12 |
-| `countries unknownColumn` (quiet) | 2 | shard 12 |
-| `countries wrongFile` (quiet) | 2 | shard 12 |
-| `definitions nulByte` (quiet) | 2 | shard 12 |
-| `definitions tooManyRows` (quiet) | 2 | shard 12 |
-| `definitions unknownColumn` (quiet) | 2 | shard 12 |
-| `links unknownColumn` (quiet) | 2 | shard 12 |
-| `locations badHeader` (quiet) | 2 | shard 12 |
-| `locations file too large` (quiet) | 2 | shard 12 |
-| `locations nulByte` (quiet) | 2 | shard 12 |
-| `locations unknownColumn` (quiet) | 2 | shard 12 |
-| `locations wrongFile` (quiet) | 2 | shard 12 |
-| `strings badHeader` (quiet) | 2 | shard 12 |
-| `strings emptyFile` (quiet) | 2 | shard 12 |
-| `strings nulByte` (quiet) | 2 | shard 12 |
-| `strings tooManyRows` (quiet) | 2 | shard 12 |
-| `strings unknownColumn` (quiet) | 2 | shard 12 |
-| `strings wrongFile` (quiet) | 2 | shard 12 |
+| `flag read-back admin_list_translations: permissionDenied` | 2 | shard 14 |
+| `categories badHeader` (quiet) | 1 | shard 13 |
+| `categories wrongFile` (quiet) | 1 | shard 13 |
+| `definitions badHeader` (quiet) | 1 | shard 11 |
+| `definitions wrongFile` (quiet) | 1 | shard 11 |
 
-Quiet (allowlisted): categories badHeader ×4 · categories wrongFile ×4 · definitions badHeader ×4 · definitions wrongFile ×4 · categories file too large ×2 · categories nulByte ×2 · categories unknownColumn ×2 · countries badHeader ×2 · countries nulByte ×2 · countries tooManyRows ×2 · countries unknownColumn ×2 · countries wrongFile ×2 · definitions nulByte ×2 · definitions tooManyRows ×2 · definitions unknownColumn ×2 · links unknownColumn ×2 · locations badHeader ×2 · locations file too large ×2 · locations nulByte ×2 · locations unknownColumn ×2 · locations wrongFile ×2 · strings badHeader ×2 · strings emptyFile ×2 · strings nulByte ×2 · strings tooManyRows ×2 · strings unknownColumn ×2 · strings wrongFile ×2
+Quiet (allowlisted): categories badHeader ×1 · categories wrongFile ×1 · definitions badHeader ×1 · definitions wrongFile ×1
 
-Off the allowlist: none.
+Off the allowlist:
+
+### flag read-back admin_list_translations: permissionDenied
+
+- Count: 2 · Sources: shard 14
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): TR-44 the catalog downloads as XLIFF: its file names the language pair and holds ×2 · TR-48 the route's verdicts through the app: approved by the checks, held on a co ×2
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied
+```
 
 ## Accessibility (DEC-084, gating)
 
-Logs read: email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: smoke
+Logs read: webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16 · unavailable: smoke, email
 
-`smoke`: log unavailable.
+`smoke`, `email`: log unavailable.
 
-132 page×project check(s): serious=0 critical=0 — FCR-50 mobile serious=0 critical=0 · FCR-50 desktop serious=0 critical=0 · FCR-70 mobile serious=0 critical=0 · FCR-70 desktop serious=0 critical=0 · FCR-51 mobile serious=0 critical=0 · FCR-51 desktop serious=0 critical=0 · FCR-71 mobile serious=0 critical=0 · FCR-71 desktop serious=0 critical=0 · FCR-52 mobile serious=0 critical=0 · FCR-52 desktop serious=0 critical=0 · FCR-72 mobile serious=0 critical=0 · FCR-53 mobile serious=0 critical=0 · FCR-72 desktop serious=0 critical=0 · FCR-53 desktop serious=0 critical=0 · FCR-73 mobile serious=0 critical=0 · FCR-54 mobile serious=0 critical=0 · FCR-73 desktop serious=0 critical=0 · FCR-54 desktop serious=0 critical=0 · FCR-55 mobile serious=0 critical=0 · FCR-55 desktop serious=0 critical=0 · FCR-56 mobile serious=0 critical=0 · FCR-56 desktop serious=0 critical=0 · FCR-57 mobile serious=0 critical=0 · FCR-57 desktop serious=0 critical=0 · FCR-58 mobile serious=0 critical=0 · FCR-58 desktop serious=0 critical=0 · FCR-60 mobile serious=0 critical=0 · FCR-60 desktop serious=0 critical=0 · FCR-61 mobile serious=0 critical=0 · FCR-61 desktop serious=0 critical=0 · FCR-62 mobile serious=0 critical=0 · FCR-62 desktop serious=0 critical=0 · FCR-63 mobile serious=0 critical=0 · FCR-63 desktop serious=0 critical=0 · FCR-65 mobile serious=0 critical=0 · FCR-65 desktop serious=0 critical=0 · FCR-66 mobile serious=0 critical=0 · FCR-66 desktop serious=0 critical=0 · FCR-67 mobile serious=0 critical=0 · FCR-67 desktop serious=0 critical=0 · FCR-77 mobile serious=0 critical=0 · FCR-77 desktop serious=0 critical=0 · FCR-78 mobile serious=0 critical=0 · FCR-78 desktop serious=0 critical=0 · FCR-79 mobile serious=0 critical=0 · FCR-79 desktop serious=0 critical=0 · FCR-80 mobile serious=0 critical=0 · FCR-80 desktop serious=0 critical=0 · FCR-81 mobile serious=0 critical=0 · FCR-81 desktop serious=0 critical=0 · FCR-83 mobile serious=0 critical=0 · FCR-83 desktop serious=0 critical=0 · FCR-84 mobile serious=0 critical=0 · FCR-84 desktop serious=0 critical=0 · FCR-85 mobile serious=0 critical=0 · FCR-85 desktop serious=0 critical=0 · FCR-86 mobile serious=0 critical=0 · FCR-86 desktop serious=0 critical=0 · FCR-40 mobile serious=0 critical=0 · FCR-40 desktop serious=0 critical=0 · FCR-41 mobile serious=0 critical=0 · FCR-41 desktop serious=0 critical=0 · FCR-20 mobile serious=0 critical=0 · FCR-20 desktop serious=0 critical=0 · FCR-21 mobile serious=0 critical=0 · FCR-21 desktop serious=0 critical=0 · FCR-22 mobile serious=0 critical=0 · FCR-22 desktop serious=0 critical=0 · FCR-23 mobile serious=0 critical=0 · FCR-23 desktop serious=0 critical=0 · FCR-24 mobile serious=0 critical=0 · FCR-24 desktop serious=0 critical=0 · FCR-25 mobile serious=0 critical=0 · FCR-25 desktop serious=0 critical=0 · FCR-26 mobile serious=0 critical=0 · FCR-26 desktop serious=0 critical=0 · FCR-42 mobile serious=0 critical=0 · FCR-42 desktop serious=0 critical=0 · FCR-43 mobile serious=0 critical=0 · FCR-43 desktop serious=0 critical=0 · FCR-44 mobile serious=0 critical=0 · FCR-44 desktop serious=0 critical=0 · FCR-30 mobile serious=0 critical=0 · FCR-30 desktop serious=0 critical=0 · FCR-31 mobile serious=0 critical=0 · FCR-31 desktop serious=0 critical=0 · FCR-32 mobile serious=0 critical=0 · FCR-32 desktop serious=0 critical=0 · FCR-33 mobile serious=0 critical=0 · FCR-33 desktop serious=0 critical=0 · FCR-34 mobile serious=0 critical=0 · FCR-34 desktop serious=0 critical=0 · FCR-35 mobile serious=0 critical=0 · FCR-35 desktop serious=0 critical=0 · FCR-36 mobile serious=0 critical=0 · FCR-36 desktop serious=0 critical=0 · FCR-37 mobile serious=0 critical=0 · FCR-37 desktop serious=0 critical=0 · FCR-74 mobile serious=0 critical=0 · FCR-74 desktop serious=0 critical=0 · FCR-75 mobile serious=0 critical=0 · FCR-75 desktop serious=0 critical=0 · FCR-76 mobile serious=0 critical=0 · FCR-76 desktop serious=0 critical=0 · FCR-1 mobile serious=0 critical=0 · FCR-1 desktop serious=0 critical=0 · FCR-2 mobile serious=0 critical=0 · FCR-2 desktop serious=0 critical=0 · FCR-3 mobile serious=0 critical=0 · FCR-3 desktop serious=0 critical=0 · FCR-4 mobile serious=0 critical=0 · FCR-4 desktop serious=0 critical=0 · FCR-5 mobile serious=0 critical=0 · FCR-5 desktop serious=0 critical=0 · FCR-6 mobile serious=0 critical=0 · FCR-6 desktop serious=0 critical=0 · FCR-7 mobile serious=0 critical=0 · FCR-7 desktop serious=0 critical=0 · FCR-8 mobile serious=0 critical=0 · FCR-8 desktop serious=0 critical=0 · FCR-9 mobile serious=0 critical=0 · FCR-9 desktop serious=0 critical=0 · FCR-10 mobile serious=0 critical=0 · FCR-10 desktop serious=0 critical=0 · FCR-11 mobile serious=0 critical=0 · FCR-11 desktop serious=0 critical=0 · FCR-12 mobile serious=0 critical=0 · FCR-12 desktop serious=0 critical=0 · FCR-13 mobile serious=0 critical=0 · FCR-13 desktop serious=0 critical=0 · FCR-82 mobile serious=0 critical=0 · FCR-82 desktop serious=0 critical=0
+45 page×project check(s): serious=0 critical=0 — FCR-50 mobile serious=0 critical=0 · FCR-50 desktop serious=0 critical=0 · FCR-70 mobile serious=0 critical=0 · FCR-70 desktop serious=0 critical=0 · FCR-51 mobile serious=0 critical=0 · FCR-51 desktop serious=0 critical=0 · FCR-60 mobile serious=0 critical=0 · FCR-60 desktop serious=0 critical=0 · FCR-61 mobile serious=0 critical=0 · FCR-61 desktop serious=0 critical=0 · FCR-77 mobile serious=0 critical=0 · FCR-77 desktop serious=0 critical=0 · FCR-78 mobile serious=0 critical=0 · FCR-78 desktop serious=0 critical=0 · FCR-40 mobile serious=0 critical=0 · FCR-40 desktop serious=0 critical=0 · FCR-41 mobile serious=0 critical=0 · FCR-41 desktop serious=0 critical=0 · FCR-20 mobile serious=0 critical=0 · FCR-20 desktop serious=0 critical=0 · FCR-21 mobile serious=0 critical=0 · FCR-30 mobile serious=0 critical=0 · FCR-30 desktop serious=0 critical=0 · FCR-31 mobile serious=0 critical=0 · FCR-31 desktop serious=0 critical=0 · FCR-32 mobile serious=0 critical=0 · FCR-32 desktop serious=0 critical=0 · FCR-33 mobile serious=0 critical=0 · FCR-33 desktop serious=0 critical=0 · FCR-34 mobile serious=0 critical=0 · FCR-34 desktop serious=0 critical=0 · FCR-35 mobile serious=0 critical=0 · FCR-35 desktop serious=0 critical=0 · FCR-1 mobile serious=0 critical=0 · FCR-1 desktop serious=0 critical=0 · FCR-2 mobile serious=0 critical=0 · FCR-2 desktop serious=0 critical=0 · FCR-3 mobile serious=0 critical=0 · FCR-3 desktop serious=0 critical=0 · FCR-4 mobile serious=0 critical=0 · FCR-4 desktop serious=0 critical=0 · FCR-5 mobile serious=0 critical=0 · FCR-5 desktop serious=0 critical=0 · FCR-6 mobile serious=0 critical=0 · FCR-6 desktop serious=0 critical=0
 
 ## Timing (DEC-087, non-gating)
 
-Results read: email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: smoke
+Results read: none · unavailable: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
 
-| Source | Started (UTC) | Wall time |
-| --- | --- | --- |
-| email | 2026-12-06T02:12:08.407Z | 0.3 min |
-| webkit | 2026-12-06T02:12:58.840Z | 11.5 min |
-| shard 1 | 2026-12-06T02:12:34.670Z | 9.1 min |
-| shard 2 | 2026-12-06T02:12:50.563Z | 9.7 min |
-| shard 3 | 2026-12-06T02:12:52.009Z | 8.9 min |
-| shard 4 | 2026-12-06T02:11:52.397Z | 7.7 min |
-| shard 5 | 2026-12-06T02:15:01.175Z | 7.8 min |
-| shard 6 | 2026-12-06T02:12:13.304Z | 8.2 min |
-| shard 7 | 2026-12-06T02:12:01.416Z | 7.9 min |
-| shard 8 | 2026-12-06T02:11:50.887Z | 8.7 min |
-| shard 9 | 2026-12-06T02:12:26.822Z | 9.2 min |
-| shard 10 | 2026-12-06T02:12:12.313Z | 7.7 min |
-| shard 11 | 2026-12-06T02:12:54.325Z | 8.7 min |
-| shard 12 | 2026-12-06T02:13:01.555Z | 10.4 min |
-| shard 13 | 2026-12-06T02:12:23.267Z | 7.5 min |
-| shard 14 | 2026-12-06T02:13:02.189Z | 9.1 min |
-| shard 15 | 2026-12-06T02:15:41.480Z | 8.9 min |
-| shard 16 | 2026-12-06T02:15:56.429Z | 8.5 min |
-| repeat | 2026-12-06T02:16:35.618Z | 14.4 min |
-
-| Spec file | Tests | Summed duration | Ran in |
-| --- | --- | --- | --- |
-| `admin-translations-governance.spec.ts` | 106 | 13.3 min | shard 14, repeat |
-| `shell.spec.ts` | 234 | 9.5 min | shard 1 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 8.8 min | shard 2 |
-| `failure-crawl-admin-people.spec.ts` | 14 | 8.1 min | shard 3 |
-| `admin-listings.spec.ts` | 82 | 7.6 min | webkit, shard 9 |
-| `failure-crawl-admin-system.spec.ts` | 18 | 7.5 min | shard 4 |
-| `failure-crawl-member-listings.spec.ts` | 10 | 7.5 min | shard 5 |
-| `import-security.spec.ts` | 36 | 7.1 min | shard 12 |
-| `auth-signout.spec.ts` | 48 | 6.6 min | webkit, shard 11 |
-| `admin-attributes-library.spec.ts` | 42 | 6.2 min | shard 8 |
-| `admin-roles.spec.ts` | 32 | 6.2 min | shard 6 |
-| `admin-translations-console.spec.ts` | 46 | 5.8 min | shard 7 |
-| `dialogs.spec.ts` | 36 | 5.7 min | webkit, shard 11 |
-| `admin-screening.spec.ts` | 64 | 5.7 min | webkit, shard 16 |
-| `admin-locations.spec.ts` | 46 | 5.6 min | shard 15 |
-| `admin-categories-console.spec.ts` | 34 | 5.3 min | shard 14 |
-| `post-wizard-place.spec.ts` | 40 | 5.3 min | shard 14 |
-| `admin-attributes-links.spec.ts` | 34 | 5.1 min | shard 12 |
-| `post-wizard-bundle2.spec.ts` | 70 | 5.0 min | shard 10 |
-| `feed-screens.spec.ts` | 42 | 4.9 min | webkit, shard 15 |
-| `ad-page.spec.ts` | 104 | 4.7 min | webkit, shard 6 |
-| `failure-crawl-admin-legal.spec.ts` | 6 | 4.4 min | shard 9 |
-| `post-wizard-specs.spec.ts` | 82 | 4.4 min | shard 16 |
-| `post-wizard-where.spec.ts` | 32 | 4.1 min | shard 3 |
-| `photo-pipeline.spec.ts` | 74 | 4.0 min | webkit, shard 13 |
-| `admin-users.spec.ts` | 28 | 3.9 min | shard 8 |
-| `screening-pipeline.spec.ts` | 174 | 3.9 min | shard 3, repeat |
-| `viewing-place.spec.ts` | 22 | 3.9 min | shard 7 |
-| `admin-categories-lifecycle.spec.ts` | 52 | 3.8 min | shard 13 |
-| `post-wizard-pricing.spec.ts` | 52 | 3.7 min | shard 11 |
-| `mfa-stepup.spec.ts` | 28 | 3.6 min | webkit, shard 1 |
-| `admin-attributes-editor.spec.ts` | 36 | 3.5 min | shard 5 |
-| `failure-crawl-admin-content.spec.ts` | 8 | 3.4 min | shard 2 |
-| `failure-crawl-public.spec.ts` | 28 | 3.3 min | shard 13 |
-| `legal-admin.spec.ts` | 48 | 3.3 min | shard 8 |
-| `my-listings-ad.spec.ts` | 38 | 3.2 min | shard 4 |
-| `admin-attributes-safety.spec.ts` | 18 | 3.2 min | shard 12 |
-| `admin-monetisation.spec.ts` | 30 | 3.1 min | shard 6 |
-| `post-wizard-category.spec.ts` | 54 | 3.0 min | webkit, shard 16 |
-| `choice-lists.spec.ts` | 96 | 2.9 min | shard 10 |
-| `sage-bands.spec.ts` | 76 | 2.9 min | shard 10 |
-| `admin-audit.spec.ts` | 18 | 2.8 min | shard 2 |
-| `legal-certify.spec.ts` | 48 | 2.7 min | shard 14 |
-| `sage-ad-page.spec.ts` | 34 | 2.6 min | webkit, shard 12 |
-| `posting-routes.spec.ts` | 80 | 2.6 min | shard 15 |
-| `post-wizard-resets.spec.ts` | 34 | 2.5 min | shard 4 |
-| `admin-countries.spec.ts` | 18 | 2.4 min | shard 9 |
-| `admin-translations-data.spec.ts` | 10 | 2.4 min | shard 3 |
-| `admin-attributes-import.spec.ts` | 40 | 2.2 min | shard 11 |
-| `failure-crawl-member-public.spec.ts` | 14 | 2.1 min | shard 5 |
-| `admin-shell.spec.ts` | 12 | 2.1 min | shard 9 |
-| `failure-crawl-member-account.spec.ts` | 16 | 2.0 min | shard 7 |
-| `admin-categories-home.spec.ts` | 10 | 1.9 min | shard 10 |
-| `sage-tiers.spec.ts` | 52 | 1.7 min | webkit, shard 8 |
-| `one-line-slots-admin.spec.ts` | 10 | 1.6 min | shard 15 |
-| `admin-guides.spec.ts` | 14 | 1.6 min | shard 16 |
-| `house-style.spec.ts` | 18 | 1.2 min | shard 12 |
-| `admin-services.spec.ts` | 18 | 1.2 min | shard 6 |
-| `admin-categories-images.spec.ts` | 4 | 1.2 min | webkit, shard 8 |
-| `my-listings-promote.spec.ts` | 10 | 1.2 min | shard 13 |
-| `my-listings-page.spec.ts` | 24 | 1.2 min | webkit, shard 8 |
-| `phone-frame.spec.ts` | 18 | 1.2 min | shard 15 |
-| `press.spec.ts` | 22 | 1.1 min | shard 1 |
-| `staff-gate.spec.ts` | 6 | 1.1 min | shard 9 |
-| `locations-tree.spec.ts` | 8 | 1.1 min | shard 5 |
-| `my-listings-levels.spec.ts` | 28 | 1.0 min | shard 12 |
-| `name-check-queue.spec.ts` | 6 | 0.9 min | shard 1 |
-| `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 16 |
-| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 4 |
-| `user-guides.spec.ts` | 18 | 0.8 min | shard 4 |
-| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 13 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.8 min | shard 14 |
-| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 11 |
-| `ad-page-doors.spec.ts` | 30 | 0.7 min | shard 2 |
-| `settings.spec.ts` | 16 | 0.7 min | shard 13 |
-| `sage-shell.spec.ts` | 80 | 0.6 min | shard 7 |
-| `app-worker.spec.ts` | 16 | 0.6 min | webkit, shard 16 |
-| `layout.spec.ts` | 18 | 0.6 min | webkit, shard 3 |
-| `permissions-move.spec.ts` | 6 | 0.6 min | shard 6 |
-| `legal-doors.spec.ts` | 32 | 0.6 min | shard 7 |
-| `post-wizard-finder.spec.ts` | 8 | 0.5 min | shard 3 |
-| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 10 |
-| `legal-accept.spec.ts` | 12 | 0.5 min | shard 6 |
-| `supabase-door.spec.ts` | 12 | 0.5 min | shard 5 |
-| `primitives-law.spec.ts` | 24 | 0.5 min | shard 8 |
-| `auth-caller-gates.spec.ts` | 8 | 0.5 min | shard 2 |
-| `one-line-slots.spec.ts` | 10 | 0.4 min | shard 9 |
-| `posting-routes-dials.spec.ts` | 14 | 0.4 min | shard 15 |
-| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 7 |
-| `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 4 |
-| `legal-pages.spec.ts` | 14 | 0.4 min | shard 15 |
-| `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 1 |
-| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 16 |
-| `page-head.spec.ts` | 4 | 0.3 min | shard 11 |
-| `shell-bands.spec.ts` | 14 | 0.3 min | shard 14 |
-| `breadcrumbs.spec.ts` | 6 | 0.3 min | shard 10 |
-| `security-headers.spec.ts` | 6 | 0.3 min | shard 13 |
-| `admin-errors.spec.ts` | 4 | 0.3 min | shard 5 |
-| `category-nav.spec.ts` | 10 | 0.3 min | shard 11 |
-| `submenu.spec.ts` | 10 | 0.3 min | shard 9 |
-| `legal-history.spec.ts` | 6 | 0.3 min | shard 12 |
-| `menu-rows.spec.ts` | 2 | 0.3 min | shard 12 |
-| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 7 |
-| `auth-signup.spec.ts` | 6 | 0.2 min | email |
-| `auth-reset.spec.ts` | 7 | 0.2 min | shard 6 |
-| `account-saved.spec.ts` | 4 | 0.2 min | shard 1 |
-| `feed-index.spec.ts` | 30 | 0.2 min | shard 10 |
-| `feed-route.spec.ts` | 22 | 0.2 min | shard 15 |
-| `door-refusals.spec.ts` | 14 | 0.2 min | shard 2 |
-| `rbac.spec.ts` | 6 | 0.2 min | shard 16 |
-| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 6 |
-| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 14 |
-| `overlays.spec.ts` | 8 | 0.2 min | shard 1 |
-| `dark-cards.spec.ts` | 4 | 0.2 min | shard 3 |
-| `shell-table-law.spec.ts` | 2 | 0.2 min | shard 11 |
-| `category-image-routes.spec.ts` | 12 | 0.1 min | shard 13 |
-| `admin-ai-calls.spec.ts` | 2 | 0.1 min | shard 8 |
-| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 9 |
-| `post-wizard-recent.spec.ts` | 2 | 0.1 min | shard 7 |
-| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 2 |
-| `auth-callback.spec.ts` | 4 | 0.1 min | shard 4 |
-| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 10 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 5 |
-| `error-reports.spec.ts` | 4 | 0.1 min | shard 11 |
-| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 8 |
-| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 14 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 4 |
-| `i18n-bundle.spec.ts` | 2 | 0.1 min | shard 3 |
-| `submenu-touch.spec.ts` | 6 | 0.1 min | shard 5 |
-| `offline.spec.ts` | 2 | 0.1 min | shard 7 |
-| `fonts.spec.ts` | 2 | 0.0 min | shard 1 |
-| `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 16 |
-| `auth-google.spec.ts` | 2 | 0.0 min | shard 15 |
-| `submenu-look.spec.ts` | 2 | 0.0 min | shard 13 |
-| `geo.spec.ts` | 10 | 0.0 min | shard 6 |
-| `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 12 |
-
-15 slowest tests:
-
-| Test | Project | Duration |
-| --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 277.3 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 129.7 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 121.8 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 110.6 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 93.2 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 82.7 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 79.8 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 79.1 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 75.4 s |
-| `failure-crawl-admin-system.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 74.4 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 67.2 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 64.9 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 64.0 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 61.8 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 60.6 s |
-
-## Post-test errors: email
-
-email: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47596614195-local-email
-```
-
-## Post-test errors: webkit
-
-webkit: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 4 user(s) owned by process 47596614195-local-webkit
-```
-
-## Post-test errors: shard 1
-
-shard 1: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 35 (pool 4, fresh 31)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 47 user(s) owned by process 47596614195-local-1
-```
-
-## Post-test errors: shard 2
-
-shard 2: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 20 (pool 4, fresh 16)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 21 user(s) owned by process 47596614195-local-2
-```
-
-## Post-test errors: shard 3
-
-shard 3: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 58 (pool 3, fresh 55)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 55 user(s) owned by process 47596614195-local-3
-```
-
-## Post-test errors: shard 4
-
-shard 4: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 2, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47596614195-local-4
-```
-
-## Post-test errors: shard 5
-
-shard 5: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 5 (pool 3, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47596614195-local-5
-```
-
-## Post-test errors: shard 6
-
-shard 6: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 16 (pool 4, fresh 12)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 47596614195-local-6
-```
-
-## Post-test errors: shard 7
-
-shard 7: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47596614195-local-7
-```
-
-## Post-test errors: shard 8
-
-shard 8: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 12 (pool 4, fresh 8)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 47596614195-local-8
-```
-
-## Post-test errors: shard 9
-
-shard 9: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 10 (pool 4, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47596614195-local-9
-```
-
-## Post-test errors: shard 10
-
-shard 10: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47596614195-local-10
-```
-
-## Post-test errors: shard 11
-
-shard 11: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47596614195-local-11
-```
-
-## Post-test errors: shard 12
-
-shard 12: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 26 (pool 4, fresh 22)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 47596614195-local-12
-```
-
-## Post-test errors: shard 13
-
-shard 13: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47596614195-local-13
-```
-
-## Post-test errors: shard 14
-
-shard 14: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47596614195-local-14
-```
-
-## Post-test errors: shard 15
-
-shard 15: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 4, fresh 3)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 47596614195-local-15
-```
-
-## Post-test errors: shard 16
-
-shard 16: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 3, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47596614195-local-16
-```
-
-## Post-test errors: repeat
-
-repeat: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 159 (pool 2, fresh 157)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 158 user(s) owned by process 47596614195-local-repeat
-[e2e:teardown] accounts signed in this run: 14 (pool 1, fresh 13)
-[e2e:teardown] deleted 14 user(s) owned by process 47596614195-local-repeat
-```
+No timing: no source carried a results.json.
 
 ## Server errors: smoke
 
@@ -823,41 +70,600 @@ No `[ssr-error]` lines in the `smoke` log (or no log was uploaded).
 
 No `[client-error]` lines in the `smoke` log (or no log was uploaded).
 
+## Server errors: email
+
+No `[ssr-error]` lines in the `email` log (or no log was uploaded).
+
+## Client errors: email
+
+No `[client-error]` lines in the `email` log (or no log was uploaded).
+
+## Server errors: webkit
+
+No `[ssr-error]` lines in the `webkit` log (or no log was uploaded).
+
+## Client errors: webkit
+
+No `[client-error]` lines in the `webkit` log (or no log was uploaded).
+
+## Server errors: shard 1
+
+No `[ssr-error]` lines in the `shard 1` log (or no log was uploaded).
+
+## Client errors: shard 1
+
+No `[client-error]` lines in the `shard 1` log (or no log was uploaded).
+
+## Server errors: shard 2
+
+No `[ssr-error]` lines in the `shard 2` log (or no log was uploaded).
+
+## Client errors: shard 2
+
+No `[client-error]` lines in the `shard 2` log (or no log was uploaded).
+
+## Server errors: shard 3
+
+No `[ssr-error]` lines in the `shard 3` log (or no log was uploaded).
+
+## Client errors: shard 3
+
+No `[client-error]` lines in the `shard 3` log (or no log was uploaded).
+
+## Server errors: shard 4
+
+No `[ssr-error]` lines in the `shard 4` log (or no log was uploaded).
+
+## Client errors: shard 4
+
+No `[client-error]` lines in the `shard 4` log (or no log was uploaded).
+
+## Server errors: shard 5
+
+No `[ssr-error]` lines in the `shard 5` log (or no log was uploaded).
+
+## Client errors: shard 5
+
+No `[client-error]` lines in the `shard 5` log (or no log was uploaded).
+
+## Server errors: shard 6
+
+No `[ssr-error]` lines in the `shard 6` log (or no log was uploaded).
+
+## Client errors: shard 6
+
+No `[client-error]` lines in the `shard 6` log (or no log was uploaded).
+
+## Server errors: shard 7
+
+No `[ssr-error]` lines in the `shard 7` log (or no log was uploaded).
+
+## Client errors: shard 7
+
+No `[client-error]` lines in the `shard 7` log (or no log was uploaded).
+
+## Server errors: shard 8
+
+No `[ssr-error]` lines in the `shard 8` log (or no log was uploaded).
+
+## Client errors: shard 8
+
+No `[client-error]` lines in the `shard 8` log (or no log was uploaded).
+
+## Server errors: shard 9
+
+No `[ssr-error]` lines in the `shard 9` log (or no log was uploaded).
+
+## Client errors: shard 9
+
+No `[client-error]` lines in the `shard 9` log (or no log was uploaded).
+
+## Server errors: shard 10
+
+No `[ssr-error]` lines in the `shard 10` log (or no log was uploaded).
+
+## Client errors: shard 10
+
+No `[client-error]` lines in the `shard 10` log (or no log was uploaded).
+
+## Server errors: shard 11
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions wrongFile
+```
+
+## Client errors: shard 11
+
+No `[client-error]` lines in the `shard 11` log (or no log was uploaded).
+
+## Server errors: shard 12
+
+No `[ssr-error]` lines in the `shard 12` log (or no log was uploaded).
+
+## Client errors: shard 12
+
+No `[client-error]` lines in the `shard 12` log (or no log was uploaded).
+
+## Server errors: shard 13
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories wrongFile
+```
+
+## Client errors: shard 13
+
+No `[client-error]` lines in the `shard 13` log (or no log was uploaded).
+
 ## Server errors: shard 14
 
-No `[ssr-error]` lines in the `shard 14` log (or no log was uploaded).
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
+```
 
 ## Client errors: shard 14
 
 No `[client-error]` lines in the `shard 14` log (or no log was uploaded).
 
-## Server errors: repeat
+## Server errors: shard 15
 
-No `[ssr-error]` lines in the `repeat` log (or no log was uploaded).
+No `[ssr-error]` lines in the `shard 15` log (or no log was uploaded).
 
-## Client errors: repeat
+## Client errors: shard 15
 
-No `[client-error]` lines in the `repeat` log (or no log was uploaded).
+No `[client-error]` lines in the `shard 15` log (or no log was uploaded).
+
+## Server errors: shard 16
+
+No `[ssr-error]` lines in the `shard 16` log (or no log was uploaded).
+
+## Client errors: shard 16
+
+No `[client-error]` lines in the `shard 16` log (or no log was uploaded).
 
 ## smoke: no results file
 
 smoke: no results file — the process failed outside test results (setup/teardown/preflight).
 
-- Failed step: `door-guard` (outcome failure) — check-doors live FAIL: missing-line admin_start_translation_test(text) — browser-callable, no manifest line (live:170)
+- Class: **infrastructure** (INC-1101) — died before any test at `cache-playwright-browsers`; re-run the failed jobs, never a code finding
+- Failed step: `cache-playwright-browsers` (outcome cancelled) — (no log kept by step cache-playwright-browsers)
 
 ```text
-Step door-guard: outcome failure
-  check-doors self-test OK: 36 finding kinds fired on their planted fixtures, the clean pair fired nothing
-  check-doors live FAIL: grant-without-caller admin_set_language_ai_approval(text,boolean) — a browser grant nothing in the tree calls by name (live:153)
-  check-doors live FAIL: grant-without-caller admin_start_translation_test(text) — a browser grant nothing in the tree calls by name (live:170)
-  check-doors live FAIL: line-without-door admin_list_entity_translations(text,text,text,integer,integer,jsonb) — no such function (manifest.txt:75)
-  check-doors live FAIL: line-without-door admin_list_translations(text,text,boolean,text,integer,integer,boolean,text) — no such function (manifest.txt:83)
-  check-doors live FAIL: missing-line admin_list_entity_translations(text,text,text,integer,integer,jsonb,text) — browser-callable, no manifest line (live:71)
-  check-doors live FAIL: missing-line admin_list_translations(text,text,boolean,text,integer,integer,boolean,text,text) — browser-callable, no manifest line (live:79)
-  check-doors live FAIL: missing-line admin_set_language_ai_approval(text,boolean) — browser-callable, no manifest line (live:153)
-  check-doors live FAIL: missing-line admin_start_translation_test(text) — browser-callable, no manifest line (live:170)
+Step cache-playwright-browsers: outcome cancelled
+  (no log kept by step cache-playwright-browsers)
 ```
 
 ```text
 (no log tail was uploaded for this source)
+```
+
+## email: no results file
+
+email: no results file — the process failed outside test results (setup/teardown/preflight).
+
+```text
+(no log tail was uploaded for this source)
+```
+
+## webkit: no results file
+
+webkit: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+✓    8 [webkit-1280] › e2e/ad-page.spec.ts:1641:3 › AD PAGE — the buyer's page (bundle 19 turn 5) › AP-57 the share QR is whole and square (INC-1121) @webkit (5.1s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓    9 [webkit-1280] › e2e/ad-page.spec.ts:1660:3 › AD PAGE — the buyer's page (bundle 19 turn 5) › AP-50 the seller card fills the right column @webkit (3.9s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   10 [webkit-1280] › e2e/ad-page.spec.ts:1898:3 › AD PAGE — the buyer's page (bundle 19 turn 5) › AP-48 the thumbnails' arrows (INC-717, INC-720) @webkit (7.3s)
+  -   11 [webkit-1280] › e2e/ad-page.spec.ts:1986:3 › AD PAGE — the phone page never widens (bundle 21 turn 10) › OVW-1 long unbroken words keep the ad page the screen's width @webkit
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 9ms
+```
+
+## shard 1: no results file
+
+shard 1: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   44 [mobile-360] › e2e/shell.spec.ts:467:3 › app shell › the feed body is centred with equal left and right gutters (2.8s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+  ✓   42 [mobile-360] › e2e/mfa-stepup.spec.ts:496:3 › INC-1147 a two-factor setup that survives a reload › MF-10 a reload mid-setup offers the setup back, and Start again begins a new one that confirms @private-identity (4.9s)
+  ✓   45 [mobile-360] › e2e/shell.spec.ts:531:3 › app shell › the feed still loads when the market tree cannot be fetched (INC-282) (742ms)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 9ms
+  ✓   47 [mobile-360] › e2e/shell.spec.ts:559:3 › app shell › the self-drawing spinner renders while the feed loads (737ms)
+```
+
+## shard 2: no results file
+
+shard 2: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[a11y] FCR-70 desktop serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[a11y] FCR-51 mobile serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 12ms
+[a11y] FCR-51 desktop serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+## shard 3: no results file
+
+shard 3: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   21 [mobile-360] › e2e/post-wizard-where.spec.ts:210:3 › POSTING WIZARD — where the ad is shown (W6b-1) › PW-84 a new post opens on the seller's own last post, never another seller's (17.7s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 6ms
+```
+
+## shard 4: no results file
+
+shard 4: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   28 [mobile-360] › e2e/my-listings-ad.spec.ts:1022:3 › MY LISTINGS — one ad's page (bundle 16 turn 3) › MLA-15 Edit, complete: a second city and a channel apply at once from the Place and Contact steps; typed directions go to review; the pin map opens on the new city (D194, INC-659) (27.7s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   30 [mobile-360] › e2e/my-listings-ad.spec.ts:1152:3 › MY LISTINGS — one ad's page (bundle 16 turn 3) › MLA-16 a closed ad's Edit offers Photos coming soon; the tick saves and clears through the door (INC-666) (2.0s)
+[a11y] FCR-78 desktop serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+```
+
+## shard 5: no results file
+
+shard 5: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[e2e:crawl] FCR-20 / as member: 7 read(s), 2 own, 7 load(s), 16943 ms
+  ✓  23 [mobile-360] › e2e/failure-crawl-member-public.spec.ts:10:5 › FAILURE CRAWL — public pages, signed in (DEC-459 c) › FCR-20 / as member: loads clean and says every failed read (17.9s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[a11y] FCR-21 mobile serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+## shard 6: no results file
+
+shard 6: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 7ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   11 [mobile-360] › e2e/admin-monetisation.spec.ts:632:3 › P-1b Admin › Monetisation › MON-3 /admin/packages and /admin/coverage send their reader to the console (3.2s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 23ms
+[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 1 counter baseline cleared 1 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 16ms
+```
+
+## shard 7: no results file
+
+shard 7: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:pool] slot 1 counter baseline cleared 1 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 6ms
+[e2e:crawl] FCR-35 /legal/accept as member: 8 read(s), 2 own, 7 load(s), 12255 ms
+  ✓   20 [mobile-360] › e2e/failure-crawl-member-account.spec.ts:10:5 › FAILURE CRAWL — the member's account pages (DEC-459 c) › FCR-35 /legal/accept as member: loads clean and says every failed read (13.2s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 10ms
+```
+
+## shard 8: no results file
+
+shard 8: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   19 [mobile-360] › e2e/admin-attributes-library.spec.ts:392:3 › C3 attributes console › AT-7 filter: a category narrows the library to its linked attributes (DB truth) (9.3s)
+[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 1 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+## shard 9: no results file
+
+shard 9: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:pool] staff e2e-pool-slocal9a-010 minted a fresh aal2 session in node ([e-mail])
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   43 [mobile-360] › e2e/admin-shell.spec.ts:431:3 › Admin shell (U0) › IN-1 sub-items indent when open and share one folded icon column (4.6s)
+[e2e:pool] staff e2e+47612101701-local-9-8033-2-nlrjiu minted a fresh aal2 session in node ([e-mail])
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+```
+
+## shard 10: no results file
+
+shard 10: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 12ms
+  ✓    1 [mobile-360] › e2e/admin-categories-home.spec.ts:95:3 › Bundle 7 category doors › CT-38 a retired category with a child is not deleted until the child moves away (13.4s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓    6 [mobile-360] › e2e/choice-lists.spec.ts:363:7 › choice lists at 360, light › CL-E2 the location list (360, light) (1.9s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
+
+## shard 11: no results file
+
+shard 11: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+✓   58 [mobile-360] › e2e/dialogs.spec.ts:954:3 › a Filters panel in rows (Lovable bundle 3) › DLG-E13 the fullest Filters panel: each date box's calendar opens inside the panel with its seven days in view, a chosen date is read whole, and a press on another row closes the open list @webkit (4.2s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+  ✓   59 [mobile-360] › e2e/error-reports.spec.ts:110:3 › our own error reports (DEC-474 Part F) › ER-1 a server failure on a page is reported once (1.0s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+  ✓   60 [mobile-360] › e2e/error-reports.spec.ts:141:3 › our own error reports (DEC-474 Part F) › ER-2 a refusal on a page is never reported (993ms)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   57 [mobile-360] › e2e/auth-signout.spec.ts:813:3 › F1-7d the end of a session › SO-14 a refresh the server refuses ends the session once: the notice offers sign-in, nothing says it could not be loaded, and the sign-in after it sticks (INC-1218) (9.3s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions wrongFile
+```
+
+## shard 12: no results file
+
+shard 12: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   14 [mobile-360] › e2e/admin-attributes-safety.spec.ts:369:3 › Bundle 7 attribute safety › AT-76 the order control refuses a child above its parent and accepts the right order (14.1s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 9ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
+
+## shard 13: no results file
+
+shard 13: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:crawl] FCR-6 /terms as visitor: 1 read(s), 1 own, 6 load(s), 16076 ms
+  ✓   34 [mobile-360] › e2e/failure-crawl-public.spec.ts:10:5 › FAILURE CRAWL — public pages, signed out (DEC-459 c) › FCR-6 /terms as visitor: loads clean and says every failed read (16.1s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   37 [mobile-360] › e2e/admin-categories-lifecycle.spec.ts:2457:3 › CAT-IE categories import/export › CT-28 the import dialog reaches Applied and undoes (13.4s)
+  ✓   39 [mobile-360] › e2e/admin-categories-lifecycle.spec.ts:2536:3 › C2-HOME categories home flag › CT-33 the flagged pointer is the home, a reorder never moves it, and deleting it promotes the other (81ms)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories wrongFile
+```
+
+## shard 14: no results file
+
+shard 14: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+✓   25 [mobile-360] › e2e/legal-certify.spec.ts:647:3 › Legal certification › LGC-3 the staff card lists an ad's certification with the statement's name; an ad with none says so (5.9s)
+  -   26 [mobile-360] › e2e/legal-certify.spec.ts:679:3 › Legal certification › LGC-4 bulk Renew renews the ads no statement applies to and names the one that needs it; nothing is certified
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   27 [mobile-360] › e2e/legal-certify.spec.ts:725:3 › Legal certification › LG-19 a photo added to a published ad needs the certification; a draft's photo does not (2.8s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 14ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
+```
+
+## shard 15: no results file
+
+shard 15: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+✓   33 [mobile-360] › e2e/feed-screens.spec.ts:626:3 › FEED SCREENS › FS-16 listing cards lift without a border in both themes (5.0s)
+  ✓   32 [mobile-360] › e2e/admin-locations.spec.ts:601:3 › L2a locations console › LT-7 import round trip: a three-row file previews, commits, exports, deletes and undoes with the original ids (18.1s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 6 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+  ✓   34 [mobile-360] › e2e/feed-screens.spec.ts:651:3 › FEED SCREENS › FS-12 on a phone three cards share a row and the invitation is the size of a card (D123) (15.0s)
+```
+
+## shard 16: no results file
+
+shard 16: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 1 counter baseline cleared 3 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   42 [mobile-360] › e2e/post-wizard-category.spec.ts:842:3 › POSTING WIZARD › PW-8 an unreachable save keeps the answers, says so, and retries (3.1s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
 ```
