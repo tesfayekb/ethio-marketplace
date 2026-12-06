@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
 import { readDoor, screeningDoors, type DoorClient, type DoorReply } from "./doors";
 
 /**
@@ -21,7 +23,9 @@ function client(over: Partial<DoorClient>): DoorClient {
 
 describe("the worker reads its three doors whole (SJW-11)", () => {
   it("SJW-11 a transport error, an envelope refusal and a shape out of line are each a code, never the door's text", async () => {
-    expect(readDoor({ data: null, error: { message: "secret text" } }, () => 1)).toEqual({
+    expect(
+      readDoor({ data: null, error: { message: PROVIDER_ERRORS.TypeError.message } }, () => 1),
+    ).toEqual({
       ok: false,
       code: "transport",
     });
