@@ -61,6 +61,7 @@ admin_set_country_root_order(text,uuid[]) | staff | Writes country_root_order; r
 admin_set_entity_translation_status(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:approve before its mutations
 admin_set_fact_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_key_context(text,text) | staff | Writes ui_translations; rejects callers lacking translations:manage before its mutations
+admin_set_language_ai_approval(text,boolean) | staff | Writes languages, audit_log; rejects callers lacking translations:manage before its mutations
 admin_set_language_flags(text,boolean,boolean) | staff | Writes languages; rejects callers lacking translations:manage before its mutations
 admin_set_language_order(text[]) | staff | Delegates languages ordering to set_language_order_impl; rejects callers lacking translations:manage first
 admin_set_legal_settings(jsonb) | staff | Writes legal_settings, audit_log; rejects callers lacking legal:edit before its mutations
@@ -77,6 +78,7 @@ admin_set_translation_status(text,text,text) | staff | Writes ui_translations; r
 admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
 admin_set_translation_term(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_set_translator_languages(uuid,text[]) | staff | Writes translator_languages; rejects callers lacking translations:manage before its mutations
+admin_start_translation_test(text) | staff | Writes translation_test_runs, translation_test_items, audit_log; rejects callers lacking translations:manage before its mutations
 admin_stop_screening(text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:stop before its mutations
 admin_sync_ui_keys(jsonb,jsonb) | staff | Writes ui_translations; rejects callers lacking translations:manage before its mutations
 admin_undo_attribute_import(uuid) | staff | Writes attributes, category_attribute_links, attribute_import_revisions, entity_translations; rejects callers lacking categories:import before its mutations
