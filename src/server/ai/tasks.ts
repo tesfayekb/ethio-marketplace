@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ownValue } from "@/lib/own-key";
 import { ICON_ALLOWLIST } from "@/server/category-images/icons";
+import { JUDGE_FIELDS } from "@/server/screening/judge-fields";
+import { judgeAnswerOk, judgeOutput, judgeStandIn } from "@/server/screening/judge-answer";
+import { INSTRUCTION_FIRST, INSTRUCTION_SECOND } from "@/server/screening/judge-instructions";
 import { AI_FEATURES, type AiFeature } from "./meter";
 import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
@@ -878,6 +881,45 @@ export const AI_TASKS = [
         })),
       };
     },
+  }),
+  /**
+   * Cursor stage 2, pull request B, part 2 (Part E) — THE TWO JUDGES OF THE SCREENING PIPELINE. The same
+   * fields, the same answer and the same check; they differ by their model (and, in their instruction,
+   * one sentence). No tools, no data access: the model is given the site's own rulebook and one ad with
+   * its contacts masked, as quoted material under the one untrusted-text rule, and nothing else.
+   * The instructions are the brief's data file's, copied by script (SJT-1).
+   */
+  defineTask({
+    id: "screening_first",
+    version: 1,
+    feature: "screening_first",
+    judgesPerson: true,
+    provider: "gemini-text",
+    model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 10_000,
+    instruction: INSTRUCTION_FIRST,
+    fields: JUDGE_FIELDS,
+    output: judgeOutput,
+    temperature: 0,
+    fakeFlag: "E2E_FAKE_SCREENING",
+    fake: judgeStandIn,
+    validate: judgeAnswerOk,
+  }),
+  defineTask({
+    id: "screening_second",
+    version: 1,
+    feature: "screening_second",
+    judgesPerson: true,
+    provider: "gemini-text",
+    model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
+    timeoutMs: 20_000,
+    instruction: INSTRUCTION_SECOND,
+    fields: JUDGE_FIELDS,
+    output: judgeOutput,
+    temperature: 0,
+    fakeFlag: "E2E_FAKE_SCREENING",
+    fake: judgeStandIn,
+    validate: judgeAnswerOk,
   }),
 ] as const;
 

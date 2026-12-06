@@ -497,6 +497,8 @@ describe("the one AI call", () => {
       | "translation_back"
       | "translation_same"
       | "translation_versus"
+      | "screening_first"
+      | "screening_second"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;
@@ -971,7 +973,13 @@ describe("the translation tokens, the person-marks and a translation's audit has
       AI_TASKS.filter((task) => task.judgesPerson)
         .map((task) => task.id)
         .sort(),
-    ).toEqual(["name_check", "photo_screen", "writing_helper"]);
+    ).toEqual([
+      "name_check",
+      "photo_screen",
+      "screening_first",
+      "screening_second",
+      "writing_helper",
+    ]);
   });
 
   // INC-887 — a task hashes what it was asked.
