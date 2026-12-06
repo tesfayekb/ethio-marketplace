@@ -69,13 +69,13 @@ stored and rendered as text, never HTML.
 
 ### Placeholder protection in machine translation (U4g-24 / INC-115)
 
-`/api/translate` never sends a raw `{token}` to the provider. Each token is
-masked as `<span translate="no">⟦i⟧</span>` (request `format=html`) and
-restored by index in the response. The restore is total-or-nothing: if any
-sentinel is missing or duplicated, the provider's text is passed through
-untouched and the validator above flags the row — the endpoint never guesses a
-token back into place. Fake mode (`E2E_FAKE_TRANSLATE=1`) runs the identical
-mask/restore path, so CI exercises the mechanism without a provider key.
+`/api/translate` never sends a raw `{token}` to a model. Each token is masked as a bare
+`⟦i⟧` marker and restored by index in the answer (stage 2 part 3: the Google Translate html
+form `<span translate="no">⟦i⟧</span>` is gone). The restore is total-or-nothing: if any marker
+is missing or duplicated, the model's text is passed through untouched and the validator above
+flags the row — the endpoint never guesses a token back into place. Fake mode
+(`E2E_FAKE_TRANSLATE=1`) runs the identical mask/restore path, so CI exercises the mechanism
+without a provider key.
 
 On a flagged row the editor offers **Restore placeholders**: a positional
 rewrite (token _i_ of the draft becomes token _i_ of the English source),
@@ -270,9 +270,9 @@ the one U4c specified for the edge function; only the host moved.
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth     | Caller-context Supabase client: publishable key + the request's own `Authorization` bearer. **No service-role anywhere on this path.**                           |
 | Gate     | Before ANY provider call: `translations:machine` AND (`translations:manage` OR target ∈ `get_my_translator_languages()`); refusal is a structured `403 {error}`. |
-| Provider | Google Cloud Translation **v2 REST** with `?key=GOOGLE_TRANSLATE_API_KEY`; `/languages` fetched once at cold start and cached in memory.                         |
+| Provider | (U4c record, superseded by stage 2 part 3) Google Cloud Translation v2. Now two Gemini text tasks on `aiCall`; see "Stage 2 part 3" below.                       |
 | Writer   | `admin_machine_translation` ONLY — it re-gates, placeholder-validates (flags on mismatch), sets `machine` status, provenance and audit.                          |
-| Batching | ≤100 items per Google call; hard cap 600 items/request (`413` beyond).                                                                                           |
+| Batching | (superseded) Now 25 texts per model call; a press is at most 100 items from the console; hard cap 600 items/request (`413` beyond).                              |
 | Failures | Per item: `{key, ok:false, reason}` and **nothing is written for that key**. Response `{done, flagged, failed[]}`.                                               |
 
 **Language census (2026-08-30, cloud.google.com/translate/docs/languages):** `am`
@@ -282,8 +282,8 @@ cached list is refused per item with a clear reason rather than sent.
 
 ### Secret access pattern
 
-`GOOGLE_TRANSLATE_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and
-`E2E_FAKE_TRANSLATE` are read through one `serverEnv(name)` helper that reads
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `E2E_FAKE_TRANSLATE` (and, under
+`src/server/ai/` only, the Gemini key) are read through one `serverEnv(name)` helper that reads
 `process.env` **inside the handler**:
 
 - **node serve** (DEC-019 Nitro node-server, used by CI): real `process.env`.
@@ -296,7 +296,7 @@ bundle and would ship the key to the browser.
 
 ### FAKE MODE (CI spends nothing)
 
-`E2E_FAKE_TRANSLATE=1` skips Google and returns a deterministic
+`E2E_FAKE_TRANSLATE=1` skips the models and returns a deterministic
 `⟪<target>⟫ <source>` per item. The rest of the pipeline — gates, chunking,
 writer RPC, validator, provenance, revisions — runs unchanged. A source
 containing the literal `E2EBREAK` yields output with all `{tokens}` dropped, so
@@ -327,6 +327,43 @@ The table above is the U4c record; since turn 19 the route reads as follows.
 - **The client.** `postTranslate` / `listProviderLanguages` (translations-service.ts) call `callRoute("/api/translate")` with `auth: "required"`: a refusal throws the route's words (fallback `translation request failed (<status>)` / `language list failed (<status>)`), signed out throws `not signed in`, unreachable throws `… failed (0)`, and a 2xx payload is narrowed by shape guards. `translationRefusalKey` reads them through `readRefusal` with `TRANSLATION_REFUSALS` (`permission`, `stepUp`, `scope`, `baseLocked` → their keys; every other reason → `admin.translations.error.generic`), and `serverMessage` gives anything the reader knows — a reason, a door code, a route word — no detail line (ruling R4; F1-3), so the row screens show the translated message alone. The writer's refusals reach the route as the machine doors' codes (`permissionDenied` → `permission`, `permissionDenied:language` → `scope`, `baseLocked`, `unknownKey` / `unknownEntity` / `badValue:field` → `unknownTarget`, `required:value` → `emptyValue`, anything else → `writerFailed`; TRR-6).
 - **Key handling.** The key is read inside the adapter and travels only in the `x-goog-api-key` header (INC-829); both provider calls have deadlines.
 
+### Stage 2 part 3 — the route in ten steps, the two models, the checks and the verdict (ACT-037, DEC-575, DEC-580, DEC-581)
+
+`POST /api/translate` after this part: (1) `defineRoute` as above, the body gaining the optional item key `usedOn` (up to 12 screen names of up to 80 characters; anything else is `badItem`); (2) the scope door, then **the kit as the caller** — `admin_translation_pipeline_kit(lang, keys)` answers the language's names, guide, terms, keep list and examples (`badLanguage` → 422, `permissionDenied:language` → 403 `languageNotAssigned`, `baseLocked` → every item fails `baseLocked` and no model is asked; the interface scope reads it with the request's keys up to 100 items, the Data scope and a larger request with none); (3) the press dial, after the kit, so a refused target spends no press; (4–6) `src/server/translation-pipeline.ts`: each text's white space is set aside and put back and its placeholders travel as markers, an item over 5000 characters is not sent (`providerNoText`), an empty one fails `emptyValue`; chunks of `TRANSLATION_BATCH` = 25, at most four asked together, through `aiCall("site_translation")`; code's level-one checks (`checkSiteText`, `src/server/translation-checks.ts`) against the kit's whole term and keep lists; then ONE `aiCall("translation_review")` per chunk for the items no check holds, never when the two stamps name one model; a failed translator chunk writes nothing for its items (the first chunk's gate answer is today's 409/503), a failed review fails nothing (the items carry `reviewUnavailable`); (7) the caller's own writer per item, as before; (8) for each text the door wrote, and no other, the verdict through `recordTranslationVerdict` (`src/server/translation-verdict.ts`, the one hand that holds the server's key; `ui_translation_verdict` / `entity_translation_verdict`) with the exact text written, the request's English text as `p_source` (the database answers `stale` unless it is its own, DEC-581), the codes, the review word, the task stamps and the caller as actor; a failed verdict call is logged and the item's outcome is `unrecorded`; (9) the flag read-back; (10) `{ done, flagged, [flagRead], failed, outcomes: [{ key, outcome, codes, review }] }`, `outcome` one of `gone | stale | approved | passed | held | unrecorded`.
+
+`GET /api/translate` answers `{ languages: [{ code, name }] }` from the runtime (`translation-languages.ts`: two-letter codes that are their own canonical form, named by `Intl.DisplayNames` in the fallback language, ordered by name, once per process) — no provider, no key, no stand-in branch; a language that has only a three-letter code cannot be added through the picker until it is reworked.
+
+The console's call (`postTranslate`) carries its own 150-second deadline (`TRANSLATE_CALL_MS`): one press is up to four translator calls together under 60 seconds, one review round under 30, then up to 100 writes each followed by a verdict. Tests: TRR-12…20 (route), TXC-1…15 (checks), TXV-1…4 (verdict module), TXL-1…2 (list), TRS-12 (deadline), GWC-11…13, AIG-50…55; browser TR-48 (verdicts through the app) beside TR-47.
+
+### Stage 2 part 4 — a language's test and its switch (ACT-037, DEC-575, DEC-577, DEC-582)
+
+A language's `ai_approval` switch is opened only under a passed test. `languages.ai_approval_tasks` holds the stamps
+(`task`, `version`, `model`) of the translator and the reviewer of the run it was opened under (null while it is off),
+and `ai_approval_shut_at` the time evidence last closed it (a manager's own off is not evidence). A verdict approves a
+text with no person only when its note's stamps hold every stamp the switch was opened under (`translation_ai_approval_take`);
+any other stamps close the switch through the one closer, `translation_ai_approval_shut`, and the verdict answers `passed`.
+`admin_set_language_ai_approval` is the one door that writes the switch: on reads the language's newest run and answers
+`testNotPassed` with the detail `none`, `running`, `failed`, `abandoned` or `outdated`, otherwise opens it under that run's
+stamps; off clears the switch and its stamps.
+
+The test (`translation_test_runs`, `translation_test_items`, both born closed to the browser roles): `admin_start_translation_test`
+draws 200 base texts (the first 50 with a placeholder and the first 150 without, in the order of `md5(key)`) and refuses a
+backend that holds fewer (`sampleTooSmall`). `POST /api/translate-test` (staff `translations:manage`, strict body `{ lang, run? }`,
+2048 bytes) runs one chunk of 25 texts a call: no `run` starts one through the caller's own door; every call after sends the run
+back until the state is not `running`. Its order — the boundary, the start door, the chunk, the kit, the press dial, the step,
+the record — is in the route's header. The step (`src/server/translation-test-step.ts`) sends the chunk's items through
+`translateItems` as a press does, then asks `translation_back` for each clean translation (masked by its English text's table)
+beside `translation_versus` for the items that have a person's approved text, then `translation_same` for the round trip; every
+answer is a code of a closed list, compared and never kept. The hand (`src/server/translation-test-hand.ts`, the only holder of the
+server's key for the test, GWC-15) reads a chunk, the kit's core and records what the step found for the run of the staff member who
+started it. The database counts and judges: it closes the run by its own count through `translation_test_bar`, the one place the
+bar's numbers stand, writes the audit rows, and closes the switch when a newer test fails. A step that fails (a gate, an unavailable
+model, one model for both stamps) records nothing and may be sent again; a refusal carries the run.
+
+Tests: AIG-56…59, GWC-14…16 (the tasks, their pair and their version record `scripts/conformance/ai-task-versions.txt`), TTS-1…5
+(step), TTH-1…5 (hand), TLR-1…6 (route); browser TR-49 (a manager's test of a scratch language to its end, the switch, a press with
+no approver, and the first press under other stamps) beside TR-47 and TR-48, which open their scratch languages under stamps.
+
 ## Revisions (U4c)
 
 Migration: `supabase/migrations/20260830045700_f5a61050-8b29-4773-befc-d8200d364596.sql`
@@ -340,8 +377,9 @@ tooling and by the audit trail, never by the browser.
 
 ### Runbook
 
-1. Set `GOOGLE_TRANSLATE_API_KEY` as a deploy secret (never in code, never
-   `VITE_`-prefixed); publish so the server runtime picks it up.
+1. The Gemini key is the one deploy secret machine translation needs (stage 2 part 3;
+   `GOOGLE_TRANSLATE_API_KEY` is no longer read and may be removed after the bundle's
+   production apply). Never in code, never `VITE_`-prefixed.
 2. Sync keys from the languages page, then open a language.
 3. Bulk-fill or per-row translate; review flagged rows first (placeholder
    mismatches), then approve.
@@ -1150,3 +1188,70 @@ read the untranslated work by that key (cursor-bundle-5 part 3): each next page 
 (`listTranslations({ after })`, `listEntityTranslations({ after: entityAfterOf(lastRow) })`), a page shorter than
 `AI_CHUNK_SIZE` is the last, and a page that fails stops the collection with its own failure (the bar's guard reports it).
 BT-U1 (`ai-bulk-bar.test.tsx`) walks a fake door whose list changes between two pages.
+
+## Stage 2 (T2) — the kit and the mark, as data (ACT-037; DEC-565, DEC-575, DEC-577, DEC-579)
+
+The database half of the AI translation pipeline. Migrations `20261205090000` (the kit), `20261205090100` (the mark) and
+`20261205090200` (the lint); the console's readers and the pipeline's callers arrive in the last part of the stage.
+
+### The kit (file 1)
+
+A language's kit is configuration (plan §3.3): `translation_terms` holds a language's entries — a `term` (an agreed
+translation, 1–200 characters) or a `keep` entry (a word never translated; with no language it holds for every language)
+— one active entry per language-or-every-language and source, case folded, at most 2,000 active entries a language.
+`translation_style` holds a language's style guide (1–4,000 characters; an empty guide is no row). Both tables are closed
+to browser roles; the doors below are their only readers and writers.
+
+| Door                                          | Permission                                                 | Does                                                                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin_set_translation_term(lang, item)`      | `translations:manage`                                      | adds, changes, retires or restores one entry; an Add over an active source is `termExists`                                                                           |
+| `admin_import_translation_terms(lang, items)` | `translations:manage`                                      | a file of entries, one act; an item the core refuses is listed (`refused[].place, code, detail`) and the rest is written, so a file imports twice                    |
+| `admin_set_translation_style(lang, guide)`    | `translations:manage`                                      | writes or empties the guide                                                                                                                                          |
+| `admin_translation_kit(lang)`                 | `translations:view`                                        | the guide and every entry of the language and of every language, active and retired                                                                                  |
+| `admin_translation_pipeline_kit(lang, keys)`  | `translations:machine`, inside the caller's language scope | the pipeline's kit: names, guide, active terms, keep entries and at most eight examples (`permissionDenied:language` outside the scope, as the machine core asks it) |
+
+One language rule (`translation_kit_language`) serves the writers and the pipeline reader: no such language is
+`badLanguage`, the base language is `baseLocked`. One core (`translation_term_put_core`) writes an entry for the screen's
+Add and the file import. The glossary import asks `manage`, not a translator's edit (the register's `verb` line).
+
+### The mark (file 2)
+
+Every text of `ui_translations` and `entity_translations` says who approved it. `approved_kind` is a generated stored
+column: null unless the row is approved; `ai` for a machine row with no approver whose value is the text the checks
+approved (`ai_approved_value`); otherwise `person`. The trigger `translation_ai_mark()` keeps it true after every writer,
+with none of the twenty-two writers redeclared:
+
+1. only the service side writes `ai_approved_value` and `ai_note`;
+2. a note is about the present text: an update that changes the value without setting the note clears it;
+3. a person's approval retires the checks' mark (`ai_approved_value` cleared; the row reads `person`);
+4. a restore of the text the checks approved restores their mark (no approver).
+
+`ui_translation_verdict` and `entity_translation_verdict` are the service role's alone; no browser role runs them. They
+answer `gone`, `stale` (the text changed since the checks ran), `approved` (the language's `ai_approval` switch is on),
+`passed` (the checks passed and the switch is off) or `held`. A verdict never flags a row (DEC-577). A flagged row whose
+checks passed with the switch on answers `passed`, stays a machine row, keeps `flagged` and `flag_note` and gets its note;
+the person's flag stands until a person lifts it through the status door (DEC-579). The note is made by
+`translation_verdict_note`.
+
+Known exception (INC-1491, recorded and not fixed here): a catalogue undo that re-creates a row an import deleted writes
+it without `ai_approved_value`, so a name the checks approved reads `person` after that undo. The lane that next
+redeclares the catalogue imports fixes it.
+
+### The lint (file 3)
+
+`security_lints()` gains `translation_ai_mark_writers` (ERROR): the count of functions of schema `public`, not an
+extension's, whose body names `ai_approved_value` and which are not the two verdict functions or the trigger function (baseline 0, `scripts/security-lints-baseline.json`). Its
+pre-check and proof compare the body's md5 without the carriage return a paste in the SQL editor adds; the raw-md5 guard
+(`scripts/check-migrations.sh`, the migration reader's `--raw-md5`, MGR-20 and MGR-20b; floor `20261205090000`)
+holds every later migration to it.
+
+### Coverage
+
+TR-46 (`e2e/admin-translations-governance.spec.ts`): the five kit doors through the app's connection — a manager adds,
+changes, retires, restores, imports a file with one bad item, writes and empties the guide; a viewer reads the kit; a
+machine holder reads the pipeline's kit in its language and is refused outside it; staff with none of it are refused by
+every door and nothing is written. TR-47: the verdict through PostgREST — approved where a scratch language's switch is
+on, held where it is off, stale after a change, a person's approval reads `person`, an import and its undo restore the
+mark, and a signed-in staff member cannot run the function (its switch is opened under the stamps it hands the verdicts).
+TR-48 presses the switch-off language first and opens the other under the stamps its first press wrote in its note. TR-49:
+a language's test and its switch through the app (stage 2 part 4, above).

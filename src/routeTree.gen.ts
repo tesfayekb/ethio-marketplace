@@ -53,6 +53,7 @@ import { Route as ApiGeoRouteImport } from './routes/api/geo'
 import { Route as ApiLocationsRouteImport } from './routes/api/locations'
 import { Route as ApiSellerRouteImport } from './routes/api/seller'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
+import { Route as ApiTranslateTestRouteImport } from './routes/api/translate-test'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
@@ -329,6 +330,11 @@ const ApiSellerRoute = ApiSellerRouteImport.update({
 const ApiTranslateRoute = ApiTranslateRouteImport.update({
   id: '/api/translate',
   path: '/api/translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTranslateTestRoute = ApiTranslateTestRouteImport.update({
+  id: '/api/translate-test',
+  path: '/api/translate-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -670,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/api/translate-test': typeof ApiTranslateTestRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
@@ -772,6 +779,7 @@ export interface FileRoutesByTo {
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/api/translate-test': typeof ApiTranslateTestRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
@@ -876,6 +884,7 @@ export interface FileRoutesById {
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/api/translate-test': typeof ApiTranslateTestRoute
   '/auth_/callback': typeof AuthCallbackRoute
   '/auth_/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
@@ -981,6 +990,7 @@ export interface FileRouteTypes {
     | '/api/locations'
     | '/api/seller'
     | '/api/translate'
+    | '/api/translate-test'
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
@@ -1083,6 +1093,7 @@ export interface FileRouteTypes {
     | '/api/locations'
     | '/api/seller'
     | '/api/translate'
+    | '/api/translate-test'
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
@@ -1186,6 +1197,7 @@ export interface FileRouteTypes {
     | '/api/locations'
     | '/api/seller'
     | '/api/translate'
+    | '/api/translate-test'
     | '/auth_/callback'
     | '/auth_/reset'
     | '/c/$slug'
@@ -1269,6 +1281,7 @@ export interface RootRouteChildren {
   ApiLocationsRoute: typeof ApiLocationsRouteWithChildren
   ApiSellerRoute: typeof ApiSellerRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
+  ApiTranslateTestRoute: typeof ApiTranslateTestRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthResetRoute: typeof AuthResetRoute
   CSlugRoute: typeof CSlugRoute
@@ -1621,6 +1634,13 @@ declare module '@tanstack/react-router' {
       path: '/api/translate'
       fullPath: '/api/translate'
       preLoaderRoute: typeof ApiTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/translate-test': {
+      id: '/api/translate-test'
+      path: '/api/translate-test'
+      fullPath: '/api/translate-test'
+      preLoaderRoute: typeof ApiTranslateTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth_/callback': {
@@ -2149,6 +2169,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLocationsRoute: ApiLocationsRouteWithChildren,
   ApiSellerRoute: ApiSellerRoute,
   ApiTranslateRoute: ApiTranslateRoute,
+  ApiTranslateTestRoute: ApiTranslateTestRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthResetRoute: AuthResetRoute,
   CSlugRoute: CSlugRoute,

@@ -1661,7 +1661,9 @@ answer without its exit (INC-1205), has the checked form now, as the random-text
 guard's self-test points `MIGRATION_READER` at a reader that cannot run, and the real-row scan
 at a planted reader that fails one named mode (`FAIL_MODE`), so the rows, the picks and the
 split are each proven; the planted rules are MGR-9…13 (`scripts/conformance/migration-guards.test.ts`).
-`wired.test.ts` holds the six modes' calls and the absence of perl from the guard.
+`wired.test.ts` holds the modes' calls (now seven, with `--raw-md5`) and the absence of perl from the guard.
+
+The raw-md5 guard (`stage2-t2` ruling 1, INC-1089's carrier law): in a migration at or after `RAW_MD5_FLOOR` (`20261205090000`), an `md5(…)` compared with a 32-hex-digit literal reads `md5(replace(<the body>, chr(13), ''))`, because the paste path carries a file with CRLF line ends and a body read raw is not the body the file wrote. The reader's `rawBodyMd5s` finds the comparison in a direct call, in the closing `)` of a sub-select the call opens, and in the reversed form; its planted cases are MGR-20 and MGR-20b (`scripts/conformance/migration-reader.test.ts`, fixtures `bad-raw-md5-example.sql` and `good-raw-md5-example.sql`). Files below the floor are judged by their result and are not read again.
 
 ## No import cycle through the strings — CF-CYCLE (the tests and CI turn 2, INC-1193)
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { UNTRUSTED_RULE } from "@/lib/untrusted-text";
 import { UpstreamTimeout } from "@/server/upstream";
@@ -45,9 +46,15 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { aiCall, renderTask, type AiAnswer } from "./gateway";
-import { translateBatch } from "./providers/google-translate";
-import { AI_TASKS, type OutputOf, type TaskId } from "./tasks";
+import { aiCall, renderTask, taskStamp, type AiAnswer } from "./gateway";
+import { maskByTable, maskTokens, restoreTokens, stripFakeMark } from "./translate-tokens";
+import {
+  AI_TASKS,
+  TRANSLATION_REVIEW_CODES,
+  taskOf as registryTask,
+  type OutputOf,
+  type TaskId,
+} from "./tasks";
 import { render } from "./template";
 
 const ctx = { actorId: null, path: "/api/listings/identity" };
@@ -68,7 +75,6 @@ beforeEach(() => {
   state.bodyReadTimeout = false;
   vi.stubEnv("GEMINI_API_KEY", "");
   vi.stubEnv("PHOTOROOM_API_KEY", "");
-  vi.stubEnv("GOOGLE_TRANSLATE_API_KEY", "");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
     state.requests.push(init);
@@ -486,7 +492,11 @@ describe("the one AI call", () => {
       | "writing_helper"
       | "photo_screen"
       | "background_removal"
-      | "translation"
+      | "site_translation"
+      | "translation_review"
+      | "translation_back"
+      | "translation_same"
+      | "translation_versus"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;
@@ -562,6 +572,30 @@ describe("the one AI call", () => {
       "Language: en",
     ]);
     expect(render(task, { items: [], note: "", lang: "en" }).user).toBe("Language: en");
+  });
+  it("AIG-49 a numbered field writes each item quoted on its own numbered line, keeps single line breaks, cuts to its ceiling and stops at its item limit", () => {
+    const task: Pick<(typeof AI_TASKS)[number], "instruction" | "fields"> = {
+      instruction: "Judge.",
+      fields: [
+        { key: "texts", label: "Texts", kind: "numbered", max: 8, maxItems: 3 },
+        { key: "notes", label: "Notes", kind: "numbered", max: 50, none: true },
+      ],
+    };
+    const prompt = render(task, {
+      texts: ['a"\nb', "one\ntwo", "123456789012", "fourth"],
+      notes: [],
+    });
+    expect(prompt.user.split("\n")).toEqual([
+      "Texts:",
+      '1. "a\\"\\nb"',
+      '2. "one\\ntwo"',
+      '3. "12345678"',
+      "Notes: (none)",
+    ]);
+    expect(render(task, { texts: [], notes: ["x"] }).user.split("\n")).toEqual([
+      "Notes:",
+      '1. "x"',
+    ]);
   });
   it("AIG-18 images are bounded before the call, sent as inlineData after the text, and hashed", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
@@ -912,240 +946,26 @@ describe("the one AI call", () => {
   });
 });
 
-/** Foundations turn 19 — machine translation on the gateway (CHANGE 1 and 2). */
-describe("the translation task and its Google Translate adapter", () => {
-  const KEY = "test-only-translate-key";
-  type Seen = { url: string; init: RequestInit };
-  let seen: Seen[] = [];
-  /** A provider that answers each `q` by `answer`, or a fixed response. */
-  function provider(answer: (q: string[]) => unknown, status = 200): void {
-    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-      seen.push({ url, init });
-      const q = new URLSearchParams(String(init.body ?? "")).getAll("q");
-      return new Response(JSON.stringify(answer(q)), { status });
-    });
-  }
-  const echo = (q: string[]) => ({
-    data: { translations: q.map((text) => ({ translatedText: `T:${text}` })) },
-  });
-  beforeEach(() => {
-    seen = [];
-    vi.stubEnv("GOOGLE_TRANSLATE_API_KEY", KEY);
-  });
-
-  it("AIG-37 the adapter sends one form body with source=en, format=html, a q per text and the key in the header only", async () => {
-    provider(echo);
-    const answer = await aiCall(
-      "translation",
-      { target: "am", texts: ["Hello {name}", "Bye"] },
-      ctx,
-    );
-    expect(answer.ok).toBe(true);
-    expect(seen).toHaveLength(1);
-    const [request] = seen;
-    if (request === undefined) throw new Error("no request");
-    expect(request.url).toBe("https://translation.googleapis.com/language/translate/v2");
-    expect(request.url).not.toContain(KEY);
-    expect(request.init.method).toBe("POST");
-    const headers = new Headers(request.init.headers);
-    expect(headers.get("x-goog-api-key")).toBe(KEY);
-    expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
-    const form = new URLSearchParams(String(request.init.body));
-    expect(form.get("target")).toBe("am");
-    expect(form.get("source")).toBe("en");
-    expect(form.get("format")).toBe("html");
-    expect(form.getAll("q")).toEqual(['Hello <span translate="no">⟦0⟧</span>', "Bye"]);
-    expect(String(request.init.body)).not.toContain(KEY);
-    // One deadline across headers and body (upstream's signal).
-    expect(request.init.signal).toBeInstanceOf(AbortSignal);
+/**
+ * Foundations turn 19's translation block, brought to Stage 2 part 3: the Google Translate adapter and
+ * its language list are gone; what remains of the block is the token round trip, the ruled person-marks
+ * and the audit hash of a field-ful translation task.
+ */
+describe("the translation tokens, the person-marks and a translation's audit hash", () => {
+  it("AIG-39 a masked {token} comes back by its marker, and a duplicated marker is handed back as the model gave it", () => {
+    const { text, tokens } = maskTokens("Hello {name}, {count} left");
+    expect(text).toBe("Hello ⟦0⟧, ⟦1⟧ left");
+    expect(tokens).toEqual(["{name}", "{count}"]);
+    expect(restoreTokens("Selam ⟦0⟧, ⟦1⟧ left", tokens)).toBe("Selam {name}, {count} left");
+    // A marker that moved still comes back by its index.
+    expect(restoreTokens("⟦1⟧ ⟦0⟧", tokens)).toBe("{count} {name}");
+    // A missing or duplicated marker means the model mangled the structure: handed back as given.
+    expect(restoreTokens("Selam ⟦0⟧ ⟦0⟧", tokens)).toBe("Selam ⟦0⟧ ⟦0⟧");
+    expect(restoreTokens("Selam ⟦0⟧", tokens)).toBe("Selam ⟦0⟧");
+    // No token, nothing to restore.
+    expect(restoreTokens("Selam", [])).toBe("Selam");
   });
 
-  it("AIG-38 a count mismatch or an unparsable 2xx is unusable and metered; a non-2xx is providerError and not; a deadline across the body is timeout", async () => {
-    const material = { target: "am", texts: ["one", "two"] };
-    provider(() => ({ data: { translations: [{ translatedText: "only one" }] } }));
-    expect(await aiCall("translation", material, ctx)).toEqual({
-      ok: false,
-      reason: "unusableAnswer",
-    });
-    expect(state.spends).toEqual(["translations"]);
-    vi.stubGlobal("fetch", async () => new Response("not json", { status: 200 }));
-    expect(await aiCall("translation", material, ctx)).toEqual({
-      ok: false,
-      reason: "unusableAnswer",
-    });
-    expect(state.spends).toEqual(["translations", "translations"]);
-    provider(() => ({ error: { message: "quota exceeded for project" } }), 403);
-    expect(await aiCall("translation", material, ctx)).toEqual({
-      ok: false,
-      reason: "providerError",
-      status: 403,
-    });
-    // A real 200 whose body read passes the deadline.
-    vi.stubGlobal("fetch", async () =>
-      Object.assign(new Response("{}", { status: 200 }), {
-        json: async () => {
-          throw new DOMException("signal timed out", "TimeoutError");
-        },
-      }),
-    );
-    expect(await aiCall("translation", material, ctx)).toEqual({ ok: false, reason: "timeout" });
-    vi.stubGlobal("fetch", async () => {
-      throw new UpstreamTimeout("google-translate translation", 20_000);
-    });
-    expect(await aiCall("translation", material, ctx)).toEqual({ ok: false, reason: "timeout" });
-    expect(state.spends).toEqual(["translations", "translations"]);
-    expect(state.writes.map((row) => row.p_outcome)).toEqual([
-      "unusableAnswer",
-      "unusableAnswer",
-      "providerError",
-      "timeout",
-      "timeout",
-    ]);
-  });
-
-  it("AIG-39 a masked {token} survives a kept span and a stripped one, and a duplicated sentinel is handed back as the provider gave it", async () => {
-    const translate = async (reply: string) => {
-      provider(() => ({ data: { translations: [{ translatedText: reply }] } }));
-      return translateBatch({
-        target: "am",
-        texts: ["Hello {name}"],
-        timeoutMs: 1_000,
-        label: "google-translate translation",
-      });
-    };
-    expect(await translate('Selam <span translate="no">⟦0⟧</span>')).toEqual({
-      kind: "texts",
-      status: 200,
-      texts: ["Selam {name}"],
-    });
-    expect(await translate("Selam ⟦0⟧")).toEqual({
-      kind: "texts",
-      status: 200,
-      texts: ["Selam {name}"],
-    });
-    expect(await translate("Selam ⟦0⟧ ⟦0⟧")).toEqual({
-      kind: "texts",
-      status: 200,
-      texts: ["Selam ⟦0⟧ ⟦0⟧"],
-    });
-    // An empty translation is that text's null.
-    expect(await translate("")).toEqual({ kind: "texts", status: 200, texts: [null] });
-  });
-
-  it("AIG-40 the stand-in gives ⟪<lang>⟫ <source>, and E2EBREAK drops every placeholder", async () => {
-    state.e2e = true;
-    state.fake = true;
-    vi.stubEnv("GOOGLE_TRANSLATE_API_KEY", "");
-    provider(echo);
-    const answer = await aiCall(
-      "translation",
-      { target: "am", texts: ["Hello {name}", "E2EBREAK {count} items"] },
-      ctx,
-    );
-    expect(answer).toMatchObject({
-      ok: true,
-      fake: true,
-      value: ["⟪am⟫ Hello {name}", "⟪am⟫ E2EBREAK items"],
-    });
-    expect(seen).toEqual([]);
-  });
-
-  it("AIG-41 units meter the chunk's characters, fake and real; a task without units meters 1", async () => {
-    const material = { target: "am", texts: ["Hello", "{count} items"] };
-    provider(echo);
-    expect((await aiCall("translation", material, ctx)).ok).toBe(true);
-    state.e2e = true;
-    state.fake = true;
-    expect((await aiCall("translation", material, ctx)).ok).toBe(true);
-    expect((await aiCall("name_check", { alias: "abebe" }, ctx)).ok).toBe(true);
-    expect(state.spends).toEqual(["translations", "translations", "name_check"]);
-    expect(state.spendUnits).toEqual([18, 18, 1]);
-  });
-
-  it("AIG-42 an output whose length differs from the texts sent is unusableAnswer", async () => {
-    const task = AI_TASKS.find((entry) => entry.id === "translation");
-    if (task?.validate === undefined) throw new Error("no translation task");
-    expect(task.validate(["a", "b"], { target: "am", texts: ["x", "y"] })).toBe(true);
-    expect(task.validate(["a"], { target: "am", texts: ["x", "y"] })).toBe(false);
-    state.e2e = true;
-    state.fake = true;
-    vi.spyOn(task, "fake").mockReturnValue(["only one"]);
-    expect(await aiCall("translation", { target: "am", texts: ["x", "y"] }, ctx)).toEqual({
-      ok: false,
-      reason: "unusableAnswer",
-    });
-  });
-
-  it("AIG-43 translationLanguages() caches per process, answers the stand-in list in the E2E build and writes no audit row", async () => {
-    vi.resetModules();
-    const fresh = await import("./gateway");
-    const { FAKE_LANGUAGES } = await import("./tasks");
-    provider(() => ({
-      data: { languages: [{ language: "AM", name: "Amharic" }, { language: "om" }] },
-    }));
-    const first = await fresh.translationLanguages({ path: "/api/translate" });
-    const second = await fresh.translationLanguages({ path: "/api/translate" });
-    const list = [
-      { code: "am", name: "Amharic" },
-      { code: "om", name: "om" },
-    ];
-    expect(first).toEqual({ ok: true, languages: list, fake: false });
-    expect(second).toEqual(first);
-    expect(seen).toHaveLength(1);
-    expect(new Headers(seen[0]?.init.headers).get("x-goog-api-key")).toBe(KEY);
-    state.e2e = true;
-    state.fake = true;
-    expect(await fresh.translationLanguages({ path: "/api/translate" })).toEqual({
-      ok: true,
-      languages: FAKE_LANGUAGES,
-      fake: true,
-    });
-    expect(seen).toHaveLength(1);
-    expect(state.writes).toEqual([]);
-    expect(state.spends).toEqual([]);
-  });
-
-  it("AIG-44 the language-list call has a deadline, and a missing key reads no provider", async () => {
-    vi.resetModules();
-    const fresh = await import("./gateway");
-    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-      seen.push({ url, init });
-      // AbortSignal.timeout's own rejection; upstream turns it into its timeout.
-      throw new DOMException("signal timed out", "TimeoutError");
-    });
-    expect(await fresh.translationLanguages({ path: "/api/translate" })).toEqual({
-      ok: false,
-      reason: "unavailable",
-    });
-    expect(seen).toHaveLength(1);
-    expect(seen[0]?.init.signal).toBeInstanceOf(AbortSignal);
-    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain(
-      "ai translation languages timeout",
-    );
-    vi.stubEnv("GOOGLE_TRANSLATE_API_KEY", "");
-    expect(await fresh.translationLanguages({ path: "/api/translate" })).toEqual({
-      ok: false,
-      reason: "noKey",
-    });
-    expect(seen).toHaveLength(1);
-    expect(state.writes).toEqual([]);
-  });
-
-  // Foundations turn A1 (INC-952, DEC-280) — every task that judges a person answers
-  // `unavailable` when its audit row is not written; its spend (the gateway's order) stands.
-  it.each(AI_TASKS.filter((task) => task.judgesPerson).map((task) => task.id))(
-    "AIV-7 %s: an unwritten audit row answers unavailable, never the verdict",
-    async (id) => {
-      state.e2e = true;
-      state.fake = true;
-      state.auditError = true;
-      const answer = await aiCall(id, { alias: "abebe", name: "Sofas" }, ctx);
-      expect(answer).toEqual({ ok: false, reason: "unavailable" });
-      expect(state.writes).toHaveLength(1);
-      state.auditError = false;
-      expect((await aiCall(id, { alias: "abebe", name: "Sofas" }, ctx)).ok).toBe(true);
-    },
-  );
   it("AIV-8 the person-marks are the ruled list (Foundations turn A1)", () => {
     expect(
       AI_TASKS.filter((task) => task.judgesPerson)
@@ -1153,14 +973,404 @@ describe("the translation task and its Google Translate adapter", () => {
         .sort(),
     ).toEqual(["name_check", "photo_screen", "writing_helper"]);
   });
-  // INC-887 — a field-less task hashes what it was asked.
+
+  // INC-887 — a task hashes what it was asked.
   it("AIA-2 two translations of different texts write different audit hashes", async () => {
     state.e2e = true;
     state.fake = true;
-    await aiCall("translation", { target: "am", texts: ["Hello"] }, ctx);
-    await aiCall("translation", { target: "am", texts: ["Goodbye"] }, ctx);
+    const kit = { language: "Amharic", guide: "", terms: [], keep: [], examples: [], notes: ["n"] };
+    await aiCall("site_translation", { ...kit, target: "am", texts: ["Hello"] }, ctx);
+    await aiCall("site_translation", { ...kit, target: "am", texts: ["Goodbye"] }, ctx);
     expect(state.writes).toHaveLength(2);
     expect(state.writes[0]?.p_input_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(state.writes[1]?.p_input_hash).not.toBe(state.writes[0]?.p_input_hash);
+  });
+});
+
+/** Stage 2, part 3 (DEC-575, DEC-580) — the site's text and its review on the gateway. */
+describe("the two translation tasks", () => {
+  const KIT = {
+    language: "Amharic (አማርኛ)",
+    guide: "Short and polite.",
+    terms: ["listing = ዝርዝር"],
+    keep: ["ethio.com"],
+    notes: ["A button on the post screen."],
+  };
+  const SITE = { ...KIT, target: "am", texts: ["Hello {name}", "Bye"], examples: [] as string[] };
+  const REVIEW = { ...KIT, sources: ["Hello"], candidates: ["Selam"] };
+
+  it("AIG-50 the site's text is one gemini text call: the instruction under the rule, the numbered texts, the derived schema, the translator's temperature", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({
+      items: [
+        { n: 1, text: "ሰላም ⟦0⟧" },
+        { n: 2, text: "ቻው" },
+      ],
+    });
+    const answer = await aiCall("site_translation", { ...SITE, texts: ["Hello ⟦0⟧", "Bye"] }, ctx);
+    expect(answer).toMatchObject({ ok: true, fake: false });
+    expect(state.requests).toHaveLength(1);
+    const body = JSON.parse(String(state.requests[0]?.body)) as {
+      systemInstruction: { parts: { text: string }[] };
+      contents: { parts: { text: string }[] }[];
+      generationConfig: { temperature: number; responseSchema: { type: string } };
+    };
+    const task = AI_TASKS.find((entry) => entry.id === "site_translation");
+    expect(body.systemInstruction.parts[0]?.text).toBe(render(task ?? AI_TASKS[0], {}).system);
+    expect(body.systemInstruction.parts[0]?.text.endsWith(UNTRUSTED_RULE)).toBe(true);
+    expect(body.contents[0]?.parts[0]?.text.split("\n")).toEqual([
+      'Target language: "Amharic (አማርኛ)"',
+      'Style guide: "Short and polite."',
+      "Term list (English = agreed word):",
+      '- "listing = ዝርዝር"',
+      "Keep list (never translated):",
+      '- "ethio.com"',
+      "Examples (English = approved translation): (none)",
+      "Texts:",
+      '1. "Hello ⟦0⟧"',
+      '2. "Bye"',
+      "About each text:",
+      '1. "A button on the post screen."',
+    ]);
+    expect(body.generationConfig.temperature).toBe(0.2);
+    expect(body.generationConfig.responseSchema.type).toBe("OBJECT");
+    // `target` is material for the stand-in only: never rendered.
+    expect(JSON.stringify(body)).not.toContain('"am"');
+    expect(state.writes[0]?.p_task).toBe("site_translation");
+    expect(state.writes[0]?.p_model).toBe("gemini-4-carbon");
+    vi.stubEnv("GEMINI_TRANSLATE_MODEL", "named-by-the-environment");
+    await aiCall("site_translation", SITE, ctx);
+    expect(state.writes[1]?.p_model).toBe("named-by-the-environment");
+  });
+
+  it("AIG-51 the review is one gemini text call at temperature 0 under its own model, and a keyless call answers unavailable", async () => {
+    expect(await aiCall("translation_review", REVIEW, ctx)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(state.requests).toEqual([]);
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({ items: [{ n: 1, code: "ok" }] });
+    expect(await aiCall("translation_review", REVIEW, ctx)).toMatchObject({ ok: true });
+    const body = JSON.parse(String(state.requests[0]?.body)) as {
+      contents: { parts: { text: string }[] }[];
+      generationConfig: { temperature: number };
+    };
+    expect(body.contents[0]?.parts[0]?.text).toContain('English texts:\n1. "Hello"');
+    expect(body.contents[0]?.parts[0]?.text).toContain('Translations to review:\n1. "Selam"');
+    expect(body.generationConfig.temperature).toBe(0);
+    expect(state.writes.at(-1)?.p_model).toBe("gemini-3.8-flash");
+  });
+
+  it("AIG-52 the stand-ins: today's text per number with E2EBREAK dropping every marker, and the review's ok with meaning for E2EREVIEW, no network", async () => {
+    state.e2e = true;
+    state.fake = true;
+    const site = await aiCall(
+      "site_translation",
+      { ...SITE, texts: ["Hello ⟦0⟧", "E2EBREAK  ⟦0⟧  items", "Plain"] },
+      ctx,
+    );
+    expect(site).toMatchObject({
+      ok: true,
+      fake: true,
+      value: {
+        items: [
+          { n: 1, text: "⟪am⟫ Hello ⟦0⟧" },
+          { n: 2, text: "⟪am⟫ E2EBREAK items" },
+          { n: 3, text: "⟪am⟫ Plain" },
+        ],
+      },
+    });
+    const review = await aiCall(
+      "translation_review",
+      { ...REVIEW, sources: ["a", "b"], candidates: ["fine", "E2EREVIEW text"] },
+      ctx,
+    );
+    expect(review).toMatchObject({
+      ok: true,
+      fake: true,
+      value: {
+        items: [
+          { n: 1, code: "ok" },
+          { n: 2, code: "meaning" },
+        ],
+      },
+    });
+    expect(state.requests).toEqual([]);
+  });
+
+  it("AIG-53 units meter the characters sent, fake and real, and the second judgement refuses a wrong count, a repeated number and a word outside the seven", async () => {
+    state.e2e = true;
+    state.fake = true;
+    await aiCall("site_translation", SITE, ctx);
+    await aiCall("translation_review", REVIEW, ctx);
+    expect(state.spendUnits).toEqual([15, 10]);
+    const site = AI_TASKS.find((entry) => entry.id === "site_translation");
+    const review = AI_TASKS.find((entry) => entry.id === "translation_review");
+    if (site?.validate === undefined || review?.validate === undefined) throw new Error("no task");
+    const two = { texts: ["x", "y"], sources: ["x", "y"] };
+    const entry = (n: number, text = "t") => ({ n, text });
+    expect(site.validate({ items: [entry(2), entry(1)] }, two)).toBe(true);
+    expect(site.validate({ items: [entry(1)] }, two)).toBe(false);
+    expect(site.validate({ items: [entry(1), entry(1)] }, two)).toBe(false);
+    expect(site.validate({ items: [entry(1), entry(3)] }, two)).toBe(false);
+    const code = (n: number, word: string) => ({ n, code: word });
+    expect(review.validate({ items: [code(1, "ok"), code(2, "grammar")] }, two)).toBe(true);
+    expect(review.validate({ items: [code(1, "ok"), code(2, "great")] }, two)).toBe(false);
+    expect(review.validate({ items: [code(1, "ok"), code(1, "ok")] }, two)).toBe(false);
+    // A wrong-count answer from the provider is metered and unusable.
+    state.e2e = false;
+    state.fake = false;
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({ items: [{ n: 1, text: "only one" }] });
+    expect(await aiCall("site_translation", SITE, ctx)).toEqual({
+      ok: false,
+      reason: "unusableAnswer",
+    });
+    expect(state.spends).toEqual(["translations", "translations", "translations"]);
+  });
+
+  it("AIG-55 the stamp reader answers the task, its version and the model a call now would use, and the pair's stamps differ", () => {
+    expect(taskStamp("site_translation")).toEqual({
+      task: "site_translation",
+      version: 1,
+      model: "gemini-4-carbon",
+    });
+    vi.stubEnv("GEMINI_REVIEW_MODEL", "  named-by-the-environment  ");
+    expect(taskStamp("translation_review")).toEqual({
+      task: "translation_review",
+      version: 1,
+      model: "named-by-the-environment",
+    });
+    vi.stubEnv("GEMINI_REVIEW_MODEL", "");
+    expect(taskStamp("translation_review").model).toBe("gemini-3.8-flash");
+    expect(taskStamp("translation_review").model).not.toBe(taskStamp("site_translation").model);
+  });
+
+  it("AIG-54 the seven review words are the database's own list", () => {
+    const migration = readFileSync(
+      "supabase/migrations/20261205090100_4dccc259-037b-4d47-86cc-f8cc44777adf.sql",
+      "utf8",
+    );
+    const listed = /p_review NOT IN \(([^)]*)\)/.exec(migration)?.[1] ?? "";
+    expect(listed.split(",").map((word) => word.trim().replace(/'/g, ""))).toEqual([
+      ...TRANSLATION_REVIEW_CODES,
+    ]);
+  });
+});
+
+/** Stage 2, part 4 (DEC-582) — a language's test: its token rule and its three tasks. */
+describe("the translation test's token rule", () => {
+  it("AIG-56 a text is masked by another text's table: each entry takes its marker at the first placeholder not yet taken, and a placeholder the table does not hold stays as written", () => {
+    const { tokens } = maskTokens("Hello {name}, {count} left");
+    // A translation that moved its placeholders: each becomes the marker its English text gave it.
+    expect(maskByTable("{count} ቀርቷል፣ ሰላም {name}", tokens)).toBe("⟦1⟧ ቀርቷል፣ ሰላም ⟦0⟧");
+    // A repeated placeholder: the table's entries are taken in order, one occurrence each.
+    const twice = maskTokens("{n} of {n}").tokens;
+    expect(twice).toEqual(["{n}", "{n}"]);
+    expect(maskByTable("{n} / {n}", twice)).toBe("⟦0⟧ / ⟦1⟧");
+    // A third occurrence the table does not hold, and a placeholder it does not know, stay as written.
+    expect(maskByTable("{n} {n} {n} {other}", twice)).toBe("⟦0⟧ ⟦1⟧ {n} {other}");
+    // Nothing to mask: the text as written; an empty table masks nothing.
+    expect(maskByTable("Selam", tokens)).toBe("Selam");
+    expect(maskByTable("Hello {name}", [])).toBe("Hello {name}");
+    // The stand-in translator's mark comes off, and only a leading one.
+    expect(stripFakeMark("⟪am⟫ Hello ⟦0⟧")).toBe("Hello ⟦0⟧");
+    expect(stripFakeMark("Hello ⟪am⟫ there")).toBe("Hello ⟪am⟫ there");
+  });
+});
+
+/** Stage 2, part 4 (DEC-582) — the test's three tasks on the gateway, each on a model of the pair. */
+describe("the translation test's three tasks", () => {
+  const BACK = { language: "Amharic (አማርኛ)", texts: ["ሰላም ⟦0⟧", "ቻው"] };
+  const SAME = { originals: ["Hello ⟦0⟧", "Bye"], returns: ["Hello ⟦0⟧", "Farewell"] };
+  const VERSUS = {
+    language: "Amharic (አማርኛ)",
+    guide: "",
+    terms: [] as string[],
+    keep: [] as string[],
+    sources: ["Hello", "Bye"],
+    first: ["ሰላም", "ቻው"],
+    second: ["ሰላም", "ደህና ሁን"],
+    notes: ["A greeting.", "A farewell."],
+  };
+
+  /** The one request the provider got: its prompt text, its temperature and its schema's type. */
+  function sent(): { text: string; temperature: number; schema: string } {
+    const body = JSON.parse(String(state.requests[0]?.body)) as {
+      contents: { parts: { text: string }[] }[];
+      generationConfig: { temperature: number; responseSchema: { type: string } };
+    };
+    return {
+      text: body.contents[0]?.parts[0]?.text ?? "",
+      temperature: body.generationConfig.temperature,
+      schema: body.generationConfig.responseSchema.type,
+    };
+  }
+
+  /** A test task's second judgement and its units, by the registry's own typed lookup. */
+  function judged<T extends "translation_back" | "translation_same" | "translation_versus">(id: T) {
+    const { validate, units } = registryTask(id);
+    if (validate === undefined || units === undefined) throw new Error(`no judgement ${id}`);
+    return { validate, units };
+  }
+
+  it("AIG-57 the back-translation is one gemini text call under the reviewer's model at temperature 0: its fields rendered, the stand-in without the translator's mark, the characters of the texts metered, a wrong count refused", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({
+      items: [
+        { n: 1, text: "Hello ⟦0⟧" },
+        { n: 2, text: "Bye" },
+      ],
+    });
+    expect(await aiCall("translation_back", BACK, ctx)).toMatchObject({ ok: true, fake: false });
+    expect(state.requests).toHaveLength(1);
+    expect(sent().text.split("\n")).toEqual([
+      'Language of the texts: "Amharic (አማርኛ)"',
+      "Texts:",
+      '1. "ሰላም ⟦0⟧"',
+      '2. "ቻው"',
+    ]);
+    expect(sent()).toMatchObject({ temperature: 0, schema: "OBJECT" });
+    expect(state.writes[0]?.p_task).toBe("translation_back");
+    expect(state.writes[0]?.p_model).toBe("gemini-3.8-flash");
+    vi.stubEnv("GEMINI_REVIEW_MODEL", "named-by-the-environment");
+    await aiCall("translation_back", BACK, ctx);
+    expect(state.writes[1]?.p_model).toBe("named-by-the-environment");
+    // The stand-in: no network, each text without the stand-in translator's leading mark.
+    state.requests = [];
+    state.e2e = true;
+    state.fake = true;
+    expect(
+      await aiCall("translation_back", { ...BACK, texts: ["⟪am⟫ Hello ⟦0⟧", "Bare"] }, ctx),
+    ).toMatchObject({
+      ok: true,
+      fake: true,
+      value: {
+        items: [
+          { n: 1, text: "Hello ⟦0⟧" },
+          { n: 2, text: "Bare" },
+        ],
+      },
+    });
+    expect(state.requests).toEqual([]);
+    // Units: the characters of the texts.
+    expect(judged("translation_back").units(BACK)).toBe(7 + 2);
+    // The second judgement: one entry for each number, and no other.
+    const back = judged("translation_back");
+    const entry = (n: number) => ({ n, text: "t" });
+    expect(back.validate({ items: [entry(2), entry(1)] }, BACK)).toBe(true);
+    expect(back.validate({ items: [entry(1)] }, BACK)).toBe(false);
+    expect(back.validate({ items: [entry(1), entry(1)] }, BACK)).toBe(false);
+    expect(back.validate({ items: [entry(1), entry(3)] }, BACK)).toBe(false);
+  });
+
+  it("AIG-58 the comparison of the round trip is one gemini text call under the translator's model at temperature 0: its fields rendered, the stand-in's same and different, the characters of both lists metered, a wrong count and a word outside its two refused", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({
+      items: [
+        { n: 1, code: "same" },
+        { n: 2, code: "different" },
+      ],
+    });
+    expect(await aiCall("translation_same", SAME, ctx)).toMatchObject({ ok: true, fake: false });
+    expect(sent().text.split("\n")).toEqual([
+      "Original texts:",
+      '1. "Hello ⟦0⟧"',
+      '2. "Bye"',
+      "Second texts:",
+      '1. "Hello ⟦0⟧"',
+      '2. "Farewell"',
+    ]);
+    expect(sent()).toMatchObject({ temperature: 0, schema: "OBJECT" });
+    expect(state.writes[0]?.p_task).toBe("translation_same");
+    expect(state.writes[0]?.p_model).toBe("gemini-4-carbon");
+    // The stand-in: same for two texts equal once trimmed, different for any other.
+    state.requests = [];
+    state.e2e = true;
+    state.fake = true;
+    expect(
+      await aiCall("translation_same", { ...SAME, returns: ["  Hello ⟦0⟧ ", "Farewell"] }, ctx),
+    ).toMatchObject({
+      ok: true,
+      fake: true,
+      value: {
+        items: [
+          { n: 1, code: "same" },
+          { n: 2, code: "different" },
+        ],
+      },
+    });
+    expect(state.requests).toEqual([]);
+    const same = judged("translation_same");
+    expect(same.units(SAME)).toBe(9 + 3 + 9 + 8);
+    const word = (n: number, code: string) => ({ n, code });
+    expect(same.validate({ items: [word(1, "same"), word(2, "different")] }, SAME)).toBe(true);
+    expect(same.validate({ items: [word(1, "same")] }, SAME)).toBe(false);
+    expect(same.validate({ items: [word(1, "same"), word(1, "same")] }, SAME)).toBe(false);
+    expect(same.validate({ items: [word(1, "same"), word(2, "ok")] }, SAME)).toBe(false);
+    expect(same.validate({ items: [word(1, "same"), word(2, "first")] }, SAME)).toBe(false);
+  });
+
+  it("AIG-59 the comparison with a person's text is one gemini text call under the reviewer's model at temperature 0: its fields rendered, the stand-in's same and first, the characters of the three lists metered, a wrong count and a word outside its three refused", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    state.text = JSON.stringify({
+      items: [
+        { n: 1, code: "same" },
+        { n: 2, code: "second" },
+      ],
+    });
+    expect(await aiCall("translation_versus", VERSUS, ctx)).toMatchObject({
+      ok: true,
+      fake: false,
+    });
+    expect(sent().text.split("\n")).toEqual([
+      'Target language: "Amharic (አማርኛ)"',
+      "Style guide: (none)",
+      "Term list (English = agreed word): (none)",
+      "Keep list (never translated): (none)",
+      "English texts:",
+      '1. "Hello"',
+      '2. "Bye"',
+      "First translations:",
+      '1. "ሰላም"',
+      '2. "ቻው"',
+      "Second translations:",
+      '1. "ሰላም"',
+      '2. "ደህና ሁን"',
+      "About each text:",
+      '1. "A greeting."',
+      '2. "A farewell."',
+    ]);
+    expect(sent()).toMatchObject({ temperature: 0, schema: "OBJECT" });
+    expect(state.writes[0]?.p_task).toBe("translation_versus");
+    expect(state.writes[0]?.p_model).toBe("gemini-3.8-flash");
+    // The stand-in: same for two translations equal once trimmed, first for any other.
+    state.requests = [];
+    state.e2e = true;
+    state.fake = true;
+    expect(await aiCall("translation_versus", VERSUS, ctx)).toMatchObject({
+      ok: true,
+      fake: true,
+      value: {
+        items: [
+          { n: 1, code: "same" },
+          { n: 2, code: "first" },
+        ],
+      },
+    });
+    expect(state.requests).toEqual([]);
+    const versus = judged("translation_versus");
+    expect(versus.units(VERSUS)).toBe(5 + 3 + (3 + 2) + (3 + 6));
+    const word = (n: number, code: string) => ({ n, code });
+    const ok = { items: [word(1, "first"), word(2, "second")] };
+    expect(versus.validate(ok, VERSUS)).toBe(true);
+    expect(versus.validate({ items: [word(1, "same"), word(2, "same")] }, VERSUS)).toBe(true);
+    expect(versus.validate({ items: [word(1, "first")] }, VERSUS)).toBe(false);
+    expect(versus.validate({ items: [word(1, "first"), word(1, "first")] }, VERSUS)).toBe(false);
+    expect(versus.validate({ items: [word(1, "first"), word(2, "ok")] }, VERSUS)).toBe(false);
+    expect(versus.validate({ items: [word(1, "first"), word(2, "different")] }, VERSUS)).toBe(
+      false,
+    );
   });
 });

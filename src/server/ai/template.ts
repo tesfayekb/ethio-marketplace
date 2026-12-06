@@ -20,6 +20,20 @@ function renderField(field: AiField, material: AiMaterial): string[] {
         : field.allow !== undefined && field.allow.includes(text));
     return [`${field.label}: ${allowed ? text : (field.fallback ?? "")}`];
   }
+  if (kind === "numbered") {
+    // Stage 2, part 3 — like a list, each item on its own `n. ` line from 1; single line
+    // breaks stay inside the quoted item as their own escape, so an item is one line.
+    const items = (
+      Array.isArray(value) ? value : typeof value === "string" && value !== "" ? [value] : []
+    ).slice(0, field.maxItems ?? 20);
+    if (items.length === 0) return field.none === true ? [`${field.label}: (none)`] : [];
+    return [
+      `${field.label}:`,
+      ...items.map(
+        (item, index) => `${index + 1}. ${untrustedLine(item, field.max, { lines: true })}`,
+      ),
+    ];
+  }
   if (kind === "list") {
     const items = (
       Array.isArray(value) ? value : typeof value === "string" && value !== "" ? [value] : []

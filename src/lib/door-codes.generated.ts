@@ -189,6 +189,15 @@ export type DoorCodeMap = {
   readonly admin_get_role: never;
   readonly admin_get_translator_scope: never;
   readonly admin_get_user: never;
+  readonly admin_import_translation_terms:
+    | "badLanguage"
+    | "badValue"
+    | "baseLocked"
+    | "required"
+    | "termExists"
+    | "tooLong"
+    | "tooManyRows"
+    | "unknownTerm";
   readonly admin_import_translations:
     | "badValue"
     | "baseLocked"
@@ -227,7 +236,7 @@ export type DoorCodeMap = {
   readonly admin_list_roles: never;
   readonly admin_list_roles_detailed: never;
   readonly admin_list_translation_revisions: never;
-  readonly admin_list_translations: never;
+  readonly admin_list_translations: "badValue";
   readonly admin_list_users: never;
   readonly admin_listing_certifications: never;
   readonly admin_listing_detail: "listingNotFound";
@@ -404,6 +413,7 @@ export type DoorCodeMap = {
     | "badValue"
     | "noteRequired"
     | "noteTooLong"
+    | "switchByItsDoors"
     | "unknownDial";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
@@ -436,6 +446,11 @@ export type DoorCodeMap = {
     | "unknownTranslation";
   readonly admin_set_fact_attributes: "factLimit" | "unknownLink";
   readonly admin_set_key_context: "tooLong" | "unknownKey";
+  readonly admin_set_language_ai_approval:
+    | "badLanguage"
+    | "badValue"
+    | "baseLocked"
+    | "testNotPassed";
   readonly admin_set_language_flags:
     | "badLanguage"
     | "catalogEmpty"
@@ -492,9 +507,26 @@ export type DoorCodeMap = {
     | "permissionDenied"
     | "translationFlagged"
     | "unknownTranslation";
+  readonly admin_set_translation_style: "badLanguage" | "baseLocked" | "tooLong";
+  readonly admin_set_translation_term:
+    | "badLanguage"
+    | "badValue"
+    | "baseLocked"
+    | "required"
+    | "termExists"
+    | "tooLong"
+    | "tooManyRows"
+    | "unknownTerm";
   readonly admin_set_translator_languages: "badLanguage" | "unknownUser";
+  readonly admin_start_translation_test: "badLanguage" | "baseLocked" | "sampleTooSmall";
   readonly admin_stop_screening: "badValue" | "noteRequired" | "noteTooLong";
   readonly admin_sync_ui_keys: "badValue";
+  readonly admin_translation_kit: "badLanguage";
+  readonly admin_translation_pipeline_kit:
+    | "badLanguage"
+    | "badValue"
+    | "baseLocked"
+    | "permissionDenied";
   readonly admin_translation_stats: never;
   readonly admin_undo_attribute_import: "required" | "unknownBatch";
   readonly admin_undo_category_import:

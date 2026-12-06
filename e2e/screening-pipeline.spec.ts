@@ -12,6 +12,7 @@ import {
   rand,
   seedCategoryBranch,
 } from "./helpers/posting";
+import { inOneWindow } from "./helpers/rate-window";
 import {
   appealsOf,
   freshMember,
@@ -1679,5 +1680,208 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect(await readCountry(market.code), "SCD-14: the market went").toBeNull();
     // Already gone: the market's own remover has nothing left to remove and says nothing.
     markets.splice(markets.indexOf(market), 1);
+  });
+
+  // ------------------------------------------------------------------------------------------------
+  // STAGE 2 T1 — the three laws of the screening doors (INC-1483, INC-1484, INC-1485).
+
+  /** One ad's whole state, read as the service role: what a refused decision must leave as it was. */
+  async function traceOf(listingId: string) {
+    const supabase = adminClient();
+    const ad = await supabase
+      .from("listings")
+      .select("status, screening, updated_at")
+      .eq("id", listingId)
+      .single();
+    if (ad.error) throw new Error(`[e2e:scd] reading the ad failed: ${ad.error.message}`);
+    const audit = await supabase
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("entity_id", listingId);
+    if (audit.error)
+      throw new Error(`[e2e:scd] reading the audit rows failed: ${audit.error.message}`);
+    const revisions = await supabase
+      .from("listing_revisions")
+      .select("id", { count: "exact", head: true })
+      .eq("listing_id", listingId);
+    if (revisions.error)
+      throw new Error(`[e2e:scd] reading the revisions failed: ${revisions.error.message}`);
+    if (audit.count === null || revisions.count === null)
+      throw new Error("[e2e:scd] a count came back absent");
+    return {
+      ad: ad.data,
+      appeals: await appealsOf(listingId),
+      verdicts: (await verdictsOf(listingId)).length,
+      audit: audit.count,
+      revisions: revisions.count,
+    };
+  }
+
+  /** What a person's dial has counted (a door counts each refusal once, in the hour's window). */
+  async function metered(person: string, action: string): Promise<number> {
+    const { data, error } = await adminClient()
+      .from("rate_limits")
+      .select("count")
+      .eq("key", person)
+      .eq("action", action);
+    if (error) throw new Error(`[e2e:scd] reading the dial's count failed: ${error.message}`);
+    return data.reduce((sum, row) => sum + row.count, 0);
+  }
+
+  test("SCD-15 a reviewer who is not a decider cannot overturn a refusal or decide a severe hold, a hold placed by hand stops no posting, and a switch is not sealed by the dials' holder; each refusal writes nothing", async () => {
+    // The dials count in clock-hour windows: every counted call below is made in one.
+    await inOneWindow(3600, 90_000, "SCD-15");
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const reviewer = await scratchStaffer(roles, [["listings", "review"]]);
+    const dialer = await scratchStaffer(roles, [["screening", "dials"]]);
+
+    // A refused ad with its appeal open (seller A), and an ad the worker held with the severe mark (seller B).
+    const sellerA = await scratchSeller();
+    const refused = await refusedAd(sellerA, market, [{ code: fixable, box: "title" }]);
+    doorAnswer(
+      await (
+        await asPerson(sellerA)
+      ).rpc("appeal_listing", {
+        p_listing: refused,
+        p_sentence: "e2e scratch sentence",
+      }),
+      "appeal_listing",
+    );
+    expect(
+      (await appealsOf(refused)).map((row) => [row.level, row.state]),
+      "SCD-15: the planted appeal",
+    ).toEqual([[1, "open"]]);
+    const sellerB = await scratchFreshSeller();
+    const held = await heldAd(sellerB, market);
+    expect(
+      ((await markOf(held)) as { severe?: unknown }).severe,
+      "SCD-15: the worker's hold carries the mark",
+    ).toBe(true);
+
+    // The reviewer's door refuses each target for both ads, in the state law's own words, and writes nothing.
+    const reduce = (ad: string) =>
+      reviewer.staff.rpc("admin_review_listing", { p_listing_id: ad, p_new_status: "reduced" });
+    const refusals: ReadonlyArray<
+      readonly [string, string, () => ReturnType<typeof reviewMove>, string]
+    > = [
+      [
+        "an overturn",
+        refused,
+        () => reviewMove(reviewer.staff, refused, "active"),
+        "illegalTransition:rejected-active",
+      ],
+      [
+        "a refusal again",
+        refused,
+        () => reviewMove(reviewer.staff, refused, "rejected"),
+        "illegalTransition:rejected-rejected",
+      ],
+      [
+        "a hold of a refused ad",
+        refused,
+        () => reviewMove(reviewer.staff, refused, "held"),
+        "illegalTransition:rejected-held",
+      ],
+      [
+        "a release",
+        held,
+        () => reviewMove(reviewer.staff, held, "active"),
+        "illegalTransition:held-active",
+      ],
+      ["a reduction", held, () => reduce(held), "illegalTransition:held-reduced"],
+      [
+        "a refusal",
+        held,
+        () => reviewMove(reviewer.staff, held, "rejected"),
+        "illegalTransition:held-rejected",
+      ],
+      [
+        "a hold again",
+        held,
+        () => reviewMove(reviewer.staff, held, "held"),
+        "illegalTransition:held-held",
+      ],
+    ];
+    for (const [what, ad, call, want] of refusals) {
+      const before = await traceOf(ad);
+      const counted = await metered(reviewer.id, "staff_moderation");
+      expect((await call()).error, `SCD-15: ${what}`).toBe(want);
+      expect(await traceOf(ad), `SCD-15: ${what} wrote`).toEqual(before);
+      expect(
+        (await metered(reviewer.id, "staff_moderation")) - counted,
+        `SCD-15: ${what} is metered once`,
+      ).toBe(1);
+    }
+
+    // A hold a reviewer places by hand carries no mark and stops no posting; the severe hold stops it.
+    const sellerC = await scratchFreshSeller();
+    const parked = await seedAd(sellerC, "screening");
+    const draftC = await seedAd(sellerC, "draft");
+    const draftB = await seedAd(sellerB, "draft");
+    for (const ad of [parked, draftC, draftB]) await homeIn(ad, market);
+    doorAnswer(await reviewMove(reviewer.staff, parked, "held"), "admin_review_listing hold");
+    expect((await listingRow(parked)).status, "SCD-15: the hold by hand").toBe("held");
+    expect(
+      ((await markOf(parked)) as { severe?: unknown } | null)?.severe,
+      "SCD-15: a hold by hand carries no severe mark",
+    ).toBeUndefined();
+    const draftBefore = await traceOf(draftB);
+    expect(
+      (await (await asPerson(sellerB)).rpc("publish_listing", { p_listing_id: draftB })).error,
+      "SCD-15: the severe hold stops a posting",
+    ).toBe("postingHeld");
+    expect(await traceOf(draftB), "SCD-15: the refused posting wrote").toEqual(draftBefore);
+    expect(
+      doorAnswer(
+        await (await asPerson(sellerC)).rpc("publish_listing", { p_listing_id: draftC }),
+        "publish_listing",
+      )["status"],
+      "SCD-15: a hold by hand stops no posting",
+    ).toBe("screening");
+    // The reviewer still moves an ad held with no mark (control).
+    doorAnswer(await reviewMove(reviewer.staff, parked, "active"), "admin_review_listing release");
+    expect((await listingRow(parked)).status, "SCD-15: the reviewer's own hold is released").toBe(
+      "active",
+    );
+
+    // The dials' holder cannot seal or set a switch: both doors answer its own code, and nothing is written.
+    const dialRowsBefore = await dialRowsOf(market.code);
+    const auditBefore = await screeningAudit([dialer.id]);
+    const sealCount = await metered(dialer.id, "staff_config");
+    expect(
+      (
+        await dialer.staff.rpc("admin_seal_screening_dial", {
+          p_dial: "auto_decide.listing",
+          p_value: 1,
+          p_floor: 0,
+          p_ceiling: 1,
+          p_reason: NOTE,
+        })
+      ).error,
+      "SCD-15: the seal door on a switch",
+    ).toBe("switchByItsDoors");
+    expect(
+      (
+        await dialer.staff.rpc("admin_set_screening_dial", {
+          p_dial: "auto_decide.listing",
+          p_country: market.code,
+          p_value: 0,
+          p_reason: NOTE,
+        })
+      ).error,
+      "SCD-15: the dial door on a switch",
+    ).toBe("switchByItsDoors");
+    expect(await dialRowsOf(market.code), "SCD-15: a refusal wrote a dial row").toEqual(
+      dialRowsBefore,
+    );
+    expect(await screeningAudit([dialer.id]), "SCD-15: a refusal left an audit row").toBe(
+      auditBefore,
+    );
+    expect(
+      (await metered(dialer.id, "staff_config")) - sealCount,
+      "SCD-15: the two refusals are metered once each",
+    ).toBe(2);
   });
 });
