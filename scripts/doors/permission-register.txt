@@ -103,6 +103,8 @@ site_words | none | reference data set by migration
 storage_purges | none | the purge job's queue
 translation_style | translations | each language's style guide for the machine pipeline
 translation_terms | translations | the translation glossary: source words and the target a language uses
+translation_test_items | translations | the texts of a language's test run and what the test found of each (stage2-t4)
+translation_test_runs | translations | a language's test runs: the evidence its AI switch is bound to (stage2-t4)
 translator_languages | translations | which languages a translator works in
 ui_translation_revisions | translations |
 ui_translations | translations |
@@ -153,6 +155,7 @@ effect | admin_delete_language | ui_translation_revisions | a deleted language's
 effect | admin_delete_language | translator_languages | a deleted language leaves every translator's list
 effect | admin_set_country_active | locations | opening a country creates its root place
 effect | admin_update_profile | name_checks | a rename re-checks the name
+effect | admin_set_language_ai_approval | languages | the switch is the translation system's setting kept on the language's row: it opens only under a passed test and asks translations:manage, as the kit's own settings do (stage2-t4)
 #
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
