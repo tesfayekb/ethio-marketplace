@@ -94,7 +94,6 @@ src/features/admin-categories/category-image-variants.ts (6) | non-null assertio
 src/features/admin-listings/listing-photos.test.tsx (15) | non-null assertions written before the platform rule was enforced | INC-932
 src/features/admin-locations/location-verb-dialogs.test.tsx (1) | non-null assertions written before the platform rule was enforced | INC-932
 src/features/admin-screening/photo-changes.test.tsx (10) | non-null assertions written before the platform rule was enforced | INC-932
-src/features/admin/audit/audit-service.ts (1) | non-null assertions written before the platform rule was enforced | INC-932
 src/features/admin/impersonation/impersonation-service.ts (1) | non-null assertions written before the platform rule was enforced | INC-932
 src/features/admin/users/admin-users-service.ts (1) | non-null assertions written before the platform rule was enforced | INC-932
 src/features/categories/category-tree.test.ts (2) | non-null assertions written before the platform rule was enforced | INC-932

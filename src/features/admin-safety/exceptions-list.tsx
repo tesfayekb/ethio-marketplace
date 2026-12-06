@@ -1,0 +1,206 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+
+import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { TableToolbar } from "@/components/shell/table-toolbar";
+import { Button } from "@/components/ui/button";
+import { CutText } from "@/components/ui/cut-text";
+import { LoadingState } from "@/components/ui/loading-state";
+import { useI18n } from "@/i18n";
+import { formatDate } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
+
+import { CodeList } from "./code-list";
+import {
+  fetchHeldExceptions,
+  fetchPersonAppeals,
+  safetyExceptionsKey,
+  type ExceptionKind,
+  type ExceptionsPage,
+  type HeldException,
+  type PersonAppeal,
+} from "./safety-service";
+
+export type ExceptionRow = HeldException | PersonAppeal;
+export type ExceptionAction = "release" | "refuse" | "uphold" | "overturn";
+
+/** The two independent server pages keep their totals outside the keyset pager. */
+export function ExceptionsList({
+  kind,
+  mayDecide,
+  mayOpenAd,
+  onDecide,
+}: {
+  kind: ExceptionKind;
+  mayDecide: boolean;
+  mayOpenAd: boolean;
+  onDecide: (row: ExceptionRow, action: ExceptionAction) => void;
+}) {
+  const { t, tv, language } = useI18n();
+  const [offset, setOffset] = useState(0);
+  const [previous, setPrevious] = useState<number[]>([]);
+  const query = useQuery<ExceptionsPage<ExceptionRow>>({
+    queryKey: safetyExceptionsKey(kind, offset),
+    queryFn: () => (kind === "held" ? fetchHeldExceptions(offset) : fetchPersonAppeals(offset)),
+  });
+  const title = t(
+    kind === "held"
+      ? "admin.safety.exceptions.held.title"
+      : "admin.safety.exceptions.appeals.title",
+  );
+  const prefix = `safety-exceptions-${kind}`;
+  const columns: DataTableColumn<ExceptionRow>[] = [
+    {
+      key: "ad",
+      header: t(
+        kind === "held" ? "admin.safety.exceptions.col.ad" : "admin.safety.exceptions.col.appeal",
+      ),
+      priority: "primary",
+      size: "text",
+      card: "title",
+      cell: (row) => (
+        <div className="min-w-0 space-y-1 break-words">
+          <p className="font-medium">
+            {"title" in row ? (
+              <CutText text={row.title} />
+            ) : (
+              t(
+                row.level === 1
+                  ? "admin.safety.exceptions.appeal.level1"
+                  : "admin.safety.exceptions.appeal.level2",
+              )
+            )}
+          </p>
+          <p>
+            {"title" in row
+              ? t(
+                  row.severe
+                    ? "admin.safety.exceptions.held.severe"
+                    : "admin.safety.exceptions.held.review",
+                )
+              : row.sentence}
+          </p>
+          {mayOpenAd ? (
+            <Link
+              to="/admin/listings/$listingId"
+              params={{ listingId: row.listingId }}
+              data-testid={`${prefix}-ad-${row.listingId}`}
+              className="inline-flex min-h-11 items-center text-primary underline"
+            >
+              {t("admin.safety.exceptions.openAd")}
+            </Link>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      key: "market",
+      header: t("admin.safety.exceptions.col.market"),
+      priority: "secondary",
+      size: "text",
+      cell: (row) => formatCountryName(row.country, language),
+    },
+    {
+      key: "at",
+      header: t("admin.safety.exceptions.col.at"),
+      priority: "secondary",
+      size: "date",
+      cell: (row) => formatDate("dayTime", "heldAt" in row ? row.heldAt : row.askedAt, language),
+    },
+    {
+      key: "codes",
+      header: t("admin.safety.exceptions.col.codes"),
+      priority: "primary",
+      size: "text",
+      cell: (row) => <CodeList codes={row.codes} />,
+    },
+  ];
+  return (
+    <section data-testid={prefix} className="min-w-0 space-y-3">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-3">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {query.data === undefined ? null : (
+          <p data-testid={`${prefix}-total`} className="text-sm text-muted-foreground">
+            {tv("admin.safety.exceptions.total", {
+              count: query.data.total,
+            })}
+          </p>
+        )}
+        {query.data?.rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t(
+              kind === "held"
+                ? "admin.safety.exceptions.held.empty"
+                : "admin.safety.exceptions.appeals.empty",
+            )}
+          </p>
+        ) : null}
+      </div>
+      <DataTable<ExceptionRow>
+        caption={title}
+        columns={columns}
+        rows={query.data === undefined ? [] : [...query.data.rows]}
+        rowKey={(row) => ("appealId" in row ? row.appealId : row.listingId)}
+        rowTestId={(row) => `${prefix}-row-${"appealId" in row ? row.appealId : row.listingId}`}
+        cardUntil="lg"
+        toolbar={<TableToolbar testid={`${prefix}-toolbar`} />}
+        loading={query.isLoading}
+        loadingState={<LoadingState testid={`${prefix}-loading`} label={t("common.loading")} />}
+        error={query.error}
+        errorState={title}
+        retry={() => void query.refetch()}
+        emptyState={
+          <p data-testid={`${prefix}-empty`} className="text-sm text-muted-foreground">
+            {t(
+              kind === "held"
+                ? "admin.safety.exceptions.held.empty"
+                : "admin.safety.exceptions.appeals.empty",
+            )}
+          </p>
+        }
+        keyset={{
+          hasPrevious: previous.length > 0,
+          hasNext:
+            query.data !== undefined &&
+            query.data.rows.length > 0 &&
+            offset + query.data.rows.length < query.data.total,
+          busy: query.isFetching,
+          onPrevious: () => {
+            const last = previous.at(-1);
+            if (last === undefined) return;
+            setOffset(last);
+            setPrevious((pages) => pages.slice(0, -1));
+          },
+          onNext: () => {
+            if (query.data === undefined || query.data.rows.length === 0) return;
+            setPrevious((pages) => [...pages, offset]);
+            setOffset(offset + query.data.rows.length);
+          },
+        }}
+        rowActions={
+          mayDecide
+            ? (row) => (
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  {(kind === "held"
+                    ? (["release", "refuse"] as const)
+                    : (["uphold", "overturn"] as const)
+                  ).map((action) => (
+                    <Button
+                      key={action}
+                      variant="outline"
+                      className="min-h-11"
+                      data-testid={`${prefix}-${action}-${"appealId" in row ? row.appealId : row.listingId}`}
+                      onClick={() => onDecide(row, action)}
+                    >
+                      {t(`admin.safety.exceptions.${action}`)}
+                    </Button>
+                  ))}
+                </div>
+              )
+            : undefined
+        }
+      />
+    </section>
+  );
+}

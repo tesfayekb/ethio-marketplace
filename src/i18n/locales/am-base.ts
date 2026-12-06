@@ -1,6 +1,9 @@
 import type { enBase } from "./en-base";
 
 export const amBase: { [K in keyof typeof enBase]: string } = {
+  "admin.section.safetyExceptions.title": "Exceptions",
+  "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
+
   "admin.categories.error.nameRequired": "ስም ያስፈልጋል።",
   "post.pin.chooseShow": "ምልክቱ በማስታወቂያዎ ላይ እንዴት እንደሚታይ ይምረጡ።",
   "adPage.share.description": "ሊንኩን በመተግበሪያ ይላኩ፣ ይቅዱት ወይም QR ኮድ ያሳዩ።",

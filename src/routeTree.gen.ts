@@ -73,6 +73,7 @@ import { Route as AdminLegalEditRouteImport } from './routes/admin.legal_.edit'
 import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings_.$listingId'
 import { Route as AdminRolesRoleIdRouteImport } from './routes/admin.roles_.$roleId'
 import { Route as AdminSafetyDialsRouteImport } from './routes/admin.safety_.dials'
+import { Route as AdminSafetyExceptionsRouteImport } from './routes/admin.safety_.exceptions'
 import { Route as AdminSafetyPolicyRouteImport } from './routes/admin.safety_.policy'
 import { Route as AdminTranslationsLangRouteImport } from './routes/admin.translations_.$lang'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
@@ -432,6 +433,11 @@ const AdminSafetyDialsRoute = AdminSafetyDialsRouteImport.update({
   path: '/safety/dials',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSafetyExceptionsRoute = AdminSafetyExceptionsRouteImport.update({
+  id: '/safety_/exceptions',
+  path: '/safety/exceptions',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSafetyPolicyRoute = AdminSafetyPolicyRouteImport.update({
   id: '/safety_/policy',
   path: '/safety/policy',
@@ -691,6 +697,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
@@ -793,6 +800,7 @@ export interface FileRoutesByTo {
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
@@ -897,6 +905,7 @@ export interface FileRoutesById {
   '/admin/listings_/$listingId': typeof AdminListingsListingIdRoute
   '/admin/roles_/$roleId': typeof AdminRolesRoleIdRoute
   '/admin/safety_/dials': typeof AdminSafetyDialsRoute
+  '/admin/safety_/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety_/policy': typeof AdminSafetyPolicyRoute
   '/admin/translations_/$lang': typeof AdminTranslationsLangRoute
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
@@ -1002,6 +1011,7 @@ export interface FileRouteTypes {
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
     | '/admin/safety/dials'
+    | '/admin/safety/exceptions'
     | '/admin/safety/policy'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
@@ -1104,6 +1114,7 @@ export interface FileRouteTypes {
     | '/admin/listings/$listingId'
     | '/admin/roles/$roleId'
     | '/admin/safety/dials'
+    | '/admin/safety/exceptions'
     | '/admin/safety/policy'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
@@ -1207,6 +1218,7 @@ export interface FileRouteTypes {
     | '/admin/listings_/$listingId'
     | '/admin/roles_/$roleId'
     | '/admin/safety_/dials'
+    | '/admin/safety_/exceptions'
     | '/admin/safety_/policy'
     | '/admin/translations_/$lang'
     | '/admin/users_/$userId'
@@ -1763,6 +1775,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSafetyDialsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/safety_/exceptions': {
+      id: '/admin/safety_/exceptions'
+      path: '/safety/exceptions'
+      fullPath: '/admin/safety/exceptions'
+      preLoaderRoute: typeof AdminSafetyExceptionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/safety_/policy': {
       id: '/admin/safety_/policy'
       path: '/safety/policy'
@@ -2055,6 +2074,7 @@ interface AdminRouteChildren {
   AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
   AdminRolesRoleIdRoute: typeof AdminRolesRoleIdRoute
   AdminSafetyDialsRoute: typeof AdminSafetyDialsRoute
+  AdminSafetyExceptionsRoute: typeof AdminSafetyExceptionsRoute
   AdminSafetyPolicyRoute: typeof AdminSafetyPolicyRoute
   AdminTranslationsLangRoute: typeof AdminTranslationsLangRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
@@ -2091,6 +2111,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsListingIdRoute: AdminListingsListingIdRoute,
   AdminRolesRoleIdRoute: AdminRolesRoleIdRoute,
   AdminSafetyDialsRoute: AdminSafetyDialsRoute,
+  AdminSafetyExceptionsRoute: AdminSafetyExceptionsRoute,
   AdminSafetyPolicyRoute: AdminSafetyPolicyRoute,
   AdminTranslationsLangRoute: AdminTranslationsLangRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
