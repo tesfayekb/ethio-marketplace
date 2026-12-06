@@ -23,6 +23,15 @@ One mechanism for a server task that runs on a schedule (register row 72).
 - **Time limit:** no new name starts after 40 s.
 - **Finishing:** the lease is released, and `job_run_finish` writes the counts once.
 
+## The screening run (`src/server/jobs/screening-run.ts`; Stage 2, pull request B, part 2)
+
+A `route` job (`screening-run`, in `JOB_NAMES` and `JOBS`) that walks due screening jobs through the three doors with the two judges (`docs/features/screening-judges.md`).
+
+- **Order of checks:** the lease first (120 s, longer than a run; a lease answer that is not a boolean fails the run, INC-1383), then the gates inside the run, before any claim.
+- **The batch:** four jobs a claim, until 30 s of the run have passed; no new claim after that.
+- **Counts:** `asked`, `clean`, `imitates` (always 0) and `unavailable`; a job that changed under the run counts in none.
+- **Ending:** a closed gate ends the run with its reason and uses no try; the lease is released and `job_run_finish` writes the counts once.
+
 ## Retention
 
 `job-runs-prune` runs daily at 04:41 UTC. It keeps 14 days of `job_runs`, plus each job's newest row whatever its age, and writes its own heartbeat to `job_runs_prune_runs`.
