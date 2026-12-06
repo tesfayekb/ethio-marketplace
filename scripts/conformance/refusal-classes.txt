@@ -38,9 +38,11 @@ priceInUse | a rule over the rows related to the one named: the caller changes t
 reassignRequired | a rule over the rows related to the one named: the caller changes the request
 reassignTargetInvalid | a rule over the rows related to the one named: the caller changes the request
 retireInstead | a rule over the rows related to the one named: the caller changes the request
+sampleTooSmall | a rule over the rows related to the one named: the caller changes the request
 scopedRolesExist | a rule over the rows related to the one named: the caller changes the request
 severeRemove | a rule over the rows related to the one named: the caller changes the request
 severeRestore | a rule over the rows related to the one named: the caller changes the request
+testNotPassed | a rule over the rows related to the one named: the caller changes the request
 translationFlagged | a rule over the rows related to the one named: the caller changes the request
 undoBlocked | a rule over the rows related to the one named: the caller changes the request
 unlinkHasDependents | a rule over the rows related to the one named: the caller changes the request
