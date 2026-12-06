@@ -1138,4 +1138,42 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       await expect(confirmation).toHaveCount(0);
     },
   );
+  test("ASF-11 after an admin page opens, pointing at a menu group opens its side panel without a click, at 1280 (INC-1506)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const account = await leaseUser();
+    await grantScratchRole(
+      account.id,
+      [
+        ["admin_panel", "access"],
+        ["listings", "view"],
+        ["screening", "view"],
+      ],
+      roles,
+    );
+    await signInStaff(page, account);
+    await gotoReady(page, "/admin");
+    const rail = page.getByTestId("app-rail");
+    const group = rail.getByTestId("admin-group-services");
+    const panel = page.getByTestId("submenu-panel");
+    await group.hover();
+    await expect(panel).toBeVisible({ timeout: 15_000 });
+    await page.mouse.move(1200, 880);
+    await expect(panel).toHaveCount(0, { timeout: 15_000 });
+    await page.getByTestId("admin-section-link-listings").click();
+    await expect(page.getByTestId("admin-section-listings")).toBeVisible({ timeout: 20_000 });
+    await group.hover();
+    await expect(panel, "INC-1506: the panel opens on hover after a page opened").toBeVisible({
+      timeout: 15_000,
+    });
+    await panel.getByTestId("rail-item-ad-safety").click();
+    await expect(page.getByTestId("admin-section-safety")).toBeVisible({ timeout: 20_000 });
+    await page.mouse.move(1200, 880);
+    await expect(panel).toHaveCount(0, { timeout: 15_000 });
+    await group.hover();
+    await expect(panel, "INC-1506: the panel opens on hover after a second page").toBeVisible({
+      timeout: 15_000,
+    });
+  });
 });

@@ -27,14 +27,22 @@ type Handler = (signal: SubmenuSignal) => void;
 
 let handler: Handler | null = null;
 let pending: SubmenuSignal | null = null;
-/** The on-demand layer takes the signals while it is mounted; the pending one first. */
-function take(next: Handler | null): void {
+/**
+ * The on-demand layer takes the signals while it is mounted; the pending one first.
+ * INC-1506 — the answer is that layer's own release: it empties the slot only while the
+ * slot still holds that layer's handler, so a layer that leaves never takes the signals
+ * from one that took them after it.
+ */
+function take(next: Handler): () => void {
   handler = next;
-  if (next && pending) {
+  if (pending) {
     const first = pending;
     pending = null;
     next(first);
   }
+  return () => {
+    if (handler === next) handler = null;
+  };
 }
 
 /**

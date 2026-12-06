@@ -530,7 +530,8 @@ export function SubmenuLayer({
   showHeader: boolean;
   /** The first-paint half (submenu-signal.ts), handed in so this chunk imports none of it. */
   signals: {
-    take: (handler: ((signal: SubmenuSignal) => void) | null) => void;
+    /** INC-1506 — takes the slot and answers this layer's own release. */
+    take: (handler: (signal: SubmenuSignal) => void) => () => void;
     /** D247 — MENU_FIT_MAX (submenu-signal.ts). */
     fitMax: number;
   };
@@ -541,7 +542,7 @@ export function SubmenuLayer({
 
   useEffect(() => {
     const { take } = signals;
-    take((signal: SubmenuSignal) => {
+    return take((signal: SubmenuSignal) => {
       const it = ref.current;
       const mouse = signal.pointer === "mouse";
       switch (signal.type) {
@@ -565,7 +566,6 @@ export function SubmenuLayer({
         }
       }
     });
-    return () => take(null);
   }, [signals]);
 
   const opened = intent.opened;

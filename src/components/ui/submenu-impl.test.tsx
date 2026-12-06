@@ -6,6 +6,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { Car } from "lucide-react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RowMark } from "@/components/shell/row-mark";
@@ -241,6 +242,52 @@ describe("the sub-menu mechanism (DEC-288)", () => {
         true,
       ),
     ).toBe(true);
+  });
+
+  it("SMN-11 a layer that unmounts after another took the signals leaves them with the one still mounted (INC-1506)", async () => {
+    const layer = (testid: string) => (
+      <div data-testid={testid}>
+        <SubmenuLayer
+          itemsOf={(key) => LEVELS[key] ?? null}
+          Mark={RowMark}
+          edgeOf={(el) => el.closest("aside") ?? el}
+          showHeader={false}
+          signals={SUBMENU_SIGNALS}
+        />
+      </div>
+    );
+    function Two({ first }: { first: boolean }) {
+      return (
+        <aside data-menu-region="">
+          <button type="button" data-testid="opener" {...submenuTriggerProps("vehicles")}>
+            Vehicles
+          </button>
+          {first ? layer("first-layer") : null}
+          {layer("second-layer")}
+        </aside>
+      );
+    }
+    const show = { first: true, set: (_: boolean) => {} };
+    function Holder() {
+      const [first, setFirst] = useState(true);
+      show.set = setFirst;
+      return <Two first={first} />;
+    }
+    const rootRoute = createRootRoute({ component: Holder });
+    const router = createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
+    render(<RouterProvider router={router} />);
+    const opener = await screen
+      .findByTestId("second-layer")
+      .then(() => screen.getByTestId("opener"));
+    act(() => show.set(false));
+    expect(screen.queryByTestId("first-layer")).toBeNull();
+    vi.useFakeTimers();
+    fireEvent.pointerEnter(opener, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
+    expect(panels()).toHaveLength(1);
   });
 
   it("SMN-3 a hover opens after 150 ms, never before, and closes 300 ms after the pointer leaves", async () => {
