@@ -446,6 +446,11 @@ export type DoorCodeMap = {
     | "unknownTranslation";
   readonly admin_set_fact_attributes: "factLimit" | "unknownLink";
   readonly admin_set_key_context: "tooLong" | "unknownKey";
+  readonly admin_set_language_ai_approval:
+    | "badLanguage"
+    | "badValue"
+    | "baseLocked"
+    | "testNotPassed";
   readonly admin_set_language_flags:
     | "badLanguage"
     | "catalogEmpty"

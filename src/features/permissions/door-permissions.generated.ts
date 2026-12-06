@@ -136,6 +136,7 @@ export const DOOR_PERMISSIONS = {
   admin_set_entity_translation_status: { permission: "translations:approve", stepUp: "row" },
   admin_set_fact_attributes: { permission: "categories:update", stepUp: "row" },
   admin_set_key_context: { permission: "translations:manage", stepUp: "row" },
+  admin_set_language_ai_approval: { permission: "translations:manage", stepUp: "row" },
   admin_set_language_flags: { permission: "languages:update", stepUp: "row" },
   admin_set_language_order: { permission: "languages:update", stepUp: "row" },
   admin_set_legal_settings: { permission: "legal:edit", stepUp: "row" },
