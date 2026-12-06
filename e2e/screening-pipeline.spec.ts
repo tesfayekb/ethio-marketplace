@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { destroyCountry, readCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
-import { seedListingRow } from "./helpers/listing-seed";
+import { jobsOf, listingRow, placeSeller, seedAd, verdictsOf } from "./helpers/screening-ads";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
 import {
   destroyCategoryBranch,
@@ -121,81 +121,13 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     return withPlace(await freshSeller());
   }
 
+  const bed = { sellers, regions, branches };
+
   async function withPlace<T extends { id: string }>(seller: T) {
-    sellers.push(seller.id);
-    const { parent, leaf } = await seedCategoryBranch();
-    branches.push([String(parent.slug), String(leaf.slug)]);
-    const chain = await seedScratchChain("ET");
-    regions.push(String(chain.region.slug));
-    return { ...seller, leafId: String(leaf.id), cityId: String(chain.city.id) };
+    return placeSeller(bed, seller);
   }
 
   type Seller = Awaited<ReturnType<typeof scratchSeller>>;
-
-  /** A scratch ad of the seller in `status`, with its place; extra columns ride in `more`. */
-  async function seedAd(seller: Seller, status: string, more: Record<string, unknown> = {}) {
-    const live = status === "active";
-    const published = new Date(Date.now() - 20 * 86_400_000).toISOString();
-    const row = await seedListingRow(
-      {
-        category_id: seller.leafId,
-        seller_id: seller.id,
-        location_id: seller.cityId,
-        home_country_code: "ET",
-        title: `E2E screening ${RUN.replace(/[0-9]/g, "x")} ${rand().replace(/[0-9]/g, "q")}`,
-        description: "e2e scratch listing for the screening pipeline",
-        attributes: {},
-        price_mode: "fixed",
-        price_amount: 100,
-        price_currency: "ETB",
-        price_period: "once",
-        price_set_at: published,
-        contact_pref: { messages: true },
-        status,
-        tier: "regular",
-        published_at: live ? published : null,
-        published_first_at: live ? published : null,
-        expires_at: live ? new Date(Date.now() + 10 * 86_400_000).toISOString() : null,
-        ...more,
-      },
-      { tag: "scp", beyondFreeSlots: "level" },
-    );
-    const located = await adminClient()
-      .from("listing_locations")
-      .insert({ listing_id: row.id, location_id: seller.cityId, position: 1 });
-    if (located.error) throw new Error(`[e2e:scp] coverage failed: ${located.error.message}`);
-    return String(row.id);
-  }
-
-  async function jobsOf(listingId: string) {
-    const { data, error } = await adminClient()
-      .from("screening_jobs")
-      .select("id, state, stage, outcome, fingerprint")
-      .eq("item_id", listingId)
-      .order("created_at", { ascending: true });
-    if (error) throw new Error(`[e2e:scp] reading the jobs failed: ${error.message}`);
-    return data ?? [];
-  }
-
-  async function verdictsOf(listingId: string) {
-    const { data, error } = await adminClient()
-      .from("screening_verdicts")
-      .select("id, pass, decision, fingerprint, rules_version")
-      .eq("item_id", listingId)
-      .order("created_at", { ascending: true });
-    if (error) throw new Error(`[e2e:scp] reading the verdicts failed: ${error.message}`);
-    return data ?? [];
-  }
-
-  async function listingRow(listingId: string) {
-    const { data, error } = await adminClient()
-      .from("listings")
-      .select("status, street_address, directions, pin_lat, pin_lng, updated_at")
-      .eq("id", listingId)
-      .single();
-    if (error) throw new Error(`[e2e:scp] reading the listing failed: ${error.message}`);
-    return data;
-  }
 
   async function refusedOn(caller: RestCaller, who: string) {
     for (const table of NEW_TABLES) {
