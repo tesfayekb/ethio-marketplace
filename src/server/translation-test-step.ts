@@ -168,8 +168,10 @@ export async function runTestStep(input: TestStepInput): Promise<TestStepAnswer>
   const sameWords = new Map<number, boolean>();
   const versusWords = new Map<number, TestVersus | null>();
   if (clean.length > 0) {
-    const withPerson = clean.filter((entry) => entry.person !== null);
-    const sources = withPerson.map((entry) => entry.item.source).join("\n");
+    const withPerson = clean.flatMap((entry) =>
+      entry.person === null ? [] : [{ entry, person: entry.person }],
+    );
+    const sources = withPerson.map(({ entry }) => entry.item.source).join("\n");
     const [back, versus] = await Promise.all([
       aiCall(
         "translation_back",
@@ -187,14 +189,14 @@ export async function runTestStep(input: TestStepInput): Promise<TestStepAnswer>
                 .filter((term) => standsIn(sources, term.source))
                 .map((term) => `${term.source} = ${term.target}`),
               keep: kit.keep.filter((entry) => standsIn(sources, entry)),
-              sources: withPerson.map((entry) => entry.english),
-              first: withPerson.map((entry) =>
-                entry.item.n % 2 === 1 ? entry.ai : (entry.person ?? ""),
+              sources: withPerson.map(({ entry }) => entry.english),
+              first: withPerson.map(({ entry, person }) =>
+                entry.item.n % 2 === 1 ? entry.ai : person,
               ),
-              second: withPerson.map((entry) =>
-                entry.item.n % 2 === 1 ? (entry.person ?? "") : entry.ai,
+              second: withPerson.map(({ entry, person }) =>
+                entry.item.n % 2 === 1 ? person : entry.ai,
               ),
-              notes: withPerson.map((entry) => noteOf(entry.pipelineItem)),
+              notes: withPerson.map(({ entry }) => noteOf(entry.pipelineItem)),
             },
             ctx,
           ),
@@ -208,11 +210,18 @@ export async function runTestStep(input: TestStepInput): Promise<TestStepAnswer>
       return { kind: "unavailable" };
     }
     const returned = new Map(back.value.items.map((entry) => [entry.n, entry.text]));
+    // The task's check answers one entry for every number; a missing one is not a round trip.
+    const returns: string[] = [];
+    for (const position of clean.keys()) {
+      const roundTrip = returned.get(position + 1);
+      if (roundTrip === undefined) return { kind: "unavailable" };
+      returns.push(roundTrip);
+    }
     const same = await aiCall(
       "translation_same",
       {
         originals: clean.map((entry) => entry.english),
-        returns: clean.map((_, position) => returned.get(position + 1) ?? ""),
+        returns,
       },
       ctx,
     );
@@ -226,7 +235,7 @@ export async function runTestStep(input: TestStepInput): Promise<TestStepAnswer>
     }
     if (versus !== null && versus.ok) {
       for (const entry of versus.value.items) {
-        const owner = withPerson[entry.n - 1];
+        const owner = withPerson[entry.n - 1]?.entry;
         if (owner !== undefined) versusWords.set(owner.item.n, versusOf(entry.code, owner.item.n));
       }
     }

@@ -27,6 +27,8 @@ const state = vi.hoisted(() => ({
   failing: new Set<string>(),
   /** The translator's answer is unusable: no text for any item of the chunk. */
   translatorNoText: false,
+  /** The round trip leaves out its last entry. */
+  shortBack: false,
   /** The review word of a candidate, by its model text. */
   reviewWords: new Map<string, string>(),
   /** The comparison's word for the original, by the item's place among the clean ones. */
@@ -67,6 +69,7 @@ vi.mock("@/server/ai/gateway", () => ({
         n: index + 1,
         text: text.replace(/^\u1200/, ""),
       }));
+      if (state.shortBack) items.pop();
       return { ok: true, fake: false, latencyMs: 1, value: { items } };
     }
     if (task === "translation_same") {
@@ -130,6 +133,7 @@ beforeEach(() => {
   };
   state.failing = new Set();
   state.translatorNoText = false;
+  state.shortBack = false;
   state.reviewWords = new Map();
   state.sameWords = new Map();
   state.versusWords = new Map();
@@ -254,7 +258,14 @@ describe("the step of a language's test", () => {
     await run([item(1)]);
     expect(asked("translation_same")).toEqual([]);
 
+    // A round trip that leaves an entry out is no round trip: the step fails and asks no comparison.
     state.failing = new Set();
+    state.shortBack = true;
+    state.asks = [];
+    expect(await run([item(1), item(2)])).toEqual({ kind: "unavailable" });
+    expect(asked("translation_same")).toEqual([]);
+    state.shortBack = false;
+
     state.asks = [];
     state.models = { ...state.models, translation_review: "model-a" };
     expect(await run([item(1)])).toEqual({ kind: "sameModel" });
