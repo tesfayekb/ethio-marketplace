@@ -236,7 +236,7 @@ export type DoorCodeMap = {
   readonly admin_list_roles: never;
   readonly admin_list_roles_detailed: never;
   readonly admin_list_translation_revisions: never;
-  readonly admin_list_translations: never;
+  readonly admin_list_translations: "badValue";
   readonly admin_list_users: never;
   readonly admin_listing_certifications: never;
   readonly admin_listing_detail: "listingNotFound";
