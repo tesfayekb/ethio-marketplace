@@ -335,6 +335,35 @@ The table above is the U4c record; since turn 19 the route reads as follows.
 
 The console's call (`postTranslate`) carries its own 150-second deadline (`TRANSLATE_CALL_MS`): one press is up to four translator calls together under 60 seconds, one review round under 30, then up to 100 writes each followed by a verdict. Tests: TRR-12…20 (route), TXC-1…15 (checks), TXV-1…4 (verdict module), TXL-1…2 (list), TRS-12 (deadline), GWC-11…13, AIG-50…55; browser TR-48 (verdicts through the app) beside TR-47.
 
+### Stage 2 part 4 — a language's test and its switch (ACT-037, DEC-575, DEC-577, DEC-582)
+
+A language's `ai_approval` switch is opened only under a passed test. `languages.ai_approval_tasks` holds the stamps
+(`task`, `version`, `model`) of the translator and the reviewer of the run it was opened under (null while it is off),
+and `ai_approval_shut_at` the time evidence last closed it (a manager's own off is not evidence). A verdict approves a
+text with no person only when its note's stamps hold every stamp the switch was opened under (`translation_ai_approval_take`);
+any other stamps close the switch through the one closer, `translation_ai_approval_shut`, and the verdict answers `passed`.
+`admin_set_language_ai_approval` is the one door that writes the switch: on reads the language's newest run and answers
+`testNotPassed` with the detail `none`, `running`, `failed`, `abandoned` or `outdated`, otherwise opens it under that run's
+stamps; off clears the switch and its stamps.
+
+The test (`translation_test_runs`, `translation_test_items`, both born closed to the browser roles): `admin_start_translation_test`
+draws 200 base texts (the first 50 with a placeholder and the first 150 without, in the order of `md5(key)`) and refuses a
+backend that holds fewer (`sampleTooSmall`). `POST /api/translate-test` (staff `translations:manage`, strict body `{ lang, run? }`,
+2048 bytes) runs one chunk of 25 texts a call: no `run` starts one through the caller's own door; every call after sends the run
+back until the state is not `running`. Its order — the boundary, the start door, the chunk, the kit, the press dial, the step,
+the record — is in the route's header. The step (`src/server/translation-test-step.ts`) sends the chunk's items through
+`translateItems` as a press does, then asks `translation_back` for each clean translation (masked by its English text's table)
+beside `translation_versus` for the items that have a person's approved text, then `translation_same` for the round trip; every
+answer is a code of a closed list, compared and never kept. The hand (`src/server/translation-test-hand.ts`, the only holder of the
+server's key for the test, GWC-15) reads a chunk, the kit's core and records what the step found for the run of the staff member who
+started it. The database counts and judges: it closes the run by its own count through `translation_test_bar`, the one place the
+bar's numbers stand, writes the audit rows, and closes the switch when a newer test fails. A step that fails (a gate, an unavailable
+model, one model for both stamps) records nothing and may be sent again; a refusal carries the run.
+
+Tests: AIG-56…59, GWC-14…16 (the tasks, their pair and their version record `scripts/conformance/ai-task-versions.txt`), TTS-1…5
+(step), TTH-1…5 (hand), TLR-1…6 (route); browser TR-49 (a manager's test of a scratch language to its end, the switch, a press with
+no approver, and the first press under other stamps) beside TR-47 and TR-48, which open their scratch languages under stamps.
+
 ## Revisions (U4c)
 
 Migration: `supabase/migrations/20260830045700_f5a61050-8b29-4773-befc-d8200d364596.sql`
@@ -1223,4 +1252,6 @@ changes, retires, restores, imports a file with one bad item, writes and empties
 machine holder reads the pipeline's kit in its language and is refused outside it; staff with none of it are refused by
 every door and nothing is written. TR-47: the verdict through PostgREST — approved where a scratch language's switch is
 on, held where it is off, stale after a change, a person's approval reads `person`, an import and its undo restore the
-mark, and a signed-in staff member cannot run the function.
+mark, and a signed-in staff member cannot run the function (its switch is opened under the stamps it hands the verdicts).
+TR-48 presses the switch-off language first and opens the other under the stamps its first press wrote in its note. TR-49:
+a language's test and its switch through the app (stage 2 part 4, above).
