@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { errorText } from "@/lib/error-text";
+
 /**
  * Cursor stage 2, pull request B, part 2 (Part F) — SJK: THE SCREENING RUN's core. The service client
  * is a counted fake and the gateway is a fake that answers by the test: the core is judged on what
@@ -25,7 +27,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/supabase/user-client")>()),
   logRouteError: (_path: string, error: unknown) => {
-    state.logs.push(String(error));
+    state.logs.push(errorText(error));
   },
 }));
 
