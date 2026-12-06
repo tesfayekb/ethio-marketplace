@@ -1,0 +1,322 @@
+import { describe, expect, it } from "vitest";
+import type { ClaimedJob, JudgePart, PolicyLine, StageName } from "./claim-shape";
+import type {
+  DoorResult,
+  Doors,
+  FailureReason,
+  Gate,
+  JudgeName,
+  JudgeOutcome,
+  Judges,
+  RecordPass,
+  ScreeningDeps,
+} from "./worker-types";
+import { BATCH, STOP_NEW_AFTER_MS, runScreening } from "./worker";
+
+/**
+ * Cursor stage 2, pull request B, part 2 (Part F) — the orchestrator on fake doors and fake judges
+ * (SJW-1 to SJW-9; SJW-10 is rules-version.test.ts). The fake record door sends a job where the real
+ * one does: a rules pass with a code to the apply stage, a clean one to the first judge, the first
+ * judge to the second when the test asks, any failure to a retry.
+ */
+
+const VERSION = "c1.f1.s1.abcd1234+p1";
+const POLICY: readonly PolicyLine[] = [
+  { code: "contact_in_text", refuses: "contact details in the text", allows: "" },
+  { code: "child_safety", refuses: "unsafe for children", allows: "" },
+];
+
+function judgePart(over: Partial<JudgePart> = {}): JudgePart {
+  return {
+    category: ["Home", "Sofas"],
+    answers: [],
+    title: "A red sofa",
+    description: "Three seats, good condition.",
+    price: { mode: "fixed", amount: "100", currency: "USD", period: "", unit: "", unitText: "" },
+    place: { name: "Springfield", country: "XZ" },
+    photos: [],
+    ...over,
+  };
+}
+
+function job(n: number, over: Partial<ClaimedJob> = {}): ClaimedJob {
+  return {
+    job: `job-${n}`,
+    stage: "rules",
+    fingerprint: `fp-${n}`,
+    rulesVersion: VERSION,
+    judge: judgePart(),
+    ...over,
+  };
+}
+
+type Recorded = { job: string; pass: RecordPass; answer: Record<string, unknown> };
+
+type Harness = {
+  deps: ScreeningDeps;
+  claims: number[];
+  recorded: Recorded[];
+  applied: string[];
+  judged: JudgeName[];
+  logs: string[];
+  clock: { now: number };
+};
+
+type Setup = {
+  /** Each claim's jobs, in order; an empty claim after the last. */
+  batches?: ClaimedJob[][];
+  gates?: { first: Gate; second: Gate };
+  judge?: (name: JudgeName) => JudgeOutcome;
+  second?: boolean;
+  recordRefusal?: (job: string) => string | null;
+  applyAnswer?: (job: string) => DoorResult<{ closed: boolean }>;
+  claimRefusal?: string;
+  tick?: number;
+};
+
+const ANSWER: JudgeOutcome = {
+  kind: "answer",
+  value: { codes: [], risk: 0.1, language: "en", fit: { category: "yes" } },
+};
+
+function harness(setup: Setup = {}): Harness {
+  const batches = [...(setup.batches ?? [[job(1)]])];
+  const claims: number[] = [];
+  const recorded: Recorded[] = [];
+  const applied: string[] = [];
+  const judged: JudgeName[] = [];
+  const logs: string[] = [];
+  const clock = { now: 1_000 };
+  const doors: Doors = {
+    claim: async (limit) => {
+      claims.push(limit);
+      if (setup.claimRefusal !== undefined) return { ok: false, code: setup.claimRefusal };
+      return {
+        ok: true,
+        value: { jobs: batches.shift() ?? [], policies: new Map([[VERSION, POLICY]]) },
+      };
+    },
+    record: async (jobId, _fingerprint, pass, answer) => {
+      recorded.push({ job: jobId, pass, answer });
+      const refusal = setup.recordRefusal?.(jobId) ?? null;
+      if (refusal !== null) return { ok: false, code: refusal };
+      let next: StageName | "retry";
+      if ("failed" in answer) next = "retry";
+      else if ("blocked" in answer) next = "apply";
+      else if (pass === "rules")
+        next = Array.isArray(answer["codes"]) && answer["codes"].length > 0 ? "apply" : "first";
+      else if (pass === "first") next = setup.second === true ? "second" : "apply";
+      else next = "apply";
+      return { ok: true, value: { next } };
+    },
+    apply: async (jobId) => {
+      applied.push(jobId);
+      return setup.applyAnswer?.(jobId) ?? { ok: true, value: { closed: true } };
+    },
+  };
+  const judges: Judges = {
+    call: async (name) => {
+      judged.push(name);
+      clock.now += setup.tick ?? 0;
+      return setup.judge?.(name) ?? ANSWER;
+    },
+    stamp: (name) => ({ model: `model-${name}`, modelVersion: `screening_${name}:1` }),
+  };
+  const open: Gate = { on: true };
+  const deps: ScreeningDeps = {
+    doors,
+    judges,
+    gates: async () => setup.gates ?? { first: open, second: open },
+    codeVersion: () => "c1.f1.s1.abcd1234",
+    now: () => clock.now,
+    log: (line) => logs.push(line),
+  };
+  return { deps, claims, recorded, applied, judged, logs, clock };
+}
+
+describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
+  it("SJW-1 a clean ad walks rules, first, second and apply, each answer recorded under the claim's version and the judge's stamp", async () => {
+    const h = harness({ second: true });
+    const result = await runScreening(h.deps);
+    expect(h.recorded.map((entry) => entry.pass)).toEqual(["rules", "first", "second"]);
+    expect(h.judged).toEqual(["first", "second"]);
+    expect(h.applied).toEqual(["job-1"]);
+    const first = h.recorded[1]?.answer;
+    expect(first).toEqual({
+      codes: [],
+      risk: 0.1,
+      language: "en",
+      fit: { category: "yes" },
+      model: "model-first",
+      model_version: "screening_first:1",
+      rules_version: VERSION,
+    });
+    expect(h.recorded[0]?.answer).toEqual({
+      codes: [],
+      forced_second: false,
+      rules_version: VERSION,
+    });
+    expect(result).toEqual({
+      outcome: "ok",
+      reason: null,
+      asked: 1,
+      clean: 1,
+      imitates: 0,
+      unavailable: 0,
+    });
+  });
+
+  it("SJW-2 a rules code goes to the record door and no judge is called", async () => {
+    const h = harness({
+      batches: [[job(1, { judge: judgePart({ description: "mail me at a.b@example.org" }) })]],
+    });
+    const result = await runScreening(h.deps);
+    expect(h.judged).toEqual([]);
+    expect(h.recorded).toHaveLength(1);
+    expect(h.recorded[0]?.answer["codes"]).toEqual([
+      { code: "contact_in_text", box: "description", evidence: "[email]" },
+    ]);
+    expect(h.applied).toEqual(["job-1"]);
+    expect(result.clean).toBe(1);
+  });
+
+  it("SJW-3 each failure reason of the gateway is recorded as itself, and the job counts as unavailable", async () => {
+    const reasons: FailureReason[] = [
+      "reserved",
+      "featureOff",
+      "budget",
+      "unavailable",
+      "timeout",
+      "providerError",
+      "unusableAnswer",
+    ];
+    for (const reason of reasons) {
+      // a gate-built answer ends the run, a failed try does not: both record the reason
+      const gate = reason === "featureOff" || reason === "budget";
+      const h = harness({ judge: () => ({ kind: "failed", reason, gate }) });
+      const result = await runScreening(h.deps);
+      expect(h.recorded.at(-1)?.answer).toEqual({ failed: reason });
+      expect(h.applied).toEqual([]);
+      expect(result.unavailable).toBe(1);
+      expect(result.clean).toBe(0);
+    }
+  });
+
+  it("SJW-4 a provider's block is recorded as a block, with the stamp and the version, never as a failure", async () => {
+    const h = harness({ judge: () => ({ kind: "blocked" }) });
+    const result = await runScreening(h.deps);
+    expect(h.recorded.at(-1)?.answer).toEqual({
+      blocked: true,
+      model: "model-first",
+      model_version: "screening_first:1",
+      rules_version: VERSION,
+    });
+    expect(h.applied).toEqual(["job-1"]);
+    expect(result.clean).toBe(1);
+  });
+
+  it("SJW-5 a closed gate claims nothing and uses no try", async () => {
+    const off = (reason: "staff" | "budget" | "unavailable"): Gate => ({ on: false, reason });
+    const open: Gate = { on: true };
+    const cases: [{ first: Gate; second: Gate }, string, string][] = [
+      [{ first: off("staff"), second: open }, "switch_off", "screening_first"],
+      [{ first: open, second: off("staff") }, "switch_off", "screening_second"],
+      [{ first: off("budget"), second: open }, "budget_spent", "screening_first"],
+      [{ first: open, second: off("budget") }, "budget_spent", "screening_second"],
+      [{ first: off("unavailable"), second: open }, "failed", "screening_first_unreadable"],
+    ];
+    for (const [gates, outcome, reason] of cases) {
+      const h = harness({ gates });
+      const result = await runScreening(h.deps);
+      expect(result).toEqual({ outcome, reason, asked: 0, clean: 0, imitates: 0, unavailable: 0 });
+      expect(h.claims).toEqual([]);
+      expect(h.recorded).toEqual([]);
+      expect(h.judged).toEqual([]);
+    }
+  });
+
+  it("SJW-6 a gate-built answer in the middle of a run stops the claiming; the job keeps its failed try", async () => {
+    const full = Array.from({ length: BATCH }, (_, n) => job(n));
+    const more = [job(90)];
+    const h = harness({
+      batches: [full, more],
+      judge: () => ({ kind: "failed", reason: "budget", gate: true }),
+    });
+    const result = await runScreening(h.deps);
+    expect(h.claims).toEqual([BATCH]);
+    expect(result.outcome).toBe("budget_spent");
+    expect(result.asked).toBe(BATCH);
+    expect(h.recorded.filter((entry) => "failed" in entry.answer)).toHaveLength(BATCH);
+  });
+
+  it("SJW-7 a stale job is skipped, counted in no figure, and the rest of the batch goes on", async () => {
+    const h = harness({
+      batches: [[job(1), job(2)]],
+      recordRefusal: (id) => (id === "job-1" ? "staleJob" : null),
+    });
+    const result = await runScreening(h.deps);
+    expect(h.applied).toEqual(["job-2"]);
+    expect(result).toEqual({
+      outcome: "ok",
+      reason: null,
+      asked: 2,
+      clean: 1,
+      imitates: 0,
+      unavailable: 0,
+    });
+    expect(h.logs).toContain("screening job job-1 rules refused staleJob");
+    // an apply that answers stale (the content changed) is skipped the same way
+    const again = harness({ applyAnswer: () => ({ ok: true, value: { closed: false } }) });
+    expect(await runScreening(again.deps)).toMatchObject({ asked: 1, clean: 0, unavailable: 0 });
+    // any other refusal is left to retry and counted as unavailable
+    const other = harness({ recordRefusal: () => "badShape" });
+    expect(await runScreening(other.deps)).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
+  });
+
+  it("SJW-8 no claim starts after the window, and a refused claim fails the run", async () => {
+    const full = Array.from({ length: BATCH }, (_, n) => job(n));
+    const h = harness({ batches: [full, full, full], tick: STOP_NEW_AFTER_MS });
+    const result = await runScreening(h.deps);
+    expect(h.claims).toEqual([BATCH]);
+    expect(result.asked).toBe(BATCH);
+    const refused = harness({ claimRefusal: "badValue" });
+    expect(await runScreening(refused.deps)).toMatchObject({
+      outcome: "failed",
+      reason: "claim_refused",
+      asked: 0,
+    });
+    expect(refused.logs).toEqual(["screening claim refused badValue"]);
+  });
+
+  it("SJW-9 the heartbeat's figures: asked, clean, unavailable; imitates is always zero; a claim short of a batch ends the run", async () => {
+    let calls = 0;
+    const h = harness({
+      batches: [[job(1), job(2), job(3)]],
+      judge: () => (++calls === 1 ? { kind: "failed", reason: "timeout", gate: false } : ANSWER),
+      recordRefusal: (id) => (id === "job-3" ? "badShape" : null),
+    });
+    const result = await runScreening(h.deps);
+    expect(result).toEqual({
+      outcome: "ok",
+      reason: null,
+      asked: 3,
+      clean: 1,
+      imitates: 0,
+      unavailable: 2,
+    });
+    expect(h.claims).toHaveLength(1);
+  });
+
+  it("a claim that names no material or no rulebook is a failed try, never a guess", async () => {
+    const h = harness({
+      batches: [[job(1, { judge: null }), job(2, { rulesVersion: "unknown+p9" })]],
+    });
+    const result = await runScreening(h.deps);
+    expect(h.recorded.map((entry) => entry.answer)).toEqual([
+      { failed: "unavailable" },
+      { failed: "unavailable" },
+    ]);
+    expect(h.judged).toEqual([]);
+    expect(result.unavailable).toBe(2);
+  });
+});
