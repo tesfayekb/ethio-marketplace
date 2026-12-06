@@ -22,6 +22,11 @@ import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { ReasonNote } from "@/features/admin-listings/reason-note";
+import { useAdminListing } from "@/features/admin-listings/use-admin-listing";
+import {
+  ReviewStateLine,
+  type ReviewState,
+} from "@/features/admin-screening/review-state-line";
 import { EditWizard } from "@/features/posting/wizard";
 import { useI18n, type MessageKey } from "@/i18n";
 import { useMayCall } from "@/features/permissions/use-may-call";
@@ -83,6 +88,19 @@ function AdminListingEditRoute() {
   // INC-1292 — the shell's crumb reads the page's cache only (cursor bundle 6, decision 7); the wizard's
   // own read of the ad fills that key (EditWizard → adminListingKey), so the page reads it once.
   const mayReview = from === "screening" && mayCall({ door: "admin_review_listing" });
+  // B3 — the ad's state from the entry the wizard's own read fills (no second read): the decision
+  // only for an ad in review; held and refused point to Exceptions; any other state is the
+  // queue's "no longer in review". Nothing is drawn until the entry holds the ad.
+  const status = useAdminListing(listingId, { cacheOnly: true }).data?.listing.status;
+  const inReview = status === "screening";
+  const line: ReviewState | null =
+    !mayReview || status === undefined || inReview
+      ? null
+      : status === "held"
+        ? "held"
+        : status === "rejected"
+          ? "refused"
+          : "gone";
   const [asking, setAsking] = useState<Next | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<MessageKey | null>(null);
@@ -120,9 +138,14 @@ function AdminListingEditRoute() {
             actor="admin"
             guard={guard}
             onDone={done}
-            onDecide={mayReview ? (next) => setAsking(next) : null}
+            onDecide={mayReview && inReview ? (next) => setAsking(next) : null}
             reasonNote={ReasonNote}
           />
+          {line !== null ? (
+            <div className="mx-auto max-w-3xl px-3 md:px-6">
+              <ReviewStateLine state={line} testid="post-edit-review-state" />
+            </div>
+          ) : null}
           {problem !== null ? (
             <p
               role="alert"

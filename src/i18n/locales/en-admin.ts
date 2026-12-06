@@ -739,6 +739,13 @@ export const enAdmin = {
   "admin.screening.open": "Preview as buyer",
   "admin.screening.approved": "Approved",
   "admin.screening.rejected": "Rejected",
+  "admin.screening.notInReview":
+    "This ad is no longer in review: it was decided, or it now waits for a person on Exceptions.",
+  "admin.screening.queueReread": "The queue is read again.",
+  "admin.screening.openExceptions": "Open Exceptions",
+  "admin.screening.heldLine": "This ad is held: it is decided on Exceptions.",
+  "admin.screening.refusedLine":
+    "This ad is refused: a seller's appeal of it is decided on Exceptions.",
   "admin.screening.empty": "Nothing is waiting for review.",
   "admin.screening.unscreenedNote":
     "Photos not checked by AI: {count}. Approving the ad approves them too.",

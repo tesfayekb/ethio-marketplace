@@ -8,7 +8,13 @@ import { ownValue } from "@/lib/own-key";
 import type { DraftValues } from "@/features/posting/use-draft";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-const state = vi.hoisted(() => ({ decide: vi.fn(), navigate: vi.fn(), guard: vi.fn(), may: true }));
+const state = vi.hoisted(() => ({
+  decide: vi.fn(),
+  navigate: vi.fn(),
+  guard: vi.fn(),
+  may: true,
+  exceptions: true,
+}));
 /**
  * UFA-21 draws the decision dialog twenty times (two decisions by ten refusals), so its work is
  * larger than the default timeout allows for: 3159 ms on CI's run 46526045270. This timeout keeps
@@ -26,10 +32,14 @@ vi.mock("@/i18n", async (original) => ({
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useNavigate: () => state.navigate,
-  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 vi.mock("@/features/permissions/use-may-call", () => ({
-  useMayCall: () => ({ mayCall: () => state.may }),
+  useMayCall: () => ({
+    loading: false,
+    mayCall: ({ door }: { door: string }) =>
+      door === "admin_screening_exceptions" ? state.exceptions : state.may,
+  }),
 }));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: unknown) => ReactNode }) => children(state.guard),
@@ -83,6 +93,7 @@ import { StepReview } from "@/features/posting/step-review";
 import { Route } from "@/routes/admin.listings_.$listingId_.edit";
 import { decisionRefusalKey } from "@/features/admin-screening/use-screening";
 import { readSellerIdentity } from "@/features/posting/posting-service";
+import { adminListingKey } from "@/features/admin-listings/use-admin-listing";
 const values: DraftValues = {
   categoryId: null,
   attributes: {},
@@ -99,13 +110,14 @@ const values: DraftValues = {
   coverage: [],
   contactPref: { messages: true },
 };
-function draw() {
+/** The wizard's own read fills the ad's entry; `null` draws before it has. */
+function draw(status: string | null = "screening") {
   const Component = Route.options.component;
   if (typeof Component !== "function") throw new Error("Missing staff edit component");
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (status !== null) client.setQueryData(adminListingKey("l1"), { listing: { status } });
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <Component />
     </QueryClientProvider>,
   );
@@ -116,6 +128,7 @@ beforeEach(() => {
   state.navigate.mockReset();
   state.guard.mockReset();
   state.may = true;
+  state.exceptions = true;
   state.guard.mockImplementation(async (run: () => Promise<void>) => run());
   vi.spyOn(Route, "useParams").mockReturnValue({ listingId: "l1" });
   vi.spyOn(Route, "useSearch").mockReturnValue({ from: "screening" });
@@ -199,4 +212,45 @@ it("UFA-21p without the review door permission neither decision is offered uf:A7
   expect(screen.queryByRole("button", { name: en["admin.screening.approve"] })).toBeNull();
   expect(screen.queryByRole("button", { name: en["admin.screening.reject"] })).toBeNull();
   expect(state.decide).not.toHaveBeenCalled();
+});
+
+it("RSL-E1 an ad in review keeps Approve and Reject and draws no Exceptions line", async () => {
+  draw("screening");
+  expect(await screen.findByRole("button", { name: en["admin.screening.approve"] })).toBeVisible();
+  expect(screen.queryByTestId("post-edit-review-state")).toBeNull();
+});
+it("RSL-E2 a held ad offers no decision and says it is decided on Exceptions, with the link", async () => {
+  draw("held");
+  expect(await screen.findByTestId("post-edit-review-state")).toHaveTextContent(
+    en["admin.screening.heldLine"],
+  );
+  expect(screen.queryByRole("button", { name: en["admin.screening.approve"] })).toBeNull();
+  expect(screen.queryByRole("button", { name: en["admin.screening.reject"] })).toBeNull();
+  expect(screen.getByRole("link", { name: en["admin.screening.openExceptions"] })).toHaveAttribute(
+    "href",
+    "/admin/safety/exceptions",
+  );
+});
+it("RSL-E3 a refused ad says a seller's appeal is decided on Exceptions, with the link", async () => {
+  draw("rejected");
+  expect(await screen.findByTestId("post-edit-review-state")).toHaveTextContent(
+    en["admin.screening.refusedLine"],
+  );
+  expect(screen.queryByRole("button", { name: en["admin.screening.approve"] })).toBeNull();
+  expect(screen.getByRole("link", { name: en["admin.screening.openExceptions"] })).toBeVisible();
+});
+it("RSL-E4 any other state says the ad is no longer in review; without the Exceptions read, no link", async () => {
+  state.exceptions = false;
+  draw("active");
+  const line = await screen.findByTestId("post-edit-review-state");
+  expect(line).toHaveTextContent(en["admin.screening.notInReview"]);
+  expect(line).not.toHaveTextContent(en["admin.screening.queueReread"]);
+  expect(screen.queryByRole("button", { name: en["admin.screening.approve"] })).toBeNull();
+  expect(screen.queryByRole("link", { name: en["admin.screening.openExceptions"] })).toBeNull();
+});
+it("RSL-E5 before the wizard's read fills the ad's entry, no decision and no line is drawn", async () => {
+  draw(null);
+  expect(await screen.findByTestId("post-review")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: en["admin.screening.approve"] })).toBeNull();
+  expect(screen.queryByTestId("post-edit-review-state")).toBeNull();
 });

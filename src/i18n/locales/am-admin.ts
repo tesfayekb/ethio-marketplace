@@ -703,6 +703,13 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.screening.open": "ገዢዎች እንደሚያዩት ይመልከቱ",
   "admin.screening.approved": "የጸደቀ",
   "admin.screening.rejected": "ውድቅ ተደርጓል",
+  "admin.screening.notInReview":
+    "This ad is no longer in review: it was decided, or it now waits for a person on Exceptions.",
+  "admin.screening.queueReread": "The queue is read again.",
+  "admin.screening.openExceptions": "Open Exceptions",
+  "admin.screening.heldLine": "This ad is held: it is decided on Exceptions.",
+  "admin.screening.refusedLine":
+    "This ad is refused: a seller's appeal of it is decided on Exceptions.",
   "admin.screening.empty": "ለግምገማ የቀረበ ምንም ነገር የለም።",
   "admin.screening.unscreenedNote":
     "በሰው ሰራሽ አስተውሎት ያልተፈተሹ ፎቶዎች፦ {count}። ማስታወቂያውን ማጽደቅ እነሱንም ያጸድቃል።",

@@ -178,7 +178,7 @@ beforeEach(() => {
   forgetTableViewsForTests();
 });
 afterEach(cleanup);
-async function assertDecisionRefusal(code: string) {
+async function assertDecisionRefusal(code: string, saidAs: "dialog" | "notInReview" = "dialog") {
   state.list.mockResolvedValue({ rows: [held], total: 1 });
   const refusal = new Error(code);
   state.decide.mockReset().mockRejectedValue(refusal);
@@ -196,9 +196,17 @@ async function assertDecisionRefusal(code: string) {
   await screen.findByTestId("admin-screening-confirm-go");
   expect(state.decide).not.toHaveBeenCalled();
   fireEvent.click(screen.getByTestId("admin-screening-confirm-go"));
-  expect(await screen.findByTestId("admin-screening-confirm-problem")).toHaveTextContent(
-    en[decisionRefusalKey(refusal)],
-  );
+  if (saidAs === "dialog") {
+    expect(await screen.findByTestId("admin-screening-confirm-problem")).toHaveTextContent(
+      en[decisionRefusalKey(refusal)],
+    );
+  } else {
+    // B3 — the ad left review: the page's line, with the queue read again; the dialog closes.
+    const line = await screen.findByTestId("admin-screening-not-in-review");
+    expect(line).toHaveTextContent(en["admin.screening.notInReview"]);
+    expect(line).toHaveTextContent(en["admin.screening.queueReread"]);
+    expect(screen.queryByTestId("admin-screening-confirm-problem")).toBeNull();
+  }
   expect(state.decide).toHaveBeenCalledWith(held.id, "active", null);
 }
 it("UFA-22a listingNotFound decision refusal shows its shared-reader words uf:A8.4", async () => {
@@ -207,8 +215,8 @@ it("UFA-22a listingNotFound decision refusal shows its shared-reader words uf:A8
 it("UFA-22b ownListing decision refusal shows its shared-reader words uf:A8.4", async () => {
   await assertDecisionRefusal("ownListing");
 });
-it("UFA-22c illegalTransition decision refusal shows its shared-reader words uf:A8.4", async () => {
-  await assertDecisionRefusal("illegalTransition");
+it("UFA-22c illegalTransition decision refusal says the ad is no longer in review uf:A8.4", async () => {
+  await assertDecisionRefusal("illegalTransition", "notInReview");
 });
 it("UFA-22d severeRestore decision refusal shows its shared-reader words uf:A8.4", async () => {
   await assertDecisionRefusal("severeRestore");

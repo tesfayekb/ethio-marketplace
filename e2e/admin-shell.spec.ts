@@ -207,13 +207,21 @@ test.describe("Admin shell (U0)", () => {
   // reads the AI and safety overview: Safety is the third section. Admin menu by relation: the
   // Dials and Policy pages became sections, each read under the same screening:view, so the
   // moderator holds five, in the menu's order.
-  test("A-7 moderator fixture: five sections (All listings, safety, dials, policy, audit), other deep links refused, admin tab still visible", async ({
+  test("A-7 moderator fixture: seven sections (All listings, safety, dials, policy, audit), other deep links refused, admin tab still visible", async ({
     page,
   }) => {
     const mod = await leaseUser();
     await grantRole(mod.id, "moderator");
     const perms = await permissionsOfRole("moderator");
-    const mine = ["listings", "safety", "safetyDials", "safetyPolicy", "audit"];
+    const mine = [
+      "listings",
+      "safety",
+      "safetyExceptions",
+      "safetyLog",
+      "safetyDials",
+      "safetyPolicy",
+      "audit",
+    ];
     expect(expectedSectionIds(perms), "moderator section census drifted").toEqual(mine);
 
     await signInStaff(page, mod);
