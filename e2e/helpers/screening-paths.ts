@@ -375,3 +375,37 @@ export async function asked(
   if (second === undefined) fail("the seller's ask", "no level-2 appeal on the ad");
   return { me, ad, first: String(first.id), level2: String(second.id) };
 }
+
+/**
+ * Pull request B, part 2 — what the screening specs read of an ad: its jobs, oldest first; its verdicts,
+ * oldest first; and the columns of its row the pipeline and the pin door may move.
+ */
+export async function jobsOf(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("screening_jobs")
+    .select("id, state, stage, outcome, fingerprint")
+    .eq("item_id", listingId)
+    .order("created_at", { ascending: true });
+  if (error) fail("reading the ad's jobs", error.message);
+  return data ?? [];
+}
+
+export async function verdictsOf(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("screening_verdicts")
+    .select("id, pass, decision, fingerprint, rules_version, codes")
+    .eq("item_id", listingId)
+    .order("created_at", { ascending: true });
+  if (error) fail("reading the ad's verdicts", error.message);
+  return data ?? [];
+}
+
+export async function listingRow(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("listings")
+    .select("status, street_address, directions, pin_lat, pin_lng, updated_at")
+    .eq("id", listingId)
+    .single();
+  if (error) fail("reading the ad's row", error.message);
+  return data;
+}

@@ -2,34 +2,32 @@ import { expect, test } from "./fixtures";
 import { destroyCountry, readCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
-import { jobsOf, listingRow, placeSeller, seedAd, verdictsOf } from "./helpers/screening-ads";
-import { destroyLocation, seedScratchChain } from "./helpers/locations";
-import {
-  destroyCategoryBranch,
-  destroyListingsOf,
-  leaseSeller,
-  RUN,
-  rand,
-  seedCategoryBranch,
-} from "./helpers/posting";
+import { destroyListingsOf, RUN, rand } from "./helpers/posting";
 import { inOneWindow } from "./helpers/rate-window";
 import {
   appealsOf,
   freshMember,
-  freshSeller,
+  jobsOf,
+  listingRow,
   plantMarketDial,
   plantPolicyCode,
   plantRefusals,
   plantUpheldAnswer,
   plantVerdict,
+  reapScreening,
+  scratchFreshSeller,
   scratchMarket,
+  scratchSeller,
   scratchStaffer,
+  screeningReap,
+  seedAd,
+  verdictsOf,
+  type ScreeningSeller,
 } from "./helpers/screening-paths";
 import {
   homeIn,
   openPipelineMarket,
   pipelineMove,
-  reapRoles,
   reviewMove,
   scratchReviewer,
   type PipelineMarket,
@@ -96,38 +94,16 @@ const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]
 ];
 
 test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
-  const sellers: string[] = [];
-  const regions: string[] = [];
-  const branches: string[][] = [];
-  const roles: string[] = [];
-  const markets: PipelineMarket[] = [];
+  // One collector for the file's scratch rows (the shared screening helpers' own): the sellers whose
+  // ads go, the markets with their switches, the roles, the places and the category branches.
+  const reap = screeningReap();
+  const { roles, markets } = reap;
 
   test.afterEach(async () => {
-    for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
-    // A scratch market goes after the ads homed in it, its switch first.
-    for (const market of markets.splice(0)) await market.remove();
-    await reapRoles(roles);
-    for (const slug of regions.splice(0)) await destroyLocation(slug);
-    for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
+    await reapScreening(reap);
   });
 
-  /** A scratch seller with a public name, its own category branch and its own place. */
-  async function scratchSeller() {
-    return withPlace(await leaseSeller({ alias: true, named: true }));
-  }
-
-  /** The same seller on a fresh account, not a pooled lease: a test leases at most two (EL-4). */
-  async function scratchFreshSeller() {
-    return withPlace(await freshSeller());
-  }
-
-  const bed = { sellers, regions, branches };
-
-  async function withPlace<T extends { id: string }>(seller: T) {
-    return placeSeller(bed, seller);
-  }
-
-  type Seller = Awaited<ReturnType<typeof scratchSeller>>;
+  type Seller = ScreeningSeller;
 
   async function refusedOn(caller: RestCaller, who: string) {
     for (const table of NEW_TABLES) {
@@ -205,9 +181,9 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   });
 
   test("SCP-3 a member's publish makes one job in the same save, and an edit of typed text on the live ad makes the next", async () => {
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
-    const ad = await seedAd(seller, "draft");
+    const ad = await seedAd(reap, seller, "draft");
     expect(await jobsOf(ad), "SCP-3: a draft has no job").toEqual([]);
 
     const published = doorAnswer(await me.rpc("publish_listing", { p_listing_id: ad }), "publish");
@@ -238,8 +214,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   });
 
   test("SCP-4 claim, record and apply in shadow leave the ad in review with its verdicts and its job shadow", async () => {
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     // Its home market is a real one, whose switch is off: the worker judges and decides nothing.
     const moved = await pipelineMove(ad, "refuse");
     expect(moved.error).toBeNull();
@@ -256,10 +232,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCP-5 in a market whose switch is on, a recorded refuse and a recorded hold move the ad; the service role's move with no verdict is refused and changes nothing", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
-    const refused = await seedAd(seller, "screening");
-    const held = await seedAd(seller, "screening");
-    const bare = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const refused = await seedAd(reap, seller, "screening");
+    const held = await seedAd(reap, seller, "screening");
+    const bare = await seedAd(reap, seller, "screening");
     for (const id of [refused, held, bare]) await homeIn(id, market);
 
     expect((await pipelineMove(refused, "refuse")).applied, "SCP-5: the refuse applied").toBe(true);
@@ -282,8 +258,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   });
 
   test("SCP-6 a verdict is final: an update or a delete of one is refused", async () => {
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     await pipelineMove(ad, "refuse");
     const [verdict] = await verdictsOf(ad);
     expect(verdict, "SCP-6: the move left a verdict").toBeDefined();
@@ -300,9 +276,9 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   });
 
   test("SCP-7 the pin door of a live ad moves the pin, refuses a changed place line and takes a cleared one (INC-1468, DEC-554)", async () => {
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
-    const ad = await seedAd(seller, "active", {
+    const ad = await seedAd(reap, seller, "active", {
       street_address: "e2e scratch street",
       directions: "e2e scratch gate",
     });
@@ -433,8 +409,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const market = await openPipelineMarket();
     markets.push(market);
     const code = await plantPolicyCode(market, "fixable");
-    const seller = await scratchSeller();
-    const held = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const held = await seedAd(reap, seller, "screening");
     await homeIn(held, market);
     expect((await pipelineMove(held, "hold")).applied, "SCD-1: the hold applied").toBe(true);
 
@@ -517,8 +493,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCD-2 each staff writer is refused without its permission and without a fresh second factor, and writes nothing; a holder's dial and policy writes each leave one audit row", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
-    const held = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const held = await seedAd(reap, seller, "screening");
     await homeIn(held, market);
     expect((await pipelineMove(held, "hold")).applied).toBe(true);
 
@@ -687,8 +663,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     markets.push(market);
     // The market's own row of a private dial; the site's limits for a pass mark are zero to zero, so the number is 0.
     await plantMarketDial(market, "first.pass_mark.new", { value: 0, floor: 0, ceiling: 0 });
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
     expect((await pipelineMove(ad, "refuse")).applied, "SCD-3: the refusal applied").toBe(true);
 
@@ -778,8 +754,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       markets.push(first);
       const second = await openPipelineMarket();
       markets.push(second);
-      const seller = await scratchSeller();
-      const ad = await seedAd(seller, "screening");
+      const seller = await scratchSeller(reap);
+      const ad = await seedAd(reap, seller, "screening");
       await homeIn(ad, first);
       const stopper = await scratchStaffer(roles, [["screening", "stop"]]);
       const viewer = await scratchStaffer(roles, [["screening", "view"]]);
@@ -884,7 +860,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
 
   /** An ad of the seller, homed in the market, that the worker held (the severe code is a real one: a read-only row). */
   async function heldAd(seller: Seller, market: PipelineMarket): Promise<string> {
-    const ad = await seedAd(seller, "screening");
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
     expect((await pipelineMove(ad, "hold")).applied, "the hold applied").toBe(true);
     return ad;
@@ -896,7 +872,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     market: PipelineMarket,
     flagged: ReadonlyArray<{ code: string; box: string }> = [],
   ): Promise<string> {
-    const ad = await seedAd(seller, "screening");
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
     expect((await pipelineMove(ad, "refuse", flagged)).applied, "the refusal applied").toBe(true);
     return ad;
@@ -918,10 +894,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCD-6 a held ad is released, and another refused, by a decider who is not a reviewer; each decision is one person's verdict, and a decision leaves no hold behind", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const release = await heldAd(seller, market);
     const refuse = await heldAd(seller, market);
-    const live = await seedAd(seller, "active");
+    const live = await seedAd(reap, seller, "active");
     await homeIn(live, market);
     const decider = await scratchStaffer(roles, [["screening", "decide"]]);
     const decide = (listing: string, decision: string, reason = NOTE) =>
@@ -985,7 +961,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const market = await openPipelineMarket();
     markets.push(market);
     const fixable = await plantPolicyCode(market, "fixable");
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
     const resultOf = async (ad: string) => {
       const answer = await me.rpc("my_listing_result", { p_listing: ad });
@@ -995,13 +971,13 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const seen: unknown[] = [];
 
     // 1. in review, no decision applied
-    const waiting = await seedAd(seller, "screening");
+    const waiting = await seedAd(reap, seller, "screening");
     await homeIn(waiting, market);
     seen.push(await resultOf(waiting));
     expect(seen.at(-1)).toEqual({ decision: null });
 
     // 2. passed by the pipeline
-    const passed = await seedAd(seller, "screening");
+    const passed = await seedAd(reap, seller, "screening");
     await homeIn(passed, market);
     expect((await pipelineMove(passed, "pass")).applied).toBe(true);
     seen.push(await resultOf(passed));
@@ -1013,7 +989,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect(seen.at(-1)).toEqual({ decision: "hold", by: "automatic" });
 
     // 4. reduced (the judge's decision, written the way the judge will write it)
-    const reduced = await seedAd(seller, "reduced");
+    const reduced = await seedAd(reap, seller, "reduced");
     await homeIn(reduced, market);
     await plantVerdict(reduced, "second", "reduce");
     seen.push(await resultOf(reduced));
@@ -1057,7 +1033,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     });
 
     // 7. refused by a person: no appeal is offered
-    const personal = await seedAd(seller, "screening");
+    const personal = await seedAd(reap, seller, "screening");
     await homeIn(personal, market);
     const reviewer = await scratchStaffer(roles, [["listings", "review"]]);
     doorAnswer(await reviewMove(reviewer.staff, personal, "rejected"), "admin_review_listing");
@@ -1096,7 +1072,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const flagged = [{ code: fixable, box: "title" }];
 
     // The refusals, by one seller and about ads of its own (the appeal dial counts every attempt of an account).
-    const sellerA = await scratchSeller();
+    const sellerA = await scratchSeller(reap);
     const a = await asPerson(sellerA);
     const refused = await refusedAd(sellerA, market, flagged);
     const stranger = await asPerson(await freshMember());
@@ -1110,7 +1086,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       "badValue:sentence",
     );
     expect((await appeal(a, refused, "x".repeat(501))).error).toBe("badValue:sentence");
-    const live = await seedAd(sellerA, "active");
+    const live = await seedAd(reap, sellerA, "active");
     await homeIn(live, market);
     expect((await appeal(a, live)).error, "SCD-8: an ad that is not refused").toBe("notRefused");
 
@@ -1126,16 +1102,16 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       "admin_decide_exception refuse",
     );
     expect((await appeal(a, severe)).error, "SCD-8: a severe case").toBe("severeNoAppeal");
-    const personal = await seedAd(sellerA, "screening");
+    const personal = await seedAd(reap, sellerA, "screening");
     await homeIn(personal, market);
     const reviewer = await scratchStaffer(roles, [["listings", "review"]]);
     doorAnswer(await reviewMove(reviewer.staff, personal, "rejected"), "admin_review_listing");
     expect((await appeal(a, personal)).error, "SCD-8: a person's refusal").toBe("personDecided");
-    const off = await seedAd(sellerA, "rejected");
+    const off = await seedAd(reap, sellerA, "rejected");
     await homeIn(off, idle);
     await plantVerdict(off, "second", "refuse");
     expect((await appeal(a, off)).error, "SCD-8: a market that decides nothing").toBe("autoOff");
-    const late = await seedAd(sellerA, "rejected");
+    const late = await seedAd(reap, sellerA, "rejected");
     await homeIn(late, market);
     await plantVerdict(
       late,
@@ -1149,7 +1125,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     }
 
     // The open row: cleaned words, the appellant, the level; no job, the ad stays refused.
-    const sellerB = await scratchSeller();
+    const sellerB = await scratchSeller(reap);
     const b = await asPerson(sellerB);
     const mine = await refusedAd(sellerB, market, flagged);
     const jobsBefore = await jobsOf(mine);
@@ -1184,7 +1160,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect(await appealsOf(both)).toHaveLength(1);
 
     // A decider's upheld and the seller's publish sent together: the appeal closes once, the ad ends in review.
-    const sellerC = await scratchFreshSeller();
+    const sellerC = await scratchFreshSeller(reap);
     const c = await asPerson(sellerC);
     const contested = await refusedAd(sellerC, market, flagged);
     doorAnswer(await appeal(c, contested), "appeal_listing");
@@ -1264,7 +1240,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       return { me, ad, level2: String(rows[1]?.id) };
     }
 
-    const kept = await asked(await scratchSeller());
+    const kept = await asked(await scratchSeller(reap));
     // The person's queue holds the ask, with the seller's words and the refused codes.
     const queue = await viewer.staff.rpc("admin_screening_exceptions", {
       p_kind: "appeal",
@@ -1307,7 +1283,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       reason: NOTE,
     });
 
-    const turned = await asked(await scratchSeller());
+    const turned = await asked(await scratchSeller(reap));
     expect((await decide(turned.level2, "overturned", NOTE)).error).toBeNull();
     expect((await listingRow(turned.ad)).status, "SCD-9: overturned puts the ad live").toBe(
       "active",
@@ -1352,12 +1328,12 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCD-10 a seller with an ad held in a market that decides posts nothing at any posting door, writing nothing; with the switch off or the hold released each door acts as before", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
     const held = await heldAd(seller, market);
-    const draft = await seedAd(seller, "draft");
-    const live = await seedAd(seller, "active");
-    const expired = await seedAd(seller, "expired", {
+    const draft = await seedAd(reap, seller, "draft");
+    const live = await seedAd(reap, seller, "active");
+    const expired = await seedAd(reap, seller, "expired", {
       expires_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
       published_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
     });
@@ -1440,10 +1416,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     markets.push(market);
     // The market's own row of the dial, at the site's lowest limit (the table checks the limits).
     await plantMarketDial(market, "refused_tries.per_day", { value: 3, floor: 3, ceiling: 20 });
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
     const adIn = async (status: string) => {
-      const ad = await seedAd(seller, status);
+      const ad = await seedAd(reap, seller, status);
       await homeIn(ad, market);
       return ad;
     };
@@ -1488,10 +1464,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     }
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const me = await asPerson(seller);
     const expiredAd = async () => {
-      const ad = await seedAd(seller, "expired", {
+      const ad = await seedAd(reap, seller, "expired", {
         expires_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
         published_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
       });
@@ -1588,7 +1564,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     markets.push(market);
     const fixable = await plantPolicyCode(market, "fixable");
     await plantMarketDial(market, "tries.max", { value: 3, floor: 1, ceiling: 5 });
-    const seller = await scratchSeller();
+    const seller = await scratchSeller(reap);
     const ad = await refusedAd(seller, market, [{ code: fixable, box: "title" }]);
     const me = await asPerson(seller);
     doorAnswer(
@@ -1670,7 +1646,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const dialer = await scratchStaffer(roles, [["screening", "dials"]]);
 
     // A refused ad with its appeal open (seller A), and an ad the worker held with the severe mark (seller B).
-    const sellerA = await scratchSeller();
+    const sellerA = await scratchSeller(reap);
     const refused = await refusedAd(sellerA, market, [{ code: fixable, box: "title" }]);
     doorAnswer(
       await (
@@ -1685,7 +1661,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       (await appealsOf(refused)).map((row) => [row.level, row.state]),
       "SCD-15: the planted appeal",
     ).toEqual([[1, "open"]]);
-    const sellerB = await scratchFreshSeller();
+    const sellerB = await scratchFreshSeller(reap);
     const held = await heldAd(sellerB, market);
     expect(
       ((await markOf(held)) as { severe?: unknown }).severe,
@@ -1748,10 +1724,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     }
 
     // A hold a reviewer places by hand carries no mark and stops no posting; the severe hold stops it.
-    const sellerC = await scratchFreshSeller();
-    const parked = await seedAd(sellerC, "screening");
-    const draftC = await seedAd(sellerC, "draft");
-    const draftB = await seedAd(sellerB, "draft");
+    const sellerC = await scratchFreshSeller(reap);
+    const parked = await seedAd(reap, sellerC, "screening");
+    const draftC = await seedAd(reap, sellerC, "draft");
+    const draftB = await seedAd(reap, sellerB, "draft");
     for (const ad of [parked, draftC, draftB]) await homeIn(ad, market);
     doorAnswer(await reviewMove(reviewer.staff, parked, "held"), "admin_review_listing hold");
     expect((await listingRow(parked)).status, "SCD-15: the hold by hand").toBe("held");

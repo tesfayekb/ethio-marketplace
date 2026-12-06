@@ -114,8 +114,10 @@ a malformed answer is a typed refusal code) and `screeningJudges` over `aiCall`.
   scripted judge: `e2e/screening-judge.spec.ts` SJB-1..4 (a switched-off
   market ends in a shadow, a flagged ad is rejected and a severe one held, a judge's block holds the
   ad, a judge that fails every try ends the job failed with the ad still in review) and SPM-1 (the helper's aimed claim, in lockstep).
-- **The shared seed**: `e2e/helpers/screening-ads.ts` seeds a scratch ad for both screening specs;
-  `plantPolicyCode` takes the code's `refuses` text.
+- **The shared helpers**: both screening specs take their scratch rows from
+  `e2e/helpers/screening-paths.ts` (`screeningReap` and `reapScreening`, `scratchSeller`, `seedAd`,
+  and the readers `jobsOf`, `verdictsOf` and `listingRow`); `plantPolicyCode` takes the code's
+  `refuses` text.
 
 ## Left for the second half
 

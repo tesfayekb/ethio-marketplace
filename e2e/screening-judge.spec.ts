@@ -1,17 +1,16 @@
 import { test, expect } from "./fixtures";
-import { leaseSeller } from "./helpers/posting";
+import { cleanAnswer, flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import {
   jobsOf,
   listingRow,
-  newBed,
-  placeSeller,
-  reapAds,
-  reapPlaces,
+  plantPolicyCode,
+  reapScreening,
+  scratchMarket,
+  scratchSeller,
+  screeningReap,
   seedAd,
   verdictsOf,
-} from "./helpers/screening-ads";
-import { cleanAnswer, flagAnswer, runWorkerOn } from "./helpers/screening-judge";
-import { plantPolicyCode, scratchMarket } from "./helpers/screening-paths";
+} from "./helpers/screening-paths";
 import {
   claimOne,
   homeIn,
@@ -34,19 +33,12 @@ import {
 const SCRATCH_RULE = "e2e scratch rule: an ad that says so";
 
 test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull request B)", () => {
-  const bed = newBed();
-  const markets: PipelineMarket[] = [];
+  const reap = screeningReap();
+  const { markets } = reap;
 
   test.afterEach(async () => {
-    await reapAds(bed);
-    for (const market of markets.splice(0)) await market.remove();
-    await reapPlaces(bed);
+    await reapScreening(reap);
   });
-
-  /** A scratch seller with a public name, its own category branch and its own place. */
-  async function scratchSeller() {
-    return placeSeller(bed, await leaseSeller({ alias: true, named: true }));
-  }
 
   function codesOf(verdict: { codes: unknown } | undefined): string[] {
     const codes = verdict?.codes;
@@ -65,8 +57,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     const market = await scratchMarket();
     markets.push(market);
     const rule = await plantPolicyCode(market, "rule", true, SCRATCH_RULE);
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
 
     const { result, calls } = await runWorkerOn(ad, () => cleanAnswer({ risk: 1 }));
@@ -99,9 +91,9 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     markets.push(market);
     const rule = await plantPolicyCode(market, "rule", true, SCRATCH_RULE);
     const severe = await plantPolicyCode(market, "severe", true, SCRATCH_RULE);
-    const seller = await scratchSeller();
-    const flagged = await seedAd(seller, "screening");
-    const grave = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const flagged = await seedAd(reap, seller, "screening");
+    const grave = await seedAd(reap, seller, "screening");
     await homeIn(flagged, market);
     await homeIn(grave, market);
 
@@ -126,8 +118,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
   test("SJB-3 a judge the provider blocked holds the ad: the verdict is a block, the decision a hold", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
 
     const { result } = await runWorkerOn(ad, () => ({ kind: "blocked" }));
@@ -141,8 +133,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
   test("SJB-4 a judge that fails on every try ends the job `failed`, off the queue, with the ad still in review and no verdict from a judge", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
-    const ad = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
     await homeIn(ad, market);
 
     let failedTries = 0;
@@ -165,11 +157,11 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
   test("SPM-1 two moves side by side take their own ad's job, never each other's (INC-1518)", async () => {
     const market = await openPipelineMarket();
     markets.push(market);
-    const seller = await scratchSeller();
-    const one = await seedAd(seller, "screening");
-    const two = await seedAd(seller, "screening");
-    const three = await seedAd(seller, "screening");
-    const four = await seedAd(seller, "screening");
+    const seller = await scratchSeller(reap);
+    const one = await seedAd(reap, seller, "screening");
+    const two = await seedAd(reap, seller, "screening");
+    const three = await seedAd(reap, seller, "screening");
+    const four = await seedAd(reap, seller, "screening");
     for (const id of [one, two, three, four]) await homeIn(id, market);
 
     // The claims interleaved: both jobs are due, the second's claim comes first, and each takes its own.
