@@ -11,7 +11,12 @@ import { useI18n } from "@/i18n";
 import { readRefusal, refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
-import { ExceptionsList, type ExceptionAction, type ExceptionRow } from "./exceptions-list";
+import {
+  EXCEPTION_ACTION_WORDS,
+  ExceptionsList,
+  type ExceptionAction,
+  type ExceptionRow,
+} from "./exceptions-list";
 import { SafetyConfirm } from "./safety-confirm";
 import { SafetyTabs } from "./safety-tabs";
 import {
@@ -103,33 +108,9 @@ export function SafetyExceptionsPage() {
               key={`${active.action}|${"appealId" in active.row ? active.row.appealId : active.row.listingId}`}
               testid="safety-exceptions-confirm"
               open
-              title={t(
-                active.action === "release"
-                  ? "admin.safety.exceptions.release"
-                  : active.action === "refuse"
-                    ? "admin.safety.exceptions.refuse"
-                    : active.action === "uphold"
-                      ? "admin.safety.exceptions.uphold"
-                      : "admin.safety.exceptions.overturn",
-              )}
-              action={t(
-                active.action === "release"
-                  ? "admin.safety.exceptions.release"
-                  : active.action === "refuse"
-                    ? "admin.safety.exceptions.refuse"
-                    : active.action === "uphold"
-                      ? "admin.safety.exceptions.uphold"
-                      : "admin.safety.exceptions.overturn",
-              )}
-              body={t(
-                active.action === "release"
-                  ? "admin.safety.exceptions.release.body"
-                  : active.action === "refuse"
-                    ? "admin.safety.exceptions.refuse.body"
-                    : active.action === "uphold"
-                      ? "admin.safety.exceptions.uphold.body"
-                      : "admin.safety.exceptions.overturn.body",
-              )}
+              title={t(EXCEPTION_ACTION_WORDS[active.action].name)}
+              action={t(EXCEPTION_ACTION_WORDS[active.action].name)}
+              body={t(EXCEPTION_ACTION_WORDS[active.action].body)}
               busy={busy}
               refusal={problem}
               onCancel={() => {

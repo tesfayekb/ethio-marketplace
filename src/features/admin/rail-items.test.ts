@@ -45,6 +45,7 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
     [
       "/admin/safety",
       "/admin/safety/exceptions",
+      "/admin/safety/log",
       "/admin/safety/dials",
       "/admin/safety/policy",
       "/admin/safety-stop",
@@ -104,4 +105,14 @@ it("SAF-X-M2 Exceptions uses its reader door and a distinct rail icon uf:A35.1",
   expect(item?.labelKey).toBe("admin.safety.tabs.exceptions");
   expect(item?.icon).toBeDefined();
   expect(item?.icon).not.toBe(items.find((entry) => entry.id === "ad-safety")?.icon);
+});
+
+it("SAF-L-M2 Decision log uses its reader door and its own rail icon uf:A36.1", () => {
+  const items = all(ADMIN_NAV_ITEMS);
+  const item = items.find((entry) => entry.id === "ad-safetyLog");
+  expect(item?.path).toBe("/admin/safety/log");
+  expect(item?.requiredPermission).toBe(doorPermission("admin_screening_log"));
+  expect(item?.labelKey).toBe("admin.safety.tabs.log");
+  expect(item?.icon).toBeDefined();
+  expect(item?.icon).not.toBe(items.find((entry) => entry.id === "ad-safetyExceptions")?.icon);
 });

@@ -1,4 +1,8 @@
 export const enBase = {
+  "admin.safety.tabs.log": "Decision log",
+  "admin.section.safetyLog.title": "Decision log",
+  "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
+
   "admin.safety.tabs.exceptions": "Exceptions",
   "admin.section.safetyExceptions.title": "Exceptions",
   "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",

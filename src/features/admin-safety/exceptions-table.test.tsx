@@ -40,14 +40,22 @@ vi.mock("@tanstack/react-router", async (original) => ({
   Link: ({
     to,
     params,
+    search,
     children,
     ...rest
   }: {
     to: string;
     params?: { listingId: string };
+    search?: { ad?: string };
     children: ReactNode;
   }) => (
-    <a href={params === undefined ? to : to.replace("$listingId", params.listingId)} {...rest}>
+    <a
+      href={
+        (params === undefined ? to : to.replace("$listingId", params.listingId)) +
+        (search?.ad === undefined ? "" : `?ad=${search.ad}`)
+      }
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -160,4 +168,30 @@ describe("SAF-X Exceptions table kit", () => {
       }
     });
   }
+});
+
+describe("Exceptions verdict links", () => {
+  for (const width of [360, 768, 1280])
+    for (const language of ["en", "am"]) {
+      it(`SAF-L11 ${width}px ${language} both lists offer Its verdicts without the Open ad permission uf:A36.11`, async () => {
+        state.language = language;
+        state.permissions = [doorPermission("admin_screening_exceptions")];
+        Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+        draw();
+        for (const [kind, answer] of [
+          ["held", HELD],
+          ["appeal", APPEAL],
+        ] as const) {
+          const list = screen.getByTestId(`safety-exceptions-${kind}`);
+          const links = await within(list).findAllByRole("link", {
+            name: word("admin.safety.exceptions.verdicts"),
+          });
+          for (const link of links)
+            expect(link).toHaveAttribute("href", `/admin/safety/log?ad=${answer.listing_id}`);
+          expect(
+            within(list).queryByRole("link", { name: word("admin.safety.exceptions.openAd") }),
+          ).toBeNull();
+        }
+      });
+    }
 });

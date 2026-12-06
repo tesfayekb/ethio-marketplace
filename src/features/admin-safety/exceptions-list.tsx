@@ -10,7 +10,7 @@ import { RowActions } from "@/components/shell/row-actions";
 import { TableActions } from "@/components/shell/table-actions";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
 
@@ -27,6 +27,25 @@ import {
 
 export type ExceptionRow = HeldException | PersonAppeal;
 export type ExceptionAction = "release" | "refuse" | "uphold" | "overturn";
+
+export const EXCEPTION_ACTION_WORDS = {
+  release: {
+    name: "admin.safety.exceptions.release",
+    body: "admin.safety.exceptions.release.body",
+  },
+  refuse: {
+    name: "admin.safety.exceptions.refuse",
+    body: "admin.safety.exceptions.refuse.body",
+  },
+  uphold: {
+    name: "admin.safety.exceptions.uphold",
+    body: "admin.safety.exceptions.uphold.body",
+  },
+  overturn: {
+    name: "admin.safety.exceptions.overturn",
+    body: "admin.safety.exceptions.overturn.body",
+  },
+} as const satisfies Record<ExceptionAction, { name: MessageKey; body: MessageKey }>;
 
 /** The two independent server pages keep their totals outside the keyset pager. */
 export function ExceptionsList({
@@ -95,6 +114,14 @@ export function ExceptionsList({
               {t("admin.safety.exceptions.openAd")}
             </Link>
           ) : null}
+          <Link
+            to="/admin/safety/log"
+            search={{ ad: row.listingId }}
+            data-testid={`${prefix}-verdicts-${row.listingId}`}
+            className="inline-flex min-h-11 items-center text-primary underline"
+          >
+            {t("admin.safety.exceptions.verdicts")}
+          </Link>
         </div>
       ),
     },
@@ -222,15 +249,7 @@ export function ExceptionsList({
                     : (["uphold", "overturn"] as const)
                   ).map((action) => ({
                     key: action,
-                    label: t(
-                      action === "release"
-                        ? "admin.safety.exceptions.release"
-                        : action === "refuse"
-                          ? "admin.safety.exceptions.refuse"
-                          : action === "uphold"
-                            ? "admin.safety.exceptions.uphold"
-                            : "admin.safety.exceptions.overturn",
-                    ),
+                    label: t(EXCEPTION_ACTION_WORDS[action].name),
                     tone: action === "refuse" ? "danger" : "neutral",
                     onSelect: () => onDecide(row, action),
                   }))}

@@ -726,3 +726,16 @@ A35.11 | SAF-X7 | Cancel or a cancelled second factor sends no decision, draws n
 A35.12 | SAF-X6 | Each refusal of the two decision doors draws its own words in both languages, keeps the dialog and its reason and claims no success; a refusal that means the row changed reads the list again
 A35.13 | SAF-X8 | A viewer without `screening:decide` sees no decision; without the ad's door, no Open ad
 A35.14 | SAF-X9 | A failed permission read draws its failure, never a read-only or denied page
+
+screen A36 | /admin/safety/log | Screen A36 — AI and safety, Decision log: `admin.safety_.log.tsx` → admin-safety/log-page.tsx (Stage 2 screens, part B, turn 4)
+A36.1 | SAF-L-M1,SAF-L-M2,SAF-L1 | Decision log section after Exceptions, its reader door and rail icon, its current tab and Exceptions link
+A36.2 | SAF-L1 | Heading in TableActions; Filters, Columns, keyset pager and Guide; locked When column and column toggle; card title and no total at 360, 768 and 1280 px in both catalogues
+A36.3 | SAF-L2 | Loading, empty and failed read with its shared rate-limit words and Retry, then the recovered rows at every width in both catalogues
+A36.4 | SAF-L3 | Every pass, decision and outcome; detected and missing language; blocked yes/no; codes, box and evidence as text; rules and model with None for null at every width in both catalogues
+A36.5 | SAF-L4 | Risk key absent removes its column, answered null reads None and a synthetic number uses formatNumber at every width in both catalogues
+A36.6 | SAF-L5 | Next follows the door's more, Previous reads an already-read page and a changed filter resets the pager at every width in both catalogues
+A36.7 | SAF-L6 | Four decision choices send their values; no fifth choice; chips, chip removal and Clear all at every width in both catalogues
+A36.8 | SAF-L7 | Shared date filter sends local start and exclusive next-day end; last-day box refuses an earlier day; stored reversed pair drops at every width in both catalogues
+A36.9 | SAF-L8,SAF-L9 | Address accepts only a UUID-shaped ad; one ad's door order stays first to last, its line and Open ad link draw, Every ad clears the selection at every width in both catalogues
+A36.10 | SAF-L10 | Failed permission read starts no log read and draws its failure; no ad permission draws no Open ad but keeps Every ad
+A36.11 | SAF-L11 | Both Exceptions lists offer Its verdicts to the ad-filtered log even without the Open ad permission at every width in both catalogues

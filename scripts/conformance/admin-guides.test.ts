@@ -343,6 +343,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.safety.dials",
         "admin.safety.exceptions.appeals",
         "admin.safety.exceptions.held",
+        "admin.safety.log",
         "admin.safety.overview.failed",
         "admin.safety.policy",
         "admin.screening",

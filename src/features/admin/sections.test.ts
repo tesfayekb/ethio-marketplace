@@ -75,3 +75,15 @@ it("SAF-X-M1 Exceptions resolves independently of Overview with its own reader u
   expect(section !== null && "group" in section ? section.group : null).toBe("services");
   expect(sectionForPath("/admin/safety")?.id).toBe("safety");
 });
+
+it("SAF-L-M1 Decision log resolves independently after Exceptions with its own reader uf:A36.1", () => {
+  const section = sectionForPath("/admin/safety/log");
+  expect(section?.id).toBe("safetyLog");
+  expect(section?.door).toBe("admin_screening_log");
+  const ids = ADMIN_SECTIONS.map((entry) => entry.id);
+  expect(ids[ids.indexOf("safetyExceptions") + 1]).toBe("safetyLog");
+  for (const catalog of [enBase, amBase]) {
+    expect(catalog["admin.section.safetyLog.title"]).toBe("Decision log");
+    expect(catalog["admin.section.safetyLog.body"]).not.toBe("");
+  }
+});

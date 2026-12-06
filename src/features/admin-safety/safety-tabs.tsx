@@ -18,6 +18,12 @@ const TABS = [
     key: "admin.safety.tabs.exceptions",
   },
   {
+    id: "log",
+    to: "/admin/safety/log",
+    door: "admin_screening_log",
+    key: "admin.safety.tabs.log",
+  },
+  {
     id: "dials",
     to: "/admin/safety/dials",
     door: "admin_screening_dials",

@@ -159,8 +159,8 @@ ads and person appeals. Each uses DataTable's keyset controls, not local slicing
 the accepted door takes an offset, and its returned total is a caption outside the pager.
 
 `CodeList` preserves raw codes beside policy names, draws a box as written in the small code face, and draws
-evidence and appeal sentences as text. Ad links require `admin_listing_detail`. Decision-log links
-are deferred until the log page lands in turn 4.
+evidence and appeal sentences as text. Ad links require `admin_listing_detail`. Every Exceptions
+viewer can open Its verdicts at `/admin/safety/log?ad=<id>`; both reader doors ask `screening:view`.
 
 Release/Refuse call `admin_decide_exception`; Uphold/Overturn call `admin_decide_appeal`, each through
 its own `useMayCall` gate. Both doors currently share `screening:decide`; UI gates do not authorize.
@@ -170,3 +170,18 @@ confirmation's reason and the family's words. Cancellation sends no decision.
 
 The earlier paragraphs' “no screen” and “later parts' homes” describe their historical database
 parts, not the current screens. No backend, browser fixture or browser spec is introduced here.
+
+## Decision log (Stage 2 screens, Part B, turn 4)
+
+`safetyLog` follows Exceptions in the section register. Its address reader keeps only a UUID-shaped
+`ad`. One DataTable reads `fetchSafetyLog`, with the shared decision and local-day filters, Columns,
+Guide and keyset pager. Next follows the door's `more`; Previous uses the pages already read. The
+log has no total. All ads are newest first; one ad is first to last, with its id, permission-gated
+Open ad and Every ad control above the table. Dates use the house filter's bounds and stored-pair
+validation, so a reversed pair is never sent.
+
+The columns preserve the door's recorded pass, decision, codes, language, block, rules, model and
+outcome. Risk exists only when a row brings its key, with null named None and numbers formatted by
+`formatNumber`; no permission-derived blank risk column is invented. `useLanguageName` reads the
+existing public-language catalogue for this page, listing certifications, user legal history and
+error reports. Its adjacent census refuses a copied language-key builder.
