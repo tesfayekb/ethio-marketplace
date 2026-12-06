@@ -6,7 +6,7 @@ import { readAllowlist, report, walkFiles } from "./kit";
 
 /**
  * Cursor bundle C4, E1 (INC-1369) — A SPEC WRITES NO REAL `ai_features` KEY.
- * The seven feature keys (`AI_FEATURES`, src/server/ai/meter.ts) are the switches of ethio-staging,
+ * The nine feature keys (`AI_FEATURES`, src/server/ai/meter.ts) are the switches of ethio-staging,
  * which every lane shares: a spec that seeds, changes or removes one — a switch left off by a test
  * that timed out — turns an unrelated lane's AI call off. A test writes a SCRATCH key only, made by
  * the file's `scratchFeature()` (e2e-sv-<time>-<random>), removed in an `afterEach` (J3).
@@ -102,7 +102,7 @@ export function aiKeyFindings(file: string, text: string): Finding[] {
 const PLANTED_HELPER = "function scratchFeature(): string { return `e2e-sv-${Date.now()}`; }\n";
 
 describe("a spec writes no real ai_features key (INC-1369)", () => {
-  it("CF-E2E-AI-1 no file under e2e/ seeds, changes or removes one of the seven switches", () => {
+  it("CF-E2E-AI-1 no file under e2e/ seeds, changes or removes one of the nine switches", () => {
     const files = walkFiles(["e2e"], { ext: ["ts"] });
     const findings = files.flatMap((file) => aiKeyFindings(file, readFileSync(file, "utf8")));
     const writers = files.filter((file) =>
@@ -118,7 +118,7 @@ describe("a spec writes no real ai_features key (INC-1369)", () => {
       findings.map((f) => `${f.file}#${f.what}`),
     );
     expect(report(findings.filter((f) => !allowances.has(`${f.file}#${f.what}`)))).toBe("");
-    expect(REAL.size).toBe(7);
+    expect(REAL.size).toBe(9);
   });
 
   it("CF-E2E-AI-2 planted: a real key through the door, through .eq, a bare literal and no helper fail; a scratch key passes", () => {
