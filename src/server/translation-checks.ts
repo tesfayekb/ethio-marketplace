@@ -93,6 +93,12 @@ export type AdTextInput = {
   keep: readonly string[];
 };
 
+/*
+ * Stage 2, pull request B, part 2 — ONE HOME for what a phone-like string, a web address, an e-mail
+ * address and a handle are: PHONE_RE, WEB_RE, EMAIL_RE and HANDLE_RE are exported, and the screening
+ * masking (src/server/screening/clean.ts) reads these very definitions. Their `g` flag keeps a
+ * position: a reader runs `replace` or `matchAll` over them, never `test` or `exec`.
+ */
 /** A marker the route leaves a placeholder as while a model reads the text: `⟦0⟧`. Bound: linear. */
 const MARKER_RE = /⟦\d+⟧/g;
 /** One decimal digit of any script. */
@@ -107,7 +113,7 @@ const NUMBER_RE = /\p{Nd}(?:[.,\u066B\u066C]?\p{Nd})*/gu;
  * Bound: each repetition consumes at least one digit and at most three marks before it, so a start
  * position scans a group once and a failing group holds at most six digits.
  */
-const PHONE_RE = /\+?\(?\p{Nd}(?:[\s.\-()]{0,3}\p{Nd}){6,}/gu;
+export const PHONE_RE = /\+?\(?\p{Nd}(?:[\s.\-()]{0,3}\p{Nd}){6,}/gu;
 /** A word of letters and digits (a model code holds both). Bound: linear. */
 const WORD_RE = /[\p{L}\p{Nd}]+/gu;
 /** A tag: `<` followed by a letter or `/`. Bound: one character after the angle. */
@@ -115,11 +121,11 @@ const TAG_RE = /<[A-Za-z/]/g;
 /** A character entity: `&name;` or `&#number;`. Bound: the name is at most 32 characters, the number 8. */
 const ENTITY_RE = /&(?:[A-Za-z][A-Za-z0-9]{1,31}|#[0-9]{1,8}|#[xX][0-9A-Fa-f]{1,8});/g;
 /** A web address. Bound: at most 2048 characters after the scheme. */
-const WEB_RE = /(?:https?:\/\/|www\.)\S{1,2048}/gi;
+export const WEB_RE = /(?:https?:\/\/|www\.)\S{1,2048}/gi;
 /** An e-mail address. Bound: local part at most 64, domain at most 255 characters. */
-const EMAIL_RE = /[\p{L}\p{Nd}._%+-]{1,64}@[\p{L}\p{Nd}.-]{1,255}/gu;
+export const EMAIL_RE = /[\p{L}\p{Nd}._%+-]{1,64}@[\p{L}\p{Nd}.-]{1,255}/gu;
 /** A handle: `@` and a name. Bound: the name is at most 32 characters. */
-const HANDLE_RE = /@[\p{L}\p{Nd}_]{2,32}/gu;
+export const HANDLE_RE = /@[\p{L}\p{Nd}_]{2,32}/gu;
 /** A markup link: an anchor tag or `[text](address)`. Bound: text at most 200, address at most 2048. */
 const MARKUP_LINK_RE = /<a\s|\[[^\]\n]{0,200}\]\([^)\n]{0,2048}\)/i;
 
