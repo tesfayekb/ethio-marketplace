@@ -90,6 +90,24 @@ const SEVEN = [
   "writing_helper",
 ];
 
+/**
+ * The nine rows the AI page lists since stage 2 pull request B part 2: the seven above and the
+ * two screening judges (file 4 of that part; the page names them later, they show their
+ * identifiers until then). The exact-list assertions compare this list; the loop over the
+ * features that carry a name and an about line keeps the seven.
+ */
+const NINE = [
+  "background_removal",
+  "category_icons",
+  "category_images",
+  "name_check",
+  "photo_screen",
+  "screening_first",
+  "screening_second",
+  "translations",
+  "writing_helper",
+];
+
 interface RpcAnswer {
   data: unknown;
   error: string | null;
@@ -240,8 +258,8 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const list = await pageDoor(page, "admin_ai_features", {});
     expect(list.error).toBeNull();
     const rows = list.data as { feature: string; unit: string; on: boolean }[];
-    // The seven features, and never a test's scratch row.
-    expect(rows.map((row) => row.feature).sort()).toEqual(SEVEN);
+    // The nine features, and never a test's scratch row.
+    expect(rows.map((row) => row.feature).sort()).toEqual(NINE);
     expect(rows.find((row) => row.feature === "translations")?.unit).toBe("character");
     expect(rows.find((row) => row.feature === "photo_screen")?.on).toBe(true);
 
@@ -483,7 +501,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const today = new Date().toISOString().slice(0, 10);
     const first = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
     for (const row of rows) {
-      expect(SEVEN, `SV-5: ${row.feature} is not one of the seven`).toContain(row.feature);
+      expect(NINE, `SV-5: ${row.feature} is not one of the nine`).toContain(row.feature);
       expect(row.day >= first && row.day <= today, `SV-5: ${row.day} is outside the window`).toBe(
         true,
       );
