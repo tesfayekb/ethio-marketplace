@@ -105,6 +105,7 @@ export type Database = {
         Row: {
           alert_level: number
           alert_month: string | null
+          daily_budget_cents: number | null
           enabled: boolean
           feature: string
           monthly_budget_cents: number | null
@@ -118,6 +119,7 @@ export type Database = {
         Insert: {
           alert_level?: number
           alert_month?: string | null
+          daily_budget_cents?: number | null
           enabled?: boolean
           feature: string
           monthly_budget_cents?: number | null
@@ -131,6 +133,7 @@ export type Database = {
         Update: {
           alert_level?: number
           alert_month?: string | null
+          daily_budget_cents?: number | null
           enabled?: boolean
           feature?: string
           monthly_budget_cents?: number | null
@@ -4184,26 +4187,35 @@ export type Database = {
       screening_policy: {
         Row: {
           active: boolean
+          allows: string
           code: string
           country_code: string | null
           created_at: string
           kind: string
+          pinned: boolean
+          refuses: string
           updated_at: string
         }
         Insert: {
           active?: boolean
+          allows?: string
           code: string
           country_code?: string | null
           created_at?: string
           kind: string
+          pinned?: boolean
+          refuses?: string
           updated_at?: string
         }
         Update: {
           active?: boolean
+          allows?: string
           code?: string
           country_code?: string | null
           created_at?: string
           kind?: string
+          pinned?: boolean
+          refuses?: string
           updated_at?: string
         }
         Relationships: [
@@ -7519,7 +7531,7 @@ export type Database = {
         Returns: string
       }
       screening_claim: {
-        Args: { p_limit: number; p_rules_version: string }
+        Args: { p_job?: string; p_limit: number; p_rules_version: string }
         Returns: Json
       }
       screening_codes_ok: { Args: { p_codes: Json }; Returns: boolean }
@@ -7566,6 +7578,7 @@ export type Database = {
         }
         Returns: string
       }
+      screening_policy_version: { Args: { p_country: string }; Returns: string }
       screening_posting_gate: { Args: { p_seller: string }; Returns: undefined }
       screening_reasons: { Args: never; Returns: Json }
       screening_record: {
@@ -7586,6 +7599,10 @@ export type Database = {
           p_risk: number
         }
         Returns: Json
+      }
+      screening_rules_version: {
+        Args: { p_code_version: string; p_country: string }
+        Returns: string
       }
       screening_status_decision: { Args: { p_status: string }; Returns: string }
       security_lints: { Args: never; Returns: Json }
