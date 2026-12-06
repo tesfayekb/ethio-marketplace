@@ -291,7 +291,7 @@ export async function seedAd(
       price_set_at: published,
       contact_pref: { messages: true },
       status,
-      tier: "regular",
+      // No level word (CF-LEVEL-1): the one seeder gives the ad the baseline level (`regular` today).
       published_at: live ? published : null,
       published_first_at: live ? published : null,
       expires_at: live ? new Date(Date.now() + 10 * 86_400_000).toISOString() : null,
