@@ -347,23 +347,14 @@ jobs:
             fi
             exit 1
           }
-      # INC-1402 — the parity job's failure body for nightly-last-failure.md: the smoke log's error lines (a count and
-      # the first sixty, each cut at 300 characters, colour codes removed), never the whole log.
+      # INC-1402, INC-1459 — the parity job's failure body for nightly-last-failure.md, cut by ONE script
+      # (scripts/ci/parity-evidence.mjs, PEV-1 to PEV-4): the smoke log's error lines (a count and the first sixty,
+      # each cut at 300 characters, colour codes removed) and, for each file wrangler wrote in its log directory (the
+      # one the artifact step below keeps), its error lines and its last lines; never a whole log. The shell's glob
+      # names wrangler's files, so the script walks no directory; a glob that matched none is a path that does not exist.
       - name: Keep the parity failure's error lines
         if: failure()
-        run: |
-          mkdir -p parity-evidence
-          if [ -f cf-smoke.log ]; then
-            LINES=$(sed 's/\x1b\[[0-9;]*m//g' cf-smoke.log | grep -E '(^|[[:space:]])(Error|TimeoutError)\b|::error::|^[[:space:]]+[0-9]+\) |✘|failed|refused' | cut -c1-300 || true)
-            COUNT=$(printf '%s' "$LINES" | grep -c . || true)
-            {
-              echo "- Error lines in the smoke log: ${COUNT:-0} (the first 60 follow)"
-              echo
-              printf '%s\n' "$LINES" | head -n 60 | sed 's/^/    /'
-            } > parity-evidence/parity-failure.md
-          else
-            echo "- No smoke log: the job ended before the smoke tier wrote one (a build or a verification step failed)." > parity-evidence/parity-failure.md
-          fi
+        run: node scripts/ci/parity-evidence.mjs cf-smoke.log parity-evidence/parity-failure.md /home/runner/.config/.wrangler/logs/*
       - name: Keep the parity failure for the status job
         timeout-minutes: 10
         if: failure()
