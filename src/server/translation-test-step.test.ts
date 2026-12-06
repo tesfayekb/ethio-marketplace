@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { errorText } from "@/lib/error-text";
+
 import type { Kit } from "./translation-pipeline";
 import type { TestChunkItem } from "./translation-test-hand";
 
@@ -35,7 +37,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/server/supabase/user-client", () => ({
   logRouteError: (_path: string, error: unknown) => {
-    state.logs.push(String(error));
+    state.logs.push(errorText(error));
   },
 }));
 vi.mock("@/server/ai/gateway", () => ({
