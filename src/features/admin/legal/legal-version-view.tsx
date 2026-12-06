@@ -1,3 +1,4 @@
+import { useLanguageName } from "@/features/admin/language-name";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
@@ -157,10 +158,7 @@ export function LegalVersionView({
     languageSelect.current?.focus({ preventScroll: true });
   }, [openTranslation, addingTranslation, row]);
   const availableLanguages = row?.missing_languages ?? [];
-  const languageName = (l: string) =>
-    l === "en" || l === "am"
-      ? t(`admin.legal.lang.${l}`)
-      : (availableLanguages.find((item) => item.code === l)?.name_en ?? l);
+  const languageName = useLanguageName();
   const siblings = documents.data?.find((doc) => doc.document_id === row?.document_id)?.versions;
   const previous = row
     ? siblings?.filter((v) => v.version < row.version).sort((a, b) => b.version - a.version)[0]
@@ -251,7 +249,7 @@ export function LegalVersionView({
                       aria-pressed={lang === l}
                       onClick={() => setLang(l)}
                     >
-                      {languageName(l)}
+                      {languageName(l, availableLanguages)}
                     </Button>
                   ))}
                   <span className="grow" />
@@ -293,7 +291,7 @@ export function LegalVersionView({
                       previousNumber={previous.version}
                       text={text}
                       lang={lang}
-                      languageName={languageName(lang)}
+                      languageName={languageName(lang, availableLanguages)}
                     />
                   </div>
                 ) : null}
@@ -346,7 +344,7 @@ export function LegalVersionView({
                               <option value="">{t("language.label")}</option>
                               {availableLanguages.map((l) => (
                                 <option key={l.code} value={l.code}>
-                                  {l.name_en}
+                                  {languageName(l.code, availableLanguages)}
                                 </option>
                               ))}
                             </NativeSelect>
@@ -358,7 +356,7 @@ export function LegalVersionView({
                           label={
                             <>
                               {tv("admin.legal.field.textField", {
-                                language: languageName(translationLanguage),
+                                language: languageName(translationLanguage, availableLanguages),
                               })}
                             </>
                           }

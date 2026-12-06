@@ -16,7 +16,7 @@ vi.mock("@/i18n", () => ({
     publicLanguages: state.rows,
   }),
 }));
-import { useLanguageName } from "./language-name";
+import { useLanguageName, type LanguageNameRow } from "./language-name";
 
 describe("one language-name reader", () => {
   for (const language of ["en", "am"]) {
@@ -27,7 +27,9 @@ describe("one language-name reader", () => {
       const catalog = language === "en" ? en : am;
       expect(result.current("en")).toBe(catalog["admin.legal.lang.en"]);
       expect(result.current("am")).toBe(catalog["admin.legal.lang.am"]);
-      expectTypeOf(result.current).toEqualTypeOf<(code: string) => string>();
+      expectTypeOf(result.current).toEqualTypeOf<
+        (code: string, rows?: readonly LanguageNameRow[]) => string
+      >();
     });
   }
   it("LNM-2 another language uses its row name, and an unknown or inherited name stays its bare code", () => {
@@ -40,4 +42,26 @@ describe("one language-name reader", () => {
     rerender();
     expect(result.current("om")).toBe("updated row");
   });
+  for (const language of ["en", "am"]) {
+    it(`LNM-3 ${language} passed door rows override the public catalogue, missing codes stay bare and base words stay applied`, () => {
+      state.language = language;
+      state.rows = [
+        { code: "om", name_native: "public name" },
+        { code: "ti", name_native: "public only" },
+      ];
+      const rows: LanguageNameRow[] = [
+        { code: "om", name_en: "English door name" },
+        { code: "en", name_en: "English override" },
+        { code: "am", name_en: "Amharic override" },
+      ];
+      const { result } = renderHook(useLanguageName);
+      const catalog = language === "en" ? en : am;
+      expect(result.current("om", rows)).toBe("English door name");
+      expect(result.current("ti", rows)).toBe("ti");
+      expect(result.current("constructor", rows)).toBe("constructor");
+      expect(result.current("om", [])).toBe("om");
+      expect(result.current("en", rows)).toBe(catalog["admin.legal.lang.en"]);
+      expect(result.current("am", rows)).toBe(catalog["admin.legal.lang.am"]);
+    });
+  }
 });
