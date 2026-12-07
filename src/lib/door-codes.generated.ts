@@ -250,6 +250,12 @@ export type DoorCodeMap = {
     | "unknownEntity";
   readonly admin_machine_translation: "baseLocked" | "permissionDenied" | "unknownKey";
   readonly admin_mark_legal_reviewed: "badValue" | "nothingToReview";
+  readonly admin_mark_reading:
+    | "badValue"
+    | "noteRequired"
+    | "noteTooLong"
+    | "ownListing"
+    | "unknownReading";
   readonly admin_markets: never;
   readonly admin_merge_attributes:
     | "mergeAcrossDependency"
@@ -408,6 +414,7 @@ export type DoorCodeMap = {
   readonly admin_screening_overview: "unknownDial";
   readonly admin_screening_policy: never;
   readonly admin_screening_queue: "badValue";
+  readonly admin_screening_readings: "badValue";
   readonly admin_seal_screening_dial:
     | "alreadySealed"
     | "badValue"
@@ -416,6 +423,7 @@ export type DoorCodeMap = {
     | "switchByItsDoors"
     | "unknownDial";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
+  readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
   readonly admin_set_attribute_link_order: "orderMismatch";
   readonly admin_set_card_attributes: "cardLimit" | "rankInherited" | "unknownLink";
@@ -495,6 +503,7 @@ export type DoorCodeMap = {
     | "switchByItsDoors"
     | "unknownDial"
     | "unknownMarket";
+  readonly admin_set_screening_meaning: "badValue" | "noteRequired" | "noteTooLong" | "unknownCode";
   readonly admin_set_screening_policy:
     | "badValue"
     | "noteRequired"

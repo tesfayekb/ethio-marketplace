@@ -264,6 +264,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.roles.perm.action.export": "ወደ ውጭ ማውጣት",
   "admin.roles.perm.action.machine": "በማሽን ተርጉም",
   "admin.roles.perm.action.manage": "ማስተዳደር",
+  "admin.roles.perm.action.mark": "ንባቦችን ምልክት ማድረግ",
   "admin.roles.perm.action.pause": "ማቆም",
   "admin.roles.perm.action.policy": "ፖሊሲ ማስተካከል",
   "admin.roles.perm.action.publish": "ማተም",
@@ -363,6 +364,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "ለሰው ውሳኔ የተያዘን ማስታወቂያ ይፍቀዱ ወይም ውድቅ ያድርጉ፤ በይግባኝ ላይም ይወስኑ።",
   "admin.roles.perm.help.screening.dials":
     "የማስታወቂያ ምርመራውን ቅንብሮች ይለውጡ፤ የማለፊያ ነጥቦቹንና የስጋት ቁጥሮቹንም ይመልከቱ።",
+  "admin.roles.perm.help.screening.mark":
+    "የማስታወቂያ ምርመራውን ውሳኔዎች በኋላ ያንብቡ፤ እያንዳንዱን ትክክል ወይም ስህተት ብለው ምልክት ያድርጉ።",
   "admin.roles.perm.help.screening.policy": "በምርመራው ፖሊሲ ውስጥ ደንብ ይጨምሩ ወይም ይለውጡ።",
   "admin.roles.perm.help.screening.stop": "በሁሉም ገበያዎች በራስ-ሰር የሚሰጡ ውሳኔዎችን በአንድ ጊዜ ያቁሙ።",
   "admin.roles.perm.help.screening.switch": "የአንድን ገበያ በራስ-ሰር የሚሰጡ ውሳኔዎች ያብሩ።",

@@ -94,7 +94,7 @@ screening_dials | screening | the screening dials: the pass marks, the retry cei
 screening_jobs | none | the screening worker's queue
 screening_kinds | none | reference data set by migration
 screening_policy | screening | the policy list the screening reads
-screening_readings | screening | the list a person reads afterwards
+screening_readings | screening | the list a person reads afterwards: written by the apply by the spec's rule, marked by admin_mark_reading with screening:mark
 screening_verdicts | screening | every answer of the screening, and a person's decision
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
@@ -187,6 +187,7 @@ reference | admin_screening_exceptions | screening:view | the screening area's o
 reference | admin_screening_log | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_overview | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_policy | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_readings | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 #
 # ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.
 #   also | <door> | <permission> | <kind: gate, enrich, step> | <when>
@@ -247,6 +248,7 @@ also | admin_commit_location_import | translations:manage | gate | the file writ
 also | admin_name_check_list | profiles:view | enrich | the person's identity columns are answered only to a holder
 also | admin_screening_dials | screening:dials | enrich | a pass mark's value, floor and ceiling and a verdict's risk are answered only to a holder of screening:dials; every other caller reads whether the row is set (the private-number law)
 also | admin_screening_log | screening:dials | enrich | a pass mark's value, floor and ceiling and a verdict's risk are answered only to a holder of screening:dials; every other caller reads whether the row is set (the private-number law)
+also | admin_screening_readings | screening:dials | enrich | a pass mark's value, floor and ceiling and a verdict's risk are answered only to a holder of screening:dials; every other caller reads whether the row is set (the private-number law)
 #
 # VERBS: a door whose name says an act that its permission does not, each with its reason.
 #   verb | <door> | <reason>
