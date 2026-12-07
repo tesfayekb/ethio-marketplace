@@ -4090,6 +4090,10 @@ export type Database = {
       }
       screening_jobs: {
         Row: {
+          appeal_id: string | null
+          applied_at: string | null
+          applied_verdict_id: string | null
+          claim_source: string | null
           claimed_at: string | null
           created_at: string
           fingerprint: string | null
@@ -4109,6 +4113,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          appeal_id?: string | null
+          applied_at?: string | null
+          applied_verdict_id?: string | null
+          claim_source?: string | null
           claimed_at?: string | null
           created_at?: string
           fingerprint?: string | null
@@ -4128,6 +4136,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          appeal_id?: string | null
+          applied_at?: string | null
+          applied_verdict_id?: string | null
+          claim_source?: string | null
           claimed_at?: string | null
           created_at?: string
           fingerprint?: string | null
@@ -4147,6 +4159,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "screening_jobs_appeal_id_fkey"
+            columns: ["appeal_id"]
+            isOneToOne: false
+            referencedRelation: "screening_appeals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screening_jobs_applied_verdict_id_fkey"
+            columns: ["applied_verdict_id"]
+            isOneToOne: false
+            referencedRelation: "screening_verdicts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "screening_jobs_item_kind_fkey"
             columns: ["item_kind"]
@@ -5856,6 +5882,10 @@ export type Database = {
         Args: { p_document_id: string; p_note: string }
         Returns: Json
       }
+      admin_mark_reading: {
+        Args: { p_mark: string; p_reason: string; p_verdict: string }
+        Returns: Json
+      }
       admin_markets: { Args: never; Returns: Json }
       admin_merge_attributes: {
         Args: { p_sources: string[]; p_target: string }
@@ -6146,6 +6176,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_screening_readings: {
+        Args: { p_limit?: number; p_marked?: boolean; p_offset?: number }
+        Returns: Json
+      }
       admin_seal_screening_dial: {
         Args: {
           p_ceiling: number
@@ -6158,6 +6192,10 @@ export type Database = {
       }
       admin_set_account_status: {
         Args: { p_reason?: string; p_status: string; p_user_id: string }
+        Returns: Json
+      }
+      admin_set_ai_day_budget: {
+        Args: { p_daily_budget_cents: number; p_feature: string }
         Returns: Json
       }
       admin_set_ai_feature: {
@@ -6286,6 +6324,15 @@ export type Database = {
           p_dial: string
           p_reason: string
           p_value: number
+        }
+        Returns: Json
+      }
+      admin_set_screening_meaning: {
+        Args: {
+          p_allows: string
+          p_code: string
+          p_reason: string
+          p_refuses: string
         }
         Returns: Json
       }
@@ -7521,6 +7568,10 @@ export type Database = {
         Args: { p_answer_verdict: string; p_appeal: string; p_state: string }
         Returns: undefined
       }
+      screening_appeal_for_person: {
+        Args: { p_appeal: string }
+        Returns: boolean
+      }
       screening_appeal_person_decides: {
         Args: { p_country: string; p_level: number }
         Returns: boolean
@@ -7531,7 +7582,12 @@ export type Database = {
         Returns: string
       }
       screening_claim: {
-        Args: { p_job?: string; p_limit: number; p_rules_version: string }
+        Args: {
+          p_item?: string
+          p_job?: string
+          p_limit: number
+          p_rules_version: string
+        }
         Returns: Json
       }
       screening_codes_ok: { Args: { p_codes: Json }; Returns: boolean }
@@ -7545,7 +7601,7 @@ export type Database = {
       }
       screening_dial_private: { Args: { p_dial: string }; Returns: boolean }
       screening_enqueue: {
-        Args: { p_item: string; p_kind: string }
+        Args: { p_appeal?: string; p_item: string; p_kind: string }
         Returns: string
       }
       screening_fingerprint: {
@@ -7580,6 +7636,7 @@ export type Database = {
       }
       screening_policy_version: { Args: { p_country: string }; Returns: string }
       screening_posting_gate: { Args: { p_seller: string }; Returns: undefined }
+      screening_reading_reason: { Args: { p_verdict: string }; Returns: string }
       screening_reasons: { Args: never; Returns: Json }
       screening_record: {
         Args: {
