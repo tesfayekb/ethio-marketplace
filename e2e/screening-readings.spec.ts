@@ -27,28 +27,15 @@ const NIL = "00000000-0000-0000-0000-000000000000";
  * No server module reads the readings (their screen is Lovable's, part C), so the unit tests SRL-1 to
  * SRL-3 have nothing to run on: the doors' own proofs and these tests carry them.
  *
- * Scratch rows only. The one real row a test touches is the shipped pinned severe code's meaning (SME-3):
- * a pinned row cannot be deleted, so no scratch pinned row can be removed; the test sets a text and puts
- * the original back in `afterEach`, through the same door.
+ * Scratch rows only: no test writes a shipped row. SME-3 sets a meaning on a scratch code and only READS
+ * the shipped pinned codes.
  */
 test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () => {
   const reap = screeningReap();
   const { roles, markets } = reap;
   const NOTE = "e2e scratch";
-  /** The pinned code's meaning as the test found it, put back by `afterEach` (SME-3). */
-  const meaningBefore: { code: string; refuses: string; allows: string; by: RestCaller }[] = [];
 
   test.afterEach(async () => {
-    for (const saved of meaningBefore.splice(0)) {
-      const back = await saved.by.rpc("admin_set_screening_meaning", {
-        p_code: saved.code,
-        p_refuses: saved.refuses,
-        p_allows: saved.allows,
-        p_reason: NOTE,
-      });
-      if (back.error !== null)
-        throw new Error(`[e2e:srl] putting ${saved.code}'s meaning back failed: ${back.error}`);
-    }
     await reapScreening(reap);
   });
 
@@ -162,11 +149,11 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
       .from("screening_jobs")
       .select("id", { count: "exact", head: true })
       .eq("outcome", "applied");
-    expect(applied.error).toBeNull();
-    test.skip(
-      (applied.count ?? 0) >= 480,
-      "the site-wide count has left the first 500 ads: the one-in-five rule no longer applies",
-    );
+    expect(applied.error, "SRL-5: the applied count").toBeNull();
+    expect(
+      applied.count ?? 0,
+      "SRL-5: the site-wide applied count has reached 480, so the ten approvals would leave the first 500 ads, where every approval is read; the one-in-five rule is judged only inside them",
+    ).toBeLessThan(480);
     // Each approval is asked for its reason, then counted as applied; the answers repeat every fifth.
     const reasons: unknown[] = [];
     for (let n = 0; n < 10; n += 1) {
@@ -437,7 +424,10 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
     );
   });
 
-  test("SME-3 a pinned code's meaning is set while its pin stands, and the pin is not a column the door writes", async () => {
+  test("SME-3 a meaning is set while the pin is not a column the door writes; the shipped pinned codes are read, with their pin standing", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "rule");
     const writer = await scratchStaffer(roles, [
       ["screening", "policy"],
       ["screening", "view"],
@@ -446,28 +436,23 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
     expect(listed.error, "SME-3: the policy reader").toBeNull();
     const pinned = (listed.data as PolicyRow[]).filter((row) => row.pinned);
     expect(pinned.length, "SME-3: the shipped pinned codes are on the list").toBeGreaterThan(0);
-    const target = pinned[0];
-    if (target === undefined) throw new Error("[e2e:sme] no pinned code");
-    meaningBefore.push({
-      code: target.code,
-      refuses: target.refuses,
-      allows: target.allows,
-      by: writer.staff,
-    });
+    // the scratch code's row after a meaning differs from its row before in the two texts only
+    const before = await policyRowOf(writer, code);
     const text = `e2e scratch meaning ${rand()}`;
     doorAnswer(
       await writer.staff.rpc("admin_set_screening_meaning", {
-        p_code: target.code,
+        p_code: code,
         p_refuses: text,
         p_allows: "",
         p_reason: NOTE,
       }),
-      "admin_set_screening_meaning (pinned)",
+      "admin_set_screening_meaning",
     );
-    expect(await policyRowOf(writer, target.code)).toEqual({
-      ...target,
-      refuses: text,
-      allows: "",
-    });
+    expect(await policyRowOf(writer, code)).toEqual({ ...before, refuses: text, allows: "" });
+    // read again after the write: every shipped pinned code stands with its pin
+    const after = await writer.staff.rpc("admin_screening_policy");
+    expect(after.error, "SME-3: the policy reader after the write").toBeNull();
+    const stillPinned = (after.data as PolicyRow[]).filter((row) => row.pinned);
+    expect(stillPinned.map((row) => row.code).sort()).toEqual(pinned.map((row) => row.code).sort());
   });
 });
