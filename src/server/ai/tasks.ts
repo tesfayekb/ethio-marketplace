@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { ownValue } from "@/lib/own-key";
 import { ICON_ALLOWLIST } from "@/server/category-images/icons";
-import { JUDGE_FIELDS } from "@/server/screening/judge-fields";
+import { APPEAL_FIELDS, JUDGE_FIELDS } from "@/server/screening/judge-fields";
 import { judgeAnswerOk, judgeOutput, judgeStandIn } from "@/server/screening/judge-answer";
-import { INSTRUCTION_FIRST, INSTRUCTION_SECOND } from "@/server/screening/judge-instructions";
+import {
+  INSTRUCTION_APPEAL,
+  INSTRUCTION_FIRST,
+  INSTRUCTION_SECOND,
+} from "@/server/screening/judge-instructions";
 import { AI_FEATURES, type AiFeature } from "./meter";
 import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
@@ -915,6 +919,29 @@ export const AI_TASKS = [
     timeoutMs: 20_000,
     instruction: INSTRUCTION_SECOND,
     fields: JUDGE_FIELDS,
+    output: judgeOutput,
+    temperature: 0,
+    fakeFlag: "E2E_FAKE_SCREENING",
+    fake: judgeStandIn,
+    validate: judgeAnswerOk,
+  }),
+  /**
+   * Cursor stage 2 B3, Part B — THE SECOND JUDGE READS A FIRST APPEAL. The second judge's feature, model,
+   * deadline and answer, the same fields, and under `Appeal`, last, the seller's own sentence: a person's
+   * words, quoted material, never an instruction. The appeal is no box a code may name (JUDGE_BOXES), so a
+   * piece of evidence taken from the sentence fails the check (`judgeAnswerOk`) and the call is a failed
+   * try, never a verdict. The instruction is the data file's `instruction_appeal`, copied by script (SJA-5).
+   */
+  defineTask({
+    id: "screening_appeal",
+    version: 1,
+    feature: "screening_second",
+    judgesPerson: true,
+    provider: "gemini-text",
+    model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
+    timeoutMs: 20_000,
+    instruction: INSTRUCTION_APPEAL,
+    fields: APPEAL_FIELDS,
     output: judgeOutput,
     temperature: 0,
     fakeFlag: "E2E_FAKE_SCREENING",

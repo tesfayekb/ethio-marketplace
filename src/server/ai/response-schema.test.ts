@@ -28,6 +28,7 @@ describe("providerSchemaOf (INC-1002)", () => {
         "category_icon",
         "name_check",
         "photo_screen",
+        "screening_appeal",
         "screening_first",
         "screening_second",
         "site_translation",

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { ClaimedJob, JudgePart, PolicyLine, StageName } from "./claim-shape";
+import {
+  stageOf,
+  type ClaimedJob,
+  type JudgePart,
+  type PolicyLine,
+  type StageName,
+} from "./claim-shape";
 import type {
+  ClaimAim,
   DoorResult,
   Doors,
   FailureReason,
@@ -46,6 +53,7 @@ function job(n: number, over: Partial<ClaimedJob> = {}): ClaimedJob {
     fingerprint: `fp-${n}`,
     rulesVersion: VERSION,
     judge: judgePart(),
+    appeal: null,
     ...over,
   };
 }
@@ -58,6 +66,10 @@ type Harness = {
   recorded: Recorded[];
   applied: string[];
   judged: JudgeName[];
+  /** The material each judge call was given, in order. */
+  materials: Record<string, string | readonly string[]>[];
+  /** The aim each claim carried, in order. */
+  aims: (ClaimAim | undefined)[];
   logs: string[];
   clock: { now: number };
 };
@@ -72,6 +84,7 @@ type Setup = {
   applyAnswer?: (job: string) => DoorResult<{ closed: boolean }>;
   claimRefusal?: string;
   tick?: number;
+  aim?: ClaimAim;
 };
 
 const ANSWER: JudgeOutcome = {
@@ -85,11 +98,14 @@ function harness(setup: Setup = {}): Harness {
   const recorded: Recorded[] = [];
   const applied: string[] = [];
   const judged: JudgeName[] = [];
+  const materials: Record<string, string | readonly string[]>[] = [];
+  const aims: (ClaimAim | undefined)[] = [];
   const logs: string[] = [];
   const clock = { now: 1_000 };
   const doors: Doors = {
-    claim: async (limit) => {
+    claim: async (limit, _version, aim) => {
       claims.push(limit);
+      aims.push(aim);
       if (setup.claimRefusal !== undefined) return { ok: false, code: setup.claimRefusal };
       return {
         ok: true,
@@ -115,8 +131,9 @@ function harness(setup: Setup = {}): Harness {
     },
   };
   const judges: Judges = {
-    call: async (name) => {
+    call: async (name, material) => {
       judged.push(name);
+      materials.push(material);
       clock.now += setup.tick ?? 0;
       return setup.judge?.(name) ?? ANSWER;
     },
@@ -130,8 +147,9 @@ function harness(setup: Setup = {}): Harness {
     codeVersion: () => "c1.f1.s1.abcd1234",
     now: () => clock.now,
     log: (line) => logs.push(line),
+    ...(setup.aim === undefined ? {} : { aim: setup.aim }),
   };
-  return { deps, claims, recorded, applied, judged, logs, clock };
+  return { deps, claims, recorded, applied, judged, materials, aims, logs, clock };
 }
 
 describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
@@ -318,5 +336,72 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
     ]);
     expect(h.judged).toEqual([]);
     expect(result.unavailable).toBe(2);
+  });
+});
+
+describe("the appeal's stage and the aimed claim (SJA-1 to SJA-4, SST-6)", () => {
+  const SENTENCE = "The sofa is mine; the phone number is a typo.";
+
+  it("SJA-1 a job at stage appeal calls the judge appeal with the judge's fields and the sentence under appeal, then applies", async () => {
+    const h = harness({ batches: [[job(1, { stage: "appeal", appeal: SENTENCE })]] });
+    const result = await runScreening(h.deps);
+    expect(h.judged).toEqual(["appeal"]);
+    expect(h.materials[0]?.["appeal"]).toBe(SENTENCE);
+    expect(h.materials[0]?.["title"]).toBe("A red sofa");
+    expect(Object.keys(h.materials[0] ?? {}).at(-1)).toBe("appeal");
+    expect(h.recorded.map((entry) => entry.pass)).toEqual(["appeal"]);
+    expect(h.applied).toEqual(["job-1"]);
+    expect(result).toMatchObject({ asked: 1, clean: 1, unavailable: 0 });
+  });
+
+  it("SJA-2 a claim at stage appeal with no sentence is a failed try: no judge call, nothing applied", async () => {
+    const h = harness({ batches: [[job(1, { stage: "appeal", appeal: null })]] });
+    const result = await runScreening(h.deps);
+    expect(h.judged).toEqual([]);
+    expect(h.recorded).toEqual([
+      { job: "job-1", pass: "appeal", answer: { failed: "unavailable" } },
+    ]);
+    expect(h.applied).toEqual([]);
+    expect(result).toMatchObject({ clean: 0, unavailable: 1 });
+  });
+
+  it("SJA-3 the record of pass appeal carries the appeal task's stamp and the claim's rules version", async () => {
+    const h = harness({ batches: [[job(1, { stage: "appeal", appeal: SENTENCE })]] });
+    await runScreening(h.deps);
+    expect(h.recorded[0]?.answer).toEqual({
+      codes: [],
+      risk: 0.1,
+      language: "en",
+      fit: { category: "yes" },
+      model: "model-appeal",
+      model_version: "screening_appeal:1",
+      rules_version: VERSION,
+    });
+  });
+
+  it("SJA-4 the stage words and the judge names accept appeal and nothing else new", () => {
+    const names: JudgeName[] = ["first", "second", "appeal"];
+    const passes: RecordPass[] = ["rules", "first", "second", "appeal"];
+    expect(names).toHaveLength(3);
+    expect(passes).toHaveLength(4);
+    expect(stageOf("appeal")).toBe("appeal");
+    for (const word of ["rules", "first", "second", "apply"]) expect(stageOf(word)).toBe(word);
+    for (const word of ["third", "Appeal", "", "judge"]) expect(stageOf(word)).toBe("rules");
+  });
+
+  it("SST-6 an aimed run makes one claim of one job and no second claim, even when the claim is full", async () => {
+    const h = harness({
+      batches: [[job(1)], [job(2)]],
+      aim: { item: "11111111-1111-4111-8111-111111111111" },
+    });
+    const result = await runScreening(h.deps);
+    expect(h.claims).toEqual([1]);
+    expect(h.aims).toEqual([{ item: "11111111-1111-4111-8111-111111111111" }]);
+    expect(result.asked).toBe(1);
+    // the minute job's run carries no aim and asks for a batch
+    const run = harness();
+    await runScreening(run.deps);
+    expect(run.claims).toEqual([BATCH]);
+    expect(run.aims).toEqual([undefined]);
   });
 });

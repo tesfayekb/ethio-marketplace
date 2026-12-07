@@ -1,5 +1,5 @@
 import type { ClaimedJob, PolicyLine } from "./claim-shape";
-import { judgeMaterial } from "./judge-material";
+import { appealMaterial, judgeMaterial } from "./judge-material";
 import { rulesCheck } from "./rules-check";
 import type {
   DoorRefusal,
@@ -88,7 +88,21 @@ async function stage(
       return { result: { end: refused(deps, job.job, "rules", recorded), gate: null }, next: null };
     return { result: none, next: recorded.value.next };
   }
-  const outcome = await deps.judges.call(pass, judgeMaterial(job.judge, policy));
+  // A first appeal's job is read at stage `appeal`: the judge's material and, last, the seller's sentence as
+  // quoted material (Stage 2 B3, Part B). A claim that names no sentence for it cannot be judged.
+  let material;
+  if (pass === "appeal") {
+    if (job.appeal === null) {
+      return {
+        result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
+        next: null,
+      };
+    }
+    material = appealMaterial(job.judge, policy, job.appeal);
+  } else {
+    material = judgeMaterial(job.judge, policy);
+  }
+  const outcome = await deps.judges.call(pass, material);
   const stamp = deps.judges.stamp(pass);
   const named = {
     model: stamp.model,
@@ -156,7 +170,12 @@ export async function runScreening(deps: ScreeningDeps): Promise<ScreeningResult
   let outcome: ScreeningResult["outcome"] = "ok";
   let reason: string | null = null;
   while (deps.now() - started < STOP_NEW_AFTER_MS) {
-    const claimed = await deps.doors.claim(BATCH, codeVersion);
+    // The start at publish aims its one claim at an item's open job and asks for no more than that one.
+    const claimed = await deps.doors.claim(
+      deps.aim === undefined ? BATCH : 1,
+      codeVersion,
+      deps.aim,
+    );
     if (!claimed.ok) {
       deps.log(`screening claim refused ${claimed.code}`);
       outcome = "failed";
@@ -180,7 +199,7 @@ export async function runScreening(deps: ScreeningDeps): Promise<ScreeningResult
       reason = gate === "featureOff" || gate === "budget" ? "mid_run" : "gate_unreadable";
       break;
     }
-    if (jobs.length < BATCH) break;
+    if (deps.aim !== undefined || jobs.length < BATCH) break;
   }
   return { outcome, reason, ...counts };
 }

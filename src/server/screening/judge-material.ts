@@ -2,6 +2,7 @@ import type { JudgePart, PolicyLine } from "./claim-shape";
 import { forJudge } from "./clean";
 import {
   ANSWER_MAX,
+  APPEAL_MAX,
   ANSWERS_MAX_ITEMS,
   CATEGORY_MAX,
   CITY_MAX,
@@ -63,4 +64,17 @@ export function judgeMaterial(judge: JudgePart, policy: readonly PolicyLine[]): 
             CITY_MAX,
           ),
   };
+}
+
+/**
+ * The appeal task's fields (Stage 2 B3, Part B): the judge's own, and under `appeal`, last, the seller's
+ * sentence — a person's words, so it passes the cleaning and the masking like any other text of theirs,
+ * and is cut at the appeal column's own limit. It is quoted material under the one untrusted-text rule.
+ */
+export function appealMaterial(
+  judge: JudgePart,
+  policy: readonly PolicyLine[],
+  sentence: string,
+): JudgeMaterial {
+  return { ...judgeMaterial(judge, policy), appeal: forJudge(sentence, APPEAL_MAX) };
 }

@@ -23,11 +23,14 @@ export type AnswerValue =
   | { [key: string]: AnswerValue };
 export type Answer = { [key: string]: AnswerValue };
 
-export type RecordPass = "rules" | "first" | "second";
+export type RecordPass = "rules" | "first" | "second" | "appeal";
+
+/** What a claim may be aimed at: the one open job of an item (the start at publish, Stage 2 B3, Part A). */
+export type ClaimAim = { item: string };
 
 export type Doors = {
   /** `screening_claim`: up to `limit` due jobs, under the code's half of the rules version. */
-  claim: (limit: number, codeVersion: string) => Promise<DoorResult<ClaimAnswer>>;
+  claim: (limit: number, codeVersion: string, aim?: ClaimAim) => Promise<DoorResult<ClaimAnswer>>;
   /** `screening_record`: one pass of a claimed job; answers the next stage, or `retry` after a failure. */
   record: (
     job: string,
@@ -39,7 +42,7 @@ export type Doors = {
   apply: (job: string) => Promise<DoorResult<{ closed: boolean }>>;
 };
 
-export type JudgeName = "first" | "second";
+export type JudgeName = "first" | "second" | "appeal";
 
 /** The gateway's own failure words, as a record's `failed` accepts them. */
 export type FailureReason =
@@ -76,6 +79,11 @@ export type ScreeningDeps = {
   /** The code's half of the rules version (one function: rules-version.ts). */
   codeVersion: () => string;
   now: () => number;
+  /**
+   * Aim the run's one claim at an item's open job (the start at publish): the claim asks for one job, and the
+   * run makes no second claim. Absent, the run is the minute job's: batches of due jobs until none is left.
+   */
+  aim?: ClaimAim;
   /** A job's identifier, a stage and a code: never a person's text, a rule or a risk. */
   log: (line: string) => void;
 };

@@ -33,6 +33,8 @@ export const CITY_MAX = 200;
 export const CATEGORY_MAX = 400;
 export const RULE_MAX = 1300;
 export const RULES_MAX_ITEMS = 80;
+/** The seller's appeal sentence: the appeal column's own limit (screening_appeals.sentence, 1 to 500). */
+export const APPEAL_MAX = 500;
 
 export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "rules", label: "RULES", kind: "list", max: RULE_MAX, maxItems: RULES_MAX_ITEMS },
@@ -42,6 +44,16 @@ export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "answers", label: "Answers", kind: "list", max: ANSWER_MAX, maxItems: ANSWERS_MAX_ITEMS },
   { key: "price", label: "Price", max: PRICE_MAX },
   { key: "city", label: "City", max: CITY_MAX },
+];
+
+/**
+ * The appeal task's fields (Stage 2 B3, Part B): the judge's own, and under `Appeal`, last, the seller's
+ * sentence — a person's words, quoted material. It is no box of `JUDGE_BOXES`: a piece of evidence taken
+ * from the sentence is found in no box, so the answer fails its check.
+ */
+export const APPEAL_FIELDS: readonly JudgeField[] = [
+  ...JUDGE_FIELDS,
+  { key: "appeal", label: "Appeal", max: APPEAL_MAX },
 ];
 
 /** The boxes a judge may name, and the field each one reads. */

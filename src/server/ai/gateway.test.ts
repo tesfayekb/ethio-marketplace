@@ -499,6 +499,7 @@ describe("the one AI call", () => {
       | "translation_versus"
       | "screening_first"
       | "screening_second"
+      | "screening_appeal"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;
@@ -976,6 +977,7 @@ describe("the translation tokens, the person-marks and a translation's audit has
     ).toEqual([
       "name_check",
       "photo_screen",
+      "screening_appeal",
       "screening_first",
       "screening_second",
       "writing_helper",
