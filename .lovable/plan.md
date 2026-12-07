@@ -1,112 +1,77 @@
-# Part B plan: Exceptions, Decision log, review decision placement, menu side panel (INC-1506)
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Branch lovable/next (sandbox edit/ast-J5BANIGO), head 1886faf636117f36f146824a7d9b273b5114f0ee. Nothing has changed. CI: no new run has been read this turn. The supervisor recorded run 47581948103 at 1886faf63 as success.
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## Limits to know first
-- B4: the cause has NOT been confirmed. Plan mode lets me write no test file, so I have not run the reproduction yet. Turn 1 writes the test first and shows it failing on the base.
-- First downloads: NOT measured. A build in plan mode would write build output. The table below is owed as the first step of turn 1, measured on a clean base build.
-- I took the citations from three read-only source traces. I ran no command against a database.
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-## Premises
-- Four doors are on the manifest at lines 31, 32, 124 and 126. They are in door-permissions.generated.ts (27, 28, 119, 121), door-codes.generated.ts (85, 102, 396, 398) and types.ts (4989, 4993, 5883, 5888). Today only e2e/screening-pipeline.spec.ts calls them. No file under src/ calls them.
-- A DEC-396 allowance line names the doors in scripts/doors/check-doors-allowlist.txt at 100–108 (unreached codes) and 138–145 (chain-asks-further). Those lines are about refusal codes and chains, not about the doors being uncalled. I found no line that says "called by no screen" (Q1). public-surface-allowlist 263–271 and acceptance-doors-allowlist 18–19 are grants and stay.
-- An appeal row carries no title. The link reads "Open ad" (a new key) with no id text. The parser reads only the fields it names, so a `title` that arrives later is ignored, and no census objects. Drawing it later is a one-line parser and cell change.
-- B3, where a held or refused ad can be met:
-  - Screening page. Its row (`ScreeningRow`, use-screening.ts:61–94) has NO status field, and its queue is `admin_screening_queue`. readScreeningRow (220–222) returns null for an ad that is no longer in the queue. So a row can meet held/refused only when its state changes after the read. The `illegalTransition` answer is the only signal (Q2).
-  - Edit page. It does have the status: admin_listing_detail → use-admin-listing.ts:122 → use-edit-draft.ts:318 `setStatus`. The review controls in step-review.tsx:912–933 do not consult it. Gating goes in the route (admin.listings_.$listingId_.edit.tsx:85) through `onDecide`. step-review.tsx is outside scope (src/features/posting/), so the "decided on Exceptions" line has to be drawn by the route above the wizard (Q3).
-- DataTable pages without a total through its `keyset` prop (data-table.tsx:248–265, 708–746). `hasNext` comes from `more` and needs no extension. The Exceptions lists also use keyset (Older/Newer), with the `total` shown as a caption.
-- Dates: parseDay/isoDay/todayIso (src/components/shell/date-day.ts:7–25), the local calendar day, and DateCalendar (date-calendar.tsx). A moment is drawn through src/lib/format.ts:87–108 with formatLocale. No helper gives the next day's start. I propose `nextDayStart(iso)` inside date-day.ts, beside parseDay (Q4: date-day.ts is in src/components/shell/, which this part's scope covers only for B4). The "date-calendar stays off public pages" rule holds, because these are admin pages.
-- Box name: summaryLabel(field, t) (src/features/posting/field-refusals.ts:156–165) gives the posting form's label, with the raw key as fallback. It is the one existing reader and is used as is.
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-## B1 Exceptions — /admin/safety/exceptions
-- Section `safetyExceptions` in sections.ts, door `admin_screening_exceptions`, group services, placed after `safety`. Section `safetyLog` (`/admin/safety/log`, door `admin_screening_log`) comes next, then Dials, Policy and Stop. sectionAt is longest-match (admin-nav-layer.ts:81–90), so `/admin/safety/exceptions` never resolves to Overview. isCurrentAt (menu-current.ts:11–16) is descendant-based. Rail item current-ness is decided by sectionAt, so exactly one item is current on each page. The test goes in sections.test.ts.
-- SafetyTabs (safety-tabs.tsx:7–32) gains both pages, each filtered by its own door.
-- Two DataTables, one per kind, each with its own query key `[...SAFETY_KEY,"exceptions",kind,offset]` and keyset pager. They use the door's default limit, so no p_limit is sent. The total shows as a caption beside the heading. An empty list says so beside its heading.
-- Held row: title, market (catalogText/entityName as on Policy), held since, "Held as severe" or "Held for review", and codes. Appeal row: "First appeal" or "Second appeal", market, asked since, the sentence as plain text, and codes.
-- Codes come from a new `CodeList` piece in admin-safety. It shows the policy name with the raw code (the same lookup as policy-page.tsx:198–223), the box through summaryLabel, and the evidence as plain text. It is shared by Exceptions and the log.
-- Links: the ad link shows only when mayCall admin_listing_detail. The log link always shows (same screening:view door).
-- Decisions: Release and Refuse (admin_decide_exception), Uphold and Overturn (admin_decide_appeal). Each is gated by useMayCall and opens SafetyConfirm with the body sentence of B1 and a reason (REASON_MAX 500). The step-up follows the dials-page pattern (136–159): `stepUpAbortKey` returns null for a cancelled step-up (silent, row kept) and a key for an unavailable factor (hint), anything else is a refusal. On ok: refreshAfterWrite on the exceptions keys and SAFETY_OVERVIEW_KEY, plus one done line.
-- Refusals join SAFETY_REFUSALS: notHeld and staleAppeal (each rereads its list), appealNotForPerson, ownListing, listingNotFound, illegalTransition, reasonMissing/reasonTooLong (existing), and the gate codes (existing). Codes check-doors lists as unreached (autoOff, noVerdict, personOnly, unknownDial) are declared unreachable with the allowlist's reason, unless Q1 rules otherwise.
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-## B2 Decision log — /admin/safety/log
-- validateSearch takes: `ad` (uuid via src/lib/uuid.ts), `decision` ∈ {pass, reduce, refuse, hold}, `from`/`to` (YYYY-MM-DD via parseDay) and `offset` (an integer ≥ 0). Any other value is dropped. The pattern follows admin.users.tsx:27–30.
-- The end is sent as nextDayStart(to). If from > to, the form refuses before any call. The door's badValue is still worded.
-- The pager is keyset Newer/Older from `more`. With `ad` set, a caption says the verdicts are listed in the order they were made.
-- Each row: time; the ad with its two links; pass and decision in words, with "No decision" when absent; codes; language or "No language"; blocked yes/no; rules version; model; job_outcome as Applied, Shadow or Neither.
-- Risk: the parser keeps `risk` only when the key is present (`"risk" in row`). The column is defined only when at least one row on the page brings it, so a viewer without screening:dials gets no column.
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-## B3
-- Screening page: the illegalTransition refusal uses new words ("no longer in review"), and the queue is reread (it already is, at 675–677). For a move from held/rejected it names Exceptions, with a link when mayCall admin_screening_exceptions. The state the move came from is unknown in the queue row (see Q2).
-- Edit page: onDecide is set only when draft status is in review. For held/rejected, the route draws a "Decided on Exceptions" line with the link.
-- DECISION_REFUSALS keeps STATE_REFUSAL_WORDS for the listings move. Screening gets its own word for illegalTransition, so admin.listings.move.error.illegal keeps its other readers (move-reasons.ts).
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-## B4
-- Facts read: submenu-signal.ts:28–38 holds one `handler`. `take` overwrites it with no owner check. submenu-impl.tsx:568 `return () => take(null)` clears the slot even when another layer holds it. useIntent:117 keeps the open key with no check that the opener is still connected.
-- What the trace could not show: which unmount follows the first page open. Candidate: MenuNav (app-rail.tsx:762–778) swaps the placeholder PanelMenuNav for AdminMenuNav when adminNav arrives. The new layer takes the slot, then the old layer's cleanup releases it (the effect order on swap makes the new effect run before the old cleanup, in the same commit). That matches reading 1.
-- Turn 1 test (app-rail-states.test.tsx): render the admin rail with the nav layer arriving late, navigate, hover a group, and expect the panel to open. It must fail on the base.
-- Proposed fix, at the mechanism: `take` returns a release that clears only when the slot still holds its own handler. The useIntent reset when the opener disconnects is added only if the test shows reading 2.
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-## Lists a new section joins (from the searches)
-- e2e/admin-shell.spec.ts:216: the moderator's pinned list `["listings","safety","safetyDials","safetyPolicy","audit"]`. Whether a moderator holds screening:view gives the two new ids (Cursor's file? It is not in scope: Q5).
-- e2e/admin-guides.spec.ts:56–67: OWN_FRAMES and the frame `admin-section-<id>`. The new pages use `admin-section-safetyExceptions` and `admin-section-safetyLog`, so no OWN_FRAMES line is needed. Whether admin-guides' tableless list gains them: no, they have tables.
-- e2e/helpers/crawl-pages.ts:139–142: FCR-87 and FCR-88 are owed in the supervisor's text.
-- rail-items.ts:75 needs icon map entries for safetyExceptions and safetyLog (ShieldAlert and ScrollText, with installed lucide exports checked in turn 1). rail-items.test.ts.
-- en-base/am-base: `admin.section.<id>.title/body` (base layer, as safetyDials).
-- scripts/route-budgets.mjs: two new ceiling lines, by the supervisor's text.
-- user-facing-manifest rows, by the supervisor's text.
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-## Test IDs
-The new browser IDs ASF-6–ASF-12 are free: the highest hit is ASF-5. Grep proof is pasted in turn 1.
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-## Browser paths and helpers
-- ASF-6: Exceptions and Log from the menu at 360/768/1280 against the real doors, with a viewer that cannot decide. Helpers: scratchStaffer, scratchMarket.
-- ASF-7: both addresses refused without screening:view. Helper: scratchStaffer.
-- ASF-8: release one held scratch ad and refuse another, with step-up and the log read. Helpers: homeIn/pipelineMove, plantVerdict. A helper that puts a scratch ad into held may be missing (Q6, Cursor's).
-- ASF-9: overturn one appeal and uphold one. Helpers: plantRefusals, appealsOf. An appeal planted for person decision is MISSING, so this test waits on Cursor.
-- ASF-10: the log without screening:dials shows no risk. Helper: plantVerdict.
-- ASF-11: B4 hover at 1280. No helper is needed.
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
 
-## First downloads
-Not measured; owed in turn 1 from a clean base build: /admin/safety, /dials, /policy, /safety-stop, /admin/screening and the edit page. Shared chunks: safety-service, safety-confirm, safety-tabs, DataTable and DateCalendar (log only).
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
+
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
 
 ## Turns
-1. B4: base measurement, failing test, fix, guard.
-2. Service additions with tests, then the sections entries, icons, base strings and tabs.
-3. Exceptions page with its state tests.
-4. Decision log page with its state tests.
-5. B3 on both places, with tests.
-6. Amharic paste and manifest rows.
-7. Browser runs.
-Each turn: write-back, then touched tests, scripts vitest, typecheck, lint and format.
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
 
-## Questions
-1. Is there a DEC-396 "called by no screen" line I missed? If not, do the check-doors-allowlist codes stay as declared unreachable?
-2. The Screening queue row has no state. Should the refusal name Exceptions generically, or should Cursor add a status to admin_screening_queue?
-3. The edit page's "decided on Exceptions" line is drawn by the route above the wizard, with step-review.tsx untouched. Accept?
-4. Should the `nextDayStart` helper go in src/components/shell/date-day.ts (outside the scope list)?
-5. Does e2e/admin-shell.spec.ts:216 gain the two ids (a mechanical consequence), or does it stay unchanged?
-6. Held-ad and person-appeal planting helpers: are they Cursor's to add?
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
 
-## New English strings (admin layer unless noted)
-- admin.section.safetyExceptions.title "Exceptions" / .body "Ads held for a person and appeals a person decides." (base)
-- admin.section.safetyLog.title "Decision log" / .body "Every screening verdict in the order it was made." (base)
-- admin.safety.tabs.exceptions "Exceptions"; admin.safety.tabs.log "Decision log"
-- admin.safety.exceptions.held.title "Held for a person"; .appeals.title "Appeals"
-- admin.safety.exceptions.total "{count} waiting"; .empty "Nothing waiting"
-- .held.severe "Held as severe"; .held.review "Held for review"
-- .appeal.level1 "First appeal"; .appeal.level2 "Second appeal"
-- .openAd "Open ad"; .openLog "Decision log"
-- actions: .release "Release"; .refuse "Refuse"; .uphold "Uphold refusal"; .overturn "Overturn"
-- confirm bodies: .release.body "The ad goes live."; .refuse.body "The ad is refused."; .uphold.body "The refusal stands."; .overturn.body "The refusal is lifted and the ad goes live."
-- done lines: .done.released "Ad released."; .done.refused "Ad refused."; .done.upheld "Refusal upheld."; .done.overturned "Refusal overturned."
-- refusals: .error.notHeld "This ad was decided elsewhere. The list is updated."; .error.staleAppeal "This appeal was settled or its ad changed. The list is updated."; .error.appealNotForPerson "This appeal is no longer for a person to decide."; .error.ownListing "This is your own ad. Another decider decides it."; .error.listingNotFound "This ad no longer exists."; .error.illegal "This ad can no longer be moved this way. The list is updated."
-- log: admin.safety.log.filter.ad "Ad"; .filter.decision "Decision"; .filter.all "Every decision"; .filter.from "From"; .filter.to "To"; .filter.rangeBad "The end comes before the start."; .oneAd "This ad's verdicts, first to last."; .empty "No verdicts"; .pass.{rules,first,second,appeal,person}; .decision.{pass,reduce,refuse,hold}; .decision.none "No decision"; .language.none "No language"; .blocked "Blocked"; .notBlocked "Not blocked"; .outcome.applied "Applied"; .outcome.shadow "Shadow"; .outcome.none "Neither"; columns .col.{at,ad,pass,decision,codes,language,blocked,rules,model,outcome,risk}
-- B3: admin.screening.decidedOnExceptions "This ad is decided on Exceptions."; admin.screening.openExceptions "Open Exceptions"; admin.screening.error.notInReview "This ad is no longer in review. The queue is updated."
-
-## K2
-- Decision drawn on an ad's state: screening-page.tsx:506–517, 794–825, 974–999; step-review.tsx:912–933 (via edit route :123); admin-listings move dialog (move-reasons.ts:60,69).
-- Verdict evidence and seller appeal: none in the screens today, apart from the overview tile (overview-page.tsx:130–131).
-- Module slots several mounted instances share: submenu-signal.ts:28 handler (this fix); menu-level.ts:13 `current` (writers in app-rail.tsx:507, 589, 651); dialog-opener.ts:22 `pressed`; notice-outlets.ts:24 `top` (already safe in how it is collected).
-
-## docs/features/screening-pipeline.md
-Not read for untrue lines. Turn 2 reads it and names any line.
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.

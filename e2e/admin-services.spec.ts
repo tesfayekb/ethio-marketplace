@@ -22,6 +22,18 @@ import { POLICY_WORDS } from "../src/features/admin-safety/policy-words";
 import { doorAnswer } from "./helpers/door-answer";
 import { CRAWL_WIDTHS } from "./helpers/failure-crawl";
 import { reapRoles } from "./helpers/screening-moves";
+import {
+  appealsOf,
+  asked,
+  heldAd,
+  plantVerdict,
+  reapScreening,
+  scratchFreshSeller,
+  scratchMarket,
+  scratchSeller,
+  screeningReap,
+  seedAd,
+} from "./helpers/screening-paths";
 import { asStaff, signInStaff } from "./helpers/staff-factor";
 
 import { leaseSeller, RUN, rand, stopPageBeforePurge } from "./helpers/posting";
@@ -573,6 +585,133 @@ function twinId(page: Page, id: string): string {
   return isCardTwin(page, TABLE_BOUNDARY) ? `${id}-card` : id;
 }
 
+type ExceptionKind = "held" | "appeal";
+type ExceptionDecision = "release" | "refuse" | "uphold" | "overturn";
+
+/** Opens one of the two new sections through the admin menu, never through its address. */
+async function openSafetyFromMenu(
+  page: Page,
+  id: "safetyExceptions" | "safetyLog",
+  path: string,
+  door: "admin_screening_exceptions" | "admin_screening_log",
+) {
+  await gotoReady(page, "/admin");
+  const menu = await openRailScope(page);
+  const answered = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/rest/v1/rpc/${door}`) && response.request().method() === "POST",
+    { timeout: 30_000 },
+  );
+  if (menuIsOverlay(page)) {
+    await menu.getByTestId(`rail-item-ad-${id}`).click();
+  } else {
+    await menu.getByTestId("admin-group-services").hover();
+    const panel = page.getByTestId("submenu-panel");
+    await expect(panel.getByTestId(`rail-item-ad-${id}`)).toBeVisible({ timeout: 15_000 });
+    await settled(page);
+    await panel.getByTestId(`rail-item-ad-${id}`).click();
+  }
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+  await waitForHydration(page);
+  expect((await answered).ok(), `${id}: the page's own ${door} call`).toBe(true);
+}
+
+/** Finds a scratch row through the list's own pager; its new row need not be on the oldest page. */
+async function exceptionRow(page: Page, kind: ExceptionKind, id: string): Promise<Locator> {
+  const prefix = `safety-exceptions-${kind}`;
+  for (;;) {
+    const row = page.getByTestId(twinId(page, `${prefix}-row-${id}`));
+    if ((await row.count()) === 1) {
+      await expect(row).toBeVisible({ timeout: 20_000 });
+      return row;
+    }
+    const next = page
+      .getByTestId(prefix)
+      .getByRole("button", { name: en["prim.table.next"], exact: true });
+    if (await next.isDisabled()) throw new Error(`[e2e:asf] ${kind} row ${id} is not listed`);
+    const answered = page.waitForResponse(
+      (response) =>
+        response.url().includes("/rest/v1/rpc/admin_screening_exceptions") &&
+        response.request().method() === "POST",
+      { timeout: 20_000 },
+    );
+    await next.click();
+    expect((await answered).ok(), `${kind}: the next exception page`).toBe(true);
+    await expect(page.getByTestId(`${prefix}-loading`)).toHaveCount(0);
+  }
+}
+
+const EXCEPTION_NOTICE = {
+  release: "admin.safety.exceptions.done.released",
+  refuse: "admin.safety.exceptions.done.refused",
+  uphold: "admin.safety.exceptions.done.upheld",
+  overturn: "admin.safety.exceptions.done.overturned",
+} as const;
+
+/** Makes one listed decision through its menu, reason and second factor, then watches its row leave. */
+async function decideAtExceptions(
+  page: Page,
+  secret: string,
+  kind: ExceptionKind,
+  id: string,
+  action: ExceptionDecision,
+) {
+  const prefix = `safety-exceptions-${kind}`;
+  const row = await exceptionRow(page, kind, id);
+  const actions = page.getByTestId(
+    isCardTwin(page, TABLE_BOUNDARY)
+      ? `${prefix}-row-${id}-actions`
+      : `${prefix}-row-${id}-actions-cell`,
+  );
+  await actions.getByTestId(`${prefix}-actions-${id}-more`).click();
+  await page.getByTestId(`${prefix}-actions-${id}-more-${action}`).click();
+  const dialog = page.getByTestId("safety-exceptions-confirm");
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId("safety-exceptions-confirm-reason").fill(`e2e ASF ${action} decision`);
+  const door = kind === "held" ? "admin_decide_exception" : "admin_decide_appeal";
+  const answered = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/rest/v1/rpc/${door}`) && response.request().method() === "POST",
+    { timeout: 20_000 },
+  );
+  await dialog.getByTestId("safety-exceptions-confirm-go").click();
+  await stepUpIfPrompted(page, secret);
+  const response = await answered;
+  expect(response.ok(), `${action}: the decision door's transport`).toBe(true);
+  doorAnswer({ data: await response.json(), error: null }, door);
+  await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.getByTestId("safety-exceptions-notice")).toHaveText(
+    en[EXCEPTION_NOTICE[action]],
+  );
+  await expect(row, `${action}: the decided row left the ${kind} list`).toHaveCount(0, {
+    timeout: 20_000,
+  });
+}
+
+/** The service client's read-back of an ad after the browser's decision. */
+async function listingStatus(listingId: string): Promise<string> {
+  const { data, error } = await adminClient()
+    .from("listings")
+    .select("status")
+    .eq("id", listingId)
+    .single();
+  if (error || !data) throw new Error(`[e2e:asf] reading ad status failed: ${error?.message}`);
+  return data.status;
+}
+
+/** The person's verdict written by a held-ad decision. */
+async function personVerdict(listingId: string): Promise<{ id: string; decision: string }> {
+  const { data, error } = await adminClient()
+    .from("screening_verdicts")
+    .select("id, decision")
+    .eq("item_id", listingId)
+    .eq("pass", "person")
+    .single();
+  if (error || !data)
+    throw new Error(`[e2e:asf] reading the person's verdict failed: ${error?.message}`);
+  return { id: String(data.id), decision: String(data.decision) };
+}
+
 function expectedDialRows(dials: readonly DialAnswer[], markets: readonly string[]): DialAnswer[] {
   const rows: DialAnswer[] = [];
   for (const site of dials.filter((row) => row.country === null)) {
@@ -599,6 +738,7 @@ function expectedDialRows(dials: readonly DialAnswer[], markets: readonly string
 test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () => {
   const roles: string[] = [];
   const policyCodes: string[] = [];
+  const screening = screeningReap();
 
   test.afterEach(async ({ page }) => {
     if (policyCodes.length > 0) {
@@ -611,6 +751,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       }
     }
     await reapRoles(roles);
+    await reapScreening(screening);
   });
 
   test("ASF-1 Overview opens from the admin menu and draws its staff caller's door answer at 360, 768 and 1280", async ({
@@ -1138,6 +1279,227 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       await expect(confirmation).toHaveCount(0);
     },
   );
+  test("ASF-6 Exceptions and the decision log open from the admin menu at 360, 768 and 1280 for a read-only viewer", async ({
+    page,
+  }) => {
+    const account = await leaseUser();
+    await grantScratchRole(
+      account.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+      ],
+      screening.roles,
+    );
+    await signInStaff(page, account);
+
+    for (const width of CRAWL_WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await openSafetyFromMenu(
+        page,
+        "safetyExceptions",
+        "/admin/safety/exceptions",
+        "admin_screening_exceptions",
+      );
+      await expect(page.getByTestId("admin-section-safetyExceptions")).toBeVisible({
+        timeout: 20_000,
+      });
+      for (const kind of ["held", "appeal"] as const) {
+        await expect(page.getByTestId(`safety-exceptions-${kind}`)).toBeVisible();
+        await expect(page.getByTestId(`safety-exceptions-${kind}-total`)).toBeVisible({
+          timeout: 20_000,
+        });
+      }
+      await expect(page.getByTestId("safety-exceptions-read-only")).toHaveText(
+        en["admin.safety.exceptions.readOnly"],
+      );
+      await expect(page.getByTestId(/^safety-exceptions-(held|appeal)-actions-/)).toHaveCount(0);
+
+      await openSafetyFromMenu(page, "safetyLog", "/admin/safety/log", "admin_screening_log");
+      await expect(page.getByTestId("admin-section-safetyLog")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("safety-log-order")).toBeVisible();
+      await expect(page.getByTestId("data-table-keyset")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("data-table-error")).toHaveCount(0);
+    }
+  });
+
+  test("ASF-7 a staff member without screening:view is refused at Exceptions and the decision log, by door code and shell", async ({
+    page,
+  }) => {
+    const account = await leaseUser();
+    await grantScratchRole(
+      account.id,
+      [
+        ["admin_panel", "access"],
+        ["listings", "view"],
+      ],
+      screening.roles,
+    );
+    await signInStaff(page, account);
+    await gotoReady(page, "/admin");
+    const menu = await openRailScope(page);
+    await expect(menu.getByTestId("rail-item-ad-safetyExceptions")).toHaveCount(0);
+    await expect(menu.getByTestId("rail-item-ad-safetyLog")).toHaveCount(0);
+    if (!menuIsOverlay(page) && (await menu.getByTestId("admin-group-services").count()) > 0) {
+      await menu.getByTestId("admin-group-services").hover();
+      const panel = page.getByTestId("submenu-panel");
+      await expect(panel.getByTestId("rail-item-ad-safetyExceptions")).toHaveCount(0);
+      await expect(panel.getByTestId("rail-item-ad-safetyLog")).toHaveCount(0);
+    }
+
+    expect(
+      (await pageDoor(page, "admin_screening_exceptions", { p_kind: "held" })).error,
+      "ASF-7: the exceptions door's refusal",
+    ).toBe("permissionDenied");
+    expect(
+      (await pageDoor(page, "admin_screening_log", {})).error,
+      "ASF-7: the log door's refusal",
+    ).toBe("permissionDenied");
+
+    for (const path of ["/admin/safety/exceptions", "/admin/safety/log"]) {
+      await gotoReady(page, path);
+      await expect(page).toHaveURL(/\/admin$/, { timeout: 20_000 });
+      await expect(page.getByTestId("admin-access-notice")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(en["admin.accessDenied"])).toBeVisible();
+    }
+  });
+
+  test("ASF-8 a decider releases one held ad and refuses another through the second factor, and each person's verdict appears in its log", async ({
+    page,
+  }) => {
+    const market = await scratchMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const released = await heldAd(screening, seller, market);
+    const refused = await heldAd(screening, seller, market);
+    const decider = await leaseUser();
+    expect(decider.id, "ASF-8: the decider is not the seller").not.toBe(seller.id);
+    await grantScratchRole(
+      decider.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "decide"],
+      ],
+      screening.roles,
+    );
+    const { secret } = await signInStaff(page, decider);
+
+    for (const [ad, action, status, decision] of [
+      [released, "release", "active", "pass"],
+      [refused, "refuse", "rejected", "refuse"],
+    ] as const) {
+      await gotoReady(page, "/admin/safety/exceptions");
+      await decideAtExceptions(page, secret, "held", ad, action);
+      expect(await listingStatus(ad), `ASF-8: ${action} changed the ad's state`).toBe(status);
+      const verdict = await personVerdict(ad);
+      expect(verdict.decision, `ASF-8: ${action} wrote the person's decision`).toBe(decision);
+
+      await gotoReady(page, `/admin/safety/log?ad=${ad}`);
+      expect(new URL(page.url()).searchParams.get("ad"), "ASF-8: the log is scoped to the ad").toBe(
+        ad,
+      );
+      const row = page.getByTestId(twinId(page, `safety-log-row-${verdict.id}`));
+      await expect(row).toBeVisible({ timeout: 20_000 });
+      await expect(row).toContainText(en["admin.safety.log.pass.person"]);
+      await expect(row).toContainText(
+        en[
+          decision === "pass"
+            ? "admin.safety.log.decision.pass"
+            : "admin.safety.log.decision.refuse"
+        ],
+      );
+    }
+  });
+
+  test("ASF-9 a decider overturns one appeal and upholds another, never as their seller, with outcomes and ad states read back", async ({
+    page,
+  }) => {
+    const market = await scratchMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const overturned = await asked(screening, seller, market, []);
+    const upheld = await asked(screening, seller, market, []);
+    const decider = await leaseUser();
+    expect(decider.id, "ASF-9: the decider is never either ad's seller").not.toBe(seller.id);
+    await grantScratchRole(
+      decider.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "decide"],
+      ],
+      screening.roles,
+    );
+    const { secret } = await signInStaff(page, decider);
+
+    for (const [fixture, action, outcome, status] of [
+      [overturned, "overturn", "overturned", "active"],
+      [upheld, "uphold", "upheld", "rejected"],
+    ] as const) {
+      await gotoReady(page, "/admin/safety/exceptions");
+      await decideAtExceptions(page, secret, "appeal", fixture.level2, action);
+      const appeals = await appealsOf(fixture.ad);
+      expect(
+        appeals.map((row) => [row.level, row.state]),
+        `ASF-9: ${action} closed the level-2 appeal with its outcome`,
+      ).toEqual([
+        [1, "upheld"],
+        [2, outcome],
+      ]);
+      const second = appeals.find((row) => row.id === fixture.level2);
+      expect(second, `ASF-9: ${action} kept the decided appeal on record`).toBeDefined();
+      if (second === undefined) throw new Error(`[e2e:asf] ${action} lost its appeal row`);
+      expect(
+        second.answer_verdict_id,
+        `ASF-9: ${action} names its person's verdict`,
+      ).not.toBeNull();
+      expect(await listingStatus(fixture.ad), `ASF-9: ${action} set the door's ad state`).toBe(
+        status,
+      );
+    }
+  });
+
+  test("ASF-10 the decision log hides risk from a viewer without screening:dials and shows it to its holder", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const seller = await scratchFreshSeller(screening);
+    const ad = await seedAd(screening, seller, "screening");
+    const verdict = await plantVerdict(ad, "second", "refuse");
+    const viewer = await leaseUser();
+    const holder = await leaseUser();
+    await grantScratchRole(
+      viewer.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+      ],
+      screening.roles,
+    );
+    await grantScratchRole(
+      holder.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "dials"],
+      ],
+      screening.roles,
+    );
+
+    await signInStaff(page, viewer);
+    await gotoReady(page, `/admin/safety/log?ad=${ad}`);
+    await expect(page.getByTestId(`safety-log-row-${verdict}`)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("data-table-col-risk")).toHaveCount(0);
+
+    await signInStaff(page, holder);
+    await gotoReady(page, `/admin/safety/log?ad=${ad}`);
+    const row = page.getByTestId(`safety-log-row-${verdict}`);
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("data-table-col-risk")).toBeVisible();
+    await expect(row).toContainText(formatNumber(1, "en", "exact"));
+  });
+
   test("ASF-11 after an admin page opens, pointing at a menu group opens its side panel without a click, at 1280 (INC-1506)", async ({
     page,
   }) => {
