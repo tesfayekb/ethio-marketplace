@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { boxField, boxStep, type EditBox } from "./edit-box";
+import { boxStep, boxTarget, type EditBox } from "./edit-box";
 import { focusField } from "./field-refusals";
 
 /**
@@ -25,7 +25,7 @@ export function useOpenAtBox(
     if (box === null || target === null || !moved.current || focused.current) return;
     if (step !== target) return;
     focused.current = true;
-    const frame = requestAnimationFrame(() => focusField(boxField(box)));
+    const frame = requestAnimationFrame(() => focusField(boxTarget(box)));
     return () => cancelAnimationFrame(frame);
   }, [box, target, step]);
 }

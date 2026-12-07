@@ -19,12 +19,21 @@ const BOX_FIELD: Readonly<Record<EditBox, string>> = {
   place: "coverage",
 };
 
+/** The control each box's move lands on: its own field's, or its step's first (DEC-464). */
+const BOX_TARGET: Readonly<Record<EditBox, string>> = {
+  title: "title",
+  description: "description",
+  answers: "box:answers",
+  price: "box:price",
+  place: "box:place",
+};
+
 export function isEditBox(value: unknown): value is EditBox {
   return EDIT_BOXES.some((box) => box === value);
 }
 
-export function boxField(box: EditBox): string {
-  return BOX_FIELD[box];
+export function boxTarget(box: EditBox): string {
+  return BOX_TARGET[box];
 }
 
 export function boxStep(box: EditBox): number | null {

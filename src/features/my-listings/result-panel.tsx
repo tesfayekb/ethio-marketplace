@@ -7,6 +7,7 @@ import { isEditBox } from "@/features/posting/edit-box";
 import { GENERAL_REASON, sellerWords } from "@/features/screening/seller-words";
 import { useI18n } from "@/i18n";
 
+import { AppealBox } from "./appeal-box";
 import { listingResultKey, readListingResult, type ResultCode } from "./listing-result";
 
 /**
@@ -65,6 +66,7 @@ export function ResultPanel({ listingId }: { listingId: string }) {
       <p data-testid="my-listing-result-by" className="text-xs text-muted-foreground">
         {t(result.by === "person" ? "myListings.result.byPerson" : "myListings.result.byAutomatic")}
       </p>
+      {result.decision === "refuse" ? <AppealBox listingId={listingId} result={result} /> : null}
     </div>
   );
 }

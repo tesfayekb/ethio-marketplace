@@ -704,6 +704,38 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "myListings.result.byAutomatic": "Decided by our automatic check",
   "myListings.result.byPerson": "Decided by our team",
   "myListings.result.fixIt": "Fix it",
+  "myListings.appeal.open": "Appeal",
+  "myListings.appeal.label": "Why should your ad be read again?",
+  "myListings.appeal.help":
+    "Write one sentence. A second automatic check reads your ad again with it.",
+  "myListings.appeal.lastDay": "You can appeal until {date}.",
+  "myListings.appeal.count": "{count} of {max} characters",
+  "myListings.appeal.send": "Send appeal",
+  "myListings.appeal.sending": "Sending…",
+  "myListings.appeal.readAgain": "Read again",
+  "myListings.appeal.editAd": "Edit ad",
+  "myListings.appeal.stateOpen":
+    "Your appeal is open. A second automatic check is reading your ad again.",
+  "myListings.appeal.stateUpheld": "Your appeal was read. The refusal stands.",
+  "myListings.appeal.stateOverturned": "Your appeal was accepted. The refusal was lifted.",
+  "myListings.appeal.refusal.alreadyAppealed":
+    "Your appeal for this ad is already sent. Read the result again.",
+  "myListings.appeal.refusal.appealWindowClosed":
+    "The last day to appeal has passed. Edit your ad and send it again.",
+  "myListings.appeal.refusal.severeNoAppeal":
+    "Our team reviews ads like this one. They cannot be appealed.",
+  "myListings.appeal.refusal.personDecided":
+    "A person on our team decided this. It cannot be appealed.",
+  "myListings.appeal.refusal.autoOff":
+    "The automatic check is paused. Our team decides on ads for now.",
+  "myListings.appeal.refusal.notRefused":
+    "Your ad has changed since this result. Read the result again.",
+  "myListings.appeal.refusal.badSentence": "Write one sentence of at most 500 characters.",
+  "myListings.appeal.refusal.rateLimited":
+    "Too many appeals in a short time. Try again in a little while.",
+  "myListings.appeal.refusal.rateLimitedWhen":
+    "Too many appeals in a short time. Try again {when}.",
+  "myListings.appeal.refusal.failed": "Your appeal was not sent. Try again.",
   "screening.reason.weapons": "የጦር መሣሪያዎች፣ ጥይቶችና ክፍሎቻቸው በethio.com ላይ ሊሸጡ አይችሉም።",
   "screening.fix.weapons": "የጦር መሣሪያውን ከማስታወቂያዎ ያስወግዱ። የወጥ ቤት፣ የእርሻ ወይም የእደ ጥበብ መሣሪያዎች ይፈቀዳሉ።",
   "screening.reason.drugs": "አደንዛዥ ዕፆችና እነሱን ለማዘጋጀት ወይም ለመጠቀም የሚያገለግሉ መሣሪያዎች ሊሸጡ አይችሉም።",

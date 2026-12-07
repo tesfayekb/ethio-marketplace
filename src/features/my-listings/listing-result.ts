@@ -1,4 +1,6 @@
+import type { MessageKey } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
+import { readRefusal, type RefusalRead } from "@/lib/refusal";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
@@ -134,4 +136,74 @@ export async function readListingResult(listingId: string): Promise<ListingResul
   if (result === null)
     throw new ReaderError({ class: "malformed", message: "my_listing_result malformed" });
   return result;
+}
+
+/** Stage 2 part C — the sentence an appeal carries, as `appeal_listing` judges it after cleaning. */
+export const APPEAL_SENTENCE_MAX = 500;
+
+/**
+ * Stage 2 part C (DEC-464, DEC-563) — THE APPEAL DOOR'S WORDS: each refusal of
+ * `appeal_listing` says what happened and the one next step that works; the codes
+ * `screening_appeal_check` returns reach the seller through the door's `door_refuse`.
+ */
+export const APPEAL_REFUSALS = {
+  when: { rateLimited: "myListings.appeal.refusal.rateLimitedWhen" },
+  words: {
+    rateLimited: "myListings.appeal.refusal.rateLimited",
+    badValue: "myListings.appeal.refusal.badSentence",
+    notYourListing: "myListings.error.notYours",
+    alreadyAppealed: "myListings.appeal.refusal.alreadyAppealed",
+    appealWindowClosed: "myListings.appeal.refusal.appealWindowClosed",
+    severeNoAppeal: "myListings.appeal.refusal.severeNoAppeal",
+    personDecided: "myListings.appeal.refusal.personDecided",
+    autoOff: "myListings.appeal.refusal.autoOff",
+    notRefused: "myListings.appeal.refusal.notRefused",
+  },
+  generic: "myListings.appeal.refusal.failed",
+} as const satisfies DoorFamily<{
+  doors: "appeal_listing";
+  also: {
+    alreadyAppealed: "returned";
+    appealWindowClosed: "returned";
+    severeNoAppeal: "returned";
+    personDecided: "returned";
+    autoOff: "returned";
+    notRefused: "returned";
+  };
+  generic: {
+    unknownDial: "met only when the appeal dial is missing from the dials list, a configuration fault the box words as not sent";
+  };
+}>;
+
+/** The appeal's next step after a refusal: read the result again, edit the ad, or mend the box. */
+export type AppealNext = "readAgain" | "editAd" | "box" | "none";
+
+const W = APPEAL_REFUSALS.words;
+const NEXT: ReadonlyArray<readonly [MessageKey, AppealNext]> = [
+  [W.alreadyAppealed, "readAgain"],
+  [W.notRefused, "readAgain"],
+  [W.severeNoAppeal, "readAgain"],
+  [W.personDecided, "readAgain"],
+  [W.autoOff, "readAgain"],
+  [W.notYourListing, "readAgain"],
+  [W.appealWindowClosed, "editAd"],
+  [W.badValue, "box"],
+];
+
+export type AppealOutcome = { ok: true } | { ok: false; read: RefusalRead; next: AppealNext };
+
+function refused(input: unknown): AppealOutcome {
+  const read = readRefusal(input, APPEAL_REFUSALS);
+  return { ok: false, read, next: NEXT.find(([key]) => key === read.key)?.[1] ?? "none" };
+}
+
+/** Sends the seller's first appeal of the ad's present refusal; the door writes nothing when it refuses. */
+export async function sendAppeal(listingId: string, sentence: string): Promise<AppealOutcome> {
+  const { data, error } = await rpc("appeal_listing", {
+    p_listing: listingId,
+    p_sentence: sentence,
+  });
+  if (error !== null) return refused(error);
+  if (isObject(data) && data.ok === true) return { ok: true };
+  return refused(data);
 }

@@ -33,3 +33,23 @@ describe("edit wizard opened at a box", () => {
     expect(goTo).not.toHaveBeenCalled();
   });
 });
+
+describe("edit wizard opened at a box with no single control (DEC-464)", () => {
+  for (const [box, step, target] of [
+    ["answers", 3, "box:answers"],
+    ["price", 4, "box:price"],
+    ["place", 6, "box:place"],
+  ] as const)
+    it(`SEB-8 the ${box} box moves to step ${step} and to its step's first control`, async () => {
+      moves.focusField.mockClear();
+      const goTo = vi.fn();
+      const { rerender } = renderHook(
+        (props: { step: number }) => useOpenAtBox(box, { loading: false, ...props, goTo }),
+        { initialProps: { step: 1 } },
+      );
+      expect(goTo).toHaveBeenCalledWith(step);
+      rerender({ step });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(moves.focusField).toHaveBeenCalledWith(target);
+    });
+});
