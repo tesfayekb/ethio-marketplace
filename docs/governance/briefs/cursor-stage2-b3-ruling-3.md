@@ -1,4 +1,4 @@
-BROWSER-TEST TRIAL — RULING — cursor-stage2-b3, the first run with the browser lanes: three lanes red; file 10's proof is not deterministic; two tests of the lane fail; then the one push. Base: cursor/stage2-b3 25774f7bf
+RULING — cursor-stage2-b3, the first run with the browser lanes: three lanes red; file 10's proof is not deterministic; two tests of the lane fail; then the one push. Base: cursor/stage2-b3 25774f7bf
 
 **MODEL — Claude Opus 5.5, in the SAME Cursor chat (the second chat of this task; DEC-592).** It reads this ruling, then works.
 
