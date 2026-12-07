@@ -186,7 +186,19 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     expect((await verdictsOf(ad)).map((verdict) => verdict.pass)).toEqual(["rules"]);
   });
 
-  test("SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named", async () => {
+  test("SJA-9 a first appeal read clean by the second AI is upheld while the site's pass mark ships closed: the ad stays rejected, the appeal upheld, the answer's verdict named and the job applied", async () => {
+    // The precondition (INC-1525): an appeal is overturned only under the site's `second.pass_mark`, which ships 0 with its band [0, 0]
+    // (pass nothing until staff set it); no test may change a real row, so no lane reaches the overturn. File 8's proof (c) holds it on SQL.
+    const mark = await adminClient()
+      .from("screening_dials")
+      .select("value, ceiling")
+      .eq("dial", "second.pass_mark")
+      .is("country_code", null);
+    expect(mark.error, "SJA-9: the pass mark's read").toBeNull();
+    expect(
+      mark.data,
+      "SJA-9's precondition: the site's second.pass_mark ships closed (value 0, ceiling 0), so no answer is under it",
+    ).toEqual([{ value: 0, ceiling: 0 }]);
     const market = await openPipelineMarket();
     markets.push(market);
     const rule = await plantPolicyCode(market, "fixable");
@@ -205,9 +217,11 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     expect(run.calls[0]?.material["appeal"], "SJA-9: the seller's words are the material").toBe(
       SENTENCE,
     );
-    expect((await listingRow(ad)).status).toBe("active");
+    expect((await listingRow(ad)).status, "SJA-9: a clean answer is not under a closed mark").toBe(
+      "rejected",
+    );
     const row = await appealRow(ad);
-    expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
+    expect([row?.id, row?.state]).toEqual([appeal, "upheld"]);
     const last = (await verdictsOf(ad)).at(-1);
     expect(last?.pass).toBe("appeal");
     expect(row?.answer_verdict_id, "SJA-9: the answer's verdict is named").toBe(last?.id);
@@ -309,9 +323,25 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     expect((await listingRow(ad)).status).toBe("rejected");
   });
 
-  test("SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job", async ({
+  test("SST-5 the screen route answers at once and, while the two screening switches ship off, the ad's job stays queued and unclaimed after the answer", async ({
     page,
   }) => {
+    // The precondition (INC-1526): the start runs after the answer and stops at its gate, `screening_first` and `screening_second` shipping
+    // off (staff) and no test being allowed to change a real row; no lane reaches the start's claim. SST-4 and SST-6 to SST-10 hold its call,
+    // its aim and its place after the answer.
+    const switches = await adminClient()
+      .from("ai_features")
+      .select("feature, enabled, off_reason")
+      .in("feature", ["screening_first", "screening_second"])
+      .order("feature");
+    expect(switches.error, "SST-5: the switches' read").toBeNull();
+    expect(
+      switches.data,
+      "SST-5's precondition: both screening switches ship off (staff), so the start's gate is shut",
+    ).toEqual([
+      { feature: "screening_first", enabled: false, off_reason: "staff" },
+      { feature: "screening_second", enabled: false, off_reason: "staff" },
+    ]);
     const market = await openPipelineMarket();
     markets.push(market);
     const seller = await scratchSeller(reap);
@@ -319,16 +349,19 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     await homeIn(ad, market);
     const [before] = await jobsOf(ad);
     expect(before?.state, "SST-5: the ad's job waits").toBe("queued");
-    const claimedBy = async (): Promise<string | null | undefined> => {
+    const jobState = async (): Promise<{ state: string; claim_source: string | null }> => {
       const { data, error } = await adminClient()
         .from("screening_jobs")
-        .select("claim_source")
+        .select("state, claim_source")
         .eq("id", String(before?.id))
         .single();
-      expect(error).toBeNull();
-      return data?.claim_source;
+      expect(error, "SST-5: the job's read").toBeNull();
+      return { state: String(data?.state), claim_source: data?.claim_source ?? null };
     };
-    expect(await claimedBy(), "SST-5: nothing has claimed it").toBeNull();
+    expect(await jobState(), "SST-5: nothing has claimed it").toEqual({
+      state: "queued",
+      claim_source: null,
+    });
 
     const session = await passwordGrant(seller.email, seller.password);
     const answer = await postRoute(
@@ -341,10 +374,22 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
       200,
       true,
     ]);
-    // The start runs after the answer: the job is claimed with its source named.
+    // The start runs in the answer's tail and stops at its closed gate within a request; the window below is how long the test lets it, so a
+    // claim that does come shows (the ruling's window: no longer than the 30 s the claim was waited for before).
+    const START_WINDOW_MS = 10_000;
+    const answered = Date.now();
     await expect
-      .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-      .toBe("start");
+      .poll(
+        async () =>
+          Date.now() - answered >= START_WINDOW_MS ? await jobState() : "within the window",
+        {
+          message:
+            "SST-5: after the window the job is still queued and unclaimed (the gate is shut)",
+          timeout: START_WINDOW_MS + 10_000,
+          intervals: [1_000],
+        },
+      )
+      .toEqual({ state: "queued", claim_source: null });
 
     const bad = await postRoute(
       page,
@@ -354,7 +399,12 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
         token: session.access_token,
       },
     );
-    expect(bad.status, "SST-5: a malformed id is refused").toBe(400);
+    // The route declares no `badShape` of its own, so a malformed id is the posting contract's verdict: 200 with `ok: false` and the
+    // refusal named by field (the 400 this line asserted before was never reached on any lane).
+    expect(
+      [bad.status, bad.payload["ok"], bad.payload["refusals"]],
+      "SST-5: a malformed id is refused",
+    ).toEqual([200, false, [{ field: "listingId", reason: "badShape", detail: "invalid_format" }]]);
     const anonymous = await postRoute(page, "/api/listings/screen", { listingId: ad });
     expect(anonymous.status, "SST-5: no bearer").toBe(401);
   });
