@@ -1,3 +1,4 @@
+import type { DoorFamily } from "@/lib/door-family";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
@@ -109,6 +110,20 @@ export function parseListingResult(value: unknown): ListingResult | null {
   }
   return out;
 }
+
+/** The result read's words for its own refusals (INC-1280); a failed read is drawn by the one failure notice. */
+export const LISTING_RESULT_REFUSALS = {
+  words: {
+    badValue: "post.refusal.badValue",
+    notYourListing: "post.refusal.notYourListing",
+  },
+  generic: "myListings.ad.loadError",
+} as const satisfies DoorFamily<{
+  doors: "my_listing_result";
+  generic: {
+    unknownDial: "met only when the appeal dial is missing from the dials list, a configuration fault the page reports as a failed read";
+  };
+}>;
 
 export const listingResultKey = (listingId: string) => ["my-listing-result", listingId] as const;
 

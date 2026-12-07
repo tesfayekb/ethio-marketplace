@@ -84,7 +84,7 @@ describe("SRP seller's screening result", () => {
 
       it(`SRP-1 ${at} loading, then a failed read with its own error and Retry`, async () => {
         setUp();
-        reads.result.mockRejectedValueOnce(readFailed({ message: "boom" }));
+        reads.result.mockRejectedValueOnce(readFailed({ message: "TypeError: Failed to fetch" }));
         reads.result.mockResolvedValueOnce({ ...base });
         draw();
         expect(screen.getByTestId("my-listing-result-loading")).toBeInTheDocument();

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { amBase } from "@/i18n/locales/am-base";
-import { enBase } from "@/i18n/locales/en-base";
+import { amMember } from "@/i18n/locales/am-member";
+import { enMember } from "@/i18n/locales/en-member";
 
 import { SELLER_WORDS } from "./seller-words";
 
@@ -11,7 +11,7 @@ import { SELLER_WORDS } from "./seller-words";
  * Stage 2 part C, ruling 1 correction C1 — THE SELLER'S WORDS CENSUS. The policy list's
  * seed (the migration that inserts it, read as a file, never changed) names every code of
  * kind `rule` or `fixable`; each must have `screening.reason.<code>` and `screening.fix.<code>`
- * in the base layer's English and Amharic files, and no such key may name a code the seed lacks.
+ * in the layer's English and Amharic files the strings-layer census names (member, while only the seller's ad page shows them; base once the public page does), and no such key may name a code the seed lacks.
  */
 const SEED = "supabase/migrations/20261206150243_72338c26-0636-4c94-bbf6-74f2620cefc0.sql";
 const PREFIXES = ["screening.reason.", "screening.fix."] as const;
@@ -54,29 +54,29 @@ function wordsCensus(
 const codes = seedCodes(readFileSync(resolve(process.cwd(), SEED), "utf8"));
 
 describe("seller words census", () => {
-  it("SWC-1 reads the seed's rule and fixable codes", () => {
+  it("SSW-1 reads the seed's rule and fixable codes", () => {
     expect(codes.length).toBeGreaterThan(0);
     expect(codes).toContain("weapons");
     expect(codes).toContain("not_an_ad");
     expect(new Set(codes).size).toBe(codes.length);
   });
 
-  it("SWC-2 every seed code has its two keys in English and Amharic, and no key names a code the seed lacks", () => {
-    expect(wordsCensus(codes, { en: enBase, am: amBase })).toEqual({ missing: [], stale: [] });
+  it("SSW-2 every seed code has its two keys in English and Amharic, and no key names a code the seed lacks", () => {
+    expect(wordsCensus(codes, { en: enMember, am: amMember })).toEqual({ missing: [], stale: [] });
   });
 
-  it("SWC-3 the map names exactly the seed's codes", () => {
+  it("SSW-3 the map names exactly the seed's codes", () => {
     expect(Object.keys(SELLER_WORDS).sort()).toEqual([...codes].sort());
   });
 
-  it("SWC-4 a planted missing key fails", () => {
-    const en: Record<string, string> = { ...enBase };
+  it("SSW-4 a planted missing key fails", () => {
+    const en: Record<string, string> = { ...enMember };
     delete en["screening.fix.weapons"];
     expect(wordsCensus(codes, { en }).missing).toEqual(["en: screening.fix.weapons"]);
   });
 
-  it("SWC-5 a planted stale key fails", () => {
-    const am: Record<string, string> = { ...amBase, "screening.reason.not_a_code": "x" };
+  it("SSW-5 a planted stale key fails", () => {
+    const am: Record<string, string> = { ...amMember, "screening.reason.not_a_code": "x" };
     expect(wordsCensus(codes, { am }).stale).toEqual(["am: screening.reason.not_a_code"]);
   });
 });
