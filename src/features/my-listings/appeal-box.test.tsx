@@ -44,17 +44,17 @@ vi.mock("@tanstack/react-router", () => ({
     ...rest
   }: {
     to: string;
-    params: { listingId: string };
+    params?: { listingId: string };
     search?: { box: string };
     children: ReactNode;
-  }) => (
-    <a
-      href={`${to.replace("$listingId", params.listingId)}${search ? `?box=${search.box}` : ""}`}
-      {...rest}
-    >
-      {children}
-    </a>
-  ),
+  }) => {
+    const path = params === undefined ? to : to.replace("$listingId", params.listingId);
+    return (
+      <a href={`${path}${search ? `?box=${search.box}` : ""}`} {...rest}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 import { ResultPanel } from "./result-panel";

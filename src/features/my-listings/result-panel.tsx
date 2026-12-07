@@ -66,6 +66,13 @@ export function ResultPanel({ listingId }: { listingId: string }) {
       <p data-testid="my-listing-result-by" className="text-xs text-muted-foreground">
         {t(result.by === "person" ? "myListings.result.byPerson" : "myListings.result.byAutomatic")}
       </p>
+      <Link
+        to="/why-refused"
+        data-testid="my-listing-result-why-refused"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {t("myListings.result.whyRefused")}
+      </Link>
       {result.decision === "refuse" ? <AppealBox listingId={listingId} result={result} /> : null}
     </div>
   );

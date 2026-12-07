@@ -23,6 +23,7 @@ import { Route as SitemapAdsDotxmlRouteImport } from './routes/sitemap-ads[.]xml
 import { Route as SitemapPagesDotxmlRouteImport } from './routes/sitemap-pages[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WhyRefusedRouteImport } from './routes/why-refused'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -182,6 +183,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhyRefusedRoute = WhyRefusedRouteImport.update({
+  id: '/why-refused',
+  path: '/why-refused',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountLegalRoute = AccountLegalRouteImport.update({
@@ -659,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -764,6 +771,7 @@ export interface FileRoutesByTo {
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -871,6 +879,7 @@ export interface FileRoutesById {
   '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/why-refused': typeof WhyRefusedRoute
   '/account_/legal': typeof AccountLegalRoute
   '/account_/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -979,6 +988,7 @@ export interface FileRouteTypes {
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
+    | '/why-refused'
     | '/account/legal'
     | '/account/saved'
     | '/admin/ai'
@@ -1084,6 +1094,7 @@ export interface FileRouteTypes {
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
+    | '/why-refused'
     | '/account/legal'
     | '/account/saved'
     | '/admin/ai'
@@ -1190,6 +1201,7 @@ export interface FileRouteTypes {
     | '/sitemap-pages.xml'
     | '/sitemap.xml'
     | '/terms'
+    | '/why-refused'
     | '/account_/legal'
     | '/account_/saved'
     | '/admin/ai'
@@ -1297,6 +1309,7 @@ export interface RootRouteChildren {
   SitemapPagesDotxmlRoute: typeof SitemapPagesDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  WhyRefusedRoute: typeof WhyRefusedRoute
   AccountLegalRoute: typeof AccountLegalRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
@@ -1448,6 +1461,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/why-refused': {
+      id: '/why-refused'
+      path: '/why-refused'
+      fullPath: '/why-refused'
+      preLoaderRoute: typeof WhyRefusedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/legal': {
@@ -2203,6 +2223,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapPagesDotxmlRoute: SitemapPagesDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  WhyRefusedRoute: WhyRefusedRoute,
   AccountLegalRoute: AccountLegalRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,

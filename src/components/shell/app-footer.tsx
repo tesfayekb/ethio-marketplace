@@ -6,9 +6,12 @@ import type { MessageKey } from "@/i18n";
 
 type FooterColumn = { headingKey: MessageKey; items: MessageKey[] };
 
-const ROUTED: Partial<Record<MessageKey, { to: "/terms" | "/privacy"; testid: string }>> = {
+const ROUTED: Partial<
+  Record<MessageKey, { to: "/terms" | "/privacy" | "/why-refused"; testid: string }>
+> = {
   "footer.terms": { to: "/terms", testid: "footer-terms" },
   "footer.privacy": { to: "/privacy", testid: "footer-privacy" },
+  "footer.whyRefused": { to: "/why-refused", testid: "footer-why-refused" },
 };
 
 /**
@@ -23,7 +26,10 @@ const ROUTED: Partial<Record<MessageKey, { to: "/terms" | "/privacy"; testid: st
 const COLUMNS: FooterColumn[] = [
   { headingKey: "footer.sectionCompany", items: ["footer.about", "footer.contact"] },
   { headingKey: "footer.sectionHelp", items: ["footer.safety"] },
-  { headingKey: "footer.sectionLegal", items: ["footer.terms", "footer.privacy"] },
+  {
+    headingKey: "footer.sectionLegal",
+    items: ["footer.terms", "footer.privacy", "footer.whyRefused"],
+  },
 ];
 
 const LINK =

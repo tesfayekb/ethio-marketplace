@@ -32,14 +32,18 @@ vi.mock("@tanstack/react-router", () => ({
     ...rest
   }: {
     to: string;
-    params: { listingId: string };
-    search: { box: string };
+    params?: { listingId: string };
+    search?: { box: string };
     children: ReactNode;
-  }) => (
-    <a href={`${to.replace("$listingId", params.listingId)}?box=${search.box}`} {...rest}>
-      {children}
-    </a>
-  ),
+  }) => {
+    const path = params === undefined ? to : to.replace("$listingId", params.listingId);
+    const href = search === undefined ? path : `${path}?box=${search.box}`;
+    return (
+      <a href={href} {...rest}>
+        {children}
+      </a>
+    );
+  },
 }));
 vi.mock("./listing-result", async (original) => ({
   ...(await original<typeof import("./listing-result")>()),
@@ -142,6 +146,10 @@ describe("SRP seller's screening result", () => {
         expect(screen.getByTestId("my-listing-result-by")).toHaveTextContent(
           word("myListings.result.byAutomatic"),
         );
+        const why = screen.getByTestId("my-listing-result-why-refused");
+        expect(why).toHaveAttribute("href", "/why-refused");
+        expect(why).toHaveTextContent(word("myListings.result.whyRefused"));
+        if (width === 360) fireEvent.click(why);
         const fixes = screen.getAllByRole("link", { name: word("myListings.result.fixIt") });
         expect(fixes).toHaveLength(1);
         expect(fixes[0]).toHaveAttribute("href", "/my-listings/ad-1/edit?box=description");

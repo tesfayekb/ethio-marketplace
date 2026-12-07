@@ -25,7 +25,7 @@ vi.mock("@/i18n", async () => {
 const { AppFooter } = await import("./app-footer");
 
 describe("UF-1 the footer", () => {
-  it("UFP-35 Terms and Privacy link to their pages, the other items are text, and the copyright says the rights uf:S6e.4", () => {
+  it("UFP-35 Terms, Privacy and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4", () => {
     render(<AppFooter />);
     expect(screen.getByRole("link", { name: en["footer.terms"] })).toHaveAttribute(
       "href",
@@ -35,6 +35,8 @@ describe("UF-1 the footer", () => {
       "href",
       "/privacy",
     );
+    expect(screen.getByTestId("footer-why-refused")).toHaveAttribute("href", "/why-refused");
+    expect(screen.getByTestId("footer-why-refused")).toHaveTextContent(en["footer.whyRefused"]);
     for (const key of ["footer.about", "footer.contact", "footer.safety"] as const) {
       expect(screen.getByText(en[key])).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: en[key] })).toBeNull();
