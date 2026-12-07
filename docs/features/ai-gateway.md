@@ -102,3 +102,11 @@ POST and GET generate-image use defineRoute with categories:assets and strict sh
 ## Response schema derived from the output (J-1, INC-1002)
 
 Every `gemini-text` call asks the provider for `providerSchemaOf(task.output)` (src/server/ai/response-schema.ts): the input side of the task's zod output, a key required unless the parse accepts it absent, `nullable` never emitted. No task writes a schema by hand; an underivable output throws, never a silent no-schema. The census `scripts/conformance/ai-response-schema.test.ts` (ARS-1/2) judges it. An unusable answer logs a content-free sub-reason, `unusable answer: parse | shape`. name_check reads `"of": null` as absent.
+
+## The appeal task and the day budget (cursor-stage2-b3)
+
+`screening_appeal` (src/server/ai/tasks.ts) is the second judge reading a seller's first appeal: feature
+`screening_second`, `judgesPerson`, the stand-in flag `E2E_FAKE_SCREENING`; its instruction is pinned by the
+task version record (GWC-16) and the sentence is rendered last, quoted, under `Appeal`. `ai_feature_gate`
+also answers off (`budget`) while a feature's UTC day spend is at its `daily_budget_cents`; a new day needs
+no write.

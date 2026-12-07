@@ -119,9 +119,50 @@ a malformed answer is a typed refusal code) and `screeningJudges` over `aiCall`.
   and the readers `jobsOf`, `verdictsOf` and `listingRow`); `plantPolicyCode` takes the code's
   `refuses` text.
 
-## Left for the second half
+## The second half, first task (cursor-stage2-b3)
 
-The start at publish (the claim aimed at the ad just published), the forcing list and the proven
-languages (until then both judges read every ad), a doubted photo's bytes for the second judge, the
-meaning's door and the day budget's field on the AI page, and the two features' names there (the AI
-page shows their identifiers until then).
+**The start.** `POST /api/listings/publish` answers from `publish_listing` and then hands the ad's
+judgement to `afterAnswer` (src/server/after-answer.ts): the platform's `waitUntil`, read once by
+`afterHookOf` in src/server.ts into the request scope, or, where the platform gives none, the work
+runs unawaited. `startScreening` (src/server/jobs/screening-run.ts) is `runScreening` aimed at the ad
+(`ClaimAim`, the claim door's `p_item`: a queued, due job of that ad and no other), logging
+`[screening-start] <ad> <outcome>`. `POST /api/listings/screen` is the same start for an edit or a
+renewal the browser made through a door; it checks no ownership (the aimed claim takes only what the
+minute job would take within the minute and answers nothing about the ad) and spends the seller's
+`screenStart` dial after the parse. A job claimed by a start carries `claim_source = 'start'`.
+
+**The appeal's judge.** A first appeal the AI judges queues its own job at stage `appeal`
+(`screening_enqueue(kind, item, appeal)`, made by `appeal_listing` under the ad's lock). The worker
+reads it with the task `screening_appeal` (feature `screening_second`): the second judge's material and,
+last, the seller's sentence under `Appeal` (500 characters, quoted material). The rules version's code
+half gains the appeal task (`c<n>.f<n>.s<n>.a<n>.<digest>`). A clean read overturns the refusal, a read
+with a code upholds it, a severe code holds the ad; an edit under the claim closes the appeal upheld
+with no verdict, the job `stale`; three failed tries leave the job `failed` and the appeal on the
+person's list (`screening_appeal_for_person`).
+
+**The readings.** An applied verdict joins `screening_readings` by `screening_reading_reason`: a refusal
+always, a disagreement between the judges, and a sample of approvals (one in five of the first 500
+ads by count, then the first 50 of each week, and every approval of the next 100 after a person marks
+an approval wrong). `admin_screening_readings` lists them (`screening:view`, the caller's markets;
+`risk` only to a holder of `screening:dials`); `admin_mark_reading` marks one right or wrong
+(`screening:mark`, second factor, an audit row `screening.reading_mark`).
+
+**The meaning.** `admin_set_screening_meaning` sets a policy code's `refuses` and `allows` texts
+(`screening:policy`, second factor, 600 characters each, `allows` only beside `refuses`; a pinned row
+included); `admin_screening_policy` answers them with `pinned`.
+
+**The day budget.** `admin_set_ai_day_budget` sets or clears a feature's day budget in cents
+(`services:manage`, second factor); `ai_feature_gate` holds the feature while the UTC day's spend is
+at it. `admin_ai_features` answers `daily_budget_cents` and `today_spent_microusd`.
+
+**The tests.** SST-1..3 (`after-answer.test.ts`), SST-4/9/10 (`screen.test.ts`), SST-8 (publish),
+SJA-1..8 (the worker, the task, the version); the browser tests SST-5 and SJA-9..12
+(`e2e/screening-judge.spec.ts`), SRL-4..7 and SME-1..3 (`e2e/screening-readings.spec.ts`), SDB-1/2
+(`e2e/admin-services.spec.ts`). No server module reads the readings, so SRL-1..3 have nothing to run
+on; their screens are the next task's.
+
+## Left for the next task
+
+The forcing list and the proven languages (until then both judges read every ad), a doubted photo's
+bytes for the second judge, the screens of the readings, the meaning and the day budget, and the two
+features' names on the AI page.
