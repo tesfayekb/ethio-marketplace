@@ -10,3 +10,4 @@ scripts/i18n-usage-map.ts | not a guard: writes the usage map | DEC-244
 scripts/check-bundle-size.mjs | not a guard: reads the dist bundle | DEC-244
 scripts/bundle-closure.mjs | not a guard: finds the build's route manifest (D234) | DEC-244
 src/features/posting/price-basis.test.ts | not a guard: a mirror test reading the latest migration | DEC-244
+scripts/ci/migration-time.ts | not a guard: names the migration files db:proof applies one at a time and times (INC-1523) | DEC-244
