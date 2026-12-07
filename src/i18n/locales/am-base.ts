@@ -1,6 +1,14 @@
 import type { enBase } from "./en-base";
 
 export const amBase: { [K in keyof typeof enBase]: string } = {
+  "admin.safety.tabs.log": "የውሳኔ መዝገብ",
+  "admin.section.safetyLog.title": "የውሳኔ መዝገብ",
+  "admin.section.safetyLog.body": "የምርመራ ብይኖችና የተመዘገቡ ውጤቶቻቸው።",
+
+  "admin.safety.tabs.exceptions": "ልዩ ጉዳዮች",
+  "admin.section.safetyExceptions.title": "ልዩ ጉዳዮች",
+  "admin.section.safetyExceptions.body": "ለሰው ውሳኔ የተያዙ ማስታወቂያዎችና ሰው የሚወስንባቸው ይግባኞች።",
+
   "admin.categories.error.nameRequired": "ስም ያስፈልጋል።",
   "post.pin.chooseShow": "ምልክቱ በማስታወቂያዎ ላይ እንዴት እንደሚታይ ይምረጡ።",
   "adPage.share.description": "ሊንኩን በመተግበሪያ ይላኩ፣ ይቅዱት ወይም QR ኮድ ያሳዩ።",

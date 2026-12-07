@@ -8,6 +8,7 @@ import {
   Contact,
   FileText,
   Flag,
+  ListChecks,
   FolderTree,
   Gauge,
   Globe2,
@@ -72,6 +73,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   ai: Sparkles,
   // Stage 2 screens, part A — the AI and safety area.
   safety: ShieldHalf,
+  safetyExceptions: ListChecks,
+  safetyLog: ScrollText,
   safetyDials: Gauge,
   safetyPolicy: BookCheck,
   safetyStop: OctagonAlert,

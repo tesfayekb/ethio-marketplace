@@ -7,12 +7,13 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import { kindKey, type LegalHistoryRow } from "./legal-service";
 import { useUserLegalHistory } from "./use-legal";
-import { languageRowName } from "@/lib/format-locale";
+import { useLanguageName } from "@/features/admin/language-name";
 import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
 export function UserLegalCard({ userId }: { userId: string }) {
-  const { t, tv, language, publicLanguages } = useI18n();
+  const { t, tv, language } = useI18n();
+  const languageName = useLanguageName();
   const { mayOpenSection } = useAdminShell();
   const history = useUserLegalHistory(userId);
   const countries = useCountries();
@@ -64,12 +65,7 @@ export function UserLegalCard({ userId }: { userId: string }) {
             <p className="break-words text-muted-foreground">
               {tv("admin.users.legal.acceptedAt", {
                 date: date(row.accepted_at),
-                language:
-                  row.language === "en" || row.language === "am"
-                    ? t(`admin.legal.lang.${row.language}`)
-                    : row.language
-                      ? languageRowName(row.language, publicLanguages)
-                      : "",
+                language: row.language ? languageName(row.language) : "",
                 method: row.method ?? "",
               })}
             </p>

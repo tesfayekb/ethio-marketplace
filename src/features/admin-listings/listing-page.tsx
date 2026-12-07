@@ -59,7 +59,7 @@ import { ADMIN_LISTINGS_KEY, moveAdminListing } from "./use-admin-listings";
 import { doorCode } from "@/lib/door-codes";
 import { errorText } from "@/lib/error-text";
 import { catalogText, entityName } from "@/i18n/entity";
-import { languageRowName } from "@/lib/format-locale";
+import { useLanguageName } from "@/features/admin/language-name";
 import { dateFormatter } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -1009,7 +1009,8 @@ export default AdminListingPage;
  * version only for a viewer holding legal:view (the door there checks again).
  */
 function CertificationsCard({ listingId }: { listingId: string }) {
-  const { t, tv, language, publicLanguages } = useI18n();
+  const { t, tv, language } = useI18n();
+  const languageName = useLanguageName();
   const { mayOpenSection } = useAdminShell();
   const mayViewLegal = mayOpenSection("legal");
   const query = useAdminListingCertifications(listingId);
@@ -1049,10 +1050,7 @@ function CertificationsCard({ listingId }: { listingId: string }) {
               <p className="text-xs text-muted-foreground">
                 {tv("admin.listings.cert.meta", {
                   date: row.certifiedAt ? when.format(new Date(row.certifiedAt)) : "",
-                  language:
-                    row.language === "en" || row.language === "am"
-                      ? t(`admin.legal.lang.${row.language}`)
-                      : languageRowName(row.language, publicLanguages),
+                  language: languageName(row.language),
                   countries: row.countries.join(", "),
                 })}
               </p>

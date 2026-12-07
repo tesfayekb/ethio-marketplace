@@ -10,6 +10,44 @@
  * wizard's parts are the posting wizard's (`post.guide.part.*`, by partsPrefix).
  */
 export const enGuide = {
+  "admin.safety.log.guide.what":
+    "Recorded screening verdicts, newest first; one ad’s verdicts run first to last.",
+  "admin.safety.log.guide.how":
+    "Filter by decision and days. Open Its verdicts from Exceptions to read one ad’s history.",
+  "admin.safety.log.guide.next": "Read the Exceptions lists.",
+  "admin.safety.log.guide.col.when": "When the verdict was recorded.",
+  "admin.safety.log.guide.col.ad": "The ad’s id, with Open ad when you may open it.",
+  "admin.safety.log.guide.col.pass": "Rules, first, second, appeal or a person’s pass.",
+  "admin.safety.log.guide.col.decision": "The recorded decision, or No decision.",
+  "admin.safety.log.guide.col.codes": "The screening codes, boxes and evidence, shown as text.",
+  "admin.safety.log.guide.col.language": "The detected language’s name, or Not detected.",
+  "admin.safety.log.guide.col.blocked": "Whether the provider blocked the answer.",
+  "admin.safety.log.guide.col.rules": "The rules version, or None.",
+  "admin.safety.log.guide.col.model": "The model’s name, or None.",
+  "admin.safety.log.guide.col.outcome": "Applied, Shadow or Not applied.",
+  "admin.safety.log.guide.col.risk":
+    "The recorded risk, only when the read includes it; None when no value was recorded.",
+
+  "admin.safety.exceptions.held.guide.what": "Ads held for a person, oldest first.",
+  "admin.safety.exceptions.held.guide.col.ad": "The ad and whether it was held as severe.",
+  "admin.safety.exceptions.held.guide.col.market": "The market the ad belongs to.",
+  "admin.safety.exceptions.held.guide.col.at": "When the ad began waiting for a decision.",
+  "admin.safety.exceptions.held.guide.col.codes":
+    "The screening codes, boxes and evidence, shown as text.",
+  "admin.safety.exceptions.held.guide.how":
+    "Open a row’s menu to release or refuse the ad, giving a reason and confirming your second factor.",
+  "admin.safety.exceptions.held.guide.next": "Read the safety Overview.",
+  "admin.safety.exceptions.appeals.guide.what": "Appeals waiting for a person, oldest first.",
+  "admin.safety.exceptions.appeals.guide.col.ad":
+    "The appeal level and the person’s sentence, shown as text.",
+  "admin.safety.exceptions.appeals.guide.col.market": "The market the appealed ad belongs to.",
+  "admin.safety.exceptions.appeals.guide.col.at": "When the person asked for this appeal.",
+  "admin.safety.exceptions.appeals.guide.col.codes":
+    "The screening codes, boxes and evidence, shown as text.",
+  "admin.safety.exceptions.appeals.guide.how":
+    "Open a row’s menu to uphold or overturn the refusal, giving a reason and confirming your second factor.",
+  "admin.safety.exceptions.appeals.guide.next": "Read the safety Overview.",
+
   "admin.screening.guide.col.seller":
     "The seller's public name — a business's name when they post as one — and their e-mail when you may see it.",
   "admin.monetisation.markets.guide.what":

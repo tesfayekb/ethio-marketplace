@@ -31,7 +31,12 @@ const seams = vi.hoisted(() => ({
 vi.mock("@/i18n", () => ({
   useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {} }),
 }));
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  // B3 — a link the line under test draws is read by its role and address; other Links stay empty.
+  Link: ({ children, to }: { children?: ReactNode; to: string }) =>
+    to === "/admin/safety/exceptions" ? <a href={to}>{children}</a> : null,
+}));
 vi.mock("@tanstack/react-query", async (original) => ({
   ...(await original<typeof import("@tanstack/react-query")>()),
   useQueryClient: () => ({}),
@@ -452,4 +457,44 @@ it("SCRN-U3 a name-check read that answered keeps its plain line", () => {
   const line = screen.getByTestId("admin-screening-name-checks");
   expect(line).toHaveTextContent("admin.screening.nameChecks.none");
   expect(line).not.toHaveAttribute("role", "alert");
+});
+
+const EXCEPTIONS = doorPermission("admin_screening_exceptions");
+function expectNotInReview(withLink: boolean) {
+  const line = screen.getByTestId("admin-screening-not-in-review");
+  expect(line).toHaveTextContent("admin.screening.notInReview");
+  expect(line).toHaveTextContent("admin.screening.queueReread");
+  const link = screen.queryByRole("link", { name: "admin.screening.openExceptions" });
+  if (withLink) expect(link).toHaveAttribute("href", "/admin/safety/exceptions");
+  else expect(link).toBeNull();
+}
+it("RSL-S1 a single decision refused illegalTransition says the ad left review, closes the dialog and reads the queue again", async () => {
+  seams.permissions = [...seams.permissions, EXCEPTIONS];
+  seams.decide.mockRejectedValue(new Error("illegalTransition"));
+  open(["first"]);
+  await waitFor(() => expectNotInReview(true));
+  expect(screen.queryByTestId("admin-screening-confirm")).toBeNull();
+  expect(seams.refresh).toHaveBeenCalled();
+});
+it("RSL-S2 a decision of several stops at an illegalTransition with the same line; without the Exceptions read, no link", async () => {
+  seams.decide
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error("illegalTransition"));
+  open(["first", "last"]);
+  await waitFor(() => expectNotInReview(false));
+  expect(seams.decide).toHaveBeenCalledTimes(2);
+  expect(screen.queryByTestId("admin-screening-confirm")).toBeNull();
+  expect(seams.refresh).toHaveBeenCalled();
+});
+it("RSL-S3 a reopen address whose ad left the queue says so with Open Exceptions and reads the queue again", async () => {
+  seams.permissions = [...seams.permissions, EXCEPTIONS];
+  seams.readRow.mockResolvedValue(null);
+  render(<AdminScreeningPage openId="gone" />);
+  await waitFor(() => expectNotInReview(true));
+  expect(seams.refresh).toHaveBeenCalled();
+});
+it("RSL-S4 the reopen path without the Exceptions read says the line with no link", async () => {
+  seams.readRow.mockResolvedValue(null);
+  render(<AdminScreeningPage openId="gone" />);
+  await waitFor(() => expectNotInReview(false));
 });

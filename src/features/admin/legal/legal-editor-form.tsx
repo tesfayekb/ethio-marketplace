@@ -1,3 +1,4 @@
+import { useLanguageName } from "@/features/admin/language-name";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
@@ -40,6 +41,11 @@ import { useBaseLanguages, useLegalWrites } from "./use-legal";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useMayCall } from "@/features/permissions/use-may-call";
 
+const BODY_LABELS = {
+  en: "admin.legal.field.bodyEn",
+  am: "admin.legal.field.bodyAm",
+} as const satisfies Record<string, MessageKey>;
+
 export function LegalEditorForm({
   kind,
   country,
@@ -56,6 +62,7 @@ export function LegalEditorForm({
   first: boolean;
 }) {
   const { t, tv } = useI18n();
+  const languageName = useLanguageName();
   const { mayCall } = useMayCall();
   const countries = useCountries();
   // F1-1 (INC-850): the door answers the extra languages already filtered — the base pair and the
@@ -180,9 +187,7 @@ export function LegalEditorForm({
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
               >
-                {l === "en" || l === "am"
-                  ? t(`admin.legal.lang.${l}`)
-                  : (extraLanguages.find((language) => language.code === l)?.name_en ?? l)}
+                {languageName(l, extraLanguages)}
               </Button>
             ))}
             <span className="grow" />
@@ -207,13 +212,14 @@ export function LegalEditorForm({
                     field={l === "en" ? "body_en" : l === "am" ? "body_am" : `texts.${l}`}
                     label={
                       <>
-                        {l === "en" || l === "am"
-                          ? t(l === "en" ? "admin.legal.field.bodyEn" : "admin.legal.field.bodyAm")
-                          : tv("admin.legal.field.textField", {
-                              language:
-                                extraLanguages.find((language) => language.code === l)?.name_en ??
-                                l,
-                            })}
+                        {(() => {
+                          const key = ownValue(BODY_LABELS, l);
+                          return key === undefined
+                            ? tv("admin.legal.field.textField", {
+                                language: languageName(l, extraLanguages),
+                              })
+                            : t(key);
+                        })()}
                       </>
                     }
                     required={false}

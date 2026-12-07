@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { amBase } from "@/i18n/locales/am-base";
 import { enBase } from "@/i18n/locales/en-base";
 import { stepUpOf } from "@/features/permissions/use-may-call";
-import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId } from "./sections";
+import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId, sectionForPath } from "./sections";
 
 // ANM-1 (ACT-025) — a menu group's name tells what it holds: the group that
 // holds the AI section names AI, in English and in Amharic alike, so a person
@@ -65,5 +65,26 @@ it("SAF-M2 Emergency stop is a top-level sibling section with the stop's own gat
   for (const catalog of [enBase, amBase]) {
     expect(catalog["admin.section.safetyStop.title"]).not.toBe("");
     expect(catalog["admin.section.safetyStop.body"]).not.toBe("");
+  }
+});
+
+it("SAF-X-M1 Exceptions resolves independently of Overview with its own reader uf:A35.1", () => {
+  const section = sectionForPath("/admin/safety/exceptions");
+  expect(section?.id).toBe("safetyExceptions");
+  expect(section?.door).toBe("admin_screening_exceptions");
+  expect(section !== null && "group" in section ? section.group : null).toBe("services");
+  expect(sectionForPath("/admin/safety")?.id).toBe("safety");
+});
+
+it("SAF-L-M1 Decision log resolves independently after Exceptions with its own reader uf:A36.1", () => {
+  const section = sectionForPath("/admin/safety/log");
+  expect(section?.id).toBe("safetyLog");
+  expect(section?.door).toBe("admin_screening_log");
+  const ids = ADMIN_SECTIONS.map((entry) => entry.id);
+  expect(ids[ids.indexOf("safetyExceptions") + 1]).toBe("safetyLog");
+  expect(enBase["admin.section.safetyLog.title"]).toBe("Decision log");
+  for (const catalog of [enBase, amBase]) {
+    expect(catalog["admin.section.safetyLog.title"]).not.toBe("");
+    expect(catalog["admin.section.safetyLog.body"]).not.toBe("");
   }
 });

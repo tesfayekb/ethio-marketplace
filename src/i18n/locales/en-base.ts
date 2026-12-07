@@ -1,4 +1,12 @@
 export const enBase = {
+  "admin.safety.tabs.log": "Decision log",
+  "admin.section.safetyLog.title": "Decision log",
+  "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
+
+  "admin.safety.tabs.exceptions": "Exceptions",
+  "admin.section.safetyExceptions.title": "Exceptions",
+  "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
+
   "admin.categories.error.nameRequired": "A name is required.",
   "post.pin.chooseShow": "Choose how the pin shows on your ad.",
   "adPage.share.description": "Send the link in an app, copy it, or show a QR code.",

@@ -113,6 +113,24 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    id: "safetyExceptions",
+    path: "/admin/safety/exceptions",
+    door: "admin_screening_exceptions",
+    titleKey: "admin.section.safetyExceptions.title",
+    bodyKey: "admin.section.safetyExceptions.body",
+    navKey: "admin.safety.tabs.exceptions",
+    group: "services",
+  },
+  {
+    id: "safetyLog",
+    path: "/admin/safety/log",
+    door: "admin_screening_log",
+    titleKey: "admin.section.safetyLog.title",
+    bodyKey: "admin.section.safetyLog.body",
+    navKey: "admin.safety.tabs.log",
+    group: "services",
+  },
+  {
     // Admin menu by relation — the Dials page as a section of its own, gated by its reader door.
     id: "safetyDials",
     path: "/admin/safety/dials",

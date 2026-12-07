@@ -13,6 +13,15 @@ export function parseDay(value: string): Date | null {
   return Number.isNaN(date.getTime()) || isoDay(date) !== value ? null : date;
 }
 
+/** The start of the next local calendar day, not a fixed 24 hours later. */
+export function nextDayStart(value: string): Date | null {
+  const date = parseDay(value);
+  if (date === null) return null;
+  date.setDate(date.getDate() + 1);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 /** A local calendar day → "YYYY-MM-DD". */
 export function isoDay(date: Date): string {
   const pad = (part: number) => String(part).padStart(2, "0");

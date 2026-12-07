@@ -85,6 +85,8 @@ import { dateFormatter } from "@/lib/format";
 import { catalogText } from "@/i18n/entity";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { refusalCode } from "@/lib/refusal";
+import { ReviewStateLine } from "./review-state-line";
 
 /**
  * Bundle 10 E3a — ADMIN › SCREENING (D109); bundle 11 A2 — on the agreed blocks
@@ -187,6 +189,9 @@ export function AdminScreeningPage({
   const [decisionProblem, setDecisionProblem] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  // B3 — an ad met here that is no longer in review (a decision's illegalTransition, or a reopen
+  // address whose ad left the queue) is said once, with the queue read again.
+  const [gone, setGone] = useState(false);
   const askDecision = (next: Pick<NonNullable<Decision>, "ids" | "next">) => {
     setDecisionProblem(null);
     setDecision({
@@ -386,6 +391,7 @@ export function AdminScreeningPage({
         const row = await readScreeningRow(openId);
         if (cancelled) return;
         if (row !== null) openPreview(row);
+        else setGone(true);
       } catch (error) {
         if (cancelled) return;
         setNotice({ key: decisionRefusalKey(error), tone: "error" });
@@ -640,6 +646,7 @@ export function AdminScreeningPage({
           const { ids, next } = decision;
           setBusy(true);
           setNotice(null);
+          setGone(false);
           setDecisionProblem(null);
           // Confirmed prefix: retries and selection contain only the undecided suffix.
           let decidedCount = 0;
@@ -670,6 +677,11 @@ export function AdminScreeningPage({
             );
             if (abort === null) return;
             console.error("[screening] decision failed", error);
+            if (abort === undefined && refusalCode(error) === "illegalTransition") {
+              setDecision(null);
+              setGone(true);
+              return;
+            }
             setDecisionProblem(abort ?? decisionRefusalKey(error));
           } finally {
             setBusy(false);
@@ -720,6 +732,13 @@ export function AdminScreeningPage({
               text={notice === null ? null : t(notice.key)}
               className={notice?.tone === "error" ? undefined : "text-foreground"}
             />
+            {gone ? (
+              <ReviewStateLine
+                state="gone"
+                testid="admin-screening-not-in-review"
+                after="admin.screening.queueReread"
+              />
+            ) : null}
 
             {/* D36 — a failed warned-photos read is said, never a silent missing mark. */}
             {warnedRead.error ? (

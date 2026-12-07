@@ -183,3 +183,41 @@ connection on a scratch market, with the exact answer, and reads the rows back u
 status and mark, the appeal, the verdicts, the audit rows, the state revisions and the door's
 dial count). The proofs of the two migration files prove the same on scratch rows under a sentinel
 rollback.
+
+## The staff screens for exceptions and the decision log (Lovable, Stage 2 screens, part B)
+
+**Exceptions** (`/admin/safety/exceptions`, the section `safetyExceptions` under AI and safety) reads
+`admin_screening_exceptions` twice, once for the ads held for a person and once for the appeals a
+person decides. Each list is its own DataTable, oldest first, with DataTable's own pager over the
+door's offset; the door's total is a caption outside the pager. `CodeList`
+(`src/features/admin-safety/code-list.tsx`) draws each raw code beside its policy name, a box as
+written in the small code face, and evidence and an appeal's sentence as text. A row's ad opens only
+for a caller who may call `admin_listing_detail`; every viewer may open the ad's verdicts in the log.
+
+A held ad is released or refused through `admin_decide_exception`, and an appeal is upheld or
+overturned through `admin_decide_appeal`. Both doors ask `screening:decide`; the screen draws a
+decision only where `useMayCall` allows it, and the door stays the authority. Every decision takes a
+reason in the shared confirmation and passes the second factor (`StepUpGate`). A decision refreshes
+both lists, the safety Overview (`SAFETY_OVERVIEW_KEY`) and the log; a refusal that means the row
+changed (`notHeld`, `staleAppeal`, `appealNotForPerson`, `listingNotFound`, `illegalTransition`)
+reads the list again and says so, and `ownListing` asks for another decider.
+
+**The decision log** (`/admin/safety/log`, the section `safetyLog`) reads `admin_screening_log`
+through `fetchSafetyLog` (`src/features/admin-safety/safety-service.ts`) in one DataTable: newest
+first for every ad, or one ad's verdicts first to last when the address names that ad (`ad`, kept
+only when it is a UUID). It filters by decision and by local days, the first day sent as the start of
+that day and the last as the start of the day after (`src/components/shell/date-day.ts`). Its pager
+follows the door's `more`; the log has no total. The risk column is drawn only when the door's rows
+bring the key, which they do for a holder of `screening:dials`; a recorded null reads None. A
+language is named through `useLanguageName` (`src/features/admin/language-name.ts`).
+
+**The Screening page and an ad's edit page** say where an ad went when it is no longer in review:
+`ReviewStateLine` (`src/features/admin-screening/review-state-line.tsx`) says a held ad is decided on
+Exceptions and a refused ad's appeal is decided there, with a link for a caller who may read
+Exceptions. The edit page reads the ad's state from the cache entry the wizard fills, with no second
+read of the door.
+
+**The tests.** Component tests beside each screen; the browser tests ASF-6 to ASF-10 of
+`e2e/admin-services.spec.ts` drive both pages at their real doors on scratch rows made by the shared
+screening helpers (`heldAd`, `asked`, `openPipelineMarket`), with the second factor, and read each
+ad's state and the person's verdict back.
