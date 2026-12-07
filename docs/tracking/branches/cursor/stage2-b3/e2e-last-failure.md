@@ -1,416 +1,77 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47873320786
-- Commit: `721efeecc08d64477f848ee53cc250c15daf0021`
+last E2E run 47907928555 passed
+
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47907928555
+- Commit: `f0dabd769d77bfe376c03ed5d053d10ead2c7a15`
 - Attempt: 1
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-76ba45b0977d… (0 read)
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-71e373da4deb… (0 read)
 - Repeat: 58 of 58 tests repeated — specs directly changed 4/4, importers of a changed helper 0/0; budget 957 s
-- Measured lane spread (DEC-375 b): mean 510 s, largest 578 s (lane 2, +13 %); within the 25 % limit
-- Written (UTC): 2026-12-07T17:22:58.766Z
-- Passed: 3120 · Skipped: 429 · Failed: 12
-- Gating failures: 12 · STAGING-SINK (INC-1175, still gating): 0
-- Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat
-- Sources without results: none
+- Measured lane spread (DEC-375 b): mean 543 s, largest 645 s (lane 1, +19 %); within the 25 % limit
+- Written (UTC): 2026-12-07T20:44:22.346Z
+- Post-test warnings: 62
+- Flaky (passed on retry, DEC-030, non-gating): 1
 - Errors outside any test (INC-589): none
 
-## Gating failures
+## Flake ledger (DEC-030)
 
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
+These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
+a test flaky 3× in 7 days gets an INC and root-cause work.
 
-- Source: `shard 15`
-- Project: `mobile-360`
+- FLAKY (passed on retry) · `desktop-1280` · source `shard 5` · admin-translations-data.spec.ts › U4b translations console › TR-34 the Data roster names each row's identity and changes nothing else — Error: expect(received).toBe(expected) // Object.is equality
 
-```text
-Error: expect(received).toBe(expected) // Object.is equality
+## Flaky bodies (DEC-078)
 
-Expected: "active"
-Received: "rejected"
---- further error 1 ---
-Error: expect(received).toBe(expected) // Object.is equality
+### admin-translations-data.spec.ts › U4b translations console › TR-34 the Data roster names each row's identity and changes nothing else
 
-Expected: "active"
-Received: "rejected"
-
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-mobile-360` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `shard 15`
-- Project: `mobile-360`
-
-```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-mobile-360` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
-
-- Source: `shard 15`
+- Source: `shard 5`
 - Project: `desktop-1280`
 
 ```text
 Error: expect(received).toBe(expected) // Object.is equality
 
-Expected: "active"
-Received: "rejected"
+Expected: "{\"category\":{\"[account id]\":{\"name\":\"የሙያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ጋሪ እና የመኪና ወንበር\"},\"[account id]\":{\"name\":\"ከቤት ሆኖ መስራት\"},\"[account id]\":{\"name\":\"ውሾች\"},\"[account id]\":{\"name\":\"ሌሎች የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ዩኒፎርሞች\"},\"[account id]\":{\"name\":\"የሴቶች ልብስ\"},\"[account id]\":{\"name\":\"ዴስክቶፖች\"},\"[account id]\":{\"name\":\"ማዳበሪያ እና ኬሚካሎች\"},\"[account id]\":{\"name\":\"የመዝናኛ አገልግሎቶች\"},\"[account id]\":{\"name\":\"መጫወቻዎች እና ጨዋታዎች\"},\"[account id]\":{\"name\":\"ተራ ስልኮች\"},\"[account id]\":{\"name\":\"ሌሎች ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"የአጭር ጊዜ ኪራይ\"},\"[account id]\":{\"name\":\"የቤት እንስሳት እቃዎች\"},\"[account id]\":{\"name\":\"ፋርማሲ\"},\"[account id]\":{\"name\":\"የንግድ መሳሪያዎች\"},\"[account id]\":{\"name\":\"መመገቢያ እና መዝናኛዎች\"},\"[account id]\":{\"name\":\"የልጆች ልብስ\"},\"[account id]\":{\"name\":\"የከብት መኖ\"},\"[account id]\":{\"name\":\"ኤስዩቪዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ ቤቶች\"},\"[account id]\":{\"name\":\"ኩፔዎች\"},\"[account id]\":{\"name\":\"የቆዳ እንክብካቤ\"},\"[account id]\":{\"name\":\"ከጉዞ ጋር የተያያዙ አገልግሎቶች እና እቃዎች\"},\"[account id]\":{\"name\":\"የውጪ መዝናኛ\"},\"[account id]\":{\"name\":\"አገልግሎቶች\"},\"[account id]\":{\"name\":\"ኦዲዮ እና ጆሮ ማዳመጫዎች\"},\"[account id]\":{\"name\":\"የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"እንስሳት\"},\"[account id]\":{\"name\":\"ዓሳ እና አኳሪየም\"},\"[account id]\":{\"name\":\"ታብሌቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ እና የመብራት ቁሶች\"},\"[account id]\":{\"name\":\"ስራዎች\"},\"[account id]\":{\"name\":\"የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ትምህርት እና ስልጠና\"},\"[account id]\":{\"name\":\"ላፕቶፖች\"},\"[account id]\":{\"name\":\"ሶፍትዌር\"},\"[account id]\":{\"name\":\"የህጻናት የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ማረፊያ\"},\"[account id]\":{\"name\":\"ወፎች\"},\"[account id]\":{\"name\":\"ዘሮች እና ተክሎች\"},\"[account id]\":{\"name\":\"የስፖርት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጫማዎች\"},\"[account id]\":{\"name\":\"ኩሽና እና መመገቢያ\"},\"[account id]\":{\"name\":\"ሌሎች መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"የቤት እንስሳት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ፍሪላንስ እና ኮንትራት\"},\"[account id]\":{\"name\":\"የሙሉ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"ሌሎች ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ሪልቶር እና ተዛማጅ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ድመቶች\"},\"[account id]\":{\"name\":\"የኮምፒውተር መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጥገና እና የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ከብቶች\"},\"[account id]\":{\"name\":\"አውቶሞቲቭ\"},\"[account id]\":{\"name\":\"ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"የስልክ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የተሰበሰበ ምርት\"},\"[account id]\":{\"name\":\"የጭነት መኪናዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ አፓርታማዎች\"},\"[account id]\":{\"name\":\"አካላት እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"መሬት\"},\"[account id]\":{\"name\":\"ቢሮ ወይም የችርቻሮ ቦታ\"},\"[account id]\":{\"name\":\"የክፍል ጓደኛ እና የጋራ መኖሪያ\"},\"[account id]\":{\"name\":\"ሌሎች የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"ሞተር ሳይክሎች\"},\"[account id]\":{\"name\":\"መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"አትክልት እና የውጪ ቦታ\"},\"[account id]\":{\"name\":\"የፋይናንስ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ሜካፕ\"},\"[account id]\":{\"name\":\"ቲቪ፣ ቪዲዮ፣ ጨዋታዎች\"},\"[account id]\":{\"name\":\"የፈጠራ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ለኪራይ አፓርታማዎች\"},\"[account id]\":{\"name\":\"ሽቶዎች\"},\"[account id]\":{\"name\":\"የቢሮ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የምግብ ቤት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጂም እና የአካል ብቃት\"},\"[account id]\":{\"name\":\"የፀጉር እንክብካቤ\"},\"[account id]\":{\"name\":\"ግብርና እና እርሻ\"},\"[account id]\":{\"name\":\"ሌሎች የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"መለዋወጫዎች\"},\"[account id]\":{\"name\":\"ትላልቅ የመጓጓዣ መኪናዎች\"},\"[account id]\":{\"name\":\"መካከለኛ ሴዳኖች\"},\"[account id]\":{\"name\":\"ለኪራይ ቤቶች\"},\"[account id]\":{\"name\":\"ሌሎች መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"የቤት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ካሜራዎች እና ፎቶግራፍ\"},\"[account id]\":{\"name\":\"የሕክምና መሣሪያዎች አቅራቢዎች\"},\"[account id]\":{\"name\":\"የእርሻ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የወንዶች ልብስ\"},\"[account id]\":{\"name\":\"ሴዳኖች\"},\"[account id]\":{\"name\":\"ሌሎች አገልግሎቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ ተሽከርካሪዎች\"},\"[account id]\":{\"name\":\"ሌሎች አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ትናንሽ ሴዳኖች\"},\"[account id]\":{\"name\":\"የዝግጅት ማደራጀት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ወንዶች መላጨት ምርቶች\"},\"[account id]\":{\"name\":\"መለዋወጫዎች እና እቃዎች\"},\"[account id]\":{\"name\":\"የቤት ማስዋቢያ\"},\"[account id]\":{\"name\":\"ሌሎች ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"ትላልቅ ሴዳኖች\"},\"[account id]\":{\"name\":\"የኩላሊት እና የሆርሞን መድኃኒቶች\"},\"[account id]\":{\"name\":\"ሃችባኮች\"},\"[account id]\":{\"name\":\"ህጻናት እና ልጆች\"},\"[account id]\":{\"name\":\"ስፖርት እና መዝናኛ\"},\"[account id]\":{\"name\":\"ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ስራ ፈላጊዎች እና ሲቪዎች\"},\"[account id]\":{\"name\":\"ስማርት ስልኮች\"},\"[account id]\":{\"name\":\"የግል መጠቀሚያ መኪናዎች\"},\"[account id]\":{\"name\":\"መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የቅንጦት መኪናዎች\"},\"[account id]\":{\"name\":\"ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ስልኮች\"},\"[account id]\":{\"name\":\"የትርፍ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"የመጻሕፍት መደብር እና የሙዚቃ ሱቆች\"},\"[account id]\":{\"name\":\"ሻንጣ እና የጉዞ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ልብስ\"},\"[account id]\":{\"name\":\"የልምምድ ስራዎች\"},\"[account id]\":{\"name\":\"የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ኮንክሪት እና ሜሶነሪ\"},\"[account id]\":{\"name\":\"የግንባታ መሳሪያዎች\"}},\"location\":{\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"ሲዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ሀዋሳ\"},\"[account id]\":{\"name\":\"ጎንደር\"},\"[account id]\":{\"name\":\"ኢትዮጵያ\"},\"[account id]\":{\"name\":\"መቀለ\"},\"[account id]\":{\"name\":\"አማራ\"},\"[account id]\":{\"name\":\"አሜሪካ\"},\"[account id]\":{\"name\":\"ትግራይ\"},\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"አዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ጅማ\"},\"[account id]\":{\"name\":\"ኦሮሚያ\"},\"[account id]\":{\"name\":\"ባህር ዳር\"},\"[account id]\":{\"name\":\"ቢሾፍቱ\"}}}"
+Received: "{\"category\":{\"[account id]\":{\"name\":\"የሙያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ጋሪ እና የመኪና ወንበር\"},\"[account id]\":{\"name\":\"ከቤት ሆኖ መስራት\"},\"[account id]\":{\"name\":\"ውሾች\"},\"[account id]\":{\"name\":\"ሌሎች የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ዩኒፎርሞች\"},\"[account id]\":{\"name\":\"የሴቶች ልብስ\"},\"[account id]\":{\"name\":\"ዴስክቶፖች\"},\"[account id]\":{\"name\":\"ማዳበሪያ እና ኬሚካሎች\"},\"[account id]\":{\"name\":\"የመዝናኛ አገልግሎቶች\"},\"[account id]\":{\"name\":\"መጫወቻዎች እና ጨዋታዎች\"},\"[account id]\":{\"name\":\"ተራ ስልኮች\"},\"[account id]\":{\"name\":\"ሌሎች ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"የአጭር ጊዜ ኪራይ\"},\"[account id]\":{\"name\":\"የቤት እንስሳት እቃዎች\"},\"[account id]\":{\"name\":\"ፋርማሲ\"},\"[account id]\":{\"name\":\"የንግድ መሳሪያዎች\"},\"[account id]\":{\"name\":\"መመገቢያ እና መዝናኛዎች\"},\"[account id]\":{\"name\":\"የልጆች ልብስ\"},\"[account id]\":{\"name\":\"የከብት መኖ\"},\"[account id]\":{\"name\":\"ኤስዩቪዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ ቤቶች\"},\"[account id]\":{\"name\":\"ኩፔዎች\"},\"[account id]\":{\"name\":\"የቆዳ እንክብካቤ\"},\"[account id]\":{\"name\":\"ከጉዞ ጋር የተያያዙ አገልግሎቶች እና እቃዎች\"},\"[account id]\":{\"name\":\"የውጪ መዝናኛ\"},\"[account id]\":{\"name\":\"አገልግሎቶች\"},\"[account id]\":{\"name\":\"ኦዲዮ እና ጆሮ ማዳመጫዎች\"},\"[account id]\":{\"name\":\"የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"እንስሳት\"},\"[account id]\":{\"name\":\"ዓሳ እና አኳሪየም\"},\"[account id]\":{\"name\":\"ታብሌቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ እና የመብራት ቁሶች\"},\"[account id]\":{\"name\":\"ስራዎች\"},\"[account id]\":{\"name\":\"የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ትምህርት እና ስልጠና\"},\"[account id]\":{\"name\":\"ላፕቶፖች\"},\"[account id]\":{\"name\":\"ሶፍትዌር\"},\"[account id]\":{\"name\":\"የህጻናት የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ማረፊያ\"},\"[account id]\":{\"name\":\"ወፎች\"},\"[account id]\":{\"name\":\"ዘሮች እና ተክሎች\"},\"[account id]\":{\"name\":\"የስፖርት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጫማዎች\"},\"[account id]\":{\"name\":\"ኩሽና እና መመገቢያ\"},\"[account id]\":{\"name\":\"ሌሎች መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"የቤት እንስሳት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ፍሪላንስ እና ኮንትራት\"},\"[account id]\":{\"name\":\"የሙሉ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"ሌሎች ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ሪልቶር እና ተዛማጅ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ድመቶች\"},\"[account id]\":{\"name\":\"የኮምፒውተር መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጥገና እና የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ከብቶች\"},\"[account id]\":{\"name\":\"አውቶሞቲቭ\"},\"[account id]\":{\"name\":\"ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"የስልክ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የተሰበሰበ ምርት\"},\"[account id]\":{\"name\":\"የጭነት መኪናዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ አፓርታማዎች\"},\"[account id]\":{\"name\":\"አካላት እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"መሬት\"},\"[account id]\":{\"name\":\"ቢሮ ወይም የችርቻሮ ቦታ\"},\"[account id]\":{\"name\":\"የክፍል ጓደኛ እና የጋራ መኖሪያ\"},\"[account id]\":{\"name\":\"ሌሎች የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"ሞተር ሳይክሎች\"},\"[account id]\":{\"name\":\"መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"አትክልት እና የውጪ ቦታ\"},\"[account id]\":{\"name\":\"የፋይናንስ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ሜካፕ\"},\"[account id]\":{\"name\":\"ቲቪ፣ ቪዲዮ፣ ጨዋታዎች\"},\"[account id]\":{\"name\":\"የፈጠራ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ለኪራይ አፓርታማዎች\"},\"[account id]\":{\"name\":\"ሽቶዎች\"},\"[account id]\":{\"name\":\"የቢሮ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የምግብ ቤት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጂም እና የአካል ብቃት\"},\"[account id]\":{\"name\":\"የፀጉር እንክብካቤ\"},\"[account id]\":{\"name\":\"ግብርና እና እርሻ\"},\"[account id]\":{\"name\":\"ሌሎች የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"መለዋወጫዎች\"},\"[account id]\":{\"name\":\"ትላልቅ የመጓጓዣ መኪናዎች\"},\"[account id]\":{\"name\":\"መካከለኛ ሴዳኖች\"},\"[account id]\":{\"name\":\"ለኪራይ ቤቶች\"},\"[account id]\":{\"name\":\"ሌሎች መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"የቤት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ካሜራዎች እና ፎቶግራፍ\"},\"[account id]\":{\"name\":\"የሕክምና መሣሪያዎች አቅራቢዎች\"},\"[account id]\":{\"name\":\"የእርሻ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የወንዶች ልብስ\"},\"[account id]\":{\"name\":\"ሴዳኖች\"},\"[account id]\":{\"name\":\"ሌሎች አገልግሎቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ ተሽከርካሪዎች\"},\"[account id]\":{\"name\":\"ሌሎች አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ትናንሽ ሴዳኖች\"},\"[account id]\":{\"name\":\"የዝግጅት ማደራጀት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ወንዶች መላጨት ምርቶች\"},\"[account id]\":{\"name\":\"መለዋወጫዎች እና እቃዎች\"},\"[account id]\":{\"name\":\"የቤት ማስዋቢያ\"},\"[account id]\":{\"name\":\"ሌሎች ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"ትላልቅ ሴዳኖች\"},\"[account id]\":{\"name\":\"የኩላሊት እና የሆርሞን መድኃኒቶች\"},\"[account id]\":{\"name\":\"ሃችባኮች\"},\"[account id]\":{\"name\":\"ህጻናት እና ልጆች\"},\"[account id]\":{\"name\":\"ስፖርት እና መዝናኛ\"},\"[account id]\":{\"name\":\"ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ስራ ፈላጊዎች እና ሲቪዎች\"},\"[account id]\":{\"name\":\"ስማርት ስልኮች\"},\"[account id]\":{\"name\":\"የግል መጠቀሚያ መኪናዎች\"},\"[account id]\":{\"name\":\"መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የቅንጦት መኪናዎች\"},\"[account id]\":{\"name\":\"ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ስልኮች\"},\"[account id]\":{\"name\":\"የትርፍ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"የመጻሕፍት መደብር እና የሙዚቃ ሱቆች\"},\"[account id]\":{\"name\":\"ሻንጣ እና የጉዞ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ልብስ\"},\"[account id]\":{\"name\":\"የልምምድ ስራዎች\"},\"[account id]\":{\"name\":\"የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ኮንክሪት እና ሜሶነሪ\"},\"[account id]\":{\"name\":\"የግንባታ መሳሪያዎች\"}},\"location\":{\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"ሲዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ሀዋሳ\"},\"[account id]\":{\"name\":\"ጎንደር\"},\"[account id]\":{\"name\":\"ኢትዮጵያ\"},\"[account id]\":{\"name\":\"መቀለ\"},\"[account id]\":{\"name\":\"አማራ\"},\"[account id]\":{\"name\":\"አሜሪካ\"},\"[account id]\":{\"name\":\"ትግራይ\"},\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"አዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ጅማ\"},\"[account id]\":{\"name\":\"ኦሮሚያ\"},\"[account id]\":{\"name\":\"ባህር ዳር\"},\"[account id]\":{\"name\":\"ቢሾፍቱ\"}},\"attribute\":{}}"
 --- further error 1 ---
 Error: expect(received).toBe(expected) // Object.is equality
 
-Expected: "active"
-Received: "rejected"
+Expected: "{\"category\":{\"[account id]\":{\"name\":\"የሙያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ጋሪ እና የመኪና ወንበር\"},\"[account id]\":{\"name\":\"ከቤት ሆኖ መስራት\"},\"[account id]\":{\"name\":\"ውሾች\"},\"[account id]\":{\"name\":\"ሌሎች የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ዩኒፎርሞች\"},\"[account id]\":{\"name\":\"የሴቶች ልብስ\"},\"[account id]\":{\"name\":\"ዴስክቶፖች\"},\"[account id]\":{\"name\":\"ማዳበሪያ እና ኬሚካሎች\"},\"[account id]\":{\"name\":\"የመዝናኛ አገልግሎቶች\"},\"[account id]\":{\"name\":\"መጫወቻዎች እና ጨዋታዎች\"},\"[account id]\":{\"name\":\"ተራ ስልኮች\"},\"[account id]\":{\"name\":\"ሌሎች ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"የአጭር ጊዜ ኪራይ\"},\"[account id]\":{\"name\":\"የቤት እንስሳት እቃዎች\"},\"[account id]\":{\"name\":\"ፋርማሲ\"},\"[account id]\":{\"name\":\"የንግድ መሳሪያዎች\"},\"[account id]\":{\"name\":\"መመገቢያ እና መዝናኛዎች\"},\"[account id]\":{\"name\":\"የልጆች ልብስ\"},\"[account id]\":{\"name\":\"የከብት መኖ\"},\"[account id]\":{\"name\":\"ኤስዩቪዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ ቤቶች\"},\"[account id]\":{\"name\":\"ኩፔዎች\"},\"[account id]\":{\"name\":\"የቆዳ እንክብካቤ\"},\"[account id]\":{\"name\":\"ከጉዞ ጋር የተያያዙ አገልግሎቶች እና እቃዎች\"},\"[account id]\":{\"name\":\"የውጪ መዝናኛ\"},\"[account id]\":{\"name\":\"አገልግሎቶች\"},\"[account id]\":{\"name\":\"ኦዲዮ እና ጆሮ ማዳመጫዎች\"},\"[account id]\":{\"name\":\"የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"እንስሳት\"},\"[account id]\":{\"name\":\"ዓሳ እና አኳሪየም\"},\"[account id]\":{\"name\":\"ታብሌቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ እና የመብራት ቁሶች\"},\"[account id]\":{\"name\":\"ስራዎች\"},\"[account id]\":{\"name\":\"የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ትምህርት እና ስልጠና\"},\"[account id]\":{\"name\":\"ላፕቶፖች\"},\"[account id]\":{\"name\":\"ሶፍትዌር\"},\"[account id]\":{\"name\":\"የህጻናት የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ማረፊያ\"},\"[account id]\":{\"name\":\"ወፎች\"},\"[account id]\":{\"name\":\"ዘሮች እና ተክሎች\"},\"[account id]\":{\"name\":\"የስፖርት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጫማዎች\"},\"[account id]\":{\"name\":\"ኩሽና እና መመገቢያ\"},\"[account id]\":{\"name\":\"ሌሎች መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"የቤት እንስሳት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ፍሪላንስ እና ኮንትራት\"},\"[account id]\":{\"name\":\"የሙሉ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"ሌሎች ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ሪልቶር እና ተዛማጅ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ድመቶች\"},\"[account id]\":{\"name\":\"የኮምፒውተር መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጥገና እና የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ከብቶች\"},\"[account id]\":{\"name\":\"አውቶሞቲቭ\"},\"[account id]\":{\"name\":\"ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"የስልክ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የተሰበሰበ ምርት\"},\"[account id]\":{\"name\":\"የጭነት መኪናዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ አፓርታማዎች\"},\"[account id]\":{\"name\":\"አካላት እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"መሬት\"},\"[account id]\":{\"name\":\"ቢሮ ወይም የችርቻሮ ቦታ\"},\"[account id]\":{\"name\":\"የክፍል ጓደኛ እና የጋራ መኖሪያ\"},\"[account id]\":{\"name\":\"ሌሎች የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"ሞተር ሳይክሎች\"},\"[account id]\":{\"name\":\"መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"አትክልት እና የውጪ ቦታ\"},\"[account id]\":{\"name\":\"የፋይናንስ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ሜካፕ\"},\"[account id]\":{\"name\":\"ቲቪ፣ ቪዲዮ፣ ጨዋታዎች\"},\"[account id]\":{\"name\":\"የፈጠራ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ለኪራይ አፓርታማዎች\"},\"[account id]\":{\"name\":\"ሽቶዎች\"},\"[account id]\":{\"name\":\"የቢሮ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የምግብ ቤት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጂም እና የአካል ብቃት\"},\"[account id]\":{\"name\":\"የፀጉር እንክብካቤ\"},\"[account id]\":{\"name\":\"ግብርና እና እርሻ\"},\"[account id]\":{\"name\":\"ሌሎች የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"መለዋወጫዎች\"},\"[account id]\":{\"name\":\"ትላልቅ የመጓጓዣ መኪናዎች\"},\"[account id]\":{\"name\":\"መካከለኛ ሴዳኖች\"},\"[account id]\":{\"name\":\"ለኪራይ ቤቶች\"},\"[account id]\":{\"name\":\"ሌሎች መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"የቤት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ካሜራዎች እና ፎቶግራፍ\"},\"[account id]\":{\"name\":\"የሕክምና መሣሪያዎች አቅራቢዎች\"},\"[account id]\":{\"name\":\"የእርሻ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የወንዶች ልብስ\"},\"[account id]\":{\"name\":\"ሴዳኖች\"},\"[account id]\":{\"name\":\"ሌሎች አገልግሎቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ ተሽከርካሪዎች\"},\"[account id]\":{\"name\":\"ሌሎች አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ትናንሽ ሴዳኖች\"},\"[account id]\":{\"name\":\"የዝግጅት ማደራጀት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ወንዶች መላጨት ምርቶች\"},\"[account id]\":{\"name\":\"መለዋወጫዎች እና እቃዎች\"},\"[account id]\":{\"name\":\"የቤት ማስዋቢያ\"},\"[account id]\":{\"name\":\"ሌሎች ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"ትላልቅ ሴዳኖች\"},\"[account id]\":{\"name\":\"የኩላሊት እና የሆርሞን መድኃኒቶች\"},\"[account id]\":{\"name\":\"ሃችባኮች\"},\"[account id]\":{\"name\":\"ህጻናት እና ልጆች\"},\"[account id]\":{\"name\":\"ስፖርት እና መዝናኛ\"},\"[account id]\":{\"name\":\"ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ስራ ፈላጊዎች እና ሲቪዎች\"},\"[account id]\":{\"name\":\"ስማርት ስልኮች\"},\"[account id]\":{\"name\":\"የግል መጠቀሚያ መኪናዎች\"},\"[account id]\":{\"name\":\"መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የቅንጦት መኪናዎች\"},\"[account id]\":{\"name\":\"ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ስልኮች\"},\"[account id]\":{\"name\":\"የትርፍ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"የመጻሕፍት መደብር እና የሙዚቃ ሱቆች\"},\"[account id]\":{\"name\":\"ሻንጣ እና የጉዞ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ልብስ\"},\"[account id]\":{\"name\":\"የልምምድ ስራዎች\"},\"[account id]\":{\"name\":\"የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ኮንክሪት እና ሜሶነሪ\"},\"[account id]\":{\"name\":\"የግንባታ መሳሪያዎች\"}},\"location\":{\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"ሲዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ሀዋሳ\"},\"[account id]\":{\"name\":\"ጎንደር\"},\"[account id]\":{\"name\":\"ኢትዮጵያ\"},\"[account id]\":{\"name\":\"መቀለ\"},\"[account id]\":{\"name\":\"አማራ\"},\"[account id]\":{\"name\":\"አሜሪካ\"},\"[account id]\":{\"name\":\"ትግራይ\"},\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"አዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ጅማ\"},\"[account id]\":{\"name\":\"ኦሮሚያ\"},\"[account id]\":{\"name\":\"ባህር ዳር\"},\"[account id]\":{\"name\":\"ቢሾፍቱ\"}}}"
+Received: "{\"category\":{\"[account id]\":{\"name\":\"የሙያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ጋሪ እና የመኪና ወንበር\"},\"[account id]\":{\"name\":\"ከቤት ሆኖ መስራት\"},\"[account id]\":{\"name\":\"ውሾች\"},\"[account id]\":{\"name\":\"ሌሎች የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ዩኒፎርሞች\"},\"[account id]\":{\"name\":\"የሴቶች ልብስ\"},\"[account id]\":{\"name\":\"ዴስክቶፖች\"},\"[account id]\":{\"name\":\"ማዳበሪያ እና ኬሚካሎች\"},\"[account id]\":{\"name\":\"የመዝናኛ አገልግሎቶች\"},\"[account id]\":{\"name\":\"መጫወቻዎች እና ጨዋታዎች\"},\"[account id]\":{\"name\":\"ተራ ስልኮች\"},\"[account id]\":{\"name\":\"ሌሎች ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"የአጭር ጊዜ ኪራይ\"},\"[account id]\":{\"name\":\"የቤት እንስሳት እቃዎች\"},\"[account id]\":{\"name\":\"ፋርማሲ\"},\"[account id]\":{\"name\":\"የንግድ መሳሪያዎች\"},\"[account id]\":{\"name\":\"መመገቢያ እና መዝናኛዎች\"},\"[account id]\":{\"name\":\"የልጆች ልብስ\"},\"[account id]\":{\"name\":\"የከብት መኖ\"},\"[account id]\":{\"name\":\"ኤስዩቪዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ ቤቶች\"},\"[account id]\":{\"name\":\"ኩፔዎች\"},\"[account id]\":{\"name\":\"የቆዳ እንክብካቤ\"},\"[account id]\":{\"name\":\"ከጉዞ ጋር የተያያዙ አገልግሎቶች እና እቃዎች\"},\"[account id]\":{\"name\":\"የውጪ መዝናኛ\"},\"[account id]\":{\"name\":\"አገልግሎቶች\"},\"[account id]\":{\"name\":\"ኦዲዮ እና ጆሮ ማዳመጫዎች\"},\"[account id]\":{\"name\":\"የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"እንስሳት\"},\"[account id]\":{\"name\":\"ዓሳ እና አኳሪየም\"},\"[account id]\":{\"name\":\"ታብሌቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ እና የመብራት ቁሶች\"},\"[account id]\":{\"name\":\"ስራዎች\"},\"[account id]\":{\"name\":\"የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ትምህርት እና ስልጠና\"},\"[account id]\":{\"name\":\"ላፕቶፖች\"},\"[account id]\":{\"name\":\"ሶፍትዌር\"},\"[account id]\":{\"name\":\"የህጻናት የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ማረፊያ\"},\"[account id]\":{\"name\":\"ወፎች\"},\"[account id]\":{\"name\":\"ዘሮች እና ተክሎች\"},\"[account id]\":{\"name\":\"የስፖርት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጫማዎች\"},\"[account id]\":{\"name\":\"ኩሽና እና መመገቢያ\"},\"[account id]\":{\"name\":\"ሌሎች መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"የቤት እንስሳት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ፍሪላንስ እና ኮንትራት\"},\"[account id]\":{\"name\":\"የሙሉ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"ሌሎች ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ሪልቶር እና ተዛማጅ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ድመቶች\"},\"[account id]\":{\"name\":\"የኮምፒውተር መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጥገና እና የጥገና አገልግሎቶች\"},\"[account id]\":{\"name\":\"ከብቶች\"},\"[account id]\":{\"name\":\"አውቶሞቲቭ\"},\"[account id]\":{\"name\":\"ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"የስልክ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የተሰበሰበ ምርት\"},\"[account id]\":{\"name\":\"የጭነት መኪናዎች\"},\"[account id]\":{\"name\":\"ለሽያጭ አፓርታማዎች\"},\"[account id]\":{\"name\":\"አካላት እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"መሬት\"},\"[account id]\":{\"name\":\"ቢሮ ወይም የችርቻሮ ቦታ\"},\"[account id]\":{\"name\":\"የክፍል ጓደኛ እና የጋራ መኖሪያ\"},\"[account id]\":{\"name\":\"ሌሎች የግንባታ እቃዎችና መሳርያዎች\"},\"[account id]\":{\"name\":\"ሞተር ሳይክሎች\"},\"[account id]\":{\"name\":\"መዋቢያዎችና የግል እንክብካቤ ምርቶች\"},\"[account id]\":{\"name\":\"አትክልት እና የውጪ ቦታ\"},\"[account id]\":{\"name\":\"የፋይናንስ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ሜካፕ\"},\"[account id]\":{\"name\":\"ቲቪ፣ ቪዲዮ፣ ጨዋታዎች\"},\"[account id]\":{\"name\":\"የፈጠራ አገልግሎቶች\"},\"[account id]\":{\"name\":\"ለኪራይ አፓርታማዎች\"},\"[account id]\":{\"name\":\"ሽቶዎች\"},\"[account id]\":{\"name\":\"የቢሮ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የምግብ ቤት መሳሪያዎች\"},\"[account id]\":{\"name\":\"ጂም እና የአካል ብቃት\"},\"[account id]\":{\"name\":\"የፀጉር እንክብካቤ\"},\"[account id]\":{\"name\":\"ግብርና እና እርሻ\"},\"[account id]\":{\"name\":\"ሌሎች የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"መለዋወጫዎች\"},\"[account id]\":{\"name\":\"ትላልቅ የመጓጓዣ መኪናዎች\"},\"[account id]\":{\"name\":\"መካከለኛ ሴዳኖች\"},\"[account id]\":{\"name\":\"ለኪራይ ቤቶች\"},\"[account id]\":{\"name\":\"ሌሎች መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የማይንቀሳቀስ የቤት ንብረት\"},\"[account id]\":{\"name\":\"የቤት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ካሜራዎች እና ፎቶግራፍ\"},\"[account id]\":{\"name\":\"የሕክምና መሣሪያዎች አቅራቢዎች\"},\"[account id]\":{\"name\":\"የእርሻ መሳሪያዎች\"},\"[account id]\":{\"name\":\"የወንዶች ልብስ\"},\"[account id]\":{\"name\":\"ሴዳኖች\"},\"[account id]\":{\"name\":\"ሌሎች አገልግሎቶች\"},\"[account id]\":{\"name\":\"የኤሌክትሪክ ተሽከርካሪዎች\"},\"[account id]\":{\"name\":\"ሌሎች አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ትናንሽ ሴዳኖች\"},\"[account id]\":{\"name\":\"የዝግጅት ማደራጀት አገልግሎቶች\"},\"[account id]\":{\"name\":\"ወንዶች መላጨት ምርቶች\"},\"[account id]\":{\"name\":\"መለዋወጫዎች እና እቃዎች\"},\"[account id]\":{\"name\":\"የቤት ማስዋቢያ\"},\"[account id]\":{\"name\":\"ሌሎች ኤሌክትሮኒክስ\"},\"[account id]\":{\"name\":\"ትላልቅ ሴዳኖች\"},\"[account id]\":{\"name\":\"የኩላሊት እና የሆርሞን መድኃኒቶች\"},\"[account id]\":{\"name\":\"ሃችባኮች\"},\"[account id]\":{\"name\":\"ህጻናት እና ልጆች\"},\"[account id]\":{\"name\":\"ስፖርት እና መዝናኛ\"},\"[account id]\":{\"name\":\"ኮምፒውተሮች\"},\"[account id]\":{\"name\":\"ስራ ፈላጊዎች እና ሲቪዎች\"},\"[account id]\":{\"name\":\"ስማርት ስልኮች\"},\"[account id]\":{\"name\":\"የግል መጠቀሚያ መኪናዎች\"},\"[account id]\":{\"name\":\"መኪና እና መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የቅንጦት መኪናዎች\"},\"[account id]\":{\"name\":\"ቁሳቁሶችና መሳሪያዎች\"},\"[account id]\":{\"name\":\"አልባሳትና ሻንጣዎች\"},\"[account id]\":{\"name\":\"ስልኮች\"},\"[account id]\":{\"name\":\"የትርፍ ጊዜ ስራዎች\"},\"[account id]\":{\"name\":\"የመጻሕፍት መደብር እና የሙዚቃ ሱቆች\"},\"[account id]\":{\"name\":\"ሻንጣ እና የጉዞ መለዋወጫዎች\"},\"[account id]\":{\"name\":\"የጉዞ እና ማረፊያ አገልግሎቶች\"},\"[account id]\":{\"name\":\"የህጻናት ልብስ\"},\"[account id]\":{\"name\":\"የልምምድ ስራዎች\"},\"[account id]\":{\"name\":\"የቤት እቃዎች\"},\"[account id]\":{\"name\":\"ኮንክሪት እና ሜሶነሪ\"},\"[account id]\":{\"name\":\"የግንባታ መሳሪያዎች\"}},\"location\":{\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"ሲዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ሀዋሳ\"},\"[account id]\":{\"name\":\"ጎንደር\"},\"[account id]\":{\"name\":\"ኢትዮጵያ\"},\"[account id]\":{\"name\":\"መቀለ\"},\"[account id]\":{\"name\":\"አማራ\"},\"[account id]\":{\"name\":\"አሜሪካ\"},\"[account id]\":{\"name\":\"ትግራይ\"},\"[account id]\":{\"name\":\"አዲስ አበባ\"},\"[account id]\":{\"name\":\"አዳማ\"},\"[account id]\":{\"name\":\"ድሬ ዳዋ\"},\"[account id]\":{\"name\":\"ጅማ\"},\"[account id]\":{\"name\":\"ኦሮሚያ\"},\"[account id]\":{\"name\":\"ባህር ዳር\"},\"[account id]\":{\"name\":\"ቢሾፍቱ\"}},\"attribute\":{}}"
 
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
+  709 |
+  710 |     // 3. ROUND-TRIP INVARIANT — nothing else moved.
+> 711 |     expect(await readBundle()).toBe(bundleBefore);
+      |                                ^
+  712 |     expect(await readExports(token)).toEqual(exportsBefore);
+  713 |   });
+  714 | });
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-translations-data.spec.ts:711:32
 ```
 
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-desktop-1280` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `shard 15`
-- Project: `desktop-1280`
+Context:
 
 ```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
+          - listitem [ref=e328]:
+            - generic [ref=e329]: About
+          - listitem [ref=e330]:
+            - generic [ref=e331]: Contact
+      - navigation "Help" [ref=e332]:
+        - heading "Help" [level=2] [ref=e333]
+        - list [ref=e334]:
+          - listitem [ref=e335]:
+            - generic [ref=e336]: Safety
+      - navigation "Legal" [ref=e337]:
+        - heading "Legal" [level=2] [ref=e338]
+        - list [ref=e339]:
+          - listitem [ref=e340]:
+            - link "Terms" [ref=e341] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e342]:
+            - link "Privacy" [ref=e343] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e345]: © 2026 ethio.com — All rights reserved.
 ```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-desktop-1280` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
---- further error 1 ---
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
-
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
 ```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-mobile-360` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-mobile-360` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
---- further error 1 ---
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
-
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-mobile-360` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-mobile-360` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-mobile-360`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
---- further error 1 ---
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
-
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-desktop-1280` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-desktop-1280` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
---- further error 1 ---
-Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: "active"
-Received: "rejected"
-
-  206 |       SENTENCE,
-  207 |     );
-> 208 |     expect((await listingRow(ad)).status).toBe("active");
-      |                                           ^
-  209 |     const row = await appealRow(ad);
-  210 |     expect([row?.id, row?.state]).toEqual([appeal, "overturned"]);
-  211 |     const last = (await verdictsOf(ad)).at(-1);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:208:43
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SJA-9-a-first-appeal-read-clean-by-the-second-AI-overturns-the-refusal-the-ad-is-active-the-appeal-overturned-and-the-answer-s-verdict-named-desktop-1280` — Playwright's name `screening-judge-SCREENING--ed7f9--the-answer-s-verdict-named-desktop-1280`; this run carried 0 context file(s); of the same spec: none
-
-### screening-judge.spec.ts › SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) › SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
---- further error 1 ---
-Error: SST-5: the start claimed the ad's job
-
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "start"
-Received: null
-
-Call Log:
-- Timeout 30000ms exceeded while waiting on the predicate
-
-  343 |     ]);
-  344 |     // The start runs after the answer: the job is claimed with its source named.
-> 345 |     await expect
-      |     ^
-  346 |       .poll(claimedBy, { message: "SST-5: the start claimed the ad's job", timeout: 30_000 })
-  347 |       .toBe("start");
-  348 |
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/screening-judge.spec.ts:345:5
-```
-
-Context: context file not found for `screening-judge-SCREENING-JUDGE-the-worker-on-the-real-doors-stage-2-pull-request-B-SST-5-the-screen-route-answers-at-once-and-the-ad-s-job-is-then-claimed-by-the-start-never-by-the-minute-job-desktop-1280` — Playwright's name `screening-judge-SCREENING--755b4-art-never-by-the-minute-job-desktop-1280`; this run carried 0 context file(s); of the same spec: none
 
 ## Errors outside any test (INC-589)
 
@@ -482,164 +143,164 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| smoke | 2026-12-07T17:04:37.750Z | 6.9 min |
-| email | 2026-12-07T17:08:43.479Z | 0.4 min |
-| webkit | 2026-12-07T17:04:52.352Z | 14.4 min |
-| shard 1 | 2026-12-07T17:04:26.142Z | 9.6 min |
-| shard 2 | 2026-12-07T17:04:38.878Z | 9.6 min |
-| shard 3 | 2026-12-07T17:04:33.834Z | 9.5 min |
-| shard 4 | 2026-12-07T17:08:01.111Z | 8.5 min |
-| shard 5 | 2026-12-07T17:06:37.408Z | 8.3 min |
-| shard 6 | 2026-12-07T17:04:05.254Z | 8.3 min |
-| shard 7 | 2026-12-07T17:05:08.986Z | 8.3 min |
-| shard 8 | 2026-12-07T17:03:54.928Z | 7.3 min |
-| shard 9 | 2026-12-07T17:04:24.169Z | 8.7 min |
-| shard 10 | 2026-12-07T17:05:16.136Z | 8.8 min |
-| shard 11 | 2026-12-07T17:03:50.499Z | 8.2 min |
-| shard 12 | 2026-12-07T17:06:15.805Z | 7.8 min |
-| shard 13 | 2026-12-07T17:04:13.749Z | 7.8 min |
-| shard 14 | 2026-12-07T17:05:01.684Z | 8.1 min |
-| shard 15 | 2026-12-07T17:12:42.817Z | 9.2 min |
-| shard 16 | 2026-12-07T17:03:56.911Z | 8.0 min |
-| repeat | 2026-12-07T17:04:55.724Z | 14.9 min |
+| smoke | 2026-12-07T20:13:26.609Z | 6.6 min |
+| email | 2026-12-07T20:18:20.606Z | 0.3 min |
+| webkit | 2026-12-07T20:17:59.448Z | 14.2 min |
+| shard 1 | 2026-12-07T20:13:23.881Z | 10.8 min |
+| shard 2 | 2026-12-07T20:12:50.932Z | 9.1 min |
+| shard 3 | 2026-12-07T20:13:37.789Z | 10.4 min |
+| shard 4 | 2026-12-07T20:13:47.934Z | 10.2 min |
+| shard 5 | 2026-12-07T20:12:40.542Z | 8.2 min |
+| shard 6 | 2026-12-07T20:13:20.879Z | 9.6 min |
+| shard 7 | 2026-12-07T20:25:49.968Z | 8.0 min |
+| shard 8 | 2026-12-07T20:15:21.578Z | 9.3 min |
+| shard 9 | 2026-12-07T20:13:18.214Z | 8.9 min |
+| shard 10 | 2026-12-07T20:12:37.070Z | 7.9 min |
+| shard 11 | 2026-12-07T20:13:27.301Z | 8.9 min |
+| shard 12 | 2026-12-07T20:13:46.928Z | 10.6 min |
+| shard 13 | 2026-12-07T20:14:18.519Z | 6.9 min |
+| shard 14 | 2026-12-07T20:12:58.950Z | 8.1 min |
+| shard 15 | 2026-12-07T20:15:33.856Z | 10.0 min |
+| shard 16 | 2026-12-07T20:12:36.632Z | 8.0 min |
+| repeat | 2026-12-07T20:16:07.191Z | 12.1 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
-| `admin-services.spec.ts` | 114 | 13.6 min | smoke, shard 3, repeat |
-| `shell.spec.ts` | 234 | 10.1 min | shard 1 |
-| `failure-crawl-admin-system.spec.ts` | 22 | 9.0 min | shard 2 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 8.6 min | shard 3 |
-| `failure-crawl-admin-people.spec.ts` | 14 | 7.7 min | shard 6 |
-| `failure-crawl-member-listings.spec.ts` | 10 | 7.5 min | shard 4 |
+| `admin-services.spec.ts` | 114 | 13.4 min | smoke, shard 3, repeat |
+| `shell.spec.ts` | 234 | 10.6 min | shard 1 |
+| `failure-crawl-admin-catalog.spec.ts` | 18 | 9.0 min | shard 3 |
+| `failure-crawl-admin-system.spec.ts` | 22 | 8.5 min | shard 2 |
+| `failure-crawl-admin-people.spec.ts` | 14 | 8.1 min | shard 6 |
+| `failure-crawl-member-listings.spec.ts` | 10 | 8.1 min | shard 4 |
+| `admin-roles.spec.ts` | 32 | 7.0 min | shard 8 |
 | `admin-translations-console.spec.ts` | 48 | 6.9 min | smoke, shard 9 |
-| `dialogs.spec.ts` | 36 | 6.5 min | webkit, shard 16 |
-| `admin-listings.spec.ts` | 82 | 6.4 min | webkit, shard 14 |
-| `admin-locations.spec.ts` | 46 | 6.3 min | shard 10 |
-| `admin-attributes-library.spec.ts` | 42 | 6.1 min | shard 5 |
-| `auth-signout.spec.ts` | 48 | 6.1 min | webkit, shard 11 |
-| `post-wizard-bundle2.spec.ts` | 70 | 6.1 min | shard 7 |
-| `admin-roles.spec.ts` | 32 | 6.0 min | shard 8 |
-| `admin-screening.spec.ts` | 64 | 5.9 min | webkit, shard 15 |
-| `ad-page.spec.ts` | 104 | 5.8 min | webkit, shard 10 |
-| `post-wizard-place.spec.ts` | 40 | 5.1 min | shard 13 |
-| `feed-screens.spec.ts` | 42 | 4.9 min | webkit, shard 16 |
-| `screening-judge.spec.ts` | 60 | 4.8 min | shard 15, repeat |
-| `import-security.spec.ts` | 36 | 4.7 min | shard 12 |
-| `admin-categories-console.spec.ts` | 34 | 4.7 min | shard 16 |
-| `admin-translations-governance.spec.ts` | 32 | 4.6 min | smoke, shard 2 |
-| `post-wizard-specs.spec.ts` | 82 | 4.5 min | shard 15 |
-| `admin-attributes-links.spec.ts` | 34 | 4.3 min | shard 11 |
+| `import-security.spec.ts` | 36 | 6.7 min | shard 12 |
+| `admin-listings.spec.ts` | 82 | 6.5 min | webkit, shard 14 |
+| `admin-screening.spec.ts` | 64 | 6.4 min | webkit, shard 15 |
+| `auth-signout.spec.ts` | 48 | 6.4 min | webkit, shard 11 |
+| `dialogs.spec.ts` | 36 | 6.3 min | webkit, shard 16 |
+| `admin-attributes-library.spec.ts` | 42 | 6.2 min | shard 5 |
+| `admin-locations.spec.ts` | 46 | 6.1 min | shard 10 |
+| `post-wizard-bundle2.spec.ts` | 70 | 5.8 min | shard 7 |
+| `admin-categories-lifecycle.spec.ts` | 52 | 5.3 min | shard 12 |
+| `feed-screens.spec.ts` | 42 | 5.2 min | webkit, shard 16 |
+| `photo-pipeline.spec.ts` | 74 | 5.0 min | webkit, shard 6 |
+| `post-wizard-specs.spec.ts` | 82 | 5.0 min | shard 15 |
+| `ad-page.spec.ts` | 104 | 4.9 min | webkit, shard 10 |
+| `admin-users.spec.ts` | 28 | 4.7 min | shard 8 |
+| `admin-categories-console.spec.ts` | 34 | 4.6 min | shard 16 |
+| `post-wizard-place.spec.ts` | 40 | 4.5 min | shard 13 |
+| `admin-monetisation.spec.ts` | 34 | 4.5 min | smoke, shard 12 |
+| `admin-attributes-links.spec.ts` | 34 | 4.5 min | shard 11 |
+| `post-wizard-pricing.spec.ts` | 52 | 4.4 min | shard 1 |
+| `admin-translations-governance.spec.ts` | 32 | 4.3 min | smoke, shard 2 |
 | `failure-crawl-admin-legal.spec.ts` | 6 | 4.3 min | shard 14 |
-| `viewing-place.spec.ts` | 22 | 4.1 min | shard 7 |
-| `photo-pipeline.spec.ts` | 74 | 4.1 min | webkit, shard 6 |
-| `admin-users.spec.ts` | 28 | 3.9 min | shard 8 |
-| `admin-attributes-editor.spec.ts` | 36 | 3.9 min | shard 9 |
-| `admin-categories-lifecycle.spec.ts` | 52 | 3.9 min | shard 12 |
-| `admin-monetisation.spec.ts` | 34 | 3.8 min | smoke, shard 12 |
-| `post-wizard-where.spec.ts` | 32 | 3.7 min | shard 5 |
-| `legal-admin.spec.ts` | 48 | 3.7 min | shard 10 |
-| `post-wizard-pricing.spec.ts` | 52 | 3.7 min | shard 1 |
-| `screening-pipeline.spec.ts` | 132 | 3.6 min | smoke, shard 2, repeat |
-| `failure-crawl-public.spec.ts` | 28 | 3.5 min | shard 2 |
-| `my-listings-ad.spec.ts` | 38 | 3.3 min | shard 4 |
-| `failure-crawl-admin-content.spec.ts` | 8 | 3.2 min | shard 13 |
-| `posting-routes.spec.ts` | 80 | 3.2 min | shard 13 |
-| `mfa-stepup.spec.ts` | 28 | 3.1 min | webkit, shard 15 |
-| `post-wizard-category.spec.ts` | 54 | 3.0 min | webkit, shard 6 |
-| `post-wizard-resets.spec.ts` | 34 | 2.9 min | shard 9 |
-| `choice-lists.spec.ts` | 96 | 2.9 min | shard 11 |
-| `admin-audit.spec.ts` | 18 | 2.9 min | shard 7 |
-| `sage-ad-page.spec.ts` | 34 | 2.8 min | webkit, shard 14 |
-| `sage-bands.spec.ts` | 76 | 2.7 min | shard 14 |
-| `admin-attributes-safety.spec.ts` | 18 | 2.6 min | shard 4 |
+| `viewing-place.spec.ts` | 22 | 4.2 min | shard 7 |
+| `admin-attributes-editor.spec.ts` | 36 | 4.1 min | shard 9 |
+| `my-listings-ad.spec.ts` | 38 | 3.9 min | shard 4 |
+| `post-wizard-category.spec.ts` | 54 | 3.6 min | webkit, shard 6 |
+| `choice-lists.spec.ts` | 96 | 3.5 min | shard 11 |
+| `post-wizard-where.spec.ts` | 32 | 3.4 min | shard 5 |
+| `mfa-stepup.spec.ts` | 28 | 3.4 min | webkit, shard 15 |
+| `failure-crawl-public.spec.ts` | 28 | 3.2 min | shard 2 |
+| `legal-admin.spec.ts` | 48 | 3.1 min | shard 10 |
+| `admin-attributes-safety.spec.ts` | 18 | 3.1 min | shard 4 |
+| `post-wizard-resets.spec.ts` | 34 | 3.1 min | shard 9 |
+| `failure-crawl-admin-content.spec.ts` | 8 | 3.0 min | shard 13 |
+| `sage-bands.spec.ts` | 76 | 2.8 min | shard 14 |
+| `screening-pipeline.spec.ts` | 132 | 2.8 min | smoke, shard 2, repeat |
+| `failure-crawl-member-account.spec.ts` | 16 | 2.7 min | shard 1 |
+| `legal-certify.spec.ts` | 48 | 2.6 min | shard 12 |
+| `admin-audit.spec.ts` | 18 | 2.6 min | shard 7 |
+| `sage-ad-page.spec.ts` | 34 | 2.6 min | webkit, shard 14 |
 | `admin-countries.spec.ts` | 20 | 2.6 min | smoke, shard 16 |
-| `failure-crawl-member-account.spec.ts` | 16 | 2.4 min | shard 1 |
-| `failure-crawl-member-public.spec.ts` | 14 | 2.4 min | shard 3 |
-| `admin-translations-data.spec.ts` | 10 | 2.1 min | shard 5 |
-| `admin-shell.spec.ts` | 12 | 2.0 min | shard 13 |
-| `legal-certify.spec.ts` | 48 | 1.9 min | shard 12 |
-| `sage-tiers.spec.ts` | 52 | 1.9 min | webkit, shard 3 |
+| `failure-crawl-member-public.spec.ts` | 14 | 2.5 min | shard 3 |
+| `admin-attributes-import.spec.ts` | 40 | 2.5 min | shard 8 |
+| `posting-routes.spec.ts` | 80 | 2.4 min | shard 13 |
+| `admin-translations-data.spec.ts` | 10 | 2.2 min | shard 5 |
+| `sage-tiers.spec.ts` | 52 | 2.2 min | webkit, shard 3 |
+| `admin-guides.spec.ts` | 14 | 2.1 min | shard 15 |
+| `one-line-slots-admin.spec.ts` | 10 | 1.9 min | shard 9 |
 | `admin-categories-home.spec.ts` | 10 | 1.9 min | shard 11 |
 | `admin-categories-images.spec.ts` | 6 | 1.8 min | smoke, webkit, shard 6 |
-| `admin-guides.spec.ts` | 14 | 1.8 min | shard 15 |
-| `one-line-slots-admin.spec.ts` | 10 | 1.8 min | shard 9 |
-| `admin-attributes-import.spec.ts` | 40 | 1.6 min | shard 8 |
-| `press.spec.ts` | 22 | 1.4 min | shard 10 |
-| `my-listings-page.spec.ts` | 24 | 1.3 min | webkit, shard 3 |
+| `screening-judge.spec.ts` | 60 | 1.7 min | shard 15, repeat |
+| `admin-shell.spec.ts` | 12 | 1.7 min | shard 13 |
+| `phone-frame.spec.ts` | 18 | 1.5 min | shard 8 |
+| `my-listings-page.spec.ts` | 24 | 1.5 min | webkit, shard 3 |
+| `press.spec.ts` | 22 | 1.3 min | shard 10 |
 | `name-check-queue.spec.ts` | 8 | 1.2 min | smoke, shard 7 |
 | `my-listings-promote.spec.ts` | 10 | 1.2 min | shard 5 |
+| `sage-cards.spec.ts` | 40 | 1.1 min | webkit, shard 9 |
 | `locations-tree.spec.ts` | 8 | 1.1 min | shard 4 |
-| `screening-readings.spec.ts` | 42 | 1.1 min | shard 7, repeat |
-| `phone-frame.spec.ts` | 18 | 1.0 min | shard 8 |
-| `sage-cards.spec.ts` | 40 | 1.0 min | webkit, shard 9 |
-| `legal-doors.spec.ts` | 34 | 1.0 min | smoke, shard 10 |
+| `i18n-sign-in-language.spec.ts` | 12 | 1.1 min | shard 4 |
+| `house-style.spec.ts` | 18 | 1.0 min | shard 6 |
+| `sage-shell.spec.ts` | 80 | 1.0 min | shard 6 |
+| `staff-gate.spec.ts` | 6 | 1.0 min | shard 7 |
+| `screening-readings.spec.ts` | 42 | 0.9 min | shard 7, repeat |
 | `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 5 |
-| `user-guides.spec.ts` | 18 | 0.9 min | shard 14 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.9 min | shard 13 |
-| `house-style.spec.ts` | 18 | 0.8 min | shard 6 |
+| `settings.spec.ts` | 16 | 0.9 min | shard 9 |
+| `post-wizard-removed.spec.ts` | 4 | 0.8 min | shard 8 |
 | `my-listings-levels.spec.ts` | 28 | 0.8 min | shard 11 |
-| `settings.spec.ts` | 16 | 0.8 min | shard 9 |
-| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 4 |
-| `staff-gate.spec.ts` | 6 | 0.7 min | shard 7 |
+| `user-guides.spec.ts` | 18 | 0.8 min | shard 14 |
+| `legal-doors.spec.ts` | 34 | 0.8 min | smoke, shard 10 |
 | `app-worker.spec.ts` | 16 | 0.7 min | webkit, shard 14 |
-| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 8 |
-| `sage-shell.spec.ts` | 80 | 0.7 min | shard 6 |
-| `supabase-door.spec.ts` | 12 | 0.6 min | shard 10 |
-| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 14 |
-| `ad-page-doors.spec.ts` | 30 | 0.6 min | shard 2 |
+| `post-wizard-finder.spec.ts` | 8 | 0.7 min | shard 8 |
+| `posting-routes-catalog.spec.ts` | 18 | 0.6 min | shard 13 |
+| `post-wizard-details.spec.ts` | 8 | 0.6 min | shard 1 |
 | `layout.spec.ts` | 18 | 0.6 min | webkit, shard 11 |
-| `primitives-law.spec.ts` | 24 | 0.6 min | shard 13 |
-| `permissions-move.spec.ts` | 6 | 0.5 min | shard 16 |
-| `post-wizard-details.spec.ts` | 8 | 0.5 min | shard 1 |
-| `post-wizard-finder.spec.ts` | 8 | 0.5 min | shard 8 |
-| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 5 |
-| `one-line-slots.spec.ts` | 10 | 0.5 min | shard 1 |
+| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 14 |
+| `posting-routes-dials.spec.ts` | 14 | 0.6 min | shard 12 |
+| `legal-accept.spec.ts` | 12 | 0.6 min | shard 4 |
+| `supabase-door.spec.ts` | 12 | 0.5 min | shard 10 |
 | `post-wizard-session.spec.ts` | 4 | 0.5 min | shard 3 |
-| `breadcrumbs.spec.ts` | 6 | 0.4 min | shard 2 |
-| `legal-accept.spec.ts` | 12 | 0.4 min | shard 4 |
-| `legal-history.spec.ts` | 6 | 0.4 min | shard 7 |
-| `posting-routes-dials.spec.ts` | 14 | 0.4 min | shard 12 |
+| `one-line-slots.spec.ts` | 10 | 0.5 min | shard 1 |
+| `permissions-move.spec.ts` | 6 | 0.5 min | shard 16 |
+| `admin-listings-detail.spec.ts` | 4 | 0.5 min | shard 12 |
+| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 5 |
+| `i18n-coverage.spec.ts` | 14 | 0.5 min | shard 15 |
 | `legal-pages.spec.ts` | 14 | 0.4 min | shard 15 |
-| `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 15 |
-| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 12 |
+| `ad-page-doors.spec.ts` | 30 | 0.4 min | shard 2 |
+| `primitives-law.spec.ts` | 24 | 0.4 min | shard 13 |
+| `page-head.spec.ts` | 4 | 0.4 min | shard 12 |
 | `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 16 |
 | `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 14 |
-| `a11y.spec.ts` | 4 | 0.3 min | smoke |
-| `page-head.spec.ts` | 4 | 0.3 min | shard 12 |
-| `admin-errors.spec.ts` | 4 | 0.3 min | shard 15 |
 | `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 6 |
+| `admin-errors.spec.ts` | 4 | 0.3 min | shard 15 |
+| `legal-history.spec.ts` | 6 | 0.3 min | shard 7 |
+| `a11y.spec.ts` | 4 | 0.3 min | smoke |
+| `breadcrumbs.spec.ts` | 6 | 0.3 min | shard 2 |
+| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 1 |
 | `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 14 |
-| `rbac.spec.ts` | 6 | 0.2 min | shard 11 |
-| `security-headers.spec.ts` | 6 | 0.2 min | shard 16 |
-| `auth-signup.spec.ts` | 6 | 0.2 min | email |
-| `post-wizard-units.spec.ts` | 4 | 0.2 min | shard 1 |
-| `account-saved.spec.ts` | 4 | 0.2 min | shard 13 |
-| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 7 |
+| `category-nav.spec.ts` | 10 | 0.3 min | shard 8 |
+| `auth-signup.spec.ts` | 6 | 0.3 min | email |
+| `feed-index.spec.ts` | 30 | 0.3 min | shard 4 |
+| `auth-signin-errors.spec.ts` | 6 | 0.3 min | shard 4 |
+| `rbac.spec.ts` | 6 | 0.3 min | shard 11 |
 | `door-refusals.spec.ts` | 14 | 0.2 min | shard 3 |
-| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 12 |
+| `security-headers.spec.ts` | 6 | 0.2 min | shard 16 |
 | `auth-reset.spec.ts` | 7 | 0.2 min | shard 5 |
-| `category-nav.spec.ts` | 10 | 0.2 min | shard 8 |
-| `category-image-routes.spec.ts` | 12 | 0.2 min | shard 10 |
-| `feed-index.spec.ts` | 30 | 0.2 min | shard 4 |
-| `feed-route.spec.ts` | 22 | 0.2 min | shard 10 |
+| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 12 |
+| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 6 |
+| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 7 |
+| `account-saved.spec.ts` | 4 | 0.2 min | shard 13 |
 | `overlays.spec.ts` | 8 | 0.2 min | shard 5 |
-| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 4 |
 | `smoke-auth-i18n.spec.ts` | 2 | 0.2 min | shard 3 |
-| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 13 |
-| `posting-routes-identity.spec.ts` | 4 | 0.1 min | shard 6 |
-| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 9 |
+| `feed-route.spec.ts` | 22 | 0.2 min | shard 10 |
+| `shell-table-law.spec.ts` | 2 | 0.2 min | shard 9 |
+| `i18n-layers.spec.ts` | 6 | 0.2 min | shard 8 |
 | `auth-callback.spec.ts` | 4 | 0.1 min | shard 1 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 2 |
+| `category-image-routes.spec.ts` | 12 | 0.1 min | shard 10 |
+| `admin-ai-calls.spec.ts` | 2 | 0.1 min | shard 13 |
 | `dark-cards.spec.ts` | 4 | 0.1 min | shard 16 |
-| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 15 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 2 |
-| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 8 |
 | `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 11 |
-| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 16 |
+| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 15 |
+| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 12 |
+| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 2 |
+| `feed-bench-path.spec.ts` | 2 | 0.1 min | shard 8 |
 | `error-reports.spec.ts` | 4 | 0.1 min | shard 11 |
 | `offline.spec.ts` | 2 | 0.1 min | shard 9 |
-| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 12 |
-| `feed-bench-path.spec.ts` | 2 | 0.1 min | shard 8 |
+| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 16 |
+| `locale-format.spec.ts` | 2 | 0.1 min | shard 2 |
 | `auth-google.spec.ts` | 2 | 0.0 min | shard 7 |
 | `fonts.spec.ts` | 2 | 0.0 min | shard 5 |
 | `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 6 |
@@ -650,236 +311,18 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 277.8 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 127.9 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 120.2 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 105.3 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 89.4 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 79.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 79.6 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 73.3 s |
-| `failure-crawl-admin-system.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 73.1 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 71.2 s |
-| `admin-translations-governance.spec.ts` › TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state | desktop-1280 | 70.2 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 64.8 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 63.1 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 62.7 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 61.8 s |
-
-## Post-test errors: smoke
-
-smoke: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 1, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 6 user(s) owned by process 47873320786-localproof
-```
-
-## Post-test errors: email
-
-email: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-email
-```
-
-## Post-test errors: webkit
-
-webkit: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 4 user(s) owned by process 47873320786-local-webkit
-```
-
-## Post-test errors: shard 1
-
-shard 1: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47873320786-local-1
-```
-
-## Post-test errors: shard 2
-
-shard 2: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 62 (pool 4, fresh 58)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 63 user(s) owned by process 47873320786-local-2
-```
-
-## Post-test errors: shard 3
-
-shard 3: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 12 (pool 4, fresh 8)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 11 user(s) owned by process 47873320786-local-3
-```
-
-## Post-test errors: shard 4
-
-shard 4: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 12 (pool 3, fresh 9)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 11 user(s) owned by process 47873320786-local-4
-```
-
-## Post-test errors: shard 5
-
-shard 5: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-5
-```
-
-## Post-test errors: shard 6
-
-shard 6: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 3, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47873320786-local-6
-```
-
-## Post-test errors: shard 7
-
-shard 7: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 34 (pool 4, fresh 30)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 31 user(s) owned by process 47873320786-local-7
-```
-
-## Post-test errors: shard 8
-
-shard 8: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 15 (pool 4, fresh 11)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 25 user(s) owned by process 47873320786-local-8
-```
-
-## Post-test errors: shard 9
-
-shard 9: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 2, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-9
-```
-
-## Post-test errors: shard 10
-
-shard 10: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-10
-```
-
-## Post-test errors: shard 11
-
-shard 11: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 4, fresh 3)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-11
-```
-
-## Post-test errors: shard 12
-
-shard 12: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 26 (pool 4, fresh 22)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 47873320786-local-12
-```
-
-## Post-test errors: shard 13
-
-shard 13: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-13
-```
-
-## Post-test errors: shard 14
-
-shard 14: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 10 (pool 4, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-14
-```
-
-## Post-test errors: shard 15
-
-shard 15: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 36 (pool 4, fresh 32)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 49 user(s) owned by process 47873320786-local-15
-```
-
-## Post-test errors: shard 16
-
-shard 16: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 47873320786-local-16
-```
-
-## Post-test errors: repeat
-
-repeat: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 159 (pool 2, fresh 157)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 162 user(s) owned by process 47873320786-local-repeat
-[e2e:teardown] accounts signed in this run: 10 (pool 1, fresh 9)
-[e2e:teardown] deleted 10 user(s) owned by process 47873320786-local-repeat
-```
-
-## Server errors: shard 15
-
-No `[ssr-error]` lines in the `shard 15` log (or no log was uploaded).
-
-## Client errors: shard 15
-
-No `[client-error]` lines in the `shard 15` log (or no log was uploaded).
-
-## Server errors: repeat
-
-No `[ssr-error]` lines in the `repeat` log (or no log was uploaded).
-
-## Client errors: repeat
-
-No `[client-error]` lines in the `repeat` log (or no log was uploaded).
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 286.5 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 127.7 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 124.1 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 108.5 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 94.1 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 86.4 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 86.3 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 78.1 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 73.5 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 72.1 s |
+| `failure-crawl-admin-system.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 70.5 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 68.2 s |
+| `admin-translations-governance.spec.ts` › TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state | desktop-1280 | 64.7 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 64.0 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 63.4 s |
