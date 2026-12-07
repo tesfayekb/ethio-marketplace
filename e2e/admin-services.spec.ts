@@ -21,7 +21,7 @@ import { DIAL_WORDS } from "../src/features/admin-safety/dial-words";
 import { POLICY_WORDS } from "../src/features/admin-safety/policy-words";
 import { doorAnswer } from "./helpers/door-answer";
 import { CRAWL_WIDTHS } from "./helpers/failure-crawl";
-import { reapRoles } from "./helpers/screening-moves";
+import { openPipelineMarket, reapRoles } from "./helpers/screening-moves";
 import {
   appealsOf,
   asked,
@@ -29,7 +29,6 @@ import {
   plantVerdict,
   reapScreening,
   scratchFreshSeller,
-  scratchMarket,
   scratchSeller,
   screeningReap,
   seedAd,
@@ -619,6 +618,7 @@ async function openSafetyFromMenu(
 /** Finds a scratch row through the list's own pager; its new row need not be on the oldest page. */
 async function exceptionRow(page: Page, kind: ExceptionKind, id: string): Promise<Locator> {
   const prefix = `safety-exceptions-${kind}`;
+  await expect(page.getByTestId(`${prefix}-total`)).toBeVisible({ timeout: 20_000 });
   for (;;) {
     const row = page.getByTestId(twinId(page, `${prefix}-row-${id}`));
     if ((await row.count()) === 1) {
@@ -1367,7 +1367,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
   test("ASF-8 a decider releases one held ad and refuses another through the second factor, and each person's verdict appears in its log", async ({
     page,
   }) => {
-    const market = await scratchMarket();
+    const market = await openPipelineMarket();
     screening.markets.push(market);
     const seller = await scratchSeller(screening);
     const released = await heldAd(screening, seller, market);
@@ -1415,7 +1415,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
   test("ASF-9 a decider overturns one appeal and upholds another, never as their seller, with outcomes and ad states read back", async ({
     page,
   }) => {
-    const market = await scratchMarket();
+    const market = await openPipelineMarket();
     screening.markets.push(market);
     const seller = await scratchSeller(screening);
     const overturned = await asked(screening, seller, market, []);
