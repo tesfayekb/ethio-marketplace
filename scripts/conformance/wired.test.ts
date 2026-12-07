@@ -611,6 +611,9 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // CF-HELPERS-16 (cursor-bundle-c7 part B, INC-1411's siblings): the same file judges that only
     // `gotoStyle` (e2e/helpers/ui.ts) opens /dev/style.
     expect(helperLaws).toContain("CF-HELPERS-16");
+    // CF-HELPERS-17 (Lovable stage 2 part C, INC-1463): the same file judges that only the one
+    // audit, `auditPage` (e2e/helpers/a11y.ts), imports axe or constructs `AxeBuilder`.
+    expect(helperLaws).toContain("CF-HELPERS-17");
     // lockfile-hosts.test.ts CF-LOCK-1…2 (the lockfile turn, DEC-363) is discovered by test:unit's
     // scripts/**/*.test.ts; it reads bun.lock and lockfile-hosts-allowlist.txt.
     expect(

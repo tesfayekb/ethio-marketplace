@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 
 import en from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
+import { auditPage } from "./helpers/a11y";
 import { chooseInList, openSelectList } from "./helpers/filters";
 import { gotoStyle, settled, stillPage } from "./helpers/ui";
 
@@ -18,13 +18,10 @@ import { gotoStyle, settled, stillPage } from "./helpers/ui";
 
 const NEW_BADGES = ["success", "warning", "info", "danger", "neutral"] as const;
 
+/** INC-1463 — the one audit (`auditPage`): any serious or critical rule fails, named. */
 async function seriousOrCritical(page: Page, mode: string): Promise<void> {
-  const result = await new AxeBuilder({ page }).analyze();
-  const rules = result.violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => `${v.impact}:${v.id}×${v.nodes.length}`);
-  console.log(`[a11y] dev-style ${mode} ${test.info().project.name} ${rules.join(" ") || "clean"}`);
-  expect(rules, `dev-style ${mode}`).toEqual([]);
+  const answer = await auditPage(page, `dev-style-${mode}`, test.info().project.name);
+  expect(answer.rules, `dev-style-${mode}`).toBe("");
 }
 
 /** A ring is drawn when some box-shadow layer has a visible colour and a spread above 0. */

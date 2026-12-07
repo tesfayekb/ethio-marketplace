@@ -85,6 +85,10 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  *   e2e file opens `/dev/style` by `gotoReady(page, "/dev/style")` or `page.goto("/dev/style")` — the
  *   theme grid mounts late and moves what is under it (styleOpenFindings). Planted: dark-cards.spec.ts
  *   at 0efc30475 (its lines 20 and 21, inline).
+ * - CF-HELPERS-17 (Lovable stage 2 part C, INC-1463): outside `e2e/helpers/a11y.ts`, no e2e file
+ *   imports `@axe-core/playwright` or constructs `AxeBuilder` — every audit goes through the one
+ *   audit, `auditPage` (axeBuilderFindings). Planted: house-style.spec.ts at 0866d9756 (its lines 1
+ *   and 22, inline).
  * The page's client read by hand is CF-BC-1's (browser-client.test.ts) — one guard per concern.
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
@@ -1008,6 +1012,62 @@ export function styleOpenFindings(files: Array<{ file: string; text: string }>):
   return findings;
 }
 
+/** CF-HELPERS-17 — the one audit's home: the only e2e file that may run axe itself. */
+const AXE_HOME = "e2e/helpers/a11y.ts";
+const AXE_PACKAGE = "@axe-core/playwright";
+
+/**
+ * CF-HELPERS-17 (Lovable stage 2 part C, INC-1463) — one audit: outside `e2e/helpers/a11y.ts`, whose
+ * `auditPage` is the one body that runs axe, no e2e file imports `@axe-core/playwright` (a static or
+ * a dynamic import) or constructs `AxeBuilder` (`new AxeBuilder(…)`, by its name). Read by syntax
+ * tree: a comment or a string naming either is not read. No allowlist line.
+ */
+export function axeBuilderFindings(files: Array<{ file: string; text: string }>): HelperFinding[] {
+  const findings: HelperFinding[] = [];
+  for (const { file, text } of files) {
+    if (file === AXE_HOME) continue;
+    if (!text.includes(AXE_PACKAGE) && !text.includes("AxeBuilder")) continue;
+    visitTs(
+      file,
+      (node, source) => {
+        const line = () => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+        const first = ts.isCallExpression(node) ? node.arguments[0] : undefined;
+        const imports =
+          (ts.isImportDeclaration(node) &&
+            ts.isStringLiteral(node.moduleSpecifier) &&
+            node.moduleSpecifier.text === AXE_PACKAGE) ||
+          (ts.isCallExpression(node) &&
+            node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+            first !== undefined &&
+            ts.isStringLiteralLike(first) &&
+            first.text === AXE_PACKAGE);
+        if (imports) {
+          findings.push({
+            file,
+            line: line(),
+            what: `imports ${AXE_PACKAGE}: audit through auditPage from ${AXE_HOME} (INC-1463)`,
+            key: `${file} axe-import`,
+          });
+          return;
+        }
+        if (
+          ts.isNewExpression(node) &&
+          ts.isIdentifier(node.expression) &&
+          node.expression.text === "AxeBuilder"
+        )
+          findings.push({
+            file,
+            line: line(),
+            what: `constructs AxeBuilder: audit through auditPage from ${AXE_HOME} (INC-1463)`,
+            key: `${file} axe-builder`,
+          });
+      },
+      text,
+    );
+  }
+  return findings;
+}
+
 const e2eFiles = () => walkFiles(["e2e"], { ext: ["ts"] });
 const harnessFiles = (files: string[]) =>
   files.filter(
@@ -1020,7 +1080,7 @@ const specs = () => e2eFiles().filter((file) => /^e2e\/[^/]+\.spec\.ts$/.test(fi
 
 describe("a test does one thing one way, through the shared e2e helper", () => {
   it(
-    "CF-HELPERS-1 → CF-HELPERS-3, CF-HELPERS-5 → CF-HELPERS-16 no spec declares a helper's copy, no file disables rules-of-hooks, no spec writes preferred_language but through the language module, no spec arms the language watch and only the homes name the settled attribute, no harness file writes a scratch prefix or sweeps but through the list, no harness file builds a RegExp by hand, every spec naming a picture screen measures its pictures, no spec names a project, no e2e file reads an answer's data and never its error but on the allowlist, the node mint verifies at once, no sign-out through the screen is followed by a session write before the store cleared, only the setup's one body posts the factor enrolment, only the legal helper seeds or removes the scratch legal chain, only the layout helper defines the card twin, and only gotoStyle opens /dev/style",
+    "CF-HELPERS-1 → CF-HELPERS-3, CF-HELPERS-5 → CF-HELPERS-17 no spec declares a helper's copy, no file disables rules-of-hooks, no spec writes preferred_language but through the language module, no spec arms the language watch and only the homes name the settled attribute, no harness file writes a scratch prefix or sweeps but through the list, no harness file builds a RegExp by hand, every spec naming a picture screen measures its pictures, no spec names a project, no e2e file reads an answer's data and never its error but on the allowlist, the node mint verifies at once, no sign-out through the screen is followed by a session write before the store cleared, only the setup's one body posts the factor enrolment, only the legal helper seeds or removes the scratch legal chain, only the layout helper defines the card twin, only gotoStyle opens /dev/style, and only the one audit runs axe",
     () => {
       const files = e2eFiles();
       const findings = [
@@ -1042,6 +1102,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         ...legalChainFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...cardTwinFindings(files),
         ...styleOpenFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+        ...axeBuilderFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
       ];
       const allowances = readAllowlist(
         ALLOWLIST,
@@ -1482,6 +1543,49 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       rmSync(dir, { recursive: true, force: true });
     }
     expect(cardTwinFindings(e2eFiles())).toEqual([]);
+  });
+
+  it("planted: CF-HELPERS-17 refuses house-style.spec.ts at 0866d9756 (its own axe), and passes auditPage's own body and every e2e file today", () => {
+    // e2e/house-style.spec.ts at 0866d9756, lines 1 and 22, as `git show` prints them.
+    const base = [
+      'import AxeBuilder from "@axe-core/playwright";',
+      "  const result = await new AxeBuilder({ page }).analyze();",
+      "",
+    ].join("\n");
+    const file = "e2e/house-style.spec.ts";
+    expect(axeBuilderFindings([{ file, text: base }]).map((f) => [f.line, f.key])).toEqual([
+      [1, `${file} axe-import`],
+      [2, `${file} axe-builder`],
+    ]);
+    // e2e/helpers/a11y.ts: its import and auditPage's own axe run (the body cut to that line).
+    const body = [
+      'import AxeBuilder from "@axe-core/playwright";',
+      "export async function auditPage(page: Page, name: string, where: string): Promise<A11yAnswer> {",
+      "  await settled(page);",
+      "  const result = await new AxeBuilder({ page }).analyze();",
+      "}",
+      "",
+    ].join("\n");
+    expect(axeBuilderFindings([{ file: AXE_HOME, text: body }])).toEqual([]);
+    expect(
+      axeBuilderFindings([{ file: "e2e/planted.spec.ts", text: body }]).map((f) => f.line),
+      "the same body in another file runs a second audit",
+    ).toEqual([1, 4]);
+    const forms = [
+      'const { default: Axe } = await import("@axe-core/playwright");',
+      'await auditPage(page, "home", "mobile"); // new AxeBuilder({ page })',
+      'const word = "@axe-core/playwright";',
+      "",
+    ].join("\n");
+    expect(
+      axeBuilderFindings([{ file: "e2e/forms.spec.ts", text: forms }]).map((f) => f.line),
+      "a dynamic import is an import; a comment and a string are not",
+    ).toEqual([1]);
+    expect(
+      axeBuilderFindings(
+        e2eFiles().map((path) => ({ file: path, text: readFileSync(path, "utf8") })),
+      ),
+    ).toEqual([]);
   });
 
   it("planted: CF-HELPERS-16 refuses dark-cards.spec.ts at 0efc30475 (a bare open of /dev/style), and passes gotoStyle's own body and every e2e file today", () => {
