@@ -82,8 +82,9 @@ it("SAF-L-M1 Decision log resolves independently after Exceptions with its own r
   expect(section?.door).toBe("admin_screening_log");
   const ids = ADMIN_SECTIONS.map((entry) => entry.id);
   expect(ids[ids.indexOf("safetyExceptions") + 1]).toBe("safetyLog");
+  expect(enBase["admin.section.safetyLog.title"]).toBe("Decision log");
   for (const catalog of [enBase, amBase]) {
-    expect(catalog["admin.section.safetyLog.title"]).toBe("Decision log");
+    expect(catalog["admin.section.safetyLog.title"]).not.toBe("");
     expect(catalog["admin.section.safetyLog.body"]).not.toBe("");
   }
 });

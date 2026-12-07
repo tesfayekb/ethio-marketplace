@@ -3,42 +3,37 @@ import type { enGuide } from "./en-guide";
 /** P-1c (D313) — the Guide layer in Amharic; typed to every English guide key (en-guide.ts). */
 export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.log.guide.what":
-    "Recorded screening verdicts, newest first; one ad’s verdicts run first to last.",
-  "admin.safety.log.guide.how":
-    "Filter by decision and days. Open Its verdicts from Exceptions to read one ad’s history.",
-  "admin.safety.log.guide.next": "Read the Exceptions lists.",
-  "admin.safety.log.guide.col.when": "When the verdict was recorded.",
-  "admin.safety.log.guide.col.ad": "The ad’s id, with Open ad when you may open it.",
-  "admin.safety.log.guide.col.pass": "Rules, first, second, appeal or a person’s pass.",
-  "admin.safety.log.guide.col.decision": "The recorded decision, or No decision.",
-  "admin.safety.log.guide.col.codes": "The screening codes, boxes and evidence, shown as text.",
-  "admin.safety.log.guide.col.language": "The detected language’s name, or Not detected.",
-  "admin.safety.log.guide.col.blocked": "Whether the provider blocked the answer.",
-  "admin.safety.log.guide.col.rules": "The rules version, or None.",
-  "admin.safety.log.guide.col.model": "The model’s name, or None.",
-  "admin.safety.log.guide.col.outcome": "Applied, Shadow or Not applied.",
-  "admin.safety.log.guide.col.risk":
-    "The recorded risk, only when the read includes it; None when no value was recorded.",
+    "የተመዘገቡ የምርመራ ብይኖች፣ አዲሱ መጀመሪያ፤ የአንድ ማስታወቂያ ብይኖች ከመጀመሪያው እስከ መጨረሻው ይታያሉ።",
+  "admin.safety.log.guide.how": "በውሳኔና በቀን ያጣሩ። የአንድን ማስታወቂያ ታሪክ ለማንበብ ከ«ልዩ ጉዳዮች» «ብይኖቹ»ን ይክፈቱ።",
+  "admin.safety.log.guide.next": "የ«ልዩ ጉዳዮች» ዝርዝሮችን ያንብቡ።",
+  "admin.safety.log.guide.col.when": "ብይኑ የተመዘገበበት ጊዜ።",
+  "admin.safety.log.guide.col.ad": "የማስታወቂያው መለያ፣ መክፈት ሲችሉ ከ«ማስታወቂያውን ክፈት» ጋር።",
+  "admin.safety.log.guide.col.pass": "የደንቦች፣ የመጀመሪያ፣ የሁለተኛ፣ የይግባኝ ወይም የሰው ዙር።",
+  "admin.safety.log.guide.col.decision": "የተመዘገበው ውሳኔ፣ ወይም «ውሳኔ የለም»።",
+  "admin.safety.log.guide.col.codes": "የምርመራ ኮዶቹ፣ ሳጥኖቹና ማስረጃዎቹ፣ እንደ ጽሑፍ የሚታዩ።",
+  "admin.safety.log.guide.col.language": "የተለየው ቋንቋ ስም፣ ወይም «አልተለየም»።",
+  "admin.safety.log.guide.col.blocked": "አቅራቢው መልሱን አግዶ እንደሆነ።",
+  "admin.safety.log.guide.col.rules": "የደንቦቹ ስሪት፣ ወይም «የለም»።",
+  "admin.safety.log.guide.col.model": "የሞዴሉ ስም፣ ወይም «የለም»።",
+  "admin.safety.log.guide.col.outcome": "«ተፈጽሟል»፣ «በሙከራ ብቻ» ወይም «አልተፈጸመም»።",
+  "admin.safety.log.guide.col.risk": "የተመዘገበው ስጋት፣ ንባቡ ሲያካትተው ብቻ፤ ምንም እሴት ካልተመዘገበ «የለም»።",
 
-  "admin.safety.exceptions.held.guide.what": "Ads held for a person, oldest first.",
-  "admin.safety.exceptions.held.guide.col.ad": "The ad and whether it was held as severe.",
-  "admin.safety.exceptions.held.guide.col.market": "The market the ad belongs to.",
-  "admin.safety.exceptions.held.guide.col.at": "When the ad began waiting for a decision.",
-  "admin.safety.exceptions.held.guide.col.codes":
-    "The screening codes, boxes and evidence, shown as text.",
+  "admin.safety.exceptions.held.guide.what": "ለሰው ውሳኔ የተያዙ ማስታወቂያዎች፣ አሮጌው መጀመሪያ።",
+  "admin.safety.exceptions.held.guide.col.ad": "ማስታወቂያውና እንደ ከባድ የተያዘ መሆኑ።",
+  "admin.safety.exceptions.held.guide.col.market": "ማስታወቂያው የሚገኝበት ገበያ።",
+  "admin.safety.exceptions.held.guide.col.at": "ማስታወቂያው ውሳኔ መጠበቅ የጀመረበት ጊዜ።",
+  "admin.safety.exceptions.held.guide.col.codes": "የምርመራ ኮዶቹ፣ ሳጥኖቹና ማስረጃዎቹ፣ እንደ ጽሑፍ የሚታዩ።",
   "admin.safety.exceptions.held.guide.how":
-    "Open a row’s menu to release or refuse the ad, giving a reason and confirming your second factor.",
-  "admin.safety.exceptions.held.guide.next": "Read the safety Overview.",
-  "admin.safety.exceptions.appeals.guide.what": "Appeals waiting for a person, oldest first.",
-  "admin.safety.exceptions.appeals.guide.col.ad":
-    "The appeal level and the person’s sentence, shown as text.",
-  "admin.safety.exceptions.appeals.guide.col.market": "The market the appealed ad belongs to.",
-  "admin.safety.exceptions.appeals.guide.col.at": "When the person asked for this appeal.",
-  "admin.safety.exceptions.appeals.guide.col.codes":
-    "The screening codes, boxes and evidence, shown as text.",
+    "ማስታወቂያውን ለመልቀቅ ወይም ውድቅ ለማድረግ የረድፉን ምናሌ ይክፈቱ፤ ምክንያት ይጻፉና የማረጋገጫ ኮድዎን ያስገቡ።",
+  "admin.safety.exceptions.held.guide.next": "የደህንነት አጠቃላይ እይታውን ያንብቡ።",
+  "admin.safety.exceptions.appeals.guide.what": "የሰው ውሳኔ የሚጠብቁ ይግባኞች፣ አሮጌው መጀመሪያ።",
+  "admin.safety.exceptions.appeals.guide.col.ad": "የይግባኙ ደረጃና የሰውዬው ዓረፍተ ነገር፣ እንደ ጽሑፍ የሚታይ።",
+  "admin.safety.exceptions.appeals.guide.col.market": "ይግባኝ የተባለበት ማስታወቂያ የሚገኝበት ገበያ።",
+  "admin.safety.exceptions.appeals.guide.col.at": "ሰውዬው ይህን ይግባኝ የጠየቀበት ጊዜ።",
+  "admin.safety.exceptions.appeals.guide.col.codes": "የምርመራ ኮዶቹ፣ ሳጥኖቹና ማስረጃዎቹ፣ እንደ ጽሑፍ የሚታዩ።",
   "admin.safety.exceptions.appeals.guide.how":
-    "Open a row’s menu to uphold or overturn the refusal, giving a reason and confirming your second factor.",
-  "admin.safety.exceptions.appeals.guide.next": "Read the safety Overview.",
+    "ውድቅነቱን ለማጽናት ወይም ለመሻር የረድፉን ምናሌ ይክፈቱ፤ ምክንያት ይጻፉና የማረጋገጫ ኮድዎን ያስገቡ።",
+  "admin.safety.exceptions.appeals.guide.next": "የደህንነት አጠቃላይ እይታውን ያንብቡ።",
 
   "admin.screening.guide.col.seller": "የሻጩ የሕዝብ ስም — እንደ ንግድ ሲለጥፉ የንግዱ ስም — እና ማየት ሲፈቀድልዎ ኢሜይላቸው።",
   "admin.monetisation.markets.guide.what":
