@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `721efeecc08d64477f848ee53cc250c15daf0021`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47873320786
+- Commit: `f0dabd769d77bfe376c03ed5d053d10ead2c7a15`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47907928555
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 640 | 91 | applied 633/633 | 49 | 0 | 0 | 17 | 66 |
-| email | 372 | 72 | applied 633/633 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 1100 | 94 | applied 633/633 | 90 | 0 | 0 | 24 | 114 |
-| 1 | 786 | 76 | applied 633/633 | 248 | 0 | 0 | 84 | 332 |
-| 2 | 803 | 78 | applied 633/633 | 125 | 0 | 0 | 27 | 152 |
-| 3 | 789 | 81 | applied 633/633 | 112 | 0 | 0 | 36 | 148 |
-| 4 | 732 | 73 | applied 633/633 | 129 | 0 | 0 | 5 | 134 |
-| 5 | 705 | 73 | applied 633/633 | 148 | 0 | 0 | 1 | 149 |
-| 6 | 689 | 73 | applied 633/633 | 187 | 0 | 0 | 57 | 244 |
-| 7 | 736 | 95 | applied 633/633 | 146 | 0 | 0 | 0 | 146 |
-| 8 | 618 | 73 | applied 633/633 | 139 | 0 | 0 | 9 | 148 |
-| 9 | 731 | 77 | applied 633/633 | 162 | 0 | 0 | 22 | 184 |
-| 10 | 793 | 80 | applied 633/633 | 268 | 0 | 0 | 8 | 276 |
-| 11 | 670 | 64 | applied 633/633 | 175 | 0 | 0 | 61 | 236 |
-| 12 | 789 | 74 | applied 633/633 | 190 | 0 | 0 | 2 | 192 |
-| 13 | 669 | 75 | applied 633/633 | 184 | 0 | 0 | 4 | 188 |
-| 14 | 717 | 73 | applied 633/633 | 173 | 0 | 0 | 61 | 234 |
-| 15 | 750 | 75 | applied 633/633 | 229 | 4 | 0 | 7 | 240 |
-| 16 | 667 | 62 | applied 633/633 | 136 | 0 | 0 | 4 | 140 |
-| repeat | 1133 | 81 | applied 633/633 | 224 | 8 | 0 | 0 | 232 |
-| TOTAL | — | — | — | 3120 | 12 | 0 | 429 | 3561 |
+| smoke | 624 | 87 | applied 633/633 | 49 | 0 | 0 | 17 | 66 |
+| email | 539 | 77 | applied 633/633 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 1352 | 86 | applied 633/633 | 90 | 0 | 0 | 24 | 114 |
+| 1 | 867 | 90 | applied 633/633 | 248 | 0 | 0 | 84 | 332 |
+| 2 | 733 | 73 | applied 633/633 | 125 | 0 | 0 | 27 | 152 |
+| 3 | 858 | 96 | applied 633/633 | 112 | 0 | 0 | 36 | 148 |
+| 4 | 849 | 96 | applied 633/633 | 129 | 0 | 0 | 5 | 134 |
+| 5 | 670 | 72 | applied 633/633 | 147 | 0 | 1 | 1 | 149 |
+| 6 | 798 | 83 | applied 633/633 | 187 | 0 | 0 | 57 | 244 |
+| 7 | 803 | 83 | applied 633/633 | 146 | 0 | 0 | 0 | 146 |
+| 8 | 787 | 96 | applied 633/633 | 139 | 0 | 0 | 9 | 148 |
+| 9 | 752 | 80 | applied 633/633 | 162 | 0 | 0 | 22 | 184 |
+| 10 | 649 | 65 | applied 633/633 | 268 | 0 | 0 | 8 | 276 |
+| 11 | 752 | 77 | applied 633/633 | 175 | 0 | 0 | 61 | 236 |
+| 12 | 865 | 94 | applied 633/633 | 190 | 0 | 0 | 2 | 192 |
+| 13 | 594 | 71 | applied 633/633 | 184 | 0 | 0 | 4 | 188 |
+| 14 | 660 | 64 | applied 633/633 | 173 | 0 | 0 | 61 | 234 |
+| 15 | 951 | 77 | applied 633/633 | 233 | 0 | 0 | 7 | 240 |
+| 16 | 655 | 71 | applied 633/633 | 136 | 0 | 0 | 4 | 140 |
+| repeat | 918 | 69 | applied 633/633 | 232 | 0 | 0 | 0 | 232 |
+| TOTAL | — | — | — | 3131 | 0 | 1 | 429 | 3561 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: repeat 1133 s
-- Repeat lane (DEC-283): Repeat cost: weights from run 47756664449 (2026-12-07), docs/tracking/branches/lovable/next/lane-weights.json at evidence b802208a8 (run 47756664449; 0 of 28 files unread); mean 6.2 s a repeated test, 358.2 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 14 test-project measures at the weights' median 3.3 s (e2e/screening-readings.spec.ts); Repeat: each 2 on both projects; 58 tests selected, 58 repeated; budget 957 s at 6.2 s a test; directly changed: 4 of 4 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 3 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 12, email 8, webkit 13, 1 9, 2 10, 3 10, 4 8, 5 8, 6 8, 7 13, 8 8, 9 10, 10 10, 11 7, 12 8, 13 9, 14 8, 15 9, 16 7, repeat 10
-- Lane plan (DEC-375 b): 16 lanes over 138 files, weights from run 47756664449 (2026-12-07), docs/tracking/branches/lovable/next/lane-weights.json at evidence b802208a8 (run 47756664449; 0 of 28 files unread); mean 955 s, largest 957 s (+0 %); alone: none; unweighed (median 41 s): screening-readings.spec.ts; repeat budget 957 s; planned/test seconds: 1 954/583, 2 957/587, 3 953/580, 4 954/517, 5 955/508, 6 955/507, 7 955/512, 8 955/444, 9 954/529, 10 953/540, 11 957/500, 12 955/479, 13 953/477, 14 955/493, 15 957/562, 16 957/491
+- Slowest lane: webkit 1352 s
+- Repeat lane (DEC-283): Repeat cost: weights from run 47756664449 (2026-12-07), docs/tracking/branches/lovable/next/lane-weights.json at evidence 9cf837644 (run 47756664449; 0 of 28 files unread); mean 6.2 s a repeated test, 358.2 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 14 test-project measures at the weights' median 3.3 s (e2e/screening-readings.spec.ts); Repeat: each 2 on both projects; 58 tests selected, 58 repeated; budget 957 s at 6.2 s a test; directly changed: 4 of 4 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 3 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
+- Database session samples during each start (INC-944): smoke 11, email 10, webkit 11, 1 12, 2 8, 3 13, 4 13, 5 8, 6 11, 7 11, 8 13, 9 10, 10 7, 11 10, 12 13, 13 8, 14 7, 15 9, 16 8, repeat 8
+- Lane plan (DEC-375 b): 16 lanes over 138 files, weights from run 47756664449 (2026-12-07), docs/tracking/branches/lovable/next/lane-weights.json at evidence 9cf837644 (run 47756664449; 0 of 28 files unread); mean 955 s, largest 957 s (+0 %); alone: none; unweighed (median 41 s): screening-readings.spec.ts; repeat budget 957 s; planned/test seconds: 1 954/656, 2 957/552, 3 953/633, 4 954/625, 5 955/500, 6 955/588, 7 955/489, 8 955/568, 9 954/546, 10 953/481, 11 957/543, 12 955/648, 13 953/423, 14 955/492, 15 957/608, 16 957/488
 - Teardown:
-  - smoke: [e2e:teardown] deleted 6 user(s) owned by process 47873320786-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 47873320786-local-webkit
-  - 1: [e2e:teardown] deleted 5 user(s) owned by process 47873320786-local-1
-  - 2: [e2e:teardown] deleted 63 user(s) owned by process 47873320786-local-2
-  - 3: [e2e:teardown] deleted 11 user(s) owned by process 47873320786-local-3
-  - 4: [e2e:teardown] deleted 11 user(s) owned by process 47873320786-local-4
-  - 5: [e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-5
-  - 6: [e2e:teardown] deleted 5 user(s) owned by process 47873320786-local-6
-  - 7: [e2e:teardown] deleted 31 user(s) owned by process 47873320786-local-7
-  - 8: [e2e:teardown] deleted 25 user(s) owned by process 47873320786-local-8
-  - 9: [e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-9
-  - 10: [e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-10
-  - 11: [e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-11
-  - 12: [e2e:teardown] deleted 23 user(s) owned by process 47873320786-local-12
-  - 13: [e2e:teardown] deleted 3 user(s) owned by process 47873320786-local-13
-  - 14: [e2e:teardown] deleted 7 user(s) owned by process 47873320786-local-14
-  - 15: [e2e:teardown] deleted 49 user(s) owned by process 47873320786-local-15
-  - 16: [e2e:teardown] deleted 15 user(s) owned by process 47873320786-local-16
-  - repeat: [e2e:teardown] deleted 10 user(s) owned by process 47873320786-local-repeat
+  - smoke: [e2e:teardown] deleted 6 user(s) owned by process 47907928555-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 47907928555-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 47907928555-local-webkit
+  - 1: [e2e:teardown] deleted 5 user(s) owned by process 47907928555-local-1
+  - 2: [e2e:teardown] deleted 63 user(s) owned by process 47907928555-local-2
+  - 3: [e2e:teardown] deleted 11 user(s) owned by process 47907928555-local-3
+  - 4: [e2e:teardown] deleted 11 user(s) owned by process 47907928555-local-4
+  - 5: [e2e:teardown] deleted 7 user(s) owned by process 47907928555-local-5
+  - 6: [e2e:teardown] deleted 5 user(s) owned by process 47907928555-local-6
+  - 7: [e2e:teardown] deleted 31 user(s) owned by process 47907928555-local-7
+  - 8: [e2e:teardown] deleted 25 user(s) owned by process 47907928555-local-8
+  - 9: [e2e:teardown] deleted 7 user(s) owned by process 47907928555-local-9
+  - 10: [e2e:teardown] deleted 3 user(s) owned by process 47907928555-local-10
+  - 11: [e2e:teardown] deleted 3 user(s) owned by process 47907928555-local-11
+  - 12: [e2e:teardown] deleted 23 user(s) owned by process 47907928555-local-12
+  - 13: [e2e:teardown] deleted 3 user(s) owned by process 47907928555-local-13
+  - 14: [e2e:teardown] deleted 7 user(s) owned by process 47907928555-local-14
+  - 15: [e2e:teardown] deleted 49 user(s) owned by process 47907928555-local-15
+  - 16: [e2e:teardown] deleted 15 user(s) owned by process 47907928555-local-16
+  - repeat: [e2e:teardown] deleted 10 user(s) owned by process 47907928555-local-repeat
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,26 +78,7 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane 15
-- Step failure:
-Step smoke: outcome failure
-  
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / mobile-360 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / mobile-360 — Error: SST-5: the start claimed the ad's job
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / desktop-1280 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / desktop-1280 — Error: SST-5: the start claimed the ad's job
-
-## Lane repeat
-- Step failure:
-Step smoke: outcome failure
-  repeat-cap: failed
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / mobile-360 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / mobile-360 — Error: SST-5: the start claimed the ad's job
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / mobile-360 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / mobile-360 — Error: SST-5: the start claimed the ad's job
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / desktop-1280 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / desktop-1280 — Error: SST-5: the start claimed the ad's job
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SJA-9 a first appeal read clean by the second AI overturns the refusal: the ad is active, the appeal overturned and the answer's verdict named / desktop-1280 — Error: expect(received).toBe(expected) // Object.is equality
-- screening-judge.spec.ts / SCREENING JUDGE — the worker on the real doors (stage 2, pull request B) / SST-5 the screen route answers at once and the ad's job is then claimed by the start, never by the minute job / desktop-1280 — Error: SST-5: the start claimed the ad's job
+## Lane 5
+- admin-translations-data.spec.ts / U4b translations console / TR-34 the Data roster names each row's identity and changes nothing else / desktop-1280 — Error: expect(received).toBe(expected) // Object.is equality
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
