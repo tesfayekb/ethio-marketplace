@@ -23,6 +23,7 @@ const reads = vi.hoisted(() => ({
   counts: vi.fn(),
   days: vi.fn(),
   schema: vi.fn(),
+  result: vi.fn(),
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -63,6 +64,10 @@ vi.mock("./my-listing", async (original) => ({
   readHistory: reads.history,
   readListingCounts: reads.counts,
   readSoldVisibleDays: reads.days,
+}));
+vi.mock("./listing-result", async (original) => ({
+  ...(await original<typeof import("./listing-result")>()),
+  readListingResult: reads.result,
 }));
 vi.mock("@/features/posting/posting-service", async (original) => ({
   ...(await original<typeof import("@/features/posting/posting-service")>()),
@@ -141,6 +146,15 @@ beforeEach(() => {
   reads.identity.mockResolvedValue(null);
   reads.line.mockResolvedValue(null);
   reads.schema.mockResolvedValue(null);
+  reads.result.mockResolvedValue({
+    decision: null,
+    by: null,
+    codes: [],
+    appeal: null,
+    mayAppeal: false,
+    appealLastDay: null,
+    mayAskPerson: false,
+  });
 });
 
 describe("INC-1349 — the ad as buyers see it, when its draft is not the caller's", () => {
