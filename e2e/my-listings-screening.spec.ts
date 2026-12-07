@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { am } from "../src/i18n/locales/am";
 import { en } from "../src/i18n/locales/en";
 import { GENERAL_REASON, sellerWords } from "../src/features/screening/seller-words";
-import { doorAnswer, doorRefusal } from "./helpers/door-answer";
+import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
 import { stopPageBeforePurge } from "./helpers/posting";
 import { openPipelineMarket } from "./helpers/screening-moves";
@@ -130,11 +130,12 @@ test.describe("MY LISTINGS — the seller's screening result, the appeal and the
       await me.rpc("appeal_listing", { p_listing: ad, p_sentence: APPEAL_SENTENCE }),
       "appeal_listing",
     );
-    doorRefusal(
-      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: APPEAL_SENTENCE }),
-      "alreadyAppealed",
-      "SSD-3: the door's second appeal",
-    );
+    const second = await me.rpc("appeal_listing", {
+      p_listing: ad,
+      p_sentence: APPEAL_SENTENCE,
+    });
+    expect(second.error, "SSD-3: the door's second appeal").toBe("alreadyAppealed");
+    expect(second.data, "SSD-3: the refused door answers no success payload").toBeNull();
 
     await page.getByTestId("my-listing-appeal-send").click();
     const refusal = page.getByTestId("my-listing-appeal-refusal");
