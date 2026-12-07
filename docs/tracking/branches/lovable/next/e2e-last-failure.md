@@ -1,203 +1,61 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47893386564
-- Commit: `0becb25537155bac908480ed421a4e131f5ac8f2`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47909122920
+- Commit: `8f8589f3abdc346b8f1e98a0cbcb831b2363bab4`
 - Attempt: 1
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-abc91ff1e40b… (0 read)
-- Repeat: 41 of 101 tests repeated — specs directly changed 2/2, importers of a changed helper 4/10; budget 957 s; the time cap left 2 test runs
-- Measured lane spread (DEC-375 b): mean 507 s, largest 640 s (lane 3, +26 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights
-- Written (UTC): 2026-12-07T19:06:36.730Z
-- Passed: 3021 · Skipped: 456 · Failed: 1
-- Gating failures: 1 · STAGING-SINK (INC-1175, still gating): 0
-- Flaky (passed on retry, DEC-030, non-gating): 1
-- Post-test errors (DEC-059, non-gating): smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat
-- Sources without results: none
-- Errors outside any test (INC-589): repeat (2)
-
-## Gating failures
-
-### shell.spec.ts › app shell › FT-1 the footer brand and three link columns fit every width
-
-- Source: `shard 1`
-- Project: `mobile-360`
-
-```text
-Error: expect(received).toBeLessThanOrEqual(expected)
-
-Expected: <= 130
-Received:    148
---- further error 1 ---
-Error: expect(received).toBeLessThanOrEqual(expected)
-
-Expected: <= 130
-Received:    148
-
-  623 |       const footer = await page.locator("footer").boundingBox();
-  624 |       if (!footer) throw new Error("FT-1: missing footer");
-> 625 |       if (viewport.width === 360) expect(footer.height).toBeLessThanOrEqual(130);
-      |                                                         ^
-  626 |     }
-  627 |     // Bundle 22 turn 5 — the © line's text is centred at every width (the operator 2026-10-19).
-  628 |     const copyrightCentre = await page.getByTestId("footer-copyright").evaluate((el) => {
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/shell.spec.ts:625:57
-```
-
-Context:
-
-```text
-            - generic [ref=e222]: Contact
-      - navigation "Help" [ref=e223]:
-        - heading "Help" [level=2] [ref=e224]
-        - list [ref=e225]:
-          - listitem [ref=e226]:
-            - generic [ref=e227]: Safety
-      - navigation "Legal" [ref=e228]:
-        - heading "Legal" [level=2] [ref=e229]
-        - list [ref=e230]:
-          - listitem [ref=e231]:
-            - link "Terms" [ref=e232] [cursor=pointer]:
-              - /url: /terms
-          - listitem [ref=e233]:
-            - link "Privacy" [ref=e234] [cursor=pointer]:
-              - /url: /privacy
-          - listitem [ref=e235]:
-            - link "Why ads are refused" [ref=e236] [cursor=pointer]:
-              - /url: /why-refused
-    - paragraph [ref=e238]: © 2026 ethio.com — All rights reserved.
-```
-```
-
-## Flake ledger (DEC-030)
-
-These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
-a test flaky 3× in 7 days gets an INC and root-cause work.
-
-- FLAKY (passed on retry) · `webkit-1280` · source `webkit` · mfa-stepup.spec.ts › U1f step-up authentication › MF-1 enroll: QR + secret shown, a generated code activates the factor — Test timeout of 60000ms exceeded.
-
-## Flaky bodies (DEC-078)
-
-### mfa-stepup.spec.ts › U1f step-up authentication › MF-1 enroll: QR + secret shown, a generated code activates the factor
-
-- Source: `webkit`
-- Project: `webkit-1280`
-
-```text
-Test timeout of 60000ms exceeded.
---- further error 1 ---
-Error: page.goto: Test timeout of 60000ms exceeded.
-Call log:
-  - navigating to "http://127.0.0.1:4173/settings", waiting until "load"
-
-
-   at helpers/ui.ts:310
-
-  308 |
-  309 | export async function gotoReady(page: Page, path: string) {
-> 310 |   await page.goto(path);
-      |              ^
-  311 |   await assertSsrHealthy(page);
-  312 |   await waitForHydration(page);
-  313 |   await assertNoStringifiedLeak(page, `gotoReady(${path})`);
-    at gotoReady (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/ui.ts:310:14)
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/mfa-stepup.spec.ts:95:13
---- client errors of this attempt (DEC-177) ---
-[client-error] console.error: [client-error] the impersonation banner failed to load: Importing a module script failed.
-[client-error] console.error: [client-error] app worker failed to load: Importing a module script failed.
-[client-error] request failed: POST /rest/v1/rpc/user_set_preferred_language (Load request cancelled)
-[client-error] request failed: GET /assets/impersonation-banner-CT9qYiXh.js (Load request cancelled)
-[client-error] request failed: GET /assets/impersonation-end-refusals-BJOCUPm2.js (Load request cancelled)
-[client-error] request failed: GET /assets/impersonation-service-BPzVdWi1.js (Load request cancelled)
-[client-error] request failed: GET /assets/useMutation-ZOZnE0Ys.js (Load request cancelled)
-[client-error] request failed: GET /assets/reader-failure-CWFFhDwF.js (Load request cancelled)
-[client-error] request failed: GET /assets/use-impersonation-BcLQLBX9.js (Load request cancelled)
-```
-
-Context:
-
-```text
-              - generic [ref=e321]: Contact
-        - navigation "Help" [ref=e322]:
-          - heading "Help" [level=2] [ref=e323]
-          - list [ref=e324]:
-            - listitem [ref=e325]:
-              - generic [ref=e326]: Safety
-        - navigation "Legal" [ref=e327]:
-          - heading "Legal" [level=2] [ref=e328]
-          - list [ref=e329]:
-            - listitem [ref=e330]:
-              - link "Terms" [ref=e331]:
-                - /url: /terms
-            - listitem [ref=e332]:
-              - link "Privacy" [ref=e333]:
-                - /url: /privacy
-            - listitem [ref=e334]:
-              - link "Why ads are refused" [ref=e335]:
-                - /url: /why-refused
-      - paragraph [ref=e337]: © 2026 ethio.com — All rights reserved.
-```
-```
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-8339d627e1dd… (0 read)
+- Repeat: 41 of 101 tests repeated — specs directly changed 2/2, importers of a changed helper 4/10; budget 957 s
+- Measured lane spread (DEC-375 b): not measured — lane(s) 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 recorded no results
+- Written (UTC): 2026-12-07T20:32:22.405Z
+- Passed: 0 · Skipped: 0 · Failed: 0
+- Gating failures: 0 · STAGING-SINK (INC-1175, still gating): 0
+- Flaky (passed on retry, DEC-030, non-gating): 0
+- Post-test errors (DEC-059, non-gating): email
+- Sources without results: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8 (INFRA: load-backend-images), shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
+- Infrastructure: 1 lane(s) died before any test at load-backend-images — (step load-backend-images kept no output)
+- Errors outside any test (INC-589): none
 
 ## Errors outside any test (INC-589)
 
-Playwright fails a run whose every test passed when an error happens outside any test (global setup or teardown, a worker's own fixture). A source named here can have a red job while every one of its tests passed.
+None: no results file lists one and no log's summary names one (0 of 19 results files read, 15 of 19 logs read).
 
-### repeat: 2 in the results file; the log's summary says 2
+## Backend start failure (INC-973)
 
-```text
-Timed out waiting 48s for the test suite to run
-(no place given)
-```
+The temporary backend never came up, so these sources have neither results nor a lane log: shard 10, shard 14. The start log's error lines, redacted, from `shard 10` (one lane's lines stand for every lane that failed the same way):
 
 ```text
-Timed out waiting 48s for the teardown for test suite to run
-(no place given)
+migration: no migration reached
+no ERROR/SQLSTATE line in the log
+Server record (DEC-340): not captured (the apply did not begin)
 ```
 
 ## Server errors — census (DEC-083, non-gating)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 9, shard 11, shard 12, shard 13, shard 15, shard 16 · unavailable: shard 7, shard 8, shard 10, shard 14
 
-70 line(s), 28 message(s): 1 off the allowlist, 27 allowlisted.
+`shard 7`, `shard 8`, `shard 10`, `shard 14`: log unavailable.
+
+11 line(s), 8 message(s): 1 off the allowlist, 7 allowlisted.
 
 | Message | Count | Sources |
 | --- | --- | --- |
-| `flag read-back admin_list_translations: permissionDenied` | 8 | smoke, shard 2 |
-| `categories badHeader` (quiet) | 4 | shard 12 |
-| `categories wrongFile` (quiet) | 4 | shard 12 |
-| `definitions badHeader` (quiet) | 4 | shard 8, shard 12 |
-| `definitions wrongFile` (quiet) | 4 | shard 8, shard 12 |
-| `categories file too large` (quiet) | 2 | shard 12 |
-| `categories nulByte` (quiet) | 2 | shard 12 |
-| `categories unknownColumn` (quiet) | 2 | shard 12 |
-| `countries badHeader` (quiet) | 2 | shard 12 |
-| `countries nulByte` (quiet) | 2 | shard 12 |
-| `countries tooManyRows` (quiet) | 2 | shard 12 |
-| `countries unknownColumn` (quiet) | 2 | shard 12 |
-| `countries wrongFile` (quiet) | 2 | shard 12 |
-| `definitions nulByte` (quiet) | 2 | shard 12 |
-| `definitions tooManyRows` (quiet) | 2 | shard 12 |
-| `definitions unknownColumn` (quiet) | 2 | shard 12 |
-| `links unknownColumn` (quiet) | 2 | shard 12 |
-| `locations badHeader` (quiet) | 2 | shard 12 |
-| `locations file too large` (quiet) | 2 | shard 12 |
-| `locations nulByte` (quiet) | 2 | shard 12 |
-| `locations unknownColumn` (quiet) | 2 | shard 12 |
-| `locations wrongFile` (quiet) | 2 | shard 12 |
-| `strings badHeader` (quiet) | 2 | shard 12 |
-| `strings emptyFile` (quiet) | 2 | shard 12 |
-| `strings nulByte` (quiet) | 2 | shard 12 |
-| `strings tooManyRows` (quiet) | 2 | shard 12 |
-| `strings unknownColumn` (quiet) | 2 | shard 12 |
-| `strings wrongFile` (quiet) | 2 | shard 12 |
+| `flag read-back admin_list_translations: permissionDenied` | 4 | smoke, shard 2 |
+| `categories badHeader` (quiet) | 1 | shard 12 |
+| `categories wrongFile` (quiet) | 1 | shard 12 |
+| `definitions badHeader` (quiet) | 1 | shard 12 |
+| `definitions nulByte` (quiet) | 1 | shard 12 |
+| `definitions tooManyRows` (quiet) | 1 | shard 12 |
+| `definitions unknownColumn` (quiet) | 1 | shard 12 |
+| `definitions wrongFile` (quiet) | 1 | shard 12 |
 
-Quiet (allowlisted): categories badHeader ×4 · categories wrongFile ×4 · definitions badHeader ×4 · definitions wrongFile ×4 · categories file too large ×2 · categories nulByte ×2 · categories unknownColumn ×2 · countries badHeader ×2 · countries nulByte ×2 · countries tooManyRows ×2 · countries unknownColumn ×2 · countries wrongFile ×2 · definitions nulByte ×2 · definitions tooManyRows ×2 · definitions unknownColumn ×2 · links unknownColumn ×2 · locations badHeader ×2 · locations file too large ×2 · locations nulByte ×2 · locations unknownColumn ×2 · locations wrongFile ×2 · strings badHeader ×2 · strings emptyFile ×2 · strings nulByte ×2 · strings tooManyRows ×2 · strings unknownColumn ×2 · strings wrongFile ×2
+Quiet (allowlisted): categories badHeader ×1 · categories wrongFile ×1 · definitions badHeader ×1 · definitions nulByte ×1 · definitions tooManyRows ×1 · definitions unknownColumn ×1 · definitions wrongFile ×1
 
 Off the allowlist:
 
 ### flag read-back admin_list_translations: permissionDenied
 
-- Count: 8 · Sources: smoke, shard 2
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): TR-30 pseudo-localization fills zxa with stretched machine rows that can never b ×4 · TR-44 the catalog downloads as XLIFF: its file names the language pair and holds ×4 · TR-48 the route's verdicts through the app: approved by the checks, held on a co ×4 · TR-49 a language's test and its switch through the app: a manager's test of a sc ×4
+- Count: 4 · Sources: smoke, shard 2
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): TR-30 pseudo-localization fills zxa with stretched machine rows that can never b ×2 · TR-44 the catalog downloads as XLIFF: its file names the language pair and holds ×2 · TR-48 the route's verdicts through the app: approved by the checks, held on a co ×2 · TR-49 a language's test and its switch through the app: a manager's test of a sc ×2
 
 ```text
 [WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied
@@ -205,213 +63,21 @@ Off the allowlist:
 
 ## Accessibility (DEC-084)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 9, shard 11, shard 12, shard 13, shard 15, shard 16 · unavailable: shard 7, shard 8, shard 10, shard 14
+
+`shard 7`, `shard 8`, `shard 10`, `shard 14`: log unavailable.
 
 Gating — fails the run: 0 violation(s) on 0 page check(s)
 
 Allowed by an allowance line: 0 violation(s) on 0 page check(s)
 
-Clean page checks: 178 of 178
+Clean page checks: 54 of 54
 
 ## Timing (DEC-087, non-gating)
 
-Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+Results read: none · unavailable: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
 
-| Source | Started (UTC) | Wall time |
-| --- | --- | --- |
-| smoke | 2026-12-07T18:44:06.398Z | 5.4 min |
-| email | 2026-12-07T18:44:03.189Z | 0.4 min |
-| webkit | 2026-12-07T18:54:08.175Z | 11.0 min |
-| shard 1 | 2026-12-07T18:48:18.648Z | 8.5 min |
-| shard 2 | 2026-12-07T18:44:08.927Z | 9.1 min |
-| shard 3 | 2026-12-07T18:45:03.417Z | 10.7 min |
-| shard 4 | 2026-12-07T18:44:03.468Z | 8.7 min |
-| shard 5 | 2026-12-07T18:44:18.288Z | 8.2 min |
-| shard 6 | 2026-12-07T18:44:35.805Z | 8.5 min |
-| shard 7 | 2026-12-07T18:45:58.219Z | 7.6 min |
-| shard 8 | 2026-12-07T18:44:43.731Z | 9.1 min |
-| shard 9 | 2026-12-07T18:45:06.182Z | 8.6 min |
-| shard 10 | 2026-12-07T18:52:21.000Z | 8.7 min |
-| shard 11 | 2026-12-07T18:44:14.807Z | 8.0 min |
-| shard 12 | 2026-12-07T18:48:09.840Z | 7.3 min |
-| shard 13 | 2026-12-07T18:47:30.676Z | 7.3 min |
-| shard 14 | 2026-12-07T18:44:18.159Z | 7.8 min |
-| shard 15 | 2026-12-07T18:44:11.984Z | 9.1 min |
-| shard 16 | 2026-12-07T18:44:09.942Z | 8.1 min |
-| repeat | 2026-12-07T18:45:14.452Z | 17.9 min |
-
-| Spec file | Tests | Summed duration | Ran in |
-| --- | --- | --- | --- |
-| `admin-services.spec.ts` | 102 | 12.8 min | smoke, shard 3, repeat |
-| `shell.spec.ts` | 234 | 9.4 min | shard 1 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 9.0 min | shard 3 |
-| `failure-crawl-admin-system.spec.ts` | 22 | 8.6 min | shard 2 |
-| `failure-crawl-member-listings.spec.ts` | 10 | 7.9 min | shard 4 |
-| `failure-crawl-admin-people.spec.ts` | 14 | 7.8 min | shard 6 |
-| `admin-roles.spec.ts` | 32 | 6.9 min | shard 8 |
-| `admin-translations-console.spec.ts` | 48 | 6.6 min | smoke, shard 9 |
-| `failure-crawl-member-account.spec.ts` | 48 | 6.4 min | shard 1, repeat |
-| `admin-locations.spec.ts` | 46 | 6.3 min | shard 10 |
-| `admin-attributes-library.spec.ts` | 42 | 6.1 min | shard 5 |
-| `auth-signout.spec.ts` | 48 | 5.9 min | webkit, shard 11 |
-| `admin-screening.spec.ts` | 64 | 5.8 min | webkit, shard 15 |
-| `admin-listings.spec.ts` | 82 | 5.8 min | webkit, shard 14 |
-| `dialogs.spec.ts` | 36 | 5.3 min | webkit, shard 16 |
-| `post-wizard-bundle2.spec.ts` | 70 | 5.2 min | shard 7 |
-| `failure-crawl-public.spec.ts` | 34 | 5.1 min | shard 2, repeat |
-| `ad-page.spec.ts` | 104 | 4.9 min | webkit, shard 10 |
-| `feed-screens.spec.ts` | 42 | 4.9 min | webkit, shard 16 |
-| `post-wizard-specs.spec.ts` | 82 | 4.8 min | shard 15 |
-| `post-wizard-place.spec.ts` | 40 | 4.8 min | shard 13 |
-| `admin-categories-console.spec.ts` | 34 | 4.7 min | shard 16 |
-| `admin-users.spec.ts` | 28 | 4.6 min | shard 8 |
-| `failure-crawl-member-public.spec.ts` | 20 | 4.6 min | shard 3, repeat |
-| `mfa-stepup.spec.ts` | 28 | 4.4 min | webkit, shard 15 |
-| `import-security.spec.ts` | 36 | 4.3 min | shard 12 |
-| `failure-crawl-admin-legal.spec.ts` | 6 | 4.3 min | shard 14 |
-| `photo-pipeline.spec.ts` | 74 | 4.2 min | webkit, shard 6 |
-| `admin-attributes-links.spec.ts` | 34 | 4.1 min | shard 11 |
-| `viewing-place.spec.ts` | 22 | 4.0 min | shard 7 |
-| `admin-attributes-editor.spec.ts` | 36 | 3.9 min | shard 9 |
-| `admin-categories-lifecycle.spec.ts` | 52 | 3.8 min | shard 12 |
-| `admin-translations-governance.spec.ts` | 32 | 3.8 min | smoke, shard 2 |
-| `legal-admin.spec.ts` | 48 | 3.5 min | shard 10 |
-| `post-wizard-where.spec.ts` | 32 | 3.5 min | shard 5 |
-| `my-listings-ad.spec.ts` | 38 | 3.3 min | shard 4 |
-| `post-wizard-pricing.spec.ts` | 52 | 3.1 min | shard 1 |
-| `admin-monetisation.spec.ts` | 34 | 3.1 min | smoke, shard 12 |
-| `failure-crawl-admin-content.spec.ts` | 8 | 3.1 min | shard 13 |
-| `post-wizard-resets.spec.ts` | 34 | 3.0 min | shard 9 |
-| `post-wizard-category.spec.ts` | 54 | 3.0 min | webkit, shard 6 |
-| `sage-bands.spec.ts` | 76 | 2.9 min | shard 14 |
-| `choice-lists.spec.ts` | 96 | 2.8 min | shard 11 |
-| `posting-routes.spec.ts` | 80 | 2.8 min | shard 13 |
-| `house-style.spec.ts` | 54 | 2.7 min | shard 6, repeat |
-| `admin-attributes-safety.spec.ts` | 18 | 2.7 min | shard 4 |
-| `admin-countries.spec.ts` | 20 | 2.5 min | smoke, shard 16 |
-| `admin-attributes-import.spec.ts` | 40 | 2.5 min | shard 8 |
-| `admin-audit.spec.ts` | 18 | 2.2 min | shard 7 |
-| `admin-translations-data.spec.ts` | 10 | 2.2 min | shard 5 |
-| `sage-ad-page.spec.ts` | 34 | 2.1 min | webkit, shard 14 |
-| `sage-tiers.spec.ts` | 52 | 2.0 min | webkit, shard 3 |
-| `admin-guides.spec.ts` | 14 | 1.8 min | shard 15 |
-| `admin-shell.spec.ts` | 12 | 1.8 min | shard 13 |
-| `legal-certify.spec.ts` | 48 | 1.8 min | shard 12 |
-| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 11 |
-| `one-line-slots-admin.spec.ts` | 10 | 1.8 min | shard 9 |
-| `admin-categories-images.spec.ts` | 6 | 1.6 min | smoke, webkit, shard 6 |
-| `my-listings-page.spec.ts` | 24 | 1.5 min | webkit, shard 3 |
-| `phone-frame.spec.ts` | 18 | 1.5 min | shard 8 |
-| `my-listings-screening.spec.ts` | 30 | 1.4 min | shard 6, repeat |
-| `press.spec.ts` | 22 | 1.3 min | shard 10 |
-| `my-listings-promote.spec.ts` | 10 | 1.2 min | shard 5 |
-| `locations-tree.spec.ts` | 8 | 1.1 min | shard 4 |
-| `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 7 |
-| `screening-pipeline.spec.ts` | 44 | 0.9 min | smoke, shard 2 |
-| `legal-doors.spec.ts` | 34 | 0.9 min | smoke, shard 10 |
-| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 9 |
-| `user-guides.spec.ts` | 18 | 0.9 min | shard 14 |
-| `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 5 |
-| `post-wizard-removed.spec.ts` | 4 | 0.9 min | shard 8 |
-| `settings.spec.ts` | 16 | 0.8 min | shard 9 |
-| `sage-shell.spec.ts` | 80 | 0.8 min | shard 7 |
-| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 4 |
-| `staff-gate.spec.ts` | 6 | 0.8 min | shard 7 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.8 min | shard 13 |
-| `my-listings-levels.spec.ts` | 28 | 0.7 min | shard 11 |
-| `post-wizard-finder.spec.ts` | 8 | 0.7 min | shard 8 |
-| `app-worker.spec.ts` | 16 | 0.6 min | webkit, shard 14 |
-| `supabase-door.spec.ts` | 12 | 0.6 min | shard 10 |
-| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 14 |
-| `post-wizard-session.spec.ts` | 4 | 0.5 min | shard 3 |
-| `permissions-move.spec.ts` | 6 | 0.5 min | shard 16 |
-| `primitives-law.spec.ts` | 24 | 0.5 min | shard 13 |
-| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 5 |
-| `layout.spec.ts` | 18 | 0.4 min | webkit, shard 11 |
-| `ad-page-doors.spec.ts` | 30 | 0.4 min | shard 2 |
-| `legal-accept.spec.ts` | 12 | 0.4 min | shard 4 |
-| `legal-pages.spec.ts` | 14 | 0.4 min | shard 15 |
-| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 1 |
-| `one-line-slots.spec.ts` | 10 | 0.4 min | shard 1 |
-| `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 15 |
-| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 12 |
-| `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 14 |
-| `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 16 |
-| `posting-routes-dials.spec.ts` | 14 | 0.3 min | shard 12 |
-| `admin-errors.spec.ts` | 4 | 0.3 min | shard 15 |
-| `breadcrumbs.spec.ts` | 6 | 0.3 min | shard 2 |
-| `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 6 |
-| `category-nav.spec.ts` | 10 | 0.3 min | shard 8 |
-| `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 14 |
-| `auth-signup.spec.ts` | 6 | 0.3 min | email |
-| `post-wizard-units.spec.ts` | 4 | 0.2 min | shard 1 |
-| `page-head.spec.ts` | 4 | 0.2 min | shard 12 |
-| `security-headers.spec.ts` | 6 | 0.2 min | shard 16 |
-| `door-refusals.spec.ts` | 14 | 0.2 min | shard 3 |
-| `a11y.spec.ts` | 4 | 0.2 min | smoke |
-| `legal-history.spec.ts` | 6 | 0.2 min | shard 7 |
-| `feed-index.spec.ts` | 30 | 0.2 min | shard 4 |
-| `auth-reset.spec.ts` | 7 | 0.2 min | shard 5 |
-| `account-saved.spec.ts` | 4 | 0.2 min | shard 13 |
-| `rbac.spec.ts` | 6 | 0.2 min | shard 11 |
-| `overlays.spec.ts` | 8 | 0.2 min | shard 5 |
-| `category-image-routes.spec.ts` | 12 | 0.2 min | shard 10 |
-| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 4 |
-| `feed-route.spec.ts` | 22 | 0.2 min | shard 10 |
-| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 6 |
-| `smoke-auth-i18n.spec.ts` | 2 | 0.2 min | shard 3 |
-| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 12 |
-| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 13 |
-| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 9 |
-| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 8 |
-| `post-wizard-recent.spec.ts` | 2 | 0.1 min | shard 7 |
-| `dark-cards.spec.ts` | 4 | 0.1 min | shard 16 |
-| `screening-judge.spec.ts` | 10 | 0.1 min | shard 15 |
-| `auth-callback.spec.ts` | 4 | 0.1 min | shard 1 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 2 |
-| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 15 |
-| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 11 |
-| `feed-bench-path.spec.ts` | 2 | 0.1 min | shard 8 |
-| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 16 |
-| `offline.spec.ts` | 2 | 0.1 min | shard 9 |
-| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 12 |
-| `error-reports.spec.ts` | 4 | 0.1 min | shard 11 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 2 |
-| `fonts.spec.ts` | 2 | 0.0 min | shard 5 |
-| `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 6 |
-| `auth-google.spec.ts` | 2 | 0.0 min | shard 7 |
-| `geo.spec.ts` | 10 | 0.0 min | shard 9 |
-| `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 1 |
-
-15 slowest tests:
-
-| Test | Project | Duration |
-| --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 294.0 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 128.1 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 125.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 106.5 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 90.6 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 82.5 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 81.6 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 74.5 s |
-| `failure-crawl-admin-system.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 71.1 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 70.5 s |
-| `mfa-stepup.spec.ts` › MF-1 enroll: QR + secret shown, a generated code activates the factor | webkit-1280 | 65.5 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 65.4 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 65.0 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 64.5 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 63.5 s |
-
-## Post-test errors: smoke
-
-smoke: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 1, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 6 user(s) owned by process 47893386564-localproof
-```
+No timing: no source carried a results.json.
 
 ## Post-test errors: email
 
@@ -420,188 +86,34 @@ email: every test's verdict stands — these lines were printed OUTSIDE any test
 ```text
 [e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47893386564-local-email
+[e2e:teardown] deleted 3 user(s) owned by process 47909122920-local-email
 ```
 
-## Post-test errors: webkit
-
-webkit: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
+## Server errors: smoke
 
 ```text
-[e2e:teardown] accounts signed in this run: 7 (pool 2, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47893386564-local-webkit
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
 ```
 
-## Post-test errors: shard 1
+## Client errors: smoke
 
-shard 1: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
+No `[client-error]` lines in the `smoke` log (or no log was uploaded).
 
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47893386564-local-1
-```
+## Server errors: email
 
-## Post-test errors: shard 2
+No `[ssr-error]` lines in the `email` log (or no log was uploaded).
 
-shard 2: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
+## Client errors: email
 
-```text
-[e2e:teardown] accounts signed in this run: 62 (pool 4, fresh 58)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 63 user(s) owned by process 47893386564-local-2
-```
+No `[client-error]` lines in the `email` log (or no log was uploaded).
 
-## Post-test errors: shard 3
+## Server errors: webkit
 
-shard 3: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
+No `[ssr-error]` lines in the `webkit` log (or no log was uploaded).
 
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47893386564-local-3
-```
+## Client errors: webkit
 
-## Post-test errors: shard 4
-
-shard 4: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 12 (pool 3, fresh 9)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 11 user(s) owned by process 47893386564-local-4
-```
-
-## Post-test errors: shard 5
-
-shard 5: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47893386564-local-5
-```
-
-## Post-test errors: shard 6
-
-shard 6: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 3, fresh 4)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 47893386564-local-6
-```
-
-## Post-test errors: shard 7
-
-shard 7: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 16 (pool 4, fresh 12)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 13 user(s) owned by process 47893386564-local-7
-```
-
-## Post-test errors: shard 8
-
-shard 8: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 15 (pool 4, fresh 11)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 25 user(s) owned by process 47893386564-local-8
-```
-
-## Post-test errors: shard 9
-
-shard 9: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 8 (pool 2, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47893386564-local-9
-```
-
-## Post-test errors: shard 10
-
-shard 10: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47893386564-local-10
-```
-
-## Post-test errors: shard 11
-
-shard 11: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 7 (pool 4, fresh 3)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47893386564-local-11
-```
-
-## Post-test errors: shard 12
-
-shard 12: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 26 (pool 4, fresh 22)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 47893386564-local-12
-```
-
-## Post-test errors: shard 13
-
-shard 13: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 47893386564-local-13
-```
-
-## Post-test errors: shard 14
-
-shard 14: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 10 (pool 4, fresh 6)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 47893386564-local-14
-```
-
-## Post-test errors: shard 15
-
-shard 15: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 34 (pool 4, fresh 30)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 47 user(s) owned by process 47893386564-local-15
-```
-
-## Post-test errors: shard 16
-
-shard 16: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 15 user(s) owned by process 47893386564-local-16
-```
-
-## Post-test errors: repeat
-
-repeat: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
-
-```text
-[e2e:teardown] accounts signed in this run: 3 (pool 2, fresh 1)
-[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 6 user(s) owned by process 47893386564-local-repeat
-```
+No `[client-error]` lines in the `webkit` log (or no log was uploaded).
 
 ## Server errors: shard 1
 
@@ -610,3 +122,559 @@ No `[ssr-error]` lines in the `shard 1` log (or no log was uploaded).
 ## Client errors: shard 1
 
 No `[client-error]` lines in the `shard 1` log (or no log was uploaded).
+
+## Server errors: shard 2
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
+```
+
+## Client errors: shard 2
+
+No `[client-error]` lines in the `shard 2` log (or no log was uploaded).
+
+## Server errors: shard 3
+
+No `[ssr-error]` lines in the `shard 3` log (or no log was uploaded).
+
+## Client errors: shard 3
+
+No `[client-error]` lines in the `shard 3` log (or no log was uploaded).
+
+## Server errors: shard 4
+
+No `[ssr-error]` lines in the `shard 4` log (or no log was uploaded).
+
+## Client errors: shard 4
+
+No `[client-error]` lines in the `shard 4` log (or no log was uploaded).
+
+## Server errors: shard 5
+
+No `[ssr-error]` lines in the `shard 5` log (or no log was uploaded).
+
+## Client errors: shard 5
+
+No `[client-error]` lines in the `shard 5` log (or no log was uploaded).
+
+## Server errors: shard 6
+
+No `[ssr-error]` lines in the `shard 6` log (or no log was uploaded).
+
+## Client errors: shard 6
+
+No `[client-error]` lines in the `shard 6` log (or no log was uploaded).
+
+## Server errors: shard 7
+
+No `[ssr-error]` lines in the `shard 7` log (or no log was uploaded).
+
+## Client errors: shard 7
+
+No `[client-error]` lines in the `shard 7` log (or no log was uploaded).
+
+## Server errors: shard 8
+
+No `[ssr-error]` lines in the `shard 8` log (or no log was uploaded).
+
+## Client errors: shard 8
+
+No `[client-error]` lines in the `shard 8` log (or no log was uploaded).
+
+## Server errors: shard 9
+
+No `[ssr-error]` lines in the `shard 9` log (or no log was uploaded).
+
+## Client errors: shard 9
+
+No `[client-error]` lines in the `shard 9` log (or no log was uploaded).
+
+## Server errors: shard 10
+
+No `[ssr-error]` lines in the `shard 10` log (or no log was uploaded).
+
+## Client errors: shard 10
+
+No `[client-error]` lines in the `shard 10` log (or no log was uploaded).
+
+## Server errors: shard 11
+
+No `[ssr-error]` lines in the `shard 11` log (or no log was uploaded).
+
+## Client errors: shard 11
+
+No `[client-error]` lines in the `shard 11` log (or no log was uploaded).
+
+## Server errors: shard 12
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions wrongFile
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions unknownColumn
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions tooManyRows
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions nulByte
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories wrongFile
+```
+
+## Client errors: shard 12
+
+No `[client-error]` lines in the `shard 12` log (or no log was uploaded).
+
+## Server errors: shard 13
+
+No `[ssr-error]` lines in the `shard 13` log (or no log was uploaded).
+
+## Client errors: shard 13
+
+No `[client-error]` lines in the `shard 13` log (or no log was uploaded).
+
+## Server errors: shard 14
+
+No `[ssr-error]` lines in the `shard 14` log (or no log was uploaded).
+
+## Client errors: shard 14
+
+No `[client-error]` lines in the `shard 14` log (or no log was uploaded).
+
+## Server errors: shard 15
+
+No `[ssr-error]` lines in the `shard 15` log (or no log was uploaded).
+
+## Client errors: shard 15
+
+No `[client-error]` lines in the `shard 15` log (or no log was uploaded).
+
+## Server errors: shard 16
+
+No `[ssr-error]` lines in the `shard 16` log (or no log was uploaded).
+
+## Client errors: shard 16
+
+No `[client-error]` lines in the `shard 16` log (or no log was uploaded).
+
+## smoke: no results file
+
+smoke: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓  41 [desktop-1280] › e2e/admin-services.spec.ts:1221:3 › AI AND SAFETY — the Stage 2 screens at their real doors › ASF-5 a stop-only staff member opens Emergency stop from the menu, gets no tabs and sees the real closed count @global-state (9.0s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
+```
+
+## email: no results file
+
+email: no results file — the process failed outside test results (setup/teardown/preflight).
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓  5 [email-serial] › e2e/auth-signup.spec.ts:391:1 › SU-1 sign-up asks for the password twice, and a mismatch sends nothing (1.7s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓  6 [email-serial] › e2e/auth-signup.spec.ts:414:1 › SU-2 a throwaway mail address is refused at sign-up, in words, and no account is made (D185) (1.4s)
+[e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
+[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
+[e2e:teardown] deleted 3 user(s) owned by process 47909122920-local-email
+
+  6 passed (20.5s)
+```
+
+## webkit: no results file
+
+webkit: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+  ✓   37 [webkit-1280] › e2e/post-wizard-category.spec.ts:432:3 › POSTING WIZARD › PW-3 a folder is browsable and never selectable; its leaf is (D11) @webkit (6.9s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 8ms
+  ✓   38 [webkit-1280] › e2e/post-wizard-category.spec.ts:526:3 › POSTING WIZARD › PW-4 a photo is prepared on the device, stored stripped, and removable @webkit (5.9s)
+  -   39 [webkit-1280] › e2e/sage-ad-page.spec.ts:137:7 › Sage ad page at 390, light › SAP-1 each tier's ad page reads its tokens (390, light) @webkit
+  -   40 [webkit-1280] › e2e/sage-ad-page.spec.ts:137:7 › Sage ad page at 390, dark › SAP-1 each tier's ad page reads its tokens (390, dark) @webkit
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+```
+
+## shard 1: no results file
+
+shard 1: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+✓   94 [mobile-360] › e2e/shell.spec.ts:1007:3 › mobile chrome › the bar's current item carries the pill, light then dark (C2h.3) (1.7s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+  ✓   95 [mobile-360] › e2e/shell.spec.ts:1028:3 › mobile chrome › the strip sits under the fixed bar (700ms)
+  ✓   87 [desktop-1280] › e2e/post-wizard-details.spec.ts:160:3 › POSTING WIZARD — WRITE-IN DETAILS › PW-170 the suggested title leads with the seller's own name for the item (Bundle 7 B3) (4.2s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[e2e:pool] staff e2e-pool-slocal1b-010 minted a fresh aal2 session in node ([e-mail])
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
+
+## shard 2: no results file
+
+shard 2: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[e2e:crawl] FCR-2 /$name as visitor: 2 read(s), 2 own, 8 load(s), 16588 ms
+  ✓   29 [mobile-360] › e2e/failure-crawl-public.spec.ts:10:5 › FAILURE CRAWL — public pages, signed out (DEC-459 c) › FCR-2 /$name as visitor: loads clean and says every failed read (17.0s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[a11y] FCR-78 mobile serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/translate flag read-back admin_list_translations: permissionDenied ×2
+```
+
+## shard 3: no results file
+
+shard 3: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   16 [mobile-360] › e2e/admin-services.spec.ts:965:3 › AI AND SAFETY — the Stage 2 screens at their real doors › ASF-2 a staff member with no screening permission sees neither menu item and all four addresses answer the shell refusal (7.4s)
+[e2e:pool] staff e2e-pool-slocal3b-000 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] staff e2e-pool-slocal3b-001 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] staff e2e-pool-slocal3b-000 minted a fresh aal2 session in node ([e-mail])
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 7ms
+```
+
+## shard 4: no results file
+
+shard 4: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   42 [mobile-360] › e2e/legal-accept.spec.ts:201:3 › Legal acceptance › LAC-4 a material change brings the screen back with version 2, asking no 18+ statement again (1.9s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   43 [mobile-360] › e2e/legal-accept.spec.ts:263:3 › Legal acceptance › LAC-5 a sign-in through the form with an acceptance owed lands on the screen first, no page between (INC-823) (1.1s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   44 [mobile-360] › e2e/legal-accept.spec.ts:282:3 › Legal acceptance › LAC-6 with nothing owed the same sign-in lands on the return path directly (1.1s)
+  ✓   45 [mobile-360] › e2e/locations-tree.spec.ts:102:3 › L1c · public per-country location tree › LR-1 the open market answers, anchor first, and honours If-None-Match (71ms)
+  ✓   46 [mobile-360] › e2e/locations-tree.spec.ts:130:3 › L1c · public per-country location tree › LR-2 a closed market is 404 and a malformed code is 400 (73ms)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+## shard 5: no results file
+
+shard 5: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+  ✓   13 [mobile-360] › e2e/admin-attributes-library.spec.ts:282:3 › C3 attributes console › AT-5 delete: refused while linked, accepted once unlinked (19.7s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+```
+
+## shard 6: no results file
+
+shard 6: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 10ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   51 [mobile-360] › e2e/photo-pipeline.spec.ts:1932:3 › PHOTO PIPELINE › PP-30 Remove background is on the cover only; the preview lies on the house background; Keep stores it as the cover (D159) (4.8s)
+[a11y] FCR-63 mobile serious=0 critical=0
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
+```
+
+## shard 7: no results file
+
+shard 7: no results file — the process failed outside test results (setup/teardown/preflight).
+
+```text
+(no log tail was uploaded for this source)
+```
+
+## shard 8: no results file
+
+shard 8: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Class: **infrastructure** (INC-1101) — died before any test at `load-backend-images`; re-run the failed jobs, never a code finding
+- Failed step: `load-backend-images` (outcome cancelled) — (step load-backend-images kept no output)
+
+```text
+Step load-backend-images: outcome cancelled
+  
+```
+
+```text
+(no log tail was uploaded for this source)
+```
+
+## shard 9: no results file
+
+shard 9: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+  ✓   22 [mobile-360] › e2e/admin-attributes-editor.spec.ts:1055:3 › C3 attributes console › AT-52 allowed values round-trip: a file creates an owner and its target together, the import accepts, the export echoes, undo removes (2.8s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 6 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+```
+
+## shard 10: no results file
+
+shard 10: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `backend` (outcome cancelled) — (step backend kept no output)
+
+```text
+Step backend: outcome cancelled
+  
+```
+
+```text
+(no log tail was uploaded for this source)
+```
+
+## shard 11: no results file
+
+shard 11: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓   22 [mobile-360] › e2e/admin-attributes-links.spec.ts:1172:3 › C3 attributes console › AT-61 the import dialog previews and confirms a links-only file (8.6s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 4 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 7ms
+```
+
+## shard 12: no results file
+
+shard 12: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories wrongFile
+  ✓   42 [mobile-360] › e2e/admin-categories-lifecycle.spec.ts:2055:3 › CAT-IE categories import/export › CT-25 an attributes file is refused by identity (2.4s)
+[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 1 counter baseline cleared 1 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
+```
+
+```text
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions wrongFile
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions unknownColumn
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions tooManyRows
+[WebServer] [req [account id]] [ssr-error] /api/admin/attributes/import definitions nulByte
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories badHeader
+[WebServer] [req [account id]] [ssr-error] /api/admin/categories/import categories wrongFile
+```
+
+## shard 13: no results file
+
+shard 13: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[a11y] FCR-72 desktop serious=0 critical=0
+[a11y-verdict] FCR-72 mobile gating=none allowed=none
+[a11y-verdict] FCR-72 desktop gating=none allowed=none
+[WebServer] [req [account id]] [upstream] ssr language gate 200 10ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   22 [mobile-360] › e2e/post-wizard-place.spec.ts:1110:3 › POSTING WIZARD › PW-81 a prefilled city counts as chosen: no mark, Next passes untouched (14.5s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 11ms
+```
+
+## shard 14: no results file
+
+shard 14: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `backend` (outcome cancelled) — ::add-mask::[masked]
+
+```text
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+```
+
+```text
+(no log tail was uploaded for this source)
+```
+
+## shard 15: no results file
+
+shard 15: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+  ✓  124 [mobile-360] › e2e/post-wizard-specs.spec.ts:2387:3 › POSTING WIZARD › PW-50 the specifications show every row open in display order (D41) (3.2s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 9ms
+  ✓  125 [desktop-1280] › e2e/admin-screening.spec.ts:344:3 › ADMIN SCREENING › SC-6 Preview as buyer draws the ad's category picture @webkit (3.8s)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 1 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
+
+## shard 16: no results file
+
+shard 16: no results file — the process failed outside test results (setup/teardown/preflight).
+
+- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
+
+```text
+Step smoke: outcome cancelled
+  
+```
+
+```text
+--- final 10 lines ---
+[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+  ✓   38 [mobile-360] › e2e/admin-categories-console.spec.ts:748:3 › C2 categories console › CT-29 every ratified category renders its own glyph, not the fallback (4.7s)
+[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
+[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
+[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
+[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
+```
