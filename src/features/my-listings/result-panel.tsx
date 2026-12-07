@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
-import { isEditBox } from "@/features/posting/edit-box";
+import { isEditBox } from "@/features/posting/edit-box-search";
 import { GENERAL_REASON, sellerWords } from "@/features/screening/seller-words";
 import { useI18n } from "@/i18n";
 

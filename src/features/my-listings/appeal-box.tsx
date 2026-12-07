@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
 import { refusalText } from "@/lib/refusal";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import {
   APPEAL_REFUSALS,
@@ -51,7 +52,7 @@ export function AppealBox({ listingId, result }: { listingId: string; result: Li
     );
   if (!result.mayAppeal) return null;
 
-  const readAgain = () => void client.invalidateQueries({ queryKey: listingResultKey(listingId) });
+  const readAgain = () => void refreshAfterWrite(client, { queryKey: listingResultKey(listingId) });
 
   if (!open)
     return (

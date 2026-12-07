@@ -1,7 +1,7 @@
 import { pageHead } from "@/lib/page-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { editSearch } from "@/features/posting/edit-box";
+import { editSearch } from "@/features/posting/edit-box-search";
 import { EditWizard } from "@/features/posting/wizard";
 import { requireSignedIn } from "@/lib/signed-in-route";
 

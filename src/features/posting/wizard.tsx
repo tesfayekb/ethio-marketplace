@@ -39,7 +39,7 @@ import { useI18n } from "@/i18n";
 
 import { RefusalSummary } from "./field";
 import { focusFirstRefusal } from "./field-refusals";
-import type { EditBox } from "./edit-box";
+import type { EditBox } from "./edit-box-search";
 import { useOpenAtBox } from "./use-open-at-box";
 import { draftRefusalKey, fill, refusalFor } from "./refusal-text";
 import { mergeRefusals } from "./validate";

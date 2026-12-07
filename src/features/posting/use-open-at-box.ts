@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
-import { boxStep, boxTarget, type EditBox } from "./edit-box";
+import { boxStep, boxTarget } from "./edit-box";
+import type { EditBox } from "./edit-box-search";
 import { focusField } from "./field-refusals";
 
 /**

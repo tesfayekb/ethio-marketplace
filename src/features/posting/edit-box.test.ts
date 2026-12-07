@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { boxStep, editSearch } from "./edit-box";
+import { boxStep } from "./edit-box";
+import { editSearch } from "./edit-box-search";
 
 describe("edit page box", () => {
   it("SEB-1 keeps the five boxes and drops anything else", () => {

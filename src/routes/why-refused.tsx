@@ -6,6 +6,7 @@ import { siteHref } from "@/lib/safe-href";
 
 /** Stage 2 part C — the public, signed-out explanation of every rule and fixable reason. */
 export const Route = createFileRoute("/why-refused")({
+  staticData: { strings: ["member"] },
   head: ({ matches }) => {
     const root = matches[0]?.loaderData as { origin?: string } | undefined;
     const url = root?.origin ? siteHref(root.origin, "/why-refused") : null;

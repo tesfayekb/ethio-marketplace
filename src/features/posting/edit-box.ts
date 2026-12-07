@@ -1,3 +1,4 @@
+import type { EditBox } from "./edit-box-search";
 import { stepOfField } from "./field-refusals";
 
 /**
@@ -7,9 +8,6 @@ import { stepOfField } from "./field-refusals";
  * by the route's `validateSearch`. The step comes from the posting field registry
  * (`stepOfField`), and the wizard moves to the control through the one move, `focusField`.
  */
-export const EDIT_BOXES = ["title", "description", "answers", "price", "place"] as const;
-export type EditBox = (typeof EDIT_BOXES)[number];
-
 /** The registry field each box stands for. */
 const BOX_FIELD: Readonly<Record<EditBox, string>> = {
   title: "title",
@@ -28,20 +26,10 @@ const BOX_TARGET: Readonly<Record<EditBox, string>> = {
   place: "box:place",
 };
 
-export function isEditBox(value: unknown): value is EditBox {
-  return EDIT_BOXES.some((box) => box === value);
-}
-
 export function boxTarget(box: EditBox): string {
   return BOX_TARGET[box];
 }
 
 export function boxStep(box: EditBox): number | null {
   return stepOfField(BOX_FIELD[box]);
-}
-
-/** The route's search: `box` kept only when it is one of the five. */
-export function editSearch(search: Record<string, unknown>): { box?: EditBox } {
-  const box = search["box"];
-  return isEditBox(box) ? { box } : {};
 }

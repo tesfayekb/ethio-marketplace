@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { amBase } from "@/i18n/locales/am-base";
-import { enBase } from "@/i18n/locales/en-base";
+import { am as amAll } from "@/i18n/locales/am";
+import { en as enAll } from "@/i18n/locales/en";
 
 import { SELLER_WORDS } from "./seller-words";
 
@@ -11,7 +11,7 @@ import { SELLER_WORDS } from "./seller-words";
  * Stage 2 part C, ruling 1 correction C1 — THE SELLER'S WORDS CENSUS. The policy list's
  * seed (the migration that inserts it, read as a file, never changed) names every code of
  * kind `rule` or `fixable`; each must have `screening.reason.<code>` and `screening.fix.<code>`
- * in the base layer's English and Amharic files, which both the seller's ad page and the public
+ * in the whole English and Amharic catalogues, which both the seller's ad page and the public
  * reasons page read, and no such key may name a code the seed lacks.
  */
 const SEED = "supabase/migrations/20261206150243_72338c26-0636-4c94-bbf6-74f2620cefc0.sql";
@@ -63,7 +63,7 @@ describe("seller words census", () => {
   });
 
   it("SSW-2 every seed code has its two keys in English and Amharic, and no key names a code the seed lacks", () => {
-    expect(wordsCensus(codes, { en: enBase, am: amBase })).toEqual({ missing: [], stale: [] });
+    expect(wordsCensus(codes, { en: enAll, am: amAll })).toEqual({ missing: [], stale: [] });
   });
 
   it("SSW-3 the map names exactly the seed's codes", () => {
@@ -71,13 +71,13 @@ describe("seller words census", () => {
   });
 
   it("SSW-4 a planted missing key fails", () => {
-    const en: Record<string, string> = { ...enBase };
+    const en: Record<string, string> = { ...enAll };
     delete en["screening.fix.weapons"];
     expect(wordsCensus(codes, { en }).missing).toEqual(["en: screening.fix.weapons"]);
   });
 
   it("SSW-5 a planted stale key fails", () => {
-    const am: Record<string, string> = { ...amBase, "screening.reason.not_a_code": "x" };
+    const am: Record<string, string> = { ...amAll, "screening.reason.not_a_code": "x" };
     expect(wordsCensus(codes, { am }).stale).toEqual(["am: screening.reason.not_a_code"]);
   });
 });
