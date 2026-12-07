@@ -415,7 +415,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect((await pipelineMove(held, "hold")).applied, "SCD-1: the hold applied").toBe(true);
 
     const member = await asPerson(await leaseUser());
-    const outsider = await scratchStaffer(roles, [["listings", "review"]]);
+    const outsider = await scratchStaffer(roles, [["screening", "decide"]]);
     const holder = await scratchStaffer(roles, [["screening", "view"]]);
     const readers: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
       ["admin_screening_overview", {}],
@@ -460,7 +460,18 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect(
       asList(policy.data).filter((row) => JSON.stringify(row).includes(code)),
       "SCD-1: the scratch code is on the list, with its market",
-    ).toEqual([{ code, kind: "fixable", country: market.code, active: true }]);
+    ).toEqual([
+      {
+        code,
+        kind: "fixable",
+        country: market.code,
+        active: true,
+        // Stage 2 B3, Part D: the reader answers the meaning and the pin beside each code.
+        refuses: "",
+        allows: "",
+        pinned: false,
+      },
+    ]);
 
     const exceptions = await holder.staff.rpc("admin_screening_exceptions", {
       p_kind: "held",
@@ -1145,7 +1156,15 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
         row.answer_verdict_id,
       ]),
     ).toEqual([[1, "open", "e2e scratch words", sellerB.id, null]]);
-    expect(await jobsOf(mine), "SCD-8: the appeal made a job").toEqual(jobsBefore);
+    // B3: a first appeal the AI judges queues its own job, at stage appeal, beside the ad's closed ones.
+    const jobsAfter = await jobsOf(mine);
+    expect(jobsAfter.slice(0, jobsBefore.length), "SCD-8: the earlier jobs stand").toEqual(
+      jobsBefore,
+    );
+    expect(
+      jobsAfter.slice(jobsBefore.length).map((job) => [job.state, job.stage]),
+      "SCD-8: the appeal made one job",
+    ).toEqual([["queued", "appeal"]]);
     expect((await listingRow(mine)).status).toBe("rejected");
     expect((await appeal(b, mine)).error, "SCD-8: the second send").toBe("alreadyAppealed");
     expect(await appealsOf(mine)).toHaveLength(1);

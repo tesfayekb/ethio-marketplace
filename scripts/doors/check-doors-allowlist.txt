@@ -150,7 +150,3 @@ chain-asks-further admin_review_listing screening:decide step | the state law na
 filter-off-helper admin_open_screening_market(character,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
-grant-without-caller admin_mark_reading(uuid,text,text) | cursor-stage2-b3: the door's callers (the readings screen and its browser tests) land in the same task's app half; the line leaves with the first one | 2027-01-31
-grant-without-caller admin_screening_readings(boolean,integer,integer) | cursor-stage2-b3: the reader's callers (the readings screen and its browser tests) land in the same task's app half; the line leaves with the first one | 2027-01-31
-grant-without-caller admin_set_ai_day_budget(text,integer) | cursor-stage2-b3: the door's callers (the AI page's field and its browser tests) land in the same task's app half; the line leaves with the first one | 2027-01-31
-grant-without-caller admin_set_screening_meaning(text,text,text,text) | cursor-stage2-b3: the door's callers (the Policy screen's field and its browser tests) land in the same task's app half; the line leaves with the first one | 2027-01-31

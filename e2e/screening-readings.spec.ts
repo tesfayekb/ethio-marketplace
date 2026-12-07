@@ -1,0 +1,473 @@
+import { expect, test } from "./fixtures";
+import { doorAnswer } from "./helpers/door-answer";
+import { asPerson, type RestCaller } from "./helpers/door-callers";
+import { rand } from "./helpers/posting";
+import {
+  listingRow,
+  plantPolicyCode,
+  plantVerdict,
+  reapScreening,
+  scratchSeller,
+  scratchStaffer,
+  screeningReap,
+  seedAd,
+  verdictsOf,
+} from "./helpers/screening-paths";
+import { homeIn, openPipelineMarket, pipelineMove } from "./helpers/screening-moves";
+import { adminClient, leaseUser } from "./helpers/users";
+
+/** The nil uuid: a reading or a code no row holds. */
+const NIL = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * CURSOR STAGE 2 B3 (Parts C and D) — THE LIST READ AFTERWARDS AND THE MEANING'S DOOR (SRL-4..SRL-7,
+ * SME-1..SME-3), through the harness's staff callers: a scratch person holding exactly the permissions a
+ * test names, signed in with a second factor (`staff`) or without (`signedIn`).
+ *
+ * No server module reads the readings (their screen is Lovable's, part C), so the unit tests SRL-1 to
+ * SRL-3 have nothing to run on: the doors' own proofs and these tests carry them.
+ *
+ * Scratch rows only. The one real row a test touches is the shipped pinned severe code's meaning (SME-3):
+ * a pinned row cannot be deleted, so no scratch pinned row can be removed; the test sets a text and puts
+ * the original back in `afterEach`, through the same door.
+ */
+test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () => {
+  const reap = screeningReap();
+  const { roles, markets } = reap;
+  const NOTE = "e2e scratch";
+  /** The pinned code's meaning as the test found it, put back by `afterEach` (SME-3). */
+  const meaningBefore: { code: string; refuses: string; allows: string; by: RestCaller }[] = [];
+
+  test.afterEach(async () => {
+    for (const saved of meaningBefore.splice(0)) {
+      const back = await saved.by.rpc("admin_set_screening_meaning", {
+        p_code: saved.code,
+        p_refuses: saved.refuses,
+        p_allows: saved.allows,
+        p_reason: NOTE,
+      });
+      if (back.error !== null)
+        throw new Error(`[e2e:srl] putting ${saved.code}'s meaning back failed: ${back.error}`);
+    }
+    await reapScreening(reap);
+  });
+
+  const keysOf = (value: unknown): string[] =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? Object.keys(value).sort()
+      : [];
+
+  type ReadingRow = Record<string, unknown>;
+
+  /** The reading of a verdict as a staff reader answers it, found by paging the list; undefined when absent. */
+  async function readingOf(
+    who: { staff: RestCaller },
+    verdict: string,
+    marked = false,
+  ): Promise<ReadingRow | undefined> {
+    for (let offset = 0; offset < 5000; offset += 50) {
+      const page = await who.staff.rpc("admin_screening_readings", {
+        p_marked: marked,
+        p_limit: 50,
+        p_offset: offset,
+      });
+      expect(page.error, "[e2e:srl] the readings reader").toBeNull();
+      const body = page.data as { total: number; rows: ReadingRow[] };
+      const found = body.rows.find((row) => row["verdict_id"] === verdict);
+      if (found !== undefined) return found;
+      if (offset + 50 >= body.total) return undefined;
+    }
+    return undefined;
+  }
+
+  async function reasonOf(verdict: string): Promise<unknown> {
+    const answer = await adminClient().rpc("screening_reading_reason", { p_verdict: verdict });
+    expect(answer.error, "[e2e:srl] screening_reading_reason").toBeNull();
+    return answer.data;
+  }
+
+  /** An approving verdict of the ad's present content, and an applied job that names it (the count's own row). */
+  async function approval(ad: string, applyIt: boolean): Promise<string> {
+    const verdict = await plantVerdict(ad, "second", "pass");
+    if (applyIt) {
+      const job = await adminClient().from("screening_jobs").insert({
+        item_kind: "listing",
+        item_id: ad,
+        listing_id: ad,
+        state: "done",
+        stage: "apply",
+        outcome: "applied",
+        applied_verdict_id: verdict,
+        applied_at: new Date().toISOString(),
+      });
+      expect(job.error, "[e2e:srl] planting an applied job").toBeNull();
+    }
+    return verdict;
+  }
+
+  test("SRL-4 an applied refusal is on the list with its reason, its job's time and no risk for a reader without screening:dials; with it the risk is there", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "fixable");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
+    await homeIn(ad, market);
+    const moved = await pipelineMove(ad, "refuse", [{ code, box: "title" }]);
+    expect(moved.applied, "SRL-4: the refusal applied").toBe(true);
+    const verdict = (await verdictsOf(ad)).at(-1)?.id;
+    expect(typeof verdict).toBe("string");
+
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const dialer = await scratchStaffer(roles, [
+      ["screening", "view"],
+      ["screening", "dials"],
+    ]);
+    const row = await readingOf(viewer, String(verdict));
+    expect(row, "SRL-4: the refusal is on the list").toBeDefined();
+    expect(keysOf(row)).toEqual([
+      "applied_at",
+      "at",
+      "codes",
+      "country",
+      "decision",
+      "listing_id",
+      "mark",
+      "marked_at",
+      "marked_by",
+      "pass",
+      "reason",
+      "title",
+      "verdict_id",
+    ]);
+    expect(row).toMatchObject({
+      listing_id: ad,
+      country: market.code,
+      decision: "refuse",
+      reason: "refusal",
+      mark: null,
+      marked_at: null,
+      marked_by: null,
+    });
+    expect(typeof row?.["applied_at"], "SRL-4: the apply's time").toBe("string");
+    const withRisk = await readingOf(dialer, String(verdict));
+    expect(keysOf(withRisk), "SRL-4: a holder of screening:dials reads the risk").toEqual(
+      [...keysOf(row), "risk"].sort(),
+    );
+  });
+
+  test("SRL-5 the approvals join by count: of any five in a row one is read, and never by chance (the first 500 ads)", async () => {
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "active");
+    const applied = await adminClient()
+      .from("screening_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("outcome", "applied");
+    expect(applied.error).toBeNull();
+    test.skip(
+      (applied.count ?? 0) >= 480,
+      "the site-wide count has left the first 500 ads: the one-in-five rule no longer applies",
+    );
+    // Each approval is asked for its reason, then counted as applied; the answers repeat every fifth.
+    const reasons: unknown[] = [];
+    for (let n = 0; n < 10; n += 1) {
+      const verdict = await approval(ad, false);
+      reasons.push(await reasonOf(verdict));
+      await approval(ad, true);
+    }
+    const sampled = reasons.flatMap((reason, index) => (reason === "sample" ? [index] : []));
+    expect(
+      reasons.every((reason) => reason === null || reason === "sample"),
+      `SRL-5: the answers were ${JSON.stringify(reasons)}`,
+    ).toBe(true);
+    expect(sampled, `SRL-5: one in five, read ${JSON.stringify(reasons)}`).toHaveLength(2);
+    expect((sampled[1] ?? 0) - (sampled[0] ?? 0), "SRL-5: five apart").toBe(5);
+    // a refusal is always read
+    const refusal = await plantVerdict(ad, "second", "refuse");
+    expect(await reasonOf(refusal)).toBe("refusal");
+  });
+
+  test("SRL-6 a holder of screening:mark marks a reading wrong with the second factor; the audit row is read back, the newest mark stands, and the next approval joins the list", async () => {
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "active");
+    const marker = await scratchStaffer(roles, [
+      ["screening", "view"],
+      ["screening", "mark"],
+    ]);
+    const first = await approval(ad, true);
+    const planted = await adminClient()
+      .from("screening_readings")
+      .insert({ verdict_id: first, reason: "sample" });
+    expect(planted.error, "SRL-6: planting the reading").toBeNull();
+
+    // An approval that the count alone would not read (so the widening is what reads the next one).
+    let plain: string | null = null;
+    for (let n = 0; n < 5 && plain === null; n += 1) {
+      const candidate = await approval(ad, false);
+      if ((await reasonOf(candidate)) === null) plain = candidate;
+      else await approval(ad, true);
+    }
+    expect(plain, "SRL-6: an approval the count leaves out").not.toBeNull();
+
+    const mark = (verdict: string, how: string, reason = NOTE) =>
+      marker.staff.rpc("admin_mark_reading", { p_verdict: verdict, p_mark: how, p_reason: reason });
+    expect((await mark(NIL, "wrong")).error, "SRL-6: an unknown reading").toBe("unknownReading");
+    expect((await mark(first, "maybe")).error).toBe("badValue:mark");
+    expect((await mark(first, "wrong", " ")).error).toBe("noteRequired");
+    expect((await mark(first, "wrong", "x".repeat(501))).error).toBe("noteTooLong");
+    expect(
+      (
+        await marker.signedIn.rpc("admin_mark_reading", {
+          p_verdict: first,
+          p_mark: "wrong",
+          p_reason: NOTE,
+        })
+      ).error,
+      "SRL-6: no second factor",
+    ).toMatch(/^step-up required/);
+    expect((await readingOf(marker, first))?.["mark"], "SRL-6: refusals wrote nothing").toBeNull();
+
+    doorAnswer(await mark(first, "wrong"), "admin_mark_reading wrong");
+    expect(await latestAudit(marker.id, "screening.reading_mark")).toEqual({
+      verdict: first,
+      listing: ad,
+      mark: "wrong",
+      was: null,
+      reason: NOTE,
+    });
+    const marked = await readingOf(marker, first, true);
+    expect(marked).toMatchObject({ mark: "wrong", marked_by: marker.id });
+    expect(
+      await reasonOf(String(plain)),
+      "SRL-6: the next approvals join the list after a wrong mark",
+    ).toBe("sample");
+
+    doorAnswer(await mark(first, "right"), "admin_mark_reading right");
+    expect((await readingOf(marker, first, true))?.["mark"], "SRL-6: the newest mark stands").toBe(
+      "right",
+    );
+    expect(await latestAudit(marker.id, "screening.reading_mark")).toMatchObject({
+      mark: "right",
+      was: "wrong",
+    });
+    expect(await auditCountOf(marker.id, "screening.reading_mark"), "SRL-6: two marks").toBe(2);
+  });
+
+  test("SRL-7 a reader without screening:view and a marker without screening:mark are refused; a mark moves no ad", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "fixable");
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
+    await homeIn(ad, market);
+    expect((await pipelineMove(ad, "refuse", [{ code, box: "title" }])).applied).toBe(true);
+    const verdict = String((await verdictsOf(ad)).at(-1)?.id);
+
+    const member = await asPerson(await leaseUser());
+    const outsider = await scratchStaffer(roles, [["listings", "review"]]);
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    expect((await member.rpc("admin_screening_readings", {})).error).toBe("permissionDenied");
+    expect((await outsider.staff.rpc("admin_screening_readings", {})).error).toBe(
+      "permissionDenied",
+    );
+    for (const caller of [member, outsider.staff, viewer.staff]) {
+      expect(
+        (
+          await caller.rpc("admin_mark_reading", {
+            p_verdict: verdict,
+            p_mark: "wrong",
+            p_reason: NOTE,
+          })
+        ).error,
+      ).toBe("permissionDenied");
+    }
+    const before = await listingRow(ad);
+    const marker = await scratchStaffer(roles, [["screening", "mark"]]);
+    doorAnswer(
+      await marker.staff.rpc("admin_mark_reading", {
+        p_verdict: verdict,
+        p_mark: "right",
+        p_reason: NOTE,
+      }),
+      "admin_mark_reading",
+    );
+    expect(await listingRow(ad), "SRL-7: a mark moved the ad").toEqual(before);
+    // a bad window is refused
+    for (const args of [{ p_limit: 0 }, { p_limit: 51 }, { p_offset: -1 }]) {
+      expect((await viewer.staff.rpc("admin_screening_readings", args)).error).toMatch(
+        /^badValue:/,
+      );
+    }
+  });
+
+  async function latestAudit(actor: string, action: string): Promise<unknown> {
+    const { data, error } = await adminClient()
+      .from("audit_log")
+      .select("meta")
+      .eq("actor_id", actor)
+      .eq("action", action)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw new Error(`[e2e:srl] reading the audit row failed: ${error.message}`);
+    return data?.[0]?.meta;
+  }
+
+  async function auditCountOf(actor: string, action: string): Promise<number> {
+    const { count, error } = await adminClient()
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_id", actor)
+      .eq("action", action);
+    if (error || count === null)
+      throw new Error(`[e2e:srl] counting the audit rows failed: ${error?.message}`);
+    return count;
+  }
+
+  type PolicyRow = {
+    code: string;
+    kind: string;
+    country: string | null;
+    active: boolean;
+    refuses: string;
+    allows: string;
+    pinned: boolean;
+  };
+
+  async function policyRowOf(who: { staff: RestCaller }, code: string): Promise<PolicyRow> {
+    const answer = await who.staff.rpc("admin_screening_policy");
+    expect(answer.error, "[e2e:sme] the policy reader").toBeNull();
+    const row = (answer.data as PolicyRow[]).find((entry) => entry.code === code);
+    if (row === undefined) throw new Error(`[e2e:sme] ${code} is not on the policy list`);
+    return row;
+  }
+
+  async function versionOf(country: string): Promise<string> {
+    const answer = await adminClient().rpc("screening_policy_version", { p_country: country });
+    if (answer.error || typeof answer.data !== "string")
+      throw new Error(`[e2e:sme] the policy version: ${answer.error?.message ?? "no answer"}`);
+    return answer.data;
+  }
+
+  test("SME-1 the policy door sets a code's meaning, the reader answers it with the pin, and the market's policy version moves", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "rule");
+    const writer = await scratchStaffer(roles, [
+      ["screening", "policy"],
+      ["screening", "view"],
+    ]);
+    expect(await policyRowOf(writer, code)).toMatchObject({
+      refuses: "",
+      allows: "",
+      pinned: false,
+    });
+    const versionBefore = await versionOf(market.code);
+    const set = (refuses: string, allows: string, reason = NOTE) =>
+      writer.staff.rpc("admin_set_screening_meaning", {
+        p_code: code,
+        p_refuses: refuses,
+        p_allows: allows,
+        p_reason: reason,
+      });
+    doorAnswer(await set("  A sale of planted things.  ", "A sale of allowed things."), "set");
+    expect(await policyRowOf(writer, code)).toMatchObject({
+      code,
+      kind: "rule",
+      country: market.code,
+      active: true,
+      refuses: "A sale of planted things.",
+      allows: "A sale of allowed things.",
+      pinned: false,
+    });
+    expect(await versionOf(market.code), "SME-1: a meaning is a new policy version").not.toBe(
+      versionBefore,
+    );
+    expect(await latestAudit(writer.id, "screening.policy_meaning")).toEqual({
+      code,
+      reason: NOTE,
+      old: { refuses: "", allows: "" },
+      new: { refuses: "A sale of planted things.", allows: "A sale of allowed things." },
+    });
+    // a cleared meaning is a meaning too
+    doorAnswer(await set("", ""), "clear");
+    expect(await policyRowOf(writer, code)).toMatchObject({ refuses: "", allows: "" });
+  });
+
+  test("SME-2 a text over 600 characters, a control character and an allows with no refuses are refused with nothing written; an unknown code and a missing reason too", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "rule", true, "Refuses a thing.");
+    const writer = await scratchStaffer(roles, [
+      ["screening", "policy"],
+      ["screening", "view"],
+    ]);
+    const member = await asPerson(await leaseUser());
+    const before = await policyRowOf(writer, code);
+    const auditBefore = await auditCountOf(writer.id, "screening.policy_meaning");
+    const set = (over: Record<string, unknown>) =>
+      writer.staff.rpc("admin_set_screening_meaning", {
+        p_code: code,
+        p_refuses: "A refusal.",
+        p_allows: "An allowance.",
+        p_reason: NOTE,
+        ...over,
+      });
+    expect((await set({ p_refuses: "x".repeat(601) })).error).toBe("badValue:refuses");
+    expect((await set({ p_allows: "x".repeat(601) })).error).toBe("badValue:allows");
+    expect((await set({ p_refuses: "a\u0007b" })).error).toBe("badValue:refuses");
+    expect((await set({ p_refuses: "", p_allows: "An allowance." })).error).toBe("badValue:allows");
+    expect((await set({ p_code: "e2e_no_such_code" })).error).toBe("unknownCode");
+    expect((await set({ p_reason: " " })).error).toBe("noteRequired");
+    expect((await set({ p_reason: "x".repeat(501) })).error).toBe("noteTooLong");
+    expect(
+      (
+        await member.rpc("admin_set_screening_meaning", {
+          p_code: code,
+          p_refuses: "A.",
+          p_allows: "",
+          p_reason: NOTE,
+        })
+      ).error,
+    ).toBe("permissionDenied");
+    expect(await policyRowOf(writer, code), "SME-2: a refusal wrote the row").toEqual(before);
+    expect(await auditCountOf(writer.id, "screening.policy_meaning")).toBe(auditBefore);
+    // 600 characters is the limit and passes
+    doorAnswer(
+      await set({ p_refuses: "x".repeat(600), p_allows: "y".repeat(600) }),
+      "at the limit",
+    );
+  });
+
+  test("SME-3 a pinned code's meaning is set while its pin stands, and the pin is not a column the door writes", async () => {
+    const writer = await scratchStaffer(roles, [
+      ["screening", "policy"],
+      ["screening", "view"],
+    ]);
+    const listed = await writer.staff.rpc("admin_screening_policy");
+    expect(listed.error, "SME-3: the policy reader").toBeNull();
+    const pinned = (listed.data as PolicyRow[]).filter((row) => row.pinned);
+    expect(pinned.length, "SME-3: the shipped pinned codes are on the list").toBeGreaterThan(0);
+    const target = pinned[0];
+    if (target === undefined) throw new Error("[e2e:sme] no pinned code");
+    meaningBefore.push({
+      code: target.code,
+      refuses: target.refuses,
+      allows: target.allows,
+      by: writer.staff,
+    });
+    const text = `e2e scratch meaning ${rand()}`;
+    doorAnswer(
+      await writer.staff.rpc("admin_set_screening_meaning", {
+        p_code: target.code,
+        p_refuses: text,
+        p_allows: "",
+        p_reason: NOTE,
+      }),
+      "admin_set_screening_meaning (pinned)",
+    );
+    expect(await policyRowOf(writer, target.code)).toEqual({
+      ...target,
+      refuses: text,
+      allows: "",
+    });
+  });
+});
