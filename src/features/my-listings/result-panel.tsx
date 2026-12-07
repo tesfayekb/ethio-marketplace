@@ -1,0 +1,94 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+
+import { FailureNotice } from "@/components/shell/failure-notice";
+import { LoadingState } from "@/components/ui/loading-state";
+import { isEditBox } from "@/features/posting/edit-box";
+import { GENERAL_REASON, sellerWords } from "@/features/screening/seller-words";
+import { useI18n } from "@/i18n";
+
+import { listingResultKey, readListingResult, type ResultCode } from "./listing-result";
+
+/**
+ * Stage 2 part C (DEC-440, DEC-454) — THE SCREENING RESULT on the seller's own ad page: one
+ * read of `my_listing_result`. Held: a person reviews the ad, with no code. Refused or reduced:
+ * each reason as our sentence with its fix line, who decided, and Fix it where the reason's box
+ * is one the edit form has. No decision (or pass): nothing beyond the state line.
+ */
+export function ResultPanel({ listingId }: { listingId: string }) {
+  const { t } = useI18n();
+  const query = useQuery({
+    queryKey: listingResultKey(listingId),
+    queryFn: () => readListingResult(listingId),
+  });
+  if (query.isPending)
+    return (
+      <LoadingState
+        label={t("common.loading")}
+        testid="my-listing-result-loading"
+        className="text-sm text-muted-foreground"
+      />
+    );
+  if (query.isError)
+    return (
+      <FailureNotice
+        error={query.error}
+        testid="my-listing-result-error"
+        subject={t("myListings.ad.loadError")}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  const result = query.data;
+  if (result.decision === "hold")
+    return (
+      <p data-testid="my-listing-result-held" className="text-sm text-foreground">
+        {t("myListings.result.held")}
+      </p>
+    );
+  if (result.decision !== "refuse" && result.decision !== "reduce") return null;
+  return (
+    <div
+      data-testid="my-listing-result"
+      data-decision={result.decision}
+      className="min-w-0 space-y-2"
+    >
+      <p className="text-sm font-medium text-foreground">
+        {t(
+          result.decision === "refuse" ? "myListings.result.refused" : "myListings.result.reduced",
+        )}
+      </p>
+      <ul className="space-y-3">
+        {result.codes.map((code, index) => (
+          <Reason key={`${code.code}-${index}`} code={code} listingId={listingId} />
+        ))}
+      </ul>
+      <p data-testid="my-listing-result-by" className="text-xs text-muted-foreground">
+        {t(result.by === "person" ? "myListings.result.byPerson" : "myListings.result.byAutomatic")}
+      </p>
+    </div>
+  );
+}
+
+function Reason({ code, listingId }: { code: ResultCode; listingId: string }) {
+  const { t } = useI18n();
+  // A severe code is never named to the seller (DEC-454); a code with no words gets the general sentence.
+  const words = code.kind === "severe" ? null : sellerWords(code.code);
+  const box = code.box;
+  return (
+    <li data-testid="my-listing-reason" data-code={code.code} className="min-w-0 space-y-1">
+      <p className="text-sm text-foreground">{t(words?.reason ?? GENERAL_REASON)}</p>
+      {words !== null ? <p className="text-sm text-muted-foreground">{t(words.fix)}</p> : null}
+      {isEditBox(box) ? (
+        <Link
+          to="/my-listings/$listingId/edit"
+          params={{ listingId }}
+          search={{ box }}
+          data-testid="my-listing-fix-it"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t("myListings.result.fixIt")}
+        </Link>
+      ) : null}
+    </li>
+  );
+}

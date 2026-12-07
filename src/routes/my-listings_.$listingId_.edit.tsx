@@ -1,6 +1,7 @@
 import { pageHead } from "@/lib/page-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
+import { editSearch } from "@/features/posting/edit-box";
 import { EditWizard } from "@/features/posting/wizard";
 import { requireSignedIn } from "@/lib/signed-in-route";
 
@@ -23,6 +24,8 @@ import { requireSignedIn } from "@/lib/signed-in-route";
  */
 export const Route = createFileRoute("/my-listings_/$listingId_/edit")({
   ssr: false,
+  // Stage 2 part C — `box`: the box a screening reason's Fix it names, one of five; anything else dropped.
+  validateSearch: (search: Record<string, unknown>) => editSearch(search),
   beforeLoad: async ({ params }) => {
     await requireSignedIn(`/my-listings/${encodeURIComponent(params.listingId)}/edit`);
   },
@@ -48,11 +51,13 @@ export const Route = createFileRoute("/my-listings_/$listingId_/edit")({
 
 function MyListingEditRoute() {
   const { listingId } = Route.useParams();
+  const { box } = Route.useSearch();
   const navigate = useNavigate();
   return (
     <EditWizard
       listingId={listingId}
       actor="seller"
+      openAt={box ?? null}
       onDone={() => void navigate({ to: "/my-listings/$listingId", params: { listingId } })}
     />
   );

@@ -698,4 +698,10 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "post.who.firstNameLabel": "የመጀመሪያ ስም",
   "post.who.lastNameLabel": "የአባት ስም",
   "account.saved.removeFailed": "ይህ ማስታወቂያ ከተቀመጡት ማስታወቂያዎችዎ ሊወገድ አልቻለም። እንደገና ይሞክሩ።",
+  "myListings.result.held": "A person is reviewing this ad.",
+  "myListings.result.refused": "Your ad was not published, for these reasons:",
+  "myListings.result.reduced": "Your ad is live with reduced reach, for these reasons:",
+  "myListings.result.byAutomatic": "Decided by our automatic check",
+  "myListings.result.byPerson": "Decided by our team",
+  "myListings.result.fixIt": "Fix it",
 };

@@ -727,4 +727,10 @@ export const enMember = {
   "post.who.firstNameLabel": "First name",
   "post.who.lastNameLabel": "Last name",
   "account.saved.removeFailed": "This ad could not be removed from your saved ads. Try again.",
+  "myListings.result.held": "A person is reviewing this ad.",
+  "myListings.result.refused": "Your ad was not published, for these reasons:",
+  "myListings.result.reduced": "Your ad is live with reduced reach, for these reasons:",
+  "myListings.result.byAutomatic": "Decided by our automatic check",
+  "myListings.result.byPerson": "Decided by our team",
+  "myListings.result.fixIt": "Fix it",
 } as const;
