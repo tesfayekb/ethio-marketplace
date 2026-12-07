@@ -109,7 +109,7 @@ S6e.1 | PW-15,SP-8 | Bottom bar (`shell.panelLabel`), bottom-bar.tsx:106-173; ph
 S6e.2 | PS-5 | Bottom Sign in → `/auth` (:160-161)
 S6e.3 | ODE-1,SBE-6 | On-demand notice `common.loadFailed` with Refresh `common.refreshPage` "Refresh page" / "ገጹን ያድሱ" (en:39-41, am:37-38) and Close `common.close`; on-demand-notice.tsx:37-60
 S6e.4 | - | Footer: Terms `footer.terms` → /terms, Privacy `footer.privacy` → /privacy (app-footer.tsx:9-11); About `footer.about`, Contact, Safety drawn as text (:82); copyright `footer.rights` (:94)
-S6e.5 | UFP-35 | Footer: Why ads are refused `footer.whyRefused` → /why-refused (app-footer.tsx, `ROUTED`), after Terms and Privacy
+S6e.5 | UFP-35,FTC-1 | Footer: Why ads are refused `footer.whyRefused` → /why-refused (app-footer.tsx, `ROUTED`), in Help after Safety
 screen S7 | /post /post/$listingId | Screen 7 — the wizard frame (every step)
 S7.1 | - | Signed out on `/post` or `/post/$id`
 S7.2 | - | Loading `post.loading` "Opening the form…" / "ቅጹ እየተከፈተ ነው…" (en-member:295, am-member:286), wizard.tsx:848

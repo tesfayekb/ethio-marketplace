@@ -226,8 +226,9 @@ no sign-in, in every site language, its title and description in the reader's la
 `readScreeningReasons` (`src/features/screening/screening-reasons.ts`) and draws the rules, then
 what an edit can fix, each code with its two lines from the same map, then what a seller can do. A
 severe code is never drawn, even if the reader were to answer one. The result panel links to it
-under a refused or reduced ad's reasons, and so does the footer's legal section
-(`src/components/shell/app-footer.tsx`), after Terms and Privacy.
+under a refused or reduced ad's reasons, and so does the footer's Help section
+(`src/components/shell/app-footer.tsx`), after Safety: every footer column holds two items at
+most, so the phone footer stays within the 130 px FT-1 allows at 360 (FTC-1 counts them).
 
 **The tests.** Component tests beside each screen, at 360, 768 and 1280 px, with every control
 pressed at 360; the rows of screens S9, S10, S6e and S20 in the user-facing list
