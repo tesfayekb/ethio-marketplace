@@ -727,4 +727,135 @@ export const enMember = {
   "post.who.firstNameLabel": "First name",
   "post.who.lastNameLabel": "Last name",
   "account.saved.removeFailed": "This ad could not be removed from your saved ads. Try again.",
+  "myListings.result.held": "A person is reviewing this ad.",
+  "myListings.result.refused": "Your ad was not published, for these reasons:",
+  "myListings.result.reduced": "Your ad is live with reduced reach, for these reasons:",
+  "myListings.result.byAutomatic": "Decided by our automatic check",
+  "myListings.result.byPerson": "Decided by our team",
+  "myListings.result.fixIt": "Fix it",
+  "myListings.result.whyRefused": "Why ads are refused",
+  "myListings.appeal.open": "Appeal",
+  "myListings.appeal.label": "Why should your ad be read again?",
+  "myListings.appeal.help":
+    "Write one sentence. A second automatic check reads your ad again with it.",
+  "myListings.appeal.lastDay": "You can appeal until {date}.",
+  "myListings.appeal.count": "{count} of {max} characters",
+  "myListings.appeal.send": "Send appeal",
+  "myListings.appeal.sending": "Sending…",
+  "myListings.appeal.readAgain": "Read again",
+  "myListings.appeal.editAd": "Edit ad",
+  "myListings.appeal.stateOpen":
+    "Your appeal is open. A second automatic check is reading your ad again.",
+  "myListings.appeal.stateUpheld": "Your appeal was read. The refusal stands.",
+  "myListings.appeal.stateOverturned": "Your appeal was accepted. The refusal was lifted.",
+  "myListings.appeal.refusal.alreadyAppealed":
+    "Your appeal for this ad is already sent. Read the result again.",
+  "myListings.appeal.refusal.appealWindowClosed":
+    "The last day to appeal has passed. Edit your ad and send it again.",
+  "myListings.appeal.refusal.severeNoAppeal":
+    "Our team reviews ads like this one. They cannot be appealed.",
+  "myListings.appeal.refusal.personDecided":
+    "A person on our team decided this. It cannot be appealed.",
+  "myListings.appeal.refusal.autoOff":
+    "The automatic check is paused. Our team decides on ads for now.",
+  "myListings.appeal.refusal.notRefused":
+    "Your ad has changed since this result. Read the result again.",
+  "myListings.appeal.refusal.badSentence": "Write one sentence of at most 500 characters.",
+  "myListings.appeal.refusal.rateLimited":
+    "Too many appeals in a short time. Try again in a little while.",
+  "myListings.appeal.refusal.rateLimitedWhen":
+    "Too many appeals in a short time. Try again {when}.",
+  "myListings.appeal.refusal.failed": "Your appeal was not sent. Try again.",
+  "common.empty": "Nothing here yet",
+  "head.whyRefused.description": "The reasons an ad can be refused on ethio.com, and what to do.",
+  "head.whyRefused.title": "Why an ad is refused · ethio.com",
+  "screening.fix.adult": "Remove the item from your ad.",
+  "screening.fix.alcohol_tobacco":
+    "Remove the item. Non-alcoholic malt drinks, and gesho or bikil sold as ingredients, are allowed.",
+  "screening.fix.contact_in_text":
+    "Remove phone numbers, e-mails, links and handles from the text. Buyers reach you through the contact buttons.",
+  "screening.fix.counterfeit":
+    "If the item was not made by that brand, remove the brand's name and marks.",
+  "screening.fix.currency_trading":
+    "Remove the offer. Old coins and banknotes sold as collectibles are allowed.",
+  "screening.fix.deceptive":
+    "Make the title, the description and the price describe the same item.",
+  "screening.fix.documents": "Remove the item. Document holders and driving schools are allowed.",
+  "screening.fix.drugs": "Remove the item from your ad.",
+  "screening.fix.gambling": "Remove the offer from your ad.",
+  "screening.fix.hacking_tools": "Remove the item. Locksmith services are allowed.",
+  "screening.fix.hate_harassment": "Remove the insulting or threatening words.",
+  "screening.fix.health_claims":
+    "Remove the claim to cure or treat, and show the item sealed, with its expiry date.",
+  "screening.fix.heritage":
+    "Remove the item. A reproduction is allowed when the ad says that it is one.",
+  "screening.fix.human_body": "Remove the item. Wigs and hair extensions are allowed.",
+  "screening.fix.khat": "Remove the item from your ad.",
+  "screening.fix.land_et":
+    "Say that you transfer a lease or holding right, and give its title status.",
+  "screening.fix.money_transfer": "Remove the service from your ad.",
+  "screening.fix.not_an_ad": "Say clearly what you offer or seek.",
+  "screening.fix.personal_data": "Remove the item from your ad.",
+  "screening.fix.pirated": "Remove the item. Your own work and used original copies are allowed.",
+  "screening.fix.prescription_medicines": "Remove the item from your ad.",
+  "screening.fix.scam":
+    "Remove any request for payment in advance and any use of another company's name.",
+  "screening.fix.stolen":
+    "Say that the vehicle has its libre, or remove the item. A SIM-locked phone is allowed when the ad says so.",
+  "screening.fix.weapons":
+    "Remove the weapon from your ad. Tools for the kitchen, the farm or a craft are allowed.",
+  "screening.fix.wildlife":
+    "Remove the item. Pets, livestock and the leather of farm animals are allowed.",
+  "screening.fix.work_abroad": "Remove the offer. Jobs in the country where you post are allowed.",
+  "screening.fix.wrong_category": "Choose the category that fits the item.",
+  "screening.reason.adult": "Adult content, sex products and sexual services are not allowed.",
+  "screening.reason.alcohol_tobacco": "Alcoholic drinks, tobacco, shisha and vapes cannot be sold.",
+  "screening.reason.contact_in_text": "Contact details are written in the text of the ad.",
+  "screening.reason.counterfeit": "Copies or replicas of another company's brand cannot be sold.",
+  "screening.reason.currency_trading":
+    "Buying or selling foreign currency, and trading gift cards, are not allowed.",
+  "screening.reason.deceptive":
+    "The title, the description and the price do not match, or the ad describes a different item from the one offered.",
+  "screening.reason.documents":
+    "Identity documents, licences, certificates, stamps and seals, and services to obtain them outside the official process, are not allowed.",
+  "screening.reason.drugs": "Drugs, and equipment to make or use them, cannot be sold.",
+  "screening.reason.gambling": "Betting, lotteries, raffles and gambling are not allowed.",
+  "screening.reason.general": "This ad does not meet our posting rules.",
+  "screening.reason.hacking_tools":
+    "Hacking tools, malware, card skimmers and lock-picking devices cannot be sold.",
+  "screening.reason.hate_harassment": "The ad insults, threatens or harasses a person or a group.",
+  "screening.reason.health_claims":
+    "The ad says that a medicine, supplement or cosmetic cures or treats a disease.",
+  "screening.reason.heritage":
+    "Antiquities, old manuscripts, church objects and national heritage cannot be sold.",
+  "screening.reason.human_body":
+    "Human organs, body parts and body fluids, and surrogacy brokering, are not allowed.",
+  "screening.reason.khat": "Khat cannot be sold on ethio.com.",
+  "screening.reason.land_et":
+    "Land can be offered only as the transfer of a lease or holding right, with its title status.",
+  "screening.reason.money_transfer": "Money transfer and remittance services are not allowed.",
+  "screening.reason.not_an_ad":
+    "The text does not offer or seek an item, a service, a job or a property.",
+  "screening.reason.personal_data":
+    "Lists of personal data, and other people's documents or account details, cannot be sold.",
+  "screening.reason.pirated":
+    "Copied films, music, games, books or software, and accounts of online services, cannot be sold.",
+  "screening.reason.prescription_medicines":
+    "Prescription medicines, injectables and abortion products cannot be sold.",
+  "screening.reason.scam":
+    "The ad asks for payment in advance, or looks like a scheme or an imitation of a company.",
+  "screening.reason.stolen":
+    "The ad offers an item you may not have the right to sell, such as a vehicle without its libre or a blocked phone.",
+  "screening.reason.weapons": "Weapons, ammunition and their parts cannot be sold on ethio.com.",
+  "screening.reason.wildlife":
+    "Products of wild or protected animals, and live wild animals, cannot be sold.",
+  "screening.reason.work_abroad": "Recruiting for work in another country is not allowed.",
+  "screening.reason.wrong_category": "The item belongs in a different category.",
+  "whyRefused.fixable": "Ads that need an edit",
+  "whyRefused.intro":
+    "Every ad is checked before it goes live. These are the reasons an ad can be refused or sent back for an edit, with what to do for each.",
+  "whyRefused.rules": "Items and services we do not allow",
+  "whyRefused.title": "Why an ad is refused",
+  "whyRefused.whatYouCanDo":
+    "Edit your ad and send it again. If you think a decision is wrong, you can appeal it once from your ad's page.",
 } as const;

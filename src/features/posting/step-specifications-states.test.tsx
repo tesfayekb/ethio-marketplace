@@ -239,3 +239,16 @@ it("NRP-10 the details step's notice reports a schema read's server failure once
     cleanup();
   }
 });
+it("SEB-7 the answers box's move focuses the first answer's control; a refusal still focuses its own", async () => {
+  const { focusField, focusFirstRefusal } = await import("./field-refusals");
+  schema([definition("seb-first", "text"), definition("seb-second", "text")]);
+  render(
+    <StepSpecifications categoryId="seb-answers" values={{}} refusals={[]} onChange={vi.fn()} />,
+  );
+  const controls = await screen.findAllByTestId("post-attr-control");
+  focusField("box:answers");
+  expect(document.activeElement).toBe(controls[0]);
+  expect(controls[0]).toHaveAttribute("id", "post-attr-seb-first");
+  focusFirstRefusal([{ field: "seb-second", reason: "required" }], 3, ["seb-second"]);
+  expect(document.activeElement).toBe(controls[1]);
+});

@@ -56,7 +56,6 @@ export const enBase = {
   "failure.changed": "This has changed since you opened it. Reload to see the latest.",
   "failure.reload": "Reload",
   "failure.stepUp": "Confirm it's you to continue.",
-  "common.empty": "Nothing here yet",
   "common.cancel": "Cancel",
   "common.close": "Close",
   "common.loadFailed":
@@ -856,4 +855,5 @@ export const enBase = {
   "admin.translations.error.badLanguage": "This language is not on record.",
   "admin.translations.error.unknownKey": "This text is no longer on record.",
   "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
+  "footer.whyRefused": "Why ads are refused",
 } as const;

@@ -74,7 +74,21 @@ export function stepOfField(
  * name their controls `post-<field>` (snake case as kebab) and a detail
  * `post-attr-<key>`, so the door's bare field name is tried in those shapes too.
  */
+/**
+ * Stage 2 part C (DEC-464) — A BOX'S FIRST CONTROL. Fix it opens the edit form at a box; for
+ * the boxes with no single control (answers, price, place) the move lands on the first control
+ * that box's step draws, in document order. No door names these: a refusal's own target is
+ * untouched.
+ */
+const BOX_FIRST: Record<string, string> = {
+  "box:answers": '[data-testid="post-spec"] [id^="post-attr-"]',
+  "box:price": 'button[data-testid^="post-price-mode-"]',
+  "box:place": "#post-where-market",
+};
+
 function fieldTarget(field: string): HTMLElement | null {
+  const first = ownValue(BOX_FIRST, field);
+  if (first !== undefined) return document.querySelector<HTMLElement>(first);
   const kebab = field.replace(/_/g, "-");
   const who: Record<string, string> = {
     first_name: "first",

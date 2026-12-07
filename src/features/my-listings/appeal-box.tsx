@@ -1,0 +1,180 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+
+import { controlClass } from "@/components/forms/control-class";
+import { Field } from "@/components/forms/field";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
+import { dateFormatter } from "@/lib/format";
+import { refusalText } from "@/lib/refusal";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
+
+import {
+  APPEAL_REFUSALS,
+  APPEAL_SENTENCE_MAX,
+  listingResultKey,
+  sendAppeal,
+  type AppealOutcome,
+  type ListingResult,
+} from "./listing-result";
+
+const STATE_KEY = {
+  open: "myListings.appeal.stateOpen",
+  upheld: "myListings.appeal.stateUpheld",
+  overturned: "myListings.appeal.stateOverturned",
+} as const;
+
+/**
+ * Stage 2 part C (DEC-563, DEC-464) — THE SELLER'S APPEAL of a refusal, under the result's
+ * reasons. An appeal on record says its state and offers no second one; otherwise, when the
+ * result answers `may_appeal`, Appeal opens one sentence box. The send is `appeal_listing`;
+ * after it the result is read again. A refusal says what happened with its one next step, and
+ * keeps the sentence in the box. Ask a person is not drawn (INC-1520).
+ */
+export function AppealBox({ listingId, result }: { listingId: string; result: ListingResult }) {
+  const { t, tv, language } = useI18n();
+  const client = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [sentence, setSentence] = useState("");
+  const [sending, setSending] = useState(false);
+  const [refusal, setRefusal] = useState<Extract<AppealOutcome, { ok: false }> | null>(null);
+
+  if (result.appeal !== null)
+    return (
+      <p
+        data-testid="my-listing-appeal-state"
+        data-state={result.appeal.state}
+        className="text-sm text-foreground"
+      >
+        {t(STATE_KEY[result.appeal.state])}
+      </p>
+    );
+  if (!result.mayAppeal) return null;
+
+  const readAgain = () => void refreshAfterWrite(client, { queryKey: listingResultKey(listingId) });
+
+  if (!open)
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        data-testid="my-listing-appeal-open"
+        className="min-h-11"
+        onClick={() => setOpen(true)}
+      >
+        {t("myListings.appeal.open")}
+      </Button>
+    );
+
+  const length = sentence.trim().length;
+  const over = length > APPEAL_SENTENCE_MAX;
+  const boxRefusal =
+    over || refusal?.next === "box" ? { field: "sentence", reason: "badValue" } : null;
+  const lastDay =
+    result.appealLastDay === null
+      ? null
+      : dateFormatter("day", language).format(new Date(result.appealLastDay));
+
+  const send = async () => {
+    setSending(true);
+    setRefusal(null);
+    const outcome = await sendAppeal(listingId, sentence.trim());
+    setSending(false);
+    if (outcome.ok) {
+      setSentence("");
+      setOpen(false);
+      readAgain();
+      return;
+    }
+    setRefusal(outcome);
+  };
+
+  return (
+    <div data-testid="my-listing-appeal" className="min-w-0 space-y-3">
+      <Field
+        id="my-listing-appeal-sentence"
+        label={t("myListings.appeal.label")}
+        required
+        refusal={boxRefusal}
+        family={APPEAL_REFUSALS}
+        hint={
+          <div className="space-y-1 text-xs text-muted-foreground">
+            <p>{t("myListings.appeal.help")}</p>
+            {lastDay !== null ? (
+              <p data-testid="my-listing-appeal-last-day">
+                {tv("myListings.appeal.lastDay", { date: lastDay })}
+              </p>
+            ) : null}
+            <p data-testid="my-listing-appeal-count" data-over={over ? "true" : undefined}>
+              {tv("myListings.appeal.count", { count: length, max: APPEAL_SENTENCE_MAX })}
+            </p>
+          </div>
+        }
+      >
+        {(control) => (
+          <textarea
+            {...control}
+            data-testid="my-listing-appeal-sentence"
+            rows={3}
+            className={controlClass(boxRefusal !== null, length === 0)}
+            value={sentence}
+            onChange={(event) => setSentence(event.target.value)}
+          />
+        )}
+      </Field>
+      {refusal !== null && refusal.next !== "box" ? (
+        <div data-testid="my-listing-appeal-refusal" className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">
+            {refusalText(refusal.read, t, undefined, language)}
+          </p>
+          {refusal.next === "readAgain" ? (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="my-listing-appeal-read-again"
+              className="min-h-11"
+              onClick={readAgain}
+            >
+              {t("myListings.appeal.readAgain")}
+            </Button>
+          ) : null}
+          {refusal.next === "editAd" ? (
+            <Link
+              to="/my-listings/$listingId/edit"
+              params={{ listingId }}
+              data-testid="my-listing-appeal-edit"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t("myListings.appeal.editAd")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          data-testid="my-listing-appeal-send"
+          className="min-h-11"
+          disabled={sending || length === 0 || over}
+          onClick={() => void send()}
+        >
+          {t(sending ? "myListings.appeal.sending" : "myListings.appeal.send")}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          data-testid="my-listing-appeal-cancel"
+          className="min-h-11"
+          disabled={sending}
+          onClick={() => {
+            setOpen(false);
+            setRefusal(null);
+          }}
+        >
+          {t("common.cancel")}
+        </Button>
+      </div>
+    </div>
+  );
+}

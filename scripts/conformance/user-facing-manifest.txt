@@ -109,6 +109,7 @@ S6e.1 | PW-15,SP-8 | Bottom bar (`shell.panelLabel`), bottom-bar.tsx:106-173; ph
 S6e.2 | PS-5 | Bottom Sign in → `/auth` (:160-161)
 S6e.3 | ODE-1,SBE-6 | On-demand notice `common.loadFailed` with Refresh `common.refreshPage` "Refresh page" / "ገጹን ያድሱ" (en:39-41, am:37-38) and Close `common.close`; on-demand-notice.tsx:37-60
 S6e.4 | - | Footer: Terms `footer.terms` → /terms, Privacy `footer.privacy` → /privacy (app-footer.tsx:9-11); About `footer.about`, Contact, Safety drawn as text (:82); copyright `footer.rights` (:94)
+S6e.5 | UFP-35,FTC-1 | Footer: Why ads are refused `footer.whyRefused` → /why-refused (app-footer.tsx, `ROUTED`), in Help after Safety
 screen S7 | /post /post/$listingId | Screen 7 — the wizard frame (every step)
 S7.1 | - | Signed out on `/post` or `/post/$id`
 S7.2 | - | Loading `post.loading` "Opening the form…" / "ቅጹ እየተከፈተ ነው…" (en-member:295, am-member:286), wizard.tsx:848
@@ -262,6 +263,21 @@ S9.11 | - | As buyers see it, identity failed + raw class (:667-671)
 S9.12 | ML-9,MLA-2 | History lines (:767-792) / empty `myListings.history.empty`
 S9.13 | - | Amharic; 360 / 768
 S9.14 | ADPF-1 | The ad view's place names fail to load: FailureNotice `listing-detail-places-failed` with Retry (listing-detail.tsx, INC-1365)
+S9.15 | SRP-1,UFM-32 | Screening result: loading, and a failed read `my-listing-result-error` with its own error and Retry (`myListings.ad.loadError`), beside the page's other notices
+S9.16 | SRP-2 | No decision, or a pass: no result panel
+S9.17 | SRP-3 | Held: `myListings.result.held` only, with no code and no appeal (DEC-454)
+S9.18 | SRP-4,SRP-5 | Refused: `myListings.result.refused`, each reason `screening.reason.<code>` with its fix `screening.fix.<code>`, and who decided (`myListings.result.byAutomatic` / `myListings.result.byPerson`)
+S9.19 | SRP-4,SEB-1 | Fix it `my-listing-fix-it` for a box the edit form holds (title, description, answers, price, place) → `/my-listings/$listingId/edit?box=<box>`
+S9.20 | SRP-6 | Reduced: `myListings.result.reduced` with its reasons
+S9.21 | SRP-7 | A code with no words, or a severe code: `screening.reason.general`, never the code
+S9.22 | SRP-4 | Why ads are refused `my-listing-result-why-refused` (`myListings.result.whyRefused`) → /why-refused, under a refused or reduced ad's reasons
+S9.23 | SAB-1 | No appeal is offered when the result does not allow one
+S9.24 | SAB-2 | Appeal `my-listing-appeal-open` opens the sentence box: `myListings.appeal.label`, `myListings.appeal.help`, the last day `myListings.appeal.lastDay` in the reader's language, the counter `myListings.appeal.count`; Send closed while empty; Cancel closes the box
+S9.25 | SAB-3,SAB-8 | At 500 characters Send opens; over 500, or the door's `badValue` on the sentence, the box says `myListings.appeal.refusal.badSentence` and Send closes
+S9.26 | SAB-4 | Sending `myListings.appeal.sending`; after the door's ok the result is read again and the panel says the appeal is open
+S9.27 | SAB-5 | An appeal open, upheld or overturned says its state (`myListings.appeal.stateOpen` / `stateUpheld` / `stateOverturned`) and offers no second appeal
+S9.28 | SAB-6 | Each refusal of `appeal_listing` (alreadyAppealed, appealWindowClosed, severeNoAppeal, personDecided, autoOff, notRefused, notYourListing) said in words with its next step (Read again `myListings.appeal.readAgain` / Edit ad `myListings.appeal.editAd`); the sentence stays in the box
+S9.29 | SAB-7 | The dial's refusal `rateLimited` says when to try again (`myListings.appeal.refusal.rateLimitedWhen`)
 screen S10 | /my-listings/$listingId/edit | Screen 10 — edit: `src/routes/my-listings_.$listingId_.edit.tsx` (59 lines)
 S10.1 | MLA-13,MLA-14 | Opens on Review; Category has no Edit
 S10.2 | MLA-13,MLA-15 | Next reads `myListings.editBox.save`; Done `myListings.editBox.done` / `doneReview` (wizard.tsx:1117-1118, :1384)
@@ -270,6 +286,8 @@ S10.4 | MLA-16 | Photos soon on a closed ad
 S10.5 | MLA-17 | Place with no city closes Save
 S10.6 | MLA-18 | Assist tries read before a click
 S10.7 | MLA-19 | Photo cap at the ad's level
+S10.8 | SEB-1,SEB-2,SEB-3,SEB-4 | `?box=`: the five boxes kept, anything else dropped; the form opens at the box's step once the ad has loaded, once
+S10.9 | SEB-3,SEB-5,SEB-6,SEB-7,SEB-8 | The move focuses the box's control: title and description their own; answers the first answer's control; price the first mode button; place the market select; a refusal's own focus is unchanged
 screen S11 | /account | Screen 11 — Account: `src/routes/account.tsx` (30 lines, `requireSignedIn` :10) → account-overview.tsx (276 lines)
 S11.1 | - | Loading `common.loading` / failed `account.overview.loadError` "Your account overview couldn't be loaded." (en-member:55, am-member:56), :130-134
 S11.2 | PW-151 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
@@ -371,6 +389,12 @@ S18.26 | INST-5 | Telegram's or Facebook's in-app browser: `settings.app.inApp.h
 S18.27 | INST-6 | An iPhone: `settings.app.ios.hint` `settings-app-ios`
 screen S19 | /offline | Screen 19 — the offline page: `src/routes/offline.tsx`, the service worker's answer when a page's network read fails (public/sw.js, REQ-039)
 S19.1 | OFP-1,OFP-2 | `offline.title`, `offline.body` and Try again `common.tryAgain` `offline-try-again`, which reads the page afresh; never indexed
+screen S20 | /why-refused | Screen 20 — why an ad is refused: `src/routes/why-refused.tsx` → screening/why-refused-page.tsx (Stage 2 screens, part C)
+S20.1 | WFR-3 | Loading `why-refused-loading`; a failed read `why-refused-error` with its own error and Retry
+S20.2 | WFR-1,WFR-4 | `whyRefused.title`, `whyRefused.intro`; the rules under `whyRefused.rules`, then the fixes under `whyRefused.fixable`, each code's `screening.reason.*` and `screening.fix.*`; then `whyRefused.whatYouCanDo`; at 360, 768 and 1280 px in both catalogues
+S20.3 | WFR-5 | A code with no words: `screening.reason.general` and no fix line; a severe code is never drawn
+S20.4 | WFR-6 | An empty answer `why-refused-empty` says so and keeps the seller's next steps
+S20.5 | WFR-2 | A malformed answer is a failed read, never an empty list
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
 A1.2 | A-7 | Deep link to a section

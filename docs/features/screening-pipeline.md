@@ -184,6 +184,60 @@ status and mark, the appeal, the verdicts, the audit rows, the state revisions a
 dial count). The proofs of the two migration files prove the same on scratch rows under a sentinel
 rollback.
 
+## The seller's screens and the public page of reasons (Lovable, Stage 2 screens, part C)
+
+**The result** stands on the seller's own ad page only (`/my-listings/$listingId`), in `ResultPanel`
+(`src/features/my-listings/result-panel.tsx`): one read of `my_listing_result` through
+`readListingResult` (`src/features/my-listings/listing-result.ts`), which parses the answer and throws
+a typed ReaderError on a failed or malformed read, never "no decision". A My listings row keeps its
+state line and reads nothing per row; its refused and held rows open the ad page. No decision, or a
+pass, draws nothing beyond the state line. A held ad says only that a person reviews it, with no code
+and no appeal (DEC-454). A refused or reduced ad lists each reason as our own sentence with its fix
+line, and who decided, automatic or a person. A severe code is never named to the seller, and a code
+with no words is said by `screening.reason.general`, never by its identifier.
+
+**The seller's words** for a policy code are one map, `SELLER_WORDS` (`src/features/screening/seller-words.ts`):
+for every code the public reader can answer, `screening.reason.<code>` and `screening.fix.<code>`,
+never a model's text and never the evidence (DEC-440). Its census
+(`src/features/screening/seller-words.census.test.ts`) reads the policy list's seed migration and fails
+when a seeded rule or fixable code lacks either key in English or Amharic, or a key names a code the
+seed lacks. The staff map (`src/features/admin-safety/policy-words.ts`) stays staff-only.
+
+**Fix it** is drawn for a reason whose box the edit form holds: title, description, answers, price
+and place (`EDIT_BOXES`, `src/features/posting/edit-box-search.ts`, new in part C: it imports nothing,
+since a route's search rides in every page's first download, DEC-362). It opens
+`/my-listings/$listingId/edit?box=<box>`; the route's `validateSearch` keeps `box` only when it is
+one of the five. `useOpenAtBox` (`src/features/posting/use-open-at-box.ts`) moves the wizard to the
+step the posting field registry names for that box once the ad has loaded, then to its control
+through the one move, `focusField`.
+
+**The appeal** (`AppealBox`, `src/features/my-listings/appeal-box.tsx`) stands under the reasons.
+When the result answers `may_appeal`, Appeal opens one sentence box of at most 500 characters, with
+its counter and the last day drawn in the reader's language (`dateFormatter`, `src/lib/format.ts`).
+Send calls `appeal_listing`, and after its ok the result is read again. An appeal on record says its
+state (open, upheld, overturned) and offers no second one. Each refusal of the door says what
+happened with one next step that works (DEC-464), and the sentence stays in the box. Ask a person,
+the level-2 appeal, is not drawn: its door takes an appeal id that the seller's result does not
+answer yet (INC-1520).
+
+**Why an ad is refused** (`/why-refused`, `src/routes/why-refused.tsx`) is a public page, open with
+no sign-in, in every site language, its title and description in the reader's language and its canonical address its own.
+`WhyRefusedPage` (`src/features/screening/why-refused-page.tsx`) reads `screening_reasons` through
+`readScreeningReasons` (`src/features/screening/screening-reasons.ts`) and draws the rules, then
+what an edit can fix, each code with its two lines from the same map, then what a seller can do. A
+severe code is never drawn, even if the reader were to answer one. The result panel links to it
+under a refused or reduced ad's reasons, and so does the footer's Help section
+(`src/components/shell/app-footer.tsx`), after Safety: every footer column holds two items at
+most, so the phone footer stays within the 130 px FT-1 allows at 360 (FTC-1 counts them).
+
+**The tests.** Component tests beside each screen, at 360, 768 and 1280 px, with every control
+pressed at 360; the rows of screens S9, S10, S6e and S20 in the user-facing list
+(`scripts/conformance/user-facing-manifest.txt`, read by `scripts/conformance/user-facing.test.ts`). The browser tests SSD-1 to SSD-5 of
+`e2e/my-listings-screening.spec.ts` drive the result, Fix it, the appeal, a held ad and the public
+page on scratch rows made by the shared screening helpers (`openPipelineMarket`, `scratchSeller`,
+`refusedAd`, `heldAd`), and the failure crawl opens `/why-refused` for a visitor and a member (FCR-89,
+FCR-90).
+
 ## The staff screens for exceptions and the decision log (Lovable, Stage 2 screens, part B)
 
 **Exceptions** (`/admin/safety/exceptions`, the section `safetyExceptions` under AI and safety) reads

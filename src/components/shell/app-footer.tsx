@@ -6,9 +6,12 @@ import type { MessageKey } from "@/i18n";
 
 type FooterColumn = { headingKey: MessageKey; items: MessageKey[] };
 
-const ROUTED: Partial<Record<MessageKey, { to: "/terms" | "/privacy"; testid: string }>> = {
+const ROUTED: Partial<
+  Record<MessageKey, { to: "/terms" | "/privacy" | "/why-refused"; testid: string }>
+> = {
   "footer.terms": { to: "/terms", testid: "footer-terms" },
   "footer.privacy": { to: "/privacy", testid: "footer-privacy" },
+  "footer.whyRefused": { to: "/why-refused", testid: "footer-why-refused" },
 };
 
 /**
@@ -19,10 +22,13 @@ const ROUTED: Partial<Record<MessageKey, { to: "/terms" | "/privacy"; testid: st
  * Bundle 22 turn 3: Terms and Privacy have routes (/terms, /privacy) and are links;
  * About, Contact and Safety have no routes yet and remain non-navigating text with a
  * 44px target.
+ * Stage 2 screens, part C: Why ads are refused (/why-refused) sits in Help, after Safety. Every
+ * column holds two items at most: on a phone the footer is as tall as its tallest column (28 px
+ * a row), and FT-1 holds it to 130 px at 360 (FTC-1 in app-footer-links.test.tsx counts).
  */
 const COLUMNS: FooterColumn[] = [
   { headingKey: "footer.sectionCompany", items: ["footer.about", "footer.contact"] },
-  { headingKey: "footer.sectionHelp", items: ["footer.safety"] },
+  { headingKey: "footer.sectionHelp", items: ["footer.safety", "footer.whyRefused"] },
   { headingKey: "footer.sectionLegal", items: ["footer.terms", "footer.privacy"] },
 ];
 

@@ -54,7 +54,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "failure.changed": "ይህ ከከፈቱት በኋላ ተቀይሯል። የቅርብ ጊዜውን ለማየት ያድሱ።",
   "failure.reload": "ያድሱ",
   "failure.stepUp": "ለመቀጠል እርስዎ መሆንዎን ያረጋግጡ።",
-  "common.empty": "እስካሁን ምንም የለም",
   "common.cancel": "ተወው",
   "common.close": "ዝጋ",
   "common.loadFailed": "የዚህ ገጽ ክፍል አልተጫነም። ግንኙነትዎን ይፈትሹና ገጹን ያድሱ።",
@@ -787,4 +786,5 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.translations.error.badLanguage": "ይህ ቋንቋ በመዝገብ ላይ የለም።",
   "admin.translations.error.unknownKey": "ይህ ጽሑፍ ከአሁን በኋላ በመዝገብ ላይ የለም።",
   "admin.translations.error.unknownTranslation": "ይህ ትርጉም ከአሁን በኋላ በመዝገብ ላይ የለም።",
+  "footer.whyRefused": "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ",
 };

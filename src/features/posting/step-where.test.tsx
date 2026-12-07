@@ -648,3 +648,18 @@ it("UFW-29 the place screen says no regions and offers All of a city uf:S7s6.4",
     en["post.where.noRegions"],
   );
 });
+
+/** Stage 2 part C (DEC-464) — Fix it on the place box lands on the step's first control. */
+describe("StepWhere — the place box's move (DEC-464)", () => {
+  it("SEB-6 the place box's move focuses the market select; a coverage refusal still focuses the place", async () => {
+    const { focusField, focusFirstRefusal } = await import("./field-refusals");
+    await mount();
+    const market = screen.getByTestId("post-where-market");
+    const selects = screen.getAllByRole("combobox");
+    expect(selects[0]).toBe(market);
+    focusField("box:place");
+    expect(document.activeElement).toBe(market);
+    focusFirstRefusal([{ field: "coverage", reason: "required" }], 6);
+    expect(document.activeElement).toBe(screen.getByTestId("post-where-place"));
+  });
+});

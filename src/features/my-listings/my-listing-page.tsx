@@ -81,6 +81,7 @@ import { LazyPromoteSheet } from "./promote-sheet-lazy";
 import { REASON_WORD, SOLD_ON, SOLD_SHOWN_DAYS, stateLine, visibilityOf } from "./state-line";
 import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { ResultPanel } from "./result-panel";
 import { goneReading } from "@/components/shell/failure-reason";
 
 /**
@@ -606,6 +607,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
           <p data-testid="my-listing-state" className="text-sm text-muted-foreground">
             {stateLine(row, { t, tv }, day)}
           </p>
+          <ResultPanel listingId={listingId} />
           {row.status === "paused" ? (
             <p data-testid="my-listing-paused-help" className="text-sm text-muted-foreground">
               {t("myListings.pausedHelp")}

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -24,6 +24,7 @@ const reads = vi.hoisted(() => ({
   days: vi.fn(),
   schema: vi.fn(),
   copy: vi.fn(),
+  result: vi.fn(),
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -65,6 +66,10 @@ vi.mock("./my-listing", async (original) => ({
   readListingCounts: reads.counts,
   readSoldVisibleDays: reads.days,
   copyMyListing: reads.copy,
+}));
+vi.mock("./listing-result", async (original) => ({
+  ...(await original<typeof import("./listing-result")>()),
+  readListingResult: reads.result,
 }));
 vi.mock("@/features/posting/posting-service", async (original) => ({
   ...(await original<typeof import("@/features/posting/posting-service")>()),
@@ -144,6 +149,15 @@ beforeEach(() => {
   reads.identity.mockResolvedValue(null);
   reads.line.mockResolvedValue(null);
   reads.schema.mockResolvedValue(null);
+  reads.result.mockResolvedValue({
+    decision: null,
+    by: null,
+    codes: [],
+    appeal: null,
+    mayAppeal: false,
+    appealLastDay: null,
+    mayAskPerson: false,
+  });
 });
 
 describe("UF-1 one member listing", () => {
@@ -174,7 +188,22 @@ describe("UF-1 one member listing", () => {
     const failure = await screen.findByTestId("my-listing-identity-error");
     expect(failure).toHaveTextContent(en["myListings.ad.loadError"]);
     expect(failure).toHaveAttribute("data-failure-class", "server 503");
-    expect(screen.getByRole("button", { name: en["common.retry"] })).toBeInTheDocument();
+    expect(screen.getByTestId("my-listing-identity-error-retry")).toBeInTheDocument();
+    expect(screen.queryByTestId("my-listing-result-error-retry")).toBeNull();
+  });
+
+  it("UFM-32 failed identity and screening reads keep a Retry inside each notice's own test id", async () => {
+    reads.listing.mockResolvedValue(ad);
+    reads.identity.mockRejectedValue(readFailed("identity 503", 503));
+    reads.result.mockRejectedValue(readFailed("result 503", 503));
+    draw();
+    const identity = await screen.findByTestId("my-listing-identity-error");
+    const result = await screen.findByTestId("my-listing-result-error");
+    expect(within(identity).getByTestId("my-listing-identity-error-retry")).toBeInTheDocument();
+    expect(within(result).getByTestId("my-listing-result-error-retry")).toBeInTheDocument();
+    expect(
+      screen.getAllByTestId(/^(?:my-listing-identity-error|my-listing-result-error)-retry$/),
+    ).toHaveLength(2);
   });
 
   it("UFM-23 a refused or failed Post similar says why on the page and opens no form uf:S9.7", async () => {

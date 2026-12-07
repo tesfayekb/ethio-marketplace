@@ -39,6 +39,8 @@ import { useI18n } from "@/i18n";
 
 import { RefusalSummary } from "./field";
 import { focusFirstRefusal } from "./field-refusals";
+import type { EditBox } from "./edit-box-search";
+import { useOpenAtBox } from "./use-open-at-box";
 import { draftRefusalKey, fill, refusalFor } from "./refusal-text";
 import { mergeRefusals } from "./validate";
 import { prefillFromMatches } from "./catalog-finder";
@@ -188,9 +190,12 @@ export function EditWizard({
   onDone,
   onDecide = null,
   reasonNote = null,
+  openAt = null,
 }: {
   listingId: string;
   actor: EditActor;
+  /** Stage 2 part C — the box a screening reason's Fix it names; the wizard opens there. */
+  openAt?: EditBox | null;
   /** Staff only — the step-up gate's guard, wrapped around every save. */
   guard?: GuardFn;
   /** Done on the Review: back to the ad (the seller) or to where staff came from. */
@@ -214,6 +219,7 @@ export function EditWizard({
     [queryClient, listingId],
   );
   const draft = useEditDraft(listingId, { actor, guard, onLegalRefusal, onStaffRead });
+  useOpenAtBox(openAt, draft);
   return (
     <WizardShell
       draft={draft}

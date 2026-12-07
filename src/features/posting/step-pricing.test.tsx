@@ -1,7 +1,7 @@
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -276,4 +276,20 @@ it("UFW-22 the pricing screen uses Amharic catalogue labels uf:S7s4.11", async (
     expect(screen.queryByText(en["post.price.modeLabel"])).not.toBeInTheDocument();
   words.real = false;
   words.amharic = false;
+});
+
+/** Stage 2 part C (DEC-464) — Fix it on the price box lands on the step's first control. */
+it("SEB-5 the price box's move focuses the first mode button; a refusal still focuses its own control", async () => {
+  const { focusField, focusFirstRefusal } = await import("./field-refusals");
+  await act(async () => {
+    render(<StepPricing facts={FACTS} values={VALUES} refusals={[]} onChange={vi.fn()} />);
+  });
+  const modes = screen.getByText("post.price.modeLabel").closest("fieldset");
+  expect(modes).not.toBeNull();
+  const first = modes === null ? null : within(modes).getAllByRole("button")[0];
+  focusField("box:price");
+  expect(document.activeElement).toBe(first);
+  focusFirstRefusal([{ field: "price_amount", reason: "required" }], 4);
+  expect(document.activeElement).toBe(screen.getByTestId("post-price-amount"));
+  cleanup();
 });
