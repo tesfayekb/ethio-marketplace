@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { FLOOR_STAMP, stampOf } from "../ci/migration-time";
 import { flaggedPattern } from "../lib/pattern";
 import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./migration-reader";
 
@@ -28,6 +29,11 @@ import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./m
  *   start `e2e_mig_` writes a real dial (`dialLiteralHeads`).
  * - INC-1480, `lock-order`: a function whose body locks (`FOR UPDATE`) a row of `public.listings`
  *   and a row of `public.screening_appeals` locks the ad first (`lockOrderOffenders`, DEC-566).
+ * - INC-1524, `explain-plan` (files stamped `FLOOR_STAMP` — scripts/ci/migration-time.ts, the version
+ *   a file's own mark inserts, else its name's — or later): a proof block that reads an EXPLAIN and
+ *   compares its text (LIKE, position, a regexp) must `SET LOCAL` a planner setting in the same block;
+ *   without one it asserts the planner's cost choice among paths that all serve the query, which
+ *   statistics and dead entries decide differently from run to run (`explainPlanBlocks`, MGR-21).
  *
  * The rules read a file's bytes, one character per byte (`readMigrationBytes`), and fold only
  * ASCII whitespace: a refused statement is named by its head — whitespace runs made one space,
@@ -156,6 +162,25 @@ export function dialLiteralHeads(sql: string): string[] {
       Array.from(code.matchAll(DIAL_DOOR_CALL)).some(
         (call) => !(call[2] ?? "").startsWith("e2e_mig_"),
       ),
+    )
+    .map(({ text }) => statementHead(text));
+}
+
+const EXPLAIN_WORD = /\bEXPLAIN\b/i;
+const TEXT_COMPARE =
+  /\b(?:LIKE|ILIKE|SIMILAR[ \t\n\r\f\v]+TO)\b|\b(?:position|strpos|regexp_[a-z_]+|substring)[ \t\n\r\f\v]*\(|~/i;
+const PLANNER_SET_LOCAL =
+  /\bSET[ \t\n\r\f\v]+LOCAL[ \t\n\r\f\v]+(?:enable_[a-z_]+|(?:seq_|random_)page_cost|cpu_(?:tuple|index_tuple|operator)_cost)[ \t\n\r\f\v]*(?:=|TO\b)/i;
+
+/**
+ * The heads of a file's proof blocks that read an EXPLAIN and compare its text without a `SET LOCAL`
+ * of a planner setting (`enable_*`, a page or cpu cost) in the same block (INC-1524, MGR-21).
+ */
+export function explainPlanBlocks(sql: string): string[] {
+  return doBlocksOf(sql)
+    .filter(
+      ({ body }) =>
+        EXPLAIN_WORD.test(body) && TEXT_COMPARE.test(body) && !PLANNER_SET_LOCAL.test(body),
     )
     .map(({ text }) => statementHead(text));
 }
@@ -314,6 +339,15 @@ export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>
     for (const declaration of declarationsOf(sql))
       last.set(declaration.fn, { ...declaration, file });
   }
+  for (const { file, sql } of files
+    .filter(
+      ({ file: path, sql: text }) => stampOf(path.replace(/^.*[\\/]/, ""), text) >= FLOOR_STAMP,
+    )
+    .sort((a, b) => (a.file < b.file ? -1 : 1)))
+    for (const head of explainPlanBlocks(sql))
+      lines.push(
+        `${file}: explain-plan a proof compares an EXPLAIN's text and sets no planner setting (SET LOCAL enable_*) in its block (INC-1524): ${head}`,
+      );
   for (const { fn, file } of lockOrderOffenders(last))
     lines.push(
       `${file}: lock-order ${fn} locks a screening_appeals row before the ad's (INC-1480)`,

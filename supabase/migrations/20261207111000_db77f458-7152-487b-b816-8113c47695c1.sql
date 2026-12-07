@@ -6,13 +6,13 @@
 --     screening_readings_unmarked_idx  (verdict_id) WHERE mark IS NULL      — the backlog a person has not yet read (p_marked false)
 --     screening_readings_marked_idx    (verdict_id) WHERE mark IS NOT NULL  — the readings already marked (p_marked true)
 --   No function is declared or redeclared here; the reader's body is file 7's, unchanged.
--- Chained after 20261207100800; its own mark is the last line. The proof seeds scratch readings under a sentinel rollback, in the shape the list works
--- in (the value being read is the minority of the table: the backlog once people read it, the marked ones before they have), runs ANALYZE on the two
--- tables inside its rolled-back block, and EXPLAINs the reader's own hit query for each value of p_marked (and for both forms of the caller's markets): the plan reads the value's
--- index and holds no Seq Scan on screening_readings. Scratch rows only; nothing is left behind. The proof is as small as the planner needs (4,000
--- scratch readings, ten of them the minority: the plan flips to the index between 2,500 and 3,000 rows on the local stack), because ethio-staging ends a
--- statement at two minutes (INC-1523); the two tables are analysed once more after the block, so that the row estimates the block's own ANALYZE wrote in
--- place (they survive a rollback) give way to the real rows'.
+-- Chained after 20261207100800; its own mark is the last line. The proof seeds scratch readings under a sentinel rollback (4,000 of them, ten unmarked;
+-- ethio-staging ends a statement at two minutes, INC-1523), analyses the two tables, and EXPLAINs the reader's own hit query for each value of p_marked
+-- (and for both forms of the caller's markets) under planner settings that leave the planner no way to read screening_readings but the partial index:
+-- the plan names the value's index and holds no Seq Scan on screening_readings. The proof asserts that each index CAN serve its query, never which plan
+-- the planner prefers among paths that all serve it: screening_readings also holds its primary key on verdict_id, and statistics and dead entries
+-- decide that choice differently from run to run (INC-1524). Scratch rows only; nothing is left behind. The two tables are analysed once more after
+-- the block, so that the row estimates the block's own ANALYZE wrote in place (they survive a rollback) give way to the real rows' (INC-1523).
 -- Law 11, law 12, law 13, CF-SQL-1.
 -- e2e-areas: admin-screening
 
@@ -35,9 +35,10 @@ CREATE INDEX screening_readings_marked_idx ON public.screening_readings (verdict
 
 -- ------------------------------------------------------------ PROOF (scratch rows only, under a sentinel rollback)
 --   (a) the two indexes exist, are partial, and hold the verdict id.
---   (b) with the backlog the minority of the table (ten unmarked of four thousand), the reader's hit query for p_marked false, with the
---       caller's markets null and a list, reads screening_readings_unmarked_idx and holds no Seq Scan on screening_readings.
---   (c) with the marked ones the minority (ten marked of four thousand), the same for p_marked true and screening_readings_marked_idx.
+--   (b) the reader's hit query for p_marked false, with the caller's markets null and a list, reads screening_readings_unmarked_idx and holds no Seq Scan
+--       on screening_readings, under the planner settings named below.
+--   (c) the same for p_marked true and screening_readings_marked_idx.
+--   (d) after the block, the planner settings are back on.
 DO $proof$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
@@ -56,6 +57,7 @@ DECLARE
   v_msg     text;
   v_plan    text;
   v_case    record;
+  v_markets record;
   v_count   integer;
 BEGIN
   -- (a) the indexes
@@ -130,36 +132,35 @@ BEGIN
     $pl$;
     REVOKE ALL ON FUNCTION pg_temp.b310_plan(boolean, text) FROM PUBLIC;
 
-    -- (b) the backlog is the minority
+    -- the planner's own statistics, as a list that is read would have them
     ANALYZE public.screening_readings;
     ANALYZE public.screening_verdicts;
-    FOR v_case IN SELECT * FROM (VALUES ('NULL::character(2)[]'), (format('ARRAY[%L]::character(2)[]', v_code))) AS t(countries) LOOP
-      v_plan := pg_temp.b310_plan(false, v_case.countries);
-      RAISE NOTICE 'explain unmarked (markets %): %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      IF v_plan NOT LIKE '%screening_readings_unmarked_idx%' THEN
-        RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof (b): the unmarked list (markets %) does not read its index: %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      END IF;
-      IF v_plan LIKE '%Seq Scan on screening_readings%' THEN
-        RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof (b): the unmarked list (markets %) reads screening_readings by a Seq Scan: %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      END IF;
-    END LOOP;
 
-    -- (c) the marked ones are the minority: the ten oldest marked, the rest unmarked
-    UPDATE public.screening_readings r
-       SET mark = CASE WHEN x.n <= 10 THEN 'right' END, marked_at = CASE WHEN x.n <= 10 THEN now() END
-      FROM (SELECT v.id, row_number() OVER (ORDER BY v.created_at, v.id) AS n
-              FROM public.screening_verdicts v WHERE v.model = v_tag) x
-     WHERE r.verdict_id = x.id;
-    ANALYZE public.screening_readings;
-    FOR v_case IN SELECT * FROM (VALUES ('NULL::character(2)[]'), (format('ARRAY[%L]::character(2)[]', v_code))) AS t(countries) LOOP
-      v_plan := pg_temp.b310_plan(true, v_case.countries);
-      RAISE NOTICE 'explain marked (markets %): %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      IF v_plan NOT LIKE '%screening_readings_marked_idx%' THEN
-        RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof (c): the marked list (markets %) does not read its index: %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      END IF;
-      IF v_plan LIKE '%Seq Scan on screening_readings%' THEN
-        RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof (c): the marked list (markets %) reads screening_readings by a Seq Scan: %', v_case.countries, replace(v_plan, chr(10), ' | ');
-      END IF;
+    -- (b) and (c) each partial index can serve its value of p_marked for the reader's query. The planner's CHOICE among paths that all serve the
+    -- query is not asserted (INC-1524): screening_readings also holds its primary key on verdict_id, and statistics and dead entries decide the choice
+    -- from run to run. The settings below, SET LOCAL so that the sentinel's rollback takes them back (checked after the block), leave the planner no
+    -- other way to read screening_readings:
+    --   enable_seqscan = off   — a Seq Scan reads every row, so it would stand in for any index;
+    --   enable_indexscan = off — a plain Index Scan could read the readings in verdict-id order by the primary key, with the mark as a filter;
+    --   enable_nestloop = off  — a nested loop would read the readings one verdict at a time through the primary key (a parameterized bitmap scan).
+    -- What is left for the readings is a bitmap scan (or an index-only scan) of the partial index whose predicate the reader's WHERE implies: no
+    -- other index of the table can serve the query without a clause on its own column, and the hash join gives it none.
+    SET LOCAL enable_seqscan = off;
+    SET LOCAL enable_indexscan = off;
+    SET LOCAL enable_nestloop = off;
+    FOR v_case IN
+      SELECT * FROM (VALUES (false, 'screening_readings_unmarked_idx', 'unmarked'), (true, 'screening_readings_marked_idx', 'marked')) AS w(marked, idx, label)
+    LOOP
+      FOR v_markets IN SELECT * FROM (VALUES ('NULL::character(2)[]'), (format('ARRAY[%L]::character(2)[]', v_code))) AS t(countries) LOOP
+        v_plan := pg_temp.b310_plan(v_case.marked, v_markets.countries);
+        RAISE NOTICE 'explain % (markets %): %', v_case.label, v_markets.countries, replace(v_plan, chr(10), ' | ');
+        IF position(v_case.idx IN v_plan) = 0 THEN
+          RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: the % list (markets %) cannot read its index % even with no other path: %', v_case.label, v_markets.countries, v_case.idx, replace(v_plan, chr(10), ' | ');
+        END IF;
+        IF v_plan LIKE '%Seq Scan on screening_readings%' THEN
+          RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: the % list (markets %) reads screening_readings by a Seq Scan: %', v_case.label, v_markets.countries, replace(v_plan, chr(10), ' | ');
+        END IF;
+      END LOOP;
     END LOOP;
 
     RAISE EXCEPTION 'stage2-b3-file-10-proof-ok';
@@ -173,8 +174,9 @@ BEGIN
      OR EXISTS (SELECT 1 FROM auth.users WHERE id = v_seller OR email LIKE 'e2e-mig-s2b310-%')
      OR EXISTS (SELECT 1 FROM public.screening_verdicts WHERE model LIKE 'e2e-mig-s2b310-%')
      OR EXISTS (SELECT 1 FROM public.listings WHERE id = v_ad)
-     OR to_regprocedure('pg_temp.b310_plan(boolean,text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: the rollback left a scratch row';
+     OR to_regprocedure('pg_temp.b310_plan(boolean,text)') IS NOT NULL
+     OR current_setting('enable_seqscan') <> 'on' OR current_setting('enable_indexscan') <> 'on' OR current_setting('enable_nestloop') <> 'on' THEN
+    RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: the rollback left a scratch row or a planner setting';
   END IF;
 END
 $proof$;
