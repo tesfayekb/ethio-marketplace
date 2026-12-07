@@ -31,6 +31,7 @@ admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | sta
 admin_machine_entity_translation(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:machine before its mutations
 admin_machine_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:machine before its mutations
 admin_mark_legal_reviewed(uuid,text) | staff | Writes legal_reviews, audit_log; rejects callers lacking legal:edit before its mutations
+admin_mark_reading(uuid,text,text) | staff | Writes screening_readings, audit_log; rejects callers lacking screening:mark, and the verdict of the caller's own ad, before its mutations
 admin_merge_attributes(uuid,uuid[]) | staff | Delegates attribute and category-link merges and audits to merge_attributes_impl; rejects callers lacking categories:restructure first
 admin_move_category_pointer(uuid,uuid) | staff | Writes category_tree_pointers; rejects callers lacking categories:restructure before its mutations
 admin_move_listing(uuid,text,text,text) | staff | Writes audit_log, seller_notices; rejects callers lacking listings:enforce before its mutations
@@ -50,6 +51,7 @@ admin_save_legal_draft(text,character,text,text,text,text,jsonb) | staff | Write
 admin_save_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_seal_screening_dial(text,numeric,numeric,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
 admin_set_account_status(uuid,text,text) | staff | Writes profiles; rejects callers lacking profiles:update before its mutations
+admin_set_ai_day_budget(text,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_ai_feature(text,boolean,integer,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_attribute_link_order(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_card_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
@@ -73,6 +75,7 @@ admin_set_pause(text,boolean) | staff | Writes pause_switches, audit_log; reject
 admin_set_primary_pointer(uuid) | staff | Writes category_tree_pointers; rejects callers lacking categories:restructure before its mutations
 admin_set_role_permission(uuid,uuid,boolean) | staff | Writes role_permissions; rejects callers lacking roles:update before its mutations
 admin_set_screening_dial(text,character,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
+admin_set_screening_meaning(text,text,text,text) | staff | Writes screening_policy, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_screening_policy(text,text,character,boolean,text) | staff | Writes screening_policy, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_translation_status(text,text,text) | staff | Writes ui_translations; rejects callers lacking translations:approve before its mutations
 admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
