@@ -8,8 +8,11 @@
 --   No function is declared or redeclared here; the reader's body is file 7's, unchanged.
 -- Chained after 20261207100800; its own mark is the last line. The proof seeds scratch readings under a sentinel rollback, in the shape the list works
 -- in (the value being read is the minority of the table: the backlog once people read it, the marked ones before they have), runs ANALYZE on the two
--- tables, and EXPLAINs the reader's own hit query for each value of p_marked (and for both forms of the caller's markets): the plan reads the value's
--- index and holds no Seq Scan on screening_readings. Scratch rows only; nothing is left behind.
+-- tables inside its rolled-back block, and EXPLAINs the reader's own hit query for each value of p_marked (and for both forms of the caller's markets): the plan reads the value's
+-- index and holds no Seq Scan on screening_readings. Scratch rows only; nothing is left behind. The proof is as small as the planner needs (4,000
+-- scratch readings, ten of them the minority: the plan flips to the index between 2,500 and 3,000 rows on the local stack), because ethio-staging ends a
+-- statement at two minutes (INC-1523); the two tables are analysed once more after the block, so that the row estimates the block's own ANALYZE wrote in
+-- place (they survive a rollback) give way to the real rows'.
 -- Law 11, law 12, law 13, CF-SQL-1.
 -- e2e-areas: admin-screening
 
@@ -32,9 +35,9 @@ CREATE INDEX screening_readings_marked_idx ON public.screening_readings (verdict
 
 -- ------------------------------------------------------------ PROOF (scratch rows only, under a sentinel rollback)
 --   (a) the two indexes exist, are partial, and hold the verdict id.
---   (b) with the backlog the minority of the table (a hundred unmarked of sixty thousand), the reader's hit query for p_marked false, with the
+--   (b) with the backlog the minority of the table (ten unmarked of four thousand), the reader's hit query for p_marked false, with the
 --       caller's markets null and a list, reads screening_readings_unmarked_idx and holds no Seq Scan on screening_readings.
---   (c) with the marked ones the minority (a hundred marked of sixty thousand), the same for p_marked true and screening_readings_marked_idx.
+--   (c) with the marked ones the minority (ten marked of four thousand), the same for p_marked true and screening_readings_marked_idx.
 DO $proof$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
@@ -93,14 +96,17 @@ BEGIN
     VALUES (v_ad, v_seller, v_cat, v_city, v_tag || ' ad', 'scratch description', v_code, 'rejected', 'fixed', 100, v_cur);
     INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_ad, v_city, 1);
     v_fp := public.screening_fingerprint('listing', v_ad);
-    -- sixty thousand scratch verdicts of that ad, each on the list; the model name carries the scratch tag, so the proof's rows are its own
+    -- four thousand scratch verdicts of that ad, each on the list; the model name carries the scratch tag, so the proof's rows are its own
     INSERT INTO public.screening_verdicts (id, item_kind, item_id, listing_id, pass, fingerprint, risk, decision, model, rules_version, created_at)
     SELECT gen_random_uuid(), 'listing', v_ad, v_ad, 'first', v_fp, 0.123, 'pass', v_tag, 'scratch-rules', now() - (g::text || ' seconds')::interval
-      FROM generate_series(1, 60000) g;
-    INSERT INTO public.screening_readings (verdict_id, reason)
-    SELECT v.id, 'sample' FROM public.screening_verdicts v WHERE v.model = v_tag;
+      FROM generate_series(1, 4000) g;
+    -- the backlog is the minority: the ten oldest readings are unmarked, the rest are marked right (seeded so, with no UPDATE: an update would leave the
+    -- partial index a page of dead entries for every few live ones, and the planner reads that size)
+    INSERT INTO public.screening_readings (verdict_id, reason, mark, marked_at)
+    SELECT x.id, 'sample', CASE WHEN x.n > 10 THEN 'right' END, CASE WHEN x.n > 10 THEN now() END
+      FROM (SELECT v.id, row_number() OVER (ORDER BY v.created_at, v.id) AS n FROM public.screening_verdicts v WHERE v.model = v_tag) x;
     SELECT count(*) INTO v_count FROM public.screening_readings r JOIN public.screening_verdicts v ON v.id = r.verdict_id WHERE v.model = v_tag;
-    IF v_count <> 60000 THEN RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: % scratch readings were seeded, not 60000', v_count; END IF;
+    IF v_count <> 4000 THEN RAISE EXCEPTION 'cursor-stage2-b3 file 10 proof: % scratch readings were seeded, not 4000', v_count; END IF;
 
     -- the reader's own hit query (file 7), as text, for one value of p_marked and one form of the caller's markets
     CREATE FUNCTION pg_temp.b310_plan(p_marked boolean, p_countries text) RETURNS text LANGUAGE plpgsql AS $pl$
@@ -124,12 +130,7 @@ BEGIN
     $pl$;
     REVOKE ALL ON FUNCTION pg_temp.b310_plan(boolean, text) FROM PUBLIC;
 
-    -- (b) the backlog is the minority: the hundred oldest readings are unmarked, the rest marked right
-    UPDATE public.screening_readings r
-       SET mark = 'right', marked_at = now()
-      FROM (SELECT v.id, row_number() OVER (ORDER BY v.created_at, v.id) AS n
-              FROM public.screening_verdicts v WHERE v.model = v_tag) x
-     WHERE r.verdict_id = x.id AND x.n > 100;
+    -- (b) the backlog is the minority
     ANALYZE public.screening_readings;
     ANALYZE public.screening_verdicts;
     FOR v_case IN SELECT * FROM (VALUES ('NULL::character(2)[]'), (format('ARRAY[%L]::character(2)[]', v_code))) AS t(countries) LOOP
@@ -143,12 +144,12 @@ BEGIN
       END IF;
     END LOOP;
 
-    -- (c) the marked ones are the minority: the hundred oldest marked, the rest unmarked again
+    -- (c) the marked ones are the minority: the ten oldest marked, the rest unmarked
     UPDATE public.screening_readings r
-       SET mark = NULL, marked_at = NULL
+       SET mark = CASE WHEN x.n <= 10 THEN 'right' END, marked_at = CASE WHEN x.n <= 10 THEN now() END
       FROM (SELECT v.id, row_number() OVER (ORDER BY v.created_at, v.id) AS n
               FROM public.screening_verdicts v WHERE v.model = v_tag) x
-     WHERE r.verdict_id = x.id AND x.n > 100;
+     WHERE r.verdict_id = x.id;
     ANALYZE public.screening_readings;
     FOR v_case IN SELECT * FROM (VALUES ('NULL::character(2)[]'), (format('ARRAY[%L]::character(2)[]', v_code))) AS t(countries) LOOP
       v_plan := pg_temp.b310_plan(true, v_case.countries);
@@ -177,5 +178,9 @@ BEGIN
   END IF;
 END
 $proof$;
+
+-- INC-1523: the block's own ANALYZE wrote the two tables' row estimates in place and a rollback does not take them back; analysed again here, on the real rows.
+ANALYZE public.screening_readings;
+ANALYZE public.screening_verdicts;
 
 INSERT INTO public.migration_marks (version) VALUES ('20261207130000') ON CONFLICT DO NOTHING;

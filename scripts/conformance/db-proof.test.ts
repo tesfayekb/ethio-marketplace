@@ -7,6 +7,7 @@ import { report, walkFiles } from "./kit";
 import { readWorkflow } from "./workflow-reader";
 import { checksCacheRoot } from "../ci/checks-cache";
 import { cliPin } from "../ci/cli-pin";
+import { FLOOR_STAMP, heldNames, LIMIT_SECONDS, slowFindings, stampOf } from "../ci/migration-time";
 
 /**
  * DEC-343 (turn db-proof) — CF-DBP: ONE PREPARATION AND ONE SET OF DATABASE STEPS FOR CI AND db:proof.
@@ -43,6 +44,10 @@ import { cliPin } from "../ci/cli-pin";
  *      shaped proof is db:proof's; a CI job with a database of its own is the open item.
  *   9. Cursor bundle C4, D2 (CF-DBP-12): the acceptance check's live half is the library's one
  *      acceptance_doors_check, run by CI's smoke step and by db:proof before its PASS line.
+ *  10. INC-1523 (cursor-stage2-b3, ruling 2; DBP-30): db:proof applies each not-yet-applied file of the
+ *      lane's last stamp or later (scripts/ci/migration-time.ts, FLOOR_STAMP) one at a time, times it, and
+ *      fails a file that takes more than LIMIT_SECONDS, naming the file and its time; landed files (a stamp
+ *      under the floor) are judged as they stand, never timed.
  */
 
 const WORKFLOW = ".github/workflows/local-backend-proof.yml";
@@ -659,6 +664,80 @@ describe("one preparation and one set of database steps for CI and db:proof (DEC
       const unreadable = run("bash", ["scripts/ci/turn-migrations.sh", "0".repeat(40)]);
       expect([unreadable.status, unreadable.stdout]).toEqual([1, ""]);
       expect(run("bash", ["scripts/ci/turn-migrations.sh"]).status).toBe(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("DBP-30 db:proof times each file of this lane or later and fails one over the limit, naming it; a file under the floor is never judged (INC-1523)", () => {
+    const mark = (version: string) =>
+      `INSERT INTO public.migration_marks (version) VALUES ('${version}') ON CONFLICT DO NOTHING;`;
+    const files = new Map<string, string>([
+      ["20261207111000_lane.sql", mark(FLOOR_STAMP)],
+      ["20261207075500_landed.sql", mark("20261207100700")],
+      ["20261207140000_later.sql", "-- no mark: its name's version stands"],
+      ["20260101000000_old.sql", "-- no mark, an old name"],
+    ]);
+    const read = (name: string) => files.get(name) ?? "";
+    expect(stampOf("20261207111000_lane.sql", read("20261207111000_lane.sql"))).toBe(FLOOR_STAMP);
+    expect(stampOf("20261207140000_later.sql", read("20261207140000_later.sql"))).toBe(
+      "20261207140000",
+    );
+
+    // planted slow file: over the limit, at or above the floor
+    expect(
+      slowFindings([{ name: "20261207111000_lane.sql", seconds: LIMIT_SECONDS + 1 }], read),
+    ).toEqual([
+      `20261207111000_lane.sql took ${LIMIT_SECONDS + 1} s to apply, over the ${LIMIT_SECONDS} s limit (INC-1523, DBP-30)`,
+    ]);
+    expect(slowFindings([{ name: "20261207140000_later.sql", seconds: 99 }], read)).toHaveLength(1);
+    // at the limit passes; a fast file passes
+    expect(
+      slowFindings([{ name: "20261207111000_lane.sql", seconds: LIMIT_SECONDS }], read),
+    ).toEqual([]);
+    // a file under the floor is judged as it stands: a slow landed file is not a finding
+    expect(slowFindings([{ name: "20261207075500_landed.sql", seconds: 600 }], read)).toEqual([]);
+    expect(slowFindings([{ name: "20260101000000_old.sql", seconds: 600 }], read)).toEqual([]);
+
+    // the files that apply one at a time: from the first pending file at or above the floor
+    const names = [...files.keys()];
+    expect(heldNames(names, new Set(), read)).toEqual([
+      "20261207111000_lane.sql",
+      "20261207140000_later.sql",
+    ]);
+    expect(heldNames(names, new Set(["20261207111000"]), read)).toEqual([
+      "20261207140000_later.sql",
+    ]);
+    expect(heldNames(names, new Set(["20261207111000", "20261207140000"]), read)).toEqual([]);
+
+    // db:proof calls both commands, the judgement after the timed applies
+    const text = readFileSync(DB_PROOF, "utf8");
+    const held = text.indexOf("migration-time.ts held");
+    const timed = text.indexOf('echo "$name $(($(date +%s) - began_at))" >> "$timings"');
+    const judged = text.indexOf("migration-time.ts judge");
+    expect(held).toBeGreaterThan(-1);
+    expect(timed).toBeGreaterThan(held);
+    expect(judged).toBeGreaterThan(timed);
+    expect(text.slice(judged, judged + 120)).toContain("|| failed");
+
+    // the command: exit 1 naming the file and its time on a planted slow file, exit 0 under the floor
+    const dir = mkdtempSync(join(tmpdir(), "migration-time-"));
+    try {
+      writeFileSync(join(dir, "20261207111000_lane.sql"), mark(FLOOR_STAMP));
+      writeFileSync(join(dir, "20261207075500_landed.sql"), mark("20261207100700"));
+      const slow = join(dir, "slow.txt");
+      writeFileSync(slow, "20261207111000_lane.sql 45\n");
+      const judged1 = spawnSync("bun", ["scripts/ci/migration-time.ts", "judge", slow, dir], {
+        encoding: "utf8",
+      });
+      expect(judged1.status).toBe(1);
+      expect(judged1.stdout).toContain("20261207111000_lane.sql took 45 s");
+      const landed = join(dir, "landed.txt");
+      writeFileSync(landed, "20261207075500_landed.sql 900\n");
+      const judged2 = spawnSync("bun", ["scripts/ci/migration-time.ts", "judge", landed, dir], {
+        encoding: "utf8",
+      });
+      expect([judged2.status, judged2.stdout]).toEqual([0, ""]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

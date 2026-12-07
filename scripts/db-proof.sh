@@ -309,7 +309,7 @@ PY
 
 hold_background_work || failed "the background work could not be held: $(tail -n 1 "$LOCAL_BACKEND_FAILURE")"
 # One apply of what is pending in the working copy; a failure ends the run with its excerpt.
-apply_pending() {
+apply_step() {
   apply_began=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   timeout --kill-after=15 "$APPLY_SECONDS_MAX" "$cli" migration up --local --workdir "$WC" > "$STATE/apply.log" 2>&1
   result=$?
@@ -337,6 +337,31 @@ PY
     verdict=$(cat "$STATE/verdict.txt" 2> /dev/null || echo "the apply failed (exit $result); the excerpt could not be read")
     if grep -qi 'no space left on device' "$STATE/apply.log"; then verdict="$verdict; Docker's disk is full"; fi
     failed "$verdict"
+  fi
+}
+
+# INC-1523 (DBP-30): the files of the lane's last stamp or later (scripts/ci/migration-time.ts) apply one at a
+# time, each timed; a file that takes more than the limit fails the run, naming the file and its time. The
+# files before them apply together, as before; landed files are never timed.
+apply_pending() {
+  local applied_file="$STATE/applied-versions.txt" timed="$STATE/timed-held" timings="$STATE/timings.txt" held_names name began_at slow
+  admin_sql "select version from supabase_migrations.schema_migrations" > "$applied_file" 2> /dev/null || : > "$applied_file"
+  held_names=$(bun scripts/ci/migration-time.ts held "$WC/supabase/migrations" "$applied_file") ||
+    failed "the files to time could not be named (scripts/ci/migration-time.ts)"
+  rm -rf "$timed"
+  mkdir -p "$timed"
+  : > "$timings"
+  for name in $held_names; do mv "$WC/supabase/migrations/$name" "$timed/$name"; done
+  apply_step
+  for name in $held_names; do
+    mv "$timed/$name" "$WC/supabase/migrations/$name"
+    began_at=$(date +%s)
+    apply_step
+    echo "$name $(($(date +%s) - began_at))" >> "$timings"
+    say "timed $name: $(tail -n 1 "$timings" | cut -d' ' -f2) s"
+  done
+  if [ -n "$held_names" ]; then
+    slow=$(bun scripts/ci/migration-time.ts judge "$timings" "$WC/supabase/migrations") || failed "$slow"
   fi
 }
 
