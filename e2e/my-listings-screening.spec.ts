@@ -1,0 +1,243 @@
+import { type Page } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
+import { am } from "../src/i18n/locales/am";
+import { en } from "../src/i18n/locales/en";
+import { GENERAL_REASON, sellerWords } from "../src/features/screening/seller-words";
+import { doorAnswer, doorRefusal } from "./helpers/door-answer";
+import { asAnonymous, asPerson } from "./helpers/door-callers";
+import { stopPageBeforePurge } from "./helpers/posting";
+import { openPipelineMarket } from "./helpers/screening-moves";
+import {
+  APPEAL_SENTENCE,
+  appealsOf,
+  heldAd,
+  reapScreening,
+  refusedAd,
+  scratchSeller,
+  screeningReap,
+} from "./helpers/screening-paths";
+import { gotoReady, signInViaSession, switchLanguage } from "./helpers/ui";
+import { adminClient } from "./helpers/users";
+
+/**
+ * Lovable stage 2, part C — THE SELLER'S SCREENING RESULT, THE APPEAL AND THE REASONS PAGE (SSD-1..SSD-5).
+ *
+ * Every ad, seller, place and market is a scratch row made by the shared screening fixtures
+ * (`openPipelineMarket`, `scratchSeller`, `refusedAd`, `heldAd`) and removed in afterEach by
+ * `reapScreening` (J3, G27). Each decision is planted in the test's own scratch market, whose switch
+ * of automatic decisions is on; no real market's switch or dial is written. The flagged code is the
+ * seeded fixable `contact_in_text`, read and never written. Rows are found by test id and words (G28).
+ * No test changes shared screening state, so none runs alone.
+ */
+
+const FLAGGED = [{ code: "contact_in_text", box: "title" }] as const;
+
+function wordsOf(code: string) {
+  const words = sellerWords(code);
+  if (words === null) throw new Error(`[e2e:ssd] ${code} has no seller's words`);
+  return words;
+}
+
+async function openAd(page: Page, listingId: string) {
+  await gotoReady(page, `/my-listings/${listingId}`);
+  await expect(page.getByTestId("my-listing-result")).toBeVisible({ timeout: 20_000 });
+}
+
+test.describe("MY LISTINGS — the seller's screening result, the appeal and the reasons page (stage 2, part C)", () => {
+  const screening = screeningReap();
+
+  test.afterEach(async ({ page }) => {
+    await stopPageBeforePurge(page);
+    await reapScreening(screening);
+  });
+
+  test("SSD-1 a refused ad's panel shows its reason, its fix, who decided and Fix it, which opens the title's control with the focus at 360", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const market = await openPipelineMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await refusedAd(screening, seller, market, FLAGGED);
+    await signInViaSession(page, seller.email, seller.password);
+    await openAd(page, ad);
+
+    const words = wordsOf("contact_in_text");
+    const reason = page.getByTestId("my-listing-reason").filter({ hasText: en[words.reason] });
+    await expect(reason).toHaveCount(1);
+    await expect(reason).toContainText(en[words.fix]);
+    await expect(page.getByTestId("my-listing-result-by")).toHaveText(
+      en["myListings.result.byAutomatic"],
+    );
+    const fixIt = reason.getByTestId("my-listing-fix-it");
+    await expect(fixIt).toHaveText(en["myListings.result.fixIt"]);
+    await fixIt.click();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === `/my-listings/${ad}/edit` && url.searchParams.get("box") === "title",
+      { timeout: 20_000 },
+    );
+    await expect(
+      page.locator("#post-title"),
+      "SSD-1: the title's control holds the focus",
+    ).toBeFocused({
+      timeout: 20_000,
+    });
+  });
+
+  test("SSD-2 Appeal sends one sentence, the panel then says the appeal is open with no second Appeal, and one level-1 appeal is on record", async ({
+    page,
+  }) => {
+    const market = await openPipelineMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await refusedAd(screening, seller, market, FLAGGED);
+    await signInViaSession(page, seller.email, seller.password);
+    await openAd(page, ad);
+
+    await page.getByTestId("my-listing-appeal-open").click();
+    await page.getByTestId("my-listing-appeal-sentence").fill(APPEAL_SENTENCE);
+    await page.getByTestId("my-listing-appeal-send").click();
+    const state = page.getByTestId("my-listing-appeal-state");
+    await expect(state).toHaveAttribute("data-state", "open", { timeout: 20_000 });
+    await expect(state).toHaveText(en["myListings.appeal.stateOpen"]);
+    await expect(page.getByTestId("my-listing-appeal-open")).toHaveCount(0);
+
+    const appeals = await appealsOf(ad);
+    expect(
+      appeals.map((row) => [row.level, row.sentence]),
+      "SSD-2: one level-1 appeal with the sentence",
+    ).toEqual([[1, APPEAL_SENTENCE]]);
+  });
+
+  test("SSD-3 an appeal the seller's own session sent first makes Send answer alreadyAppealed in words, keeping the sentence, and Read again shows it open", async ({
+    page,
+  }) => {
+    const market = await openPipelineMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await refusedAd(screening, seller, market, FLAGGED);
+    await signInViaSession(page, seller.email, seller.password);
+    await openAd(page, ad);
+
+    await page.getByTestId("my-listing-appeal-open").click();
+    const sentence = page.getByTestId("my-listing-appeal-sentence");
+    await sentence.fill(APPEAL_SENTENCE);
+
+    const me = await asPerson(seller);
+    doorAnswer(
+      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: APPEAL_SENTENCE }),
+      "appeal_listing",
+    );
+    doorRefusal(
+      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: APPEAL_SENTENCE }),
+      "alreadyAppealed",
+      "SSD-3: the door's second appeal",
+    );
+
+    await page.getByTestId("my-listing-appeal-send").click();
+    const refusal = page.getByTestId("my-listing-appeal-refusal");
+    await expect(refusal).toContainText(en["myListings.appeal.refusal.alreadyAppealed"], {
+      timeout: 20_000,
+    });
+    await expect(sentence, "SSD-3: the refused send keeps the sentence").toHaveValue(
+      APPEAL_SENTENCE,
+    );
+    await refusal.getByTestId("my-listing-appeal-read-again").click();
+    await expect(page.getByTestId("my-listing-appeal-state")).toHaveAttribute(
+      "data-state",
+      "open",
+      { timeout: 20_000 },
+    );
+    expect((await appealsOf(ad)).length, "SSD-3: still one appeal").toBe(1);
+  });
+
+  test("SSD-4 a held ad's panel says only that a person reviews it: no reason, no code, no Appeal, no Fix it", async ({
+    page,
+  }) => {
+    const market = await openPipelineMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await heldAd(screening, seller, market);
+    await signInViaSession(page, seller.email, seller.password);
+    await gotoReady(page, `/my-listings/${ad}`);
+
+    await expect(page.getByTestId("my-listing-result-held")).toHaveText(
+      en["myListings.result.held"],
+      { timeout: 20_000 },
+    );
+    await expect(page.getByTestId("my-listing-result")).toHaveCount(0);
+    await expect(page.getByTestId("my-listing-reason")).toHaveCount(0);
+    await expect(page.getByTestId("my-listing-appeal-open")).toHaveCount(0);
+    await expect(page.getByTestId("my-listing-fix-it")).toHaveCount(0);
+  });
+
+  test("SSD-5 /why-refused for a visitor draws its title, the rules then the fixes, each answered code with its two lines and no severe code, at 360, 768 and 1280 in English and Amharic", async ({
+    page,
+  }) => {
+    const answer = await (await asAnonymous()).rpc("screening_reasons");
+    expect(answer.error, "SSD-5: the public reader").toBeNull();
+    const rows = Array.isArray(answer.data) ? answer.data : [];
+    const reasons = rows.flatMap((row: unknown) => {
+      if (row === null || typeof row !== "object") return [];
+      const code = Reflect.get(row, "code");
+      const kind = Reflect.get(row, "kind");
+      return typeof code === "string" && typeof kind === "string" ? [{ code, kind }] : [];
+    });
+    expect(reasons.length, "SSD-5: the reader answers codes").toBeGreaterThan(0);
+    expect(
+      reasons.every((row) => row.kind === "rule" || row.kind === "fixable"),
+      "SSD-5: the public reader answers rule and fixable codes only",
+    ).toBe(true);
+    const severe = await adminClient().from("screening_policy").select("code").eq("kind", "severe");
+    expect(severe.error, "SSD-5: reading the severe codes").toBeNull();
+    const severeKeys = (severe.data ?? []).flatMap((row) => {
+      const words = sellerWords(String(row.code));
+      return words === null ? [] : [words.reason, words.fix];
+    });
+
+    for (const [lang, catalog] of [
+      ["en", en],
+      ["am", am],
+    ] as const) {
+      await gotoReady(page, "/why-refused");
+      if (lang === "am") await switchLanguage(page, "am");
+      for (const width of [360, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          catalog["whyRefused.title"],
+        );
+        const rules = page.getByTestId("why-refused-rules");
+        const fixable = page.getByTestId("why-refused-fixable");
+        await expect(rules).toContainText(catalog["whyRefused.rules"], { timeout: 20_000 });
+        await expect(fixable).toContainText(catalog["whyRefused.fixable"]);
+        const order = await page
+          .locator('[data-testid="why-refused-rules"], [data-testid="why-refused-fixable"]')
+          .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")));
+        expect(order, `SSD-5 ${lang} ${width}: the rules, then the fixes`).toEqual([
+          "why-refused-rules",
+          "why-refused-fixable",
+        ]);
+        for (const row of reasons) {
+          const words = sellerWords(row.code);
+          const group = row.kind === "rule" ? rules : fixable;
+          const reasonKey = words?.reason ?? GENERAL_REASON;
+          const alike = reasons.filter(
+            (other) =>
+              other.kind === row.kind &&
+              (sellerWords(other.code)?.reason ?? GENERAL_REASON) === reasonKey,
+          ).length;
+          const drawn = group
+            .getByTestId("why-refused-reason")
+            .filter({ hasText: catalog[reasonKey] });
+          await expect(drawn, `SSD-5 ${lang} ${width}: ${row.code}`).toHaveCount(alike);
+          if (words !== null)
+            await expect(drawn.filter({ hasText: catalog[words.fix] })).toHaveCount(alike);
+        }
+        for (const key of severeKeys)
+          await expect(page.getByText(catalog[key], { exact: true })).toHaveCount(0);
+      }
+    }
+  });
+});
