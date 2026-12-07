@@ -40,6 +40,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-5", route: "/legal/$kind", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-6", route: "/terms", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-7", route: "/privacy", audience: "visitor", area: "public", via: "client" },
+  { id: "FCR-89", route: "/why-refused", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-8", route: "/auth", audience: "visitor", area: "public" },
   { id: "FCR-9", route: "/auth/callback", audience: "visitor", area: "public" },
   { id: "FCR-10", route: "/auth/reset", audience: "visitor", area: "public" },
@@ -54,6 +55,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-24", route: "/legal/$kind", audience: "member", area: "member-public", via: "client" },
   { id: "FCR-25", route: "/terms", audience: "member", area: "member-public", via: "client" },
   { id: "FCR-26", route: "/privacy", audience: "member", area: "member-public", via: "client" },
+  { id: "FCR-90", route: "/why-refused", audience: "member", area: "member-public", via: "client" },
 
   { id: "FCR-30", route: "/account", audience: "member", area: "member-account" },
   { id: "FCR-31", route: "/account/legal", audience: "member", area: "member-account" },

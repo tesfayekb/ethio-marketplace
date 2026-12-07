@@ -24,7 +24,10 @@ describe("screening_reasons public reader", () => {
   });
 
   it("WFR-2 a failed or malformed read throws a typed ReaderError", async () => {
-    door.rpc.mockResolvedValueOnce({ data: null, error: { message: "route 503", status: 503 } });
+    door.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: "TypeError: Failed to fetch" },
+    });
     await expect(readScreeningReasons()).rejects.toBeInstanceOf(ReaderError);
     door.rpc.mockResolvedValueOnce({ data: [{ code: "weapons" }], error: null });
     await expect(readScreeningReasons()).rejects.toBeInstanceOf(ReaderError);
