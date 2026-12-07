@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { idList, optionalText, uuid } from "@/lib/schemas/primitives";
+import { afterAnswer } from "@/server/after-answer";
 import { doorCall } from "@/server/door";
 import { defineRoute } from "@/server/route";
 
@@ -44,18 +45,26 @@ export const Route = createFileRoute("/api/listings/publish")({
         path: PATH,
         auth: "user",
         body: PublishBody,
-        handler: async ({ supabase, body }) => {
+        handler: async ({ supabase, body, service }) => {
           // D1 GATEWAY HOOK (named deferral): the moderation gateway will be
           // called after the door, on a listing that is already in `screening`.
           // It alone may promote to `active`; this route never will.
           // Foundations turn 3: the door envelope is doorCall's (INC-574 inside).
-          return doorCall(PATH, () =>
+          const answer = await doorCall(PATH, () =>
             supabase!.rpc("publish_listing", {
               p_listing_id: body.listingId,
               ...(body.certified !== undefined ? { p_certified: body.certified } : {}),
               ...(body.language !== undefined ? { p_language: body.language } : {}),
             }),
           );
+          // Stage 2 B3, Part A — the start: the ad's judgement begins now, after the answer, whatever the
+          // door answered (a refused publish has no queued job: the aimed claim finds nothing and costs one
+          // read). The answer is the door's, unchanged; nothing waits for the judges.
+          afterAnswer(async () => {
+            const { startScreening } = await import("@/server/jobs/screening-run");
+            await startScreening(await service(), body.listingId);
+          });
+          return answer;
         },
       }),
     },

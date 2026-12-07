@@ -116,7 +116,7 @@ describe("the headers one answer carries (fix A)", () => {
     vi.stubEnv("VITE_SUPABASE_URL", "http://127.0.0.1:54321/");
     vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "publishable-test-value");
     vi.stubEnv("DEV", false);
-    const scope = { id: "request-one", nonce: "nonce-one" };
+    const scope = { id: "request-one", nonce: "nonce-one", after: null };
     const page = () =>
       new Response("<p>x</p>", { headers: { "content-type": "text/html; charset=utf-8" } });
     const local = withSecurityHeaders(page(), scope).headers.get("content-security-policy") ?? "";
@@ -148,7 +148,7 @@ describe("the headers one answer carries (fix A)", () => {
     }
 
     vi.stubEnv("DEV", false);
-    const scope = { id: "request-one", nonce: "nonce-one" };
+    const scope = { id: "request-one", nonce: "nonce-one", after: null };
     for (const status of [204, 205, 304]) {
       const out = withSecurityHeaders(new Response(null, { status }), scope);
       expect(out.status).toBe(status);

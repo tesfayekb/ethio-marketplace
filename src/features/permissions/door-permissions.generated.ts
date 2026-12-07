@@ -238,6 +238,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/listings/identity": { POST: null },
   "/api/listings/photos/$id": { DELETE: null, POST: null },
   "/api/listings/publish": { POST: null },
+  "/api/listings/screen": { POST: null },
   "/api/listings/share": { POST: null },
   "/api/listings/view": { POST: null },
   "/api/locations": { GET: null },

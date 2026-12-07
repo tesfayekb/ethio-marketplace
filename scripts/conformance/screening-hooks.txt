@@ -9,7 +9,7 @@
 #        later      - a surface whose part has not landed.
 # The reason of an own-path or a later line names the decision that records or builds it (DEC-n or INC-n).
 door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptance of a legal document
-door#appeal_listing(uuid,text) | later | the seller's sentence of a first appeal is read by the second AI, whose worker lands in the second pull request (DEC-563)
+door#appeal_listing(uuid,text) | own-path | the seller's sentence of a first appeal is judged by the second AI through its own appeal job, made by screening_enqueue under the ad's lock (cursor-stage2-b3, DEC-563)
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
@@ -52,6 +52,7 @@ route#src/routes/api/listings/draft.ts | at-publish | saves a draft through subm
 route#src/routes/api/listings/identity.ts | own-path | seller and business names go through the name check (stage2-spec.md, Exceptions) (DEC-458)
 route#src/routes/api/listings/photos.$id.ts | no-content | removes a photo, makes it the cover or moves it in the order
 route#src/routes/api/listings/publish.ts | hook | calls publish_listing
+route#src/routes/api/listings/screen.ts | no-content | it stores nothing; it starts a judgement of an ad already in review
 route#src/routes/api/listings/share.ts | no-content | counts a share
 route#src/routes/api/listings/view.ts | no-content | counts a view
 route#src/routes/api/map/tiles.ts | no-content | a reader that takes its question by POST

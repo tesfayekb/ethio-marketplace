@@ -779,6 +779,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/server-log.test.ts"), "utf8")).toContain(
       "CF-LOG-2",
     );
+    // after-answer.test.ts CF-AFT-1…3 (Stage 2 B3, Part A) is discovered by the same glob; it holds the
+    // platform's after-answer hook to src/server.ts, src/server/request-scope.ts and
+    // src/server/after-answer.ts, and `afterAnswer`'s callers to the routes of src/routes/api/. No allowlist.
+    expect(readFileSync(join(ROOT, "scripts/conformance/after-answer.test.ts"), "utf8")).toContain(
+      "CF-AFT-3",
+    );
     // security-headers.test.ts CF-SHD-1…2 (cursor bundle C1, fix A) is discovered by the same glob; it
     // reads src/server.ts's fetch and fails when an answer of it does not pass through
     // withSecurityHeaders. e2e/security-headers.spec.ts (CSP-1…3) reads the built server.

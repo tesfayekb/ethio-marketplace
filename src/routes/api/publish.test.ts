@@ -16,7 +16,16 @@ const state = {
     status: 200,
   },
   logs: [] as string[],
+  /** The items the start was asked for (Stage 2 B3, Part A), and what it does when asked. */
+  starts: [] as string[],
+  startWork: (): Promise<void> => Promise.resolve(),
 };
+vi.mock("@/server/jobs/screening-run", () => ({
+  startScreening: (_admin: unknown, item: string) => {
+    state.starts.push(item);
+    return state.startWork();
+  },
+}));
 
 vi.mock("@/server/supabase/user-client", () => {
   const routeJson = (body: unknown, status: number) =>
@@ -83,6 +92,8 @@ beforeEach(() => {
   state.rpcCalls = [];
   state.rpcAnswer = { data: { ok: true, status: "screening" }, error: null, status: 200 };
   state.logs = [];
+  state.starts = [];
+  state.startWork = () => Promise.resolve();
 });
 
 describe("POST /api/listings/publish on defineRoute (D2)", () => {
@@ -135,6 +146,22 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
       name: "publish_listing",
       args: { p_listing_id: LISTING, p_certified: [CERT], p_language: "am" },
     });
+  });
+
+  it("SST-8 the start is made for the listing after the door answered, whatever it answered, and the answer never waits for it", async () => {
+    // a start that never ends: the answer is still the door's own
+    state.startWork = () => new Promise<void>(() => undefined);
+    const response = await post({ listingId: LISTING });
+    expect(await response.json()).toEqual({ ok: true, status: "screening" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(state.starts).toEqual([LISTING]);
+    // a refused publish asks for it too (the aimed claim finds nothing); a bad body does not
+    const message = "notReady:photos";
+    state.rpcAnswer = { data: null, error: { message }, status: 200 };
+    await post({ listingId: LISTING });
+    await post({ listingId: "not-a-uuid" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(state.starts).toEqual([LISTING, LISTING]);
   });
 
   it("an upstream failure is a 503, never a refusal", async () => {
