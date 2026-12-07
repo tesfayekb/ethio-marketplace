@@ -221,3 +221,10 @@ read of the door.
 `e2e/admin-services.spec.ts` drive both pages at their real doors on scratch rows made by the shared
 screening helpers (`heldAd`, `asked`, `openPipelineMarket`), with the second factor, and read each
 ad's state and the person's verdict back.
+
+## Readings, meaning and appeals read by the AI (cursor-stage2-b3)
+
+The doors of this task — `admin_screening_readings`, `admin_mark_reading`, `admin_set_screening_meaning`,
+`admin_set_ai_day_budget` — and the appeal's job are described in docs/features/screening-judges.md. A first
+appeal now queues a job at stage `appeal`; `admin_screening_exceptions` lists an appeal for a person only
+when its job failed (or its level or market says a person decides).

@@ -55,6 +55,24 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
     expect(await doors.claim(4, "v")).toEqual({ ok: false, code: "badAnswer" });
   });
 
+  it("SST-7 an aimed claim sends the item as p_item and an unaimed one sends none", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const doors = screeningDoors(
+      client({
+        claim: (args) => {
+          sent.push(args);
+          return reply({ ok: true, jobs: [], policies: {} });
+        },
+      }),
+    );
+    await doors.claim(1, "v", { item: "item-1" });
+    await doors.claim(25, "v");
+    expect(sent).toEqual([
+      { p_limit: 1, p_rules_version: "v", p_item: "item-1" },
+      { p_limit: 25, p_rules_version: "v" },
+    ]);
+  });
+
   it("an apply closes a job when it applied or closed it as a shadow, and not when it answered stale; a record answers its next stage", async () => {
     const closed = (data: unknown) =>
       screeningDoors(client({ apply: () => reply(data) })).apply("j");

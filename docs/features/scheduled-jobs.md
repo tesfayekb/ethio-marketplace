@@ -68,3 +68,9 @@ Add a row to `scheduled_jobs` in the migration that schedules it, with its kind,
 ## Refusals and lost calls (J-1, INC-1000)
 
 The route answers every refusal with the one constant 401 (DEC-285), and it logs one line, `[job-refused] <job> secret_missing | bad_signature | stale | replay`, with no secret, signature or timestamp. `job_call` closes the job's older unclaimed `dispatched` rows (past 10 minutes, beyond job_run_claim's window) as `lost`/`never_claimed`, and Admin › Screening's health line shows them as the last outcome.
+
+## The start beside the minute job (cursor-stage2-b3)
+
+The screening job (`screening-run`) claims whatever is due; an ad's own start (`startScreening`, after the
+publish answer or the screen route) claims only that ad's job (`p_item`) and marks it `claim_source = 'start'`.
+Both run the same `runScreening`; the job's lease keeps them from reading one ad twice.

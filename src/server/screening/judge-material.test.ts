@@ -3,7 +3,7 @@ import { render } from "@/server/ai/template";
 import { AI_TASKS, taskOf } from "@/server/ai/tasks";
 import { parseClaim, type PolicyLine } from "./claim-shape";
 import { judgeMaterial } from "./judge-material";
-import { RULES_MAX_ITEMS } from "./judge-fields";
+import { APPEAL_MAX, RULES_MAX_ITEMS } from "./judge-fields";
 
 /**
  * Cursor stage 2, pull request B, part 2 — what a judge is given: the never-given test (SJC-8) and the
@@ -133,7 +133,16 @@ describe("what a judge is given", () => {
     for (const line of long) expect(drawn, line.code).toContain(`${line.code}: `);
     // every task that carries these fields draws the same fields
     const judges = AI_TASKS.filter((task) => task.id.startsWith("screening_"));
-    expect(judges.map((task) => task.id)).toEqual(["screening_first", "screening_second"]);
+    expect(judges.map((task) => task.id)).toEqual([
+      "screening_first",
+      "screening_second",
+      "screening_appeal",
+    ]);
     expect(judges[0]?.fields).toEqual(judges[1]?.fields);
+    // the appeal's are the same fields and the seller's sentence last, under "Appeal" (SJA-6)
+    expect(judges[2]?.fields).toEqual([
+      ...(judges[1]?.fields ?? []),
+      { key: "appeal", label: "Appeal", max: APPEAL_MAX },
+    ]);
   });
 });

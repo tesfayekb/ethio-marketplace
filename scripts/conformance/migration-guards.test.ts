@@ -1,13 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { FLOOR_STAMP } from "../ci/migration-time";
+import { walkFiles } from "./kit";
+
 import { declarationsOf, lastDeclarations, type LastDeclaration } from "./migration-reader";
 import {
   dialLiteralHeads,
+  explainPlanBlocks,
   headSha,
   lockOrderOffenders,
   newRuleLines,
@@ -237,4 +241,65 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it("MGR-21 a proof that compares an EXPLAIN's text with no SET LOCAL of a planner setting in its block is refused from the floor, judged by the file's own mark; a block that sets one, a block with no comparison, a file under the floor and the tree's own files are not (INC-1524)", () => {
+    const explainBlock = (extra: string) =>
+      proof(`  FOR v_line IN EXECUTE 'EXPLAIN SELECT 1' LOOP v := v_line; END LOOP;\n${extra}`);
+    const unsetCompare = explainBlock(
+      "  IF v_plan NOT LIKE '%some_idx%' THEN RAISE EXCEPTION 'x'; END IF;",
+    );
+    const setCompare = explainBlock(
+      "  SET LOCAL enable_seqscan = off;\n  IF position('some_idx' IN v_plan) = 0 THEN RAISE EXCEPTION 'x'; END IF;",
+    );
+    const noCompare = explainBlock("  RAISE NOTICE 'plan %', v_plan;");
+    const mark = (version: string) =>
+      `\nINSERT INTO public.migration_marks (version) VALUES ('${version}') ON CONFLICT DO NOTHING;\n`;
+    const lines = (file: string, sql: string) => newRuleLines([{ file, sql }]);
+
+    // planted: stamped at the floor by its name, refused; its head is named
+    const refused = lines(`${FLOOR_STAMP}_planted.sql`, unsetCompare);
+    expect(refused).toHaveLength(1);
+    expect(refused[0]).toContain(`${FLOOR_STAMP}_planted.sql: explain-plan`);
+    expect(refused[0]).toContain(
+      "DO $proof$ DECLARE v uuid; BEGIN FOR v_line IN EXECUTE 'EXPLAIN SELECT 1'",
+    );
+    expect(explainPlanBlocks(unsetCompare)).toHaveLength(1);
+    // a planner setting in the same block, a block that compares nothing, and a regexp comparison
+    expect(lines(`${FLOOR_STAMP}_planted.sql`, setCompare)).toEqual([]);
+    expect(lines(`${FLOOR_STAMP}_planted.sql`, noCompare)).toEqual([]);
+    expect(
+      explainPlanBlocks(explainBlock("  IF v_plan ~ 'Seq Scan' THEN RAISE EXCEPTION 'x'; END IF;")),
+    ).toHaveLength(1);
+    // a setting in ANOTHER block is not this block's
+    expect(
+      explainPlanBlocks(`${unsetCompare}${proof("  SET LOCAL enable_seqscan = off;")}`),
+    ).toHaveLength(1);
+    // the same planted block in a file under the floor: not judged
+    expect(lines("20261207125959_planted.sql", unsetCompare)).toEqual([]);
+    // judged by the file's own mark: named before the floor, marked at it
+    expect(lines("20261207111000_planted.sql", unsetCompare + mark(FLOOR_STAMP))).toHaveLength(1);
+    expect(lines("20261207111000_planted.sql", unsetCompare + mark("20261207100700"))).toEqual([]);
+    // the shell's reader mode names it too
+    const dir = mkdtempSync(join(tmpdir(), "mgr21-"));
+    try {
+      const at21 = (name: string) => join(dir, name);
+      writeFileSync(at21(`${FLOOR_STAMP}_planted.sql`), unsetCompare);
+      writeFileSync(at21("20261207125959_planted.sql"), unsetCompare);
+      const run = (file: string) =>
+        execFileSync("bun", ["scripts/conformance/migration-reader.ts", "--real-rows", file], {
+          encoding: "latin1",
+        })
+          .split("\n")
+          .filter((line) => line !== "");
+      expect(run(at21(`${FLOOR_STAMP}_planted.sql`))).toHaveLength(1);
+      expect(run(at21("20261207125959_planted.sql"))).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    // the tree's own files from the floor (file 10 among them) hold the rule
+    const tree = walkFiles([join(process.cwd(), "supabase", "migrations")], { ext: ["sql"] }).map(
+      (file) => ({ file, sql: readFileSync(file, "latin1") }),
+    );
+    expect(newRuleLines(tree).filter((line) => line.includes("explain-plan"))).toEqual([]);
+  }, 60_000);
 });

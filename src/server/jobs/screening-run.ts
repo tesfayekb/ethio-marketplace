@@ -2,6 +2,7 @@ import { ReaderError } from "@/lib/reader-failure";
 import { aiCall, taskStamp } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
 import type { RunCounts, RunOutcome, RunResult } from "@/server/jobs/name-check-catchup";
+import { log } from "@/server/log";
 import type { RouteContext } from "@/server/route";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
@@ -29,6 +30,8 @@ import { logRouteError } from "@/server/supabase/user-client";
 export const JOB = "screening-run";
 export const LEASE_SECONDS = 120;
 const PATH = "/api/public/jobs/screening-run";
+/** The name the start's failure lines carry (no route of its own: the publish and screen routes call it). */
+const START_PATH = "screening-start";
 
 type Admin = Awaited<ReturnType<RouteContext["service"]>>;
 
@@ -40,9 +43,16 @@ const doors = (admin: Admin) =>
     apply: (args) => admin.rpc("screening_apply", args),
   });
 
+/** The task each judge is: the appeal's is the second judge's feature and model, with the sentence (Part B). */
+const TASK_OF = {
+  first: "screening_first",
+  second: "screening_second",
+  appeal: "screening_appeal",
+} as const;
+
 export const screeningJudges: Judges = {
   stamp: (judge) => {
-    const stamp = taskStamp(judge === "first" ? "screening_first" : "screening_second");
+    const stamp = taskStamp(TASK_OF[judge]);
     return { model: stamp.model, modelVersion: `${stamp.task}:${stamp.version}` };
   },
   call: async (judge, material) => {
@@ -50,7 +60,9 @@ export const screeningJudges: Judges = {
     const answer =
       judge === "first"
         ? await aiCall("screening_first", material, via)
-        : await aiCall("screening_second", material, via);
+        : judge === "second"
+          ? await aiCall("screening_second", material, via)
+          : await aiCall("screening_appeal", material, via);
     if (answer.ok) return { kind: "answer", value: answer.value };
     if (answer.reason === "providerBlocked") return { kind: "blocked" };
     return {
@@ -60,6 +72,44 @@ export const screeningJudges: Judges = {
     };
   },
 };
+
+/** The two judges' gates, read as the minute job reads them (aiGate: the feature's switch and its budget). */
+const gates = async () => ({
+  first: await aiGate("screening_first", (line) => logRouteError(PATH, line)),
+  second: await aiGate("screening_second", (line) => logRouteError(PATH, line)),
+});
+
+/**
+ * Stage 2 B3, Part A — THE START: the orchestrator's run with its one claim aimed at one item, for the ad
+ * just published (or edited or renewed). Called by `afterAnswer` (src/server/after-answer.ts) from the
+ * publish route and the screen route, after the caller has been answered: nothing waits for it.
+ *
+ * It is the minute job's own orchestrator over the same real doors and judges, with the gates read the
+ * same way (a gate that is off claims nothing, law 21), the claim aimed at the item (`p_item`: only the
+ * open job of that item is considered, claimed exactly when the unaimed door would claim it, and recorded
+ * as `claim_source` start) and BATCH 1 with no second claim. It takes no registry lease and writes no
+ * `job_runs` row: the lease is the scheduled run's single flight, and a per-ad run is bounded by the
+ * claim's own row lease (120 seconds, `lease_until` in the claim door) and the judges' deadlines. Its figures are one log line: the item's id, the outcome and the counts — never a person's
+ * text (INC-981). Nothing it does throws past it: an error is a line, and the job waits for the minute job.
+ */
+export async function startScreening(admin: Admin, item: string): Promise<void> {
+  try {
+    const result = await runScreening({
+      doors: doors(admin),
+      judges: screeningJudges,
+      gates,
+      codeVersion: codeRulesVersion,
+      now: Date.now,
+      log: (line) => logRouteError(START_PATH, line),
+      aim: { item },
+    });
+    log.info(
+      `[screening-start] ${item} ${result.outcome} asked ${result.asked} clean ${result.clean} unavailable ${result.unavailable}`,
+    );
+  } catch (error) {
+    logRouteError(START_PATH, error);
+  }
+}
 
 export async function runScreeningJob(
   admin: Admin,
@@ -91,10 +141,7 @@ export async function runScreeningJob(
     const result = await runScreening({
       doors: doors(admin),
       judges: screeningJudges,
-      gates: async () => ({
-        first: await aiGate("screening_first", (line) => logRouteError(PATH, line)),
-        second: await aiGate("screening_second", (line) => logRouteError(PATH, line)),
-      }),
+      gates,
       codeVersion: codeRulesVersion,
       now: deps.now ?? Date.now,
       log: (line) => logRouteError(PATH, line),

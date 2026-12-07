@@ -156,3 +156,5 @@ superAdminOnly | a door open to one standing only (owner, reviewer, service, enf
 switchByItsDoors | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 tooManyTries | a size, count or shape limit on the caller's input
 unknownMarket | a value from a short list the caller sent, not a row it named
+unknownCode | a value from a short list the caller sent, not a row it named
+unknownReading | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them

@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { pageDoor } from "./helpers/door-callers";
+import { asPerson, pageDoor } from "./helpers/door-callers";
 import { isCardTwin } from "./helpers/layout";
 
 import { en } from "../src/i18n/locales/en";
@@ -30,6 +30,7 @@ import {
   reapScreening,
   scratchFreshSeller,
   scratchSeller,
+  scratchStaffer,
   screeningReap,
   seedAd,
 } from "./helpers/screening-paths";
@@ -200,6 +201,9 @@ function doorRowOf(row: Awaited<ReturnType<typeof readScratch>>) {
     month_calls: 0,
     month_units: 0,
     today_calls: 0,
+    // Stage 2 B3, Part E — the day budget's two keys: a scratch feature has none set and no spend today.
+    today_spent_microusd: 0,
+    daily_budget_cents: row.daily_budget_cents,
   };
 }
 
@@ -220,6 +224,9 @@ async function auditActions(feature: string): Promise<string[]> {
   if (error) throw new Error(`[e2e:sv] reading the audit rows failed: ${error.message}`);
   return (data ?? []).map((row) => row.action);
 }
+
+/** The scratch staff roles of the day budget's tests: removed in afterEach. */
+const dayRoles: string[] = [];
 
 test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
   test("SV-1 a seller can neither read nor change a switch, call the meter or read its tables", async ({
@@ -426,9 +433,143 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
 
   /** The scratch features of every test above: removed in a hook, which a body timeout does not skip (J3). */
   test.afterEach(async ({ page }) => {
+    await reapRoles(dayRoles);
     if (scratchFeatures.length === 0) return;
     await page.unroute("**/rest/v1/rpc/admin_ai_features*");
     for (const feature of scratchFeatures.splice(0)) await dropScratch(feature);
+  });
+
+  /**
+   * Cursor stage 2 B3, Part E — the day budget's door. G27: no real feature row is written, so the
+   * writes are a scratch feature's; the reader leaves a scratch row out, so its answer is checked on
+   * the real rows' shape (read only) and on the table.
+   */
+  test("SDB-1 a holder of services:manage sets a feature's day budget with the second factor; the gate holds the feature at the budget, and a clear lets it go", async () => {
+    const feature = scratchFeature();
+    await seedScratch(feature, { price: 1000, budget: null });
+    const manager = await scratchStaffer(dayRoles, [
+      ["services", "manage"],
+      ["services", "view"],
+    ]);
+    const service = adminClient();
+    const gate = async () => {
+      const { data, error } = await service.rpc("ai_feature_gate", { p_feature: feature });
+      expect(error).toBeNull();
+      return data as { on: boolean; off_reason: string | null };
+    };
+    const before = await readScratch(feature);
+    expect(before.daily_budget_cents, "SDB-1: a new feature has no day budget").toBeNull();
+
+    // The reader's rows carry the two keys beside today's spend (a real row's shape, read only).
+    const list = await manager.staff.rpc("admin_ai_features");
+    expect(list.error).toBeNull();
+    const rows = list.data as Record<string, unknown>[];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(typeof row["today_spent_microusd"]).toBe("number");
+      expect(
+        row["daily_budget_cents"] === null || typeof row["daily_budget_cents"] === "number",
+      ).toBe(true);
+    }
+
+    // 1 cent a day; the price is 1,000 millionths of a dollar a unit, so ten units spend it.
+    const set = await manager.staff.rpc("admin_set_ai_day_budget", {
+      p_feature: feature,
+      p_daily_budget_cents: 1,
+    });
+    expect(set.error).toBeNull();
+    expect(set.data).toEqual({ ok: true, feature, daily_budget_cents: 1 });
+    const row = await readScratch(feature);
+    expect(row.daily_budget_cents).toBe(1);
+    expect(row.updated_by).toBe(manager.id);
+    expect({
+      ...row,
+      daily_budget_cents: null,
+      updated_at: before.updated_at,
+      updated_by: before.updated_by,
+    }).toEqual(before);
+    expect(await gate()).toMatchObject({ on: true, off_reason: null });
+    const spent = await service.rpc("ai_record_spend", { p_feature: feature, p_units: 10 });
+    expect(spent.error).toBeNull();
+    expect(await gate(), "SDB-1: the day's spend is at the budget").toMatchObject({
+      on: false,
+      off_reason: "budget",
+    });
+    // the feature's own switch is untouched: the hold is the day's
+    expect((await readScratch(feature)).enabled).toBe(true);
+
+    const cleared = await manager.staff.rpc("admin_set_ai_day_budget", {
+      p_feature: feature,
+      p_daily_budget_cents: null,
+    });
+    expect(cleared.error).toBeNull();
+    expect((await readScratch(feature)).daily_budget_cents).toBeNull();
+    expect(await gate(), "SDB-1: a cleared budget lets the feature go").toMatchObject({ on: true });
+
+    // 0 holds the feature at once
+    expect(
+      (
+        await manager.staff.rpc("admin_set_ai_day_budget", {
+          p_feature: feature,
+          p_daily_budget_cents: 0,
+        })
+      ).error,
+    ).toBeNull();
+    expect(await gate()).toMatchObject({ on: false, off_reason: "budget" });
+
+    const audit = await service
+      .from("audit_log")
+      .select("meta")
+      .eq("action", "ai.day_budget_set")
+      .eq("entity_type", "ai_feature")
+      .eq("entity_id", feature)
+      .order("created_at", { ascending: true });
+    expect(audit.error).toBeNull();
+    expect((audit.data ?? []).map((entry) => entry.meta)).toEqual([
+      { feature, before: null, after: 1 },
+      { feature, before: 1, after: null },
+      { feature, before: null, after: 0 },
+    ]);
+  });
+
+  test("SDB-2 a value outside 0 to 100000000, an unknown feature, no permission and no second factor are refused with nothing written", async () => {
+    const feature = scratchFeature();
+    await seedScratch(feature, { price: 1000, budget: null });
+    const manager = await scratchStaffer(dayRoles, [["services", "manage"]]);
+    const viewer = await scratchStaffer(dayRoles, [["services", "view"]]);
+    const member = await asPerson(await leaseUser());
+    const before = await readScratch(feature);
+    const args = { p_feature: feature, p_daily_budget_cents: 5 };
+    for (const bad of [-1, 100_000_001]) {
+      expect(
+        (await manager.staff.rpc("admin_set_ai_day_budget", { ...args, p_daily_budget_cents: bad }))
+          .error,
+      ).toBe("badValue:dayBudget");
+    }
+    expect(
+      (await manager.staff.rpc("admin_set_ai_day_budget", { ...args, p_feature: "e2e-sdb-none" }))
+        .error,
+    ).toBe("unknownFeature");
+    expect((await viewer.staff.rpc("admin_set_ai_day_budget", args)).error).toBe(
+      "permissionDenied",
+    );
+    expect((await member.rpc("admin_set_ai_day_budget", args)).error).toBe("permissionDenied");
+    expect((await manager.signedIn.rpc("admin_set_ai_day_budget", args)).error).toMatch(
+      /^step-up required/,
+    );
+    expect(await readScratch(feature), "SDB-2: a refusal wrote the row").toEqual(before);
+    expect(await auditActions(feature), "SDB-2: a refusal left an audit row").toEqual([]);
+    // the limits themselves are allowed
+    for (const edge of [0, 100_000_000]) {
+      expect(
+        (
+          await manager.staff.rpc("admin_set_ai_day_budget", {
+            ...args,
+            p_daily_budget_cents: edge,
+          })
+        ).error,
+      ).toBeNull();
+    }
   });
 
   test("SV-6 the AI editor saves a price through the second factor, keeps the switch and budget it was not asked to change, and shows the saved price when reopened uf:A27.4", async ({

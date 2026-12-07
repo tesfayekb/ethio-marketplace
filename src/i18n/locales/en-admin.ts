@@ -268,6 +268,7 @@ export const enAdmin = {
   "admin.roles.perm.action.export": "Export",
   "admin.roles.perm.action.machine": "Machine translate",
   "admin.roles.perm.action.manage": "Manage",
+  "admin.roles.perm.action.mark": "Mark readings",
   "admin.roles.perm.action.pause": "Pause",
   "admin.roles.perm.action.policy": "Edit policy",
   "admin.roles.perm.action.publish": "Publish",
@@ -382,6 +383,8 @@ export const enAdmin = {
     "Allow or refuse an ad held for a person, and decide an appeal.",
   "admin.roles.perm.help.screening.dials":
     "Change the ad screening's settings, and see its pass marks and risk numbers.",
+  "admin.roles.perm.help.screening.mark":
+    "Read the ad screening's decisions afterwards, and mark each one right or wrong.",
   "admin.roles.perm.help.screening.policy": "Add or change a rule of the screening policy.",
   "admin.roles.perm.help.screening.stop": "Stop the automatic decisions in every market at once.",
   "admin.roles.perm.help.screening.switch": "Turn on a market's automatic decisions.",

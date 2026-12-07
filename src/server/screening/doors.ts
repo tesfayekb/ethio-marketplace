@@ -19,6 +19,7 @@ export type DoorClient = {
     p_limit: number;
     p_rules_version: string;
     p_job?: string;
+    p_item?: string;
   }) => PromiseLike<DoorReply>;
   record: (args: {
     p_job: string;
@@ -53,8 +54,15 @@ function appliedOf(data: unknown): { closed: boolean } | null {
 
 export function screeningDoors(client: DoorClient): Doors {
   return {
-    claim: async (limit, codeVersion) =>
-      readDoor(await client.claim({ p_limit: limit, p_rules_version: codeVersion }), parseClaim),
+    claim: async (limit, codeVersion, aim) =>
+      readDoor(
+        await client.claim({
+          p_limit: limit,
+          p_rules_version: codeVersion,
+          ...(aim === undefined ? {} : { p_item: aim.item }),
+        }),
+        parseClaim,
+      ),
     record: async (job, fingerprint, pass, answer) =>
       readDoor(
         await client.record({

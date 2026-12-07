@@ -91,6 +91,7 @@ import { Route as ApiListingsBackgroundRouteImport } from './routes/api/listings
 import { Route as ApiListingsDraftRouteImport } from './routes/api/listings/draft'
 import { Route as ApiListingsIdentityRouteImport } from './routes/api/listings/identity'
 import { Route as ApiListingsPublishRouteImport } from './routes/api/listings/publish'
+import { Route as ApiListingsScreenRouteImport } from './routes/api/listings/screen'
 import { Route as ApiListingsShareRouteImport } from './routes/api/listings/share'
 import { Route as ApiListingsViewRouteImport } from './routes/api/listings/view'
 import { Route as ApiLocationsCountryRouteImport } from './routes/api/locations.$country'
@@ -525,6 +526,11 @@ const ApiListingsPublishRoute = ApiListingsPublishRouteImport.update({
   path: '/api/listings/publish',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiListingsScreenRoute = ApiListingsScreenRouteImport.update({
+  id: '/api/listings/screen',
+  path: '/api/listings/screen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiListingsShareRoute = ApiListingsShareRouteImport.update({
   id: '/api/listings/share',
   path: '/api/listings/share',
@@ -727,6 +733,7 @@ export interface FileRoutesByFullPath {
   '/api/listings/draft': typeof ApiListingsDraftRoute
   '/api/listings/identity': typeof ApiListingsIdentityRoute
   '/api/listings/publish': typeof ApiListingsPublishRoute
+  '/api/listings/screen': typeof ApiListingsScreenRoute
   '/api/listings/share': typeof ApiListingsShareRoute
   '/api/listings/view': typeof ApiListingsViewRoute
   '/api/locations/$country': typeof ApiLocationsCountryRoute
@@ -832,6 +839,7 @@ export interface FileRoutesByTo {
   '/api/listings/draft': typeof ApiListingsDraftRoute
   '/api/listings/identity': typeof ApiListingsIdentityRoute
   '/api/listings/publish': typeof ApiListingsPublishRoute
+  '/api/listings/screen': typeof ApiListingsScreenRoute
   '/api/listings/share': typeof ApiListingsShareRoute
   '/api/listings/view': typeof ApiListingsViewRoute
   '/api/locations/$country': typeof ApiLocationsCountryRoute
@@ -939,6 +947,7 @@ export interface FileRoutesById {
   '/api/listings/draft': typeof ApiListingsDraftRoute
   '/api/listings/identity': typeof ApiListingsIdentityRoute
   '/api/listings/publish': typeof ApiListingsPublishRoute
+  '/api/listings/screen': typeof ApiListingsScreenRoute
   '/api/listings/share': typeof ApiListingsShareRoute
   '/api/listings/view': typeof ApiListingsViewRoute
   '/api/locations/$country': typeof ApiLocationsCountryRoute
@@ -1047,6 +1056,7 @@ export interface FileRouteTypes {
     | '/api/listings/draft'
     | '/api/listings/identity'
     | '/api/listings/publish'
+    | '/api/listings/screen'
     | '/api/listings/share'
     | '/api/listings/view'
     | '/api/locations/$country'
@@ -1152,6 +1162,7 @@ export interface FileRouteTypes {
     | '/api/listings/draft'
     | '/api/listings/identity'
     | '/api/listings/publish'
+    | '/api/listings/screen'
     | '/api/listings/share'
     | '/api/listings/view'
     | '/api/locations/$country'
@@ -1258,6 +1269,7 @@ export interface FileRouteTypes {
     | '/api/listings/draft'
     | '/api/listings/identity'
     | '/api/listings/publish'
+    | '/api/listings/screen'
     | '/api/listings/share'
     | '/api/listings/view'
     | '/api/locations/$country'
@@ -1328,6 +1340,7 @@ export interface RootRouteChildren {
   ApiListingsDraftRoute: typeof ApiListingsDraftRoute
   ApiListingsIdentityRoute: typeof ApiListingsIdentityRoute
   ApiListingsPublishRoute: typeof ApiListingsPublishRoute
+  ApiListingsScreenRoute: typeof ApiListingsScreenRoute
   ApiListingsShareRoute: typeof ApiListingsShareRoute
   ApiListingsViewRoute: typeof ApiListingsViewRoute
   ApiMapTilesRoute: typeof ApiMapTilesRoute
@@ -1926,6 +1939,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiListingsPublishRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/listings/screen': {
+      id: '/api/listings/screen'
+      path: '/api/listings/screen'
+      fullPath: '/api/listings/screen'
+      preLoaderRoute: typeof ApiListingsScreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/listings/share': {
       id: '/api/listings/share'
       path: '/api/listings/share'
@@ -2234,6 +2254,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiListingsDraftRoute: ApiListingsDraftRoute,
   ApiListingsIdentityRoute: ApiListingsIdentityRoute,
   ApiListingsPublishRoute: ApiListingsPublishRoute,
+  ApiListingsScreenRoute: ApiListingsScreenRoute,
   ApiListingsShareRoute: ApiListingsShareRoute,
   ApiListingsViewRoute: ApiListingsViewRoute,
   ApiMapTilesRoute: ApiMapTilesRoute,

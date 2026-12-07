@@ -32,7 +32,10 @@ export const JUDGE_RULES_VERSION = `${SCRATCH_PREFIXES.dash}judge`;
 export type JudgeMaterial = Readonly<Record<string, string | readonly string[]>>;
 
 /** The test's judge: the outcome it gives for a call. */
-export type JudgeScript = (judge: JudgeName, material: JudgeMaterial) => JudgeOutcome;
+export type JudgeScript = (
+  judge: JudgeName,
+  material: JudgeMaterial,
+) => JudgeOutcome | Promise<JudgeOutcome>;
 
 export type JudgeCall = { judge: JudgeName; material: JudgeMaterial };
 

@@ -42,6 +42,12 @@ export const DIALS = {
     limit: { fallback: 100, env: "RATE_LIMIT_PHOTO_REMOVE_PER_DAY" },
     windowSeconds: 86400,
   },
+  /** src/routes/api/listings/screen.ts — declared, per seller: the start of an ad's judgement after an edit. */
+  screenStart: {
+    action: "screen-start",
+    limit: { fallback: 30, env: "RATE_LIMIT_SCREEN_START_PER_HOUR" },
+    windowSeconds: 3600,
+  },
   /** src/routes/api/listings/assist.ts — declared, beforeParse. */
   assistHour: {
     action: "assist",

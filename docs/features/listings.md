@@ -380,13 +380,14 @@ a draft exists before step 6 chooses the place, and nothing leaves `draft`
 without one. The DEC-064 plan check replaces the blanket one-country trigger of
 `20260810073508`, which is dropped.
 
-### publish / edit — NAMED DEFERRAL
+### publish / edit — the start of the judgement
 
 `publish_listing(id)` is owner-only, runs the full step-8 validation and sets
 `status := 'screening'` with
 `published_first_at := coalesce(published_first_at, now())`. **Nothing goes live
-from an owner door.** Until the D1 screening gateway lands, a published listing
-stays in `screening` and no visitor sees it — a named deferral, not a gap.
+from an owner door.** The publish route then starts the ad's judgement after its answer
+(`afterAnswer` → `startScreening`, the claim aimed at that ad: docs/features/screening-judges.md);
+the minute job takes whatever the start did not, so a failed start delays an ad by at most a minute.
 
 `edit_listing(…)` takes the same parameters without `p_step`, applies the full
 validation to a published listing and returns it to `screening`: every edit is

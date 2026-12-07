@@ -109,7 +109,7 @@ describe("the router's nonce (cursor bundle C1, fix A)", () => {
     try {
       vi.stubEnv("SSR", true);
       const inRequest = await runInRequestScope(
-        { id: "request-one", nonce: "nonce-one" },
+        { id: "request-one", nonce: "nonce-one", after: null },
         routerOptions,
       );
       expect(ssrOf(inRequest)).toEqual({ nonce: "nonce-one" });
@@ -120,7 +120,7 @@ describe("the router's nonce (cursor bundle C1, fix A)", () => {
       // the browser build reads its nonce from the page, never from a request scope
       vi.stubEnv("SSR", false);
       const inBrowser = await runInRequestScope(
-        { id: "request-two", nonce: "nonce-two" },
+        { id: "request-two", nonce: "nonce-two", after: null },
         routerOptions,
       );
       expect(ssrOf(inBrowser)).toBeUndefined();

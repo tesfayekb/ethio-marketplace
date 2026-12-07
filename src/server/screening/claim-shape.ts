@@ -6,9 +6,9 @@
  * is a failed step, not an empty one). Pure; no import of a client.
  */
 
-export type StageName = "rules" | "first" | "second" | "apply";
+export type StageName = "rules" | "first" | "second" | "appeal" | "apply";
 
-const STAGES: readonly string[] = ["rules", "first", "second", "apply"];
+const STAGES: readonly string[] = ["rules", "first", "second", "appeal", "apply"];
 
 /** One line of the rulebook the claim hands the worker for a market: a code, what it refuses and allows. */
 export type PolicyLine = { code: string; refuses: string; allows: string };
@@ -39,12 +39,25 @@ export type ClaimedJob = {
   fingerprint: string;
   rulesVersion: string;
   judge: JudgePart | null;
+  /**
+   * The seller's sentence of the appeal this job reads (the material's `appeal.sentence`: a person's words,
+   * quoted material), or null when the claim names none. A job at stage `appeal` with no sentence cannot be
+   * judged: a failed try, never a guess.
+   */
+  appeal: string | null;
 };
 
 export type ClaimAnswer = {
   jobs: readonly ClaimedJob[];
   policies: ReadonlyMap<string, readonly PolicyLine[]>;
 };
+
+/** The claim's `appeal` part: the sentence as a non-empty text, else null. */
+export function parseAppeal(value: unknown): string | null {
+  if (!isRecord(value)) return null;
+  const sentence = value["sentence"];
+  return typeof sentence === "string" && sentence.trim() !== "" ? sentence : null;
+}
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -144,6 +157,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
       fingerprint: entry["fingerprint"],
       rulesVersion: entry["rules_version"],
       judge: isRecord(material) ? parseJudge(material["judge"]) : null,
+      appeal: isRecord(material) ? parseAppeal(material["appeal"]) : null,
     });
   }
   return { jobs, policies };
@@ -151,7 +165,9 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
 
 /** The stage a word names; any other word reads as `rules` (every caller has checked the word is a stage). */
 export function stageOf(word: string): StageName {
-  return word === "first" || word === "second" || word === "apply" ? word : "rules";
+  return word === "first" || word === "second" || word === "appeal" || word === "apply"
+    ? word
+    : "rules";
 }
 
 /** The next stage a record answer names, or null when the answer is not one the door gives. */

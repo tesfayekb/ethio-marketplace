@@ -5,7 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { errorText } from "@/lib/error-text";
 import { clientAborted } from "@/server/answer";
 import { log } from "@/server/log";
-import { runInRequestScope, type RequestScope } from "@/server/request-scope";
+import { afterHookOf, runInRequestScope, type RequestScope } from "@/server/request-scope";
 import { withSecurityHeaders } from "@/server/security-headers";
 
 type ServerEntry = {
@@ -13,6 +13,8 @@ type ServerEntry = {
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
+/** Whether the first request has reported the after-answer hook (Stage 2 B3, Part A). */
+let hookReported = false;
 
 async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
@@ -99,8 +101,19 @@ export default {
     // Fix E — one id per request, made here and never read from the request; every line the
     // server writes while this request is answered names it (src/server/log.ts). Fix A — and one
     // nonce, which the router stamps on the scripts it draws and the policy names.
-    const scope: RequestScope = { id: crypto.randomUUID(), nonce: newNonce() };
+    // Stage 2 B3, Part A — and the platform's hook for work after the answer, when its context
+    // gives one (a function named `waitUntil`): read here and nowhere else (CF-AFT-1).
+    const scope: RequestScope = {
+      id: crypto.randomUUID(),
+      nonce: newNonce(),
+      after: afterHookOf(ctx),
+    };
     return runInRequestScope(scope, async () => {
+      // One line at the first request: which path this deployment runs for work after the answer.
+      if (!hookReported) {
+        hookReported = true;
+        log.info(scope.after === null ? "after-answer hook: none" : "after-answer hook: platform");
+      }
       try {
         const handler = await getServerEntry();
         const response = await handler.fetch(request, env, ctx);
