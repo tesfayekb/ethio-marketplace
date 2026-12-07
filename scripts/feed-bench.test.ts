@@ -28,6 +28,7 @@ import {
   SELLERS,
   benchCountryName,
   benchSellerEmail,
+  createMarket,
   isBenchCountry,
   isBenchSellerEmail,
   seedPlan,
@@ -256,6 +257,85 @@ describe("feed-bench", () => {
     expect(isBenchCountry("QM", "E2E-Scratch-QM-local-0")).toBe(false);
     expect(isBenchCountry("QN", "e2e-benchmark")).toBe(false);
     expect(isBenchCountry("QL", name)).toBe(false);
+  });
+});
+
+/**
+ * INC-1519 — A PLANTED DATABASE CLIENT that holds the rule C2b's trigger `market_row_check()` holds: a
+ * `market_settings` row names a market, and a country with no `markets` row is refused
+ * `badValue:country`. It answers the reads `createMarket` makes and records every write in order.
+ */
+function plantedClient(writes: string[]) {
+  const registered = new Set<string>();
+  const settle = (table: string, op: string, row: Record<string, unknown> | null) => {
+    if (op === "select" && table === "locations") return { data: { id: "anchor-1" }, error: null };
+    if (op === "select" && table === "market_settings")
+      return { data: { included_reach: "country" }, error: null };
+    writes.push(`${table} ${op}${typeof row?.["status"] === "string" ? ` ${row["status"]}` : ""}`);
+    const code = typeof row?.["country_code"] === "string" ? row["country_code"] : "";
+    if (table === "markets" && op === "insert") registered.add(code);
+    if (table === "market_settings" && op === "insert" && !registered.has(code))
+      return { data: null, error: { message: "badValue:country" } };
+    return { data: null, error: null };
+  };
+  return {
+    from: (table: string) => {
+      let op = "select";
+      let row: Record<string, unknown> | null = null;
+      const chain = {
+        insert: (value: Record<string, unknown>) => {
+          op = "insert";
+          row = value;
+          return chain;
+        },
+        update: () => {
+          op = "update";
+          return chain;
+        },
+        select: () => chain,
+        eq: () => chain,
+        is: () => chain,
+        single: () => chain,
+        then: (
+          resolve: (answer: ReturnType<typeof settle>) => unknown,
+          reject: (reason: unknown) => unknown,
+        ) => Promise.resolve(settle(table, op, row)).then(resolve, reject),
+      };
+      return chain;
+    },
+  };
+}
+
+describe("the bench's scratch market (INC-1519)", () => {
+  it("FB-12 the scratch market is a registered market before its settings row: the markets row is written first, open, and the country's own key removes it", async () => {
+    const writes: string[] = [];
+    const anchor = await createMarket(
+      plantedClient(writes) as never,
+      "QM",
+      "e2e-bench-x-market",
+      50,
+    );
+    expect(anchor).toBe("anchor-1");
+    expect(writes).toEqual([
+      "countries insert",
+      "locations update",
+      "markets insert open",
+      "market_settings insert",
+    ]);
+  });
+
+  it("FB-13 planted: a client that refuses a settings row with no markets row refuses the base's order", async () => {
+    // The base's order: the country, its anchor, then the settings row. The planted client refuses it
+    // by the trigger's own words, the line the weekly bench wrote on 6 December.
+    const writes: string[] = [];
+    const db = plantedClient(writes);
+    const refused = await db.from("market_settings").insert({
+      country_code: "QM",
+      free_regular_ads: 50,
+      included_reach: "country",
+      paid_levels: false,
+    });
+    expect(refused.error?.message).toBe("badValue:country");
   });
 });
 

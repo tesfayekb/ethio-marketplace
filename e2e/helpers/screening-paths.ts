@@ -113,16 +113,21 @@ export async function plantMarketDial(
   if (planted.error) fail(`the ${dial} row of ${market.code}`, planted.error.message);
 }
 
-/** A scratch policy code of a scratch market: its name starts `e2e_`, so the reaper reads it too. */
+/**
+ * A scratch policy code of a scratch market: its name starts `e2e_`, so the reaper reads it too. A code
+ * that `refuses` something has a meaning, so the worker's claim lists it for the judges; one with none
+ * (the default) is only a code.
+ */
 export async function plantPolicyCode(
   market: PipelineMarket,
   kind: "severe" | "rule" | "fixable",
   active = true,
+  refuses = "",
 ): Promise<string> {
   const code = `${SCRATCH_PREFIXES.underscore}${kind}_${Math.random().toString(36).slice(2, 8)}`;
   const planted = await adminClient()
     .from("screening_policy")
-    .insert({ code, kind, country_code: market.code, active });
+    .insert({ code, kind, country_code: market.code, active, refuses });
   if (planted.error) fail(`the policy code ${code}`, planted.error.message);
   return code;
 }
@@ -369,4 +374,38 @@ export async function asked(
   const second = (await appealsOf(ad)).find((row) => row.level === 2);
   if (second === undefined) fail("the seller's ask", "no level-2 appeal on the ad");
   return { me, ad, first: String(first.id), level2: String(second.id) };
+}
+
+/**
+ * Pull request B, part 2 — what the screening specs read of an ad: its jobs, oldest first; its verdicts,
+ * oldest first; and the columns of its row the pipeline and the pin door may move.
+ */
+export async function jobsOf(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("screening_jobs")
+    .select("id, state, stage, outcome, fingerprint")
+    .eq("item_id", listingId)
+    .order("created_at", { ascending: true });
+  if (error) fail("reading the ad's jobs", error.message);
+  return data ?? [];
+}
+
+export async function verdictsOf(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("screening_verdicts")
+    .select("id, pass, decision, fingerprint, rules_version, codes")
+    .eq("item_id", listingId)
+    .order("created_at", { ascending: true });
+  if (error) fail("reading the ad's verdicts", error.message);
+  return data ?? [];
+}
+
+export async function listingRow(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("listings")
+    .select("status, street_address, directions, pin_lat, pin_lng, updated_at")
+    .eq("id", listingId)
+    .single();
+  if (error) fail("reading the ad's row", error.message);
+  return data;
 }

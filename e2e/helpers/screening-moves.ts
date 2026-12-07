@@ -31,6 +31,7 @@ import { adminClient, grantScratchRole, leaseUser } from "./users";
  * Every row made here is a scratch row: the caller reaps it (`reapRoles`, `PipelineMarket.remove`).
  */
 
+/** The code half of the rules version this file claims under; the claim door adds the market's policy half. */
 const RULES_VERSION = `${SCRATCH_PREFIXES.dash}moves`;
 
 /** The decisions of the pipeline's move. */
@@ -126,7 +127,7 @@ export async function homeIn(listingId: string, market: PipelineMarket): Promise
 }
 
 /** The ad's one open job, made the first in line so that a claim of one takes it and no other. */
-async function jobFirst(listingId: string): Promise<string> {
+export async function jobFirst(listingId: string): Promise<string> {
   const supabase = adminClient();
   const { data, error } = await supabase
     .from("screening_jobs")
@@ -146,11 +147,19 @@ async function jobFirst(listingId: string): Promise<string> {
   return id;
 }
 
-/** The claim door's one job: its id, its stage and its fingerprint. */
-async function claimOne(jobId: string): Promise<{ stage: string; fingerprint: string }> {
+/**
+ * The claim door's one job: its id, its stage, its fingerprint and the rules version it was claimed
+ * under. The claim is AIMED at the job (`p_job`, INC-1518): two moves running side by side, each
+ * with its own ad's job due, no longer take each other's job. The version is the claim's own answer
+ * (the code half and the market's policy half), and every answer recorded for the job carries it.
+ */
+export async function claimOne(
+  jobId: string,
+): Promise<{ stage: string; fingerprint: string; rulesVersion: string }> {
   const answer = await adminClient().rpc("screening_claim", {
     p_limit: 1,
     p_rules_version: RULES_VERSION,
+    p_job: jobId,
   });
   const body = doorAnswer(answer, "screening_claim");
   const jobs = Array.isArray(body["jobs"]) ? body["jobs"] : [];
@@ -159,11 +168,16 @@ async function claimOne(jobId: string): Promise<{ stage: string; fingerprint: st
     job === null ||
     job["job"] !== jobId ||
     typeof job["stage"] !== "string" ||
-    typeof job["fingerprint"] !== "string"
+    typeof job["fingerprint"] !== "string" ||
+    typeof job["rules_version"] !== "string"
   ) {
     fail("screening_claim", `answered ${JSON.stringify(body)} for job ${jobId}`);
   }
-  return { stage: job["stage"], fingerprint: job["fingerprint"] };
+  return {
+    stage: job["stage"],
+    fingerprint: job["fingerprint"],
+    rulesVersion: job["rules_version"],
+  };
 }
 
 async function record(
@@ -171,12 +185,13 @@ async function record(
   fingerprint: string,
   pass: "rules" | "first" | "second",
   answer: Record<string, unknown>,
+  rulesVersion: string,
 ): Promise<Record<string, unknown>> {
   const done = await adminClient().rpc("screening_record", {
     p_job: jobId,
     p_fingerprint: fingerprint,
     p_pass: pass,
-    p_answer: { ...answer, rules_version: RULES_VERSION },
+    p_answer: { ...answer, rules_version: rulesVersion },
   });
   return doorAnswer(done, `screening_record ${pass}`);
 }
@@ -205,6 +220,20 @@ export async function pipelineMove(
     if (fingerprint.error || typeof fingerprint.data !== "string") {
       fail("screening_fingerprint", fingerprint.error?.message ?? "no fingerprint");
     }
+    // The claim reuses a standing decision only under the version it computes now: the code half and
+    // the policy half of the ad's own market, so the verdict is planted under that version.
+    const home = await supabase.from("listings").select("home_country_code").eq("id", listingId);
+    const country = home.data?.[0]?.home_country_code;
+    if (home.error || typeof country !== "string") {
+      fail("reading the ad's market", home.error?.message ?? "no home market");
+    }
+    const version = await supabase.rpc("screening_rules_version", {
+      p_code_version: RULES_VERSION,
+      p_country: country,
+    });
+    if (version.error || typeof version.data !== "string") {
+      fail("screening_rules_version", version.error?.message ?? "no version");
+    }
     const planted = await supabase.from("screening_verdicts").insert({
       item_kind: "listing",
       item_id: listingId,
@@ -212,7 +241,7 @@ export async function pipelineMove(
       pass: "second",
       fingerprint: fingerprint.data,
       decision: "pass",
-      rules_version: RULES_VERSION,
+      rules_version: version.data,
       risk: 0,
     });
     if (planted.error) fail("planting the verdict", planted.error.message);
@@ -222,18 +251,27 @@ export async function pipelineMove(
     const claimed = await claimOne(jobId);
     expect(claimed.stage, "[e2e:moves] a new job starts at the rules check").toBe("rules");
     if (decision === "hold") {
-      await record(jobId, claimed.fingerprint, "rules", {
-        codes: [{ code: "child_safety", box: "title", evidence: SCRATCH_PREFIXES.stem }],
-      });
+      await record(
+        jobId,
+        claimed.fingerprint,
+        "rules",
+        { codes: [{ code: "child_safety", box: "title", evidence: SCRATCH_PREFIXES.stem }] },
+        claimed.rulesVersion,
+      );
     } else if (flagged.length > 0) {
       // A flagged rules check decides at once: any code that is not severe is a refusal (screening_route).
-      await record(jobId, claimed.fingerprint, "rules", {
-        codes: flagged.map((code) => ({ ...code, evidence: SCRATCH_PREFIXES.stem })),
-      });
+      await record(
+        jobId,
+        claimed.fingerprint,
+        "rules",
+        { codes: flagged.map((code) => ({ ...code, evidence: SCRATCH_PREFIXES.stem })) },
+        claimed.rulesVersion,
+      );
     } else {
-      await record(jobId, claimed.fingerprint, "rules", { codes: [] });
-      await record(jobId, claimed.fingerprint, "first", { codes: [], risk: 1 });
-      await record(jobId, claimed.fingerprint, "second", { codes: [], risk: 1 });
+      const version = claimed.rulesVersion;
+      await record(jobId, claimed.fingerprint, "rules", { codes: [] }, version);
+      await record(jobId, claimed.fingerprint, "first", { codes: [], risk: 1 }, version);
+      await record(jobId, claimed.fingerprint, "second", { codes: [], risk: 1 }, version);
     }
   }
   const applied = await supabase.rpc("screening_apply", { p_job: jobId });

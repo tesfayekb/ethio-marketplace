@@ -170,3 +170,5 @@ src/server/function-refusal.test.ts
 # (the key-in-a-header law, INC-829, stays proven for the one provider left in src/server/ai/gateway.test.ts)
 src/server/ai/providers/google-translate.ts
 src/routes/api/translate.test.ts
+# stage2-b2 ruling 2 [intentional-delete]: the one set of screening helpers; the file was added by this lane and its readers moved to e2e/helpers/screening-paths.ts
+e2e/helpers/screening-ads.ts

@@ -41,6 +41,9 @@ export const AI_FEATURES = [
   "translations",
   // Bundle 13 turn 12 — D155b / D159: the cover photo's background, removed by Photoroom.
   "background_removal",
+  // Cursor stage 2, pull request B, part 2: the two judges of the screening pipeline (the first, the second).
+  "screening_first",
+  "screening_second",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];

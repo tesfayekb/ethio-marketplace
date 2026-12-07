@@ -7,6 +7,8 @@ ad's state, the census that no hook is forgotten, a provider's block as its own 
 audit's element lines. No model is called here and no ad is moved by the worker while a market's
 switch is off (it ships off everywhere).
 
+The judges' half (the rulebook as data, the rules version, the rules check, the two judges and the worker) is `docs/features/screening-judges.md`.
+
 ## The tables (all born closed: service role only, RLS on)
 
 | Table                                                             | Holds                                                                                                                                                                        |

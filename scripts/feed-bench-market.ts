@@ -108,8 +108,11 @@ export async function freeScratchCode(db: Db): Promise<string> {
 
 /**
  * The scratch market: the country (closed), its anchor (made by `countries_anchor_on_insert`,
- * born closed, opened here for `feed_page`), and its `market_settings` row — the free number
- * from the plan, the included reach copied from the default row, no paid levels.
+ * born closed, opened here for `feed_page`), its registry row in `markets` (INC-1519: a per-market
+ * row names a market — C2b's trigger `market_row_check()` refuses a `market_settings` row for a
+ * country with none — and the country's own delete removes it, `ON DELETE CASCADE`, after the
+ * cleanup has removed the settings row), and its `market_settings` row — the free number from the
+ * plan, the included reach copied from the default row, no paid levels.
  */
 export async function createMarket(
   db: Db,
@@ -133,6 +136,10 @@ export async function createMarket(
   must(
     await db.from("locations").update({ is_active: true }).eq("id", anchor.id),
     "open the scratch anchor",
+  );
+  must(
+    await db.from("markets").insert({ country_code: code, status: "open" }),
+    `register scratch market ${code}`,
   );
   const fallback = must(
     await db.from("market_settings").select("included_reach").is("country_code", null).single(),

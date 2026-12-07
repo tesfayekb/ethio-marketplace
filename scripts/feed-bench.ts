@@ -239,8 +239,12 @@ function levelRows(levels: unknown): {
 }
 
 /** Row `g`'s level: the mix over the seed's rows, the baseline for the hot rows after them. */
-export function benchTier(mix: (g: number) => string, g: number): string {
-  return g <= LISTINGS ? mix(g) : mix(1);
+export function benchTier(
+  mix: (g: number) => string,
+  g: number,
+  listings: number = LISTINGS,
+): string {
+  return g <= listings ? mix(g) : mix(1);
 }
 
 async function deleteListingsLike(db: Db, prefix: string): Promise<void> {
@@ -301,10 +305,10 @@ async function benchSellerIds(db: Db, start: string): Promise<string[]> {
 }
 
 /** The run's sellers, SELLER_BATCH at a time; `created` holds each id as it lands. */
-async function createSellers(db: Db, run: string, created: string[]): Promise<void> {
-  for (let first = 1; first <= SELLERS; first += SELLER_BATCH) {
+async function createSellers(db: Db, run: string, count: number, created: string[]): Promise<void> {
+  for (let first = 1; first <= count; first += SELLER_BATCH) {
     const indexes = Array.from(
-      { length: Math.min(SELLER_BATCH, SELLERS - first + 1) },
+      { length: Math.min(SELLER_BATCH, count - first + 1) },
       (_, k) => first + k,
     );
     const answers = await Promise.all(
@@ -338,7 +342,7 @@ async function deleteSellers(db: Db, ids: string[]): Promise<void> {
  * rows, the places (the slug-named cities and regions, then each market's places and anchor), the
  * countries. The pre-clean passes the bench's prefix; a run's cleanup passes its own.
  */
-async function removeBench(db: Db, prefix: string, run?: string): Promise<void> {
+export async function removeBench(db: Db, prefix: string, run?: string): Promise<void> {
   await deleteListingsLike(db, prefix);
   await deleteCategoriesLike(db, prefix);
   await deleteSellers(db, await benchSellerIds(db, run === undefined ? "" : runSellerStart(run)));
@@ -349,12 +353,16 @@ async function removeBench(db: Db, prefix: string, run?: string): Promise<void> 
 }
 
 /** Bench sellers and countries left under `prefix` (a country's market row and places count with it). */
-async function countSellersAndMarkets(db: Db, prefix: string, run?: string): Promise<number> {
+export async function countSellersAndMarkets(
+  db: Db,
+  prefix: string,
+  run?: string,
+): Promise<number> {
   const sellers = await benchSellerIds(db, run === undefined ? "" : runSellerStart(run));
   return sellers.length + (await benchCountryCodes(db, prefix)).length;
 }
 
-async function countLeftovers(db: Db, prefix: string): Promise<number> {
+export async function countLeftovers(db: Db, prefix: string): Promise<number> {
   let total = 0;
   for (const [table, column] of [
     ["listings", "title"],
@@ -371,7 +379,7 @@ async function countLeftovers(db: Db, prefix: string): Promise<number> {
   return total;
 }
 
-async function insertCategory(db: Db, slug: string, allow: boolean): Promise<string> {
+export async function insertCategory(db: Db, slug: string, allow: boolean): Promise<string> {
   const row = must(
     await db
       .from("categories")
@@ -437,6 +445,256 @@ interface BenchAnswer {
   ms: number[];
   bytes: number;
   cards: number;
+}
+
+/**
+ * INC-1519 — THE BENCH'S SCALE. The seed and the measure below are the one path the weekly bench and
+ * the proof of its database path (FBP-1, e2e/feed-bench-path.spec.ts) both run; they differ only in
+ * these three numbers and in how many shapes they time. The weekly run is FULL_SCALE.
+ */
+export interface Scale {
+  /** Rows spread over the level mix (the seed). */
+  listings: number;
+  /** Extra baseline rows on the hot leaf and city, after the seed. */
+  hot: number;
+  /** Scratch sellers the rows spread over. */
+  sellers: number;
+}
+
+export const FULL_SCALE: Scale = { listings: LISTINGS, hot: HOT, sellers: SELLERS };
+
+/** What a seed has done so far: the status of a run that fails part-way still names it. */
+export interface Progress {
+  seeded: number;
+  seedSeconds: number;
+  sellerSeconds: number;
+  insertSeconds: number;
+  seedStart: number;
+  insertStart: number;
+  market: string;
+  free: number;
+  sellerIds: string[];
+}
+
+export function newProgress(): Progress {
+  return {
+    seeded: 0,
+    seedSeconds: 0,
+    sellerSeconds: 0,
+    insertSeconds: 0,
+    seedStart: 0,
+    insertStart: 0,
+    market: "none",
+    free: 0,
+    sellerIds: [],
+  };
+}
+
+/** The seeded tree, places and market the measure reads. */
+export interface Seeded {
+  anchor: string;
+  tops: string[];
+  leaves: string[];
+  cities: string[];
+  emptyCity: string;
+}
+
+/**
+ * The seed: the plan, the scratch market, its sellers, the category tree, the places and the
+ * rows. `prefix` names every row; `checkGate` is the staging gate's yield (a no-op off CI);
+ * `pickCode` chooses the scratch country (the first free code of the pool, for the one weekly run;
+ * a proof that runs beside others passes its slot's own).
+ */
+export async function seedBench(
+  db: Db,
+  run: string,
+  prefix: string,
+  scale: Scale,
+  progress: Progress,
+  checkGate: () => Promise<void>,
+  pickCode: (db: Db) => Promise<string> = freeScratchCode,
+): Promise<Seeded> {
+  const P = prefix;
+  progress.seedStart = Date.now();
+  const levels = (
+    must(
+      await db.rpc("feed_page", {
+        p_category_id: null,
+        p_location_id: null,
+        p_after: null,
+        p_size: 1,
+      }),
+      "the level dictionary",
+    ) as { levels?: unknown }
+  ).levels;
+  const mix = levelMix(levels);
+  const tierOf = (g: number) => benchTier(mix, g, scale.listings);
+  const seeding = seedPlan(
+    scale.listings + scale.hot,
+    scale.sellers,
+    tierOf,
+    baselineLevel(levels),
+  );
+  progress.free = seeding.free;
+  progress.market = await pickCode(db);
+  const market = progress.market;
+  const anchor = await createMarket(db, market, benchCountryName(P), progress.free);
+  const sellersStart = Date.now();
+  try {
+    await createSellers(db, run, scale.sellers, progress.sellerIds);
+  } finally {
+    progress.sellerSeconds = (Date.now() - sellersStart) / 1000;
+  }
+  const sellerOf = (g: number): string => {
+    const id = progress.sellerIds[seeding.sellerOf(g)];
+    if (id === undefined) throw new Error(`no seller for row ${g}`);
+    return id;
+  };
+
+  const tops: string[] = [];
+  const seconds: string[][] = [];
+  for (let i = 1; i <= 15; i++) {
+    const t = await insertCategory(db, `${P}-t${i}`, false);
+    await insertPointer(db, null, t, true);
+    tops.push(t);
+    const row: string[] = [];
+    for (let j = 1; j <= 10; j++) {
+      const folder = i === 1 && j <= 3;
+      const s = await insertCategory(db, `${P}-s${i}-${j}`, !folder);
+      await insertPointer(db, t, s, true);
+      row.push(s);
+    }
+    seconds.push(row);
+  }
+  const thirds: string[] = [];
+  for (let j = 1; j <= 3; j++) {
+    for (let k = 1; k <= 3; k++) {
+      const x = await insertCategory(db, `${P}-x${j}-${k}`, true);
+      await insertPointer(db, seconds[0]![j - 1]!, x, true);
+      thirds.push(x);
+    }
+  }
+  for (let j = 0; j < 4; j++) await insertPointer(db, tops[2]!, seconds[1]![j]!, false);
+  const leaves: string[] = [];
+  seconds.forEach((row, i) =>
+    row.forEach((s, j) => {
+      if (!(i === 0 && j < 3)) leaves.push(s);
+    }),
+  );
+  leaves.push(...thirds);
+  if (leaves.length !== 156) throw new Error(`leaves: ${leaves.length}, expected 156`);
+
+  const cities: string[] = [];
+  let emptyCity = "";
+  for (let i = 1; i <= 10; i++) {
+    const r = await insertPlace(db, `${P}-r${i}`, "region", anchor, null, market);
+    for (let j = 1; j <= 10; j++) {
+      cities.push(await insertPlace(db, `${P}-c${i}-${j}`, "city", r, r, market));
+    }
+    if (i === 1) emptyCity = await insertPlace(db, `${P}-cempty`, "city", r, r, market);
+  }
+
+  const now = Date.now();
+  const row = (g: number, cat: string, loc: string, minutesAgo: number) => ({
+    seller_id: sellerOf(g),
+    category_id: cat,
+    location_id: loc,
+    tier: tierOf(g),
+    published_at: new Date(now - minutesAgo * 60000).toISOString(),
+    title: `${P}-${g}`,
+    description: "e2e bench listing",
+    status: "active",
+    home_country_code: market,
+  });
+  let batch: ReturnType<typeof row>[] = [];
+  const flush = async () => {
+    if (batch.length === 0) return;
+    await checkGate();
+    for (let attempt = 1; ; attempt++) {
+      const res = await db.from("listings").insert(batch);
+      if (!res.error) break;
+      if (attempt < 3 && isStatementTimeout(res.error.message)) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        continue;
+      }
+      throw new Error(`insert listings: ${res.error.message}`);
+    }
+    progress.seeded += batch.length;
+    batch = [];
+  };
+  progress.insertStart = Date.now();
+  for (let g = 1; g <= scale.listings; g++) {
+    batch.push(row(g, leaves[(g * 7919) % 156]!, cities[(g * 104729) % 100]!, g % 86400));
+    if (batch.length === BATCH) await flush();
+  }
+  await flush();
+  for (let g = 1; g <= scale.hot; g++) {
+    batch.push(row(scale.listings + g, leaves[0]!, cities[0]!, g));
+    if (batch.length === BATCH) await flush();
+  }
+  await flush();
+  progress.insertSeconds = (Date.now() - progress.insertStart) / 1000;
+  progress.seedSeconds = (Date.now() - progress.seedStart) / 1000;
+  return { anchor, tops, leaves, cities, emptyCity };
+}
+
+/** What the measure has timed so far (a failure part-way keeps the shapes already timed). */
+export interface Measured {
+  shapes: ShapeResult[];
+  bytes: number | null;
+}
+
+/**
+ * The measure: each of `names` timed `runs` times inside the database through `feed_bench`, into
+ * `out`. The cursor shape reads page 50 first, by walking 49 pages.
+ */
+export async function measureBench(
+  db: Db,
+  seeded: Seeded,
+  names: readonly ShapeName[],
+  runs: number,
+  checkGate: () => Promise<void>,
+  out: Measured,
+): Promise<void> {
+  const { anchor, tops, leaves, cities, emptyCity } = seeded;
+  let after: unknown = null;
+  if (names.includes("page 50 by cursor")) {
+    for (let n = 1; n <= 49; n++) {
+      const page = must(
+        await db.rpc("feed_page", {
+          p_category_id: null,
+          p_location_id: null,
+          p_after: after,
+          p_size: 20,
+        }),
+        "walk feed_page",
+      ) as { next: unknown };
+      after = page.next;
+    }
+  }
+  const plan: Record<ShapeName, [string | null, string | null, unknown]> = {
+    "all, everywhere": [null, null, null],
+    "top, country": [tops[4]!, anchor, null],
+    "leaf, city": [leaves[0]!, cities[0]!, null],
+    "top, city, widening": [tops[4]!, emptyCity, null],
+    "page 50 by cursor": [null, null, after],
+    "guest host, country": [tops[2]!, anchor, null],
+  };
+  for (const name of names) {
+    const [cat, loc, cursor] = plan[name];
+    await checkGate();
+    const answer = must(
+      await db.rpc("feed_bench", {
+        p_category_id: cat,
+        p_location_id: loc,
+        p_after: cursor,
+        p_runs: runs,
+      }),
+      `feed_bench ${name}`,
+    ) as BenchAnswer;
+    if (name === SHAPE_NAMES[0]) out.bytes = answer.bytes;
+    out.shapes.push({ name, ...summarise(answer.ms.slice(WARMUP)), cards: answer.cards });
+  }
 }
 
 /** The one key the bench holds; the preflight's key proof names it by this variable. */
@@ -548,185 +806,31 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
   const P = `${BENCH_PREFIX}${run}-${randomLetters(6)}`;
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  let seeded = 0;
-  let seedSeconds = 0;
-  let sellerSeconds = 0;
-  let insertSeconds = 0;
-  let insertStart = 0;
+  const progress = newProgress();
   let cleanupSeconds = 0;
   let leftovers = 0;
-  let bytes: number | null = null;
-  const shapes: ShapeResult[] = [];
-  const sellerIds: string[] = [];
-  let market = "none";
-  let free = 0;
+  // The measure writes into this as each shape lands, so a run that fails part-way keeps what it timed.
+  const measured: Measured = { shapes: [], bytes: null };
   let failure: string | undefined;
   let yielded: string | undefined;
-  let seedStart = 0;
 
   try {
     // 3. Pre-clean every earlier run (INC-1174).
     await removeBench(db, BENCH_PREFIX);
 
     // 4. Seed: the plan, the scratch market, its sellers, the tree and the rows.
-    seedStart = Date.now();
-    const levels = (
-      must(
-        await db.rpc("feed_page", {
-          p_category_id: null,
-          p_location_id: null,
-          p_after: null,
-          p_size: 1,
-        }),
-        "the level dictionary",
-      ) as { levels?: unknown }
-    ).levels;
-    const mix = levelMix(levels);
-    const tierOf = (g: number) => benchTier(mix, g);
-    const seeding = seedPlan(LISTINGS + HOT, SELLERS, tierOf, baselineLevel(levels));
-    free = seeding.free;
-    market = await freeScratchCode(db);
-    const anchor = await createMarket(db, market, benchCountryName(P), free);
-    const sellersStart = Date.now();
-    try {
-      await createSellers(db, run, sellerIds);
-    } finally {
-      sellerSeconds = (Date.now() - sellersStart) / 1000;
-    }
-    const sellerOf = (g: number): string => {
-      const id = sellerIds[seeding.sellerOf(g)];
-      if (id === undefined) throw new Error(`no seller for row ${g}`);
-      return id;
-    };
-
-    const tops: string[] = [];
-    const seconds: string[][] = [];
-    for (let i = 1; i <= 15; i++) {
-      const t = await insertCategory(db, `${P}-t${i}`, false);
-      await insertPointer(db, null, t, true);
-      tops.push(t);
-      const row: string[] = [];
-      for (let j = 1; j <= 10; j++) {
-        const folder = i === 1 && j <= 3;
-        const s = await insertCategory(db, `${P}-s${i}-${j}`, !folder);
-        await insertPointer(db, t, s, true);
-        row.push(s);
-      }
-      seconds.push(row);
-    }
-    const thirds: string[] = [];
-    for (let j = 1; j <= 3; j++) {
-      for (let k = 1; k <= 3; k++) {
-        const x = await insertCategory(db, `${P}-x${j}-${k}`, true);
-        await insertPointer(db, seconds[0]![j - 1]!, x, true);
-        thirds.push(x);
-      }
-    }
-    for (let j = 0; j < 4; j++) await insertPointer(db, tops[2]!, seconds[1]![j]!, false);
-    const leaves: string[] = [];
-    seconds.forEach((row, i) =>
-      row.forEach((s, j) => {
-        if (!(i === 0 && j < 3)) leaves.push(s);
-      }),
-    );
-    leaves.push(...thirds);
-    if (leaves.length !== 156) throw new Error(`leaves: ${leaves.length}, expected 156`);
-
-    const cities: string[] = [];
-    let emptyCity = "";
-    for (let i = 1; i <= 10; i++) {
-      const r = await insertPlace(db, `${P}-r${i}`, "region", anchor, null, market);
-      for (let j = 1; j <= 10; j++) {
-        cities.push(await insertPlace(db, `${P}-c${i}-${j}`, "city", r, r, market));
-      }
-      if (i === 1) emptyCity = await insertPlace(db, `${P}-cempty`, "city", r, r, market);
-    }
-
-    const now = Date.now();
-    const row = (g: number, cat: string, loc: string, minutesAgo: number) => ({
-      seller_id: sellerOf(g),
-      category_id: cat,
-      location_id: loc,
-      tier: tierOf(g),
-      published_at: new Date(now - minutesAgo * 60000).toISOString(),
-      title: `${P}-${g}`,
-      description: "e2e bench listing",
-      status: "active",
-      home_country_code: market,
-    });
-    let batch: ReturnType<typeof row>[] = [];
-    const flush = async () => {
-      if (batch.length === 0) return;
-      await checkGate();
-      for (let attempt = 1; ; attempt++) {
-        const res = await db.from("listings").insert(batch);
-        if (!res.error) break;
-        if (attempt < 3 && isStatementTimeout(res.error.message)) {
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          continue;
-        }
-        throw new Error(`insert listings: ${res.error.message}`);
-      }
-      seeded += batch.length;
-      batch = [];
-    };
-    insertStart = Date.now();
-    for (let g = 1; g <= LISTINGS; g++) {
-      batch.push(row(g, leaves[(g * 7919) % 156]!, cities[(g * 104729) % 100]!, g % 86400));
-      if (batch.length === BATCH) await flush();
-    }
-    await flush();
-    for (let g = 1; g <= HOT; g++) {
-      batch.push(row(LISTINGS + g, leaves[0]!, cities[0]!, g));
-      if (batch.length === BATCH) await flush();
-    }
-    await flush();
-    insertSeconds = (Date.now() - insertStart) / 1000;
-    seedSeconds = (Date.now() - seedStart) / 1000;
+    const seededRows = await seedBench(db, run, P, FULL_SCALE, progress, checkGate);
 
     // 5. Measure.
     await checkGate();
-    let after: unknown = null;
-    for (let n = 1; n <= 49; n++) {
-      const page = must(
-        await db.rpc("feed_page", {
-          p_category_id: null,
-          p_location_id: null,
-          p_after: after,
-          p_size: 20,
-        }),
-        "walk feed_page",
-      ) as { next: unknown };
-      after = page.next;
-    }
-    const plan: Record<ShapeName, [string | null, string | null, unknown]> = {
-      "all, everywhere": [null, null, null],
-      "top, country": [tops[4]!, anchor, null],
-      "leaf, city": [leaves[0]!, cities[0]!, null],
-      "top, city, widening": [tops[4]!, emptyCity, null],
-      "page 50 by cursor": [null, null, after],
-      "guest host, country": [tops[2]!, anchor, null],
-    };
-    for (const name of SHAPE_NAMES) {
-      const [cat, loc, cursor] = plan[name];
-      await checkGate();
-      const answer = must(
-        await db.rpc("feed_bench", {
-          p_category_id: cat,
-          p_location_id: loc,
-          p_after: cursor,
-          p_runs: RUNS,
-        }),
-        `feed_bench ${name}`,
-      ) as BenchAnswer;
-      if (name === SHAPE_NAMES[0]) bytes = answer.bytes;
-      shapes.push({ name, ...summarise(answer.ms.slice(WARMUP)), cards: answer.cards });
-    }
+    await measureBench(db, seededRows, SHAPE_NAMES, RUNS, checkGate, measured);
   } catch (error) {
     if (error instanceof YieldError) yielded = error.message;
     else failure = errorText(error);
-    if (seedStart > 0 && seedSeconds === 0) seedSeconds = (Date.now() - seedStart) / 1000;
-    if (insertStart > 0 && insertSeconds === 0) insertSeconds = (Date.now() - insertStart) / 1000;
+    if (progress.seedStart > 0 && progress.seedSeconds === 0)
+      progress.seedSeconds = (Date.now() - progress.seedStart) / 1000;
+    if (progress.insertStart > 0 && progress.insertSeconds === 0)
+      progress.insertSeconds = (Date.now() - progress.insertStart) / 1000;
   } finally {
     // 6. Clean up, whatever happened.
     const cleanStart = Date.now();
@@ -742,7 +846,7 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
   }
 
   // 7. Status.
-  const judged = verdict(shapes, bytes, leftovers);
+  const judged = verdict(measured.shapes, measured.bytes, leftovers);
   const outcome =
     failure !== undefined
       ? "FAILED"
@@ -760,17 +864,17 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
       timestamp: new Date().toISOString(),
       outcome,
       error: failure ?? yielded,
-      seeded,
-      seedSeconds,
-      sellerSeconds,
-      insertSeconds,
+      seeded: progress.seeded,
+      seedSeconds: progress.seedSeconds,
+      sellerSeconds: progress.sellerSeconds,
+      insertSeconds: progress.insertSeconds,
       cleanupSeconds,
       leftovers,
-      sellers: sellerIds.length,
-      market,
-      free,
-      shapes,
-      bytes,
+      sellers: progress.sellerIds.length,
+      market: progress.market,
+      free: progress.free,
+      shapes: measured.shapes,
+      bytes: measured.bytes,
     }),
   );
   if (failure !== undefined) console.log(`::error::feed-bench FAILED: ${failure.split("\n")[0]}`);

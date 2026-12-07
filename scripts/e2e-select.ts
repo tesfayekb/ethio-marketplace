@@ -138,12 +138,15 @@ export const AREAS: Area[] = [
       "src/routes/admin.screening.tsx",
       "src/features/admin-screening/**",
       "src/server/jobs/**",
+      // Stage 2, pull request B, part 2: the worker's modules and the harness that drives them.
+      "src/server/screening/**",
     ],
     specs: [
       "e2e/admin-screening.spec.ts",
       "e2e/admin-screening-reject.spec.ts",
       "e2e/name-check-queue.spec.ts",
       "e2e/screening-pipeline.spec.ts",
+      "e2e/screening-judge.spec.ts",
     ],
   },
   {
@@ -307,6 +310,12 @@ export const AREAS: Area[] = [
     name: "account",
     src: ["src/routes/account.tsx", "src/routes/account_.saved.tsx", "src/features/account/**"],
     specs: ["e2e/settings.spec.ts", "e2e/account-saved.spec.ts"],
+  },
+  {
+    // INC-1519: the weekly bench's database path, proven on every push by FBP-1.
+    name: "feed-bench",
+    src: ["scripts/feed-bench.ts", "scripts/feed-bench-market.ts", "e2e/feed-bench-path.spec.ts"],
+    specs: ["e2e/feed-bench-path.spec.ts"],
   },
   {
     name: "feed",

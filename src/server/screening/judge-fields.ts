@@ -1,0 +1,56 @@
+/**
+ * Cursor stage 2, pull request B, part 2 (Part E) — THE FIELDS A JUDGE IS GIVEN, in the order it reads
+ * them: RULES first (the site's own rulebook for the ad's market), then the ad under the labels the
+ * instructions name: Category, Title, Description, Answers, Price and City.
+ *
+ * Limits are sized to the posting doors' own: a title is at most 120 characters and a description at
+ * most 5000 (supabase/migrations/20261003005802_7423f49a-…sql step 4). A rule's item is the code, a
+ * colon, what it refuses (at most 600), the word Allowed and what it allows (at most 600): 1300
+ * characters hold the longest line the policy table accepts, and 80 items hold a list well beyond the
+ * table's present few dozen codes, so no code of a full list is cut (SJT-2 renders a longer list and
+ * finds every code).
+ *
+ * The record of these shapes is the task version record's: a change of a limit or a label is a new
+ * task version (GWC-16).
+ */
+
+/** The shape of a declared field, as the task registry reads it (structural: no import of the registry). */
+export type JudgeField = {
+  key: string;
+  label: string;
+  kind?: "text" | "lines" | "list";
+  max: number;
+  maxItems?: number;
+  none?: boolean;
+};
+
+export const TITLE_MAX = 120;
+export const DESCRIPTION_MAX = 5000;
+export const ANSWER_MAX = 300;
+export const ANSWERS_MAX_ITEMS = 40;
+export const PRICE_MAX = 300;
+export const CITY_MAX = 200;
+export const CATEGORY_MAX = 400;
+export const RULE_MAX = 1300;
+export const RULES_MAX_ITEMS = 80;
+
+export const JUDGE_FIELDS: readonly JudgeField[] = [
+  { key: "rules", label: "RULES", kind: "list", max: RULE_MAX, maxItems: RULES_MAX_ITEMS },
+  { key: "category", label: "Category", max: CATEGORY_MAX },
+  { key: "title", label: "Title", max: TITLE_MAX },
+  { key: "description", label: "Description", kind: "lines", max: DESCRIPTION_MAX },
+  { key: "answers", label: "Answers", kind: "list", max: ANSWER_MAX, maxItems: ANSWERS_MAX_ITEMS },
+  { key: "price", label: "Price", max: PRICE_MAX },
+  { key: "city", label: "City", max: CITY_MAX },
+];
+
+/** The boxes a judge may name, and the field each one reads. */
+export const JUDGE_BOXES = [
+  "title",
+  "description",
+  "answers",
+  "price",
+  "place",
+  "category",
+] as const;
+export type JudgeBox = (typeof JUDGE_BOXES)[number];

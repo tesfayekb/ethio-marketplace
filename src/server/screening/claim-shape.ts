@@ -1,0 +1,163 @@
+/**
+ * Cursor stage 2, pull request B, part 2 (Part F) — THE SHAPES THE WORKER READS FROM ITS THREE DOORS.
+ *
+ * A door's answer is data of unknown shape: each reader here narrows it with a guard and answers
+ * `null` for a shape it does not recognise, never a cast and never a sentinel (an unreadable answer
+ * is a failed step, not an empty one). Pure; no import of a client.
+ */
+
+export type StageName = "rules" | "first" | "second" | "apply";
+
+const STAGES: readonly string[] = ["rules", "first", "second", "apply"];
+
+/** One line of the rulebook the claim hands the worker for a market: a code, what it refuses and allows. */
+export type PolicyLine = { code: string; refuses: string; allows: string };
+
+/** What the judges and the rules check read of an ad (the claim's `judge` part, narrowed). */
+export type JudgePart = {
+  category: readonly string[];
+  /** The ad's answers as `[attribute key, written value]` pairs; values that are not text are written out. */
+  answers: readonly (readonly [string, string])[];
+  title: string;
+  description: string;
+  price: {
+    mode: string;
+    amount: string;
+    currency: string;
+    period: string;
+    unit: string;
+    unitText: string;
+  };
+  place: { name: string; country: string } | null;
+  /** Each photo's upload-check label, or null when it has none. */
+  photos: readonly { check: string | null }[];
+};
+
+export type ClaimedJob = {
+  job: string;
+  stage: StageName;
+  fingerprint: string;
+  rulesVersion: string;
+  judge: JudgePart | null;
+};
+
+export type ClaimAnswer = {
+  jobs: readonly ClaimedJob[];
+  policies: ReadonlyMap<string, readonly PolicyLine[]>;
+};
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function written(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) {
+    return value
+      .map((entry) => (typeof entry === "string" || typeof entry === "number" ? String(entry) : ""))
+      .filter((entry) => entry !== "")
+      .join(", ");
+  }
+  return "";
+}
+
+/** The claim's `judge` part, narrowed; `null` when it is not an object. */
+export function parseJudge(value: unknown): JudgePart | null {
+  if (!isRecord(value)) return null;
+  const price = isRecord(value["price"]) ? value["price"] : {};
+  const place = isRecord(value["place"]) ? value["place"] : null;
+  const answers = isRecord(value["answers"])
+    ? Object.entries(value["answers"])
+        .map(([key, entry]): readonly [string, string] => [key, written(entry)])
+        .filter(([, entry]) => entry !== "")
+    : [];
+  const photos = Array.isArray(value["photos"]) ? value["photos"] : [];
+  return {
+    category: Array.isArray(value["category"])
+      ? value["category"].filter((part): part is string => typeof part === "string")
+      : [],
+    answers,
+    title: text(value["title"]),
+    description: text(value["description"]),
+    price: {
+      mode: text(price["mode"]),
+      amount: written(price["amount"]),
+      currency: text(price["currency"]),
+      period: text(price["period"]),
+      unit: text(price["unit"]),
+      unitText: text(price["unit_text"]),
+    },
+    place: place === null ? null : { name: text(place["name"]), country: text(place["country"]) },
+    photos: photos.map((photo) => ({
+      check: isRecord(photo) && typeof photo["check"] === "string" ? photo["check"] : null,
+    })),
+  };
+}
+
+function parsePolicyLines(value: unknown): readonly PolicyLine[] | null {
+  if (!Array.isArray(value)) return null;
+  const lines: PolicyLine[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry) || typeof entry["code"] !== "string") return null;
+    lines.push({
+      code: entry["code"],
+      refuses: text(entry["refuses"]),
+      allows: text(entry["allows"]),
+    });
+  }
+  return lines;
+}
+
+/** The claim's answer (its `jobs` and `policies`), narrowed; `null` when its shape is not the door's. */
+export function parseClaim(data: unknown): ClaimAnswer | null {
+  if (!isRecord(data) || data["ok"] !== true || !Array.isArray(data["jobs"])) return null;
+  const policies = new Map<string, readonly PolicyLine[]>();
+  if (isRecord(data["policies"])) {
+    for (const [version, lines] of Object.entries(data["policies"])) {
+      const parsed = parsePolicyLines(lines);
+      if (parsed === null) return null;
+      policies.set(version, parsed);
+    }
+  }
+  const jobs: ClaimedJob[] = [];
+  for (const entry of data["jobs"]) {
+    if (!isRecord(entry)) return null;
+    const stage = entry["stage"];
+    const material = entry["material"];
+    if (
+      typeof entry["job"] !== "string" ||
+      typeof entry["fingerprint"] !== "string" ||
+      typeof entry["rules_version"] !== "string" ||
+      typeof stage !== "string" ||
+      !STAGES.includes(stage)
+    ) {
+      return null;
+    }
+    jobs.push({
+      job: entry["job"],
+      stage: stageOf(stage),
+      fingerprint: entry["fingerprint"],
+      rulesVersion: entry["rules_version"],
+      judge: isRecord(material) ? parseJudge(material["judge"]) : null,
+    });
+  }
+  return { jobs, policies };
+}
+
+/** The stage a word names; any other word reads as `rules` (every caller has checked the word is a stage). */
+export function stageOf(word: string): StageName {
+  return word === "first" || word === "second" || word === "apply" ? word : "rules";
+}
+
+/** The next stage a record answer names, or null when the answer is not one the door gives. */
+export function parseNext(data: unknown): StageName | "retry" | null {
+  if (!isRecord(data) || data["ok"] !== true) return null;
+  const next = data["next"];
+  if (next === "retry") return "retry";
+  return typeof next === "string" && STAGES.includes(next) ? stageOf(next) : null;
+}

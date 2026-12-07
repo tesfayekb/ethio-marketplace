@@ -1,0 +1,127 @@
+# The screening judges — the rulebook, the rules check, two judges and the worker (Stage 2, pull request B, part 2, first half; DEC-445, DEC-550, DEC-578; INC-1490, INC-1518)
+
+**Concern.** The pipeline's base (`docs/features/screening-pipeline.md`) lays the tables, the job
+every ad in review has and the worker's three doors. This part brings what stands between the doors:
+what a policy code means for a judge, the version that names the rules a verdict was made under, the
+rules check that needs no model, the two judges and the worker that walks a job from stage to stage.
+A model never decides: it answers a fixed shape, and the database's `screening_route` decides from
+the dials. Nothing here moves an ad while a market's `auto_decide.listing` switch is off (it ships
+off everywhere): the worker only records, and `screening_apply` closes the job as a shadow.
+
+## The rulebook is data (Part A)
+
+`screening_policy` gains `refuses` and `allows` (each at most 600 characters, no control character;
+`allows` is empty unless `refuses` is set) and `pinned`. A code with an empty `refuses` is given to
+no judge. A pinned row is severe, active and for every market (a table CHECK); `screening_policy_floor`
+protects it (never deleted, its code never changed, its pin never cleared), and the literal
+`provider_block` has left the function: that row is pinned like every shipped severe code (INC-1490).
+`admin_set_screening_policy` keeps its signature and its answers; a change that would move any
+pinned row off severe, retire it or give it a market is refused `providerBlockIsSevere` before any
+write. No door sets a pin.
+
+## The rules version (Parts A, C and F)
+
+A verdict counts only for the rules it was made under. The version has two halves joined by a plus
+sign:
+
+- **The policy's half**, `screening_policy_version(country)`: the first 12 hexadecimal characters of
+  the sha256 of the market's active rows (code, kind, `refuses`, `allows`). A changed meaning, kind,
+  market or activity of a code is a new version for the markets it applies in.
+  `screening_rules_version(code_half, country)` joins it to the code's half.
+- **The code's half**, `codeRulesVersion()` (`src/server/screening/rules-version.ts`):
+  `c<rules constant>.f<first task version>.s<second task version>.<8 hex of the two model
+identifiers>`. `RULES_CONSTANT` rises whenever a rules module's text changes; the record
+  `scripts/conformance/screening-rules-hash.txt` fails the commit that changes the text and not the
+  constant (CF-SCW-2, CF-SCW-3). A new version re-judges what the old one judged.
+
+## The claim (Part C)
+
+`screening_claim(limit, rules_version, job)`: `rules_version` is the code's half, and the door
+computes each job's full version for the item's home market. A standing decision is reused only when
+its verdict carries that version (a person's verdict as before). The answer gains `policies`, one
+key per version among the jobs, its value that market's active codes as `{code, refuses, allows}`,
+and nothing else (no kind, no pass mark, no dial). `job` aims the claim at one job and takes it
+exactly when the door would take it today; otherwise the list is empty. The helper's own claim is
+aimed and reads the version from the answer (INC-1518: two moves in lockstep no longer took each
+other's job; SCD-7 and SPM-1 hold it).
+
+## The rules check and the material (Part D)
+
+- **One home for the patterns** of a phone-like string, a link, an e-mail address and a handle
+  (`src/server/translation-checks.ts` exports them; the masking reads the same definitions).
+- **The masking and the cleaning** (`src/server/screening/clean.ts`, `forJudge`): after
+  `cleanUntrusted`, NFKC; a run of four or more single letters joined by one separator is joined; a
+  Cyrillic or Greek lookalike inside a Latin word is replaced from one closed table; each phone-like
+  string, e-mail address, link and handle becomes `[phone]`, `[email]`, `[link]` or `[handle]`.
+- **The rules check** (`rules-check.ts`) answers `{codes, forced_second}` and nothing else:
+  `contact_in_text`, with the box it was found in and the mark as evidence (never the detail), for an
+  e-mail address or a link in the title, the description or a written answer, only when the claim's
+  list holds that code; `forced_second` when any photo of the material carries an upload-check label.
+  It never throws, and every pattern over a person's text is bounded.
+- **The judge's material** (`judge-material.ts`) is built from the claim's `judge` part and the
+  market's rulebook and from nothing else: never a name, a phone, an e-mail, an address, an account
+  id, a staff note, the seller's standing, the street, the directions, the video link, a photo's id
+  or a pass mark. Every field has a bound (`judge-fields.ts`). SJC-1..9 hold it, among them the test
+  that a fixture full of those details yields text with none of them.
+
+## The two judges (Parts B and E)
+
+Two tasks in `src/server/ai/tasks.ts`, `screening_first` and `screening_second`, each its own
+feature row (`ai_features`) with its own switch (off until the operator turns it on), its own unit
+cost and its own **day budget**. Both go through `aiCall`: the person's words only as quoted
+material; the answer parsed against a schema that carries codes (from the market's list), risk,
+language and fit and nothing a person would read; a judge's free text is shown to no one. A task's
+version is a line of `scripts/conformance/ai-task-versions.txt` (GWC-16). SJT-1..6 hold the tasks.
+
+**The day budget** (`ai_features.daily_budget_cents`): `ai_feature_gate` answers off with the reason
+`budget` while the feature has a day budget and today's `ai_spend_days` row (the UTC day) holds a
+cost at or above it. A new day needs no write. A spent budget holds work and never passes it: the
+worker reads the gate before it claims (a closed gate claims nothing and uses no try, and the
+run ends `budget_spent`); an answer the gate builds in the middle of a run ends the run and the job
+keeps its failed try. The estimates of the unit costs stand until the first measured run replaces them.
+
+## The worker (Part F)
+
+`runScreening` (`src/server/screening/worker.ts`) is pure: everything it touches arrives as `deps`
+(the three doors, the judges, the clock, the gates). The job `screening-run`
+(`src/server/jobs/screening-run.ts`, a `route` row of `scheduled_jobs`, `JOBS` and `JOB_NAMES`)
+supplies the real ones: `screeningDoors` over the service client (`doors.ts`, every answer read whole;
+a malformed answer is a typed refusal code) and `screeningJudges` over `aiCall`.
+
+- **Order**: the lease (120 s, single flight) is taken first; the run reads the gates before it claims.
+- **A run** claims four jobs at a time until 30 s of the run have passed, and walks each job stage
+  by stage: the rules check, the first judge, the second judge when the door sends it there, then
+  `screening_apply`. Each stage's answer goes back through `screening_record`, which answers the next
+  stage or `retry`.
+- **Failure leaves the ad hidden**: a gate that is off, a timeout, a provider error,
+  an unusable answer, a provider's block (recorded as a block, never as a clean answer), a job with no
+  judge or no rulebook: each is recorded as its reason, the job is left to retry after its lease, and
+  no ad moves. A mid-run answer built by a gate ends the run.
+- **Staleness**: a job the door says changed under the run (`staleJob`, or an apply that answered
+  `stale`) counts in no figure.
+- **Figures** (the heartbeat's counts only): `asked`, `clean`, `imitates` (always 0) and
+  `unavailable`.
+
+## What guards it
+
+- **CF-SCW-1** (`scripts/conformance/screening-worker.test.ts`): the worker's folder holds no table
+  read or write, no database call beyond the three doors and no database client import, with no
+  allowlist; two planted cases prove it. **CF-SCW-2/3**: the rules-module record. The jobs, the
+  lists and the version record are held by their own censuses (the scheduled-jobs census, the hook
+  census, GWC-16).
+- **The tests**: SJC-1..9 (cleaning, masking, rules check, material), SJT-1..6 (the tasks), SJW-1..11
+  (the worker, the version, the doors), SJK-1..4 (the job core). Browser, on the real doors with a
+  scripted judge: `e2e/screening-judge.spec.ts` SJB-1..4 (a switched-off
+  market ends in a shadow, a flagged ad is rejected and a severe one held, a judge's block holds the
+  ad, a judge that fails every try ends the job failed with the ad still in review) and SPM-1 (the helper's aimed claim, in lockstep).
+- **The shared helpers**: both screening specs take their scratch rows from
+  `e2e/helpers/screening-paths.ts` (`screeningReap` and `reapScreening`, `scratchSeller`, `seedAd`,
+  and the readers `jobsOf`, `verdictsOf` and `listingRow`); `plantPolicyCode` takes the code's
+  `refuses` text.
+
+## Left for the second half
+
+The start at publish (the claim aimed at the ad just published), the forcing list and the proven
+languages (until then both judges read every ad), a doubted photo's bytes for the second judge, the
+meaning's door and the day budget's field on the AI page, and the two features' names there (the AI
+page shows their identifiers until then).
