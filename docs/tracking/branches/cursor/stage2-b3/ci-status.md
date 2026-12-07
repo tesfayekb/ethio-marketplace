@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `7263b65f1df6c0813928825d023afe4adc383242` (short `7263b65`)
+- Commit: `c14a55e632e750153864767e845cff1507636734` (short `c14a55e`)
 - Conclusion: **FAILURE**
-- Completed (UTC): 2026-12-07T12:24:51Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47817305716
+- Completed (UTC): 2026-12-07T12:39:36Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/47819878948
 - Lanes: skipped: draft pull request
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
+| Migration linter (with self-test) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
 | i18n used-on map is fresh (U4i ②) | success |
-| Import gate guard (with self-test) | success |
-| Component tests | success |
+| Semgrep (enforcing on ERROR) | success |
+| Gitleaks secrets scan | success |
+| Changed test files, each alone | success |
+| Hardcoded string scan (enforcing) | success |
+| Listing-write seam guard (with self-test) | success |
 | Build, typecheck, lint | success |
 | Scope (docs-only push, DEC-365) | success |
-| Gitleaks secrets scan | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Hardcoded string scan (enforcing) | success |
 | E2E preflight (migration parity, staging) | failure |
-| Listing-write seam guard (with self-test) | success |
-| Changed test files, each alone | success |
-| Semgrep (enforcing on ERROR) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Migration linter (with self-test) | success |
+| Component tests | success |
+| Import gate guard (with self-test) | success |
 | Lovable branch guard ran (INC-1460) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
 | E2E (Playwright, ethio-staging) | success |
 | First-paint bundle budget (gzipped ceiling) | skipped |
 | E2E lanes | skipped |
