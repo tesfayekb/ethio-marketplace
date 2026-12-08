@@ -109,6 +109,16 @@ describe("the security-headers area (cursor bundle C1)", () => {
   });
 });
 
+describe("the seller's reasons area (cursor stage 2 B4, Part F)", () => {
+  it("SEL-2 a change to the seller's reasons or the public page of reasons selects the seller's screening spec", () => {
+    for (const file of [
+      "src/features/screening/screening-reasons.ts",
+      "src/routes/why-refused.tsx",
+    ])
+      expect(selectSpecs([file]), file).toContain("e2e/my-listings-screening.spec.ts");
+  });
+});
+
 describe("selfTest", () => {
   it("every spec is reachable and every area glob matches", () => {
     expect(selfTest()).toEqual([]);

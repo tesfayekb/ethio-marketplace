@@ -10,7 +10,7 @@ import { readFailed } from "@/lib/reader-failure";
 /**
  * Cursor bundle C1, fix F (INC-848) — THE SITEMAP'S PAGES FILE, VERSION-KEYED.
  *
- *   GET /sitemap-pages.xml → <urlset>: `/`, `/terms`, `/privacy` and `/c/<slug>` of every
+ *   GET /sitemap-pages.xml → <urlset>: `/`, `/terms`, `/privacy`, `/why-refused` and `/c/<slug>` of every
  *                             category the anonymous client reads as active
  *
  * The form of `src/routes/api/categories.tree.ts`: `defineRoute` with `auth: "anon"` (the
