@@ -145,9 +145,10 @@ decisions, the appeal and its race with a publish, the posting gate, the refused
 renewal and the public reasons. `e2e/helpers/screening-paths.ts` holds what they need beside
 `screening-moves.ts` (scratch staff, scratch markets, planted dial rows, verdicts and refusals), and
 `e2e/helpers/scratch-market-rows.ts` is the one remover of a scratch market (`removeScratchMarketRows`:
-its ads and what names them, what names it in its legal texts, its protected names, places, rail order,
-scoped roles, settings and screening rows, in the order the keys demand; a person's identity and its legal
-documents are never deleted by it, the scratch user's removal and `destroyLegalChain` take them first): the market's own remover, the
+its ads and what names them, its legal documents with their chain (by `removeMarketLegalChain`,
+`e2e/helpers/legal-chain.ts`) and what names it in its legal texts, its protected names, places, rail order,
+scoped roles, settings and screening rows, in the order the keys demand; a person's identity is never
+deleted by it, the scratch user's removal takes it first): the market's own remover, the
 stale-market reaper of `e2e/global-setup.ts` and the Feed bench's clean-up call it first (INC-1475; SCD-14).
 `scripts/conformance/scratch-market-removal.test.ts` (SMR-1 to SMR-4) fails a key to `countries` or
 `markets` that holds the row in place and has neither a step there nor a line in its allowlist.

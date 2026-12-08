@@ -1454,4 +1454,42 @@ test.describe("Legal certification", () => {
     await expect(page.getByTestId("post-in-review")).toBeVisible({ timeout: 20_000 });
     expect(await statusOf(listingId)).toBe("screening");
   });
+
+  test("LG-34 a scratch market holding a scratch document with one published version is removed by destroyCountry alone: the country, the document and the version read absent", async () => {
+    const supabase = adminClient();
+    // The market is registered for afterEach's destroyCountry (a no-op when the removal below
+    // succeeded); the document and the version are NOT: no destroyLegalChain call names them.
+    const code = await scratchMarketCode(s);
+    const documentId = await seedLegalDocument("certify", `e2e-mkt-${rand()}`, code);
+    const version = await seedLegalVersion("certify", {
+      document_id: documentId,
+      version: 1,
+      status: "published",
+      label: `e2e ${rand()}`,
+      body_en: "Market statement",
+      body_am: "Market statement",
+      changelog: "first version",
+      material: false,
+      effective_at: new Date(Date.now() - 60_000).toISOString(),
+      published_at: new Date(Date.now() - 60_000).toISOString(),
+      settings_snapshot: {},
+    });
+    const held = await supabase.from("legal_documents").select("id").eq("id", documentId);
+    expect(held.error).toBeNull();
+    expect(held.data?.length, "the market holds its document before the removal").toBe(1);
+
+    await destroyCountry(code);
+
+    const country = await supabase.from("countries").select("code").eq("code", code);
+    const document = await supabase.from("legal_documents").select("id").eq("id", documentId);
+    const versions = await supabase.from("legal_versions").select("id").eq("id", version.id);
+    for (const [what, answer] of [
+      ["country", country],
+      ["document", document],
+      ["version", versions],
+    ] as const) {
+      expect(answer.error, what).toBeNull();
+      expect(answer.data ?? [], `the ${what} reads absent`).toEqual([]);
+    }
+  });
 });

@@ -148,4 +148,22 @@ describe("a scratch market is removed whole (Cursor stage 2 B4, Part D, INC-1475
       { table: "tb", column: "country_code", target: "markets", onDelete: "RESTRICT" },
     ]);
   });
+
+  it("SMR-5 a table whose every write one mechanism holds is stepped by a call of it; a commented call or another name is none", () => {
+    const sql =
+      "CREATE TABLE public.legal_documents (country_code char(2) REFERENCES public.markets(country_code));";
+    const call = 'await removeMarketLegalChain(supabase, "l2b", code);';
+    expect(stepsOf(call)).toEqual(new Set(["legal_documents"]));
+    expect(problemsOf(sql, call, [])).toEqual([]);
+    expect(problemsOf(sql, "", [])).toEqual([
+      expect.stringContaining("legal_documents holds a market"),
+    ]);
+    expect(problemsOf(sql, `// ${call}`, [])).toHaveLength(1);
+    expect(problemsOf(sql, `/* ${call} */`, [])).toHaveLength(1);
+    expect(problemsOf(sql, 'await removeLegalChain(supabase, "l2b", code);', [])).toHaveLength(1);
+    expect(problemsOf(sql, call, [LINE("legal_documents")])).toEqual([
+      expect.stringContaining("legal_documents has a step"),
+    ]);
+    expect(problemsOf(sql, "", [LINE("legal_documents")])).toEqual([]);
+  });
 });

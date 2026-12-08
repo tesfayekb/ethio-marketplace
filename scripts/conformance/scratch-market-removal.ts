@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { pattern } from "../lib/pattern";
 import { codeOf, readAllowlist } from "./kit";
 import {
   dynamicKeys,
@@ -54,10 +55,22 @@ export function holders(state: SchemaState, sources: Array<{ sql: string }>): Ho
 
 const DELETE_STEP = /\.from\(\s*"([a-z_]+)"\s*\)\s*\.delete\(\)/g;
 
-/** The tables the remover deletes from: a `.from("<table>").delete()` of its code. */
+/**
+ * A table whose every write one mechanism holds is stepped by a call of that mechanism in the remover's
+ * code (ruling 2, DEC-596): `legal_documents`' chain is written only by e2e/helpers/legal-chain.ts
+ * (CF-HELPERS-14), so the remover's step is its `removeMarketLegalChain(...)` call.
+ */
+export const DELEGATED_STEPS: Readonly<Record<string, string>> = {
+  legal_documents: "removeMarketLegalChain",
+};
+
+/** The tables the remover steps: a `.from("<table>").delete()` of its code, or a delegated call (comments are not code). */
 export function stepsOf(removerText: string): Set<string> {
   const steps = new Set<string>();
-  for (const step of codeOf(removerText).matchAll(DELETE_STEP)) steps.add(step[1] ?? "");
+  const code = codeOf(removerText);
+  for (const step of code.matchAll(DELETE_STEP)) steps.add(step[1] ?? "");
+  for (const [table, name] of Object.entries(DELEGATED_STEPS))
+    if (pattern`\\b${name}\\s*\\(`.test(code)) steps.add(table);
   return steps;
 }
 

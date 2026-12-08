@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../../src/integrations/supabase/types";
 import { userAssignedCodes } from "./country-slot";
+import { removeMarketLegalChain } from "./legal-chain";
 
 /**
  * INC-1475 (cursor stage 2 A4 Part F; stage 2 B4 Part D) — A SCRATCH MARKET'S ROWS GO BEFORE THE MARKET,
@@ -18,8 +19,8 @@ import { userAssignedCodes } from "./country-slot";
  * SMR-4) reads the migrations' keys and fails a table that holds a market and has neither a step
  * here (a delete from it) nor a line in its allowlist.
  *
- * It is pure: it imports only the client's type, the generated types and the user-assigned pool
- * (the helpers scripts already read), takes the client of its caller (the reaper's is built from the
+ * It is pure: it imports only the client's type, the generated types, the user-assigned pool and the
+ * legal chain's pure home (the helpers scripts already read, `e2e/helpers/legal-chain.ts`), takes the client of its caller (the reaper's is built from the
  * service key before any helper module has a client), and answers the first failure as a thrown error
  * naming the step (J3: a destroy that throws on failure).
  *
@@ -30,9 +31,10 @@ import { userAssignedCodes } from "./country-slot";
  * market's remover: the removal of the scratch user (`auth.admin.deleteUser`, e2e/global-teardown.ts)
  * runs first, and a row still homed in the market after the steps throws naming the user.
  *
- * The market's legal documents (`legal_documents`) are the legal helper's (`destroyLegalChain`,
- * e2e/helpers/legal-scratch.ts), which holds the one write of the legal chain (CF-HELPERS-14); the
- * allowlist names them, and the country's delete fails loudly, naming the key, when one is left.
+ * The market's legal documents (`legal_documents`, with their versions and what names a version) are
+ * removed by the chain's one pure home, `removeMarketLegalChain` (e2e/helpers/legal-chain.ts, which
+ * holds every write of that chain: CF-HELPERS-14), called with this remover's own client; the census
+ * counts that call as the table's step (SMR-5).
  */
 
 type Db = SupabaseClient<Database>;
@@ -92,9 +94,9 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
     await supabase.from("seller_places").delete().eq("home_country_code", code),
   );
 
-  // What names the market in its legal texts goes here; the texts themselves (documents, versions and
-  // what names a version) are the legal helper's to remove first (`destroyLegalChain`,
-  // e2e/helpers/legal-scratch.ts: CF-HELPERS-14 gives it the only write of that chain).
+  // The market's legal documents with their chain (acceptances and notices by version, versions,
+  // documents), by the chain's one home; then what names the market in its legal texts by its code.
+  await removeMarketLegalChain(supabase, "l2b", code);
   check(
     "legal acceptances",
     await supabase.from("legal_acceptances").delete().eq("home_country_code", code),
