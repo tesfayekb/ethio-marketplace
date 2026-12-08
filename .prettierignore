@@ -96,3 +96,5 @@ src/i18n/message-values-allowlist.txt
 src/test/logical-directions-allowlist.txt
 # The touch size census's three-cell allowances (src/components/ui/touch-size.census.test.ts).
 src/components/ui/touch-size-allowlist.txt
+# The unread-keys census's three-cell allowances (src/i18n/unread-keys.census.test.ts, INC-1531).
+src/i18n/unread-keys-allowlist.txt

@@ -12,7 +12,7 @@ S1.3 | FV-1 | Favourite star, aria `shell.favouriteAdd` "Make favourite" / "ተ�
 S1.4 | FV-2,FV-AM-1 | Favourite hint `shell.favouriteHint` / `shell.favouriteIs` (en-base:340-341, am-base:318-319); a tooltip with a mouse, small text without one, feed.tsx:339-350
 S1.5 | - | Page Guide button (PageGuide, feed.tsx:354-369)
 S1.6 | FS-5 | Unknown category address: `error.pageNotFound` / `error.pageNotFoundBody` (en-base:44-45, am-base:41-42); feed.tsx:196-205
-S1.7 | - | The category lookup fails: `feed.errorTitle`, `feed.errorBody`, Retry `common.retry` (en-base:389-390, :35; am-base:367-368, :33); feed.tsx:206-208
+S1.7 | - | The category lookup fails: `feed.errorTitle` over the one failure notice (its reason and Retry `common.retry`) (en-base:390, :50; am-base:368, :48); feed.tsx:206-208
 S1.8 | - | Loading spinner `feed.loading` "Loading listings…" / "ማስታወቂያዎች በመጫን ላይ…" (en-base:387, am-base:365); feed.tsx:209-214, :220-226
 S1.9 | FS-6,UFS-4 | First read fails: FeedError `feed-error` with Retry `feed-retry`; feed.tsx:215-216
 S1.10 | - | Server refusal 404 `unknownPlace` (api/feed.ts:82) — a place the device keeps that no longer exists

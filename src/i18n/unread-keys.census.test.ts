@@ -13,6 +13,9 @@ import { en } from "./locales/en";
  * specs, scripts and the locale files themselves do not. A run-time family is declared below with
  * its fixed prefix and one builder whose line (or either of the next two) holds that prefix as a
  * template head or the left string of `+`. Stale and duplicate allowances fail through the kit.
+ * Three run-time readers (the guide sheet, the import dialog, the plural reader) are declared with
+ * the template their line must hold; a guide stem (`prefix`/`partsPrefix`) reads `<stem>.guide.*`,
+ * an import stem (`keyPrefix`) reads `<stem>.*`, and a plural form is read when its base is.
  */
 type Family = { prefix: string; builder: string };
 
@@ -87,6 +90,75 @@ const FAMILIES: readonly Family[] = [
   { prefix: "legal.lang.", builder: "src/features/legal/my-legal-page.tsx:81" },
 ];
 
+type Reader = { template: string; at: string };
+
+const READERS: readonly Reader[] = [
+  {
+    template: "${spec.prefix}.guide.${suffix}",
+    at: "src/components/shell/block-guide-sheet.tsx:55",
+  },
+  {
+    template: "${partsHome}.guide.${partWord}.${part}",
+    at: "src/components/shell/block-guide-sheet.tsx:58",
+  },
+  { template: "${keyPrefix}.${suffix}", at: "src/features/admin/import-dialog.tsx:213" },
+  { template: "${key}.${form}", at: "src/i18n/read-with-values.ts:69" },
+];
+
+const GUIDE_STEM = new Set(["prefix", "partsPrefix"]);
+const IMPORT_STEM = new Set(["keyPrefix"]);
+const PLURAL = /\.(?:zero|one|two|few|many|other)$/;
+
+type Stems = { guide: Set<string>; imports: Set<string> };
+
+function nameOf(node: ts.Node): string | null {
+  if (ts.isPropertyAssignment(node) || ts.isJsxAttribute(node))
+    return ts.isIdentifier(node.name) || ts.isStringLiteral(node.name) ? node.name.text : null;
+  return null;
+}
+
+function literalsUnder(node: ts.Node, into: Set<string>): void {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) into.add(node.text);
+  ts.forEachChild(node, (child) => literalsUnder(child, into));
+}
+
+/** Every literal inside a `prefix`/`partsPrefix` value (guide) or a `keyPrefix` value (import). */
+function sourceStems(root: string): Stems {
+  const stems: Stems = { guide: new Set(), imports: new Set() };
+  for (const file of walkFiles([root], { ext: ["ts", "tsx"], skipTests: true, skip: LOCALES }))
+    visitTs(file, (node) => {
+      const name = nameOf(node);
+      if (name === null) return;
+      const value = ts.isPropertyAssignment(node) ? node.initializer : node.getChildAt(2);
+      if (value === undefined) return;
+      if (GUIDE_STEM.has(name)) literalsUnder(value, stems.guide);
+      if (IMPORT_STEM.has(name)) literalsUnder(value, stems.imports);
+    });
+  return stems;
+}
+
+/** A reader whose line no longer holds its template is a fault, checked as AST. */
+function readerFaults(readers: readonly Reader[], root = "."): string[] {
+  const faults: string[] = [];
+  for (const reader of readers) {
+    const at = reader.at.lastIndexOf(":");
+    const file = join(root, reader.at.slice(0, at));
+    const declared = Number(reader.at.slice(at + 1));
+    if (at <= 0 || !Number.isInteger(declared) || !existsSync(file)) {
+      faults.push(`${reader.at}: reader file does not exist`);
+      continue;
+    }
+    let holds = false;
+    visitTs(file, (node, source) => {
+      if (!ts.isTemplateExpression(node)) return;
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      if (line === declared && node.getText(source) === `\`${reader.template}\``) holds = true;
+    });
+    if (!holds) faults.push(`${reader.at}: does not hold ${reader.template}`);
+  }
+  return faults;
+}
+
 const ALLOWLIST = "src/i18n/unread-keys-allowlist.txt";
 const LOCALES = /(?:^|[\\/])i18n[\\/]locales[\\/]/;
 
@@ -106,10 +178,14 @@ function residueOf(
   keys: readonly string[],
   literals: ReadonlySet<string>,
   families: readonly Family[],
+  stems: Stems = { guide: new Set(), imports: new Set() },
 ): string[] {
-  return keys.filter(
-    (key) => !literals.has(key) && !families.some((family) => key.startsWith(family.prefix)),
-  );
+  const read = (key: string): boolean =>
+    literals.has(key) ||
+    families.some((family) => key.startsWith(family.prefix)) ||
+    [...stems.guide].some((stem) => key.startsWith(`${stem}.guide.`)) ||
+    [...stems.imports].some((stem) => key.startsWith(`${stem}.`));
+  return keys.filter((key) => !read(key) && !(PLURAL.test(key) && read(key.replace(PLURAL, ""))));
 }
 
 /** A missing, moved or empty family is a fault; its builder is checked as AST, never as text. */
@@ -166,7 +242,11 @@ describe("unread-keys census (INC-1531)", () => {
     () => {
       const keys = Object.keys(en);
       expect(familyFaults(keys, FAMILIES)).toEqual([]);
-      const residue = residueOf(keys, sourceLiterals("src"), FAMILIES);
+      expect(readerFaults(READERS)).toEqual([]);
+      const stems = sourceStems("src");
+      expect(stems.guide.size).toBeGreaterThan(0);
+      expect(stems.imports.size).toBeGreaterThan(0);
+      const residue = residueOf(keys, sourceLiterals("src"), FAMILIES, stems);
       const allowances = readAllowlist(ALLOWLIST, residue);
       expect(residue.filter((key) => !allowances.has(key))).toEqual([]);
       console.log(
@@ -219,5 +299,35 @@ describe("unread-keys census (INC-1531)", () => {
     });
     const found = ["planted.read"];
     expect(() => readAllowlist(join(root, "stale.txt"), found)).toThrow("stale allowance");
+  });
+
+  it("UKC-6 a planted guide stem reads only its .guide. keys and an import stem reads every key under it", () => {
+    const root = plant({
+      "src/guide.ts": 'export const spec = { prefix: "planted.guide" };\n',
+      "src/import.tsx": 'export const x = <Dialog keyPrefix="planted.import" />;\n',
+    });
+    const stems = sourceStems(join(root, "src"));
+    const keys = [
+      "planted.guide.guide.title",
+      "planted.guide.title",
+      "planted.import.title",
+      "planted.import.count.one",
+    ];
+    expect(residueOf(keys, new Set(), [], stems)).toEqual(["planted.guide.title"]);
+  });
+
+  it("UKC-7 a plural form is read when its base is read, and not otherwise", () => {
+    const keys = ["planted.count.one", "planted.count.other", "planted.lone.few"];
+    expect(residueOf(keys, new Set(["planted.count"]), [])).toEqual(["planted.lone.few"]);
+  });
+
+  it("UKC-8 a reader whose line no longer holds its template fails and one whose line holds it passes", () => {
+    const root = plant({
+      "src/reader.ts": "export const k = (key: string, form: string) => `${key}.${form}`;\n",
+    });
+    expect(readerFaults([{ template: "${key}.${form}", at: "src/reader.ts:1" }], root)).toEqual([]);
+    expect(readerFaults([{ template: "${key}.${other}", at: "src/reader.ts:1" }], root)).toEqual([
+      "src/reader.ts:1: does not hold ${key}.${other}",
+    ]);
   });
 });
