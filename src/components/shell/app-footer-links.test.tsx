@@ -54,4 +54,24 @@ describe("UF-1 the footer", () => {
     const help = screen.getByRole("navigation", { name: en["footer.sectionHelp"] });
     expect(within(help).getByTestId("footer-why-refused")).toBeInTheDocument();
   });
+
+  it("FTC-2 a footer row of any length keeps its words inside its own place: each row overlaps its neighbours by the 8 px its link's padding keeps free, and every link box is at least 44 px tall uf:S6e.5", () => {
+    // jsdom draws no layout: the row's geometry is its classes; FT-1 measures the real boxes
+    // of a wrapped Amharic label at 360 (INC-1528).
+    render(<AppFooter />);
+    const items = screen.getAllByRole("listitem");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.className.split(/\s+/)).toContain("-my-2");
+      const box = item.firstElementChild;
+      if (!(box instanceof HTMLElement)) throw new Error("FTC-2: a row holds no link box");
+      const classes = box.className.split(/\s+/);
+      expect(classes).toContain("min-h-11");
+      expect(classes).toContain("py-2");
+      expect(classes).not.toContain("truncate");
+      expect(classes.some((name) => name.startsWith("h-") || name.startsWith("max-h-"))).toBe(
+        false,
+      );
+    }
+  });
 });

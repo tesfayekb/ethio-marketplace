@@ -666,6 +666,58 @@ test.describe("app shell", () => {
       }
     }
     await expect(page.locator("footer")).not.toContainText("How it works");
+    // Stage 2 screens, part E (INC-1528): at 360, in English and in Amharic (switched as a
+    // person switches it), no row's words sit on the next row's or on the copyright, every
+    // link box is at least 44 px, and the footer grows only by its own wrapped lines.
+    if (viewport.width !== 360) return;
+    const measure = () =>
+      page.locator("footer").evaluate((footer) => {
+        const textBox = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        };
+        const columns = Array.from(footer.querySelectorAll("nav")).map((nav) =>
+          Array.from(nav.querySelectorAll("li > a, li > span")).map((el) => ({
+            text: textBox(el),
+            box: el.getBoundingClientRect().height,
+          })),
+        );
+        const copyright = footer.querySelector('[data-testid="footer-copyright"]');
+        if (!copyright) throw new Error("FT-1: missing copyright");
+        return {
+          columns: columns.map((rows) =>
+            rows.map((row) => ({ top: row.text.top, bottom: row.text.bottom, box: row.box })),
+          ),
+          copyrightTop: textBox(copyright).top,
+          footer: footer.getBoundingClientRect().height,
+        };
+      });
+    const judge = (shown: Awaited<ReturnType<typeof measure>>, bar: (line: number) => number) => {
+      const rows = shown.columns.flat();
+      expect(rows.length).toBeGreaterThan(0);
+      const line = Math.min(...rows.map((row) => row.bottom - row.top));
+      for (const column of shown.columns) {
+        for (let index = 0; index < column.length; index += 1) {
+          const row = column[index];
+          expect(row.box).toBeGreaterThanOrEqual(44);
+          const next = column[index + 1];
+          if (next) expect(row.bottom).toBeLessThanOrEqual(next.top);
+          expect(row.bottom).toBeLessThanOrEqual(shown.copyrightTop);
+        }
+      }
+      expect(shown.footer).toBeLessThanOrEqual(bar(line));
+    };
+    judge(await measure(), () => 130);
+    await switchLanguage(page, "am");
+    await expect(page.getByTestId("footer-why-refused")).toHaveText(am["footer.whyRefused"]);
+    const amharic = await measure();
+    judge(amharic, (line) =>
+      amharic.columns
+        .flat()
+        .reduce((bar, row) => bar + Math.max(0, row.bottom - row.top - line), 130),
+    );
+    await switchLanguage(page, "en");
   });
 
   test("feed grid reflows without clipping and never overflows", async ({ page }) => {
