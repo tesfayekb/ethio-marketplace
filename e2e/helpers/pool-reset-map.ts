@@ -67,6 +67,8 @@ export const POOL_EXEMPT_TABLES = {
     "created_by / updated_by are attribution on a global market-settings row (turn P-1b)",
   markets: "changed_by is attribution on a market's registry row (cursor bundle C2b)",
   screening_verdicts: "reviewer is attribution; the account's own verdicts cascade with listings",
+  screening_words:
+    "EXEMPT — attribution; retired_by goes null with the account, and no member's lease reads the list",
   screening_appeals:
     "appellant_id rows cascade with the account (ON DELETE CASCADE); the ad's appeals cascade with the ad",
   screening_readings:

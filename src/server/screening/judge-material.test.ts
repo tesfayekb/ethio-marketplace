@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "@/server/ai/template";
 import { AI_TASKS, taskOf } from "@/server/ai/tasks";
 import { parseClaim, type PolicyLine } from "./claim-shape";
-import { judgeMaterial } from "./judge-material";
+import { appealMaterial, judgeMaterial } from "./judge-material";
 import { APPEAL_MAX, RULES_MAX_ITEMS } from "./judge-fields";
 
 /**
@@ -19,6 +19,10 @@ const DIRECTIONS = "behind the planted market";
 const VIDEO = "https://video.example.net/watch?v=planted";
 const PHOTO_ID = "5b0a1c7e-0000-4000-8000-00000000abcd";
 const PHOTO_LABEL = "planted-label-zz";
+/** Scratch words of the forcing list: Latin letters, and Ethiopic syllables built from code points. */
+const PLANTED_WORD = "brindlemoss";
+const PLANTED_ETHIOPIC = String.fromCodePoint(0x1228, 0x1230, 0x1238, 0x1240);
+const APPEAL_SENTENCE = "Please read the ad again, it is fine.";
 
 const POLICY: PolicyLine[] = [
   { code: "contact_in_text", refuses: "A way to reach the seller outside the site.", allows: "" },
@@ -63,6 +67,8 @@ const CLAIM = {
     },
   ],
   policies: {},
+  // the claim's forcing word list: scratch words held by no part of the ad (SJC-14)
+  words: { "c1.f1.s1.abcd1234+0123456789ab": [PLANTED_WORD, PLANTED_ETHIOPIC] },
 };
 
 function materialOf(policy: readonly PolicyLine[] = POLICY) {
@@ -104,6 +110,24 @@ describe("what a judge is given", () => {
       expect(Object.keys(materialOf()).sort()).toEqual(
         ["answers", "category", "city", "description", "price", "rules", "title"].sort(),
       );
+    }
+  });
+
+  it("SJC-14 a word of the claim's list never reaches the judge's material or the appeal's, nor the text rendered from either, though the claim carries it", () => {
+    const claim = parseClaim(CLAIM);
+    const version = "c1.f1.s1.abcd1234+0123456789ab";
+    // the claim does carry the list, by rules version, for the rules check alone
+    expect(claim?.words.get(version)).toEqual([PLANTED_WORD, PLANTED_ETHIOPIC]);
+    const judge = claim?.jobs[0]?.judge ?? null;
+    if (judge === null) throw new Error("the planted claim did not parse");
+    const built = [judgeMaterial(judge, POLICY), appealMaterial(judge, POLICY, APPEAL_SENTENCE)];
+    for (const material of built) {
+      for (const id of ["screening_first", "screening_second", "screening_appeal"] as const) {
+        const text = JSON.stringify(material) + render(taskOf(id), material).user;
+        for (const word of [PLANTED_WORD, PLANTED_ETHIOPIC]) {
+          expect(text, `${id} was given a word of the list`).not.toContain(word);
+        }
+      }
     }
   });
 

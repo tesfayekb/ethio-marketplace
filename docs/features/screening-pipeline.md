@@ -287,3 +287,43 @@ The doors of this task — `admin_screening_readings`, `admin_mark_reading`, `ad
 `admin_set_ai_day_budget` — and the appeal's job are described in docs/features/screening-judges.md. A first
 appeal now queues a job at stage `appeal`; `admin_screening_exceptions` lists an appeal for a person only
 when its job failed (or its level or market says a person decides).
+
+## The forcing word list (cursor-stage2-b5)
+
+**Concern.** An ad whose words hold one of the short list of words for the severe categories is always
+read by the second AI, and the list itself never leaves the staff who hold `screening:dials`. A listed
+word forces the second judge and never refuses by itself (`docs/governance/stage2-spec.md`).
+
+**The table** `screening_words` is closed (service role only, row-level security on with no policy): a
+word in lower case and NFKC form (`screening_word_ok`: 2 to 64 characters, no control or invisible
+character, no white space at either end), a market or none for every market, active or retired with who
+and when, one row per word and market. The rules check cleans a listed word as it cleans the ad's text, so
+a word typed with a run of spaces, spaced or dotted letters or a look-alike letter still matches
+(INC-1536). Its key to the market cascades.
+
+**The two doors**, both under `screening:dials`: `admin_screening_words` reads the list (`{id, word,
+country, active, retired_at, created_at}`) and `admin_set_screening_word` types, retires or brings back
+a word (second factor, the dial `staff_config`). Its audit row names the word's id, market and activity
+and never the word; the door refuses a reason that holds the word. The staff screen of the list is a
+later part, drawn on these two doors.
+
+**The rules version** moves with the list: `screening_policy_version` digests the active words of the
+market and the words for every market beside the policy rows (a market with no word keeps its old
+digest), so a changed word is a new rules version and the test sets run again.
+
+**The claim** answers, beside `policies`, a top-level `words`, keyed by rules version and built once per
+version the same way: that market's active words and the words for every market, sorted. A retired word
+is absent. The worker's parser (`claim-shape.ts`) reads it; a malformed entry fails the claim, and a
+rules stage whose version has no list is a failed try, never a pass. The worker hands the job's list to
+the rules check, which sets `forced_second` when the cleaned, lower-cased title, description or answers
+hold a word, cleaned the same way, as a whole word (no letter, mark or digit just before or after it). No word reaches a judge's
+material, an instruction, an answer, a log or an audit row. The rules check is a rules module:
+`RULES_CONSTANT` went from 2 to 3 with the change and to 4 with INC-1536's fix (CF-SCW-2), so a verdict
+reached before the list is judged again.
+
+**The tests.** SJC-10 to SJC-13 (`rules-check.test.ts`: a whole word in Latin and Ethiopic script, the
+cleaning's joins and folds, a longer word, the list as the only source), SJC-14 (`judge-material.test.ts`:
+no word in either material or its rendered text), SJW-12 and SJW-13 (`worker.test.ts`), MGR-27 (the
+real-row lint names the table for files after `20261208140300`), and the browser tests SWL-1 to SWL-4 of
+`e2e/screening-pipeline.spec.ts` on the doors and on the claim's `words` for a scratch market. Every
+test plants scratch words of its own; no real word is in the repository.

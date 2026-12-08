@@ -96,6 +96,7 @@ screening_kinds | none | reference data set by migration
 screening_policy | screening | the policy list the screening reads
 screening_readings | screening | the list a person reads afterwards: written by the apply by the spec's rule, marked by admin_mark_reading with screening:mark
 screening_verdicts | screening | every answer of the screening, and a person's decision
+screening_words | screening | the forcing word list: typed, retired and brought back by admin_set_screening_word with screening:dials
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
@@ -163,6 +164,7 @@ reader | admin_get_category_images | the images console's own read (categories:a
 reader | admin_preview_attribute_import | the import's preview
 reader | admin_preview_category_import | the import's preview
 reader | admin_preview_location_import | the import's preview
+reader | admin_screening_words | the forcing word list is private, so its read is the dials' own (screening:dials), not screening:view
 reader | admin_translation_pipeline_kit | the machine pipeline's own read (translations:machine)
 reader | admin_language_delete_preview | the delete's preview
 reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
@@ -188,6 +190,7 @@ reference | admin_screening_log | screening:view | the screening area's own read
 reference | admin_screening_overview | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_policy | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_readings | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_words | screening:dials | the screening area's own read (screening:dials); it reads the forcing word list alone and joins no ad's columns, and the word screening in its name is the area's
 #
 # ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.
 #   also | <door> | <permission> | <kind: gate, enrich, step> | <when>

@@ -4392,6 +4392,54 @@ export type Database = {
           },
         ]
       }
+      screening_words: {
+        Row: {
+          active: boolean
+          country_code: string | null
+          created_at: string
+          id: string
+          retired_at: string | null
+          retired_by: string | null
+          updated_at: string
+          word: string
+        }
+        Insert: {
+          active?: boolean
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          retired_at?: string | null
+          retired_by?: string | null
+          updated_at?: string
+          word: string
+        }
+        Update: {
+          active?: boolean
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          retired_at?: string | null
+          retired_by?: string | null
+          updated_at?: string
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_words_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+          {
+            foreignKeyName: "screening_words_retired_by_fkey"
+            columns: ["retired_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       seller_name_sweep_runs: {
         Row: {
           id: number
@@ -6180,6 +6228,7 @@ export type Database = {
         Args: { p_limit?: number; p_marked?: boolean; p_offset?: number }
         Returns: Json
       }
+      admin_screening_words: { Args: never; Returns: Json }
       admin_seal_screening_dial: {
         Args: {
           p_ceiling: number
@@ -6343,6 +6392,15 @@ export type Database = {
           p_country: string
           p_kind: string
           p_reason: string
+        }
+        Returns: Json
+      }
+      admin_set_screening_word: {
+        Args: {
+          p_active: boolean
+          p_country: string
+          p_reason: string
+          p_word: string
         }
         Returns: Json
       }
@@ -7662,6 +7720,7 @@ export type Database = {
         Returns: string
       }
       screening_status_decision: { Args: { p_status: string }; Returns: string }
+      screening_word_ok: { Args: { p_word: string }; Returns: boolean }
       security_lints: { Args: never; Returns: Json }
       seller_feed_page: {
         Args: { p_after?: Json; p_seller_key: string; p_size?: number }

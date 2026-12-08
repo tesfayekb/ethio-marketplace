@@ -1,0 +1,38 @@
+RULING — cursor-stage2-b5, stop 1: the four files applied on ethio-staging and read back; the types patch carried; QUESTION 1 your line; QUESTION 2 the constant raised (DEC-597); the writer's md5 corrected; continue with STEP 4. Base: cursor/stage2-b5 0cbfe1392
+
+**MODEL — Claude Sonnet 5.5, in a NEW Cursor chat (the second chat of this task, DEC-387's split).** It first reads the brief `docs/governance/briefs/cursor-stage2-b5.md`, the stop report `docs/governance/reports/cursor-stage2-b5.stop-1.md` and this ruling, then works from STEP 4.
+
+Save this ruling byte for byte as `docs/governance/briefs/cursor-stage2-b5-ruling-1.md` (new; scripted copy, saved bare; sha256 equal to the carrier's). The same folder holds `cursor-stage2-b5-types.patch`: STEP 4's types patch, applied by `git apply` from the folder and never committed as a file. Tier A.
+
+FLAGS (the lane's, unchanged).
+
+1. CONTINUE. Stop 1 is read and accepted. The four files (`3b1f6a9e`, `8c4e7d21`, `5d7a2c91`, `a2f8c5d1`, each at the sha256 your report gives) were read whole before any apply: each pre-check, each redeclared body diffed against the body it replaces, every proof's writes (scratch rows only, inside the sentinel rollback). The operator applied them on ethio-staging in order (8 Dec, 11:5x New York). Read back on ethio-staging: the four marks `20261208160000` to `20261208160300`; the five bodies' md5, `chr(13)`-stripped: `screening_word_ok` `b958dd090468512c9800cb8f57a43c00`, `screening_policy_version` `a8fdbb926b232d7cf191965a7d57e946`, `screening_claim` `34b0ce73eabba02e5817f4534c30568a`, `admin_screening_words` `a767a2cc699bdf012208839371ca1eb3`, `admin_set_screening_word` `821e63cbd75529426c18a9f126b89da9`; `anon` executes none of the five, `authenticated` only the two doors; `screening_words` with row-level security on, its four deny policies, no table grant to `anon` or `authenticated`, and no row; no scratch row left.
+
+2. THE CLIENT TYPES: the patch `cursor-stage2-b5-types.patch` (sha256 `c5128cf18999787d7db4e21c490b23b46f520328b6730719cc40a7f2202b151b`) adds four entries to `src/integrations/supabase/types.ts` and changes no other: the table `screening_words` and the functions `admin_screening_words`, `admin_set_screening_word` and `screening_word_ok`. It was built by script from ethio-staging's generated types after the apply, re-rendered in the file's own line rule; the same script reproduces every other entry of your file at 0cbfe1392 unchanged; `git apply --check` passes on 0cbfe1392 and the result is the generated file byte for byte.
+
+3. QUESTION 1, the pool-reset map: your line, in `POOL_EXEMPT_TABLES` (`e2e/helpers/pool-reset-map.ts` :46) right after `screening_verdicts` (:69), in the two-line form prettier keeps:
+   ```
+     screening_words:
+       "EXEMPT — attribution; retired_by goes null with the account, and no member's lease reads the list",
+   ```
+   `retired_by`'s key is `ON DELETE SET NULL` (file `3b1f6a9e` :56). It lands in STEP 4's first commit with the types patch; CF-SCHEMA-TEMPLATE-1 (`scripts/conformance/schema-template.test.ts`) then passes.
+
+4. QUESTION 2, the rules constant: raise it. DEC-597 (mine): `RULES_CONSTANT` (`src/server/screening/rules-version.ts` :24) goes from 2 to 3 in the commit that changes `src/server/screening/rules-check.ts`, and `scripts/conformance/screening-rules-hash.txt` gets `constant 3` and the sha256 that CF-SCW-2 (`scripts/conformance/screening-rules.test.ts` :71) names for the final text of the rules modules. `src/server/screening/rules-version.test.ts` reads the constant by its name (:32) and does not change. Why: the forcing word changes what the rules stage decides, so a verdict recorded under the old code half was not reached by it; the cost your report names is nil today: ethio-prod holds no screening verdict (read 8 Dec, 11:5x New York) and every market's switch is off. Not another way: excusing `rules-check.ts` from the census would let a rules change keep old verdicts current.
+
+5. THE WRITER'S MD5: the stop report's table gives `admin_set_screening_word` as `c6c154de4dafc2d664199defad17fedd`; the body in file `a2f8c5d1` and the live body on ethio-staging both give `821e63cbd75529426c18a9f126b89da9`. The final report's file table gives `821e63cb…` and names the command that computed it; the stop report stays as committed.
+
+6. THE TEMPORARY ALLOWLIST: the two lines `grant-without-caller` (`scripts/doors/check-doors-allowlist.txt` :154, :155) leave in the commit that adds SWL-1 to SWL-4, as your report says.
+
+7. YOUR FINDINGS: (a) the writer's refusal of a reason that holds the word (`badValue:reason`) and its two codes `nothingChanged` and `unknownWord`: accepted; their words, if DW-2 to DW-4 ask, go in the admin strings layer, as the brief allows. (b) No cap on the number of words and no page on the reader: no change in this task; the question goes to the later part that draws the list's staff screen. (c) The order at deploy: the migrations on ethio-prod first, then the app, as rule 30 and your report say; this task owes no Publish.
+
+8. THEN STEPS 4 to 7 as the brief writes them. Your report's Records gain this line, word for word:
+   "DEC-597 (the supervisor's, cursor-stage2-b5 ruling 1): RULES_CONSTANT raised from 2 to 3 with the forcing word list's change to the rules check (CF-SCW-2); ethio-prod held no screening verdict at the raise, so no verdict is judged again."
+
+GUARDS (screening_words): `scripts/conformance/schema-template.test.ts` (CF-SCHEMA-TEMPLATE-1, the pool-reset map's line of 3; read at 0cbfe1392); `scripts/conformance/migration-guards.ts` (the real-row lint's list, STEP 4 as the brief writes).
+GUARDS (rules modules): `scripts/conformance/screening-rules.test.ts` (CF-SCW-2; read at 0cbfe1392).
+CALLERS: `RULES_CONSTANT` is read by `codeRulesVersion` (`src/server/screening/rules-version.ts` :35) and by `src/server/screening/rules-version.test.ts` (:21, :32) only; no browser test and no file under `e2e/` names a rules version's code half.
+THE BASE'S RUN: run 48086656288 (https://github.com/tesfayekb/ethio-marketplace/actions/runs/48086656288, head 0cbfe1392) ended failure in two jobs, both expected: E2E preflight (migration parity, staging), red until ethio-staging held the four marks (it does now, 1); Component tests, red on DW-1 (the generated door codes, the brief's STEP 4) and CF-SCHEMA-TEMPLATE-1 (the map line of 3). Your stop gave no other red. That a stop push goes red on lists derived from its own files is my brief's order, not your work; my next tasks put those lists in the stop's commit.
+OWED RUN: as the brief writes (SWL-1 to SWL-4 by `--grep`, `--retries=0`, alone); this ruling adds none.
+SEEDED GATES: none beyond the brief's: the pool-reset line and the constant read no switch.
+
+CHECKED (cursor, base 0cbfe1392, head 0cbfe1392+edits): `568 test files run, Tests  1 failed | 3678 passed (3679), red at base too: DW-1,INC-1280;typecheck, format check and lint OK on the whole tree;Semgrep OK (pinned 1.179.0, 2 changed files, no ERROR)` — `presend.sh` on a worktree of 0cbfe1392 holding the types patch of 2 and the map line of 3 (DW-1 is the brief's STEP 4, the generated door codes; CF-SCHEMA-TEMPLATE-1 passes with the line). Beside it: your stop report read whole; the four files read at 0cbfe1392 and their read-back on ethio-staging (1); ethio-prod's screening verdicts read (none); the types patch built by `tools/types-norm.py` and `tools/types-patch.py` from ethio-staging's generated types (four entries added, every other entry reproduced), `git apply --check` on 0cbfe1392; `RULES_CONSTANT`'s readers grepped in `src`, `e2e` and `scripts`; `retired_by`'s key read in file `3b1f6a9e`.

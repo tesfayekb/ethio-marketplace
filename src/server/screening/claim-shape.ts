@@ -50,6 +50,12 @@ export type ClaimedJob = {
 export type ClaimAnswer = {
   jobs: readonly ClaimedJob[];
   policies: ReadonlyMap<string, readonly PolicyLine[]>;
+  /**
+   * The forcing word list by rules version, as `policies` is: each version's active words for its market
+   * and for every market, in their cleaned, lower-case form. Only the rules check reads it; no judge's
+   * material, instruction or log ever carries a word.
+   */
+  words: ReadonlyMap<string, readonly string[]>;
 };
 
 /** The claim's `appeal` part: the sentence as a non-empty text, else null. */
@@ -126,7 +132,18 @@ function parsePolicyLines(value: unknown): readonly PolicyLine[] | null {
   return lines;
 }
 
-/** The claim's answer (its `jobs` and `policies`), narrowed; `null` when its shape is not the door's. */
+/** A version's words: a list of texts and nothing else; `null` for any other shape. */
+function parseWordList(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) return null;
+  const words: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "string") return null;
+    words.push(entry);
+  }
+  return words;
+}
+
+/** The claim's answer (its `jobs`, `policies` and `words`), narrowed; `null` when its shape is not the door's. */
 export function parseClaim(data: unknown): ClaimAnswer | null {
   if (!isRecord(data) || data["ok"] !== true || !Array.isArray(data["jobs"])) return null;
   const policies = new Map<string, readonly PolicyLine[]>();
@@ -135,6 +152,16 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
       const parsed = parsePolicyLines(lines);
       if (parsed === null) return null;
       policies.set(version, parsed);
+    }
+  }
+  // A malformed entry fails the claim as a malformed rulebook does. A version with no entry has no list:
+  // the worker records a failed try for its rules stage, never a pass.
+  const words = new Map<string, readonly string[]>();
+  if (isRecord(data["words"])) {
+    for (const [version, list] of Object.entries(data["words"])) {
+      const parsed = parseWordList(list);
+      if (parsed === null) return null;
+      words.set(version, parsed);
     }
   }
   const jobs: ClaimedJob[] = [];
@@ -160,7 +187,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
       appeal: isRecord(material) ? parseAppeal(material["appeal"]) : null,
     });
   }
-  return { jobs, policies };
+  return { jobs, policies, words };
 }
 
 /** The stage a word names; any other word reads as `rules` (every caller has checked the word is a stage). */

@@ -27,6 +27,7 @@ saved_listings.home_country_code | residency | the country the row's person or a
 screening_appeals.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 screening_dials.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor stage 2 A1, Part A)
 screening_policy.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor stage 2 A1, Part A)
+screening_words.country_code | market | a word of one market, NULL where it holds for every market (cursor stage 2 B5)
 seller_notices.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 seller_places.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 user_directory.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)

@@ -14,7 +14,7 @@ const reply = (data: unknown, error: DoorReply["error"] = null): PromiseLike<Doo
 
 function client(over: Partial<DoorClient>): DoorClient {
   return {
-    claim: () => reply({ ok: true, jobs: [], policies: {} }),
+    claim: () => reply({ ok: true, jobs: [], policies: {}, words: {} }),
     record: () => reply({ ok: true, next: "first" }),
     apply: () => reply({ ok: true, applied: true }),
     ...over,
@@ -61,7 +61,7 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
       client({
         claim: (args) => {
           sent.push(args);
-          return reply({ ok: true, jobs: [], policies: {} });
+          return reply({ ok: true, jobs: [], policies: {}, words: {} });
         },
       }),
     );
@@ -97,7 +97,7 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
       client({
         claim: (args) => {
           sent.push(args);
-          return reply({ ok: true, jobs: [], policies: {} });
+          return reply({ ok: true, jobs: [], policies: {}, words: {} });
         },
       }),
     ).claim(4, "v1");

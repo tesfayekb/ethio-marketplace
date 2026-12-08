@@ -415,6 +415,7 @@ export type DoorCodeMap = {
   readonly admin_screening_policy: never;
   readonly admin_screening_queue: "badValue";
   readonly admin_screening_readings: "badValue";
+  readonly admin_screening_words: never;
   readonly admin_seal_screening_dial:
     | "alreadySealed"
     | "badValue"
@@ -511,6 +512,13 @@ export type DoorCodeMap = {
     | "providerBlockIsSevere"
     | "severeCodeRequired"
     | "unknownMarket";
+  readonly admin_set_screening_word:
+    | "badValue"
+    | "noteRequired"
+    | "noteTooLong"
+    | "nothingChanged"
+    | "unknownMarket"
+    | "unknownWord";
   readonly admin_set_translation_status:
     | "badValue"
     | "permissionDenied"

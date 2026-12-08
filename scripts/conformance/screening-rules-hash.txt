@@ -1,5 +1,5 @@
 # CF-SCW-2 — the screening rules modules' text, as it stood when RULES_CONSTANT was last raised.
 # Raise RULES_CONSTANT (src/server/screening/rules-version.ts) with any change to a module listed in
 # scripts/conformance/screening-rules.test.ts, then write the digest that census names here.
-constant 2
-sha256 af258aa3b91161d5229a291b0abfb2c330d20e6cb512431f838a29ebfe3feb5b
+constant 4
+sha256 42caa98f1027fc5be700ae0c0a6b0d9815df02bcd98701a3a705e01b4e987b0e
