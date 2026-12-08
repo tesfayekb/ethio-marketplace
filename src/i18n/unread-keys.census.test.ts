@@ -217,8 +217,7 @@ describe("unread-keys census (INC-1531)", () => {
     const root = plant({
       "stale.txt": "planted.stale | no reader found at af60f7896 | INC-1531\n",
     });
-    expect(() => readAllowlist(join(root, "stale.txt"), ["planted.read"])).toThrow(
-      "stale allowance",
-    );
+    const found = ["planted.read"];
+    expect(() => readAllowlist(join(root, "stale.txt"), found)).toThrow("stale allowance");
   });
 });
