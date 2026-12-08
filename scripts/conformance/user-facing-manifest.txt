@@ -671,8 +671,8 @@ A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an u
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
-A28.1 | ERB-1,ERP-5,ERP-9 | Window choice `errors-window` (`admin.errors.window.label`): the offered windows, 7 days by default; every read and the address follow
-A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`): every kind or one; every read follows
+A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
+A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows
 A28.3 | ERP-1,ERP-10,ERP-2,ERP-3 | Days table (`admin.errors.days.title`): the newest day first, each kind per day and the day's total; loading, empty, its read failing alone
 A28.4 | ERP-1,ERP-2,ERP-3,ERP-6 | Pages, browsers and app versions tables (`admin.errors.pages.title`, `admin.errors.browsers.title`, `admin.errors.versions.title`): counts; a null bucket drawn as `admin.errors.unknown`
 A28.5 | ERB-1,ERP-8 | Groups table (`admin.errors.groups.title`): kind, message, code, place, count, first and last seen; a row opens /admin/errors/<group>

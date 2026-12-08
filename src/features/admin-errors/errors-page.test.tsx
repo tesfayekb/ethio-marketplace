@@ -1,5 +1,8 @@
+import { renderPanel } from "@/components/ui/dialog-parts-test-render";
+import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
+import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -31,7 +34,11 @@ vi.mock("@tanstack/react-router", () => ({
     search?: unknown;
     children: ReactNode;
   }) => (
-    <a href={to.replace("$group", params?.["group"] ?? "")} {...rest}>
+    <a
+      href={to.replace("$group", params?.["group"] ?? "")}
+      data-search={JSON.stringify(_search)}
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -73,21 +80,36 @@ const denied = readFailed(
 );
 const server = readFailed(Object.assign(new Error("boom"), { status: 500 }));
 
-function draw(props: Partial<Parameters<typeof AdminErrorsPage>[0]> = {}) {
+function draw(
+  props: Partial<Parameters<typeof AdminErrorsPage>[0]> = {},
+  account: string | null | undefined = null,
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const onDays = vi.fn();
   const onKind = vi.fn();
-  render(
+  renderPanel(
     <QueryClientProvider client={client}>
       <AdminErrorsPage days={7} kind={null} onDays={onDays} onKind={onKind} {...props} />
     </QueryClientProvider>,
+    { wrapper: tableViewTestShell(account === "pending" ? undefined : account) },
   );
   return { onDays, onKind };
 }
-const tables = () => screen.getAllByTestId("data-table");
+async function choose(id: string, label: string) {
+  if (!screen.queryByTestId("errors-filters-panel"))
+    fireEvent.click(screen.getByTestId("errors-filters"));
+  fireEvent.click(await screen.findByTestId(id));
+  fireEvent.click(
+    within(await screen.findByTestId(`${id}-list`)).getByRole("option", {
+      name: label,
+    }),
+  );
+}
 
 describe("the staff Errors page (DEC-474 Part F)", () => {
   beforeEach(() => {
+    localStorage.clear();
+    forgetTableViewsForTests();
     mocks.stats.mockReset();
     mocks.groups.mockReset();
     mocks.navigate.mockReset();
@@ -133,14 +155,25 @@ describe("the staff Errors page (DEC-474 Part F)", () => {
 
   it("ERP-5 the window and kind choices read with them; the default is 7 days and every kind, a chosen one the reads' own", async () => {
     mocks.stats.mockResolvedValue(STATS);
-    mocks.groups.mockResolvedValue(GROUPS);
+    mocks.groups.mockResolvedValue({
+      ...GROUPS,
+      rows: Array.from({ length: 26 }, (_, index) => ({
+        ...GROUPS.rows[0],
+        group: String(index).padStart(32, "0"),
+      })),
+    });
     const { onDays, onKind } = draw();
     await waitFor(() => expect(mocks.groups).toHaveBeenCalled());
     expect(mocks.stats).toHaveBeenCalledWith(7);
     expect(mocks.groups).toHaveBeenCalledWith({ days: 7, kind: null });
-    fireEvent.change(screen.getByTestId("errors-window"), { target: { value: "30" } });
+    fireEvent.click(await screen.findByTestId("errors-groups-pagination-next"));
+    expect(screen.getByTestId("errors-groups-pagination-range")).toHaveTextContent("26–26");
+    await choose("errors-window", "admin.errors.window.30");
     expect(onDays).toHaveBeenCalledWith(30);
-    fireEvent.change(screen.getByTestId("errors-kind"), { target: { value: "crash" } });
+    await waitFor(() =>
+      expect(screen.getByTestId("errors-groups-pagination-range")).toHaveTextContent("1–25"),
+    );
+    await choose("errors-kind", "admin.errors.kind.crash");
     expect(onKind).toHaveBeenCalledWith("crash");
     cleanup();
     mocks.stats.mockResolvedValue(STATS);
@@ -193,5 +226,65 @@ describe("the staff Errors page (DEC-474 Part F)", () => {
     expect(mocks.navigate).toHaveBeenCalledWith(
       expect.objectContaining({ to: "/admin/errors/$group", params: { group: GROUP } }),
     );
+  });
+  it("ERP-11 uf:A28.1 the default has no chip or count; choosing and removing the window returns to the default", async () => {
+    mocks.stats.mockResolvedValue(STATS);
+    mocks.groups.mockResolvedValue(GROUPS);
+    const { onDays } = draw();
+    await waitFor(() => expect(mocks.stats).toHaveBeenCalledWith(7));
+    expect(screen.queryByTestId("errors-chips-chip-window")).toBeNull();
+    expect(screen.queryByTestId("errors-filters-count")).toBeNull();
+    await choose("errors-window", "admin.errors.window.30");
+    expect(screen.getByTestId("errors-chips-chip-window")).toHaveTextContent(
+      "admin.errors.window.30",
+    );
+    expect(screen.getByTestId("errors-filters-count")).toHaveTextContent("1");
+    fireEvent.click(screen.getByTestId("errors-chips-chip-window-remove"));
+    expect(onDays).toHaveBeenLastCalledWith(7);
+    expect(screen.queryByTestId("errors-chips-chip-window")).toBeNull();
+    expect(screen.queryByTestId("errors-filters-count")).toBeNull();
+    await choose("errors-window", "admin.errors.window.90");
+    fireEvent.click(screen.getByTestId("errors-chips-clear"));
+    expect(onDays).toHaveBeenLastCalledWith(7);
+    expect(screen.queryByTestId("errors-chips-chip-window")).toBeNull();
+  });
+  it("ERP-12 uf:A28.1 a kept window with no address choice drives the reads, chip and group address", async () => {
+    mocks.stats.mockResolvedValue(STATS);
+    mocks.groups.mockResolvedValue(GROUPS);
+    localStorage.setItem(
+      "ethio:view:errors-account:admin-errors-groups",
+      JSON.stringify({
+        v: 1,
+        hidden: [],
+        filters: { "errors-window": ["30"], "errors-kind": ["crash"] },
+      }),
+    );
+    draw({}, "errors-account");
+    await waitFor(() => expect(mocks.groups).toHaveBeenCalledWith({ days: 30, kind: "crash" }));
+    expect(mocks.stats).toHaveBeenCalledWith(30);
+    expect(screen.getByTestId("errors-chips-chip-window")).toHaveTextContent(
+      "admin.errors.window.30",
+    );
+    const rows = await screen.findAllByTestId(`errors-group-${GROUP}`);
+    const row = rows.find((item) => item.tagName === "TR");
+    expect(row).toBeDefined();
+    if (row) fireEvent.click(row);
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      expect.objectContaining({ search: { days: 30, kind: "crash" } }),
+    );
+    for (const link of rows.flatMap((item) => within(item).queryAllByRole("link")))
+      expect(link).toHaveAttribute("data-search", JSON.stringify({ days: 30, kind: "crash" }));
+  });
+  it("ERP-13 uf:A28.1 neither read runs until the existing account holder makes the filters ready", async () => {
+    mocks.stats.mockResolvedValue(STATS);
+    mocks.groups.mockResolvedValue(GROUPS);
+    draw({}, "pending");
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(mocks.stats).not.toHaveBeenCalled();
+    expect(mocks.groups).not.toHaveBeenCalled();
+    cleanup();
+    draw();
+    await waitFor(() => expect(mocks.stats).toHaveBeenCalledWith(7));
+    expect(mocks.groups).toHaveBeenCalledWith({ days: 7, kind: null });
   });
 });

@@ -10,13 +10,20 @@ import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { CutText } from "@/components/ui/cut-text";
-import { NativeSelect } from "@/components/ui/native-select";
+import { FiltersButton, FilterChips } from "@/components/shell/filter-chips";
+import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { useI18n } from "@/i18n";
 import { ERROR_KINDS, type ErrorKind } from "@/lib/error-clean";
 import { dateFormatter, numberFormatter } from "@/lib/format";
 
 import { dayRows, type DayRow } from "./day-rows";
-import { ERROR_WINDOWS, KIND_WORDS, WINDOW_WORDS, type ErrorWindow } from "./error-labels";
+import {
+  DEFAULT_WINDOW,
+  ERROR_WINDOWS,
+  KIND_WORDS,
+  WINDOW_WORDS,
+  type ErrorWindow,
+} from "./error-labels";
 import type { ErrorGroup, ErrorStats } from "./errors-service";
 import { useErrorGroups, useErrorStats } from "./use-errors";
 
@@ -35,12 +42,50 @@ export function AdminErrorsPage({
   onKind: (kind: ErrorKind | null) => void;
 }) {
   const { t, language } = useI18n();
-  const stats = useErrorStats(days);
-  const groups = useErrorGroups(days, kind);
   const [hidden, toggleColumn] = useHiddenColumns(GROUPS_TABLE);
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(
     "ethio.admin.errors.groups.pageSize",
   );
+  const { filters: tableFilters, ready: filtersReady } = useTableFilters(
+    GROUPS_TABLE,
+    [
+      {
+        kind: "select",
+        id: "errors-window",
+        chipKey: "window",
+        name: t("admin.errors.window.label"),
+        choices: { fixed: true },
+        kept: true,
+        options: ERROR_WINDOWS.filter((value) => value !== DEFAULT_WINDOW).map((value) => ({
+          value: String(value),
+          label: t(WINDOW_WORDS[value]),
+        })),
+        allLabel: t(WINDOW_WORDS[DEFAULT_WINDOW]),
+        addressValue: days === DEFAULT_WINDOW ? [] : [String(days)],
+        onAddress: (next) =>
+          onDays(ERROR_WINDOWS.find((value) => String(value) === next[0]) ?? DEFAULT_WINDOW),
+      },
+      {
+        kind: "select",
+        id: "errors-kind",
+        chipKey: "kind",
+        name: t("admin.errors.kind.label"),
+        choices: { fixed: true },
+        kept: true,
+        options: ERROR_KINDS.map((value) => ({ value, label: t(KIND_WORDS[value]) })),
+        allLabel: t("admin.errors.kind.all"),
+        addressValue: kind === null ? [] : [kind],
+        onAddress: (next) => onKind(ERROR_KINDS.find((value) => value === next[0]) ?? null),
+      },
+    ],
+    { onAnyChange: () => setPage(0) },
+  );
+  const windowValue = filterValues(tableFilters, "errors-window")[0];
+  const activeDays = ERROR_WINDOWS.find((value) => String(value) === windowValue) ?? DEFAULT_WINDOW;
+  const kindValue = filterValues(tableFilters, "errors-kind")[0];
+  const activeKind = ERROR_KINDS.find((value) => value === kindValue) ?? null;
+  const stats = useErrorStats(activeDays, filtersReady);
+  const groups = useErrorGroups(activeDays, activeKind, filtersReady);
   const count = numberFormatter("count", language);
   const dayFmt = dateFormatter("dayNumeric", language, "UTC");
   const timeFmt = dateFormatter("dayTimeNumeric", language);
@@ -239,44 +284,8 @@ export function AdminErrorsPage({
       <TableActions testid="errors-header" title={t("admin.section.errors.title")} />
       <TableToolbar
         testid="errors-toolbar"
-        filters={
-          <>
-            <NativeSelect
-              data-testid="errors-window"
-              aria-label={t("admin.errors.window.label")}
-              value={String(days)}
-              onChange={(event) => {
-                const next = ERROR_WINDOWS.find((value) => String(value) === event.target.value);
-                if (next !== undefined) {
-                  setPage(0);
-                  onDays(next);
-                }
-              }}
-            >
-              {ERROR_WINDOWS.map((value) => (
-                <option key={value} value={String(value)}>
-                  {t(WINDOW_WORDS[value])}
-                </option>
-              ))}
-            </NativeSelect>
-            <NativeSelect
-              data-testid="errors-kind"
-              aria-label={t("admin.errors.kind.label")}
-              value={kind ?? ""}
-              onChange={(event) => {
-                setPage(0);
-                onKind(ERROR_KINDS.find((value) => value === event.target.value) ?? null);
-              }}
-            >
-              <option value="">{t("admin.errors.kind.all")}</option>
-              {ERROR_KINDS.map((value) => (
-                <option key={value} value={value}>
-                  {t(KIND_WORDS[value])}
-                </option>
-              ))}
-            </NativeSelect>
-          </>
-        }
+        filters={<FiltersButton testid="errors-filters" filters={tableFilters} />}
+        chips={<FilterChips testid="errors-chips" filters={tableFilters} />}
         columns={
           <ColumnsButton
             testid="errors-groups-columns"
@@ -400,7 +409,7 @@ export function AdminErrorsPage({
           rowHref={(row) => ({
             to: "/admin/errors/$group",
             params: { group: row.group },
-            search: { days, ...(kind === null ? {} : { kind }) },
+            search: { days: activeDays, ...(activeKind === null ? {} : { kind: activeKind }) },
           })}
           caption={t("admin.errors.groups.title")}
           loading={groups.isPending}

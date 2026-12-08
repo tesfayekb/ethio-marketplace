@@ -119,7 +119,13 @@ test.describe("ERB — the staff Errors pages (INC-1331)", () => {
     await expect(groupOf(older)).toBeVisible();
 
     // A 1-day window keeps the report seen an hour ago and leaves out the one seen three days ago.
-    await page.getByTestId("errors-window").selectOption("1");
+    await page.getByTestId("errors-filters").click();
+    await page.getByTestId("errors-window").click();
+    await page
+      .getByTestId("errors-window-list")
+      .getByRole("option", { name: "Last day", exact: true })
+      .click();
+    await page.getByTestId("errors-filters-done").click();
     await expect.poll(() => searchOf(page).days, { timeout: 15_000 }).toBe("1");
     await expect(groupOf(recent)).toBeVisible({ timeout: 30_000 });
     await expect(groupOf(older)).toHaveCount(0);
@@ -136,11 +142,11 @@ test.describe("ERB — the staff Errors pages (INC-1331)", () => {
 
     // Back returns to the list with the window and the kind as they were.
     await page.getByTestId("errors-back").click();
-    await expect(page.getByTestId("errors-window")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("errors-filters")).toBeVisible({ timeout: 30_000 });
     expect(new URL(page.url()).pathname).toBe("/admin/errors");
     expect(searchOf(page)).toEqual({ days: "1", kind: KIND });
-    await expect(page.getByTestId("errors-window")).toHaveValue("1");
-    await expect(page.getByTestId("errors-kind")).toHaveValue(KIND);
+    await expect(page.getByTestId("errors-chips-chip-window")).toContainText("Last day");
+    await expect(page.getByTestId("errors-chips-chip-kind")).toContainText("Outside service error");
     await expect(groupOf(recent)).toBeVisible({ timeout: 30_000 });
     await expect(groupOf(older)).toHaveCount(0);
   });

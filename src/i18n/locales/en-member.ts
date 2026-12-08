@@ -768,11 +768,11 @@ export const enMember = {
   "myListings.appeal.refusal.failed": "Your appeal was not sent. Try again.",
   "myListings.ask.help":
     "A person can read your ad and your appeal again and decide. You can ask once.",
-  "myListings.ask.open": "Ask a person",
+  "myListings.ask.open": "Ask our team",
   "myListings.ask.confirmTitle": "Ask a person to decide?",
   "myListings.ask.confirmBody":
     "A person reads your ad and your appeal and decides. You can ask only once.",
-  "myListings.ask.confirm": "Ask a person",
+  "myListings.ask.confirm": "Ask our team",
   "myListings.ask.done": "A person will read your ad and decide.",
   "myListings.ask.refusal.notYourAppeal":
     "This appeal is not on your account. Read your ad's result again.",
