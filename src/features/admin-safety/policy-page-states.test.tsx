@@ -434,11 +434,11 @@ const MEANING_CASES = [
   ["rateLimited", undefined, "admin.error.rateLimited"],
 ] as const;
 
-describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
+describe("SAF-PM the Policy page's meaning and pin (Part D, D1)", () => {
   afterEach(() => atWidth(widthBefore));
 
   for (const width of [360, 768, 1280]) {
-    it(`SAF-M1 at ${width}: a meaning draws as plain text, no meaning says so, a pinned code is marked with no Edit`, async () => {
+    it(`SAF-PM1 at ${width}: a meaning draws as plain text, no meaning says so, a pinned code is marked with no Edit`, async () => {
       atWidth(width);
       draw();
       await screen.findByTestId("safety-policy");
@@ -464,7 +464,7 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
     });
   }
 
-  it("SAF-M2 at 360: a pinned code's meaning is set with the reason through the guard, then read again", async () => {
+  it("SAF-PM2 at 360: a pinned code's meaning is set with the reason through the guard, then read again", async () => {
     atWidth(360);
     draw();
     const prefix = await openMeaning("provider_block");
@@ -498,7 +498,7 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
     expect(screen.queryByTestId(prefix)).toBeNull();
   });
 
-  it("SAF-M3 at 360: Cancel closes the meaning with no write; a cancelled second factor writes nothing", async () => {
+  it("SAF-PM3 at 360: Cancel closes the meaning with no write; a cancelled second factor writes nothing", async () => {
     atWidth(360);
     draw();
     let prefix = await openMeaning("scratch_rule");
@@ -516,7 +516,7 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
   });
 
   for (const [code, value, key] of MEANING_CASES) {
-    it(`SAF-M4 at 360: the door's ${code}${value === undefined ? "" : `:${value}`} is said in words`, async () => {
+    it(`SAF-PM4 at 360: the door's ${code}${value === undefined ? "" : `:${value}`} is said in words`, async () => {
       atWidth(360);
       const message = value === undefined ? code : `${code}:${value}`;
       answer(POLICY, undefined, () => ({ data: null, error: { message, code: "P0D01" } }));
@@ -531,7 +531,7 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
     });
   }
 
-  it("SAF-M5 a person without the meaning's door gets no Edit meaning", async () => {
+  it("SAF-PM5 a person without the meaning's door gets no Edit meaning", async () => {
     state.permissions = [doorPermission("admin_screening_policy")];
     draw();
     await screen.findByTestId("safety-policy");
