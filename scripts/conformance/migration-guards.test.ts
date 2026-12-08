@@ -17,6 +17,7 @@ import {
 } from "./migration-reader";
 import {
   AI_FEATURES_AFTER,
+  SCREENING_WORDS_AFTER,
   dialLiteralHeads,
   explainPlanBlocks,
   headSha,
@@ -387,6 +388,51 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it("MGR-27 a proof statement that reads or writes public.screening_words in a file stamped after 20261208140300 is refused; the same text in that file, in an older one or with no file named passes, and a scratch key sets it aside", () => {
+    expect(SCREENING_WORDS_AFTER).toBe("20261208140300");
+    const read = proof("  SELECT word INTO v FROM public.screening_words WHERE true;");
+    const head = "BEGIN SELECT word INTO v FROM public.screening_words WHERE true";
+    for (const file of ["20261208140301_a.sql", "supabase/migrations/20261208150000_a.sql"])
+      expect(realRowHeads(bytes(read), file), file).toEqual([head]);
+    for (const file of ["20261208140300_a.sql", "20261208140000_a.sql", "20261208025000_a.sql", ""])
+      expect(realRowHeads(bytes(read), file), file).toEqual([]);
+    // a write is judged as a read is, and a scratch key anywhere in the statement sets it aside
+    const update = proof("  UPDATE public.screening_words SET active = false WHERE true;");
+    const remove = proof("  DELETE FROM public.screening_words WHERE true;");
+    for (const sql of [update, remove])
+      expect(realRowHeads(bytes(sql), "20261208140301_a.sql")).toHaveLength(1);
+    const scratch = proof(
+      "  SELECT word INTO v FROM public.screening_words WHERE word = 'e2e-mig-abc';",
+    );
+    expect(realRowHeads(bytes(scratch), "20261208140301_a.sql")).toEqual([]);
+    // the list for each stamp: the original six, ai_features after its stamp, screening_words after its own
+    const six = [
+      "user_roles",
+      "profiles",
+      "user_directory",
+      "locations",
+      "categories",
+      "attributes",
+    ];
+    expect(realRowTables("20261208140300")).toEqual([...six, "ai_features"]);
+    expect(realRowTables("20261208140301")).toEqual([...six, "ai_features", "screening_words"]);
+    // a parked write on the table is the lint's for a newer file, and off the list for an older one
+    const parked = proof(
+      "  UPDATE public.screening_words SET active = true WHERE id = v; -- park (DEC-350)",
+    );
+    expect(parkCensusHeads(bytes(parked), "20261208140301_a.sql")).toEqual([]);
+    expect(parkCensusHeads(bytes(parked), "20261208025000_a.sql")).toHaveLength(1);
+    // the other tables of the list are still judged in a newer file
+    for (const table of realRowTables("20261208140301"))
+      expect(
+        realRowHeads(
+          bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
+          "20261208140301_a.sql",
+        ),
+        table,
+      ).toHaveLength(1);
+  });
 
   it("MGR-26 the park census: a parked statement that writes a table off the real-row lint's list is refused, one on the list or on screening_dials is not, an unparked write is another rule's, and the tree's own parked statements all hold (INC-1522)", () => {
     const parked = (statement: string) => proof(`  ${statement} -- park (DEC-350)`);

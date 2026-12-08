@@ -70,9 +70,16 @@ const REAL_ROW = realRowPatterns(REAL_ROW_TABLE);
  * file landed when the list grew, `20261207111000`). A landed file is judged by its result.
  */
 export const AI_FEATURES_AFTER = "20261207111000";
-const REAL_ROW_WITH_FEATURES = realRowPatterns(
-  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features))\b/,
-);
+
+/**
+ * Cursor stage 2, pull request B, the forcing word list: `public.screening_words` holds the super
+ * admin's real words, so a proof never reads one; the table joins the lint for the files stamped AFTER
+ * this stamp (the newest file landed when the list grew, `20261208140300`: the four files that made
+ * the table were applied on ethio-staging before the lint named it, and a landed file is judged by its
+ * result, as INC-1522 ruled). The words are never in the repository, so a later proof that names the
+ * table carries a scratch key (`e2e-mig-`) or is refused.
+ */
+export const SCREENING_WORDS_AFTER = "20261208140300";
 
 /** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
 export function realRowTables(stamp: string): string[] {
@@ -84,7 +91,17 @@ export function realRowTables(stamp: string): string[] {
     "categories",
     "attributes",
   ];
-  return stamp > AI_FEATURES_AFTER ? [...names, "ai_features"] : names;
+  if (stamp > AI_FEATURES_AFTER) names.push("ai_features");
+  if (stamp > SCREENING_WORDS_AFTER) names.push("screening_words");
+  return names;
+}
+
+/** The lint's patterns for a file stamped `stamp`: the original list, or the list grown for newer files. */
+function realRowPatternsFor(stamp: string): RegExp[] {
+  if (stamp <= AI_FEATURES_AFTER) return REAL_ROW;
+  return realRowPatterns(
+    new RegExp(`(?:auth\\.users|public\\.(?:${realRowTables(stamp).join("|")}))\\b`),
+  );
 }
 const REAL_PICK = byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+public\\.(?:countries|languages|currencies)\\b[\\s\\S]*?\\bORDER${WS}+BY\\b[\\s\\S]*?\\bLIMIT${WS}+1\\b`;
 
@@ -335,11 +352,12 @@ export function lockOrderOffenders(
  * The heads of a file's proof statements that read a real identity or
  * reference row (INC-445). A scratch key named anywhere in the statement, a
  * comment included, sets it aside, as the rule was written. `file` names the migration (its stamp
- * decides which tables the lint judges: `ai_features` joins after `AI_FEATURES_AFTER`, INC-1522);
+ * decides which tables the lint judges: `ai_features` joins after `AI_FEATURES_AFTER`, INC-1522, and
+ * `screening_words` after `SCREENING_WORDS_AFTER`);
  * with no file the list is the original one.
  */
 export function realRowHeads(sql: string, file = ""): string[] {
-  const patterns = stampOfPath(file) > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;
+  const patterns = realRowPatternsFor(stampOfPath(file));
   return proofStatements(sql)
     .filter(({ text }) => !text.includes("e2e-mig-"))
     .filter(({ code }) => patterns.some((pattern) => pattern.test(code)))
