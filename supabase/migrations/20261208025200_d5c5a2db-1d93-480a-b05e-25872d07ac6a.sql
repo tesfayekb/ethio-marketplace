@@ -1,8 +1,8 @@
 -- Cursor stage 2, pull request B, part 2 (second half, second task), file 3 of 4 — THE AI CALL LOG'S WORD FOR A PROVIDER'S BLOCK (brief
 -- docs/governance/briefs/cursor-stage2-b4.md, Part E, INC-1477 / the work pack's law 13).
 --   The log's check on `outcome` takes a new word, `providerBlocked`, and the staff reader's filter takes it. Nothing else of either moves.
---   1. public.ai_calls' check on `outcome` is replaced in place under its own name, which a DO block reads from the catalog (the one check of the
---      table that names the column and the word `unusableAnswer`): dropped, added again with the eight words, added NOT VALID and then validated, so
+--   1. public.ai_calls' check on `outcome` is replaced in place under its own name, which a DO block reads from the catalog's columns (the one
+--      check of the table whose key is the column `outcome` alone): dropped, added again with the eight words, added NOT VALID and then validated, so
 --      no row is rewritten and no row changes. A row logged before this file keeps its word: the log does not hold which of its `unusableAnswer`
 --      rows were blocks, so there is no backfill.
 --   2. admin_list_ai_calls(text, text, timestamp with time zone, uuid, integer) is redeclared whole (CREATE OR REPLACE, the same signature, flags and
@@ -26,7 +26,8 @@ BEGIN
   END IF;
   IF (SELECT count(*) FROM pg_constraint c
        WHERE c.conrelid = 'public.ai_calls'::regclass AND c.contype = 'c'
-         AND pg_get_constraintdef(c.oid) LIKE '%outcome%' AND pg_get_constraintdef(c.oid) LIKE '%unusableAnswer%') <> 1 THEN
+         AND c.conkey = (SELECT ARRAY[a.attnum] FROM pg_attribute a
+                          WHERE a.attrelid = 'public.ai_calls'::regclass AND a.attname = 'outcome')) <> 1 THEN
     RAISE EXCEPTION 'cursor-stage2-b4 file 3: the log does not hold exactly one check on its outcome';
   END IF;
   IF to_regprocedure('public.ai_record_call(text,text,integer,text,text,text,integer,boolean,uuid,integer)') IS NULL THEN
@@ -41,7 +42,8 @@ DECLARE
 BEGIN
   SELECT c.conname INTO v_name FROM pg_constraint c
    WHERE c.conrelid = 'public.ai_calls'::regclass AND c.contype = 'c'
-     AND pg_get_constraintdef(c.oid) LIKE '%outcome%' AND pg_get_constraintdef(c.oid) LIKE '%unusableAnswer%';
+     AND c.conkey = (SELECT ARRAY[a.attnum] FROM pg_attribute a
+                      WHERE a.attrelid = 'public.ai_calls'::regclass AND a.attname = 'outcome');
   IF v_name IS NULL THEN
     RAISE EXCEPTION 'cursor-stage2-b4 file 3: the log''s check on its outcome was not found';
   END IF;
@@ -113,9 +115,10 @@ BEGIN
   END IF;
   SELECT count(*), min(c.conname) INTO v_state, v_con FROM pg_constraint c
    WHERE c.conrelid = 'public.ai_calls'::regclass AND c.contype = 'c'
-     AND pg_get_constraintdef(c.oid) LIKE '%outcome%' AND pg_get_constraintdef(c.oid) LIKE '%providerBlocked%' AND pg_get_constraintdef(c.oid) LIKE '%unusableAnswer%';
+     AND c.conkey = (SELECT ARRAY[a.attnum] FROM pg_attribute a
+                      WHERE a.attrelid = 'public.ai_calls'::regclass AND a.attname = 'outcome');
   IF v_state <> '1' OR v_con IS NULL OR NOT (SELECT c.convalidated FROM pg_constraint c WHERE c.conrelid = 'public.ai_calls'::regclass AND c.conname = v_con) THEN
-    RAISE EXCEPTION 'cursor-stage2-b4 file 3 proof (a): the log does not hold exactly one validated check that names providerBlocked';
+    RAISE EXCEPTION 'cursor-stage2-b4 file 3 proof (a): the log does not hold exactly one validated check on its outcome';
   END IF;
 
   BEGIN
