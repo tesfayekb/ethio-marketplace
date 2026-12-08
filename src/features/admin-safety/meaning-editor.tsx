@@ -59,6 +59,7 @@ export function MeaningEditor({
         id={`${prefix}-refuses`}
         field="refuses"
         label={t("admin.safety.policy.refuses")}
+        required={false}
         marked={false}
         refusal={null}
         hint={
@@ -81,6 +82,7 @@ export function MeaningEditor({
         id={`${prefix}-allows`}
         field="allows"
         label={t("admin.safety.policy.allows")}
+        required={false}
         marked={false}
         refusal={null}
         hint={
