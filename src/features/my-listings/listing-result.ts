@@ -3,6 +3,7 @@ import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, type RefusalRead } from "@/lib/refusal";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
+import { startScreening } from "./screen-start";
 
 /**
  * Stage 2 part C (DEC-440) — THE SELLER'S READ OF THE SCREENING DECISION on their own ad,
@@ -204,6 +205,9 @@ export async function sendAppeal(listingId: string, sentence: string): Promise<A
     p_sentence: sentence,
   });
   if (error !== null) return refused(error);
-  if (isObject(data) && data.ok === true) return { ok: true };
+  if (isObject(data) && data.ok === true) {
+    void startScreening(listingId);
+    return { ok: true };
+  }
   return refused(data);
 }

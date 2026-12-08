@@ -323,7 +323,7 @@ const dayRefusals = [
   ["outside", "admin.ai.error.unknown"],
 ] as const;
 for (const [reason, key] of dayRefusals) {
-  it(`UFA-90 360px day-budget refusal ${reason} keeps the dialog and says its exact words uf:A27.12`, async () => {
+  it(`UFA-93 360px day-budget refusal ${reason} keeps the dialog and says its exact words uf:A27.12`, async () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
     state.daySave.mockRejectedValueOnce({ code: "P0D01", message: reason });
     draw();

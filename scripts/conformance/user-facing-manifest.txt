@@ -661,7 +661,7 @@ A27.8 | - | Feature list loading / empty / failed (AI:253-261)
 A27.9 | - | Amharic; 360
 A27.10 | UFA-88,AIP-4 | Each feature's spend cell adds today's spend with its day budget, or no day budget, beneath the month's line at 360, 768 and 1280 px
 A27.11 | UFA-89 | Day budget appears only with `admin_set_ai_day_budget`; its dialog names the feature and today's spend, Cancel writes nothing, Save uses the second factor, and empty clears the budget at 360 px
-A27.12 | UFA-90 | An unreadable day budget stays in its Field; every day-budget door refusal draws its exact words and leaves the dialog open at 360 px
+A27.12 | UFA-90,UFA-93 | An unreadable day budget stays in its Field; every day-budget door refusal draws its exact words and leaves the dialog open at 360 px
 A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an unavailable second factor draws its hint and saves nothing at 360 px
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices

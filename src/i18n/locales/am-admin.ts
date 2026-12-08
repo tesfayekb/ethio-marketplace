@@ -3,8 +3,6 @@ import type { enAdmin } from "./en-admin";
 export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.readings.empty": "No readings found",
   "admin.safety.readings.read": "The readings could not be read.",
-  "admin.safety.readings.filter": "Reading marks",
-  "admin.safety.readings.unmarked": "Not yet marked",
   "admin.safety.readings.marked": "Marked",
   "admin.safety.readings.mark.right": "Right",
   "admin.safety.readings.mark.wrong": "Wrong",

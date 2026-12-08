@@ -55,19 +55,19 @@ import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
  * Bundle 13, turn 1 — THE AI SWITCHES AND METER (D158, INC-600), at the doors.
  *
  * SV-1 a seller can neither read nor change a switch, call the meter or read its tables.
- * SV-2 the super admin reads the seven features and changes a switch; the door refuses
+ * SV-2 the super admin reads the nine features and changes a switch; the door refuses
  *      an unknown feature and a bad budget, and writes its audit row.
  * SV-3 the meter on the app's own connection (the service role, as the routes call it):
  *      calls and units on today's row, the 80 % and 100 % audit rows, off at the budget,
  *      the gate's answer, bad units and an unknown feature refused.
- * SV-4 (turn 5) the page Admin › Services › AI lists the seven features with their state,
+ * SV-4 (turn 5) the page Admin › Services › AI lists the nine features with their state,
  *      spend and price; Edit opens the editor, where photo screening's switch says what
  *      switching it off does (turn 6).
  *      It only READS: no real switch row is written (G27); the door's writes are SV-2's.
- * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the seven
+ * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the nine
  *      features, newest first, with no scratch row, and refuses a window outside 1–92
  *      days; the page shows each feature's line of what it does and, under the table,
- *      the days with a picker of the seven features. Read only (G27).
+ *      the days with a picker of the nine features. Read only (G27).
  *
  * G27: no real switch row is changed. Every change is made on a scratch feature named
  * e2e-sv-…, which no code path names and the admin list leaves out; it is deleted in
@@ -91,22 +91,11 @@ const TWIN_BOUNDARY = 1024;
  */
 const NO_SUCH_FEATURE = "e2e-sv-no-such-feature";
 
-/** The six features of turn 1 and background removal (bundle 13 turn 12, D155b). */
-const SEVEN = [
-  "background_removal",
-  "category_icons",
-  "category_images",
-  "name_check",
-  "photo_screen",
-  "translations",
-  "writing_helper",
-];
-
 /**
- * The nine rows the AI page lists since stage 2 pull request B part 2: the seven above and the
- * two screening judges (file 4 of that part; the page names them later, they show their
- * identifiers until then). The exact-list assertions compare this list; the loop over the
- * features that carry a name and an about line keeps the seven.
+ * The nine rows the AI page lists since stage 2 pull request B part 2: the six features of turn 1,
+ * background removal (bundle 13 turn 12, D155b) and the two screening judges, which the page names
+ * since Lovable's part D turn D3. The exact-list assertions, SV-4's name loop and the count of
+ * SV-5's day picker (the nine and "All features") read this list, never a number (S1082).
  */
 const NINE = [
   "background_removal",
@@ -265,7 +254,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     }
   });
 
-  test("SV-2 the super admin reads the seven features and changes a switch through its door", async ({
+  test("SV-2 the super admin reads the nine features and changes a switch through its door", async ({
     page,
   }) => {
     const feature = scratchFeature();
@@ -383,7 +372,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
    * Bundle 13 turn 5 (D158) — the page. Below 1024 px the table is drawn as cards
    * (`cardUntil="lg"`), so every row is read inside the twin on screen.
    */
-  test("SV-4 the page Admin › Services › AI lists the seven features, and photo screening's switch says what off does", async ({
+  test("SV-4 the page Admin › Services › AI lists the nine features, and photo screening's switch says what off does", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -395,7 +384,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
       ? page.getByTestId("data-table-cards")
       : page.getByRole("table", { name: en["admin.ai.caption"] });
 
-    for (const feature of SEVEN) {
+    for (const feature of NINE) {
       const key = `admin.ai.feature.${feature}` as keyof typeof en;
       await expect(
         surface.getByTestId(`ai-${feature}-name`),
@@ -635,7 +624,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await reopened.getByTestId("ai-editor-cancel").click();
   });
 
-  test("SV-5 the spend by day: the last 30 days of the seven features, newest first; the page shows it under the table", async ({
+  test("SV-5 the spend by day: the last 30 days of the nine features, newest first; the page shows it under the table", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -681,7 +670,9 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     );
     const section = page.getByTestId("ai-days");
     await expect(section).toBeVisible();
-    await expect(section.getByTestId("ai-days-feature").locator("option")).toHaveCount(8);
+    await expect(section.getByTestId("ai-days-feature").locator("option")).toHaveCount(
+      NINE.length + 1,
+    );
     if (rows.length === 0) {
       await expect(section.getByTestId("ai-days-empty")).toBeVisible();
     } else {

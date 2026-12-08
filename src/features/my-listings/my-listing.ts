@@ -22,6 +22,7 @@ import {
   type SoldWord,
 } from "./my-listings";
 import { readFailed } from "@/lib/reader-failure";
+import { startScreening } from "./screen-start";
 
 /**
  * Bundle 16 turn 3 — ONE OF THE SELLER'S ADS, its history and its actions (D138;
@@ -452,6 +453,8 @@ export async function runAction(
   }
   const refusal = refusalOf(result.data);
   if (refusal !== null) return { ok: false, ...refused(refusal) };
+  if (action === "renew" && isObject(result.data) && result.data.ok === true)
+    void startScreening(id);
   return { ok: true };
 }
 
@@ -780,6 +783,7 @@ export async function editMyListing(
       : { ok: false, key: actionErrorKey(error.message), reason };
   }
   if (isObject(data) && data.ok === true && typeof data.status === "string") {
+    if (data.review === true) void startScreening(listingId);
     return { ok: true, status: data.status, review: data.review === true };
   }
   const refusals = refusalsOf(data);

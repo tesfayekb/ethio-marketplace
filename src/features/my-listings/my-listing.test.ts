@@ -2,12 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const rpc = vi.hoisted(() => vi.fn());
+const startScreening = vi.hoisted(() => vi.fn());
+vi.mock("./screen-start", () => ({ startScreening }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 
 import { en } from "@/i18n/locales/en";
 
 import {
   legalReasonOf,
+  runAction,
   ACTION_KEY,
   actionKey,
   ASKS_FIRST,
@@ -257,6 +260,36 @@ describe("my_listing answer", () => {
 });
 
 describe("the list's actions (bundle 16 turn R1, D181, D182)", () => {
+  it("STS-5 only an ok renewal starts; refusals, errors, malformed answers and other actions do not", async () => {
+    const listing = ad({}, { resumeStatus: "active" });
+    for (const action of [
+      "renew",
+      "reserve",
+      "unreserve",
+      "sell",
+      "close",
+      "reopen",
+      "resume",
+      "delete",
+    ] as const) {
+      startScreening.mockClear();
+      rpc.mockResolvedValueOnce({ data: { ok: true }, error: null });
+      expect(await runAction(listing, action)).toEqual({ ok: true });
+      if (action === "renew") expect(startScreening).toHaveBeenCalledExactlyOnceWith(row.id);
+      else expect(startScreening).not.toHaveBeenCalled();
+    }
+    for (const result of [
+      { data: { ok: false, refusals: [{ reason: "renewOff" }] }, error: null },
+      { data: null, error: { message: "rateLimited" } },
+      { data: null, error: null },
+      { data: { ok: "yes" }, error: null },
+    ]) {
+      startScreening.mockClear();
+      rpc.mockResolvedValueOnce(result);
+      await runAction(listing, "renew");
+      expect(startScreening).not.toHaveBeenCalled();
+    }
+  });
   const STATUSES = [
     "active",
     "reduced",

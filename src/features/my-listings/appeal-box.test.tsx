@@ -9,6 +9,8 @@ import { en } from "@/i18n/locales/en";
 import { dateFormatter } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 
+vi.mock("./screen-start", () => ({ startScreening: vi.fn() }));
+
 const language = vi.hoisted(() => ({ value: "en" as "en" | "am" }));
 const door = vi.hoisted(() => ({
   calls: [] as Array<{ name: string; args: unknown }>,
