@@ -151,5 +151,3 @@ filter-off-helper admin_open_screening_market(character,text) | the one market t
 filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
-grant-without-caller admin_screening_words() | cursor-stage2-b5: its callers are SWL-1 to SWL-4 in e2e/screening-pipeline.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31
-grant-without-caller admin_set_screening_word(text,character,boolean,text) | cursor-stage2-b5: its callers are SWL-1 to SWL-4 in e2e/screening-pipeline.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31
