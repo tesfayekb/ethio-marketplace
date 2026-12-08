@@ -18,6 +18,7 @@ import {
   levelMix,
   main,
   nearestRank,
+  removeBench,
   renderStatus,
   SHAPE_NAMES,
   summarise,
@@ -336,6 +337,62 @@ describe("the bench's scratch market (INC-1519)", () => {
       paid_levels: false,
     });
     expect(refused.error?.message).toBe("badValue:country");
+  });
+});
+
+/** The calls the bench's clean-up makes, in order: a write by its table and verb, the one remover by its code. */
+const cleanUp = vi.hoisted(() => ({ log: [] as string[] }));
+vi.mock("../e2e/helpers/scratch-market-rows", () => ({
+  removeScratchMarketRows: async (_db: unknown, code: string) => {
+    cleanUp.log.push(`remove ${code}`);
+    return 0;
+  },
+}));
+
+/** A planted client: every read answers no rows but the bench's countries; every write is logged. */
+function loggingClient(countries: Array<{ code: string; name_en: string }>) {
+  return {
+    auth: { admin: { listUsers: async () => ({ data: { users: [] }, error: null }) } },
+    from: (table: string) => {
+      let verb = "select";
+      const chain: Record<string, unknown> = {};
+      for (const name of ["select", "eq", "in", "like", "is", "limit", "single", "order"])
+        chain[name] = () => chain;
+      chain["delete"] = () => {
+        verb = "delete";
+        return chain;
+      };
+      chain["then"] = (
+        resolve: (answer: { data: unknown; error: null }) => unknown,
+        reject: (reason: unknown) => unknown,
+      ) => {
+        if (verb !== "select") cleanUp.log.push(`${table} ${verb}`);
+        const data = table === "countries" && verb === "select" ? countries : [];
+        return Promise.resolve({ data, error: null }).then(resolve, reject);
+      };
+      return chain;
+    },
+  };
+}
+
+describe("the bench's clean-up removes a market by the one remover (INC-1475)", () => {
+  it("FB-14 removeBench calls the one remover once for each bench code before the country's delete, and deletes no market_settings row by its own step", async () => {
+    cleanUp.log.length = 0;
+    const name = benchCountryName("e2e-bench-x");
+    const db = loggingClient([
+      { code: "QM", name_en: name },
+      { code: "QN", name_en: name },
+      { code: "ET", name_en: name },
+    ]);
+    await removeBench(db as never, "e2e-bench-x");
+    expect(cleanUp.log).toEqual([
+      "locations delete",
+      "locations delete",
+      "remove QM",
+      "remove QN",
+      "countries delete",
+    ]);
+    expect(cleanUp.log.filter((call) => call.startsWith("market_settings"))).toEqual([]);
   });
 });
 

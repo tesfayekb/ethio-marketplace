@@ -72,7 +72,7 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * - CF-HELPERS-13 (cursor-bundle-8c-2a, INC-1326): no e2e file but `e2e/global-setup.ts` posts the
  *   TOTP factor enrolment (the `"/factors"` path): the pool's mint and the staff helper both enrol
  *   through `enrolTotpFactor` (enrolmentFindings). Planted: staff-factor.ts at 3c9086dc0.
- * - CF-HELPERS-14 (cursor-bundle-8c-2a, INC-1334): outside `e2e/helpers/legal-scratch.ts`, no e2e
+ * - CF-HELPERS-14 (cursor-bundle-8c-2a, INC-1334): outside `e2e/helpers/legal-chain.ts` (the pure home; `legal-scratch.ts` binds the service client to it), no e2e
  *   file inserts into or deletes from `legal_documents` or `legal_versions`, nor deletes
  *   `legal_acceptances` or `legal_notices` by version: the scratch legal chain is seeded and removed
  *   through the helper (legalChainFindings). Planted: legal-accept.spec.ts at 3c9086dc0. Its second
@@ -925,7 +925,7 @@ export function cardTwinFindings(files: string[]): HelperFinding[] {
   return findings;
 }
 
-export const LEGAL_HOME = "e2e/helpers/legal-scratch.ts";
+export const LEGAL_HOME = "e2e/helpers/legal-chain.ts";
 const LEGAL_CHAIN_WRITE =
   /\.from\(\s*["'`]legal_(?:documents|versions)["'`]\s*\)\s*\.(?:insert|upsert|delete)\s*\(/g;
 const LEGAL_VERSION_DELETE =
@@ -933,7 +933,7 @@ const LEGAL_VERSION_DELETE =
 
 /**
  * CF-HELPERS-14 (cursor-bundle-8c-2a, INC-1334) — one helper seeds and removes the scratch legal
- * chain: outside `e2e/helpers/legal-scratch.ts`, no e2e file inserts into, upserts into or deletes
+ * chain: outside `e2e/helpers/legal-chain.ts` (the pure home; `legal-scratch.ts` binds the service client to it), no e2e file inserts into, upserts into or deletes
  * from `legal_documents` or `legal_versions`, nor deletes `legal_acceptances` or `legal_notices` by
  * version (a delete by user is the pool's reset, not the chain). The keys are RESTRICT, so the
  * order of a removal is the helper's law, and the helper refuses a kind without the scratch prefix.
@@ -1451,6 +1451,23 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       text: 'await client.from("legal_documents").delete().in("id", ids);',
     };
     expect(legalChainFindings([home])).toEqual([]);
+    // ruling 2 (DEC-596): the binding the specs import writes nothing itself, and the market's remover
+    // reaches the home by a call, its own deletes by the market's code being no part of the chain
+    const binding = {
+      file: "e2e/helpers/legal-scratch.ts",
+      text: 'await adminClient().from("legal_documents").delete().in("id", ids);',
+    };
+    expect(legalChainFindings([binding]).map((f) => [f.line, f.key])).toEqual([
+      [1, "e2e/helpers/legal-scratch.ts legal-chain"],
+    ]);
+    const remover = {
+      file: "e2e/helpers/scratch-market-rows.ts",
+      text: [
+        'await removeMarketLegalChain(supabase, "l2b", code);',
+        'await supabase.from("legal_acceptances").delete().eq("home_country_code", code);',
+      ].join("\n"),
+    };
+    expect(legalChainFindings([remover])).toEqual([]);
     const byUser = { file, text: 'await c.from("legal_acceptances").delete().eq("user_id", id);' };
     expect(legalChainFindings([byUser]), "a delete by user is the pool's reset").toEqual([]);
     const reads = {

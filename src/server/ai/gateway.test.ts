@@ -373,8 +373,8 @@ describe("the one AI call", () => {
           code,
         });
         expect(state.spends).toEqual(["name_check"]);
-        // the log keeps the closed list's own word for an answer we cannot use, with the provider's status
-        expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+        // the log keeps the block's own word (INC-1477), with the provider's status
+        expect(state.writes[0]?.p_outcome).toBe("providerBlocked");
         expect(state.writes[0]?.p_provider_status).toBe(200);
       },
     );

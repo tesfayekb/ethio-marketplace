@@ -14,7 +14,16 @@ import { walkFiles } from "./kit";
  */
 
 export type Column = { name: string; text: string };
-export type Key = { table: string; name: string; columns: string[]; target: string; file: string };
+/** What a key does when the row it names is deleted, as the migration declares it (`NO ACTION` when none is written). */
+export type DeleteAction = "NO ACTION" | "RESTRICT" | "CASCADE" | "SET NULL" | "SET DEFAULT";
+export type Key = {
+  table: string;
+  name: string;
+  columns: string[];
+  target: string;
+  file: string;
+  onDelete: DeleteAction;
+};
 export type Index = {
   table: string;
   name: string;
@@ -47,6 +56,18 @@ export type SchemaState = {
   policies: Policy[];
   triggers: Trigger[];
 };
+
+const ON_DELETE =
+  /\bON\s+DELETE\s+(CASCADE|RESTRICT|NO\s+ACTION|SET\s+NULL(?:\s*\([^)]*\))?|SET\s+DEFAULT(?:\s*\([^)]*\))?)/i;
+
+/** The delete action a key's text declares (INC-1475): the clause `ON DELETE …`, or `NO ACTION` when it has none. */
+export function deleteActionOf(text: string): DeleteAction {
+  const clause = ON_DELETE.exec(text)?.[1]?.toUpperCase().replace(/\s+/g, " ");
+  if (clause === undefined) return "NO ACTION";
+  if (clause.startsWith("SET NULL")) return "SET NULL";
+  if (clause.startsWith("SET DEFAULT")) return "SET DEFAULT";
+  return clause === "CASCADE" || clause === "RESTRICT" ? clause : "NO ACTION";
+}
 
 const DOLLAR_BODY = /\$([A-Za-z_][A-Za-z0-9_]*)?\$[\s\S]*?\$\1\$/g;
 
@@ -143,8 +164,15 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
   const dropKeys = (table: string, name: string) => {
     state.keys = state.keys.filter((key) => !(key.table === table && key.name === name));
   };
-  const addKey = (file: string, table: string, name: string, columns: string[], target: string) => {
-    state.keys.push({ table, name, columns, target, file });
+  const addKey = (
+    file: string,
+    table: string,
+    name: string,
+    columns: string[],
+    target: string,
+    declared: string,
+  ) => {
+    state.keys.push({ table, name, columns, target, file, onDelete: deleteActionOf(declared) });
   };
   const addIndex = (
     table: string,
@@ -184,6 +212,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
         name ?? `${table}_${columns.join("_")}_fkey`,
         columns,
         fk[2] === undefined || fk[2] === "public" ? (fk[3] ?? "") : `${fk[2]}.${fk[3] ?? ""}`,
+        rest,
       );
     }
     void columnOf;
@@ -221,6 +250,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
               reference[1] === undefined || reference[1] === "public"
                 ? (reference[2] ?? "")
                 : `${reference[1]}.${reference[2] ?? ""}`,
+              text,
             );
         }
         state.tables.set(table, { name: table, file, columns, rls: false });
@@ -271,6 +301,7 @@ export function replayDdl(files: Array<{ file: string; sql: string }>): SchemaSt
                 reference[1] === undefined || reference[1] === "public"
                   ? (reference[2] ?? "")
                   : `${reference[1]}.${reference[2] ?? ""}`,
+                add[2] ?? "",
               );
             continue;
           }
@@ -453,15 +484,22 @@ export function schemaState(root: string): SchemaState {
  * REFERENCES public.<target> …')` over a `VALUES ('table', 'column'), …` list: their (table, column)
  * pairs, per target. The one dynamic form the censuses of C2b read (file 4 of C2b builds six keys so).
  */
-export function dynamicKeys(sql: string): Array<{ table: string; column: string; target: string }> {
-  const keys: Array<{ table: string; column: string; target: string }> = [];
+export function dynamicKeys(
+  sql: string,
+): Array<{ table: string; column: string; target: string; onDelete: DeleteAction }> {
+  const keys: Array<{ table: string; column: string; target: string; onDelete: DeleteAction }> = [];
   const code = sqlCodeOf(sql);
   for (const block of code.matchAll(/\bDO\s+(\$[A-Za-z_]*\$)([\s\S]*?)\1/gi)) {
     const text = block[2] ?? "";
     const target = /FOREIGN KEY \(%I\)\s+REFERENCES\s+public\.([A-Za-z_]\w*)/i.exec(text)?.[1];
     if (target === undefined) continue;
     for (const pair of text.matchAll(/\(\s*'([a-z_]+)'\s*,\s*'([a-z_]+)'\s*\)/g))
-      keys.push({ table: pair[1] ?? "", column: pair[2] ?? "", target });
+      keys.push({
+        table: pair[1] ?? "",
+        column: pair[2] ?? "",
+        target,
+        onDelete: deleteActionOf(text),
+      });
   }
   return keys;
 }

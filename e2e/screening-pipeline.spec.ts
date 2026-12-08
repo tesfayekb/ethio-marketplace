@@ -32,7 +32,7 @@ import {
   scratchReviewer,
   type PipelineMarket,
 } from "./helpers/screening-moves";
-import { removeScreeningRowsOf } from "./helpers/scratch-market-rows";
+import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
 import { asStaff } from "./helpers/staff-factor";
 import { pooledSuperAdmin } from "./helpers/ui";
 import { adminClient, leaseUser } from "./helpers/users";
@@ -1322,6 +1322,44 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect(result.data).toEqual({ decision: "pass", by: "person" });
   });
 
+  test("SRA-1 the seller's result names the appeal's id; appeal_to_person with that id, as that seller, writes the level-2 appeal; a second seller's read of the ad is refused notYourListing", async () => {
+    const market = await openPipelineMarket();
+    markets.push(market);
+    const fixable = await plantPolicyCode(market, "fixable");
+    const seller = await scratchSeller(reap);
+    const me = await asPerson(seller);
+    const ad = await refusedAd(seller, market, [{ code: fixable, box: "title" }]);
+    doorAnswer(
+      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: "e2e scratch sentence" }),
+      "appeal_listing",
+    );
+    const [first] = await appealsOf(ad);
+    const firstId = String(first?.id);
+    await plantUpheldAnswer(ad, firstId);
+
+    const result = await me.rpc("my_listing_result", { p_listing: ad });
+    expect(result.error, "SRA-1: the result reader").toBeNull();
+    // the id the seller's screen sends is the appeal's own id, whatever else the key holds
+    expect(result.data).toMatchObject({ appeal: { appeal_id: firstId, level: 1 } });
+    expect(keysOf((result.data as { appeal: unknown }).appeal)).toEqual([
+      "appeal_id",
+      "level",
+      "state",
+    ]);
+
+    expect(doorAnswer(await me.rpc("appeal_to_person", { p_appeal: firstId }), "ask")).toEqual({
+      ok: true,
+      level: 2,
+    });
+    expect((await appealsOf(ad)).map((row) => [row.level, row.state])).toEqual([
+      [1, "upheld"],
+      [2, "open"],
+    ]);
+
+    const other = await asPerson(await scratchSeller(reap));
+    expect((await other.rpc("my_listing_result", { p_listing: ad })).error).toBe("notYourListing");
+  });
+
   /** The seller's clock columns of an ad, as a renewal writes them. */
   async function clockOf(listingId: string) {
     const { data, error } = await adminClient()
@@ -1594,7 +1632,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect((await dialRowsOf(market.code)).length, "SCD-14: the planted dial rows").toBe(2);
     expect(await policyOf(market.code)).toHaveLength(1);
 
-    await removeScreeningRowsOf(adminClient(), market.code);
+    await removeScratchMarketRows(adminClient(), market.code);
     expect(await appealsOf(ad), "SCD-14: the appeal went").toEqual([]);
     expect(await dialRowsOf(market.code), "SCD-14: the dial rows went").toEqual([]);
     expect(await policyOf(market.code), "SCD-14: the policy codes went").toEqual([]);

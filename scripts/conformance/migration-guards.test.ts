@@ -8,16 +8,27 @@ import { describe, expect, it } from "vitest";
 import { FLOOR_STAMP } from "../ci/migration-time";
 import { walkFiles } from "./kit";
 
-import { declarationsOf, lastDeclarations, type LastDeclaration } from "./migration-reader";
 import {
+  declarationsOf,
+  lastDeclarations,
+  listingUpdateTriggers,
+  listingUpdateTriggersOf,
+  type LastDeclaration,
+} from "./migration-reader";
+import {
+  AI_FEATURES_AFTER,
   dialLiteralHeads,
   explainPlanBlocks,
   headSha,
   lockOrderOffenders,
+  LOCK_ORDER,
+  LOCK_TABLE,
   newRuleLines,
+  parkCensusHeads,
   parkHeads,
   realPickHeads,
   realRowHeads,
+  realRowTables,
   ALLOWANCE_CEILING,
   ALLOWANCE_END,
   splitByAllowlist,
@@ -194,7 +205,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     const lock = (table: string) => `  PERFORM 1 FROM public.${table} t WHERE t.id = p FOR UPDATE;`;
     const wrong = FN(`${lock("screening_appeals")}\n${lock("listings")}`);
     expect(lockOrderOffenders(decl("20261204060000_a.sql", wrong))).toEqual([
-      { fn: "s2_x", file: "20261204060000_a.sql" },
+      { fn: "s2_x", file: "20261204060000_a.sql", pair: "screening_appeals -> listings" },
     ]);
     for (const right of [
       FN(`${lock("listings")}\n${lock("screening_appeals")}`),
@@ -205,8 +216,223 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       ),
     ])
       expect(lockOrderOffenders(decl("20261204060000_a.sql", right))).toEqual([]);
-    expect(lockOrderOffenders(lastDeclarations(process.cwd()))).toEqual([]);
+    // the tree's own functions hold the three tables in order, through calls and the ad's triggers
+    expect(
+      lockOrderOffenders(lastDeclarations(process.cwd()), listingUpdateTriggers(process.cwd())),
+    ).toEqual([]);
   }, 30_000);
+
+  /** A function that takes a lock by one `FOR UPDATE` (or the lock with SKIP LOCKED) on one table. */
+  const take = (table: string, tail = "") =>
+    `  PERFORM 1 FROM public.${table} t WHERE t.id = p FOR UPDATE${tail};`;
+  const named = (fn: string, body: string) =>
+    `CREATE OR REPLACE FUNCTION public.${fn}(p uuid) RETURNS void LANGUAGE plpgsql AS $f$\nBEGIN\n${body}\nEND;\n$f$;\n`;
+  const offendersOf = (file: string, text: string, triggers: Record<string, string> = {}) =>
+    lockOrderOffenders(decl(file, text), new Map(Object.entries(triggers)));
+
+  it("MGR-22 a function that holds a job's row and then waits on its ad or its appeal is refused, the pair named; the order the other way, a table held twice and an UPDATE that is no lock of the three are not (INC-1521)", () => {
+    expect(LOCK_TABLE.source).toBe(LOCK_ORDER.join("|"));
+    expect(
+      offendersOf("20261208025000_a.sql", FN(`${take("screening_jobs")}\n${take("listings")}`)),
+    ).toEqual([{ fn: "s2_x", file: "20261208025000_a.sql", pair: "screening_jobs -> listings" }]);
+    expect(
+      offendersOf(
+        "20261208025000_a.sql",
+        FN(`${take("screening_jobs")}\n${take("screening_appeals")}`),
+      ),
+    ).toEqual([
+      { fn: "s2_x", file: "20261208025000_a.sql", pair: "screening_jobs -> screening_appeals" },
+    ]);
+    // an UPDATE is a lock of its table
+    expect(
+      offendersOf(
+        "20261208025000_a.sql",
+        FN(
+          `${take("screening_jobs")}\n  UPDATE public.screening_appeals SET state = 'x' WHERE id = p;`,
+        ),
+      ).map((offender) => offender.pair),
+    ).toEqual(["screening_jobs -> screening_appeals"]);
+    for (const right of [
+      FN(`${take("listings")}\n${take("screening_appeals")}\n${take("screening_jobs")}`),
+      FN(`${take("listings")}\n${take("screening_jobs")}\n${take("screening_jobs")}`),
+      FN(`${take("screening_jobs")}\n${take("screening_jobs")}`),
+      FN("  UPDATE public.screening_dials SET value = 1 WHERE dial = 'x';"),
+      FN(`  -- ${take("screening_jobs")}\n${take("listings")}`),
+    ])
+      expect(offendersOf("20261208025000_a.sql", right)).toEqual([]);
+  });
+
+  it("MGR-23 a lock taken with SKIP LOCKED or NOWAIT waits on nothing: a job taken that way, then an appeal taken that way, is no offender; the same appeal taken with a wait is (INC-1521)", () => {
+    const skip = " SKIP LOCKED";
+    expect(
+      offendersOf(
+        "20261208025000_a.sql",
+        FN(`${take("screening_jobs", skip)}\n${take("screening_appeals", skip)}`),
+      ),
+    ).toEqual([]);
+    expect(
+      offendersOf(
+        "20261208025000_a.sql",
+        FN(`${take("screening_jobs", " NOWAIT")}\n${take("listings", " NOWAIT")}`),
+      ),
+    ).toEqual([]);
+    expect(
+      offendersOf(
+        "20261208025000_a.sql",
+        FN(`${take("screening_jobs", skip)}\n${take("screening_appeals")}`),
+      ).map((offender) => offender.pair),
+    ).toEqual(["screening_jobs -> screening_appeals"]);
+  });
+
+  it("MGR-24 the order is read through a call and through the AFTER UPDATE triggers of an ad: a function whose call reaches the ad's lock after its job's, or whose ad update fires a trigger that locks a job before its own appeal lock, is refused; a call that follows the order is not (INC-1521)", () => {
+    const callee = named("s2_ad_first", take("listings"));
+    const caller = named("s2_x", `${take("screening_jobs")}\n  PERFORM public.s2_ad_first(p);`);
+    expect(offendersOf("20261208025000_a.sql", callee + caller)).toEqual([
+      { fn: "s2_x", file: "20261208025000_a.sql", pair: "screening_jobs -> listings" },
+    ]);
+    const inOrder = named(
+      "s2_y",
+      `${take("listings")}\n  PERFORM public.s2_job_last(p);\n${take("screening_jobs")}`,
+    );
+    expect(
+      offendersOf("20261208025000_a.sql", named("s2_job_last", take("screening_jobs")) + inOrder),
+    ).toEqual([]);
+    // the ad's own update fires its AFTER UPDATE trigger, which takes a job: an appeal lock after it waits
+    const trig = named("s2_trigger_fn", take("screening_jobs"));
+    const updater = named(
+      "s2_z",
+      `  UPDATE public.listings SET status = 'x' WHERE id = p;\n${take("screening_appeals")}`,
+    );
+    expect(offendersOf("20261208025000_a.sql", trig + updater)).toEqual([]);
+    expect(
+      offendersOf("20261208025000_a.sql", trig + updater, { s2_entry: "s2_trigger_fn" }),
+    ).toEqual([
+      { fn: "s2_z", file: "20261208025000_a.sql", pair: "screening_jobs -> screening_appeals" },
+    ]);
+    // the triggers are read from the files' CREATE / DROP TRIGGER statements: only AFTER UPDATE on the ad, newest declaration
+    const trigger = (name: string, when: string, table: string, fn: string) =>
+      `CREATE TRIGGER ${name} ${when} ON public.${table} FOR EACH ROW EXECUTE FUNCTION public.${fn}();\n`;
+    const files = (...sql: string[]) =>
+      sql.map((text, index) => ({ file: `2026120802500${String(index)}_t.sql`, sql: text }));
+    expect([
+      ...listingUpdateTriggersOf(
+        files(
+          trigger("t_a", "AFTER UPDATE", "listings", "f_a") +
+            trigger("t_b", "AFTER INSERT OR UPDATE OF status", "listings", "f_b") +
+            trigger("t_c", "BEFORE UPDATE", "listings", "f_c") +
+            trigger("t_d", "AFTER UPDATE", "screening_jobs", "f_d") +
+            trigger("t_e", "AFTER INSERT", "listings", "f_e") +
+            trigger("t_f", "AFTER UPDATE", "listings", "f_f") +
+            "-- " +
+            trigger("t_g", "AFTER UPDATE", "listings", "f_g"),
+          "DROP TRIGGER IF EXISTS t_f ON public.listings;\n" +
+            trigger("t_a", "AFTER UPDATE", "listings", "f_a2"),
+        ),
+      ),
+    ]).toEqual([
+      ["t_a", "f_a2"],
+      ["t_b", "f_b"],
+    ]);
+  });
+
+  it("MGR-25 a proof statement that reads public.ai_features in a file stamped after 20261207111000 is refused; the same text in that file, in an older one or with no file named passes, and a scratch key sets it aside (INC-1522)", () => {
+    const read = proof(
+      "  SELECT enabled INTO v FROM public.ai_features WHERE feature = 'name_check';",
+    );
+    const head = "BEGIN SELECT enabled INTO v FROM public.ai_features WHERE feature = 'name_check'";
+    expect(AI_FEATURES_AFTER).toBe("20261207111000");
+    expect(realRowHeads(bytes(read), "20261207111001_a.sql")).toEqual([head]);
+    expect(realRowHeads(bytes(read), "supabase/migrations/20261208025000_a.sql")).toEqual([head]);
+    for (const file of ["20261207111000_a.sql", "20261104000000_a.sql", ""])
+      expect(realRowHeads(bytes(read), file)).toEqual([]);
+    const scratch = proof(
+      "  SELECT enabled INTO v FROM public.ai_features WHERE feature = 'e2e-mig-name_check';",
+    );
+    expect(realRowHeads(bytes(scratch), "20261208025000_a.sql")).toEqual([]);
+    // every table the lint names for a newer file is read by its pattern, and the older list is the original one
+    expect(realRowTables("20261207111000")).toEqual([
+      "user_roles",
+      "profiles",
+      "user_directory",
+      "locations",
+      "categories",
+      "attributes",
+    ]);
+    for (const table of realRowTables("20261207111001"))
+      expect(
+        realRowHeads(
+          bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
+          "20261207111001_a.sql",
+        ),
+      ).toHaveLength(1);
+    // the shell's reader mode names it as the other real-row heads
+    const dir = mkdtempSync(join(tmpdir(), "mgr25-"));
+    try {
+      writeFileSync(join(dir, "20261208025000_planted.sql"), read);
+      writeFileSync(join(dir, "20261207111000_planted.sql"), read);
+      const run = (name: string) =>
+        execFileSync(
+          "bun",
+          ["scripts/conformance/migration-reader.ts", "--real-rows", join(dir, name)],
+          { encoding: "latin1" },
+        )
+          .split("\n")
+          .filter((line) => line !== "")
+          .map((line) => line.replace(dir, "<dir>"));
+      expect(run("20261208025000_planted.sql")).toEqual([
+        `<dir>/20261208025000_planted.sql: ${head}`,
+      ]);
+      expect(run("20261207111000_planted.sql")).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("MGR-26 the park census: a parked statement that writes a table off the real-row lint's list is refused, one on the list or on screening_dials is not, an unparked write is another rule's, and the tree's own parked statements all hold (INC-1522)", () => {
+    const parked = (statement: string) => proof(`  ${statement} -- park (DEC-350)`);
+    const off = parked("UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ';");
+    expect(parkCensusHeads(bytes(off), "20261208025000_a.sql")).toEqual([
+      "BEGIN UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ'",
+    ]);
+    // a parked write on the dials is that rule's own; on a real-row table it is the lint's
+    for (const sql of [
+      parked(
+        "UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL;",
+      ),
+      parked("UPDATE public.profiles SET handle = 'x' WHERE id = v;"),
+      parked("SELECT 1 INTO v FROM public.market_settings FOR UPDATE SKIP LOCKED;"),
+    ])
+      expect(parkCensusHeads(bytes(sql), "20261208025000_a.sql")).toEqual([]);
+    // the list grew for newer files: ai_features is on it after the stamp, off it before
+    const feature = parked("UPDATE public.ai_features SET enabled = true WHERE feature = 'x';");
+    expect(parkCensusHeads(bytes(feature), "20261208025000_a.sql")).toEqual([]);
+    expect(parkCensusHeads(bytes(feature), "20261207111000_a.sql")).toHaveLength(1);
+    // the mark on the line after the ';' (a statement built as text) and in the statement's own lines
+    const textual = proof(
+      "  v := format('UPDATE public.market_settings SET value = 1 WHERE country_code = %L;', c) || ' -- park (DEC-350)';",
+    );
+    expect(parkCensusHeads(bytes(textual), "20261208025000_a.sql")).toHaveLength(1);
+    // a write nobody parked is not this census's
+    expect(
+      parkCensusHeads(
+        bytes(proof("  UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ';")),
+        "20261208025000_a.sql",
+      ),
+    ).toEqual([]);
+    // the shell's reader reports it for a file at the floor or later, with the tree's other rules
+    expect(newRuleLines([{ file: "20261208025000_a.sql", sql: bytes(off) }])).toEqual([
+      "20261208025000_a.sql: park-census a parked statement writes a table the real-row lint does not judge (INC-1522): BEGIN UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ'",
+    ]);
+    expect(newRuleLines([{ file: "20261204055959_a.sql", sql: bytes(off) }])).toEqual([]);
+    // the tree's own parked statements all name a table of the list or screening_dials
+    const tree = walkFiles([join(process.cwd(), "supabase", "migrations")], { ext: ["sql"] }).map(
+      (file) => ({ file, sql: readFileSync(file, "latin1") }),
+    );
+    expect(tree.flatMap(({ file, sql }) => parkCensusHeads(sql, file))).toEqual([]);
+    expect(
+      tree.filter(({ sql }) => sql.includes("-- park (DEC-350)")).map(({ file }) => file).length,
+    ).toBeGreaterThan(0);
+  }, 60_000);
 
   it("MGR-18 the shell's reader mode (--real-rows) names the three rules on a planted file stamped at the floor or later, and none on one stamped before it", () => {
     const dir = mkdtempSync(join(tmpdir(), "mgr18-"));
@@ -233,7 +459,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       expect(run(at("20261204060000"))).toEqual([
         "<dir>/20261204060000_planted.sql: BEGIN UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL",
         "<dir>/20261204060000_planted.sql: v := public.admin_set_screening_dial('tries.max', NULL, 1, 'why')",
-        "<dir>/20261204060000_planted.sql: lock-order s2_x locks a screening_appeals row before the ad's (INC-1480)",
+        "<dir>/20261204060000_planted.sql: lock-order s2_x waits on a row of the order ad, appeal, job after it holds a later one: screening_appeals -> listings (INC-1480, INC-1521)",
       ]);
       expect(run(at("20261204055959"))).toEqual([]);
       expect(newRuleLines([{ file: "20261204055959_a.sql", sql: planted }])).toEqual([]);

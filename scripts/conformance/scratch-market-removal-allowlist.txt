@@ -1,0 +1,6 @@
+# Cursor stage 2 B4, Part D (INC-1475) — a table that holds a market's registry row in place and has NO step in removeScratchMarketRows (e2e/helpers/scratch-market-rows.ts).
+# Key: `<table>` | reason (the step that takes the rows first) | until.
+# A person's identity is never deleted by a market's remover: the scratch user's removal takes the row first (a user's profile, directory row and alias history go with the account), and the remover's own read after its steps throws naming the user when such a row is left.
+alias_history | a person's alias history: removed with the scratch user by auth.admin.deleteUser (e2e/global-teardown.ts:82), before the market's remover; the remover's last read throws naming the user when a row is left | permanent
+profiles | a person's profile: removed with the scratch user by auth.admin.deleteUser (e2e/global-teardown.ts:82), before the market's remover; the remover's last read throws naming the user when a row is left | permanent
+user_directory | a person's directory row: removed with the scratch user by auth.admin.deleteUser (e2e/global-teardown.ts:82), before the market's remover; the remover's last read throws naming the user when a row is left | permanent

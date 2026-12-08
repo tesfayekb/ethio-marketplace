@@ -588,6 +588,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(briefLaws).toContain("CF-BRIEF-25 (S822)");
     expect(briefLaws).toContain("CF-BRIEF-26 (S817)");
     expect(briefLaws).toContain("`whole-app-calls`");
+    // CF-BRIEF-29 (cursor stage 2 B4, Part G; S1072) and the census item `seeded-gates`: planted in briefs.test.ts, run by check-go.ts through textFindings.
+    expect(briefLaws).toContain("CF-BRIEF-29 (cursor stage 2 B4 G; S1072)");
     expect(briefLaws).toContain('"scripts/brief/check-go.ts"');
     expect(briefLaws).toContain('from "../brief/go-laws"');
     // e2e-helpers.test.ts CF-HELPERS-1…3 (housekeeping turn 2, INC-1065), CF-HELPERS-5…7
@@ -855,6 +857,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/market-columns.test.ts"), "utf8"),
     ).toContain("CF-MARKET-COLUMNS-4");
+    // scratch-market-removal.test.ts SMR-1…4 (cursor stage 2 B4, Part D, INC-1475) is discovered by the same glob; it
+    // reads the migrations' keys through schema-state.ts (each with its delete action) and the one remover's text:
+    // every key to countries or markets that holds the row in place (NO ACTION or RESTRICT) has a delete step in
+    // removeScratchMarketRows (e2e/helpers/scratch-market-rows.ts) or a line in scratch-market-removal-allowlist.txt.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/scratch-market-removal.test.ts"), "utf8"),
+    ).toContain("SMR-3");
     // schema-template.test.ts CF-SCHEMA-TEMPLATE-1…3 (cursor bundle C2b, Part C) is discovered by the same glob; it
     // reads the migrations' last state through schema-state.ts: every public table created from the floor (this
     // lane's first migration) has row-level security, its grant lines, created_at, updated_at with the

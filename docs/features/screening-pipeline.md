@@ -77,8 +77,8 @@ The text and image calls to Gemini read `promptFeedback.blockReason` and a candi
 `finishReason`: a block is its own answer (`blocked`), the gateway's `providerBlocked`, never an
 unusable answer. The photo check holds the photo for a person with the block's code; a translation
 chunk fails its keys; a seller name is marked unusable. The audit row records the call as
-`unusableAnswer` (the `ai_calls.outcome` list has no word for a block yet; a new word needs a
-migration, the `AI_OUTCOMES` list and admin label keys).
+`providerBlocked` (INC-1477: the `ai_calls.outcome` check, `admin_list_ai_calls`'s filter and the AI
+page's `AI_OUTCOMES` hold the word; a row logged before it keeps `unusableAnswer`, with no backfill).
 
 ## The audit's element lines (INC-1467)
 
@@ -144,9 +144,14 @@ door's order (a refused call writes nothing), the private-number law, the stop, 
 decisions, the appeal and its race with a publish, the posting gate, the refused-tries dial, the
 renewal and the public reasons. `e2e/helpers/screening-paths.ts` holds what they need beside
 `screening-moves.ts` (scratch staff, scratch markets, planted dial rows, verdicts and refusals), and
-`e2e/helpers/scratch-market-rows.ts` is the one remover of a scratch market's screening rows: the
-market's own remover and the stale-market reaper of `e2e/global-setup.ts` call it first (INC-1475;
-SCD-14).
+`e2e/helpers/scratch-market-rows.ts` is the one remover of a scratch market (`removeScratchMarketRows`:
+its ads and what names them, its legal documents with their chain (by `removeMarketLegalChain`,
+`e2e/helpers/legal-chain.ts`) and what names it in its legal texts, its protected names, places, rail order,
+scoped roles, settings and screening rows, in the order the keys demand; a person's identity is never
+deleted by it, the scratch user's removal takes it first): the market's own remover, the
+stale-market reaper of `e2e/global-setup.ts` and the Feed bench's clean-up call it first (INC-1475; SCD-14).
+`scripts/conformance/scratch-market-removal.test.ts` (SMR-1 to SMR-4) fails a key to `countries` or
+`markets` that holds the row in place and has neither a step there nor a line in its allowlist.
 
 **Beside it** (Part F): the changed test files, each alone, have a job of their own and a cap
 (`changed-tests`, `CHANGED_TESTS_BUDGET_SECONDS`; `scripts/conformance/changed-tests.ts`, CF-CID-12,

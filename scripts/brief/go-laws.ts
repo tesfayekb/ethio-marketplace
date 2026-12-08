@@ -15,7 +15,7 @@
  * sentence (DEC-355's, read from the ledger), CF-BRIEF-22 a gate's census item `gate-reach`, CF-BRIEF-23 a user-facing
  * SCOPE's `user-cases`, CF-BRIEF-24 a CONFORMANCE GUARD's path, CF-BRIEF-25 a premise's and a user case's SOURCE:/OPEN:,
  * CF-BRIEF-26 a COVERED HERE INC's RED-FIRST:/CONTROL:, CF-BRIEF-28 a door's census item `permission-owner`
- * (CF-BRIEF-27, S830, is the user-cases bullets' SOURCE:/OPEN:). CF-BRIEF-4 and CF-BRIEF-14 are the
+ * (CF-BRIEF-27, S830, is the user-cases bullets' SOURCE:/OPEN:), CF-BRIEF-29 a browser test's `SEEDED GATES:` line. CF-BRIEF-4 and CF-BRIEF-14 are the
  * self-tests in briefs.test.ts.
  * The window rules of CF-BRIEF-2 stand: a double-quoted (straight or curly) or code-span quotation
  * is not a claim (laws 2, 7, 10; law 11 keeps code spans, the titles' own form), and a sentence
@@ -700,6 +700,46 @@ export function permissionOwnerFindings(
   );
 }
 
+const SEEDED_GATES_LINE = /^\s*SEEDED GATES:/;
+/** Lines the law does not read: the supervisor's checks and lists, and a diff quoted into the text. */
+const UNREAD_LINE = /^\s*(?:CHECKED|OWED RUN|CALLERS)\b|^\s*(?:\+|@@|diff --git|index [0-9a-f]|> )/;
+const NOT_A_TEST = /^(?:DEC|INC|REQ|PR|UTF|SHA|ISO|RFC|HTTP|TLS|AES)-/;
+const TEST_ID = /(?<![\w-])[A-Z]{2,4}-\d+(?![\w-])/g;
+const SPEC_PATH = /(?<![\w/.-])e2e\/[\w$./-]*[\w$-]\.spec\.ts(?![\w/*])/g;
+const OUTCOME_VERB = /\b(?:asserts?|asserting|expects?|expecting|shows?|showing)\b/i;
+
+/**
+ * CF-BRIEF-29 (cursor stage 2 B4, Part G; S1072's repository prevention) — a GO or a ruling that asks a
+ * browser test (an id of two to four capitals and a number, or a spec path) to assert, expect or show an
+ * outcome carries a line that starts `SEEDED GATES:` — the dials and feature switches the outcome's branch
+ * reads with their shipped values, or `SEEDED GATES: none — <why>`. Lines that start `CHECKED`, `OWED RUN`
+ * or `CALLERS`, and quoted diff lines, are not read.
+ */
+export function seededGatesFindings(text: string, file: string): Finding[] {
+  if (EXEMPT_TITLE.test(titleOf(text))) return [];
+  const lines = linesOf(text);
+  if (lines.some((line) => SEEDED_GATES_LINE.test(line))) return [];
+  for (const [index, content] of lines.entries()) {
+    if (UNREAD_LINE.test(content)) continue;
+    for (const sentence of content.split(FULL_SENTENCE)) {
+      const verb = OUTCOME_VERB.exec(sentence)?.[0];
+      const test = [...sentence.matchAll(TEST_ID), ...sentence.matchAll(SPEC_PATH)]
+        .map((hit) => hit[0])
+        .find((name) => !NOT_A_TEST.test(name));
+      if (verb === undefined || test === undefined) continue;
+      return [
+        {
+          law: "CF-BRIEF-29",
+          file,
+          line: index + 1,
+          text: `${test} is asked to ${verb.toLowerCase()} an outcome and no line starts SEEDED GATES:`,
+        },
+      ];
+    }
+  }
+  return [];
+}
+
 const PREMISES_HEAD = /^-\s+(?:CENSUS-ITEM\s+)?premises\b/i;
 const USER_CASES_HEAD = /^-\s+(?:CENSUS-ITEM\s+)?user-cases\b/i;
 const SOURCED = /\b(?:SOURCE|OPEN):/;
@@ -1199,7 +1239,7 @@ export function countFindings(
   return findings;
 }
 
-/** Every text law over one brief or ruling (laws 1, 2, 3, 11, 16). */
+/** Every text law over one brief or ruling (laws 1, 2, 3, 11, 16, 29). */
 export function textFindings(text: string, file: string): Finding[] {
   return [
     ...baseFindings(text, file),
@@ -1207,6 +1247,7 @@ export function textFindings(text: string, file: string): Finding[] {
     ...scopeFindings(text, file),
     ...titleFindings(text, file),
     ...forbiddenScopeFindings(text, file),
+    ...seededGatesFindings(text, file),
   ];
 }
 

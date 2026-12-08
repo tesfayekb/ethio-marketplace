@@ -188,7 +188,7 @@ describe("the sitemap routes (INC-848)", () => {
     expect(state.countCalls).toBe(2);
   });
 
-  it("SMP-2 the pages file lists the three fixed pages and one address per active category, absolute and escaped", async () => {
+  it("SMP-2 the pages file lists the four fixed pages and one address per active category, absolute and escaped", async () => {
     const get = await loadGet("pages");
     const response = await ask(get, "https://ethio.test/sitemap-pages.xml");
     expect(response.status).toBe(200);
@@ -198,6 +198,7 @@ describe("the sitemap routes (INC-848)", () => {
         "  <url><loc>https://ethio.test/</loc></url>\n" +
         "  <url><loc>https://ethio.test/terms</loc></url>\n" +
         "  <url><loc>https://ethio.test/privacy</loc></url>\n" +
+        "  <url><loc>https://ethio.test/why-refused</loc></url>\n" +
         "  <url><loc>https://ethio.test/c/vehicles</loc></url>\n" +
         "  <url><loc>https://ethio.test/c/it&apos;s%3Cx%3E</loc></url>\n" +
         "</urlset>\n",

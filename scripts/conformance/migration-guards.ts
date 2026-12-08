@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 
 import { FLOOR_STAMP, stampOf } from "../ci/migration-time";
 import { flaggedPattern } from "../lib/pattern";
-import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./migration-reader";
+import {
+  doBlocksOf,
+  lastDeclarationsOf,
+  listingUpdateTriggersOf,
+  sqlCodeOf,
+  type LastDeclaration,
+  type MigrationText,
+} from "./migration-reader";
 
 /**
  * THE MIGRATION GUARD'S PROOF RULES ON THE READER (the tests and CI turn 2, INC-1207) — the three
@@ -27,8 +34,9 @@ import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./m
  * - The dial a proof writes (same floor): a proof statement that calls a door which writes a dial
  *   (`admin_set_screening_dial`, `admin_seal_screening_dial`) with a literal dial that does not
  *   start `e2e_mig_` writes a real dial (`dialLiteralHeads`).
- * - INC-1480, `lock-order`: a function whose body locks (`FOR UPDATE`) a row of `public.listings`
- *   and a row of `public.screening_appeals` locks the ad first (`lockOrderOffenders`, DEC-566).
+ * - INC-1480, INC-1521, `lock-order`: whoever takes an ad's, its appeal's and its job's row (in its
+ *   own statements, its calls, or the triggers an ad's update fires) takes them in that order, and a
+ *   holder of a later one never waits on an earlier one (`lockOrderOffenders`, DEC-566).
  * - INC-1524, `explain-plan` (files stamped `FLOOR_STAMP` — scripts/ci/migration-time.ts, the version
  *   a file's own mark inserts, else its name's — or later): a proof block that reads an EXPLAIN and
  *   compares its text (LIKE, position, a regexp) must `SET LOCAL` a planner setting in the same block;
@@ -49,11 +57,35 @@ const SCRATCH_DROP = /drop[ \t\n\r\f\v]+table/gi;
 const REAL_ROW_TABLE =
   /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes))\b/;
 const byCase = flaggedPattern("i");
-const REAL_ROW = [
-  byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+${REAL_ROW_TABLE}`,
-  byCase`\\bUPDATE${WS}+${REAL_ROW_TABLE}[\\s\\S]*?\\bWHERE\\b`,
-  byCase`\\bDELETE${WS}+FROM${WS}+${REAL_ROW_TABLE}[\\s\\S]*?\\bWHERE\\b`,
+const realRowPatterns = (table: RegExp) => [
+  byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+${table}`,
+  byCase`\\bUPDATE${WS}+${table}[\\s\\S]*?\\bWHERE\\b`,
+  byCase`\\bDELETE${WS}+FROM${WS}+${table}[\\s\\S]*?\\bWHERE\\b`,
 ];
+const REAL_ROW = realRowPatterns(REAL_ROW_TABLE);
+
+/**
+ * INC-1522: `public.ai_features` holds the operator's real switches and budgets, so a proof never
+ * reads one; the table joins the real-row lint for the files stamped AFTER this stamp (the newest
+ * file landed when the list grew, `20261207111000`). A landed file is judged by its result.
+ */
+export const AI_FEATURES_AFTER = "20261207111000";
+const REAL_ROW_WITH_FEATURES = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features))\b/,
+);
+
+/** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
+export function realRowTables(stamp: string): string[] {
+  const names = [
+    "user_roles",
+    "profiles",
+    "user_directory",
+    "locations",
+    "categories",
+    "attributes",
+  ];
+  return stamp > AI_FEATURES_AFTER ? [...names, "ai_features"] : names;
+}
 const REAL_PICK = byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+public\\.(?:countries|languages|currencies)\\b[\\s\\S]*?\\bORDER${WS}+BY\\b[\\s\\S]*?\\bLIMIT${WS}+1\\b`;
 
 const countOf = (text: string, pattern: RegExp) => Array.from(text.matchAll(pattern)).length;
@@ -134,6 +166,12 @@ export const PARK_MARK = "-- park (DEC-350)";
 
 const SITE_DIAL_WRITE =
   /\b(?:UPDATE|DELETE[ \t\n\r\f\v]+FROM)[ \t\n\r\f\v]+public\.screening_dials\b[\s\S]*?\bWHERE\b[\s\S]*?\bcountry_code[ \t\n\r\f\v]+IS[ \t\n\r\f\v]+NULL\b/i;
+/** The tables a proof statement writes: `UPDATE t`, `DELETE FROM t`, `INSERT INTO t` (`public.` or bare). */
+const WRITE_OF = flaggedPattern(
+  "gi",
+)`(?<!\\bFOR${WS}+)\\b(?:UPDATE|DELETE${WS}+FROM|INSERT${WS}+INTO)${WS}+(?:ONLY${WS}+)?(?:public\\.)?([a-z_][a-z0-9_]*)\\b`;
+/** The one table a parked write may name that is not a real-row table: its own rule (`parkHeads`). */
+export const PARK_RULE_TABLE = "screening_dials";
 const DIAL_DOOR_CALL =
   /\b(?:public\.)?(?:admin_set_screening_dial|admin_seal_screening_dial)[ \t\n\r\f\v]*\([ \t\n\r\f\v]*('{1,2})([^']*)\1/gi;
 
@@ -149,6 +187,27 @@ export function parkHeads(sql: string): string[] {
       const own = first ? text : text.split("\n").slice(1).join("\n");
       return !tail.includes(PARK_MARK) && !own.includes(PARK_MARK);
     })
+    .map(({ text }) => statementHead(text));
+}
+
+/**
+ * The park census (INC-1522): the heads of a file's PARKED proof statements (those carrying the mark
+ * `-- park (DEC-350)`, as `parkHeads` reads it) that write a table which is neither one of the real-row
+ * lint's (`realRowTables` for the file's stamp) nor `screening_dials`, whose own rule `parkHeads`
+ * is: a parked write on a table the lint does not judge is a real row nobody asked about.
+ */
+export function parkCensusHeads(sql: string, file = ""): string[] {
+  const known = new Set([...realRowTables(stampOfPath(file)), PARK_RULE_TABLE]);
+  return proofStatements(sql)
+    .filter(({ text, tail, first }) => {
+      const own = first ? text : text.split("\n").slice(1).join("\n");
+      return tail.includes(PARK_MARK) || own.includes(PARK_MARK);
+    })
+    .filter(({ code }) =>
+      Array.from(code.matchAll(WRITE_OF)).some(
+        (write) => !known.has((write[1] ?? "").toLowerCase()),
+      ),
+    )
     .map(({ text }) => statementHead(text));
 }
 
@@ -185,32 +244,89 @@ export function explainPlanBlocks(sql: string): string[] {
     .map(({ text }) => statementHead(text));
 }
 
-const LOCK_OF = /\bFROM[ \t\n\r\f\v]+(?:public\.)?(listings|screening_appeals)\b/i;
+/**
+ * THE LOCK ORDER (INC-1480, DEC-566; INC-1521): whoever takes an ad's row, its appeal's row and its
+ * job's row takes them in this order, so two transactions that meet on one ad never wait on each
+ * other in a circle.
+ */
+export const LOCK_ORDER = ["listings", "screening_appeals", "screening_jobs"] as const;
+
+/** `LOCK_ORDER`'s names as one alternation (MGR-22 holds the two equal). */
+export const LOCK_TABLE = /listings|screening_appeals|screening_jobs/;
+const LOCK_OF = byCase`\\bFROM${WS}+(?:public\\.)?(${LOCK_TABLE})\\b`;
+const UPDATE_OF = byCase`\\bUPDATE${WS}+(?:ONLY${WS}+)?(?:public\\.)?(${LOCK_TABLE})\\b(?!${WS}*\\()`;
+const NO_WAIT = /\b(?:SKIP[ \t\n\r\f\v]+LOCKED|NOWAIT)\b/i;
+const FOR_UPDATE = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i;
+const CALL = /\b(?:public\.)?([a-z_][a-z0-9_]*)[ \t\n\r\f\v]*\(/gi;
+
+/** One lock a function takes (itself, through a call, or through an ad's trigger), in the order it is reached. */
+type Lock = { table: string; wait: boolean };
+
+/** A function that waits on a table of the order after it holds a later one: the pair names both. */
+export type LockOrderOffender = { fn: string; file: string; pair: string };
 
 /**
- * The functions whose LAST declaration locks (`FOR UPDATE`) a row of `public.screening_appeals`
- * before one of `public.listings` (INC-1480, DEC-566: the ad's lock comes first, so a decider and a
- * seller that meet on one ad wait in one order). By text: the first locking statement of each table.
+ * The functions whose LAST declaration, followed into the last declarations of the functions it
+ * calls and into the AFTER UPDATE triggers of `public.listings` an update of an ad fires (name
+ * order), waits on one table of `LOCK_ORDER` after it holds a later one (INC-1480, INC-1521). By text:
+ * a `FOR UPDATE` of a table, or an `UPDATE` of it, is a lock; a lock taken with `SKIP LOCKED` or
+ * `NOWAIT` waits on nothing; a table already held is held. `triggers` maps a trigger's name to the
+ * function it runs (`listingUpdateTriggersOf`).
  */
 export function lockOrderOffenders(
   last: ReadonlyMap<string, LastDeclaration>,
-): Array<{ fn: string; file: string }> {
-  const offenders: Array<{ fn: string; file: string }> = [];
-  for (const [fn, declaration] of last) {
-    if (declaration.computed === true) continue;
-    const first = new Map<string, number>();
-    let at = 0;
+  triggers: ReadonlyMap<string, string> = new Map(),
+): LockOrderOffender[] {
+  const order: readonly string[] = LOCK_ORDER;
+  const rank = (table: string) => order.indexOf(table);
+  const triggerFns = [...triggers].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, fn]) => fn);
+  const memo = new Map<string, Lock[]>();
+  const locksOf = (fn: string, path: readonly string[]): Lock[] => {
+    const known = memo.get(fn);
+    if (known !== undefined) return known;
+    const declaration = last.get(fn);
+    if (declaration === undefined || declaration.computed === true || path.includes(fn)) return [];
+    const reached = [...path, fn];
+    const locks: Lock[] = [];
     for (const statement of declaration.body.split(";")) {
-      const table = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i.test(statement)
-        ? LOCK_OF.exec(statement)?.[1]?.toLowerCase()
-        : undefined;
-      if (table !== undefined && !first.has(table)) first.set(table, at);
-      at += statement.length + 1;
+      const forUpdate = FOR_UPDATE.test(statement);
+      const lock = forUpdate ? LOCK_OF.exec(statement) : null;
+      const update = lock === null ? UPDATE_OF.exec(statement) : null;
+      const here: Array<{ at: number; locks: Lock[] }> = [];
+      if (lock !== null)
+        here.push({
+          at: lock.index,
+          locks: [{ table: (lock[1] ?? "").toLowerCase(), wait: !NO_WAIT.test(statement) }],
+        });
+      if (update !== null) {
+        const table = (update[1] ?? "").toLowerCase();
+        const taken: Lock[] = [{ table, wait: true }];
+        if (table === "listings")
+          for (const trigger of triggerFns) taken.push(...locksOf(trigger, reached));
+        here.push({ at: update.index, locks: taken });
+      }
+      for (const call of statement.matchAll(CALL)) {
+        const callee = (call[1] ?? "").toLowerCase();
+        if (callee !== fn && last.has(callee))
+          here.push({ at: call.index ?? 0, locks: locksOf(callee, reached) });
+      }
+      for (const found of here.sort((a, b) => a.at - b.at)) locks.push(...found.locks);
     }
-    const ad = first.get("listings");
-    const appeal = first.get("screening_appeals");
-    if (ad !== undefined && appeal !== undefined && appeal < ad)
-      offenders.push({ fn, file: declaration.file });
+    memo.set(fn, locks);
+    return locks;
+  };
+  const offenders: LockOrderOffender[] = [];
+  for (const [fn, declaration] of last) {
+    const held: string[] = [];
+    const pairs = new Set<string>();
+    for (const { table, wait } of locksOf(fn, [])) {
+      if (held.includes(table)) continue;
+      if (wait)
+        for (const before of held)
+          if (rank(before) > rank(table)) pairs.add(`${before} -> ${table}`);
+      held.push(table);
+    }
+    if (pairs.size > 0) offenders.push({ fn, file: declaration.file, pair: [...pairs].join(", ") });
   }
   return offenders;
 }
@@ -218,12 +334,15 @@ export function lockOrderOffenders(
 /**
  * The heads of a file's proof statements that read a real identity or
  * reference row (INC-445). A scratch key named anywhere in the statement, a
- * comment included, sets it aside, as the rule was written.
+ * comment included, sets it aside, as the rule was written. `file` names the migration (its stamp
+ * decides which tables the lint judges: `ai_features` joins after `AI_FEATURES_AFTER`, INC-1522);
+ * with no file the list is the original one.
  */
-export function realRowHeads(sql: string): string[] {
+export function realRowHeads(sql: string, file = ""): string[] {
+  const patterns = stampOfPath(file) > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;
   return proofStatements(sql)
     .filter(({ text }) => !text.includes("e2e-mig-"))
-    .filter(({ code }) => REAL_ROW.some((pattern) => pattern.test(code)))
+    .filter(({ code }) => patterns.some((pattern) => pattern.test(code)))
     .map(({ text }) => statementHead(text));
 }
 
@@ -324,21 +443,31 @@ export function stampOfPath(path: string): string {
 
 /**
  * The new rules over the files the shell hands the reader (`--real-rows`): one `<file>: <head>` line
- * per refusal, for the files stamped `NEW_RULE_FLOOR` or later. The lock order reads those files' own
- * last declarations (file order); the tree's whole reading is its own test (MGR-17).
+ * per refusal, for the files stamped `NEW_RULE_FLOOR` or later. The lock order follows calls and an
+ * ad's triggers into the last declarations of `tree` (the whole migrations' text, which the shell's
+ * file list does not hold: the reader hands it in; it is `files` when none is given) and judges a
+ * function only when its own last declaration lies in a judged file (INC-1521); the tree's whole
+ * reading is its own test (MGR-17).
  */
-export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>): string[] {
+export function newRuleLines(
+  files: ReadonlyArray<MigrationText>,
+  tree: ReadonlyArray<MigrationText> = files,
+): string[] {
   const judged = files
     .filter(({ file }) => stampOfPath(file) >= NEW_RULE_FLOOR)
     .sort((a, b) => (a.file < b.file ? -1 : 1));
   const lines: string[] = [];
-  const last = new Map<string, LastDeclaration>();
   for (const { file, sql } of judged) {
     for (const head of [...parkHeads(sql), ...dialLiteralHeads(sql)])
       lines.push(`${file}: ${head}`);
-    for (const declaration of declarationsOf(sql))
-      last.set(declaration.fn, { ...declaration, file });
+    for (const head of parkCensusHeads(sql, file))
+      lines.push(
+        `${file}: park-census a parked statement writes a table the real-row lint does not judge (INC-1522): ${head}`,
+      );
   }
+  const whole = [...tree].sort((a, b) => (a.file < b.file ? -1 : 1));
+  const baseName = (path: string) => path.replace(/^.*[\\/]/, "");
+  const judgedNames = new Set(judged.map(({ file }) => baseName(file)));
   for (const { file, sql } of files
     .filter(
       ({ file: path, sql: text }) => stampOf(path.replace(/^.*[\\/]/, ""), text) >= FLOOR_STAMP,
@@ -348,9 +477,11 @@ export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>
       lines.push(
         `${file}: explain-plan a proof compares an EXPLAIN's text and sets no planner setting (SET LOCAL enable_*) in its block (INC-1524): ${head}`,
       );
-  for (const { fn, file } of lockOrderOffenders(last))
-    lines.push(
-      `${file}: lock-order ${fn} locks a screening_appeals row before the ad's (INC-1480)`,
-    );
+  const offenders = lockOrderOffenders(lastDeclarationsOf(whole), listingUpdateTriggersOf(whole));
+  for (const { fn, file, pair } of offenders)
+    if (judgedNames.has(baseName(file)))
+      lines.push(
+        `${file}: lock-order ${fn} waits on a row of the order ad, appeal, job after it holds a later one: ${pair} (INC-1480, INC-1521)`,
+      );
   return lines;
 }

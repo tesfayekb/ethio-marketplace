@@ -38,6 +38,7 @@ import {
   redFirstFindings,
   rulingFormFindings,
   scopeFindings,
+  seededGatesFindings,
   settingDecisionFindings,
   stopRuleFindings,
   templateKeys,
@@ -283,6 +284,45 @@ describe("a GO obeys the brief laws by a script (DEC-361)", () => {
       ),
     ).toEqual([]);
     expect(guardPathFindings("no guard line here\n", f, root)).toEqual([]);
+  });
+
+  it("CF-BRIEF-29 (cursor stage 2 B4 G; S1072) a GO that asks a browser test to assert an outcome carries a SEEDED GATES: line; a planted GO without it is named, with it or naming the test only on an OWED RUN line it passes", () => {
+    const f = "planted.md";
+    const go = (...body: string[]) =>
+      ["PLANTED — a GO. Base: dev 2b11a9d29", "", ...body, ""].join("\n");
+    const asks = "SJA-9 asserts that the appeal is overturned.";
+    expect(seededGatesFindings(go(asks), f).map((x) => `${x.law} ${x.line}`)).toEqual([
+      "CF-BRIEF-29 3",
+    ]);
+    expect(
+      seededGatesFindings(go("The spec `e2e/my-listings-screening.spec.ts` expects a refusal."), f),
+      "a spec path is a browser test",
+    ).toHaveLength(1);
+    expect(
+      seededGatesFindings(
+        go(asks, "SEEDED GATES: SJA-9 reads the switch `auto_decide.listing`."),
+        f,
+      ),
+      "with the line",
+    ).toEqual([]);
+    expect(
+      seededGatesFindings(go(asks, "SEEDED GATES: none — it reads no dial."), f),
+      "none, with its reason",
+    ).toEqual([]);
+    for (const unread of [
+      "OWED RUN: SJA-9 shows the overturn in CI's lanes.",
+      "CHECKED: SJA-9 asserts the overturn, read at the base.",
+      "CALLERS: SJA-9 expects the helper's answer.",
+      "+ SJA-9 asserts the overturn",
+    ])
+      expect(seededGatesFindings(go(unread), f), unread).toEqual([]);
+    expect(
+      seededGatesFindings(go("DEC-596 shows the decision; INC-1475 asserts nothing."), f),
+      "a record's id is no test",
+    ).toEqual([]);
+    expect(seededGatesFindings(go("SJA-9 is a test id with no outcome asked."), f)).toEqual([]);
+    // the checker reads it through textFindings, for a brief and for a ruling alike
+    expect(textFindings(go(asks), f).map((x) => x.law)).toContain("CF-BRIEF-29");
   });
 
   it("CF-BRIEF-25 (S822) every premise of STEP 1 names its SOURCE: or OPEN:; a planted premise with neither, an item with no bullet and an absent item are named", () => {

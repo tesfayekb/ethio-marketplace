@@ -170,7 +170,13 @@ export const AREAS: Area[] = [
   {
     // Bundle 16 (D138, D172–D177) — the seller's My listings page and its state doors.
     name: "my-listings",
-    src: ["src/features/my-listings/**", "src/routes/my-listings*.tsx"],
+    // Cursor stage 2 B4 Part F: the seller's reasons and the public page of reasons are read in `e2e/my-listings-screening.spec.ts`.
+    src: [
+      "src/features/my-listings/**",
+      "src/routes/my-listings*.tsx",
+      "src/features/screening/**",
+      "src/routes/why-refused.tsx",
+    ],
     // LF-E1 (L-1, INC-985) drives My listings; the shared formatters match no area, so a
     // change to them selects ALL (L-2 Part 0.1, DEC-119).
     specs: ["e2e/my-listings*.spec.ts", "e2e/locale-format.spec.ts"],
