@@ -278,6 +278,10 @@ S9.26 | SAB-4 | Sending `myListings.appeal.sending`; after the door's ok the res
 S9.27 | SAB-5 | An appeal open, upheld or overturned says its state (`myListings.appeal.stateOpen` / `stateUpheld` / `stateOverturned`) and offers no second appeal
 S9.28 | SAB-6 | Each refusal of `appeal_listing` (alreadyAppealed, appealWindowClosed, severeNoAppeal, personDecided, autoOff, notRefused, notYourListing) said in words with its next step (Read again `myListings.appeal.readAgain` / Edit ad `myListings.appeal.editAd`); the sentence stays in the box
 S9.29 | SAB-7 | The dial's refusal `rateLimited` says when to try again (`myListings.appeal.refusal.rateLimitedWhen`)
+S9.30 | APB-1,APB-2,APB-9 | Ask a person `my-listing-ask-open` (`myListings.ask.open`) with its help `my-listing-ask-help` (`myListings.ask.help`), shown under an upheld first appeal when the result allows it (`may_ask_person`), and absent otherwise
+S9.31 | APB-3 | The confirm `my-listing-ask-confirm`: `myListings.ask.confirmTitle`, `myListings.ask.confirmBody`, Cancel `common.cancel` sends nothing, `myListings.ask.confirm`
+S9.32 | APB-4,SAK-1 | After the door's ok the result is read again and the line says `myListings.ask.done`; Ask a person is gone
+S9.33 | APB-5,APB-6,APB-7,APB-8 | Each refusal of `appeal_to_person` in words `my-listing-ask-refusal` with its next step (Read again `my-listing-ask-read-again`; a failed send keeps Ask a person); `rateLimited` with its time says when (`myListings.ask.refusal.rateLimitedWhen`)
 screen S10 | /my-listings/$listingId/edit | Screen 10 — edit: `src/routes/my-listings_.$listingId_.edit.tsx` (59 lines)
 S10.1 | MLA-13,MLA-14 | Opens on Review; Category has no Edit
 S10.2 | MLA-13,MLA-15 | Next reads `myListings.editBox.save`; Done `myListings.editBox.done` / `doneReview` (wizard.tsx:1117-1118, :1384)
