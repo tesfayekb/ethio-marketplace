@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { flaggedPattern } from "../lib/pattern";
@@ -518,15 +518,33 @@ export function templateDeclarationsOf(sql: string): Array<{ fn: string; offset:
   return found;
 }
 
-/** Each function's last event across the migrations (file order): a declaration or a template. */
-function readLastEvents(root: string): Map<string, LastDeclaration> {
-  const last = new Map<string, LastDeclaration>();
-  for (const file of migrationFiles(root)) {
-    const rel = file
+/** A migration file's path and text, as the pure readers below take them. */
+export type MigrationText = { file: string; sql: string };
+
+/** The tree's migrations, in file order, each as its path under the root and its text. */
+function readTree(root: string): MigrationText[] {
+  return migrationFiles(root).map((file) => ({
+    file: file
       .slice(root.length + 1)
       .split("\\")
-      .join("/");
-    const sql = readFileSync(file, "utf8");
+      .join("/"),
+    sql: readFileSync(file, "utf8"),
+  }));
+}
+
+/** Each function's last event across the migrations (file order): a declaration or a template. */
+function readLastEvents(root: string): Map<string, LastDeclaration> {
+  return lastEventsOf(readTree(root));
+}
+
+/**
+ * Each function's last event across the files given, which the caller hands in file order: a
+ * declaration or a template, minus the dropped (INC-1521: the lock-order rule reads a whole tree it
+ * is handed as text, so a planted tree and the real one are read by the same code).
+ */
+export function lastEventsOf(files: ReadonlyArray<MigrationText>): Map<string, LastDeclaration> {
+  const last = new Map<string, LastDeclaration>();
+  for (const { file: rel, sql } of files) {
     const events: Array<{ offset: number; apply: () => void }> = [];
     for (const declaration of declarationsOf(sql)) {
       events.push({
@@ -581,13 +599,67 @@ export function lastDeclarations(
   root: string,
   byHand: Readonly<Record<string, { since: string }>> = COMPUTED_BY_HAND,
 ): Map<string, LastDeclaration> {
-  const last = readLastEvents(root);
+  return lastDeclarationsOf(readTree(root), byHand);
+}
+
+/** `lastDeclarations` over files handed in as text (file order), the hand-listed names marked computed. */
+export function lastDeclarationsOf(
+  files: ReadonlyArray<MigrationText>,
+  byHand: Readonly<Record<string, { since: string }>> = COMPUTED_BY_HAND,
+): Map<string, LastDeclaration> {
+  const last = lastEventsOf(files);
   for (const [fn, { since }] of Object.entries(byHand)) {
     const event = last.get(fn);
     if (event !== undefined && standsFor(event, since))
       last.set(fn, { ...event, header: "", body: "", computed: true });
   }
   return last;
+}
+
+const WS_ = "[ \\t\\n\\r\\f\\v]";
+const TRIGGER_CREATE = new RegExp(
+  `\\bCREATE${WS_}+(?:OR${WS_}+REPLACE${WS_}+)?TRIGGER${WS_}+"?(\\w+)"?${WS_}+AFTER${WS_}+([^;]*?)\\bON${WS_}+(?:public\\.)?listings\\b[^;]*?\\bEXECUTE${WS_}+(?:FUNCTION|PROCEDURE)${WS_}+(?:public\\.)?"?(\\w+)"?${WS_}*\\(`,
+  "gi",
+);
+const TRIGGER_DROP = new RegExp(
+  `\\bDROP${WS_}+TRIGGER${WS_}+(?:IF${WS_}+EXISTS${WS_}+)?"?(\\w+)"?${WS_}+ON${WS_}+(?:public\\.)?listings\\b`,
+  "gi",
+);
+
+/**
+ * The AFTER UPDATE triggers on `public.listings` the files leave (file order, each trigger's newest
+ * declaration, a drop forgetting it): trigger name → the function it runs (INC-1521). A trigger on
+ * another event, another time or another table is not an ad's update.
+ */
+export function listingUpdateTriggersOf(files: ReadonlyArray<MigrationText>): Map<string, string> {
+  const triggers = new Map<string, string>();
+  for (const { sql } of files) {
+    const code = functionCodeOf(sql);
+    const events: Array<{ offset: number; apply: () => void }> = [];
+    for (const match of code.matchAll(TRIGGER_CREATE)) {
+      const name = (match[1] ?? "").toLowerCase();
+      const fn = (match[3] ?? "").toLowerCase();
+      events.push({
+        offset: match.index ?? 0,
+        apply: () => {
+          if (/\bUPDATE\b/i.test(match[2] ?? "")) triggers.set(name, fn);
+          else triggers.delete(name);
+        },
+      });
+    }
+    for (const match of code.matchAll(TRIGGER_DROP))
+      events.push({
+        offset: match.index ?? 0,
+        apply: () => triggers.delete((match[1] ?? "").toLowerCase()),
+      });
+    events.sort((a, b) => a.offset - b.offset).forEach((event) => event.apply());
+  }
+  return triggers;
+}
+
+/** The tree's own AFTER UPDATE triggers on `public.listings` (see `listingUpdateTriggersOf`). */
+export function listingUpdateTriggers(root: string): Map<string, string> {
+  return listingUpdateTriggersOf(readTree(root));
 }
 
 /** COMPUTED_BY_HAND's stale lines: a name no file declares, or whose last event the reader reads. */
@@ -648,11 +720,19 @@ async function guardMode(mode: string, args: string[]): Promise<void> {
         out(`${file}: ${head}`);
   }
   // The rules of the Stage 2 base (park, dial literal, lock-order): offenders of the same line form.
-  if (mode === "--real-rows")
+  if (mode === "--real-rows") {
+    // The lock order follows calls and triggers into files the shell did not hand over (below the
+    // rules' floors): the whole directory of the first file is the tree it reads (INC-1521).
+    const dir = dirname(args[0] ?? ".");
+    const tree = walkFiles([dir], { ext: ["sql"] })
+      .sort()
+      .map((file) => ({ file, sql: guards.readMigrationBytes(file) }));
     for (const line of guards.newRuleLines(
       args.map((file) => ({ file, sql: guards.readMigrationBytes(file) })),
+      tree,
     ))
       out(line);
+  }
 }
 
 /**

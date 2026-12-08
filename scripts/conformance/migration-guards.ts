@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 
 import { FLOOR_STAMP, stampOf } from "../ci/migration-time";
 import { flaggedPattern } from "../lib/pattern";
-import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./migration-reader";
+import {
+  doBlocksOf,
+  lastDeclarationsOf,
+  listingUpdateTriggersOf,
+  sqlCodeOf,
+  type LastDeclaration,
+  type MigrationText,
+} from "./migration-reader";
 
 /**
  * THE MIGRATION GUARD'S PROOF RULES ON THE READER (the tests and CI turn 2, INC-1207) — the three
@@ -27,8 +34,9 @@ import { declarationsOf, doBlocksOf, sqlCodeOf, type LastDeclaration } from "./m
  * - The dial a proof writes (same floor): a proof statement that calls a door which writes a dial
  *   (`admin_set_screening_dial`, `admin_seal_screening_dial`) with a literal dial that does not
  *   start `e2e_mig_` writes a real dial (`dialLiteralHeads`).
- * - INC-1480, `lock-order`: a function whose body locks (`FOR UPDATE`) a row of `public.listings`
- *   and a row of `public.screening_appeals` locks the ad first (`lockOrderOffenders`, DEC-566).
+ * - INC-1480, INC-1521, `lock-order`: whoever takes an ad's, its appeal's and its job's row (in its
+ *   own statements, its calls, or the triggers an ad's update fires) takes them in that order, and a
+ *   holder of a later one never waits on an earlier one (`lockOrderOffenders`, DEC-566).
  * - INC-1524, `explain-plan` (files stamped `FLOOR_STAMP` — scripts/ci/migration-time.ts, the version
  *   a file's own mark inserts, else its name's — or later): a proof block that reads an EXPLAIN and
  *   compares its text (LIKE, position, a regexp) must `SET LOCAL` a planner setting in the same block;
@@ -185,32 +193,91 @@ export function explainPlanBlocks(sql: string): string[] {
     .map(({ text }) => statementHead(text));
 }
 
-const LOCK_OF = /\bFROM[ \t\n\r\f\v]+(?:public\.)?(listings|screening_appeals)\b/i;
+/**
+ * THE LOCK ORDER (INC-1480, DEC-566; INC-1521): whoever takes an ad's row, its appeal's row and its
+ * job's row takes them in this order, so two transactions that meet on one ad never wait on each
+ * other in a circle.
+ */
+export const LOCK_ORDER = ["listings", "screening_appeals", "screening_jobs"] as const;
+
+const LOCK_TABLES = LOCK_ORDER.join("|");
+const LOCK_OF = new RegExp(`\\bFROM[ \\t\\n\\r\\f\\v]+(?:public\\.)?(${LOCK_TABLES})\\b`, "i");
+const UPDATE_OF = new RegExp(
+  `\\bUPDATE[ \\t\\n\\r\\f\\v]+(?:ONLY[ \\t\\n\\r\\f\\v]+)?(?:public\\.)?(${LOCK_TABLES})\\b(?![ \\t\\n\\r\\f\\v]*\\()`,
+  "i",
+);
+const NO_WAIT = /\b(?:SKIP[ \t\n\r\f\v]+LOCKED|NOWAIT)\b/i;
+const FOR_UPDATE = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i;
+const CALL = /\b(?:public\.)?([a-z_][a-z0-9_]*)[ \t\n\r\f\v]*\(/gi;
+
+/** One lock a function takes (itself, through a call, or through an ad's trigger), in the order it is reached. */
+type Lock = { table: string; wait: boolean };
+
+/** A function that waits on a table of the order after it holds a later one: the pair names both. */
+export type LockOrderOffender = { fn: string; file: string; pair: string };
 
 /**
- * The functions whose LAST declaration locks (`FOR UPDATE`) a row of `public.screening_appeals`
- * before one of `public.listings` (INC-1480, DEC-566: the ad's lock comes first, so a decider and a
- * seller that meet on one ad wait in one order). By text: the first locking statement of each table.
+ * The functions whose LAST declaration, followed into the last declarations of the functions it
+ * calls and into the AFTER UPDATE triggers of `public.listings` an update of an ad fires (name
+ * order), waits on one table of `LOCK_ORDER` after it holds a later one (INC-1480, INC-1521). By text:
+ * a `FOR UPDATE` of a table, or an `UPDATE` of it, is a lock; a lock taken with `SKIP LOCKED` or
+ * `NOWAIT` waits on nothing; a table already held is held. `triggers` maps a trigger's name to the
+ * function it runs (`listingUpdateTriggersOf`).
  */
 export function lockOrderOffenders(
   last: ReadonlyMap<string, LastDeclaration>,
-): Array<{ fn: string; file: string }> {
-  const offenders: Array<{ fn: string; file: string }> = [];
-  for (const [fn, declaration] of last) {
-    if (declaration.computed === true) continue;
-    const first = new Map<string, number>();
-    let at = 0;
+  triggers: ReadonlyMap<string, string> = new Map(),
+): LockOrderOffender[] {
+  const order: readonly string[] = LOCK_ORDER;
+  const rank = (table: string) => order.indexOf(table);
+  const triggerFns = [...triggers].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, fn]) => fn);
+  const memo = new Map<string, Lock[]>();
+  const locksOf = (fn: string, path: readonly string[]): Lock[] => {
+    const known = memo.get(fn);
+    if (known !== undefined) return known;
+    const declaration = last.get(fn);
+    if (declaration === undefined || declaration.computed === true || path.includes(fn)) return [];
+    const reached = [...path, fn];
+    const locks: Lock[] = [];
     for (const statement of declaration.body.split(";")) {
-      const table = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i.test(statement)
-        ? LOCK_OF.exec(statement)?.[1]?.toLowerCase()
-        : undefined;
-      if (table !== undefined && !first.has(table)) first.set(table, at);
-      at += statement.length + 1;
+      const forUpdate = FOR_UPDATE.test(statement);
+      const lock = forUpdate ? LOCK_OF.exec(statement) : null;
+      const update = lock === null ? UPDATE_OF.exec(statement) : null;
+      const here: Array<{ at: number; locks: Lock[] }> = [];
+      if (lock !== null)
+        here.push({
+          at: lock.index,
+          locks: [{ table: (lock[1] ?? "").toLowerCase(), wait: !NO_WAIT.test(statement) }],
+        });
+      if (update !== null) {
+        const table = (update[1] ?? "").toLowerCase();
+        const taken: Lock[] = [{ table, wait: true }];
+        if (table === "listings")
+          for (const trigger of triggerFns) taken.push(...locksOf(trigger, reached));
+        here.push({ at: update.index, locks: taken });
+      }
+      for (const call of statement.matchAll(CALL)) {
+        const callee = (call[1] ?? "").toLowerCase();
+        if (callee !== fn && last.has(callee))
+          here.push({ at: call.index ?? 0, locks: locksOf(callee, reached) });
+      }
+      for (const found of here.sort((a, b) => a.at - b.at)) locks.push(...found.locks);
     }
-    const ad = first.get("listings");
-    const appeal = first.get("screening_appeals");
-    if (ad !== undefined && appeal !== undefined && appeal < ad)
-      offenders.push({ fn, file: declaration.file });
+    memo.set(fn, locks);
+    return locks;
+  };
+  const offenders: LockOrderOffender[] = [];
+  for (const [fn, declaration] of last) {
+    const held: string[] = [];
+    const pairs = new Set<string>();
+    for (const { table, wait } of locksOf(fn, [])) {
+      if (held.includes(table)) continue;
+      if (wait)
+        for (const before of held)
+          if (rank(before) > rank(table)) pairs.add(`${before} -> ${table}`);
+      held.push(table);
+    }
+    if (pairs.size > 0) offenders.push({ fn, file: declaration.file, pair: [...pairs].join(", ") });
   }
   return offenders;
 }
@@ -324,21 +391,26 @@ export function stampOfPath(path: string): string {
 
 /**
  * The new rules over the files the shell hands the reader (`--real-rows`): one `<file>: <head>` line
- * per refusal, for the files stamped `NEW_RULE_FLOOR` or later. The lock order reads those files' own
- * last declarations (file order); the tree's whole reading is its own test (MGR-17).
+ * per refusal, for the files stamped `NEW_RULE_FLOOR` or later. The lock order follows calls and an
+ * ad's triggers into the last declarations of `tree` (the whole migrations' text, which the shell's
+ * file list does not hold: the reader hands it in; it is `files` when none is given) and judges a
+ * function only when its own last declaration lies in a judged file (INC-1521); the tree's whole
+ * reading is its own test (MGR-17).
  */
-export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>): string[] {
+export function newRuleLines(
+  files: ReadonlyArray<MigrationText>,
+  tree: ReadonlyArray<MigrationText> = files,
+): string[] {
   const judged = files
     .filter(({ file }) => stampOfPath(file) >= NEW_RULE_FLOOR)
     .sort((a, b) => (a.file < b.file ? -1 : 1));
   const lines: string[] = [];
-  const last = new Map<string, LastDeclaration>();
-  for (const { file, sql } of judged) {
+  for (const { file, sql } of judged)
     for (const head of [...parkHeads(sql), ...dialLiteralHeads(sql)])
       lines.push(`${file}: ${head}`);
-    for (const declaration of declarationsOf(sql))
-      last.set(declaration.fn, { ...declaration, file });
-  }
+  const whole = [...tree].sort((a, b) => (a.file < b.file ? -1 : 1));
+  const baseName = (path: string) => path.replace(/^.*[\\/]/, "");
+  const judgedNames = new Set(judged.map(({ file }) => baseName(file)));
   for (const { file, sql } of files
     .filter(
       ({ file: path, sql: text }) => stampOf(path.replace(/^.*[\\/]/, ""), text) >= FLOOR_STAMP,
@@ -348,9 +420,11 @@ export function newRuleLines(files: ReadonlyArray<{ file: string; sql: string }>
       lines.push(
         `${file}: explain-plan a proof compares an EXPLAIN's text and sets no planner setting (SET LOCAL enable_*) in its block (INC-1524): ${head}`,
       );
-  for (const { fn, file } of lockOrderOffenders(last))
-    lines.push(
-      `${file}: lock-order ${fn} locks a screening_appeals row before the ad's (INC-1480)`,
-    );
+  const offenders = lockOrderOffenders(lastDeclarationsOf(whole), listingUpdateTriggersOf(whole));
+  for (const { fn, file, pair } of offenders)
+    if (judgedNames.has(baseName(file)))
+      lines.push(
+        `${file}: lock-order ${fn} waits on a row of the order ad, appeal, job after it holds a later one: ${pair} (INC-1480, INC-1521)`,
+      );
   return lines;
 }
