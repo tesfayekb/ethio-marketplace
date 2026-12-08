@@ -70,6 +70,9 @@ const REAL_ROW = realRowPatterns(REAL_ROW_TABLE);
  * file landed when the list grew, `20261207111000`). A landed file is judged by its result.
  */
 export const AI_FEATURES_AFTER = "20261207111000";
+const REAL_ROW_WITH_FEATURES = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features))\b/,
+);
 
 /**
  * Cursor stage 2, pull request B, the forcing word list: `public.screening_words` holds the super
@@ -80,6 +83,9 @@ export const AI_FEATURES_AFTER = "20261207111000";
  * table carries a scratch key (`e2e-mig-`) or is refused.
  */
 export const SCREENING_WORDS_AFTER = "20261208140300";
+const REAL_ROW_WITH_WORDS = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words))\b/,
+);
 
 /** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
 export function realRowTables(stamp: string): string[] {
@@ -98,10 +104,8 @@ export function realRowTables(stamp: string): string[] {
 
 /** The lint's patterns for a file stamped `stamp`: the original list, or the list grown for newer files. */
 function realRowPatternsFor(stamp: string): RegExp[] {
-  if (stamp <= AI_FEATURES_AFTER) return REAL_ROW;
-  return realRowPatterns(
-    new RegExp(`(?:auth\\.users|public\\.(?:${realRowTables(stamp).join("|")}))\\b`),
-  );
+  if (stamp > SCREENING_WORDS_AFTER) return REAL_ROW_WITH_WORDS;
+  return stamp > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;
 }
 const REAL_PICK = byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+public\\.(?:countries|languages|currencies)\\b[\\s\\S]*?\\bORDER${WS}+BY\\b[\\s\\S]*?\\bLIMIT${WS}+1\\b`;
 
