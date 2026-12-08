@@ -32,6 +32,7 @@ import {
   sealSafetyDial,
   setSafetyDial,
   setSafetyPolicy,
+  setScreeningMeaning,
   stopScreening,
 } from "./safety-service";
 
@@ -189,8 +190,24 @@ describe("SAF-S the area's service", () => {
 
   it("SAF-S8 policy entries keep their closed kind and market; a bad entry is a typed failure", async () => {
     const entries = [
-      { code: "child_safety", kind: "severe", country: null, active: true },
-      { code: "scratch_rule", kind: "rule", country: "ZZ", active: false },
+      {
+        code: "child_safety",
+        kind: "severe",
+        country: null,
+        active: true,
+        refuses: "",
+        allows: "",
+        pinned: true,
+      },
+      {
+        code: "scratch_rule",
+        kind: "rule",
+        country: "ZZ",
+        active: false,
+        refuses: "Refused",
+        allows: "Allowed",
+        pinned: false,
+      },
     ];
     expect(safetyPolicyOf(entries)).toEqual(entries);
     state.rpc.mockResolvedValueOnce({ data: entries, error: null });
@@ -201,9 +218,30 @@ describe("SAF-S the area's service", () => {
       [{ ...entries[0], kind: "other" }],
       [{ ...entries[0], active: "yes" }],
       [{ ...entries[0], country: 2 }],
+      [{ ...entries[0], refuses: undefined }],
+      [{ ...entries[0], refuses: null }],
+      [{ ...entries[0], allows: undefined }],
+      [{ ...entries[0], allows: 3 }],
+      [{ ...entries[0], pinned: undefined }],
+      [{ ...entries[0], pinned: "true" }],
     ]) {
       expect(() => safetyPolicyOf(bad)).toThrow(ReaderError);
     }
+  });
+
+  it("SAF-S8b the meaning writer sends the code, both texts and the reason, and accepts only the same code back", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "scratch_rule" }, error: null });
+    await setScreeningMeaning({ code: "scratch_rule", refuses: "R", allows: "A", reason: "why" });
+    expect(state.rpc).toHaveBeenCalledWith("admin_set_screening_meaning", {
+      p_code: "scratch_rule",
+      p_refuses: "R",
+      p_allows: "A",
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "other" }, error: null });
+    await expect(
+      setScreeningMeaning({ code: "scratch_rule", refuses: "", allows: "", reason: "why" }),
+    ).rejects.toBeInstanceOf(ReaderError);
   });
 
   it("SAF-S9 the policy writer sends one whole code and accepts only the same code back", async () => {

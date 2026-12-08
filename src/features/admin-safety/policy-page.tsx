@@ -27,20 +27,25 @@ import { formatCountryName } from "@/lib/reader-locale";
 import { readRefusal, refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { MeaningEditor } from "./meaning-editor";
 import { PolicyEditor } from "./policy-editor";
 import { POLICY_KIND_WORDS, POLICY_WORDS } from "./policy-words";
 import { SafetyTabs } from "./safety-tabs";
 import {
+  MEANING_BAD_VALUES,
+  MEANING_REFUSALS,
   POLICY_BAD_VALUES,
   POLICY_REFUSALS,
   REASON_MAX,
   SAFETY_OVERVIEW_KEY,
   SAFETY_POLICY_KEY,
   setSafetyPolicy,
+  setScreeningMeaning,
   useSafetyOverview,
   useSafetyPolicy,
   type SafetyPolicyEntry,
   type SetSafetyPolicyInput,
+  type SetScreeningMeaningInput,
 } from "./safety-service";
 
 type ActiveEditor = { entry: SafetyPolicyEntry | null } | null;
@@ -54,6 +59,7 @@ export function SafetyPolicyPage() {
   const { mayCall, loading, error } = useMayCall();
   const mayRead = !loading && mayCall({ door: "admin_screening_policy" });
   const mayWrite = !loading && mayCall({ door: "admin_set_screening_policy" });
+  const mayMean = !loading && mayCall({ door: "admin_set_screening_meaning" });
   return (
     <StepUpGate>
       {(guard) => (
@@ -63,19 +69,28 @@ export function SafetyPolicyPage() {
           {error === null || error === undefined ? null : (
             <FailureNotice error={error} testid="safety-policy-permissions-error" size="line" />
           )}
-          {mayRead ? <PolicyBody guard={guard} mayWrite={mayWrite} /> : null}
+          {mayRead ? <PolicyBody guard={guard} mayWrite={mayWrite} mayMean={mayMean} /> : null}
         </div>
       )}
     </StepUpGate>
   );
 }
 
-function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) {
+function PolicyBody({
+  guard,
+  mayWrite,
+  mayMean,
+}: {
+  guard: GuardFn;
+  mayWrite: boolean;
+  mayMean: boolean;
+}) {
   const { t, language } = useI18n();
   const queryClient = useQueryClient();
   const policy = useSafetyPolicy(true);
   const overview = useSafetyOverview(true);
   const [active, setActive] = useState<ActiveEditor>(null);
+  const [meaning, setMeaning] = useState<SafetyPolicyEntry | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -84,6 +99,41 @@ function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) 
     setProblem(null);
     setNotice(null);
     setActive({ entry });
+  };
+
+  const openMeaning = (entry: SafetyPolicyEntry) => {
+    setProblem(null);
+    setNotice(null);
+    setMeaning(entry);
+  };
+
+  const writeMeaning = async (input: SetScreeningMeaningInput) => {
+    setBusy(true);
+    setProblem(null);
+    setNotice(null);
+    try {
+      await guard(() => setScreeningMeaning(input));
+      await refreshAfterWrite(queryClient, { queryKey: SAFETY_POLICY_KEY });
+      setMeaning(null);
+      setNotice(t("admin.safety.meaning.done"));
+    } catch (error) {
+      const abort = stepUpAbortKey(error);
+      if (abort === null) return;
+      if (abort !== undefined) {
+        setProblem(t(abort));
+      } else {
+        const refusal = readRefusal(error, MEANING_REFUSALS);
+        if (refusal.key === "admin.safety.meaning.error.unknownCode") {
+          await refreshAfterWrite(queryClient, { queryKey: SAFETY_POLICY_KEY });
+        }
+        const badValue = badValueWords(error, MEANING_BAD_VALUES);
+        setProblem(
+          badValue === null ? refusalText(refusal, t, { max: REASON_MAX }, language) : t(badValue),
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const write = async (input: SetSafetyPolicyInput) => {
@@ -140,7 +190,13 @@ function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) 
               />
             </div>
           ) : null}
-          <PolicyTable entries={policy.data} mayWrite={mayWrite} onEdit={open} />
+          <PolicyTable
+            entries={policy.data}
+            mayWrite={mayWrite}
+            mayMean={mayMean}
+            onEdit={open}
+            onMeaning={openMeaning}
+          />
         </>
       ) : null}
       {overview.error ? (
@@ -163,6 +219,18 @@ function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) 
         tone="done"
         text={notice}
       />
+      {meaning !== null ? (
+        <MeaningEditor
+          key={meaning.code}
+          entry={meaning}
+          busy={busy}
+          refusal={problem}
+          onCancel={() => {
+            if (!busy) setMeaning(null);
+          }}
+          onSave={(input) => void writeMeaning(input)}
+        />
+      ) : null}
       {active !== null ? (
         <PolicyEditor
           key={active.entry?.code ?? "add"}
@@ -186,11 +254,15 @@ function PolicyBody({ guard, mayWrite }: { guard: GuardFn; mayWrite: boolean }) 
 function PolicyTable({
   entries,
   mayWrite,
+  mayMean,
   onEdit,
+  onMeaning,
 }: {
   entries: readonly SafetyPolicyEntry[];
   mayWrite: boolean;
+  mayMean: boolean;
   onEdit: (entry: SafetyPolicyEntry) => void;
+  onMeaning: (entry: SafetyPolicyEntry) => void;
 }) {
   const { t, language } = useI18n();
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(PAGE_KEY);
@@ -207,14 +279,21 @@ function PolicyTable({
               {words === undefined ? row.code : t(words)}
             </span>
             <code className="block break-words text-xs text-muted-foreground">{row.code}</code>
-            {row.code === "provider_block" ? (
+            {row.pinned ? (
               <p
                 data-testid="safety-policy-provider-fixed"
                 className="text-xs text-muted-foreground"
               >
+                <span
+                  data-testid={`safety-policy-pinned-${row.code}`}
+                  className="font-medium text-foreground"
+                >
+                  {t("admin.safety.policy.pinned")}
+                </span>{" "}
                 {t("admin.safety.policy.providerFixed")}
               </p>
             ) : null}
+            <PolicyMeaning row={row} />
           </div>
         );
       },
@@ -285,8 +364,19 @@ function PolicyTable({
             testid={`safety-policy-actions-${row.code}`}
             name={row.code}
             edit={
-              mayWrite && row.code !== "provider_block"
+              mayWrite && !row.pinned
                 ? { label: t("admin.safety.policy.editAction"), onSelect: () => onEdit(row) }
+                : undefined
+            }
+            more={
+              mayMean
+                ? [
+                    {
+                      key: "meaning",
+                      label: t("admin.safety.policy.editMeaning"),
+                      onSelect: () => onMeaning(row),
+                    },
+                  ]
                 : undefined
             }
           />
@@ -312,3 +402,44 @@ function PolicyTable({
 }
 
 export default SafetyPolicyPage;
+
+/** Part D (D1): what a code refuses and allows, drawn as plain text, or that no meaning is set. */
+function PolicyMeaning({ row }: { row: SafetyPolicyEntry }) {
+  const { t } = useI18n();
+  if (row.refuses === "" && row.allows === "") {
+    return (
+      <p
+        data-testid={`safety-policy-meaning-none-${row.code}`}
+        className="text-xs text-muted-foreground"
+      >
+        {t("admin.safety.policy.noMeaning")}
+      </p>
+    );
+  }
+  return (
+    <dl data-testid={`safety-policy-meaning-${row.code}`} className="space-y-1 text-xs">
+      {row.refuses === "" ? null : (
+        <div className="min-w-0">
+          <dt className="font-medium">{t("admin.safety.policy.refuses")}</dt>
+          <dd
+            data-testid={`safety-policy-refuses-${row.code}`}
+            className="break-words text-muted-foreground"
+          >
+            {row.refuses}
+          </dd>
+        </div>
+      )}
+      {row.allows === "" ? null : (
+        <div className="min-w-0">
+          <dt className="font-medium">{t("admin.safety.policy.allows")}</dt>
+          <dd
+            data-testid={`safety-policy-allows-${row.code}`}
+            className="break-words text-muted-foreground"
+          >
+            {row.allows}
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}

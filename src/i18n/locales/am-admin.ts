@@ -2580,6 +2580,24 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.policy.retired": "ከአገልግሎት የወጣ",
   "admin.safety.policy.activeField": "ንቁ",
   "admin.safety.policy.providerFixed": "ሁልጊዜ ከባድ፣ ንቁ እና ለሁሉም ገበያዎች ነው።",
+  "admin.safety.policy.refuses": "Refuses",
+  "admin.safety.policy.allows": "Allows",
+  "admin.safety.policy.noMeaning": "No meaning set yet",
+  "admin.safety.policy.pinned": "Pinned",
+  "admin.safety.policy.editMeaning": "Edit meaning",
+  "admin.safety.meaning.title": "What this code means",
+  "admin.safety.meaning.save": "Save meaning",
+  "admin.safety.meaning.refusesHint":
+    "What this code refuses, in one line. Leave empty for no meaning.",
+  "admin.safety.meaning.allowsHint":
+    "What stays allowed beside it, in one line. Needs what it refuses first.",
+  "admin.safety.meaning.done": "Meaning saved.",
+  "admin.safety.meaning.error.unknownCode":
+    "This code no longer exists. Close this and choose a code from the list again.",
+  "admin.safety.meaning.error.badRefuses":
+    "Use at most 600 characters on one line, then save again.",
+  "admin.safety.meaning.error.badAllows":
+    "Use at most 600 characters on one line, and say what it refuses first, then save again.",
   "admin.safety.policy.codeHint":
     "በትንሽ የላቲን ፊደል ይጀምሩ፤ ከዚያ ትንንሽ የላቲን ፊደላትን፣ አሃዞችን ወይም የግርጌ ሰረዝን ይጠቀሙ። ከ2 እስከ 41 ቁምፊ።",
   "admin.safety.policy.kind.severe": "ከባድ",

@@ -342,6 +342,12 @@ export type SafetyPolicyEntry = Readonly<{
   kind: "severe" | "rule" | "fixable";
   country: string | null;
   active: boolean;
+  /** What the code refuses, staff's plain text; `''` when no meaning is set. */
+  refuses: string;
+  /** What stays allowed beside it; `''` when none. */
+  allows: string;
+  /** A pinned code stays severe, active and for every market; only its meaning is edited. */
+  pinned: boolean;
 }>;
 
 export const POLICY_REFUSALS = {
@@ -395,6 +401,9 @@ export function safetyPolicyOf(raw: unknown): SafetyPolicyEntry[] {
       kind,
       country,
       active: boolean(row["active"], door),
+      refuses: text(row["refuses"], door),
+      allows: text(row["allows"], door),
+      pinned: boolean(row["pinned"], door),
     };
   });
 }
@@ -424,6 +433,58 @@ export async function setSafetyPolicy(input: SetSafetyPolicyInput): Promise<void
     p_kind: input.kind,
     p_country: input.country,
     p_active: input.active,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["code"] !== input.code) throw malformed(door);
+}
+
+/** Part D (D1): the meaning's door, `admin_set_screening_meaning`. */
+export const MEANING_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownCode: "admin.safety.meaning.error.unknownCode",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_set_screening_meaning";
+  also: { P0009: "raise" };
+  unreachable: {
+    badValue: "badValue:refuses and badValue:allows are read through MEANING_BAD_VALUES";
+  };
+}>;
+
+export const MEANING_BAD_VALUES = {
+  refuses: "admin.safety.meaning.error.badRefuses",
+  allows: "admin.safety.meaning.error.badAllows",
+} as const satisfies Record<string, MessageKey>;
+
+/** The door's own limit on each meaning text (admin_set_screening_meaning). */
+export const MEANING_MAX = 600;
+
+export type SetScreeningMeaningInput = Readonly<{
+  code: string;
+  refuses: string;
+  allows: string;
+  reason: string;
+}>;
+
+export async function setScreeningMeaning(input: SetScreeningMeaningInput): Promise<void> {
+  const door = "admin_set_screening_meaning";
+  const { data, error } = await rpc(door, {
+    p_code: input.code,
+    p_refuses: input.refuses,
+    p_allows: input.allows,
     p_reason: input.reason,
   });
   if (error) throw readFailed(error);

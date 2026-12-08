@@ -2757,6 +2757,24 @@ export const enAdmin = {
   "admin.safety.policy.retired": "Retired",
   "admin.safety.policy.activeField": "Active",
   "admin.safety.policy.providerFixed": "Always severe, active and for every market.",
+  "admin.safety.policy.refuses": "Refuses",
+  "admin.safety.policy.allows": "Allows",
+  "admin.safety.policy.noMeaning": "No meaning set yet",
+  "admin.safety.policy.pinned": "Pinned",
+  "admin.safety.policy.editMeaning": "Edit meaning",
+  "admin.safety.meaning.title": "What this code means",
+  "admin.safety.meaning.save": "Save meaning",
+  "admin.safety.meaning.refusesHint":
+    "What this code refuses, in one line. Leave empty for no meaning.",
+  "admin.safety.meaning.allowsHint":
+    "What stays allowed beside it, in one line. Needs what it refuses first.",
+  "admin.safety.meaning.done": "Meaning saved.",
+  "admin.safety.meaning.error.unknownCode":
+    "This code no longer exists. Close this and choose a code from the list again.",
+  "admin.safety.meaning.error.badRefuses":
+    "Use at most 600 characters on one line, then save again.",
+  "admin.safety.meaning.error.badAllows":
+    "Use at most 600 characters on one line, and say what it refuses first, then save again.",
   "admin.safety.policy.codeHint":
     "Start with a lowercase letter; then use lowercase letters, digits or underscores. 2 to 41 characters.",
   "admin.safety.policy.kind.severe": "Severe",
