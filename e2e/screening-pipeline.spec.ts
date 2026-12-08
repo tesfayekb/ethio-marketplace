@@ -2078,8 +2078,13 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect((await wordRowsOf(market.code)).map((row) => [row.word, row.active])).toEqual([
       [word, true],
     ]);
-    expect(rowsOfMarket((await outsider.staff.rpc(READER)).data, market.code)).toEqual([]);
-    expect((await member.rpc(READER)).data).toBeNull();
+    for (const [who, refused] of [
+      ["staff without screening:dials", await outsider.staff.rpc(READER)],
+      ["a member", await member.rpc(READER)],
+    ] as const) {
+      expect(refused.error, `SWL-1: ${who} read the typed word`).toBe("permissionDenied");
+      expect(refused.data, `SWL-1: ${who} was given a list`).toBeNull();
+    }
   });
 
   test("SWL-2 the writer's refusals each follow every earlier one and leave the words and the audit rows as they were; a write names the word's id, market and activity in its audit row and never the word", async () => {
