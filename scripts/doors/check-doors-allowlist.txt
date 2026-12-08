@@ -150,3 +150,4 @@ chain-asks-further admin_review_listing screening:decide step | the state law na
 filter-off-helper admin_open_screening_market(character,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
+filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31

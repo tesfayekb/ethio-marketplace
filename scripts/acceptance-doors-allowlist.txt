@@ -77,6 +77,7 @@ admin_set_role_permission(uuid,uuid,boolean) | staff | Writes role_permissions; 
 admin_set_screening_dial(text,character,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
 admin_set_screening_meaning(text,text,text,text) | staff | Writes screening_policy, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_screening_policy(text,text,character,boolean,text) | staff | Writes screening_policy, audit_log; rejects callers lacking screening:policy before its mutations
+admin_set_screening_word(text,character,boolean,text) | staff | Writes screening_words, audit_log; rejects callers lacking screening:dials before its mutations
 admin_set_translation_status(text,text,text) | staff | Writes ui_translations; rejects callers lacking translations:approve before its mutations
 admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
 admin_set_translation_term(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
