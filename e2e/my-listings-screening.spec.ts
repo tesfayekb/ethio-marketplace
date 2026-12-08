@@ -6,7 +6,7 @@ import { en } from "../src/i18n/locales/en";
 import { GENERAL_REASON, sellerWords } from "../src/features/screening/seller-words";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
-import { stopPageBeforePurge } from "./helpers/posting";
+import { statusOf, stopPageBeforePurge } from "./helpers/posting";
 import { openPipelineMarket } from "./helpers/screening-moves";
 import {
   APPEAL_SENTENCE,
@@ -298,13 +298,3 @@ test.describe("MY LISTINGS — the seller's screening result, the appeal and the
     expect(await statusOf(ad), "SPD-6: the title save sent the ad to review").toBe("screening");
   });
 });
-
-async function statusOf(listingId: string): Promise<string> {
-  const { data, error } = await adminClient()
-    .from("listings")
-    .select("status")
-    .eq("id", listingId)
-    .single();
-  if (error) throw new Error(`[e2e:spd] reading the ad's status failed: ${error.message}`);
-  return String(data.status);
-}

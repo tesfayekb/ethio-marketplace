@@ -2,21 +2,20 @@ import type { enGuide } from "./en-guide";
 
 /** P-1c (D313) — the Guide layer in Amharic; typed to every English guide key (en-guide.ts). */
 export const amGuide: { [K in keyof typeof enGuide]: string } = {
-  "admin.safety.readings.guide.what": "Screening decisions read again by a person, oldest first.",
+  "admin.safety.readings.guide.what": "በሰው በድጋሚ የተነበቡ የምርመራ ውሳኔዎች፣ የቆየው መጀመሪያ።",
   "admin.safety.readings.guide.how":
-    "Choose unmarked or marked readings. Open a row’s actions to mark it right or wrong with a reason.",
-  "admin.safety.readings.guide.next": "Read the decision log.",
-  "admin.safety.readings.guide.col.ad": "The ad’s title, linked only when you may open it.",
-  "admin.safety.readings.guide.col.market": "The market the ad belongs to.",
-  "admin.safety.readings.guide.col.pass": "Rules, first, second, appeal or a person’s pass.",
-  "admin.safety.readings.guide.col.decision": "The recorded decision, or No decision.",
-  "admin.safety.readings.guide.col.codes": "Screening codes, boxes and evidence, shown as text.",
-  "admin.safety.readings.guide.col.reason": "Refusal, disagreement or a sample.",
-  "admin.safety.readings.guide.col.applied": "When the verdict was applied, or None.",
+    "ምልክት ያልተደረገባቸውን ወይም የተደረገባቸውን ንባቦች ይምረጡ። ከምክንያት ጋር ትክክል ወይም ስህተት ብለው ምልክት ለማድረግ የረድፉን ተግባራት ይክፈቱ።",
+  "admin.safety.readings.guide.next": "የውሳኔ መዝገቡን ያንብቡ።",
+  "admin.safety.readings.guide.col.ad": "የማስታወቂያው ርዕስ፣ መክፈት ሲችሉ ብቻ ከአገናኝ ጋር።",
+  "admin.safety.readings.guide.col.market": "ማስታወቂያው የሆነበት ገበያ።",
+  "admin.safety.readings.guide.col.pass": "የደንቦች፣ የመጀመሪያ፣ የሁለተኛ፣ የይግባኝ ወይም የሰው ዙር።",
+  "admin.safety.readings.guide.col.decision": "የተመዘገበው ውሳኔ፣ ወይም «ውሳኔ የለም»።",
+  "admin.safety.readings.guide.col.codes": "የምርመራ ኮዶቹ፣ ሳጥኖቹና ማስረጃዎቹ፣ እንደ ጽሑፍ የሚታዩ።",
+  "admin.safety.readings.guide.col.reason": "ውድቅ ማድረግ፣ አለመስማማት ወይም ናሙና።",
+  "admin.safety.readings.guide.col.applied": "ብይኑ የተፈጸመበት ጊዜ፣ ወይም «የለም»።",
   "admin.safety.readings.guide.col.mark":
-    "Right or wrong, with the marker and date; Not yet marked otherwise.",
-  "admin.safety.readings.guide.col.risk":
-    "Risk only when the read carries it; None when no value was recorded.",
+    "ትክክል ወይም ስህተት፣ ከምልክት አድራጊውና ከቀኑ ጋር፤ ያለበለዚያ «ገና ምልክት አልተደረገበትም»።",
+  "admin.safety.readings.guide.col.risk": "የተመዘገበው ስጋት፣ ንባቡ ሲያካትተው ብቻ፤ ምንም እሴት ካልተመዘገበ «የለም»።",
 
   "admin.safety.log.guide.what":
     "የተመዘገቡ የምርመራ ብይኖች፣ አዲሱ መጀመሪያ፤ የአንድ ማስታወቂያ ብይኖች ከመጀመሪያው እስከ መጨረሻው ይታያሉ።",
