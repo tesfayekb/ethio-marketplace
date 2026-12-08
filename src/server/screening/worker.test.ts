@@ -83,6 +83,8 @@ type Setup = {
   recordRefusal?: (job: string) => string | null;
   applyAnswer?: (job: string) => DoorResult<{ closed: boolean }>;
   claimRefusal?: string;
+  /** The claim's word lists by rules version; the one list for VERSION, empty, when not given. */
+  words?: ReadonlyMap<string, readonly string[]>;
   tick?: number;
   aim?: ClaimAim;
 };
@@ -109,7 +111,11 @@ function harness(setup: Setup = {}): Harness {
       if (setup.claimRefusal !== undefined) return { ok: false, code: setup.claimRefusal };
       return {
         ok: true,
-        value: { jobs: batches.shift() ?? [], policies: new Map([[VERSION, POLICY]]) },
+        value: {
+          jobs: batches.shift() ?? [],
+          policies: new Map([[VERSION, POLICY]]),
+          words: setup.words ?? new Map([[VERSION, []]]),
+        },
       };
     },
     record: async (jobId, _fingerprint, pass, answer) => {
@@ -323,6 +329,49 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
       unavailable: 2,
     });
     expect(h.claims).toHaveLength(1);
+  });
+
+  it("SJW-12 the job's rules version names its word list: a listed word held whole sets forced_second, no judge is given a word of the list, and a version with no list is a failed try", async () => {
+    const word = "quillfrost";
+    const listOnly = "brindlemoss";
+    const other = "c9.f1.s1.a1.ffff0000+p1";
+    const h = harness({
+      batches: [
+        [
+          job(1, { judge: judgePart({ title: `Sofa ${word}` }) }),
+          job(2, { judge: judgePart({ title: `Sofa ${word}` }), rulesVersion: other }),
+          job(3),
+        ],
+      ],
+      words: new Map([
+        [VERSION, [word, listOnly]],
+        // a list under another version never reaches a job of this one
+        ["not-a-job-version", ["zzzz"]],
+      ]),
+    });
+    await runScreening(h.deps);
+    const byJob = (id: string) => h.recorded.filter((entry) => entry.job === id);
+    // job 1: the word is held whole; the record door gets only the flag, never the word
+    expect(byJob("job-1")[0]?.answer).toEqual({
+      codes: [],
+      forced_second: true,
+      rules_version: VERSION,
+    });
+    // job 2's version has no policy and no list: a failed try, never a pass
+    expect(byJob("job-2").map((entry) => entry.answer)).toEqual([{ failed: "unavailable" }]);
+    // job 3 holds no listed word
+    expect(byJob("job-3")[0]?.answer).toMatchObject({ forced_second: false });
+    // nothing recorded or logged holds a word of the list, and no judge was given one that the ads lack
+    expect(JSON.stringify([h.recorded, h.logs])).not.toContain(word);
+    expect(JSON.stringify([h.recorded, h.materials, h.logs])).not.toContain(listOnly);
+  });
+
+  it("SJW-13 a rules stage whose rulebook is claimed but whose word list is not is a failed try, and no judge is called for it", async () => {
+    const h = harness({ words: new Map() });
+    const result = await runScreening(h.deps);
+    expect(h.recorded.map((entry) => entry.answer)).toEqual([{ failed: "unavailable" }]);
+    expect(h.judged).toEqual([]);
+    expect(result.unavailable).toBe(1);
   });
 
   it("a claim that names no material or no rulebook is a failed try, never a guess", async () => {

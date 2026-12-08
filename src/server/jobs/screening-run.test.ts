@@ -83,6 +83,7 @@ const admin = {
           ok: true,
           jobs: jobs ?? [],
           policies: { "v+p": [{ code: "child_safety", refuses: "unsafe", allows: "" }] },
+          words: { "v+p": [] },
         },
         error: null,
       };

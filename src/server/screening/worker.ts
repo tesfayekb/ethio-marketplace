@@ -58,6 +58,7 @@ async function stage(
   deps: ScreeningDeps,
   job: ClaimedJob,
   policy: readonly PolicyLine[] | undefined,
+  words: readonly string[] | undefined,
 ): Promise<{ result: StageResult; next: ClaimedJob["stage"] | "retry" | null }> {
   const none: StageResult = { end: null, gate: null };
   if (job.stage === "apply") {
@@ -75,9 +76,17 @@ async function stage(
     };
   }
   if (pass === "rules") {
+    // A rules stage with no word list cannot be decided either (a missing list is never an empty one).
+    if (words === undefined) {
+      return {
+        result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
+        next: null,
+      };
+    }
     const answer = rulesCheck(
       job.judge,
       policy.map((line) => line.code),
+      words,
     );
     const recorded = await deps.doors.record(job.job, job.fingerprint, "rules", {
       codes: answer.codes,
@@ -134,11 +143,17 @@ async function walk(
   deps: ScreeningDeps,
   first: ClaimedJob,
   policies: ReadonlyMap<string, readonly PolicyLine[]>,
+  words: ReadonlyMap<string, readonly string[]>,
 ): Promise<{ end: JobEnd; gate: FailureReason | null }> {
   let job = first;
   let gate: FailureReason | null = null;
   for (let step = 0; step < MAX_STEPS; step += 1) {
-    const done = await stage(deps, job, policies.get(job.rulesVersion));
+    const done = await stage(
+      deps,
+      job,
+      policies.get(job.rulesVersion),
+      words.get(job.rulesVersion),
+    );
     gate = gate ?? done.result.gate;
     if (done.result.end !== null) return { end: done.result.end, gate };
     if (done.next === null || done.next === "retry") return { end: "failed", gate };
@@ -185,7 +200,8 @@ export async function runScreening(deps: ScreeningDeps): Promise<ScreeningResult
     const jobs = claimed.value.jobs;
     if (jobs.length === 0) break;
     counts.asked += jobs.length;
-    const ends = await Promise.all(jobs.map((job) => walk(deps, job, claimed.value.policies)));
+    const { policies, words } = claimed.value;
+    const ends = await Promise.all(jobs.map((job) => walk(deps, job, policies, words)));
     for (const done of ends) {
       if (done.end === "closed") counts.clean += 1;
       else if (done.end !== "stale") counts.unavailable += 1;
