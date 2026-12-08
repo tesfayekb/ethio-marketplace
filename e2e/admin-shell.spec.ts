@@ -205,9 +205,9 @@ test.describe("Admin shell (U0)", () => {
   // INC-1495: Stage 2's screening permissions were copied from the listing ones
   // (screening:view from listings:view, migration 20261204060000), so a moderator
   // reads the AI and safety overview: Safety is the third section. Admin menu by relation: the
-  // moderator holds seven, in the menu's order: listings, safety, safetyExceptions, safetyLog,
-  // safetyDials, safetyPolicy, audit.
-  test("A-7 moderator fixture: seven sections [listings, safety, safetyExceptions, safetyLog, safetyDials, safetyPolicy, audit], other deep links refused, admin tab still visible", async ({
+  // moderator holds eight, in the menu's order: listings, safety, safetyExceptions, safetyLog,
+  // safetyReadings (Stage 2 part D: the readings door is screening:view), safetyDials, safetyPolicy, audit.
+  test("A-7 moderator fixture: eight sections [listings, safety, safetyExceptions, safetyLog, safetyReadings, safetyDials, safetyPolicy, audit], other deep links refused, admin tab still visible", async ({
     page,
   }) => {
     const mod = await leaseUser();
@@ -218,6 +218,7 @@ test.describe("Admin shell (U0)", () => {
       "safety",
       "safetyExceptions",
       "safetyLog",
+      "safetyReadings",
       "safetyDials",
       "safetyPolicy",
       "audit",
@@ -235,7 +236,7 @@ test.describe("Admin shell (U0)", () => {
     await expect(page.getByTestId("admin-panel-root")).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("admin-no-sections")).toHaveCount(0);
 
-    // Exactly FIVE cards: All listings, AI and safety, Screening dials, Screening policy, Audit & Security.
+    // One card per section the moderator holds, and no other.
     const cards = page.getByTestId("admin-nav-cards").getByRole("link");
     await expect(cards).toHaveCount(mine.length, { timeout: 15000 });
     for (const id of mine) {
