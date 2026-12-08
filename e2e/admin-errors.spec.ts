@@ -123,7 +123,7 @@ test.describe("ERB — the staff Errors pages (INC-1331)", () => {
     await page.getByTestId("errors-window").click();
     await page
       .getByTestId("errors-window-list")
-      .getByRole("option", { name: "Last day", exact: true })
+      .getByRole("option", { name: en["admin.errors.window.1"], exact: true })
       .click();
     await page.getByTestId("errors-filters-done").click();
     await expect.poll(() => searchOf(page).days, { timeout: 15_000 }).toBe("1");
@@ -145,8 +145,12 @@ test.describe("ERB — the staff Errors pages (INC-1331)", () => {
     await expect(page.getByTestId("errors-filters")).toBeVisible({ timeout: 30_000 });
     expect(new URL(page.url()).pathname).toBe("/admin/errors");
     expect(searchOf(page)).toEqual({ days: "1", kind: KIND });
-    await expect(page.getByTestId("errors-chips-chip-window")).toContainText("Last day");
-    await expect(page.getByTestId("errors-chips-chip-kind")).toContainText("Outside service error");
+    await expect(page.getByTestId("errors-chips-chip-window")).toContainText(
+      en["admin.errors.window.1"],
+    );
+    await expect(page.getByTestId("errors-chips-chip-kind")).toContainText(
+      en["admin.errors.kind.upstream"],
+    );
     await expect(groupOf(recent)).toBeVisible({ timeout: 30_000 });
     await expect(groupOf(older)).toHaveCount(0);
   });
