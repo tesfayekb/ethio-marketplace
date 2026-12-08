@@ -5,9 +5,9 @@ import { CONTACT_CODE, rulesCheck } from "./rules-check";
 /**
  * Cursor stage 2, pull request B, part 2 (Part D) — the rules check (SJC-5 to SJC-7): its code, its
  * mark as evidence, its silence when the code is not on the claim's list, and `forced_second` for a
- * labelled photo. The forcing word list (cursor-stage2-b5, SJC-10 to SJC-13): a listed word, whole,
- * forces the second judge in any script; the cleaning applies; a longer word does not; the claim's
- * list is the only source. Every word here is a scratch word of this file's own, never a word of any
+ * labelled photo. The forcing word list (cursor-stage2-b5, SJC-10 to SJC-13 and SJC-15): a listed word,
+ * whole, forces the second judge in any script; the cleaning applies, to the ad's text and to the listed
+ * word alike (INC-1536); a longer word does not; the claim's list is the only source. Every word here is a scratch word of this file's own, never a word of any
  * real list.
  */
 
@@ -118,7 +118,7 @@ describe("the rules check (SJC-5 to SJC-7)", () => {
   });
 });
 
-describe("the forcing word list (SJC-10 to SJC-13)", () => {
+describe("the forcing word list (SJC-10 to SJC-13, SJC-15)", () => {
   it("SJC-10 a listed word held whole by the title, the description or an answer forces the second judge, in Latin and in Ethiopic script, and adds no code", () => {
     for (const word of [LATIN_WORD, ETHIOPIC_WORD]) {
       for (const over of [
@@ -233,5 +233,29 @@ describe("the forcing word list (SJC-10 to SJC-13)", () => {
     for (const bad of [{ v1: "text" }, { v1: [1] }, { v1: [LATIN_WORD, null] }, { v1: { a: 1 } }]) {
       expect(claim(bad), JSON.stringify(bad)).toBeNull();
     }
+  });
+
+  it("SJC-15 a listed word the cleaning would rewrite still forces: a run of spaces, spaced or dotted single letters, a look-alike letter in a Latin word; each listed form is cleaned as the ad's text is (INC-1536)", () => {
+    const spaced = LATIN_WORD.split("").join(" ");
+    const dotted = LATIN_WORD.split("").join(".");
+    const lookalike = LATIN_WORD.replace("o", "\u043E");
+    const twoWords = `${LATIN_WORD}  ${ETHIOPIC_WORD}`;
+    // each listed form below is one that screening_word_ok accepts and cleanForJudge rewrites
+    for (const [listed, title] of [
+      [spaced, `buy ${LATIN_WORD} now`],
+      [dotted, `buy ${LATIN_WORD} now`],
+      [lookalike, `buy ${LATIN_WORD} now`],
+      [twoWords, `buy ${LATIN_WORD} ${ETHIOPIC_WORD} now`],
+      [twoWords, `buy ${LATIN_WORD}   ${ETHIOPIC_WORD} now`],
+    ] as const) {
+      expect(rulesCheck(judgePart({ title }), LISTED, [listed]), listed).toEqual({
+        codes: [],
+        forced_second: true,
+      });
+    }
+    // the cleaning never makes a word match inside a longer one
+    expect(
+      rulesCheck(judgePart({ title: `buy x${LATIN_WORD} now` }), LISTED, [spaced]).forced_second,
+    ).toBe(false);
   });
 });

@@ -77,7 +77,8 @@ function holdsWord(text: string, word: string): boolean {
 /**
  * The rules check for one ad. `listed` is the claim's list of codes for the job (the codes that have a
  * meaning and are active for the ad's market); `words` is the claim's word list for the job's rules
- * version (the active words of its market and of every market), each in its cleaned, lower-case form.
+ * version (the active words of its market and of every market), each as `screening_word_ok` accepts it; a word is
+ * cleaned here as the texts are, both sides compared in one form.
  */
 export function rulesCheck(
   judge: JudgePart,
@@ -93,7 +94,10 @@ export function rulesCheck(
     }
   }
   const lowered = texts.map(([, text]) => text.toLowerCase());
-  const wordForced = words.some((word) => lowered.some((text) => holdsWord(text, word)));
+  // INC-1536: each listed word goes through the same cleaning as the texts, so a word the cleaning would rewrite (a run
+  // of spaces, spaced or dotted single letters, a look-alike letter in a Latin word) is compared in the form it takes.
+  const forms = words.map((word) => cleanForJudge(word, DESCRIPTION_MAX).toLowerCase());
+  const wordForced = forms.some((word) => lowered.some((text) => holdsWord(text, word)));
   return {
     codes,
     forced_second:
