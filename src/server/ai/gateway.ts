@@ -34,16 +34,6 @@ export type AiAnswer<O> =
       gate?: true;
     };
 
-/**
- * The word the call log keeps for an answer. The log's outcome column and its door hold a closed list that
- * has no word for a block (INC-1270): a block is logged as `unusableAnswer` — the provider answered, the
- * answer is not one we can use, and it is billed — with the provider's status beside it, until a migration
- * adds the word with its admin label (reported, not done here).
- */
-function outcomeWord(reason: Exclude<AiAnswer<unknown>, { ok: true }>["reason"]): string {
-  return reason === "providerBlocked" ? "unusableAnswer" : reason;
-}
-
 /** Image material: the bytes themselves, or a supplier the gateway calls only when a real call will happen. */
 export type AiImages = readonly AiImage[] | (() => Promise<readonly AiImage[]>);
 
@@ -406,7 +396,8 @@ export async function aiCall<T extends TaskId>(
       model,
       actorId: ctx.actorId,
       inputHash,
-      outcome: answer.ok ? "ok" : outcomeWord(answer.reason),
+      // INC-1477: the answer's own word, a block's included (the log's check and its staff reader hold it).
+      outcome: answer.ok ? "ok" : answer.reason,
       providerStatus: status,
       latencyMs: Math.max(0, Date.now() - started),
       fake,

@@ -77,8 +77,8 @@ The text and image calls to Gemini read `promptFeedback.blockReason` and a candi
 `finishReason`: a block is its own answer (`blocked`), the gateway's `providerBlocked`, never an
 unusable answer. The photo check holds the photo for a person with the block's code; a translation
 chunk fails its keys; a seller name is marked unusable. The audit row records the call as
-`unusableAnswer` (the `ai_calls.outcome` list has no word for a block yet; a new word needs a
-migration, the `AI_OUTCOMES` list and admin label keys).
+`providerBlocked` (INC-1477: the `ai_calls.outcome` check, `admin_list_ai_calls`'s filter and the AI
+page's `AI_OUTCOMES` hold the word; a row logged before it keeps `unusableAnswer`, with no backfill).
 
 ## The audit's element lines (INC-1467)
 
