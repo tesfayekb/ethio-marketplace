@@ -357,7 +357,7 @@ BEGIN
       RAISE EXCEPTION 'cursor-stage2-b5 file 3 proof (c): words is not keyed by the rules versions policies is keyed by (two jobs of one market make one key)';
     END IF;
     IF v_ans -> 'words' -> v_rvz IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w1]) x)
-       OR v_ans -> 'words' -> v_rvy IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w2]) x) THEN
+       OR v_ans -> 'words' -> v_rvy IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w1, v_w2]) x) THEN
       RAISE EXCEPTION 'cursor-stage2-b5 file 3 proof (c): a market''s list is not its words and the words for every market, sorted, once each: %', v_ans -> 'words';
     END IF;
     IF position(v_w3 IN v_ans::text) <> 0 OR position(v_w4 IN v_ans::text) <> 0 THEN
@@ -376,7 +376,7 @@ BEGIN
     v_ans := public.screening_claim(20, 'scratch-code');
     IF NOT (v_ans -> 'words') ? v_rvz2 OR (v_ans -> 'words') ? v_rvz
        OR v_ans -> 'words' -> v_rvz2 IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w1, v_w4]) x)
-       OR v_ans -> 'words' -> v_rvy IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w2]) x) THEN
+       OR v_ans -> 'words' -> v_rvy IS DISTINCT FROM (SELECT jsonb_agg(x ORDER BY x COLLATE "C") FROM unnest(ARRAY[v_w0, v_w1, v_w2]) x) THEN
       RAISE EXCEPTION 'cursor-stage2-b5 file 3 proof (d): a word typed is not in its market''s list under the new version alone: %', v_ans -> 'words';
     END IF;
     PERFORM pg_temp.b5_requeue();

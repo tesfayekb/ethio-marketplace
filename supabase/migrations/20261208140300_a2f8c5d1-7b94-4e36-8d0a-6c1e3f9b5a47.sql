@@ -115,8 +115,8 @@ GRANT EXECUTE ON FUNCTION public.admin_set_screening_word(text, character, boole
 --   (c) the writer: a word typed for every market and for a market; the answer holds the id, market and activity and no word; the audit row holds
 --       the id, the market, the activity before and after and the reason, and the word is in no audit row; a word retired names who and when; a
 --       retired word brought back names neither; the rules version of a market moves with each change.
---   (d) the reader: a holder reads the scratch words (id, word, market, active, retired at, typed at) in byte order, every market first; a viewer,
---       a member and a stale second factor read nothing.
+--   (d) the reader: a holder reads the scratch words (id, word, market, active, retired at, typed at) in byte order, every market first; a viewer and a member
+--       read nothing (permissionDenied); a reader owes no fresh second factor, so a stale one still reads.
 DO $proof$
 DECLARE
   v_hex     text := replace(gen_random_uuid()::text, '-', '');
@@ -308,8 +308,15 @@ BEGIN
     IF v_id2 = v_id OR v_json ->> 'country' IS DISTINCT FROM v_code THEN
       RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): the same word for a market is not its own row: %', v_json;
     END IF;
-    IF public.screening_rules_version('scratch-code', v_code) = v_rv2 OR public.screening_rules_version('scratch-code', v_code2) <> v_rv2 THEN
-      RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): a word typed for one market moved another market''s rules version, or none';
+    -- the same word already stands for every market: the market's own row adds no word to its list, so its rules version does not move
+    IF public.screening_rules_version('scratch-code', v_code) <> v_rv2 OR public.screening_rules_version('scratch-code', v_code2) <> v_rv2 THEN
+      RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): a word a market already holds for every market moved a rules version';
+    END IF;
+    -- another word for one market moves that market's rules version and no other's
+    v_json := public.admin_set_screening_word(v_word2, v_code, true, 'scratch reason');
+    IF (v_json ->> 'ok') IS DISTINCT FROM 'true'
+       OR public.screening_rules_version('scratch-code', v_code) = v_rv2 OR public.screening_rules_version('scratch-code', v_code2) <> v_rv2 THEN
+      RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): a word typed for one market moved another market''s rules version, or none: %', v_json;
     END IF;
     -- a word already as asked is refused, with no audit row (the same call twice)
     v_before := pg_temp.b5w_snap();
@@ -340,7 +347,7 @@ BEGIN
     END IF;
     v_json := public.admin_set_screening_word(v_word2, v_code2, true, 'scratch reason');
     -- the audit rows: one per change that took, naming the id, the market, the activity before and after and the reason; the word in none
-    IF (SELECT count(*) FROM public.audit_log a WHERE a.action = 'screening.word_set' AND a.actor_id = v_w) <> 5
+    IF (SELECT count(*) FROM public.audit_log a WHERE a.action = 'screening.word_set' AND a.actor_id = v_w) <> 6
        OR NOT EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.word_set' AND a.actor_id = v_w AND a.entity_type = 'screening_words'
                         AND a.entity_id = v_id::text AND a.meta ->> 'id' = v_id::text AND a.meta -> 'country' = 'null'::jsonb
                         AND a.meta -> 'old' ->> 'active' = 'true' AND a.meta -> 'new' ->> 'active' = 'false' AND a.meta ->> 'reason' = 'scratch retirement')
@@ -348,7 +355,7 @@ BEGIN
                         AND a.meta ->> 'country' = v_code AND a.meta -> 'old' IS NULL AND a.meta -> 'new' ->> 'active' = 'true')
        OR EXISTS (SELECT 1 FROM public.audit_log a WHERE a.action = 'screening.word_set'
                     AND (position(v_word IN to_jsonb(a)::text) <> 0 OR position(v_word2 IN to_jsonb(a)::text) <> 0)) THEN
-      RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): the audit rows are not the five changes by id, market, activity and reason, or hold a word';
+      RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (c): the audit rows are not the six changes by id, market, activity and reason, or hold a word';
     END IF;
 
     -- (d) the reader: the scratch words, in byte order, every market first; the keys of a row are as declared
@@ -357,12 +364,14 @@ BEGIN
       RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (d): the reader did not answer a list';
     END IF;
     -- the scratch words only are read here, by their own marker; no word of the real list is read or kept
-    SELECT coalesce(jsonb_agg(e ORDER BY (e ->> 'word') COLLATE "C", e ->> 'country' NULLS FIRST), '[]'::jsonb) INTO v_list
-      FROM jsonb_array_elements(v_list) e WHERE e ->> 'word' LIKE 'e2e-mig-w%';
-    IF jsonb_array_length(v_list) <> 3
+    -- (the order is the reader's own: a word by byte order, every market first, then the markets by code)
+    SELECT coalesce(jsonb_agg(t.e ORDER BY t.ord), '[]'::jsonb) INTO v_list
+      FROM jsonb_array_elements(v_list) WITH ORDINALITY AS t(e, ord) WHERE t.e ->> 'word' LIKE 'e2e-mig-w%';
+    IF jsonb_array_length(v_list) <> 4
        OR (v_list -> 0 ->> 'word') IS DISTINCT FROM v_word OR v_list -> 0 -> 'country' IS DISTINCT FROM 'null'::jsonb
        OR (v_list -> 1 ->> 'word') IS DISTINCT FROM v_word OR (v_list -> 1 ->> 'country') IS DISTINCT FROM v_code
        OR (v_list -> 2 ->> 'word') IS DISTINCT FROM v_word2 OR (v_list -> 2 ->> 'country') IS DISTINCT FROM v_code2
+       OR (v_list -> 3 ->> 'word') IS DISTINCT FROM v_word2 OR (v_list -> 3 ->> 'country') IS DISTINCT FROM v_code
        OR (SELECT string_agg(k, ',' ORDER BY k COLLATE "C") FROM jsonb_object_keys(v_list -> 0) k) IS DISTINCT FROM 'active,country,created_at,id,retired_at,word'
        OR (v_list -> 0 ->> 'id')::uuid IS DISTINCT FROM v_id THEN
       RAISE EXCEPTION 'cursor-stage2-b5 file 4 proof (d): the reader''s rows are not the scratch words in order with the declared keys: %', v_list;

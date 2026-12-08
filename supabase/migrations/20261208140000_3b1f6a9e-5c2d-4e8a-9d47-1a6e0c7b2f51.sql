@@ -63,7 +63,8 @@ CREATE TABLE public.screening_words (
 );
 COMMENT ON TABLE public.screening_words IS
   'Cursor stage 2 B5: the forcing word list. A word of an ad''s text forces the second AI to read it; a word never refuses by itself. A word with a country applies only there; NULL is every market. Never readable by a browser role: staff read it through admin_screening_words (screening:dials) and the claim hands it to the rules check alone.';
-CREATE INDEX screening_words_country_idx ON public.screening_words (country_code) WHERE active;
+CREATE INDEX screening_words_country_idx ON public.screening_words (country_code);
+CREATE INDEX screening_words_retired_by_idx ON public.screening_words (retired_by);
 CREATE TRIGGER market_row_check BEFORE INSERT OR UPDATE OF country_code ON public.screening_words
   FOR EACH ROW WHEN (NEW.country_code IS NOT NULL) EXECUTE FUNCTION public.market_row_check('country_code');
 CREATE TRIGGER screening_words_updated_at BEFORE UPDATE ON public.screening_words
