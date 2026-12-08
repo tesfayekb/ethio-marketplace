@@ -588,6 +588,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(briefLaws).toContain("CF-BRIEF-25 (S822)");
     expect(briefLaws).toContain("CF-BRIEF-26 (S817)");
     expect(briefLaws).toContain("`whole-app-calls`");
+    // CF-BRIEF-29 (cursor stage 2 B4, Part G; S1072) and the census item `seeded-gates`: planted in briefs.test.ts, run by check-go.ts through textFindings.
+    expect(briefLaws).toContain("CF-BRIEF-29 (cursor stage 2 B4 G; S1072)");
     expect(briefLaws).toContain('"scripts/brief/check-go.ts"');
     expect(briefLaws).toContain('from "../brief/go-laws"');
     // e2e-helpers.test.ts CF-HELPERS-1…3 (housekeeping turn 2, INC-1065), CF-HELPERS-5…7
