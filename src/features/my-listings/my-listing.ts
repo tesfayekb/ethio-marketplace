@@ -453,7 +453,14 @@ export async function runAction(
   }
   const refusal = refusalOf(result.data);
   if (refusal !== null) return { ok: false, ...refused(refusal) };
-  if (action === "renew" && isObject(result.data) && result.data.ok === true)
+  // A renewal starts the check only when its answer sends the ad to screening (the door queued its job);
+  // a renewal that goes live at once queues none (renew_listing's two success answers).
+  if (
+    action === "renew" &&
+    isObject(result.data) &&
+    result.data.ok === true &&
+    result.data.status === "screening"
+  )
     void startScreening(id);
   return { ok: true };
 }

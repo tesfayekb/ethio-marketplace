@@ -288,6 +288,7 @@ S10.6 | MLA-18 | Assist tries read before a click
 S10.7 | MLA-19 | Photo cap at the ad's level
 S10.8 | SEB-1,SEB-2,SEB-3,SEB-4 | `?box=`: the five boxes kept, anything else dropped; the form opens at the box's step once the ad has loaded, once
 S10.9 | SEB-3,SEB-5,SEB-6,SEB-7,SEB-8 | The move focuses the box's control: title and description their own; answers the first answer's control; price the first mode button; place the market select; a refusal's own focus is unchanged
+S10.10 | SPD-6 | A save that sends the ad to review starts its check at once: one post to `/api/listings/screen`, answered ok, drawing nothing (screen-start.ts); a save that goes live at once posts nothing
 screen S11 | /account | Screen 11 — Account: `src/routes/account.tsx` (30 lines, `requireSignedIn` :10) → account-overview.tsx (276 lines)
 S11.1 | - | Loading `common.loading` / failed `account.overview.loadError` "Your account overview couldn't be loaded." (en-member:55, am-member:56), :130-134
 S11.2 | PW-151 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`

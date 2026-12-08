@@ -260,8 +260,16 @@ describe("my_listing answer", () => {
 });
 
 describe("the list's actions (bundle 16 turn R1, D181, D182)", () => {
-  it("STS-5 only an ok renewal starts; refusals, errors, malformed answers and other actions do not", async () => {
+  it("STS-5 only an ok renewal sent to screening starts; a renewal live at once, refusals, errors, malformed answers and other actions do not", async () => {
     const listing = ad({}, { resumeStatus: "active" });
+    startScreening.mockClear();
+    rpc.mockResolvedValueOnce({ data: { ok: true, status: "screening" }, error: null });
+    expect(await runAction(listing, "renew")).toEqual({ ok: true });
+    expect(startScreening).toHaveBeenCalledExactlyOnceWith(row.id);
+    startScreening.mockClear();
+    rpc.mockResolvedValueOnce({ data: { ok: true, status: "active" }, error: null });
+    expect(await runAction(listing, "renew")).toEqual({ ok: true });
+    expect(startScreening).not.toHaveBeenCalled();
     for (const action of [
       "renew",
       "reserve",
@@ -273,7 +281,7 @@ describe("the list's actions (bundle 16 turn R1, D181, D182)", () => {
       "delete",
     ] as const) {
       startScreening.mockClear();
-      rpc.mockResolvedValueOnce({ data: { ok: true }, error: null });
+      rpc.mockResolvedValueOnce({ data: { ok: true, status: "screening" }, error: null });
       expect(await runAction(listing, action)).toEqual({ ok: true });
       if (action === "renew") expect(startScreening).toHaveBeenCalledExactlyOnceWith(row.id);
       else expect(startScreening).not.toHaveBeenCalled();
