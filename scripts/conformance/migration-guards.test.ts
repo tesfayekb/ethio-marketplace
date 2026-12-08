@@ -16,14 +16,19 @@ import {
   type LastDeclaration,
 } from "./migration-reader";
 import {
+  AI_FEATURES_AFTER,
   dialLiteralHeads,
   explainPlanBlocks,
   headSha,
   lockOrderOffenders,
+  LOCK_ORDER,
+  LOCK_TABLE,
   newRuleLines,
+  parkCensusHeads,
   parkHeads,
   realPickHeads,
   realRowHeads,
+  realRowTables,
   ALLOWANCE_CEILING,
   ALLOWANCE_END,
   splitByAllowlist,
@@ -226,6 +231,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     lockOrderOffenders(decl(file, text), new Map(Object.entries(triggers)));
 
   it("MGR-22 a function that holds a job's row and then waits on its ad or its appeal is refused, the pair named; the order the other way, a table held twice and an UPDATE that is no lock of the three are not (INC-1521)", () => {
+    expect(LOCK_TABLE.source).toBe(LOCK_ORDER.join("|"));
     expect(
       offendersOf("20261208025000_a.sql", FN(`${take("screening_jobs")}\n${take("listings")}`)),
     ).toEqual([{ fn: "s2_x", file: "20261208025000_a.sql", pair: "screening_jobs -> listings" }]);
@@ -328,6 +334,105 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       ["t_b", "f_b"],
     ]);
   });
+
+  it("MGR-25 a proof statement that reads public.ai_features in a file stamped after 20261207111000 is refused; the same text in that file, in an older one or with no file named passes, and a scratch key sets it aside (INC-1522)", () => {
+    const read = proof(
+      "  SELECT enabled INTO v FROM public.ai_features WHERE feature = 'name_check';",
+    );
+    const head = "BEGIN SELECT enabled INTO v FROM public.ai_features WHERE feature = 'name_check'";
+    expect(AI_FEATURES_AFTER).toBe("20261207111000");
+    expect(realRowHeads(bytes(read), "20261207111001_a.sql")).toEqual([head]);
+    expect(realRowHeads(bytes(read), "supabase/migrations/20261208025000_a.sql")).toEqual([head]);
+    for (const file of ["20261207111000_a.sql", "20261104000000_a.sql", ""])
+      expect(realRowHeads(bytes(read), file)).toEqual([]);
+    const scratch = proof(
+      "  SELECT enabled INTO v FROM public.ai_features WHERE feature = 'e2e-mig-name_check';",
+    );
+    expect(realRowHeads(bytes(scratch), "20261208025000_a.sql")).toEqual([]);
+    // every table the lint names for a newer file is read by its pattern, and the older list is the original one
+    expect(realRowTables("20261207111000")).toEqual([
+      "user_roles",
+      "profiles",
+      "user_directory",
+      "locations",
+      "categories",
+      "attributes",
+    ]);
+    for (const table of realRowTables("20261207111001"))
+      expect(
+        realRowHeads(
+          bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
+          "20261207111001_a.sql",
+        ),
+      ).toHaveLength(1);
+    // the shell's reader mode names it as the other real-row heads
+    const dir = mkdtempSync(join(tmpdir(), "mgr25-"));
+    try {
+      writeFileSync(join(dir, "20261208025000_planted.sql"), read);
+      writeFileSync(join(dir, "20261207111000_planted.sql"), read);
+      const run = (name: string) =>
+        execFileSync(
+          "bun",
+          ["scripts/conformance/migration-reader.ts", "--real-rows", join(dir, name)],
+          { encoding: "latin1" },
+        )
+          .split("\n")
+          .filter((line) => line !== "")
+          .map((line) => line.replace(dir, "<dir>"));
+      expect(run("20261208025000_planted.sql")).toEqual([
+        `<dir>/20261208025000_planted.sql: ${head}`,
+      ]);
+      expect(run("20261207111000_planted.sql")).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("MGR-26 the park census: a parked statement that writes a table off the real-row lint's list is refused, one on the list or on screening_dials is not, an unparked write is another rule's, and the tree's own parked statements all hold (INC-1522)", () => {
+    const parked = (statement: string) => proof(`  ${statement} -- park (DEC-350)`);
+    const off = parked("UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ';");
+    expect(parkCensusHeads(bytes(off), "20261208025000_a.sql")).toEqual([
+      "BEGIN UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ'",
+    ]);
+    // a parked write on the dials is that rule's own; on a real-row table it is the lint's
+    for (const sql of [
+      parked(
+        "UPDATE public.screening_dials SET value = 1 WHERE dial = 'a' AND country_code IS NULL;",
+      ),
+      parked("UPDATE public.profiles SET handle = 'x' WHERE id = v;"),
+      parked("SELECT 1 INTO v FROM public.market_settings FOR UPDATE SKIP LOCKED;"),
+    ])
+      expect(parkCensusHeads(bytes(sql), "20261208025000_a.sql")).toEqual([]);
+    // the list grew for newer files: ai_features is on it after the stamp, off it before
+    const feature = parked("UPDATE public.ai_features SET enabled = true WHERE feature = 'x';");
+    expect(parkCensusHeads(bytes(feature), "20261208025000_a.sql")).toEqual([]);
+    expect(parkCensusHeads(bytes(feature), "20261207111000_a.sql")).toHaveLength(1);
+    // the mark on the line after the ';' (a statement built as text) and in the statement's own lines
+    const textual = proof(
+      "  v := format('UPDATE public.market_settings SET value = 1 WHERE country_code = %L;', c) || ' -- park (DEC-350)';",
+    );
+    expect(parkCensusHeads(bytes(textual), "20261208025000_a.sql")).toHaveLength(1);
+    // a write nobody parked is not this census's
+    expect(
+      parkCensusHeads(
+        bytes(proof("  UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ';")),
+        "20261208025000_a.sql",
+      ),
+    ).toEqual([]);
+    // the shell's reader reports it for a file at the floor or later, with the tree's other rules
+    expect(newRuleLines([{ file: "20261208025000_a.sql", sql: bytes(off) }])).toEqual([
+      "20261208025000_a.sql: park-census a parked statement writes a table the real-row lint does not judge (INC-1522): BEGIN UPDATE public.market_settings SET value = 1 WHERE country_code = 'XZ'",
+    ]);
+    expect(newRuleLines([{ file: "20261204055959_a.sql", sql: bytes(off) }])).toEqual([]);
+    // the tree's own parked statements all name a table of the list or screening_dials
+    const tree = walkFiles([join(process.cwd(), "supabase", "migrations")], { ext: ["sql"] }).map(
+      (file) => ({ file, sql: readFileSync(file, "latin1") }),
+    );
+    expect(tree.flatMap(({ file, sql }) => parkCensusHeads(sql, file))).toEqual([]);
+    expect(
+      tree.filter(({ sql }) => sql.includes("-- park (DEC-350)")).map(({ file }) => file).length,
+    ).toBeGreaterThan(0);
+  }, 60_000);
 
   it("MGR-18 the shell's reader mode (--real-rows) names the three rules on a planted file stamped at the floor or later, and none on one stamped before it", () => {
     const dir = mkdtempSync(join(tmpdir(), "mgr18-"));

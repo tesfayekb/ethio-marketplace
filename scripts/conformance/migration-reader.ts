@@ -616,15 +616,10 @@ export function lastDeclarationsOf(
   return last;
 }
 
-const WS_ = "[ \\t\\n\\r\\f\\v]";
-const TRIGGER_CREATE = new RegExp(
-  `\\bCREATE${WS_}+(?:OR${WS_}+REPLACE${WS_}+)?TRIGGER${WS_}+"?(\\w+)"?${WS_}+AFTER${WS_}+([^;]*?)\\bON${WS_}+(?:public\\.)?listings\\b[^;]*?\\bEXECUTE${WS_}+(?:FUNCTION|PROCEDURE)${WS_}+(?:public\\.)?"?(\\w+)"?${WS_}*\\(`,
-  "gi",
-);
-const TRIGGER_DROP = new RegExp(
-  `\\bDROP${WS_}+TRIGGER${WS_}+(?:IF${WS_}+EXISTS${WS_}+)?"?(\\w+)"?${WS_}+ON${WS_}+(?:public\\.)?listings\\b`,
-  "gi",
-);
+const SPACE = /[ \t\n\r\f\v]/;
+const byFlags = flaggedPattern("gi");
+const TRIGGER_CREATE = byFlags`\\bCREATE${SPACE}+(?:OR${SPACE}+REPLACE${SPACE}+)?TRIGGER${SPACE}+"?(\\w+)"?${SPACE}+AFTER${SPACE}+([^;]*?)\\bON${SPACE}+(?:public\\.)?listings\\b[^;]*?\\bEXECUTE${SPACE}+(?:FUNCTION|PROCEDURE)${SPACE}+(?:public\\.)?"?(\\w+)"?${SPACE}*\\(`;
+const TRIGGER_DROP = byFlags`\\bDROP${SPACE}+TRIGGER${SPACE}+(?:IF${SPACE}+EXISTS${SPACE}+)?"?(\\w+)"?${SPACE}+ON${SPACE}+(?:public\\.)?listings\\b`;
 
 /**
  * The AFTER UPDATE triggers on `public.listings` the files leave (file order, each trigger's newest
@@ -715,7 +710,7 @@ async function guardMode(mode: string, args: string[]): Promise<void> {
         out(`${file}:${line}: a CREATE TABLE outside a proof's scratch tables (DEC-151)`);
     else
       for (const head of mode === "--real-rows"
-        ? guards.realRowHeads(sql)
+        ? guards.realRowHeads(sql, file)
         : guards.realPickHeads(sql))
         out(`${file}: ${head}`);
   }

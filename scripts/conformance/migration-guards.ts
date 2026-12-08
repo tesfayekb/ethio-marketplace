@@ -57,11 +57,35 @@ const SCRATCH_DROP = /drop[ \t\n\r\f\v]+table/gi;
 const REAL_ROW_TABLE =
   /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes))\b/;
 const byCase = flaggedPattern("i");
-const REAL_ROW = [
-  byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+${REAL_ROW_TABLE}`,
-  byCase`\\bUPDATE${WS}+${REAL_ROW_TABLE}[\\s\\S]*?\\bWHERE\\b`,
-  byCase`\\bDELETE${WS}+FROM${WS}+${REAL_ROW_TABLE}[\\s\\S]*?\\bWHERE\\b`,
+const realRowPatterns = (table: RegExp) => [
+  byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+${table}`,
+  byCase`\\bUPDATE${WS}+${table}[\\s\\S]*?\\bWHERE\\b`,
+  byCase`\\bDELETE${WS}+FROM${WS}+${table}[\\s\\S]*?\\bWHERE\\b`,
 ];
+const REAL_ROW = realRowPatterns(REAL_ROW_TABLE);
+
+/**
+ * INC-1522: `public.ai_features` holds the operator's real switches and budgets, so a proof never
+ * reads one; the table joins the real-row lint for the files stamped AFTER this stamp (the newest
+ * file landed when the list grew, `20261207111000`). A landed file is judged by its result.
+ */
+export const AI_FEATURES_AFTER = "20261207111000";
+const REAL_ROW_WITH_FEATURES = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features))\b/,
+);
+
+/** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
+export function realRowTables(stamp: string): string[] {
+  const names = [
+    "user_roles",
+    "profiles",
+    "user_directory",
+    "locations",
+    "categories",
+    "attributes",
+  ];
+  return stamp > AI_FEATURES_AFTER ? [...names, "ai_features"] : names;
+}
 const REAL_PICK = byCase`\\bSELECT\\b[\\s\\S]*?\\bFROM${WS}+public\\.(?:countries|languages|currencies)\\b[\\s\\S]*?\\bORDER${WS}+BY\\b[\\s\\S]*?\\bLIMIT${WS}+1\\b`;
 
 const countOf = (text: string, pattern: RegExp) => Array.from(text.matchAll(pattern)).length;
@@ -142,6 +166,12 @@ export const PARK_MARK = "-- park (DEC-350)";
 
 const SITE_DIAL_WRITE =
   /\b(?:UPDATE|DELETE[ \t\n\r\f\v]+FROM)[ \t\n\r\f\v]+public\.screening_dials\b[\s\S]*?\bWHERE\b[\s\S]*?\bcountry_code[ \t\n\r\f\v]+IS[ \t\n\r\f\v]+NULL\b/i;
+/** The tables a proof statement writes: `UPDATE t`, `DELETE FROM t`, `INSERT INTO t` (`public.` or bare). */
+const WRITE_OF = flaggedPattern(
+  "gi",
+)`(?<!\\bFOR${WS}+)\\b(?:UPDATE|DELETE${WS}+FROM|INSERT${WS}+INTO)${WS}+(?:ONLY${WS}+)?(?:public\\.)?([a-z_][a-z0-9_]*)\\b`;
+/** The one table a parked write may name that is not a real-row table: its own rule (`parkHeads`). */
+export const PARK_RULE_TABLE = "screening_dials";
 const DIAL_DOOR_CALL =
   /\b(?:public\.)?(?:admin_set_screening_dial|admin_seal_screening_dial)[ \t\n\r\f\v]*\([ \t\n\r\f\v]*('{1,2})([^']*)\1/gi;
 
@@ -157,6 +187,27 @@ export function parkHeads(sql: string): string[] {
       const own = first ? text : text.split("\n").slice(1).join("\n");
       return !tail.includes(PARK_MARK) && !own.includes(PARK_MARK);
     })
+    .map(({ text }) => statementHead(text));
+}
+
+/**
+ * The park census (INC-1522): the heads of a file's PARKED proof statements (those carrying the mark
+ * `-- park (DEC-350)`, as `parkHeads` reads it) that write a table which is neither one of the real-row
+ * lint's (`realRowTables` for the file's stamp) nor `screening_dials`, whose own rule `parkHeads`
+ * is: a parked write on a table the lint does not judge is a real row nobody asked about.
+ */
+export function parkCensusHeads(sql: string, file = ""): string[] {
+  const known = new Set([...realRowTables(stampOfPath(file)), PARK_RULE_TABLE]);
+  return proofStatements(sql)
+    .filter(({ text, tail, first }) => {
+      const own = first ? text : text.split("\n").slice(1).join("\n");
+      return tail.includes(PARK_MARK) || own.includes(PARK_MARK);
+    })
+    .filter(({ code }) =>
+      Array.from(code.matchAll(WRITE_OF)).some(
+        (write) => !known.has((write[1] ?? "").toLowerCase()),
+      ),
+    )
     .map(({ text }) => statementHead(text));
 }
 
@@ -200,12 +251,10 @@ export function explainPlanBlocks(sql: string): string[] {
  */
 export const LOCK_ORDER = ["listings", "screening_appeals", "screening_jobs"] as const;
 
-const LOCK_TABLES = LOCK_ORDER.join("|");
-const LOCK_OF = new RegExp(`\\bFROM[ \\t\\n\\r\\f\\v]+(?:public\\.)?(${LOCK_TABLES})\\b`, "i");
-const UPDATE_OF = new RegExp(
-  `\\bUPDATE[ \\t\\n\\r\\f\\v]+(?:ONLY[ \\t\\n\\r\\f\\v]+)?(?:public\\.)?(${LOCK_TABLES})\\b(?![ \\t\\n\\r\\f\\v]*\\()`,
-  "i",
-);
+/** `LOCK_ORDER`'s names as one alternation (MGR-22 holds the two equal). */
+export const LOCK_TABLE = /listings|screening_appeals|screening_jobs/;
+const LOCK_OF = byCase`\\bFROM${WS}+(?:public\\.)?(${LOCK_TABLE})\\b`;
+const UPDATE_OF = byCase`\\bUPDATE${WS}+(?:ONLY${WS}+)?(?:public\\.)?(${LOCK_TABLE})\\b(?!${WS}*\\()`;
 const NO_WAIT = /\b(?:SKIP[ \t\n\r\f\v]+LOCKED|NOWAIT)\b/i;
 const FOR_UPDATE = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i;
 const CALL = /\b(?:public\.)?([a-z_][a-z0-9_]*)[ \t\n\r\f\v]*\(/gi;
@@ -285,12 +334,15 @@ export function lockOrderOffenders(
 /**
  * The heads of a file's proof statements that read a real identity or
  * reference row (INC-445). A scratch key named anywhere in the statement, a
- * comment included, sets it aside, as the rule was written.
+ * comment included, sets it aside, as the rule was written. `file` names the migration (its stamp
+ * decides which tables the lint judges: `ai_features` joins after `AI_FEATURES_AFTER`, INC-1522);
+ * with no file the list is the original one.
  */
-export function realRowHeads(sql: string): string[] {
+export function realRowHeads(sql: string, file = ""): string[] {
+  const patterns = stampOfPath(file) > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;
   return proofStatements(sql)
     .filter(({ text }) => !text.includes("e2e-mig-"))
-    .filter(({ code }) => REAL_ROW.some((pattern) => pattern.test(code)))
+    .filter(({ code }) => patterns.some((pattern) => pattern.test(code)))
     .map(({ text }) => statementHead(text));
 }
 
@@ -405,9 +457,14 @@ export function newRuleLines(
     .filter(({ file }) => stampOfPath(file) >= NEW_RULE_FLOOR)
     .sort((a, b) => (a.file < b.file ? -1 : 1));
   const lines: string[] = [];
-  for (const { file, sql } of judged)
+  for (const { file, sql } of judged) {
     for (const head of [...parkHeads(sql), ...dialLiteralHeads(sql)])
       lines.push(`${file}: ${head}`);
+    for (const head of parkCensusHeads(sql, file))
+      lines.push(
+        `${file}: park-census a parked statement writes a table the real-row lint does not judge (INC-1522): ${head}`,
+      );
+  }
   const whole = [...tree].sort((a, b) => (a.file < b.file ? -1 : 1));
   const baseName = (path: string) => path.replace(/^.*[\\/]/, "");
   const judgedNames = new Set(judged.map(({ file }) => baseName(file)));
