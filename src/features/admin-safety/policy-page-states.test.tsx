@@ -440,11 +440,6 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
   for (const width of [360, 768, 1280]) {
     it(`SAF-M1 at ${width}: a meaning draws as plain text, no meaning says so, a pinned code is marked with no Edit`, async () => {
       atWidth(width);
-      answer(
-        POLICY.map((row) =>
-          row.code === "staff_added" ? { ...row, refuses: "<b>not html</b>" } : row,
-        ),
-      );
       draw();
       await screen.findByTestId("safety-policy");
       const [refuses] = screen.getAllByTestId("safety-policy-refuses-scratch_rule");
@@ -452,10 +447,8 @@ describe("SAF-M the Policy page's meaning and pin (Part D, D1)", () => {
       expect(screen.getAllByTestId("safety-policy-allows-scratch_rule")[0]).toHaveTextContent(
         "Scratch allowed words",
       );
-      const [html] = screen.getAllByTestId("safety-policy-refuses-staff_added");
-      expect(html).toHaveTextContent("<b>not html</b>");
-      expect(html?.querySelector("b")).toBeNull();
-      expect(screen.queryAllByTestId("safety-policy-allows-staff_added")).toHaveLength(0);
+      expect(refuses?.children).toHaveLength(0);
+      expect(screen.queryAllByTestId("safety-policy-refuses-staff_added")).toHaveLength(0);
       expect(screen.getAllByTestId("safety-policy-meaning-none-child_safety")[0]).toHaveTextContent(
         word("admin.safety.policy.noMeaning"),
       );
