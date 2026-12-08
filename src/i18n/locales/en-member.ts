@@ -766,6 +766,27 @@ export const enMember = {
   "myListings.appeal.refusal.rateLimitedWhen":
     "Too many appeals in a short time. Try again {when}.",
   "myListings.appeal.refusal.failed": "Your appeal was not sent. Try again.",
+  "myListings.ask.help":
+    "A person can read your ad and your appeal again and decide. You can ask once.",
+  "myListings.ask.open": "Ask a person",
+  "myListings.ask.confirmTitle": "Ask a person to decide?",
+  "myListings.ask.confirmBody":
+    "A person reads your ad and your appeal and decides. You can ask only once.",
+  "myListings.ask.confirm": "Ask a person",
+  "myListings.ask.done": "A person will read your ad and decide.",
+  "myListings.ask.refusal.notYourAppeal":
+    "This appeal is not on your account. Read your ad's result again.",
+  "myListings.ask.refusal.alreadyAsked": "You have already asked a person. A person will decide.",
+  "myListings.ask.refusal.appealNotSettled":
+    "Your appeal is still being read. You can ask a person once it is decided.",
+  "myListings.ask.refusal.appealWindowClosed":
+    "The time to ask a person about this refusal has passed.",
+  "myListings.ask.refusal.notRefused": "Your ad is no longer refused. Read your ad's result again.",
+  "myListings.ask.refusal.personDecided": "A person has already decided about your ad.",
+  "myListings.ask.refusal.badValue": "Your request could not be read. Read your ad's result again.",
+  "myListings.ask.refusal.rateLimited": "Too many tries. Try again later.",
+  "myListings.ask.refusal.rateLimitedWhen": "Too many tries. Try again {when}.",
+  "myListings.ask.refusal.failed": "Your request could not be sent. Try again.",
   "common.empty": "Nothing here yet",
   "head.whyRefused.description": "The reasons an ad can be refused on ethio.com, and what to do.",
   "head.whyRefused.title": "Why an ad is refused · ethio.com",

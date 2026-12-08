@@ -183,7 +183,10 @@ describe("SAB the seller's appeal of a refusal", () => {
         setUp();
         door.answers["my_listing_result"] = [
           refusedAnswer(),
-          refusedAnswer({ appeal: { level: 1, state: "open" }, may_appeal: false }),
+          refusedAnswer({
+            appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 1, state: "open" },
+            may_appeal: false,
+          }),
         ];
         door.answers["appeal_listing"] = [{ data: { ok: true, level: 1 }, error: null }];
         let release = () => {};
@@ -216,7 +219,10 @@ describe("SAB the seller's appeal of a refusal", () => {
         it(`SAB-5 ${at} an appeal ${state} says its state and offers no second appeal`, async () => {
           setUp();
           door.answers["my_listing_result"] = [
-            refusedAnswer({ appeal: { level: 1, state }, may_appeal: false }),
+            refusedAnswer({
+              appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 1, state },
+              may_appeal: false,
+            }),
           ];
           draw();
           const line = await screen.findByTestId("my-listing-appeal-state");
