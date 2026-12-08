@@ -9,7 +9,7 @@ import { planAttributeReap, type ReapRow } from "./helpers/attribute-reap-plan";
 import { chunkByLength } from "./helpers/chunk-by-length";
 import { destroyLegalChain } from "./helpers/legal-scratch";
 import { retryingFetch } from "./helpers/net-retry";
-import { removeScreeningRowsOf } from "./helpers/scratch-market-rows";
+import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
 import migrationPreflight from "../scripts/e2e-migration-preflight";
 import { totp } from "./helpers/totp";
 import { mintEmail } from "./helpers/users";
@@ -797,57 +797,9 @@ export default async function globalSetup() {
         `[e2e:setup] closing scratch country ${row.code} failed: ${closed.error.message}`,
       );
     }
-    const { data: places, error: placesError } = await supabase
-      .from("locations")
-      .select("id, level")
-      .eq("country_code", row.code);
-    if (placesError) {
-      throw new Error(
-        `[e2e:setup] listing places of scratch country ${row.code} failed: ${placesError.message}`,
-      );
-    }
-    const ordered = [...(places ?? [])].sort(
-      (a, b) => (LEVEL_RANK[a.level] ?? 9) - (LEVEL_RANK[b.level] ?? 9),
-    );
-    for (const place of ordered) {
-      const { error: translationError } = await supabase
-        .from("entity_translations")
-        .delete()
-        .eq("entity_type", "location")
-        .eq("entity_id", place.id);
-      if (translationError) {
-        throw new Error(
-          `[e2e:setup] reaping translations of scratch place ${place.id} failed: ${translationError.message}`,
-        );
-      }
-      const { error: placeError } = await supabase.from("locations").delete().eq("id", place.id);
-      if (placeError) {
-        throw new Error(
-          `[e2e:setup] reaping scratch place ${place.id} failed: ${placeError.message}`,
-        );
-      }
-      reaped += 1;
-    }
-    const { error: railError } = await supabase
-      .from("country_root_order")
-      .delete()
-      .eq("country_code", row.code);
-    if (railError) {
-      throw new Error(
-        `[e2e:setup] reaping the rail order of ${row.code} failed: ${railError.message}`,
-      );
-    }
-    const { error: roleScopeError } = await supabase
-      .from("user_roles")
-      .delete()
-      .eq("scope_country", row.code);
-    if (roleScopeError) {
-      throw new Error(
-        `[e2e:setup] reaping roles scoped to ${row.code} failed: ${roleScopeError.message}`,
-      );
-    }
-    // INC-1475: a scratch market's screening rows hold its registry row in place; they go first.
-    await removeScreeningRowsOf(supabase, row.code);
+    // INC-1475: every row that holds the market's registry row in place goes first, by the one remover
+    // (its places, rail order, scoped roles, ads, texts, settings and screening rows).
+    reaped += await removeScratchMarketRows(supabase, row.code);
     const { error: countryError } = await supabase.from("countries").delete().eq("code", row.code);
     if (countryError) {
       throw new Error(

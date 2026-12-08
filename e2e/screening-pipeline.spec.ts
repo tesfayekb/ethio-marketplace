@@ -32,7 +32,7 @@ import {
   scratchReviewer,
   type PipelineMarket,
 } from "./helpers/screening-moves";
-import { removeScreeningRowsOf } from "./helpers/scratch-market-rows";
+import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
 import { asStaff } from "./helpers/staff-factor";
 import { pooledSuperAdmin } from "./helpers/ui";
 import { adminClient, leaseUser } from "./helpers/users";
@@ -1594,7 +1594,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect((await dialRowsOf(market.code)).length, "SCD-14: the planted dial rows").toBe(2);
     expect(await policyOf(market.code)).toHaveLength(1);
 
-    await removeScreeningRowsOf(adminClient(), market.code);
+    await removeScratchMarketRows(adminClient(), market.code);
     expect(await appealsOf(ad), "SCD-14: the appeal went").toEqual([]);
     expect(await dialRowsOf(market.code), "SCD-14: the dial rows went").toEqual([]);
     expect(await policyOf(market.code), "SCD-14: the policy codes went").toEqual([]);

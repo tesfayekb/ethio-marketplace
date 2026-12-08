@@ -16,6 +16,7 @@ import { dirname } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { chunkByLength } from "../e2e/helpers/chunk-by-length";
+import { removeScratchMarketRows } from "../e2e/helpers/scratch-market-rows";
 import {
   BENCH_PREFIX,
   SELLERS,
@@ -24,8 +25,7 @@ import {
   benchCountryName,
   benchSellerEmail,
   createMarket,
-  deleteMarketRows,
-  deletePlacesAndCountries,
+  deleteCountries,
   freeScratchCode,
   isBenchSellerEmail,
   must,
@@ -338,18 +338,21 @@ async function deleteSellers(db: Db, ids: string[]): Promise<void> {
 
 /**
  * Every bench row under `prefix` (INC-1174; ruling 1 §2.2's order): the listings, the categories,
- * the sellers (`run`'s own, or with no run every bench seller under both prefixes), the market
- * rows, the places (the slug-named cities and regions, then each market's places and anchor), the
- * countries. The pre-clean passes the bench's prefix; a run's cleanup passes its own.
+ * the sellers (`run`'s own, or with no run every bench seller under both prefixes), the slug-named
+ * cities and regions, each market's rows by the one remover (`removeScratchMarketRows`: its settings,
+ * places and anchor, ads, texts, screening rows; INC-1475), the countries. The pre-clean passes the
+ * bench's prefix; a run's cleanup passes its own.
  */
 export async function removeBench(db: Db, prefix: string, run?: string): Promise<void> {
   await deleteListingsLike(db, prefix);
   await deleteCategoriesLike(db, prefix);
   await deleteSellers(db, await benchSellerIds(db, run === undefined ? "" : runSellerStart(run)));
   const codes = await benchCountryCodes(db, prefix);
-  await deleteMarketRows(db, codes);
   await deleteLocationsLike(db, prefix);
-  await deletePlacesAndCountries(db, codes);
+  // The one remover takes every row that holds a market (its settings, places, ads, texts, screening
+  // rows); the bench's codes are of the user-assigned pool, which its guard admits (INC-1475).
+  for (const code of codes) await removeScratchMarketRows(db, code);
+  await deleteCountries(db, codes);
 }
 
 /** Bench sellers and countries left under `prefix` (a country's market row and places count with it). */

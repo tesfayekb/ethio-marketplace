@@ -169,24 +169,14 @@ export async function benchCountryCodes(db: Db, prefix: string): Promise<string[
   return rows.filter((row) => isBenchCountry(row.code, row.name_en)).map((row) => row.code);
 }
 
-export async function deleteMarketRows(db: Db, codes: string[]): Promise<void> {
+/**
+ * Each market's country row, after the one remover (`removeScratchMarketRows`,
+ * e2e/helpers/scratch-market-rows.ts, INC-1475) has taken every row that holds it: its settings,
+ * places, ads, texts and screening rows. The bench keeps its own read of its codes, its slug-named
+ * rows and this delete.
+ */
+export async function deleteCountries(db: Db, codes: string[]): Promise<void> {
   for (const part of chunkByLength(codes)) {
-    must(
-      await db.from("market_settings").delete().in("country_code", part),
-      "delete scratch markets",
-    );
-  }
-}
-
-/** Each market's cities, regions and anchor, then its country row. */
-export async function deletePlacesAndCountries(db: Db, codes: string[]): Promise<void> {
-  for (const part of chunkByLength(codes)) {
-    for (const level of ["city", "region", "country"]) {
-      must(
-        await db.from("locations").delete().eq("level", level).in("country_code", part),
-        `delete scratch ${level} places`,
-      );
-    }
     must(await db.from("countries").delete().in("code", part), "delete scratch countries");
   }
 }

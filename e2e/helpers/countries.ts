@@ -3,7 +3,7 @@ import { type Locator, type Page } from "@playwright/test";
 import { expect } from "../fixtures";
 import { countrySlotCodes, userAssignedCodes } from "./country-slot";
 import { isCardTwin } from "./layout";
-import { removeScreeningRowsOf } from "./scratch-market-rows";
+import { removeScratchMarketRows } from "./scratch-market-rows";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { assertNoStringifiedLeak, settled } from "./ui";
 import { adminClient } from "./users";
@@ -275,8 +275,9 @@ export async function countCountries(): Promise<number> {
  * roster orders open markets FIRST, so one unreaped fixture displaces a real
  * row. Every step is checked and every failure THROWS with the step named:
  *
- *   close the market → places deepest-first (the anchor last) → the rail order
- *   → the roles scoped to it → the country row.
+ *   close the market → every row that holds it (`removeScratchMarketRows`, the one
+ *   remover: its ads, texts, places deepest-first with the anchor last, rail order,
+ *   scoped roles, settings, screening rows) → the country row → the read after it.
  *
  * Only ever called on a USER-ASSIGNED code.
  */
@@ -292,32 +293,8 @@ export async function destroyCountry(code: string) {
   const closed = await supabase.from("countries").update({ is_active: false }).eq("code", code);
   if (closed.error) fail("close", closed.error.message);
 
-  const { data: places, error: placesError } = await supabase
-    .from("locations")
-    .select("id, level")
-    .eq("country_code", code);
-  if (placesError) fail("listing places", placesError.message);
-  const rank: Record<string, number> = { sub_city: 0, city: 1, region: 2, country: 3 };
-  for (const place of [...(places ?? [])].sort(
-    (a, b) => (rank[a.level] ?? 9) - (rank[b.level] ?? 9),
-  )) {
-    const translations = await supabase
-      .from("entity_translations")
-      .delete()
-      .eq("entity_type", "location")
-      .eq("entity_id", place.id);
-    if (translations.error)
-      fail(`translations of ${place.level} ${place.id}`, translations.error.message);
-    const deleted = await supabase.from("locations").delete().eq("id", place.id);
-    if (deleted.error) fail(`place ${place.level} ${place.id}`, deleted.error.message);
-  }
-
-  const railOrder = await supabase.from("country_root_order").delete().eq("country_code", code);
-  if (railOrder.error) fail("rail order", railOrder.error.message);
-  const roles = await supabase.from("user_roles").delete().eq("scope_country", code);
-  if (roles.error) fail("scoped roles", roles.error.message);
-  // INC-1475: the market's screening rows hold its registry row in place; they go before the row.
-  await removeScreeningRowsOf(supabase, code);
+  // INC-1475: every row that holds the market's registry row in place goes before it, by the one remover.
+  await removeScratchMarketRows(supabase, code);
 
   const row = await supabase.from("countries").delete().eq("code", code);
   if (row.error) fail("country row", row.error.message);
