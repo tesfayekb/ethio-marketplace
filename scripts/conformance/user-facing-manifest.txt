@@ -763,3 +763,15 @@ A36.8 | SAF-L7 | Shared date filter sends local start and exclusive next-day end
 A36.9 | SAF-L8,SAF-L9 | Address accepts only a UUID-shaped ad; one ad's door order stays first to last, its line and Open ad link draw, Every ad clears the selection at every width in both catalogues
 A36.10 | SAF-L10 | Failed permission read starts no log read and draws its failure; no ad permission draws no Open ad but keeps Every ad
 A36.11 | SAF-L11 | Both Exceptions lists offer Its verdicts to the ad-filtered log even without the Open ad permission at every width in both catalogues
+
+screen A37 | /admin/safety/readings | Screen A37 — AI and safety, Readings: `admin.safety_.readings.tsx` → admin-safety/readings-page.tsx (Stage 2 screens, part D, D2)
+A37.1 | SAF-RD1 | Readings section follows Log, its reader door, current tab and links to Readings and Log
+A37.2 | SAF-RD1 | Heading in TableActions; Columns locks Ad and toggles Applied; Guide words and link to Log at 360, 768 and 1280 px in both catalogues
+A37.3 | SAF-RD2 | Loading, empty and failed read with its own rate-limit words and Retry at every width in both catalogues
+A37.4 | SAF-RD3 | Every pass, decision, reason and mark; market, codes, applied date and marker at every width in both catalogues
+A37.5 | SAF-RD4 | Risk withheld, null and numeric; ad title linked only with its door at every width in both catalogues
+A37.6 | SAF-RD5 | Door total pages Next and Previous; unmarked default, two filter choices reset to first page; size choices 25 and 50 at every width in both catalogues
+A37.7 | SAF-RD6 | Right and Wrong actions use the second-factor guard, send reason, reread and remove marked reading with success words in both catalogues
+A37.8 | SAF-RD7 | Every mark refusal in exact words keeps dialog open; unknown reading refreshes list; generic fallback retained in both catalogues
+A37.9 | SAF-RD8 | Cancel, blank and long reasons send nothing; second-factor cancellation and failure never show success
+A37.10 | SAF-RD9 | Failed permissions start no read and draw their own failure; no mark permission draws no row actions

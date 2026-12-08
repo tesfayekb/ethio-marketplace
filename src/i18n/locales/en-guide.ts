@@ -10,6 +10,22 @@
  * wizard's parts are the posting wizard's (`post.guide.part.*`, by partsPrefix).
  */
 export const enGuide = {
+  "admin.safety.readings.guide.what": "Screening decisions read again by a person, oldest first.",
+  "admin.safety.readings.guide.how":
+    "Choose unmarked or marked readings. Open a row’s actions to mark it right or wrong with a reason.",
+  "admin.safety.readings.guide.next": "Read the decision log.",
+  "admin.safety.readings.guide.col.ad": "The ad’s title, linked only when you may open it.",
+  "admin.safety.readings.guide.col.market": "The market the ad belongs to.",
+  "admin.safety.readings.guide.col.pass": "Rules, first, second, appeal or a person’s pass.",
+  "admin.safety.readings.guide.col.decision": "The recorded decision, or No decision.",
+  "admin.safety.readings.guide.col.codes": "Screening codes, boxes and evidence, shown as text.",
+  "admin.safety.readings.guide.col.reason": "Refusal, disagreement or a sample.",
+  "admin.safety.readings.guide.col.applied": "When the verdict was applied, or None.",
+  "admin.safety.readings.guide.col.mark":
+    "Right or wrong, with the marker and date; Not yet marked otherwise.",
+  "admin.safety.readings.guide.col.risk":
+    "Risk only when the read carries it; None when no value was recorded.",
+
   "admin.safety.log.guide.what":
     "Recorded screening verdicts, newest first; one ad’s verdicts run first to last.",
   "admin.safety.log.guide.how":
