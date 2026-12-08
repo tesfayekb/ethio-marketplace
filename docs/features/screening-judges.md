@@ -56,7 +56,9 @@ other's job; SCD-7 and SPM-1 hold it).
 - **The rules check** (`rules-check.ts`) answers `{codes, forced_second}` and nothing else:
   `contact_in_text`, with the box it was found in and the mark as evidence (never the detail), for an
   e-mail address or a link in the title, the description or a written answer, only when the claim's
-  list holds that code; `forced_second` when any photo of the material carries an upload-check label.
+  list holds that code; `forced_second` when any photo of the material carries an upload-check label
+  or the text holds a word of the claim's `words` list as a whole word (the forcing word list, in
+  `docs/features/screening-pipeline.md`; it adds no code and the word is never written anywhere).
   It never throws, and every pattern over a person's text is bounded.
 - **The judge's material** (`judge-material.ts`) is built from the claim's `judge` part and the
   market's rulebook and from nothing else: never a name, a phone, an e-mail, an address, an account
