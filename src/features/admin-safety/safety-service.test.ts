@@ -9,6 +9,11 @@ vi.mock("@/lib/supabase-door", () => ({
 
 import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 import {
+  fetchSafetyReadings,
+  safetyReadingsOf,
+  markReading,
+  safetyReadingsKey,
+  SAFETY_READINGS_KEY,
   fetchHeldExceptions,
   fetchPersonAppeals,
   fetchSafetyLog,
@@ -32,6 +37,7 @@ import {
   sealSafetyDial,
   setSafetyDial,
   setSafetyPolicy,
+  setScreeningMeaning,
   stopScreening,
 } from "./safety-service";
 
@@ -189,8 +195,24 @@ describe("SAF-S the area's service", () => {
 
   it("SAF-S8 policy entries keep their closed kind and market; a bad entry is a typed failure", async () => {
     const entries = [
-      { code: "child_safety", kind: "severe", country: null, active: true },
-      { code: "scratch_rule", kind: "rule", country: "ZZ", active: false },
+      {
+        code: "child_safety",
+        kind: "severe",
+        country: null,
+        active: true,
+        refuses: "",
+        allows: "",
+        pinned: true,
+      },
+      {
+        code: "scratch_rule",
+        kind: "rule",
+        country: "ZZ",
+        active: false,
+        refuses: "Refused",
+        allows: "Allowed",
+        pinned: false,
+      },
     ];
     expect(safetyPolicyOf(entries)).toEqual(entries);
     state.rpc.mockResolvedValueOnce({ data: entries, error: null });
@@ -201,9 +223,30 @@ describe("SAF-S the area's service", () => {
       [{ ...entries[0], kind: "other" }],
       [{ ...entries[0], active: "yes" }],
       [{ ...entries[0], country: 2 }],
+      [{ ...entries[0], refuses: undefined }],
+      [{ ...entries[0], refuses: null }],
+      [{ ...entries[0], allows: undefined }],
+      [{ ...entries[0], allows: 3 }],
+      [{ ...entries[0], pinned: undefined }],
+      [{ ...entries[0], pinned: "true" }],
     ]) {
       expect(() => safetyPolicyOf(bad)).toThrow(ReaderError);
     }
+  });
+
+  it("SAF-S8b the meaning writer sends the code, both texts and the reason, and accepts only the same code back", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "scratch_rule" }, error: null });
+    await setScreeningMeaning({ code: "scratch_rule", refuses: "R", allows: "A", reason: "why" });
+    expect(state.rpc).toHaveBeenCalledWith("admin_set_screening_meaning", {
+      p_code: "scratch_rule",
+      p_refuses: "R",
+      p_allows: "A",
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "other" }, error: null });
+    await expect(
+      setScreeningMeaning({ code: "scratch_rule", refuses: "", allows: "", reason: "why" }),
+    ).rejects.toBeInstanceOf(ReaderError);
   });
 
   it("SAF-S9 the policy writer sends one whole code and accepts only the same code back", async () => {
@@ -373,4 +416,146 @@ describe("Part B service contracts", () => {
       expect(safetyRefusalOf({ message: code })).toBe(key);
     expect(safetyRefusalOf({ message: "unwordedFailure" })).toBe("common.error");
   });
+});
+
+// D2: the named-key contract beside the Log reader's contract.
+const READING = {
+  verdict_id: "reading-one",
+  listing_id: "listing-one",
+  title: "Scratch reading",
+  country: "ZZ",
+  pass: "rules",
+  decision: null,
+  codes: [{ code: "scratch_code", box: "title", evidence: "Scratch evidence" }],
+  reason: "refusal",
+  applied_at: null,
+  at: "2026-12-07T12:00:00Z",
+  mark: null,
+  marked_at: null,
+  marked_by: null,
+};
+describe("D2 readings service", () => {
+  it("SAF-RS1 reads every named field and preserves optional risk", () => {
+    expect(safetyReadingsOf({ total: 1, rows: [READING] })).toEqual({
+      total: 1,
+      rows: [
+        {
+          id: "reading-one",
+          listingId: "listing-one",
+          title: "Scratch reading",
+          country: "ZZ",
+          pass: "rules",
+          decision: null,
+          codes: [{ code: "scratch_code", box: "title", evidence: "Scratch evidence" }],
+          reason: "refusal",
+          appliedAt: null,
+          at: "2026-12-07T12:00:00Z",
+          mark: null,
+          markedAt: null,
+          markedBy: null,
+        },
+      ],
+    });
+    for (const risk of [null, 0, 0.75])
+      expect(safetyReadingsOf({ total: 1, rows: [{ ...READING, risk }] }).rows[0]?.risk).toBe(risk);
+    for (const key of ["applied_at", "marked_at", "marked_by"]) {
+      const read = safetyReadingsOf({ total: 1, rows: [{ ...READING, [key]: "scratch text" }] })
+        .rows[0];
+      expect(read).toBeDefined();
+      expect(
+        read?.[key === "applied_at" ? "appliedAt" : key === "marked_at" ? "markedAt" : "markedBy"],
+      ).toBe("scratch text");
+    }
+  });
+  for (const key of Object.keys(READING)) {
+    it(`SAF-RS2 requires ${key} and refuses its wrong type`, () => {
+      const absent: Record<string, unknown> = { ...READING };
+      delete absent[key];
+      expect(() => safetyReadingsOf({ total: 1, rows: [absent] })).toThrow(ReaderError);
+      expect(() => safetyReadingsOf({ total: 1, rows: [{ ...READING, [key]: 7 }] })).toThrow(
+        ReaderError,
+      );
+    });
+  }
+  for (const [key, values] of [
+    ["pass", ["rules", "first", "second", "appeal", "person"]],
+    ["decision", ["pass", "reduce", "refuse", "hold", null]],
+    ["reason", ["refusal", "disagreement", "sample"]],
+    ["mark", ["right", "wrong", null]],
+  ] as const) {
+    for (const value of values)
+      it(`SAF-RS3 accepts ${key} ${value}`, () => {
+        expect(
+          safetyReadingsOf({ total: 1, rows: [{ ...READING, [key]: value }] }).rows[0]?.[key],
+        ).toBe(value);
+      });
+    it(`SAF-RS4 refuses an unknown ${key}`, () => {
+      expect(() =>
+        safetyReadingsOf({ total: 1, rows: [{ ...READING, [key]: "outside" }] }),
+      ).toThrow(ReaderError);
+    });
+  }
+  it("SAF-RS5 requires rows and an integer total and refuses malformed risk and codes", () => {
+    for (const answer of [
+      { rows: [] },
+      { total: 0 },
+      { rows: null, total: 0 },
+      { rows: [], total: "0" },
+      { rows: [], total: -1 },
+      { rows: [], total: 0.5 },
+    ])
+      expect(() => safetyReadingsOf(answer)).toThrow(ReaderError);
+    for (const risk of ["0.5", undefined, Infinity])
+      expect(() => safetyReadingsOf({ total: 1, rows: [{ ...READING, risk }] })).toThrow(
+        ReaderError,
+      );
+    for (const codes of [
+      [null],
+      ["code"],
+      [{ code: 4 }],
+      [{ code: "one", box: 4 }],
+      [{ code: "one", evidence: 4 }],
+    ])
+      expect(() => safetyReadingsOf({ total: 1, rows: [{ ...READING, codes }] })).toThrow(
+        ReaderError,
+      );
+    expect(safetyReadingsOf({ total: 0, rows: [] })).toEqual({ total: 0, rows: [] });
+  });
+  it("SAF-RS6 sends the door's marked, limit and offset and keeps its read failure", async () => {
+    const input = { marked: true, limit: 50, offset: 100 };
+    state.rpc.mockResolvedValue({ data: { total: 1, rows: [READING] }, error: null });
+    await expect(fetchSafetyReadings(input)).resolves.toEqual(
+      safetyReadingsOf({ total: 1, rows: [READING] }),
+    );
+    expect(state.rpc).toHaveBeenCalledWith("admin_screening_readings", {
+      p_marked: true,
+      p_limit: 50,
+      p_offset: 100,
+    });
+    expect(safetyReadingsKey(input)).toEqual([...SAFETY_READINGS_KEY, input]);
+    state.rpc.mockResolvedValue({ data: null, error: { message: "rateLimited" } });
+    await expect(fetchSafetyReadings(input)).rejects.toThrow(ReaderError);
+  });
+  for (const mark of ["right", "wrong"] as const)
+    it(`SAF-RS7 writes ${mark} and requires its exact ok answer`, async () => {
+      const input = { verdict: "reading-one", mark, reason: "Scratch reason" };
+      state.rpc.mockResolvedValue({ data: { ok: true, mark }, error: null });
+      await expect(markReading(input)).resolves.toBeUndefined();
+      expect(state.rpc).toHaveBeenCalledWith("admin_mark_reading", {
+        p_verdict: "reading-one",
+        p_mark: mark,
+        p_reason: "Scratch reason",
+      });
+      for (const data of [
+        { ok: false, refusals: [{ reason: "ownListing" }] },
+        { ok: true },
+        { ok: true, mark: "outside" },
+        null,
+      ]) {
+        state.rpc.mockResolvedValue({ data, error: null });
+        await expect(markReading(input)).rejects.toThrow(ReaderError);
+      }
+      state.rpc.mockResolvedValue({ data: null, error: { message: "permissionDenied" } });
+      await expect(markReading(input)).rejects.toThrow(ReaderError);
+    });
 });

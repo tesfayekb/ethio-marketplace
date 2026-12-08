@@ -6,8 +6,10 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import {
   listAiFeatures,
   listAiSpendDays,
+  setAiDayBudget,
   setAiFeature,
   SPEND_DAYS,
+  type SetAiDayBudgetInput,
   type SetAiFeatureInput,
 } from "./ai-service";
 
@@ -41,6 +43,17 @@ export function useSetAiFeature() {
     // INC-558's class — the editor is seeded from this read (useSettling).
     mutationKey: ADMIN_AI_KEY,
     mutationFn: (input: SetAiFeatureInput) => setAiFeature(input),
+    onSettled: async () => {
+      await refreshAfterWrite(queryClient, { queryKey: ADMIN_AI_KEY });
+    },
+  });
+}
+
+export function useSetAiDayBudget() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ADMIN_AI_KEY,
+    mutationFn: (input: SetAiDayBudgetInput) => setAiDayBudget(input),
     onSettled: async () => {
       await refreshAfterWrite(queryClient, { queryKey: ADMIN_AI_KEY });
     },

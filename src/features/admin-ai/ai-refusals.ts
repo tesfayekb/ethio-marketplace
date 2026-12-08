@@ -68,3 +68,42 @@ export function aiRefusalOf(error: unknown): AiRefusal {
   if (read.branch === "generic" && text !== "") console.warn("[ai] unmapped refusal", text);
   return { key: read.key, raw: null };
 }
+
+/** The day-budget door shares the feature console's gate and unknown-feature words. */
+export const AI_DAY_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "admin.ai.error.denied",
+    permissionDenied: "admin.ai.error.denied",
+    accountDeactivated: "admin.ai.error.denied",
+    stepUpRequired: "admin.ai.error.stepUp",
+    P0009: "admin.ai.error.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    unknownFeature: "admin.ai.error.unknownFeature",
+  },
+  sentences: [[/step[ -]?up/i, "admin.ai.error.stepUp"]],
+  generic: "admin.ai.error.unknown",
+} as const satisfies DoorFamily<{
+  doors: "admin_set_ai_day_budget";
+  also: { P0009: "raise" };
+  unreachable: { badValue: "badValue:dayBudget is read through AI_DAY_BAD_VALUES" };
+}>;
+
+export const AI_DAY_BAD_VALUES = {
+  dayBudget: "admin.ai.error.badDayBudget",
+} as const satisfies Record<string, MessageKey>;
+
+/** A day-budget refusal, with the bad day value read by its own field name. */
+export function aiDayRefusalOf(error: unknown): AiRefusal {
+  const field = badValueWords(error, AI_DAY_BAD_VALUES);
+  if (field !== null) return { key: field, raw: null };
+  const read = readRefusal(error, AI_DAY_REFUSALS);
+  const text =
+    typeof error === "string"
+      ? error.trim()
+      : error === null || error === undefined
+        ? ""
+        : errorText(error).trim();
+  if (read.branch === "generic" && text !== "") console.warn("[ai] unmapped refusal", text);
+  return { key: read.key, raw: null };
+}

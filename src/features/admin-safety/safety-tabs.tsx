@@ -24,6 +24,12 @@ const TABS = [
     key: "admin.safety.tabs.log",
   },
   {
+    id: "readings",
+    to: "/admin/safety/readings",
+    door: "admin_screening_readings",
+    key: "admin.safety.tabs.readings",
+  },
+  {
     id: "dials",
     to: "/admin/safety/dials",
     door: "admin_screening_dials",

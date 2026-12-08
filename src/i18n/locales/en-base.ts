@@ -1,4 +1,9 @@
 export const enBase = {
+  "admin.safety.tabs.readings": "Readings",
+  "admin.section.safetyReadings.title": "Readings",
+  "admin.section.safetyReadings.body":
+    "Decisions read again by a person, each marked right or wrong.",
+
   "admin.safety.tabs.log": "Decision log",
   "admin.section.safetyLog.title": "Decision log",
   "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",

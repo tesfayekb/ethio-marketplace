@@ -20,6 +20,7 @@ import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import { useI18n } from "@/i18n";
 import { useSettling } from "@/lib/use-settling";
 
+import { AiDayBudgetDialog } from "./ai-day-budget";
 import { AiEditorDialog } from "./ai-editor";
 import { AiSpendDays } from "./ai-spend-days";
 import { AiCalls } from "./ai-calls";
@@ -57,13 +58,16 @@ const PAGE_SIZE_STORAGE_KEY = "ethio.admin.ai.pageSize";
 const TABLE_ID = "admin-ai";
 const LOCKED = ["feature"];
 
-type Dialog = { kind: "none" } | { kind: "editor"; feature: string; openedBy: string };
+type Dialog =
+  | { kind: "none" }
+  | { kind: "editor" | "dayBudget"; feature: string; openedBy: string };
 
 export function AdminAiPage() {
   const { t, tv } = useI18n();
   const settling = useSettling(ADMIN_AI_KEY);
   const { mayCall } = useMayCall();
   const mayManage = mayCall({ door: "admin_set_ai_feature" });
+  const mayDayBudget = mayCall({ door: "admin_set_ai_day_budget" });
   const query = useAiFeatures();
   const [dialog, setDialog] = useState<Dialog>({ kind: "none" });
   // Bundle 11 C1 — the page and its size kept in this browser, one hook for every table.
@@ -88,7 +92,7 @@ export function AdminAiPage() {
             nameOf(row).toLowerCase().includes(needle),
         );
   const selected =
-    dialog.kind === "editor" ? (all.find((row) => row.feature === dialog.feature) ?? null) : null;
+    dialog.kind === "none" ? null : (all.find((row) => row.feature === dialog.feature) ?? null);
   const dateOf = (iso: string | null) => (iso === null || iso === "" ? "—" : iso.slice(0, 10));
 
   const allColumns: DataTableColumn<AiFeatureRow>[] = [
@@ -154,23 +158,38 @@ export function AdminAiPage() {
       size: "name",
       card: "meta",
       cell: (row) => (
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-spend`}>
-            {row.monthlyBudgetCents === null
-              ? tv("admin.ai.spend.noBudget", { spent: spendText(row.monthSpentMicrousd) })
-              : tv("admin.ai.spend.ofBudget", {
-                  spent: spendText(row.monthSpentMicrousd),
-                  budget: budgetText(row.monthlyBudgetCents),
+        <span className="flex min-w-0 flex-col items-start gap-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-spend`}>
+              {row.monthlyBudgetCents === null
+                ? tv("admin.ai.spend.noBudget", { spent: spendText(row.monthSpentMicrousd) })
+                : tv("admin.ai.spend.ofBudget", {
+                    spent: spendText(row.monthSpentMicrousd),
+                    budget: budgetText(row.monthlyBudgetCents),
+                  })}
+            </span>
+            {row.alertLevel === 0 ? null : (
+              <TipBadge
+                variant={row.alertLevel === 100 ? "destructive" : "outline"}
+                label={t(row.alertLevel === 100 ? "admin.ai.alert.full" : "admin.ai.alert.most")}
+                tip={t(
+                  row.alertLevel === 100 ? "admin.ai.alert.tipFull" : "admin.ai.alert.tipMost",
+                )}
+                testid={`ai-${row.feature}-alert`}
+              />
+            )}
+          </span>
+          <span
+            className="block text-xs tabular-nums text-muted-foreground"
+            data-testid={`ai-${row.feature}-day`}
+          >
+            {row.dailyBudgetCents === null
+              ? tv("admin.ai.day.noBudget", { spent: spendText(row.todaySpentMicrousd) })
+              : tv("admin.ai.day.ofBudget", {
+                  spent: spendText(row.todaySpentMicrousd),
+                  budget: budgetText(row.dailyBudgetCents),
                 })}
           </span>
-          {row.alertLevel === 0 ? null : (
-            <TipBadge
-              variant={row.alertLevel === 100 ? "destructive" : "outline"}
-              label={t(row.alertLevel === 100 ? "admin.ai.alert.full" : "admin.ai.alert.most")}
-              tip={t(row.alertLevel === 100 ? "admin.ai.alert.tipFull" : "admin.ai.alert.tipMost")}
-              testid={`ai-${row.feature}-alert`}
-            />
-          )}
         </span>
       ),
     },
@@ -235,6 +254,19 @@ export function AdminAiPage() {
               onSelect: () =>
                 setDialog({ kind: "editor", feature: row.feature, openedBy: "row-click" }),
             }
+          : undefined
+      }
+      more={
+        mayDayBudget
+          ? [
+              {
+                key: "dayBudget",
+                label: t("admin.ai.action.dayBudget"),
+                disabled: settling,
+                onSelect: () =>
+                  setDialog({ kind: "dayBudget", feature: row.feature, openedBy: "row-click" }),
+              },
+            ]
           : undefined
       }
     />
@@ -317,6 +349,16 @@ export function AdminAiPage() {
           <AiCalls />
           {selected !== null && dialog.kind === "editor" ? (
             <AiEditorDialog
+              key={selected.feature}
+              row={selected}
+              name={nameOf(selected)}
+              guard={guard}
+              openedBy={dialog.openedBy}
+              onClose={() => setDialog({ kind: "none" })}
+            />
+          ) : null}
+          {selected !== null && dialog.kind === "dayBudget" ? (
+            <AiDayBudgetDialog
               key={selected.feature}
               row={selected}
               name={nameOf(selected)}

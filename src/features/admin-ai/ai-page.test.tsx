@@ -51,9 +51,11 @@ const ROWS: AiFeatureRow[] = [
     offReason: null,
     offAt: null,
     monthlyBudgetCents: null,
+    dailyBudgetCents: null,
     unit: "call",
     unitCostMicrousd: 2_000,
     monthSpentMicrousd: 4_000,
+    todaySpentMicrousd: 1_000,
     monthCalls: 2,
     monthUnits: 2,
     todayCalls: 1,
@@ -66,9 +68,11 @@ const ROWS: AiFeatureRow[] = [
     offReason: "budget",
     offAt: "2026-10-12T09:00:00Z",
     monthlyBudgetCents: 500,
+    dailyBudgetCents: 250,
     unit: "call",
     unitCostMicrousd: 3_000,
     monthSpentMicrousd: 5_001_000,
+    todaySpentMicrousd: 2_000,
     monthCalls: 1_667,
     monthUnits: 1_667,
     todayCalls: 0,
@@ -81,9 +85,11 @@ const ROWS: AiFeatureRow[] = [
     offReason: null,
     offAt: null,
     monthlyBudgetCents: 1_000,
+    dailyBudgetCents: null,
     unit: "character",
     unitCostMicrousd: 20,
     monthSpentMicrousd: 8_200_000,
+    todaySpentMicrousd: 3_000,
     monthCalls: 3,
     monthUnits: 410_000,
     todayCalls: 0,
@@ -141,6 +147,21 @@ describe("AdminAiPage (D158)", () => {
     ];
     render(<AdminAiPage />);
     expect(screen.getAllByTestId("ai-actions-writing_helper-edit").length).toBeGreaterThan(0);
+  });
+
+  it("AIP-4 each spend cell adds today's spend with or without a day budget", () => {
+    shell.permissions = [doorPermission("admin_ai_features")];
+    render(<AdminAiPage />);
+    const table = screen.getByRole("table");
+    expect(within(table).getByTestId("ai-photo_screen-day").textContent).toBe(
+      "admin.ai.day.noBudget",
+    );
+    expect(within(table).getByTestId("ai-writing_helper-day").textContent).toBe(
+      "admin.ai.day.ofBudget",
+    );
+    expect(within(table).getByTestId("ai-translations-day").textContent).toBe(
+      "admin.ai.day.noBudget",
+    );
   });
 
   it("AIP-2 each feature says what it does and who provides it under its name, and the spend by day follows the table", () => {

@@ -29,6 +29,8 @@ import {
   plantVerdict,
   reapScreening,
   scratchFreshSeller,
+  plantPolicyCode,
+  scratchMarket,
   scratchSeller,
   scratchStaffer,
   screeningReap,
@@ -55,19 +57,19 @@ import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
  * Bundle 13, turn 1 — THE AI SWITCHES AND METER (D158, INC-600), at the doors.
  *
  * SV-1 a seller can neither read nor change a switch, call the meter or read its tables.
- * SV-2 the super admin reads the seven features and changes a switch; the door refuses
+ * SV-2 the super admin reads the nine features and changes a switch; the door refuses
  *      an unknown feature and a bad budget, and writes its audit row.
  * SV-3 the meter on the app's own connection (the service role, as the routes call it):
  *      calls and units on today's row, the 80 % and 100 % audit rows, off at the budget,
  *      the gate's answer, bad units and an unknown feature refused.
- * SV-4 (turn 5) the page Admin › Services › AI lists the seven features with their state,
+ * SV-4 (turn 5) the page Admin › Services › AI lists the nine features with their state,
  *      spend and price; Edit opens the editor, where photo screening's switch says what
  *      switching it off does (turn 6).
  *      It only READS: no real switch row is written (G27); the door's writes are SV-2's.
- * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the seven
+ * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the nine
  *      features, newest first, with no scratch row, and refuses a window outside 1–92
  *      days; the page shows each feature's line of what it does and, under the table,
- *      the days with a picker of the seven features. Read only (G27).
+ *      the days with a picker of the nine features. Read only (G27).
  *
  * G27: no real switch row is changed. Every change is made on a scratch feature named
  * e2e-sv-…, which no code path names and the admin list leaves out; it is deleted in
@@ -79,6 +81,11 @@ import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
  * ASF-3 Dials against the real door, read only, unsealed and private values protected.
  * ASF-4 a retired scratch policy code is added, edited and read back through the second factor.
  * ASF-5 a stop-only scratch staff role stops and reads the door's closed-count words.
+ * SPD-1 a scratch code's meaning is set in its own dialog through the second factor (Part D, D1).
+ * SPD-2 a real pinned code shows its pin and its meaning's control, without the editor's Edit (read only).
+ * SPD-3 a planted second-judge refusal is marked wrong on Readings and moves to the marked list (D2).
+ * SPD-4 a staffer who is the ad's seller is refused the mark in its words; nothing is marked.
+ * SPD-5 (in the AI describe) a scratch feature's day budget is set, then cleared, in its dialog (D3).
  * ASF-4 and ASF-5 change shared screening state and run alone; no dial is sealed,
  * no market is opened and no fixture holds a real pass mark. Form: SV-6.
  */
@@ -91,22 +98,11 @@ const TWIN_BOUNDARY = 1024;
  */
 const NO_SUCH_FEATURE = "e2e-sv-no-such-feature";
 
-/** The six features of turn 1 and background removal (bundle 13 turn 12, D155b). */
-const SEVEN = [
-  "background_removal",
-  "category_icons",
-  "category_images",
-  "name_check",
-  "photo_screen",
-  "translations",
-  "writing_helper",
-];
-
 /**
- * The nine rows the AI page lists since stage 2 pull request B part 2: the seven above and the
- * two screening judges (file 4 of that part; the page names them later, they show their
- * identifiers until then). The exact-list assertions compare this list; the loop over the
- * features that carry a name and an about line keeps the seven.
+ * The nine rows the AI page lists since stage 2 pull request B part 2: the six features of turn 1,
+ * background removal (bundle 13 turn 12, D155b) and the two screening judges, which the page names
+ * since Lovable's part D turn D3. The exact-list assertions, SV-4's name loop and the count of
+ * SV-5's day picker (the nine and "All features") read this list, never a number (S1082).
  */
 const NINE = [
   "background_removal",
@@ -265,7 +261,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     }
   });
 
-  test("SV-2 the super admin reads the seven features and changes a switch through its door", async ({
+  test("SV-2 the super admin reads the nine features and changes a switch through its door", async ({
     page,
   }) => {
     const feature = scratchFeature();
@@ -383,7 +379,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
    * Bundle 13 turn 5 (D158) — the page. Below 1024 px the table is drawn as cards
    * (`cardUntil="lg"`), so every row is read inside the twin on screen.
    */
-  test("SV-4 the page Admin › Services › AI lists the seven features, and photo screening's switch says what off does", async ({
+  test("SV-4 the page Admin › Services › AI lists the nine features, and photo screening's switch says what off does", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -395,7 +391,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
       ? page.getByTestId("data-table-cards")
       : page.getByRole("table", { name: en["admin.ai.caption"] });
 
-    for (const feature of SEVEN) {
+    for (const feature of NINE) {
       const key = `admin.ai.feature.${feature}` as keyof typeof en;
       await expect(
         surface.getByTestId(`ai-${feature}-name`),
@@ -635,7 +631,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await reopened.getByTestId("ai-editor-cancel").click();
   });
 
-  test("SV-5 the spend by day: the last 30 days of the seven features, newest first; the page shows it under the table", async ({
+  test("SV-5 the spend by day: the last 30 days of the nine features, newest first; the page shows it under the table", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -681,7 +677,9 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     );
     const section = page.getByTestId("ai-days");
     await expect(section).toBeVisible();
-    await expect(section.getByTestId("ai-days-feature").locator("option")).toHaveCount(8);
+    await expect(section.getByTestId("ai-days-feature").locator("option")).toHaveCount(
+      NINE.length + 1,
+    );
     if (rows.length === 0) {
       await expect(section.getByTestId("ai-days-empty")).toBeVisible();
     } else {
@@ -689,6 +687,81 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
       await expect(section.getByTestId("ai-days-row").nth(0)).toBeVisible();
       await expect(section.getByTestId("ai-days-total")).toBeVisible();
     }
+  });
+
+  test("SPD-5 a holder of services:manage sets a scratch feature's day budget in its dialog with the second factor, then clears it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const feature = scratchFeature();
+    await seedScratch(feature, { price: 1000, budget: null });
+    expect(
+      (await readScratch(feature)).daily_budget_cents,
+      "SPD-5: no day budget at first",
+    ).toBeNull();
+    // G27: the list's door leaves a scratch feature out, so its answer is passed through with the
+    // scratch feature's own stored row added (SV-6's form); the dialog's save reaches the real door.
+    await page.route(
+      "**/rest/v1/rpc/admin_ai_features*",
+      whilePageLives(async (route) => {
+        const response = await route.fetch();
+        const rows: unknown = await response.json();
+        if (!Array.isArray(rows)) throw new Error("[e2e:spd] admin_ai_features: not a list");
+        await route.fulfill({ response, json: [...rows, doorRowOf(await readScratch(feature))] });
+      }),
+    );
+    const manager = await leaseUser();
+    await grantScratchRole(
+      manager.id,
+      [
+        ["admin_panel", "access"],
+        ["services", "view"],
+        ["services", "manage"],
+      ],
+      dayRoles,
+    );
+    const { secret } = await signInStaff(page, manager);
+    const table = page.getByRole("table", { name: en["admin.ai.caption"] });
+    const day = table.getByTestId(`ai-${feature}-day`);
+    const openDialog = async () => {
+      await table
+        .getByTestId(`ai-${feature}-actions-cell`)
+        .getByTestId(`ai-actions-${feature}-more`)
+        .click();
+      await page.getByTestId(`ai-actions-${feature}-more-dayBudget`).click();
+      const dialog = page.getByTestId("ai-day-budget");
+      await expect(dialog).toBeVisible({ timeout: 20_000 });
+      return dialog;
+    };
+    const [noneHead, noneTail] = en["admin.ai.day.noBudget"].split("{spent}");
+    const [ofHead] = en["admin.ai.day.ofBudget"].split("{spent}");
+
+    await gotoReady(page, "/admin/ai");
+    await expect(day).toContainText(noneTail?.trim() ?? "", { timeout: 20_000 });
+    const set = await openDialog();
+    await expect(set.getByTestId("ai-day-budget-input")).toHaveValue("");
+    await set.getByTestId("ai-day-budget-input").fill("2.50");
+    await set.getByTestId("ai-day-budget-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(set).toHaveCount(0, { timeout: 20_000 });
+    await expect
+      .poll(async () => (await readScratch(feature)).daily_budget_cents, { timeout: 20_000 })
+      .toBe(250);
+    await expect(day).toContainText(ofHead ?? "", { timeout: 20_000 });
+    await expect(day).toContainText("2.50");
+
+    const clear = await openDialog();
+    await expect(clear.getByTestId("ai-day-budget-input")).toHaveValue("2.50");
+    await clear.getByTestId("ai-day-budget-input").fill("");
+    await clear.getByTestId("ai-day-budget-save").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(clear).toHaveCount(0, { timeout: 20_000 });
+    await expect
+      .poll(async () => (await readScratch(feature)).daily_budget_cents, { timeout: 20_000 })
+      .toBeNull();
+    await expect(day).toContainText(noneTail?.trim() ?? "", { timeout: 20_000 });
+    await expect(day).toContainText(noneHead ?? "");
+    await expect(day).not.toContainText("2.50");
   });
 });
 
@@ -892,6 +965,82 @@ function expectedDialRows(dials: readonly DialAnswer[], markets: readonly string
     rows.push(orphan);
   }
   return rows;
+}
+
+type ReadingRow = { verdict_id: string; mark: string | null };
+
+/** Whether the readings door, read as this staffer, lists the verdict in the marked or unmarked list. */
+async function readingIn(
+  reader: Awaited<ReturnType<typeof asStaff>>,
+  marked: boolean,
+  verdict: string,
+): Promise<ReadingRow | null> {
+  for (let offset = 0; ; offset += 50) {
+    const answered = await reader.rpc("admin_screening_readings", {
+      p_marked: marked,
+      p_limit: 50,
+      p_offset: offset,
+    });
+    expect(answered.error, "SPD: the staffer's readings door").toBeNull();
+    const page = answered.data as { total: number; rows: ReadingRow[] };
+    const found = page.rows.find((row) => row.verdict_id === verdict);
+    if (found !== undefined) return found;
+    if (offset + 50 >= page.total) return null;
+  }
+}
+
+/**
+ * The readings door answers oldest first, so a new reading stands on the last pages: the page shows
+ * 50 a page and goes Next, each page judged once its range has drawn, until the reading's row is there.
+ */
+async function showReading(page: Page, verdict: string) {
+  const range = page.getByTestId("safety-readings-pagination-range");
+  const row = page.getByTestId(`safety-readings-row-${verdict}`);
+  await page.getByTestId("safety-readings-pagination-size").selectOption("50");
+  for (let offset = 0; ; offset += 50) {
+    await expect(range).toHaveText(new RegExp(`^${offset + 1}–`), { timeout: 20_000 });
+    if ((await row.count()) > 0) return row;
+    await page.getByTestId("safety-readings-pagination-next").click();
+  }
+}
+
+/**
+ * The reading of a planted refusal, as the worker writes it when it reads one (SRL-6's form): a verdict
+ * planted alone is not read; the row goes with the ad's verdicts when the ad is reaped.
+ */
+async function plantReading(verdict: string) {
+  const planted = await adminClient()
+    .from("screening_readings")
+    .insert({ verdict_id: verdict, reason: "refusal" });
+  if (planted.error)
+    throw new Error(`[e2e:spd] planting the reading failed: ${planted.error.message}`);
+}
+
+async function readingMark(verdict: string): Promise<string | null> {
+  const { data, error } = await adminClient()
+    .from("screening_readings")
+    .select("mark")
+    .eq("verdict_id", verdict)
+    .single();
+  if (error) throw new Error(`[e2e:spd] reading the mark failed: ${error.message}`);
+  return data.mark;
+}
+
+async function markWrongOnReadings(page: Page, verdict: string, secret: string) {
+  await gotoReady(page, "/admin/safety/readings");
+  await expect(page.getByTestId("admin-section-safetyReadings")).toBeVisible({ timeout: 20_000 });
+  const row = await showReading(page, verdict);
+  await page
+    .getByTestId(`safety-readings-row-${verdict}-actions-cell`)
+    .getByTestId(`safety-readings-actions-${verdict}-more`)
+    .click();
+  await page.getByTestId(`safety-readings-actions-${verdict}-more-wrong`).click();
+  const dialog = page.getByTestId("safety-reading-mark");
+  await expect(dialog).toBeVisible({ timeout: 20_000 });
+  await dialog.getByTestId("safety-reading-mark-reason").fill("e2e SPD reading marked wrong");
+  await dialog.getByTestId("safety-reading-mark-go").click();
+  await stepUpIfPrompted(page, secret);
+  return { row, dialog };
 }
 
 test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () => {
@@ -1721,5 +1870,188 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       timeout: 15_000,
     });
     await panel.getByTestId("rail-item-ad-safety").hover({ trial: true });
+  });
+
+  test("SPD-1 a holder of screening:policy sets a scratch code's meaning in its dialog with the second factor; the row and the policy door show it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const market = await scratchMarket();
+    screening.markets.push(market);
+    const code = await plantPolicyCode(market, "rule");
+    policyCodes.push(code);
+    const account = await leaseUser();
+    await grantScratchRole(
+      account.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "policy"],
+      ],
+      roles,
+    );
+    const reader = await asStaff(account);
+    const { secret } = await signInStaff(page, account);
+    const refuses = `e2e SPD-1 refuses ${rand()}`;
+    const allows = `e2e SPD-1 allows ${rand()}`;
+
+    await gotoReady(page, "/admin/safety/policy");
+    await expect(page.getByTestId("safety-policy")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("safety-policy-pagination-size").selectOption("100");
+    const row = page.getByTestId(`safety-policy-${code}`);
+    await expect(row.getByTestId(`safety-policy-meaning-none-${code}`)).toHaveText(
+      en["admin.safety.policy.noMeaning"],
+      { timeout: 20_000 },
+    );
+    await page
+      .getByTestId(`safety-policy-${code}-actions-cell`)
+      .getByTestId(`safety-policy-actions-${code}-more`)
+      .click();
+    await page.getByTestId(`safety-policy-actions-${code}-more-meaning`).click();
+    const dialog = page.getByTestId(`safety-meaning-${code}`);
+    await expect(dialog).toBeVisible({ timeout: 20_000 });
+    await dialog.getByTestId(`safety-meaning-${code}-refuses`).fill(refuses);
+    await dialog.getByTestId(`safety-meaning-${code}-allows`).fill(allows);
+    await dialog.getByTestId(`safety-meaning-${code}-reason`).fill("e2e SPD-1 meaning");
+    await dialog.getByTestId(`safety-meaning-${code}-go`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByTestId("safety-policy-notice")).toHaveText(
+      en["admin.safety.meaning.done"],
+    );
+    await expect(row.getByTestId(`safety-policy-refuses-${code}`)).toHaveText(refuses);
+    await expect(row).toContainText(allows);
+
+    const answered = await reader.rpc("admin_screening_policy");
+    expect(answered.error, "SPD-1: the staffer's policy door").toBeNull();
+    const stored = (answered.data as { code: string; refuses: string; allows: string }[]).find(
+      (entry) => entry.code === code,
+    );
+    expect(stored, "SPD-1: the door answers the new meaning").toMatchObject({
+      code,
+      refuses,
+      allows,
+    });
+  });
+
+  test("SPD-2 a real pinned code shows its pin and its meaning's control, without the editor's Edit; nothing is written", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const account = await leaseUser();
+    await grantScratchRole(
+      account.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "policy"],
+      ],
+      roles,
+    );
+    const reader = await asStaff(account);
+    const answered = await reader.rpc("admin_screening_policy");
+    expect(answered.error, "SPD-2: the staffer's policy door").toBeNull();
+    const pinned = (answered.data as { code: string; pinned: boolean }[]).find(
+      (entry) => entry.pinned,
+    );
+    expect(pinned, "SPD-2: the door answers a pinned code").toBeDefined();
+    if (pinned === undefined) throw new Error("[e2e:spd] no pinned code");
+    const code = pinned.code;
+
+    await signInStaff(page, account);
+    await gotoReady(page, "/admin/safety/policy");
+    await expect(page.getByTestId("safety-policy")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("safety-policy-pagination-size").selectOption("100");
+    const row = page.getByTestId(`safety-policy-${code}`);
+    await expect(row.getByTestId(`safety-policy-pinned-${code}`)).toHaveText(
+      en["admin.safety.policy.pinned"],
+      { timeout: 20_000 },
+    );
+    const actions = page.getByTestId(`safety-policy-${code}-actions-cell`);
+    await expect(actions.getByTestId(`safety-policy-actions-${code}-edit`)).toHaveCount(0);
+    await actions.getByTestId(`safety-policy-actions-${code}-more`).click();
+    await expect(page.getByTestId(`safety-policy-actions-${code}-more-meaning`)).toHaveText(
+      en["admin.safety.policy.editMeaning"],
+    );
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId(`safety-policy-actions-${code}-more-meaning`)).toHaveCount(0);
+  });
+
+  test("SPD-3 a holder of screening:mark marks a second-judge refusal wrong on Readings with the second factor; it leaves the unmarked list and stands marked", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const seller = await scratchFreshSeller(screening);
+    const ad = await seedAd(screening, seller, "active");
+    const verdict = await plantVerdict(ad, "second", "refuse");
+    await plantReading(verdict);
+    const marker = await leaseUser();
+    expect(marker.id, "SPD-3: the marker is not the ad's seller").not.toBe(seller.id);
+    await grantScratchRole(
+      marker.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "mark"],
+      ],
+      screening.roles,
+    );
+    const reader = await asStaff(marker);
+    expect(await readingIn(reader, false, verdict), "SPD-3: the refusal is read").toMatchObject({
+      verdict_id: verdict,
+      mark: null,
+    });
+    const { secret } = await signInStaff(page, marker);
+
+    const { row, dialog } = await markWrongOnReadings(page, verdict, secret);
+    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByTestId("safety-readings-notice")).toHaveText(
+      en["admin.safety.readings.done"],
+    );
+    await expect(row).toHaveCount(0, { timeout: 20_000 });
+    expect(await readingMark(verdict), "SPD-3: the stored mark").toBe("wrong");
+    expect(await readingIn(reader, false, verdict), "SPD-3: off the unmarked list").toBeNull();
+    expect(await readingIn(reader, true, verdict), "SPD-3: on the marked list").toMatchObject({
+      verdict_id: verdict,
+      mark: "wrong",
+    });
+
+    await page.getByTestId("safety-readings-filters").click();
+    await page
+      .getByTestId("safety-readings-filters-panel")
+      .getByTestId("safety-readings-marked")
+      .click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("safety-readings-chips-chip-marked")).toBeVisible();
+    const marked = await showReading(page, verdict);
+    await expect(marked).toContainText(en["admin.safety.readings.mark.wrong"]);
+  });
+
+  test("SPD-4 a staffer who is the ad's seller is refused the mark in its words; the dialog stays open and nothing is marked", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const seller = await scratchSeller(screening);
+    const ad = await seedAd(screening, seller, "active");
+    const verdict = await plantVerdict(ad, "second", "refuse");
+    await plantReading(verdict);
+    await grantScratchRole(
+      seller.id,
+      [
+        ["admin_panel", "access"],
+        ["screening", "view"],
+        ["screening", "mark"],
+      ],
+      screening.roles,
+    );
+    const { secret } = await signInStaff(page, seller);
+
+    const { dialog } = await markWrongOnReadings(page, verdict, secret);
+    await expect(dialog.getByTestId("safety-reading-mark-problem")).toHaveText(
+      en["admin.safety.readings.error.ownListing"],
+      { timeout: 20_000 },
+    );
+    await expect(dialog).toBeVisible();
+    expect(await readingMark(verdict), "SPD-4: nothing is marked").toBeNull();
   });
 });

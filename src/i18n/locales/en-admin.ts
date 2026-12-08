@@ -1,4 +1,32 @@
 export const enAdmin = {
+  "admin.safety.readings.empty": "No readings found",
+  "admin.safety.readings.read": "The readings could not be read.",
+  "admin.safety.readings.marked": "Marked",
+  "admin.safety.readings.mark.right": "Right",
+  "admin.safety.readings.mark.wrong": "Wrong",
+  "admin.safety.readings.mark.none": "Not yet marked",
+  "admin.safety.readings.action.right": "Mark right",
+  "admin.safety.readings.action.wrong": "Mark wrong",
+  "admin.safety.readings.confirm.right": "Mark this reading right",
+  "admin.safety.readings.confirm.wrong": "Mark this reading wrong",
+  "admin.safety.readings.done": "Reading marked.",
+  "admin.safety.readings.reason.refusal": "Refusal",
+  "admin.safety.readings.reason.disagreement": "Disagreement",
+  "admin.safety.readings.reason.sample": "Sample",
+  "admin.safety.readings.col.ad": "Ad",
+  "admin.safety.readings.col.market": "Market",
+  "admin.safety.readings.col.pass": "Pass",
+  "admin.safety.readings.col.decision": "Decision",
+  "admin.safety.readings.col.codes": "Codes",
+  "admin.safety.readings.col.reason": "Reason",
+  "admin.safety.readings.col.applied": "Applied",
+  "admin.safety.readings.col.mark": "Mark",
+  "admin.safety.readings.col.risk": "Risk",
+  "admin.safety.readings.error.badMark": "Choose Mark right or Mark wrong, then try again.",
+  "admin.safety.readings.error.unknownReading":
+    "This reading no longer exists. Close this and choose a reading from the list again.",
+  "admin.safety.readings.error.ownListing": "You cannot mark a verdict of your own ad.",
+
   "admin.safety.exceptions.verdicts": "Its verdicts",
   "admin.safety.log.empty": "No verdicts found",
   "admin.safety.log.read": "The decision log could not be read.",
@@ -116,6 +144,7 @@ export const enAdmin = {
   "admin.ai.log.outcome.timeout": "Timed out",
   "admin.ai.log.outcome.providerError": "Provider error",
   "admin.ai.log.outcome.unusableAnswer": "Unusable answer",
+  "admin.ai.log.outcome.providerBlocked": "Provider block",
   "admin.ai.log.outcome.reserved": "Not started",
 
   "admin.legal.field.textField": "{language} text",
@@ -463,6 +492,8 @@ export const enAdmin = {
   "admin.ai.feature.category_icons": "Category icons",
   "admin.ai.feature.translations": "Machine translation",
   "admin.ai.feature.background_removal": "Background removal",
+  "admin.ai.feature.screening_first": "Ad check, first judge",
+  "admin.ai.feature.screening_second": "Ad check, second judge",
   "admin.ai.about.photo_screen": "Checks every photo sellers upload (Google Gemini).",
   "admin.ai.about.writing_helper":
     "Suggests an ad's title and description when the seller asks (Google Gemini).",
@@ -473,6 +504,10 @@ export const enAdmin = {
   "admin.ai.about.translations": "Machine-translates text for staff (Google Translate).",
   "admin.ai.about.background_removal":
     "Removes the background of a seller's cover photo when the seller asks (Photoroom).",
+  "admin.ai.about.screening_first":
+    "Reads each ad's words against its market's rules (Google Gemini).",
+  "admin.ai.about.screening_second":
+    "Reads again the ads sent on after the first judge, and a seller's first appeal (Google Gemini).",
   "admin.ai.state.on": "On",
   "admin.ai.state.off": "Off",
   "admin.ai.state.tipOn": "The feature is in use.",
@@ -481,6 +516,13 @@ export const enAdmin = {
     "Its budget was reached on {date}. It comes back on next month, or when the budget is raised.",
   "admin.ai.spend.ofBudget": "{spent} of {budget}",
   "admin.ai.spend.noBudget": "{spent} · no budget",
+  "admin.ai.day.ofBudget": "Today {spent} of {budget}",
+  "admin.ai.day.noBudget": "Today {spent} · no day budget",
+  "admin.ai.day.title": "Day budget",
+  "admin.ai.day.description": "Set or clear the feature's budget for one UTC day.",
+  "admin.ai.day.spent": "Today's spend: {spent}",
+  "admin.ai.day.field": "Day budget (US dollars)",
+  "admin.ai.day.fieldHint": "Leave empty for no day budget.",
   "admin.ai.alert.most": "80 % of budget",
   "admin.ai.alert.full": "Budget reached",
   "admin.ai.alert.tipMost": "This month's spend has passed 80 % of the budget.",
@@ -491,6 +533,7 @@ export const enAdmin = {
   "admin.ai.price.perCall": "{price} a call",
   "admin.ai.price.perMillion": "{price} per million characters",
   "admin.ai.action.edit": "Edit",
+  "admin.ai.action.dayBudget": "Day budget",
   "admin.ai.edit.title": "Edit an AI feature",
   "admin.ai.field.on": "Feature on",
   "admin.ai.field.screeningOffNote":
@@ -508,6 +551,8 @@ export const enAdmin = {
     "This month's spend has reached that budget. Raise or clear the budget to switch the feature on.",
   "admin.ai.error.unknownFeature": "This feature is not on record.",
   "admin.ai.error.badBudget": "A budget is a number of dollars from 0 to 1,000,000, or empty.",
+  "admin.ai.error.badDayBudget":
+    "A day budget is a number of dollars from 0 to 1,000,000, or empty.",
   "admin.ai.error.badPrice": "Enter a price of 0 or more, at most {max}.",
   "admin.ai.error.badPriceDoor": "That price is out of range.",
   "admin.ai.days.title": "Spend by day",
@@ -2757,6 +2802,24 @@ export const enAdmin = {
   "admin.safety.policy.retired": "Retired",
   "admin.safety.policy.activeField": "Active",
   "admin.safety.policy.providerFixed": "Always severe, active and for every market.",
+  "admin.safety.policy.refuses": "Refuses",
+  "admin.safety.policy.allows": "Allows",
+  "admin.safety.policy.noMeaning": "No meaning set yet",
+  "admin.safety.policy.pinned": "Pinned",
+  "admin.safety.policy.editMeaning": "Edit meaning",
+  "admin.safety.meaning.title": "What this code means",
+  "admin.safety.meaning.save": "Save meaning",
+  "admin.safety.meaning.refusesHint":
+    "What this code refuses, in one line. Leave empty for no meaning.",
+  "admin.safety.meaning.allowsHint":
+    "What stays allowed beside it, in one line. Needs what it refuses first.",
+  "admin.safety.meaning.done": "Meaning saved.",
+  "admin.safety.meaning.error.unknownCode":
+    "This code no longer exists. Close this and choose a code from the list again.",
+  "admin.safety.meaning.error.badRefuses":
+    "Use at most 600 characters on one line, then save again.",
+  "admin.safety.meaning.error.badAllows":
+    "Use at most 600 characters on one line, and say what it refuses first, then save again.",
   "admin.safety.policy.codeHint":
     "Start with a lowercase letter; then use lowercase letters, digits or underscores. 2 to 41 characters.",
   "admin.safety.policy.kind.severe": "Severe",

@@ -26,6 +26,7 @@ export const SAFETY_DIALS_KEY = [...SAFETY_KEY, "dials"] as const;
 export const SAFETY_POLICY_KEY = [...SAFETY_KEY, "policy"] as const;
 export const SAFETY_EXCEPTIONS_KEY = [...SAFETY_KEY, "exceptions"] as const;
 export const SAFETY_LOG_KEY = [...SAFETY_KEY, "log"] as const;
+export const SAFETY_READINGS_KEY = [...SAFETY_KEY, "readings"] as const;
 
 export type JobsWaitingRow = Readonly<{ stage: string; band: string; count: number }>;
 export type FailedJob = Readonly<{
@@ -342,6 +343,12 @@ export type SafetyPolicyEntry = Readonly<{
   kind: "severe" | "rule" | "fixable";
   country: string | null;
   active: boolean;
+  /** What the code refuses, staff's plain text; `''` when no meaning is set. */
+  refuses: string;
+  /** What stays allowed beside it; `''` when none. */
+  allows: string;
+  /** A pinned code stays severe, active and for every market; only its meaning is edited. */
+  pinned: boolean;
 }>;
 
 export const POLICY_REFUSALS = {
@@ -395,6 +402,9 @@ export function safetyPolicyOf(raw: unknown): SafetyPolicyEntry[] {
       kind,
       country,
       active: boolean(row["active"], door),
+      refuses: text(row["refuses"], door),
+      allows: text(row["allows"], door),
+      pinned: boolean(row["pinned"], door),
     };
   });
 }
@@ -424,6 +434,58 @@ export async function setSafetyPolicy(input: SetSafetyPolicyInput): Promise<void
     p_kind: input.kind,
     p_country: input.country,
     p_active: input.active,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["code"] !== input.code) throw malformed(door);
+}
+
+/** Part D (D1): the meaning's door, `admin_set_screening_meaning`. */
+export const MEANING_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownCode: "admin.safety.meaning.error.unknownCode",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_set_screening_meaning";
+  also: { P0009: "raise" };
+  unreachable: {
+    badValue: "badValue:refuses and badValue:allows are read through MEANING_BAD_VALUES";
+  };
+}>;
+
+export const MEANING_BAD_VALUES = {
+  refuses: "admin.safety.meaning.error.badRefuses",
+  allows: "admin.safety.meaning.error.badAllows",
+} as const satisfies Record<string, MessageKey>;
+
+/** The door's own limit on each meaning text (admin_set_screening_meaning). */
+export const MEANING_MAX = 600;
+
+export type SetScreeningMeaningInput = Readonly<{
+  code: string;
+  refuses: string;
+  allows: string;
+  reason: string;
+}>;
+
+export async function setScreeningMeaning(input: SetScreeningMeaningInput): Promise<void> {
+  const door = "admin_set_screening_meaning";
+  const { data, error } = await rpc(door, {
+    p_code: input.code,
+    p_refuses: input.refuses,
+    p_allows: input.allows,
     p_reason: input.reason,
   });
   if (error) throw readFailed(error);
@@ -678,4 +740,136 @@ export async function decideAppeal(
   });
   if (error) throw readFailed(error);
   if (record(data, door)["ok"] !== true) throw readFailed(data);
+}
+
+/** Part D, D2: the door pages the readings; optional risk stays absent when withheld. */
+export type SafetyReading = Readonly<{
+  id: string;
+  listingId: string;
+  title: string;
+  country: string;
+  pass: SafetyVerdict["pass"];
+  decision: SafetyVerdict["decision"];
+  codes: readonly SafetyCode[];
+  reason: "refusal" | "disagreement" | "sample";
+  appliedAt: string | null;
+  at: string;
+  mark: "right" | "wrong" | null;
+  markedAt: string | null;
+  markedBy: string | null;
+  risk?: number | null;
+}>;
+export type ReadingsPage = Readonly<{ rows: readonly SafetyReading[]; total: number }>;
+export type ReadingsInput = Readonly<{ marked: boolean; limit: number; offset: number }>;
+export const safetyReadingsKey = (input: ReadingsInput) => [...SAFETY_READINGS_KEY, input] as const;
+export const READINGS_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    badValue: "admin.safety.error.badFilter",
+  },
+  generic: "common.error",
+} as const satisfies DoorFamily<{ doors: "admin_screening_readings" }>;
+export const MARK_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownReading: "admin.safety.readings.error.unknownReading",
+    ownListing: "admin.safety.readings.error.ownListing",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_mark_reading";
+  also: { P0009: "raise" };
+  unreachable: { badValue: "badValue:mark is read through MARK_BAD_VALUES" };
+}>;
+export const MARK_BAD_VALUES = {
+  mark: "admin.safety.readings.error.badMark",
+} as const satisfies Record<string, MessageKey>;
+export function safetyReadingsOf(raw: unknown): ReadingsPage {
+  const door = "admin_screening_readings";
+  const answer = record(raw, door);
+  const total = count(answer["total"], door);
+  if (!Number.isInteger(total)) throw malformed(door);
+  return {
+    total,
+    rows: list(answer["rows"], door).map((row) => {
+      const pass = row["pass"],
+        decision = row["decision"],
+        reason = row["reason"],
+        mark = row["mark"];
+      if (
+        pass !== "rules" &&
+        pass !== "first" &&
+        pass !== "second" &&
+        pass !== "appeal" &&
+        pass !== "person"
+      )
+        throw malformed(door);
+      if (
+        decision !== null &&
+        decision !== "pass" &&
+        decision !== "reduce" &&
+        decision !== "refuse" &&
+        decision !== "hold"
+      )
+        throw malformed(door);
+      if (reason !== "refusal" && reason !== "disagreement" && reason !== "sample")
+        throw malformed(door);
+      if (mark !== null && mark !== "right" && mark !== "wrong") throw malformed(door);
+      return {
+        id: text(row["verdict_id"], door),
+        listingId: text(row["listing_id"], door),
+        title: text(row["title"], door),
+        country: text(row["country"], door),
+        pass,
+        decision,
+        reason,
+        mark,
+        codes: codesOf(row["codes"], door),
+        appliedAt: nullableText(row["applied_at"], door),
+        at: text(row["at"], door),
+        markedAt: nullableText(row["marked_at"], door),
+        markedBy: nullableText(row["marked_by"], door),
+        ...("risk" in row
+          ? { risk: row["risk"] === null ? null : numeric(row["risk"], door) }
+          : {}),
+      };
+    }),
+  };
+}
+export async function fetchSafetyReadings(input: ReadingsInput): Promise<ReadingsPage> {
+  const { data, error } = await rpc("admin_screening_readings", {
+    p_marked: input.marked,
+    p_limit: input.limit,
+    p_offset: input.offset,
+  });
+  if (error) throw readFailed(error);
+  return safetyReadingsOf(data);
+}
+export async function markReading(
+  input: Readonly<{ verdict: string; mark: "right" | "wrong"; reason: string }>,
+): Promise<void> {
+  const door = "admin_mark_reading";
+  const { data, error } = await rpc(door, {
+    p_verdict: input.verdict,
+    p_mark: input.mark,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true) throw readFailed(data);
+  if (answer["mark"] !== input.mark) throw malformed(door);
 }

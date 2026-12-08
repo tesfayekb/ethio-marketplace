@@ -1,6 +1,11 @@
 import type { enBase } from "./en-base";
 
 export const amBase: { [K in keyof typeof enBase]: string } = {
+  "admin.safety.tabs.readings": "ንባቦች",
+  "admin.section.safetyReadings.title": "ንባቦች",
+  "admin.section.safetyReadings.body":
+    "ሰው በድጋሚ የሚያነባቸው ውሳኔዎች፣ እያንዳንዱ ትክክል ወይም ስህተት ተብሎ ምልክት የሚደረግበት።",
+
   "admin.safety.tabs.log": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.title": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.body": "የምርመራ ብይኖችና የተመዘገቡ ውጤቶቻቸው።",

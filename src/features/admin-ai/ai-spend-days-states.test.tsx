@@ -79,6 +79,8 @@ it("UFA-76 daily spend shows calls and cost, feature choices narrow days, failed
     "category_icons",
     "translations",
     "background_removal",
+    "screening_first",
+    "screening_second",
   ] as const)
     expect(
       within(picker).getByRole("option", { name: en[`admin.ai.feature.${key}`] }),

@@ -2,6 +2,21 @@ import type { enGuide } from "./en-guide";
 
 /** P-1c (D313) — the Guide layer in Amharic; typed to every English guide key (en-guide.ts). */
 export const amGuide: { [K in keyof typeof enGuide]: string } = {
+  "admin.safety.readings.guide.what": "በሰው በድጋሚ የተነበቡ የምርመራ ውሳኔዎች፣ የቆየው መጀመሪያ።",
+  "admin.safety.readings.guide.how":
+    "ምልክት ያልተደረገባቸውን ወይም የተደረገባቸውን ንባቦች ይምረጡ። ከምክንያት ጋር ትክክል ወይም ስህተት ብለው ምልክት ለማድረግ የረድፉን ተግባራት ይክፈቱ።",
+  "admin.safety.readings.guide.next": "የውሳኔ መዝገቡን ያንብቡ።",
+  "admin.safety.readings.guide.col.ad": "የማስታወቂያው ርዕስ፣ መክፈት ሲችሉ ብቻ ከአገናኝ ጋር።",
+  "admin.safety.readings.guide.col.market": "ማስታወቂያው የሆነበት ገበያ።",
+  "admin.safety.readings.guide.col.pass": "የደንቦች፣ የመጀመሪያ፣ የሁለተኛ፣ የይግባኝ ወይም የሰው ዙር።",
+  "admin.safety.readings.guide.col.decision": "የተመዘገበው ውሳኔ፣ ወይም «ውሳኔ የለም»።",
+  "admin.safety.readings.guide.col.codes": "የምርመራ ኮዶቹ፣ ሳጥኖቹና ማስረጃዎቹ፣ እንደ ጽሑፍ የሚታዩ።",
+  "admin.safety.readings.guide.col.reason": "ውድቅ ማድረግ፣ አለመስማማት ወይም ናሙና።",
+  "admin.safety.readings.guide.col.applied": "ብይኑ የተፈጸመበት ጊዜ፣ ወይም «የለም»።",
+  "admin.safety.readings.guide.col.mark":
+    "ትክክል ወይም ስህተት፣ ከምልክት አድራጊውና ከቀኑ ጋር፤ ያለበለዚያ «ገና ምልክት አልተደረገበትም»።",
+  "admin.safety.readings.guide.col.risk": "የተመዘገበው ስጋት፣ ንባቡ ሲያካትተው ብቻ፤ ምንም እሴት ካልተመዘገበ «የለም»።",
+
   "admin.safety.log.guide.what":
     "የተመዘገቡ የምርመራ ብይኖች፣ አዲሱ መጀመሪያ፤ የአንድ ማስታወቂያ ብይኖች ከመጀመሪያው እስከ መጨረሻው ይታያሉ።",
   "admin.safety.log.guide.how": "በውሳኔና በቀን ያጣሩ። የአንድን ማስታወቂያ ታሪክ ለማንበብ ከ«ልዩ ጉዳዮች» «ብይኖቹ»ን ይክፈቱ።",

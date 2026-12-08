@@ -6,7 +6,7 @@ import { en } from "../src/i18n/locales/en";
 import { GENERAL_REASON, sellerWords } from "../src/features/screening/seller-words";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
-import { stopPageBeforePurge } from "./helpers/posting";
+import { statusOf, stopPageBeforePurge } from "./helpers/posting";
 import { openPipelineMarket } from "./helpers/screening-moves";
 import {
   APPEAL_SENTENCE,
@@ -14,8 +14,10 @@ import {
   heldAd,
   reapScreening,
   refusedAd,
+  scratchMarket,
   scratchSeller,
   screeningReap,
+  seedAd,
 } from "./helpers/screening-paths";
 import { gotoReady, signInViaSession, switchLanguage } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
@@ -29,6 +31,10 @@ import { adminClient } from "./helpers/users";
  * of automatic decisions is on; no real market's switch or dial is written. The flagged code is the
  * seeded fixable `contact_in_text`, read and never written. Rows are found by test id and words (G28).
  * No test changes shared screening state, so none runs alone.
+ *
+ * SPD-6 (part D, D4): a price-only save of a live ad goes live at once and posts nothing; a title save
+ * sends the ad to review and posts once to `/api/listings/screen`, answered ok. The judges ship off
+ * (INC-1526), so the test reads the route's answer and the ad's status, never a judgement.
  */
 
 const FLAGGED = [{ code: "contact_in_text", box: "title" }] as const;
@@ -240,5 +246,55 @@ test.describe("MY LISTINGS — the seller's screening result, the appeal and the
           await expect(page.getByText(catalog[key], { exact: true })).toHaveCount(0);
       }
     }
+  });
+
+  test("SPD-6 a price-only save of a live ad posts no screening start; a title save posts one, answered ok, and the ad is in screening", async ({
+    page,
+  }) => {
+    const market = await scratchMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await seedAd(screening, seller, "active", { home_country_code: market.code });
+    const starts: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && new URL(request.url()).pathname === "/api/listings/screen")
+        starts.push(request.postData() ?? "");
+    });
+    await signInViaSession(page, seller.email, seller.password);
+    await gotoReady(page, `/my-listings/${ad}/edit`);
+    await expect(page.getByTestId("post-review")).toBeVisible({ timeout: 20_000 });
+
+    await page.locator('[data-testid="post-review-edit"][data-step="4"]').click();
+    await expect(page.getByTestId("post-step-4")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("post-price-amount").fill("90");
+    await page.getByTestId("post-next").click();
+    await expect(page.getByTestId("post-edit-notice")).toHaveText(en["myListings.editBox.done"], {
+      timeout: 20_000,
+    });
+    expect(await statusOf(ad), "SPD-6: a price-only save goes live at once").toBe("active");
+    expect(starts, "SPD-6: a price-only save posts no start").toEqual([]);
+
+    await page.locator('[data-testid="post-review-edit"][data-step="5"]').click();
+    await expect(page.getByTestId("post-step-5")).toBeVisible({ timeout: 20_000 });
+    const answered = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === "/api/listings/screen",
+      { timeout: 30_000 },
+    );
+    await page.getByTestId("post-title").fill(`E2E SPD-6 new words ${Date.now().toString(36)}`);
+    await page.getByTestId("post-next").click();
+    await expect(page.getByTestId("post-edit-notice")).toHaveText(
+      en["myListings.editBox.doneReview"],
+      { timeout: 20_000 },
+    );
+    const response = await answered;
+    expect(response.status(), "SPD-6: the start's answer").toBe(200);
+    expect(await response.json(), "SPD-6: the start answers ok").toMatchObject({ ok: true });
+    expect(
+      starts.map((body): unknown => JSON.parse(body)),
+      "SPD-6: one start, naming only the ad",
+    ).toEqual([{ listingId: ad }]);
+    expect(await statusOf(ad), "SPD-6: the title save sent the ad to review").toBe("screening");
   });
 });

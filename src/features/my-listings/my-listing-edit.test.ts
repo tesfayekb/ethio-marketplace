@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.hoisted(() => vi.fn());
+const startScreening = vi.hoisted(() => vi.fn());
+vi.mock("./screen-start", () => ({ startScreening }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 
 const { copyable, copyMyListing, EDITABLE_STATUSES, editMyListing, readSoldVisibleDays } =
@@ -26,6 +28,22 @@ const STATUSES = [
 
 describe("the seller's edit and copy (turn R2)", () => {
   beforeEach(() => rpc.mockReset());
+
+  it("STS-4 only a well-shaped edit answered ok with review true starts the check", async () => {
+    for (const [data, error, starts] of [
+      [{ ok: true, status: "screening", review: true }, null, true],
+      [{ ok: true, status: "active", review: false }, null, false],
+      [{ ok: false, refusals: [{ field: "title", reason: "tooShort" }] }, null, false],
+      [null, { message: "rateLimited" }, false],
+      [{ ok: true, review: true }, null, false],
+    ] as const) {
+      startScreening.mockClear();
+      rpc.mockResolvedValueOnce({ data, error });
+      await editMyListing("l-1", { title: "New words" });
+      if (starts) expect(startScreening).toHaveBeenCalledExactlyOnceWith("l-1");
+      else expect(startScreening).not.toHaveBeenCalled();
+    }
+  });
 
   it("ML-U17 Edit on a live, closed or refused ad; Post a similar ad on any but a draft, a removed or a refused one", () => {
     expect(STATUSES.filter((status) => EDITABLE_STATUSES.has(status))).toEqual([

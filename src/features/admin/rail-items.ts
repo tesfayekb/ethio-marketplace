@@ -75,6 +75,7 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safety: ShieldHalf,
   safetyExceptions: ListChecks,
   safetyLog: ScrollText,
+  safetyReadings: ClipboardCheck,
   safetyDials: Gauge,
   safetyPolicy: BookCheck,
   safetyStop: OctagonAlert,

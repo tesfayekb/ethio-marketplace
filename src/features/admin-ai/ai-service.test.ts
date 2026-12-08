@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 const client = vi.hoisted(() => ({ rpc: vi.fn() }));
+const door = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: client.rpc } }));
+vi.mock("@/lib/supabase-door", () => ({ rpc: door.rpc }));
 
 import { ReaderError } from "@/lib/reader-failure";
 import { readRefusal, refusalText } from "@/lib/refusal";
@@ -21,6 +23,7 @@ import {
   priceText,
   spendByDay,
   spendText,
+  setAiDayBudget,
   setAiFeature,
   unitCostOf,
 } from "./ai-service";
@@ -32,9 +35,11 @@ const ROW = {
   off_reason: null,
   off_at: null,
   monthly_budget_cents: 500,
+  daily_budget_cents: 125,
   unit: "call",
   unit_cost_microusd: 3000,
   month_spent_microusd: 1_234_567,
+  today_spent_microusd: 345_678,
   month_calls: 411,
   month_units: 411,
   today_calls: 12,
@@ -81,9 +86,11 @@ describe("the AI console's seam (D158)", () => {
       offReason: null,
       offAt: null,
       monthlyBudgetCents: 500,
+      dailyBudgetCents: 125,
       unit: "call",
       unitCostMicrousd: 3000,
       monthSpentMicrousd: 1_234_567,
+      todaySpentMicrousd: 345_678,
       monthCalls: 411,
       monthUnits: 411,
       todayCalls: 12,
@@ -95,6 +102,14 @@ describe("the AI console's seam (D158)", () => {
         ?.offReason,
     ).toBe("budget");
     expect(aiFeatureOf({ ...ROW, monthly_budget_cents: null })?.monthlyBudgetCents).toBeNull();
+    expect(aiFeatureOf({ ...ROW, daily_budget_cents: null })?.dailyBudgetCents).toBeNull();
+    expect(aiFeatureOf({ ...ROW, today_spent_microusd: 0 })?.todaySpentMicrousd).toBe(0);
+    for (const missing of ["daily_budget_cents", "today_spent_microusd"]) {
+      expect(
+        aiFeatureOf(Object.fromEntries(Object.entries(ROW).filter(([key]) => key !== missing))),
+        missing,
+      ).toBeNull();
+    }
     for (const bad of [
       { ...ROW, on: false },
       { ...ROW, off_reason: "staff" },
@@ -104,6 +119,10 @@ describe("the AI console's seam (D158)", () => {
       { ...ROW, alert_level: 50 },
       { ...ROW, feature: "" },
       { ...ROW, monthly_budget_cents: "500" },
+      { ...ROW, daily_budget_cents: "125" },
+      { ...ROW, daily_budget_cents: 1.5 },
+      { ...ROW, today_spent_microusd: "345678" },
+      { ...ROW, today_spent_microusd: -1 },
       null,
       [ROW],
     ]) {
@@ -259,6 +278,42 @@ describe("the AI console's seam (D158)", () => {
     expect(spendByDay(rows, "background_removal")).toEqual([]);
   });
 
+  it("AID-8 the day-budget writer sends null or whole cents and reads the answer's named keys", async () => {
+    door.rpc.mockReset();
+    door.rpc.mockResolvedValueOnce({
+      data: { ok: true, feature: "writing_helper", daily_budget_cents: 125 },
+      error: null,
+    });
+    await setAiDayBudget({ feature: "writing_helper", dailyBudgetCents: 125 });
+    expect(door.rpc).toHaveBeenLastCalledWith("admin_set_ai_day_budget", {
+      p_feature: "writing_helper",
+      p_daily_budget_cents: 125,
+    });
+    door.rpc.mockResolvedValueOnce({
+      data: { ok: true, feature: "writing_helper", daily_budget_cents: null },
+      error: null,
+    });
+    await setAiDayBudget({ feature: "writing_helper", dailyBudgetCents: null });
+    expect(door.rpc).toHaveBeenLastCalledWith("admin_set_ai_day_budget", {
+      p_feature: "writing_helper",
+      p_daily_budget_cents: null,
+    });
+    for (const answer of [
+      null,
+      {},
+      { ok: false, feature: "writing_helper", daily_budget_cents: 125 },
+      { ok: true, feature: "another", daily_budget_cents: 125 },
+      { ok: true, feature: "writing_helper" },
+      { ok: true, feature: "writing_helper", daily_budget_cents: "125" },
+      { ok: true, feature: "writing_helper", daily_budget_cents: 1.5 },
+    ]) {
+      door.rpc.mockResolvedValueOnce({ data: answer, error: null });
+      await expect(
+        setAiDayBudget({ feature: "writing_helper", dailyBudgetCents: 125 }),
+      ).rejects.toThrow("answer out of shape");
+    }
+  });
+
   it("AID-3 every feature the console names has a line of what it does and a name; an unknown one, or a name every object has, has neither", () => {
     for (const feature of [
       "photo_screen",
@@ -268,6 +323,8 @@ describe("the AI console's seam (D158)", () => {
       "category_icons",
       "translations",
       "background_removal",
+      "screening_first",
+      "screening_second",
     ]) {
       expect(featureAboutKey(feature)).toBe(`admin.ai.about.${feature}`);
     }

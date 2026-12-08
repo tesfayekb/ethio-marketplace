@@ -51,18 +51,32 @@ vi.mock("@tanstack/react-router", async (original) => ({
 import { SafetyPolicyPage } from "./policy-page";
 
 const word = (key: string) => ownValue(en, key) ?? key;
+const MEANT = { refuses: "", allows: "", pinned: false };
 const POLICY = [
-  { code: "child_safety", kind: "severe", country: null, active: true },
-  { code: "trafficking", kind: "severe", country: null, active: true },
-  { code: "provider_block", kind: "severe", country: null, active: true },
-  { code: "scratch_rule", kind: "rule", country: "ZZ", active: false },
-  { code: "staff_added", kind: "fixable", country: null, active: true },
+  { code: "child_safety", kind: "severe", country: null, active: true, ...MEANT },
+  { code: "trafficking", kind: "severe", country: null, active: true, ...MEANT },
+  { code: "provider_block", kind: "severe", country: null, active: true, ...MEANT, pinned: true },
+  {
+    code: "scratch_rule",
+    kind: "rule",
+    country: "ZZ",
+    active: false,
+    refuses: "Scratch refused words",
+    allows: "Scratch allowed words",
+    pinned: false,
+  },
+  { code: "staff_added", kind: "fixable", country: null, active: true, ...MEANT },
 ];
 
-function answer(policy: unknown = POLICY, write?: () => unknown) {
+function answer(policy: unknown = POLICY, write?: () => unknown, meaningWrite?: () => unknown) {
   state.rpc.mockImplementation(async (name: string, args?: { p_code?: string }) => {
     if (name === "admin_screening_policy") return { data: policy, error: null };
     if (name === "admin_screening_overview") return { data: OVERVIEW_ANSWER, error: null };
+    if (name === "admin_set_screening_meaning") {
+      return meaningWrite === undefined
+        ? { data: { ok: true, code: args?.p_code }, error: null }
+        : meaningWrite();
+    }
     if (name === "admin_set_screening_policy") {
       return write === undefined
         ? { data: { ok: true, code: args?.p_code }, error: null }
@@ -108,6 +122,7 @@ beforeEach(() => {
   state.permissions = [
     doorPermission("admin_screening_policy"),
     doorPermission("admin_set_screening_policy"),
+    doorPermission("admin_set_screening_meaning"),
   ];
   answer();
 });
@@ -389,5 +404,138 @@ describe("SAF-P the Policy page", () => {
     const next = await screen.findByTestId("admin-safety-policy-guide-next");
     expect(next).toHaveTextContent(word("admin.safety.policy.guide.next"));
     expect(next).toHaveAttribute("href", "/admin/safety");
+  });
+});
+
+const meaningWrites = () =>
+  state.rpc.mock.calls.filter(([name]) => name === "admin_set_screening_meaning");
+const widthBefore = window.innerWidth;
+function atWidth(width: number) {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+  window.dispatchEvent(new Event("resize"));
+}
+
+async function openMeaning(code: string) {
+  const [more] = await screen.findAllByTestId(`safety-policy-actions-${code}-more`);
+  if (more === undefined) throw new Error("row menu missing");
+  more.focus();
+  fireEvent.keyDown(more, { key: "Enter", code: "Enter" });
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: word("admin.safety.policy.editMeaning") }),
+  );
+  return `safety-meaning-${code}`;
+}
+
+const MEANING_CASES = [
+  ["noteRequired", undefined, "admin.safety.confirm.reasonRequired"],
+  ["unknownCode", undefined, "admin.safety.meaning.error.unknownCode"],
+  ["badValue", "refuses", "admin.safety.meaning.error.badRefuses"],
+  ["badValue", "allows", "admin.safety.meaning.error.badAllows"],
+  ["rateLimited", undefined, "admin.error.rateLimited"],
+] as const;
+
+describe("SAF-PM the Policy page's meaning and pin (Part D, D1)", () => {
+  afterEach(() => atWidth(widthBefore));
+
+  for (const width of [360, 768, 1280]) {
+    it(`SAF-PM1 at ${width}: a meaning draws as plain text, no meaning says so, a pinned code is marked with no Edit`, async () => {
+      atWidth(width);
+      draw();
+      await screen.findByTestId("safety-policy");
+      const [refuses] = screen.getAllByTestId("safety-policy-refuses-scratch_rule");
+      expect(refuses).toHaveTextContent("Scratch refused words");
+      expect(screen.getAllByTestId("safety-policy-allows-scratch_rule")[0]).toHaveTextContent(
+        "Scratch allowed words",
+      );
+      expect(refuses?.children).toHaveLength(0);
+      expect(screen.queryAllByTestId("safety-policy-refuses-staff_added")).toHaveLength(0);
+      expect(screen.getAllByTestId("safety-policy-meaning-none-child_safety")[0]).toHaveTextContent(
+        word("admin.safety.policy.noMeaning"),
+      );
+      expect(screen.getAllByTestId("safety-policy-pinned-provider_block")[0]).toHaveTextContent(
+        word("admin.safety.policy.pinned"),
+      );
+      expect(screen.queryByTestId("safety-policy-actions-provider_block-edit")).toBeNull();
+      expect(screen.queryAllByTestId("safety-policy-pinned-child_safety")).toHaveLength(0);
+      expect(screen.queryAllByTestId("safety-policy-pinned-scratch_rule")).toHaveLength(0);
+      expect(
+        screen.getAllByTestId("safety-policy-actions-scratch_rule-edit").length,
+      ).toBeGreaterThan(0);
+    });
+  }
+
+  it("SAF-PM2 at 360: a pinned code's meaning is set with the reason through the guard, then read again", async () => {
+    atWidth(360);
+    draw();
+    const prefix = await openMeaning("provider_block");
+    expect(await screen.findByTestId(prefix)).toHaveTextContent(word("admin.safety.meaning.title"));
+    fireEvent.change(screen.getByTestId(`${prefix}-refuses`), { target: { value: "Refused" } });
+    fireEvent.change(screen.getByTestId(`${prefix}-allows`), { target: { value: "Allowed" } });
+    await giveReason(prefix);
+    const reads = state.rpc.mock.calls.filter(([name]) => name === "admin_screening_policy").length;
+    fireEvent.click(screen.getByTestId(`${prefix}-go`));
+    expect(await screen.findByTestId("safety-policy-notice")).toHaveTextContent(
+      word("admin.safety.meaning.done"),
+    );
+    expect(state.guard).toHaveBeenCalledTimes(1);
+    expect(meaningWrites()).toEqual([
+      [
+        "admin_set_screening_meaning",
+        {
+          p_code: "provider_block",
+          p_refuses: "Refused",
+          p_allows: "Allowed",
+          p_reason: "scratch reason",
+        },
+      ],
+    ]);
+    expect(writes()).toHaveLength(0);
+    await waitFor(() =>
+      expect(
+        state.rpc.mock.calls.filter(([name]) => name === "admin_screening_policy").length,
+      ).toBeGreaterThan(reads),
+    );
+    expect(screen.queryByTestId(prefix)).toBeNull();
+  });
+
+  it("SAF-PM3 at 360: Cancel closes the meaning with no write; a cancelled second factor writes nothing", async () => {
+    atWidth(360);
+    draw();
+    let prefix = await openMeaning("scratch_rule");
+    expect(screen.getByTestId(`${prefix}-refuses`)).toHaveValue("Scratch refused words");
+    expect(screen.getByTestId(`${prefix}-allows`)).toHaveValue("Scratch allowed words");
+    fireEvent.click(screen.getByTestId(`${prefix}-cancel`));
+    await waitFor(() => expect(screen.queryByTestId(prefix)).toBeNull());
+    state.guard.mockImplementation(() => Promise.reject(new StepUpCancelled()));
+    prefix = await openMeaning("scratch_rule");
+    await giveReason(prefix);
+    fireEvent.click(screen.getByTestId(`${prefix}-go`));
+    await waitFor(() => expect(state.guard).toHaveBeenCalledTimes(1));
+    expect(meaningWrites()).toHaveLength(0);
+    expect(screen.getByTestId(prefix)).toBeInTheDocument();
+  });
+
+  for (const [code, value, key] of MEANING_CASES) {
+    it(`SAF-PM4 at 360: the door's ${code}${value === undefined ? "" : `:${value}`} is said in words`, async () => {
+      atWidth(360);
+      const message = value === undefined ? code : `${code}:${value}`;
+      answer(POLICY, undefined, () => ({ data: null, error: { message, code: "P0D01" } }));
+      draw();
+      const prefix = await openMeaning("staff_added");
+      await giveReason(prefix);
+      fireEvent.click(screen.getByTestId(`${prefix}-go`));
+      expect(await screen.findByTestId(`${prefix}-problem`)).toHaveTextContent(
+        fill(word(key), { max: 500 }),
+      );
+      expect(meaningWrites()).toHaveLength(1);
+    });
+  }
+
+  it("SAF-PM5 a person without the meaning's door gets no Edit meaning", async () => {
+    state.permissions = [doorPermission("admin_screening_policy")];
+    draw();
+    await screen.findByTestId("safety-policy");
+    expect(screen.queryAllByTestId("safety-policy-actions-child_safety-more")).toHaveLength(0);
+    expect(meaningWrites()).toHaveLength(0);
   });
 });

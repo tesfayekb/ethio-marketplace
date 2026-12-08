@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 const door = vi.hoisted(() => ({ rpc: vi.fn() }));
+const startScreening = vi.hoisted(() => vi.fn());
+vi.mock("./screen-start", () => ({ startScreening }));
 vi.mock("@/lib/supabase-door", () => ({ rpc: door.rpc }));
 
 import { ReaderError } from "@/lib/reader-failure";
-import { parseListingResult, readListingResult } from "./listing-result";
+import { parseListingResult, readListingResult, sendAppeal } from "./listing-result";
 
 const refused = {
   decision: "refuse",
@@ -17,6 +19,22 @@ const refused = {
 };
 
 describe("my_listing_result answer", () => {
+  it("STS-6 only an appeal answered ok starts; refused, failed and malformed answers do not", async () => {
+    door.rpc.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    startScreening.mockClear();
+    expect(await sendAppeal("ad-1", "Please read again.")).toEqual({ ok: true });
+    expect(startScreening).toHaveBeenCalledExactlyOnceWith("ad-1");
+    for (const result of [
+      { data: { ok: false, reason: "alreadyAppealed" }, error: null },
+      { data: null, error: { message: "rateLimited" } },
+      { data: { ok: "yes" }, error: null },
+    ]) {
+      startScreening.mockClear();
+      door.rpc.mockResolvedValueOnce(result);
+      expect((await sendAppeal("ad-1", "Please read again.")).ok).toBe(false);
+      expect(startScreening).not.toHaveBeenCalled();
+    }
+  });
   it("SRR-1 no decision answers an empty result", () => {
     expect(parseListingResult({ decision: null })?.decision).toBeNull();
   });
