@@ -160,3 +160,19 @@ it("UFA-77 call history renders facts, filters reset cursors, previous and next 
     expect(within(refused).queryByRole("button", { name: en["common.retry"] })).toBeNull();
   }
 });
+
+it("UFA-92 Provider block is drawn in a row and offered in Filters; both judges are feature choices uf:A27.14 uf:A27.15", async () => {
+  state.list.mockResolvedValue({ rows: [{ ...row, outcome: "providerBlocked" }], next: null });
+  draw();
+  const table = await screen.findByRole("table");
+  expect(within(table).getByText(en["admin.ai.log.outcome.providerBlocked"])).toBeVisible();
+  const outcomes = screen.getByRole("combobox", { name: en["admin.ai.log.col.outcome"] });
+  expect(
+    within(outcomes).getByRole("option", { name: en["admin.ai.log.outcome.providerBlocked"] }),
+  ).toHaveValue("providerBlocked");
+  const features = screen.getByRole("combobox", { name: en["admin.ai.col.feature"] });
+  for (const feature of ["screening_first", "screening_second"] as const)
+    expect(
+      within(features).getByRole("option", { name: en[`admin.ai.feature.${feature}`] }),
+    ).toHaveValue(feature);
+});

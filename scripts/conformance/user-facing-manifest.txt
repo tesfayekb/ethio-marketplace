@@ -659,6 +659,12 @@ A27.6 | - | Daily spend, feature picker, Retry (ai-spend-days.tsx:44-127); S310:
 A27.7 | - | Call history, filters, previous / next, Retry (ai-calls.tsx:33-184); S310:156 (`badValue:limit/feature/outcome/cursor` :165-168)
 A27.8 | - | Feature list loading / empty / failed (AI:253-261)
 A27.9 | - | Amharic; 360
+A27.10 | UFA-88,AIP-4 | Each feature's spend cell adds today's spend with its day budget, or no day budget, beneath the month's line at 360, 768 and 1280 px
+A27.11 | UFA-89 | Day budget appears only with `admin_set_ai_day_budget`; its dialog names the feature and today's spend, Cancel writes nothing, Save uses the second factor, and empty clears the budget at 360 px
+A27.12 | UFA-90 | An unreadable day budget stays in its Field; every day-budget door refusal draws its exact words and leaves the dialog open at 360 px
+A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an unavailable second factor draws its hint and saves nothing at 360 px
+A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
+A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
 A28.1 | ERB-1,ERP-5,ERP-9 | Window choice `errors-window` (`admin.errors.window.label`): the offered windows, 7 days by default; every read and the address follow
 A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`): every kind or one; every read follows
@@ -768,9 +774,9 @@ screen A37 | /admin/safety/readings | Screen A37 — AI and safety, Readings: `a
 A37.1 | SAF-RD1 | Readings section follows Log, its reader door, current tab and links to Readings and Log
 A37.2 | SAF-RD1 | Heading in TableActions; Columns locks Ad and toggles Applied; Guide words and link to Log at 360, 768 and 1280 px in both catalogues
 A37.3 | SAF-RD2 | Loading, empty and failed read with its own rate-limit words and Retry at every width in both catalogues
-A37.4 | SAF-RD3 | Every pass, decision, reason and mark; market, codes, applied date and marker at every width in both catalogues
+A37.4 | SAF-RD3 | Every pass, decision, reason and mark; market, codes, applied and marked dates, never the marker's account id, at every width in both catalogues
 A37.5 | SAF-RD4 | Risk withheld, null and numeric; ad title linked only with its door at every width in both catalogues
-A37.6 | SAF-RD5 | Door total pages Next and Previous; unmarked default, two filter choices reset to first page; size choices 25 and 50 at every width in both catalogues
+A37.6 | SAF-RD5 | Door total pages Next and Previous; unmarked default, the shared marked switch on and off resets to the first page and shows and removes its chip; size choices 25 and 50 at every width in both catalogues
 A37.7 | SAF-RD6 | Right and Wrong actions use the second-factor guard, send reason, reread and remove marked reading with success words in both catalogues
 A37.8 | SAF-RD7 | Every mark refusal in exact words keeps dialog open; unknown reading refreshes list; generic fallback retained in both catalogues
 A37.9 | SAF-RD8 | Cancel, blank and long reasons send nothing; second-factor cancellation and failure never show success

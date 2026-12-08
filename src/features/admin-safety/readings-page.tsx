@@ -10,7 +10,9 @@ import {
   type DataTableColumn,
 } from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { RowActions } from "@/components/shell/row-actions";
+import { filterOn, useTableFilters } from "@/components/shell/table-filters";
 import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
@@ -111,7 +113,21 @@ function ReadingsBody({
     25,
     SIZES,
   );
-  const [marked, setMarked] = useState(false);
+  const firstPage = () => setPage(0);
+  const { filters, ready: filtersReady } = useTableFilters(
+    "safety-readings",
+    [
+      {
+        kind: "switch",
+        id: "safety-readings-marked",
+        chipKey: "marked",
+        name: t("admin.safety.readings.marked"),
+        kept: true,
+      },
+    ],
+    { onAnyChange: firstPage },
+  );
+  const marked = filterOn(filters, "safety-readings-marked");
   const [hidden, toggleColumn] = useHiddenColumns("safety-readings");
   const [active, setActive] = useState<{ row: SafetyReading; mark: "right" | "wrong" } | null>(
     null,
@@ -123,7 +139,7 @@ function ReadingsBody({
   const query = useQuery({
     queryKey: safetyReadingsKey(input),
     queryFn: () => fetchSafetyReadings(input),
-    enabled: ready,
+    enabled: ready && filtersReady,
   });
   const none = t("admin.safety.log.none");
   const hasRisk = query.data?.rows.some((row) => "risk" in row) === true;
@@ -212,7 +228,6 @@ function ReadingsBody({
                   : "admin.safety.readings.mark.wrong",
             )}
           </p>
-          {row.markedBy === null ? null : <CutText text={row.markedBy} />}
           {row.markedAt === null ? null : <p>{formatDate("dayTime", row.markedAt, language)}</p>}
         </div>
       ),
@@ -276,7 +291,7 @@ function ReadingsBody({
         rowKey={(row) => row.id}
         rowTestId={(row) => `safety-readings-row-${row.id}`}
         cardUntil="lg"
-        loading={query.isLoading || !ready}
+        loading={query.isLoading || !ready || !filtersReady}
         loadingState={<LoadingState testid="safety-readings-loading" label={t("common.loading")} />}
         error={query.error}
         errorState={t("admin.safety.readings.read")}
@@ -289,24 +304,8 @@ function ReadingsBody({
         toolbar={
           <TableToolbar
             testid="safety-readings-toolbar"
-            filters={
-              <label className="flex min-h-11 items-center gap-2 text-sm">
-                <span className="sr-only">{t("admin.safety.readings.filter")}</span>
-                <select
-                  aria-label={t("admin.safety.readings.filter")}
-                  data-testid="safety-readings-filter"
-                  className="min-h-11 rounded-md border border-input bg-background px-3 text-foreground"
-                  value={marked ? "marked" : "unmarked"}
-                  onChange={(event) => {
-                    setMarked(event.target.value === "marked");
-                    setPage(0);
-                  }}
-                >
-                  <option value="unmarked">{t("admin.safety.readings.unmarked")}</option>
-                  <option value="marked">{t("admin.safety.readings.marked")}</option>
-                </select>
-              </label>
-            }
+            filters={<FiltersButton testid="safety-readings-filters" filters={filters} />}
+            chips={<FilterChips testid="safety-readings-chips" filters={filters} />}
             columns={
               <ColumnsButton
                 testid="safety-readings-columns"

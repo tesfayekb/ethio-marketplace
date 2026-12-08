@@ -145,6 +145,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.log.outcome.timeout": "ጊዜው አልፏል",
   "admin.ai.log.outcome.providerError": "የአቅራቢው ስህተት",
   "admin.ai.log.outcome.unusableAnswer": "ጥቅም ላይ የማይውል መልስ",
+  "admin.ai.log.outcome.providerBlocked": "Provider block",
   "admin.ai.log.outcome.reserved": "አልተጀመረም",
 
   "admin.legal.field.textField": "የ{language} ጽሑፍ",
@@ -469,6 +470,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.feature.category_icons": "የምድብ አዶዎች",
   "admin.ai.feature.translations": "የማሽን ትርጉም",
   "admin.ai.feature.background_removal": "ዳራ ማስወገድ",
+  "admin.ai.feature.screening_first": "Ad check, first judge",
+  "admin.ai.feature.screening_second": "Ad check, second judge",
   "admin.ai.about.photo_screen": "ሻጮች የሚጭኗቸውን ፎቶዎች ሁሉ ይመረምራል (Google Gemini)።",
   "admin.ai.about.writing_helper": "ሻጩ ሲጠይቅ የማስታወቂያውን ርዕስና መግለጫ ይጠቁማል (Google Gemini)።",
   "admin.ai.about.name_check":
@@ -477,6 +480,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.about.category_icons": "ለሠራተኞች የምድብ አዶዎችን ይጠቁማል (Google Gemini)።",
   "admin.ai.about.translations": "ለሠራተኞች ጽሑፍን በማሽን ይተረጉማል (Google Translate)።",
   "admin.ai.about.background_removal": "ሻጩ ሲጠይቅ የሽፋን ፎቶውን ዳራ ያስወግዳል (Photoroom)።",
+  "admin.ai.about.screening_first":
+    "Reads each ad's words against its market's rules (Google Gemini).",
+  "admin.ai.about.screening_second":
+    "Reads again the ads sent on after the first judge, and a seller's first appeal (Google Gemini).",
   "admin.ai.state.on": "በርቷል",
   "admin.ai.state.off": "ጠፍቷል",
   "admin.ai.state.tipOn": "አገልግሎቱ በሥራ ላይ ነው።",
@@ -484,6 +491,13 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.state.tipBudget": "በ{date} በጀቱ ላይ ደርሷል። በሚቀጥለው ወር ወይም በጀቱ ሲጨመር ተመልሶ ይበራል።",
   "admin.ai.spend.ofBudget": "ከ{budget} ውስጥ {spent}",
   "admin.ai.spend.noBudget": "{spent} · በጀት የለም",
+  "admin.ai.day.ofBudget": "Today {spent} of {budget}",
+  "admin.ai.day.noBudget": "Today {spent} · no day budget",
+  "admin.ai.day.title": "Day budget",
+  "admin.ai.day.description": "Set or clear the feature's budget for one UTC day.",
+  "admin.ai.day.spent": "Today's spend: {spent}",
+  "admin.ai.day.field": "Day budget (US dollars)",
+  "admin.ai.day.fieldHint": "Leave empty for no day budget.",
   "admin.ai.alert.most": "የበጀቱ 80 %",
   "admin.ai.alert.full": "በጀቱ ላይ ደርሷል",
   "admin.ai.alert.tipMost": "የዚህ ወር ወጪ ከበጀቱ 80 % አልፏል።",
@@ -494,6 +508,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.price.perCall": "{price} በአንድ ጥሪ",
   "admin.ai.price.perMillion": "{price} በአንድ ሚሊዮን ፊደሎች",
   "admin.ai.action.edit": "አርትዕ",
+  "admin.ai.action.dayBudget": "Day budget",
   "admin.ai.edit.title": "የሰው ሰራሽ አስተውሎት አገልግሎትን ያርትዑ",
   "admin.ai.field.on": "አገልግሎቱ በርቷል",
   "admin.ai.field.screeningOffNote":
@@ -510,6 +525,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.error.overBudget": "የዚህ ወር ወጪ ያንን በጀት ደርሷል። አገልግሎቱን ለማብራት በጀቱን ይጨምሩ ወይም ያስወግዱ።",
   "admin.ai.error.unknownFeature": "ይህ አገልግሎት አልተመዘገበም።",
   "admin.ai.error.badBudget": "በጀት ከ0 እስከ 1,000,000 የሆነ የዶላር መጠን ነው፤ ወይም ባዶ።",
+  "admin.ai.error.badDayBudget":
+    "A day budget is a number of dollars from 0 to 1,000,000, or empty.",
   "admin.ai.error.badPrice": "0 ወይም ከዚያ በላይ የሆነ ዋጋ ያስገቡ፤ ቢበዛ {max}።",
   "admin.ai.error.badPriceDoor": "ያ ዋጋ ከሚፈቀደው ክልል ውጭ ነው።",
   "admin.ai.days.title": "የቀን ወጪ",

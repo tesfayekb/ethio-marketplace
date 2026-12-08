@@ -250,7 +250,7 @@ describe("D2 Readings page", () => {
         fireEvent.click(within(failed).getByRole("button", { name: word("common.retry") }));
         expect(await textOf("retry")).toContain("Scratch reading");
       });
-      it(`SAF-RD3 ${width}px ${language} every pass, decision, reason and mark with applied time and marker uf:A37.4`, async () => {
+      it(`SAF-RD3 ${width}px ${language} every pass, decision, reason and mark with applied and marked times, never an account id uf:A37.4`, async () => {
         state.language = language;
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
         const passes = ["rules", "first", "second", "appeal", "person"],
@@ -286,8 +286,7 @@ describe("D2 Readings page", () => {
           expect(text).toContain(formatCountryName("ZZ", language));
           for (const value of ["scratch_code", "title", "Scratch evidence"])
             expect(text).toContain(value);
-          if (index < 2) expect(text).toContain(MARKER);
-          else expect(text).not.toContain(MARKER);
+          expect(text).not.toContain(MARKER);
         }
       });
       it(`SAF-RD4 ${width}px ${language} risk absent, null and numeric; ad link only with its door uf:A37.5`, async () => {
@@ -351,13 +350,12 @@ describe("D2 Readings page", () => {
         await waitFor(() => expect(next()).toBeEnabled());
         fireEvent.click(next());
         await waitFor(() => expect(previous()).toBeEnabled());
-        const filter = screen.getByRole("combobox", { name: word("admin.safety.readings.filter") });
-        expect(
-          within(filter)
-            .getAllByRole("option")
-            .map((option) => option.textContent),
-        ).toEqual([word("admin.safety.readings.unmarked"), word("admin.safety.readings.marked")]);
-        fireEvent.change(filter, { target: { value: "marked" } });
+        fireEvent.click(screen.getByTestId("safety-readings-filters"));
+        const marked = await screen.findByRole("switch", {
+          name: word("admin.safety.readings.marked"),
+        });
+        expect(marked).not.toBeChecked();
+        fireEvent.click(marked);
         await waitFor(() =>
           expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_readings", {
             p_marked: true,
@@ -365,7 +363,30 @@ describe("D2 Readings page", () => {
             p_offset: 0,
           }),
         );
-        fireEvent.change(filter, { target: { value: "unmarked" } });
+        fireEvent.click(screen.getByTestId("safety-readings-filters-done"));
+        const chip = screen.getByTestId("safety-readings-chips-chip-marked");
+        expect(chip).toHaveTextContent(word("admin.safety.readings.marked"));
+        fireEvent.click(screen.getByTestId("safety-readings-filters"));
+        const unmarked = await screen.findByRole("switch", {
+          name: word("admin.safety.readings.marked"),
+        });
+        expect(unmarked).toBeChecked();
+        fireEvent.click(unmarked);
+        await waitFor(() =>
+          expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_readings", {
+            p_marked: false,
+            p_limit: 25,
+            p_offset: 0,
+          }),
+        );
+        fireEvent.click(screen.getByTestId("safety-readings-filters-done"));
+        expect(screen.queryByTestId("safety-readings-chips-chip-marked")).toBeNull();
+        fireEvent.click(screen.getByTestId("safety-readings-filters"));
+        fireEvent.click(
+          await screen.findByRole("switch", { name: word("admin.safety.readings.marked") }),
+        );
+        fireEvent.click(screen.getByTestId("safety-readings-filters-done"));
+        fireEvent.click(screen.getByTestId("safety-readings-chips-chip-marked-remove"));
         await waitFor(() =>
           expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_readings", {
             p_marked: false,

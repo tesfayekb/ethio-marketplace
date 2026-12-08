@@ -3,6 +3,7 @@ import type { MessageKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { ownValue } from "@/lib/own-key";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
+import { rpc } from "@/lib/supabase-door";
 
 /**
  * Bundle 13 turn 5 (D158) — THE AI SERVICES CONSOLE CLIENT SEAM.
@@ -32,11 +33,14 @@ export interface AiFeatureRow {
   offReason: AiOffReason | null;
   /** When it was switched off (ISO), or null while on. */
   offAt: string | null;
-  /** Empty = no budget. */
+  /** Empty = no monthly budget. */
   monthlyBudgetCents: number | null;
+  /** Empty = no UTC-day budget. */
+  dailyBudgetCents: number | null;
   unit: AiUnit;
   unitCostMicrousd: number;
   monthSpentMicrousd: number;
+  todaySpentMicrousd: number;
   monthCalls: number;
   monthUnits: number;
   todayCalls: number;
@@ -57,6 +61,8 @@ export const AI_FEATURE_ORDER = [
   "category_icons",
   "translations",
   "background_removal",
+  "screening_first",
+  "screening_second",
 ] as const;
 
 const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
@@ -67,6 +73,8 @@ const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   category_icons: "admin.ai.feature.category_icons",
   translations: "admin.ai.feature.translations",
   background_removal: "admin.ai.feature.background_removal",
+  screening_first: "admin.ai.feature.screening_first",
+  screening_second: "admin.ai.feature.screening_second",
 };
 
 /**
@@ -82,6 +90,8 @@ const FEATURE_ABOUT: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   category_icons: "admin.ai.about.category_icons",
   translations: "admin.ai.about.translations",
   background_removal: "admin.ai.about.background_removal",
+  screening_first: "admin.ai.about.screening_first",
+  screening_second: "admin.ai.about.screening_second",
 };
 
 /** A feature's line of what it does, or null for a feature this build does not name. */
@@ -109,6 +119,8 @@ export function aiFeatureOf(raw: unknown): AiFeatureRow | null {
   const offReason = row["off_reason"] ?? null;
   const offAt = row["off_at"] ?? null;
   const budget = row["monthly_budget_cents"] ?? null;
+  const dailyBudget = row["daily_budget_cents"];
+  const todaySpent = whole(row["today_spent_microusd"]);
   const unit = row["unit"];
   const alert = row["alert_level"];
   const updatedAt = row["updated_at"] ?? "";
@@ -125,6 +137,9 @@ export function aiFeatureOf(raw: unknown): AiFeatureRow | null {
   if (on !== (offReason === null)) return null;
   if (offAt !== null && typeof offAt !== "string") return null;
   if (budget !== null && whole(budget) === null) return null;
+  if (dailyBudget === undefined || (dailyBudget !== null && whole(dailyBudget) === null))
+    return null;
+  if (todaySpent === null) return null;
   if (unit !== "call" && unit !== "character") return null;
   if (alert !== 0 && alert !== 80 && alert !== 100) return null;
   if (typeof updatedAt !== "string") return null;
@@ -136,9 +151,11 @@ export function aiFeatureOf(raw: unknown): AiFeatureRow | null {
     offReason,
     offAt,
     monthlyBudgetCents: budget as number | null,
+    dailyBudgetCents: dailyBudget as number | null,
     unit,
     unitCostMicrousd: unitCost!,
     monthSpentMicrousd: spent!,
+    todaySpentMicrousd: todaySpent,
     monthCalls: calls!,
     monthUnits: units!,
     todayCalls: today!,
@@ -252,6 +269,32 @@ export async function setAiFeature(input: SetAiFeatureInput): Promise<void> {
   if (error) throw readFailed(error);
 }
 
+export interface SetAiDayBudgetInput {
+  feature: string;
+  dailyBudgetCents: number | null;
+}
+
+/** The day-budget door's answer is checked before the list is read again. */
+export async function setAiDayBudget(input: SetAiDayBudgetInput): Promise<void> {
+  const door = "admin_set_ai_day_budget";
+  const { data, error } = await rpc(door, {
+    p_feature: input.feature,
+    p_daily_budget_cents: input.dailyBudgetCents,
+  });
+  if (error) throw readFailed(error);
+  if (data === null || typeof data !== "object" || Array.isArray(data))
+    throw new Error(`${door}: answer out of shape`);
+  const answer = data as Record<string, unknown>;
+  const budget = answer["daily_budget_cents"];
+  if (
+    answer["ok"] !== true ||
+    answer["feature"] !== input.feature ||
+    budget === undefined ||
+    (budget !== null && whole(budget) === null)
+  )
+    throw new Error(`${door}: answer out of shape`);
+}
+
 /* --------------------------------- money --------------------------------- */
 
 const dollars = new Intl.NumberFormat("en-US", {
@@ -329,6 +372,7 @@ export const AI_OUTCOMES = [
   "timeout",
   "providerError",
   "unusableAnswer",
+  "providerBlocked",
 ] as const;
 export type AiOutcome = (typeof AI_OUTCOMES)[number];
 export type AiCallsCursor = { at: string; id: string };

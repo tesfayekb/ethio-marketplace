@@ -10,11 +10,14 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-service";
+import { fill } from "@/lib/fill";
 import type { AiFeatureRow } from "./ai-service";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   save: vi.fn(),
+  daySave: vi.fn(),
   guard: vi.fn(),
   language: "en",
   permissions: [] as string[],
@@ -48,6 +51,7 @@ vi.mock("./ai-service", async (original) => ({
   ...(await original<typeof import("./ai-service")>()),
   listAiFeatures: state.list,
   setAiFeature: state.save,
+  setAiDayBudget: state.daySave,
 }));
 // These sibling readers have their own UF rows and tests; only the feature roster is under test here.
 vi.mock("./ai-spend-days", () => ({ AiSpendDays: () => null }));
@@ -59,9 +63,11 @@ const row: AiFeatureRow = {
   offReason: null,
   offAt: null,
   monthlyBudgetCents: 500,
+  dailyBudgetCents: 250,
   unit: "call",
   unitCostMicrousd: 3000,
   monthSpentMicrousd: 0,
+  todaySpentMicrousd: 10_000,
   monthCalls: 0,
   monthUnits: 0,
   todayCalls: 0,
@@ -89,15 +95,22 @@ beforeEach(() => {
   localStorage.clear();
   forgetTableViewsForTests();
   state.language = "en";
-  state.permissions = [doorPermission("admin_ai_features"), doorPermission("admin_set_ai_feature")];
+  state.permissions = [
+    doorPermission("admin_ai_features"),
+    doorPermission("admin_set_ai_feature"),
+    doorPermission("admin_set_ai_day_budget"),
+  ];
   state.list.mockResolvedValue([row]);
   state.save.mockResolvedValue(undefined);
+  state.daySave.mockResolvedValue(undefined);
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
 });
+const widthBefore = window.innerWidth;
 afterEach(() => {
   cleanup();
   localStorage.clear();
   forgetTableViewsForTests();
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: widthBefore });
 });
 it("UFA-74 feature search, Columns choices, next and previous pages and page size change visible rows uf:A27.2", async () => {
   state.list.mockResolvedValue(
@@ -194,4 +207,148 @@ it("UFA-80 Amharic feature heading, search, Columns, rows and empty caption use 
   fireEvent.change(screen.getByTestId("ai-search"), { target: { value: "no-match" } });
   expect(screen.getByTestId("data-table-empty")).toHaveTextContent(am["admin.ai.empty"]);
   expect(screen.queryByText(en["admin.ai.empty"])).toBeNull();
+});
+
+async function openDayBudget(feature = "writing_helper") {
+  const buttons = await screen.findAllByTestId(`ai-actions-${feature}-more`);
+  const button = buttons[0];
+  if (button === undefined) throw new Error("the feature's actions are missing");
+  button.focus();
+  fireEvent.keyDown(button, { key: "Enter", code: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: en["admin.ai.action.dayBudget"] }));
+  return screen.findByTestId("ai-day-budget");
+}
+
+for (const width of [360, 768, 1280]) {
+  it(`UFA-88 ${width}px today's budget lines and both judges' names and explanations uf:A27.10 uf:A27.15`, async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    state.list.mockResolvedValue([
+      row,
+      { ...row, feature: "screening_first", dailyBudgetCents: null, todaySpentMicrousd: 0 },
+      { ...row, feature: "screening_second", dailyBudgetCents: 100, todaySpentMicrousd: 5_000 },
+    ]);
+    draw();
+    for (const day of await screen.findAllByTestId("ai-writing_helper-day"))
+      expect(day).toHaveTextContent(
+        fill(en["admin.ai.day.ofBudget"], { spent: "$0.01", budget: "$2.50" }),
+      );
+    for (const day of screen.getAllByTestId("ai-screening_first-day"))
+      expect(day).toHaveTextContent(fill(en["admin.ai.day.noBudget"], { spent: "$0.00" }));
+    for (const day of screen.getAllByTestId("ai-screening_second-day"))
+      expect(day).toHaveTextContent(
+        fill(en["admin.ai.day.ofBudget"], { spent: "<$0.01", budget: "$1.00" }),
+      );
+    for (const feature of ["screening_first", "screening_second"] as const) {
+      expect(screen.getAllByTestId(`ai-${feature}-name`)[0]).toHaveTextContent(
+        en[`admin.ai.feature.${feature}`],
+      );
+      expect(screen.getAllByTestId(`ai-${feature}-about`)[0]).toHaveTextContent(
+        en[`admin.ai.about.${feature}`],
+      );
+    }
+  });
+}
+
+it("UFA-89 360px Day budget needs its door; Cancel, guarded Save and an empty clear work uf:A27.11", async () => {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
+  state.permissions = [doorPermission("admin_ai_features")];
+  draw();
+  await screen.findAllByTestId("ai-writing_helper-day");
+  expect(screen.queryByTestId("ai-actions-writing_helper-more")).toBeNull();
+  cleanup();
+  state.permissions = [
+    doorPermission("admin_ai_features"),
+    doorPermission("admin_set_ai_feature"),
+    doorPermission("admin_set_ai_day_budget"),
+  ];
+  draw();
+  let dialog = await openDayBudget();
+  expect(dialog).toHaveTextContent(en["admin.ai.feature.writing_helper"]);
+  expect(screen.getByTestId("ai-day-budget-spend")).toHaveTextContent(
+    fill(en["admin.ai.day.spent"], { spent: "$0.01" }),
+  );
+  expect(screen.getByTestId("ai-day-budget-input")).toHaveValue("2.50");
+  fireEvent.click(screen.getByTestId("ai-day-budget-cancel"));
+  await waitFor(() => expect(screen.queryByTestId("ai-day-budget")).toBeNull());
+  expect(state.guard).not.toHaveBeenCalled();
+
+  dialog = await openDayBudget();
+  fireEvent.change(within(dialog).getByTestId("ai-day-budget-input"), {
+    target: { value: "12.34" },
+  });
+  fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+  await waitFor(() => expect(screen.queryByTestId("ai-day-budget")).toBeNull());
+  expect(state.daySave).toHaveBeenLastCalledWith({
+    feature: "writing_helper",
+    dailyBudgetCents: 1234,
+  });
+  expect(state.guard.mock.invocationCallOrder[0]).toBeLessThan(
+    state.daySave.mock.invocationCallOrder[0] ?? 0,
+  );
+
+  dialog = await openDayBudget();
+  fireEvent.change(within(dialog).getByTestId("ai-day-budget-input"), { target: { value: "" } });
+  fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+  await waitFor(() => expect(screen.queryByTestId("ai-day-budget")).toBeNull());
+  expect(state.daySave).toHaveBeenLastCalledWith({
+    feature: "writing_helper",
+    dailyBudgetCents: null,
+  });
+});
+
+it("UFA-90 360px an unreadable day budget stays in its Field and sends nothing uf:A27.12", async () => {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
+  draw();
+  const dialog = await openDayBudget();
+  fireEvent.change(within(dialog).getByTestId("ai-day-budget-input"), {
+    target: { value: "-1" },
+  });
+  fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+  expect(screen.getByTestId("form-field-refusal")).toHaveTextContent(
+    en["admin.ai.error.badDayBudget"],
+  );
+  expect(state.guard).not.toHaveBeenCalled();
+  expect(state.daySave).not.toHaveBeenCalled();
+  expect(screen.getByTestId("ai-day-budget")).toBeVisible();
+});
+
+const dayRefusals = [
+  ["notSignedIn", "admin.ai.error.denied"],
+  ["permissionDenied", "admin.ai.error.denied"],
+  ["accountDeactivated", "admin.ai.error.denied"],
+  ["stepUpRequired", "admin.ai.error.stepUp"],
+  ["rateLimited", "admin.error.rateLimited"],
+  ["unknownFeature", "admin.ai.error.unknownFeature"],
+  ["badValue:dayBudget", "admin.ai.error.badDayBudget"],
+  ["outside", "admin.ai.error.unknown"],
+] as const;
+for (const [reason, key] of dayRefusals) {
+  it(`UFA-90 360px day-budget refusal ${reason} keeps the dialog and says its exact words uf:A27.12`, async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
+    state.daySave.mockRejectedValueOnce({ code: "P0D01", message: reason });
+    draw();
+    const dialog = await openDayBudget();
+    fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+    expect(await screen.findByTestId("ai-day-budget-error")).toHaveTextContent(en[key]);
+    expect(screen.getByTestId("ai-day-budget")).toBeVisible();
+    expect(state.daySave).toHaveBeenCalledTimes(1);
+  });
+}
+
+it("UFA-91 360px a cancelled second factor is silent and an unavailable one says its hint; neither saves uf:A27.13", async () => {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
+  draw();
+  const dialog = await openDayBudget();
+  state.guard.mockRejectedValueOnce(new StepUpCancelled());
+  fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+  await waitFor(() => expect(state.guard).toHaveBeenCalledTimes(1));
+  expect(screen.queryByTestId("ai-day-budget-error")).toBeNull();
+  expect(state.daySave).not.toHaveBeenCalled();
+  state.guard.mockRejectedValueOnce(new StepUpUnavailable());
+  fireEvent.click(within(dialog).getByTestId("ai-day-budget-save"));
+  expect(await screen.findByTestId("ai-day-budget-error")).toHaveTextContent(
+    en["mfa.stepUpUnavailableHint"],
+  );
+  expect(state.daySave).not.toHaveBeenCalled();
+  expect(screen.getByTestId("ai-day-budget")).toBeVisible();
 });
