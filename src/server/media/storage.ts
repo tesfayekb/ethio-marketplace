@@ -188,7 +188,7 @@ function hex(bytes: Uint8Array): string {
 
 /** One signed S3 request against R2. `auto` is R2's only region. */
 async function r2Request(
-  method: "PUT" | "DELETE",
+  method: "PUT" | "DELETE" | "GET",
   key: string,
   body: Uint8Array | null,
   contentType: string | null,
@@ -290,4 +290,72 @@ export async function deleteObject(
   }
   const { error } = await service.storage.from(target.bucket).remove([key]);
   if (error) throw new Error(`storage delete ${key}: ${error.message}`);
+}
+
+/**
+ * Cursor stage 2 B6 (DEC-611) — THE ONE SERVER READ OF A STORED OBJECT'S BYTES. The second judge reads a
+ * doubted photo's card variant through it; nothing else in src/ reads stored bytes (the census
+ * scripts/conformance/storage-reads.test.ts). The ceiling is checked on the declared length before the
+ * body is kept and again on the bytes; the call has a deadline; every failure is typed, never a stand-in.
+ */
+export type ObjectRead =
+  | { ok: true; bytes: Uint8Array; contentType: string }
+  | { ok: false; reason: "missing" | "tooLarge" | "unavailable" };
+
+/** The deadline of one read, the same as an R2 request's. */
+export const READ_DEADLINE_MS = 15_000;
+
+function withinCeiling(declared: string | null, maxBytes: number): boolean {
+  if (declared === null) return true;
+  const size = Number(declared);
+  return Number.isFinite(size) && size <= maxBytes;
+}
+
+/** What `readObject` needs of the service client: one download (a test's fake satisfies it with no cast). */
+export interface StorageDownload {
+  storage: {
+    from(bucket: string): {
+      download(key: string): Promise<{ data: Blob | null; error: { message: string } | null }>;
+    };
+  };
+}
+
+export async function readObject(
+  service: StorageDownload,
+  partition: Partition,
+  key: string,
+  maxBytes: number,
+): Promise<ObjectRead> {
+  if (!isPartition(partition) || key === "") return { ok: false, reason: "missing" };
+  const target = storageTargetFor(partition);
+  try {
+    if (target.provider === "r2") {
+      const response = await r2Request("GET", key, null, null);
+      if (response.status === 404) return { ok: false, reason: "missing" };
+      if (!response.ok) return { ok: false, reason: "unavailable" };
+      if (!withinCeiling(response.headers.get("content-length"), maxBytes)) {
+        return { ok: false, reason: "tooLarge" };
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.byteLength > maxBytes) return { ok: false, reason: "tooLarge" };
+      return { ok: true, bytes, contentType: response.headers.get("content-type") ?? "" };
+    }
+    let handle: ReturnType<typeof setTimeout> | undefined;
+    const timer = new Promise<"late">((resolve) => {
+      handle = setTimeout(() => resolve("late"), READ_DEADLINE_MS);
+    });
+    const answer = await Promise.race([
+      service.storage.from(target.bucket).download(key),
+      timer,
+    ]).finally(() => clearTimeout(handle));
+    if (answer === "late") return { ok: false, reason: "unavailable" };
+    // A failed call is unavailable, never read by its words (CF-REFUSAL-1); the job tries again.
+    if (answer.error !== null || answer.data === null) return { ok: false, reason: "unavailable" };
+    if (answer.data.size > maxBytes) return { ok: false, reason: "tooLarge" };
+    const bytes = new Uint8Array(await answer.data.arrayBuffer());
+    if (bytes.byteLength > maxBytes) return { ok: false, reason: "tooLarge" };
+    return { ok: true, bytes, contentType: answer.data.type };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
 }
