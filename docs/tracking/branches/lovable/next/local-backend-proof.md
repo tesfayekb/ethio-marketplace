@@ -18,7 +18,7 @@
 | 8 | 715 | 73 | applied 641/641 | 120 | 0 | 0 | 2 | 122 |
 | 9 | 703 | 74 | applied 641/641 | 147 | 0 | 0 | 25 | 172 |
 | 10 | 667 | 73 | applied 641/641 | 106 | 0 | 0 | 8 | 114 |
-| 11 | 857 | 97 | applied 641/641 | 124 | 1 | 0 | 15 | 140 |
+| 11 | 878 | 100 | applied 641/641 | 124 | 1 | 0 | 15 | 140 |
 | 12 | 866 | 95 | applied 641/641 | 208 | 0 | 0 | 16 | 224 |
 | 13 | 681 | 74 | applied 641/641 | 162 | 0 | 0 | 8 | 170 |
 | 14 | 712 | 73 | applied 641/641 | 240 | 0 | 0 | 40 | 280 |
@@ -30,8 +30,8 @@
 
 - Slowest lane: 5 1058 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
-- Database session samples during each start (INC-944): smoke 8, email 8, webkit 8, 1 9, 2 7, 3 13, 4 8, 5 15, 6 10, 7 8, 8 8, 9 8, 10 8, 11 13, 12 13, 13 9, 14 8, 15 9, 16 9, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 139 files, weights from run 48200739761 (2026-12-09), docs/tracking/branches/lovable/next/lane-weights.json at evidence 244c52151 (run 48200739761; 0 of 31 files unread); mean 976 s, largest 977 s (+0 %); alone: none; unweighed (median 42 s): none; repeat budget 977 s; planned/test seconds: 1 976/557, 2 976/627, 3 977/659, 4 976/517, 5 977/598, 6 976/560, 7 977/494, 8 976/526, 9 976/507, 10 976/471, 11 976/641, 12 976/646, 13 976/504, 14 977/515, 15 976/482, 16 976/538
+- Database session samples during each start (INC-944): smoke 8, email 8, webkit 8, 1 9, 2 7, 3 13, 4 8, 5 15, 6 10, 7 8, 8 8, 9 8, 10 8, 11 14, 12 13, 13 9, 14 8, 15 9, 16 9, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 139 files, weights from run 48200739761 (2026-12-09), docs/tracking/branches/lovable/next/lane-weights.json at evidence 244c52151 (run 48200739761; 0 of 31 files unread); mean 976 s, largest 977 s (+0 %); alone: none; unweighed (median 42 s): none; repeat budget 977 s; planned/test seconds: 1 976/557, 2 976/627, 3 977/659, 4 976/517, 5 977/598, 6 976/560, 7 977/494, 8 976/526, 9 976/507, 10 976/471, 11 976/646, 12 976/646, 13 976/504, 14 977/515, 15 976/482, 16 976/538
 - Teardown:
   - smoke: [e2e:teardown] deleted 6 user(s) owned by process 48259690530-localproof
   - email: [e2e:teardown] deleted 3 user(s) owned by process 48259690530-local-email
@@ -82,6 +82,6 @@ Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 - Step failure:
 Step smoke: outcome failure
   
-- one-line-slots-admin.spec.ts / OLS-10 the remaining admin tables stay one line / mobile-360 — Test timeout of 60000ms exceeded.
+- one-line-slots-admin.spec.ts / OLS-10 the remaining admin tables stay one line / mobile-360 — Error: Test timeout of 60000ms exceeded
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.

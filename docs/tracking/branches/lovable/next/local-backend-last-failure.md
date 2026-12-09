@@ -2,10 +2,10 @@
 
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/48259690530
 - Commit: `48a50cf657849481c4fe8c2f4dba479c4d4bde6c`
-- Attempt: 1
+- Attempt: 2
 - Repeat: nothing to repeat
 - Measured lane spread (DEC-375 b): mean 544 s, largest 647 s (lane 3, +19 %); within the 25 % limit
-- Written (UTC): 2026-12-09T08:38:01.844Z
+- Written (UTC): 2026-12-09T10:29:44.816Z
 - Passed: 2938 · Skipped: 432 · Failed: 1
 - Gating failures: 1 · STAGING-SINK (INC-1175, still gating): 0
 - Flaky (passed on retry, DEC-030, non-gating): 0
@@ -21,20 +21,20 @@
 - Project: `mobile-360`
 
 ```text
-Test timeout of 60000ms exceeded.
+Error: Test timeout of 60000ms exceeded
 --- further error 1 ---
-Error: expect.toHaveAttribute: Target page, context or browser has been closed
+Error: Test timeout of 60000ms exceeded
 
-   at helpers/ui.ts:1379
+   at helpers/ui.ts:1392
 
-  1377 |   await page.getByTestId("language-switcher").click();
-  1378 |   await page.getByTestId(`language-option-${code}`).click();
-> 1379 |   await expect(page.locator("html")).toHaveAttribute("lang", code, { timeout: 15000 });
-       |                                      ^
-  1380 |   await expect(
-  1381 |     page.getByRole("menu"),
-  1382 |     "the language menu stayed open after a pick (INC-1004)",
-    at switchLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/ui.ts:1379:38)
+  1390 |    * row — is what navigation must not race.
+  1391 |    */
+> 1392 |   await expect
+       |   ^
+  1393 |     .poll(async () => page.evaluate(() => window.localStorage.getItem("ethio.lang")), {
+  1394 |       timeout: 10000,
+  1395 |       message: `the device language record never reached ${code} (INC-173b)`,
+    at switchLanguage (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/ui.ts:1392:3)
     at walk (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/one-line-slots-admin.spec.ts:73:9)
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/one-line-slots-admin.spec.ts:99:3
 ```
@@ -42,25 +42,25 @@ Error: expect.toHaveAttribute: Target page, context or browser has been closed
 Context:
 
 ```text
-        - navigation [ref=e1134]:
-          - heading [level=2] [ref=e1135]: ሕጋዊ
-          - list [ref=e1136]:
-            - listitem [ref=e1137]:
-              - link [ref=e1138] [cursor=pointer]:
-                - /url: /terms
-                - text: ውሎች
-            - listitem [ref=e1139]:
-              - link [ref=e1140] [cursor=pointer]:
-                - /url: /privacy
-                - text: ግላዊነት
-      - paragraph [ref=e1142]: © 2026 ethio.com — መብቱ በሙሉ የተጠበቀ ነው።
-  - menu "ቋንቋ" [ref=e1144]:
-    - group [ref=e1145]:
-      - menuitemradio "እንግሊዝኛ" [ref=e1146]:
-        - generic [ref=e1149]: እንግሊዝኛ
-      - menuitemradio "አማርኛ" [checked] [active] [ref=e1150]:
-        - img [ref=e1153]
-        - generic [ref=e1156]: አማርኛ
+            - generic [ref=e463]: ያግኙን
+      - navigation "እገዛ" [ref=e464]:
+        - heading "እገዛ" [level=2] [ref=e465]
+        - list [ref=e466]:
+          - listitem [ref=e467]:
+            - generic [ref=e468]: ደህንነት
+          - listitem [ref=e469]:
+            - link "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ" [ref=e470] [cursor=pointer]:
+              - /url: /why-refused
+      - navigation "ሕጋዊ" [ref=e471]:
+        - heading "ሕጋዊ" [level=2] [ref=e472]
+        - list [ref=e473]:
+          - listitem [ref=e474]:
+            - link "ውሎች" [ref=e475] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e476]:
+            - link "ግላዊነት" [ref=e477] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e479]: © 2026 ethio.com — መብቱ በሙሉ የተጠበቀ ነው።
 ```
 ```
 
@@ -147,7 +147,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | shard 8 | 2026-12-09T08:23:11.824Z | 8.6 min |
 | shard 9 | 2026-12-09T08:23:25.810Z | 8.3 min |
 | shard 10 | 2026-12-09T08:23:19.175Z | 7.7 min |
-| shard 11 | 2026-12-09T08:23:40.263Z | 10.5 min |
+| shard 11 | 2026-12-09T10:18:27.967Z | 10.6 min |
 | shard 12 | 2026-12-09T08:25:03.345Z | 10.6 min |
 | shard 13 | 2026-12-09T08:22:57.795Z | 8.3 min |
 | shard 14 | 2026-12-09T08:23:20.953Z | 8.4 min |
@@ -162,7 +162,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `import-security.spec.ts` | 36 | 8.4 min | shard 12 |
 | `failure-crawl-admin-people.spec.ts` | 14 | 8.0 min | shard 5 |
 | `failure-crawl-member-listings.spec.ts` | 10 | 7.8 min | shard 4 |
-| `auth-signout.spec.ts` | 48 | 6.6 min | webkit, shard 11 |
+| `auth-signout.spec.ts` | 48 | 6.7 min | webkit, shard 11 |
 | `admin-listings.spec.ts` | 82 | 6.5 min | webkit, shard 16 |
 | `admin-translations-console.spec.ts` | 48 | 6.5 min | smoke, shard 9 |
 | `admin-attributes-library.spec.ts` | 42 | 6.0 min | shard 8 |
@@ -224,7 +224,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `house-style.spec.ts` | 18 | 1.0 min | shard 6 |
 | `sage-cards.spec.ts` | 40 | 1.0 min | webkit, shard 12 |
 | `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 4 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.9 min | shard 11 |
+| `posting-routes-catalog.spec.ts` | 18 | 1.0 min | shard 11 |
 | `i18n-sign-in-language.spec.ts` | 12 | 0.9 min | shard 5 |
 | `user-guides.spec.ts` | 18 | 0.9 min | shard 13 |
 | `admin-screening-reject.spec.ts` | 10 | 0.9 min | shard 4 |
@@ -303,8 +303,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | Test | Project | Duration |
 | --- | --- | --- |
 | `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 294.3 s |
-| `one-line-slots-admin.spec.ts` › OLS-10 the remaining admin tables stay one line | mobile-360 | 129.6 s |
 | `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 127.3 s |
+| `one-line-slots-admin.spec.ts` › OLS-10 the remaining admin tables stay one line | mobile-360 | 127.2 s |
 | `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 126.6 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 108.1 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 91.6 s |
@@ -314,8 +314,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-system.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 74.0 s |
 | `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 71.5 s |
 | `failure-crawl-admin-catalog.spec.ts` › FCR-53 /admin/countries as staff: loads clean and says every failed read | mobile-360 | 68.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 67.8 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 66.3 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 67.4 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-72 /admin/listings/$listingId as staff: loads clean and says every failed read | mobile-360 | 67.2 s |
 | `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 64.4 s |
 
 ## Post-test errors: smoke
@@ -515,23 +515,17 @@ No `[ssr-error]` lines in the `shard 11` log (or no log was uploaded).
 ## Client errors: shard 11
 
 ```text
-[client-error] console.error: Failed to load resource: net::ERR_FAILED
-[client-error] request failed: GET /rest/v1/profiles (net::ERR_FAILED)
-[client-error] request failed: POST /rest/v1/rpc/get_active_impersonation (net::ERR_ABORTED) ×2
+[client-error] request failed: GET /assets/app-version-B-KnAAEK.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/sw-register-V99kkCWP.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/overlays-impl-b8_V06Lc.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/visible-area-BkviFi5P.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/dialog-parts-look-D9gzS97o.js (net::ERR_ABORTED)
 [client-error] request failed: GET /auth/v1/user (net::ERR_ABORTED)
 [client-error] request failed: GET /assets/app-version-B-KnAAEK.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/check-BBunavD4.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/dist-DCb_UvwB.js (net::ERR_ABORTED)
 [client-error] request failed: GET /assets/sw-register-V99kkCWP.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/app-version-B-KnAAEK.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/overlays-impl-b8_V06Lc.js (net::ERR_ABORTED)
 [client-error] request failed: GET /assets/dist-C9BrBQpc.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/app-version-B-KnAAEK.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/sw-register-V99kkCWP.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dialog-parts-look-D9gzS97o.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/overlays-impl-b8_V06Lc.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/visible-area-BkviFi5P.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/app-version-B-KnAAEK.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dist-C9BrBQpc.js (net::ERR_ABORTED)
+[client-error] request failed: GET /auth/v1/user (net::ERR_ABORTED) ×2
 ```
