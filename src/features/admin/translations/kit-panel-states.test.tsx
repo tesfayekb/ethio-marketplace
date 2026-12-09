@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { doorPermission } from "@/features/permissions/use-may-call";
@@ -95,6 +95,10 @@ afterEach(() => {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
 });
 
+/** The list is read again after a save: a read beyond the ones made before it. */
+const readAgainAfter = (before: number) =>
+  waitFor(() => expect(state.read.mock.calls.length).toBeGreaterThan(before));
+
 for (const [width, language] of WIDTHS.flatMap((width) =>
   (["en", "am"] as const).map((language) => [width, language] as const),
 )) {
@@ -134,12 +138,14 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
     it(`KIT-2 ${width}px ${language} add, change, retire and restore, each said; the shared list says it holds for every language uf:A14.15`, async () => {
       draw();
       fireEvent.click(await screen.findByTestId("kit-add-term"));
+      let reads = state.read.mock.calls.length;
       fireEvent.change(screen.getByTestId("kit-source"), { target: { value: " New word " } });
       fireEvent.change(screen.getByTestId("kit-target"), { target: { value: "New target" } });
       fireEvent.click(screen.getByTestId("kit-save"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
         word("admin.translations.kit.added"),
       );
+      await readAgainAfter(reads);
       expect(state.add).toHaveBeenCalledWith({
         lang: "am",
         kind: "term",
@@ -150,10 +156,12 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
 
       fireEvent.click(within(screen.getByTestId("kit-list-term")).getByTestId("kit-entry-edit"));
       fireEvent.change(screen.getByTestId("kit-note"), { target: { value: "Changed note" } });
+      reads = state.read.mock.calls.length;
       fireEvent.click(screen.getByTestId("kit-save"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
         word("admin.translations.kit.changed"),
       );
+      await readAgainAfter(reads);
       expect(state.change).toHaveBeenCalledWith(KIT.entries[0]?.id, {
         lang: "am",
         kind: "term",
@@ -169,10 +177,12 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
         word("admin.translations.kit.unchanged"),
       );
 
+      reads = state.read.mock.calls.length;
       fireEvent.click(within(screen.getByTestId("kit-list-term")).getByTestId("kit-entry-retire"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
         word("admin.translations.kit.retiredDone"),
       );
+      await readAgainAfter(reads);
       expect(state.active).toHaveBeenCalledWith(KIT.entries[0], false);
 
       fireEvent.click(screen.getByTestId("kit-show-retired"));
@@ -182,10 +192,12 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
       expect(retired).toBeDefined();
       if (retired === undefined) throw new Error("the retired entry was not drawn");
       expect(within(retired).getByTestId("kit-entry-retired")).toBeTruthy();
+      reads = state.read.mock.calls.length;
       fireEvent.click(within(retired).getByTestId("kit-entry-restore"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
         word("admin.translations.kit.restoredDone"),
       );
+      await readAgainAfter(reads);
 
       fireEvent.click(screen.getByTestId("kit-add-shared"));
       expect(screen.getByTestId("kit-shared-note").textContent).toBe(
@@ -281,10 +293,12 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
           .replace("{count}", new Intl.NumberFormat(language).format(14))
           .replace("{max}", new Intl.NumberFormat(language).format(4000)),
       );
+      const reads = state.read.mock.calls.length;
       fireEvent.click(screen.getByTestId("kit-guide-save"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
         word("admin.translations.kit.style.saved"),
       );
+      await readAgainAfter(reads);
       expect(state.guide).toHaveBeenLastCalledWith("am", "Write plainly.");
 
       fireEvent.change(box, { target: { value: "" } });
