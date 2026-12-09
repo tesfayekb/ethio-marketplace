@@ -538,6 +538,11 @@ A14.10 | TR-14,TR-24,TR-26,TR-34,TR-42 | Data scope rows: save / AI / approve / 
 A14.11 | - | Loading / failed / empty (P:423-438)
 A14.12 | - | Amharic; 360
 A14.13 | AIOFF-1 | Machine translation switched off: `admin.translations.error.featureOff` (translations-service.ts, INC-1373)
+A14.14 | - | Term list choice (`admin.translations.scope.kit`): loading, the language's terms, its keep words, the keep words of every language and the style guide; failed read with Retry; each list empty (kit-scope.tsx, kit-panel.tsx)
+A14.15 | - | Term list: Add entry, Edit, Retire, Restore, Show retired; added / saved / nothing to save / retired / restored said; the every-language note before a shared keep word's save (kit-panel.tsx)
+A14.16 | - | Term list refusals: termExists, tooManyRows, unknownTerm (the list read again), badLanguage, baseLocked; required / tooLong at their field (kit-panel.tsx, kit-service.ts)
+A14.17 | - | Style guide: length against the 4000 limit, Save guide, an empty guide's removal said first, tooLong at the box (kit-panel.tsx)
+A14.18 | - | Term list for a reader who may only read (no writing control) and none on the base language (strings-page.tsx, kit-panel.tsx)
 screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/legal/legal-page.tsx (P), legal-facts-card.tsx (C)
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)
