@@ -68,6 +68,7 @@ import { SafetyReadingsPage } from "./readings-page";
 const AD = "11111111-1111-4111-8111-111111111111";
 const AT = "2026-12-07T12:00:00Z";
 const MARKER = "22222222-2222-4222-8222-222222222222";
+const MARKER_NAME = "Scratch marker name";
 function reading(id = "one", over: Record<string, unknown> = {}) {
   return {
     verdict_id: id,
@@ -83,6 +84,7 @@ function reading(id = "one", over: Record<string, unknown> = {}) {
     mark: null,
     marked_at: null,
     marked_by: null,
+    marked_by_name: null,
     ...over,
   };
 }
@@ -250,7 +252,7 @@ describe("D2 Readings page", () => {
         fireEvent.click(within(failed).getByRole("button", { name: word("common.retry") }));
         expect(await textOf("retry")).toContain("Scratch reading");
       });
-      it(`SAF-RD3 ${width}px ${language} every pass, decision, reason and mark with applied and marked times, never an account id uf:A37.4`, async () => {
+      it(`SAF-RD3 ${width}px ${language} every pass, decision, reason and mark with applied and marked times and the marker's name, never an account id uf:A37.4`, async () => {
         state.language = language;
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
         const passes = ["rules", "first", "second", "appeal", "person"],
@@ -269,6 +271,7 @@ describe("D2 Readings page", () => {
                 applied_at: AT,
                 marked_at: index < 2 ? AT : null,
                 marked_by: index < 2 ? MARKER : null,
+                marked_by_name: index === 0 ? MARKER_NAME : null,
                 codes: [{ code: "scratch_code", box: "title", evidence: "Scratch evidence" }],
               }),
             ),
@@ -287,6 +290,10 @@ describe("D2 Readings page", () => {
           for (const value of ["scratch_code", "title", "Scratch evidence"])
             expect(text).toContain(value);
           expect(text).not.toContain(MARKER);
+          // INC-1529: the marked reading with a named marker draws the name; a marker with no name and an
+          // unmarked reading draw none.
+          if (index === 0) expect(text).toContain(MARKER_NAME);
+          else expect(text).not.toContain(MARKER_NAME);
         }
       });
       it(`SAF-RD4 ${width}px ${language} risk absent, null and numeric; ad link only with its door uf:A37.5`, async () => {

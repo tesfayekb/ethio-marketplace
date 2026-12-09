@@ -229,6 +229,11 @@ function ReadingsBody({
             )}
           </p>
           {row.markedAt === null ? null : <p>{formatDate("dayTime", row.markedAt, language)}</p>}
+          {row.markedByName === null ? null : (
+            <p className="truncate" title={row.markedByName} data-testid="safety-readings-marker">
+              {row.markedByName}
+            </p>
+          )}
         </div>
       ),
     },
