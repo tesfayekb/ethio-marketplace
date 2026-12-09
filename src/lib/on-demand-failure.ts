@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { errorText } from "@/lib/error-text";
+import { hearLeaving } from "@/lib/stale-chunk";
 
 /**
  * INC-911 (Foundations turn 34b-2) — A PIECE FETCHED ON DEMAND THAT FAILS TO DOWNLOAD TELLS
@@ -32,8 +33,14 @@ export function logOnDemandFailure(label: string, error: unknown): void {
   console.error(`[client-error] ${label} failed to load: ${errorText(error)}`);
 }
 
-/** Logs the failure (logOnDemandFailure) and asks the shell's notice to show (again). */
+/**
+ * Logs the failure (logOnDemandFailure) and asks the shell's notice to show (again).
+ * INC-1416 (lane L-1) — a rejection that arrives while the page is leaving (the one leaving mark,
+ * hearLeaving in src/lib/stale-chunk.ts) is a download the page itself abandoned, not a failure:
+ * it writes no `[client-error]` line and raises no notice.
+ */
 export function reportOnDemandFailure(label: string, error: unknown): void {
+  if (typeof window !== "undefined" && hearLeaving(window).now) return;
   logOnDemandFailure(label, error);
   failures += 1;
   for (const listener of listeners) listener();
