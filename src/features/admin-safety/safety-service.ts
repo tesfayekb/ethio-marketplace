@@ -757,6 +757,8 @@ export type SafetyReading = Readonly<{
   mark: "right" | "wrong" | null;
   markedAt: string | null;
   markedBy: string | null;
+  /** INC-1529: the marker's display name (null when the reading is unmarked or its marker has none). */
+  markedByName: string | null;
   risk?: number | null;
 }>;
 export type ReadingsPage = Readonly<{ rows: readonly SafetyReading[]; total: number }>;
@@ -843,6 +845,7 @@ export function safetyReadingsOf(raw: unknown): ReadingsPage {
         at: text(row["at"], door),
         markedAt: nullableText(row["marked_at"], door),
         markedBy: nullableText(row["marked_by"], door),
+        markedByName: nullableText(row["marked_by_name"], door),
         ...("risk" in row
           ? { risk: row["risk"] === null ? null : numeric(row["risk"], door) }
           : {}),

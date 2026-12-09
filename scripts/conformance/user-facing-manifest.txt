@@ -779,7 +779,7 @@ screen A37 | /admin/safety/readings | Screen A37 — AI and safety, Readings: `a
 A37.1 | SAF-RD1 | Readings section follows Log, its reader door, current tab and links to Readings and Log
 A37.2 | SAF-RD1 | Heading in TableActions; Columns locks Ad and toggles Applied; Guide words and link to Log at 360, 768 and 1280 px in both catalogues
 A37.3 | SAF-RD2 | Loading, empty and failed read with its own rate-limit words and Retry at every width in both catalogues
-A37.4 | SAF-RD3 | Every pass, decision, reason and mark; market, codes, applied and marked dates, never the marker's account id, at every width in both catalogues
+A37.4 | SAF-RD3 | Every pass, decision, reason and mark; market, codes, applied and marked dates and the marker's name, never the marker's account id, at every width in both catalogues
 A37.5 | SAF-RD4 | Risk withheld, null and numeric; ad title linked only with its door at every width in both catalogues
 A37.6 | SAF-RD5 | Door total pages Next and Previous; unmarked default, the shared marked switch on and off resets to the first page and shows and removes its chip; size choices 25 and 50 at every width in both catalogues
 A37.7 | SAF-RD6 | Right and Wrong actions use the second-factor guard, send reason, reread and remove marked reading with success words in both catalogues

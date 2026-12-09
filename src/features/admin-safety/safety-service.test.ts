@@ -433,6 +433,7 @@ const READING = {
   mark: null,
   marked_at: null,
   marked_by: null,
+  marked_by_name: null,
 };
 describe("D2 readings service", () => {
   it("SAF-RS1 reads every named field and preserves optional risk", () => {
@@ -453,18 +454,23 @@ describe("D2 readings service", () => {
           mark: null,
           markedAt: null,
           markedBy: null,
+          markedByName: null,
         },
       ],
     });
     for (const risk of [null, 0, 0.75])
       expect(safetyReadingsOf({ total: 1, rows: [{ ...READING, risk }] }).rows[0]?.risk).toBe(risk);
-    for (const key of ["applied_at", "marked_at", "marked_by"]) {
+    const named = {
+      applied_at: "appliedAt",
+      marked_at: "markedAt",
+      marked_by: "markedBy",
+      marked_by_name: "markedByName",
+    } as const;
+    for (const [key, field] of Object.entries(named)) {
       const read = safetyReadingsOf({ total: 1, rows: [{ ...READING, [key]: "scratch text" }] })
         .rows[0];
       expect(read).toBeDefined();
-      expect(
-        read?.[key === "applied_at" ? "appliedAt" : key === "marked_at" ? "markedAt" : "markedBy"],
-      ).toBe("scratch text");
+      expect(read?.[field]).toBe("scratch text");
     }
   });
   for (const key of Object.keys(READING)) {
