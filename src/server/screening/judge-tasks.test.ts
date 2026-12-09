@@ -26,6 +26,7 @@ import { providerSchemaOf } from "@/server/ai/response-schema";
 import { render } from "@/server/ai/template";
 import { taskOf, type AiMaterial } from "@/server/ai/tasks";
 import { judgeAnswerOk, judgeOutput, judgeStandIn, type JudgeAnswer } from "./judge-answer";
+import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
 
 /**
  * Cursor stage 2, pull request B, part 2 (Part E) — the two judges as tasks of the one gateway
@@ -33,13 +34,15 @@ import { judgeAnswerOk, judgeOutput, judgeStandIn, type JudgeAnswer } from "./ju
  */
 
 const DATA = JSON.parse(readFileSync("docs/governance/briefs/cursor-stage2-b2-data.json", "utf8"));
-const DATA_B3 = JSON.parse(
-  readFileSync("docs/governance/briefs/cursor-stage2-b3-data.json", "utf8"),
+/** Stage 2 B6: the second judge's and the appeal's instructions, with the photos sentences. */
+const DATA_B6 = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-stage2-b6-data.json", "utf8"),
 );
-/** The sha256 values the brief states for the two instructions (the data file holds the same two). */
+/** The sha256 values the briefs state for the three instructions (the data files hold the same). */
 const BRIEF_SHA = {
   screening_first: "9e51f8b2873b7e92dc38966edb139dd7bb06ea5ad9658d7631f92ad6a789ccda",
-  screening_second: "5c85acd0a892c335767cd213bee2d73f3cd53256f6fc8fa4a8fbe947f29e09f4",
+  screening_second: "105e1555e487fcc408297d27830e906c32c3e40a2e239dacd1467e968edb27b7",
+  screening_appeal: "3617096ce4c9c3558944842e887651afa8f81a92d521a4ff674c7eb2f58de40e",
 };
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -82,11 +85,11 @@ describe("the two judges as gateway tasks", () => {
     const first = taskOf("screening_first");
     const second = taskOf("screening_second");
     expect(sha(first.instruction)).toBe(DATA.instruction_first_sha256);
-    expect(sha(second.instruction)).toBe(DATA.instruction_second_sha256);
+    expect(sha(second.instruction)).toBe(DATA_B6.instruction_second_sha256);
     expect(sha(first.instruction)).toBe(BRIEF_SHA.screening_first);
     expect(sha(second.instruction)).toBe(BRIEF_SHA.screening_second);
     expect(first.instruction).toBe(DATA.instruction_first.join(" "));
-    expect(second.instruction).toBe(DATA.instruction_second.join(" "));
+    expect(second.instruction).toBe(DATA_B6.instruction_second.join(" "));
     // the tasks' settings as the brief decides them
     for (const task of [first, second]) {
       expect(task.judgesPerson).toBe(true);
@@ -214,8 +217,9 @@ describe("the appeal task (SJA-5 to SJA-7)", () => {
   it("SJA-5 the appeal task's instruction equals the data file's lines joined and its sha256; its settings are the second judge's", () => {
     const task = taskOf("screening_appeal");
     const second = taskOf("screening_second");
-    expect(task.instruction).toBe(DATA_B3.instruction_appeal.join(" "));
-    expect(sha(task.instruction)).toBe(DATA_B3.instruction_appeal_sha256);
+    expect(task.instruction).toBe(DATA_B6.instruction_appeal.join(" "));
+    expect(sha(task.instruction)).toBe(DATA_B6.instruction_appeal_sha256);
+    expect(sha(task.instruction)).toBe(BRIEF_SHA.screening_appeal);
     expect(task.feature).toBe("screening_second");
     expect(task.judgesPerson).toBe(true);
     expect(task.provider).toBe(second.provider);
@@ -377,6 +381,19 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     const answer = await aiCall("screening_second", marked, { actorId: null, path: "/test" });
     expect(answer).toMatchObject({ ok: true, fake: true });
     expect(answer.ok && answer.value.fit).toEqual({ category: "yes", photos: "yes" });
+  });
+
+  it("SDA-3 the second judge and the appeal carry the image rules the worker and the reader enforce; the first judge reads no image", () => {
+    // the brief's own numbers, and the constants the worker's cap and the reader's ceiling take
+    const rules = { max: 12, maxBytes: 4_000_000, lowDetailAfterFirst: true };
+    expect(PHOTOS_MAX).toBe(rules.max);
+    expect(PHOTO_BYTES_MAX).toBe(rules.maxBytes);
+    expect(taskOf("screening_second").images).toEqual(rules);
+    expect(taskOf("screening_appeal").images).toEqual(rules);
+    expect(taskOf("screening_first").images).toBeUndefined();
+    // the versions the data files' new words moved to
+    const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
+    expect(judges.map((id) => taskOf(id).version)).toEqual([2, 2, 2]);
   });
 
   it("SDA-2 the provider's answer shape holds the photos word as optional beside the category, for every judge", () => {

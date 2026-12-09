@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { ownValue } from "@/lib/own-key";
 import { ICON_ALLOWLIST } from "@/server/category-images/icons";
-import { APPEAL_FIELDS, JUDGE_FIELDS } from "@/server/screening/judge-fields";
+import {
+  APPEAL_FIELDS,
+  JUDGE_FIELDS,
+  PHOTO_BYTES_MAX,
+  PHOTOS_MAX,
+} from "@/server/screening/judge-fields";
 import { judgeAnswerOk, judgeOutput, judgeStandIn } from "@/server/screening/judge-answer";
 import {
   INSTRUCTION_APPEAL,
@@ -891,7 +896,9 @@ export const AI_TASKS = [
    * fields, the same answer and the same check; they differ by their model (and, in their instruction,
    * one sentence). No tools, no data access: the model is given the site's own rulebook and one ad with
    * its contacts masked, as quoted material under the one untrusted-text rule, and nothing else.
-   * The instructions are the brief's data file's, copied by script (SJT-1).
+   * The instructions are the briefs' data files', copied by script (SJT-1). Stage 2 B6: only the second
+   * judge and the appeal carry `images` (the ad's doubted photos, read from storage by the job, never
+   * fewer than the material's PHOTOS lists: the worker fails the try first); the first judge reads none.
    */
   defineTask({
     id: "screening_first",
@@ -919,6 +926,7 @@ export const AI_TASKS = [
     timeoutMs: 20_000,
     instruction: INSTRUCTION_SECOND,
     fields: JUDGE_FIELDS,
+    images: { max: PHOTOS_MAX, maxBytes: PHOTO_BYTES_MAX, lowDetailAfterFirst: true },
     output: judgeOutput,
     temperature: 0,
     fakeFlag: "E2E_FAKE_SCREENING",
@@ -942,6 +950,7 @@ export const AI_TASKS = [
     timeoutMs: 20_000,
     instruction: INSTRUCTION_APPEAL,
     fields: APPEAL_FIELDS,
+    images: { max: PHOTOS_MAX, maxBytes: PHOTO_BYTES_MAX, lowDetailAfterFirst: true },
     output: judgeOutput,
     temperature: 0,
     fakeFlag: "E2E_FAKE_SCREENING",
