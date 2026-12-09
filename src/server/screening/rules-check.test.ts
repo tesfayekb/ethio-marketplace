@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClaim, type JudgePart } from "./claim-shape";
+import { parseClaim, type JudgePart, type JudgePhoto } from "./claim-shape";
 import { CONTACT_CODE, rulesCheck } from "./rules-check";
 
 /**
@@ -23,6 +23,14 @@ function judgePart(over: Partial<JudgePart> = {}): JudgePart {
     ...over,
   };
 }
+
+/** A photo with the given upload-check label (the rules check reads that label alone; B6 gave a photo more keys). */
+const labelled = (check: string | null): JudgePhoto => ({
+  check,
+  order: null,
+  doubted: false,
+  card: null,
+});
 
 const LISTED = [CONTACT_CODE, "child_safety"];
 /** No word list: the claim's list for the job is empty. */
@@ -98,18 +106,18 @@ describe("the rules check (SJC-5 to SJC-7)", () => {
 
   it("SJC-7 forced_second is true when any photo carries a check label of the upload check, and false when none does", () => {
     expect(
-      rulesCheck(judgePart({ photos: [{ check: null }, { check: null }] }), LISTED, NO_WORDS),
+      rulesCheck(judgePart({ photos: [labelled(null), labelled(null)] }), LISTED, NO_WORDS),
     ).toEqual({
       codes: [],
       forced_second: false,
     });
     expect(
-      rulesCheck(judgePart({ photos: [{ check: null }, { check: "unsure" }] }), LISTED, NO_WORDS)
+      rulesCheck(judgePart({ photos: [labelled(null), labelled("unsure")] }), LISTED, NO_WORDS)
         .forced_second,
     ).toBe(true);
     // the flag does not depend on the list
     expect(
-      rulesCheck(judgePart({ photos: [{ check: "unsure" }] }), [], NO_WORDS).forced_second,
+      rulesCheck(judgePart({ photos: [labelled("unsure")] }), [], NO_WORDS).forced_second,
     ).toBe(true);
     expect(Object.keys(rulesCheck(judgePart(), LISTED, NO_WORDS)).sort()).toEqual([
       "codes",

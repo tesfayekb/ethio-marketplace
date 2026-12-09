@@ -36,6 +36,27 @@ export const RULES_MAX_ITEMS = 80;
 /** The seller's appeal sentence: the appeal column's own limit (screening_appeals.sentence, 1 to 500). */
 export const APPEAL_MAX = 500;
 
+/**
+ * THE PHOTOS A JUDGE MAY BE SHOWN (Stage 2 B6, DEC-611): the second judge and the appeal read the photos the
+ * upload check doubted, as images beside the text, never as text. The registry's image rules for those two
+ * tasks are these three values (judge-tasks.test.ts holds them equal); the worker refuses a list longer
+ * than the cap before any call, and the reader refuses an object over the byte ceiling, so the gateway
+ * never drops a photo the judge was meant to see.
+ */
+export const PHOTOS_MAX = 12;
+export const PHOTO_BYTES_MAX = 4_000_000;
+/** A photo's label is the word `photo`, a space and its display order: at most 16 characters. */
+export const PHOTO_LABEL_MAX = 16;
+
+/**
+ * A photo's label, the one name the judge reads in PHOTOS and writes as a code's evidence, and the one the
+ * record door compares (`'photo ' || order`, supabase/migrations/20261209174300_…): the display order, never
+ * the photo's id and never the upload check's own label.
+ */
+export function photoLabel(order: number): string {
+  return `photo ${order}`;
+}
+
 export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "rules", label: "RULES", kind: "list", max: RULE_MAX, maxItems: RULES_MAX_ITEMS },
   { key: "category", label: "Category", max: CATEGORY_MAX },

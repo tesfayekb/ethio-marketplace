@@ -13,6 +13,23 @@ const STAGES: readonly string[] = ["rules", "first", "second", "appeal", "apply"
 /** One line of the rulebook the claim hands the worker for a market: a code, what it refuses and allows. */
 export type PolicyLine = { code: string; refuses: string; allows: string };
 
+/** A stored object's place, as the claim names it: the partition and the key (never a URL). */
+export type PhotoCard = { partition: string; key: string };
+
+/**
+ * One photo of the ad as the claim names it (Stage 2 B6, DEC-611). `doubted` is the material's own word:
+ * the upload check doubted the photo and no one has decided it, so it stays hidden until the second AI
+ * has looked at it. `card` is its card variant and `order` its place in the ad (the label's number);
+ * a `doubted` photo with neither is a photo that cannot be read, never one that is skipped.
+ */
+export type JudgePhoto = {
+  /** The upload check's label, or null when it has none. */
+  check: string | null;
+  order: number | null;
+  doubted: boolean;
+  card: PhotoCard | null;
+};
+
 /** What the judges and the rules check read of an ad (the claim's `judge` part, narrowed). */
 export type JudgePart = {
   category: readonly string[];
@@ -29,8 +46,8 @@ export type JudgePart = {
     unitText: string;
   };
   place: { name: string; country: string } | null;
-  /** Each photo's upload-check label, or null when it has none. */
-  photos: readonly { check: string | null }[];
+  /** Each photo of the ad, in the claim's order (its display order). */
+  photos: readonly JudgePhoto[];
 };
 
 export type ClaimedJob = {
@@ -90,9 +107,53 @@ function written(value: unknown): string {
   return "";
 }
 
-/** The claim's `judge` part, narrowed; `null` when it is not an object. */
+/** A card variant's `{partition, key}`; null when the claim names none (or names a malformed one). */
+function parseCard(value: unknown): PhotoCard | null {
+  if (!isRecord(value)) return null;
+  const partition = value["partition"];
+  const key = value["key"];
+  return typeof partition === "string" && typeof key === "string" && partition !== "" && key !== ""
+    ? { partition, key }
+    : null;
+}
+
+/**
+ * One entry of the claim's `judge.photos`; `null` for an entry out of shape. An entry the claim gives
+ * with a `doubted` that is no boolean, or that is no object, makes the judge part unreadable (see
+ * `parseJudge`): a photo that cannot be read is never one that is left out, because the apply door
+ * shows every doubted photo a code does not name once the verdict records that photos were read.
+ */
+function parsePhoto(value: unknown): JudgePhoto | null {
+  if (!isRecord(value)) return null;
+  const doubted = value["doubted"];
+  if (doubted !== undefined && typeof doubted !== "boolean") return null;
+  const order = value["order"];
+  return {
+    check: typeof value["check"] === "string" ? value["check"] : null,
+    order: typeof order === "number" && Number.isInteger(order) && order >= 0 ? order : null,
+    doubted: doubted === true,
+    card: parseCard(value["card"]),
+  };
+}
+
+/** The claim's `photos` list; a key that is absent is no photo, a list out of shape is `null`. */
+function parsePhotos(value: unknown): readonly JudgePhoto[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return null;
+  const photos: JudgePhoto[] = [];
+  for (const entry of value) {
+    const photo = parsePhoto(entry);
+    if (photo === null) return null;
+    photos.push(photo);
+  }
+  return photos;
+}
+
+/** The claim's `judge` part, narrowed; `null` when it is not an object or its photos are out of shape. */
 export function parseJudge(value: unknown): JudgePart | null {
   if (!isRecord(value)) return null;
+  const photos = parsePhotos(value["photos"]);
+  if (photos === null) return null;
   const price = isRecord(value["price"]) ? value["price"] : {};
   const place = isRecord(value["place"]) ? value["place"] : null;
   const answers = isRecord(value["answers"])
@@ -100,7 +161,6 @@ export function parseJudge(value: unknown): JudgePart | null {
         .map(([key, entry]): readonly [string, string] => [key, written(entry)])
         .filter(([, entry]) => entry !== "")
     : [];
-  const photos = Array.isArray(value["photos"]) ? value["photos"] : [];
   return {
     category: Array.isArray(value["category"])
       ? value["category"].filter((part): part is string => typeof part === "string")
@@ -117,9 +177,7 @@ export function parseJudge(value: unknown): JudgePart | null {
       unitText: text(price["unit_text"]),
     },
     place: place === null ? null : { name: text(place["name"]), country: text(place["country"]) },
-    photos: photos.map((photo) => ({
-      check: isRecord(photo) && typeof photo["check"] === "string" ? photo["check"] : null,
-    })),
+    photos,
   };
 }
 
