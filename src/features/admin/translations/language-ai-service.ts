@@ -50,8 +50,10 @@ export const LANGUAGE_AI_REFUSALS = {
     rateLimited: RATE_LIMITED_KEY,
   },
 } as const satisfies DoorFamily<{
-  doors: "admin_set_language_ai_approval" | "admin_start_translation_test";
+  // The start door is the route's (door-words-allowlist): its codes arrive as the route's own.
+  doors: "admin_set_language_ai_approval";
   also: {
+    sampleTooSmall: "route";
     unknownRun: "route";
     runAbandoned: "route";
     featureOff: "route";
