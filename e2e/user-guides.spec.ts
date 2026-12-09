@@ -13,9 +13,10 @@ import {
   signInViaSession,
   switchLanguage,
 } from "./helpers/ui";
+import { leaseUser } from "./helpers/users";
 
 /**
- * P-1c turn (b) (D315) — THE GUIDE ON THE PAGES PEOPLE USE (UG-1..UG-9): one
+ * P-1c turn (b) (D315) — THE GUIDE ON THE PAGES PEOPLE USE (UG-1..UG-10): one
  * control in the row that carries the page's name (the ad page's actions
  * row) opens a sheet of four parts — What this is · Each part · How to add,
  * change or remove · What to do next — whose texts live in the `guide`
@@ -238,17 +239,17 @@ test.describe("The Guide on the pages people use (P-1c turn b, D315)", () => {
     }
   });
 
-  test("UG-9 every covered member route draws exactly one Guide signed in", async ({ page }) => {
+  // INC-1556 — the member routes are two tests of at most six routes (`MOST_PAGES`): UG-9 holds the
+  // routes that need the scratch seller's live ad, UG-10 the routes that need a signed-in member only.
+  test("UG-9 every covered member route that needs the live ad draws exactly one Guide signed in", async ({
+    page,
+  }) => {
     const { seller, ad } = await liveAd();
     await signInViaSession(page, seller.email, seller.password);
     const routes = [
       ["/my-listings", "My listings"],
       [`/my-listings/${ad.id}`, "the listing page"],
       [`/my-listings/${ad.id}/edit`, "the edit wizard"],
-      ["/post", "the posting wizard"],
-      ["/account", "the account overview"],
-      ["/account/saved", "Saved"],
-      ["/settings", "Settings"],
     ] as const;
     for (const [route, where] of routes) {
       await gotoReady(page, route);
@@ -261,5 +262,25 @@ test.describe("The Guide on the pages people use (P-1c turn b, D315)", () => {
     await expect(sheet.getByTestId("post-edit-guide-part-photos").locator("dd")).toHaveText(
       en["post.guide.part.photos"],
     );
+  });
+
+  // The four routes' door-step is `requireSignedIn` alone (src/routes/post.tsx, account.tsx,
+  // account_.saved.tsx, settings.tsx) and the wizard's Guide draws whatever the home country: a
+  // pooled member (J9), no scratch seller, ad, category or place.
+  test("UG-10 every covered member route that needs a signed-in member only draws exactly one Guide signed in", async ({
+    page,
+  }) => {
+    const member = await leaseUser();
+    await signInViaSession(page, member.email, member.password);
+    const routes = [
+      ["/post", "the posting wizard"],
+      ["/account", "the account overview"],
+      ["/account/saved", "Saved"],
+      ["/settings", "Settings"],
+    ] as const;
+    for (const [route, where] of routes) {
+      await gotoReady(page, route);
+      await expectOneControl(page, where);
+    }
   });
 });

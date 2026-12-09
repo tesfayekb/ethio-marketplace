@@ -12,6 +12,7 @@ import { BAND_SEGMENT_CURRENT } from "../src/components/shell/band-row";
 import { ITEM_ACTIVE } from "../src/components/shell/menu-row";
 
 import { signInStaff } from "./helpers/staff-factor";
+import { MOST_PAGES } from "./helpers/parts";
 import {
   expectPanelOffered,
   gotoReady,
@@ -323,6 +324,12 @@ test.describe("Admin shell (U0)", () => {
   }) => {
     const grouped = ADMIN_SECTIONS.filter((s) => sectionGroupId(s) === "categories");
     expect(grouped.length, "the categories group census drifted").toBeGreaterThan(1);
+    // INC-1556 — this test walks the group page by page, twice; a group that outgrows one test's
+    // walk is declared one test a part through `parts()` (e2e/helpers/parts.ts) instead.
+    expect(
+      grouped.length,
+      "the categories group outgrew one test's walk: declare it through parts()",
+    ).toBeLessThanOrEqual(MOST_PAGES);
 
     const staff = await leaseUser();
     await grantRole(staff.id, "admin");

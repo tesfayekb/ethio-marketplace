@@ -211,7 +211,9 @@ page keeps one h1; its blocks and inner tables pass `level="h2"`.
 AG-1 every section draws; since turn (c) it asks EVERY section (no
 `GUIDED_SECTIONS` list): a tableless section (Images, Legal) has no table
 toolbar, every other section's every `data-table-toolbar` holds exactly one
-Guide and its frame; Monetisation's four, six once a level is open · AG-2 the
+Guide and its frame; since INC-1556 it is one test a part, six sections a part
+(`parts()`, `e2e/helpers/parts.ts`), so a new section joins a part with no edit ·
+AG-8 Monetisation's three Guides on the page, five once a level is open · AG-2 the
 four parts; the column lines are the shown columns in order; a hidden column
 loses its line · AG-3 the next link closes the sheet and lands on the named
 block (hash, in view, focused) · AG-4 Escape returns the focus to the control ·
@@ -230,8 +232,11 @@ per shown column, next to Post · UG-4 the posting wizard's first step: the
 eight steps as the parts, each named by its step, Category marked current ·
 UG-5 the Amharic texts · UG-6 Escape hands the focus back to the control; a
 second open is at once · UG-7 the first paint carries nothing but the control ·
-UG-8 / UG-9 every covered public (signed out) and member (signed in) route
-draws exactly one Guide.
+UG-8 / UG-9 / UG-10 every covered public (signed out) and member (signed in)
+route draws exactly one Guide; the member routes are two tests of at most six
+routes (INC-1556): UG-9 the routes that need the scratch seller's live ad (My
+listings, the listing page, the edit wizard), UG-10 the routes a signed-in
+member alone reaches (the posting wizard, the account overview, Saved, Settings).
 Unit: `block-guide.test.tsx` BG-1…7, `page-guide.test.tsx` PG-1…4,
 `order-strip.test.tsx` OS-1…3, `guide-next.test.ts` GN-1…3,
 `wizard-guide.test.ts` WG-1…2, `monetisation-order.test.ts` MNO-1…4,
