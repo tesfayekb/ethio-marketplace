@@ -3,6 +3,8 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
+import { formatLocale } from "@/lib/format-locale";
+import { FALLBACK_TAG } from "@/lib/locale";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -17,6 +19,17 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 import { useLanguageName, type LanguageNameRow } from "./language-name";
+
+function runtimeName(code: string, language: string): string {
+  const name = new Intl.DisplayNames([formatLocale(language)], {
+    type: "language",
+    fallback: "none",
+  }).of(code);
+  expect(name).toBeDefined();
+  expect(name).not.toBe(code);
+  if (name === undefined) throw new Error("Runtime must name the test language");
+  return name;
+}
 
 describe("one language-name reader", () => {
   for (const language of ["en", "am"]) {
@@ -43,7 +56,7 @@ describe("one language-name reader", () => {
     expect(result.current("om")).toBe("updated row");
   });
   for (const language of ["en", "am"]) {
-    it(`LNM-3 ${language} passed door rows override the public catalogue, missing codes stay bare and base words stay applied`, () => {
+    it(`LNM-3 ${language} passed door rows override the public catalogue, missing codes use runtime names and base words stay applied`, () => {
       state.language = language;
       state.rows = [
         { code: "om", name_native: "public name" },
@@ -57,11 +70,54 @@ describe("one language-name reader", () => {
       const { result } = renderHook(useLanguageName);
       const catalog = language === "en" ? en : am;
       expect(result.current("om", rows)).toBe("English door name");
-      expect(result.current("ti", rows)).toBe("ti");
+      expect(result.current("ti", rows)).toBe(runtimeName("ti", language));
       expect(result.current("constructor", rows)).toBe("constructor");
-      expect(result.current("om", [])).toBe("om");
+      expect(result.current("om", [])).toBe(runtimeName("om", language));
       expect(result.current("en", rows)).toBe(catalog["admin.legal.lang.en"]);
       expect(result.current("am", rows)).toBe(catalog["admin.legal.lang.am"]);
+    });
+  }
+  for (const language of ["en", "am"]) {
+    it(`LNM-4 ${language} names an admin-only language in the reader's language`, () => {
+      state.language = language;
+      state.rows = [];
+      const { result } = renderHook(useLanguageName);
+      const expected = runtimeName("ti", language);
+      expect(result.current("ti")).toBe(expected);
+      expect(result.current("ti", [])).toBe(expected);
+    });
+  }
+  for (const englishAvailable of [true, false]) {
+    it(`LNM-5 missing reader name falls back to ${englishAvailable ? "English" : "the code when English is missing too"}`, async () => {
+      state.language = "am";
+      state.rows = [];
+      const englishName = runtimeName("ti", FALLBACK_TAG);
+      const seenTags: string[] = [];
+      class MissingDisplayNames {
+        constructor(tags: string[]) {
+          const tag = tags[0];
+          if (tag === undefined) throw new Error("A language tag is required");
+          this.tag = tag;
+          seenTags.push(tag);
+        }
+        private readonly tag: string;
+        of() {
+          return this.tag === FALLBACK_TAG && englishAvailable ? englishName : undefined;
+        }
+      }
+      try {
+        vi.stubGlobal("Intl", { ...Intl, DisplayNames: MissingDisplayNames });
+        vi.resetModules();
+        const { useLanguageName: freshHook } = await import("./language-name");
+        const { result, unmount } = renderHook(freshHook);
+        expect(result.current("ti")).toBe(englishAvailable ? englishName : "ti");
+        expect(result.current("ti", [])).toBe(englishAvailable ? englishName : "ti");
+        expect(seenTags).toEqual([formatLocale(state.language), FALLBACK_TAG]);
+        unmount();
+      } finally {
+        vi.unstubAllGlobals();
+        vi.resetModules();
+      }
     });
   }
 });

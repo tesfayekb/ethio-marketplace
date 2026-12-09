@@ -1,5 +1,5 @@
 import { useI18n, type MessageKey } from "@/i18n";
-import { languageRowName } from "@/lib/format-locale";
+import { formatLanguageName } from "@/lib/language-names";
 import { ownValue } from "@/lib/own-key";
 
 const LANGUAGE_WORDS = {
@@ -11,12 +11,13 @@ export type LanguageNameRow = { code: string; name_en: string };
 
 /** One reader of language names, using the already subscribed public-language catalogue. */
 export function useLanguageName() {
-  const { t, publicLanguages } = useI18n();
+  const { t, publicLanguages, language } = useI18n();
   return (code: string, rows?: readonly LanguageNameRow[]): string => {
     const key = ownValue(LANGUAGE_WORDS, code);
     if (key !== undefined) return t(key);
     return rows === undefined
-      ? languageRowName(code, publicLanguages)
-      : (rows.find((row) => row.code === code)?.name_en ?? code);
+      ? (publicLanguages.find((row) => row.code === code)?.name_native ??
+          formatLanguageName(code, language))
+      : (rows.find((row) => row.code === code)?.name_en ?? formatLanguageName(code, language));
   };
 }

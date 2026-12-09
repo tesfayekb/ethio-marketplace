@@ -15,8 +15,9 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  *   - a `toLocaleString` / `toLocaleDateString` / `toLocaleTimeString` call;
  *   - a literal locale tag (`"am-ET"`, `"en-GB"`, `"en-US"` …);
  *   - the country-code shape `/^[A-Z]{2}$/` or the currency-code shape `/^[A-Z]{3}$/`;
- *   - in src/, Intl.DisplayNames/Collator outside reader-locale.ts (fixed Collator in
- *     name-collator.ts), Intl.Segmenter, or localeCompare without a locale argument.
+ *   - in src/, Intl.DisplayNames outside reader-locale.ts / language-names.ts (staff-only
+ *     language names stay off the shared shell), Collator outside reader-locale.ts / the fixed
+ *     name-collator.ts, Intl.Segmenter, or localeCompare without a locale argument.
  * A recorded exception is a line in format-allowlist.txt keyed `<file> (<findings>)` | reason | until.
  */
 type Finding = { file: string; line: number; what: string };
@@ -29,6 +30,10 @@ const CODE_SHAPE = /^\/\^\[A-Z\]\{[23]\}\$\/[a-z]*$/;
 const RULE = "(INC-985: use src/lib/format.ts / src/lib/locale.ts)";
 const ORDER_RULE = "(L-2: reader-locale.ts / name-collator.ts)";
 const READER_HOME = "src/lib/reader-locale.ts";
+// Staff language names ride their hook's chunk, not the shared reader-locale shell chunk.
+const DISPLAY_NAME_HOMES = new Set([READER_HOME, "src/lib/language-names.ts"]);
+const DISPLAY_NAME_RULE =
+  "(L1-4: reader-locale.ts / staff-only language-names.ts keeps language names off the shared shell)";
 const ALLOWLIST = "scripts/conformance/format-allowlist.txt";
 
 export function formatFindings(files: string[], root: string): Finding[] {
@@ -50,13 +55,17 @@ export function formatFindings(files: string[], root: string): Finding[] {
         ts.isPropertyAccessExpression(node) &&
         ts.isIdentifier(node.expression) &&
         node.expression.text === "Intl" &&
-        ((node.name.text === "DisplayNames" && name !== READER_HOME) ||
+        ((node.name.text === "DisplayNames" && !DISPLAY_NAME_HOMES.has(name)) ||
           (node.name.text === "Collator" &&
             name !== READER_HOME &&
             name !== "src/lib/name-collator.ts") ||
           node.name.text === "Segmenter")
       )
-        found.push({ file: name, line: at(), what: `uses Intl.${node.name.text} ${ORDER_RULE}` });
+        found.push({
+          file: name,
+          line: at(),
+          what: `uses Intl.${node.name.text} ${node.name.text === "DisplayNames" ? DISPLAY_NAME_RULE : ORDER_RULE}`,
+        });
       else if (
         name.startsWith("src/") &&
         ts.isCallExpression(node) &&
@@ -143,6 +152,10 @@ describe("one formatter per intent, one locale module (CF-FMT-1)", () => {
         "const c = new Intl.Collator(FIXED_ORDER_LOCALE);\n",
       );
       writeFileSync(
+        join(root, "src", "lib", "language-names.ts"),
+        'const n = new Intl.DisplayNames([language], { type: "language" });\nconst c = new Intl.Collator(language);\n',
+      );
+      writeFileSync(
         join(root, "src", "lib", "format.ts"),
         'export const f = new Intl.DateTimeFormat("en-GB");\n',
       );
@@ -159,6 +172,7 @@ describe("one formatter per intent, one locale module (CF-FMT-1)", () => {
         "src/feature/page.tsx:7",
         "src/feature/page.tsx:8",
         "src/feature/page.tsx:10",
+        "src/lib/language-names.ts:2",
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
