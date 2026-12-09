@@ -21,13 +21,15 @@ vi.mock("@/lib/route-client", async (importOriginal) => ({
 
 const db = vi.hoisted(() => ({
   calls: [] as string[],
+  args: [] as unknown[],
   data: null as unknown,
   error: null as unknown,
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: async (name: string) => {
+    rpc: async (name: string, args?: unknown) => {
       db.calls.push(name);
+      db.args.push(args);
       return { data: db.data, error: db.error };
     },
   },
@@ -36,6 +38,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import { ReaderError, readerFailure } from "@/lib/reader-failure";
 
+import ROWS from "./translation-mark.fixture.json";
+
 import {
   approveAllTranslations,
   deleteLanguage,
@@ -43,8 +47,10 @@ import {
   aiTranslate,
   aiTranslateEntities,
   importTranslations,
+  listEntityTranslations,
   listLanguages,
   listProviderLanguages,
+  listTranslations,
   RpcShapeError,
   saveTranslation,
   serverMessage,
@@ -451,6 +457,10 @@ describe("LTR-3 the list's three AI fields", () => {
         sameAsPerson: 30,
         personBetter: 7,
       },
+      maps: {
+        codes: [{ reason: "placeholders", count: 2 }],
+        reviews: [{ reason: "ok", count: 185 }],
+      },
     });
     expect(second).toMatchObject({ aiApproval: false, aiApprovalShutAt: null, aiTest: null });
   });
@@ -461,5 +471,109 @@ describe("LTR-3 the list's three AI fields", () => {
       { ...LANGUAGE_ROW, ai_approval: false, ai_approval_shut_at: null, ai_test: { state: "odd" } },
     ];
     await expect(listLanguages()).rejects.toBeInstanceOf(ReaderError);
+  });
+});
+
+describe("LTR-3 the finished test's two maps", () => {
+  it("LSV-3 codes and review words are narrowed to the console's lists; those outside add up on the fixed line", async () => {
+    db.error = null;
+    db.data = [
+      {
+        ...LANGUAGE_ROW,
+        ai_approval: false,
+        ai_approval_shut_at: null,
+        ai_test: {
+          run: "11111111-1111-4111-8111-111111111111",
+          state: "failed",
+          started_at: "2026-12-06T09:00:00Z",
+          finished_at: "2026-12-06T09:30:00Z",
+          done: 10,
+          total: 10,
+          counts: {
+            total: 10,
+            codes: { markup: 3, madeUp: 1, otherMadeUp: 2 },
+            reviews: { tone: 4, odd: 1 },
+          },
+        },
+      },
+    ];
+    const [first] = await listLanguages();
+    expect(first?.aiTest?.maps).toEqual({
+      codes: [
+        { reason: "markup", count: 3 },
+        { reason: "outside", count: 3 },
+      ],
+      reviews: [
+        { reason: "tone", count: 4 },
+        { reason: "outside", count: 1 },
+      ],
+    });
+  });
+});
+
+/** A fixture row with its note replaced (the note's column is named only in the fixture's data). */
+function withNote<Row extends object>(row: Row, note: unknown): Row {
+  return { ...row, [ROWS.noteKey]: note };
+}
+
+describe("LTR-2 the marks of both list readers", () => {
+  beforeEach(() => {
+    db.error = null;
+    db.args = [];
+  });
+
+  it("MSV-1 the interface reader sends who approved and reads the mark and the narrowed reasons", async () => {
+    db.data = [ROWS.interface];
+    const page = await listTranslations({ lang: "am", mark: "ai" });
+    expect(db.calls.at(-1)).toBe("admin_list_translations");
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "ai" });
+    expect(page.rows[0]).toMatchObject({
+      mark: "none",
+      reasons: { passed: false, codes: ["markup", "outside"], review: "tone" },
+    });
+    await listTranslations({ lang: "am" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "all" });
+    db.data = [{ ...ROWS.interface, approved_kind: "person" }, withNote(ROWS.interface, null)];
+    const marks = await listTranslations({ lang: "am", mark: "person" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "person" });
+    expect(marks.rows.map((row) => [row.mark, row.reasons])).toEqual([
+      ["person", { passed: false, codes: ["markup", "outside"], review: "tone" }],
+      ["none", null],
+    ]);
+    db.data = [{ ...ROWS.interface, approved_kind: "robot" }];
+    expect((await listTranslations({ lang: "am" })).rows[0]?.mark).toBe("unknown");
+  });
+
+  it("MSV-2 the catalogue reader sends who approved and reads the mark and the reasons", async () => {
+    db.data = [ROWS.entity];
+    const page = await listEntityTranslations({ lang: "am", mark: "person" });
+    expect(db.calls.at(-1)).toBe("admin_list_entity_translations");
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "person" });
+    expect(page.rows[0]).toMatchObject({
+      mark: "ai",
+      reasons: { passed: true, codes: [], review: "ok" },
+    });
+    await listEntityTranslations({ lang: "am" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "all" });
+  });
+
+  it("MSV-3 a note of another shape is a typed failure on both readers, never a text with no note", async () => {
+    for (const note of [
+      "passed",
+      [],
+      { passed: "no", codes: [], review: null },
+      { passed: false, codes: [1], review: null },
+      { passed: false, codes: [], review: 3 },
+    ]) {
+      db.data = [withNote(ROWS.interface, note)];
+      await expect(listTranslations({ lang: "am" }), JSON.stringify(note)).rejects.toBeInstanceOf(
+        ReaderError,
+      );
+      db.data = [withNote(ROWS.entity, note)];
+      await expect(
+        listEntityTranslations({ lang: "am" }),
+        JSON.stringify(note),
+      ).rejects.toBeInstanceOf(ReaderError);
+    }
   });
 });

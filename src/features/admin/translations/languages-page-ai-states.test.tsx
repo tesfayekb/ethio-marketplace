@@ -88,6 +88,7 @@ const test = (over: Partial<LanguageAiTest>): LanguageAiTest => ({
   done: 200,
   total: 200,
   counts: COUNTS,
+  maps: null,
   ...over,
 });
 const am = (over: Partial<LanguageRow> = {}): LanguageRow => ({
@@ -227,6 +228,49 @@ for (const width of [360, 768, 1280])
         const term = within(counts).getByText(en[`admin.translations.aiTest.count.${key}`]);
         expect(term.nextElementSibling).toHaveTextContent(value);
       }
+    });
+
+    it(`LAT-9 ${width}px a finished test's two maps: a count per check's code and per review word, an unknown code on the fixed line uf:A13.11`, async () => {
+      state.languages.mockResolvedValue([
+        base,
+        am({
+          aiTest: test({
+            state: "failed",
+            maps: {
+              codes: [
+                { reason: "markup", count: 1200 },
+                { reason: "outside", count: 2 },
+              ],
+              reviews: [
+                { reason: "ok", count: 180 },
+                { reason: "tone", count: 4 },
+              ],
+            },
+          }),
+        }),
+      ]);
+      draw();
+      const cell = await row();
+      const codes = cell.getByTestId("lang-ai-codes-am");
+      expect(within(codes).getByText(en["admin.translations.aiTest.maps.codes"])).toBeTruthy();
+      for (const [key, value] of [
+        ["admin.translations.mark.code.markup", new Intl.NumberFormat("en").format(1200)],
+        ["admin.translations.mark.code.outside", "2"],
+      ] as const)
+        expect(within(codes).getByText(en[key]).nextElementSibling).toHaveTextContent(value);
+      const reviews = cell.getByTestId("lang-ai-reviews-am");
+      expect(within(reviews).getByText(en["admin.translations.aiTest.maps.reviews"])).toBeTruthy();
+      for (const [key, value] of [
+        ["admin.translations.mark.review.ok", "180"],
+        ["admin.translations.mark.review.tone", "4"],
+      ] as const)
+        expect(within(reviews).getByText(en[key]).nextElementSibling).toHaveTextContent(value);
+      cleanup();
+      state.languages.mockResolvedValue([base, am({ aiTest: test({}) })]);
+      draw();
+      const plain = await row();
+      expect(plain.queryByTestId("lang-ai-codes-am")).toBeNull();
+      expect(plain.queryByTestId("lang-ai-reviews-am")).toBeNull();
     });
 
     it(`LAT-3 ${width}px a refused turn-on leaves the switch off and says why by each detail; turning off sends off uf:A13.10`, async () => {

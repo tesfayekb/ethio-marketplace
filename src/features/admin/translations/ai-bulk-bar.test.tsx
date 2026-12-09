@@ -15,7 +15,7 @@ import {
   listEntityTranslations,
   listTranslations,
   type EntityTranslationRow,
-  type TranslationRow,
+  type ListedTranslationRow,
 } from "./translations-service";
 
 /**
@@ -353,7 +353,7 @@ describe("the bar's notices report through the one notice (LS2)", () => {
  * make the next page repeat one, a row added after it must be read, and none of
  * the rows that stood from the start may be skipped.
  */
-function untranslatedRow(key: string): TranslationRow {
+function untranslatedRow(key: string): ListedTranslationRow {
   return {
     key,
     langCode: "am",
@@ -369,6 +369,8 @@ function untranslatedRow(key: string): TranslationRow {
     approvedAt: null,
     orphaned: false,
     context: "",
+    mark: "none",
+    reasons: null,
   };
 }
 
@@ -423,6 +425,8 @@ describe("the bulk translate's collectors (BT-U1)", () => {
         updatedAt: null,
         approvedBy: null,
         approvedAt: null,
+        mark: "none",
+        reasons: null,
       };
     });
     const seenAfter: unknown[] = [];

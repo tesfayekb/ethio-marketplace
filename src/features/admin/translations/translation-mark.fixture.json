@@ -1,0 +1,55 @@
+{
+  "_about": "Lane LTR-2: rows of admin_list_translations and admin_list_entity_translations as their declarations (20261206020400 :73) answer them, with the note's shape from translation_verdict_note (20261205090100 :172). Kept as data so no test file names the note's column (TMW-1).",
+  "interface": {
+    "key": "home.title",
+    "lang_code": "am",
+    "value": "value",
+    "source_value": "source",
+    "status": "machine",
+    "machine": true,
+    "flagged": false,
+    "flag_note": null,
+    "updated_by": null,
+    "updated_at": "2026-12-08T10:00:00Z",
+    "approved_by": null,
+    "approved_at": null,
+    "orphaned": false,
+    "context": "",
+    "approved_kind": null,
+    "ai_note": {
+      "passed": false,
+      "codes": ["markup", "madeUp"],
+      "review": "tone",
+      "tasks": [],
+      "at": "2026-12-08T10:00:00Z"
+    },
+    "total_count": 1
+  },
+  "entity": {
+    "entity_type": "category",
+    "entity_id": "00000000-0000-4000-8000-000000000001",
+    "field": "name",
+    "label": "Cars",
+    "identifier": "cars",
+    "source_value": "Cars",
+    "value": "value",
+    "status": "approved",
+    "machine": true,
+    "flagged": false,
+    "flag_note": null,
+    "updated_by": null,
+    "updated_at": "2026-12-08T10:00:00Z",
+    "approved_by": null,
+    "approved_at": "2026-12-08T11:00:00Z",
+    "approved_kind": "ai",
+    "ai_note": {
+      "passed": true,
+      "codes": [],
+      "review": "ok",
+      "tasks": [],
+      "at": "2026-12-08T10:00:00Z"
+    },
+    "total_count": 1
+  },
+  "noteKey": "ai_note"
+}

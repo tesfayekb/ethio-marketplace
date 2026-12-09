@@ -22,6 +22,9 @@ const { calls, row, countries, gates } = vi.hoisted(() => ({
     enabledAdmin: false,
     enabledPublic: false,
     sort: 0,
+    aiApproval: false,
+    aiApprovalShutAt: null,
+    aiTest: null,
   },
 }));
 vi.mock("@/i18n", () => ({
@@ -204,6 +207,9 @@ describe("language form gates", () => {
           enabledAdmin: false,
           enabledPublic: false,
           sort: 0,
+          aiApproval: false,
+          aiApprovalShutAt: null,
+          aiTest: null,
         }}
         guard={async (run) => run()}
         onClose={onClose}

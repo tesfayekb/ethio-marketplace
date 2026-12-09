@@ -37,6 +37,8 @@ export const Route = createFileRoute("/admin/translations_/$lang")({
     ...(search["scope"] === "data" ? { scope: "data" } : {}),
     // LTR-1: the language's term list, the third scope choice.
     ...(search["scope"] === "kit" ? { scope: "kit" } : {}),
+    // LTR-2: who approved; any other value reads as every text.
+    ...(search["mark"] === "ai" || search["mark"] === "person" ? { mark: search["mark"] } : {}),
   }),
   component: AdminTranslationsStringsRoute,
 });

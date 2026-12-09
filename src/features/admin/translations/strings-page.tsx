@@ -45,7 +45,9 @@ import {
   serverMessage,
   translationRefusalKey,
   type LanguageRow,
+  type ListedTranslationRow,
   type TranslationRow,
+  type MarkFilter,
 } from "./translations-service";
 import {
   useAiTranslate,
@@ -61,6 +63,9 @@ import {
   TRANSLATION_ROWS_KEY,
 } from "./use-translations";
 import { countedLabel } from "./counted-label";
+import { TranslationMark } from "./translation-mark";
+import { markFilterDeclaration, markOfAddress } from "./translation-mark-filter";
+import { TranslationMarkReasons } from "./translation-mark-reasons";
 import { ownValue } from "@/lib/own-key";
 import { useMayCall } from "@/features/permissions/use-may-call";
 
@@ -83,6 +88,8 @@ export type StringsSearch = {
   q?: string;
   /** U4d — "interface" (default) or "data"; URL-derived like every filter (INC-073). */
   scope?: string;
+  /** Lane LTR-2 — who approved (ai or person); absent is every text. */
+  mark?: string;
 };
 
 const STATUS_LABELS: Record<string, MessageKey> = {
@@ -139,6 +146,7 @@ export function AdminTranslationsStringsPage({
 
   const viewScope = search.scope === "data" ? "data" : search.scope === "kit" ? "kit" : "interface";
   const addressStatus = search.flagged === true ? "flagged" : (search.status ?? "all");
+  const mark = markOfAddress(search.mark);
 
   const query = search.q ?? "";
   /**
@@ -208,6 +216,7 @@ export function AdminTranslationsStringsPage({
           },
         ],
       },
+      markFilterDeclaration("strings-mark-filter", t, mark, (next) => writeMark(next)),
     ],
     { onAnyChange: () => setPage(0) },
   );
@@ -224,20 +233,36 @@ export function AdminTranslationsStringsPage({
       limit: pageSize,
       offset: page * pageSize,
       orphaned: orphanedView,
+      mark,
     },
     filtersReady && paging.ready,
   );
 
-  const setSearchParams = (next: StringsSearch) => {
+  const setSearchParams = (next: StringsSearch, nextMark: MarkFilter = mark) => {
     setPage(0);
-    // The scope rides along with every filter change, so a Data view stays Data.
+    // The scope and who approved ride along with every filter change, so a Data view stays Data.
     void navigate({
       to: "/admin/translations/$lang",
       params: { lang },
-      search: { ...(viewScope === "data" ? { scope: "data" } : {}), ...next },
+      search: {
+        ...(viewScope === "data" ? { scope: "data" } : {}),
+        ...(nextMark === "all" ? {} : { mark: nextMark }),
+        ...next,
+      },
       replace: true,
     });
   };
+  /** Lane LTR-2 — the filter by who approved writes the address; the other filters stay. */
+  function writeMark(next: MarkFilter) {
+    setSearchParams(
+      {
+        ...(search.status === undefined ? {} : { status: search.status }),
+        ...(search.flagged === true ? { flagged: true } : {}),
+        ...(query === "" ? {} : { q: query }),
+      },
+      next,
+    );
+  }
 
   // Debounced search → URL (the URL stays the single filter truth).
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -403,6 +428,8 @@ export function AdminTranslationsStringsPage({
                 mayApprove={mayApproveEntity && !(known?.isBase ?? false)}
                 mayApproveAll={mayApproveAllEntity && !(known?.isBase ?? false)}
                 mayMachine={mayMachine && !(known?.isBase ?? false)}
+                mark={mark}
+                onMark={writeMark}
                 guard={guard}
               />
             </>
@@ -619,7 +646,7 @@ function rewriteTokens(text: string, tokens: string[]): string {
   return text.replace(/\{[^{}]*\}/g, (whole) => tokens[index++] ?? whole);
 }
 
-function stringColumns(words: Translate, rtl: boolean): DataTableColumn<TranslationRow>[] {
+function stringColumns(words: Translate, rtl: boolean): DataTableColumn<ListedTranslationRow>[] {
   const { t, tv } = words;
   return [
     {
@@ -678,6 +705,16 @@ function stringColumns(words: Translate, rtl: boolean): DataTableColumn<Translat
               {t("admin.translations.status.flagged")}
             </Badge>
           ) : null}
+          <TranslationMark
+            mark={row.mark}
+            status={row.status}
+            testid={`string-mark-${slug(row.key)}`}
+          />
+          <TranslationMarkReasons
+            reasons={row.reasons}
+            status={row.status}
+            testid={`string-held-${slug(row.key)}`}
+          />
         </span>
       ),
     },

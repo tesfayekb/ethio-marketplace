@@ -59,6 +59,9 @@ vi.mock("./translations-service", async (original) => ({
         enabledAdmin: true,
         enabledPublic: false,
         sort: 1,
+        aiApproval: false,
+        aiApprovalShutAt: null,
+        aiTest: null,
       },
     ];
   },

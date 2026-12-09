@@ -7,6 +7,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { refusalText } from "@/lib/refusal";
 
 import { isOutdated, languageAiCode, languageAiRefusal } from "./language-ai-service";
+import { checkReasonKey, reviewReasonKey } from "./translation-codes";
 import type { LanguageTestCounts, LanguageRow } from "./translations-service";
 import type { LanguageTestRun } from "./use-language-test";
 
@@ -164,6 +165,42 @@ export function LanguageAiCell({
             );
           })}
         </dl>
+      ) : null}
+      {!live && listed?.maps ? (
+        <>
+          {listed.maps.codes.length > 0 ? (
+            <dl
+              data-testid={`lang-ai-codes-${code}`}
+              className="grid grid-cols-[auto_auto] gap-x-2 text-xs"
+            >
+              <dt className="col-span-2 font-medium">
+                {t("admin.translations.aiTest.maps.codes")}
+              </dt>
+              {listed.maps.codes.map(({ reason, count }) => (
+                <span key={reason} className="contents" data-code={reason}>
+                  <dt className="text-muted-foreground">{t(checkReasonKey(reason))}</dt>
+                  <dd className="tabular-nums">{num(count)}</dd>
+                </span>
+              ))}
+            </dl>
+          ) : null}
+          {listed.maps.reviews.length > 0 ? (
+            <dl
+              data-testid={`lang-ai-reviews-${code}`}
+              className="grid grid-cols-[auto_auto] gap-x-2 text-xs"
+            >
+              <dt className="col-span-2 font-medium">
+                {t("admin.translations.aiTest.maps.reviews")}
+              </dt>
+              {listed.maps.reviews.map(({ reason, count }) => (
+                <span key={reason} className="contents" data-review={reason}>
+                  <dt className="text-muted-foreground">{t(reviewReasonKey(reason))}</dt>
+                  <dd className="tabular-nums">{num(count)}</dd>
+                </span>
+              ))}
+            </dl>
+          ) : null}
+        </>
       ) : null}
       {mayTest ? (
         <span className="flex flex-wrap gap-2">
