@@ -149,9 +149,10 @@ export async function jobFirst(listingId: string): Promise<string> {
 
 /**
  * The claim door's one job: its id, its stage, its fingerprint, its claim token and the rules version
- * it was claimed under (the token is what the record and apply doors take, INC-1542). The claim is AIMED at the job (`p_job`, INC-1518): two moves running side by side, each
- * with its own ad's job due, no longer take each other's job. The version is the claim's own answer
- * (the code half and the market's policy half), and every answer recorded for the job carries it.
+ * it was claimed under (the token is what the record and apply doors take, INC-1542). The claim is
+ * AIMED at the job (`p_job`, INC-1518): two moves running side by side, each with its own ad's job
+ * due, no longer take each other's job. The version is the claim's own answer (the code half and the
+ * market's policy half), and every answer recorded for the job carries it.
  */
 export async function claimOne(
   jobId: string,
