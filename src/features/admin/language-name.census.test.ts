@@ -22,6 +22,23 @@ function builds(file: string, text: string): boolean {
   return found;
 }
 
+function callsLanguageName(file: string, text: string): boolean {
+  let found = false;
+  visitTs(
+    file,
+    (node) => {
+      if (
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === "formatLanguageName"
+      )
+        found = true;
+    },
+    text,
+  );
+  return found;
+}
+
 describe("language-name ownership census", () => {
   it(
     "LNM-C1 only the hook builds a legal language key, and the planted former branch is refused",
@@ -36,6 +53,21 @@ describe("language-name ownership census", () => {
       expect(
         files.filter((file) => file !== OWNER && builds(file, readFileSync(file, "utf8"))),
       ).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+  it(
+    "LNM-C2 only the hook calls formatLanguageName, and a planted outside call is refused",
+    () => {
+      expect(callsLanguageName(OWNER, readFileSync(OWNER, "utf8"))).toBe(true);
+      const plant = "const name = formatLanguageName(code, language);";
+      const outsider = "src/features/admin/planted-language-name.ts";
+      const refused = (file: string, text: string) =>
+        file !== OWNER && callsLanguageName(file, text);
+      expect(refused(outsider, plant)).toBe(true);
+      expect(refused(OWNER, plant)).toBe(false);
+      const files = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true });
+      expect(files.filter((file) => refused(file, readFileSync(file, "utf8")))).toEqual([]);
     },
     TREE_SCAN_MS,
   );

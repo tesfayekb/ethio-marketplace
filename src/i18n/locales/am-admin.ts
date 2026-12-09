@@ -930,6 +930,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.ai.noContent": "ለዚህ ቋንቋ እስካሁን የሚተረጎም ነገር የለም።",
   "admin.translations.ai.bulkAction": "ያልተተረጎሙትን ሁሉ በAI ተርጉም ({count})",
   "admin.translations.ai.bulkActionFiltered": "ከተጣራው ውስጥ ያልተተረጎሙትን በAI ሙላ ({count})",
+  "admin.translations.ai.bulkActionUncounted": "ያልተተረጎሙትን ሁሉ በAI ተርጉም",
+  "admin.translations.ai.bulkActionFilteredUncounted": "ከተጣራው ውስጥ ያልተተረጎሙትን በAI ሙላ",
   "admin.translations.ai.confirmTitle": "ያልተተረጎሙትን ሐረጎች በማሽን ይተርጎሙ?",
   "admin.translations.ai.confirmBody.one":
     "{count} ሐረግ ለማሽን ትርጉም ይላካል። ውጤቱ እንደ ጊዜያዊ የማሽን ትርጉም ይቀመጣል፤ ከመታተሙ በፊት መጽደቅ አለበት።",

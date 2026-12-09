@@ -1,3 +1,5 @@
+import { hearLeaving } from "@/lib/on-demand-failure";
+
 /**
  * INC-640 — A TAB OPENED BEFORE A PUBLISH HOLDS THE OLD CHUNK NAMES. The build
  * names every lazily loaded piece (the phone library, the map, the photo
@@ -52,39 +54,6 @@ function reloadedRecently(win: StaleChunkWindow, now: number): boolean {
     return false;
   }
 }
-
-interface Leaving {
-  now: boolean;
-}
-const leavingOf = new WeakMap<StaleChunkWindow, Leaving>();
-
-/** Whether the window's page is leaving, heard once per window for the page's life. */
-export function hearLeaving(win: StaleChunkWindow): Leaving {
-  const known = leavingOf.get(win);
-  if (known !== undefined) return known;
-  const leaving: Leaving = { now: false };
-  leavingOf.set(win, leaving);
-  const leave = () => {
-    leaving.now = true;
-  };
-  const stay = () => {
-    leaving.now = false;
-  };
-  win.addEventListener("beforeunload", leave, true);
-  win.addEventListener("pagehide", leave, true);
-  win.addEventListener(
-    "pageshow",
-    (event) => {
-      if ("persisted" in event && event.persisted === true) stay();
-    },
-    true,
-  );
-  win.addEventListener("pointerdown", stay, true);
-  win.addEventListener("keydown", stay, true);
-  return leaving;
-}
-
-if (typeof window !== "undefined") hearLeaving(window);
 
 /**
  * Installs the handler; returns the uninstaller. `failedInPage` lets only the

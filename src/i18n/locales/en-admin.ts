@@ -981,6 +981,8 @@ export const enAdmin = {
   "admin.translations.ai.noContent": "Nothing to translate for this language yet.",
   "admin.translations.ai.bulkAction": "AI-translate all untranslated ({count})",
   "admin.translations.ai.bulkActionFiltered": "AI-fill untranslated among filtered ({count})",
+  "admin.translations.ai.bulkActionUncounted": "AI-translate all untranslated",
+  "admin.translations.ai.bulkActionFilteredUncounted": "AI-fill untranslated among filtered",
   "admin.translations.ai.confirmTitle": "Machine-translate the untranslated strings?",
   "admin.translations.ai.confirmBody.one":
     "{count} string will be sent for machine translation. The result lands as a provisional machine translation and still needs approval before it ships.",
