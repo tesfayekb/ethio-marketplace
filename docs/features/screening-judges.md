@@ -163,8 +163,55 @@ SJA-1..8 (the worker, the task, the version); the browser tests SST-5 and SJA-9.
 (`e2e/admin-services.spec.ts`). No server module reads the readings, so SRL-1..3 have nothing to run
 on; their screens are the next task's.
 
+## The doubted photos (cursor-stage2-b6, DEC-611)
+
+A photo the upload check doubted is shown only after the second AI has looked at the image and passed
+it (DEC-446, DEC-550). A photo is **doubted** when it has a review row that is open (`decided_at`
+null) and whose label is not `held`; the material's own `doubted` word says so.
+
+**The material.** `screening_material` gives each of the judge's `photos` its `id`, `order`, `check`
+(the upload check's label) and `doubted`, and, for a doubted photo only, its `card`: the card variant's
+`{partition, key}` (null when the row has none). The word enters the fingerprint, so every ad with a
+photo took a new fingerprint once when the migration applied; a job recorded before then is stale and
+is judged again.
+
+**The read.** At the stages `second` and `appeal` the job `screening-run` supplies the worker a photos
+reader (`screeningPhotos`, `src/server/jobs/screening-photos.ts`): each doubted photo's card is read by
+`readObject` (`src/server/media/storage.ts`, the storage mechanism's first server read: a declared
+length over the ceiling is refused before the body is read, a deadline passed is a typed failure, a key
+outside the partition's shape is refused, both providers read) at most `PHOTO_BYTES_MAX` (4,000,000)
+bytes each and `PHOTOS_MAX` (12) photos, in display order. The worker never calls a judge without a
+doubted photo it was to show: a photo with no card, a read that failed, one over the cap or the
+ceiling, a body that is no image: each is a failed try (`unavailable`) with no call, and the ad stays
+hidden. The first judge is given none (it reads the text; the doubted photos are the second judge's).
+
+**The call.** `screening_second` and `screening_appeal` declare `images` (the cap, the ceiling,
+`lowDetailAfterFirst`); `aiCall(taskId, material, ctx, images)` sends them beside the text. The
+material's `PHOTOS` box lists each label (`photo <order>`, never an id). The answer's `fit` may carry
+`photos` (yes, no, unsure) beside `category`, and a code may name the box `photos` with a label as its
+evidence; the two exist only in a call that carried images: an answer with images and no `fit.photos`,
+a `fit.photos` with no image, and a `photos` code naming a label that was not attached each fail the
+check and are a failed try, never a pass (`judgeAnswerOk`). The three judge tasks are at version 2.
+
+**The doors.** `screening_record` takes a code of the box `photos` only at the passes `second` and
+`appeal`, and only when its evidence is exactly `photo <order>` of a doubted photo of the job's
+material (else `badValue:evidence`, nothing written). `screening_apply`, when the applied verdict is
+the second judge's or the appeal's, moves the ad live (`pass`, `reduce`) and its `fit` holds the
+photos word, shows each doubted photo no `photos` code names: `unscreened` false, the review decided
+now by the second AI (`decision = 'second_ai'`, `decided_by` null) and one audit row
+`screening.photos_shown` naming the verdict, the job and the photos' ids. A photo a code names stays
+hidden with its review open for staff. A refusal, a hold, a verdict of another pass, a verdict whose
+fit holds no photos word (its judge was not given the photos) and the shadow branch show none.
+
+**The tests.** SDP-1..8 (`worker.test.ts`, `judge-tasks.test.ts`), SDM-1..5 (`judge-material.test.ts`),
+SDA-1..3 (the answer, in `judge-tasks.test.ts`), SPH-1..3 (`screening-photos.test.ts`), SOR-1..5 (`storage.test.ts`),
+CF-STORAGE-READ-1..3 (`scripts/conformance/storage-reads.test.ts`), and, in the browser on the
+real doors, SDP-9..12 (`e2e/screening-pipeline.spec.ts`: the claim's `doubted` and `card`, the record
+door's refusals, a live pass that shows the passed photo and keeps the named one hidden, the shadow
+branch). The helpers are `e2e/helpers/screening-photos.ts` (`plantPhoto`, `photosOf`,
+`photosShownOf`) and the `read` of `pipelineMove`, which plants the pass verdict's `fit` and `codes`.
+
 ## Left for the next task
 
-The forcing list and the proven languages (until then both judges read every ad), a doubted photo's
-bytes for the second judge, the screens of the readings, the meaning and the day budget, and the two
-features' names on the AI page.
+The forcing list and the proven languages (until then both judges read every ad), the screens of the
+readings, the meaning and the day budget, and the two features' names on the AI page.

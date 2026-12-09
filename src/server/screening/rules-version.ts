@@ -21,7 +21,7 @@ import { taskStamp } from "@/server/ai/gateway";
  * `scripts/conformance/screening-rules-hash.txt` fails the commit that changes the text and not the
  * constant (scripts/conformance/screening-rules.test.ts).
  */
-export const RULES_CONSTANT = 4;
+export const RULES_CONSTANT = 5;
 
 /** Eight hexadecimal characters of the sha256 of the three model identifiers. */
 export function modelsDigest(firstModel: string, secondModel: string, appealModel: string): string {

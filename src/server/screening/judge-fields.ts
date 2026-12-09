@@ -1,7 +1,8 @@
 /**
  * Cursor stage 2, pull request B, part 2 (Part E) — THE FIELDS A JUDGE IS GIVEN, in the order it reads
  * them: RULES first (the site's own rulebook for the ad's market), then the ad under the labels the
- * instructions name: Category, Title, Description, Answers, Price and City.
+ * instructions name: Category, Title, Description, Answers, Price and City, and PHOTOS (the labels of
+ * the photos attached as images, in a call that carries any).
  *
  * Limits are sized to the posting doors' own: a title is at most 120 characters and a description at
  * most 5000 (supabase/migrations/20261003005802_7423f49a-…sql step 4). A rule's item is the code, a
@@ -36,6 +37,27 @@ export const RULES_MAX_ITEMS = 80;
 /** The seller's appeal sentence: the appeal column's own limit (screening_appeals.sentence, 1 to 500). */
 export const APPEAL_MAX = 500;
 
+/**
+ * THE PHOTOS A JUDGE MAY BE SHOWN (Stage 2 B6, DEC-611): the second judge and the appeal read the photos the
+ * upload check doubted, as images beside the text, never as text. The registry's image rules for those two
+ * tasks are these three values (judge-tasks.test.ts holds them equal); the worker refuses a list longer
+ * than the cap before any call, and the reader refuses an object over the byte ceiling, so the gateway
+ * never drops a photo the judge was meant to see.
+ */
+export const PHOTOS_MAX = 12;
+export const PHOTO_BYTES_MAX = 4_000_000;
+/** A photo's label is the word `photo`, a space and its display order: at most 16 characters. */
+export const PHOTO_LABEL_MAX = 16;
+
+/**
+ * A photo's label, the one name the judge reads in PHOTOS and writes as a code's evidence, and the one the
+ * record door compares (`'photo ' || order`, supabase/migrations/20261209174300_…): the display order, never
+ * the photo's id and never the upload check's own label.
+ */
+export function photoLabel(order: number): string {
+  return `photo ${order}`;
+}
+
 export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "rules", label: "RULES", kind: "list", max: RULE_MAX, maxItems: RULES_MAX_ITEMS },
   { key: "category", label: "Category", max: CATEGORY_MAX },
@@ -44,6 +66,9 @@ export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "answers", label: "Answers", kind: "list", max: ANSWER_MAX, maxItems: ANSWERS_MAX_ITEMS },
   { key: "price", label: "Price", max: PRICE_MAX },
   { key: "city", label: "City", max: CITY_MAX },
+  // Given to the second judge and the appeal alone, and only when a doubted photo is attached: with no
+  // `photos` in the material the field draws nothing, so the first judge's text is what it was.
+  { key: "photos", label: "PHOTOS", kind: "list", max: PHOTO_LABEL_MAX, maxItems: PHOTOS_MAX },
 ];
 
 /**
@@ -56,7 +81,11 @@ export const APPEAL_FIELDS: readonly JudgeField[] = [
   { key: "appeal", label: "Appeal", max: APPEAL_MAX },
 ];
 
-/** The boxes a judge may name, and the field each one reads. */
+/**
+ * The boxes a judge may name, and the field each one reads. `photos` is a box of a call with images only:
+ * its text is the labels of the attached photos, one on each line (judge-answer.ts `boxText`), and a call
+ * without images has none, so a code naming it there is refused.
+ */
 export const JUDGE_BOXES = [
   "title",
   "description",
@@ -64,5 +93,6 @@ export const JUDGE_BOXES = [
   "price",
   "place",
   "category",
+  "photos",
 ] as const;
 export type JudgeBox = (typeof JUDGE_BOXES)[number];

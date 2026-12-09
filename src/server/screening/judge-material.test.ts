@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@/server/ai/template";
 import { AI_TASKS, taskOf } from "@/server/ai/tasks";
-import { parseClaim, type PolicyLine } from "./claim-shape";
-import { appealMaterial, judgeMaterial } from "./judge-material";
-import { APPEAL_MAX, RULES_MAX_ITEMS } from "./judge-fields";
+import { parseClaim, parseJudge, type JudgePart, type PolicyLine } from "./claim-shape";
+import { appealMaterial, doubtedLabels, judgeMaterial } from "./judge-material";
+import { APPEAL_MAX, PHOTOS_MAX, RULES_MAX_ITEMS, photoLabel } from "./judge-fields";
 
 /**
  * Cursor stage 2, pull request B, part 2 — what a judge is given: the never-given test (SJC-8) and the
@@ -169,5 +169,196 @@ describe("what a judge is given", () => {
       ...(judges[1]?.fields ?? []),
       { key: "appeal", label: "Appeal", max: APPEAL_MAX },
     ]);
+  });
+});
+
+/**
+ * Stage 2 B6 (DEC-611) — what the claim says of a photo and what a call made with doubted photos is
+ * given: the labels of the images, and nothing else of them.
+ */
+const CARD = { partition: "xz-media", key: "xz-media/u/l/p1/card.webp" };
+
+/** A photo as the material builds it (supabase/migrations/20261209174100_…): a doubted one carries its card. */
+function photoOf(order: number, over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: `5b0a1c7e-0000-4000-8000-0000000000${String(order).padStart(2, "0")}`,
+    order,
+    check: "unsure",
+    doubted: true,
+    card: CARD,
+    ...over,
+  };
+}
+
+/** A claim's `judge` part with the photos given, narrowed as the worker narrows it. */
+function judgeWith(photos: unknown): JudgePart | null {
+  return parseJudge({
+    category: ["Home"],
+    title: "Sofa",
+    description: "Three seats.",
+    answers: {},
+    price: {},
+    place: null,
+    photos,
+  });
+}
+
+function judgeOrThrow(photos: unknown): JudgePart {
+  const judge = judgeWith(photos);
+  if (judge === null) throw new Error("the planted judge part did not parse");
+  return judge;
+}
+
+describe("a doubted photo in the claim (DEC-611)", () => {
+  it("SDM-1 the claim's photos keep each photo's order, its doubted word and its card; a photo that is not doubted has none", () => {
+    const judge = judgeOrThrow([
+      photoOf(1),
+      photoOf(2, { check: "held", doubted: false, card: undefined }),
+      photoOf(3, { check: null, doubted: false, card: undefined }),
+      // a claim from before the doubted word: not doubted, no card
+      { id: "x", order: 4, check: "unsure" },
+    ]);
+    expect(judge.photos).toEqual([
+      { check: "unsure", order: 1, doubted: true, card: CARD },
+      { check: "held", order: 2, doubted: false, card: null },
+      { check: null, order: 3, doubted: false, card: null },
+      { check: "unsure", order: 4, doubted: false, card: null },
+    ]);
+    // a card the claim names badly is no card, and an order that is no place in the ad is none
+    const badly = judgeOrThrow([
+      photoOf(1, { card: null }),
+      photoOf(2, { card: { partition: "xz-media" } }),
+      photoOf(3, { card: { partition: "xz-media", key: 7 } }),
+      photoOf(4, { card: { partition: "", key: "k" } }),
+      photoOf(5, { order: "5" }),
+      photoOf(6, { order: -1 }),
+      photoOf(7, { order: 1.5 }),
+    ]);
+    expect(badly.photos.map((photo) => photo.card)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      CARD,
+      CARD,
+      CARD,
+    ]);
+    expect(badly.photos.map((photo) => photo.order)).toEqual([1, 2, 3, 4, null, null, null]);
+  });
+
+  it("SDM-2 a photo entry out of shape, or photos that are no list, make the judge part unreadable — never a shorter list", () => {
+    for (const photos of [
+      "photos",
+      null,
+      { 0: photoOf(1) },
+      [null],
+      [photoOf(1), 7],
+      [photoOf(1), "photo 2"],
+      [photoOf(1, { doubted: "true" })],
+      [photoOf(1, { doubted: 1 })],
+    ]) {
+      expect(judgeWith(photos), JSON.stringify(photos)).toBeNull();
+    }
+    // an unreadable judge part is a job with none: a failed try for the worker, never a call
+    const claim = parseClaim({
+      ...CLAIM,
+      jobs: [
+        {
+          ...CLAIM.jobs[0],
+          material: { judge: { title: "t", photos: [null] } },
+        },
+      ],
+    });
+    expect(claim?.jobs[0]?.judge).toBeNull();
+    // no key at all is no photo; an empty list is no photo
+    expect(parseJudge({ title: "t" })?.photos).toEqual([]);
+    expect(judgeOrThrow([]).photos).toEqual([]);
+  });
+
+  it("SDM-3 the labels of a call are the doubted photos', in the claim's order; a photo that cannot be named or read, a label twice and one photo over the cap are each no call", () => {
+    expect(
+      doubtedLabels(
+        judgeOrThrow([
+          photoOf(1),
+          photoOf(2, { check: "held", doubted: false, card: undefined }),
+          photoOf(4),
+        ]),
+      ),
+    ).toEqual(["photo 1", "photo 4"]);
+    expect(doubtedLabels(judgeOrThrow([]))).toEqual([]);
+    expect(doubtedLabels(judgeOrThrow([photoOf(1, { doubted: false, card: undefined })]))).toEqual(
+      [],
+    );
+    // a doubted photo with no card, or with no place in the ad, is a call that cannot be made
+    expect(doubtedLabels(judgeOrThrow([photoOf(1), photoOf(2, { card: null })]))).toBeNull();
+    expect(doubtedLabels(judgeOrThrow([photoOf(1, { order: null })]))).toBeNull();
+    // two doubted photos under one label are ambiguous to the judge
+    expect(doubtedLabels(judgeOrThrow([photoOf(2), photoOf(2)]))).toBeNull();
+    // the cap: PHOTOS_MAX photos are a call, one more is none
+    const many = (count: number) => Array.from({ length: count }, (_, at) => photoOf(at + 1));
+    expect(doubtedLabels(judgeOrThrow(many(PHOTOS_MAX)))).toHaveLength(PHOTOS_MAX);
+    expect(doubtedLabels(judgeOrThrow(many(PHOTOS_MAX + 1)))).toBeNull();
+    expect(photoLabel(7)).toBe("photo 7");
+  });
+
+  it("SDM-4 a call with doubted photos is given their labels beside the text and nothing else of them; the first judge's material has no photos key", () => {
+    const judge = judgeOrThrow([photoOf(1), photoOf(3)]);
+    const labels = doubtedLabels(judge) ?? [];
+    expect(labels).toEqual(["photo 1", "photo 3"]);
+    const first = judgeMaterial(judge, POLICY);
+    expect(Object.keys(first)).not.toContain("photos");
+    const second = judgeMaterial(judge, POLICY, labels);
+    expect(second["photos"]).toEqual(["photo 1", "photo 3"]);
+    expect(Object.keys(second).sort()).toEqual(
+      ["answers", "category", "city", "description", "photos", "price", "rules", "title"].sort(),
+    );
+    const appeal = appealMaterial(judge, POLICY, APPEAL_SENTENCE, labels);
+    expect(appeal["photos"]).toEqual(["photo 1", "photo 3"]);
+    expect(Object.keys(appeal).sort()).toEqual(
+      [
+        "answers",
+        "appeal",
+        "category",
+        "city",
+        "description",
+        "photos",
+        "price",
+        "rules",
+        "title",
+      ].sort(),
+    );
+    // neither the photo's id, the upload check's label nor the card's place reaches the material
+    const text = JSON.stringify([second, appeal]);
+    for (const given of [
+      String(photoOf(1)["id"]),
+      String(photoOf(3)["id"]),
+      "unsure",
+      CARD.partition,
+      CARD.key,
+      "card.webp",
+    ]) {
+      expect(text, `the material was given ${given}`).not.toContain(given);
+    }
+  });
+
+  it("SDM-5 the rendered text draws PHOTOS after the ad's fields, each label quoted, for the second judge and the appeal; a call without photos draws no PHOTOS", () => {
+    const judge = judgeOrThrow([photoOf(1), photoOf(3)]);
+    const labels = doubtedLabels(judge) ?? [];
+    for (const id of ["screening_second", "screening_appeal"] as const) {
+      const material =
+        id === "screening_appeal"
+          ? appealMaterial(judge, POLICY, APPEAL_SENTENCE, labels)
+          : judgeMaterial(judge, POLICY, labels);
+      const text = render(taskOf(id), material).user;
+      expect(text, id).toContain('PHOTOS:\n- "photo 1"\n- "photo 3"');
+      expect(text.indexOf("PHOTOS:"), id).toBeGreaterThan(text.indexOf("City:"));
+      // the seller's sentence stays last, under Appeal
+      if (id === "screening_appeal")
+        expect(text.indexOf("Appeal")).toBeGreaterThan(text.indexOf("PHOTOS:"));
+    }
+    // no photos in the material: nothing of the field is drawn, the first judge's text included
+    for (const id of ["screening_first", "screening_second", "screening_appeal"] as const) {
+      expect(render(taskOf(id), judgeMaterial(judge, POLICY)).user, id).not.toContain("PHOTOS");
+    }
   });
 });

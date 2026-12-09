@@ -4,6 +4,7 @@ import { aiGate } from "@/server/ai/meter";
 import type { RunCounts, RunOutcome, RunResult } from "@/server/jobs/name-check-catchup";
 import { log } from "@/server/log";
 import type { RouteContext } from "@/server/route";
+import { screeningPhotos } from "@/server/jobs/screening-photos";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
 import { runScreening } from "@/server/screening/worker";
@@ -55,14 +56,15 @@ export const screeningJudges: Judges = {
     const stamp = taskStamp(TASK_OF[judge]);
     return { model: stamp.model, modelVersion: `${stamp.task}:${stamp.version}` };
   },
-  call: async (judge, material) => {
+  call: async (judge, material, images) => {
     const via = { actorId: null, path: PATH };
+    // The first judge reads no photo: the images travel with the second judge and the appeal only.
     const answer =
       judge === "first"
         ? await aiCall("screening_first", material, via)
         : judge === "second"
-          ? await aiCall("screening_second", material, via)
-          : await aiCall("screening_appeal", material, via);
+          ? await aiCall("screening_second", material, via, images)
+          : await aiCall("screening_appeal", material, via, images);
     if (answer.ok) return { kind: "answer", value: answer.value };
     if (answer.reason === "providerBlocked") return { kind: "blocked" };
     return {
@@ -97,6 +99,7 @@ export async function startScreening(admin: Admin, item: string): Promise<void> 
     const result = await runScreening({
       doors: doors(admin),
       judges: screeningJudges,
+      photos: screeningPhotos(admin, (line) => logRouteError(START_PATH, line)),
       gates,
       codeVersion: codeRulesVersion,
       now: Date.now,
@@ -141,6 +144,7 @@ export async function runScreeningJob(
     const result = await runScreening({
       doors: doors(admin),
       judges: screeningJudges,
+      photos: screeningPhotos(admin, (line) => logRouteError(PATH, line)),
       gates,
       codeVersion: codeRulesVersion,
       now: deps.now ?? Date.now,

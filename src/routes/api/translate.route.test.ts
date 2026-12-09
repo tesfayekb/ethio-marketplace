@@ -35,8 +35,8 @@ const state = vi.hoisted(() => ({
   /** The writer's refusal text by key (UI) or entity id. */
   writerErrors: new Map<string, string>(),
   flaggedKeys: [] as string[],
-  /** The flag read-back's own failure text, when it fails (INC-885). */
-  flagError: null as string | null,
+  /** The UI writes whose answer carries no flag (INC-1561: typed absence, INC-885). */
+  writerNoFlag: new Set<string>(),
   logs: [] as string[],
   pressAllowed: true,
   presses: [] as string[],
@@ -77,12 +77,15 @@ vi.mock("@/server/supabase/user-client", async (original) => {
       if (name === "admin_machine_translation" || name === "admin_machine_entity_translation") {
         const id = String(name === "admin_machine_translation" ? args.p_key : args.p_id);
         const message = state.writerErrors.get(id);
-        return { data: null, error: message === undefined ? null : { message }, status: 200 };
-      }
-      if (name === "admin_list_translations") {
-        return state.flagError === null
-          ? { data: state.flaggedKeys.map((key) => ({ key })), error: null, status: 200 }
-          : { data: null, error: { message: state.flagError }, status: 500 };
+        if (message !== undefined) return { data: null, error: { message }, status: 200 };
+        // INC-1561: a UI write answers its own row's flag; the entity writer answers ok alone.
+        if (name === "admin_machine_entity_translation" || state.writerNoFlag.has(id))
+          return { data: { ok: true }, error: null, status: 200 };
+        return {
+          data: { ok: true, flagged: state.flaggedKeys.includes(id) },
+          error: null,
+          status: 200,
+        };
       }
       return { data: null, error: { message: `unexpected rpc ${name}` }, status: 400 };
     },
@@ -217,7 +220,7 @@ beforeEach(() => {
   state.calls = [];
   state.writerErrors = new Map();
   state.flaggedKeys = [];
-  state.flagError = null;
+  state.writerNoFlag = new Set();
   state.logs = [];
   state.pressAllowed = true;
   state.presses = [];
@@ -550,17 +553,30 @@ describe("POST /api/translate on defineRoute and aiCall (Foundations turn 19)", 
     });
   });
 
-  it("RFL-2 a flag read-back that fails answers flagged null with flagRead failed, logged — never 0, the writes reported", async () => {
-    state.flaggedKeys = ["e2e.trr.1"];
-    state.flagError = "canceling statement due to statement timeout";
+  it("RFL-2 a write whose answer carries no flag answers flagged null with flagRead failed, logged — never 0, the writes reported", async () => {
+    state.flaggedKeys = ["e2e.trr.0"];
+    state.writerNoFlag = new Set(["e2e.trr.1"]);
     expect(await post({ target_lang: "am", items: items(2) })).toEqual({
       status: 200,
       body: { done: 2, flagged: null, flagRead: "failed", failed: [], outcomes: expect.any(Array) },
     });
     expect(writes()).toHaveLength(2);
-    expect(state.logs.some((line) => line.includes("flag read-back admin_list_translations"))).toBe(
-      true,
-    );
+    expect(state.logs.some((line) => line.includes("writer answers without a flag"))).toBe(true);
+  });
+
+  it("RFL-4 a placeholder mismatch is counted from the writes' own answers, with no read-back door asked (INC-1561)", async () => {
+    state.flaggedKeys = ["e2e.trr.1"];
+    expect(await post({ target_lang: "am", items: items(2) })).toEqual({
+      status: 200,
+      body: { done: 2, flagged: 1, failed: [], outcomes: expect.any(Array) },
+    });
+    expect(state.calls.map((call) => call.name)).not.toContain("admin_list_translations");
+  });
+
+  it("RFL-5 a holder of translations:machine alone presses with no server error line (INC-1561)", async () => {
+    state.permissions = new Set(["translations:machine"]);
+    expect((await post({ target_lang: "am", items: items(2) })).status).toBe(200);
+    expect(state.logs).toEqual([]);
   });
 });
 
@@ -578,7 +594,6 @@ describe("POST /api/translate — Stage 2 part 3's ten steps", () => {
       "ui_translation_verdict",
       "admin_machine_translation",
       "ui_translation_verdict",
-      "admin_list_translations",
     ]);
     // A target the kit refuses stops after the kit: no press, no model, no write.
     state.order = [];

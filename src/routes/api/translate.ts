@@ -45,7 +45,7 @@ import { recordTranslationVerdict, type VerdictOutcome } from "@/server/translat
  *                      that exact text, through the one hand that holds the server's key
  *                      (src/server/translation-verdict.ts); a failed call is logged and the item's
  *                      outcome is `unrecorded` — the text waits for a person, as before
- *   9  the flags       read back from the rows the writer just validated (UI only)
+ *   9  the flags       counted from each write's own answer, `{ ok, flagged }` (UI only, INC-1561)
  *  10  the answer      done, flagged, failed (flagRead when a read failed) and `outcomes`
  *
  * Every per-item reason is a fixed code (INC-447); a writer's or a model's own text is logged with its
@@ -89,6 +89,12 @@ type Outcome = {
   codes: string[];
   review: string | null;
 };
+
+/** A UI write's own flag from its door's answer (`{ ok, flagged }`, INC-1561); null when it carries none. */
+function flagOf(answer: unknown): boolean | null {
+  if (answer === null || typeof answer !== "object" || !("flagged" in answer)) return null;
+  return typeof answer.flagged === "boolean" ? answer.flagged : null;
+}
 
 export const Route = createFileRoute("/api/translate")({
   server: {
@@ -196,14 +202,15 @@ export const Route = createFileRoute("/api/translate")({
           });
 
           // ---- THE WRITES (the RPC is the single writer), each followed by its verdict --------------
-          const written = new Set<string>();
           const outcomes: Outcome[] = [];
+          // INC-1561 (DEC-610): each UI write answers its own row's flag; the route reads no second door.
+          const flags: (boolean | null)[] = [];
           let done = 0;
           for (const [index, item] of items.entries()) {
             const result = piped.results[index];
             if (result === undefined || result.state !== "ready") continue;
             const { entity } = item;
-            const { error } =
+            const { data: writ, error } =
               scope === "entity" && entity !== null
                 ? await supabase.rpc("admin_machine_entity_translation", {
                     p_type: entity.type,
@@ -224,7 +231,7 @@ export const Route = createFileRoute("/api/translate")({
               continue;
             }
             done += 1;
-            written.add(item.key);
+            if (scope === "ui") flags.push(flagOf(writ));
             const verdict = await recordTranslationVerdict({
               address:
                 scope === "entity" && entity !== null
@@ -251,27 +258,18 @@ export const Route = createFileRoute("/api/translate")({
 
           let flagged: number | null = 0;
           let flagRead: "failed" | undefined;
-          // Entity names carry no {placeholders}, so the validator has nothing to flag;
-          // the flag read-back is a UI-scope concern only.
-          if (done > 0 && scope === "ui") {
-            // Flag count read back from the rows the writer just validated. Foundations turn A1
-            // (INC-885): the writes are done, so a failed read is not a 5xx that would hide
-            // them — it is `flagged: null` with the typed `flagRead: "failed"`, logged, never 0.
-            const { data: rows, error: flagError } = await supabase.rpc("admin_list_translations", {
-              p_lang: target,
-              p_status: "machine",
-              p_flagged: true,
-              p_search: "",
-              p_limit: TRANSLATE_MAX_ITEMS,
-              p_offset: 0,
-            });
-            if (flagError) {
-              logRouteError(PATH, `flag read-back admin_list_translations: ${flagError.message}`);
-              flagged = null;
-              flagRead = "failed";
-            } else {
-              flagged = (rows ?? []).filter((row) => written.has(row.key)).length;
-            }
+          // Entity names carry no {placeholders}, so the validator has nothing to flag; the flag is a
+          // UI-scope concern only. A write whose answer carries no flag makes the count unknown (INC-885:
+          // `flagged: null` with the typed `flagRead: "failed"`, logged, never 0).
+          if (scope === "ui" && flags.some((flag) => flag === null)) {
+            logRouteError(
+              PATH,
+              `writer answers without a flag: ${String(flags.filter((flag) => flag === null).length)}`,
+            );
+            flagged = null;
+            flagRead = "failed";
+          } else {
+            flagged = flags.filter((flag) => flag === true).length;
           }
 
           return ok(

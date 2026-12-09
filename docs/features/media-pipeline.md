@@ -51,6 +51,16 @@ answers `{ provider, bucket, publicBase }`:
 the service client, and R2 through its S3 API with **in-house AWS SigV4**
 (WebCrypto only, no SDK — no dependency was added).
 
+`readObject(service, partition, key, maxBytes)` (cursor-stage2-b6, DEC-611) is the one server read of a
+stored object's bytes, read with the same two providers: the second screening judge reads a doubted
+photo's card variant through it (`src/server/jobs/screening-photos.ts`). It answers `{ ok: true, bytes,
+contentType }` or a typed `{ ok: false, reason }` — `missing` (no such key or an unknown partition),
+`tooLarge` (the declared length, or the bytes, over `maxBytes`: the declared length is checked before
+the body is kept) or `unavailable` (a failed call or the 15-second deadline) — and never a stand-in.
+No other file under `src/` or `scripts/` calls the storage API's `download`
+(`scripts/conformance/storage-reads.test.ts`, CF-STORAGE-READ-1..3); SOR-1..5 (`storage.test.ts`) hold
+the function.
+
 THE PARTITION KEY LAW. An object's key is
 
 ```
