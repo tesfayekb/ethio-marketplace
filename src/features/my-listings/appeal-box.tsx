@@ -1,10 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { CircleHelp } from "lucide-react";
 import { useState } from "react";
 
 import { controlClass } from "@/components/forms/control-class";
 import { Field } from "@/components/forms/field";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { useI18n } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
 import { refusalText } from "@/lib/refusal";
@@ -13,6 +23,7 @@ import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import {
   APPEAL_REFUSALS,
   APPEAL_SENTENCE_MAX,
+  askPerson,
   listingResultKey,
   sendAppeal,
   type AppealOutcome,
@@ -30,7 +41,9 @@ const STATE_KEY = {
  * reasons. An appeal on record says its state and offers no second one; otherwise, when the
  * result answers `may_appeal`, Appeal opens one sentence box. The send is `appeal_listing`;
  * after it the result is read again. A refusal says what happened with its one next step, and
- * keeps the sentence in the box. Ask a person is not drawn (INC-1520).
+ * keeps the sentence in the box. An appeal on record draws its state line; under it, only when the
+ * result answers `may_ask_person`, Ask a person with its help opens the page's confirm dialog and
+ * sends `appeal_to_person` (INC-1520). The asked level-2 appeal, open, says a person will decide.
  */
 export function AppealBox({ listingId, result }: { listingId: string; result: ListingResult }) {
   const { t, tv, language } = useI18n();
@@ -39,20 +52,110 @@ export function AppealBox({ listingId, result }: { listingId: string; result: Li
   const [sentence, setSentence] = useState("");
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<Extract<AppealOutcome, { ok: false }> | null>(null);
-
-  if (result.appeal !== null)
-    return (
-      <p
-        data-testid="my-listing-appeal-state"
-        data-state={result.appeal.state}
-        className="text-sm text-foreground"
-      >
-        {t(STATE_KEY[result.appeal.state])}
-      </p>
-    );
-  if (!result.mayAppeal) return null;
+  const [confirming, setConfirming] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [askRefusal, setAskRefusal] = useState<Extract<AppealOutcome, { ok: false }> | null>(null);
 
   const readAgain = () => void refreshAfterWrite(client, { queryKey: listingResultKey(listingId) });
+
+  if (result.appeal !== null) {
+    const appeal = result.appeal;
+    const asked = appeal.level === 2 && appeal.state === "open";
+    const ask = async () => {
+      setAsking(true);
+      setAskRefusal(null);
+      const outcome = await askPerson(appeal.id);
+      setAsking(false);
+      setConfirming(false);
+      if (outcome.ok) {
+        readAgain();
+        return;
+      }
+      setAskRefusal(outcome);
+    };
+    return (
+      <div className="min-w-0 space-y-3">
+        <p
+          data-testid="my-listing-appeal-state"
+          data-state={appeal.state}
+          className="text-sm text-foreground"
+        >
+          {t(asked ? "myListings.ask.done" : STATE_KEY[appeal.state])}
+        </p>
+        {result.mayAskPerson ? (
+          <div className="min-w-0 space-y-2">
+            <p data-testid="my-listing-ask-help" className="text-sm text-muted-foreground">
+              {t("myListings.ask.help")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="my-listing-ask-open"
+              className="min-h-11"
+              disabled={asking}
+              onClick={() => {
+                setAskRefusal(null);
+                setConfirming(true);
+              }}
+            >
+              {t("myListings.ask.open")}
+            </Button>
+            {askRefusal !== null ? (
+              <div data-testid="my-listing-ask-refusal" className="space-y-2">
+                <p role="alert" className="text-sm text-destructive">
+                  {refusalText(askRefusal.read, t, undefined, language)}
+                </p>
+                {askRefusal.next === "readAgain" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    data-testid="my-listing-ask-read-again"
+                    className="min-h-11"
+                    onClick={readAgain}
+                  >
+                    {t("myListings.appeal.readAgain")}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            <AlertDialog
+              open={confirming}
+              onOpenChange={(next) => {
+                if (!next && !asking) setConfirming(false);
+              }}
+            >
+              {confirming ? (
+                <AlertDialogContent bands size="narrow" data-testid="my-listing-ask-confirm">
+                  <PanelHeader tone="confirm" icon={<CircleHelp />}>
+                    <AlertDialogTitle>{t("myListings.ask.confirmTitle")}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t("myListings.ask.confirmBody")}
+                    </AlertDialogDescription>
+                  </PanelHeader>
+                  <PanelFooter>
+                    <AlertDialogCancel data-testid="my-listing-ask-cancel" disabled={asking}>
+                      {t("common.cancel")}
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      data-testid="my-listing-ask-yes"
+                      disabled={asking}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        void ask();
+                      }}
+                    >
+                      {t("myListings.ask.confirm")}
+                    </AlertDialogAction>
+                  </PanelFooter>
+                </AlertDialogContent>
+              ) : null}
+            </AlertDialog>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+  if (!result.mayAppeal) return null;
 
   if (!open)
     return (

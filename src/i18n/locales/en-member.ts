@@ -287,7 +287,6 @@ export const enMember = {
   "admin.screening.reject": "Reject",
   "admin.locations.filter.allLevelsOption": "Level: all levels",
   "admin.locations.filter.allStatusesOption": "Status: active and retired",
-  "admin.locations.error.reason": "Reason: {reason}",
   "post.title": "Post a listing",
   "post.edit.title": "Edit your ad",
   "post.edit.done": "Done",
@@ -638,7 +637,6 @@ export const enMember = {
   "post.category.trailLabel": "Where you are",
   "post.review.previewAsBuyer": "Preview as buyer",
   "post.preview.title": "As buyers see it",
-  "post.preview.close": "Close preview",
   "post.catalog.moveAsk": "Move this ad to {path}?",
   "post.catalog.moveKeeps": "Answers that still fit are kept.",
   "post.catalog.moveYes": "Move",
@@ -766,6 +764,27 @@ export const enMember = {
   "myListings.appeal.refusal.rateLimitedWhen":
     "Too many appeals in a short time. Try again {when}.",
   "myListings.appeal.refusal.failed": "Your appeal was not sent. Try again.",
+  "myListings.ask.help":
+    "A person can read your ad and your appeal again and decide. You can ask once.",
+  "myListings.ask.open": "Ask our team",
+  "myListings.ask.confirmTitle": "Ask a person to decide?",
+  "myListings.ask.confirmBody":
+    "A person reads your ad and your appeal and decides. You can ask only once.",
+  "myListings.ask.confirm": "Ask our team",
+  "myListings.ask.done": "A person will read your ad and decide.",
+  "myListings.ask.refusal.notYourAppeal":
+    "This appeal is not on your account. Read your ad's result again.",
+  "myListings.ask.refusal.alreadyAsked": "You have already asked a person. A person will decide.",
+  "myListings.ask.refusal.appealNotSettled":
+    "Your appeal is still being read. You can ask a person once it is decided.",
+  "myListings.ask.refusal.appealWindowClosed":
+    "The time to ask a person about this refusal has passed.",
+  "myListings.ask.refusal.notRefused": "Your ad is no longer refused. Read your ad's result again.",
+  "myListings.ask.refusal.personDecided": "A person has already decided about your ad.",
+  "myListings.ask.refusal.badValue": "Your request could not be read. Read your ad's result again.",
+  "myListings.ask.refusal.rateLimited": "Too many tries. Try again later.",
+  "myListings.ask.refusal.rateLimitedWhen": "Too many tries. Try again {when}.",
+  "myListings.ask.refusal.failed": "Your request could not be sent. Try again.",
   "common.empty": "Nothing here yet",
   "head.whyRefused.description": "The reasons an ad can be refused on ethio.com, and what to do.",
   "head.whyRefused.title": "Why an ad is refused · ethio.com",

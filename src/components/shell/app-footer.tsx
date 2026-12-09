@@ -25,6 +25,10 @@ const ROUTED: Partial<
  * Stage 2 screens, part C: Why ads are refused (/why-refused) sits in Help, after Safety. Every
  * column holds two items at most: on a phone the footer is as tall as its tallest column (28 px
  * a row), and FT-1 holds it to 130 px at 360 (FTC-1 in app-footer-links.test.tsx counts).
+ * Stage 2 screens, part E (INC-1528): each row overlaps its neighbours by 8 px (`-my-2`) so a
+ * one-line row keeps its 28 px place inside its 44 px box; the link's `py-2` keeps its words out
+ * of that shared 8 px, so a label of two or three lines grows its row by its own lines and
+ * never sits on the next row or the copyright (FTC-2; FT-1 in English and Amharic).
  */
 const COLUMNS: FooterColumn[] = [
   { headingKey: "footer.sectionCompany", items: ["footer.about", "footer.contact"] },
@@ -33,7 +37,7 @@ const COLUMNS: FooterColumn[] = [
 ];
 
 const LINK =
-  "inline-flex min-h-11 items-center justify-center rounded text-sm leading-tight text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:justify-start";
+  "inline-flex min-h-11 items-center justify-center py-2 rounded text-sm leading-tight text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:justify-start";
 
 export function AppFooter() {
   const { t } = useI18n();

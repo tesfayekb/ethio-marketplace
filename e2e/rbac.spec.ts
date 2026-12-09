@@ -54,6 +54,6 @@ test.describe("RBAC client seam", () => {
     await page.goto("/admin");
     await waitForHydration(page);
     await expect(page.getByTestId("admin-panel-root")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole("heading", { name: en["admin.title"] })).toBeVisible();
+    await expect(page.getByRole("heading", { name: en["admin.landing.title"] })).toBeVisible();
   });
 });

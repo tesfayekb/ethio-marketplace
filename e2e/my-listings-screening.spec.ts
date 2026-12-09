@@ -12,6 +12,7 @@ import {
   APPEAL_SENTENCE,
   appealsOf,
   heldAd,
+  plantUpheldAnswer,
   reapScreening,
   refusedAd,
   scratchMarket,
@@ -35,6 +36,11 @@ import { adminClient } from "./helpers/users";
  * SPD-6 (part D, D4): a price-only save of a live ad goes live at once and posts nothing; a title save
  * sends the ad to review and posts once to `/api/listings/screen`, answered ok. The judges ship off
  * (INC-1526), so the test reads the route's answer and the ad's status, never a judgement.
+
+ *
+ * SAK-1 (part E, E2): under an upheld first appeal the seller asks a person at 360; the line then
+ * says a person will decide, and the ad holds a level-1 upheld and a level-2 open appeal. The upheld
+ * answer is planted the moment before the press, inside any window, as SRA-1 does.
  */
 
 const FLAGGED = [{ code: "contact_in_text", box: "title" }] as const;
@@ -296,5 +302,45 @@ test.describe("MY LISTINGS — the seller's screening result, the appeal and the
       "SPD-6: one start, naming only the ad",
     ).toEqual([{ listingId: ad }]);
     expect(await statusOf(ad), "SPD-6: the title save sent the ad to review").toBe("screening");
+  });
+
+  test("SAK-1 Ask a person under an upheld first appeal is confirmed at 360; the line says a person will decide and the appeals read level 1 upheld, level 2 open", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const market = await openPipelineMarket();
+    screening.markets.push(market);
+    const seller = await scratchSeller(screening);
+    const ad = await refusedAd(screening, seller, market, FLAGGED);
+    const me = await asPerson(seller);
+    doorAnswer(
+      await me.rpc("appeal_listing", { p_listing: ad, p_sentence: APPEAL_SENTENCE }),
+      "appeal_listing",
+    );
+    const first = (await appealsOf(ad)).find((row) => row.level === 1);
+    expect(first, "SAK-1: the seller's first appeal").toBeDefined();
+    await plantUpheldAnswer(ad, String(first?.id));
+    await signInViaSession(page, seller.email, seller.password);
+    await openAd(page, ad);
+
+    await expect(page.getByTestId("my-listing-ask-help")).toHaveText(en["myListings.ask.help"]);
+    await page.getByTestId("my-listing-ask-open").click();
+    const confirm = page.getByTestId("my-listing-ask-confirm");
+    await expect(confirm).toContainText(en["myListings.ask.confirmTitle"]);
+    await confirm.getByTestId("my-listing-ask-yes").click();
+    await expect(page.getByTestId("my-listing-appeal-state")).toHaveText(
+      en["myListings.ask.done"],
+      {
+        timeout: 20_000,
+      },
+    );
+    await expect(page.getByTestId("my-listing-ask-open")).toHaveCount(0);
+    expect(
+      (await appealsOf(ad)).map((row) => [row.level, row.state]),
+      "SAK-1: level 1 upheld, level 2 open",
+    ).toEqual([
+      [1, "upheld"],
+      [2, "open"],
+    ]);
   });
 });

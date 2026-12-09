@@ -62,8 +62,41 @@ describe("my_listing_result answer", () => {
     expect(
       parseListingResult({ ...refused, codes: [{ code: "x", kind: "odd", box: null }] }),
     ).toBeNull();
-    expect(parseListingResult({ ...refused, appeal: { level: 1, state: "lost" } })).toBeNull();
+    expect(
+      parseListingResult({
+        ...refused,
+        appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 1, state: "lost" },
+      }),
+    ).toBeNull();
     expect(parseListingResult({ ...refused, may_appeal: "yes" })).toBeNull();
+  });
+  it("LR-A1 an appeal carries its UUID and accepts only levels 1 and 2", () => {
+    for (const level of [1, 2]) {
+      expect(
+        parseListingResult({
+          ...refused,
+          appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level, state: "upheld" },
+        })?.appeal,
+      ).toEqual({ id: "11111111-1111-1111-1111-111111111111", level, state: "upheld" });
+    }
+  });
+  it("LR-A2 an appeal without an id is a malformed answer", () => {
+    expect(parseListingResult({ ...refused, appeal: { level: 1, state: "upheld" } })).toBeNull();
+  });
+  it("LR-A3 an appeal with a malformed id is a malformed answer", () => {
+    for (const appeal_id of ["not-a-uuid", "", null, 123]) {
+      expect(
+        parseListingResult({ ...refused, appeal: { appeal_id, level: 1, state: "upheld" } }),
+      ).toBeNull();
+    }
+  });
+  it("LR-A4 level 3 is refused until a screen takes that level", () => {
+    expect(
+      parseListingResult({
+        ...refused,
+        appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 3, state: "upheld" },
+      }),
+    ).toBeNull();
   });
   it("SRR-6 a failed read and a malformed answer throw a typed ReaderError", async () => {
     door.rpc.mockResolvedValueOnce({

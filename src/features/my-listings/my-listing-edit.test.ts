@@ -149,10 +149,7 @@ describe("the seller's edit and copy (turn R2)", () => {
   it("ML-U20 every word the edit and the copy say exists", () => {
     const keys = [
       "myListings.edit",
-      "myListings.editBox.title",
       "myListings.editBox.save",
-      "myListings.editBox.hint",
-      "myListings.editBox.photosHint",
       "myListings.editBox.done",
       "myListings.editBox.doneReview",
       "myListings.editBox.nothing",

@@ -12,7 +12,7 @@ S1.3 | FV-1 | Favourite star, aria `shell.favouriteAdd` "Make favourite" / "ተ�
 S1.4 | FV-2,FV-AM-1 | Favourite hint `shell.favouriteHint` / `shell.favouriteIs` (en-base:340-341, am-base:318-319); a tooltip with a mouse, small text without one, feed.tsx:339-350
 S1.5 | - | Page Guide button (PageGuide, feed.tsx:354-369)
 S1.6 | FS-5 | Unknown category address: `error.pageNotFound` / `error.pageNotFoundBody` (en-base:44-45, am-base:41-42); feed.tsx:196-205
-S1.7 | - | The category lookup fails: `feed.errorTitle`, `feed.errorBody`, Retry `common.retry` (en-base:389-390, :35; am-base:367-368, :33); feed.tsx:206-208
+S1.7 | - | The category lookup fails: `feed.errorTitle` over the one failure notice (its reason and Retry `common.retry`) (en-base:390, :50; am-base:368, :48); feed.tsx:206-208
 S1.8 | - | Loading spinner `feed.loading` "Loading listings…" / "ማስታወቂያዎች በመጫን ላይ…" (en-base:387, am-base:365); feed.tsx:209-214, :220-226
 S1.9 | FS-6,UFS-4 | First read fails: FeedError `feed-error` with Retry `feed-retry`; feed.tsx:215-216
 S1.10 | - | Server refusal 404 `unknownPlace` (api/feed.ts:82) — a place the device keeps that no longer exists
@@ -278,6 +278,10 @@ S9.26 | SAB-4 | Sending `myListings.appeal.sending`; after the door's ok the res
 S9.27 | SAB-5 | An appeal open, upheld or overturned says its state (`myListings.appeal.stateOpen` / `stateUpheld` / `stateOverturned`) and offers no second appeal
 S9.28 | SAB-6 | Each refusal of `appeal_listing` (alreadyAppealed, appealWindowClosed, severeNoAppeal, personDecided, autoOff, notRefused, notYourListing) said in words with its next step (Read again `myListings.appeal.readAgain` / Edit ad `myListings.appeal.editAd`); the sentence stays in the box
 S9.29 | SAB-7 | The dial's refusal `rateLimited` says when to try again (`myListings.appeal.refusal.rateLimitedWhen`)
+S9.30 | APB-1,APB-2,APB-9 | Ask a person `my-listing-ask-open` (`myListings.ask.open`) with its help `my-listing-ask-help` (`myListings.ask.help`), shown under an upheld first appeal when the result allows it (`may_ask_person`), and absent otherwise
+S9.31 | APB-3 | The confirm `my-listing-ask-confirm`: `myListings.ask.confirmTitle`, `myListings.ask.confirmBody`, Cancel `common.cancel` sends nothing, `myListings.ask.confirm`
+S9.32 | APB-4,SAK-1 | After the door's ok the result is read again and the line says `myListings.ask.done`; Ask a person is gone
+S9.33 | APB-5,APB-6,APB-7,APB-8 | Each refusal of `appeal_to_person` in words `my-listing-ask-refusal` with its next step (Read again `my-listing-ask-read-again`; a failed send keeps Ask a person); `rateLimited` with its time says when (`myListings.ask.refusal.rateLimitedWhen`)
 screen S10 | /my-listings/$listingId/edit | Screen 10 — edit: `src/routes/my-listings_.$listingId_.edit.tsx` (59 lines)
 S10.1 | MLA-13,MLA-14 | Opens on Review; Category has no Edit
 S10.2 | MLA-13,MLA-15 | Next reads `myListings.editBox.save`; Done `myListings.editBox.done` / `doneReview` (wizard.tsx:1117-1118, :1384)
@@ -667,8 +671,8 @@ A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an u
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
-A28.1 | ERB-1,ERP-5,ERP-9 | Window choice `errors-window` (`admin.errors.window.label`): the offered windows, 7 days by default; every read and the address follow
-A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`): every kind or one; every read follows
+A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
+A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows
 A28.3 | ERP-1,ERP-10,ERP-2,ERP-3 | Days table (`admin.errors.days.title`): the newest day first, each kind per day and the day's total; loading, empty, its read failing alone
 A28.4 | ERP-1,ERP-2,ERP-3,ERP-6 | Pages, browsers and app versions tables (`admin.errors.pages.title`, `admin.errors.browsers.title`, `admin.errors.versions.title`): counts; a null bucket drawn as `admin.errors.unknown`
 A28.5 | ERB-1,ERP-8 | Groups table (`admin.errors.groups.title`): kind, message, code, place, count, first and last seen; a row opens /admin/errors/<group>

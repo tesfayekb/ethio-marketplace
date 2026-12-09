@@ -21,7 +21,8 @@ const door = vi.hoisted(() => ({
 vi.mock("@/lib/supabase-door", () => ({
   rpc: async (name: string, args: unknown) => {
     door.calls.push({ name, args });
-    if (name === "appeal_listing" && door.hold !== null) await door.hold;
+    if ((name === "appeal_listing" || name === "appeal_to_person") && door.hold !== null)
+      await door.hold;
     const queue = door.answers[name] ?? [];
     const next = queue.length > 1 ? queue.shift() : queue[0];
     return next ?? { data: null, error: { message: "notSignedIn", code: "P0D01" } };
@@ -183,7 +184,10 @@ describe("SAB the seller's appeal of a refusal", () => {
         setUp();
         door.answers["my_listing_result"] = [
           refusedAnswer(),
-          refusedAnswer({ appeal: { level: 1, state: "open" }, may_appeal: false }),
+          refusedAnswer({
+            appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 1, state: "open" },
+            may_appeal: false,
+          }),
         ];
         door.answers["appeal_listing"] = [{ data: { ok: true, level: 1 }, error: null }];
         let release = () => {};
@@ -216,7 +220,10 @@ describe("SAB the seller's appeal of a refusal", () => {
         it(`SAB-5 ${at} an appeal ${state} says its state and offers no second appeal`, async () => {
           setUp();
           door.answers["my_listing_result"] = [
-            refusedAnswer({ appeal: { level: 1, state }, may_appeal: false }),
+            refusedAnswer({
+              appeal: { appeal_id: "11111111-1111-1111-1111-111111111111", level: 1, state },
+              may_appeal: false,
+            }),
           ];
           draw();
           const line = await screen.findByTestId("my-listing-appeal-state");
@@ -304,6 +311,221 @@ describe("SAB the seller's appeal of a refusal", () => {
         );
         expect(screen.queryByTestId("my-listing-appeal-refusal")).not.toBeInTheDocument();
         expect(box).toHaveValue("x");
+      });
+    }
+});
+
+const FIRST = "11111111-1111-1111-1111-111111111111";
+const upheldFirst = (over: Record<string, unknown> = {}) =>
+  refusedAnswer({
+    appeal: { appeal_id: FIRST, level: 1, state: "upheld" },
+    may_appeal: false,
+    may_ask_person: true,
+    ...over,
+  });
+const ASK_REFUSALS: Array<{ code: string; key: string; next: "readAgain" | "none" }> = [
+  { code: "notYourAppeal", key: "myListings.ask.refusal.notYourAppeal", next: "readAgain" },
+  { code: "badValue", key: "myListings.ask.refusal.badValue", next: "readAgain" },
+  { code: "alreadyAsked", key: "myListings.ask.refusal.alreadyAsked", next: "readAgain" },
+  { code: "notRefused", key: "myListings.ask.refusal.notRefused", next: "readAgain" },
+  { code: "personDecided", key: "myListings.ask.refusal.personDecided", next: "readAgain" },
+  { code: "appealNotSettled", key: "myListings.ask.refusal.appealNotSettled", next: "none" },
+  { code: "appealWindowClosed", key: "myListings.ask.refusal.appealWindowClosed", next: "none" },
+  { code: "rateLimited", key: "myListings.ask.refusal.rateLimited", next: "none" },
+];
+const askButton = () => screen.findByRole("button", { name: word("myListings.ask.open") });
+async function confirmAsk() {
+  fireEvent.click(await askButton());
+  const dialog = await screen.findByTestId("my-listing-ask-confirm");
+  fireEvent.click(within(dialog).getByRole("button", { name: word("myListings.ask.confirm") }));
+}
+
+describe("APB Ask a person on the seller's appeal", () => {
+  for (const width of [360, 768, 1280])
+    for (const lang of ["en", "am"] as const) {
+      const at = `${width}px ${lang}`;
+      const setUp = () => {
+        language.value = lang;
+        Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      };
+
+      it(`APB-1 ${at} nothing of the ask is drawn when the result does not allow it`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [upheldFirst({ may_ask_person: false })];
+        draw();
+        await screen.findByTestId("my-listing-appeal-state");
+        expect(screen.queryByTestId("my-listing-ask-help")).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: word("myListings.ask.open") }),
+        ).not.toBeInTheDocument();
+      });
+
+      it(`APB-2 ${at} under an upheld first appeal: the state line, the help and Ask a person`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [upheldFirst()];
+        draw();
+        expect(await screen.findByTestId("my-listing-appeal-state")).toHaveTextContent(
+          word("myListings.appeal.stateUpheld"),
+        );
+        expect(screen.getByTestId("my-listing-ask-help")).toHaveTextContent(
+          word("myListings.ask.help"),
+        );
+        expect(await askButton()).toBeEnabled();
+        expect(screen.queryByTestId("my-listing-ask-confirm")).not.toBeInTheDocument();
+      });
+
+      for (const state of ["upheld", "overturned"] as const)
+        it(`APB-9 ${at} a level-2 appeal ${state} keeps its own words and offers no ask`, async () => {
+          setUp();
+          door.answers["my_listing_result"] = [
+            upheldFirst({
+              appeal: { appeal_id: FIRST, level: 2, state },
+              may_ask_person: false,
+            }),
+          ];
+          draw();
+          const key =
+            state === "upheld"
+              ? "myListings.appeal.stateUpheld"
+              : "myListings.appeal.stateOverturned";
+          expect(await screen.findByTestId("my-listing-appeal-state")).toHaveTextContent(word(key));
+          expect(screen.queryByTestId("my-listing-ask-open")).not.toBeInTheDocument();
+        });
+
+      if (width !== 360) continue;
+
+      it(`APB-3 ${at} the confirm says its words; Cancel sends nothing`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [upheldFirst()];
+        draw();
+        fireEvent.click(await askButton());
+        const dialog = await screen.findByTestId("my-listing-ask-confirm");
+        expect(
+          within(dialog).getByRole("heading", { name: word("myListings.ask.confirmTitle") }),
+        ).toBeInTheDocument();
+        expect(dialog).toHaveTextContent(word("myListings.ask.confirmBody"));
+        fireEvent.click(within(dialog).getByRole("button", { name: word("common.cancel") }));
+        await vi.waitFor(() =>
+          expect(screen.queryByTestId("my-listing-ask-confirm")).not.toBeInTheDocument(),
+        );
+        expect(door.calls.some((call) => call.name === "appeal_to_person")).toBe(false);
+        expect(door.calls.filter((call) => call.name === "my_listing_result")).toHaveLength(1);
+      });
+
+      it(`APB-4 ${at} while it runs the action is closed; on ok the result is read again and says a person will decide`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [
+          upheldFirst(),
+          upheldFirst({
+            appeal: { appeal_id: FIRST, level: 2, state: "open" },
+            may_ask_person: false,
+          }),
+        ];
+        door.answers["appeal_to_person"] = [{ data: { ok: true, level: 2 }, error: null }];
+        let release = () => {};
+        door.hold = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        draw();
+        await confirmAsk();
+        const dialog = screen.getByTestId("my-listing-ask-confirm");
+        await vi.waitFor(() =>
+          expect(
+            within(dialog).getByRole("button", { name: word("myListings.ask.confirm") }),
+          ).toBeDisabled(),
+        );
+        release();
+        await vi.waitFor(() =>
+          expect(screen.getByTestId("my-listing-appeal-state")).toHaveTextContent(
+            word("myListings.ask.done"),
+          ),
+        );
+        expect(screen.queryByTestId("my-listing-ask-confirm")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("my-listing-ask-open")).not.toBeInTheDocument();
+        expect(
+          door.calls.filter((call) => call.name === "appeal_to_person").map((c) => c.args),
+        ).toEqual([{ p_appeal: FIRST }]);
+        expect(door.calls.filter((call) => call.name === "my_listing_result")).toHaveLength(2);
+      });
+
+      for (const refusal of ASK_REFUSALS)
+        it(`APB-5 ${at} ${refusal.code} is said in words with its next step`, async () => {
+          setUp();
+          door.answers["my_listing_result"] = [upheldFirst()];
+          door.answers["appeal_to_person"] = [
+            { data: null, error: { message: refusal.code, code: "P0D01" } },
+          ];
+          draw();
+          await confirmAsk();
+          const shown = await screen.findByTestId("my-listing-ask-refusal");
+          expect(within(shown).getByRole("alert")).toHaveTextContent(word(refusal.key));
+          expect(screen.queryByTestId("my-listing-ask-confirm")).not.toBeInTheDocument();
+          const again = within(shown).queryByRole("button", {
+            name: word("myListings.appeal.readAgain"),
+          });
+          expect(again !== null).toBe(refusal.next === "readAgain");
+          if (again !== null) {
+            fireEvent.click(again);
+            await vi.waitFor(() =>
+              expect(door.calls.filter((call) => call.name === "my_listing_result")).toHaveLength(
+                2,
+              ),
+            );
+          }
+        });
+
+      it(`APB-6 ${at} rateLimited with its time says when to try again`, async () => {
+        setUp();
+        const until = new Date(Date.now() + 3_600_000).toISOString();
+        door.answers["my_listing_result"] = [upheldFirst()];
+        door.answers["appeal_to_person"] = [
+          { data: null, error: { message: `rateLimited:${until}`, code: "P0D01" } },
+        ];
+        draw();
+        await confirmAsk();
+        const alert = within(await screen.findByTestId("my-listing-ask-refusal")).getByRole(
+          "alert",
+        );
+        const [head] = word("myListings.ask.refusal.rateLimitedWhen").split("{when}");
+        expect(alert).toHaveTextContent((head ?? "").trim());
+        expect(alert).not.toHaveTextContent(word("myListings.ask.refusal.rateLimited"));
+        expect(alert).not.toHaveTextContent("{when}");
+        expect(alert).not.toHaveTextContent(until);
+      });
+
+      it(`APB-7 ${at} a failed send says so and keeps Ask a person pressable for a second press`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [upheldFirst()];
+        door.answers["appeal_to_person"] = [
+          { data: null, error: { message: "unknownDial", code: "P0D01" } },
+        ];
+        draw();
+        await confirmAsk();
+        const shown = await screen.findByTestId("my-listing-ask-refusal");
+        expect(within(shown).getByRole("alert")).toHaveTextContent(
+          word("myListings.ask.refusal.failed"),
+        );
+        expect(within(shown).queryByRole("button")).not.toBeInTheDocument();
+        await confirmAsk();
+        await vi.waitFor(() =>
+          expect(door.calls.filter((call) => call.name === "appeal_to_person")).toHaveLength(2),
+        );
+      });
+
+      it(`APB-8 ${at} a refusal with no next step draws the words only`, async () => {
+        setUp();
+        door.answers["my_listing_result"] = [upheldFirst()];
+        door.answers["appeal_to_person"] = [
+          { data: null, error: { message: "appealNotSettled", code: "P0D01" } },
+        ];
+        draw();
+        await confirmAsk();
+        const shown = await screen.findByTestId("my-listing-ask-refusal");
+        expect(within(shown).getByRole("alert")).toHaveTextContent(
+          word("myListings.ask.refusal.appealNotSettled"),
+        );
+        expect(within(shown).queryByRole("button")).not.toBeInTheDocument();
+        expect(within(shown).queryByRole("link")).not.toBeInTheDocument();
       });
     }
 });

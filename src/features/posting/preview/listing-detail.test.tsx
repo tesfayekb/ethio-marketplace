@@ -542,7 +542,6 @@ it("LD-15 seller line precedes contact, which precedes All ads", () => {
 it("LD-16 no pin draws no map or placeholder; without any place of the seller's own the Location box is gone (turn 23)", () => {
   render(<ListingDetail {...BASE} />);
   expect(screen.queryByTestId("listing-detail-map")).toBeNull();
-  expect(screen.queryByText(en["post.preview.mapPlaceholder"])).toBeNull();
   expect(screen.queryByTestId("listing-detail-location")).toBeNull();
 });
 it("LD-17 section bar belongs to buyers, with present sections only; the Seller tab is always present on a buyer's page and shows below 57.5rem (turn 23: Location only with a place of the seller's own; DEC-201)", () => {

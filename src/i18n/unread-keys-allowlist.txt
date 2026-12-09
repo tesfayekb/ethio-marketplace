@@ -1,0 +1,1 @@
+admin.attributes.error.parentAfterChild | raised by the database (catalog_order_guard, supabase/migrations/20261013053246_5a2fbde9-66eb-4209-9817-622d8b004fe6.sql:57) and read by the refusal reader's door-key check isKnownKey (src/lib/refusal.ts:276) | DEC-599

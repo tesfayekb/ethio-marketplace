@@ -3,6 +3,7 @@ import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, type RefusalRead } from "@/lib/refusal";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
+import { UUID_RE } from "@/lib/uuid";
 import { startScreening } from "./screen-start";
 
 /**
@@ -34,7 +35,7 @@ export interface ListingResult {
   decision: ResultDecision | null;
   by: "automatic" | "person" | null;
   codes: ResultCode[];
-  appeal: { level: number; state: AppealState } | null;
+  appeal: { id: string; level: 1 | 2; state: AppealState } | null;
   mayAppeal: boolean;
   appealLastDay: string | null;
   mayAskPerson: boolean;
@@ -98,10 +99,16 @@ export function parseListingResult(value: unknown): ListingResult | null {
     const appeal = value.appeal;
     if (appeal === null || appeal === undefined) out.appeal = null;
     else {
-      if (!isObject(appeal) || typeof appeal.level !== "number") return null;
+      if (
+        !isObject(appeal) ||
+        typeof appeal.appeal_id !== "string" ||
+        !UUID_RE.test(appeal.appeal_id) ||
+        (appeal.level !== 1 && appeal.level !== 2)
+      )
+        return null;
       const state = oneOf(STATES, appeal.state);
       if (state === undefined) return null;
-      out.appeal = { level: appeal.level, state };
+      out.appeal = { id: appeal.appeal_id, level: appeal.level, state };
     }
     if (typeof value.may_appeal !== "boolean" || typeof value.may_ask_person !== "boolean")
       return null;
@@ -210,4 +217,50 @@ export async function sendAppeal(listingId: string, sentence: string): Promise<A
     return { ok: true };
   }
   return refused(data);
+}
+
+/** The person-request door's words, including the refusals returned by screening_ask_check. */
+export const ASK_PERSON_REFUSALS = {
+  when: { rateLimited: "myListings.ask.refusal.rateLimitedWhen" },
+  words: {
+    notYourAppeal: "myListings.ask.refusal.notYourAppeal",
+    badValue: "myListings.ask.refusal.badValue",
+    rateLimited: "myListings.ask.refusal.rateLimited",
+    alreadyAsked: "myListings.ask.refusal.alreadyAsked",
+    appealNotSettled: "myListings.ask.refusal.appealNotSettled",
+    appealWindowClosed: "myListings.ask.refusal.appealWindowClosed",
+    notRefused: "myListings.ask.refusal.notRefused",
+    personDecided: "myListings.ask.refusal.personDecided",
+  },
+  generic: "myListings.ask.refusal.failed",
+} as const satisfies DoorFamily<{
+  doors: "appeal_to_person";
+  also: {
+    alreadyAsked: "returned";
+    appealNotSettled: "returned";
+    appealWindowClosed: "returned";
+    notRefused: "returned";
+    personDecided: "returned";
+  };
+  generic: {
+    unknownDial: "met only when the appeal dial is missing from the dials list, a configuration fault the box words as not sent";
+  };
+}>;
+
+const ASK_WORDS = ASK_PERSON_REFUSALS.words;
+const ASK_NEXT: ReadonlyArray<readonly [MessageKey, AppealNext]> = [
+  [ASK_WORDS.notYourAppeal, "readAgain"],
+  [ASK_WORDS.badValue, "readAgain"],
+  [ASK_WORDS.alreadyAsked, "readAgain"],
+  [ASK_WORDS.notRefused, "readAgain"],
+  [ASK_WORDS.personDecided, "readAgain"],
+  [ASK_PERSON_REFUSALS.generic, "box"],
+];
+
+/** Asks a person to decide on the seller's own appeal; no automatic screening starts. */
+export async function askPerson(appealId: string): Promise<AppealOutcome> {
+  const { data, error } = await rpc("appeal_to_person", { p_appeal: appealId });
+  if (error === null && isObject(data) && data.ok === true && data.level === 2) return { ok: true };
+  const read = readRefusal(error ?? data, ASK_PERSON_REFUSALS);
+  return { ok: false, read, next: ASK_NEXT.find(([key]) => key === read.key)?.[1] ?? "none" };
 }

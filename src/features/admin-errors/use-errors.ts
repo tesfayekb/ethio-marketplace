@@ -17,18 +17,20 @@ export const ADMIN_ERRORS_KEY = [AUTH_DERIVED_ROOT, "admin", "errors"] as const;
 /** A page of one group's reports. */
 export const REPORTS_PAGE = 50;
 
-export function useErrorStats(days: number) {
+export function useErrorStats(days: number, enabled: boolean) {
   return useQuery({
     queryKey: [...ADMIN_ERRORS_KEY, "stats", days],
     queryFn: () => readErrorStats(days),
+    enabled,
     staleTime: 30_000,
   });
 }
 
-export function useErrorGroups(days: number, kind: ErrorKind | null) {
+export function useErrorGroups(days: number, kind: ErrorKind | null, enabled: boolean) {
   return useQuery({
     queryKey: [...ADMIN_ERRORS_KEY, "groups", days, kind],
     queryFn: () => listErrorGroups({ days, kind }),
+    enabled,
     staleTime: 30_000,
   });
 }
