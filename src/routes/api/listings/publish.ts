@@ -50,20 +50,27 @@ export const Route = createFileRoute("/api/listings/publish")({
           // called after the door, on a listing that is already in `screening`.
           // It alone may promote to `active`; this route never will.
           // Foundations turn 3: the door envelope is doorCall's (INC-574 inside).
-          const answer = await doorCall(PATH, () =>
-            supabase!.rpc("publish_listing", {
+          // INC-1537 — what the door answered, read as doorCall reads it: a door error (a refusal, or a
+          // door never reached) is not a success.
+          const door = { succeeded: false };
+          const answer = await doorCall(PATH, async () => {
+            const result = await supabase!.rpc("publish_listing", {
               p_listing_id: body.listingId,
               ...(body.certified !== undefined ? { p_certified: body.certified } : {}),
               ...(body.language !== undefined ? { p_language: body.language } : {}),
-            }),
-          );
-          // Stage 2 B3, Part A — the start: the ad's judgement begins now, after the answer, whatever the
-          // door answered (a refused publish has no queued job: the aimed claim finds nothing and costs one
-          // read). The answer is the door's, unchanged; nothing waits for the judges.
-          afterAnswer(async () => {
-            const { startScreening } = await import("@/server/jobs/screening-run");
-            await startScreening(await service(), body.listingId);
+            });
+            door.succeeded = result.error === null;
+            return result;
           });
+          // Stage 2 B3, Part A — the start: the ad's judgement begins now, after the answer, and only for
+          // a publish the door accepted (a refused one has no queued job to take, INC-1537). The answer is
+          // the door's, unchanged; nothing waits for the judges.
+          if (door.succeeded) {
+            afterAnswer(async () => {
+              const { startScreening } = await import("@/server/jobs/screening-run");
+              await startScreening(await service(), body.listingId);
+            });
+          }
           return answer;
         },
       }),

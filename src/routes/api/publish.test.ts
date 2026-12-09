@@ -148,20 +148,30 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
     });
   });
 
-  it("SST-8 the start is made for the listing after the door answered, whatever it answered, and the answer never waits for it", async () => {
+  it("SST-8 an answer that succeeded starts the work once, for the listing, after the answer, and the answer never waits for it", async () => {
     // a start that never ends: the answer is still the door's own
     state.startWork = () => new Promise<void>(() => undefined);
     const response = await post({ listingId: LISTING });
     expect(await response.json()).toEqual({ ok: true, status: "screening" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(state.starts).toEqual([LISTING]);
-    // a refused publish asks for it too (the aimed claim finds nothing); a bad body does not
-    const message = "notReady:photos";
-    state.rpcAnswer = { data: null, error: { message }, status: 200 };
+  });
+
+  it("SST-11 a refused answer starts nothing: a door's refusal, a door never reached and a bad body", async () => {
+    state.rpcAnswer = { data: null, error: { message: "notReady:photos" }, status: 200 };
+    await post({ listingId: LISTING });
+    state.rpcAnswer = { data: null, error: { message: "notYourListing" }, status: 404 };
+    await post({ listingId: LISTING });
+    state.rpcAnswer = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
     await post({ listingId: LISTING });
     await post({ listingId: "not-a-uuid" });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(state.starts).toEqual([LISTING, LISTING]);
+    expect(state.starts).toEqual([]);
+    // the work runs again once a publish succeeds
+    state.rpcAnswer = { data: { ok: true, status: "screening" }, error: null, status: 200 };
+    await post({ listingId: LISTING });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(state.starts).toEqual([LISTING]);
   });
 
   it("an upstream failure is a 503, never a refusal", async () => {
