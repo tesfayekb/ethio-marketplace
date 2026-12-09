@@ -31,15 +31,16 @@ export type ClaimAim = { item: string };
 export type Doors = {
   /** `screening_claim`: up to `limit` due jobs, under the code's half of the rules version. */
   claim: (limit: number, codeVersion: string, aim?: ClaimAim) => Promise<DoorResult<ClaimAnswer>>;
-  /** `screening_record`: one pass of a claimed job; answers the next stage, or `retry` after a failure. */
+  /** `screening_record`: one pass of a claimed job, under the claim's token; answers the next stage, or `retry` after a failure. */
   record: (
     job: string,
+    claim: string,
     fingerprint: string,
     pass: RecordPass,
     answer: Answer,
   ) => Promise<DoorResult<{ next: StageName | "retry" }>>;
   /** `screening_apply`: whether the job closed (applied, or as a shadow), as the door answered. */
-  apply: (job: string) => Promise<DoorResult<{ closed: boolean }>>;
+  apply: (job: string, claim: string) => Promise<DoorResult<{ closed: boolean }>>;
 };
 
 export type JudgeName = "first" | "second" | "appeal";
