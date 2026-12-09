@@ -34,6 +34,97 @@ export interface LanguageRow {
   enabledAdmin: boolean;
   enabledPublic: boolean;
   sort: number;
+  /**
+   * LTR-3 — whether the AI may approve the language's texts (`admin_list_languages` :212), when
+   * evidence last closed that switch, and the newest test (:213; null with no run). Optional only
+   * for rows built elsewhere; the list reader always sets all three.
+   */
+  aiApproval?: boolean;
+  aiApprovalShutAt?: string | null;
+  aiTest?: LanguageAiTest | null;
+}
+
+export type LanguageTestState = "running" | "passed" | "failed" | "abandoned";
+
+/** A finished run's counts by name (the two maps, codes and reviews, are not read here). */
+export interface LanguageTestCounts {
+  total: number | null;
+  clean: number | null;
+  reviewOk: number | null;
+  sameOk: number | null;
+  aiBetter: number | null;
+  sameAsPerson: number | null;
+  personBetter: number | null;
+}
+
+export interface LanguageAiTest {
+  run: string;
+  state: LanguageTestState;
+  startedAt: string;
+  finishedAt: string | null;
+  done: number;
+  total: number;
+  counts: LanguageTestCounts | null;
+}
+
+function fieldOf(value: object, name: string): unknown {
+  return Object.entries(value).find(([key]) => key === name)?.[1];
+}
+
+function countOf(value: object, name: string): number | null {
+  const found = fieldOf(value, name);
+  return typeof found === "number" ? found : null;
+}
+
+/** The counts as the database wrote them (null while a run has none). */
+export function testCountsOf(value: unknown): LanguageTestCounts | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  return {
+    total: countOf(value, "total"),
+    clean: countOf(value, "clean"),
+    reviewOk: countOf(value, "review_ok"),
+    sameOk: countOf(value, "same_ok"),
+    aiBetter: countOf(value, "ai_better"),
+    sameAsPerson: countOf(value, "same_as_person"),
+    personBetter: countOf(value, "person_better"),
+  };
+}
+
+const TEST_STATES: readonly string[] = ["running", "passed", "failed", "abandoned"];
+
+export function isTestState(value: unknown): value is LanguageTestState {
+  return typeof value === "string" && TEST_STATES.includes(value);
+}
+
+/** The newest test as the list gives it; an answer of another shape is a typed failure. */
+function aiTestOf(value: unknown): LanguageAiTest | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "object" && !Array.isArray(value)) {
+    const run = fieldOf(value, "run");
+    const state = fieldOf(value, "state");
+    const startedAt = fieldOf(value, "started_at");
+    const finishedAt = fieldOf(value, "finished_at") ?? null;
+    const done = fieldOf(value, "done");
+    const total = fieldOf(value, "total");
+    if (
+      typeof run === "string" &&
+      isTestState(state) &&
+      typeof startedAt === "string" &&
+      (finishedAt === null || typeof finishedAt === "string") &&
+      typeof done === "number" &&
+      typeof total === "number"
+    )
+      return {
+        run,
+        state,
+        startedAt,
+        finishedAt,
+        done,
+        total,
+        counts: testCountsOf(fieldOf(value, "counts")),
+      };
+  }
+  throw readFailed(new Error("admin_list_languages: unexpected ai_test"));
 }
 
 export interface TranslationStats {
@@ -128,6 +219,9 @@ export async function listLanguages(): Promise<LanguageRow[]> {
     enabledAdmin: row.enabled_admin,
     enabledPublic: row.enabled_public,
     sort: row.sort,
+    aiApproval: row.ai_approval,
+    aiApprovalShutAt: row.ai_approval_shut_at ?? null,
+    aiTest: aiTestOf(row.ai_test),
   }));
 }
 

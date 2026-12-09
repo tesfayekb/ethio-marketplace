@@ -43,6 +43,7 @@ import {
   aiTranslate,
   aiTranslateEntities,
   importTranslations,
+  listLanguages,
   listProviderLanguages,
   RpcShapeError,
   saveTranslation,
@@ -384,4 +385,81 @@ it("AIOFF-1 machine translation switched off reads its own words, never the gene
     "admin.translations.error.featureOff",
   );
   expect(serverMessage(new Error("featureOff"))).toBeNull();
+});
+
+const LANGUAGE_ROW = {
+  code: "am",
+  name_en: "Amharic",
+  name_native: "Amharic",
+  rtl: false,
+  is_base: false,
+  enabled_admin: true,
+  enabled_public: false,
+  sort: 1,
+  created_at: "2026-12-01T00:00:00Z",
+  updated_at: "2026-12-01T00:00:00Z",
+};
+
+describe("LTR-3 the list's three AI fields", () => {
+  it("LSV-1 the switch, its closing time and the newest test arrive with the list, counts by name", async () => {
+    db.error = null;
+    db.data = [
+      {
+        ...LANGUAGE_ROW,
+        ai_approval: true,
+        ai_approval_shut_at: "2026-12-05T10:00:00Z",
+        ai_test: {
+          run: "11111111-1111-4111-8111-111111111111",
+          state: "passed",
+          started_at: "2026-12-06T09:00:00Z",
+          finished_at: "2026-12-06T09:30:00Z",
+          done: 200,
+          total: 200,
+          counts: {
+            total: 200,
+            clean: 190,
+            review_ok: 185,
+            same_ok: 40,
+            ai_better: 3,
+            same_as_person: 30,
+            person_better: 7,
+            codes: { placeholders: 2 },
+            reviews: { ok: 185 },
+          },
+          translator: {},
+          reviewer: {},
+        },
+      },
+      { ...LANGUAGE_ROW, code: "ti", ai_approval: false, ai_approval_shut_at: null, ai_test: null },
+    ];
+    const [first, second] = await listLanguages();
+    expect(first?.aiApproval).toBe(true);
+    expect(first?.aiApprovalShutAt).toBe("2026-12-05T10:00:00Z");
+    expect(first?.aiTest).toEqual({
+      run: "11111111-1111-4111-8111-111111111111",
+      state: "passed",
+      startedAt: "2026-12-06T09:00:00Z",
+      finishedAt: "2026-12-06T09:30:00Z",
+      done: 200,
+      total: 200,
+      counts: {
+        total: 200,
+        clean: 190,
+        reviewOk: 185,
+        sameOk: 40,
+        aiBetter: 3,
+        sameAsPerson: 30,
+        personBetter: 7,
+      },
+    });
+    expect(second).toMatchObject({ aiApproval: false, aiApprovalShutAt: null, aiTest: null });
+  });
+
+  it("LSV-2 a newest test of another shape is a typed failure, never a language with no test", async () => {
+    db.error = null;
+    db.data = [
+      { ...LANGUAGE_ROW, ai_approval: false, ai_approval_shut_at: null, ai_test: { state: "odd" } },
+    ];
+    await expect(listLanguages()).rejects.toBeInstanceOf(ReaderError);
+  });
 });

@@ -524,6 +524,10 @@ A13.6 | - | Add language: picker (no Retry; manual instead), code, names, RTL, c
 A13.7 | TR-30 | Pseudo language generate + confirm, progress (pseudo-bar.tsx:88-151)
 A13.8 | - | Loading / failed / empty (L:627-632); flags error (L:706)
 A13.9 | - | Amharic; 360
+A13.10 | - | AI approval switch per language but the base, its state for a reader without the door, the closing time when off; a refused turn-on said at the row by its detail (language-ai-cell.tsx)
+A13.11 | - | The newest test's state (none, running done of total, passed, failed, abandoned, outdated), when it ended and its counts by name (language-ai-cell.tsx)
+A13.12 | - | Start test with its confirmation (what a test does; a running test is abandoned), the loop's progress, leaving the page stops it (language-ai-confirm.tsx, use-language-test.ts)
+A13.13 | - | Continue test for a running or refused run; each refused call said at its row (rateLimited with when, unknownRun, runAbandoned, featureOff, providerUnavailable, reviewUnavailable, sampleTooSmall)
 screen A14 | /admin/translations/$lang | Screen A14 — one language: `admin.translations_.$lang.tsx` → strings-page.tsx (P), data-scope.tsx
 A14.1 | TR-14,TR-21,TR-39,TR-5 | Interface / Data scope; status, flagged and orphaned filters; search; Columns; rows (P:68-485, :624-628)
 A14.2 | TR-4 | Not assigned to this language: notice `admin.translations.editor.notAssigned` (P:278-282)

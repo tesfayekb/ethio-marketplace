@@ -835,6 +835,55 @@ export const enAdmin = {
   "admin.translations.col.staffTooltip":
     "Visible in staff tools and previews; off hides it from the console rosters (base always on)",
   "admin.translations.col.public": "Public",
+  "admin.translations.col.ai": "AI approval",
+  "admin.translations.aiApproval.switch": "AI may approve",
+  "admin.translations.aiApproval.on": "On",
+  "admin.translations.aiApproval.off": "Off",
+  "admin.translations.aiApproval.shut": "Closed by evidence on {when}",
+  "admin.translations.aiApproval.error.testNotPassed":
+    "The AI cannot approve until a test passes. Run a test first.",
+  "admin.translations.aiApproval.error.testNotPassed.none":
+    "No test has run for this language. Run a test first.",
+  "admin.translations.aiApproval.error.testNotPassed.running":
+    "A test is still running. Wait for it to end, or continue it.",
+  "admin.translations.aiApproval.error.testNotPassed.failed":
+    "The newest test failed. Run a test again.",
+  "admin.translations.aiApproval.error.testNotPassed.abandoned":
+    "The newest test was abandoned. Run a test again.",
+  "admin.translations.aiApproval.error.testNotPassed.outdated":
+    "The test that passed is outdated. Run a test again.",
+  "admin.translations.aiTest.state.none": "No test yet",
+  "admin.translations.aiTest.state.running": "Test running",
+  "admin.translations.aiTest.state.passed": "Test passed",
+  "admin.translations.aiTest.state.failed": "Test failed",
+  "admin.translations.aiTest.state.abandoned": "Test abandoned",
+  "admin.translations.aiTest.state.outdated": "Test passed, now outdated",
+  "admin.translations.aiTest.progress": "Test running: {done} of {total}",
+  "admin.translations.aiTest.ended": "Ended {when}",
+  "admin.translations.aiTest.count.total": "Texts",
+  "admin.translations.aiTest.count.clean": "Clean",
+  "admin.translations.aiTest.count.reviewOk": "Review agreed",
+  "admin.translations.aiTest.count.sameOk": "Same meaning",
+  "admin.translations.aiTest.count.aiBetter": "AI better",
+  "admin.translations.aiTest.count.sameAsPerson": "Same as person",
+  "admin.translations.aiTest.count.personBetter": "Person better",
+  "admin.translations.aiTest.start": "Start test",
+  "admin.translations.aiTest.continue": "Continue test",
+  "admin.translations.aiTest.confirmTitle": "Test {language}?",
+  "admin.translations.aiTest.confirmBody":
+    "The AI translates and reviews a fixed sample of this language's texts, part by part, while this page stays open.",
+  "admin.translations.aiTest.confirmRunning":
+    "A test of this language is running. Starting abandons it.",
+  "admin.translations.aiTest.confirmCancel": "Cancel",
+  "admin.translations.aiTest.error.sampleTooSmall":
+    "The base language does not yet hold enough texts for a test. Sync keys first.",
+  "admin.translations.aiTest.error.unknownRun":
+    "This test is gone, or another person started it. Start a new test.",
+  "admin.translations.aiTest.error.runAbandoned": "A newer test replaced this one.",
+  "admin.translations.aiTest.error.providerUnavailable":
+    "The AI is unavailable right now. Continue the test later.",
+  "admin.translations.aiTest.error.reviewUnavailable":
+    "The AI review is unavailable: the translator and the reviewer are the same model.",
   "admin.translations.col.publicTooltip": "Live on the site for visitors",
   "admin.translations.badge.rtl": "RTL",
   "admin.translations.badge.base": "Base",
