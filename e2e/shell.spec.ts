@@ -655,14 +655,25 @@ test.describe("app shell", () => {
           const range = document.createRange();
           range.selectNodeContents(element);
           const box = range.getBoundingClientRect();
-          return box.y + box.height / 2;
+          return {
+            centre: box.y + box.height / 2,
+            growth: element.matches("h2")
+              ? 0
+              : Math.max(0, element.getBoundingClientRect().height - 44),
+          };
         });
       }),
     );
     for (const centres of rhythms) {
       expect(centres.length).toBeGreaterThan(1);
       for (let index = 1; index < centres.length; index += 1) {
-        expect(Math.abs(centres[index] - centres[index - 1] - 28)).toBeLessThanOrEqual(2);
+        // INC-1528: wrapped rows grow beyond their 44 px target; half of each adjacent
+        // row's growth moves its text centre. The one-line rhythm and tolerance stay 28/2.
+        const previous = centres[index - 1];
+        const current = centres[index];
+        if (!previous || !current) throw new Error("FT-1: missing adjacent footer rows");
+        const expected = 28 + (previous.growth + current.growth) / 2;
+        expect(Math.abs(current.centre - previous.centre - expected)).toBeLessThanOrEqual(2);
       }
     }
     await expect(page.locator("footer")).not.toContainText("How it works");
