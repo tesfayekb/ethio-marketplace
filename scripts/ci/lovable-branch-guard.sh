@@ -30,7 +30,10 @@
 # <name>-allowlist.txt, directly under that folder) may LOSE lines — the form kit's wave 3 retires the
 # CF-FORM-1 lines its own change makes stale. Removing an allowance narrows, never widens, so only
 # `-` lines pass; an added or changed line, a rename, a new or deleted allowlist file refuses, and so
-# does any other file under scripts/ (kit.ts, scripts/doors/manifest.txt, …).
+# does any other file under scripts/ (kit.ts, scripts/doors/manifest.txt, …). DEC-515 (c), INC-1479
+# widen this by one reading, the supervisor's records list (below, after the fifth exception): with a
+# list that proves an allowlist's head content byte for byte, its changed or added lines pass; with no
+# list stated this rule stands exactly.
 #
 # DEC-529 (the operator, 2026-11-29) opens the checks and lists to a Lovable branch: every file under
 # scripts/conformance/** may be added, changed or removed (a census, its test, a manifest), and so may
@@ -96,11 +99,26 @@
 # well-formed lines; each ledger file's head content must hash to its one line. Anything else — no body
 # line, two body lines, an unreadable body or list, a list whose hash differs, a path with no line or
 # two, a content one byte off, a deleted file — leaves the refusal of rule_for as it stands. Only the
-# five ledger paths are ever admitted: no other path rule (supabase/**, scripts/**, …) reads the list.
+# five ledger paths and the allowlists (is_allowlist, DEC-515 (c), INC-1479, below) are ever admitted: no
+# other path rule (supabase/**, the rest of scripts/**, …) reads the list.
 # TRUST BASIS: the pull request's body is written only by the supervisor when it opens the pull request
 # (G76: the supervisor opens every Lovable pull request), and Lovable has no path to it; the list is
 # pinned by the sha256 in that body, so a list the branch itself writes admits nothing the supervisor's
 # line does not name.
+#
+# THE RECORDS EXCEPTION FOR THE ALLOWLISTS, DEC-515 (c) (INC-1479): a Lovable turn that must change an
+# allowance line (INC-1474's count line is the first) cannot, by DEC-396's rule, which passes removed
+# lines only. The main loop's allowlist branch now asks the same list (records_admits) about an allowlist
+# path (is_allowlist) whose exception_refusal gave a reason: when the path's head content hashes to the
+# list's one line for it, the reason is dropped; when a list was stated and does not admit it, the reason
+# gains "; the records list (DEC-432) does not admit it: <why>"; with no records line DEC-396's rule
+# stands exactly (removed lines only). A deleted allowlist stays refused (a removed file has no content
+# to prove) and so does a renamed one (the list is not asked for it; its old path is read under the
+# scripts/** rule as before). The ceiling line (DEC-390), the bundle limits (DEC-425, DEC-468) and the
+# deletions file keep their own rules, and every other path under scripts/ is refused by its own rule
+# even when the list names it. The trust basis is DEC-432's: the body is the supervisor's, and the list
+# is pinned by its sha256 there. This script runs from the base checkout (DEC-413), so the rule judges a
+# Lovable pull request only once dev holds it.
 set -euo pipefail
 
 readonly DELETIONS="docs/tracking/intentional-deletions.txt"
@@ -160,9 +178,9 @@ rule_for() {
     .cursor/* | .claude/*) echo ".cursor/** and .claude/** — the executors' rules (INC-1398)" ;;
     src/integrations/supabase/*) echo "src/integrations/supabase/** — the platform's client (INC-1168, DEC-386)" ;;
     .github/*) echo ".github/** — workflows (DEC-386)" ;;
-    scripts/conformance/*-allowlist.txt) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
+    scripts/conformance/*-allowlist.txt) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396, or a changed or added one the records list proves, DEC-515 (c); the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
     scripts/conformance/*) echo "" ;;
-    scripts/*) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
+    scripts/*) echo "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396, or a changed or added one the records list proves, DEC-515 (c); the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)" ;;
     e2e/helpers/crawl-pages.ts) echo "" ;;
     e2e/helpers/*) echo "e2e/helpers/** — e2e helpers (DEC-386)" ;;
     e2e/global-setup.ts | e2e/global-teardown.ts | e2e/fixtures.ts) echo "$1 — e2e global setup (DEC-386)" ;;
@@ -285,7 +303,11 @@ records_admits() {
       ;;
   esac
   if [ "$status" = "removed" ]; then
-    records_why="a deleted ledger file has no content to prove"
+    if is_allowlist "$path"; then
+      records_why="a deleted allowlist has no content to prove"
+    else
+      records_why="a deleted ledger file has no content to prove"
+    fi
     return 1
   fi
   while IFS=' ' read -r sha entry; do
@@ -569,6 +591,17 @@ while IFS=$'\x1f' read -r filename previous status has_patch; do
       fi
     fi
     reason="$(exception_refusal "$filename" "$has_patch" "$patch" "$status" "$unreadable")"
+    # DEC-515 (c), INC-1479: an allowlist DEC-396 refuses is read against the records list. A rename is
+    # never asked (its old path is read under the scripts/** rule below); a removed file has no content
+    # to prove (records_admits refuses it); no records line leaves DEC-396's reason as it stands.
+    if [ -n "$reason" ] && is_allowlist "$filename" && [ "$status" != "renamed" ]; then
+      records_why=""
+      if records_admits "$filename" "$status"; then
+        reason=""
+      elif [ -n "$records_why" ]; then
+        reason="${reason}; the records list (DEC-432) does not admit it: ${records_why}"
+      fi
+    fi
     if [ -n "$reason" ]; then refusals+=("$reason"); fi
   else
     rule="$(rule_for "$filename")"

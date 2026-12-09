@@ -280,7 +280,7 @@ product (every market) clears it from the strip; _Set_ once no pair is left
 (the expectation computed from the rows, `unpricedPairs`) · MON-18 (after the
 types patch) a scratch reach product saved with cities blank and regions 3: the
 table reads "No limit" and 3; reopening the editor shows blank and 3.
-`e2e/admin-guides.spec.ts` AG-1 → AG-7 — the Guides (`admin-guide.md`).
+`e2e/admin-guides.spec.ts` AG-1 → AG-8 — the Guides (`admin-guide.md`).
 `e2e/admin-roles.spec.ts` RP-17 — the matrix's `packages` resource.
 `e2e/admin-locations.spec.ts` OV-1 — the overview has no Plans tile.
 

@@ -7,6 +7,7 @@ import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { isCardTwin } from "./helpers/layout";
 import { grantRole } from "./helpers/categories";
+import { parts } from "./helpers/parts";
 import {
   expectNoHorizontalOverflow,
   gotoReady,
@@ -17,14 +18,15 @@ import {
 import { adminClient, leaseUser } from "./helpers/users";
 
 /**
- * P-1c (D313) — THE GUIDE ON EVERY ADMIN BLOCK (AG-1..AG-7): one control in
+ * P-1c (D313) — THE GUIDE ON EVERY ADMIN BLOCK (AG-1..AG-8): one control in
  * each DataTable's toolbar opens a sheet of four parts — What this is · Each
  * column · How to add, change or remove · What to do next — whose texts live
  * in the `guide` strings layer, fetched on the first open and never before.
  *
  * Turn (a) guided Monetisation's blocks; turn (c) (ruling 1) the sixteen
- * remaining admin tables, so AG-1 asks every section and the allowlist
- * (scripts/conformance/admin-guides-allowlist.txt) holds no line. AG-6 (turn
+ * remaining admin tables, so AG-1 asks every section (INC-1556: six a test, one test a part) and the
+ * allowlist (scripts/conformance/admin-guides-allowlist.txt) holds no line; AG-8 is the Monetisation
+ * console's own count of Guides. AG-6 (turn
  * (c)): a next whose section the signed-in person may not open leads to the
  * admin landing — resolved by the Guide itself (guide-next.ts), so no refusal
  * notice and no error is shown.
@@ -38,6 +40,8 @@ import { adminClient, leaseUser } from "./helpers/users";
  */
 
 const TAG = "[e2e:ag]";
+/** AG-1's part: six sections a test, one test a part (INC-1556, `parts()`). */
+const SECTIONS_PER_PART = 6;
 /**
  * The sections that draw no DataTable (Images is a tool page; Legal draws versions and texts; Emergency stop draws
  * its stop and the markets' switches, INC-1494).
@@ -125,50 +129,67 @@ async function shownColumnLabels(page: Page, columnsTestid: string): Promise<str
 }
 
 test.describe("Admin › the Guide on every block (P-1c, D313)", () => {
-  test("AG-1 every admin section draws; every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not", async ({
+  // INC-1556 — AG-1 walks the registry in parts of six, one test a part: a section added to the
+  // registry joins a part, and no test walks more than six sections (AG-1 walked all of them, then
+  // the Monetisation console, in one test).
+  const total = parts(ADMIN_SECTIONS, SECTIONS_PER_PART).length;
+  for (const [index, part] of parts(ADMIN_SECTIONS, SECTIONS_PER_PART).entries()) {
+    test(`AG-1 every admin section draws, part ${index + 1} of ${total}: every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not`, async ({
+      page,
+    }) => {
+      await signInJobSuperAdmin(page);
+      for (const section of part) {
+        await gotoReady(page, section.path);
+        // INC-1382: every recorded failure of this test is one failed read of the session
+        // (`GET /auth/v1/user`, net::ERR_FAILED) under the staff gate, which then draws its own notice
+        // (`admin-factor-read-failed`, staff-factor-gate.tsx) in place of the section and waits for a
+        // person's Retry — so the section's frame never came, and the test waited its 20 s for it. The
+        // notice is waited for beside the frame and named, so the first sight of the state is the
+        // failure's own words, not a timeout.
+        const frame = page.getByTestId(sectionFrame(section.id));
+        const factorFailed = page.getByTestId("admin-factor-read-failed");
+        await expect(
+          frame.or(factorFailed),
+          `${TAG} AG-1 ${section.path} did not draw`,
+        ).toBeVisible({
+          timeout: 20000,
+        });
+        await expect(
+          factorFailed,
+          `${TAG} AG-1 ${section.path}: the staff gate's read of the session failed, and its notice stands in place of the section (INC-1382)`,
+        ).toHaveCount(0);
+        const toolbars = page.getByTestId("data-table-toolbar");
+        const guides = guideControls(page);
+        if (TABLELESS_SECTIONS.has(section.id)) {
+          await expect(toolbars, `${TAG} AG-1 ${section.path} grew a table`).toHaveCount(0);
+        } else {
+          await expect(guides, `${TAG} AG-1 ${section.path} has no Guide`).not.toHaveCount(0, {
+            timeout: 20000,
+          });
+          expect(await toolbars.count(), `${TAG} AG-1 ${section.path} tables`).toBeGreaterThan(0);
+          for (const toolbar of await toolbars.all()) {
+            await expect(
+              guideControls(toolbar),
+              `${TAG} AG-1 a table without its Guide`,
+            ).toHaveCount(1);
+          }
+        }
+        for (const guide of await guides.all()) {
+          const anchor = ((await guide.getAttribute("data-testid")) ?? "").replace(/-guide$/, "");
+          await expect(
+            page.locator(`#${anchor}`),
+            `${TAG} AG-1 no frame for ${anchor}`,
+          ).toHaveCount(1);
+        }
+        await expectNoHorizontalOverflow(page);
+      }
+    });
+  }
+
+  test("AG-8 the Monetisation console draws three Guides, and a product's open row brings its two inner tables' Guides", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
-    for (const section of ADMIN_SECTIONS) {
-      await gotoReady(page, section.path);
-      // INC-1382: every recorded failure of this test is one failed read of the session
-      // (`GET /auth/v1/user`, net::ERR_FAILED) under the staff gate, which then draws its own notice
-      // (`admin-factor-read-failed`, staff-factor-gate.tsx) in place of the section and waits for a
-      // person's Retry — so the section's frame never came, and the test waited its 20 s for it. The
-      // notice is waited for beside the frame and named, so the first sight of the state is the
-      // failure's own words, not a timeout.
-      const frame = page.getByTestId(sectionFrame(section.id));
-      const factorFailed = page.getByTestId("admin-factor-read-failed");
-      await expect(frame.or(factorFailed), `${TAG} AG-1 ${section.path} did not draw`).toBeVisible({
-        timeout: 20000,
-      });
-      await expect(
-        factorFailed,
-        `${TAG} AG-1 ${section.path}: the staff gate's read of the session failed, and its notice stands in place of the section (INC-1382)`,
-      ).toHaveCount(0);
-      const toolbars = page.getByTestId("data-table-toolbar");
-      const guides = guideControls(page);
-      if (TABLELESS_SECTIONS.has(section.id)) {
-        await expect(toolbars, `${TAG} AG-1 ${section.path} grew a table`).toHaveCount(0);
-      } else {
-        await expect(guides, `${TAG} AG-1 ${section.path} has no Guide`).not.toHaveCount(0, {
-          timeout: 20000,
-        });
-        expect(await toolbars.count(), `${TAG} AG-1 ${section.path} tables`).toBeGreaterThan(0);
-        for (const toolbar of await toolbars.all()) {
-          await expect(guideControls(toolbar), `${TAG} AG-1 a table without its Guide`).toHaveCount(
-            1,
-          );
-        }
-      }
-      for (const guide of await guides.all()) {
-        const anchor = ((await guide.getAttribute("data-testid")) ?? "").replace(/-guide$/, "");
-        await expect(page.locator(`#${anchor}`), `${TAG} AG-1 no frame for ${anchor}`).toHaveCount(
-          1,
-        );
-      }
-      await expectNoHorizontalOverflow(page);
-    }
     // Monetisation: three Guides on the page; a product's open row brings its two inner tables' Guides.
     await openConsole(page);
     await expect(guideControls(page)).toHaveCount(3);

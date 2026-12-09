@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 
+import { ADMIN_GROUPS, ADMIN_SECTIONS } from "../src/features/admin/sections";
+
 import { expect, test } from "./fixtures";
 import { adminClient, STATE_FILE, type E2EUser } from "./global-setup";
+import { parts } from "./helpers/parts";
 import { gotoReady, signInViaSession, signInJobSuperAdmin } from "./helpers/ui";
 
 async function checkRoutes(page: Page, routes: string[]) {
@@ -47,6 +50,26 @@ async function categorySlug() {
   return category.slug;
 }
 
+/**
+ * INC-1560 — THE SUPER ADMIN WALK'S ROUTES: every section the registry holds, then the deep routes
+ * no section's path reaches: the admin landing, the Locations group's overview, a translations
+ * language, a role's page and a user's page. The role's and the user's address are known only once
+ * the super admin is signed in, so the list names them by token and each part fills them in.
+ */
+const ROLE_ID = "{role-id}";
+const USER_ID = "{user-id}";
+const SUPER_ADMIN_ROUTES: readonly string[] = [
+  ...ADMIN_SECTIONS.map((section) => section.path),
+  "/admin",
+  ADMIN_GROUPS.locations.path,
+  "/admin/translations/am",
+  `/admin/roles/${ROLE_ID}`,
+  `/admin/users/${USER_ID}`,
+];
+/** The part's size: six routes (`MOST_PAGES`), the most one browser test walks. */
+const ROUTES_PER_PART = 6;
+const superAdminTotal = parts(SUPER_ADMIN_ROUTES, ROUTES_PER_PART).length;
+
 test.describe("phone frame sweep", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) > 400, "mobile-360 only");
 
@@ -61,33 +84,23 @@ test.describe("phone frame sweep", () => {
     await checkRoutes(page, ["/settings", "/account", "/post"]);
   });
 
-  test("super admin routes fit", async ({ page }) => {
-    const { user } = await signInJobSuperAdmin(page);
-    const { data, error } = await adminClient()
-      .from("roles")
-      .select("id")
-      .eq("name", "super_admin")
-      .single();
-    if (error || !data) throw new Error(`Role anchor: ${error?.message ?? "no row"}`);
-    await checkRoutes(page, [
-      "/admin",
-      "/admin/users",
-      "/admin/roles",
-      "/admin/audit",
-      "/admin/locations",
-      "/admin/places",
-      "/admin/countries",
-      "/admin/monetisation",
-      "/admin/categories",
-      "/admin/attributes",
-      "/admin/images",
-      "/admin/translations",
-      "/admin/legal",
-      "/admin/translations/am",
-      `/admin/roles/${data.id}`,
-      `/admin/users/${user.id}`,
-    ]);
-  });
+  // INC-1560, INC-1556 — one test a part: the registry's section paths (a section added later
+  // joins a part with no edit here) and the deep routes no section path reaches, six routes a test.
+  for (const [index, part] of parts(SUPER_ADMIN_ROUTES, ROUTES_PER_PART).entries()) {
+    test(`super admin routes fit, part ${index + 1} of ${superAdminTotal}`, async ({ page }) => {
+      const { user } = await signInJobSuperAdmin(page);
+      const { data, error } = await adminClient()
+        .from("roles")
+        .select("id")
+        .eq("name", "super_admin")
+        .single();
+      if (error || !data) throw new Error(`Role anchor: ${error?.message ?? "no row"}`);
+      await checkRoutes(
+        page,
+        part.map((route) => route.replace(ROLE_ID, data.id).replace(USER_ID, user.id)),
+      );
+    });
+  }
 
   test("no account fixtures fit", async ({ page }) => {
     await checkRoutes(page, ["/dev/primitives", "/dev/style", "/dev/tall"]);
