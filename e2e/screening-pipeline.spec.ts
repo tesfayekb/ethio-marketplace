@@ -74,9 +74,9 @@ const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]
   ["screening_claim", { p_limit: 1, p_rules_version: "x" }],
   [
     "screening_record",
-    { p_job: NIL, p_fingerprint: "0".repeat(64), p_pass: "rules", p_answer: {} },
+    { p_job: NIL, p_claim: NIL, p_fingerprint: "0".repeat(64), p_pass: "rules", p_answer: {} },
   ],
-  ["screening_apply", { p_job: NIL }],
+  ["screening_apply", { p_job: NIL, p_claim: NIL }],
   ["screening_gate", { p_kind: "listing", p_item: NIL, p_new_status: "active" }],
   [
     "screening_person_verdict",
