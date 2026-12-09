@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  hearLeaving,
-  reloadOnStaleChunk,
-  STALE_CHUNK_KEY,
-  STALE_CHUNK_WINDOW_MS,
-} from "./stale-chunk";
+import { hearLeaving } from "./on-demand-failure";
+import { reloadOnStaleChunk, STALE_CHUNK_KEY, STALE_CHUNK_WINDOW_MS } from "./stale-chunk";
 
 /** A window stand-in: listeners, a reload counter and a storage that can refuse. */
 function fakeWindow(storage: Map<string, string> | null = new Map()) {

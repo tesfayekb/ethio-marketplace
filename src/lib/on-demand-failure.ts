@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 
 import { errorText } from "@/lib/error-text";
-import { hearLeaving } from "@/lib/stale-chunk";
 
 /**
  * INC-911 (Foundations turn 34b-2) — A PIECE FETCHED ON DEMAND THAT FAILS TO DOWNLOAD TELLS
@@ -18,6 +17,41 @@ import { hearLeaving } from "@/lib/stale-chunk";
  * fallback) reports nothing here; the census (scripts/conformance/on-demand-failure.test.ts)
  * names every loader's caller and where it says so.
  */
+
+export type LeavingWindow = Pick<Window, "addEventListener">;
+
+interface Leaving {
+  now: boolean;
+}
+const leavingOf = new WeakMap<LeavingWindow, Leaving>();
+
+/** Whether the window's page is leaving, heard once per window for the page's life. */
+export function hearLeaving(win: LeavingWindow): Leaving {
+  const known = leavingOf.get(win);
+  if (known !== undefined) return known;
+  const leaving: Leaving = { now: false };
+  leavingOf.set(win, leaving);
+  const leave = () => {
+    leaving.now = true;
+  };
+  const stay = () => {
+    leaving.now = false;
+  };
+  win.addEventListener("beforeunload", leave, true);
+  win.addEventListener("pagehide", leave, true);
+  win.addEventListener(
+    "pageshow",
+    (event) => {
+      if ("persisted" in event && event.persisted === true) stay();
+    },
+    true,
+  );
+  win.addEventListener("pointerdown", stay, true);
+  win.addEventListener("keydown", stay, true);
+  return leaving;
+}
+
+if (typeof window !== "undefined") hearLeaving(window);
 
 type Listener = () => void;
 
