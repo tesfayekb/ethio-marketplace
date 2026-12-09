@@ -8,6 +8,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const LISTING = "11111111-1111-4111-8111-111111111111";
 
+/**
+ * The door's refusal and an outage (a gateway's page), each written once and shared by the tests
+ * that answer with them: CF-PROVERR-1's allowlist names each text by its one line (placeOf, INC-1293).
+ */
+const REFUSED = { data: null, error: { message: "notReady:photos" }, status: 200 };
+const UPSTREAM_DOWN = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
+
 const state = {
   rpcCalls: [] as { name: string; args: unknown }[],
   rpcAnswer: {
@@ -107,7 +114,7 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
   });
 
   it("a door refusal keeps its envelope: ok false, the door's own code, at 200", async () => {
-    state.rpcAnswer = { data: null, error: { message: "notReady:photos" }, status: 200 };
+    state.rpcAnswer = REFUSED;
     const response = await post({ listingId: LISTING });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
@@ -158,11 +165,11 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
   });
 
   it("SST-11 a refused answer starts nothing: a door's refusal, a door never reached and a bad body", async () => {
-    state.rpcAnswer = { data: null, error: { message: "notReady:photos" }, status: 200 };
+    state.rpcAnswer = REFUSED;
     await post({ listingId: LISTING });
     state.rpcAnswer = { data: null, error: { message: "notYourListing" }, status: 404 };
     await post({ listingId: LISTING });
-    state.rpcAnswer = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
+    state.rpcAnswer = UPSTREAM_DOWN;
     await post({ listingId: LISTING });
     await post({ listingId: "not-a-uuid" });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -175,7 +182,7 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
   });
 
   it("an upstream failure is a 503, never a refusal", async () => {
-    state.rpcAnswer = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
+    state.rpcAnswer = UPSTREAM_DOWN;
     const response = await post({ listingId: LISTING });
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "upstream unavailable" });
