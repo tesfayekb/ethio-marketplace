@@ -28,20 +28,20 @@ let failures = 0;
  * The one `[client-error] <label> failed to load: <errorText>` line (turn C1-2's MINOR-3,
  * Foundations turn C2). A piece that says its failure in its own place (LoadFailedHere, a map's
  * own word) logs through this and raises nothing; ODC-7 names any other line of this form.
+ * INC-1416 (lane L-1) — a download abandoned by a leaving page is not a failure:
+ * the one leaving mark suppresses both the line and the shell's notice.
  */
-export function logOnDemandFailure(label: string, error: unknown): void {
+export function logOnDemandFailure(label: string, error: unknown): boolean {
+  if (typeof window !== "undefined" && hearLeaving(window).now) return false;
   console.error(`[client-error] ${label} failed to load: ${errorText(error)}`);
+  return true;
 }
 
 /**
  * Logs the failure (logOnDemandFailure) and asks the shell's notice to show (again).
- * INC-1416 (lane L-1) — a rejection that arrives while the page is leaving (the one leaving mark,
- * hearLeaving in src/lib/stale-chunk.ts) is a download the page itself abandoned, not a failure:
- * it writes no `[client-error]` line and raises no notice.
  */
 export function reportOnDemandFailure(label: string, error: unknown): void {
-  if (typeof window !== "undefined" && hearLeaving(window).now) return;
-  logOnDemandFailure(label, error);
+  if (!logOnDemandFailure(label, error)) return;
   failures += 1;
   for (const listener of listeners) listener();
 }

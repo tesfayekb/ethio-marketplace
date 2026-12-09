@@ -1,7 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { reportOnDemandFailure, useOnDemandFailures } from "./on-demand-failure";
+import {
+  logOnDemandFailure,
+  reportOnDemandFailure,
+  useOnDemandFailures,
+} from "./on-demand-failure";
 
 /**
  * INC-911 — a piece fetched on demand that fails to download is reported once, in one log
@@ -64,6 +68,17 @@ describe("the on-demand failure reporter (INC-911)", () => {
     });
     expect(errors).toHaveBeenCalledTimes(1);
     expect(result.current).toBe(before + 1);
+    errors.mockRestore();
+  });
+  it("ODF-5 the logger refuses an abandoned download without a line, and logs a staying page's failure once (INC-1416)", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    window.dispatchEvent(new Event("pagehide"));
+    expect(logOnDemandFailure("the map", new Error("offline"))).toBe(false);
+    expect(errors).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(logOnDemandFailure("the map", new Error("offline"))).toBe(true);
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(errors).toHaveBeenCalledWith("[client-error] the map failed to load: offline");
     errors.mockRestore();
   });
 });
