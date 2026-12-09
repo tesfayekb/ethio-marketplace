@@ -121,6 +121,7 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
       "mark",
       "marked_at",
       "marked_by",
+      "marked_by_name",
       "pass",
       "reason",
       "title",
@@ -134,6 +135,7 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
       mark: null,
       marked_at: null,
       marked_by: null,
+      marked_by_name: null,
     });
     expect(typeof row?.["applied_at"], "SRL-4: the apply's time").toBe("string");
     const withRisk = await readingOf(dialer, String(verdict));
@@ -223,6 +225,8 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
     });
     const marked = await readingOf(marker, first, true);
     expect(marked).toMatchObject({ mark: "wrong", marked_by: marker.id });
+    // INC-1529: the marker's name beside the id, as the audit reader names an actor.
+    expect(marked, "SRL-6: the reading names its marker").toHaveProperty("marked_by_name");
     expect(
       await reasonOf(String(plain)),
       "SRL-6: the next approvals join the list after a wrong mark",
