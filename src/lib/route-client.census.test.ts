@@ -19,7 +19,6 @@ import { readStaticJson } from "./static-json";
  * src/integrations/supabase/ (platform files). Each line is `file#<address text> | reason | until`.
  */
 export const SAME_ORIGIN_ALLOWLIST = `
-src/i18n/bundle.ts#bundleUrl(lang) | the language bundle calls our own route outside route-client on the first paint | INC-1380
 src/i18n/provider.tsx#\`\${url}/rest/v1/languages?\${query}\` | the gate list's plain keyed fetch (the runtime-stability law: a plain keyed anon fetch, cache: "no-store") | 2027-04-24
 src/features/posting/photo-editor.tsx#sourceUrl | a storage photo, an outside host | 2027-04-24
 src/features/auth/mfa/session-level.ts#\`\${env.url}/auth/v1/user\` | one GET of the auth server's user record, not a route call (as its RCG line) | 2027-04-24

@@ -1,6 +1,5 @@
+import { callRoute, type RoutePath } from "@/lib/route-client";
 import { rpc } from "@/lib/supabase-door";
-import { fetchWithDeadline } from "@/lib/call-deadline";
-import { errorText } from "@/lib/error-text";
 
 import type { EntityBundleMap } from "./entity";
 
@@ -81,7 +80,7 @@ export function uiBundleEtag(lang: string, version: string): string {
 }
 
 /** The cacheable endpoint the provider reads (U4i ④). */
-export function bundleUrl(lang: string): string {
+export function bundleUrl(lang: string): RoutePath {
   return `/api/i18n/${encodeURIComponent(lang)}`;
 }
 
@@ -155,20 +154,17 @@ export function shapeBundle(data: unknown): BundleResult {
  * reported, never silent (F4).
  */
 export async function fetchUiBundle(lang: string): Promise<BundleResult> {
-  try {
-    const response = await fetchWithDeadline(fetch, bundleUrl(lang), {
-      headers: { Accept: "application/json" },
-    });
-    if (response.ok) {
-      const payload = (await response.json()) as { bundle?: unknown };
-      return shapeBundle(payload.bundle ?? null);
-    }
-    console.warn(`[i18n] bundle route ${lang} → ${response.status}; falling back to rpc`);
-  } catch (error) {
-    console.warn(
-      `[i18n] bundle route ${lang} unreachable (${errorText(error)}); falling back to rpc`,
-    );
+  const answer = await callRoute(bundleUrl(lang), { auth: "none" });
+  if (answer.kind === "answered" && answer.ok) {
+    return shapeBundle(answer.payload?.bundle ?? null);
   }
+  const reason =
+    answer.kind === "answered"
+      ? answer.status
+      : answer.kind === "unreachable"
+        ? answer.reason
+        : answer.kind;
+  console.warn(`[i18n] bundle route ${lang} → ${reason}; falling back to rpc`);
 
   const { data, error } = await rpc("get_ui_bundle_parts", { p_lang: lang });
   if (error) return { bundle: null, reason: error.message };
