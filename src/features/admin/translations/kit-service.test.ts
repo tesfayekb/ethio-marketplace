@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 describe("the kit's door calls (LTR-1)", () => {
-  it("KSV-1 the reader is called with the language and its answer is read whole", async () => {
+  it("KTSV-1 the reader is called with the language and its answer is read whole", async () => {
     state.rpc.mockResolvedValueOnce({
       data: {
         guide: null,
@@ -59,13 +59,13 @@ describe("the kit's door calls (LTR-1)", () => {
     ]);
   });
 
-  it("KSV-2 an answer of another shape is a typed failure, never an empty kit", () => {
+  it("KTSV-2 an answer of another shape is a typed failure, never an empty kit", () => {
     expect(() => kitOf(null)).toThrow(ReaderError);
     expect(() => kitOf({ guide: null })).toThrow(ReaderError);
     expect(() => kitOf({ guide: null, terms: [{ ...ROW, kind: "other" }] })).toThrow(ReaderError);
   });
 
-  it("KSV-3 a refused read is thrown typed", async () => {
+  it("KTSV-3 a refused read is thrown typed", async () => {
     state.rpc.mockResolvedValueOnce({
       data: null,
       error: { code: "P0D01", message: "badLanguage", details: "", hint: "" },
@@ -73,7 +73,7 @@ describe("the kit's door calls (LTR-1)", () => {
     await expect(readKit("am")).rejects.toBeInstanceOf(ReaderError);
   });
 
-  it("KSV-4 add sends the language and the entry with no id; a keep word for every language sends no language", async () => {
+  it("KTSV-4 add sends the language and the entry with no id; a keep word for every language sends no language", async () => {
     expect(
       await addKitEntry({ lang: "am", kind: "term", source: "a", target: "b", note: null }),
     ).toBe("added");
@@ -88,7 +88,7 @@ describe("the kit's door calls (LTR-1)", () => {
     });
   });
 
-  it("KSV-5 change sends the entry's id with its source, target and note", async () => {
+  it("KTSV-5 change sends the entry's id with its source, target and note", async () => {
     state.rpc.mockResolvedValueOnce({
       data: { ok: true, id: ROW.id, result: "unchanged" },
       error: null,
@@ -108,7 +108,7 @@ describe("the kit's door calls (LTR-1)", () => {
     });
   });
 
-  it("KSV-6 retire and restore send the entry as it stands with its new state, in its own language", async () => {
+  it("KTSV-6 retire and restore send the entry as it stands with its new state, in its own language", async () => {
     await setKitEntryActive(ENTRY, false);
     expect(state.rpc).toHaveBeenLastCalledWith("admin_set_translation_term", {
       p_lang: "am",
@@ -138,12 +138,12 @@ describe("the kit's door calls (LTR-1)", () => {
     });
   });
 
-  it("KSV-7 a write answer with no known result is a typed failure", async () => {
+  it("KTSV-7 a write answer with no known result is a typed failure", async () => {
     state.rpc.mockResolvedValueOnce({ data: { ok: true }, error: null });
     await expect(setKitEntryActive(ENTRY, false)).rejects.toBeInstanceOf(ReaderError);
   });
 
-  it("KSV-8 the guide is sent as typed, the empty guide too", async () => {
+  it("KTSV-8 the guide is sent as typed, the empty guide too", async () => {
     state.rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await setKitGuide("am", "Write plainly.");
     expect(state.rpc).toHaveBeenLastCalledWith("admin_set_translation_style", {
@@ -156,7 +156,7 @@ describe("the kit's door calls (LTR-1)", () => {
       p_guide: "",
     });
   });
-  it("KSV-9 an answer without ok true is not a successful write", async () => {
+  it("KTSV-9 an answer without ok true is not a successful write", async () => {
     state.rpc.mockResolvedValueOnce({
       data: { ok: false, id: ROW.id, result: "added" },
       error: null,

@@ -26,7 +26,7 @@ import { KitStyleEditor } from "./kit-style-editor";
 
 /**
  * LTR-1 (ACT-037) — THE KIT PANEL, the one-language page's third scope choice, loaded on demand
- * (`resilientLazy`, strings-page.tsx). Three lists (the language's terms, its keep words, the keep
+ * (`loadOnce`, kit-scope.tsx). Three lists (the language's terms, its keep words, the keep
  * words of every language) and the style guide. Readers who may call the reader door see them;
  * each writing control shows by `mayCall` for its own door. Every refusal is read by the one
  * reader with the kit's family; a field's refusal is drawn at its field. A term and a guide are

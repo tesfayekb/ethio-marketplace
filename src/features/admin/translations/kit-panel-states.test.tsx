@@ -204,7 +204,7 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
       });
     });
 
-    it(`KIT-2 ${width}px ${language} a save is busy and sent once; required answers stop the call uf:A14.15`, async () => {
+    it(`KIT-B1 ${width}px ${language} a save is busy and sent once; required answers stop the call uf:A14.15`, async () => {
       let release: (result: string) => void = () => undefined;
       state.add.mockImplementationOnce(
         () =>

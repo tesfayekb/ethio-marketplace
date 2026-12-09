@@ -32,8 +32,9 @@ export function KitScope(props: { lang: string; rtl: boolean; guard: GuardFn }) 
         if (live) setPanel({ draw });
       },
       (error: unknown) => {
-        // A rejection while the page is leaving writes nothing and is not a failure to show.
-        if (logOnDemandFailure("the term list", error) && live) setPanel("failed");
+        // A piece the person has left writes no abandoned-download report.
+        if (!live) return;
+        if (logOnDemandFailure("the term list", error)) setPanel("failed");
       },
     );
     return () => {
