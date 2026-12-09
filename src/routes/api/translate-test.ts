@@ -26,11 +26,16 @@ import { runTestStep } from "@/server/translation-test-step";
  *                      answered by the one read-failure answer (its code and detail at the status the
  *                      one table gives it, a step-up the one 428); its `run` is the run. From here
  *                      every refusal carries `run`, so the caller can send the same call again
- *   3  the chunk       the hand's read for the run and the caller: `gone`, or a run of another
+ *   3  the press dial  as the translate route spends it: a call of the test is a press of 25 texts;
+ *                      spent before the first read made with the service key (INC-1548), so a caller
+ *                      past its dial makes none, and a call that reads a finished run spends one too
+ *   4  the chunk       the hand's read for the run and the caller: `gone`, or a run of another
  *                      language, is 404 unknownRun; `abandoned` is 409 runAbandoned; `passed` and
  *                      `failed` answer 200 with the final state and no model is asked
- *   4  the kit         by the hand, with the chunk's keys (no example is one of the texts asked)
- *   5  the press dial  as the translate route spends it: a call of the test is a press of 25 texts
+ *   5  the kit         by the hand, with the chunk's keys (no example is one of the texts asked).
+ *                      A holder of translations:manage reads any language's kit by design (DEC-582):
+ *                      the permission is the language console's whole authority, and the kit holds
+ *                      the console's own words and no other person's data
  *   6  the step        src/server/translation-test-step.ts; its refusals: the gate's, in the translate
  *                      route's forms (409 featureOff with why, 503 providerUnavailable with why),
  *                      `unavailable` is 503 providerUnavailable, `sameModel` is 409 reviewUnavailable;
@@ -84,6 +89,24 @@ export const Route = createFileRoute("/api/translate-test")({
           }
           const carried = run;
 
+          // ---- THE PRESS DIAL, as the translate route spends it: a call is a press of 25 texts ------
+          let press;
+          try {
+            press = await spend(DIALS.machineTranslatePress, userId);
+          } catch (error) {
+            logRouteError(
+              PATH,
+              `rate limit ${DIALS.machineTranslatePress.action}: ${errorText(error)}`,
+            );
+            return refused("upstream unavailable", 503, { run: carried });
+          }
+          if (!press.allowed) {
+            return clientError("rateLimited", 429, {
+              run: carried,
+              ...(press.resetsAt !== null ? { resetsAt: press.resetsAt } : {}),
+            });
+          }
+
           // ---- THE CHUNK, by the hand (a run is its starter's business) -----------------------------
           const read = await readTestChunk({ run: carried, actor: userId });
           if (!read.ok) {
@@ -115,7 +138,7 @@ export const Route = createFileRoute("/api/translate-test")({
             );
           }
 
-          // ---- THE KIT, by the hand, with the chunk's keys ----------------------------------------
+          // ---- THE KIT, by the hand, with the chunk's keys (any language's: DEC-582) -----------------
           const kitRead = await readTestKit({ lang, keys: chunk.map((item) => item.key) });
           if (!kitRead.ok) {
             return serverError(
@@ -129,24 +152,6 @@ export const Route = createFileRoute("/api/translate-test")({
               PATH,
               new Error(`translation test kit (run ${carried}): unreadable answer`),
             );
-          }
-
-          // ---- THE PRESS DIAL, as the translate route spends it: a call is a press of 25 texts ------
-          let press;
-          try {
-            press = await spend(DIALS.machineTranslatePress, userId);
-          } catch (error) {
-            logRouteError(
-              PATH,
-              `rate limit ${DIALS.machineTranslatePress.action}: ${errorText(error)}`,
-            );
-            return refused("upstream unavailable", 503, { run: carried });
-          }
-          if (!press.allowed) {
-            return clientError("rateLimited", 429, {
-              run: carried,
-              ...(press.resetsAt !== null ? { resetsAt: press.resetsAt } : {}),
-            });
           }
 
           // ---- THE STEP (nothing is recorded before every call has answered) ----------------------

@@ -148,14 +148,15 @@ export async function jobFirst(listingId: string): Promise<string> {
 }
 
 /**
- * The claim door's one job: its id, its stage, its fingerprint and the rules version it was claimed
- * under. The claim is AIMED at the job (`p_job`, INC-1518): two moves running side by side, each
- * with its own ad's job due, no longer take each other's job. The version is the claim's own answer
- * (the code half and the market's policy half), and every answer recorded for the job carries it.
+ * The claim door's one job: its id, its stage, its fingerprint, its claim token and the rules version
+ * it was claimed under (the token is what the record and apply doors take, INC-1542). The claim is
+ * AIMED at the job (`p_job`, INC-1518): two moves running side by side, each with its own ad's job
+ * due, no longer take each other's job. The version is the claim's own answer (the code half and the
+ * market's policy half), and every answer recorded for the job carries it.
  */
 export async function claimOne(
   jobId: string,
-): Promise<{ stage: string; fingerprint: string; rulesVersion: string }> {
+): Promise<{ stage: string; fingerprint: string; rulesVersion: string; claim: string }> {
   const answer = await adminClient().rpc("screening_claim", {
     p_limit: 1,
     p_rules_version: RULES_VERSION,
@@ -169,6 +170,7 @@ export async function claimOne(
     job["job"] !== jobId ||
     typeof job["stage"] !== "string" ||
     typeof job["fingerprint"] !== "string" ||
+    typeof job["claim"] !== "string" ||
     typeof job["rules_version"] !== "string"
   ) {
     fail("screening_claim", `answered ${JSON.stringify(body)} for job ${jobId}`);
@@ -177,11 +179,13 @@ export async function claimOne(
     stage: job["stage"],
     fingerprint: job["fingerprint"],
     rulesVersion: job["rules_version"],
+    claim: job["claim"],
   };
 }
 
 async function record(
   jobId: string,
+  claim: string,
   fingerprint: string,
   pass: "rules" | "first" | "second",
   answer: Record<string, unknown>,
@@ -189,6 +193,7 @@ async function record(
 ): Promise<Record<string, unknown>> {
   const done = await adminClient().rpc("screening_record", {
     p_job: jobId,
+    p_claim: claim,
     p_fingerprint: fingerprint,
     p_pass: pass,
     p_answer: { ...answer, rules_version: rulesVersion },
@@ -211,6 +216,8 @@ export async function pipelineMove(
 ): Promise<{ error: string | null; applied: boolean; reason: string | null }> {
   const supabase = adminClient();
   const jobId = await jobFirst(listingId);
+  // The claim's token: the apply door takes only the holder of the job's live claim.
+  let claim: string;
   if (decision === "pass") {
     // The verdict the routing cannot reach under sealed marks: for exactly this content, then applied.
     const fingerprint = await supabase.rpc("screening_fingerprint", {
@@ -247,12 +254,15 @@ export async function pipelineMove(
     if (planted.error) fail("planting the verdict", planted.error.message);
     const claimed = await claimOne(jobId);
     expect(claimed.stage, "[e2e:moves] a judged job goes straight to its apply").toBe("apply");
+    claim = claimed.claim;
   } else {
     const claimed = await claimOne(jobId);
     expect(claimed.stage, "[e2e:moves] a new job starts at the rules check").toBe("rules");
+    claim = claimed.claim;
     if (decision === "hold") {
       await record(
         jobId,
+        claimed.claim,
         claimed.fingerprint,
         "rules",
         { codes: [{ code: "child_safety", box: "title", evidence: SCRATCH_PREFIXES.stem }] },
@@ -262,6 +272,7 @@ export async function pipelineMove(
       // A flagged rules check decides at once: any code that is not severe is a refusal (screening_route).
       await record(
         jobId,
+        claimed.claim,
         claimed.fingerprint,
         "rules",
         { codes: flagged.map((code) => ({ ...code, evidence: SCRATCH_PREFIXES.stem })) },
@@ -269,12 +280,15 @@ export async function pipelineMove(
       );
     } else {
       const version = claimed.rulesVersion;
-      await record(jobId, claimed.fingerprint, "rules", { codes: [] }, version);
-      await record(jobId, claimed.fingerprint, "first", { codes: [], risk: 1 }, version);
-      await record(jobId, claimed.fingerprint, "second", { codes: [], risk: 1 }, version);
+      await record(jobId, claim, claimed.fingerprint, "rules", { codes: [] }, version);
+      await record(jobId, claim, claimed.fingerprint, "first", { codes: [], risk: 1 }, version);
+      await record(jobId, claim, claimed.fingerprint, "second", { codes: [], risk: 1 }, version);
     }
   }
-  const applied = await supabase.rpc("screening_apply", { p_job: jobId });
+  const applied = await supabase.rpc("screening_apply", {
+    p_job: jobId,
+    p_claim: claim,
+  });
   if (applied.error) return { error: applied.error.message, applied: false, reason: null };
   const body = objectOf(applied.data);
   if (body === null || body["ok"] !== true) {

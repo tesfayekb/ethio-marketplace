@@ -8,6 +8,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const LISTING = "11111111-1111-4111-8111-111111111111";
 
+/**
+ * The door's refusal and an outage (a gateway's page), each written once and shared by the tests
+ * that answer with them: CF-PROVERR-1's allowlist names each text by its one line (placeOf, INC-1293).
+ */
+const REFUSED = { data: null, error: { message: "notReady:photos" }, status: 200 };
+const UPSTREAM_DOWN = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
+
 const state = {
   rpcCalls: [] as { name: string; args: unknown }[],
   rpcAnswer: {
@@ -107,7 +114,7 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
   });
 
   it("a door refusal keeps its envelope: ok false, the door's own code, at 200", async () => {
-    state.rpcAnswer = { data: null, error: { message: "notReady:photos" }, status: 200 };
+    state.rpcAnswer = REFUSED;
     const response = await post({ listingId: LISTING });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
@@ -148,24 +155,34 @@ describe("POST /api/listings/publish on defineRoute (D2)", () => {
     });
   });
 
-  it("SST-8 the start is made for the listing after the door answered, whatever it answered, and the answer never waits for it", async () => {
+  it("SST-8 an answer that succeeded starts the work once, for the listing, after the answer, and the answer never waits for it", async () => {
     // a start that never ends: the answer is still the door's own
     state.startWork = () => new Promise<void>(() => undefined);
     const response = await post({ listingId: LISTING });
     expect(await response.json()).toEqual({ ok: true, status: "screening" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(state.starts).toEqual([LISTING]);
-    // a refused publish asks for it too (the aimed claim finds nothing); a bad body does not
-    const message = "notReady:photos";
-    state.rpcAnswer = { data: null, error: { message }, status: 200 };
+  });
+
+  it("SST-11 a refused answer starts nothing: a door's refusal, a door never reached and a bad body", async () => {
+    state.rpcAnswer = REFUSED;
+    await post({ listingId: LISTING });
+    state.rpcAnswer = { data: null, error: { message: "notYourListing" }, status: 404 };
+    await post({ listingId: LISTING });
+    state.rpcAnswer = UPSTREAM_DOWN;
     await post({ listingId: LISTING });
     await post({ listingId: "not-a-uuid" });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(state.starts).toEqual([LISTING, LISTING]);
+    expect(state.starts).toEqual([]);
+    // the work runs again once a publish succeeds
+    state.rpcAnswer = { data: { ok: true, status: "screening" }, error: null, status: 200 };
+    await post({ listingId: LISTING });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(state.starts).toEqual([LISTING]);
   });
 
   it("an upstream failure is a 503, never a refusal", async () => {
-    state.rpcAnswer = { data: null, error: { message: "<html>Bad Gateway</html>" }, status: 502 };
+    state.rpcAnswer = UPSTREAM_DOWN;
     const response = await post({ listingId: LISTING });
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "upstream unavailable" });

@@ -17,10 +17,13 @@ import {
 } from "./migration-reader";
 import {
   AI_FEATURES_AFTER,
+  SCREENING_SECRET_AFTER,
   SCREENING_WORDS_AFTER,
   dialLiteralHeads,
   explainPlanBlocks,
   headSha,
+  holdMarkOffenders,
+  holdWriters,
   lockOrderOffenders,
   LOCK_ORDER,
   LOCK_TABLE,
@@ -574,4 +577,93 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     );
     expect(newRuleLines(tree).filter((line) => line.includes("explain-plan"))).toEqual([]);
   }, 60_000);
+
+  it("MGR-28 a proof statement that reads or writes public.screening_secret in a file stamped after 20261209050700 is refused; the same text in that file, in an older one or with no file named passes, and a scratch key sets it aside (INC-1538)", () => {
+    expect(SCREENING_SECRET_AFTER).toBe("20261209050700");
+    const read = proof("  SELECT secret INTO v FROM public.screening_secret WHERE true;");
+    const head = "BEGIN SELECT secret INTO v FROM public.screening_secret WHERE true";
+    for (const file of ["20261209050701_a.sql", "supabase/migrations/20261210000000_a.sql"])
+      expect(realRowHeads(bytes(read), file), file).toEqual([head]);
+    for (const file of ["20261209050700_a.sql", "20261208140301_a.sql", ""])
+      expect(realRowHeads(bytes(read), file), file).toEqual([]);
+    const update = proof("  UPDATE public.screening_secret SET secret = v WHERE true;");
+    const remove = proof("  DELETE FROM public.screening_secret WHERE true;");
+    for (const sql of [update, remove])
+      expect(realRowHeads(bytes(sql), "20261209050701_a.sql")).toHaveLength(1);
+    const scratch = proof(
+      "  SELECT secret INTO v FROM public.screening_secret WHERE note = 'e2e-mig-abc';",
+    );
+    expect(realRowHeads(bytes(scratch), "20261209050701_a.sql")).toEqual([]);
+    // the list for each stamp: screening_words, then the secret after its own stamp
+    expect(realRowTables("20261209050700")).toContain("screening_words");
+    expect(realRowTables("20261209050700")).not.toContain("screening_secret");
+    expect(realRowTables("20261209050701")).toContain("screening_secret");
+    // every table of the list is still judged in a newer file
+    for (const table of realRowTables("20261209050701"))
+      expect(
+        realRowHeads(
+          bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
+          "20261209050701_a.sql",
+        ),
+        table,
+      ).toHaveLength(1);
+  });
+
+  /** A function that moves an ad to a status by the one UPDATE, with the mark writing as the test gives it. */
+  const mover = (set: string, rest = "") =>
+    `CREATE OR REPLACE FUNCTION public.s2_hold(p uuid) RETURNS void LANGUAGE plpgsql AS $f$\nBEGIN\n  UPDATE public.listings SET ${set} WHERE id = p;\n${rest}\nEND;\n$f$;\n`;
+  const heldOffenders = (text: string, file = "20261209050100_planted.sql") =>
+    holdMarkOffenders(decl(file, text));
+
+  it("HWM-1 every function whose newest body moves an ad to held writes the screening mark's severe key in the same body: the tree's own do, the state machine's move is found, and the census reads nothing but code (INC-1551)", () => {
+    const last = lastDeclarations(process.cwd());
+    // the census finds the one writer of the status, and every writer it finds writes the key
+    expect(holdWriters(last)).toContain("transition_listing_core");
+    expect(holdMarkOffenders(last)).toEqual([]);
+    // the shell's reader mode names the offender of a planted file stamped at the floor or later, and only that
+    const bad = mover("status = 'held', updated_at = now()");
+    expect(newRuleLines([{ file: "20261209050100_planted.sql", sql: bad }])).toEqual([
+      "20261209050100_planted.sql: hold-mark s2_hold moves an ad to held and writes no severe mark in the same body (INC-1551)",
+    ]);
+    expect(newRuleLines([{ file: "20261204055959_planted.sql", sql: bad }])).toEqual([]);
+  }, 60_000);
+
+  it("HWM-2 a planted body that moves an ad to held without writing the severe key is refused; the key written true or false, by a status that is no hold, by a comment or by a read of the key is judged as the rule reads it (INC-1551)", () => {
+    const refused = [{ fn: "s2_hold", file: "20261209050100_planted.sql" }];
+    // the hold with no key, the key only read, the key only in a comment, the key written for another status
+    expect(heldOffenders(mover("status = 'held', updated_at = now()"))).toEqual(refused);
+    expect(
+      heldOffenders(
+        mover(
+          "status = 'held', updated_at = now()",
+          "  PERFORM 1 WHERE (SELECT screening->>'severe' FROM public.listings WHERE id = p) = 'true';",
+        ),
+      ),
+    ).toEqual(refused);
+    expect(
+      heldOffenders(
+        mover(
+          "status = 'held', updated_at = now()",
+          "  -- screening = jsonb_build_object('severe', true)",
+        ),
+      ),
+    ).toEqual(refused);
+    // the key written in the same body, true or false, in each of the forms a body writes it
+    for (const set of [
+      "status = 'held', screening = coalesce(screening, '{}'::jsonb) || jsonb_build_object('severe', false)",
+      "status = 'held', screening = jsonb_build_object('severe', true)",
+      "status = 'held', screening = jsonb_set(coalesce(screening, '{}'::jsonb), '{severe}', 'true'::jsonb)",
+      "status = 'held', screening = '{\"severe\": false}'::jsonb",
+      "status = p_new, screening = CASE WHEN p_new = 'held' THEN screening || jsonb_build_object('severe', v) ELSE screening END",
+    ])
+      expect(heldOffenders(mover(set)), set).toEqual([]);
+    // a body that names held without moving an ad to it (a read, another table, another status) is no hold writer
+    for (const text of [
+      mover("status = 'removed'", "  PERFORM 1 FROM public.listings WHERE status = 'held';"),
+      mover("title = 'held'"),
+      named("s2_reader", "  PERFORM 1 FROM public.listings WHERE status = 'held' AND id = p;"),
+      named("s2_other", "  UPDATE public.screening_jobs SET state = 'held' WHERE id = p;"),
+    ])
+      expect(holdWriters(decl("20261209050100_planted.sql", text))).toEqual([]);
+  });
 });

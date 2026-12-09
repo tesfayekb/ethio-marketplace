@@ -23,11 +23,12 @@ export type DoorClient = {
   }) => PromiseLike<DoorReply>;
   record: (args: {
     p_job: string;
+    p_claim: string;
     p_fingerprint: string;
     p_pass: string;
     p_answer: Answer;
   }) => PromiseLike<DoorReply>;
-  apply: (args: { p_job: string }) => PromiseLike<DoorReply>;
+  apply: (args: { p_job: string; p_claim: string }) => PromiseLike<DoorReply>;
 };
 
 /**
@@ -63,10 +64,11 @@ export function screeningDoors(client: DoorClient): Doors {
         }),
         parseClaim,
       ),
-    record: async (job, fingerprint, pass, answer) =>
+    record: async (job, claim, fingerprint, pass, answer) =>
       readDoor(
         await client.record({
           p_job: job,
+          p_claim: claim,
           p_fingerprint: fingerprint,
           p_pass: pass,
           p_answer: answer,
@@ -76,6 +78,7 @@ export function screeningDoors(client: DoorClient): Doors {
           return next === null ? null : { next };
         },
       ),
-    apply: async (job) => readDoor(await client.apply({ p_job: job }), appliedOf),
+    apply: async (job, claim) =>
+      readDoor(await client.apply({ p_job: job, p_claim: claim }), appliedOf),
   };
 }

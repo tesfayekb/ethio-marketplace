@@ -35,6 +35,11 @@ export type JudgePart = {
 
 export type ClaimedJob = {
   job: string;
+  /**
+   * The job's live claim, the token the claim door wrote at this claim (INC-1542): the record and apply
+   * doors take only the holder of it. Carried to those two calls and nowhere else: never logged.
+   */
+  claim: string;
   stage: StageName;
   fingerprint: string;
   rulesVersion: string;
@@ -171,6 +176,8 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     const material = entry["material"];
     if (
       typeof entry["job"] !== "string" ||
+      typeof entry["claim"] !== "string" ||
+      entry["claim"] === "" ||
       typeof entry["fingerprint"] !== "string" ||
       typeof entry["rules_version"] !== "string" ||
       typeof stage !== "string" ||
@@ -180,6 +187,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     }
     jobs.push({
       job: entry["job"],
+      claim: entry["claim"],
       stage: stageOf(stage),
       fingerprint: entry["fingerprint"],
       rulesVersion: entry["rules_version"],

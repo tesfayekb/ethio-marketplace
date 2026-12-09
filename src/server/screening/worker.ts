@@ -48,7 +48,9 @@ async function recordFailure(
   pass: "rules" | JudgeName,
   reason: FailureReason,
 ): Promise<JobEnd> {
-  const recorded = await deps.doors.record(job.job, job.fingerprint, pass, { failed: reason });
+  const recorded = await deps.doors.record(job.job, job.claim, job.fingerprint, pass, {
+    failed: reason,
+  });
   if (!recorded.ok) return refused(deps, job.job, pass, recorded);
   return "failed";
 }
@@ -62,7 +64,7 @@ async function stage(
 ): Promise<{ result: StageResult; next: ClaimedJob["stage"] | "retry" | null }> {
   const none: StageResult = { end: null, gate: null };
   if (job.stage === "apply") {
-    const applied = await deps.doors.apply(job.job);
+    const applied = await deps.doors.apply(job.job, job.claim);
     if (!applied.ok)
       return { result: { end: refused(deps, job.job, "apply", applied), gate: null }, next: null };
     return { result: { end: applied.value.closed ? "closed" : "stale", gate: null }, next: null };
@@ -88,7 +90,7 @@ async function stage(
       policy.map((line) => line.code),
       words,
     );
-    const recorded = await deps.doors.record(job.job, job.fingerprint, "rules", {
+    const recorded = await deps.doors.record(job.job, job.claim, job.fingerprint, "rules", {
       codes: answer.codes,
       forced_second: answer.forced_second,
       rules_version: job.rulesVersion,
@@ -132,7 +134,7 @@ async function stage(
           fit: outcome.value.fit,
           ...named,
         };
-  const recorded = await deps.doors.record(job.job, job.fingerprint, pass, answer);
+  const recorded = await deps.doors.record(job.job, job.claim, job.fingerprint, pass, answer);
   if (!recorded.ok)
     return { result: { end: refused(deps, job.job, pass, recorded), gate: null }, next: null };
   return { result: none, next: recorded.value.next };

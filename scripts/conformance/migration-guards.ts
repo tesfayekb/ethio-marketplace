@@ -37,6 +37,9 @@ import {
  * - INC-1480, INC-1521, `lock-order`: whoever takes an ad's, its appeal's and its job's row (in its
  *   own statements, its calls, or the triggers an ad's update fires) takes them in that order, and a
  *   holder of a later one never waits on an earlier one (`lockOrderOffenders`, DEC-566).
+ * - INC-1551, `hold-mark`: a function whose newest body moves a listing to `held` writes the
+ *   screening mark's `severe` key (true or false) in the same body, so no hold leaves the mark of an
+ *   earlier one standing (`holdMarkOffenders`, HWM-1, HWM-2).
  * - INC-1524, `explain-plan` (files stamped `FLOOR_STAMP` — scripts/ci/migration-time.ts, the version
  *   a file's own mark inserts, else its name's — or later): a proof block that reads an EXPLAIN and
  *   compares its text (LIKE, position, a regexp) must `SET LOCAL` a planner setting in the same block;
@@ -87,6 +90,18 @@ const REAL_ROW_WITH_WORDS = realRowPatterns(
   /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words))\b/,
 );
 
+/**
+ * Cursor lane C-1 (INC-1538): `public.screening_secret` holds the server's salt for the word list's digest,
+ * so a proof never reads it; the table joins the lint for the files stamped AFTER this stamp (the newest
+ * file of the lane that made the table, `20261209050700`: its seven files were applied before the lint
+ * named the table, and a landed file is judged by its result, as INC-1522 ruled). A later proof that names
+ * the table carries a scratch key (`e2e-mig-`) or is refused.
+ */
+export const SCREENING_SECRET_AFTER = "20261209050700";
+const REAL_ROW_WITH_SECRET = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words|screening_secret))\b/,
+);
+
 /** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
 export function realRowTables(stamp: string): string[] {
   const names = [
@@ -99,11 +114,13 @@ export function realRowTables(stamp: string): string[] {
   ];
   if (stamp > AI_FEATURES_AFTER) names.push("ai_features");
   if (stamp > SCREENING_WORDS_AFTER) names.push("screening_words");
+  if (stamp > SCREENING_SECRET_AFTER) names.push("screening_secret");
   return names;
 }
 
 /** The lint's patterns for a file stamped `stamp`: the original list, or the list grown for newer files. */
 function realRowPatternsFor(stamp: string): RegExp[] {
+  if (stamp > SCREENING_SECRET_AFTER) return REAL_ROW_WITH_SECRET;
   if (stamp > SCREENING_WORDS_AFTER) return REAL_ROW_WITH_WORDS;
   return stamp > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;
 }
@@ -352,6 +369,51 @@ export function lockOrderOffenders(
   return offenders;
 }
 
+/** The UPDATE of an ad, up to its WHERE: what it sets (the statement's own clause, `SET` to `WHERE`). */
+const LISTING_SET = byCase`\\bUPDATE${WS}+(?:ONLY${WS}+)?(?:public\\.)?listings\\b(?:${WS}+(?:AS${WS}+)?[a-z_][a-z0-9_]*)?${WS}+SET\\b([\\s\\S]*?)(?:\\bWHERE\\b|$)`;
+const STATUS_ASSIGNED = byCase`\\bstatus${WS}*=`;
+const HELD_LITERAL = /'held'/i;
+/** A statement that writes the mark: `screening = … jsonb_build_object('severe', …)`, a `jsonb_set` of `{severe}` or a literal `{"severe": …}`. */
+const MARK_WRITE = byCase`\\bscreening${WS}*=[\\s\\S]*?(?:jsonb_build_object${WS}*\\(${WS}*'severe'|'\\{severe\\}'|\\{${WS}*\\\\?"severe\\\\?"${WS}*:)`;
+
+/** A hold the census found: the function and its file. */
+export type HoldMarkOffender = { fn: string; file: string };
+
+/**
+ * The functions whose newest body moves an ad to `held`: an UPDATE of `listings` whose SET clause assigns
+ * `status` and names the `'held'` value (the state machine's generic move names it as the target the
+ * mark is written for; a hold by a literal names it as the status). Read by text, comments blanked.
+ */
+export function holdWriters(last: ReadonlyMap<string, LastDeclaration>): string[] {
+  const names: string[] = [];
+  for (const [fn, declaration] of last) {
+    if (declaration.computed === true) continue;
+    const holds = declaration.body.split(";").some((statement) => {
+      const set = LISTING_SET.exec(statement)?.[1] ?? "";
+      return STATUS_ASSIGNED.test(set) && HELD_LITERAL.test(set);
+    });
+    if (holds) names.push(fn);
+  }
+  return names;
+}
+
+/**
+ * INC-1551, `hold-mark` (DEC-600): every function that moves an ad to `held` writes the screening mark's
+ * `severe` key itself (true or false), in the same body. A hold that leaves the key alone leaves the mark of
+ * an earlier hold standing, and the ad is judged a severe case or a plain one by what an old hold wrote. The
+ * key is written, not read: a comment that names it, or a `screening->>'severe'` that only reads it, is no mark.
+ */
+export function holdMarkOffenders(last: ReadonlyMap<string, LastDeclaration>): HoldMarkOffender[] {
+  const writers = new Set(holdWriters(last));
+  const offenders: HoldMarkOffender[] = [];
+  for (const [fn, declaration] of last) {
+    if (!writers.has(fn)) continue;
+    if (!declaration.body.split(";").some((statement) => MARK_WRITE.test(statement)))
+      offenders.push({ fn, file: declaration.file });
+  }
+  return offenders;
+}
+
 /**
  * The heads of a file's proof statements that read a real identity or
  * reference row (INC-445). A scratch key named anywhere in the statement, a
@@ -504,6 +566,11 @@ export function newRuleLines(
     if (judgedNames.has(baseName(file)))
       lines.push(
         `${file}: lock-order ${fn} waits on a row of the order ad, appeal, job after it holds a later one: ${pair} (INC-1480, INC-1521)`,
+      );
+  for (const { fn, file } of holdMarkOffenders(lastDeclarationsOf(whole)))
+    if (judgedNames.has(baseName(file)))
+      lines.push(
+        `${file}: hold-mark ${fn} moves an ad to held and writes no severe mark in the same body (INC-1551)`,
       );
   return lines;
 }

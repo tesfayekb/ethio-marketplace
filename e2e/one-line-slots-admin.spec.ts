@@ -5,6 +5,7 @@ import { ADMIN_SECTIONS } from "../src/features/admin/sections";
 import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { readAdminSlots, slotFaults } from "./helpers/one-line";
+import { parts } from "./helpers/parts";
 import { MODES, setMode, type Mode } from "./helpers/sage-look";
 import {
   expectNoHorizontalOverflow,
@@ -18,10 +19,14 @@ import { grantRole, leaseUser } from "./helpers/users";
 /**
  * INC-957 — admin tables at 360. One line, the ellipsis allowed, the box inside
  * the screen or the table's own scroller. The bottom bar's labels stay fit-whole.
- * Three routes a test, so each stays inside the suite's timeout.
+ * Three routes a test, one test a part (INC-1556, `parts()`), so each stays inside the suite's
+ * timeout however many sections the registry holds.
  */
 
 const PATHS = ADMIN_SECTIONS.map((section) => section.path);
+/** The part's size: three routes, the size OLS-6 to OLS-9 walked before the parts. */
+const PART_SIZE = 3;
+const total = parts(PATHS, PART_SIZE).length;
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-360", "the phone width");
@@ -79,22 +84,10 @@ async function walk(page: Page, paths: string[]) {
   }
 }
 
-test("OLS-6 the first admin tables stay one line", async ({ page }) => {
-  await walk(page, PATHS.slice(0, 3));
-});
-
-test("OLS-7 the second admin tables stay one line", async ({ page }) => {
-  await walk(page, PATHS.slice(3, 6));
-});
-
-test("OLS-8 the third admin tables stay one line", async ({ page }) => {
-  await walk(page, PATHS.slice(6, 9));
-});
-
-test("OLS-9 the fourth admin tables stay one line", async ({ page }) => {
-  await walk(page, PATHS.slice(9, 12));
-});
-
-test("OLS-10 the remaining admin tables stay one line", async ({ page }) => {
-  await walk(page, PATHS.slice(12));
-});
+// INC-1556 — one test a part: a section added to the registry joins a part, and no test walks
+// more than three of them (OLS-10 walked every section added since OLS-9, in one 60-second test).
+for (const [index, part] of parts(PATHS, PART_SIZE).entries()) {
+  test(`OLS-6 the admin tables stay one line, part ${index + 1} of ${total}`, async ({ page }) => {
+    await walk(page, part);
+  });
+}

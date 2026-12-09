@@ -69,6 +69,7 @@ export const EDIT_REFUSALS = {
     ...SHARED_REFUSAL_WORDS,
     nothingChanged: "admin.listings.edit.nothing",
     listingRemoved: "admin.listings.edit.error.removed",
+    postingHeld: "admin.listings.edit.error.held",
     categoryFixed: "admin.listings.edit.error.categoryFixed",
   },
   generic: "common.error",

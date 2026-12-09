@@ -4094,6 +4094,7 @@ export type Database = {
           applied_at: string | null
           applied_verdict_id: string | null
           claim_source: string | null
+          claim_token: string | null
           claimed_at: string | null
           created_at: string
           fingerprint: string | null
@@ -4117,6 +4118,7 @@ export type Database = {
           applied_at?: string | null
           applied_verdict_id?: string | null
           claim_source?: string | null
+          claim_token?: string | null
           claimed_at?: string | null
           created_at?: string
           fingerprint?: string | null
@@ -4140,6 +4142,7 @@ export type Database = {
           applied_at?: string | null
           applied_verdict_id?: string | null
           claim_source?: string | null
+          claim_token?: string | null
           claimed_at?: string | null
           created_at?: string
           fingerprint?: string | null
@@ -4220,6 +4223,7 @@ export type Database = {
           kind: string
           pinned: boolean
           refuses: string
+          severe_since: string | null
           updated_at: string
         }
         Insert: {
@@ -4231,6 +4235,7 @@ export type Database = {
           kind: string
           pinned?: boolean
           refuses?: string
+          severe_since?: string | null
           updated_at?: string
         }
         Update: {
@@ -4242,6 +4247,7 @@ export type Database = {
           kind?: string
           pinned?: boolean
           refuses?: string
+          severe_since?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -4298,6 +4304,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      screening_secret: {
+        Row: {
+          created_at: string
+          secret: string
+          singleton: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          secret: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          secret?: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
       }
       screening_verdicts: {
         Row: {
@@ -7634,7 +7661,10 @@ export type Database = {
         Args: { p_country: string; p_level: number }
         Returns: boolean
       }
-      screening_apply: { Args: { p_job: string }; Returns: Json }
+      screening_apply: {
+        Args: { p_claim: string; p_job: string }
+        Returns: Json
+      }
       screening_ask_check: {
         Args: { p_appeal: string; p_user: string }
         Returns: string
@@ -7667,6 +7697,7 @@ export type Database = {
         Returns: string
       }
       screening_fingerprint_of: { Args: { p_material: Json }; Returns: string }
+      screening_fit_ok: { Args: { p_fit: Json }; Returns: boolean }
       screening_gate: {
         Args: { p_item: string; p_kind: string; p_new_status: string }
         Returns: undefined
@@ -7699,6 +7730,7 @@ export type Database = {
       screening_record: {
         Args: {
           p_answer: Json
+          p_claim: string
           p_fingerprint: string
           p_job: string
           p_pass: string
