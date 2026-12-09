@@ -1,5 +1,6 @@
-import type { ClaimedJob, PolicyLine } from "./claim-shape";
-import { appealMaterial, judgeMaterial } from "./judge-material";
+import type { AiImage } from "@/server/ai/tasks";
+import type { ClaimedJob, JudgePart, PolicyLine } from "./claim-shape";
+import { appealMaterial, doubtedPhotos, judgeMaterial } from "./judge-material";
 import { rulesCheck } from "./rules-check";
 import type {
   DoorRefusal,
@@ -15,7 +16,10 @@ import type {
  * the second judge when the door sends it there — and closes it through the apply door. Every
  * stage's answer goes back through the record door, which decides the next stage; this file never
  * decides a verdict, never reads the database and never calls a model except through what it is
- * given (worker-types.ts). Its figures, kept once per run by the job's heartbeat:
+ * given (worker-types.ts). At the passes second and appeal it also asks its photos reader for the images
+ * of the ad's doubted photos (Stage 2 B6) and gives them to the judge beside the material; it never
+ * calls a judge without one it was to show, and the first judge reads none. Its figures, kept once per
+ * run by the job's heartbeat:
  *
  *   asked        jobs claimed
  *   clean        jobs that closed through the apply door (applied, or closed as a shadow)
@@ -53,6 +57,36 @@ async function recordFailure(
   });
   if (!recorded.ok) return refused(deps, job.job, pass, recorded);
   return "failed";
+}
+
+/** The photos one call is given: their labels (the material's `photos`) and their images, one for each. */
+type Shown = { labels: readonly string[]; images: readonly AiImage[] };
+const NO_PHOTOS: Shown = { labels: [], images: [] };
+
+/**
+ * The doubted photos of a job at the second judge or the appeal (Stage 2 B6, DEC-611), or `null` when the
+ * try cannot be made: a doubted photo with no card variant, more of them than a call carries, a read that
+ * failed, or fewer images than photos. A photo the judge did not see stays hidden: a failed try, never a
+ * call without it. An ad with no doubted photo is called as before.
+ */
+async function shownPhotos(
+  deps: ScreeningDeps,
+  job: ClaimedJob,
+  judge: JudgePart,
+  pass: JudgeName,
+): Promise<Shown | null> {
+  const doubted = doubtedPhotos(judge);
+  if (doubted === null) {
+    deps.log(`screening job ${job.job} ${pass} doubted photos cannot be shown`);
+    return null;
+  }
+  if (doubted.length === 0) return NO_PHOTOS;
+  const read = await deps.photos(job);
+  if (!read.ok || read.images.length !== doubted.length) {
+    deps.log(`screening job ${job.job} ${pass} doubted photos not read`);
+    return null;
+  }
+  return { labels: doubted.map((photo) => photo.label), images: read.images };
 }
 
 /** One stage of one job: its answer goes to the record door; the next stage is read from the door. */
@@ -101,19 +135,29 @@ async function stage(
   }
   // A first appeal's job is read at stage `appeal`: the judge's material and, last, the seller's sentence as
   // quoted material (Stage 2 B3, Part B). A claim that names no sentence for it cannot be judged.
-  let material;
-  if (pass === "appeal") {
-    if (job.appeal === null) {
-      return {
-        result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
-        next: null,
-      };
-    }
-    material = appealMaterial(job.judge, policy, job.appeal);
-  } else {
-    material = judgeMaterial(job.judge, policy);
+  if (pass === "appeal" && job.appeal === null) {
+    return {
+      result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
+      next: null,
+    };
   }
-  const outcome = await deps.judges.call(pass, material);
+  // The photos the upload check doubted are read by the second judge and the appeal, never by the first.
+  const shown = pass === "first" ? NO_PHOTOS : await shownPhotos(deps, job, job.judge, pass);
+  if (shown === null) {
+    return {
+      result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
+      next: null,
+    };
+  }
+  const material =
+    pass === "appeal" && job.appeal !== null
+      ? appealMaterial(job.judge, policy, job.appeal, shown.labels)
+      : judgeMaterial(job.judge, policy, shown.labels);
+  const outcome = await deps.judges.call(
+    pass,
+    material,
+    shown.images.length === 0 ? undefined : shown.images,
+  );
   const stamp = deps.judges.stamp(pass);
   const named = {
     model: stamp.model,
@@ -123,6 +167,14 @@ async function stage(
   if (outcome.kind === "failed") {
     const end = await recordFailure(deps, job, pass, outcome.reason);
     return { result: { end, gate: outcome.gate ? outcome.reason : null }, next: null };
+  }
+  // An answer to a call that carried images holds the photos word, and one to a call that carried none
+  // holds none (the task's own check says the same): a verdict that fails it is a failed try, never a
+  // pass — the photos word is the record that the judge saw them (the apply door shows photos by it).
+  const sentImages = shown.images.length > 0;
+  if (outcome.kind === "answer" && sentImages !== (outcome.value.fit.photos !== undefined)) {
+    const end = await recordFailure(deps, job, pass, "unusableAnswer");
+    return { result: { end, gate: null }, next: null };
   }
   const answer =
     outcome.kind === "blocked"

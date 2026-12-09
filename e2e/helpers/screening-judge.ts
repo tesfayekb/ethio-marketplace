@@ -1,8 +1,10 @@
+import type { AiImage } from "../../src/server/ai/tasks";
 import { screeningDoors } from "../../src/server/screening/doors";
 import { runScreening } from "../../src/server/screening/worker";
 import type {
   JudgeName,
   JudgeOutcome,
+  ScreeningDeps,
   ScreeningResult,
 } from "../../src/server/screening/worker-types";
 import { jobFirst } from "./screening-moves";
@@ -37,7 +39,12 @@ export type JudgeScript = (
   material: JudgeMaterial,
 ) => JudgeOutcome | Promise<JudgeOutcome>;
 
-export type JudgeCall = { judge: JudgeName; material: JudgeMaterial };
+/** A call the judges were given: the material, and the images beside it (none unless the photos reader gave some). */
+export type JudgeCall = {
+  judge: JudgeName;
+  material: JudgeMaterial;
+  images: readonly AiImage[];
+};
 
 /** A clean answer: no code, a low risk, a language the door accepts, the category fitting. */
 export function cleanAnswer(over: { risk?: number } = {}): JudgeOutcome {
@@ -63,11 +70,13 @@ export function flagAnswer(code: string): JudgeOutcome {
 /**
  * One run of the worker for one scratch ad: its job is made first in line and claimed by id, then the
  * orchestrator walks it with `script` as both judges. Answers the run's figures, the calls the judges
- * were given, and the worker's log lines.
+ * were given, and the worker's log lines. `photos` is the test's reader of the ad's doubted photos (Stage 2
+ * B6): left out, it answers a failed read, which the worker records as a failed try.
  */
 export async function runWorkerOn(
   listingId: string,
   script: JudgeScript,
+  photos: ScreeningDeps["photos"] = async () => ({ ok: false }),
 ): Promise<{ result: ScreeningResult; calls: JudgeCall[]; logs: string[] }> {
   const admin = adminClient();
   const jobId = await jobFirst(listingId);
@@ -81,12 +90,13 @@ export async function runWorkerOn(
       apply: (args) => admin.rpc("screening_apply", args),
     }),
     judges: {
-      call: async (judge, material) => {
-        calls.push({ judge, material });
+      call: async (judge, material, images) => {
+        calls.push({ judge, material, images: images ?? [] });
         return script(judge, material);
       },
       stamp: (judge) => ({ model: `${SCRATCH_PREFIXES.dash}model`, modelVersion: `e2e:${judge}` }),
     },
+    photos,
     gates: async () => ({ first: open, second: open }),
     codeVersion: () => JUDGE_RULES_VERSION,
     now: Date.now,

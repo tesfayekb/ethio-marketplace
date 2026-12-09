@@ -1,5 +1,6 @@
+import type { AiImage } from "@/server/ai/tasks";
 import type { RunCounts, RunOutcome } from "@/server/jobs/name-check-catchup";
-import type { ClaimAnswer, StageName } from "./claim-shape";
+import type { ClaimAnswer, ClaimedJob, StageName } from "./claim-shape";
 import type { JudgeAnswer } from "./judge-answer";
 
 /**
@@ -61,10 +62,19 @@ export type JudgeOutcome =
   /** `gate` is set on an answer built from the gate: the feature is off, its budget is spent, or it could not be read. */
   | { kind: "failed"; reason: FailureReason; gate: boolean };
 
+/**
+ * What the job's photo reader answers (Stage 2 B6): the images of a job's doubted photos, one for each,
+ * in the order `doubtedPhotos` lists them, or a failure. The reason of a failure is the reader's own log;
+ * the worker records a failed try and never makes a call without a photo.
+ */
+export type PhotosRead = { ok: true; images: readonly AiImage[] } | { ok: false };
+
 export type Judges = {
+  /** `images` are the doubted photos of the call: given at the passes second and appeal only, never to the first judge. */
   call: (
     judge: JudgeName,
     material: Record<string, string | readonly string[]>,
+    images?: readonly AiImage[],
   ) => Promise<JudgeOutcome>;
   /** The model and the version a call made now records: the task's model, and its identifier and version. */
   stamp: (judge: JudgeName) => { model: string; modelVersion: string };
@@ -75,6 +85,11 @@ export type Gate = { on: true } | { on: false; reason: "staff" | "budget" | "una
 export type ScreeningDeps = {
   doors: Doors;
   judges: Judges;
+  /**
+   * The reader of a job's doubted photos (`doubtedPhotos`): their card variants as images, all of them or
+   * a failure. Asked at the passes second and appeal, when the claim's material holds a doubted photo.
+   */
+  photos: (job: ClaimedJob) => Promise<PhotosRead>;
   /** Both judges' gates, read once at the start of a run. */
   gates: () => Promise<{ first: Gate; second: Gate }>;
   /** The code's half of the rules version (one function: rules-version.ts). */

@@ -1,4 +1,4 @@
-import type { JudgePart, PolicyLine } from "./claim-shape";
+import type { JudgePart, PhotoCard, PolicyLine } from "./claim-shape";
 import { forJudge } from "./clean";
 import {
   ANSWER_MAX,
@@ -51,22 +51,33 @@ function priceText(price: JudgePart["price"]): string {
   return parts.filter((part) => part !== "").join(" · ");
 }
 
+/** A photo a call is to show the second judge: its label as the material writes it, and its card variant. */
+export type DoubtedPhoto = { label: string; card: PhotoCard };
+
 /**
- * The labels of the photos a call is to show the second judge: each photo the claim marks doubted, in the
- * claim's order. `null` when a call cannot be made with them — a doubted photo with no card variant or no
- * place in the ad, two of them under one label, or more than a call carries (`PHOTOS_MAX`): the worker
- * records a failed try for it, never a call that leaves a doubted photo out. An empty list is an ad with
- * no doubted photo.
+ * The photos a call is to show the second judge: each photo the claim marks doubted, in the claim's order,
+ * with the card variant to read. `null` when a call cannot be made with them — a doubted photo with no card
+ * variant or no place in the ad, two of them under one label, or more than a call carries (`PHOTOS_MAX`):
+ * the worker records a failed try for it, never a call that leaves a doubted photo out. An empty list is an
+ * ad with no doubted photo. The worker's labels and the job's reader both read this list, so the images and
+ * the labels of one call are the same photos in the same order.
  */
-export function doubtedLabels(judge: JudgePart): readonly string[] | null {
-  const labels: string[] = [];
+export function doubtedPhotos(judge: JudgePart): readonly DoubtedPhoto[] | null {
+  const doubted: DoubtedPhoto[] = [];
   for (const photo of judge.photos) {
     if (!photo.doubted) continue;
     if (photo.card === null || photo.order === null) return null;
-    labels.push(photoLabel(photo.order));
+    doubted.push({ label: photoLabel(photo.order), card: photo.card });
   }
-  if (labels.length > PHOTOS_MAX || new Set(labels).size !== labels.length) return null;
-  return labels;
+  if (doubted.length > PHOTOS_MAX) return null;
+  if (new Set(doubted.map((photo) => photo.label)).size !== doubted.length) return null;
+  return doubted;
+}
+
+/** The labels of `doubtedPhotos`, or `null` when a call cannot be made with them. */
+export function doubtedLabels(judge: JudgePart): readonly string[] | null {
+  const doubted = doubtedPhotos(judge);
+  return doubted === null ? null : doubted.map((photo) => photo.label);
 }
 
 /**

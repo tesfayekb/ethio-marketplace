@@ -13,7 +13,15 @@ type Call = { name: string; args: Record<string, unknown> };
 
 const state = vi.hoisted(() => ({
   rpc: [] as Call[],
-  ai: [] as { task: string; material: Record<string, unknown>; options: unknown }[],
+  ai: [] as {
+    task: string;
+    material: Record<string, unknown>;
+    options: unknown;
+    images: readonly unknown[] | undefined;
+  }[],
+  /** The keys the fake storage was asked for, and what it answers for each (a Blob), in the test's hand. */
+  downloads: [] as string[],
+  objects: new Map<string, Blob>(),
   leaseFree: true,
   claims: [] as unknown[],
   judge: { kind: "answer" } as
@@ -37,13 +45,24 @@ vi.mock("@/server/ai/meter", () => ({
 
 vi.mock("@/server/ai/gateway", () => ({
   taskStamp: (id: string) => ({ task: id, version: 1, model: `model-of-${id}` }),
-  aiCall: async (task: string, material: Record<string, unknown>, options: unknown) => {
-    state.ai.push({ task, material, options });
+  aiCall: async (
+    task: string,
+    material: Record<string, unknown>,
+    options: unknown,
+    images?: readonly unknown[],
+  ) => {
+    state.ai.push({ task, material, options, images });
     const judge = state.judge;
     if (judge.kind === "answer")
       return {
         ok: true,
-        value: { codes: [], risk: 0.2, language: "en", fit: { category: "yes" } },
+        // a call that carries images is answered with the photos word, as the task's check requires
+        value: {
+          codes: [],
+          risk: 0.2,
+          language: "en",
+          fit: images === undefined ? { category: "yes" } : { category: "yes", photos: "yes" },
+        },
         fake: false,
         latencyMs: 1,
       };
@@ -76,6 +95,15 @@ const CLEAN_JOB = {
 const NEXT: Record<string, string> = { rules: "first", first: "apply", second: "apply" };
 
 const admin = {
+  storage: {
+    from: () => ({
+      download: async (key: string) => {
+        state.downloads.push(key);
+        const data = state.objects.get(key) ?? null;
+        return { data, error: null };
+      },
+    }),
+  },
   rpc: async (name: string, args: Record<string, unknown> = {}) => {
     state.rpc.push({ name, args });
     if (name === "job_lease_take") return { data: state.leaseFree, error: null };
@@ -110,6 +138,9 @@ const finish = () => state.rpc.filter((call) => call.name === "job_run_finish");
 beforeEach(() => {
   state.rpc.length = 0;
   state.ai.length = 0;
+  state.downloads.length = 0;
+  state.objects.clear();
+  NEXT["first"] = "apply";
   state.claims.length = 0;
   state.logs.length = 0;
   state.leaseFree = true;
@@ -245,5 +276,62 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
       reason: "server_error",
     });
     expect(names()).toEqual(["job_lease_take", "job_run_finish"]);
+  });
+});
+
+describe("the screening run reads a doubted photo for the second judge (SJK-5)", () => {
+  const CARD_KEY = "default/u/l/p2/card.webp";
+  const PHOTO_JOB = {
+    ...CLEAN_JOB,
+    material: {
+      judge: {
+        ...CLEAN_JOB.material.judge,
+        photos: [
+          { check: "held", order: 1, doubted: false, card: null },
+          {
+            check: "unclear",
+            order: 2,
+            doubted: true,
+            card: { partition: "default", key: CARD_KEY },
+          },
+        ],
+      },
+    },
+  };
+
+  it("SJK-5 the card of a doubted photo is read through the service client and sent beside the second judge's material only; an object that cannot be read is a failed try with no call", async () => {
+    NEXT["first"] = "second";
+    state.objects.set(CARD_KEY, new Blob([new Uint8Array([7, 7])], { type: "image/webp" }));
+    state.claims.push([PHOTO_JOB]);
+    const result = await run();
+    expect(result).toMatchObject({ outcome: "ok", asked: 1, clean: 1, unavailable: 0 });
+    // the first judge is called with no image; the second with the one card, and its label in the material
+    expect(state.ai.map((call) => call.task)).toEqual(["screening_first", "screening_second"]);
+    expect(state.ai[0]?.images).toBeUndefined();
+    expect(state.ai[0]?.material).not.toHaveProperty("photos");
+    expect(state.ai[1]?.images).toEqual([{ bytes: new Uint8Array([7, 7]), mime: "image/webp" }]);
+    expect(state.ai[1]?.material["photos"]).toEqual(["photo 2"]);
+    // only the doubted photo's card was asked of storage, once
+    expect(state.downloads).toEqual([CARD_KEY]);
+    const second = state.rpc.filter((call) => call.name === "screening_record")[2];
+    expect(second?.args["p_pass"]).toBe("second");
+    expect(second?.args["p_answer"]).toMatchObject({ fit: { category: "yes", photos: "yes" } });
+
+    // the object is gone: the second judge is never called and the pass is a failed try
+    state.rpc.length = 0;
+    state.ai.length = 0;
+    state.downloads.length = 0;
+    state.objects.clear();
+    state.claims.push([PHOTO_JOB]);
+    const missing = await run();
+    expect(missing).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
+    expect(state.ai.map((call) => call.task)).toEqual(["screening_first"]);
+    expect(state.downloads).toEqual([CARD_KEY]);
+    expect(
+      state.rpc.filter((call) => call.name === "screening_record").at(-1)?.args["p_answer"],
+    ).toEqual({ failed: "unavailable" });
+    expect(names()).not.toContain("screening_apply");
+    expect(state.logs.join("\n")).toContain("doubted photo 1 not read: unavailable");
+    expect(state.logs.join("\n")).not.toContain(CARD_KEY);
   });
 });

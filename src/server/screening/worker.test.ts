@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import type { AiImage } from "@/server/ai/tasks";
 import {
   parseClaim,
   stageOf,
   type ClaimedJob,
   type JudgePart,
+  type JudgePhoto,
   type PolicyLine,
   type StageName,
 } from "./claim-shape";
+import { PHOTOS_MAX } from "./judge-fields";
 import type {
   ClaimAim,
   DoorResult,
@@ -16,6 +19,7 @@ import type {
   JudgeName,
   JudgeOutcome,
   Judges,
+  PhotosRead,
   RecordPass,
   ScreeningDeps,
 } from "./worker-types";
@@ -77,6 +81,10 @@ type Harness = {
   judged: JudgeName[];
   /** The material each judge call was given, in order. */
   materials: Record<string, string | readonly string[]>[];
+  /** The images each judge call was given, in order (undefined: the call carried none). */
+  images: (readonly AiImage[] | undefined)[];
+  /** The job each photo read was asked for, in order. */
+  photoReads: string[];
   /** The aim each claim carried, in order. */
   aims: (ClaimAim | undefined)[];
   logs: string[];
@@ -88,6 +96,8 @@ type Setup = {
   batches?: ClaimedJob[][];
   gates?: { first: Gate; second: Gate };
   judge?: (name: JudgeName) => JudgeOutcome;
+  /** The photos reader's answer for a job; a failed read when not given. */
+  photos?: (job: ClaimedJob) => PhotosRead;
   second?: boolean;
   recordRefusal?: (job: string) => string | null;
   applyAnswer?: (job: string) => DoorResult<{ closed: boolean }>;
@@ -111,6 +121,8 @@ function harness(setup: Setup = {}): Harness {
   const appliedClaims: string[] = [];
   const judged: JudgeName[] = [];
   const materials: Record<string, string | readonly string[]>[] = [];
+  const images: (readonly AiImage[] | undefined)[] = [];
+  const photoReads: string[] = [];
   const aims: (ClaimAim | undefined)[] = [];
   const logs: string[] = [];
   const clock = { now: 1_000 };
@@ -148,9 +160,10 @@ function harness(setup: Setup = {}): Harness {
     },
   };
   const judges: Judges = {
-    call: async (name, material) => {
+    call: async (name, material, given) => {
       judged.push(name);
       materials.push(material);
+      images.push(given);
       clock.now += setup.tick ?? 0;
       return setup.judge?.(name) ?? ANSWER;
     },
@@ -160,13 +173,30 @@ function harness(setup: Setup = {}): Harness {
   const deps: ScreeningDeps = {
     doors,
     judges,
+    photos: async (claimed) => {
+      photoReads.push(claimed.job);
+      return setup.photos?.(claimed) ?? { ok: false };
+    },
     gates: async () => setup.gates ?? { first: open, second: open },
     codeVersion: () => "c1.f1.s1.abcd1234",
     now: () => clock.now,
     log: (line) => logs.push(line),
     ...(setup.aim === undefined ? {} : { aim: setup.aim }),
   };
-  return { deps, claims, recorded, applied, appliedClaims, judged, materials, aims, logs, clock };
+  return {
+    deps,
+    claims,
+    recorded,
+    applied,
+    appliedClaims,
+    judged,
+    materials,
+    images,
+    photoReads,
+    aims,
+    logs,
+    clock,
+  };
 }
 
 describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
@@ -526,5 +556,224 @@ describe("the appeal's stage and the aimed claim (SJA-1 to SJA-4, SST-6)", () =>
     await runScreening(run.deps);
     expect(run.claims).toEqual([BATCH]);
     expect(run.aims).toEqual([undefined]);
+  });
+});
+
+/**
+ * Stage 2 B6 (DEC-611) — a doubted photo is read by the second judge and the appeal, only as an image of
+ * the call. The fake reader answers the images the test scripts; the worker never makes a call without a
+ * doubted photo it was to show (SDP-1 to SDP-5, SDP-8; SDP-6 and SDP-7 are in judge-tasks.test.ts).
+ */
+const SEEN: JudgeOutcome = {
+  kind: "answer",
+  value: { codes: [], risk: 0.1, language: "en", fit: { category: "yes", photos: "yes" } },
+};
+/** The first judge reads no photo and gives no photos word; the second judge and the appeal give one. */
+const seeing = (name: JudgeName): JudgeOutcome => (name === "first" ? ANSWER : SEEN);
+const doubted = (order: number): JudgePhoto => ({
+  check: "unclear",
+  order,
+  doubted: true,
+  card: { partition: "listings", key: `scratch/${order}/card.webp` },
+});
+const clear = (order: number): JudgePhoto => ({
+  check: "held",
+  order,
+  doubted: false,
+  card: null,
+});
+const imageOf = (n: number): AiImage => ({ bytes: Uint8Array.of(n), mime: "image/webp" });
+const imagesFor = (count: number) => (): PhotosRead => ({
+  ok: true,
+  images: Array.from({ length: count }, (_, index) => imageOf(index + 1)),
+});
+
+describe("a doubted photo and the second judge (SDP-1 to SDP-5, SDP-8)", () => {
+  it("SDP-1 a job with doubted photos calls the second judge with their images and labels, and the first judge with none", async () => {
+    const h = harness({
+      second: true,
+      batches: [[job(1, { judge: judgePart({ photos: [clear(1), doubted(2), doubted(4)] }) })]],
+      photos: imagesFor(2),
+      judge: seeing,
+    });
+    const result = await runScreening(h.deps);
+    expect(h.judged).toEqual(["first", "second"]);
+    // the first judge: no image, no photos in its material
+    expect(h.images[0]).toBeUndefined();
+    expect(h.materials[0]).not.toHaveProperty("photos");
+    // the second judge: the two images in the claim's order, and their labels as the material's photos
+    expect(h.images[1]).toEqual([imageOf(1), imageOf(2)]);
+    expect(h.materials[1]?.["photos"]).toEqual(["photo 2", "photo 4"]);
+    // the reader is asked once, for the job, at the second pass only
+    expect(h.photoReads).toEqual(["job-1"]);
+    // the verdict records the photos word beside the category, and the job closes
+    expect(h.recorded.at(-1)).toMatchObject({
+      pass: "second",
+      answer: { fit: { category: "yes", photos: "yes" } },
+    });
+    expect(h.applied).toEqual(["job-1"]);
+    expect(result).toMatchObject({ clean: 1, unavailable: 0 });
+  });
+
+  it("SDP-2 a doubted photo with no card variant, or with no place in the ad, is a failed try at the second judge and at the appeal: no read, no call", async () => {
+    const noCard: JudgePhoto = { ...doubted(3), card: null };
+    const noPlace: JudgePhoto = { ...doubted(5), order: null };
+    for (const photo of [noCard, noPlace]) {
+      const second = harness({
+        second: true,
+        batches: [[job(1, { judge: judgePart({ photos: [doubted(2), photo] }) })]],
+        photos: imagesFor(2),
+        judge: seeing,
+      });
+      const result = await runScreening(second.deps);
+      // the first judge reads no photo, so it is called; the second is not
+      expect(second.judged).toEqual(["first"]);
+      expect(second.photoReads).toEqual([]);
+      expect(second.recorded.at(-1)).toMatchObject({
+        pass: "second",
+        answer: { failed: "unavailable" },
+      });
+      expect(second.applied).toEqual([]);
+      expect(result).toMatchObject({ clean: 0, unavailable: 1 });
+
+      const appeal = harness({
+        batches: [
+          [job(1, { stage: "appeal", appeal: "Mine.", judge: judgePart({ photos: [photo] }) })],
+        ],
+        photos: imagesFor(1),
+        judge: seeing,
+      });
+      await runScreening(appeal.deps);
+      expect(appeal.judged).toEqual([]);
+      expect(appeal.photoReads).toEqual([]);
+      expect(appeal.recorded).toEqual([
+        { job: "job-1", claim: "claim-1", pass: "appeal", answer: { failed: "unavailable" } },
+      ]);
+      expect(appeal.applied).toEqual([]);
+    }
+  });
+
+  it("SDP-3 a read that fails, or that answers fewer images than doubted photos, is a failed try: no call without the photo", async () => {
+    const judge = judgePart({ photos: [doubted(1), doubted(2)] });
+    const cases: [string, (job: ClaimedJob) => PhotosRead][] = [
+      ["a failed read", () => ({ ok: false })],
+      ["one image of two", imagesFor(1)],
+      ["no image of two", imagesFor(0)],
+    ];
+    for (const [name, photos] of cases) {
+      const h = harness({ second: true, batches: [[job(1, { judge })]], photos, judge: seeing });
+      const result = await runScreening(h.deps);
+      expect(h.photoReads, name).toEqual(["job-1"]);
+      expect(h.judged, name).toEqual(["first"]);
+      expect(h.recorded.at(-1), name).toMatchObject({
+        pass: "second",
+        answer: { failed: "unavailable" },
+      });
+      expect(h.applied, name).toEqual([]);
+      expect(h.logs.join("\n"), name).toContain("doubted photos not read");
+      expect(result, name).toMatchObject({ clean: 0, unavailable: 1 });
+    }
+    // no log line carries a photo's place or bytes
+    const h = harness({ second: true, batches: [[job(1, { judge })]], judge: seeing });
+    await runScreening(h.deps);
+    expect(h.logs.join("\n")).not.toContain("scratch/");
+  });
+
+  it("SDP-4 more doubted photos than a call carries is a failed try with no read; the call's own number of photos is a call", async () => {
+    const many = (count: number) =>
+      judgePart({ photos: Array.from({ length: count }, (_, index) => doubted(index + 1)) });
+    const over = harness({
+      second: true,
+      batches: [[job(1, { judge: many(PHOTOS_MAX + 1) })]],
+      photos: imagesFor(PHOTOS_MAX + 1),
+      judge: seeing,
+    });
+    const result = await runScreening(over.deps);
+    expect(over.photoReads).toEqual([]);
+    expect(over.judged).toEqual(["first"]);
+    expect(over.recorded.at(-1)).toMatchObject({
+      pass: "second",
+      answer: { failed: "unavailable" },
+    });
+    expect(result).toMatchObject({ clean: 0, unavailable: 1 });
+
+    const exact = harness({
+      second: true,
+      batches: [[job(1, { judge: many(PHOTOS_MAX) })]],
+      photos: imagesFor(PHOTOS_MAX),
+      judge: seeing,
+    });
+    await runScreening(exact.deps);
+    expect(exact.judged).toEqual(["first", "second"]);
+    expect(exact.images[1]).toHaveLength(PHOTOS_MAX);
+    expect(exact.materials[1]?.["photos"]).toHaveLength(PHOTOS_MAX);
+  });
+
+  it("SDP-5 the appeal is given the same images as the second judge; an answer to images with no photos word, or a photos word with no images, is a failed try, never a pass", async () => {
+    const SENTENCE = "The sofa is mine.";
+    const judge = judgePart({ photos: [doubted(2)] });
+    const appeal = harness({
+      batches: [[job(1, { stage: "appeal", appeal: SENTENCE, judge })]],
+      photos: imagesFor(1),
+      judge: seeing,
+    });
+    await runScreening(appeal.deps);
+    expect(appeal.judged).toEqual(["appeal"]);
+    expect(appeal.images[0]).toEqual([imageOf(1)]);
+    expect(appeal.materials[0]?.["photos"]).toEqual(["photo 2"]);
+    expect(Object.keys(appeal.materials[0] ?? {}).at(-1)).toBe("appeal");
+    expect(appeal.recorded.at(-1)).toMatchObject({
+      pass: "appeal",
+      answer: { fit: { category: "yes", photos: "yes" } },
+    });
+    expect(appeal.applied).toEqual(["job-1"]);
+
+    // images were sent and the answer holds no photos word: a failed try at each of the two judges
+    for (const stage of ["second", "appeal"] as const) {
+      const h = harness({
+        batches: [[job(1, { stage, appeal: SENTENCE, judge })]],
+        photos: imagesFor(1),
+        judge: () => ANSWER,
+      });
+      const result = await runScreening(h.deps);
+      expect(h.judged, stage).toEqual([stage]);
+      expect(h.recorded, stage).toEqual([
+        { job: "job-1", claim: "claim-1", pass: stage, answer: { failed: "unusableAnswer" } },
+      ]);
+      expect(h.applied, stage).toEqual([]);
+      expect(result, stage).toMatchObject({ clean: 0, unavailable: 1 });
+    }
+
+    // no image was sent and the answer holds a photos word: the same
+    const none = harness({
+      batches: [[job(1, { stage: "second", judge: judgePart({ photos: [clear(1)] }) })]],
+      judge: () => SEEN,
+    });
+    await runScreening(none.deps);
+    expect(none.recorded).toEqual([
+      { job: "job-1", claim: "claim-1", pass: "second", answer: { failed: "unusableAnswer" } },
+    ]);
+    expect(none.applied).toEqual([]);
+  });
+
+  it("SDP-8 a job with no doubted photo calls the second judge and the appeal with no image, reads nothing, and records no photos word", async () => {
+    const judge = judgePart({ photos: [clear(1), clear(2)] });
+    const second = harness({ second: true, batches: [[job(1, { judge })]] });
+    await runScreening(second.deps);
+    expect(second.judged).toEqual(["first", "second"]);
+    expect(second.images).toEqual([undefined, undefined]);
+    expect(second.photoReads).toEqual([]);
+    expect(second.materials[1]).not.toHaveProperty("photos");
+    expect(second.recorded.at(-1)?.answer["fit"]).toEqual({ category: "yes" });
+    expect(second.applied).toEqual(["job-1"]);
+
+    const appeal = harness({
+      batches: [[job(1, { stage: "appeal", appeal: "Mine.", judge: judgePart() })]],
+    });
+    await runScreening(appeal.deps);
+    expect(appeal.images).toEqual([undefined]);
+    expect(appeal.photoReads).toEqual([]);
+    expect(appeal.materials[0]).not.toHaveProperty("photos");
+    expect(appeal.applied).toEqual(["job-1"]);
   });
 });
