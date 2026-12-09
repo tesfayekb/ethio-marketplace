@@ -270,6 +270,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "admin.listings.edit.nothing": "ምንም አልተቀየረም።",
   "admin.listings.edit.error.categoryFixed": "የተለጠፈ ዝርዝር ምድብ ሊቀየር አይችልም።",
   "admin.listings.edit.error.removed": "የተወገደ ማስታወቂያ አይታረምም። መጀመሪያ ይመልሱት።",
+  "admin.listings.edit.error.held": "የተያዘ ማስታወቂያ አይታረምም። መጀመሪያ ይወስኑ።",
   "admin.listings.reason.undo": "ቀልበስ",
   "admin.listings.error.noFreeSlot":
     "የሻጩ ነጻ ማስታወቂያዎች በዚህ አገር ሁሉም በአገልግሎት ላይ ናቸው፤ ስለዚህ ይህ ማስታወቂያ በነጻው ደረጃ ሊታይ አይችልም።",

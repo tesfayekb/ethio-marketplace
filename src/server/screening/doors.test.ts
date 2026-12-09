@@ -50,8 +50,11 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
         claim: () => reply({ ok: true }),
       }),
     );
-    expect(await doors.record("j", "f", "rules", {})).toEqual({ ok: false, code: "badAnswer" });
-    expect(await doors.apply("j")).toEqual({ ok: false, code: "badAnswer" });
+    expect(await doors.record("j", "c", "f", "rules", {})).toEqual({
+      ok: false,
+      code: "badAnswer",
+    });
+    expect(await doors.apply("j", "c")).toEqual({ ok: false, code: "badAnswer" });
     expect(await doors.claim(4, "v")).toEqual({ ok: false, code: "badAnswer" });
   });
 
@@ -73,9 +76,37 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
     ]);
   });
 
+  it("SCT-5 the record and the apply door are sent the claim token as p_claim", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const doors = screeningDoors(
+      client({
+        record: (args) => {
+          sent.push(args);
+          return reply({ ok: true, next: "first" });
+        },
+        apply: (args) => {
+          sent.push(args);
+          return reply({ ok: true, applied: true });
+        },
+      }),
+    );
+    await doors.record("job-1", "token-1", "fp-1", "rules", { codes: [] });
+    await doors.apply("job-1", "token-1");
+    expect(sent).toEqual([
+      {
+        p_job: "job-1",
+        p_claim: "token-1",
+        p_fingerprint: "fp-1",
+        p_pass: "rules",
+        p_answer: { codes: [] },
+      },
+      { p_job: "job-1", p_claim: "token-1" },
+    ]);
+  });
+
   it("an apply closes a job when it applied or closed it as a shadow, and not when it answered stale; a record answers its next stage", async () => {
     const closed = (data: unknown) =>
-      screeningDoors(client({ apply: () => reply(data) })).apply("j");
+      screeningDoors(client({ apply: () => reply(data) })).apply("j", "c");
     expect(await closed({ ok: true, applied: true })).toEqual({
       ok: true,
       value: { closed: true },
@@ -88,7 +119,7 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
       ok: true,
       value: { closed: false },
     });
-    expect(await screeningDoors(client({})).record("j", "f", "rules", { codes: [] })).toEqual({
+    expect(await screeningDoors(client({})).record("j", "c", "f", "rules", { codes: [] })).toEqual({
       ok: true,
       value: { next: "first" },
     });

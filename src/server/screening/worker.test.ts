@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseClaim,
   stageOf,
   type ClaimedJob,
   type JudgePart,
@@ -49,6 +50,7 @@ function judgePart(over: Partial<JudgePart> = {}): JudgePart {
 function job(n: number, over: Partial<ClaimedJob> = {}): ClaimedJob {
   return {
     job: `job-${n}`,
+    claim: `claim-${n}`,
     stage: "rules",
     fingerprint: `fp-${n}`,
     rulesVersion: VERSION,
@@ -58,13 +60,20 @@ function job(n: number, over: Partial<ClaimedJob> = {}): ClaimedJob {
   };
 }
 
-type Recorded = { job: string; pass: RecordPass; answer: Record<string, unknown> };
+type Recorded = {
+  job: string;
+  claim: string;
+  pass: RecordPass;
+  answer: Record<string, unknown>;
+};
 
 type Harness = {
   deps: ScreeningDeps;
   claims: number[];
   recorded: Recorded[];
   applied: string[];
+  /** The claim token each apply carried, in order. */
+  appliedClaims: string[];
   judged: JudgeName[];
   /** The material each judge call was given, in order. */
   materials: Record<string, string | readonly string[]>[];
@@ -99,6 +108,7 @@ function harness(setup: Setup = {}): Harness {
   const claims: number[] = [];
   const recorded: Recorded[] = [];
   const applied: string[] = [];
+  const appliedClaims: string[] = [];
   const judged: JudgeName[] = [];
   const materials: Record<string, string | readonly string[]>[] = [];
   const aims: (ClaimAim | undefined)[] = [];
@@ -118,8 +128,8 @@ function harness(setup: Setup = {}): Harness {
         },
       };
     },
-    record: async (jobId, _fingerprint, pass, answer) => {
-      recorded.push({ job: jobId, pass, answer });
+    record: async (jobId, claim, _fingerprint, pass, answer) => {
+      recorded.push({ job: jobId, claim, pass, answer });
       const refusal = setup.recordRefusal?.(jobId) ?? null;
       if (refusal !== null) return { ok: false, code: refusal };
       let next: StageName | "retry";
@@ -131,8 +141,9 @@ function harness(setup: Setup = {}): Harness {
       else next = "apply";
       return { ok: true, value: { next } };
     },
-    apply: async (jobId) => {
+    apply: async (jobId, claim) => {
       applied.push(jobId);
+      appliedClaims.push(claim);
       return setup.applyAnswer?.(jobId) ?? { ok: true, value: { closed: true } };
     },
   };
@@ -155,7 +166,7 @@ function harness(setup: Setup = {}): Harness {
     log: (line) => logs.push(line),
     ...(setup.aim === undefined ? {} : { aim: setup.aim }),
   };
-  return { deps, claims, recorded, applied, judged, materials, aims, logs, clock };
+  return { deps, claims, recorded, applied, appliedClaims, judged, materials, aims, logs, clock };
 }
 
 describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
@@ -297,6 +308,69 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
     expect(await runScreening(other.deps)).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
   });
 
+  it("SCT-1 every record and every apply carries the claim token of the job it names, each job its own", async () => {
+    const h = harness({ batches: [[job(1), job(2)]], second: true });
+    await runScreening(h.deps);
+    expect(h.recorded.length).toBeGreaterThan(2);
+    for (const entry of h.recorded) expect(entry.claim).toBe(`claim-${entry.job.slice(4)}`);
+    expect(h.applied).toEqual(["job-1", "job-2"]);
+    expect(h.appliedClaims).toEqual(["claim-1", "claim-2"]);
+    // a failed try is recorded under the token too
+    const failed = harness({ judge: () => ({ kind: "failed", reason: "timeout", gate: false }) });
+    await runScreening(failed.deps);
+    expect(failed.recorded.at(-1)).toMatchObject({
+      claim: "claim-1",
+      answer: { failed: "timeout" },
+    });
+  });
+
+  it("SCT-2 a claim answer whose job carries no token, or an empty or non-text one, fails its parse", () => {
+    const entry = {
+      job: "j",
+      stage: "rules",
+      fingerprint: "f",
+      rules_version: "v",
+      material: null,
+    };
+    const answer = (job: Record<string, unknown>) => ({
+      ok: true,
+      jobs: [job],
+      policies: {},
+      words: {},
+    });
+    expect(parseClaim(answer({ ...entry, claim: "token-1" }))?.jobs[0]?.claim).toBe("token-1");
+    expect(parseClaim(answer(entry))).toBeNull();
+    expect(parseClaim(answer({ ...entry, claim: "" }))).toBeNull();
+    expect(parseClaim(answer({ ...entry, claim: 7 }))).toBeNull();
+    expect(parseClaim(answer({ ...entry, claim: null }))).toBeNull();
+  });
+
+  it("SCT-3 a record the door refuses as stale leaves the job hidden: no later stage, no apply, never counted as closed", async () => {
+    const h = harness({ recordRefusal: () => "staleJob" });
+    const result = await runScreening(h.deps);
+    // one record, refused; the walk stops there (no judge, no second record, no apply)
+    expect(h.recorded).toHaveLength(1);
+    expect(h.judged).toEqual([]);
+    expect(h.applied).toEqual([]);
+    expect(result).toMatchObject({ asked: 1, clean: 0, unavailable: 0 });
+    // an apply refused as stale is not a close either
+    const late = harness({ applyAnswer: () => ({ ok: false, code: "staleJob" }) });
+    expect(await runScreening(late.deps)).toMatchObject({ asked: 1, clean: 0, unavailable: 0 });
+  });
+
+  it("SCT-4 no log line of a run carries a claim token, refused or not", async () => {
+    const refused = harness({
+      batches: [[job(1), job(2)]],
+      recordRefusal: (id) => (id === "job-1" ? "staleJob" : "badShape"),
+    });
+    await runScreening(refused.deps);
+    const late = harness({ applyAnswer: () => ({ ok: false, code: "staleJob" }) });
+    await runScreening(late.deps);
+    const lines = [...refused.logs, ...late.logs];
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line).not.toContain("claim-");
+  });
+
   it("SJW-8 no claim starts after the window, and a refused claim fails the run", async () => {
     const full = Array.from({ length: BATCH }, (_, n) => job(n));
     const h = harness({ batches: [full, full, full], tick: STOP_NEW_AFTER_MS });
@@ -408,7 +482,7 @@ describe("the appeal's stage and the aimed claim (SJA-1 to SJA-4, SST-6)", () =>
     const result = await runScreening(h.deps);
     expect(h.judged).toEqual([]);
     expect(h.recorded).toEqual([
-      { job: "job-1", pass: "appeal", answer: { failed: "unavailable" } },
+      { job: "job-1", claim: "claim-1", pass: "appeal", answer: { failed: "unavailable" } },
     ]);
     expect(h.applied).toEqual([]);
     expect(result).toMatchObject({ clean: 0, unavailable: 1 });

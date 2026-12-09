@@ -41,6 +41,7 @@ const CLAIM = {
       job: "00000000-0000-4000-8000-000000000001",
       kind: "listing",
       item: "00000000-0000-4000-8000-000000000002",
+      claim: "00000000-0000-4000-8000-000000000003",
       stage: "first",
       fingerprint: "f".repeat(64),
       rules_version: "c1.f1.s1.abcd1234+0123456789ab",

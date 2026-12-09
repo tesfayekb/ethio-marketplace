@@ -155,7 +155,8 @@ export type DoorCodeMap = {
     | "nothingChanged"
     | "ownListing"
     | "permissionDenied"
-    | "photoNotFound";
+    | "photoNotFound"
+    | "postingHeld";
   readonly admin_edit_package_price:
     | "badAmount"
     | "badCreditCost"
@@ -579,7 +580,8 @@ export type DoorCodeMap = {
     | "ownListing"
     | "permissionDenied"
     | "photoNotFound"
-    | "photoRemovalFinal";
+    | "photoRemovalFinal"
+    | "postingHeld";
   readonly admin_undo_location_import:
     | "badCoordinates"
     | "badSlug"

@@ -39,6 +39,7 @@ describe("undo an admin's edit (turn L4d)", () => {
     expect(undoErrorKey("listingChanged")).toBe("admin.listings.undo.changed");
     expect(undoErrorKey("nothingToUndo")).toBe("admin.listings.undo.changed");
     expect(undoErrorKey("listingRemoved")).toBe("admin.listings.edit.error.removed");
+    expect(undoErrorKey("postingHeld")).toBe("admin.listings.edit.error.held");
     expect(undoErrorKey("permissionDenied")).toBe("admin.listings.move.error.denied");
     expect(undoErrorKey("listingNotFound")).toBe("admin.listings.move.error.notFound");
     expect(undoErrorKey("noteTooLong")).toBe("admin.listings.move.noteTooLong");

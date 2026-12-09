@@ -52,8 +52,11 @@ vi.mock("@/server/ai/gateway", () => ({
   },
 }));
 
+const CLAIM_TOKEN = "00000000-0000-4000-8000-0000000000c1";
+
 const CLEAN_JOB = {
   job: "00000000-0000-4000-8000-000000000001",
+  claim: CLAIM_TOKEN,
   stage: "rules",
   fingerprint: "fp",
   rules_version: "v+p",
@@ -162,6 +165,20 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
       model_version: "screening_first:1",
       rules_version: "v+p",
     });
+    // every record and the apply carry the claim's token, and the job's own id beside it
+    const calls = state.rpc.filter(
+      (call) => call.name.startsWith("screening_") && call.name !== "screening_claim",
+    );
+    expect(calls.map((call) => call.args["p_claim"])).toEqual([
+      CLAIM_TOKEN,
+      CLAIM_TOKEN,
+      CLAIM_TOKEN,
+    ]);
+    expect(calls.map((call) => call.args["p_job"])).toEqual([
+      CLEAN_JOB.job,
+      CLEAN_JOB.job,
+      CLEAN_JOB.job,
+    ]);
     // the claim carries the code's half of the version, nothing else of the ad
     expect(state.rpc.find((call) => call.name === "screening_claim")?.args).toMatchObject({
       p_limit: 4,
