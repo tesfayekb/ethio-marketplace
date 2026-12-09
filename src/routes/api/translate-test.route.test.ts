@@ -6,7 +6,7 @@ import { errorText } from "@/lib/error-text";
  * Stage 2, part 4 (DEC-582) — POST /api/translate-test on defineRoute. The route, the boundary and the
  * kit's reader are real; the caller's database client (the start door), the hand, the step and the
  * meter are fakes that record every call in order, so each refusal proves what did NOT happen: no
- * chunk read, no kit read, no spend, no model call, no record.
+ * spend before the door has answered, no chunk read or kit read before the dial, no model call, no record.
  */
 
 const RUN = "0f0e0d0c-0b0a-4090-8000-0000000000aa";
@@ -217,7 +217,7 @@ afterEach(() => {
 });
 
 describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
-  it("TLR-1 the order: the boundary, the door for a first call and no door for a later one, the chunk, the kit, the dial, the step, the record", async () => {
+  it("TLR-1 the order: the boundary, the door for a first call and no door for a later one, the dial, the chunk, the kit, the step, the record", async () => {
     const first = await post({ lang: " SW " });
     expect(first).toEqual({
       status: 200,
@@ -225,9 +225,9 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
     });
     expect(state.order).toEqual([
       "admin_start_translation_test",
+      "press",
       "chunk",
       "kit",
-      "press",
       "step",
       "record",
     ]);
@@ -259,7 +259,7 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
     const later = await post({ lang: "sw", run: RUN });
     expect(later.status).toBe(200);
     expect(state.doors).toEqual([]);
-    expect(state.order).toEqual(["chunk", "kit", "press", "step", "record"]);
+    expect(state.order).toEqual(["press", "chunk", "kit", "step", "record"]);
   });
 
   it("TLR-2 the door's refusals are answered by their codes and a step-up by the one 428, and no chunk is read", async () => {
@@ -291,7 +291,7 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
     expect(state.steps).toEqual([]);
   });
 
-  it("TLR-3 unknownRun for a run that is gone or of another language, runAbandoned, and the final state for a finished run with no dial spent and no model asked", async () => {
+  it("TLR-3 unknownRun for a run that is gone or of another language, runAbandoned, and the final state for a finished run with one dial spent and no model asked", async () => {
     state.chunk = { state: "gone" };
     expect(await post({ lang: "sw", run: RUN })).toEqual({
       status: 404,
@@ -308,6 +308,7 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
       body: { error: "runAbandoned", run: RUN },
     });
     for (const closed of ["passed", "failed"] as const) {
+      const spentBefore = state.presses.length;
       state.chunk = {
         state: closed,
         lang: "sw",
@@ -320,10 +321,11 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
         status: 200,
         body: { run: RUN, state: closed, done: 50, total: 50, counts: { total: 50, clean: 48 } },
       });
+      // INC-1548: the read of a finished run is a call like another: one dial is spent for it
+      expect(state.presses.length - spentBefore, "one dial for a finished run").toBe(1);
     }
     expect(state.doors).toEqual([]);
     expect(state.kitReads).toEqual([]);
-    expect(state.presses).toEqual([]);
     expect(state.steps).toEqual([]);
     expect(state.records).toEqual([]);
     // A chunk that cannot be read, and a running run with nothing to ask, are the server's error.
@@ -332,15 +334,41 @@ describe("POST /api/translate-test on defineRoute (Stage 2, part 4)", () => {
     state.chunkFails = null;
     state.chunk = { ...RUNNING, chunk: [] };
     expect((await post({ lang: "sw", run: RUN })).status).toBe(500);
-    // A kit that cannot be read or is not the shape stops before the dial.
+    // A kit that cannot be read or is not the shape stops before the step.
     state.chunk = RUNNING;
     state.kitFails = "kit is unreadable";
     expect((await post({ lang: "sw", run: RUN })).status).toBe(500);
     state.kitFails = null;
     state.kit = { name_en: 3 };
     expect((await post({ lang: "sw", run: RUN })).status).toBe(500);
-    expect(state.presses).toEqual([]);
+    expect(state.steps).toEqual([]);
     expect(state.records).toEqual([]);
+  });
+
+  it("TLR-7 a dial that is refused or cannot be read makes no read with the service key: no chunk, no kit, no step, no record", async () => {
+    const same = { lang: "sw", run: RUN };
+    state.pressAllowed = false;
+    expect(await post(same)).toEqual({ status: 429, body: { error: "rateLimited", run: RUN } });
+    // a first call has been through the caller's own door by then, and nothing more
+    state.doors = [];
+    expect((await post({ lang: "sw" })).status).toBe(429);
+    expect(state.doors).toEqual([{ name: "admin_start_translation_test", args: { p_lang: "sw" } }]);
+    state.pressAllowed = true;
+    state.pressThrows = true;
+    expect(await post(same)).toEqual({
+      status: 503,
+      body: { error: "upstream unavailable", run: RUN },
+    });
+    expect(state.chunkReads).toEqual([]);
+    expect(state.kitReads).toEqual([]);
+    expect(state.steps).toEqual([]);
+    expect(state.records).toEqual([]);
+    // a door's refusal spends no dial at all
+    state.pressThrows = false;
+    state.presses = [];
+    state.start = { data: null, error: { message: "sampleTooSmall", code: "P0D01", status: 400 } };
+    expect((await post({ lang: "sw" })).status).toBe(400);
+    expect(state.presses).toEqual([]);
   });
 
   it("TLR-4 a refused or failed step records nothing and its answer carries the run: featureOff with its why, providerUnavailable, reviewUnavailable, rateLimited", async () => {
