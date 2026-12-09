@@ -370,12 +370,12 @@ describe("a Lovable branch's pull request changes only screen files (DEC-394)", 
     ]);
     expect(renamedAway.code).toBe(1);
     expect(renamedAway.out).toContain(
-      `${FORMS_ALLOWLIST} — renamed to docs/old-list.txt: scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)`,
+      `${FORMS_ALLOWLIST} — renamed to docs/old-list.txt: scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396, or a changed or added one the records list proves, DEC-515 (c); the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)`,
     );
 
     // Nothing else under scripts/ takes the exception, with a removal-only patch or not.
     const scriptsRule =
-      "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396; the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)";
+      "scripts/** — the guards and tools (DEC-386; open under scripts/conformance/**, DEC-529; the exceptions: a ceiling line, DEC-390; a removed allowlist line, DEC-396, or a changed or added one the records list proves, DEC-515 (c); the stylesheet's limit line, DEC-425; the entry's limit line, DEC-468)";
     for (const path of [
       "scripts/doors/manifest.txt",
       "scripts/conformance/nested/x-allowlist.txt",
@@ -1209,6 +1209,8 @@ function recordsRun(options: {
   body: (listSha: string) => string;
   entries?: string[];
   ghFails?: boolean;
+  /** The API's patch for every entry (an allowlist's lines); the default is a one-line change. */
+  patch?: string;
 }) {
   const head: Side = { ...(options.head ?? LEDGERS) };
   const list = options.list === undefined ? listOf(options.head ?? LEDGERS) : options.list;
@@ -1217,7 +1219,7 @@ function recordsRun(options: {
   const bodyFile = join(SCRATCH, `body-${(bodies += 1)}.txt`);
   writeFileSync(bodyFile, options.body(sha256(list ?? "")));
   const paths = options.entries ?? Object.keys(options.head ?? LEDGERS);
-  return runInGit([paths.map((path) => modified(path))], tree, {
+  return runInGit([paths.map((path) => modified(path, options.patch))], tree, {
     PATH: `${ghBin}:${process.env.PATH ?? ""}`,
     REPO: "owner/name",
     PR_NUMBER: "7",
@@ -1504,4 +1506,219 @@ describe("the records exception (DEC-432)", () => {
     ]);
     expect(allowlistEmpty.code, allowlistEmpty.out).toBe(1);
   });
+});
+
+/**
+ * DEC-515 (c), INC-1479 — THE RECORDS EXCEPTION FOR THE ALLOWLISTS. An allowlist the stated list
+ * names is admitted when its head content hashes to the list's line for it, so a changed or an added
+ * line passes; a deleted or a renamed one, and every path that is not an allowlist, keeps its own
+ * rule; with no records line DEC-396 stands exactly (removed lines only). Built on `recordsRun`, the
+ * head holding the allowlist. INC-1201: every text here is the test's own.
+ */
+const CHANGED_B = GONE_B.replace("(", "(9");
+const CHANGED = `@@ -14 +14 @@\n-${GONE_B}\n+${CHANGED_B}`;
+const CHANGED_TEXT = `${KEPT_A}\n${CHANGED_B}\n${KEPT_D}\n`;
+const ADDED = `@@ -14,2 +14,3 @@\n ${KEPT_A}\n+${GONE_B}\n ${KEPT_D}`;
+const ADDED_TEXT = `${KEPT_A}\n${GONE_B}\n${KEPT_D}\n`;
+const SECOND_ALLOWLIST = "scripts/conformance/second-allowlist.txt";
+const stated = (sha: string) => `Records turn.\n\n${bodyLine(RECORDS_LIST_PATH, sha)}\n`;
+const NOT_ADMITTED = (why: string) => `; the records list (DEC-432) does not admit it: ${why}`;
+const ALL_PASS = (count: number) =>
+  `lovable-branch-guard: ${count} file(s), none outside what a Lovable branch may change (DEC-394).`;
+
+/** A pull request whose files are `entries` (any status) over a head holding `head` and the list. */
+function entriesRun(entries: Entry[], head: Record<string, string>, list: string) {
+  const tree = plant({ "README.md": "base\n" }, { ...head, [RECORDS_LIST_PATH]: list });
+  const bodyFile = join(SCRATCH, `body-${(bodies += 1)}.txt`);
+  writeFileSync(bodyFile, stated(sha256(list)));
+  return runInGit([entries], tree, {
+    PATH: `${ghBin}:${process.env.PATH ?? ""}`,
+    REPO: "owner/name",
+    PR_NUMBER: "7",
+    FAKE_GH_BODY: bodyFile,
+  });
+}
+
+describe("the records exception admits an allowlist the list proves (DEC-515 (c), INC-1479)", () => {
+  it("CF-LVB-27 a changed line in an allowlist the records list names passes, beside the ledgers it names", () => {
+    const alone = recordsRun({
+      head: { [FORMS_ALLOWLIST]: CHANGED_TEXT },
+      patch: CHANGED,
+      body: stated,
+    });
+    expect(alone.code, alone.out).toBe(0);
+    expect(alone.out).toContain(ALL_PASS(1));
+    const beside = recordsRun({
+      head: { ...LEDGERS, [FORMS_ALLOWLIST]: CHANGED_TEXT },
+      patch: CHANGED,
+      body: stated,
+    });
+    expect(beside.code, beside.out).toBe(0);
+    expect(beside.out).toContain(ALL_PASS(5));
+  }, 120_000);
+
+  it("CF-LVB-28 an added line in an allowlist the records list names passes, and so does a new allowlist file it names", () => {
+    const added = recordsRun({
+      head: { [FORMS_ALLOWLIST]: ADDED_TEXT },
+      patch: ADDED,
+      body: stated,
+    });
+    expect(added.code, added.out).toBe(0);
+    expect(added.out).toContain(ALL_PASS(1));
+    // A new file is made of added lines: the list that names it proves its whole text.
+    const created = entriesRun(
+      [
+        {
+          filename: SECOND_ALLOWLIST,
+          status: "added",
+          patch: `@@ -0,0 +1,3 @@\n+${KEPT_A}\n+${GONE_B}\n+${KEPT_D}`,
+        },
+      ],
+      { [SECOND_ALLOWLIST]: ADDED_TEXT },
+      listOf({ [SECOND_ALLOWLIST]: ADDED_TEXT }),
+    );
+    expect(created.code, created.out).toBe(0);
+    expect(created.out).toContain(ALL_PASS(1));
+  }, 120_000);
+
+  it("CF-LVB-29 an allowlist whose head content is one byte off the list's line refuses with DEC-396's words and the list's", () => {
+    const result = recordsRun({
+      head: { [FORMS_ALLOWLIST]: `${ADDED_TEXT} ` },
+      list: listOf({ [FORMS_ALLOWLIST]: ADDED_TEXT }),
+      patch: ADDED,
+      body: stated,
+    });
+    expect(result.code, result.out).toBe(1);
+    expect(result.out).toContain("1 change(s) outside what a Lovable branch may change (DEC-394)");
+    expect(result.out).toContain(
+      `${NOT_REMOVAL(FORMS_ALLOWLIST)}${NOT_ADMITTED("its head content is not the list's line for it")}`,
+    );
+  }, 120_000);
+
+  it("CF-LVB-30 an allowlist the stated list does not name refuses with both; an unreadable body names its reason", () => {
+    const unnamed = recordsRun({
+      head: { ...LEDGERS, [FORMS_ALLOWLIST]: ADDED_TEXT },
+      list: listOf(LEDGERS),
+      patch: ADDED,
+      body: stated,
+    });
+    expect(unnamed.code, unnamed.out).toBe(1);
+    expect(unnamed.out).toContain("1 change(s) outside what a Lovable branch may change (DEC-394)");
+    expect(unnamed.out).toContain(
+      `${NOT_REMOVAL(FORMS_ALLOWLIST)}${NOT_ADMITTED("the list holds 0 lines for it, not one")}`,
+    );
+    for (const path of Object.keys(LEDGERS)) expect(unnamed.out).not.toContain(`${path} —`);
+    // A list that was stated and cannot be had leaves DEC-396's refusal standing, the reason named.
+    const unreadable = recordsRun({
+      head: { [FORMS_ALLOWLIST]: ADDED_TEXT },
+      patch: ADDED,
+      body: stated,
+      ghFails: true,
+    });
+    expect(unreadable.code, unreadable.out).toBe(1);
+    expect(unreadable.out).toContain(
+      `${NOT_REMOVAL(FORMS_ALLOWLIST)}${NOT_ADMITTED("the pull request's body could not be read")}`,
+    );
+  }, 120_000);
+
+  it("CF-LVB-31 with no records line an added allowlist line refuses with DEC-396's words alone, as before", () => {
+    for (const body of ["", "no list here\n"]) {
+      const result = recordsRun({
+        head: { [FORMS_ALLOWLIST]: ADDED_TEXT },
+        patch: ADDED,
+        body: () => body,
+      });
+      expect(result.code, `${JSON.stringify(body)}\n${result.out}`).toBe(1);
+      expect(result.out).toContain(NOT_REMOVAL(FORMS_ALLOWLIST));
+      expect(result.out).not.toContain("the records list");
+      expect(result.out).not.toContain("DEC-432");
+    }
+    // No pull request to read at all: the same verdict.
+    const bare = run([[modified(FORMS_ALLOWLIST, ADDED)]]);
+    expect(bare.code, bare.out).toBe(1);
+    expect(bare.out).toContain(NOT_REMOVAL(FORMS_ALLOWLIST));
+    expect(bare.out).not.toContain("DEC-432");
+  }, 120_000);
+
+  it("CF-LVB-32 a deleted allowlist refuses even when listed, and so does a renamed one", () => {
+    const list = listOf({ [FORMS_ALLOWLIST]: ADDED_TEXT, [SECOND_ALLOWLIST]: ADDED_TEXT });
+    const gone = entriesRun(
+      [
+        {
+          filename: FORMS_ALLOWLIST,
+          status: "removed",
+          patch: `@@ -1,3 +0,0 @@\n-${KEPT_A}\n-${GONE_B}\n-${KEPT_D}`,
+        },
+      ],
+      {},
+      list,
+    );
+    expect(gone.code, gone.out).toBe(1);
+    expect(gone.out).toContain(
+      `${FORMS_ALLOWLIST} — removed; a Lovable branch may only remove lines of an existing allowlist — DEC-396; a new, renamed or deleted allowlist is refused${NOT_ADMITTED("a deleted allowlist has no content to prove")}`,
+    );
+    // Renamed: the list is not asked, and the old path is read under the scripts/** rule as before.
+    const renamed = entriesRun(
+      [
+        {
+          filename: SECOND_ALLOWLIST,
+          previous_filename: FORMS_ALLOWLIST,
+          status: "renamed",
+          patch: ADDED,
+        },
+      ],
+      { [SECOND_ALLOWLIST]: ADDED_TEXT },
+      list,
+    );
+    expect(renamed.code, renamed.out).toBe(1);
+    expect(renamed.out).toContain("2 change(s) outside what a Lovable branch may change (DEC-394)");
+    expect(renamed.out).toContain(
+      `${SECOND_ALLOWLIST} — renamed; a Lovable branch may only remove lines of an existing allowlist — DEC-396; a new, renamed or deleted allowlist is refused`,
+    );
+    expect(renamed.out).toContain(
+      `${FORMS_ALLOWLIST} — renamed to ${SECOND_ALLOWLIST}: scripts/** — the guards and tools (DEC-386;`,
+    );
+    expect(renamed.out).not.toContain("does not admit it");
+  }, 120_000);
+
+  it("CF-LVB-33 a path under scripts/ that is not an allowlist is refused by its own rule even when the list names it", () => {
+    for (const path of [
+      "scripts/doors/manifest.txt",
+      "scripts/conformance/nested/x-allowlist.txt",
+      "scripts/forms-allowlist.txt",
+    ]) {
+      const result = recordsRun({
+        head: { [path]: "a planted text\n" },
+        patch: ADDED,
+        body: stated,
+      });
+      expect(result.code, `${path}\n${result.out}`).toBe(1);
+      expect(result.out, path).toContain(
+        `${path} — modified: scripts/** — the guards and tools (DEC-386;`,
+      );
+      expect(result.out, path).not.toContain("DEC-432");
+    }
+  }, 120_000);
+
+  it("CF-LVB-34 removed lines only, with no records line, still pass (DEC-396 unchanged)", () => {
+    const bare = run([[modified(FORMS_ALLOWLIST, REMOVED_ONLY)]]);
+    expect(bare.code, bare.out).toBe(0);
+    expect(bare.out).toContain(ALL_PASS(1));
+    const noLine = recordsRun({
+      head: { [FORMS_ALLOWLIST]: ADDED_TEXT },
+      patch: REMOVED_ONLY,
+      body: () => "no list here\n",
+    });
+    expect(noLine.code, noLine.out).toBe(0);
+    expect(noLine.out).toContain(ALL_PASS(1));
+    // A removal needs no list, so a stated list that cannot be had changes nothing for it.
+    const unreadable = recordsRun({
+      head: { [FORMS_ALLOWLIST]: ADDED_TEXT },
+      patch: REMOVED_ONLY,
+      body: stated,
+      ghFails: true,
+    });
+    expect(unreadable.code, unreadable.out).toBe(0);
+    expect(unreadable.out).toContain(ALL_PASS(1));
+  }, 120_000);
 });

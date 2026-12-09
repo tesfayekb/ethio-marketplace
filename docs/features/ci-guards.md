@@ -1456,7 +1456,9 @@ once it is on dev; the check's name is `Lovable branch guard (DEC-413)`.
   directly under that folder (a glob in `is_allowlist`, a nested path ruled out beside it), takes
   removed lines only (DEC-396, which amends DEC-390): the form kit's wave 3 retires the CF-FORM-1
   lines its own change makes stale, as pull request #48 did, and removing an allowance narrows,
-  never widens. An added or changed line, a rename, a new or a deleted allowlist file refuses;
+  never widens. An added or changed line, a rename, a new or a deleted allowlist file refuses —
+  unless the supervisor's records list proves the file's content (DEC-515 (c), INC-1479, the records
+  exception below), and a rename or a deleted file refuses even then;
   `scripts/doors/manifest.txt` and every other file under `scripts/` outside `scripts/conformance/`
   stay refused under `scripts/**` (DEC-529, below, opens that folder).
 - **The stylesheet's limit line (DEC-425, cursor-bundle-3):** `scripts/check-bundle-size.mjs` is
@@ -1486,7 +1488,8 @@ ceilingFor(Local)?(<size>); was <old>.`), agreeing with the js lines, above the 
   checks a screen change must satisfy to the branch that makes the change. Every file under
   `scripts/conformance/**` passes in any status (a census, its test, a manifest such as
   `user-facing-manifest.txt`), and so does the crawl's page table, `e2e/helpers/crawl-pages.ts`.
-  A conformance allowlist keeps DEC-396's rule, removed lines only, and
+  A conformance allowlist keeps DEC-396's rule, removed lines only (a changed or added line only
+  through the records list, DEC-515 (c)), and
   `scripts/doors/check-doors-allowlist.txt` takes the same rule: a Lovable caller retires its
   door's `grant-without-caller` line, which goes stale the moment the caller exists (INC-1403).
   Everything else under `scripts/` stays refused (this script and `scripts/ci/**`,
@@ -1517,7 +1520,11 @@ ceilingFor(Local)?(<size>); was <old>.`), agreeing with the js lines, above the 
   credential, the two permissions, no secret, exactly the checkout and the guard as steps, the
   head's sha only as `PR_HEAD_SHA`, and `ci.yml` free of the guard; seven planted breaches — the
   `pull_request` event, a head checkout, a kept credential, a write permission, an install step,
-  a secret, every head — each found), and (CF-LVB-11, CF-LVB-12) an allowlist's removed lines passing
+  a secret, every head — each found), (CF-LVB-27…34) the allowlists beside the records list — a changed
+  line, an added line and a new file passing when the list proves the head; one byte off, an
+  unnamed file, an unreadable list, a deleted and a renamed allowlist, a doors manifest and a nested
+  path refusing with DEC-396's words and the list's reason; no records line and a removal-only patch
+  as before — and (CF-LVB-11, CF-LVB-12) an allowlist's removed lines passing
   — every allowlist file of the tree, beside a screen file and the deletions line — against an
   added line, a changed line, a missing patch, a new, renamed or deleted allowlist, a nested path
   and `kit.ts` and `scripts/doors/manifest.txt` refusing, each case asserting the exit code and the
@@ -1553,6 +1560,24 @@ sha256 <64 hex>` and the head's content of the path hashes to the list's line fo
   ever reads the list. The trust basis is in the script's header: the body is written only by the
   supervisor when it opens the pull request (G76) and Lovable has no path to it. CF-LVB-19 / 20 run
   the script against a planted remote and a fake `gh` on `PATH`.
+- **The records exception reaches the allowlists (DEC-515 (c), INC-1479; CF-LVB-27…34):** a Lovable
+  turn that must change an allowance line (INC-1474's count line is the first) cannot under DEC-396,
+  which passes removed lines only. The main loop's allowlist branch now asks the same list about an
+  allowlist (`is_allowlist`: a `scripts/conformance/<name>-allowlist.txt` directly under that folder, and
+  `scripts/doors/check-doors-allowlist.txt`) whose `exception_refusal` gave a reason. When the path's
+  head content hashes to the list's one line for it (`records_admits`, the reading above, unchanged:
+  the body line is the same `RECORDS_LINE`, and the list names an allowlist as it names a ledger
+  path), the reason is dropped, so a changed line, an added line and a new allowlist file the list
+  names pass. When a list was stated and does not admit it, the reason gains `; the records list
+  (DEC-432) does not admit it: <why>` after DEC-396's words (a head one byte off the list's line, a
+  path the list does not name, an unreadable body, a deleted allowlist — `a deleted allowlist has
+  no content to prove`); with no records line the rule is DEC-396's exactly (removed lines only), and
+  a removal-only patch never reads the list. A renamed allowlist is never asked: its old path is read
+  under the `scripts/**` rule as before. No other path under `scripts/` reads the list — the ceiling
+  line (DEC-390), the bundle limits (DEC-425, DEC-468), the deletions file and a file such as
+  `scripts/doors/manifest.txt` keep their own rules even when the list names them. The `scripts/**`
+  refusal text names the exception beside the removed allowlist line. The guard runs from the base
+  checkout (DEC-413), so the rule judges a Lovable pull request only once dev holds it.
 - **Its fixtures are its own (INC-1201):** the four `CF-FORM-1` lines and the ceiling line the
   tests remove, keep and grow are written in the test (invented paths in
   `scripts/conformance/forms-allowlist.txt`'s line form; a `/fixture-page` line in DEC-296's form
