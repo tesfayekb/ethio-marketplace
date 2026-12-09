@@ -15,6 +15,7 @@ describe("removing one photo (D154 B4)", () => {
   it("LP-2 the door's refusals read as codes", () => {
     expect(photoRemoveErrorKey("photoNotFound")).toBe("admin.listings.photos.error.gone");
     expect(photoRemoveErrorKey("listingRemoved")).toBe("admin.listings.edit.error.removed");
+    expect(photoRemoveErrorKey("postingHeld")).toBe("admin.listings.edit.error.held");
     expect(photoRemoveErrorKey("listingNotFound")).toBe("admin.listings.move.error.notFound");
     expect(photoRemoveErrorKey("ownListing")).toBe("admin.listings.move.error.own");
     expect(photoRemoveErrorKey("badValue:reason")).toBe("admin.listings.move.pickReason");

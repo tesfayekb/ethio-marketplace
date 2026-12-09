@@ -143,6 +143,7 @@ describe("an admin's edit (turn L4a)", () => {
     expect(refusalsOf(null)).toEqual([]);
     expect(editErrorKey("nothingChanged")).toBe("admin.listings.edit.nothing");
     expect(editErrorKey("listingRemoved")).toBe("admin.listings.edit.error.removed");
+    expect(editErrorKey("postingHeld")).toBe("admin.listings.edit.error.held");
     expect(editErrorKey("ownListing")).toBe("admin.listings.move.error.own");
     expect(editErrorKey("listingNotFound")).toBe("admin.listings.move.error.notFound");
     expect(editErrorKey("permissionDenied")).toBe("admin.listings.move.error.denied");
