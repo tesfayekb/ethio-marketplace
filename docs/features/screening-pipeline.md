@@ -327,3 +327,61 @@ no word in either material or its rendered text), SJW-12 and SJW-13 (`worker.tes
 real-row lint names the table for files after `20261208140300`), and the browser tests SWL-1 to SWL-4 of
 `e2e/screening-pipeline.spec.ts` on the doors and on the claim's `words` for a scratch market. Every
 test plants scratch words of its own; no real word is in the repository.
+
+## The doors' claim, the salted words and the hold mark (cursor-c1)
+
+**The claim token.** `screening_jobs.claim_token` is a uuid `screening_claim` writes at every claim
+(`gen_random_uuid()`, in the statement that already locks the job) and answers as `claim` beside each
+job, as it answers the fingerprint. `screening_record(job, fingerprint, pass, answer, claim)` and
+`screening_apply(job, claim)` take it as their last argument and answer `staleJob` unless the job is
+claimed, its `claim_token` equals the argument and its `lease_until` is later than now; a missing token
+is refused the same way. Every success and every release clears the token where it clears the lease (a
+trigger clears it for any job that leaves `claimed`). The worker's parser (`claim-shape.ts`) fails a claim
+whose job has no token; the doors' wrappers (`doors.ts`) send it with the record and the apply; the token
+is carried to those two calls and nowhere else, never into a log line. The e2e helper
+(`e2e/helpers/screening-moves.ts`) claims, records and applies under the token too. A job's claim that a
+later claim took over is refused its record: the item stays hidden and the job waits for its lease.
+
+**The fit.** A `fit` is stored only in its closed shape: an object whose only key is `category`, with the
+value `yes`, `no` or `unsure`, at most 256 octets as text. The record door refuses any other as
+`badValue:fit`; `screening_fit_ok(jsonb)` is the one test, and the CHECK `screening_verdicts_fit_shape` is
+the same rule on the table.
+
+**A person's pass.** `screening_policy.severe_since` is set to now when a row becomes active and severe
+(a trigger; the rows that were active and severe have their creation time). The claim reuses a person's
+decided verdict only while no active severe row of the item's market, or of every market, has
+`severe_since` later than the verdict's time; a verdict of the same rules version is reused as before.
+
+**The salted words.** `screening_secret` is a closed singleton (row-level security on, four deny policies,
+no grant to a browser role) holding 32 random octets made by the migration itself. `screening_policy_version`
+folds the active words in as `sha256(the secret || the words' string)`, so the version no longer confirms a
+list; a market with no active word keeps its digest byte for byte, and a missing secret row fails the digest
+closed for a market that has words. The table joins the real-row lint for later migrations (MGR-28).
+
+**What each reader is told.** `my_listing_result` answers one entry `{code: 'severe', kind: 'severe', box:
+null}` in place of every severe code, once, before the others; the seller's panel already draws its general
+sentence. `admin_screening_dials`, `admin_screening_log` and `admin_screening_readings` give the private numbers
+only to a holder of `screening:dials` whose second factor passes the same check the write doors ask; a holder
+whose factor is not fresh reads the shape a viewer reads, never a refusal. `admin_screening_readings` answers
+`marked_by_name` beside `marked_by`. The meaning door refuses an emptied text of a pinned code as
+`badValue:refuses`, and the floor trigger refuses it too.
+
+**The hold mark.** Every move to `held` writes the mark's `severe` key itself: `transition_listing_core` writes
+true for the service role's hold and false for a hold by hand, whatever the row held before. The census
+`holdMarkOffenders` (`scripts/conformance/migration-guards.ts`, with `newRuleLines`' `hold-mark` line) reads every
+function whose newest body moves an ad to `held` and names the one that writes no `severe` key.
+
+**The staff doors' order.** `admin_edit_listing_core` refuses a held ad as `postingHeld` after its not-found and
+removed refusals (words `admin.listings.edit.error.held`, read by the edit, the photo removal and the undo);
+`admin_upsert_language` and `admin_upsert_country` take `pg_advisory_xact_lock` on their table's name and the code
+before the existence read; the lint `translation_ai_mark_writers` also counts a body that names the note column.
+
+**The routes.** The publish route starts the screening start only when the door answered without an error; the
+translation test route spends its press dial before its first read made with the service key, and a holder of
+`translations:manage` reads any language's kit by design (DEC-582).
+
+**The tests.** SCT-1 to SCT-5 (`worker.test.ts`, `doors.test.ts`: the token travels to record and apply, a claim
+without one fails its parse, a stale record leaves the item hidden, no log line carries it), SST-8 and SST-11
+(`publish.test.ts`), TLR-3 and TLR-7 (`translate-test.route.test.ts`), HWM-1 and HWM-2 and MGR-28
+(`migration-guards.test.ts`), and the seven migrations' own proofs under a sentinel rollback. Every test plants
+scratch rows of its own.
