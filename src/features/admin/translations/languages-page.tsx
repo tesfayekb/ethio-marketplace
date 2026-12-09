@@ -6,7 +6,6 @@ import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { compareCodes } from "@/lib/reader-locale";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Languages } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -53,7 +52,6 @@ import {
 } from "./translations-service";
 import { useLanguageTest } from "./use-language-test";
 import {
-  ADMIN_TRANSLATIONS_KEY,
   useEntityTranslationStats,
   useLanguages,
   useSetLanguageFlags,
@@ -134,6 +132,9 @@ export function AdminTranslationsLanguagesPage() {
     mayManage;
 
   const languages = useLanguages();
+  // LTR-3 — an ended test or a switch's answer reads the list again, so the row shows the database's word.
+  const refetchLanguages = languages.refetch;
+  const readListAgain = useCallback(() => void refetchLanguages(), [refetchLanguages]);
   const stats = useTranslationStats();
   // U4j — the SECOND meter: content-name coverage, side by side with the UI one.
   const dataStats = useEntityTranslationStats();
@@ -206,6 +207,7 @@ export function AdminTranslationsLanguagesPage() {
             mayDelete={mayDelete}
             mayOrder={mayOrder}
             guard={guard}
+            readListAgain={readListAgain}
           />
 
           <p className="text-sm text-muted-foreground" data-testid="translations-meter-note">
@@ -238,6 +240,7 @@ function LanguagesTable({
   mayDelete,
   mayOrder,
   guard,
+  readListAgain,
 }: {
   rows: LanguageRow[];
   statsByLang: Map<string, TranslationStats>;
@@ -249,6 +252,7 @@ function LanguagesTable({
   mayDelete: boolean;
   mayOrder: boolean;
   guard: GuardFn;
+  readListAgain: () => void;
 }) {
   const { t, tv } = useI18n();
   const retryFailed = useRetryFailed();
@@ -279,12 +283,6 @@ function LanguagesTable({
   const { mayCall } = useMayCall();
   const mayApprove = mayCall({ door: "admin_set_language_ai_approval" });
   const mayTest = mayCall({ route: TEST_ROUTE, method: "POST" });
-  const queryClient = useQueryClient();
-  const readListAgain = useCallback(
-    () =>
-      void queryClient.invalidateQueries({ queryKey: [...ADMIN_TRANSLATIONS_KEY, "languages"] }),
-    [queryClient],
-  );
   const languageTest = useLanguageTest({ guard, onEnded: readListAgain });
   const [confirmTest, setConfirmTest] = useState<LanguageRow | null>(null);
   const [aiSwitch, setAiSwitch] = useState<{ lang: string; failure: unknown } | null>(null);
