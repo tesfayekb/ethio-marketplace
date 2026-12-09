@@ -13,7 +13,6 @@
 -- mark 20261209190100); its own mark is the last line. Proofs on scratch rows only, under a sentinel rollback. Law 11, law 12, law 13, CF-SQL-1.
 
 DO $pre$
-DECLARE v_def text;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261209190100') THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 3: the mark 20261209190100 (cursor-stage2-b6, file 2) must be applied first';
@@ -21,10 +20,12 @@ BEGIN
   IF to_regclass('public.listing_photo_reviews') IS NULL THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 3: listing_photo_reviews must exist';
   END IF;
-  SELECT pg_get_constraintdef(k.oid) INTO v_def FROM pg_constraint k
-   WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.contype = 'c' AND k.conname = 'listing_photo_reviews_decision_check';
-  IF v_def IS NULL OR v_def NOT LIKE '%allowed%' OR v_def NOT LIKE '%approved_with_ad%' OR v_def LIKE '%second_ai%' THEN
-    RAISE EXCEPTION 'cursor-stage2-b6 file 3: the CHECK listing_photo_reviews_decision_check is missing or is not the two-word one this file replaces (%)', coalesce(v_def, 'absent');
+  -- the CHECK this file replaces, read from the catalog's columns (never its deparsed text): a validated CHECK of that name on the decision column alone
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint k
+                  WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.contype = 'c' AND k.conname = 'listing_photo_reviews_decision_check'
+                    AND k.convalidated
+                    AND k.conkey = ARRAY[(SELECT a.attnum FROM pg_attribute a WHERE a.attrelid = 'public.listing_photo_reviews'::regclass AND a.attname = 'decision')]) THEN
+    RAISE EXCEPTION 'cursor-stage2-b6 file 3: the CHECK listing_photo_reviews_decision_check is missing, not validated, or not on the decision column alone';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.conname = 'listing_photo_reviews_decided_check' AND k.convalidated) THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 3: the CHECK listing_photo_reviews_decided_check must stand';
@@ -36,7 +37,8 @@ ALTER TABLE public.listing_photo_reviews
   ADD CONSTRAINT listing_photo_reviews_decision_check CHECK (decision IN ('allowed', 'approved_with_ad', 'second_ai'));
 
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
---   (a) the objects: the CHECK stands, validated, and names its three words; the decided CHECK stands; the table's grants are unchanged in kind (no
+--   (a) the objects: the CHECK stands, validated, on the decision column alone (read from the catalog's columns; its three words are proven by value in (b));
+--       the decided CHECK stands; the table's grants are unchanged in kind (no
 --       browser role writes: no INSERT, UPDATE or DELETE for anon, authenticated; the service role holds ALL).
 --   (b) by value, on one scratch photo's review row at a time (a refused write leaves the row as it was): each of the three words is accepted with a
 --       time; the word second_ai is accepted with decided_by null; a word that is none of the three is refused (23514); a word with no time and a
@@ -64,9 +66,9 @@ BEGIN
   -- (a) the objects
   IF NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.conname = 'listing_photo_reviews_decision_check'
                     AND k.convalidated AND k.contype = 'c'
-                    AND pg_get_constraintdef(k.oid) LIKE '%allowed%' AND pg_get_constraintdef(k.oid) LIKE '%approved_with_ad%' AND pg_get_constraintdef(k.oid) LIKE '%second_ai%')
+                    AND k.conkey = ARRAY[(SELECT a.attnum FROM pg_attribute a WHERE a.attrelid = 'public.listing_photo_reviews'::regclass AND a.attname = 'decision')])
      OR NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.conname = 'listing_photo_reviews_decided_check' AND k.convalidated) THEN
-    RAISE EXCEPTION 'cursor-stage2-b6 file 3 proof (a): a CHECK of the reviews table is missing, not validated, or does not name its words';
+    RAISE EXCEPTION 'cursor-stage2-b6 file 3 proof (a): a CHECK of the reviews table is missing, not validated, or the decision CHECK is not on the decision column alone';
   END IF;
   IF has_table_privilege('anon', 'public.listing_photo_reviews', 'INSERT') OR has_table_privilege('anon', 'public.listing_photo_reviews', 'UPDATE')
      OR has_table_privilege('anon', 'public.listing_photo_reviews', 'DELETE')

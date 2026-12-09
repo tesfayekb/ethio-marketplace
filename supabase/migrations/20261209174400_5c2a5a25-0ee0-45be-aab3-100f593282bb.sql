@@ -26,9 +26,8 @@ BEGIN
   IF to_regprocedure('public.screening_apply(uuid,uuid)') IS NULL OR to_regprocedure('public.screening_material(text,uuid)') IS NULL THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 5: the apply door and the material function must exist';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = 'public.listing_photo_reviews'::regclass AND k.conname = 'listing_photo_reviews_decision_check'
-                    AND pg_get_constraintdef(k.oid) LIKE '%second_ai%') THEN
-    RAISE EXCEPTION 'cursor-stage2-b6 file 5: file 3 of this task (the review decision word second_ai) must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261209190200') THEN
+    RAISE EXCEPTION 'cursor-stage2-b6 file 5: the mark 20261209190200 (cursor-stage2-b6, file 3: the review decision word second_ai) must be applied first';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.screening_material(text,uuid)'::regprocedure)
      IS DISTINCT FROM '969fd7e39ceb5eb31d0a04e64195e263' THEN
