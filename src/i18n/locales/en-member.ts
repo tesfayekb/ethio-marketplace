@@ -280,6 +280,7 @@ export const enMember = {
   "admin.listings.edit.nothing": "Nothing has changed.",
   "admin.listings.edit.error.categoryFixed": "A posted listing's category cannot be changed.",
   "admin.listings.edit.error.removed": "A removed listing is not edited. Restore it first.",
+  "admin.listings.edit.error.held": "A held listing is not edited. Decide it first.",
   "admin.listings.reason.undo": "Undo",
   "admin.listings.error.noFreeSlot":
     "The seller's free ads in this country are all in use, so this ad cannot be shown at the free level.",
