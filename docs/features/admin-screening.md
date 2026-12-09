@@ -85,6 +85,7 @@ Preview as buyer lists the ad's photos, each with Remove, for a person who holds
 - **The marks** on every photo panel for staff (Admin › Listings' Edit, Screening's preview, Show photos): a hidden photo's corner says "Not checked by AI" when it is approved with the ad (held while checking was off) and "Waiting for review" when the check judged it; under it, the reason and the check's phrase; Allow for listings:review, never on one's own ad.
 - **The preview's note** counts only the photos approved with the ad (held while checking was off); a photo the check judged waits for its own Allow or Remove.
 - Tests: PRV-1…PRV-4, LP-8, LP-9, GAL-7; E2E SC-24.
+- **A review the second AI decided (cursor-stage2-b6, DEC-611).** When the second AI looks at a photo the upload check doubted and passes it, the ad's move live shows the photo and its review closes with the decision `second_ai` (no person decided it): it is no longer open, so the list above no longer holds it, and the audit log has a `screening.photos_shown` row. A photo the second AI named in a code stays hidden with its review open, here, for a person's Allow or Remove. An ad the second AI refused or held shows none of its photos. See `docs/features/screening-judges.md`.
 
 ## Bundle 16 turn E3 — Edit inside the preview (D188)
 

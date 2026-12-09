@@ -20,6 +20,8 @@
 4. **Routing** by `risk` against the seller's tier thresholds: OK → live (or reduced reach in the top of the band for T0 sellers); NOK → reject (never live) or remove (if editing a live post) with reasons and appeal; UNCERTAIN → second pass → agree → act; disagree → human queue with the two verdicts side by side, 24-hour box.
 5. **Record**: the verdict row (model, version, both passes, reasons), the standing update, the audit line.
 
+**A photo the upload check doubted (cursor-stage2-b6, DEC-611; DEC-446, DEC-550).** Such a photo has no staff queue: it stays hidden unless the second pass looks at the image itself and passes it. The second pass (and the appeal's read) is given the photos the upload check doubted, as images beside the text, and its verdict records that it was (`fit.photos`); a photo the pass names in a code stays hidden for a person; a live move after a passing verdict that holds that record shows every other doubted photo (its review closes as decided by the second AI, with an audit line); a refusal, a hold and the shadow mode show none. The first pass reads the text only.
+
 ## 4 · Trust tiers (standing → thresholds and allowances)
 | Tier | Who | Bands (risk) | Allowances |
 |---|---|---|---|

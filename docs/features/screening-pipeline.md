@@ -384,3 +384,17 @@ without one fails its parse, a stale record leaves the item hidden, no log line 
 (`publish.test.ts`), TLR-3 and TLR-7 (`translate-test.route.test.ts`), HWM-1 and HWM-2 and MGR-28
 (`migration-guards.test.ts`), and the seven migrations' own proofs under a sentinel rollback. Every test plants
 scratch rows of its own.
+
+## The doubted photos in the material and the doors (cursor-stage2-b6, DEC-611)
+
+`screening_material`'s `judge.photos` entries are `{id, order, check, doubted}` and, for a doubted
+photo only, `card` (`{partition, key}` or null). A photo is doubted when its review row is open and
+its label is not `held`. The fit rule (`screening_fit_ok`, and the verdicts table's CHECK) takes an
+optional `photos` word beside `category`. The record door takes a code of the box `photos` only at the
+passes `second` and `appeal`, and only for the label `photo <order>` of a doubted photo (else
+`badValue:evidence`, nothing written); the apply door shows the doubted photos a passing second-judge
+or appeal verdict did not name, and only when its fit holds the photos word (the record that its judge
+was given the photos); the shadow branch shows none. The worker's side and the proof are in
+`docs/features/screening-judges.md` ("The doubted photos"); the browser proof is SDP-9..12 in
+`e2e/screening-pipeline.spec.ts`. The rules constant is 5 (`rules-version.ts`) because the judge
+material and fields are rules modules.
