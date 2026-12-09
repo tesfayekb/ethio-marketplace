@@ -1569,9 +1569,9 @@ sha256 <64 hex>` and the head's content of the path hashes to the list's line fo
   the body line is the same `RECORDS_LINE`, and the list names an allowlist as it names a ledger
   path), the reason is dropped, so a changed line, an added line and a new allowlist file the list
   names pass. When a list was stated and does not admit it, the reason gains `; the records list
-  (DEC-432) does not admit it: <why>` after DEC-396's words (a head one byte off the list's line, a
+(DEC-432) does not admit it: <why>` after DEC-396's words (a head one byte off the list's line, a
   path the list does not name, an unreadable body, a deleted allowlist — `a deleted allowlist has
-  no content to prove`); with no records line the rule is DEC-396's exactly (removed lines only), and
+no content to prove`); with no records line the rule is DEC-396's exactly (removed lines only), and
   a removal-only patch never reads the list. A renamed allowlist is never asked: its old path is read
   under the `scripts/**` rule as before. No other path under `scripts/` reads the list — the ceiling
   line (DEC-390), the bundle limits (DEC-425, DEC-468), the deletions file and a file such as
