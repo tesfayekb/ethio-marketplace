@@ -895,7 +895,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "screening_first",
-    version: 1,
+    version: 2,
     feature: "screening_first",
     judgesPerson: true,
     provider: "gemini-text",
@@ -911,7 +911,7 @@ export const AI_TASKS = [
   }),
   defineTask({
     id: "screening_second",
-    version: 1,
+    version: 2,
     feature: "screening_second",
     judgesPerson: true,
     provider: "gemini-text",
@@ -934,7 +934,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "screening_appeal",
-    version: 1,
+    version: 2,
     feature: "screening_second",
     judgesPerson: true,
     provider: "gemini-text",

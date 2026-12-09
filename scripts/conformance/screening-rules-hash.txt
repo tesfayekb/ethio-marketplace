@@ -2,4 +2,4 @@
 # Raise RULES_CONSTANT (src/server/screening/rules-version.ts) with any change to a module listed in
 # scripts/conformance/screening-rules.test.ts, then write the digest that census names here.
 constant 5
-sha256 7819ba2c62ca18b1b59b06651372ff25c2ca225342905b60d07cdec4ef179f97
+sha256 81ded7b5f5d302e092e6034c5b95182cd2ee7b7861cdca9735a59b082c4ff1cf

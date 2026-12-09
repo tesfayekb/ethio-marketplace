@@ -340,4 +340,25 @@ describe("a doubted photo in the claim (DEC-611)", () => {
       expect(text, `the material was given ${given}`).not.toContain(given);
     }
   });
+
+  it("SDM-5 the rendered text draws PHOTOS after the ad's fields, each label quoted, for the second judge and the appeal; a call without photos draws no PHOTOS", () => {
+    const judge = judgeOrThrow([photoOf(1), photoOf(3)]);
+    const labels = doubtedLabels(judge) ?? [];
+    for (const id of ["screening_second", "screening_appeal"] as const) {
+      const material =
+        id === "screening_appeal"
+          ? appealMaterial(judge, POLICY, APPEAL_SENTENCE, labels)
+          : judgeMaterial(judge, POLICY, labels);
+      const text = render(taskOf(id), material).user;
+      expect(text, id).toContain('PHOTOS:\n- "photo 1"\n- "photo 3"');
+      expect(text.indexOf("PHOTOS:"), id).toBeGreaterThan(text.indexOf("City:"));
+      // the seller's sentence stays last, under Appeal
+      if (id === "screening_appeal")
+        expect(text.indexOf("Appeal")).toBeGreaterThan(text.indexOf("PHOTOS:"));
+    }
+    // no photos in the material: nothing of the field is drawn, the first judge's text included
+    for (const id of ["screening_first", "screening_second", "screening_appeal"] as const) {
+      expect(render(taskOf(id), judgeMaterial(judge, POLICY)).user, id).not.toContain("PHOTOS");
+    }
+  });
 });

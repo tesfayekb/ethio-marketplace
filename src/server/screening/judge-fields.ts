@@ -1,7 +1,8 @@
 /**
  * Cursor stage 2, pull request B, part 2 (Part E) — THE FIELDS A JUDGE IS GIVEN, in the order it reads
  * them: RULES first (the site's own rulebook for the ad's market), then the ad under the labels the
- * instructions name: Category, Title, Description, Answers, Price and City.
+ * instructions name: Category, Title, Description, Answers, Price and City, and PHOTOS (the labels of
+ * the photos attached as images, in a call that carries any).
  *
  * Limits are sized to the posting doors' own: a title is at most 120 characters and a description at
  * most 5000 (supabase/migrations/20261003005802_7423f49a-…sql step 4). A rule's item is the code, a
@@ -65,6 +66,9 @@ export const JUDGE_FIELDS: readonly JudgeField[] = [
   { key: "answers", label: "Answers", kind: "list", max: ANSWER_MAX, maxItems: ANSWERS_MAX_ITEMS },
   { key: "price", label: "Price", max: PRICE_MAX },
   { key: "city", label: "City", max: CITY_MAX },
+  // Given to the second judge and the appeal alone, and only when a doubted photo is attached: with no
+  // `photos` in the material the field draws nothing, so the first judge's text is what it was.
+  { key: "photos", label: "PHOTOS", kind: "list", max: PHOTO_LABEL_MAX, maxItems: PHOTOS_MAX },
 ];
 
 /**
@@ -77,7 +81,11 @@ export const APPEAL_FIELDS: readonly JudgeField[] = [
   { key: "appeal", label: "Appeal", max: APPEAL_MAX },
 ];
 
-/** The boxes a judge may name, and the field each one reads. */
+/**
+ * The boxes a judge may name, and the field each one reads. `photos` is a box of a call with images only:
+ * its text is the labels of the attached photos, one on each line (judge-answer.ts `boxText`), and a call
+ * without images has none, so a code naming it there is refused.
+ */
 export const JUDGE_BOXES = [
   "title",
   "description",
@@ -85,5 +93,6 @@ export const JUDGE_BOXES = [
   "price",
   "place",
   "category",
+  "photos",
 ] as const;
 export type JudgeBox = (typeof JUDGE_BOXES)[number];

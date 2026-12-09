@@ -22,6 +22,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 
 import { aiCall } from "@/server/ai/gateway";
+import { providerSchemaOf } from "@/server/ai/response-schema";
 import { render } from "@/server/ai/template";
 import { taskOf, type AiMaterial } from "@/server/ai/tasks";
 import { judgeAnswerOk, judgeOutput, judgeStandIn, type JudgeAnswer } from "./judge-answer";
@@ -113,7 +114,7 @@ describe("the two judges as gateway tasks", () => {
     const unlisted = ok({ codes: [code("child_safety", "title", "red sofa")] });
     expect(judgeOutput.safeParse(unlisted).success).toBe(true);
     expect(task.validate?.(unlisted, MATERIAL)).toBe(false);
-    // the shape itself: a box outside the six, a ninth code, a risk out of range, an extra key
+    // the shape itself: a box outside the seven, a ninth code, a risk out of range, an extra key
     expect(
       judgeOutput.safeParse(ok({ codes: [code("land_planted", "street", "x")] })).success,
     ).toBe(false);
@@ -260,5 +261,135 @@ describe("the appeal task (SJA-5 to SJA-7)", () => {
     });
     expect(answer).toMatchObject({ ok: true, fake: true });
     expect(answer.ok && answer.value).toEqual(ok());
+  });
+});
+
+/**
+ * Stage 2 B6 (DEC-611) — a doubted photo in the answer: the photos word, the box `photos` and the
+ * stand-in. The material of a call that carries images holds `photos`, the labels of those images.
+ */
+const PHOTO_MATERIAL: AiMaterial = { ...MATERIAL, photos: ["photo 1", "photo 4"] };
+const PHOTO_APPEAL_MATERIAL: AiMaterial = { ...PHOTO_MATERIAL, appeal: "Please read it again." };
+const withPhotosWord = (word: string, codes: JudgeAnswer["codes"] = []): JudgeAnswer =>
+  ok({ codes, fit: { category: "yes", photos: word } });
+
+describe("a doubted photo in the answer (DEC-611)", () => {
+  it("SDP-6 an answer to a call with images and no fit.photos fails the check; one to a call without images that holds it fails too", () => {
+    for (const id of ["screening_second", "screening_appeal"] as const) {
+      const task = taskOf(id);
+      const material = id === "screening_appeal" ? PHOTO_APPEAL_MATERIAL : PHOTO_MATERIAL;
+      const plain = id === "screening_appeal" ? APPEAL_MATERIAL : MATERIAL;
+      // images: the photos word is required, and each of the three words records the same thing
+      expect(task.validate?.(ok(), material), `${id} with images, no word`).toBe(false);
+      for (const word of ["yes", "no", "unsure"]) {
+        expect(task.validate?.(withPhotosWord(word), material), `${id} ${word}`).toBe(true);
+      }
+      // no images: the word is refused, the category alone is the answer
+      expect(task.validate?.(withPhotosWord("yes"), plain), `${id} no images, a word`).toBe(false);
+      expect(task.validate?.(ok(), plain), `${id} no images`).toBe(true);
+    }
+    // the first judge is given no image, so its answer can hold no photos word
+    const first = taskOf("screening_first");
+    expect(first.validate?.(ok(), MATERIAL)).toBe(true);
+    expect(first.validate?.(withPhotosWord("yes"), MATERIAL)).toBe(false);
+    // the shape: a word outside yes, no and unsure, a null and a number are refused
+    expect(judgeOutput.safeParse(withPhotosWord("yes")).success).toBe(true);
+    for (const word of ["maybe", "", null, 1]) {
+      const fit = { category: "yes", photos: word };
+      expect(judgeOutput.safeParse({ ...ok(), fit }).success, String(word)).toBe(false);
+    }
+  });
+
+  it("SDP-7 a photos code whose evidence names a photo that is not attached fails; the label written as the judge was given it passes", () => {
+    for (const id of ["screening_second", "screening_appeal"] as const) {
+      const task = taskOf(id);
+      const material = id === "screening_appeal" ? PHOTO_APPEAL_MATERIAL : PHOTO_MATERIAL;
+      const naming = (evidence: string, box = "photos") =>
+        withPhotosWord("no", [code("land_planted", box, evidence)]);
+      expect(task.validate?.(naming("photo 1"), material), `${id} photo 1`).toBe(true);
+      expect(task.validate?.(naming("photo 4"), material), `${id} photo 4`).toBe(true);
+      // a photo that is not attached
+      expect(task.validate?.(naming("photo 2"), material), `${id} photo 2`).toBe(false);
+      // the label as written, not folded: the record door compares it as it is
+      for (const evidence of [
+        "Photo 1",
+        "photo  1",
+        " photo 1",
+        "photo 1 ",
+        "photo",
+        "1",
+        "photo 1!",
+      ]) {
+        expect(task.validate?.(naming(evidence), material), `${id} ${evidence}`).toBe(false);
+      }
+      // a label found inside another names no photo
+      expect(
+        task.validate?.(naming("photo 1"), { ...material, photos: ["photo 12"] }),
+        `${id} photo 1 inside photo 12`,
+      ).toBe(false);
+      // a code of another box is judged as before, beside the photos word
+      expect(
+        task.validate?.(
+          withPhotosWord("yes", [code("land_planted", "title", "red sofa")]),
+          material,
+        ),
+      ).toBe(true);
+      // a photos code in a call with no images has no label to name
+      const plain = id === "screening_appeal" ? APPEAL_MATERIAL : MATERIAL;
+      expect(
+        task.validate?.(ok({ codes: [code("land_planted", "photos", "photo 1")] }), plain),
+      ).toBe(false);
+    }
+    // the first judge's call has no photos, so a photos code fails there
+    expect(
+      taskOf("screening_first").validate?.(
+        ok({ codes: [code("land_planted", "photos", "photo 1")] }),
+        MATERIAL,
+      ),
+    ).toBe(false);
+    // the box exists in the shape, the others are as before
+    expect(
+      judgeOutput.safeParse(ok({ codes: [code("land_planted", "photos", "photo 1")] })).success,
+    ).toBe(true);
+  });
+
+  it("SDA-1 the stand-in answers the photos word and a photos code from the material's own labels, and none in a call without photos", async () => {
+    expect(judgeStandIn(PHOTO_MATERIAL)).toEqual(withPhotosWord("yes"));
+    const marked: AiMaterial = {
+      ...PHOTO_MATERIAL,
+      title: "sofa e2e-judge-photo-code-land_planted",
+    };
+    expect(judgeStandIn(marked).codes).toEqual([
+      { code: "land_planted", box: "photos", evidence: "photo 1" },
+    ]);
+    expect(judgeStandIn(marked).risk).toBe(1);
+    // both markers: both codes, the title's and the photo's
+    const both: AiMaterial = {
+      ...PHOTO_MATERIAL,
+      title: "e2e-judge-code-land_planted e2e-judge-photo-code-contact_in_text",
+    };
+    expect(judgeStandIn(both).codes.map((entry) => entry.box)).toEqual(["title", "photos"]);
+    // a call without photos: the photo marker is ignored and no photos word is answered
+    expect(judgeStandIn({ ...MATERIAL, title: String(marked["title"]) })).toEqual(ok());
+    // its answers pass the check; through the gateway, a stand-in answer is the same
+    expect(taskOf("screening_second").validate?.(judgeStandIn(marked), marked)).toBe(true);
+    state.fake = true;
+    const answer = await aiCall("screening_second", marked, { actorId: null, path: "/test" });
+    expect(answer).toMatchObject({ ok: true, fake: true });
+    expect(answer.ok && answer.value.fit).toEqual({ category: "yes", photos: "yes" });
+  });
+
+  it("SDA-2 the provider's answer shape holds the photos word as optional beside the category, for every judge", () => {
+    for (const id of ["screening_first", "screening_second", "screening_appeal"] as const) {
+      expect(providerSchemaOf(taskOf(id).output)).toMatchObject({
+        properties: {
+          fit: {
+            type: "OBJECT",
+            properties: { category: { type: "STRING" }, photos: { type: "STRING" } },
+            required: ["category"],
+          },
+        },
+      });
+    }
   });
 });
