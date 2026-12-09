@@ -202,17 +202,29 @@ async function record(
 }
 
 /**
+ * What a planted `pass` verdict records of the second judge's read: its `fit` (the photos word in it
+ * is the record that the judge was given the photos, and only a verdict that holds it shows a doubted
+ * photo, DEC-611) and its `codes` (a `photos` code names a photo that stays hidden).
+ */
+export type PlantedRead = {
+  fit?: { category: string; photos?: string };
+  codes?: ReadonlyArray<{ code: string; box: string; evidence: string }>;
+};
+
+/**
  * The pipeline's move: one decision for the ad, recorded and applied by the worker's own doors. The ad's
  * home market must be a `PipelineMarket` (else the apply is a shadow and moves nothing). Answers
  * `{ error }` as a door call does (null when the door answered yes), whether the move `applied`, and
  * the door's `reason` when it did not (`shadow`, `stale`). A `refuse` with `flagged` codes is the
  * rules check's own refusal on those codes (a scratch `fixable` code is a refusal that says what to
- * edit); with none it walks the three passes.
+ * edit); with none it walks the three passes. A `pass` is the second judge's planted verdict, which
+ * records `read` and, left out, neither a fit nor a code, as before.
  */
 export async function pipelineMove(
   listingId: string,
   decision: PipelineDecision,
   flagged: ReadonlyArray<{ code: string; box: string }> = [],
+  read: PlantedRead = {},
 ): Promise<{ error: string | null; applied: boolean; reason: string | null }> {
   const supabase = adminClient();
   const jobId = await jobFirst(listingId);
@@ -250,6 +262,8 @@ export async function pipelineMove(
       decision: "pass",
       rules_version: version.data,
       risk: 0,
+      ...(read.fit === undefined ? {} : { fit: read.fit }),
+      ...(read.codes === undefined ? {} : { codes: read.codes }),
     });
     if (planted.error) fail("planting the verdict", planted.error.message);
     const claimed = await claimOne(jobId);
