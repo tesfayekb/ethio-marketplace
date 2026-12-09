@@ -2,9 +2,9 @@
 -- Cursor stage 2, pull request B, part 2, task B6, file 5 of 6 — AN APPLIED DECISION SHOWS THE DOUBTED PHOTOS THE SECOND AI READ AND DID NOT NAME
 -- (brief docs/governance/briefs/cursor-stage2-b6.md, Part A, covered item 5; DEC-446, DEC-550).
 --   screening_apply(uuid, uuid) is redeclared whole (CREATE OR REPLACE, the same signature, flags, comment and grants), byte for byte the live body
---   (md5 78aa26d4162f36b9d7fbb238c39ded95, cursor lane C-1 file 4) but for the named change and nothing else, the new body's md5 being e49bb6473e63f7c91be64baecc9e7c4c:
+--   (md5 78aa26d4162f36b9d7fbb238c39ded95, cursor lane C-1 file 4) but for the named change and nothing else, the new body's md5 being d005967889ef6626705882867a81b360:
 --   1. after the move and the severe mark, before the `screening.apply` audit row: when the applied verdict is a read of the second judge (pass second
---      or appeal) and its decision moves the ad live (pass, reduce), every doubted photo of the ad that no code of the box photos names by its label is
+--      or appeal), its decision moves the ad live (pass, reduce) and its fit holds the photos word (below), every doubted photo of the ad that no code of the box photos names by its label is
 --      shown — listing_photos.unscreened false, its review row decided now by the second AI (decision second_ai, decided_by null; file 3 admits the
 --      word) — and one audit row, `screening.photos_shown`, names the verdict, the job and the shown photos' ids. The doubted photos are the material's
 --      own list (screening_material, file 2): the job's fingerprint, which this door has already matched to the content, holds each photo's `doubted`,
@@ -12,6 +12,12 @@
 --      open for staff. A verdict of another pass (the first judge's, a person's, the rules'), a refusal and a hold show no photo. The shadow branch
 --      returns above and changes no photo. Through the routing a flagged answer is a refusal, so a live decision that names a photo is a planted or a
 --      later one; the door keeps the rule so that no route change can show a photo a code named.
+--      THE VERDICT'S FIT MUST HOLD THE PHOTOS WORD (ruling 1, point 2): the door shows a doubted photo only on a verdict whose judge was given the photos,
+--      and the record of that is the photos word in the verdict's fit (`fit ? 'photos'`; yes, no or unsure — the word records that the photos were read and
+--      is never a verdict on a photo, so no and unsure show as yes does). Only a read that carried the images sends it. A second-judge or appeal pass
+--      whose fit holds no photos word (a fit that is null, or the category alone) moves the ad exactly as before and shows no photo: the doubted photos
+--      stay hidden with their reviews open and no `screening.photos_shown` row is written. So the brief's safety law (a photo the second judge did not
+--      see stays hidden) holds at the door itself, whatever worker recorded the verdict.
 --   The proof shows the difference is exactly that change: the new body with it put back has the md5 of the body it replaces.
 -- The door's answer and refusals are unchanged. Its callers: the screening worker's apply call (src/server/screening/worker.ts, `deps.doors.apply`,
 -- through src/server/screening/doors.ts) and the browser helpers (e2e/helpers/screening-moves.ts, e2e/helpers/screening-judge.ts).
@@ -137,8 +143,9 @@ BEGIN
   END IF;
   -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material's own list of doubted photos (the
   -- fingerprint above holds each one's `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown
-  -- photo's review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal and a hold show none.
-  IF v_verdict.pass IN ('second', 'appeal') AND v_verdict.decision IN ('pass', 'reduce') THEN
+  -- photo's review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal, a hold and a verdict
+  -- whose fit holds no word about the photos (its judge was not given them) show none.
+  IF v_verdict.pass IN ('second', 'appeal') AND v_verdict.decision IN ('pass', 'reduce') AND coalesce(v_verdict.fit ? 'photos', false) THEN
     DECLARE
       v_shown uuid[];
     BEGIN
@@ -172,7 +179,7 @@ END
 $function$;
 
 COMMENT ON FUNCTION public.screening_apply(uuid, uuid) IS
-  'Cursor stage 2 A1, B3, B6, cursor lane C-1: applies the decision for a claimed job at stage apply for the holder of its live claim alone (its token), through the state law (an appeal job by its own branches), records the applied verdict and joins it to the list read afterwards; when a read of the second judge moves the ad live, it shows the doubted photos no code of the verdict names. Service role only.';
+  'Cursor stage 2 A1, B3, B6, cursor lane C-1: applies the decision for a claimed job at stage apply for the holder of its live claim alone (its token), through the state law (an appeal job by its own branches), records the applied verdict and joins it to the list read afterwards; when a read of the second judge moves the ad live and its fit holds the photos word (its judge was given the photos), it shows the doubted photos no code of the verdict names; a verdict whose fit holds no photos word shows none. Service role only.';
 REVOKE ALL ON FUNCTION public.screening_apply(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.screening_apply(uuid, uuid) TO service_role;
 
@@ -180,13 +187,13 @@ DO $post$
 DECLARE v_src text;
 BEGIN
   SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure;
-  IF md5(v_src) IS DISTINCT FROM 'e49bb6473e63f7c91be64baecc9e7c4c' THEN
+  IF md5(v_src) IS DISTINCT FROM 'd005967889ef6626705882867a81b360' THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 5 post: the live body is not the one this file declares';
   END IF;
-  IF (length(v_src) - length(replace(v_src, '  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal and a hold show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10), ''))) <> 1 * length('  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal and a hold show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10)) THEN
+  IF (length(v_src) - length(replace(v_src, '  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal, a hold and a verdict' || chr(10) || '  -- whose fit holds no word about the photos (its judge was not given them) show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') AND coalesce(v_verdict.fit ? ''photos'', false) THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10), ''))) <> 1 * length('  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal, a hold and a verdict' || chr(10) || '  -- whose fit holds no word about the photos (its judge was not given them) show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') AND coalesce(v_verdict.fit ? ''photos'', false) THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10)) THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 5 post: change 1 is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal and a hold show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10), '');
+  v_src := replace(v_src, '  -- B6: a read of the second judge that moves the ad live shows each doubted photo it did not name: the material''s own list of doubted photos (the' || chr(10) || '  -- fingerprint above holds each one''s `doubted`, so the list is the one the judge read), less the labels a code of the box photos names; each shown' || chr(10) || '  -- photo''s review is decided by the second AI, and one audit row names the photos. A verdict of any other pass, a refusal, a hold and a verdict' || chr(10) || '  -- whose fit holds no word about the photos (its judge was not given them) show none.' || chr(10) || '  IF v_verdict.pass IN (''second'', ''appeal'') AND v_verdict.decision IN (''pass'', ''reduce'') AND coalesce(v_verdict.fit ? ''photos'', false) THEN' || chr(10) || '    DECLARE' || chr(10) || '      v_shown uuid[];' || chr(10) || '    BEGIN' || chr(10) || '      SELECT coalesce(array_agg((ph ->> ''id'')::uuid ORDER BY (ph ->> ''order'')::integer), ARRAY[]::uuid[]) INTO v_shown' || chr(10) || '        FROM jsonb_array_elements(coalesce(public.screening_material(v_job.item_kind, v_job.item_id) -> ''judge'' -> ''photos'', ''[]''::jsonb)) ph' || chr(10) || '       WHERE (ph ->> ''doubted'')::boolean' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_verdict.codes) c WHERE c ->> ''box'' = ''photos'' AND c ->> ''evidence'' = ''photo '' || (ph ->> ''order''));' || chr(10) || '      IF cardinality(v_shown) > 0 THEN' || chr(10) || '        UPDATE public.listing_photos lp SET unscreened = false WHERE lp.id = ANY (v_shown) AND lp.listing_id = v_job.item_id;' || chr(10) || '        UPDATE public.listing_photo_reviews r SET decided_at = now(), decided_by = NULL, decision = ''second_ai'' WHERE r.photo_id = ANY (v_shown) AND r.decided_at IS NULL;' || chr(10) || '        PERFORM public.log_audit(''screening.photos_shown'', ''listings'', v_job.item_id::text,' || chr(10) || '                                 jsonb_build_object(''verdict'', v_verdict.id, ''job'', p_job, ''photos'', to_jsonb(v_shown)));' || chr(10) || '      END IF;' || chr(10) || '    END;' || chr(10) || '  END IF;' || chr(10), '');
   IF md5(v_src) IS DISTINCT FROM '78aa26d4162f36b9d7fbb238c39ded95' THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 5 post: the body differs from the old one by more than the named change';
   END IF;
@@ -195,13 +202,19 @@ END $post$;
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
 --   (a) the object: the signature stands, closed to the browser roles, definer, volatile, the search path pinned, its body the one declared.
 --   (b) a scratch market with its switch ON and one ad per case, each with five photos by display order — 1 doubted (unsure), 2 held, 3 never reviewed,
---       4 doubted (fail, a stored code), 5 reviewed and decided — a claimed job at stage apply and a planted verdict of the pass and decision named.
---       The state of the five photos is read as `order:unscreened:review` (the review being its decision, open, or none). The cases:
+--       4 doubted (fail, a stored code), 5 reviewed and decided — a claimed job at stage apply and a planted verdict of the pass, decision and fit named.
+--       The state of the five photos is read as `order:unscreened:review` (the review being its decision, open, or none). EVERY verdict of every case
+--       below is planted with a fit that holds a photos word, except the four cases marked "no word" (so that a refusal, a hold, a pass of another
+--       pass, the shadow and a stale job show none for their own reason, not for a missing word); the three words (yes, no, unsure) are spread across
+--       the cases, because the word records that the photos were read and is never a verdict on a photo. The cases:
 --       a second-judge pass naming no photo shows photos 1 and 4 (each decided second_ai, decided_by null, one audit row naming them by the verdict
 --       and the job, the apply's own audit row once); a pass naming photo 1 shows photo 4 alone; one naming both shows none and still moves the ad;
 --       a code of another box with the same evidence names no photo, so both are shown; a reduce shows both; a refusal, a hold, a pass of the first
 --       judge and a pass of a person show none; an ad with no photo applies with no photo audit row; an appeal job (an ad refused, its appeal open) that
---       the second judge passes shows both photos and closes the appeal overturned.
+--       the second judge passes shows both photos and closes the appeal overturned. THE RULING'S NEW CASES (no word): a second-judge pass whose fit is
+--       null, and one whose fit is the category alone, each move the ad live, show no photo, write no `screening.photos_shown` row and leave both doubted
+--       photos hidden with their reviews open; so does a second-judge reduce whose fit is the category alone (the ad is reduced); an appeal pass with no
+--       photos word closes the appeal overturned and shows none.
 --   (c) the other branches change no photo: the shadow (the market's switch off) and a job whose content changed after the claim (queued again).
 DO $proof$
 DECLARE
@@ -228,6 +241,10 @@ DECLARE
   v_ver     uuid;
   v_ver0    uuid;
   v_apl     uuid;
+  v_i       integer;
+  v_fit     jsonb;
+  v_wstate  text;
+  v_wn      integer;
 BEGIN
   -- (a) the object
   IF EXISTS (SELECT 1 FROM aclexplode((SELECT proacl FROM pg_proc WHERE oid = 'public.screening_apply(uuid,uuid)'::regprocedure)) a WHERE a.grantee = 0)
@@ -236,7 +253,7 @@ BEGIN
      OR NOT has_function_privilege('service_role', 'public.screening_apply(uuid,uuid)'::regprocedure, 'EXECUTE')
      OR NOT (SELECT p.prosecdef AND p.provolatile = 'v' AND p.proconfig::text = '{search_path=public}' FROM pg_proc p
               WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure)
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'e49bb6473e63f7c91be64baecc9e7c4c' THEN
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'd005967889ef6626705882867a81b360' THEN
     RAISE EXCEPTION 'cursor-stage2-b6 file 5 proof (a): the apply door is not closed to the browser roles, or its flags or body differ';
   END IF;
 
@@ -317,9 +334,14 @@ BEGIN
        WHERE lp.listing_id = p_ad
     $st$;
     REVOKE ALL ON FUNCTION pg_temp.b6_state(uuid) FROM PUBLIC;
-    -- one ad (with the five photos unless asked otherwise), its job claimed and at stage apply, a verdict of the pass, decision and codes planted
-    -- for the job's fingerprint: {ad, job, token, verdict}
-    CREATE FUNCTION pg_temp.b6_live(p_name text, p_pass text, p_decision text, p_codes jsonb, p_photos boolean DEFAULT true) RETURNS jsonb LANGUAGE plpgsql AS $lv$
+    -- a fit as a judge answers it: the category word always, the photos word (yes, no or unsure) when given; a null word is the category alone
+    CREATE FUNCTION pg_temp.b6_fit(p_word text) RETURNS jsonb LANGUAGE sql AS $fit$
+      SELECT jsonb_build_object('category', 'yes') || CASE WHEN p_word IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('photos', p_word) END
+    $fit$;
+    REVOKE ALL ON FUNCTION pg_temp.b6_fit(text) FROM PUBLIC;
+    -- one ad (with the five photos unless asked otherwise), its job claimed and at stage apply, a verdict of the pass, decision, codes and fit planted
+    -- for the job's fingerprint (the fit null unless given): {ad, job, token, verdict}
+    CREATE FUNCTION pg_temp.b6_live(p_name text, p_pass text, p_decision text, p_codes jsonb, p_photos boolean DEFAULT true, p_fit jsonb DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $lv$
     DECLARE v_ad uuid; v_job uuid; v_ans jsonb; v_tok text; v_fp text; v_ver uuid;
     BEGIN
       v_ad := pg_temp.b6_ad(p_name);
@@ -332,19 +354,20 @@ BEGIN
         RAISE EXCEPTION 'cursor-stage2-b6 file 5 proof: the scratch job was not claimed: %', v_ans;
       END IF;
       UPDATE public.screening_jobs SET stage = 'apply' WHERE id = v_job;
-      INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, risk, codes, decision, model, rules_version, created_at)
-      VALUES ('listing', v_ad, v_ad, v_job, p_pass, v_fp, 0.123, p_codes, p_decision, 'scratch-model', 'scratch-rules', clock_timestamp())
+      INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, risk, codes, fit, decision, model, rules_version, created_at)
+      VALUES ('listing', v_ad, v_ad, v_job, p_pass, v_fp, 0.123, p_codes, p_fit, p_decision, 'scratch-model', 'scratch-rules', clock_timestamp())
       RETURNING id INTO v_ver;
       RETURN jsonb_build_object('ad', v_ad, 'job', v_job, 'token', v_tok, 'verdict', v_ver);
     END
     $lv$;
-    REVOKE ALL ON FUNCTION pg_temp.b6_live(text, text, text, jsonb, boolean) FROM PUBLIC;
+    REVOKE ALL ON FUNCTION pg_temp.b6_live(text, text, text, jsonb, boolean, jsonb) FROM PUBLIC;
     -- one case: apply it and read the ad's status, the photos' state and the audit rows
-    CREATE FUNCTION pg_temp.b6_expect(p_name text, p_pass text, p_decision text, p_codes jsonb, p_status text, p_state text, p_shown integer[], p_photos boolean DEFAULT true)
+    CREATE FUNCTION pg_temp.b6_expect(p_name text, p_pass text, p_decision text, p_codes jsonb, p_status text, p_state text, p_shown integer[], p_photos boolean DEFAULT true,
+                                      p_fit jsonb DEFAULT NULL)
     RETURNS void LANGUAGE plpgsql AS $ex$
     DECLARE v_l jsonb; v_ad uuid; v_ans jsonb; v_want jsonb; v_n integer;
     BEGIN
-      v_l := pg_temp.b6_live(p_name, p_pass, p_decision, p_codes, p_photos);
+      v_l := pg_temp.b6_live(p_name, p_pass, p_decision, p_codes, p_photos, p_fit);
       v_ad := (v_l ->> 'ad')::uuid;
       v_ans := public.screening_apply((v_l ->> 'job')::uuid, (v_l ->> 'token')::uuid);
       IF v_ans ->> 'ok' IS DISTINCT FROM 'true' OR v_ans ->> 'applied' IS DISTINCT FROM 'true' OR v_ans ->> 'status' IS DISTINCT FROM p_status THEN
@@ -374,7 +397,7 @@ BEGIN
       END IF;
     END
     $ex$;
-    REVOKE ALL ON FUNCTION pg_temp.b6_expect(text, text, text, jsonb, text, text, integer[], boolean) FROM PUBLIC;
+    REVOKE ALL ON FUNCTION pg_temp.b6_expect(text, text, text, jsonb, text, text, integer[], boolean, jsonb) FROM PUBLIC;
     CREATE FUNCTION pg_temp.b6_code(p_box text, p_evidence text) RETURNS jsonb LANGUAGE sql AS $code$
       SELECT jsonb_build_array(jsonb_build_object('code', 'e2e_mig_s2b6_ph', 'box', p_box, 'evidence', p_evidence))
     $code$;
@@ -385,47 +408,64 @@ BEGIN
     PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
     -- (b) the cases
-    PERFORM pg_temp.b6_expect('second pass, no code', 'second', 'pass', '[]'::jsonb, 'active', v_both, ARRAY[1, 4]);
-    PERFORM pg_temp.b6_expect('second pass naming photo 1', 'second', 'pass', pg_temp.b6_code('photos', 'photo 1'), 'active',
-                              '1:t:open|2:t:open|3:t:none|4:f:second_ai|5:t:allowed', ARRAY[4]);
-    PERFORM pg_temp.b6_expect('second pass naming photo 4', 'second', 'pass', pg_temp.b6_code('photos', 'photo 4'), 'active',
-                              '1:f:second_ai|2:t:open|3:t:none|4:t:open|5:t:allowed', ARRAY[1]);
-    PERFORM pg_temp.b6_expect('second pass naming both', 'second', 'pass',
-                              pg_temp.b6_code('photos', 'photo 1') || pg_temp.b6_code('photos', 'photo 4'), 'active', v_start, ARRAY[]::integer[]);
-    PERFORM pg_temp.b6_expect('second pass, a code of another box', 'second', 'pass', pg_temp.b6_code('title', 'photo 1'), 'active', v_both, ARRAY[1, 4]);
-    PERFORM pg_temp.b6_expect('second reduce', 'second', 'reduce', '[]'::jsonb, 'reduced', v_both, ARRAY[1, 4]);
-    PERFORM pg_temp.b6_expect('second refuse', 'second', 'refuse', '[]'::jsonb, 'rejected', v_start, ARRAY[]::integer[]);
-    PERFORM pg_temp.b6_expect('second hold', 'second', 'hold', '[]'::jsonb, 'held', v_start, ARRAY[]::integer[]);
-    PERFORM pg_temp.b6_expect('first pass', 'first', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[]);
-    PERFORM pg_temp.b6_expect('a person''s pass', 'person', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[]);
-    PERFORM pg_temp.b6_expect('second pass, no photo', 'second', 'pass', '[]'::jsonb, 'active', '', ARRAY[]::integer[], false);
+    -- the photos word is spread over its three words: it records that the photos were read, so no and unsure show as yes does
+    PERFORM pg_temp.b6_expect('second pass, no code (yes)', 'second', 'pass', '[]'::jsonb, 'active', v_both, ARRAY[1, 4], p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('second pass naming photo 1 (no)', 'second', 'pass', pg_temp.b6_code('photos', 'photo 1'), 'active',
+                              '1:t:open|2:t:open|3:t:none|4:f:second_ai|5:t:allowed', ARRAY[4], p_fit => pg_temp.b6_fit('no'));
+    PERFORM pg_temp.b6_expect('second pass naming photo 4 (unsure)', 'second', 'pass', pg_temp.b6_code('photos', 'photo 4'), 'active',
+                              '1:f:second_ai|2:t:open|3:t:none|4:t:open|5:t:allowed', ARRAY[1], p_fit => pg_temp.b6_fit('unsure'));
+    PERFORM pg_temp.b6_expect('second pass naming both (yes)', 'second', 'pass',
+                              pg_temp.b6_code('photos', 'photo 1') || pg_temp.b6_code('photos', 'photo 4'), 'active', v_start, ARRAY[]::integer[],
+                              p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('second pass, a code of another box (no)', 'second', 'pass', pg_temp.b6_code('title', 'photo 1'), 'active', v_both, ARRAY[1, 4],
+                              p_fit => pg_temp.b6_fit('no'));
+    PERFORM pg_temp.b6_expect('second reduce (unsure)', 'second', 'reduce', '[]'::jsonb, 'reduced', v_both, ARRAY[1, 4], p_fit => pg_temp.b6_fit('unsure'));
+    PERFORM pg_temp.b6_expect('second refuse (yes)', 'second', 'refuse', '[]'::jsonb, 'rejected', v_start, ARRAY[]::integer[], p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('second hold (yes)', 'second', 'hold', '[]'::jsonb, 'held', v_start, ARRAY[]::integer[], p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('first pass (yes)', 'first', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[], p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('a person''s pass (yes)', 'person', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[], p_fit => pg_temp.b6_fit('yes'));
+    PERFORM pg_temp.b6_expect('second pass, no photo (yes)', 'second', 'pass', '[]'::jsonb, 'active', '', ARRAY[]::integer[], false, pg_temp.b6_fit('yes'));
+    -- no word (ruling 1, point 2): a second-judge pass whose fit is null, and one whose fit is the category alone, move the ad live and show no photo:
+    -- both doubted photos stay hidden with their reviews open and no photo audit row is written (b6_expect reads the state, the rows and the audit)
+    PERFORM pg_temp.b6_expect('second pass, fit null (no word)', 'second', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[]);
+    PERFORM pg_temp.b6_expect('second pass, fit the category alone (no word)', 'second', 'pass', '[]'::jsonb, 'active', v_start, ARRAY[]::integer[],
+                              p_fit => pg_temp.b6_fit(NULL));
+    PERFORM pg_temp.b6_expect('second reduce, fit the category alone (no word)', 'second', 'reduce', '[]'::jsonb, 'reduced', v_start, ARRAY[]::integer[],
+                              p_fit => pg_temp.b6_fit(NULL));
 
-    -- an appeal job: the ad stands refused, its appeal open; the second judge's pass of this job's own read lifts the refusal
-    v_ad := pg_temp.b6_ad('appeal', 'rejected');
-    PERFORM pg_temp.b6_five(v_ad);
-    v_fp := public.screening_fingerprint('listing', v_ad);
-    INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, risk, decision, model, rules_version, created_at)
-    VALUES ('listing', v_ad, v_ad, 'second', v_fp, 0.123, 'refuse', 'scratch-model', 'scratch-rules', now() - interval '1 hour') RETURNING id INTO v_ver0;
-    INSERT INTO public.screening_appeals (item_kind, item_id, listing_id, verdict_id, appellant_id, home_country_code, sentence, level, state)
-    VALUES ('listing', v_ad, v_ad, v_ver0, v_seller, v_code, 'scratch sentence of the ad', 1::smallint, 'open') RETURNING id INTO v_apl;
-    v_tok := gen_random_uuid();
-    INSERT INTO public.screening_jobs (item_kind, item_id, listing_id, state, stage, appeal_id, fingerprint, tries, claimed_at, lease_until, heartbeat_at, claim_token)
-    VALUES ('listing', v_ad, v_ad, 'claimed', 'apply', v_apl, v_fp, 1, now(), now() + interval '2 minutes', now(), v_tok) RETURNING id INTO v_job;
-    INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, risk, decision, model, rules_version, created_at)
-    VALUES ('listing', v_ad, v_ad, v_job, 'appeal', v_fp, 0.123, 'pass', 'scratch-model', 'scratch-rules', clock_timestamp()) RETURNING id INTO v_ver;
-    v_ans := public.screening_apply(v_job, v_tok);
-    IF v_ans ->> 'applied' IS DISTINCT FROM 'true' OR v_ans ->> 'status' IS DISTINCT FROM 'active'
-       OR (SELECT l.status FROM public.listings l WHERE l.id = v_ad) IS DISTINCT FROM 'active'
-       OR pg_temp.b6_state(v_ad) IS DISTINCT FROM v_both
-       OR (SELECT a.state FROM public.screening_appeals a WHERE a.id = v_apl) IS DISTINCT FROM 'overturned'
-       OR (SELECT count(*) FROM public.audit_log a WHERE a.action = 'screening.photos_shown' AND a.entity_id = v_ad::text) <> 1 THEN
-      RAISE EXCEPTION 'cursor-stage2-b6 file 5 proof (b): an appeal passed by the second judge did not lift the refusal, show the doubted photos and close the appeal: % (photos %)',
-        v_ans, pg_temp.b6_state(v_ad);
-    END IF;
+    -- an appeal job: the ad stands refused, its appeal open; the second judge's pass of this job's own read lifts the refusal. Two rounds, each on its own
+    -- ad: the pass's fit holds a photos word (yes) and the doubted photos are shown; its fit holds none (the category alone) and none is shown, the
+    -- photos stay hidden with their reviews open and no photo audit row is written, the appeal still closed overturned and the ad still live
+    FOR v_i IN 1..2 LOOP
+      v_fit := CASE v_i WHEN 1 THEN pg_temp.b6_fit('yes') ELSE pg_temp.b6_fit(NULL) END;
+      v_wstate := CASE v_i WHEN 1 THEN v_both ELSE v_start END;
+      v_wn := CASE v_i WHEN 1 THEN 1 ELSE 0 END;
+      v_ad := pg_temp.b6_ad('appeal ' || v_i::text, 'rejected');
+      PERFORM pg_temp.b6_five(v_ad);
+      v_fp := public.screening_fingerprint('listing', v_ad);
+      INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, risk, decision, model, rules_version, created_at)
+      VALUES ('listing', v_ad, v_ad, 'second', v_fp, 0.123, 'refuse', 'scratch-model', 'scratch-rules', now() - interval '1 hour') RETURNING id INTO v_ver0;
+      INSERT INTO public.screening_appeals (item_kind, item_id, listing_id, verdict_id, appellant_id, home_country_code, sentence, level, state)
+      VALUES ('listing', v_ad, v_ad, v_ver0, v_seller, v_code, 'scratch sentence of the ad', 1::smallint, 'open') RETURNING id INTO v_apl;
+      v_tok := gen_random_uuid();
+      INSERT INTO public.screening_jobs (item_kind, item_id, listing_id, state, stage, appeal_id, fingerprint, tries, claimed_at, lease_until, heartbeat_at, claim_token)
+      VALUES ('listing', v_ad, v_ad, 'claimed', 'apply', v_apl, v_fp, 1, now(), now() + interval '2 minutes', now(), v_tok) RETURNING id INTO v_job;
+      INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, risk, fit, decision, model, rules_version, created_at)
+      VALUES ('listing', v_ad, v_ad, v_job, 'appeal', v_fp, 0.123, v_fit, 'pass', 'scratch-model', 'scratch-rules', clock_timestamp()) RETURNING id INTO v_ver;
+      v_ans := public.screening_apply(v_job, v_tok);
+      IF v_ans ->> 'applied' IS DISTINCT FROM 'true' OR v_ans ->> 'status' IS DISTINCT FROM 'active'
+         OR (SELECT l.status FROM public.listings l WHERE l.id = v_ad) IS DISTINCT FROM 'active'
+         OR pg_temp.b6_state(v_ad) IS DISTINCT FROM v_wstate
+         OR (SELECT a.state FROM public.screening_appeals a WHERE a.id = v_apl) IS DISTINCT FROM 'overturned'
+         OR (SELECT count(*) FROM public.audit_log a WHERE a.action = 'screening.photos_shown' AND a.entity_id = v_ad::text) <> v_wn THEN
+        RAISE EXCEPTION 'cursor-stage2-b6 file 5 proof (b): an appeal passed by the second judge (round %, fit %) did not lift the refusal, close the appeal and show exactly the photos its fit allows: % (photos %, wanted %)',
+          v_i, v_fit, v_ans, pg_temp.b6_state(v_ad), v_wstate;
+      END IF;
+    END LOOP;
 
     -- (c) the shadow branch: the switch off, nothing moves and no photo changes
     UPDATE public.screening_dials SET value = 0 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
-    v_l := pg_temp.b6_live('shadow', 'second', 'pass', '[]'::jsonb);
+    v_l := pg_temp.b6_live('shadow', 'second', 'pass', '[]'::jsonb, p_fit => pg_temp.b6_fit('yes'));
     v_ad := (v_l ->> 'ad')::uuid;
     v_ans := public.screening_apply((v_l ->> 'job')::uuid, (v_l ->> 'token')::uuid);
     IF v_ans ->> 'reason' IS DISTINCT FROM 'shadow' OR v_ans ->> 'applied' IS DISTINCT FROM 'false'
@@ -437,7 +477,7 @@ BEGIN
     END IF;
     UPDATE public.screening_dials SET value = 1 WHERE dial = 'auto_decide.listing' AND country_code = v_code;
     -- the content changed after the claim: the job is queued again, no photo changes
-    v_l := pg_temp.b6_live('changed', 'second', 'pass', '[]'::jsonb);
+    v_l := pg_temp.b6_live('changed', 'second', 'pass', '[]'::jsonb, p_fit => pg_temp.b6_fit('yes'));
     v_ad := (v_l ->> 'ad')::uuid;
     UPDATE public.listings SET title = title || ' changed' WHERE id = v_ad;
     v_ans := public.screening_apply((v_l ->> 'job')::uuid, (v_l ->> 'token')::uuid);
