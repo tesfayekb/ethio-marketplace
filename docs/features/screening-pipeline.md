@@ -354,9 +354,8 @@ decided verdict only while no active severe row of the item's market, or of ever
 
 **The salted words.** `screening_secret` is a closed singleton (row-level security on, four deny policies,
 no grant to a browser role) holding 32 random octets made by the migration itself. `screening_policy_version`
-folds the active words in as `sha256(the secret || the words' string)`, so the version no longer confirms a
-list; a market with no active word keeps its digest byte for byte, and a missing secret row fails the digest
-closed for a market that has words. The table joins the real-row lint for later migrations (MGR-28).
+folds the active words in as `sha256(the secret || the words' string)`; a market with no active word keeps
+its digest byte for byte, and a missing secret row fails the digest closed for a market that has words. The table joins the real-row lint for later migrations (MGR-28).
 
 **What each reader is told.** `my_listing_result` answers one entry `{code: 'severe', kind: 'severe', box:
 null}` in place of every severe code, once, before the others; the seller's panel already draws its general
