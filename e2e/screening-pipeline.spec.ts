@@ -1782,7 +1782,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
       ).toBe(1);
     }
 
-    // A hold a reviewer places by hand carries no mark and stops no posting; the severe hold stops it.
+    // A hold a reviewer places by hand carries a false mark and stops no posting; the severe hold stops it.
     const sellerC = await scratchFreshSeller(reap);
     const parked = await seedAd(reap, sellerC, "screening");
     const draftC = await seedAd(reap, sellerC, "draft");
@@ -1792,8 +1792,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     expect((await listingRow(parked)).status, "SCD-15: the hold by hand").toBe("held");
     expect(
       ((await markOf(parked)) as { severe?: unknown } | null)?.severe,
-      "SCD-15: a hold by hand carries no severe mark",
-    ).toBeUndefined();
+      "SCD-15: a hold by hand carries severe false",
+    ).toBe(false);
     const draftBefore = await traceOf(draftB);
     expect(
       (await (await asPerson(sellerB)).rpc("publish_listing", { p_listing_id: draftB })).error,
