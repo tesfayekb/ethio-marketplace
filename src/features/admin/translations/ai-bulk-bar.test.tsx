@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -55,6 +55,11 @@ function wrapper({ children }: { children: ReactNode }) {
 const guard: GuardFn = async (action) => action();
 /** A count read with no failure to hand (the states that are not `error`). */
 const noRead = { error: null, onRetry: () => {} };
+const widthBefore = window.innerWidth;
+afterEach(() => {
+  cleanup();
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: widthBefore });
+});
 
 describe("AiBulkBar", () => {
   it("renders the digits and no error caption for a success count", () => {
@@ -94,7 +99,8 @@ describe("AiBulkBar", () => {
 
     const start = screen.getByTestId("ai-bulk-start");
     expect(start).toBeDisabled();
-    expect(start).toHaveTextContent("admin.translations.ai.pending");
+    expect(start).toHaveTextContent("admin.translations.ai.bulkActionUncounted");
+    expect(start).not.toHaveTextContent("admin.translations.ai.pending");
     expect(start.textContent ?? "").not.toContain("0");
   });
 
@@ -186,6 +192,99 @@ describe("AiBulkBar", () => {
     expect(screen.getByTestId("ai-bulk-start")).toBeDisabled();
     expect(screen.queryByTestId("ai-bulk-count-error")).toBeNull();
   });
+});
+
+describe("the bulk action names only its own running state", () => {
+  for (const width of [360, 768, 1280]) {
+    for (const [id, countState] of [
+      ["ABB-U4", "pending"],
+      ["ABB-U5", "error"],
+      ["ABB-U6", "missing"],
+    ] as const) {
+      it(`${id} ${width}px a ${countState} count names the disabled uncounted action, not a run`, () => {
+        Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+        render(
+          <AiBulkBar
+            lang="am"
+            untranslated={0}
+            guard={guard}
+            countState={countState}
+            countRead={
+              countState === "error"
+                ? { error: new TypeError("Failed to fetch"), onRetry: () => {} }
+                : noRead
+            }
+          />,
+          { wrapper },
+        );
+        const start = screen.getByRole("button", {
+          name: "admin.translations.ai.bulkActionUncounted ({count})",
+        });
+        expect(start).toBeDisabled();
+        expect(start).not.toHaveTextContent("admin.translations.ai.pending");
+      });
+    }
+
+    it(`ABB-U7 ${width}px a filtered count pending names the filtered uncounted action, not a run`, async () => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      vi.mocked(listTranslations).mockImplementation(() => new Promise(() => {}));
+      render(
+        <AiBulkBar
+          lang="am"
+          untranslated={12}
+          guard={guard}
+          filter="matching"
+          countRead={noRead}
+        />,
+        { wrapper },
+      );
+      const start = screen.getByRole("button", {
+        name: "admin.translations.ai.bulkActionFilteredUncounted ({count})",
+      });
+      expect(start).toHaveAttribute("data-scope", "filtered");
+      expect(start).toBeDisabled();
+      expect(start).not.toHaveTextContent("admin.translations.ai.pending");
+      await waitFor(() =>
+        expect(listTranslations).toHaveBeenCalledWith(
+          expect.objectContaining({ search: "matching", limit: 1 }),
+        ),
+      );
+    });
+
+    it(`ABB-U8 ${width}px a known count names the action until the confirmed translate call is running`, async () => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      vi.mocked(listTranslations).mockResolvedValue({
+        rows: [untranslatedRow("k1")],
+        totalCount: 1,
+      });
+      let finish: ((result: Awaited<ReturnType<typeof aiTranslate>>) => void) | undefined;
+      const held = new Promise<Awaited<ReturnType<typeof aiTranslate>>>((resolve) => {
+        finish = resolve;
+      });
+      if (finish === undefined) throw new Error("The held translate call has no resolver");
+      vi.mocked(aiTranslate).mockReturnValue(held);
+      render(<AiBulkBar lang="am" untranslated={1} guard={guard} countRead={noRead} />, {
+        wrapper,
+      });
+      const start = screen.getByRole("button", {
+        name: "admin.translations.ai.bulkAction (1)",
+      });
+      expect(start).toBeEnabled();
+      expect(start).not.toHaveTextContent("admin.translations.ai.pending");
+      fireEvent.click(start);
+      fireEvent.click(await screen.findByTestId("ai-bulk-confirm-run"));
+      await waitFor(() => expect(aiTranslate).toHaveBeenCalled());
+      try {
+        await waitFor(() => {
+          expect(start).toHaveTextContent("admin.translations.ai.pending");
+          expect(start).toBeDisabled();
+        });
+      } finally {
+        finish({ done: 1, flagged: 0, failed: [] });
+      }
+      await screen.findByTestId("ai-bulk-summary");
+    });
+  }
 });
 
 describe("the bar's notices report through the one notice (LS2)", () => {

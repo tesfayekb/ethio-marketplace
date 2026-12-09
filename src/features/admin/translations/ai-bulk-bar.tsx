@@ -246,14 +246,20 @@ export function AiBulkBar({
           disabled={!ready || busy || !countKnown || effectiveCount === 0}
           onClick={() => setConfirming(true)}
         >
-          {countKnown
-            ? tv(
-                filtered
-                  ? "admin.translations.ai.bulkActionFiltered"
-                  : "admin.translations.ai.bulkAction",
-                offered({ count: effectiveCount }),
-              )
-            : t("admin.translations.ai.pending")}
+          {busy
+            ? t("admin.translations.ai.pending")
+            : countKnown
+              ? tv(
+                  filtered
+                    ? "admin.translations.ai.bulkActionFiltered"
+                    : "admin.translations.ai.bulkAction",
+                  offered({ count: effectiveCount }),
+                )
+              : t(
+                  filtered
+                    ? "admin.translations.ai.bulkActionFilteredUncounted"
+                    : "admin.translations.ai.bulkActionUncounted",
+                )}
         </Button>
         {effectiveCountState === "error" ? (
           filtered ? (
