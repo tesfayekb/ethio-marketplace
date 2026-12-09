@@ -156,4 +156,15 @@ describe("the kit's door calls (LTR-1)", () => {
       p_guide: "",
     });
   });
+  it("KSV-9 an answer without ok true is not a successful write", async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: { ok: false, id: ROW.id, result: "added" },
+      error: null,
+    });
+    await expect(
+      addKitEntry({ lang: "am", kind: "term", source: "s", target: "t", note: null }),
+    ).rejects.toBeInstanceOf(ReaderError);
+    state.rpc.mockResolvedValueOnce({ data: null, error: null });
+    await expect(setKitGuide("am", "guide")).rejects.toBeInstanceOf(ReaderError);
+  });
 });

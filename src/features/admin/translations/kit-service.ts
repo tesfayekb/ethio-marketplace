@@ -22,11 +22,11 @@ import { TRANSLATION_REFUSALS } from "./translations-service";
 
 /** The doors' own limits, held once (each cites the line that enforces it). */
 export const KIT_LIMITS = {
-  /** translation_term_put_core :92 — `char_length(v_source) > 120` is tooLong:source. */
+  /** translation_term_put_core :197 — `char_length(v_source) > 120` is tooLong:source. */
   source: 120,
-  /** translation_term_put_core :109 — `char_length(v_target) > 200` is tooLong:target. */
+  /** translation_term_put_core :214 — `char_length(v_target) > 200` is tooLong:target. */
   target: 200,
-  /** translation_term_put_core :123 — `char_length(v_note) > 300` is tooLong:note. */
+  /** translation_term_put_core :228 — `char_length(v_note) > 300` is tooLong:note. */
   note: 300,
   /** admin_set_translation_style :445 — a guide above 4000 characters is tooLong:guide. */
   guide: 4000,
@@ -54,7 +54,15 @@ export type KitWriteResult = "added" | "changed" | "unchanged";
 export const KIT_REFUSALS = {
   ...TRANSLATION_REFUSALS,
   words: {
-    ...TRANSLATION_REFUSALS.words,
+    badLanguage: TRANSLATION_REFUSALS.words.badLanguage,
+    baseLocked: TRANSLATION_REFUSALS.words.baseLocked,
+    required: TRANSLATION_REFUSALS.words.required,
+    tooLong: TRANSLATION_REFUSALS.words.tooLong,
+    badValue: "admin.translations.kit.error.badValue",
+    permissionDenied: TRANSLATION_REFUSALS.words.permissionDenied,
+    notSignedIn: TRANSLATION_REFUSALS.words.notSignedIn,
+    stepUpRequired: TRANSLATION_REFUSALS.words.stepUpRequired,
+    rateLimited: TRANSLATION_REFUSALS.words.rateLimited,
     termExists: "admin.translations.kit.error.termExists",
     unknownTerm: "admin.translations.kit.error.unknownTerm",
     tooManyRows: "admin.translations.kit.error.tooManyRows",
@@ -128,7 +136,10 @@ export type KitEntryInput = {
 };
 
 function resultOf(data: unknown): KitWriteResult {
-  const result = recordOf(data)?.["result"];
+  const answer = recordOf(data);
+  if (answer?.["ok"] !== true || typeof answer["id"] !== "string")
+    throw readFailed(new Error("admin_set_translation_term: unexpected answer"));
+  const result = answer["result"];
   if (result === "added" || result === "changed" || result === "unchanged") return result;
   throw readFailed(new Error("admin_set_translation_term: unexpected answer"));
 }
@@ -178,6 +189,11 @@ export function setKitEntryActive(entry: KitEntry, active: boolean): Promise<Kit
 
 /** The guide; an empty guide removes the language's guide (the door's rule). */
 export async function setKitGuide(lang: string, guide: string): Promise<void> {
-  const { error } = await rpc("admin_set_translation_style", { p_lang: lang, p_guide: guide });
+  const { data, error } = await rpc("admin_set_translation_style", {
+    p_lang: lang,
+    p_guide: guide,
+  });
   if (error) throw readFailed(error);
+  if (recordOf(data)?.["ok"] !== true)
+    throw readFailed(new Error("admin_set_translation_style: unexpected answer"));
 }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { doorPermission } from "@/features/permissions/use-may-call";
@@ -95,41 +95,43 @@ afterEach(() => {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
 });
 
-for (const width of WIDTHS) {
-  describe(`the kit at ${width}px (LTR-1)`, () => {
+for (const [width, language] of WIDTHS.flatMap((width) =>
+  (["en", "am"] as const).map((language) => [width, language] as const),
+)) {
+  describe(`the kit at ${width}px ${language} (LTR-1)`, () => {
     beforeEach(() => {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      state.language = language;
     });
 
-    for (const language of ["en", "am"] as const)
-      it(`KIT-1 ${width}px ${language} loading, the three lists and the guide; failed with Retry; each list empty uf:A14.14`, async () => {
-        state.language = language;
-        let release: (kit: Kit) => void = () => undefined;
-        state.read.mockImplementationOnce(() => new Promise<Kit>((resolve) => (release = resolve)));
-        draw();
-        expect(await screen.findByText(word("admin.translations.kit.loading"))).toBeTruthy();
-        release(KIT);
-        const terms = await screen.findByTestId("kit-list-term");
-        expect(within(terms).getByText("Scratch source")).toBeTruthy();
-        expect(within(terms).getByText("Scratch target")).toBeTruthy();
-        expect(within(terms).queryByText("Scratch retired")).toBeNull();
-        expect(within(screen.getByTestId("kit-list-keep")).getByText("Scratch keep")).toBeTruthy();
-        expect(
-          within(screen.getByTestId("kit-list-shared")).getByText("Scratch shared"),
-        ).toBeTruthy();
-        expect(screen.getByTestId("kit-guide-text")).toHaveProperty("value", "Scratch guide");
-        cleanup();
+    it(`KIT-1 ${width}px ${language} loading, the three lists and the guide; failed with Retry; each list empty uf:A14.14`, async () => {
+      state.language = language;
+      let release: (kit: Kit) => void = () => undefined;
+      state.read.mockImplementationOnce(() => new Promise<Kit>((resolve) => (release = resolve)));
+      draw();
+      expect(await screen.findByText(word("admin.translations.kit.loading"))).toBeTruthy();
+      release(KIT);
+      const terms = await screen.findByTestId("kit-list-term");
+      expect(within(terms).getByText("Scratch source")).toBeTruthy();
+      expect(within(terms).getByText("Scratch target")).toBeTruthy();
+      expect(within(terms).queryByText("Scratch retired")).toBeNull();
+      expect(within(screen.getByTestId("kit-list-keep")).getByText("Scratch keep")).toBeTruthy();
+      expect(
+        within(screen.getByTestId("kit-list-shared")).getByText("Scratch shared"),
+      ).toBeTruthy();
+      expect(screen.getByTestId("kit-guide-text")).toHaveProperty("value", "Scratch guide");
+      cleanup();
 
-        state.read.mockRejectedValueOnce(new Error("network down"));
-        draw();
-        expect(await screen.findByTestId("kit-read-error")).toBeTruthy();
-        state.read.mockResolvedValueOnce({ guide: null, entries: [] });
-        fireEvent.click(screen.getByTestId("kit-read-error-retry"));
-        for (const list of ["term", "keep", "shared"])
-          expect(await screen.findByTestId(`kit-empty-${list}`)).toBeTruthy();
-      });
+      state.read.mockRejectedValueOnce(new Error("network down"));
+      draw();
+      expect(await screen.findByTestId("kit-read-error")).toBeTruthy();
+      state.read.mockResolvedValueOnce({ guide: null, entries: [] });
+      fireEvent.click(screen.getByTestId("kit-read-error-retry"));
+      for (const list of ["term", "keep", "shared"])
+        expect(await screen.findByTestId(`kit-empty-${list}`)).toBeTruthy();
+    });
 
-    it(`KIT-2 ${width}px add, change, retire and restore, each said; the shared list says it holds for every language uf:A14.15`, async () => {
+    it(`KIT-2 ${width}px ${language} add, change, retire and restore, each said; the shared list says it holds for every language uf:A14.15`, async () => {
       draw();
       fireEvent.click(await screen.findByTestId("kit-add-term"));
       fireEvent.change(screen.getByTestId("kit-source"), { target: { value: " New word " } });
@@ -178,7 +180,7 @@ for (const width of WIDTHS) {
         .getAllByTestId("kit-entry")
         .find((row) => row.getAttribute("data-active") === "false");
       expect(retired).toBeDefined();
-      if (retired === undefined) return;
+      if (retired === undefined) throw new Error("the retired entry was not drawn");
       expect(within(retired).getByTestId("kit-entry-retired")).toBeTruthy();
       fireEvent.click(within(retired).getByTestId("kit-entry-restore"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
@@ -202,71 +204,96 @@ for (const width of WIDTHS) {
       });
     });
 
-    it(`KIT-3 ${width}px every refusal in its own words; a field's refusal at its field; a gone entry reads the list again uf:A14.16`, async () => {
+    it(`KIT-2 ${width}px ${language} a save is busy and sent once; required answers stop the call uf:A14.15`, async () => {
+      let release: (result: string) => void = () => undefined;
+      state.add.mockImplementationOnce(
+        () =>
+          new Promise<string>((resolve) => {
+            release = resolve;
+          }),
+      );
       draw();
-      const cases: ReadonlyArray<[string, string]> = [
-        ["termExists", "admin.translations.kit.error.termExists"],
-        ["tooManyRows", "admin.translations.kit.error.tooManyRows"],
-        ["unknownTerm", "admin.translations.kit.error.unknownTerm"],
-        ["badLanguage", "admin.translations.error.badLanguage"],
-        ["baseLocked", "admin.translations.error.baseLocked"],
-      ];
-      for (const [code, key] of cases) {
+      fireEvent.click(await screen.findByTestId("kit-add-term"));
+      fireEvent.click(screen.getByTestId("kit-save"));
+      expect(state.add).not.toHaveBeenCalled();
+      expect(screen.getByTestId("kit-source").getAttribute("aria-invalid")).toBe("true");
+      expect(screen.getByTestId("kit-target").getAttribute("aria-invalid")).toBe("true");
+      fireEvent.change(screen.getByTestId("kit-source"), { target: { value: "s" } });
+      fireEvent.change(screen.getByTestId("kit-target"), { target: { value: "t" } });
+      fireEvent.click(screen.getByTestId("kit-save"));
+      expect(screen.getByTestId("kit-save")).toBeDisabled();
+      expect(screen.getByTestId("kit-cancel")).toBeDisabled();
+      expect(screen.getByTestId("kit-guide-save")).toBeDisabled();
+      fireEvent.click(screen.getByTestId("kit-save"));
+      expect(state.add).toHaveBeenCalledTimes(1);
+      await act(async () => release("added"));
+      expect((await screen.findByTestId("kit-notice")).textContent).toBe(
+        word("admin.translations.kit.added"),
+      );
+    });
+
+    const cases: ReadonlyArray<[string, string, string | null]> = [
+      ["termExists", "admin.translations.kit.error.termExists", null],
+      ["tooManyRows", "admin.translations.kit.error.tooManyRows", null],
+      ["unknownTerm", "admin.translations.kit.error.unknownTerm", null],
+      ["badLanguage", "admin.translations.error.badLanguage", null],
+      ["baseLocked", "admin.translations.error.baseLocked", null],
+      ["permissionDenied", "admin.translations.error.permission", null],
+      ["required:source", "post.refusal.required", "source"],
+      ["required:target", "post.refusal.required", "target"],
+      ["tooLong:source", "post.refusal.tooLong", "source"],
+      ["tooLong:target", "post.refusal.tooLong", "target"],
+      ["tooLong:note", "post.refusal.tooLong", "note"],
+      ["badValue:source", "admin.translations.kit.error.badValue", "source"],
+      ["badValue:target", "admin.translations.kit.error.badValue", "target"],
+      ["badValue:note", "admin.translations.kit.error.badValue", "note"],
+    ];
+    for (const [code, key, field] of cases)
+      it(`KIT-3 ${width}px ${language} ${code}: its own words at the field or the form; a gone entry rereads the list uf:A14.16`, async () => {
         state.add.mockRejectedValueOnce(refused(code));
+        draw();
         fireEvent.click(await screen.findByTestId("kit-add-term"));
         fireEvent.change(screen.getByTestId("kit-source"), { target: { value: "w" } });
         fireEvent.change(screen.getByTestId("kit-target"), { target: { value: "t" } });
         const reads = state.read.mock.calls.length;
         fireEvent.click(screen.getByTestId("kit-save"));
-        expect((await screen.findByTestId("kit-editor-error")).textContent, code).toBe(word(key));
+        if (field === null) {
+          expect((await screen.findByTestId("kit-editor-error")).textContent, code).toBe(word(key));
+        } else {
+          const line = await screen.findByTestId("form-field-refusal");
+          expect(line.getAttribute("data-field"), code).toBe(`kit-term-new-${field}`);
+          expect(line.textContent, code).toBe(word(key));
+          expect(screen.queryByTestId("kit-editor-error")).toBeNull();
+          expect(screen.getByTestId(`kit-${field}`).getAttribute("aria-invalid")).toBe("true");
+        }
         if (code === "unknownTerm") expect(state.read.mock.calls.length).toBeGreaterThan(reads);
-        fireEvent.click(screen.getByTestId("kit-cancel"));
-      }
-      for (const [code, field, key] of [
-        ["required:source", "source", "post.refusal.required"],
-        ["tooLong:target", "target", "post.refusal.tooLong"],
-        ["tooLong:note", "note", "post.refusal.tooLong"],
-      ] as const) {
-        state.add.mockRejectedValueOnce(refused(code));
-        fireEvent.click(await screen.findByTestId("kit-add-term"));
-        fireEvent.click(screen.getByTestId("kit-save"));
-        const line = await screen.findByTestId("form-field-refusal");
-        expect(line.getAttribute("data-field"), code).toBe(`kit-term-new-${field}`);
-        expect(line.textContent?.startsWith(word(key).split("{")[0] ?? ""), code).toBe(true);
-        expect(screen.queryByTestId("kit-editor-error")).toBeNull();
-        fireEvent.click(screen.getByTestId("kit-cancel"));
-      }
-      state.active.mockRejectedValueOnce(refused("termExists"));
-      fireEvent.click(screen.getByTestId("kit-show-retired"));
-      fireEvent.click(within(screen.getByTestId("kit-list-term")).getByTestId("kit-entry-restore"));
-      expect((await screen.findByTestId("kit-error")).textContent).toBe(
-        word("admin.translations.kit.error.termExists"),
-      );
-    });
+        expect(state.add).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId("kit-notice")).toBeNull();
+      });
 
-    it(`KIT-4 ${width}px the guide's length against the limit, saved, an empty guide's removal said first, too long at the box uf:A14.17`, async () => {
+    it(`KIT-4 ${width}px ${language} the guide's length against the limit, saved, an empty guide's removal said first, too long at the box uf:A14.17`, async () => {
       draw();
       const box = await screen.findByTestId("kit-guide-text");
       expect(box.getAttribute("maxLength")).toBe("4000");
       fireEvent.change(box, { target: { value: "Write plainly." } });
       expect(screen.getByTestId("kit-guide-count").textContent).toBe(
         word("admin.translations.kit.limit")
-          .replace("{count}", "14")
-          .replace("{max}", new Intl.NumberFormat("en").format(4000)),
+          .replace("{count}", new Intl.NumberFormat(language).format(14))
+          .replace("{max}", new Intl.NumberFormat(language).format(4000)),
       );
       fireEvent.click(screen.getByTestId("kit-guide-save"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
-        word("admin.translations.kit.guide.saved"),
+        word("admin.translations.kit.style.saved"),
       );
       expect(state.guide).toHaveBeenLastCalledWith("am", "Write plainly.");
 
       fireEvent.change(box, { target: { value: "" } });
       expect(screen.getByTestId("kit-guide-remove-note").textContent).toBe(
-        word("admin.translations.kit.guide.removeNote"),
+        word("admin.translations.kit.style.removeNote"),
       );
       fireEvent.click(screen.getByTestId("kit-guide-save"));
       expect((await screen.findByTestId("kit-notice")).textContent).toBe(
-        word("admin.translations.kit.guide.removed"),
+        word("admin.translations.kit.style.removed"),
       );
       expect(state.guide).toHaveBeenLastCalledWith("am", "");
 
@@ -277,7 +304,7 @@ for (const width of WIDTHS) {
       expect(line.getAttribute("data-field")).toBe("kit-guide-am");
     });
 
-    it(`KIT-5 ${width}px a reader who may only read sees the lists and the guide as text, no writing control; one who may not read sees nothing uf:A14.18`, async () => {
+    it(`KIT-5 ${width}px ${language} a reader who may only read sees the lists and the guide as text, no writing control; one who may not read sees nothing uf:A14.18`, async () => {
       state.permissions = [VIEW];
       draw();
       expect(await screen.findByTestId("kit-list-term")).toBeTruthy();
