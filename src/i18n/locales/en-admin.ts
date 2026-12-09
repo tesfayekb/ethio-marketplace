@@ -1045,10 +1045,14 @@ export const enAdmin = {
   "admin.translations.kit.guide.save": "Save guide",
   "admin.translations.kit.guide.saved": "Style guide saved.",
   "admin.translations.kit.guide.removed": "Style guide removed.",
-  "admin.translations.kit.guide.removeNote": "Saving an empty guide removes this language's style guide.",
-  "admin.translations.kit.error.termExists": "Another active entry already holds this word. Edit that entry, or retire it first.",
-  "admin.translations.kit.error.unknownTerm": "This entry no longer exists. The list has been read again.",
-  "admin.translations.kit.error.tooManyRows": "This list holds its limit of active entries. Retire one first.",
+  "admin.translations.kit.guide.removeNote":
+    "Saving an empty guide removes this language's style guide.",
+  "admin.translations.kit.error.termExists":
+    "Another active entry already holds this word. Edit that entry, or retire it first.",
+  "admin.translations.kit.error.unknownTerm":
+    "This entry no longer exists. The list has been read again.",
+  "admin.translations.kit.error.tooManyRows":
+    "This list holds its limit of active entries. Retire one first.",
   "admin.translations.data.caption": "Category and location names for this language",
   "admin.translations.data.empty": "No content names match this filter.",
   "admin.translations.data.coverage": "Content names approved: {approved} of {total}.",

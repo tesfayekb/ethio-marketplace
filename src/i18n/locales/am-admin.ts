@@ -994,10 +994,14 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.kit.guide.save": "Save guide",
   "admin.translations.kit.guide.saved": "Style guide saved.",
   "admin.translations.kit.guide.removed": "Style guide removed.",
-  "admin.translations.kit.guide.removeNote": "Saving an empty guide removes this language's style guide.",
-  "admin.translations.kit.error.termExists": "Another active entry already holds this word. Edit that entry, or retire it first.",
-  "admin.translations.kit.error.unknownTerm": "This entry no longer exists. The list has been read again.",
-  "admin.translations.kit.error.tooManyRows": "This list holds its limit of active entries. Retire one first.",
+  "admin.translations.kit.guide.removeNote":
+    "Saving an empty guide removes this language's style guide.",
+  "admin.translations.kit.error.termExists":
+    "Another active entry already holds this word. Edit that entry, or retire it first.",
+  "admin.translations.kit.error.unknownTerm":
+    "This entry no longer exists. The list has been read again.",
+  "admin.translations.kit.error.tooManyRows":
+    "This list holds its limit of active entries. Retire one first.",
   "admin.translations.data.caption": "ለዚህ ቋንቋ የምድብና የቦታ ስሞች",
   "admin.translations.data.empty": "ከዚህ ማጣሪያ ጋር የሚዛመድ የይዘት ስም የለም።",
   "admin.translations.data.coverage": "የጸደቁ የይዘት ስሞች፦ ከ{total} {approved}።",
