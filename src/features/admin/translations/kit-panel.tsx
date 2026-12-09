@@ -9,6 +9,7 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { refusalCode } from "@/lib/refusal";
 
 import {
@@ -74,7 +75,7 @@ export function KitPanel({ lang, rtl, guard }: { lang: string; rtl: boolean; gua
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
 
-  const reread = () => client.invalidateQueries({ queryKey: kitQueryKey(lang) });
+  const reread = () => refreshAfterWrite(client, { queryKey: kitQueryKey(lang) });
 
   /** One call at a time; the kit is read again after every save and every refusal of a gone entry. */
   const run = async (action: () => Promise<KitWriteResult | void>, done?: MessageKey) => {

@@ -12,6 +12,12 @@ import { TREE_SCAN_MS, codeOf, walkFiles } from "../../scripts/conformance/kit";
  * `.from(…)`: a route or a server helper reaches a translation only through a door, and the
  * database's census of the writers stays the whole census.
  *
+ * One reader (lane LTR): the staff list readers answer each row's note beside its mark, and the
+ * console's service reads it there. In that one file a line may name the note only as a property
+ * read of a row (`row.ai_note`); a key of an object (`{ ai_note: … }`), an assignment, the bare
+ * name in a string and the AI-approved value are findings there as everywhere. Every screen takes
+ * the note from the service's own row, so no other file names it.
+ *
  * Left out: the generated client types (they name every column) and this file (it names them to
  * match them). Comments are not code (`codeOf`). A file that must name a column or a table is a line
  * of ALLOWED, `key | reason | until`; it is empty, and a line the census no longer finds fails TMW-1.
@@ -22,6 +28,10 @@ const SKIP = new Set([
   "src/test/translation-mark-writers.census.test.ts",
 ]);
 const ALLOWED: ReadonlyArray<{ key: string; reason: string; until: string }> = [];
+
+/** The one file that reads the note the list readers answer, and the one form a read takes. */
+const READER = "src/features/admin/translations/translations-service.ts";
+const NOTE_READ = /(?<=[\w)\]])\??\.ai_note\b(?!\s*=(?!=))/g;
 
 const FINDS: ReadonlyArray<{ what: string; pattern: RegExp }> = [
   { what: "names an AI mark column", pattern: /\bai_(?:approved_value|note)\b/ },
@@ -43,8 +53,9 @@ function findingsOf(file: string, text: string): Finding[] {
   codeOf(text)
     .split("\n")
     .forEach((line, index) => {
+      const judged = file === READER ? line.replace(NOTE_READ, "") : line;
       for (const { what, pattern } of FINDS)
-        if (pattern.test(line)) found.push({ file, line: index + 1, what });
+        if (pattern.test(judged)) found.push({ file, line: index + 1, what });
     });
   return found;
 }
@@ -82,5 +93,25 @@ describe("the translation mark writers, the app half (INC-1550)", () => {
       'await admin.from("translation_runs").select("id");',
     ];
     for (const line of clean) expect(findingsOf("src/planted.ts", line), line).toEqual([]);
+  });
+
+  it("TMW-3 the one reader reads the note of a row, and nothing else of the marks", () => {
+    const reads = [
+      "const note = row.ai_note;",
+      "reasons: reasonsOf(row.ai_note),",
+      "if (row?.ai_note === null) return [];",
+    ];
+    for (const line of reads) {
+      expect(findingsOf(READER, line), line).toEqual([]);
+      expect(findingsOf("src/planted.ts", line), line).toHaveLength(1);
+    }
+    const writes = [
+      "row.ai_note = null;",
+      "const patch = { ai_note: null };",
+      'const column = "ai_note";',
+      "const value = row.ai_approved_value;",
+      'await admin.from("translations").select("key");',
+    ];
+    for (const line of writes) expect(findingsOf(READER, line), line).toHaveLength(1);
   });
 });

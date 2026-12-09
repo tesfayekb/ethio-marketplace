@@ -471,6 +471,8 @@ export const enGuide = {
     "On shows the language in staff tools and previews; the base language is always on.",
   "admin.translations.languages.guide.col.public":
     "On offers the language to visitors. It stays off until every interface string is approved.",
+  "admin.translations.languages.guide.col.ai":
+    "Shows whether the AI may approve the language's texts and its newest test's state and result. The switch turns AI approval on only after a passed test; Start test has the AI translate and review a fixed sample, part by part, while the page stays open.",
   "admin.translations.languages.guide.how":
     "Open strings takes you to the language's translations. Add language adds one; Sync keys brings the app's new strings in; Move up and down order the rows; Delete (red) is refused for the base language and while the language is public — unpublish it first. Every change asks for your second factor.",
   "admin.translations.languages.guide.next":
