@@ -297,6 +297,7 @@ function fakePsql(applied: string[]): { psql: string; dir: string } {
     psql,
     `#!/usr/bin/env bash
 here="$(dirname "$0")"
+all=" $* "
 printf 'ARGS %s\\n' "$*" >> "$here/calls.log"
 printf 'ENV %s %s %s %s %s %s\\n' "$PGHOST" "$PGPORT" "$PGUSER" "$PGPASSWORD" "$PGDATABASE" "$PGSSLMODE" >> "$here/calls.log"
 if [ "$PGPASSWORD" = "wrong" ]; then echo "psql: error: connection to server at \\"$PGHOST\\" failed: FATAL: password authentication failed for user \\"$PGUSER\\"" >&2; exit 2; fi
@@ -304,7 +305,12 @@ file=""; query=""
 while [ $# -gt 0 ]; do case "$1" in -f) file="$2"; shift ;; -c) query="$2"; shift ;; esac; shift; done
 if [ -n "$query" ]; then v="$(printf '%s' "$query" | grep -oE "[0-9]{14}")"; grep -qx "$v" "$here/marks.txt" && echo 1; exit 0; fi
 if [ -n "$file" ]; then
-  if grep -q FAIL_HERE "$file"; then echo "ERROR:  planted failure in $file" >&2; exit 3; fi
+  if grep -q FAIL_HERE "$file"; then
+    echo "ERROR:  planted failure in $file" >&2
+    # a server error report: the DETAIL line (a stored row) is left out at terse verbosity, as psql does
+    case "$all" in *" VERBOSITY=terse "*) ;; *) echo "DETAIL:  Failing row contains (planted-row-value)" >&2 ;; esac
+    exit 3
+  fi
   grep -oE "migration_marks \\(version\\) VALUES \\('[0-9]{14}'" "$file" | grep -oE "[0-9]{14}" | tail -1 >> "$here/marks.txt"
   exit 0
 fi
@@ -360,6 +366,12 @@ describe("CF-APM-3 apply: order, skip, read back, stop", () => {
     expect(applied).toEqual([names[1], names[2]]);
     expect(calls).toMatch(/--single-transaction -f /);
     expect(calls).toMatch(/ON_ERROR_STOP=1/);
+    // every psql call (the mark reads and the file runs alike) is made at terse verbosity: an error
+    // report holds severity, primary text and position only, so no DETAIL line reaches the log or the summary
+    const argLines = calls.split("\n").filter((l) => l.startsWith("ARGS "));
+    expect(argLines.length).toBeGreaterThan(0);
+    for (const line of argLines) expect(line, line).toContain("-v VERBOSITY=terse");
+    expect(a.out + table).not.toContain("planted-row-value");
     expect(readFileSync(join(dir, "marks.txt"), "utf8").trim().split("\n")).toEqual([
       PREV,
       "20261210110000",

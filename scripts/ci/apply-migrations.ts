@@ -16,7 +16,8 @@
  * apply (DATABASE_URL, the environment's secret; PSQL, default psql):
  *   - the address is split into libpq's own environment (PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE,
  *     PGSSLMODE=require): it is never a command's argument (CF-SECARGS's law) and never printed; its host,
- *     user and password are masked in the log and redacted from every line this file prints;
+ *     user and password are masked in the log and redacted from every line this file prints; every psql
+ *     call runs at VERBOSITY=terse (severity, primary text and position only: no DETAIL or CONTEXT line);
  *   - for each file in order: its mark already in public.migration_marks → skipped; otherwise psql runs
  *     the file whole (-X, ON_ERROR_STOP, --single-transaction: a failed file keeps nothing) from its bytes
  *     as committed (LF line ends: THE CARRIER LAW, G65), then reads the mark back; the first failure stops
@@ -157,8 +158,10 @@ function psqlOf(env: NodeJS.ProcessEnv, conn: Conn): Psql {
     LANG: "C.UTF-8",
     ...conn.env,
   };
+  // The one place psql is spawned. Every call runs at terse verbosity: an error report holds severity,
+  // primary text and position only, so no DETAIL, HINT, QUERY or CONTEXT line reaches the log or the summary.
   return (args) => {
-    const run = spawnSync(program, args, {
+    const run = spawnSync(program, ["-v", "VERBOSITY=terse", ...args], {
       env: childEnv,
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
