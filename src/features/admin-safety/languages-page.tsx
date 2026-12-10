@@ -356,7 +356,7 @@ function LanguagesBody({
             testid="safety-languages-pagination"
             offset={page * pageSize}
             pageSize={pageSize}
-            total={rows?.length ?? 0}
+            total={rows?.length}
             onPrevious={() => setPage((current) => Math.max(0, current - 1))}
             onNext={() => setPage((current) => current + 1)}
             onPage={setPage}
