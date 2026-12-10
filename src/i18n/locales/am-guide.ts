@@ -424,7 +424,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.translations.languages.guide.col.public":
     "በርቶ ከሆነ ቋንቋውን ለጎብኚዎች ያቀርባል። እያንዳንዱ የበይነገጽ ሐረግ እስኪጸድቅ ድረስ ጠፍቶ ይቆያል።",
   "admin.translations.languages.guide.col.ai":
-    "Shows whether the AI may approve the language's texts and its newest test's state and result. The switch turns AI approval on only after a passed test; Start test has the AI translate and review a fixed sample, part by part, while the page stays open.",
+    "AI የቋንቋውን ጽሑፎች ማጽደቅ ይችል እንደሆነ፣ እና የቅርብ ጊዜውን ሙከራ ሁኔታና ውጤት ያሳያል። ማብሪያው የAI ማጽደቅን የሚያበራው ሙከራ ከተሳካ በኋላ ብቻ ነው፤ «ሙከራ ጀምር» ገጹ ክፍት ሆኖ እስከቆየ ድረስ AI ቋሚ ናሙናን ክፍል በክፍል እንዲተረጉምና እንዲገመግም ያደርጋል።",
   "admin.translations.languages.guide.how":
     "«ሐረጎችን ክፈት» ወደ ቋንቋው ትርጉሞች ይወስድዎታል። «ቋንቋ ጨምር» አንድ ይጨምራል፤ «ቁልፎችን አመሳስል» የመተግበሪያውን አዳዲስ ሐረጎች ያስገባል፤ «ወደ ላይ አንቀሳቅስ» እና «ወደ ታች አንቀሳቅስ» ረድፎቹን ይደረድራሉ፤ «ሰርዝ» (ቀይ) ለመሠረቱ ቋንቋ እና ቋንቋው ለሕዝብ እያለ አይፈቀድም — መጀመሪያ ከሕዝብ ያውርዱት። እያንዳንዱ ለውጥ የማረጋገጫ ኮድዎን ይጠይቃል።",
   "admin.translations.languages.guide.next": "የሕግ ጽሑፎች በሕግ ገጹ ላይ የራሳቸው የእንግሊዝኛ እና የአማርኛ ይዘቶች አሏቸው።",
