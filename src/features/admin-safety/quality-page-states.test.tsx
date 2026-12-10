@@ -152,7 +152,7 @@ describe("Lane LQ — Quality", () => {
   for (const width of [360, 768, 1280])
     it(`LQQ-2 ${width}px a failed and a malformed read draw the one failure with Retry uf:A39.1`, async () => {
       atWidth(width);
-      state.rpc.mockResolvedValue({ data: null, error: { message: "network down" } });
+      state.rpc.mockResolvedValue({ data: null, error: { message: "TypeError: Failed to fetch" } });
       draw();
       expect(await screen.findByTestId("data-table-error")).toBeInTheDocument();
       cleanup();

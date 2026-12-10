@@ -679,6 +679,7 @@ describe("the test sets' reader and writers (lane LQ)", () => {
       code: "badValue",
       place: 7,
       photo: false,
+      refused: true,
     });
     expect(testSetRefusalOf(fail("badValue:photo:3"), "test")).toMatchObject({
       key: "admin.safety.tests.error.badPhoto",
@@ -708,7 +709,11 @@ describe("the test sets' reader and writers (lane LQ)", () => {
     expect(testSetRefusalOf(fail("badValue:kind"), "test").key).toBe(
       "admin.safety.tests.error.badValue",
     );
-    expect(testSetRefusalOf(fail("permissionDenied"), "test").key).toBe("failure.noAccess");
+    expect(testSetRefusalOf(fail("permissionDenied"), "test")).toMatchObject({
+      key: "failure.noAccess",
+      refused: true,
+    });
+    expect(testSetRefusalOf(fail("TypeError: Failed to fetch"), "test").refused).toBe(false);
   });
 
   it("TSV-5 rows group by language and market, each kind in its own place", () => {

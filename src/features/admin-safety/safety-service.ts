@@ -1110,6 +1110,8 @@ export type TestSetRefusal = Readonly<{
   /** The item's place within the call, from `badValue:item:<n>` or `badValue:photo:<n>`. */
   place: number | null;
   photo: boolean;
+  /** The door refused the call whole (its own or a gate code): nothing was written. */
+  refused: boolean;
 }>;
 
 /** A writer's refusal in words; an item's or a photo's place within the call kept apart. */
@@ -1124,13 +1126,14 @@ export function testSetRefusalOf(error: unknown, kind: TestSetKind): TestSetRefu
         code,
         place: Number(match[2]),
         photo,
+        refused: true,
       };
     }
   }
   const read = readRefusal(error, TEST_SET_REFUSALS);
   const key =
     code === "emptySet" && kind === "attack" ? "admin.safety.tests.error.emptySetAttack" : read.key;
-  return { key, code: code ?? "", place: null, photo: false };
+  return { key, code: code ?? "", place: null, photo: false, refused: read.branch === "family" };
 }
 
 export async function addScreeningTestItems(

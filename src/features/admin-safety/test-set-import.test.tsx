@@ -327,7 +327,7 @@ describe("Lane LQ — the test set's file step", () => {
 
   it("LQF-8 a failed call rereads the draft and Go on sends from the draft's count, never an item twice uf:A38.7", async () => {
     door((index) =>
-      index === 1 ? { data: null, error: { message: "Failed to fetch" } } : undefined,
+      index === 1 ? { data: null, error: { message: "TypeError: Failed to fetch" } } : undefined,
     );
     draw();
     await openBring();

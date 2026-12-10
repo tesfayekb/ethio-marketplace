@@ -1,9 +1,17 @@
 import { Upload } from "lucide-react";
 import { useState } from "react";
 
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { RowActions } from "@/components/shell/row-actions";
+import { TableToolbar } from "@/components/shell/table-toolbar";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -30,6 +38,10 @@ import { TestSetImport } from "./test-set-import";
 import { TEST_RUN_STATE_WORDS, TEST_SET_ACT_WORDS } from "./test-set-words";
 
 type Importing = Readonly<{ target: TestSetTarget | null; restart: boolean; key: number }>;
+
+const PAGE_KEY = "ethio.admin.safety.languages.pageSize";
+const TABLE_ID = "admin-safety-languages";
+const LOCKED = ["language"];
 
 /**
  * Lane LQ — Admin › AI and safety › Models and languages. Every staff viewer of the sets' reader
@@ -87,6 +99,8 @@ function LanguagesBody({
   const { t, tv, language } = useI18n();
   const nameOf = useLanguageName();
   const tests = useScreeningTests(true);
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(PAGE_KEY);
+  const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
   const [importing, setImporting] = useState<Importing | null>(null);
   const [act, setAct] = useState<TestSetAct | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -192,7 +206,7 @@ function LanguagesBody({
     );
   };
 
-  const columns: DataTableColumn<LanguageRow>[] = [
+  const allColumns: DataTableColumn<LanguageRow>[] = [
     {
       key: "language",
       header: t("admin.safety.languages.col.language"),
@@ -224,6 +238,7 @@ function LanguagesBody({
       size: "text",
     },
   ];
+  const columns = visibleColumns(allColumns, hidden, LOCKED);
 
   const more = (row: LanguageRow) =>
     TEST_SET_KINDS.flatMap((kind) => {
@@ -317,6 +332,38 @@ function LanguagesBody({
         rowKey={(row) => `${row.language}|${row.country}`}
         rowTestId={(row) => `safety-languages-row-${row.language}-${row.country}`}
         caption={t("admin.safety.languages.title")}
+        toolbar={
+          <TableToolbar
+            testid="safety-languages-toolbar"
+            columns={
+              <ColumnsButton
+                testid="safety-languages-columns"
+                columns={allColumns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
+        page={page}
+        pageSize={pageSize}
+        pagination={
+          <DataTablePagination
+            testid="safety-languages-pagination"
+            offset={page * pageSize}
+            pageSize={pageSize}
+            total={rows?.length ?? 0}
+            onPrevious={() => setPage((current) => Math.max(0, current - 1))}
+            onNext={() => setPage((current) => current + 1)}
+            onPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSize={setPageSize}
+          />
+        }
         cardUntil="lg"
         emptyState={
           <p data-testid="safety-languages-empty" className="text-sm text-muted-foreground">

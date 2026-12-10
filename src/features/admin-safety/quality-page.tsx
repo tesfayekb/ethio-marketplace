@@ -1,5 +1,13 @@
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { TableToolbar } from "@/components/shell/table-toolbar";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableActions } from "@/components/shell/table-actions";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useLanguageName } from "@/features/admin/language-name";
@@ -18,6 +26,10 @@ import {
   type TestSetKind,
 } from "./safety-service";
 import { TEST_RUN_STATE_WORDS } from "./test-set-words";
+
+const PAGE_KEY = "ethio.admin.safety.quality.pageSize";
+const TABLE_ID = "admin-safety-quality";
+const LOCKED = ["language"];
 
 /**
  * Lane LQ — Admin › AI and safety › Quality: read only, for every viewer of the sets' reader. One
@@ -44,6 +56,8 @@ function QualityBody() {
   const { t, tv, language } = useI18n();
   const nameOf = useLanguageName();
   const tests = useScreeningTests(true);
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(PAGE_KEY);
+  const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
   const rows = tests.data === undefined ? undefined : languageRowsOf(tests.data);
   const num = (value: number) => formatNumber(value, language);
 
@@ -84,7 +98,7 @@ function QualityBody() {
     );
   };
 
-  const columns: DataTableColumn<LanguageRow>[] = [
+  const allColumns: DataTableColumn<LanguageRow>[] = [
     {
       key: "language",
       header: t("admin.safety.languages.col.language"),
@@ -116,6 +130,7 @@ function QualityBody() {
       size: "text",
     },
   ];
+  const columns = visibleColumns(allColumns, hidden, LOCKED);
 
   return (
     <section className="min-w-0 space-y-4">
@@ -130,6 +145,38 @@ function QualityBody() {
         rowKey={(row) => `${row.language}|${row.country}`}
         rowTestId={(row) => `safety-quality-row-${row.language}-${row.country}`}
         caption={t("admin.safety.quality.title")}
+        toolbar={
+          <TableToolbar
+            testid="safety-quality-toolbar"
+            columns={
+              <ColumnsButton
+                testid="safety-quality-columns"
+                columns={allColumns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
+        page={page}
+        pageSize={pageSize}
+        pagination={
+          <DataTablePagination
+            testid="safety-quality-pagination"
+            offset={page * pageSize}
+            pageSize={pageSize}
+            total={rows?.length ?? 0}
+            onPrevious={() => setPage((current) => Math.max(0, current - 1))}
+            onNext={() => setPage((current) => current + 1)}
+            onPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSize={setPageSize}
+          />
+        }
         cardUntil="lg"
         emptyState={
           <p data-testid="safety-quality-empty" className="text-sm text-muted-foreground">

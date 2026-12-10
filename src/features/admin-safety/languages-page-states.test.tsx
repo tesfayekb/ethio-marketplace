@@ -203,7 +203,7 @@ describe("Lane LQ — Models and languages", () => {
       atWidth(width);
       state.rpc.mockImplementation(async (name: string) =>
         name === "admin_screening_tests"
-          ? { data: null, error: { message: "network down" } }
+          ? { data: null, error: { message: "TypeError: Failed to fetch" } }
           : { data: OVERVIEW_ANSWER, error: null },
       );
       draw();
@@ -386,23 +386,22 @@ describe("Lane LQ — Models and languages", () => {
       if (code === "featureOff")
         expect(screen.getByTestId("safety-languages-run-ai")).toHaveAttribute("href", "/admin/ai");
       else expect(screen.queryByTestId("safety-languages-run-ai")).toBeNull();
+      if (code !== "featureOff") return;
+      // Without the AI page's reader: the same words, and no link.
+      cleanup();
+      state.permissions = [
+        doorPermission("admin_screening_tests"),
+        ...WRITERS.map((door) => doorPermission(door)),
+      ];
+      expect(state.permissions).not.toContain(doorPermission("admin_ai_features"));
+      draw();
+      await openAct("run-test");
+      await confirmWith("safety-languages-run");
+      expect(await screen.findByTestId("safety-languages-run-problem")).toHaveTextContent(
+        word("admin.safety.tests.error.featureOff"),
+      );
+      expect(screen.queryByTestId("safety-languages-run-ai")).toBeNull();
     });
-
-  it("LQ-10 featureOff without the AI page's reader draws the words and no link uf:A38.10", async () => {
-    state.permissions = [
-      doorPermission("admin_screening_tests"),
-      ...WRITERS.map((door) => doorPermission(door)),
-    ];
-    expect(state.permissions).not.toContain(doorPermission("admin_ai_features"));
-    answer(() => ({ data: null, error: { message: "featureOff" } }));
-    draw();
-    await openAct("run-test");
-    await confirmWith("safety-languages-run");
-    expect(await screen.findByTestId("safety-languages-run-problem")).toHaveTextContent(
-      word("admin.safety.tests.error.featureOff"),
-    );
-    expect(screen.queryByTestId("safety-languages-run-ai")).toBeNull();
-  });
 
   it("LQ-11 a cancelled second factor on a run sends nothing and says nothing uf:A38.10", async () => {
     state.guard.mockRejectedValue(new StepUpCancelled());

@@ -167,7 +167,7 @@ export function TestSetImport({
       const count = await draftNow(job.target);
       if (count === null) {
         setOutcome({ kind: "unread" });
-      } else if (refusal.key === "common.error") {
+      } else if (!refusal.refused) {
         setOutcome({ kind: "failed", count, resumeAt: Math.max(0, count - job.base) });
       } else {
         const why = tv(
