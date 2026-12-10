@@ -550,6 +550,8 @@ A14.18 | - | Term list for a reader who may only read (no writing control) and n
 A14.19 | - | Who approved a text, on the interface and catalogue texts: approved by a person, approved by the AI, machine output waiting, an unknown mark said (translation-mark.tsx)
 A14.20 | - | Why a held text is held: one line per check's code and one for the review word, a code or word outside the console's lists on its fixed line (translation-mark-reasons.tsx, translation-codes.ts)
 A14.21 | - | Approved by filter (all, the AI, a person) on both pages, held in the address; a refused value reads as all (translation-mark-filter.ts)
+A14.22 | - | AI press summary: one line per outcome that happened (approved by the AI, passed and waiting, held, out of date, gone, not recorded) with its count, added up over the chunks, for both scopes (press-outcomes-summary.tsx, press-outcomes.ts)
+A14.23 | - | AI press summary: each held text by its key with why it is held, ten drawn and the rest counted (press-outcomes-summary.tsx)
 screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/legal/legal-page.tsx (P), legal-facts-card.tsx (C)
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)

@@ -1,6 +1,6 @@
 import type { MessageKey } from "@/i18n/types";
 
-import type { CheckReason, ReviewReason } from "./translation-codes";
+import type { CheckReason, PressOutcome, ReviewReason } from "./translation-codes";
 
 /**
  * Lane LTR-2 — the words of the console's closed lists (translation-codes.ts), apart from the
@@ -41,4 +41,18 @@ export function checkReasonKey(code: CheckReason): MessageKey {
 
 export function reviewReasonKey(code: ReviewReason): MessageKey {
   return REVIEW_WORDS[code];
+}
+
+/** Lane LTR-4 — one line of a press's summary per outcome; each carries {count}. */
+const OUTCOME_WORDS = {
+  approved: "admin.translations.ai.outcome.approved",
+  passed: "admin.translations.ai.outcome.passed",
+  held: "admin.translations.ai.outcome.held",
+  stale: "admin.translations.ai.outcome.stale",
+  gone: "admin.translations.ai.outcome.gone",
+  unrecorded: "admin.translations.ai.outcome.unrecorded",
+} as const satisfies Record<PressOutcome, MessageKey>;
+
+export function pressOutcomeKey(outcome: PressOutcome): MessageKey {
+  return OUTCOME_WORDS[outcome];
 }

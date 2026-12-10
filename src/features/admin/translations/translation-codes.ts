@@ -37,6 +37,21 @@ export const CONSOLE_REVIEW_CODES = [
   "other",
 ] as const;
 
+/**
+ * Lane LTR-4 — what the database did with a text a press wrote: the server's `VERDICT_OUTCOMES`, in
+ * its order, then `unrecorded` (the text is written and its verdict could not be recorded, or the
+ * answer named an outcome outside the list). translation-codes.test.ts compares them.
+ */
+export const UNRECORDED = "unrecorded" as const;
+export const CONSOLE_VERDICT_OUTCOMES = ["approved", "passed", "held", "stale", "gone"] as const;
+export const CONSOLE_PRESS_OUTCOMES = [...CONSOLE_VERDICT_OUTCOMES, UNRECORDED] as const;
+export type PressOutcome = (typeof CONSOLE_PRESS_OUTCOMES)[number];
+
+/** An outcome as the console can say it: one of its list, else unrecorded (never approved). */
+export function pressOutcomeOf(value: string): PressOutcome {
+  return CONSOLE_VERDICT_OUTCOMES.find((outcome) => outcome === value) ?? UNRECORDED;
+}
+
 export type CheckReason = (typeof CONSOLE_CHECK_CODES)[number] | typeof OUTSIDE;
 export type ReviewReason = (typeof CONSOLE_REVIEW_CODES)[number] | typeof OUTSIDE;
 

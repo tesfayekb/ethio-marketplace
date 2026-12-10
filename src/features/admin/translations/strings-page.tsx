@@ -463,6 +463,7 @@ export function AdminTranslationsStringsPage({
                   filter={query}
                   guard={guard}
                   countRead={{ error: stats.error, onRetry: () => void stats.refetch() }}
+                  usage={usage.data}
                 />
               ) : null}
 

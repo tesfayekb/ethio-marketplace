@@ -280,7 +280,7 @@ describe("the bulk action names only its own running state", () => {
           expect(start).toBeDisabled();
         });
       } finally {
-        finish({ done: 1, flagged: 0, failed: [] });
+        finish({ done: 1, flagged: 0, failed: [], outcomes: [], unshaped: 0 });
       }
       await screen.findByTestId("ai-bulk-summary");
     });
@@ -328,7 +328,13 @@ describe("the bar's notices report through the one notice (LS2)", () => {
       rows: [untranslatedRow("k1")],
       totalCount: 1,
     });
-    vi.mocked(aiTranslate).mockResolvedValue({ done: 1, flagged: null, failed: [] });
+    vi.mocked(aiTranslate).mockResolvedValue({
+      done: 1,
+      flagged: null,
+      failed: [],
+      outcomes: [],
+      unshaped: 0,
+    });
     render(
       <AiBulkBar
         lang="am"

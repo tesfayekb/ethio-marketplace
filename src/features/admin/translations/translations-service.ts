@@ -11,8 +11,10 @@ import type { TranslateReason } from "@/lib/schemas/translate";
 
 import {
   checkReasonOf,
+  pressOutcomeOf,
   reviewReasonOf,
   type CheckReason,
+  type PressOutcome,
   type ReviewReason,
 } from "./translation-codes";
 import { PSEUDO_LANG, PSEUDO_LANG_NAME_EN, PSEUDO_LANG_NAME_NATIVE } from "./pseudo";
@@ -792,6 +794,16 @@ export interface AiTranslateItem {
   context?: string;
   key: string;
   source: string;
+  /** Lane LTR-4 — the screens the usage map names for the key (bulk-collect.ts keeps the limits). */
+  usedOn?: string[];
+}
+
+/** Lane LTR-4 — what the database did with one written text, narrowed to the console's lists. */
+export interface PressOutcomeEntry {
+  key: string;
+  outcome: PressOutcome;
+  codes: CheckReason[];
+  review: ReviewReason | null;
 }
 
 export interface AiTranslateResult {
@@ -802,6 +814,10 @@ export interface AiTranslateResult {
    */
   flagged: number | null;
   failed: { key: string; reason: string }[];
+  /** Lane LTR-4 — one entry per written text; none when the answer carried no outcomes. */
+  outcomes: PressOutcomeEntry[];
+  /** Lane LTR-4 — entries of another shape: left out of `outcomes`, counted as unrecorded. */
+  unshaped: number;
 }
 
 /**
@@ -831,6 +847,35 @@ function isTranslateFailure(value: unknown): value is { key: string; reason: str
   );
 }
 
+/** Lane LTR-4 — the answer's outcomes: the entries narrowed, the others counted. */
+function pressOutcomesOf(value: unknown): { outcomes: PressOutcomeEntry[]; unshaped: number } {
+  if (!Array.isArray(value)) return { outcomes: [], unshaped: 0 };
+  const outcomes: PressOutcomeEntry[] = [];
+  let unshaped = 0;
+  for (const raw of value) {
+    const entry = pressOutcomeEntryOf(raw);
+    if (entry === null) unshaped += 1;
+    else outcomes.push(entry);
+  }
+  return { outcomes, unshaped };
+}
+
+/** Lane LTR-4 — one outcome entry as the route sends it, narrowed; null for another shape. */
+function pressOutcomeEntryOf(value: unknown): PressOutcomeEntry | null {
+  if (typeof value !== "object" || value === null) return null;
+  const entry = value as Record<string, unknown>;
+  const { key, outcome, codes, review } = entry;
+  if (typeof key !== "string" || typeof outcome !== "string") return null;
+  if (!Array.isArray(codes) || !codes.every((code) => typeof code === "string")) return null;
+  if (review !== null && typeof review !== "string") return null;
+  return {
+    key,
+    outcome: pressOutcomeOf(outcome),
+    codes: codes.map((code: string) => checkReasonOf(code)),
+    review: review === null ? null : reviewReasonOf(review),
+  };
+}
+
 async function postTranslate(body: Record<string, unknown>): Promise<AiTranslateResult> {
   const answer = await callRoute("/api/translate", {
     method: "POST",
@@ -856,6 +901,7 @@ async function postTranslate(body: Record<string, unknown>): Promise<AiTranslate
         ? null
         : payload.flagged,
     failed: failed.filter(isTranslateFailure),
+    ...pressOutcomesOf(payload?.outcomes),
   };
 }
 

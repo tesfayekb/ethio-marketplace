@@ -8,11 +8,14 @@ import { ownValue } from "@/lib/own-key";
 import {
   CONSOLE_CHECK_CODES,
   CONSOLE_REVIEW_CODES,
+  CONSOLE_PRESS_OUTCOMES,
   OUTSIDE,
+  UNRECORDED,
   checkReasonOf,
+  pressOutcomeOf,
   reviewReasonOf,
 } from "./translation-codes";
-import { checkReasonKey, reviewReasonKey } from "./translation-codes-words";
+import { checkReasonKey, pressOutcomeKey, reviewReasonKey } from "./translation-codes-words";
 
 /** The members of a server module's `export const <name> = [ … ] as const;`, read as text. */
 function serverList(path: string, name: string): string[] {
@@ -53,5 +56,15 @@ describe("the console's closed lists (lane LTR-2, DEC-580)", () => {
     }
     const lists = readFileSync("src/features/admin/translations/translation-codes.ts", "utf8");
     expect(lists).not.toMatch(/admin\.translations\./);
+  });
+
+  it("TCD-5 the press's outcomes equal the server's VERDICT_OUTCOMES with unrecorded added; one outside reads as unrecorded", () => {
+    const server = serverList("src/server/translation-verdict.ts", "VERDICT_OUTCOMES");
+    expect(server.length).toBeGreaterThan(0);
+    expect([...CONSOLE_PRESS_OUTCOMES]).toEqual([...server, UNRECORDED]);
+    expect(pressOutcomeOf("approvedish")).toBe(UNRECORDED);
+    expect(pressOutcomeOf("held")).toBe("held");
+    for (const outcome of CONSOLE_PRESS_OUTCOMES)
+      expect(ownValue(en, pressOutcomeKey(outcome)), outcome).toBeTruthy();
   });
 });

@@ -194,7 +194,13 @@ describe("the machine-translation client (Foundations turn 19)", () => {
         lang: "am",
         items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
       }),
-    ).toEqual({ done: 2, flagged: 1, failed: [{ key: "a", reason: "providerNoText" }] });
+    ).toEqual({
+      done: 2,
+      flagged: 1,
+      failed: [{ key: "a", reason: "providerNoText" }],
+      outcomes: [],
+      unshaped: 0,
+    });
     route.answer = answered(200, {
       languages: [{ code: "am", name: "Amharic" }, { code: 1 }, null],
     });
@@ -214,6 +220,8 @@ describe("the machine-translation client (Foundations turn 19)", () => {
       done: 2,
       flagged: null,
       failed: [],
+      outcomes: [],
+      unshaped: 0,
     });
     route.answer = answered(200, { done: 2, failed: [] });
     expect((await aiTranslate({ lang: "am", items: [{ key: "k", source: "s" }] })).flagged).toBe(
@@ -575,5 +583,48 @@ describe("LTR-2 the marks of both list readers", () => {
         JSON.stringify(note),
       ).rejects.toBeInstanceOf(ReaderError);
     }
+  });
+});
+
+describe("what a press's answer says of each text (lane LTR-4)", () => {
+  it("SVC-O1 the outcomes are read and narrowed; usedOn rides an interface item and never a catalogue item", async () => {
+    route.calls = [];
+    route.answer = answered(200, {
+      done: 4,
+      flagged: 0,
+      failed: [],
+      outcomes: [
+        { key: "a", outcome: "approved", codes: [], review: null },
+        { key: "b", outcome: "held", codes: ["markup", "madeUp"], review: "tone" },
+        { key: "c", outcome: "approvedLater", codes: [], review: "invented" },
+        { key: "d", outcome: "unrecorded", codes: [], review: null },
+        { key: 5, outcome: "approved", codes: [], review: null },
+        { key: "e", outcome: "passed", codes: "markup", review: null },
+        "x",
+      ],
+    });
+    const result = await aiTranslate({
+      lang: "am",
+      items: [{ key: "a", source: "s", usedOn: ["/admin"] }],
+    });
+    expect(result.outcomes).toEqual([
+      { key: "a", outcome: "approved", codes: [], review: null },
+      { key: "b", outcome: "held", codes: ["markup", "outside"], review: "tone" },
+      { key: "c", outcome: "unrecorded", codes: [], review: "outside" },
+      { key: "d", outcome: "unrecorded", codes: [], review: null },
+    ]);
+    expect(result.unshaped).toBe(3);
+    expect(result.done).toBe(4);
+
+    route.answer = answered(200, { done: 1, flagged: 0, failed: [] });
+    const bare = await aiTranslateEntities({
+      lang: "am",
+      items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
+    });
+    expect(bare).toMatchObject({ done: 1, outcomes: [], unshaped: 0 });
+
+    const bodies = route.calls.map((call) => call.init?.json as { items: object[] });
+    expect(bodies[0]?.items[0]).toEqual({ key: "a", source: "s", usedOn: ["/admin"] });
+    expect(bodies[1]?.items[0]).not.toHaveProperty("usedOn");
   });
 });

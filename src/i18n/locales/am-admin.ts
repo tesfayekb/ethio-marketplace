@@ -1025,6 +1025,15 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.ai.progress": "ከ{total} ውስጥ {done} ተልኳል…",
   "admin.translations.ai.summary": "{done} ተተርጉመዋል፣ {flagged} ተለይተዋል፣ {failed} አልተሳኩም።",
   "admin.translations.ai.failedList": "ያልተተረጎሙ: {keys}",
+  "admin.translations.ai.outcome.approved": "{count} approved by the AI.",
+  "admin.translations.ai.outcome.passed": "{count} passed, waiting for a person.",
+  "admin.translations.ai.outcome.held": "{count} held:",
+  "admin.translations.ai.outcome.stale":
+    "{count} out of date: the English text changed while the AI was translating.",
+  "admin.translations.ai.outcome.gone": "{count} gone: the text was removed meanwhile.",
+  "admin.translations.ai.outcome.unrecorded":
+    "{count} not recorded: written, waiting for a person.",
+  "admin.translations.ai.heldRest": "{count} more held. The list below says why on each row.",
   "admin.error.rateLimited": "ባለፈው ሰዓት ውስጥ ብዙ ለውጦች ተደርገዋል። ቆይተው እንደገና ይሞክሩ።",
   "admin.error.rateLimitedWhen": "ባለፈው ሰዓት ውስጥ ብዙ ለውጦች ተደርገዋል። {when} እንደገና ይሞክሩ።",
   "admin.translations.translator.languages": "ቋንቋዎች",

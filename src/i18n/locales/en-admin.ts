@@ -1076,6 +1076,15 @@ export const enAdmin = {
   "admin.translations.ai.progress": "{done} of {total} sent…",
   "admin.translations.ai.summary": "{done} translated, {flagged} flagged, {failed} failed.",
   "admin.translations.ai.failedList": "Not translated: {keys}",
+  "admin.translations.ai.outcome.approved": "{count} approved by the AI.",
+  "admin.translations.ai.outcome.passed": "{count} passed, waiting for a person.",
+  "admin.translations.ai.outcome.held": "{count} held:",
+  "admin.translations.ai.outcome.stale":
+    "{count} out of date: the English text changed while the AI was translating.",
+  "admin.translations.ai.outcome.gone": "{count} gone: the text was removed meanwhile.",
+  "admin.translations.ai.outcome.unrecorded":
+    "{count} not recorded: written, waiting for a person.",
+  "admin.translations.ai.heldRest": "{count} more held. The list below says why on each row.",
   "admin.error.rateLimited": "Too many changes in the last hour. Try again later.",
   "admin.error.rateLimitedWhen": "Too many changes in the last hour. Try again {when}.",
   "admin.translations.translator.languages": "Languages",
