@@ -303,7 +303,7 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
       const failed = await screen.findByTestId("kit-import-failed");
       expect(within(failed).getByText(word("admin.translations.kit.import.failed"))).toBeTruthy();
       await waitFor(() => expect(state.written).toHaveBeenCalledTimes(1));
-      fireEvent.click(within(failed).getByTestId("kit-import-retry"));
+      fireEvent.click(screen.getByTestId("kit-import-retry"));
       fireEvent.click(await screen.findByTestId("kit-import-confirm-action"));
       expect(await screen.findByTestId("kit-import-result")).toBeTruthy();
       expect(state.send).toHaveBeenCalledTimes(2);

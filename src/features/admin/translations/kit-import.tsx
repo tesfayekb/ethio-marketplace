@@ -9,6 +9,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -44,7 +45,7 @@ type Read = { entries: KitImportEntry[] };
 type Said =
   | { kind: "result"; result: KitImportResult }
   | { kind: "error"; text: string }
-  | { kind: "failed" };
+  | { kind: "failed"; failure: unknown };
 
 export function KitImport({
   lang,
@@ -128,7 +129,7 @@ export function KitImport({
     } catch (failure: unknown) {
       const text = refusalText(failure, entries.length);
       if (text === null) {
-        setSaid({ kind: "failed" });
+        setSaid({ kind: "failed", failure });
         await onWritten().catch(() => undefined);
       } else if (text !== undefined) {
         setRead(null);
@@ -210,10 +211,13 @@ export function KitImport({
         </p>
       ) : null}
       {said?.kind === "failed" ? (
-        <div className="space-y-2" data-testid="kit-import-failed">
-          <p role="alert" className="text-sm text-destructive">
-            {t("admin.translations.kit.import.failed")}
-          </p>
+        <div className="space-y-2">
+          <FailureNotice
+            testid="kit-import-failed"
+            size="line"
+            subject={t("admin.translations.kit.import.failed")}
+            error={said.failure}
+          />
           {read !== null && !sending ? (
             <Button
               type="button"
