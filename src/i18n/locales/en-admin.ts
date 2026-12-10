@@ -2854,9 +2854,9 @@ export const enAdmin = {
   "admin.safety.tests.error.passMarkUnsealed":
     "Both pass marks of this market, the first judge's and the second's, must be sealed on the Dials page before a run.",
   "admin.safety.tests.error.featureOff":
-    "The two test features are switched off. Switch them on on the AI page.",
+    "The two test features are switched off. Switch them on in AI features.",
   "admin.safety.tests.dialsLink": "Open Dials",
-  "admin.safety.tests.aiLink": "Open AI",
+  "admin.safety.tests.aiLink": "Open AI features",
   "admin.safety.tests.error.tooManyItems":
     "The draft would hold more than {max} items. Start again with an empty draft.",
   "admin.safety.tests.error.badItem":

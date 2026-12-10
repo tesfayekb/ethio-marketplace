@@ -332,6 +332,7 @@ function LanguagesBody({
         rowKey={(row) => `${row.language}|${row.country}`}
         rowTestId={(row) => `safety-languages-row-${row.language}-${row.country}`}
         caption={t("admin.safety.languages.title")}
+        guide={{ prefix: "admin.safety.languages", next: { section: "safetyQuality" } }}
         toolbar={
           <TableToolbar
             testid="safety-languages-toolbar"

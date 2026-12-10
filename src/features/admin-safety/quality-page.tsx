@@ -145,6 +145,7 @@ function QualityBody() {
         rowKey={(row) => `${row.language}|${row.country}`}
         rowTestId={(row) => `safety-quality-row-${row.language}-${row.country}`}
         caption={t("admin.safety.quality.title")}
+        guide={{ prefix: "admin.safety.quality", next: { section: "safetyLanguages" } }}
         toolbar={
           <TableToolbar
             testid="safety-quality-toolbar"
