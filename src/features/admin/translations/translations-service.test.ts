@@ -522,7 +522,7 @@ describe("LTR-2 the marks of both list readers", () => {
     db.args = [];
   });
 
-  it("MSV-1 the interface reader sends who approved and reads the mark and the narrowed reasons", async () => {
+  it("TMS-1 the interface reader sends who approved and reads the mark and the narrowed reasons", async () => {
     db.data = [ROWS.interface];
     const page = await listTranslations({ lang: "am", mark: "ai" });
     expect(db.calls.at(-1)).toBe("admin_list_translations");
@@ -544,7 +544,7 @@ describe("LTR-2 the marks of both list readers", () => {
     expect((await listTranslations({ lang: "am" })).rows[0]?.mark).toBe("unknown");
   });
 
-  it("MSV-2 the catalogue reader sends who approved and reads the mark and the reasons", async () => {
+  it("TMS-2 the catalogue reader sends who approved and reads the mark and the reasons", async () => {
     db.data = [ROWS.entity];
     const page = await listEntityTranslations({ lang: "am", mark: "person" });
     expect(db.calls.at(-1)).toBe("admin_list_entity_translations");
@@ -557,7 +557,7 @@ describe("LTR-2 the marks of both list readers", () => {
     expect(db.args.at(-1)).toMatchObject({ p_mark: "all" });
   });
 
-  it("MSV-3 a note of another shape is a typed failure on both readers, never a text with no note", async () => {
+  it("TMS-3 a note of another shape is a typed failure on both readers, never a text with no note", async () => {
     for (const note of [
       "passed",
       [],
