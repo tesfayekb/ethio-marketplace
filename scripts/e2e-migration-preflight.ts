@@ -42,6 +42,7 @@ import { fileURLToPath } from "node:url";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { errorText } from "../src/lib/error-text";
+import { ownMarkOf, stampOf } from "./lib/migration-mark";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REAL_MIGRATIONS_DIR = join(HERE, "..", "supabase", "migrations");
@@ -64,7 +65,7 @@ export function localMigrations(): string[] {
 }
 
 function versionOf(filename: string): string {
-  return filename.split("_")[0] ?? "";
+  return stampOf(filename);
 }
 
 /**
@@ -77,9 +78,7 @@ function versionOf(filename: string): string {
  */
 export function declaredMark(filename: string): string {
   const sql = readFileSync(join(MIGRATIONS_DIR, filename), "utf8");
-  const marks = [...sql.matchAll(/migration_marks[^;]*?'(\d{14})'/gi)].map((m) => m[1]!);
-  const own = marks.length === 0 ? versionOf(filename) : marks.sort()[marks.length - 1]!;
-  return healedMark(own);
+  return healedMark(ownMarkOf(sql, filename));
 }
 
 /**

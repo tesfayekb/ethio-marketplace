@@ -8,8 +8,9 @@ alwaysApply: false
 
 Schema truth is `supabase/migrations/` (append-only). You WRITE migration files and end the part
 with a MIGRATION stop. You never apply a migration — not on ethio-staging, not on ethio-prod, not
-through an MCP server, the `supabase` CLI, `psql`, a SQL editor or any other path. Applying to the
-throwaway local stack `bun run db:proof` starts (rule 50, DEC-343) is a proof, not an apply. The supervisor
+through an MCP server, the `supabase` CLI, `psql`, a SQL editor or any other path; starting or
+approving the `Apply migrations` workflow (`apply-migrations.yml`, DEC-620) is an apply, and it is
+the operator's alone. Applying to the throwaway local stack `bun run db:proof` starts (rule 50, DEC-343) is a proof, not an apply. The supervisor
 reviews the file and applies it on ethio-staging (where its proofs run on a real schema) and reads
 back its mark; production is applied behind the operator's own approval. Then the supervisor sends
 `continue`.
