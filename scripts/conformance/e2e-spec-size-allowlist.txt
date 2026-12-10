@@ -10,4 +10,4 @@ e2e/post-wizard-pricing.spec.ts#26 | over rule 20's size, split by area in its o
 e2e/post-wizard-specs.spec.ts#39 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
 e2e/posting-routes.spec.ts#40 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
 e2e/shell.spec.ts#113 | over rule 20's size, split by area in its own turn (cursor bundle C4 E3, INC-1364) | 2027-03-31
-e2e/screening-pipeline.spec.ts#31 | over rule 20's size: cursor-stage2-b5's brief puts SWL-1 to SWL-4 and cursor-stage2-b6's brief puts SDP-9 to SDP-12 in this file beside the claim's tests, on its shared helpers; split by area in its own turn | 2027-03-31
+e2e/screening-pipeline.spec.ts#33 | over rule 20's size: cursor-stage2-b5's brief puts SWL-1 to SWL-4, cursor-stage2-b6's brief puts SDP-9 to SDP-12 and cursor-stage2-b7's brief puts SPT-1 to SPT-5 in this file beside the claim's tests, on its shared helpers; split by area in its own turn | 2027-03-31

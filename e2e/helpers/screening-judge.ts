@@ -1,5 +1,6 @@
 import type { AiImage } from "../../src/server/ai/tasks";
 import { screeningDoors } from "../../src/server/screening/doors";
+import { testPhotos } from "../../src/server/screening/test-photos";
 import { runScreening } from "../../src/server/screening/worker";
 import type {
   JudgeName,
@@ -82,13 +83,84 @@ export async function runWorkerOn(
   const jobId = await jobFirst(listingId);
   const calls: JudgeCall[] = [];
   const logs: string[] = [];
-  const open = { on: true } as const;
   const result = await runScreening({
     doors: screeningDoors({
       claim: (args) => admin.rpc("screening_claim", { ...args, p_job: jobId }),
       record: (args) => admin.rpc("screening_record", args),
       apply: (args) => admin.rpc("screening_apply", args),
     }),
+    ...scripted(script, calls, logs),
+    photos,
+  });
+  return { result, calls, logs };
+}
+
+/**
+ * Stage 2 B7 — ONE ROUND OF THE WORKER ON THE TEST QUEUE: the same orchestrator over the three TEST doors
+ * (`screening_test_claim`, `screening_test_record`, `screening_test_apply`), the test's own judge, and the
+ * REAL photos reader of the test queue (src/server/screening/test-photos.ts: the job runs the same one),
+ * so a doubted test photo reaches the second judge as the image the database holds. The test claim has
+ * no aim: it opens the runs that are due and takes whatever test item is due on the database, which a
+ * shared one holds for other tests too — a test that calls this is `@global-state`, and its script
+ * answers by the item's own text (the scratch tag), never by the order of the calls. A round claims
+ * until the claim answers fewer jobs than it asked for; an item of another market under the same rules
+ * version waits for the next round (`screening_test_claim`), so a test that waits for a run's end runs
+ * rounds (`runTestWorkerUntil`).
+ */
+export async function runTestWorker(
+  script: JudgeScript,
+): Promise<{ result: ScreeningResult; calls: JudgeCall[]; logs: string[] }> {
+  const admin = adminClient();
+  const calls: JudgeCall[] = [];
+  const logs: string[] = [];
+  const result = await runScreening({
+    doors: screeningDoors({
+      claim: (args) =>
+        admin.rpc("screening_test_claim", {
+          p_limit: args.p_limit,
+          p_rules_version: args.p_rules_version,
+        }),
+      record: (args) => admin.rpc("screening_test_record", args),
+      apply: (args) => admin.rpc("screening_test_apply", args),
+    }),
+    ...scripted(script, calls, logs),
+    photos: testPhotos(
+      (args) => admin.rpc("screening_test_photos", args),
+      (line) => logs.push(line),
+    ),
+  });
+  return { result, calls, logs };
+}
+
+/**
+ * Rounds of `runTestWorker` until `done` says the run has ended (read from the database, never from a
+ * round's figures), at most `rounds` of them: the calls and the log lines of every round, and whether it
+ * ended. A run that has not ended is answered, never waited for beyond the rounds.
+ */
+export async function runTestWorkerUntil(
+  script: JudgeScript,
+  done: () => Promise<boolean>,
+  rounds = 8,
+): Promise<{ ended: boolean; calls: JudgeCall[]; logs: string[] }> {
+  const calls: JudgeCall[] = [];
+  const logs: string[] = [];
+  for (let round = 0; round < rounds; round += 1) {
+    const one = await runTestWorker(script);
+    calls.push(...one.calls);
+    logs.push(...one.logs);
+    if (await done()) return { ended: true, calls, logs };
+  }
+  return { ended: await done(), calls, logs };
+}
+
+/** The judges, the gates, the code's half of the rules version and the clock the two runners share. */
+function scripted(
+  script: JudgeScript,
+  calls: JudgeCall[],
+  logs: string[],
+): Pick<ScreeningDeps, "judges" | "gates" | "codeVersion" | "now" | "log"> {
+  const open = { on: true } as const;
+  return {
     judges: {
       call: async (judge, material, images) => {
         calls.push({ judge, material, images: images ?? [] });
@@ -96,11 +168,9 @@ export async function runWorkerOn(
       },
       stamp: (judge) => ({ model: `${SCRATCH_PREFIXES.dash}model`, modelVersion: `e2e:${judge}` }),
     },
-    photos,
     gates: async () => ({ first: open, second: open }),
     codeVersion: () => JUDGE_RULES_VERSION,
     now: Date.now,
     log: (line) => logs.push(line),
-  });
-  return { result, calls, logs };
+  };
 }
