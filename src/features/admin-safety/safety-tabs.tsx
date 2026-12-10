@@ -4,12 +4,18 @@ import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-const TABS = [
+export const TABS = [
   {
     id: "overview",
     to: "/admin/safety",
     door: "admin_screening_overview",
     key: "admin.safety.tabs.overview",
+  },
+  {
+    id: "features",
+    to: "/admin/ai",
+    door: "admin_ai_features",
+    key: "admin.safety.tabs.features",
   },
   {
     id: "exceptions",
@@ -40,6 +46,18 @@ const TABS = [
     to: "/admin/safety/policy",
     door: "admin_screening_policy",
     key: "admin.safety.tabs.policy",
+  },
+  {
+    id: "languages",
+    to: "/admin/safety/languages",
+    door: "admin_screening_tests",
+    key: "admin.safety.tabs.languages",
+  },
+  {
+    id: "quality",
+    to: "/admin/safety/quality",
+    door: "admin_screening_tests",
+    key: "admin.safety.tabs.quality",
   },
   {
     id: "stop",

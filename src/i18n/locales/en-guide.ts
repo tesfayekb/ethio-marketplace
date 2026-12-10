@@ -589,4 +589,26 @@ export const enGuide = {
   "admin.safety.policy.guide.how":
     "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
   "admin.safety.policy.guide.next": "Open the AI and safety Overview page.",
+  "admin.safety.languages.guide.what":
+    "Each language and market's test set and attack set: what is sealed, the draft, a run asked for or running, and the newest run.",
+  "admin.safety.languages.guide.col.language": "The language the sets are written in.",
+  "admin.safety.languages.guide.col.market": "The market whose policy judges the sets.",
+  "admin.safety.languages.guide.col.test":
+    "Proven or Not proven, the sealed items by expected answer, the draft's size, a run asked for or running, and the newest test run with its score and judges.",
+  "admin.safety.languages.guide.col.attack":
+    "The sealed attack items by expected answer, the draft's size, a run asked for or running, and the newest attack run with its score and judges.",
+  "admin.safety.languages.guide.how":
+    "Start a set brings a file of items into a new set's draft. On a row's menu, Bring items adds to the draft, Seal makes the draft the active set, and Run asks for a run of the active set. Each asks for a reason and your second factor. A run needs both pass marks of the market sealed on the Dials page and the two test features switched on.",
+  "admin.safety.languages.guide.next": "Open Quality to compare every language's newest scores.",
+  "admin.safety.quality.guide.what":
+    "Each language and market's newest closed test run and attack run.",
+  "admin.safety.quality.guide.col.language": "The language the sets are written in.",
+  "admin.safety.quality.guide.col.market": "The market whose policy judged the runs.",
+  "admin.safety.quality.guide.col.test":
+    "The newest test run: Passed or Failed, its right answers of all items with their share, and when it finished; or No run yet.",
+  "admin.safety.quality.guide.col.attack":
+    "The newest attack run: Passed or Failed, its right answers with their share, how many items meant to be held were held, and when it finished; or No run yet.",
+  "admin.safety.quality.guide.how":
+    "Read the scores and choose which columns to show. This table has no write action; sets are brought in, sealed and run on Models and languages.",
+  "admin.safety.quality.guide.next": "Open Models and languages to bring in, seal or run a set.",
 } as const;

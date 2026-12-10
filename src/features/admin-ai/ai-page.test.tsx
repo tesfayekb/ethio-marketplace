@@ -34,6 +34,14 @@ vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: unknown) => ReactNode }) =>
     children(async (work: () => Promise<void>) => work()),
 }));
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("@/lib/use-settling", () => ({ useSettling: () => false }));
 vi.mock("./use-ai-calls", () => ({
   useAiCalls: () => ({
@@ -109,6 +117,27 @@ import { AdminAiPage } from "./ai-page";
 
 /** Bundle 13 turn 5 (D158) — the page draws each feature's state, spend and price; Edit needs manage. */
 describe("AdminAiPage (D158)", () => {
+  it("AIP-5 the AI and safety tabs draw above the page, AI features current after Overview; this page alone draws none uf:A27.16", () => {
+    shell.permissions = [
+      doorPermission("admin_ai_features"),
+      doorPermission("admin_screening_overview"),
+    ];
+    const { unmount } = render(<AdminAiPage />);
+    const tabs = within(screen.getByTestId("safety-tabs")).getAllByRole("link");
+    expect(tabs.map((tab) => tab.getAttribute("data-testid")).slice(0, 2)).toEqual([
+      "safety-tab-overview",
+      "safety-tab-features",
+    ]);
+    expect(screen.getByTestId("safety-tab-features")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("safety-tab-features")).toHaveAttribute("href", "/admin/ai");
+    expect(screen.getByTestId("admin-section-ai")).toBeInTheDocument();
+    unmount();
+    shell.permissions = [doorPermission("admin_ai_features")];
+    render(<AdminAiPage />);
+    expect(screen.queryByTestId("safety-tabs")).toBeNull();
+    expect(screen.getByTestId("admin-section-ai")).toBeInTheDocument();
+  });
+
   it("AIP-1 every row shows its state, the month's spend against its budget with its alert, and its price; Edit only with the feature door (admin_set_ai_feature)", () => {
     shell.permissions = [doorPermission("admin_ai_features")];
     const { unmount } = render(<AdminAiPage />);

@@ -491,6 +491,13 @@ export const enBase = {
   "admin.safety.tabs.overview": "Overview",
   "admin.safety.tabs.dials": "Dials",
   "admin.safety.tabs.policy": "Policy",
+  "admin.safety.tabs.languages": "Models and languages",
+  "admin.safety.tabs.quality": "Quality",
+  "admin.section.safetyLanguages.title": "Models and languages",
+  "admin.section.safetyLanguages.body":
+    "Bring in each language's test sets, seal them and ask for a run.",
+  "admin.section.safetyQuality.title": "Quality",
+  "admin.section.safetyQuality.body": "Test scores and attack results by language and market.",
   "admin.section.ai.title": "AI features",
   "admin.section.ai.body":
     "Each AI feature's switch, monthly budget, price, spend and recent calls.",

@@ -145,6 +145,8 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-87", route: "/admin/safety/exceptions", audience: "staff", area: "admin-system" },
   { id: "FCR-88", route: "/admin/safety/log", audience: "staff", area: "admin-system" },
   { id: "FCR-91", route: "/admin/safety/readings", audience: "staff", area: "admin-system" },
+  { id: "FCR-92", route: "/admin/safety/languages", audience: "staff", area: "admin-system" },
+  { id: "FCR-93", route: "/admin/safety/quality", audience: "staff", area: "admin-system" },
   { id: "FCR-82", route: "/offline", audience: "visitor", area: "public" },
 ];
 

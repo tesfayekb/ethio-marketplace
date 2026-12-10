@@ -160,6 +160,26 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    // Lane LQ — Models and languages: the test sets, gated by the sets' reader (PL1, SEC-RD-1).
+    id: "safetyLanguages",
+    path: "/admin/safety/languages",
+    door: "admin_screening_tests",
+    titleKey: "admin.section.safetyLanguages.title",
+    bodyKey: "admin.section.safetyLanguages.body",
+    navKey: "admin.safety.tabs.languages",
+    group: "services",
+  },
+  {
+    // Lane LQ — Quality: every viewer's scores by language, gated by the same reader.
+    id: "safetyQuality",
+    path: "/admin/safety/quality",
+    door: "admin_screening_tests",
+    titleKey: "admin.section.safetyQuality.title",
+    bodyKey: "admin.section.safetyQuality.body",
+    navKey: "admin.safety.tabs.quality",
+    group: "services",
+  },
+  {
     // Top-level, not nested under safety: a holder of the stop alone must pass the shell's gate.
     id: "safetyStop",
     path: "/admin/safety-stop",

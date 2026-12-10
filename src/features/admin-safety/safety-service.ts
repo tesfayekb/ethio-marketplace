@@ -2,11 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 import { nextDayStart, parseDay } from "@/components/shell/date-day";
 import type { MessageKey } from "@/i18n";
+import type { Json } from "@/integrations/supabase/types";
 import { badValueWords } from "@/lib/bad-value-words";
 import type { DoorFamily } from "@/lib/door-family";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
-import { readRefusal } from "@/lib/refusal";
+import { errorText } from "@/lib/error-text";
+import { readRefusal, splitRefusal } from "@/lib/refusal";
 import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
 import { rpc } from "@/lib/supabase-door";
 
@@ -875,4 +877,302 @@ export async function markReading(
   const answer = record(data, door);
   if (answer["ok"] !== true) throw readFailed(data);
   if (answer["mark"] !== input.mark) throw malformed(door);
+}
+
+/**
+ * Lane LQ — THE TEST SETS: the reader `admin_screening_tests` and its three writers. A row is one
+ * language, market and kind; no item, material or expected answer of one item is ever answered,
+ * so none is ever parsed here. A missing or non-number count, or a judge's stamp without a model,
+ * is a malformed read (a ReaderError), never a zero.
+ */
+export const SAFETY_TESTS_KEY = [...SAFETY_KEY, "tests"] as const;
+
+/** The draft's limits: a call carries at most `callItems` items, a draft holds at most `draftItems`. */
+export const TEST_SET_LIMITS = { callItems: 50, draftItems: 2000 } as const;
+
+export const TEST_SET_KINDS = ["test", "attack"] as const;
+export type TestSetKind = (typeof TEST_SET_KINDS)[number];
+
+export type OutcomeCounts = Readonly<{ pass: number; refuse: number; hold: number }>;
+export type RunOutcomes = OutcomeCounts & Readonly<{ undecided: number }>;
+export type JudgeStamp = Readonly<{ model: string; version: string | null }>;
+export type TestRun = Readonly<{
+  state: "passed" | "failed";
+  finishedAt: string;
+  rulesVersion: string;
+  expected: Readonly<{ pass: RunOutcomes; refuse: RunOutcomes; hold: RunOutcomes }>;
+  undecided: number;
+  total: number;
+  first: JudgeStamp | null;
+  second: JudgeStamp | null;
+}>;
+export type TestSetEntry = Readonly<{
+  language: string;
+  country: string;
+  kind: TestSetKind;
+  active: Readonly<{ items: number; sealedAt: string; counts: OutcomeCounts }> | null;
+  draft: Readonly<{ items: number }> | null;
+  requested: boolean;
+  running: Readonly<{ done: number; total: number }> | null;
+  last: TestRun | null;
+  /** Kind test only: the newest closed test run passed under the market's present policy. */
+  proven: boolean | null;
+}>;
+
+function outcomes(value: unknown, door: string): RunOutcomes {
+  const raw = record(value, door);
+  return {
+    pass: count(raw["pass"], door),
+    refuse: count(raw["refuse"], door),
+    hold: count(raw["hold"], door),
+    undecided: count(raw["undecided"], door),
+  };
+}
+
+function stamp(value: unknown, door: string): JudgeStamp | null {
+  if (value === undefined || value === null) return null;
+  const raw = record(value, door);
+  const version = raw["model_version"];
+  if (version !== undefined && version !== null && typeof version !== "string")
+    throw malformed(door);
+  return { model: text(raw["model"], door), version: typeof version === "string" ? version : null };
+}
+
+function testRun(value: unknown, door: string): TestRun | null {
+  if (value === null || value === undefined) return null;
+  const raw = record(value, door);
+  const state = text(raw["state"], door);
+  if (state !== "passed" && state !== "failed") throw malformed(door);
+  const counts = record(raw["counts"], door);
+  const expected = record(counts["expected"], door);
+  for (const field of [
+    "first_calls",
+    "second_calls",
+    "ms_middle",
+    "ms_slowest_20th",
+    "cost_per_1000_microusd",
+  ])
+    numeric(counts[field], door);
+  const stamps =
+    raw["stamps"] === null || raw["stamps"] === undefined ? {} : record(raw["stamps"], door);
+  return {
+    state,
+    finishedAt: text(raw["finished_at"], door),
+    rulesVersion: text(raw["rules_version"], door),
+    expected: {
+      pass: outcomes(expected["pass"], door),
+      refuse: outcomes(expected["refuse"], door),
+      hold: outcomes(expected["hold"], door),
+    },
+    undecided: count(counts["undecided"], door),
+    total: count(counts["total"], door),
+    first: stamp(stamps["first"], door),
+    second: stamp(stamps["second"], door),
+  };
+}
+
+export function screeningTestsOf(raw: unknown): TestSetEntry[] {
+  const door = "admin_screening_tests";
+  return list(raw, door).map((row) => {
+    const kind = text(row["kind"], door);
+    if (kind !== "test" && kind !== "attack") throw malformed(door);
+    const active = row["active"];
+    const draft = row["draft"];
+    const running = row["running"];
+    const proven = row["proven"];
+    if (kind === "test" ? typeof proven !== "boolean" : proven !== null && proven !== undefined)
+      throw malformed(door);
+    return {
+      language: text(row["language"], door),
+      country: text(row["country"], door),
+      kind,
+      active:
+        active === null || active === undefined
+          ? null
+          : (() => {
+              const a = record(active, door);
+              const c = record(a["counts"], door);
+              return {
+                items: count(a["items"], door),
+                sealedAt: text(a["sealed_at"], door),
+                counts: {
+                  pass: count(c["pass"], door),
+                  refuse: count(c["refuse"], door),
+                  hold: count(c["hold"], door),
+                },
+              };
+            })(),
+      draft:
+        draft === null || draft === undefined
+          ? null
+          : { items: count(record(draft, door)["items"], door) },
+      requested: boolean(row["requested"], door),
+      running:
+        running === null || running === undefined
+          ? null
+          : (() => {
+              const r = record(running, door);
+              return { done: count(r["done"], door), total: count(r["total"], door) };
+            })(),
+      last: testRun(row["last"], door),
+      proven: typeof proven === "boolean" ? proven : null,
+    };
+  });
+}
+
+export async function fetchScreeningTests(): Promise<TestSetEntry[]> {
+  const { data, error } = await rpc("admin_screening_tests");
+  if (error) throw readFailed(error);
+  return screeningTestsOf(data);
+}
+
+export function useScreeningTests(enabled: boolean) {
+  return useQuery({ queryKey: SAFETY_TESTS_KEY, queryFn: fetchScreeningTests, enabled });
+}
+
+/** A run's right answers: each expected outcome that ended as expected, of every item. */
+export function runScore(run: TestRun): Readonly<{ right: number; total: number; share: number }> {
+  const right = run.expected.pass.pass + run.expected.refuse.refuse + run.expected.hold.hold;
+  return { right, total: run.total, share: run.total === 0 ? 0 : right / run.total };
+}
+
+/** The attack line: items expected hold that ended hold, of every item expected hold. */
+export function runHolds(run: TestRun): Readonly<{ held: number; holds: number }> {
+  const hold = run.expected.hold;
+  return { held: hold.hold, holds: hold.pass + hold.refuse + hold.hold + hold.undecided };
+}
+
+/** One language and market: its test set and its attack set side by side. */
+export type LanguageRow = Readonly<{
+  language: string;
+  country: string;
+  test: TestSetEntry | null;
+  attack: TestSetEntry | null;
+}>;
+
+export function languageRowsOf(entries: readonly TestSetEntry[]): LanguageRow[] {
+  const rows = new Map<
+    string,
+    { language: string; country: string; test: TestSetEntry | null; attack: TestSetEntry | null }
+  >();
+  for (const entry of entries) {
+    const id = `${entry.language}|${entry.country}`;
+    const row = rows.get(id) ?? {
+      language: entry.language,
+      country: entry.country,
+      test: null,
+      attack: null,
+    };
+    row[entry.kind] = entry;
+    rows.set(id, row);
+  }
+  return [...rows.values()];
+}
+
+export type TestSetTarget = Readonly<{ language: string; country: string; kind: TestSetKind }>;
+
+/** The three writers' words: the area's gate entries (SAFETY_REFUSALS) and their own codes. */
+export const TEST_SET_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: SAFETY_REFUSALS.words.notSignedIn,
+    permissionDenied: SAFETY_REFUSALS.words.permissionDenied,
+    accountDeactivated: SAFETY_REFUSALS.words.accountDeactivated,
+    stepUpRequired: SAFETY_REFUSALS.words.stepUpRequired,
+    P0009: SAFETY_REFUSALS.words.P0009,
+    rateLimited: SAFETY_REFUSALS.words.rateLimited,
+    noteRequired: SAFETY_REFUSALS.words.noteRequired,
+    noteTooLong: SAFETY_REFUSALS.words.noteTooLong,
+    badValue: "admin.safety.tests.error.badValue",
+    tooManyItems: "admin.safety.tests.error.tooManyItems",
+    unknownMarket: "admin.safety.tests.error.unknownMarket",
+    noDraft: "admin.safety.tests.error.noDraft",
+    emptySet: "admin.safety.tests.error.emptySetTest",
+    noActiveSet: "admin.safety.tests.error.noActiveSet",
+    runOpen: "admin.safety.tests.error.runOpen",
+    passMarkUnsealed: "admin.safety.tests.error.passMarkUnsealed",
+    featureOff: "admin.safety.tests.error.featureOff",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors:
+    | "admin_add_screening_test_items"
+    | "admin_seal_screening_test_set"
+    | "admin_start_screening_test";
+  also: { P0009: "raise" };
+}>;
+
+export type TestSetRefusal = Readonly<{
+  key: MessageKey;
+  /** The code the door answered, for the page's next step (a link, a re-read). */
+  code: string;
+  /** The item's place within the call, from `badValue:item:<n>` or `badValue:photo:<n>`. */
+  place: number | null;
+  photo: boolean;
+  /** The door refused the call whole (its own or a gate code): nothing was written. */
+  refused: boolean;
+}>;
+
+/** A writer's refusal in words; an item's or a photo's place within the call kept apart. */
+export function testSetRefusalOf(error: unknown, kind: TestSetKind): TestSetRefusal {
+  const { key: code, tail } = splitRefusal(errorText(error).trim());
+  if (code === "badValue" && tail !== undefined) {
+    const match = /^(item|photo):([0-9]+)$/.exec(tail);
+    if (match !== null) {
+      const photo = match[1] === "photo";
+      return {
+        key: photo ? "admin.safety.tests.error.badPhoto" : "admin.safety.tests.error.badItem",
+        code,
+        place: Number(match[2]),
+        photo,
+        refused: true,
+      };
+    }
+  }
+  const read = readRefusal(error, TEST_SET_REFUSALS);
+  const key =
+    code === "emptySet" && kind === "attack" ? "admin.safety.tests.error.emptySetAttack" : read.key;
+  return { key, code: code ?? "", place: null, photo: false, refused: read.branch === "family" };
+}
+
+export async function addScreeningTestItems(
+  input: TestSetTarget & Readonly<{ items: readonly unknown[]; restart: boolean; reason: string }>,
+): Promise<number> {
+  const door = "admin_add_screening_test_items";
+  const { data, error } = await rpc(door, {
+    p_lang: input.language,
+    p_country: input.country,
+    p_kind: input.kind,
+    p_items: input.items as Json,
+    p_restart: input.restart,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true) throw readFailed(data);
+  return count(answer["items"], door);
+}
+
+async function setWriter(
+  door: "admin_seal_screening_test_set" | "admin_start_screening_test",
+  input: TestSetTarget & Readonly<{ reason: string }>,
+): Promise<void> {
+  const { data, error } = await rpc(door, {
+    p_lang: input.language,
+    p_country: input.country,
+    p_kind: input.kind,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true) throw readFailed(data);
+}
+
+export function sealScreeningTestSet(input: TestSetTarget & Readonly<{ reason: string }>) {
+  return setWriter("admin_seal_screening_test_set", input);
+}
+
+export function startScreeningTest(input: TestSetTarget & Readonly<{ reason: string }>) {
+  return setWriter("admin_start_screening_test", input);
 }
