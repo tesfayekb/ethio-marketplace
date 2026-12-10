@@ -132,7 +132,8 @@ const admin = {
   },
 };
 
-const { JOB, runScreeningTestJob, testPhotos } = await import("@/server/jobs/screening-test-run");
+const { JOB, runScreeningTestJob } = await import("@/server/jobs/screening-test-run");
+const { testPhotos } = await import("@/server/screening/test-photos");
 const run = () => runScreeningTestJob(admin as never, "run-1", { holder: "holder-1" });
 const names = () => state.rpc.map((call) => call.name);
 const recorded = (pass: string) =>
