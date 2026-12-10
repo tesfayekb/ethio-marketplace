@@ -105,6 +105,17 @@ const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]
   ["screening_decision_status", { p_decision: "pass" }],
   ["screening_status_decision", { p_status: "active" }],
   ["screening_codes_ok", { p_codes: [] }],
+  ["screening_test_marks_sealed", { p_country: "XX" }],
+  ["screening_test_material_ok", { p_material: {} }],
+  ["screening_test_abandon", { p_run: NIL }],
+  ["screening_test_close", { p_run: NIL }],
+  ["screening_test_claim", { p_limit: 1, p_rules_version: "x" }],
+  [
+    "screening_test_record",
+    { p_job: NIL, p_fingerprint: "0".repeat(64), p_pass: "rules", p_answer: {}, p_claim: NIL },
+  ],
+  ["screening_test_apply", { p_job: NIL, p_claim: NIL }],
+  ["screening_test_photos", { p_job: NIL, p_claim: NIL }],
 ];
 
 test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
