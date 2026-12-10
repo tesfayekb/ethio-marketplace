@@ -37,6 +37,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ownValue } from "../../src/lib/own-key";
 import { ownMarkOf } from "../lib/migration-mark";
+import { flaggedPattern, pattern } from "../lib/pattern";
 
 export const TARGETS = ["ethio-staging", "ethio-prod"] as const;
 export const MAX_FILES = 20;
@@ -183,9 +184,24 @@ export function connectionOf(url: string, rootCert: string): Conn {
   };
 }
 
-// INC-1580: libpq names the server's resolved address beside its host in a connection failure.
+// INC-1580: libpq names the server's resolved address beside its host in a connection failure. Every IPv4
+// literal and every IPv6 literal (RFC 4291 §2.2: its nine written shapes, the short ones included) is
+// masked; the lookarounds keep a match from starting or ending inside a longer word and from stopping
+// short of a dotted tail, so a time, a version, a mark, a hash and a cast are left as they are.
 const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
-const IPV6 = /\b[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{0,4}){3,7}\b/g;
+const HEXTET = /[0-9A-Fa-f]{1,4}/;
+const V6_FULL = pattern`(?:${HEXTET}:){7}${HEXTET}`;
+const V6_ENDS = pattern`(?:${HEXTET}:){1,7}:`;
+const V6_GAP_6 = pattern`(?:${HEXTET}:){1,6}:${HEXTET}`;
+const V6_GAP_5 = pattern`(?:${HEXTET}:){1,5}(?::${HEXTET}){1,2}`;
+const V6_GAP_4 = pattern`(?:${HEXTET}:){1,4}(?::${HEXTET}){1,3}`;
+const V6_GAP_3 = pattern`(?:${HEXTET}:){1,3}(?::${HEXTET}){1,4}`;
+const V6_GAP_2 = pattern`(?:${HEXTET}:){1,2}(?::${HEXTET}){1,5}`;
+const V6_GAP_1 = pattern`${HEXTET}:(?::${HEXTET}){1,6}`;
+const V6_LEADING = pattern`:(?::${HEXTET}){1,7}`;
+const IPV6 = flaggedPattern(
+  "g",
+)`(?<![0-9A-Za-z:.])(?:${V6_FULL}|${V6_ENDS}|${V6_GAP_6}|${V6_GAP_5}|${V6_GAP_4}|${V6_GAP_3}|${V6_GAP_2}|${V6_GAP_1}|${V6_LEADING})(?![0-9A-Za-z:]|\\.\\d)`;
 
 export function redact(text: string, secrets: string[]): string {
   let out = text;

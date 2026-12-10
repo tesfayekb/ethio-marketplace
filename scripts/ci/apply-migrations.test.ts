@@ -524,7 +524,25 @@ describe("CF-APM-6 the server is verified, and no address is printed", () => {
     expect(out).toBe(
       'at "<withheld>" (<address>), port 5432; at "<withheld>" (<address>); at (<address>)',
     );
-    const plain = "psql (PostgreSQL) 16.16; mark 20261210100400 at 21:50:38; sha 496684d364b4";
-    expect(redact(plain, [])).toBe(plain);
+    // every written form of an IPv6 literal: short, compressed at either end, full, bracketed; an
+    // IPv4-mapped one keeps its prefix, which names no address, and loses the address
+    const forms: Array<[string, string]> = [
+      ["::1", "<address>"],
+      ["fe80::1", "<address>"],
+      ["2600::1", "<address>"],
+      ["2001:db8::", "<address>"],
+      ["2001:DB8:0:0:0:0:0:FF", "<address>"],
+      ["[2001:db8::7]:5432", "[<address>]:5432"],
+      ["::ffff:203.0.113.7", "::ffff:<address>"],
+    ];
+    for (const [form, masked] of forms)
+      expect(redact(`to ${form} failed`, []), form).toBe(`to ${masked} failed`);
+    // what is not an address stays: a version, a mark, a time, a hash, a cast, a date
+    for (const plain of [
+      "psql (PostgreSQL) 16.16; mark 20261210100400 at 21:50:38; sha 496684d364b4",
+      "ERROR:  cannot cast x::int near id::text at character 12",
+      "bun 1.3.14 at 2026-12-10T22:05:31Z, ratio 3:2",
+    ])
+      expect(redact(plain, [])).toBe(plain);
   });
 });
