@@ -1,6 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -471,6 +479,42 @@ describe("CF-APM-6 the server is verified, and no address is printed", () => {
     const real = readFileSync(STAGING_CERT, "utf8");
     writeFileSync(join(base, ROOT_CERTS["ethio-staging"].file), real.replace("A", "B"));
     expect(() => rootCertOf("ethio-staging", at)).toThrow(/not the pinned file/);
+  });
+
+  it("refuses a target with no pinned certificate before any psql call, with no secret in a line", () => {
+    const { repo, head, files } = fixture();
+    const names = Object.keys(files).sort().slice(0, 1);
+    const applyDir = join(temp("apm-dir-"), "out");
+    const planned = run(
+      "plan",
+      {
+        INPUT_TARGET: "ethio-staging",
+        INPUT_COMMIT: head,
+        INPUT_FILES: names.map((n) => entry(files, n)).join(" "),
+        APPLY_DIR: applyDir,
+      },
+      repo,
+    );
+    expect(planned.status, planned.out).toBe(0);
+    const planPath = join(applyDir, "plan.json");
+    const pinned = readFileSync(planPath, "utf8");
+    const unpinned = pinned.replace('"target": "ethio-staging"', '"target": "constructor"');
+    expect(unpinned).not.toBe(pinned);
+    const { psql, dir } = fakePsql([PREV]);
+    const env = { APPLY_DIR: applyDir, PSQL: psql, DATABASE_URL: URL_OK, GITHUB_ACTIONS: "true" };
+    writeFileSync(planPath, unpinned);
+    const refused = run("apply", env, repo);
+    expect(refused.status).toBe(1);
+    expect(refused.out).toContain("REFUSED: no root certificate is pinned for constructor");
+    // the refused side effect did not happen: psql never ran, and no secret was announced or printed
+    expect(existsSync(join(dir, "calls.log"))).toBe(false);
+    expect(refused.out).not.toContain("::add-mask::");
+    for (const s of [PASSWORD, USER, HOST]) expect(refused.out).not.toContain(s);
+    // control: the same run with the pinned target does reach psql, so the absent log above can fail
+    writeFileSync(planPath, pinned);
+    const reached = run("apply", env, repo);
+    expect(reached.status, reached.out).toBe(0);
+    expect(existsSync(join(dir, "calls.log"))).toBe(true);
   });
 
   it("masks every IPv4 and IPv6 address in a printed line, and nothing that is not one", () => {
