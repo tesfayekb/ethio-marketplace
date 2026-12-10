@@ -67,6 +67,8 @@ describe("AiSpendDays (bundle 13 turn 14)", () => {
       "admin.ai.feature.background_removal",
       "admin.ai.feature.screening_first",
       "admin.ai.feature.screening_second",
+      "admin.ai.feature.screening_test_first",
+      "admin.ai.feature.screening_test_second",
     ]);
     fireEvent.change(picker, { target: { value: "background_removal" } });
     const rows = screen.getAllByTestId("ai-days-row");

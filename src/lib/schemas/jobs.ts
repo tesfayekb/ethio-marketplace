@@ -6,7 +6,12 @@ import { z } from "zod";
  * A new scheduled server task is one more name here, there and in the registry
  * (src/server/jobs/route.ts).
  */
-export const JOB_NAMES = ["name-check-catchup", "screening-run", "storage-purge"] as const;
+export const JOB_NAMES = [
+  "name-check-catchup",
+  "screening-run",
+  "screening-test-run",
+  "storage-purge",
+] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
 /** POST /api/public/jobs/$job — the path's shape. */

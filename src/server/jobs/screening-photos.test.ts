@@ -73,7 +73,7 @@ function jobWith(photos: readonly JudgePhoto[] | null): ClaimedJob {
   };
 }
 
-describe("the job's photo reader (SPH-1 to SPH-3)", () => {
+describe("the job's photo reader (SPH-1 to SPH-4)", () => {
   it("SPH-1 reads each doubted photo's card variant, in the claim's order, as an image of its stored type; a photo not doubted is not read", async () => {
     const { service, asked } = client({
       [keyOf(2)]: blob([1], "image/webp"),
@@ -153,5 +153,31 @@ describe("the job's photo reader (SPH-1 to SPH-3)", () => {
     expect(await read(jobWith([{ ...card(1), order: null }]))).toEqual({ ok: false });
     expect(await read(jobWith([card(1), card(1)]))).toEqual({ ok: false });
     expect(asked).toEqual([]);
+  });
+
+  it("SPH-4 a read that throws is logged with the error's name beside the word: a network failure and a signing failure read apart, and the line holds no key (INC-1565)", async () => {
+    const throwing = (error: Error): StorageDownload => ({
+      storage: {
+        from: () => ({
+          download: async () => {
+            throw error;
+          },
+        }),
+      },
+    });
+    const signing = new Error(`cannot sign ${keyOf(1)}`);
+    signing.name = "SignatureError";
+    for (const [error, name] of [
+      [new TypeError(`fetch failed for ${keyOf(1)}`), "TypeError"],
+      [signing, "SignatureError"],
+    ] as const) {
+      const logs: string[] = [];
+      const read = await screeningPhotos(throwing(error), (line) => logs.push(line))(
+        jobWith([card(1)]),
+      );
+      expect(read).toEqual({ ok: false });
+      expect(logs).toEqual([`screening job job-1 doubted photo 1 not read: unavailable ${name}`]);
+      expect(logs.join("\n")).not.toContain("default/");
+    }
   });
 });

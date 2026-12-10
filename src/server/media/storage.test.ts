@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { READ_DEADLINE_MS, readObject, type StorageDownload } from "./storage";
+import { READ_DEADLINE_MS, readObject, thrownName, type StorageDownload } from "./storage";
 
 /**
  * Cursor stage 2 B6 (DEC-611) — THE ONE SERVER READ OF A STORED OBJECT'S BYTES (`readObject`). Both
@@ -117,6 +117,40 @@ describe("readObject (DEC-611)", () => {
       ok: false,
       reason: "missing",
     });
+  });
+
+  it("SOR-6 a thrown read is unavailable with the error's NAME alone: never its message, and a name that is no word reads as Error (INC-1565)", async () => {
+    const throwing = (error: unknown): StorageDownload => ({
+      storage: {
+        from: () => ({
+          download: async () => {
+            throw error;
+          },
+        }),
+      },
+    });
+    const signed = "https://bucket.example/default/k?X-Amz-Signature=abc";
+    expect(
+      await readObject(
+        throwing(new TypeError(`fetch failed ${signed}`)),
+        "default",
+        "default/k",
+        10,
+      ),
+    ).toEqual({ ok: false, reason: "unavailable", detail: "TypeError" });
+    const odd = new Error("x");
+    odd.name = `Bad ${signed}`;
+    expect(await readObject(throwing(odd), "default", "default/k", 10)).toEqual({
+      ok: false,
+      reason: "unavailable",
+      detail: "Error",
+    });
+    expect(await readObject(throwing("a text"), "default", "default/k", 10)).toEqual({
+      ok: false,
+      reason: "unavailable",
+      detail: "Error",
+    });
+    expect(thrownName(new DOMException("late", "TimeoutError"))).toBe("TimeoutError");
   });
 
   it("SOR-5 a key outside the partition shape is refused before any call", async () => {

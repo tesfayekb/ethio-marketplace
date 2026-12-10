@@ -7,6 +7,7 @@ accept_legal(uuid[],text,boolean,boolean) | legal | Inserts the caller’s legal
 admin_accept_category_image(uuid) | staff | Writes categories; rejects callers lacking categories:assets before its mutations
 admin_add_category_pointer(uuid,uuid) | staff | Writes category_tree_pointers; rejects callers lacking categories:restructure before its mutations
 admin_add_legal_translation(uuid,text,text) | staff | Writes legal_version_texts, audit_log; rejects callers lacking legal:publish before its mutations
+admin_add_screening_test_items(text,character,text,jsonb,boolean,text) | staff | Writes screening_test_sets, screening_test_items, screening_test_photos, audit_log; rejects callers lacking screening:policy before its mutations
 admin_allow_listing_photo(uuid) | staff | Writes listing_photos, listing_photo_reviews, audit_log; rejects callers lacking listings:review before its mutations
 admin_approve_all_entity_translations(text) | staff | Delegates entity_translations approval and revision writes to approve_all_entity_translations_impl; rejects callers lacking translations:approve first
 admin_approve_all_translations(text) | staff | Delegates ui_translations approval and revision writes to approve_all_translations_impl; rejects callers lacking translations:approve first
@@ -50,6 +51,7 @@ admin_save_entity_translation(text,uuid,text,text,text) | staff | Writes entity_
 admin_save_legal_draft(text,character,text,text,text,text,jsonb) | staff | Writes legal_documents, legal_versions, legal_version_texts, audit_log; rejects callers lacking legal:edit before its mutations
 admin_save_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_seal_screening_dial(text,numeric,numeric,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
+admin_seal_screening_test_set(text,character,text,text) | staff | Writes screening_test_sets, screening_test_runs, screening_test_run_items, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_account_status(uuid,text,text) | staff | Writes profiles; rejects callers lacking profiles:update before its mutations
 admin_set_ai_day_budget(text,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_ai_feature(text,boolean,integer,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
@@ -82,6 +84,7 @@ admin_set_translation_status(text,text,text) | staff | Writes ui_translations; r
 admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
 admin_set_translation_term(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_set_translator_languages(uuid,text[]) | staff | Writes translator_languages; rejects callers lacking translations:manage before its mutations
+admin_start_screening_test(text,character,text,text) | staff | Writes screening_test_sets, audit_log; rejects callers lacking screening:policy before its mutations
 admin_start_translation_test(text) | staff | Writes translation_test_runs, translation_test_items, audit_log; rejects callers lacking translations:manage before its mutations
 admin_stop_screening(text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:stop before its mutations
 admin_sync_ui_keys(jsonb,jsonb) | staff | Writes ui_translations; rejects callers lacking translations:manage before its mutations

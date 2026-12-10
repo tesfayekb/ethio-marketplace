@@ -398,3 +398,52 @@ was given the photos); the shadow branch shows none. The worker's side and the p
 `docs/features/screening-judges.md` ("The doubted photos"); the browser proof is SDP-9..12 in
 `e2e/screening-pipeline.spec.ts`. The rules constant is 5 (`rules-version.ts`) because the judge
 material and fields are rules modules.
+
+## The test queue and a language's proof (cursor-stage2-b7, DEC-615)
+
+**Concern.** An ad in a language no recorded run proves always goes to the second AI; a language is
+proven by its test set run through the pipeline as it decides for a proven language. Nothing changes
+for a reader or a seller: every market's switch stays off, the two new AI features ship switched off,
+and no set exists until staff import one.
+
+**One decision code.** The live record door and the test record door call the same two cores:
+`screening_answer_read` (the answer's validation, no job read, nothing written) and
+`screening_route_core` (the route's decision with the job's reads as arguments; `screening_route` is
+gone). `screening_rulebook` and `screening_wordlist` are the claim's own two subqueries, moved into
+functions. `screening_language_proven(language, country, rules version)` is true exactly when the
+newest closed run of kind `test` for the language and market passed under that rules version. The
+decision is `pass` only where a risk is strictly under the market's mark, so a market whose marks
+are closed at their limits decides no `pass`.
+
+**The tables** (born closed, service role only): `screening_test_sets` (a draft and an active set at
+most for a language, market and kind; kinds `test` and `attack`), `screening_test_items`,
+`screening_test_photos` (a doubted photo's bytes live here, never in storage), `screening_test_runs`
+and `screening_test_run_items` (the queue's rows). A set is imported by `admin_add_screening_test_items`,
+sealed by `admin_seal_screening_test_set` and asked for a run by `admin_start_screening_test` (all
+`screening:policy`, step-up, `staff_config`, an audit row of counts and never an item); the reader is
+`admin_screening_tests` (`screening:view`: counts and states, never an item).
+
+**The queue.** `screening_test_claim`, `screening_test_record`, `screening_test_apply` and
+`screening_test_photos` mirror the live three: `screeningDoors` reads them unchanged, and the one
+worker (`runScreening`) works them. The claim opens the runs that are due (an active set with no
+run, a run asked for, a closed run over seven days old, another rules version) when both of the
+market's pass marks are sealed; it takes any due item on the backend and carries no aim (INC-1570).
+`screening_test_close` closes a run and applies the frozen bars (the language bar for `test`, the
+attack bar for `attack`); a `screening.language_proven` audit row is written only when the proven
+answer changes. The scheduled job `screening-test-run` (every minute; `src/server/jobs/screening-test-run.ts`)
+is the live job's core with its own doors, the two twin judges `screening_test_first` and
+`screening_test_second` (each its live twin's definition under its own feature, so a run spends none
+of the live judges' budgets) and the photos reader `testPhotos` (`src/server/screening/test-photos.ts`).
+
+**The proofs.** The migrations' own proofs hold every outcome that needs a decided `pass`: a run
+closing `passed` and the reader's "proven", a clean first answer passing at the first pass in a
+proven language, and a failed run or a changed policy un-proving a language with its audit row
+(`supabase/migrations/20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql`, proofs (d), (e), (f)).
+The browser lane cannot reach a decided `pass` (the site's marks ship closed and a band moves only at
+its one-way seal), so `e2e/screening-pipeline.spec.ts` proves what it can reach: SPT-1 (a `test` set
+imported in two calls and sealed, run to its end over the three test doors, closing `failed` with the
+counts its items give; the reader shows the language not proven and no proof row is written), SPT-4
+(every refusal of the four staff doors, with nothing written) and SPT-5 (an `attack` set, a doubted
+test photo judged with its image at the second pass and never at the first, a run closing `passed`,
+and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 are
+`@global-state`: the test claim has no aim.

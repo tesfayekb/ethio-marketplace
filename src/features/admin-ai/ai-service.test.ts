@@ -325,6 +325,8 @@ describe("the AI console's seam (D158)", () => {
       "background_removal",
       "screening_first",
       "screening_second",
+      "screening_test_first",
+      "screening_test_second",
     ]) {
       expect(featureAboutKey(feature)).toBe(`admin.ai.about.${feature}`);
     }

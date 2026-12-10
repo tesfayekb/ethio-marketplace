@@ -24,6 +24,12 @@ export type DoorCodeMap = {
     | "translationExists"
     | "unknownFact"
     | "unknownVersion";
+  readonly admin_add_screening_test_items:
+    | "badValue"
+    | "noteRequired"
+    | "noteTooLong"
+    | "tooManyItems"
+    | "unknownMarket";
   readonly admin_ai_features: never;
   readonly admin_ai_spend_days: "badValue";
   readonly admin_allow_listing_photo:
@@ -416,6 +422,7 @@ export type DoorCodeMap = {
   readonly admin_screening_policy: never;
   readonly admin_screening_queue: "badValue";
   readonly admin_screening_readings: "badValue";
+  readonly admin_screening_tests: never;
   readonly admin_screening_words: never;
   readonly admin_seal_screening_dial:
     | "alreadySealed"
@@ -424,6 +431,13 @@ export type DoorCodeMap = {
     | "noteTooLong"
     | "switchByItsDoors"
     | "unknownDial";
+  readonly admin_seal_screening_test_set:
+    | "badValue"
+    | "emptySet"
+    | "noDraft"
+    | "noteRequired"
+    | "noteTooLong"
+    | "unknownMarket";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
@@ -536,6 +550,15 @@ export type DoorCodeMap = {
     | "tooManyRows"
     | "unknownTerm";
   readonly admin_set_translator_languages: "badLanguage" | "unknownUser";
+  readonly admin_start_screening_test:
+    | "badValue"
+    | "featureOff"
+    | "noActiveSet"
+    | "noteRequired"
+    | "noteTooLong"
+    | "passMarkUnsealed"
+    | "runOpen"
+    | "unknownMarket";
   readonly admin_start_translation_test: "badLanguage" | "baseLocked" | "sampleTooSmall";
   readonly admin_stop_screening: "badValue" | "noteRequired" | "noteTooLong";
   readonly admin_sync_ui_keys: "badValue";

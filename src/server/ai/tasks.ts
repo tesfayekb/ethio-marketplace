@@ -7,7 +7,12 @@ import {
   PHOTO_BYTES_MAX,
   PHOTOS_MAX,
 } from "@/server/screening/judge-fields";
-import { judgeAnswerOk, judgeOutput, judgeStandIn } from "@/server/screening/judge-answer";
+import {
+  judgeAnswerOk,
+  judgeOutput,
+  judgeStandIn,
+  type JudgeAnswer,
+} from "@/server/screening/judge-answer";
 import {
   INSTRUCTION_APPEAL,
   INSTRUCTION_FIRST,
@@ -392,6 +397,48 @@ export function translationTestLeavesThePair(
     same(modelOf("translation_same"), translator)
   );
 }
+
+/**
+ * Cursor stage 2, pull request B, part 2 (Part E) and Stage 2 B7 — THE TWO JUDGES' DEFINITIONS, each
+ * written once: the live task and the test run's twin are made from the same object and differ by
+ * their id and their feature alone (each states its person-mark itself, as GWC-10 reads it; the twin
+ * keeps it, so a run fails closed on a missing audit row exactly as the live judge does). `JUDGE_IMAGES` is the image rule of every call that reads photos
+ * (the second judge, its twin and the appeal): with `all`, an image the gateway would drop fails the
+ * call before the provider is asked (INC-1565); the worker's own count stands beside it.
+ */
+const JUDGE_IMAGES: AiImageRules = {
+  max: PHOTOS_MAX,
+  maxBytes: PHOTO_BYTES_MAX,
+  all: true,
+  lowDetailAfterFirst: true,
+};
+const JUDGE_FIRST = {
+  version: 2,
+  provider: "gemini-text",
+  model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
+  timeoutMs: 10_000,
+  instruction: INSTRUCTION_FIRST,
+  fields: JUDGE_FIELDS,
+  output: judgeOutput,
+  temperature: 0,
+  fakeFlag: "E2E_FAKE_SCREENING",
+  fake: judgeStandIn,
+  validate: judgeAnswerOk,
+} satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
+const JUDGE_SECOND = {
+  version: 2,
+  provider: "gemini-text",
+  model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
+  timeoutMs: 20_000,
+  instruction: INSTRUCTION_SECOND,
+  fields: JUDGE_FIELDS,
+  images: JUDGE_IMAGES,
+  output: judgeOutput,
+  temperature: 0,
+  fakeFlag: "E2E_FAKE_SCREENING",
+  fake: judgeStandIn,
+  validate: judgeAnswerOk,
+} satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 
 export const AI_TASKS = [
   defineTask({
@@ -901,37 +948,34 @@ export const AI_TASKS = [
    * fewer than the material's PHOTOS lists: the worker fails the try first); the first judge reads none.
    */
   defineTask({
+    ...JUDGE_FIRST,
     id: "screening_first",
-    version: 2,
     feature: "screening_first",
     judgesPerson: true,
-    provider: "gemini-text",
-    model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
-    timeoutMs: 10_000,
-    instruction: INSTRUCTION_FIRST,
-    fields: JUDGE_FIELDS,
-    output: judgeOutput,
-    temperature: 0,
-    fakeFlag: "E2E_FAKE_SCREENING",
-    fake: judgeStandIn,
-    validate: judgeAnswerOk,
   }),
   defineTask({
+    ...JUDGE_SECOND,
     id: "screening_second",
-    version: 2,
     feature: "screening_second",
     judgesPerson: true,
-    provider: "gemini-text",
-    model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
-    timeoutMs: 20_000,
-    instruction: INSTRUCTION_SECOND,
-    fields: JUDGE_FIELDS,
-    images: { max: PHOTOS_MAX, maxBytes: PHOTO_BYTES_MAX, lowDetailAfterFirst: true },
-    output: judgeOutput,
-    temperature: 0,
-    fakeFlag: "E2E_FAKE_SCREENING",
-    fake: judgeStandIn,
-    validate: judgeAnswerOk,
+  }),
+  /**
+   * Stage 2 B7 — THE TWO JUDGES AS A LANGUAGE'S TEST RUN ASKS THEM: each is its live twin's own
+   * definition (the model, the deadline, the instruction, the fields, the answer, the check) under its
+   * own id and its own feature, so a run measures the live judges and spends none of their budget
+   * (SJT-7 proves every other property equal).
+   */
+  defineTask({
+    ...JUDGE_FIRST,
+    id: "screening_test_first",
+    feature: "screening_test_first",
+    judgesPerson: true,
+  }),
+  defineTask({
+    ...JUDGE_SECOND,
+    id: "screening_test_second",
+    feature: "screening_test_second",
+    judgesPerson: true,
   }),
   /**
    * Cursor stage 2 B3, Part B — THE SECOND JUDGE READS A FIRST APPEAL. The second judge's feature, model,
@@ -950,7 +994,7 @@ export const AI_TASKS = [
     timeoutMs: 20_000,
     instruction: INSTRUCTION_APPEAL,
     fields: APPEAL_FIELDS,
-    images: { max: PHOTOS_MAX, maxBytes: PHOTO_BYTES_MAX, lowDetailAfterFirst: true },
+    images: JUDGE_IMAGES,
     output: judgeOutput,
     temperature: 0,
     fakeFlag: "E2E_FAKE_SCREENING",

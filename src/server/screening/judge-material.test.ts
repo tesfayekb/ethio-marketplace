@@ -161,12 +161,18 @@ describe("what a judge is given", () => {
     expect(judges.map((task) => task.id)).toEqual([
       "screening_first",
       "screening_second",
+      "screening_test_first",
+      "screening_test_second",
       "screening_appeal",
     ]);
-    expect(judges[0]?.fields).toEqual(judges[1]?.fields);
+    // the two judges and their test twins (Stage 2 B7) carry the same fields
+    const [first, second, testFirst, testSecond, appeal] = judges;
+    expect(first?.fields).toEqual(second?.fields);
+    expect(testFirst?.fields).toBe(first?.fields);
+    expect(testSecond?.fields).toBe(second?.fields);
     // the appeal's are the same fields and the seller's sentence last, under "Appeal" (SJA-6)
-    expect(judges[2]?.fields).toEqual([
-      ...(judges[1]?.fields ?? []),
+    expect(appeal?.fields).toEqual([
+      ...(second?.fields ?? []),
       { key: "appeal", label: "Appeal", max: APPEAL_MAX },
     ]);
   });

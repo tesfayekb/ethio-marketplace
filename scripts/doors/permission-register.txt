@@ -96,6 +96,11 @@ screening_kinds | none | reference data set by migration
 screening_policy | screening | the policy list the screening reads
 screening_readings | screening | the list a person reads afterwards: written by the apply by the spec's rule, marked by admin_mark_reading with screening:mark
 screening_secret | none | the words digest's secret: one row made by migration, read by the policy version function, written by no door
+screening_test_items | screening | the items of a language's test sets: material, expected outcome and family; added by admin_add_screening_test_items with screening:policy, answered by no reader (cursor-stage2-b7)
+screening_test_photos | screening | the doubted photos of a test item, kept in the database and never in storage; added by admin_add_screening_test_items with screening:policy, read by the test job's photos door alone (cursor-stage2-b7)
+screening_test_run_items | screening | one run's items as the test queue works them: the job's rows, closed undecided by the seal of a newer set (cursor-stage2-b7)
+screening_test_runs | screening | a language's test and attack runs, the evidence its proven answer is read from: opened and closed by the test queue, abandoned by the seal of a newer set (cursor-stage2-b7)
+screening_test_sets | screening | a language's test and attack sets: made, sealed and asked for a run by the three staff doors with screening:policy (cursor-stage2-b7)
 screening_verdicts | screening | every answer of the screening, and a person's decision
 screening_words | screening | the forcing word list: typed, retired and brought back by admin_set_screening_word with screening:dials
 seller_name_sweep_runs | none | job heartbeat
@@ -191,6 +196,7 @@ reference | admin_screening_log | screening:view | the screening area's own read
 reference | admin_screening_overview | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_policy | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_readings | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_tests | screening:view | the screening area's own read (screening:view); it reads a language's test sets and runs and joins no ad's columns, and the word screening in its name is the area's, not the review queue's ads
 reference | admin_screening_words | screening:dials | the screening area's own read (screening:dials); it reads the forcing word list alone and joins no ad's columns, and the word screening in its name is the area's
 #
 # ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.

@@ -300,7 +300,18 @@ export async function deleteObject(
  */
 export type ObjectRead =
   | { ok: true; bytes: Uint8Array; contentType: string }
-  | { ok: false; reason: "missing" | "tooLarge" | "unavailable" };
+  | { ok: false; reason: "missing" | "tooLarge" | "unavailable"; detail?: string };
+
+/**
+ * INC-1565 — the NAME of a thrown error, for a log line: a network failure (`TypeError`), a deadline
+ * (`AbortError`, `TimeoutError`) and a signing failure read apart. The name alone and only in letters:
+ * never the error's message, which can hold a signed address or a key.
+ */
+export function thrownName(error: unknown): string {
+  const name: unknown =
+    typeof error === "object" && error !== null && "name" in error ? error.name : "";
+  return typeof name === "string" && /^[A-Za-z]{1,40}$/.test(name) ? name : "Error";
+}
 
 /** The deadline of one read, the same as an R2 request's. */
 export const READ_DEADLINE_MS = 15_000;
@@ -355,7 +366,7 @@ export async function readObject(
     const bytes = new Uint8Array(await answer.data.arrayBuffer());
     if (bytes.byteLength > maxBytes) return { ok: false, reason: "tooLarge" };
     return { ok: true, bytes, contentType: answer.data.type };
-  } catch {
-    return { ok: false, reason: "unavailable" };
+  } catch (error) {
+    return { ok: false, reason: "unavailable", detail: thrownName(error) };
   }
 }
