@@ -491,7 +491,6 @@ export const enBase = {
   "admin.safety.tabs.overview": "Overview",
   "admin.safety.tabs.dials": "Dials",
   "admin.safety.tabs.policy": "Policy",
-  "admin.safety.tabs.features": "AI features",
   "admin.safety.tabs.languages": "Models and languages",
   "admin.safety.tabs.quality": "Quality",
   "admin.section.safetyLanguages.title": "Models and languages",

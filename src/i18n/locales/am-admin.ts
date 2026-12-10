@@ -2594,6 +2594,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.errors.read.groups": "የስህተት ቡድኖች ሊጫኑ አልቻሉም።",
   "admin.errors.read.reports": "የዚህ ቡድን ሪፖርቶች ሊጫኑ አልቻሉም።",
   "admin.safety.tabs.label": "የሰው ሰራሽ አስተውሎት እና ደህንነት ገጾች",
+  "admin.safety.tabs.features": "AI features",
   "admin.safety.languages.title": "Models and languages",
   "admin.safety.languages.intro":
     "A language is proven for a market only by a recorded run of its test set.",

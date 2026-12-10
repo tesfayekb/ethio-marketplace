@@ -2777,6 +2777,7 @@ export const enAdmin = {
   "admin.errors.read.groups": "Error groups could not be loaded.",
   "admin.errors.read.reports": "This group's reports could not be loaded.",
   "admin.safety.tabs.label": "AI and safety pages",
+  "admin.safety.tabs.features": "AI features",
   "admin.safety.languages.title": "Models and languages",
   "admin.safety.languages.intro":
     "A language is proven for a market only by a recorded run of its test set.",

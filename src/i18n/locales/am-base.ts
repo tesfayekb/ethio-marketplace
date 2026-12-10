@@ -462,7 +462,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.safety.tabs.overview": "አጠቃላይ እይታ",
   "admin.safety.tabs.dials": "ቅንብሮች",
   "admin.safety.tabs.policy": "ፖሊሲ",
-  "admin.safety.tabs.features": "AI features",
   "admin.safety.tabs.languages": "Models and languages",
   "admin.safety.tabs.quality": "Quality",
   "admin.section.safetyLanguages.title": "Models and languages",
