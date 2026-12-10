@@ -57,19 +57,19 @@ import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
  * Bundle 13, turn 1 — THE AI SWITCHES AND METER (D158, INC-600), at the doors.
  *
  * SV-1 a seller can neither read nor change a switch, call the meter or read its tables.
- * SV-2 the super admin reads the nine features and changes a switch; the door refuses
+ * SV-2 the super admin reads the listed features and changes a switch; the door refuses
  *      an unknown feature and a bad budget, and writes its audit row.
  * SV-3 the meter on the app's own connection (the service role, as the routes call it):
  *      calls and units on today's row, the 80 % and 100 % audit rows, off at the budget,
  *      the gate's answer, bad units and an unknown feature refused.
- * SV-4 (turn 5) the page Admin › Services › AI lists the nine features with their state,
+ * SV-4 (turn 5) the page Admin › Services › AI lists the features with their state,
  *      spend and price; Edit opens the editor, where photo screening's switch says what
  *      switching it off does (turn 6).
  *      It only READS: no real switch row is written (G27); the door's writes are SV-2's.
- * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the nine
+ * SV-5 (turn 14) the spend by day: the door answers the last 30 UTC days of the listed
  *      features, newest first, with no scratch row, and refuses a window outside 1–92
  *      days; the page shows each feature's line of what it does and, under the table,
- *      the days with a picker of the nine features. Read only (G27).
+ *      the days with a picker of the listed features. Read only (G27).
  *
  * G27: no real switch row is changed. Every change is made on a scratch feature named
  * e2e-sv-…, which no code path names and the admin list leaves out; it is deleted in
@@ -99,12 +99,12 @@ const TWIN_BOUNDARY = 1024;
 const NO_SUCH_FEATURE = "e2e-sv-no-such-feature";
 
 /**
- * The nine rows the AI page lists since stage 2 pull request B part 2: the six features of turn 1,
- * background removal (bundle 13 turn 12, D155b) and the two screening judges, which the page names
- * since Lovable's part D turn D3. The exact-list assertions, SV-4's name loop and the count of
- * SV-5's day picker (the nine and "All features") read this list, never a number (S1082).
+ * The rows the AI page lists: the six features of turn 1, background removal (bundle 13 turn 12,
+ * D155b), the two screening judges, which the page names since Lovable's part D turn D3, and the
+ * two judges a language's test asks (stage 2 B7). The exact-list assertions, SV-4's name loop and
+ * the count of SV-5's day picker (these and "All features") read this list, never a number (S1082).
  */
-const NINE = [
+const LISTED_FEATURES = [
   "background_removal",
   "category_icons",
   "category_images",
@@ -112,6 +112,8 @@ const NINE = [
   "photo_screen",
   "screening_first",
   "screening_second",
+  "screening_test_first",
+  "screening_test_second",
   "translations",
   "writing_helper",
 ];
@@ -261,7 +263,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     }
   });
 
-  test("SV-2 the super admin reads the nine features and changes a switch through its door", async ({
+  test("SV-2 the super admin reads the listed features and changes a switch through its door", async ({
     page,
   }) => {
     const feature = scratchFeature();
@@ -272,8 +274,8 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const list = await pageDoor(page, "admin_ai_features", {});
     expect(list.error).toBeNull();
     const rows = list.data as { feature: string; unit: string; on: boolean }[];
-    // The nine features, and never a test's scratch row.
-    expect(rows.map((row) => row.feature).sort()).toEqual(NINE);
+    // The listed features, and never a test's scratch row.
+    expect(rows.map((row) => row.feature).sort()).toEqual(LISTED_FEATURES);
     expect(rows.find((row) => row.feature === "translations")?.unit).toBe("character");
     expect(rows.find((row) => row.feature === "photo_screen")?.on).toBe(true);
 
@@ -379,7 +381,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
    * Bundle 13 turn 5 (D158) — the page. Below 1024 px the table is drawn as cards
    * (`cardUntil="lg"`), so every row is read inside the twin on screen.
    */
-  test("SV-4 the page Admin › Services › AI lists the nine features, and photo screening's switch says what off does", async ({
+  test("SV-4 the page Admin › Services › AI lists the features, and photo screening's switch says what off does", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -391,7 +393,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
       ? page.getByTestId("data-table-cards")
       : page.getByRole("table", { name: en["admin.ai.caption"] });
 
-    for (const feature of NINE) {
+    for (const feature of LISTED_FEATURES) {
       const key = `admin.ai.feature.${feature}` as keyof typeof en;
       await expect(
         surface.getByTestId(`ai-${feature}-name`),
@@ -631,7 +633,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     await reopened.getByTestId("ai-editor-cancel").click();
   });
 
-  test("SV-5 the spend by day: the last 30 days of the nine features, newest first; the page shows it under the table", async ({
+  test("SV-5 the spend by day: the last 30 days of the listed features, newest first; the page shows it under the table", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
@@ -649,7 +651,9 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const today = new Date().toISOString().slice(0, 10);
     const first = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
     for (const row of rows) {
-      expect(NINE, `SV-5: ${row.feature} is not one of the nine`).toContain(row.feature);
+      expect(LISTED_FEATURES, `SV-5: ${row.feature} is not a listed feature`).toContain(
+        row.feature,
+      );
       expect(row.day >= first && row.day <= today, `SV-5: ${row.day} is outside the window`).toBe(
         true,
       );
@@ -678,7 +682,7 @@ test.describe("ADMIN › SERVICES — the AI switches and meter (D158)", () => {
     const section = page.getByTestId("ai-days");
     await expect(section).toBeVisible();
     await expect(section.getByTestId("ai-days-feature").locator("option")).toHaveCount(
-      NINE.length + 1,
+      LISTED_FEATURES.length + 1,
     );
     if (rows.length === 0) {
       await expect(section.getByTestId("ai-days-empty")).toBeVisible();

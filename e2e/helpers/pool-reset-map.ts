@@ -73,6 +73,10 @@ export const POOL_EXEMPT_TABLES = {
     "appellant_id rows cascade with the account (ON DELETE CASCADE); the ad's appeals cascade with the ad",
   screening_readings:
     "marked_by is attribution on a person's mark; the rows cascade with their verdicts",
+  screening_test_sets:
+    "EXEMPT — attribution; created_by and run_requested_by name the staff who made a test set and asked for its run, and no member's lease reads a set (cursor-stage2-b7)",
+  screening_test_runs:
+    "EXEMPT — attribution; started_by names the staff whose ask opened a test run, and no member's lease reads a run (cursor-stage2-b7)",
   legal_versions:
     "created_by / published_by are attribution on version history; published scratch rows are never pooled (bundle 22 turn 1)",
   legal_settings: "updated_by is attribution on the global legal-facts row (bundle 22 turn 1)",

@@ -489,6 +489,8 @@ export const enAdmin = {
   "admin.ai.feature.background_removal": "Background removal",
   "admin.ai.feature.screening_first": "Ad check, first judge",
   "admin.ai.feature.screening_second": "Ad check, second judge",
+  "admin.ai.feature.screening_test_first": "Ad check test, first judge",
+  "admin.ai.feature.screening_test_second": "Ad check test, second judge",
   "admin.ai.about.photo_screen": "Checks every photo sellers upload (Google Gemini).",
   "admin.ai.about.writing_helper":
     "Suggests an ad's title and description when the seller asks (Google Gemini).",
@@ -503,6 +505,10 @@ export const enAdmin = {
     "Reads each ad's words against its market's rules (Google Gemini).",
   "admin.ai.about.screening_second":
     "Reads again the ads sent on after the first judge, and a seller's first appeal (Google Gemini).",
+  "admin.ai.about.screening_test_first":
+    "Asks the first judge about the test ads that prove a language, never a seller's ad (Google Gemini).",
+  "admin.ai.about.screening_test_second":
+    "Asks the second judge about the test ads that prove a language, never a seller's ad (Google Gemini).",
   "admin.ai.state.on": "On",
   "admin.ai.state.off": "Off",
   "admin.ai.state.tipOn": "The feature is in use.",

@@ -466,6 +466,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.feature.background_removal": "ዳራ ማስወገድ",
   "admin.ai.feature.screening_first": "የማስታወቂያ ፍተሻ፣ የመጀመሪያ ዳኛ",
   "admin.ai.feature.screening_second": "የማስታወቂያ ፍተሻ፣ ሁለተኛ ዳኛ",
+  "admin.ai.feature.screening_test_first": "የማስታወቂያ ፍተሻ ሙከራ፣ የመጀመሪያ ዳኛ",
+  "admin.ai.feature.screening_test_second": "የማስታወቂያ ፍተሻ ሙከራ፣ ሁለተኛ ዳኛ",
   "admin.ai.about.photo_screen": "ሻጮች የሚጭኗቸውን ፎቶዎች ሁሉ ይመረምራል (Google Gemini)።",
   "admin.ai.about.writing_helper": "ሻጩ ሲጠይቅ የማስታወቂያውን ርዕስና መግለጫ ይጠቁማል (Google Gemini)።",
   "admin.ai.about.name_check":
@@ -477,6 +479,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.about.screening_first": "የእያንዳንዱን ማስታወቂያ ቃላት ከገበያው ደንቦች ጋር ያነጻጽራል (Google Gemini)።",
   "admin.ai.about.screening_second":
     "ከመጀመሪያው ዳኛ በኋላ የተላኩትን ማስታወቂያዎችና የሻጭን የመጀመሪያ ይግባኝ በድጋሚ ያነባል (Google Gemini)።",
+  "admin.ai.about.screening_test_first":
+    "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለመጀመሪያው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
+  "admin.ai.about.screening_test_second":
+    "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለሁለተኛው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
   "admin.ai.state.on": "በርቷል",
   "admin.ai.state.off": "ጠፍቷል",
   "admin.ai.state.tipOn": "አገልግሎቱ በሥራ ላይ ነው።",

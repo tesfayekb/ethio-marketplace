@@ -44,6 +44,9 @@ export const AI_FEATURES = [
   // Cursor stage 2, pull request B, part 2: the two judges of the screening pipeline (the first, the second).
   "screening_first",
   "screening_second",
+  // Stage 2 B7: the same two judges asked by a language's test run, metered apart so a run never spends the live judges' budgets.
+  "screening_test_first",
+  "screening_test_second",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];
