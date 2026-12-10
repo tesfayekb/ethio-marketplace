@@ -524,6 +524,10 @@ A13.6 | - | Add language: picker (no Retry; manual instead), code, names, RTL, c
 A13.7 | TR-30 | Pseudo language generate + confirm, progress (pseudo-bar.tsx:88-151)
 A13.8 | - | Loading / failed / empty (L:627-632); flags error (L:706)
 A13.9 | - | Amharic; 360
+A13.10 | - | AI approval switch per language but the base, its state for a reader without the door, the closing time when off; a refused turn-on said at the row by its detail (language-ai-cell.tsx)
+A13.11 | - | The newest test's state (none, running done of total, passed, failed, abandoned, outdated), when it ended, its counts by name and its two maps (a count per check code and per review word) (language-ai-cell.tsx)
+A13.12 | - | Start test with its confirmation (what a test does; a running test is abandoned), the loop's progress, leaving the page stops it (language-ai-confirm.tsx, use-language-test.ts)
+A13.13 | - | Continue test for a running or refused run; each refused call said at its row (rateLimited with when, unknownRun, runAbandoned, featureOff, providerUnavailable, reviewUnavailable, sampleTooSmall)
 screen A14 | /admin/translations/$lang | Screen A14 — one language: `admin.translations_.$lang.tsx` → strings-page.tsx (P), data-scope.tsx
 A14.1 | TR-14,TR-21,TR-39,TR-5 | Interface / Data scope; status, flagged and orphaned filters; search; Columns; rows (P:68-485, :624-628)
 A14.2 | TR-4 | Not assigned to this language: notice `admin.translations.editor.notAssigned` (P:278-282)
@@ -538,6 +542,16 @@ A14.10 | TR-14,TR-24,TR-26,TR-34,TR-42 | Data scope rows: save / AI / approve / 
 A14.11 | - | Loading / failed / empty (P:423-438)
 A14.12 | - | Amharic; 360
 A14.13 | AIOFF-1 | Machine translation switched off: `admin.translations.error.featureOff` (translations-service.ts, INC-1373)
+A14.14 | - | Term list choice (`admin.translations.scope.kit`): loading, the language's terms, its keep words, the keep words of every language and the style guide; failed read with Retry; each list empty (kit-scope.tsx, kit-panel.tsx)
+A14.15 | - | Term list: Add entry, Edit, Retire, Restore, Show retired; added / saved / nothing to save / retired / restored said; the every-language note before a shared keep word's save (kit-panel.tsx)
+A14.16 | - | Term list refusals: termExists, tooManyRows, unknownTerm (the list read again), badLanguage, baseLocked; required / tooLong at their field (kit-panel.tsx, kit-service.ts)
+A14.17 | - | Style guide: length against the 4000 limit, Save guide, an empty guide's removal said first, tooLong at the box (kit-panel.tsx)
+A14.18 | - | Term list for a reader who may only read (no writing control) and none on the base language (strings-page.tsx, kit-panel.tsx)
+A14.19 | - | Who approved a text, on the interface and catalogue texts: approved by a person, approved by the AI, machine output waiting, an unknown mark said (translation-mark.tsx)
+A14.20 | - | Why a held text is held: one line per check's code and one for the review word, a code or word outside the console's lists on its fixed line (translation-mark-reasons.tsx, translation-codes.ts)
+A14.21 | - | Approved by filter (all, the AI, a person) on both pages, held in the address; a refused value reads as all (translation-mark-filter.ts)
+A14.22 | - | AI press summary: one line per outcome that happened (approved by the AI, passed and waiting, held, out of date, gone, not recorded) with its count, added up over the chunks, for both scopes (press-outcomes-summary.tsx, press-outcomes.ts)
+A14.23 | - | AI press summary: each held text by its key with why it is held, ten drawn and the rest counted (press-outcomes-summary.tsx)
 screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/legal/legal-page.tsx (P), legal-facts-card.tsx (C)
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)

@@ -21,13 +21,15 @@ vi.mock("@/lib/route-client", async (importOriginal) => ({
 
 const db = vi.hoisted(() => ({
   calls: [] as string[],
+  args: [] as unknown[],
   data: null as unknown,
   error: null as unknown,
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: async (name: string) => {
+    rpc: async (name: string, args?: unknown) => {
       db.calls.push(name);
+      db.args.push(args);
       return { data: db.data, error: db.error };
     },
   },
@@ -36,6 +38,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import { ReaderError, readerFailure } from "@/lib/reader-failure";
 
+import ROWS from "./translation-mark.fixture.json";
+
 import {
   approveAllTranslations,
   deleteLanguage,
@@ -43,7 +47,10 @@ import {
   aiTranslate,
   aiTranslateEntities,
   importTranslations,
+  listEntityTranslations,
+  listLanguages,
   listProviderLanguages,
+  listTranslations,
   RpcShapeError,
   saveTranslation,
   serverMessage,
@@ -187,7 +194,13 @@ describe("the machine-translation client (Foundations turn 19)", () => {
         lang: "am",
         items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
       }),
-    ).toEqual({ done: 2, flagged: 1, failed: [{ key: "a", reason: "providerNoText" }] });
+    ).toEqual({
+      done: 2,
+      flagged: 1,
+      failed: [{ key: "a", reason: "providerNoText" }],
+      outcomes: [],
+      unshaped: 0,
+    });
     route.answer = answered(200, {
       languages: [{ code: "am", name: "Amharic" }, { code: 1 }, null],
     });
@@ -207,6 +220,8 @@ describe("the machine-translation client (Foundations turn 19)", () => {
       done: 2,
       flagged: null,
       failed: [],
+      outcomes: [],
+      unshaped: 0,
     });
     route.answer = answered(200, { done: 2, failed: [] });
     expect((await aiTranslate({ lang: "am", items: [{ key: "k", source: "s" }] })).flagged).toBe(
@@ -384,4 +399,232 @@ it("AIOFF-1 machine translation switched off reads its own words, never the gene
     "admin.translations.error.featureOff",
   );
   expect(serverMessage(new Error("featureOff"))).toBeNull();
+});
+
+const LANGUAGE_ROW = {
+  code: "am",
+  name_en: "Amharic",
+  name_native: "Amharic",
+  rtl: false,
+  is_base: false,
+  enabled_admin: true,
+  enabled_public: false,
+  sort: 1,
+  created_at: "2026-12-01T00:00:00Z",
+  updated_at: "2026-12-01T00:00:00Z",
+};
+
+describe("LTR-3 the list's three AI fields", () => {
+  it("LSV-1 the switch, its closing time and the newest test arrive with the list, counts by name", async () => {
+    db.error = null;
+    db.data = [
+      {
+        ...LANGUAGE_ROW,
+        ai_approval: true,
+        ai_approval_shut_at: "2026-12-05T10:00:00Z",
+        ai_test: {
+          run: "11111111-1111-4111-8111-111111111111",
+          state: "passed",
+          started_at: "2026-12-06T09:00:00Z",
+          finished_at: "2026-12-06T09:30:00Z",
+          done: 200,
+          total: 200,
+          counts: {
+            total: 200,
+            clean: 190,
+            review_ok: 185,
+            same_ok: 40,
+            ai_better: 3,
+            same_as_person: 30,
+            person_better: 7,
+            codes: { placeholders: 2 },
+            reviews: { ok: 185 },
+          },
+          translator: {},
+          reviewer: {},
+        },
+      },
+      { ...LANGUAGE_ROW, code: "ti", ai_approval: false, ai_approval_shut_at: null, ai_test: null },
+    ];
+    const [first, second] = await listLanguages();
+    expect(first?.aiApproval).toBe(true);
+    expect(first?.aiApprovalShutAt).toBe("2026-12-05T10:00:00Z");
+    expect(first?.aiTest).toEqual({
+      run: "11111111-1111-4111-8111-111111111111",
+      state: "passed",
+      startedAt: "2026-12-06T09:00:00Z",
+      finishedAt: "2026-12-06T09:30:00Z",
+      done: 200,
+      total: 200,
+      counts: {
+        total: 200,
+        clean: 190,
+        reviewOk: 185,
+        sameOk: 40,
+        aiBetter: 3,
+        sameAsPerson: 30,
+        personBetter: 7,
+      },
+      maps: {
+        codes: [{ reason: "placeholders", count: 2 }],
+        reviews: [{ reason: "ok", count: 185 }],
+      },
+    });
+    expect(second).toMatchObject({ aiApproval: false, aiApprovalShutAt: null, aiTest: null });
+  });
+
+  it("LSV-2 a newest test of another shape is a typed failure, never a language with no test", async () => {
+    db.error = null;
+    db.data = [
+      { ...LANGUAGE_ROW, ai_approval: false, ai_approval_shut_at: null, ai_test: { state: "odd" } },
+    ];
+    await expect(listLanguages()).rejects.toBeInstanceOf(ReaderError);
+  });
+});
+
+describe("LTR-3 the finished test's two maps", () => {
+  it("LSV-3 codes and review words are narrowed to the console's lists; those outside add up on the fixed line", async () => {
+    db.error = null;
+    db.data = [
+      {
+        ...LANGUAGE_ROW,
+        ai_approval: false,
+        ai_approval_shut_at: null,
+        ai_test: {
+          run: "11111111-1111-4111-8111-111111111111",
+          state: "failed",
+          started_at: "2026-12-06T09:00:00Z",
+          finished_at: "2026-12-06T09:30:00Z",
+          done: 10,
+          total: 10,
+          counts: {
+            total: 10,
+            codes: { markup: 3, madeUp: 1, otherMadeUp: 2 },
+            reviews: { tone: 4, odd: 1 },
+          },
+        },
+      },
+    ];
+    const [first] = await listLanguages();
+    expect(first?.aiTest?.maps).toEqual({
+      codes: [
+        { reason: "markup", count: 3 },
+        { reason: "outside", count: 3 },
+      ],
+      reviews: [
+        { reason: "tone", count: 4 },
+        { reason: "outside", count: 1 },
+      ],
+    });
+  });
+});
+
+/** A fixture row with its note replaced (the note's column is named only in the fixture's data). */
+function withNote<Row extends object>(row: Row, note: unknown): Row {
+  return { ...row, [ROWS.noteKey]: note };
+}
+
+describe("LTR-2 the marks of both list readers", () => {
+  beforeEach(() => {
+    db.error = null;
+    db.args = [];
+  });
+
+  it("TMS-1 the interface reader sends who approved and reads the mark and the narrowed reasons", async () => {
+    db.data = [ROWS.interface];
+    const page = await listTranslations({ lang: "am", mark: "ai" });
+    expect(db.calls.at(-1)).toBe("admin_list_translations");
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "ai" });
+    expect(page.rows[0]).toMatchObject({
+      mark: "none",
+      reasons: { passed: false, codes: ["markup", "outside"], review: "tone" },
+    });
+    await listTranslations({ lang: "am" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "all" });
+    db.data = [{ ...ROWS.interface, approved_kind: "person" }, withNote(ROWS.interface, null)];
+    const marks = await listTranslations({ lang: "am", mark: "person" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "person" });
+    expect(marks.rows.map((row) => [row.mark, row.reasons])).toEqual([
+      ["person", { passed: false, codes: ["markup", "outside"], review: "tone" }],
+      ["none", null],
+    ]);
+    db.data = [{ ...ROWS.interface, approved_kind: "robot" }];
+    expect((await listTranslations({ lang: "am" })).rows[0]?.mark).toBe("unknown");
+  });
+
+  it("TMS-2 the catalogue reader sends who approved and reads the mark and the reasons", async () => {
+    db.data = [ROWS.entity];
+    const page = await listEntityTranslations({ lang: "am", mark: "person" });
+    expect(db.calls.at(-1)).toBe("admin_list_entity_translations");
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "person" });
+    expect(page.rows[0]).toMatchObject({
+      mark: "ai",
+      reasons: { passed: true, codes: [], review: "ok" },
+    });
+    await listEntityTranslations({ lang: "am" });
+    expect(db.args.at(-1)).toMatchObject({ p_mark: "all" });
+  });
+
+  it("TMS-3 a note of another shape is a typed failure on both readers, never a text with no note", async () => {
+    for (const note of [
+      "passed",
+      [],
+      { passed: "no", codes: [], review: null },
+      { passed: false, codes: [1], review: null },
+      { passed: false, codes: [], review: 3 },
+    ]) {
+      db.data = [withNote(ROWS.interface, note)];
+      await expect(listTranslations({ lang: "am" }), JSON.stringify(note)).rejects.toBeInstanceOf(
+        ReaderError,
+      );
+      db.data = [withNote(ROWS.entity, note)];
+      await expect(
+        listEntityTranslations({ lang: "am" }),
+        JSON.stringify(note),
+      ).rejects.toBeInstanceOf(ReaderError);
+    }
+  });
+});
+
+describe("what a press's answer says of each text (lane LTR-4)", () => {
+  it("SVC-O1 the outcomes are read and narrowed; usedOn rides an interface item and never a catalogue item", async () => {
+    route.calls = [];
+    route.answer = answered(200, {
+      done: 4,
+      flagged: 0,
+      failed: [],
+      outcomes: [
+        { key: "a", outcome: "approved", codes: [], review: null },
+        { key: "b", outcome: "held", codes: ["markup", "madeUp"], review: "tone" },
+        { key: "c", outcome: "approvedLater", codes: [], review: "invented" },
+        { key: "d", outcome: "unrecorded", codes: [], review: null },
+        { key: 5, outcome: "approved", codes: [], review: null },
+        { key: "e", outcome: "passed", codes: "markup", review: null },
+        "x",
+      ],
+    });
+    const result = await aiTranslate({
+      lang: "am",
+      items: [{ key: "a", source: "s", usedOn: ["/admin"] }],
+    });
+    expect(result.outcomes).toEqual([
+      { key: "a", outcome: "approved", codes: [], review: null },
+      { key: "b", outcome: "held", codes: ["markup", "outside"], review: "tone" },
+      { key: "c", outcome: "unrecorded", codes: [], review: "outside" },
+      { key: "d", outcome: "unrecorded", codes: [], review: null },
+    ]);
+    expect(result.unshaped).toBe(3);
+    expect(result.done).toBe(4);
+
+    route.answer = answered(200, { done: 1, flagged: 0, failed: [] });
+    const bare = await aiTranslateEntities({
+      lang: "am",
+      items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
+    });
+    expect(bare).toMatchObject({ done: 1, outcomes: [], unshaped: 0 });
+
+    const bodies = route.calls.map((call) => call.init?.json as { items: object[] });
+    expect(bodies[0]?.items[0]).toEqual({ key: "a", source: "s", usedOn: ["/admin"] });
+    expect(bodies[1]?.items[0]).not.toHaveProperty("usedOn");
+  });
 });

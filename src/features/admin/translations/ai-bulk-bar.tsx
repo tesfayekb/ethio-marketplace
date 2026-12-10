@@ -19,7 +19,9 @@ import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
 import { readFailed } from "@/lib/reader-failure";
 
-import { collectEntities, collectUi } from "./bulk-collect";
+import { collectEntities, collectUi, type UsageMap } from "./bulk-collect";
+import { addToTally, emptyTally, type PressTally } from "./press-outcomes";
+import { PressOutcomesSummary } from "./press-outcomes-summary";
 import {
   AI_CHUNK_SIZE,
   listEntityTranslations,
@@ -58,6 +60,7 @@ export function AiBulkBar({
   countState = "success",
   filter = "",
   countRead,
+  usage,
 }: {
   lang: string;
   untranslated: number;
@@ -78,6 +81,11 @@ export function AiBulkBar({
   filter?: string;
   /** INC-1279, LS2 — the count read's own failure and its refetch, for the one notice. */
   countRead: { error: unknown; onRetry: () => void };
+  /**
+   * Lane LTR-4 — the usage map's names per key, for an interface press's `usedOn`; undefined while
+   * the map loads or when it failed (the press never waits for it). A catalogue press takes none.
+   */
+  usage?: UsageMap;
 }) {
   const { t, tv } = useI18n();
   const translateUi = useAiTranslate(lang);
@@ -92,6 +100,8 @@ export function AiBulkBar({
     /** LS2 — the typed failure of the first chunk whose flags were not read back; null when none. */
     flagFailure: unknown;
     failed: { key: string; reason: string }[];
+    /** Lane LTR-4 — what the database did with each written text, over every chunk. */
+    tally: PressTally;
   } | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
@@ -131,10 +141,12 @@ export function AiBulkBar({
     setErrorDetail(null);
 
     const items =
-      scope === "entity" ? await collectEntities(lang, search) : await collectUi(lang, search);
+      scope === "entity"
+        ? await collectEntities(lang, search)
+        : await collectUi(lang, search, usage);
 
     if (items.length === 0) {
-      setSummary({ done: 0, flagged: 0, flagFailure: null, failed: [] });
+      setSummary({ done: 0, flagged: 0, flagFailure: null, failed: [], tally: emptyTally() });
       return;
     }
 
@@ -142,6 +154,7 @@ export function AiBulkBar({
     let flagged: number | null = 0;
     let flagFailure: unknown = null;
     const failed: { key: string; reason: string }[] = [];
+    let tally = emptyTally();
     setProgress({ done: 0, total: items.length });
     try {
       for (let index = 0; index < items.length; index += AI_CHUNK_SIZE) {
@@ -172,13 +185,14 @@ export function AiBulkBar({
           if (result.flagged === null && flagFailure === null)
             flagFailure = readFailed("machine translate: flags not read back");
           failed.push(...result.failed);
+          tally = addToTally(tally, result);
         }
         setProgress({ done: index + chunk.length, total: items.length });
       }
     } finally {
       setProgress(null);
     }
-    setSummary({ done, flagged, flagFailure, failed });
+    setSummary({ done, flagged, flagFailure, failed, tally });
   };
 
   const start = () => {
@@ -306,6 +320,7 @@ export function AiBulkBar({
               failed: summary.failed.length,
             })}
           </p>
+          <PressOutcomesSummary tally={summary.tally} />
           {summary.flagged === null ? (
             <FailureNotice
               size="line"

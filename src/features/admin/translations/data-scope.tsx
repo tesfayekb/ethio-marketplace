@@ -31,6 +31,7 @@ import {
   serverMessage,
   translationRefusalKey,
   type EntityTranslationRow,
+  type MarkFilter,
 } from "./translations-service";
 import {
   useAiTranslateEntities,
@@ -41,6 +42,9 @@ import {
   ENTITY_ROWS_KEY,
 } from "./use-translations";
 import { countedLabel } from "./counted-label";
+import { TranslationMark } from "./translation-mark";
+import { markFilterDeclaration } from "./translation-mark-filter";
+import { TranslationMarkReasons } from "./translation-mark-reasons";
 import { ownValue } from "@/lib/own-key";
 import { useFollowingDraft } from "@/lib/use-following-draft";
 import { useSettling } from "@/lib/use-settling";
@@ -90,6 +94,8 @@ export function DataScope({
   mayApprove,
   mayApproveAll,
   mayMachine,
+  mark,
+  onMark,
   guard,
 }: {
   lang: string;
@@ -105,6 +111,9 @@ export function DataScope({
   mayApproveAll: boolean;
   /** Already base-guarded by the caller: the base language is never machine-filled. */
   mayMachine: boolean;
+  /** Lane LTR-2 — who approved, from the page's address, and its writer. */
+  mark: MarkFilter;
+  onMark: (next: MarkFilter) => void;
   guard: GuardFn;
 }) {
   const { t, tv } = useI18n();
@@ -145,6 +154,7 @@ export function DataScope({
           label: counted(t(entry.labelKey), chipCounts[entry.value]),
         })).filter((option) => option.value !== "all"),
       },
+      markFilterDeclaration("data-mark-filter", t, mark, onMark),
     ],
     { onAnyChange: () => setPage(0) },
   );
@@ -156,6 +166,7 @@ export function DataScope({
       search: query,
       limit: pageSize,
       offset: page * pageSize,
+      mark,
     },
     paging.ready && filtersReady,
   );
@@ -422,9 +433,21 @@ function dataColumns(
       card: "badge",
       size: "short",
       cell: (row) => (
-        <Badge variant="outline" data-testid={`entity-status-${entityRowSlug(row)}`}>
-          {t(ownValue(STATUS_LABELS, row.status) ?? "admin.translations.status.untranslated")}
-        </Badge>
+        <span className="flex flex-wrap gap-1">
+          <Badge variant="outline" data-testid={`entity-status-${entityRowSlug(row)}`}>
+            {t(ownValue(STATUS_LABELS, row.status) ?? "admin.translations.status.untranslated")}
+          </Badge>
+          <TranslationMark
+            mark={row.mark}
+            status={row.status}
+            testid={`entity-mark-${entityRowSlug(row)}`}
+          />
+          <TranslationMarkReasons
+            reasons={row.reasons}
+            status={row.status}
+            testid={`entity-held-${entityRowSlug(row)}`}
+          />
+        </span>
       ),
     },
   ];

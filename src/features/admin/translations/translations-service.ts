@@ -9,6 +9,14 @@ import { readFailed } from "@/lib/reader-failure";
 import { callRoute, routeFailure, type RouteAnswer } from "@/lib/route-client";
 import type { TranslateReason } from "@/lib/schemas/translate";
 
+import {
+  checkReasonOf,
+  pressOutcomeOf,
+  reviewReasonOf,
+  type CheckReason,
+  type PressOutcome,
+  type ReviewReason,
+} from "./translation-codes";
 import { PSEUDO_LANG, PSEUDO_LANG_NAME_EN, PSEUDO_LANG_NAME_NATIVE } from "./pseudo";
 
 /**
@@ -34,6 +42,135 @@ export interface LanguageRow {
   enabledAdmin: boolean;
   enabledPublic: boolean;
   sort: number;
+  /**
+   * LTR-3 — whether the AI may approve the language's texts (`admin_list_languages` :212), when
+   * evidence last closed that switch, and the newest test (:213; null with no run). Required: a
+   * field a reader may forget is a state the screen can get wrong.
+   */
+  aiApproval: boolean;
+  aiApprovalShutAt: string | null;
+  aiTest: LanguageAiTest | null;
+}
+
+export type LanguageTestState = "running" | "passed" | "failed" | "abandoned";
+
+/** A finished run's counts by name (the two maps, codes and reviews, are not read here). */
+export interface LanguageTestCounts {
+  total: number | null;
+  clean: number | null;
+  reviewOk: number | null;
+  sameOk: number | null;
+  aiBetter: number | null;
+  sameAsPerson: number | null;
+  personBetter: number | null;
+}
+
+/** One line of a finished run's two maps: a code or review word as the console says it, and its count. */
+export interface ReasonCount<Reason extends string> {
+  reason: Reason;
+  count: number;
+}
+
+/** A finished run's two maps (counts' `codes` and `reviews`), narrowed to the console's lists. */
+export interface LanguageTestMaps {
+  codes: readonly ReasonCount<CheckReason>[];
+  reviews: readonly ReasonCount<ReviewReason>[];
+}
+
+export interface LanguageAiTest {
+  run: string;
+  state: LanguageTestState;
+  startedAt: string;
+  finishedAt: string | null;
+  done: number;
+  total: number;
+  counts: LanguageTestCounts | null;
+  maps: LanguageTestMaps | null;
+}
+
+function fieldOf(value: object, name: string): unknown {
+  return Object.entries(value).find(([key]) => key === name)?.[1];
+}
+
+function countOf(value: object, name: string): number | null {
+  const found = fieldOf(value, name);
+  return typeof found === "number" ? found : null;
+}
+
+/** One map of the counts, narrowed: codes outside the console's list add up on its fixed line. */
+function reasonCountsOf<Reason extends string>(
+  value: unknown,
+  narrow: (code: string) => Reason,
+): ReasonCount<Reason>[] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return [];
+  const merged = new Map<Reason, number>();
+  for (const [code, count] of Object.entries(value))
+    if (typeof count === "number") {
+      const reason = narrow(code);
+      merged.set(reason, (merged.get(reason) ?? 0) + count);
+    }
+  return [...merged].map(([reason, count]) => ({ reason, count }));
+}
+
+/** The two maps of the counts (null while a run has no counts). */
+export function testMapsOf(value: unknown): LanguageTestMaps | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  return {
+    codes: reasonCountsOf(fieldOf(value, "codes"), checkReasonOf),
+    reviews: reasonCountsOf(fieldOf(value, "reviews"), reviewReasonOf),
+  };
+}
+
+/** The counts as the database wrote them (null while a run has none). */
+export function testCountsOf(value: unknown): LanguageTestCounts | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  return {
+    total: countOf(value, "total"),
+    clean: countOf(value, "clean"),
+    reviewOk: countOf(value, "review_ok"),
+    sameOk: countOf(value, "same_ok"),
+    aiBetter: countOf(value, "ai_better"),
+    sameAsPerson: countOf(value, "same_as_person"),
+    personBetter: countOf(value, "person_better"),
+  };
+}
+
+const TEST_STATES: readonly string[] = ["running", "passed", "failed", "abandoned"];
+
+export function isTestState(value: unknown): value is LanguageTestState {
+  return typeof value === "string" && TEST_STATES.includes(value);
+}
+
+/** The newest test as the list gives it; an answer of another shape is a typed failure. */
+function aiTestOf(value: unknown): LanguageAiTest | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "object" && !Array.isArray(value)) {
+    const run = fieldOf(value, "run");
+    const state = fieldOf(value, "state");
+    const startedAt = fieldOf(value, "started_at");
+    const finishedAt = fieldOf(value, "finished_at") ?? null;
+    const done = fieldOf(value, "done");
+    const total = fieldOf(value, "total");
+    if (
+      typeof run === "string" &&
+      isTestState(state) &&
+      typeof startedAt === "string" &&
+      (finishedAt === null || typeof finishedAt === "string") &&
+      typeof done === "number" &&
+      typeof total === "number"
+    )
+      return {
+        run,
+        state,
+        startedAt,
+        finishedAt,
+        done,
+        total,
+        counts: testCountsOf(fieldOf(value, "counts")),
+        maps: testMapsOf(fieldOf(value, "counts")),
+      };
+  }
+  throw readFailed(new Error("admin_list_languages: unexpected ai_test"));
 }
 
 export interface TranslationStats {
@@ -105,8 +242,36 @@ export interface TranslationRow {
   context: string;
 }
 
+/**
+ * Lane LTR-2 — who approved a text: a person, the AI, nobody yet (`none`), or a value the console
+ * does not know (`unknown`, said as such, never hidden).
+ */
+export type TranslationMark = "person" | "ai" | "none" | "unknown";
+
+/**
+ * Lane LTR-2 — the AI's own record of its last verdict on a text, narrowed to the console's closed
+ * lists (translation-codes.ts): whether it passed, the checks' codes, and the review word (null when
+ * the review gave none). A text whose verdict did not pass and whose status is still machine is
+ * held, and these are why.
+ */
+export interface TranslationReasons {
+  passed: boolean;
+  codes: readonly CheckReason[];
+  review: ReviewReason | null;
+}
+
+/** The marks the list readers add to each row; the export's rows carry none. */
+export interface TranslationMarks {
+  mark: TranslationMark;
+  /** Null when the text has no verdict. */
+  reasons: TranslationReasons | null;
+}
+
+/** A row of the interface list: the text and its marks. */
+export type ListedTranslationRow = TranslationRow & TranslationMarks;
+
 export interface TranslationPage {
-  rows: TranslationRow[];
+  rows: ListedTranslationRow[];
   totalCount: number;
 }
 
@@ -128,6 +293,9 @@ export async function listLanguages(): Promise<LanguageRow[]> {
     enabledAdmin: row.enabled_admin,
     enabledPublic: row.enabled_public,
     sort: row.sort,
+    aiApproval: row.ai_approval,
+    aiApprovalShutAt: row.ai_approval_shut_at ?? null,
+    aiTest: aiTestOf(row.ai_test),
   }));
 }
 
@@ -149,9 +317,14 @@ export async function listTranslationStats(lang?: string): Promise<TranslationSt
   }));
 }
 
+/** Lane LTR-2 — the list readers' `p_mark`: every text, or those the AI or a person approved. */
+export type MarkFilter = "all" | "ai" | "person";
+
 export interface TranslationFilters {
   lang: string;
   status?: string;
+  /** Lane LTR-2 — who approved; `all` (the default) filters nothing. */
+  mark?: MarkFilter;
   flagged?: boolean;
   search?: string;
   limit?: number;
@@ -170,11 +343,45 @@ export interface TranslationFilters {
   orphaned?: boolean | null;
 }
 
+function markOf(kind: string | null): TranslationMark {
+  return kind === null ? "none" : kind === "ai" || kind === "person" ? kind : "unknown";
+}
+
+/**
+ * The note as the reader answers it (`translation_verdict_note`): null, or an object with `passed`,
+ * `codes` and `review`. A note of another shape is a typed failure, never a text with no note.
+ */
+function reasonsOf(note: unknown, door: string): TranslationReasons | null {
+  if (note === null || note === undefined) return null;
+  if (typeof note === "object" && !Array.isArray(note)) {
+    const passed = fieldOf(note, "passed");
+    const codes = fieldOf(note, "codes");
+    const review = fieldOf(note, "review") ?? null;
+    if (
+      typeof passed === "boolean" &&
+      Array.isArray(codes) &&
+      codes.every((code): code is string => typeof code === "string") &&
+      (review === null || typeof review === "string")
+    )
+      return {
+        passed,
+        codes: codes.map(checkReasonOf),
+        review: review === null ? null : reviewReasonOf(review),
+      };
+  }
+  throw readFailed(new Error(`${door}: unexpected note`));
+}
+
+/** A row's marks, read from the one place that may read the note (TMW-3). */
+function marksOf(kind: string | null, note: unknown, door: string): TranslationMarks {
+  return { mark: markOf(kind), reasons: reasonsOf(note, door) };
+}
+
 function asStatus(value: string): TranslationStatus {
   return value === "machine" || value === "edited" || value === "approved" ? value : "untranslated";
 }
 
-/** A row of the list or the export door, as the console and the export use it. */
+/** A row of the export door, as the export uses it. */
 type TranslationDbRow =
   Database["public"]["Functions"]["admin_export_translations"]["Returns"][number];
 
@@ -206,10 +413,12 @@ export async function listTranslations({
   offset = 0,
   after,
   orphaned = false,
+  mark = "all",
 }: TranslationFilters): Promise<TranslationPage> {
   const { data, error } = await supabase.rpc("admin_list_translations", {
     p_lang: lang,
     p_status: status,
+    p_mark: mark,
     ...(flagged === undefined ? {} : { p_flagged: flagged }),
     p_search: search,
     p_limit: limit,
@@ -222,7 +431,10 @@ export async function listTranslations({
   const rows = data ?? [];
   const first = rows[0];
   return {
-    rows: rows.map(translationRowOf),
+    rows: rows.map((row) => ({
+      ...translationRowOf(row),
+      ...marksOf(row.approved_kind, row.ai_note, "admin_list_translations"),
+    })),
     totalCount: first ? Number(first.total_count) : 0,
   };
 }
@@ -582,6 +794,16 @@ export interface AiTranslateItem {
   context?: string;
   key: string;
   source: string;
+  /** Lane LTR-4 — the screens the usage map names for the key (bulk-collect.ts keeps the limits). */
+  usedOn?: string[];
+}
+
+/** Lane LTR-4 — what the database did with one written text, narrowed to the console's lists. */
+export interface PressOutcomeEntry {
+  key: string;
+  outcome: PressOutcome;
+  codes: CheckReason[];
+  review: ReviewReason | null;
 }
 
 export interface AiTranslateResult {
@@ -592,6 +814,10 @@ export interface AiTranslateResult {
    */
   flagged: number | null;
   failed: { key: string; reason: string }[];
+  /** Lane LTR-4 — one entry per written text; none when the answer carried no outcomes. */
+  outcomes: PressOutcomeEntry[];
+  /** Lane LTR-4 — entries of another shape: left out of `outcomes`, counted as unrecorded. */
+  unshaped: number;
 }
 
 /**
@@ -621,6 +847,35 @@ function isTranslateFailure(value: unknown): value is { key: string; reason: str
   );
 }
 
+/** Lane LTR-4 — the answer's outcomes: the entries narrowed, the others counted. */
+function pressOutcomesOf(value: unknown): { outcomes: PressOutcomeEntry[]; unshaped: number } {
+  if (!Array.isArray(value)) return { outcomes: [], unshaped: 0 };
+  const outcomes: PressOutcomeEntry[] = [];
+  let unshaped = 0;
+  for (const raw of value) {
+    const entry = pressOutcomeEntryOf(raw);
+    if (entry === null) unshaped += 1;
+    else outcomes.push(entry);
+  }
+  return { outcomes, unshaped };
+}
+
+/** Lane LTR-4 — one outcome entry as the route sends it, narrowed; null for another shape. */
+function pressOutcomeEntryOf(value: unknown): PressOutcomeEntry | null {
+  if (typeof value !== "object" || value === null) return null;
+  const entry = value as Record<string, unknown>;
+  const { key, outcome, codes, review } = entry;
+  if (typeof key !== "string" || typeof outcome !== "string") return null;
+  if (!Array.isArray(codes) || !codes.every((code) => typeof code === "string")) return null;
+  if (review !== null && typeof review !== "string") return null;
+  return {
+    key,
+    outcome: pressOutcomeOf(outcome),
+    codes: codes.map((code: string) => checkReasonOf(code)),
+    review: review === null ? null : reviewReasonOf(review),
+  };
+}
+
 async function postTranslate(body: Record<string, unknown>): Promise<AiTranslateResult> {
   const answer = await callRoute("/api/translate", {
     method: "POST",
@@ -646,6 +901,7 @@ async function postTranslate(body: Record<string, unknown>): Promise<AiTranslate
         ? null
         : payload.flagged,
     failed: failed.filter(isTranslateFailure),
+    ...pressOutcomesOf(payload?.outcomes),
   };
 }
 
@@ -748,6 +1004,10 @@ export interface EntityTranslationRow {
   updatedAt: string | null;
   approvedBy: string | null;
   approvedAt: string | null;
+  /** Lane LTR-2 — who approved the text. */
+  mark: TranslationMark;
+  /** Lane LTR-2 — the AI's last verdict, narrowed; null when there is none. */
+  reasons: TranslationReasons | null;
 }
 
 /** The one composite key: `${type}:${id}:${field}`. */
@@ -788,6 +1048,8 @@ export function entityAfterOf(row: EntityTranslationRow): EntityAfter {
 export interface EntityTranslationFilters {
   lang: string;
   status?: string;
+  /** Lane LTR-2 — who approved; `all` (the default) filters nothing. */
+  mark?: MarkFilter;
   search?: string;
   limit?: number;
   offset?: number;
@@ -802,10 +1064,12 @@ export async function listEntityTranslations({
   limit = 25,
   offset = 0,
   after,
+  mark = "all",
 }: EntityTranslationFilters): Promise<EntityTranslationPage> {
   const { data, error } = await supabase.rpc("admin_list_entity_translations", {
     p_lang: lang,
     p_status: status,
+    p_mark: mark,
     p_search: search,
     p_limit: limit,
     p_offset: offset,
@@ -846,6 +1110,7 @@ export async function listEntityTranslations({
         updatedAt: row.updated_at ?? null,
         approvedBy: row.approved_by ?? null,
         approvedAt: row.approved_at ?? null,
+        ...marksOf(row.approved_kind, row.ai_note, "admin_list_entity_translations"),
       };
     }),
 

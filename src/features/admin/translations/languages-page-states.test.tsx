@@ -62,6 +62,9 @@ const base: LanguageRow = {
   enabledAdmin: true,
   enabledPublic: true,
   sort: 0,
+  aiApproval: false,
+  aiApprovalShutAt: null,
+  aiTest: null,
 };
 const other: LanguageRow = {
   ...base,

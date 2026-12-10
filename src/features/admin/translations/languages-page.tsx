@@ -6,7 +6,7 @@ import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { compareCodes } from "@/lib/reader-locale";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Languages } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
@@ -33,6 +33,9 @@ import type { MessageKey } from "@/i18n/types";
 import type { DoorFamily } from "@/lib/door-family";
 
 import { DeleteLanguageDialog } from "./delete-language-dialog";
+import { LanguageAiCell } from "./language-ai-cell";
+import { LanguageAiConfirm } from "./language-ai-confirm";
+import { setLanguageAiApproval, TEST_ROUTE } from "./language-ai-service";
 import { LanguagePicker } from "./language-picker";
 import { PseudoBar } from "./pseudo-bar";
 import {
@@ -47,6 +50,7 @@ import {
   type SyncResult,
   type TranslationStats,
 } from "./translations-service";
+import { useLanguageTest } from "./use-language-test";
 import {
   useEntityTranslationStats,
   useLanguages,
@@ -128,6 +132,9 @@ export function AdminTranslationsLanguagesPage() {
     mayManage;
 
   const languages = useLanguages();
+  // LTR-3 — an ended test or a switch's answer reads the list again, so the row shows the database's word.
+  const refetchLanguages = languages.refetch;
+  const readListAgain = useCallback(() => void refetchLanguages(), [refetchLanguages]);
   const stats = useTranslationStats();
   // U4j — the SECOND meter: content-name coverage, side by side with the UI one.
   const dataStats = useEntityTranslationStats();
@@ -200,6 +207,7 @@ export function AdminTranslationsLanguagesPage() {
             mayDelete={mayDelete}
             mayOrder={mayOrder}
             guard={guard}
+            readListAgain={readListAgain}
           />
 
           <p className="text-sm text-muted-foreground" data-testid="translations-meter-note">
@@ -232,6 +240,7 @@ function LanguagesTable({
   mayDelete,
   mayOrder,
   guard,
+  readListAgain,
 }: {
   rows: LanguageRow[];
   statsByLang: Map<string, TranslationStats>;
@@ -243,6 +252,7 @@ function LanguagesTable({
   mayDelete: boolean;
   mayOrder: boolean;
   guard: GuardFn;
+  readListAgain: () => void;
 }) {
   const { t, tv } = useI18n();
   const retryFailed = useRetryFailed();
@@ -265,6 +275,29 @@ function LanguagesTable({
   const [hidden, toggleColumn] = useHiddenColumns("admin-languages");
   const paging = useKeptPage("ethio.admin.languages.pageSize", 100);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
+
+  /**
+   * Lane LTR-3 — the AI approval switch and the language's test, each switched by what it calls;
+   * a refusal is drawn at its own row, the page's error place keeps what it had.
+   */
+  const { mayCall } = useMayCall();
+  const mayApprove = mayCall({ door: "admin_set_language_ai_approval" });
+  const mayTest = mayCall({ route: TEST_ROUTE, method: "POST" });
+  const languageTest = useLanguageTest({ guard, onEnded: readListAgain });
+  const [confirmTest, setConfirmTest] = useState<LanguageRow | null>(null);
+  const [aiSwitch, setAiSwitch] = useState<{ lang: string; failure: unknown } | null>(null);
+  const [aiPending, setAiPending] = useState<string | null>(null);
+  const switchAi = (row: LanguageRow, on: boolean) => {
+    setAiSwitch(null);
+    setAiPending(row.code);
+    void guard(() => setLanguageAiApproval(row.code, on))
+      .catch((failure: unknown) => setAiSwitch({ lang: row.code, failure }))
+      .finally(() => {
+        setAiPending(null);
+        readListAgain();
+      });
+  };
+  const testBusy = languageTest.current?.calling === true;
 
   /**
    * U4g-10 (INC-103) — the ONE sorted source this component renders from and
@@ -371,6 +404,7 @@ function LanguagesTable({
     coverageData: t("admin.translations.col.coverageData"),
     admin: t("admin.translations.col.admin"),
     public: t("admin.translations.col.public"),
+    ai: t("admin.translations.col.ai"),
   };
 
   const allColumns: DataTableColumn<LanguageRow>[] = [
@@ -604,6 +638,27 @@ function LanguagesTable({
         );
       },
     },
+    {
+      key: "ai",
+      header: t("admin.translations.col.ai"),
+      priority: "secondary",
+      card: "meta",
+      size: "text",
+      cell: (row) => (
+        <LanguageAiCell
+          row={row}
+          test={languageTest.current?.lang === row.code ? languageTest.current : null}
+          busy={testBusy}
+          mayApprove={mayApprove}
+          mayTest={mayTest}
+          switchPending={aiPending === row.code}
+          switchFailure={aiSwitch?.lang === row.code ? aiSwitch.failure : null}
+          onSwitch={(on) => switchAi(row, on)}
+          onStart={() => setConfirmTest(row)}
+          onResume={(run) => languageTest.resume(row.code, run)}
+        />
+      ),
+    },
   ];
 
   const columns = visibleColumns(allColumns, hidden, ["language"]);
@@ -712,6 +767,14 @@ function LanguagesTable({
             />
           )
         }
+      />
+      <LanguageAiConfirm
+        row={confirmTest}
+        onClose={() => setConfirmTest(null)}
+        onConfirm={(row) => {
+          setConfirmTest(null);
+          languageTest.start(row.code);
+        }}
       />
       {/* U4i-4 (b) — destructive, typed-confirmed and step-upped (INC-123). */}
       {deleting !== null ? (

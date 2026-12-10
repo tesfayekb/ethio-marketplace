@@ -60,6 +60,9 @@ vi.mock("./translations-service", async (original) => ({
       enabledAdmin: true,
       enabledPublic: false,
       sort: 1,
+      aiApproval: false,
+      aiApprovalShutAt: null,
+      aiTest: null,
     },
   ],
   listTranslationStats: async () => [],
@@ -172,7 +175,13 @@ it("UFA-41 AI bulk shows known and failed counts, confirms before step-up, progr
   });
   expect(finish).toBeTypeOf("function");
   if (!finish) throw new Error("Translation was not requested");
-  finish({ done: 1, flagged: 0, failed: [{ key: "second", reason: "unmapped" }] });
+  finish({
+    done: 1,
+    flagged: 0,
+    failed: [{ key: "second", reason: "unmapped" }],
+    outcomes: [],
+    unshaped: 0,
+  });
   expect(await screen.findByTestId("ai-bulk-summary")).toHaveTextContent(
     en["admin.translations.ai.summary"]
       .replace("{done}", "1")

@@ -15,7 +15,7 @@ import {
   listEntityTranslations,
   listTranslations,
   type EntityTranslationRow,
-  type TranslationRow,
+  type ListedTranslationRow,
 } from "./translations-service";
 
 /**
@@ -280,7 +280,7 @@ describe("the bulk action names only its own running state", () => {
           expect(start).toBeDisabled();
         });
       } finally {
-        finish({ done: 1, flagged: 0, failed: [] });
+        finish({ done: 1, flagged: 0, failed: [], outcomes: [], unshaped: 0 });
       }
       await screen.findByTestId("ai-bulk-summary");
     });
@@ -328,7 +328,13 @@ describe("the bar's notices report through the one notice (LS2)", () => {
       rows: [untranslatedRow("k1")],
       totalCount: 1,
     });
-    vi.mocked(aiTranslate).mockResolvedValue({ done: 1, flagged: null, failed: [] });
+    vi.mocked(aiTranslate).mockResolvedValue({
+      done: 1,
+      flagged: null,
+      failed: [],
+      outcomes: [],
+      unshaped: 0,
+    });
     render(
       <AiBulkBar
         lang="am"
@@ -353,7 +359,7 @@ describe("the bar's notices report through the one notice (LS2)", () => {
  * make the next page repeat one, a row added after it must be read, and none of
  * the rows that stood from the start may be skipped.
  */
-function untranslatedRow(key: string): TranslationRow {
+function untranslatedRow(key: string): ListedTranslationRow {
   return {
     key,
     langCode: "am",
@@ -369,6 +375,8 @@ function untranslatedRow(key: string): TranslationRow {
     approvedAt: null,
     orphaned: false,
     context: "",
+    mark: "none",
+    reasons: null,
   };
 }
 
@@ -423,6 +431,8 @@ describe("the bulk translate's collectors (BT-U1)", () => {
         updatedAt: null,
         approvedBy: null,
         approvedAt: null,
+        mark: "none",
+        reasons: null,
       };
     });
     const seenAfter: unknown[] = [];
