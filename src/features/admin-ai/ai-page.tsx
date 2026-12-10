@@ -36,6 +36,7 @@ import {
 } from "./ai-service";
 import { ADMIN_AI_KEY, useAiFeatures } from "./use-ai-features";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { SafetyTabs } from "@/features/admin-safety/safety-tabs";
 
 /**
  * Bundle 13 turn 5 (D158, the operator, 2026-10-13: "per feature an on/off
@@ -277,6 +278,7 @@ export function AdminAiPage() {
       {(guard) => (
         <div data-testid="admin-section-ai" className="min-w-0 space-y-4">
           <TableActions testid="ai-header" title={t("admin.section.ai.title")} />
+          <SafetyTabs active="features" />
           <p className="text-sm text-muted-foreground" data-testid="ai-note">
             {t("admin.ai.note")}
           </p>

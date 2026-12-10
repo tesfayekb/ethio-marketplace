@@ -2,6 +2,8 @@ import {
   Activity,
   BadgeDollarSign,
   BookCheck,
+  ChartColumn,
+  FlaskConical,
   Bug,
   ClipboardCheck,
   Coins,
@@ -78,6 +80,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safetyReadings: ClipboardCheck,
   safetyDials: Gauge,
   safetyPolicy: BookCheck,
+  safetyLanguages: FlaskConical,
+  safetyQuality: ChartColumn,
   safetyStop: OctagonAlert,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,

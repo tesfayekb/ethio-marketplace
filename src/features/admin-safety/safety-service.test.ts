@@ -9,6 +9,14 @@ vi.mock("@/lib/supabase-door", () => ({
 
 import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 import {
+  addScreeningTestItems,
+  languageRowsOf,
+  runHolds,
+  runScore,
+  screeningTestsOf,
+  sealScreeningTestSet,
+  startScreeningTest,
+  testSetRefusalOf,
   fetchSafetyReadings,
   safetyReadingsOf,
   markReading,
@@ -564,4 +572,194 @@ describe("D2 readings service", () => {
       state.rpc.mockResolvedValue({ data: null, error: { message: "permissionDenied" } });
       await expect(markReading(input)).rejects.toThrow(ReaderError);
     });
+});
+
+/** Lane LQ — harmless scratch rows built here; the reader answers counts only, never an item. */
+const scratchRun = (state: "passed" | "failed") => ({
+  state,
+  finished_at: "2026-12-01T10:00:00Z",
+  rules_version: "r1+p1",
+  counts: {
+    expected: {
+      pass: { pass: 3, refuse: 1, hold: 0, undecided: 0 },
+      refuse: { pass: 0, refuse: 4, hold: 0, undecided: 0 },
+      hold: { pass: 0, refuse: 1, hold: 1, undecided: 0 },
+    },
+    first_calls: 10,
+    second_calls: 2,
+    ms_middle: 100,
+    ms_slowest_20th: 200,
+    cost_per_1000_microusd: 5,
+    undecided: 0,
+    total: 10,
+  },
+  stamps: { first: { model: "model-a", model_version: "1" }, second: { model: "model-b" } },
+});
+const scratchEntry = {
+  language: "xx",
+  country: "ZZ",
+  kind: "test",
+  active: {
+    set: "s1",
+    items: 8,
+    sealed_at: "2026-11-30T10:00:00Z",
+    counts: { pass: 3, refuse: 4, hold: 1 },
+  },
+  draft: { set: "s2", items: 2 },
+  requested: false,
+  running: { done: 1, total: 8 },
+  last: scratchRun("passed"),
+  proven: true,
+};
+
+describe("the test sets' reader and writers (lane LQ)", () => {
+  it("TSV-1 a row's facts are read: sizes, counts, progress, the newest run and each judge's stamp", () => {
+    const [entry] = screeningTestsOf([
+      scratchEntry,
+      {
+        ...scratchEntry,
+        kind: "attack",
+        proven: null,
+        last: null,
+        active: null,
+        draft: null,
+        running: null,
+      },
+    ]);
+    expect(entry).toMatchObject({
+      language: "xx",
+      country: "ZZ",
+      kind: "test",
+      active: { items: 8, counts: { pass: 3, refuse: 4, hold: 1 } },
+      draft: { items: 2 },
+      running: { done: 1, total: 8 },
+      proven: true,
+      last: {
+        state: "passed",
+        total: 10,
+        first: { model: "model-a", version: "1" },
+        second: { model: "model-b", version: null },
+      },
+    });
+  });
+
+  it("TSV-2 a missing or non-number count, a stamp without a model, or a test row without proven is malformed, never a zero", () => {
+    const run = scratchRun("failed");
+    const broken = [
+      { ...scratchEntry, last: { ...run, counts: { ...run.counts, total: undefined } } },
+      { ...scratchEntry, last: { ...run, counts: { ...run.counts, ms_middle: "1" } } },
+      { ...scratchEntry, last: { ...run, stamps: { first: { model_version: "1" } } } },
+      {
+        ...scratchEntry,
+        last: {
+          ...run,
+          counts: {
+            ...run.counts,
+            expected: { ...run.counts.expected, hold: { pass: 0, refuse: 0, hold: 1 } },
+          },
+        },
+      },
+      { ...scratchEntry, proven: null },
+      { ...scratchEntry, active: { ...scratchEntry.active, counts: { pass: 1, refuse: 1 } } },
+    ];
+    for (const row of broken) expect(() => screeningTestsOf([row])).toThrow(ReaderError);
+  });
+
+  it("TSV-3 the score is the right answers of every item, and the attack line the holds that ended hold", () => {
+    const [entry] = screeningTestsOf([scratchEntry]);
+    if (entry?.last === null || entry?.last === undefined) throw new Error("run missing");
+    expect(runScore(entry.last)).toEqual({ right: 8, total: 10, share: 0.8 });
+    expect(runHolds(entry.last)).toEqual({ held: 1, holds: 2 });
+  });
+
+  it("TSV-4 a refusal's words: an item's and a photo's place kept apart, emptySet by kind, each code its own", () => {
+    const fail = (message: string) => ({ message });
+    expect(testSetRefusalOf(fail("badValue:item:7"), "test")).toEqual({
+      key: "admin.safety.tests.error.badItem",
+      code: "badValue",
+      place: 7,
+      photo: false,
+    });
+    expect(testSetRefusalOf(fail("badValue:photo:3"), "test")).toMatchObject({
+      key: "admin.safety.tests.error.badPhoto",
+      place: 3,
+      photo: true,
+    });
+    expect(testSetRefusalOf(fail("emptySet"), "test").key).toBe(
+      "admin.safety.tests.error.emptySetTest",
+    );
+    expect(testSetRefusalOf(fail("emptySet"), "attack").key).toBe(
+      "admin.safety.tests.error.emptySetAttack",
+    );
+    for (const code of [
+      "noDraft",
+      "noActiveSet",
+      "runOpen",
+      "passMarkUnsealed",
+      "featureOff",
+      "tooManyItems",
+      "unknownMarket",
+    ])
+      expect(testSetRefusalOf(fail(code), "test")).toMatchObject({
+        key: `admin.safety.tests.error.${code}`,
+        code,
+        place: null,
+      });
+    expect(testSetRefusalOf(fail("badValue:kind"), "test").key).toBe(
+      "admin.safety.tests.error.badValue",
+    );
+    expect(testSetRefusalOf(fail("permissionDenied"), "test").key).toBe("failure.noAccess");
+  });
+
+  it("TSV-5 rows group by language and market, each kind in its own place", () => {
+    const entries = screeningTestsOf([
+      scratchEntry,
+      { ...scratchEntry, kind: "attack", proven: null },
+      { ...scratchEntry, country: "YY" },
+    ]);
+    const rows = languageRowsOf(entries);
+    expect(
+      rows.map((row) => [
+        row.language,
+        row.country,
+        row.test?.kind ?? null,
+        row.attack?.kind ?? null,
+      ]),
+    ).toEqual([
+      ["xx", "ZZ", "test", "attack"],
+      ["xx", "YY", "test", null],
+    ]);
+  });
+
+  it("TSV-6 the writers send the door's own arguments; add answers the draft's count", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, set: "s2", items: 52 }, error: null });
+    const target = { language: "xx", country: "ZZ", kind: "attack" as const };
+    await expect(
+      addScreeningTestItems({ ...target, items: [{}], restart: true, reason: "scratch" }),
+    ).resolves.toBe(52);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_add_screening_test_items", {
+      p_lang: "xx",
+      p_country: "ZZ",
+      p_kind: "attack",
+      p_items: [{}],
+      p_restart: true,
+      p_reason: "scratch",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, set: "s2" }, error: null });
+    await sealScreeningTestSet({ ...target, reason: "scratch" });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_seal_screening_test_set", {
+      p_lang: "xx",
+      p_country: "ZZ",
+      p_kind: "attack",
+      p_reason: "scratch",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, set: "s1" }, error: null });
+    await startScreeningTest({ ...target, reason: "scratch" });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_start_screening_test", {
+      p_lang: "xx",
+      p_country: "ZZ",
+      p_kind: "attack",
+      p_reason: "scratch",
+    });
+  });
 });

@@ -447,3 +447,37 @@ counts its items give; the reader shows the language not proven and no proof row
 test photo judged with its image at the second pass and never at the first, a run closing `passed`,
 and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 are
 `@global-state`: the test claim has no aim.
+
+## The test sets' screens (Lovable, lane LQ)
+
+Two pages of the AI and safety area read the test sets' door `admin_screening_tests`, each a
+section of the menu group and a tab of the area (both name that reader, PL1): **Models and
+languages** (`/admin/safety/languages`) and **Quality** (`/admin/safety/quality`). The area's tabs
+now hold every page of the group, AI features included (`/admin/ai`, after Overview); the census
+`src/features/admin-safety/safety-tabs.census.test.ts` (SAT-1, SAT-2) keeps the group's sections
+and the tabs equal by path and door (INC-1577).
+
+- **Models and languages** draws one row for each language and market: proven or not (the newest
+  test run passed under the market's present policy), each kind's sealed size and counts, the
+  draft's size, a running run's progress, a run asked for, the newest closed run's verdict, time
+  and right answers, and each judge's model and version from the run's stamps. Each act is shown
+  by `mayCall` of its own door: bring items (`admin_add_screening_test_items`), seal
+  (`admin_seal_screening_test_set`) and ask for a run (`admin_start_screening_test`); Start a set
+  also needs the languages list (`admin_list_languages`). A viewer without the policy reads the
+  rows and a read-only line.
+- **The file** is JSON, one array of items in the door's item shape, read in the browser by
+  `readTestSetFile` (`test-set-file.ts`); a file that is not an array, holds no item, holds more
+  than the draft's limit (`TEST_SET_LIMITS.draftItems`) or holds an item without material, expected
+  and family is refused before any call. The items go in calls of `TEST_SET_LIMITS.callItems`, in
+  order, restart on the first alone, each through the page's guard. After a stop the list is read
+  again and the draft's own count is said: a refused call wrote nothing and offers Start again; a
+  failed call offers Go on from the item after the draft's count. No cell of the file is drawn.
+- **Seal and ask for a run** go through `SafetyConfirm`; each refusal has its words in
+  `TEST_SET_REFUSALS` (`safety-service.ts`, the area's gate words reused), with the Dials page for
+  `passMarkUnsealed` and the AI page, when the viewer may open it, for `featureOff`.
+- **Quality** is read only: the test run's verdict, right answers of total and share, and the
+  attack run's verdict, right answers, share and holds held, each with its time; a kind with no
+  closed run says No run yet.
+- The reader is parsed strictly (`screeningTestsOf`): a missing or non-number count, or a stamp
+  without a model, is a malformed read, never a zero. No item, material or expected answer is
+  ever read, drawn, logged or kept in a fixture; the tests build harmless placeholder items.

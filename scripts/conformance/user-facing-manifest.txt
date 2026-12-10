@@ -688,6 +688,7 @@ A27.12 | UFA-90,UFA-93 | An unreadable day budget stays in its Field; every day-
 A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an unavailable second factor draws its hint and saves nothing at 360 px
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
+A27.16 | AIP-5 | The AI and safety tabs above the page, AI features current after Overview; a viewer who may open only this page of the area gets no tabs
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
 A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
 A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows
@@ -804,3 +805,20 @@ A37.7 | SAF-RD6 | Right and Wrong actions use the second-factor guard, send reas
 A37.8 | SAF-RD7 | Every mark refusal in exact words keeps dialog open; unknown reading refreshes list; generic fallback retained in both catalogues
 A37.9 | SAF-RD8 | Cancel, blank and long reasons send nothing; second-factor cancellation and failure never show success
 A37.10 | SAF-RD9 | Failed permissions start no read and draw their own failure; no mark permission draws no row actions
+
+screen A38 | /admin/safety/languages | Screen A38 — AI and safety, Models and languages: `admin.safety_.languages.tsx` → admin-safety/languages-page.tsx (Stage 2 screens, lane LQ)
+A38.1 | LQ-1,LQ-2,LQ-3 | Models and languages tab and section after Policy; loading, a failed or malformed read with Retry, and no set anywhere beside the start control, at 360, 768 and 1280 px
+A38.2 | LQ-4 | Each language and market row: proven or not with its meaning, each kind's sealed size and counts, draft size, running progress, a run asked for, the newest run's verdict, time and counts, and each judge's model and version
+A38.3 | LQ-5 | A viewer without the policy sees the rows and the read-only line, and no start, add, seal or run control
+A38.4 | LQ-6 | Start a set: language, market and kind, shown only when the languages list and the add door are both callable, then the file step
+A38.5 | LQF-1,LQF-2,LQF-3,LQF-4 | A file that is not a JSON array, holds no item, holds more than the draft's limit, or holds an item without material, expected and family is refused before any call with its words and the item's place
+A38.6 | LQF-5,LQF-6 | The confirmation names the language, market, kind, count and whether the draft is emptied first; calls go in the door's largest size, in order, restart only on the first, with progress
+A38.7 | LQF-7,LQF-8 | A refused call names the file's item and its reason and offers Start again; a failed call rereads the draft and Go on sends from the draft's count, never an item twice
+A38.8 | LQF-9,LQF-10 | A cancelled second factor sends and says nothing; no second factor set up draws the shared hint (the shared verdict `stepUpAbortKey`)
+A38.9 | LQ-7,LQ-8 | Seal through the reason and second factor rereads the list; noDraft and emptySet for each kind draw their own words
+A38.10 | LQ-9,LQ-10,LQ-11 | Ask for a run says the job opens it within a minute; noActiveSet, runOpen, passMarkUnsealed with Dials, featureOff with the AI page when it may be opened, unknownMarket, badValue and each shared gate refusal draw their own words; a cancelled factor is silent
+
+screen A39 | /admin/safety/quality | Screen A39 — AI and safety, Quality: `admin.safety_.quality.tsx` → admin-safety/quality-page.tsx (Stage 2 screens, lane LQ)
+A39.1 | LQQ-1,LQQ-2,LQQ-3 | Quality tab and section after Models and languages; loading, a failed or malformed read with Retry, and no run yet, at 360, 768 and 1280 px
+A39.2 | LQQ-4 | Each language and market row: the test run's verdict, right answers of total and share, and the attack run's verdict, right answers, share and holds held, with each run's time
+A39.3 | LQQ-5 | A kind with no closed run says No run yet

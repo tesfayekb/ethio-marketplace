@@ -119,6 +119,8 @@ it("UFA-74 feature search, Columns choices, next and previous pages and page siz
   draw();
   const table = await screen.findByRole("table");
   expect(within(table).getByText("feature-1")).toBeVisible();
+  // AIP-5's other half: a viewer who may open only this page of the area gets no tabs.
+  expect(screen.queryByTestId("safety-tabs")).toBeNull();
   expect(within(table).queryByText("feature-26")).toBeNull();
   fireEvent.click(screen.getByTestId("ai-pagination-next"));
   expect(within(table).getByText("feature-26")).toBeVisible();
