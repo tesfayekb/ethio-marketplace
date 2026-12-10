@@ -67,7 +67,7 @@ scripts/destructive-red.test.ts (2) | non-null assertions written before the pla
 scripts/destructive-red.ts (4) | non-null assertions written before the platform rule was enforced | INC-932
 scripts/e2e-failure-report.ts (8) | non-null assertions written before the platform rule was enforced | INC-932
 scripts/e2e-leases.ts (1) | non-null assertions written before the platform rule was enforced | INC-932
-scripts/e2e-migration-preflight.ts (10) | non-null assertions written before the platform rule was enforced | INC-932
+scripts/e2e-migration-preflight.ts (8) | non-null assertions written before the platform rule was enforced | INC-932
 scripts/e2e-select.ts (2) | non-null assertions written before the platform rule was enforced | INC-932
 scripts/feed-bench.test.ts (2) | non-null assertions written before the platform rule was enforced | INC-932
 scripts/feed-bench.ts (14) | non-null assertions written before the platform rule was enforced | INC-932

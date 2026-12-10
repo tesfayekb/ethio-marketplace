@@ -1,0 +1,77 @@
+name: Apply migrations
+
+# DEC-620 (10 Dec 2026) — THE OPERATOR'S ONE-CLICK APPLY. The operator starts this workflow by hand
+# (Actions → Apply migrations → Run workflow, from dev) with the database, the commit and the supervisor's
+# line of files; it applies those files, in that order, by psql from their bytes as committed, and the
+# job summary shows each file's sha256, its mark and the result. Its laws (scripts/ci/apply-migrations.ts):
+#   - it runs only from dev and only when the repository's owner started it (the job's `if`);
+#   - its environment is the target's own: `ethio-staging` or `ethio-prod`, each holding the one secret
+#     DATABASE_URL, which the operator enters in the repository's settings; ethio-prod also waits for his
+#     approval and admits dev alone (the environment's own rules, set by him);
+#   - the inputs reach the scripts by `env:`, never inside a `run:` line; the secret reaches the apply
+#     step alone, and libpq's environment alone (never a command's argument, never printed);
+#   - for ethio-prod the commit is on dev; every file's sha256 is the one given; a file whose mark is
+#     already applied is skipped; the first failure stops the run, and a failed file keeps nothing;
+#   - one run per database at a time; a run is never cancelled by the next.
+# When the repository goes private (DEC-116): on GitHub's free plan a private repository's environments,
+# their secrets and their approval are ignored, so this workflow finds no address and applies nothing;
+# keeping it needs a paid plan, and the approval in a private repository needs GitHub Enterprise. The
+# owner-only `if` holds either way.
+# Guard: scripts/ci/apply-migrations.test.ts (CF-APM-1 judges this file's shape; CF-APM-2 to CF-APM-4 the script).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "The database"
+        type: choice
+        options:
+          - ethio-staging
+          - ethio-prod
+        required: true
+      commit:
+        description: "The commit the files are read from (40 hex digits, from the supervisor's message)"
+        type: string
+        required: true
+      files:
+        description: "The files, as the supervisor's line gives them (sha256:file name, separated by spaces)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-migrations-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply migrations on ${{ inputs.target }} (DEC-620)
+    if: github.ref == 'refs/heads/dev' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v5
+        timeout-minutes: 5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        timeout-minutes: 5
+        with:
+          bun-version: 1.3.14
+      - name: Check the inputs and read the files from the commit
+        timeout-minutes: 5
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          INPUT_FILES: ${{ inputs.files }}
+        run: |
+          psql --version
+          bun scripts/ci/apply-migrations.ts plan
+      - name: Apply the files and read each mark back
+        timeout-minutes: 20
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bun scripts/ci/apply-migrations.ts apply
