@@ -334,7 +334,7 @@ describe("Lane LQ — the test set's file step", () => {
     const file = items(120);
     await pick(JSON.stringify(file));
     go();
-    expect(await screen.findByTestId("safety-test-file-result")).toHaveTextContent(
+    expect(await screen.findByTestId("safety-test-file-failed")).toHaveTextContent(
       "The items could not be sent. The draft holds 52 items.",
     );
     const before = calls("admin_screening_tests").length;

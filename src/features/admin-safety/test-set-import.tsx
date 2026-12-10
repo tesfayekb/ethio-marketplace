@@ -3,6 +3,7 @@ import { FileUp } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Field } from "@/components/forms/field";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -35,8 +36,8 @@ import { TEST_SET_KIND_WORDS } from "./test-set-words";
 type Outcome =
   | { kind: "done"; count: number }
   | { kind: "refused"; text: string }
-  | { kind: "failed"; count: number; resumeAt: number }
-  | { kind: "unread" };
+  | { kind: "lost"; count: number; resumeAt: number; error: unknown }
+  | { kind: "unread"; error: unknown };
 
 type Sent = Readonly<{
   target: TestSetTarget;
@@ -166,9 +167,9 @@ export function TestSetImport({
       const refusal = testSetRefusalOf(error, job.target.kind);
       const count = await draftNow(job.target);
       if (count === null) {
-        setOutcome({ kind: "unread" });
+        setOutcome({ kind: "unread", error });
       } else if (!refusal.refused) {
-        setOutcome({ kind: "failed", count, resumeAt: Math.max(0, count - job.base) });
+        setOutcome({ kind: "lost", count, resumeAt: Math.max(0, count - job.base), error });
       } else {
         const why = tv(
           refusal.key,
@@ -231,7 +232,7 @@ export function TestSetImport({
           ? tv("admin.safety.testFile.done", { count: num(outcome.count) })
           : outcome.kind === "refused"
             ? outcome.text
-            : outcome.kind === "failed"
+            : outcome.kind === "lost"
               ? tv("admin.safety.testFile.failed", { count: num(outcome.count) })
               : t("admin.safety.testFile.unread");
     return (
@@ -239,11 +240,20 @@ export function TestSetImport({
         className="flex min-w-0 flex-wrap items-center gap-2"
         data-testid="safety-test-file-outcome"
       >
-        <ActionMessage
-          tone={outcome?.kind === "done" ? "done" : "error"}
-          testid="safety-test-file-result"
-          text={text}
-        />
+        {outcome !== null && (outcome.kind === "lost" || outcome.kind === "unread") ? (
+          <FailureNotice
+            error={outcome.error}
+            testid="safety-test-file-failed"
+            size="line"
+            subject={text}
+          />
+        ) : (
+          <ActionMessage
+            tone={outcome?.kind === "done" ? "done" : "error"}
+            testid="safety-test-file-result"
+            text={text}
+          />
+        )}
         <ActionMessage tone="error" testid="safety-test-file-problem" text={problem} />
         {progress === null ? null : (
           <p role="status" className="text-sm" data-testid="safety-test-file-progress">
@@ -253,7 +263,7 @@ export function TestSetImport({
             })}
           </p>
         )}
-        {outcome?.kind === "failed" && job !== null && outcome.resumeAt < job.items.length ? (
+        {outcome?.kind === "lost" && job !== null && outcome.resumeAt < job.items.length ? (
           <Button
             type="button"
             className="min-h-11"
