@@ -1,30 +1,30 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `3c57f0a00920ea66057a66bf36fa0c835d121b14` (short `3c57f0a`)
+- Commit: `d07f30fec466e12be2bdca4661e02ab61c60ef83` (short `d07f30f`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-10T05:46:52Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/48480715118
-- Lanes: skipped — the code tree was proven by run 48471325267 (pull_request, lovable/next, head b77eb24)
+- Completed (UTC): 2026-12-10T15:36:20Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/48577685768
+- Lanes: skipped — the code tree was proven by run 48563215496 (pull_request, cursor/stage2-b7, head 419dadb)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Migration linter (with self-test) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Hardcoded string scan (enforcing) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Build, typecheck, lint | success |
-| Gitleaks secrets scan | success |
-| Changed test files, each alone | success |
-| Lovable branch guard ran (INC-1460) | success |
 | Scope (docs-only push, DEC-365) | success |
-| Component tests | success |
-| E2E preflight (migration parity, staging) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Migration linter (with self-test) | success |
+| Gitleaks secrets scan | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Hardcoded string scan (enforcing) | success |
 | Listing-write seam guard (with self-test) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Changed test files, each alone | success |
+| Component tests | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Build, typecheck, lint | success |
+| E2E preflight (migration parity, staging) | success |
 | Import gate guard (with self-test) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
 | Semgrep (enforcing on ERROR) | success |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
