@@ -8,7 +8,7 @@ import { screeningPhotos } from "@/server/jobs/screening-photos";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
 import { runScreening } from "@/server/screening/worker";
-import type { Judges } from "@/server/screening/worker-types";
+import type { Judges, ScreeningDeps } from "@/server/screening/worker-types";
 import { logRouteError } from "@/server/supabase/user-client";
 
 /**
@@ -34,7 +34,7 @@ const PATH = "/api/public/jobs/screening-run";
 /** The name the start's failure lines carry (no route of its own: the publish and screen routes call it). */
 const START_PATH = "screening-start";
 
-type Admin = Awaited<ReturnType<RouteContext["service"]>>;
+export type Admin = Awaited<ReturnType<RouteContext["service"]>>;
 
 /** The three registry doors, over the service client: the worker's folder holds what reads their answers. */
 const doors = (admin: Admin) =>
@@ -114,7 +114,43 @@ export async function startScreening(admin: Admin, item: string): Promise<void> 
   }
 }
 
+/**
+ * Stage 2 B7 — ONE JOB CORE FOR EVERY QUEUE THE ORCHESTRATOR WORKS. The live queue's job and the test
+ * queue's (src/server/jobs/screening-test-run.ts) differ by their name, the path their lines carry and
+ * how the orchestrator is wired (its doors, judges, gates and photos reader): each hands those three
+ * here, and the lease, the run and the one heartbeat are written once, below.
+ */
+export type QueueJob = {
+  job: string;
+  path: string;
+  /** The orchestrator's dependencies over this run's service client; `log` writes one line under `path`. */
+  wire: (admin: Admin, log: (line: string) => void, now: () => number) => ScreeningDeps;
+};
+
+const LIVE: QueueJob = {
+  job: JOB,
+  path: PATH,
+  wire: (admin, line, now) => ({
+    doors: doors(admin),
+    judges: screeningJudges,
+    photos: screeningPhotos(admin, line),
+    gates,
+    codeVersion: codeRulesVersion,
+    now,
+    log: line,
+  }),
+};
+
 export async function runScreeningJob(
+  admin: Admin,
+  run: string,
+  deps: { now?: () => number; holder?: string } = {},
+): Promise<RunResult> {
+  return runQueueJob(LIVE, admin, run, deps);
+}
+
+export async function runQueueJob(
+  queue: QueueJob,
   admin: Admin,
   run: string,
   deps: { now?: () => number; holder?: string } = {},
@@ -127,7 +163,7 @@ export async function runScreeningJob(
 
   try {
     const lease = await admin.rpc("job_lease_take", {
-      p_job: JOB,
+      p_job: queue.job,
       p_holder: holder,
       p_seconds: LEASE_SECONDS,
     });
@@ -141,15 +177,9 @@ export async function runScreeningJob(
     }
     leased = true;
 
-    const result = await runScreening({
-      doors: doors(admin),
-      judges: screeningJudges,
-      photos: screeningPhotos(admin, (line) => logRouteError(PATH, line)),
-      gates,
-      codeVersion: codeRulesVersion,
-      now: deps.now ?? Date.now,
-      log: (line) => logRouteError(PATH, line),
-    });
+    const result = await runScreening(
+      queue.wire(admin, (line) => logRouteError(queue.path, line), deps.now ?? Date.now),
+    );
     outcome = result.outcome;
     reason = result.reason;
     counts.asked = result.asked;
@@ -158,17 +188,19 @@ export async function runScreeningJob(
     counts.unavailable = result.unavailable;
     return { outcome, reason, ...counts };
   } catch (error) {
-    logRouteError(PATH, error);
+    logRouteError(queue.path, error);
     outcome = "failed";
     reason = "server_error";
     return { outcome, reason, ...counts };
   } finally {
     if (leased) {
-      const released = await admin.rpc("job_lease_release", { p_job: JOB, p_holder: holder }).then(
-        (r) => r.error,
-        (error: unknown) => error,
-      );
-      if (released) logRouteError(PATH, `job_lease_release failed`);
+      const released = await admin
+        .rpc("job_lease_release", { p_job: queue.job, p_holder: holder })
+        .then(
+          (r) => r.error,
+          (error: unknown) => error,
+        );
+      if (released) logRouteError(queue.path, `job_lease_release failed`);
     }
     const finish = await admin
       .rpc("job_run_finish", {
@@ -184,6 +216,6 @@ export async function runScreeningJob(
         (r) => r.error,
         (error: unknown) => error,
       );
-    if (finish) logRouteError(PATH, `job_run_finish failed`);
+    if (finish) logRouteError(queue.path, `job_run_finish failed`);
   }
 }

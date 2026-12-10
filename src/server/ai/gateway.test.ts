@@ -499,6 +499,8 @@ describe("the one AI call", () => {
       | "translation_versus"
       | "screening_first"
       | "screening_second"
+      | "screening_test_first"
+      | "screening_test_second"
       | "screening_appeal"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
@@ -980,6 +982,8 @@ describe("the translation tokens, the person-marks and a translation's audit has
       "screening_appeal",
       "screening_first",
       "screening_second",
+      "screening_test_first",
+      "screening_test_second",
       "writing_helper",
     ]);
   });

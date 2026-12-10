@@ -5,6 +5,7 @@ import { clientError, ok, upstreamUnavailable } from "@/server/answer";
 import type { RouteContext } from "@/server/route";
 import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-catchup";
 import { runScreeningJob } from "@/server/jobs/screening-run";
+import { runScreeningTestJob } from "@/server/jobs/screening-test-run";
 import { runStoragePurge } from "@/server/jobs/storage-purge";
 import { jobSignatureVerdict, type JobRefusal } from "@/server/jobs/signature";
 import { log } from "@/server/log";
@@ -33,6 +34,7 @@ type Core = (
 export const JOBS: Readonly<Record<JobName, Core>> = {
   "name-check-catchup": (admin, run) => runNameCheckCatchup(admin, run),
   "screening-run": (admin, run) => runScreeningJob(admin, run),
+  "screening-test-run": (admin, run) => runScreeningTestJob(admin, run),
   "storage-purge": (admin, run) => runStoragePurge(admin, run),
 };
 

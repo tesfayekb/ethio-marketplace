@@ -34,7 +34,12 @@ async function imageOf(
   card: { partition: string; key: string },
 ): Promise<{ ok: true; image: AiImage } | { ok: false; why: string }> {
   const read = await readObject(service, card.partition, card.key, PHOTO_BYTES_MAX);
-  if (!read.ok) return { ok: false, why: read.reason };
+  // INC-1565: a thrown read names its error (the name alone), so the log tells a network failure from a signing one.
+  if (!read.ok)
+    return {
+      ok: false,
+      why: read.detail === undefined ? read.reason : `${read.reason} ${read.detail}`,
+    };
   const mime = mimeOf(read.contentType);
   if (mime === null) return { ok: false, why: "type" };
   if (read.bytes.byteLength === 0) return { ok: false, why: "empty" };

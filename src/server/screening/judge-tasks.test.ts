@@ -24,7 +24,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 import { aiCall } from "@/server/ai/gateway";
 import { providerSchemaOf } from "@/server/ai/response-schema";
 import { render } from "@/server/ai/template";
-import { taskOf, type AiMaterial } from "@/server/ai/tasks";
+import { AI_TASKS, taskOf, type AiMaterial } from "@/server/ai/tasks";
 import { judgeAnswerOk, judgeOutput, judgeStandIn, type JudgeAnswer } from "./judge-answer";
 import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
 
@@ -385,7 +385,8 @@ describe("a doubted photo in the answer (DEC-611)", () => {
 
   it("SDA-3 the second judge and the appeal carry the image rules the worker and the reader enforce; the first judge reads no image", () => {
     // the brief's own numbers, and the constants the worker's cap and the reader's ceiling take
-    const rules = { max: 12, maxBytes: 4_000_000, lowDetailAfterFirst: true };
+    // `all` (INC-1565): an image the gateway would drop fails the call before the provider is asked
+    const rules = { max: 12, maxBytes: 4_000_000, all: true, lowDetailAfterFirst: true };
     expect(PHOTOS_MAX).toBe(rules.max);
     expect(PHOTO_BYTES_MAX).toBe(rules.maxBytes);
     expect(taskOf("screening_second").images).toEqual(rules);
@@ -394,6 +395,33 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     // the versions the data files' new words moved to
     const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
     expect(judges.map((id) => taskOf(id).version)).toEqual([2, 2, 2]);
+  });
+
+  it("SJT-7 a test run's judges are the live judges' own definitions: every property but the id and the feature is the same value (Stage 2 B7)", () => {
+    for (const [twin, live, feature] of [
+      ["screening_test_first", "screening_first", "screening_test_first"],
+      ["screening_test_second", "screening_second", "screening_test_second"],
+    ] as const) {
+      const { id: twinId, feature: twinFeature, ...twinRest } = taskOf(twin);
+      const { id: liveId, feature: liveFeature, ...liveRest } = taskOf(live);
+      expect(Object.keys(liveRest)).toContain("judgesPerson");
+      expect(twinId).toBe(twin);
+      expect(liveId).toBe(live);
+      expect(twinFeature).toBe(feature);
+      expect(liveFeature).toBe(live);
+      // the same keys, and under each the very same value (the instruction, the fields, the answer's
+      // shape, the check and the stand-in by identity; the model, the deadline and the rules by value)
+      expect(Object.keys(twinRest).sort()).toEqual(Object.keys(liveRest).sort());
+      for (const [key, value] of Object.entries(liveRest)) {
+        expect(Object.entries(twinRest).find(([name]) => name === key)?.[1], key).toBe(value);
+      }
+    }
+    // the person-mark is the live judge's too, and there is no twin of the appeal (no test item is read there)
+    expect(taskOf("screening_test_first").judgesPerson).toBe(true);
+    expect(taskOf("screening_test_second").judgesPerson).toBe(true);
+    expect(
+      AI_TASKS.map((task) => task.id).filter((id) => id.startsWith("screening_test_")),
+    ).toEqual(["screening_test_first", "screening_test_second"]);
   });
 
   it("SDA-2 the provider's answer shape holds the photos word as optional beside the category, for every judge", () => {
