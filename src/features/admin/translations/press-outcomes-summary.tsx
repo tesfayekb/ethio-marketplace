@@ -1,4 +1,5 @@
 import { useI18n } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
 import { formatNumber } from "@/lib/format";
 
 import type { PressTally } from "./press-outcomes";
@@ -25,7 +26,7 @@ export function PressOutcomesSummary({ tally }: { tally: PressTally }) {
         return (
           <div key={outcome} className="min-w-0">
             <p data-testid="ai-bulk-outcome" data-outcome={outcome}>
-              {tv(pressOutcomeKey(outcome), { count: num(count) })}
+              {tv(pressOutcomeKey(outcome), offered({ count: num(count) }))}
             </p>
             {outcome === "held" && tally.held.length > 0 ? (
               <ul data-testid="ai-bulk-held" className="min-w-0 space-y-1 ps-4">
