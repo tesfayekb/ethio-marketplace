@@ -1,4 +1,5 @@
 import type { Json } from "@/integrations/supabase/types";
+import type { MessageKey } from "@/i18n/types";
 import type { DoorFamily } from "@/lib/door-family";
 import { readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
@@ -30,6 +31,8 @@ export const KIT_LIMITS = {
   note: 300,
   /** admin_set_translation_style :445 — a guide above 4000 characters is tooLong:guide. */
   guide: 4000,
+  /** admin_import_translation_terms :385 — `jsonb_array_length(p_items) > 2000` is tooManyRows. */
+  importRows: 2000,
 } as const;
 
 export type KitKind = "term" | "keep";
@@ -68,7 +71,11 @@ export const KIT_REFUSALS = {
     tooManyRows: "admin.translations.kit.error.tooManyRows",
   },
 } as const satisfies DoorFamily<{
-  doors: "admin_translation_kit" | "admin_set_translation_term" | "admin_set_translation_style";
+  doors:
+    | "admin_translation_kit"
+    | "admin_set_translation_term"
+    | "admin_set_translation_style"
+    | "admin_import_translation_terms";
 }>;
 
 function recordOf(value: unknown): Record<string, unknown> | null {
@@ -196,4 +203,113 @@ export async function setKitGuide(lang: string, guide: string): Promise<void> {
   if (error) throw readFailed(error);
   if (recordOf(data)?.["ok"] !== true)
     throw readFailed(new Error("admin_set_translation_style: unexpected answer"));
+}
+
+/**
+ * Lane LTI (ACT-038) — THE FILE IMPORT: `admin_import_translation_terms(p_lang, p_items)` (:361)
+ * writes every entry on its own; an entry the core refuses is not written and is listed by its
+ * place (counted from one in the order sent) with its code and detail, the first fifty of them;
+ * it answers `{ ok, added, changed, unchanged, refused, refusedCount }`. There is no preview.
+ */
+export type KitImportEntry = { kind: string; source: string; target: string; note: string };
+
+export type KitImportRefusal = { place: number; code: string; detail: string | null };
+
+export type KitImportResult = {
+  added: number;
+  changed: number;
+  unchanged: number;
+  refused: KitImportRefusal[];
+  refusedCount: number;
+};
+
+function countOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+function importRefusalOf(value: unknown): KitImportRefusal | null {
+  const row = recordOf(value);
+  if (row === null) return null;
+  const place = countOf(row["place"]);
+  const code = row["code"];
+  const detail = row["detail"] === undefined ? null : row["detail"];
+  if (place === null || place < 1 || typeof code !== "string") return null;
+  if (detail !== null && typeof detail !== "string") return null;
+  return { place, code, detail };
+}
+
+/** The import's answer, or a typed failure for an answer of another shape. */
+export function kitImportOf(data: unknown): KitImportResult {
+  const fail = () => readFailed(new Error("admin_import_translation_terms: unexpected answer"));
+  const answer = recordOf(data);
+  if (answer?.["ok"] !== true) throw fail();
+  const added = countOf(answer["added"]);
+  const changed = countOf(answer["changed"]);
+  const unchanged = countOf(answer["unchanged"]);
+  const refusedCount = countOf(answer["refusedCount"]);
+  const listed = answer["refused"];
+  if (
+    added === null ||
+    changed === null ||
+    unchanged === null ||
+    refusedCount === null ||
+    !Array.isArray(listed)
+  )
+    throw fail();
+  const refused = listed.map(importRefusalOf);
+  if (refused.some((row) => row === null) || refused.length > refusedCount) throw fail();
+  return {
+    added,
+    changed,
+    unchanged,
+    refused: refused.filter((row): row is KitImportRefusal => row !== null),
+    refusedCount,
+  };
+}
+
+/** One call: the page's language and every entry with its four fields, as the file holds them. */
+export async function importKitEntries(
+  lang: string,
+  entries: readonly KitImportEntry[],
+): Promise<KitImportResult> {
+  const { data, error } = await rpc("admin_import_translation_terms", {
+    p_lang: lang,
+    p_items: entries.map((entry) => ({
+      kind: entry.kind,
+      source: entry.source,
+      target: entry.target,
+      note: entry.note,
+    })),
+  });
+  if (error) throw readFailed(error);
+  return kitImportOf(data);
+}
+
+/** A refused entry's reason, a short phrase after "Entry N:"; `limit` for the length codes. */
+export type KitRowReason = { key: MessageKey; limit?: number };
+
+/** One mapping over the core's code and detail (:172 to :322); anything else is the general phrase. */
+export function kitRowReason(code: string, detail: string | null): KitRowReason {
+  if (code === "required" && detail === "source")
+    return { key: "admin.translations.kit.import.reason.required.source" };
+  if (code === "required" && detail === "target")
+    return { key: "admin.translations.kit.import.reason.required.target" };
+  if (code === "tooLong" && detail === "source")
+    return { key: "admin.translations.kit.import.reason.tooLong.source", limit: KIT_LIMITS.source };
+  if (code === "tooLong" && detail === "target")
+    return { key: "admin.translations.kit.import.reason.tooLong.target", limit: KIT_LIMITS.target };
+  if (code === "tooLong" && detail === "note")
+    return { key: "admin.translations.kit.import.reason.tooLong.note", limit: KIT_LIMITS.note };
+  if (code === "badValue" && detail === "kind")
+    return { key: "admin.translations.kit.import.reason.badKind" };
+  // From a file, a source the core refuses as a value is one that runs over more than one line.
+  if (code === "badValue" && detail === "source")
+    return { key: "admin.translations.kit.import.reason.sourceBreak" };
+  // A target the core refuses as a value is a keep word that carries a translation.
+  if (code === "badValue" && detail === "target")
+    return { key: "admin.translations.kit.import.reason.keepTarget" };
+  // This door changes an entry of the same kind, so termExists names one of the other kind.
+  if (code === "termExists") return { key: "admin.translations.kit.import.reason.termExists" };
+  if (code === "tooManyRows") return { key: "admin.translations.kit.import.reason.listFull" };
+  return { key: "admin.translations.kit.import.reason.badRow" };
 }

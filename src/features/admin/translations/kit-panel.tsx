@@ -24,6 +24,7 @@ import { kitQueryKey, useKit } from "./use-kit";
 import type { ListId } from "./kit-fields";
 import { KitTermEditor } from "./kit-term-editor";
 import { KitStyleEditor } from "./kit-style-editor";
+import { KitImport } from "./kit-import";
 
 /**
  * LTR-1 (ACT-037) — THE KIT PANEL, the one-language page's third scope choice, loaded on demand
@@ -66,6 +67,7 @@ export function KitPanel({ lang, rtl, guard }: { lang: string; rtl: boolean; gua
   const mayRead = mayCall({ door: "admin_translation_kit" });
   const mayWrite = mayCall({ door: "admin_set_translation_term" });
   const mayStyle = mayCall({ door: "admin_set_translation_style" });
+  const mayImport = mayCall({ door: "admin_import_translation_terms" });
   const kit = useKit(lang, mayRead);
   const client = useQueryClient();
   const [editing, setEditing] = useState<Editing>(null);
@@ -163,6 +165,9 @@ export function KitPanel({ lang, rtl, guard }: { lang: string; rtl: boolean; gua
           {t("admin.translations.kit.showRetired")}
         </Button>
       </div>
+      {mayImport ? (
+        <KitImport lang={lang} guard={guard} disabled={busy} onWritten={reread} />
+      ) : null}
       {notice === null ? null : (
         <p role="status" className="text-sm text-muted-foreground" data-testid="kit-notice">
           {t(notice)}

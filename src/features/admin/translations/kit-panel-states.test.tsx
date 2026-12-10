@@ -45,6 +45,7 @@ import { KitPanel } from "./kit-panel";
 
 const VIEW = doorPermission("admin_translation_kit");
 const MANAGE = doorPermission("admin_set_translation_term");
+const IMPORT = doorPermission("admin_import_translation_terms");
 const WIDTHS = [360, 768, 1280] as const;
 
 function entry(over: Partial<KitEntry> = {}): KitEntry {
@@ -331,6 +332,7 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
         "kit-entry-retire",
         "kit-guide-save",
         "kit-guide-text",
+        "kit-import",
       ])
         expect(screen.queryByTestId(id), id).toBeNull();
       cleanup();
@@ -338,6 +340,19 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
       draw();
       expect(screen.queryByTestId("kit-panel")).toBeNull();
       expect(state.read).toHaveBeenCalledTimes(1);
+    });
+    it(`KIT-I1 ${width}px ${language} the file import shows only when its own door may be called uf:A14.24`, async () => {
+      state.permissions = [VIEW];
+      draw();
+      expect(await screen.findByTestId("kit-list-term")).toBeTruthy();
+      expect(screen.queryByTestId("kit-import")).toBeNull();
+      cleanup();
+      state.permissions = [VIEW, IMPORT];
+      draw();
+      expect(await screen.findByTestId("kit-import")).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: word("admin.translations.kit.import.open") }),
+      ).toBeTruthy();
     });
   });
 }
