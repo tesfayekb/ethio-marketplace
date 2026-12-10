@@ -69,7 +69,7 @@ it.each(["loading", "error"] as const)(
 beforeEach(async () => {
   await loadSelectList();
 });
-it("LP-3 a language whose only code has three letters is offered and handed whole; a fence code never is", () => {
+it("LP-U4 a language whose only code has three letters is offered and handed whole; a fence code never is", () => {
   state.data = [
     { code: "tig", name: "Tigre" },
     { code: "zxx-fence", name: "Fence" },
