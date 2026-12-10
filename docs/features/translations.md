@@ -1257,3 +1257,24 @@ on, held where it is off, stale after a change, a person's approval reads `perso
 mark, and a signed-in staff member cannot run the function (its switch is opened under the stamps it hands the verdicts).
 TR-48 presses the switch-off language first and opens the other under the stamps its first press wrote in its note. TR-49:
 a language's test and its switch through the app (stage 2 part 4, above).
+
+## The term list's file import (lane LTI, ACT-038)
+
+Staff who may call `admin_import_translation_terms` see **Import file** in the term list panel
+(`src/features/admin/translations/kit-import.tsx`, mounted by `kit-panel.tsx` by `mayCall` of that door; the panel itself
+is never offered on the base language). The file is CSV in UTF-8 whose first line is `kind,source,target,note`
+(trimmed, any case), read once in the browser by `readKitFile` (`kit-file.ts`) over the feature's one grid reader
+`parseCsvGrid` (`io-formats.ts`). A byte-order mark and lines that hold nothing are dropped; the kind cell is trimmed and
+lowered; every other cell is sent as the file holds it (a formula sign included), a missing cell as an empty text.
+
+Before any call the page refuses a file that is not that CSV, a file with no entry, a file over `KIT_LIMITS.importRows`
+(the door's 2000) and a file with a line of more than four cells (named by its entry's number). Otherwise it says the
+number of entries, asks one confirmation (the `AlertDialog` facade) naming the language and the number, and makes one
+call through the panel's step-up guard (`importKitEntries`, `kit-service.ts`). The result says the added, changed and
+unchanged numbers and lists every refused entry by its place (counted from one after the header) with its reason
+(`kitRowReason`: one phrase per code and detail, the general phrase otherwise); entries the door counted but did not list
+are counted. The whole call's `tooManyRows` and `badValue:items` have their own words; the other refusals are the kit's
+(`KIT_REFUSALS`, which names the door). A failed call says nothing was confirmed, reads the list again and offers the
+same file again. The list is read again after every result; the file's text is dropped once the result is shown. The
+control rides in the kit panel's on-demand chunk alone. Tests: `kit-file.test.ts` (KCSV-1..6), `kit-service.test.ts`
+(KSV-I1..4), `kit-import.test.tsx` (LTI-1..14 at 360/768/1280), `kit-panel-states.test.tsx` (KIT-I1); rows A14.24–A14.27.

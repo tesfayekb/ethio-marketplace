@@ -1147,6 +1147,49 @@ export const enAdmin = {
     "This entry no longer exists. The list has been read again.",
   "admin.translations.kit.error.tooManyRows":
     "This list holds its limit of active entries. Retire one first.",
+  "admin.translations.kit.import.open": "Import file",
+  "admin.translations.kit.import.help":
+    "A CSV file in UTF-8. Its first line is kind,source,target,note: the kind (term or keep), the word in English, its translation, a note.",
+  "admin.translations.kit.import.read": "Entries in this file: {count}",
+  "admin.translations.kit.import.confirmTitle": "Import into {language}?",
+  "admin.translations.kit.import.confirmBody":
+    "Entries to write: {count}. They are written at once. An entry that already holds the same word is changed to what the file says, its note included.",
+  "admin.translations.kit.import.confirm": "Import entries",
+  "admin.translations.kit.import.cancel": "Cancel",
+  "admin.translations.kit.import.sending": "Importing…",
+  "admin.translations.kit.import.result":
+    "Added {added} · changed {changed} · unchanged {unchanged}",
+  "admin.translations.kit.import.refused": "Refused: {count}",
+  "admin.translations.kit.import.placeNote":
+    "Entries are counted from the first line after the header.",
+  "admin.translations.kit.import.row": "Entry {place}: {reason}",
+  "admin.translations.kit.import.more": "Refused entries not listed here: {count}",
+  "admin.translations.kit.import.badFile":
+    "This file is not a term list CSV. Its first line must be kind,source,target,note.",
+  "admin.translations.kit.import.empty": "This file holds no entries.",
+  "admin.translations.kit.import.tooMany":
+    "Entries in this file: {count}. The limit is {limit}. Split the file and import each part.",
+  "admin.translations.kit.import.tooManyCells":
+    "Entry {place} has more than four cells. Put a cell that holds a comma inside double quotes.",
+  "admin.translations.kit.import.badItems":
+    "The file could not be sent as entries. Nothing was written. Pick the file again.",
+  "admin.translations.kit.import.failed":
+    "The import was not confirmed. The list has been read again. Importing the same file again is safe.",
+  "admin.translations.kit.import.retry": "Import again",
+  "admin.translations.kit.import.reason.required.source": "the word is empty",
+  "admin.translations.kit.import.reason.required.target": "a term needs a translation",
+  "admin.translations.kit.import.reason.tooLong.source": "the word is over {limit} characters",
+  "admin.translations.kit.import.reason.tooLong.target":
+    "the translation is over {limit} characters",
+  "admin.translations.kit.import.reason.tooLong.note": "the note is over {limit} characters",
+  "admin.translations.kit.import.reason.badKind": "the kind must be term or keep",
+  "admin.translations.kit.import.reason.keepTarget":
+    "a keep word takes no translation; leave its target cell empty",
+  "admin.translations.kit.import.reason.sourceBreak": "the word runs over more than one line",
+  "admin.translations.kit.import.reason.termExists":
+    "an active entry of the other kind already holds this word",
+  "admin.translations.kit.import.reason.listFull": "the list holds its limit of active entries",
+  "admin.translations.kit.import.reason.badRow": "a value in this entry is not valid",
   "admin.translations.data.caption": "Category and location names for this language",
   "admin.translations.data.empty": "No content names match this filter.",
   "admin.translations.data.coverage": "Content names approved: {approved} of {total}.",

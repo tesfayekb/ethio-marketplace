@@ -8,7 +8,11 @@ vi.mock("@/lib/supabase-door", () => ({ rpc: state.rpc }));
 import {
   addKitEntry,
   changeKitEntry,
+  importKitEntries,
+  KIT_LIMITS,
+  kitImportOf,
   kitOf,
+  kitRowReason,
   readKit,
   setKitEntryActive,
   setKitGuide,
@@ -166,5 +170,96 @@ describe("the kit's door calls (LTR-1)", () => {
     ).rejects.toBeInstanceOf(ReaderError);
     state.rpc.mockResolvedValueOnce({ data: null, error: null });
     await expect(setKitGuide("am", "guide")).rejects.toBeInstanceOf(ReaderError);
+  });
+});
+
+describe("the term list's file import (LTI)", () => {
+  const ENTRIES = [
+    { kind: "term", source: "Scratch one", target: "Scratch two", note: "" },
+    { kind: "keep", source: "Scratch keep", target: "", note: "Scratch note" },
+  ];
+
+  it("KSV-I1 one call with the page's language and every entry's four fields; the answer read", async () => {
+    state.rpc.mockResolvedValue({
+      data: {
+        ok: true,
+        added: 1,
+        changed: 0,
+        unchanged: 0,
+        refused: [{ place: 2, code: "badValue", detail: "target" }],
+        refusedCount: 1,
+      },
+      error: null,
+    });
+    await expect(importKitEntries("am", ENTRIES)).resolves.toEqual({
+      added: 1,
+      changed: 0,
+      unchanged: 0,
+      refused: [{ place: 2, code: "badValue", detail: "target" }],
+      refusedCount: 1,
+    });
+    expect(state.rpc).toHaveBeenCalledTimes(1);
+    expect(state.rpc).toHaveBeenCalledWith("admin_import_translation_terms", {
+      p_lang: "am",
+      p_items: ENTRIES,
+    });
+  });
+
+  it("KSV-I2 refused entries keep their order, a missing detail is null, and the total is kept beyond the list", () => {
+    const answer = kitImportOf({
+      ok: true,
+      added: 0,
+      changed: 0,
+      unchanged: 0,
+      refused: [
+        { place: 3, code: "termExists" },
+        { place: 1, code: "required", detail: "source" },
+      ],
+      refusedCount: 70,
+    });
+    expect(answer.refused).toEqual([
+      { place: 3, code: "termExists", detail: null },
+      { place: 1, code: "required", detail: "source" },
+    ]);
+    expect(answer.refusedCount).toBe(70);
+  });
+
+  it("KSV-I3 an answer of another shape is a typed failure; a door error is thrown typed", async () => {
+    const good = { ok: true, added: 0, changed: 0, unchanged: 0, refused: [], refusedCount: 0 };
+    for (const bad of [
+      null,
+      { ...good, ok: false },
+      { ...good, added: "1" },
+      { ...good, refused: null },
+      { ...good, refused: [{ place: 0, code: "x" }] },
+      { ...good, refused: [{ place: 1, code: "x" }], refusedCount: 0 },
+    ])
+      expect(() => kitImportOf(bad)).toThrow(ReaderError);
+    state.rpc.mockResolvedValue({ data: null, error: { message: "tooManyRows" } });
+    await expect(importKitEntries("am", ENTRIES)).rejects.toBeInstanceOf(ReaderError);
+  });
+
+  it("KSV-I4 each code and detail an entry can meet has its own reason; anything else the general one", () => {
+    const cases: [string, string | null, string, number | undefined][] = [
+      ["required", "source", "reason.required.source", undefined],
+      ["required", "target", "reason.required.target", undefined],
+      ["tooLong", "source", "reason.tooLong.source", KIT_LIMITS.source],
+      ["tooLong", "target", "reason.tooLong.target", KIT_LIMITS.target],
+      ["tooLong", "note", "reason.tooLong.note", KIT_LIMITS.note],
+      ["badValue", "kind", "reason.badKind", undefined],
+      ["badValue", "source", "reason.sourceBreak", undefined],
+      ["badValue", "target", "reason.keepTarget", undefined],
+      ["termExists", null, "reason.termExists", undefined],
+      ["tooManyRows", null, "reason.listFull", undefined],
+      ["badValue", "note", "reason.badRow", undefined],
+      ["badLanguage", null, "reason.badRow", undefined],
+      ["required", null, "reason.badRow", undefined],
+    ];
+    for (const [code, detail, key, limit] of cases)
+      expect(kitRowReason(code, detail), `${code}:${detail ?? ""}`).toEqual(
+        limit === undefined
+          ? { key: `admin.translations.kit.import.${key}` }
+          : { key: `admin.translations.kit.import.${key}`, limit },
+      );
   });
 });

@@ -57,7 +57,7 @@ export function toCsv(rows: TransferRow[]): string {
 }
 
 /** RFC 4180 reader: quoted fields, doubled quotes, embedded commas/newlines. */
-function parseCsvGrid(text: string): string[][] {
+export function parseCsvGrid(text: string): string[][] {
   const grid: string[][] = [];
   let row: string[] = [];
   let cell = "";
