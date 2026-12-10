@@ -159,3 +159,9 @@ unknownMarket | a value from a short list the caller sent, not a row it named
 unknownCode | a value from a short list the caller sent, not a row it named
 unknownReading | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 unknownWord | a value from a short list the caller sent, not a row it named
+emptySet | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+featureOff | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+noActiveSet | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+noDraft | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+runOpen | the request changes nothing: the caller changes it
+tooManyItems | a size, count or shape limit on the caller's input

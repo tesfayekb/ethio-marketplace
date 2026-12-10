@@ -105,6 +105,8 @@ const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]
   ["screening_decision_status", { p_decision: "pass" }],
   ["screening_status_decision", { p_status: "active" }],
   ["screening_codes_ok", { p_codes: [] }],
+  ["screening_test_args", { p_lang: "en", p_country: "XX", p_kind: "test", p_reason: "x" }],
+  ["screening_test_photo_decode", { p_mime: "image/png", p_data: "" }],
   ["screening_test_marks_sealed", { p_country: "XX" }],
   ["screening_test_material_ok", { p_material: {} }],
   ["screening_test_abandon", { p_run: NIL }],

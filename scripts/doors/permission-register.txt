@@ -196,6 +196,7 @@ reference | admin_screening_log | screening:view | the screening area's own read
 reference | admin_screening_overview | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_policy | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
 reference | admin_screening_readings | screening:view | the screening area's own read (screening:view); it joins the ads' own columns (status, country) and the word screening names the review queue's ads in the judge's list
+reference | admin_screening_tests | screening:view | the screening area's own read (screening:view); it reads a language's test sets and runs and joins no ad's columns, and the word screening in its name is the area's, not the review queue's ads
 reference | admin_screening_words | screening:dials | the screening area's own read (screening:dials); it reads the forcing word list alone and joins no ad's columns, and the word screening in its name is the area's
 #
 # ALSO ASKS: a door whose body, or a function it calls, asks a further permission on one branch.
