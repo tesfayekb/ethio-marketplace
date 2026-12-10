@@ -15,7 +15,8 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { CONSOLE_CHECK_CODES, checkReasonKey } from "./translation-codes";
+import { CONSOLE_CHECK_CODES } from "./translation-codes";
+import { checkReasonKey } from "./translation-codes-words";
 import type {
   EntityTranslationFilters,
   EntityTranslationRow,

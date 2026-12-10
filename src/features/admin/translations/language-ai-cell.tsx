@@ -7,7 +7,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { refusalText } from "@/lib/refusal";
 
 import { isOutdated, languageAiCode, languageAiRefusal } from "./language-ai-service";
-import { checkReasonKey, reviewReasonKey } from "./translation-codes";
+import { checkReasonKey, reviewReasonKey } from "./translation-codes-words";
 import type { LanguageTestCounts, LanguageRow } from "./translations-service";
 import type { LanguageTestRun } from "./use-language-test";
 

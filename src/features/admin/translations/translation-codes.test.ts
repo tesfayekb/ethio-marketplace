@@ -9,11 +9,10 @@ import {
   CONSOLE_CHECK_CODES,
   CONSOLE_REVIEW_CODES,
   OUTSIDE,
-  checkReasonKey,
   checkReasonOf,
-  reviewReasonKey,
   reviewReasonOf,
 } from "./translation-codes";
+import { checkReasonKey, reviewReasonKey } from "./translation-codes-words";
 
 /** The members of a server module's `export const <name> = [ … ] as const;`, read as text. */
 function serverList(path: string, name: string): string[] {
@@ -47,8 +46,12 @@ describe("the console's closed lists (lane LTR-2, DEC-580)", () => {
       expect(ownValue(en, reviewReasonKey(code)), code).toBeTruthy();
   });
 
-  it("TCD-4 the console's module reads nothing of the server", () => {
-    const text = readFileSync("src/features/admin/translations/translation-codes.ts", "utf8");
-    expect(text).not.toMatch(/from\s+["']@\/server|from\s+["'][./]*server\//);
+  it("TCD-4 the console's modules read nothing of the server, and the lists carry no words", () => {
+    for (const file of ["translation-codes.ts", "translation-codes-words.ts"]) {
+      const text = readFileSync(`src/features/admin/translations/${file}`, "utf8");
+      expect(text, file).not.toMatch(/from\s+["']@\/server|from\s+["'][./]*server\//);
+    }
+    const lists = readFileSync("src/features/admin/translations/translation-codes.ts", "utf8");
+    expect(lists).not.toMatch(/admin\.translations\./);
   });
 });

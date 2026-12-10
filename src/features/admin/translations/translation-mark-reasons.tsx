@@ -1,6 +1,6 @@
 import { useI18n } from "@/i18n";
 
-import { checkReasonKey, reviewReasonKey } from "./translation-codes";
+import { checkReasonKey, reviewReasonKey } from "./translation-codes-words";
 import type { TranslationReasons, TranslationStatus } from "./translations-service";
 
 /** A text is held when the AI's last verdict did not pass and the text is still machine output. */
