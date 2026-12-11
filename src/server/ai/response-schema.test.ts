@@ -25,6 +25,7 @@ describe("providerSchemaOf (INC-1002)", () => {
     const text = AI_TASKS.filter((task) => task.provider === "gemini-text");
     expect(text.map((task) => task.id).sort()).toEqual(
       [
+        "ad_translation",
         "category_icon",
         "name_check",
         "photo_screen",

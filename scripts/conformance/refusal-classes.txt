@@ -139,6 +139,7 @@ unknownSeller | a value from a short list the caller sent, not a row it named
 autoOff | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 noVerdict | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 personOnly | a door open to one standing only (owner, reviewer, service, enforcement): the caller's request is not one it may make
+stale | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 staleJob | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 unknownDial | a value from a short list the caller sent, not a row it named
 alreadyOn | the request changes nothing: the caller changes it

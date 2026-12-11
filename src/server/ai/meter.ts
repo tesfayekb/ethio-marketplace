@@ -47,6 +47,8 @@ export const AI_FEATURES = [
   // Stage 2 B7: the same two judges asked by a language's test run, metered apart so a run never spends the live judges' budgets.
   "screening_test_first",
   "screening_test_second",
+  // Stage 2 B8: the ad translation (DEC-149, DEC-565), its own switch and day budget, apart from the screens' console.
+  "ad_translation",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];

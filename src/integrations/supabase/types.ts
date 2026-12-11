@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_translation_jobs: {
+        Row: {
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          id: string
+          language: string
+          last_codes: Json | null
+          last_failure: string | null
+          lease_until: string | null
+          listing_id: string
+          run_after: string
+          state: string
+          tries: number
+          updated_at: string
+        }
+        Insert: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          language: string
+          last_codes?: Json | null
+          last_failure?: string | null
+          lease_until?: string | null
+          listing_id: string
+          run_after?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+        }
+        Update: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          language?: string
+          last_codes?: Json | null
+          last_failure?: string | null
+          lease_until?: string | null
+          listing_id?: string
+          run_after?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_translation_jobs_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ad_translation_jobs_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_calls: {
         Row: {
           actor_id: string | null
@@ -2572,6 +2635,7 @@ export type Database = {
           fingerprint: string
           language: string
           listing_id: string
+          sources: Json
           title: string
           updated_at: string
         }
@@ -2583,6 +2647,7 @@ export type Database = {
           fingerprint: string
           language: string
           listing_id: string
+          sources?: Json
           title: string
           updated_at?: string
         }
@@ -2594,6 +2659,7 @@ export type Database = {
           fingerprint?: string
           language?: string
           listing_id?: string
+          sources?: Json
           title?: string
           updated_at?: string
         }
@@ -5486,6 +5552,29 @@ export type Database = {
         Returns: Json
       }
       account_is_deactivated: { Args: { p_user_id: string }; Returns: boolean }
+      ad_translation_claim: { Args: { p_limit: number }; Returns: Json }
+      ad_translation_enqueue: { Args: { p_listing: string }; Returns: number }
+      ad_translation_fingerprint: {
+        Args: { p_listing: string }
+        Returns: string
+      }
+      ad_translation_language: { Args: { p_listing: string }; Returns: string }
+      ad_translation_record: {
+        Args: {
+          p_answers?: Json
+          p_claim: string
+          p_codes?: Json
+          p_description?: string
+          p_failure?: string
+          p_fingerprint: string
+          p_job: string
+          p_outcome: string
+          p_sources?: Json
+          p_title?: string
+        }
+        Returns: Json
+      }
+      ad_translation_source: { Args: { p_listing: string }; Returns: Json }
       admin_accept_category_image: { Args: { p_id: string }; Returns: Json }
       admin_add_category_pointer: {
         Args: { p_child_id: string; p_parent_id: string }

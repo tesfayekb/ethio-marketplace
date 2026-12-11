@@ -103,6 +103,29 @@ export function kitOf(data: unknown): Kit | null {
   };
 }
 
+/**
+ * The kit as a translator is given it (Stage 2 B8: one builder for the screens' and the ads'
+ * translators): the language by its names, the style guide, and only the terms and keep entries that
+ * stand in the texts being sent.
+ */
+export function kitMaterialOf(
+  kit: Kit,
+  sources: string,
+): { language: string; guide: string; terms: string[]; keep: string[] } {
+  const language =
+    kit.nameNative !== "" && kit.nameNative !== kit.nameEn
+      ? `${kit.nameEn} (${kit.nameNative})`
+      : kit.nameEn;
+  return {
+    language,
+    guide: kit.guide,
+    terms: kit.terms
+      .filter((term) => standsIn(sources, term.source))
+      .map((term) => `${term.source} = ${term.target}`),
+    keep: kit.keep.filter((entry) => standsIn(sources, entry)),
+  };
+}
+
 const ENTITY_KINDS: Record<TranslateEntityType, string> = {
   category: "category name",
   location: "place name",
@@ -185,18 +208,7 @@ async function runChunk(
   const { target, kit, actorId, path } = input;
   const ctx = { actorId, path };
   const sources = chunk.map((entry) => entry.item.source).join("\n");
-  const language =
-    kit.nameNative !== "" && kit.nameNative !== kit.nameEn
-      ? `${kit.nameEn} (${kit.nameNative})`
-      : kit.nameEn;
-  const kitMaterial = {
-    language,
-    guide: kit.guide,
-    terms: kit.terms
-      .filter((term) => standsIn(sources, term.source))
-      .map((term) => `${term.source} = ${term.target}`),
-    keep: kit.keep.filter((entry) => standsIn(sources, entry)),
-  };
+  const kitMaterial = kitMaterialOf(kit, sources);
   const notes = chunk.map((entry) => entry.note);
   const translated = await aiCall(
     "site_translation",

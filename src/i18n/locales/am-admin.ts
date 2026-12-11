@@ -468,6 +468,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.feature.screening_second": "የማስታወቂያ ፍተሻ፣ ሁለተኛ ዳኛ",
   "admin.ai.feature.screening_test_first": "የማስታወቂያ ፍተሻ ሙከራ፣ የመጀመሪያ ዳኛ",
   "admin.ai.feature.screening_test_second": "የማስታወቂያ ፍተሻ ሙከራ፣ ሁለተኛ ዳኛ",
+  "admin.ai.feature.ad_translation": "የማስታወቂያ ትርጉም",
   "admin.ai.about.photo_screen": "ሻጮች የሚጭኗቸውን ፎቶዎች ሁሉ ይመረምራል (Google Gemini)።",
   "admin.ai.about.writing_helper": "ሻጩ ሲጠይቅ የማስታወቂያውን ርዕስና መግለጫ ይጠቁማል (Google Gemini)።",
   "admin.ai.about.name_check":
@@ -483,6 +484,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለመጀመሪያው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
   "admin.ai.about.screening_test_second":
     "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለሁለተኛው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
+  "admin.ai.about.ad_translation":
+    "የንቁ ማስታወቂያን የሻጩን ቃላት ለአንባቢዎች ወደ ሌሎቹ የጣቢያው ቋንቋዎች ይተረጉማል፤ ማንም ከማየቱ በፊት እያንዳንዱ ትርጉም በኮድ ይፈተሻል (Google Gemini)።",
   "admin.ai.state.on": "በርቷል",
   "admin.ai.state.off": "ጠፍቷል",
   "admin.ai.state.tipOn": "አገልግሎቱ በሥራ ላይ ነው።",

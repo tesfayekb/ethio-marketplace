@@ -1,7 +1,8 @@
 import { aiCall, taskStamp } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
 import type { RunResult } from "@/server/jobs/name-check-catchup";
-import { runQueueJob, type Admin, type QueueJob } from "@/server/jobs/screening-run";
+import { runLeasedJob } from "@/server/jobs/job-core";
+import { screeningQueue, type Admin, type QueueJob } from "@/server/jobs/screening-run";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
 import { testPhotos } from "@/server/screening/test-photos";
@@ -14,7 +15,7 @@ import { logRouteError } from "@/server/supabase/user-client";
  * the same decision code as an ad (src/server/screening/worker.ts; the database's two cores), so the
  * record of a run is the record of the pipeline itself. Runs only after the jobs route verified the
  * signature and claimed the run (src/server/jobs/route.ts); the lease, the run and the heartbeat are the
- * one job core's (`runQueueJob`, src/server/jobs/screening-run.ts).
+ * one job core's (`runLeasedJob`, src/server/jobs/job-core.ts).
  *
  * What differs from the live queue's job, and nothing else:
  *   the doors     the three service-only test doors (`screening_test_claim`, `screening_test_record`,
@@ -90,5 +91,5 @@ export async function runScreeningTestJob(
   run: string,
   deps: { now?: () => number; holder?: string } = {},
 ): Promise<RunResult> {
-  return runQueueJob(TEST, admin, run, deps);
+  return runLeasedJob(screeningQueue(TEST), admin, run, deps);
 }

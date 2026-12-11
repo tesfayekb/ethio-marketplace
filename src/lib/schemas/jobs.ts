@@ -7,6 +7,7 @@ import { z } from "zod";
  * (src/server/jobs/route.ts).
  */
 export const JOB_NAMES = [
+  "ad-translation-run",
   "name-check-catchup",
   "screening-run",
   "screening-test-run",

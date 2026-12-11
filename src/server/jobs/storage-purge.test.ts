@@ -16,7 +16,8 @@ const state = {
   removed: [] as string[],
   updates: [] as Array<{ id: string; values: Record<string, unknown> }>,
   deletedIds: [] as string[],
-  leaseFree: true,
+  /** The lease door's answer: a boolean, or a value out of shape (SPG-9). */
+  leaseFree: true as unknown,
   readError: null as { message: string } | null,
   deleteError: null as { message: string } | null,
   /** Per key: what the storage API answers to a remove (default: success). */
@@ -140,6 +141,14 @@ describe("the storage purge (C2b, Part F)", () => {
     state.leaseFree = false;
     state.rows = [row("a")];
     expect(await run()).toMatchObject({ outcome: "busy", asked: 0 });
+    expect(state.removed).toEqual([]);
+    expect(state.rpc).toEqual(["job_lease_take", "job_run_finish"]);
+  });
+
+  it("SPG-9 a lease answer that is not a boolean fails the run and reads nothing (INC-1383, through the one job core)", async () => {
+    state.leaseFree = "yes";
+    state.rows = [row("a")];
+    expect(await run()).toMatchObject({ outcome: "failed", reason: "server_error", asked: 0 });
     expect(state.removed).toEqual([]);
     expect(state.rpc).toEqual(["job_lease_take", "job_run_finish"]);
   });

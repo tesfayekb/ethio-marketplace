@@ -312,6 +312,21 @@ const translationReviewOutput = z
 /** The back-translation's answer: the same shape as the translator's (a number and a text each). */
 const translationBackOutput = siteTranslationOutput;
 
+/**
+ * Stage 2 B8 — the ad translation's answer: the language the ad was written in (the model names it,
+ * a code of two to eight letters, so a text already in the target language is told apart) and one
+ * entry for each numbered text.
+ */
+export const AD_TEXTS_MAX = 25;
+const adTranslationOutput = z
+  .object({
+    source: z.string().regex(/^[a-z]{2,8}$/),
+    items: z
+      .array(z.object({ n: z.number().int(), text: z.string().max(8000) }).strict())
+      .max(AD_TEXTS_MAX),
+  })
+  .strict();
+
 /** The two comparisons' answers: a number and a code each, the word judged by the task's own list. */
 const translationCodesOutput = translationReviewOutput;
 
@@ -934,6 +949,57 @@ export const AI_TASKS = [
         items: materialList(material, "first").map((text, index) => ({
           n: index + 1,
           code: text.trim() === (second[index] ?? "").trim() ? "same" : "first",
+        })),
+      };
+    },
+  }),
+  /**
+   * Stage 2 B8 (DEC-149, DEC-565; work pack Part 2, laws 6 and 19) — THE AD TRANSLATION: a seller's
+   * own words (the title, the description, the written answers) put into one other site language by
+   * the translation system's fast model, with the language's term and keep lists. Its own feature, so
+   * its switch and day budget are not the screens' console's. The texts are a person's words: quoted
+   * material under the one untrusted-text rule, never an instruction. Code checks every answer before
+   * anything is stored (law 6, `checkAdText`, src/server/translation-checks.ts).
+   */
+  defineTask({
+    id: "ad_translation",
+    version: 1,
+    feature: "ad_translation",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: TRANSLATOR_MODEL,
+    timeoutMs: 60_000,
+    temperature: 0.2,
+    instruction:
+      "You translate the texts of one ad on an online classifieds marketplace into the target language named below: its title, its description and the seller's written answers. Translate the meaning plainly and keep the seller's facts exactly: every number, price, measure, model code and phone-like string stays as written, and you add none. Keep every entry of the keep list unchanged. Where the term list gives an agreed word, use it. Never add a link, an address, a contact or a remark of your own. Markers like ⟦0⟧ stay exactly where they are. Answer with the language code the ad was written in as `source`, and one entry for each numbered text, with its number; a text already written in the target language comes back unchanged.",
+    // `target` (the language's code) is material, never a field: it is never rendered.
+    fields: [
+      ...KIT_FIELDS,
+      {
+        key: "texts",
+        label: "The ad's texts",
+        kind: "numbered",
+        max: 5000,
+        maxItems: AD_TEXTS_MAX,
+      },
+    ],
+    output: adTranslationOutput,
+    // One entry for each numbered text, and no other.
+    validate: (value, material) => numbersAre(value.items, materialList(material, "texts").length),
+    // The meter's count of today: the characters of the texts.
+    units: (material) => charactersOf(material, ["texts"]),
+    fakeFlag: "E2E_FAKE_TRANSLATE",
+    // The site translation's stand-in per text (translate-tokens.ts), E2EBREAK included; the source
+    // is the test's own word through material `fakeSource`, else English.
+    fake: (material) => {
+      const target = ownValue(material, "target");
+      const code = typeof target === "string" ? target : "";
+      const source = ownValue(material, "fakeSource");
+      return {
+        source: typeof source === "string" && /^[a-z]{2,8}$/.test(source) ? source : "en",
+        items: materialList(material, "texts").map((text, index) => ({
+          n: index + 1,
+          text: fakeTranslate(code, text),
         })),
       };
     },

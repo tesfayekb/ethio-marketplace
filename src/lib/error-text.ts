@@ -78,3 +78,15 @@ export function errorWithStack(error: unknown): string {
   if (stack === undefined) return errorText(error);
   return `${errorText(error)} | ${stack.split("\n")[1]?.trim() ?? "no stack"}`;
 }
+
+/**
+ * INC-1565, INC-1572 — the NAME of a caught error alone, for a line that must never carry its
+ * message (a signed address or a key can sit in it): a network failure (`TypeError`), a deadline
+ * (`AbortError`, `TimeoutError`) and a signing failure read apart. Letters only, at most 40; anything
+ * else is "Error".
+ */
+export function errorName(error: unknown): string {
+  const name: unknown =
+    typeof error === "object" && error !== null && "name" in error ? error.name : "";
+  return typeof name === "string" && /^[A-Za-z]{1,40}$/.test(name) ? name : "Error";
+}

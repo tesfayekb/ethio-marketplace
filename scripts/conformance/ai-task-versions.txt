@@ -4,6 +4,7 @@
 # shape gives, as one canonical JSON. Judged by GWC-16 in src/server/ai/gateway.census.test.ts: a task whose words
 # give another hash than its line fails — raise the task's version and write the new line in the same commit; a
 # task with no line, and a line with no task, fail. The switch of a language's AI approval is bound to versions.
+ad_translation | 1 | 2a58f35046387e59b69b027cc3a47c82d8bda4af696c80620c6a9b14802cc59a
 background_removal | 1 | b8478fd9fcf5816cb9328993540f220fc3c3c345720985715d0fa1825744eff4
 category_icon | 1 | 6b3f4bc756b32da186aff5d162ed3f4986d9a7f1d57848f555ffba3d09728c95
 category_image | 1 | 87396bb8c79a781957c8a94af411cebcaa85ca4fc4fb6942665bf59bcff219bc

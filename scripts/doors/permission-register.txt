@@ -3,6 +3,7 @@
 # owner: a resource name (a staff door that writes the table asks a permission of that resource);
 #        shared  - any door writes it through the door mechanism (the audit trail, the dial counts, the refusal counts);
 #        none    - no staff door writes it: a member's own rows, a job's rows, a derived index, reference data set by migration.
+ad_translation_jobs | none | the ad translation worker's queue
 ai_calls | none | the AI gateway's log, written by the service role
 ai_calls_prune_runs | none | job heartbeat
 ai_features | services | the AI features' switches and budgets
