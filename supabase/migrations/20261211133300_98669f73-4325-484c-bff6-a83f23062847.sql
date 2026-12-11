@@ -94,6 +94,7 @@ DECLARE
   v_fn      text := 'public.admin_ad_translation_jobs()';
   v_got     jsonb;
   v_expect  jsonb;
+  v_recount jsonb;
   v_state   text;
   v_sum     bigint;
   v_msg     text;
@@ -237,23 +238,27 @@ BEGIN
          'failed_by_language', '{}'::jsonb) THEN
       RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the holder scoped to another market read a count: %', v_got;
     END IF;
-    -- a holder with no scope reads the table's own counts, and they add up to its rows
+    -- a holder with no scope reads the table's own counts, and they add up to its rows. The door and the recount are ONE statement, so both read
+    -- one snapshot (a live database may claim or queue a job while this proof runs).
     PERFORM pg_temp.s9k_as(v_g);
-    v_got := pg_temp.s9k_call();
-    v_sum := 0;
-    FOREACH v_state IN ARRAY ARRAY['queued', 'claimed', 'done', 'same', 'stale', 'failed'] LOOP
-      IF (v_got -> 'by_state' ->> v_state)::bigint IS DISTINCT FROM (SELECT count(*) FROM public.ad_translation_jobs j WHERE j.state = v_state)
-         OR (v_got -> 'by_state' ->> v_state)::bigint < (v_expect -> 'by_state' ->> v_state)::bigint THEN
-        RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the count of % jobs of the holder with no scope is not the table''s own: %', v_state, v_got;
-      END IF;
-      v_sum := v_sum + (v_got -> 'by_state' ->> v_state)::bigint;
-    END LOOP;
-    IF v_sum <> (SELECT count(*) FROM public.ad_translation_jobs) THEN
-      RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the counts do not add up to the rows of the table (a state is not in the answer): %', v_got;
+    SELECT d.a, jsonb_build_object('by_state', t.by_state, 'failed_by_language', coalesce(f.by_language, '{}'::jsonb)), t.total
+      INTO v_got, v_recount, v_sum
+      FROM (SELECT public.admin_ad_translation_jobs() AS a) d,
+           (SELECT jsonb_object_agg(s.state, (SELECT count(*) FROM public.ad_translation_jobs j WHERE j.state = s.state)) AS by_state,
+                   (SELECT count(*) FROM public.ad_translation_jobs) AS total
+              FROM (VALUES ('queued'), ('claimed'), ('done'), ('same'), ('stale'), ('failed')) AS s(state)) t,
+           (SELECT jsonb_object_agg(x.language, x.n) AS by_language
+              FROM (SELECT j.language, count(*) AS n FROM public.ad_translation_jobs j WHERE j.state = 'failed' GROUP BY j.language) x) f;
+    IF v_got IS DISTINCT FROM v_recount THEN
+      RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the answer of the holder with no scope is not the table''s own: % (recount %)', v_got, v_recount;
     END IF;
-    IF (v_got -> 'failed_by_language') IS DISTINCT FROM (SELECT coalesce(jsonb_object_agg(f.language, f.n), '{}'::jsonb)
-                                                           FROM (SELECT j.language, count(*) AS n FROM public.ad_translation_jobs j WHERE j.state = 'failed' GROUP BY j.language) f) THEN
-      RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the failures of the holder with no scope are not the table''s own: %', v_got;
+    FOREACH v_state IN ARRAY ARRAY['queued', 'claimed', 'done', 'same', 'stale', 'failed'] LOOP
+      IF (v_got -> 'by_state' ->> v_state)::bigint < (v_expect -> 'by_state' ->> v_state)::bigint THEN
+        RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the holder with no scope counts fewer % jobs than the scratch ones: %', v_state, v_got;
+      END IF;
+    END LOOP;
+    IF (SELECT sum(e.value::text::bigint) FROM jsonb_each(v_got -> 'by_state') e) IS DISTINCT FROM v_sum THEN
+      RAISE EXCEPTION 'cursor-stage2-b9 file 3 proof (b): the counts do not add up to the rows of the table (a state is not in the answer): %', v_got;
     END IF;
 
     -- (c) the refusals: a member with no role, a caller with no session
