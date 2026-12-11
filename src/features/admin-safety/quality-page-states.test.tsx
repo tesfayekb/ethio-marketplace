@@ -249,7 +249,7 @@ describe("Lane LQ — Quality", () => {
           said("admin.safety.quality.ads.waiting", "3"),
         );
         expect(screen.getByTestId("safety-quality-ads-failed")).toHaveTextContent(
-          said("admin.safety.quality.ads.failed", "3"),
+          said("admin.safety.quality.ads.stopped", "3"),
         );
         const rows = within(screen.getByTestId("safety-quality-ads-languages"))
           .getAllByRole("listitem")

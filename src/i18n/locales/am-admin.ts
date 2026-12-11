@@ -2689,7 +2689,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.quality.ads.title": "የማስታወቂያ ትርጉሞች",
   "admin.safety.quality.ads.done": "የተተረጎሙ፦ {count}",
   "admin.safety.quality.ads.waiting": "በመጠባበቅ ወይም በሂደት ላይ፦ {count}",
-  "admin.safety.quality.ads.failed": "ከሦስት ሙከራ በኋላ ያልተሳኩ፦ {count}",
+  "admin.safety.quality.ads.stopped": "ከሦስት ሙከራ በኋላ ያልተሳኩ፦ {count}",
   "admin.safety.quality.ads.language": "{language}፦ {count} አልተሳካም",
   "admin.safety.confirm.reason": "ምክንያት",
   "admin.safety.confirm.reasonHint": "በኦዲት መዝገብ ይቀመጣል። ቢበዛ {max} ቁምፊዎች።",

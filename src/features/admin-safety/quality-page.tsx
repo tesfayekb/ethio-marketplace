@@ -226,7 +226,7 @@ function AdTranslationCounts() {
             })}
           </p>
           <p data-testid="safety-quality-ads-failed">
-            {tv("admin.safety.quality.ads.failed", { count: num(jobs.data.byState.failed) })}
+            {tv("admin.safety.quality.ads.stopped", { count: num(jobs.data.byState.failed) })}
           </p>
           {jobs.data.failedByLanguage.length === 0 ? null : (
             <ul className="space-y-1" data-testid="safety-quality-ads-languages">
