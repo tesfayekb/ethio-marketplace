@@ -330,6 +330,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "src/server/ai/gateway.census.test.ts"), "utf8")).toContain(
       "GWC-5",
     );
+    // job-core.census.test.ts JCC-1…2 (Stage 2 b8, INC-1574; named here by b9, INC-1583) judges every
+    // caller of the job core's lease, its release and the run's heartbeat; src/** tests run by test:unit.
+    expect(readFileSync(join(ROOT, "src/server/jobs/job-core.census.test.ts"), "utf8")).toContain(
+      "JCC-2",
+    );
     // look-values.test.ts CF-LOOK-1…2 (turn SAGE-S0) is discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/look-values.test.ts"), "utf8")).toContain(
       "CF-LOOK-2",
