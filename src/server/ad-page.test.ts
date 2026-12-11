@@ -57,4 +57,26 @@ describe("the ad page's server read (D234)", () => {
     expect(answer.kind === "ad" ? answer.photoLinks : "not an ad").toBeNull();
     expect(signPublicPhotos).not.toHaveBeenCalled();
   });
+  it("ADP-4 the reader's language travels to the one public read; none is asked without one", async () => {
+    rpc.mockResolvedValue({ data: doc([]), error: null });
+    await readAdPage(request, "a-bicycle-abc2345678", "am");
+    expect(rpc).toHaveBeenLastCalledWith("public_listing", {
+      p_public_id: "abc2345678",
+      p_language: "am",
+    });
+    await readAdPage(request, "a-bicycle-abc2345678");
+    expect(rpc).toHaveBeenLastCalledWith("public_listing", {
+      p_public_id: "abc2345678",
+      p_language: undefined,
+    });
+  });
+
+  it("ADP-5 a malformed language asks for no translation", async () => {
+    rpc.mockResolvedValue({ data: doc([]), error: null });
+    await readAdPage(request, "a-bicycle-abc2345678", "am'; drop");
+    expect(rpc).toHaveBeenLastCalledWith("public_listing", {
+      p_public_id: "abc2345678",
+      p_language: undefined,
+    });
+  });
 });

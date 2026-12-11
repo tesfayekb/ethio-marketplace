@@ -11,6 +11,7 @@
 # readers, 28 signed-in readers, 56 staff readers, 35 helpers). Sorted by key.
 accept_legal(uuid[],text,boolean,boolean) | owner | authenticated | - | - | legal_accept | - | - | legal | adultRequired,badLanguage,emptyList,notApplicable,notInForce | -
 admin_accept_category_image(uuid) | staff | authenticated | categories:assets | row | staff_config | category.accept_image | global | staff | acceptNoImage,unknownCategory | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
+admin_ad_translation_jobs() | staff-reader | authenticated | screening:view | - | - | - | filter | - | - | -
 admin_add_category_pointer(uuid,uuid) | staff | authenticated | categories:restructure | row | staff_config | - | global | staff | catchallParent,permissionDenied | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_add_legal_translation(uuid,text,text) | staff | authenticated | legal:publish | row | staff_config | manual | row:legal_documents.country_code | staff | badLanguage,badValue,factMissing,notPublished,tooLong,translationExists,unknownFact,unknownVersion | -
 admin_add_screening_test_items(text,character,text,jsonb,boolean,text) | staff | authenticated | screening:policy | row | staff_config | screening.test_items_add | global | staff | badValue,noteRequired,noteTooLong,tooManyItems,unknownMarket | -
@@ -248,7 +249,7 @@ my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | -
 pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 price_unit_labels() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 promote_options(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | listingNotFound,listingNotPlaced,marketNotSet | P-2 (b) M-2a (DEC-349): the seller's Promote sheet in one read — every candidate level's availability by set_listing_level's own reads and country rule
-public_listing(text) | public-door | anon,authenticated | - | - | listing_read | - | - | helper | - | -
+public_listing(text,text) | public-door | anon,authenticated | - | - | listing_read | - | - | helper | - | -
 publish_listing(uuid,uuid[],text) | owner | authenticated | - | - | post | - | - | checks | illegalTransition,listingNotPlaced,notYourListing,paused,postingHeld,tooManyTries,unknownDial | -
 remove_listing_photo(uuid,uuid) | owner | authenticated | - | - | photo_remove | - | - | takedown | notYourListing,photoGone | -
 remove_own_password() | owner | authenticated | - | - | password_remove | account.password_removed | - | account | lastSignInMethod | -

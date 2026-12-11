@@ -3,6 +3,7 @@ import {
   claimOf,
   claimOne,
   dueFirst,
+  expireLease,
   jobOf,
   jobRows,
   liveAd,
@@ -464,6 +465,80 @@ test.describe("AD TRANSLATION JOBS — the queue and its two doors (stage 2, b8)
         ...NO_CLAIM,
       });
       expect(await translationOf(ad, target), "ATJ-5: a row was written").toBeNull();
+    });
+
+    test("ATJ-8 a claim whose lease runs out is one try each time it is taken over, under a new token; the third takeover closes the job `failed` with the failure `lease`, hands it out no more and clears its claim", async () => {
+      serial();
+      const market = await openPipelineMarket();
+      markets.push(market);
+      const target = await scratchTarget(languages);
+      const seller = await scratchSeller(reap);
+      const ad = await liveAd(reap, seller, market);
+      const job = await jobOf(ad, target);
+      const fingerprint = await fingerprintOf(ad);
+
+      /** What one claim of one handed out: the job's object (or none) and every job it named. */
+      const claimOnce = async (what: string) => {
+        const answer = await adminClient().rpc("ad_translation_claim", { p_limit: 1 });
+        expect(answer.error, `ATJ-8: ${what}`).toBeNull();
+        const objects = (Array.isArray(answer.data) ? answer.data : []).map(objectOf);
+        return objects.find((object) => object?.["job"] === job.id) ?? null;
+      };
+
+      // A first claim of a queued job counts no try (ATJ-2's reading).
+      const first = await claimOne(job.id);
+      expect(await jobOf(ad, target), "ATJ-8: the first claim").toMatchObject({
+        state: "claimed",
+        tries: 0,
+        claim_token: claimOf(first),
+      });
+
+      // Twice the lease runs out and the job is taken over: each is one try and a new token, and the
+      // holder of the token before it is refused.
+      let held = claimOf(first);
+      for (const tries of [1, 2]) {
+        await expireLease(job.id);
+        const taken = await claimOnce(`takeover ${tries}`);
+        if (taken === null)
+          throw new Error(`[e2e:atj] takeover ${tries} handed the job out no more`);
+        const token = claimOf(taken);
+        expect(token, `ATJ-8: takeover ${tries} gives a new token`).not.toBe(held);
+        expect(await jobOf(ad, target), `ATJ-8: after takeover ${tries}`).toMatchObject({
+          state: "claimed",
+          tries,
+          claim_token: token,
+        });
+        const refused = await record({ job: job.id, claim: held, fingerprint, outcome: "same" });
+        expect(refused.error?.message, `ATJ-8: the holder before takeover ${tries}`).toBe(
+          "staleJob",
+        );
+        held = token;
+      }
+
+      // The third takeover closes the job and hands nothing out: tries 3, the failure `lease`, no claim.
+      await expireLease(job.id);
+      expect(
+        await claimOnce("takeover 3"),
+        "ATJ-8: the third takeover handed the job out",
+      ).toBeNull();
+      const closed = await jobOf(ad, target);
+      expect(closed, "ATJ-8: the job is closed failed").toMatchObject({
+        state: "failed",
+        tries: 3,
+        last_failure: "lease",
+        last_codes: null,
+        ...NO_CLAIM,
+      });
+      expect(await translationOf(ad, target), "ATJ-8: a closing wrote a row").toBeNull();
+      const stale = await record({ job: job.id, claim: held, fingerprint, outcome: "same" });
+      expect(stale.error?.message, "ATJ-8: the last holder after the closing").toBe("staleJob");
+
+      // A closed job is not claimed again and is left as it was.
+      expect(
+        await claimOnce("a claim after the closing"),
+        "ATJ-8: a closed job was handed out",
+      ).toBeNull();
+      expect(await jobOf(ad, target), "ATJ-8: a claim changed a closed job").toEqual(closed);
     });
   });
 

@@ -14,6 +14,7 @@ export type DoorCodeMap = {
     | "notApplicable"
     | "notInForce";
   readonly admin_accept_category_image: "acceptNoImage" | "unknownCategory";
+  readonly admin_ad_translation_jobs: never;
   readonly admin_add_category_pointer: "catchallParent" | "permissionDenied";
   readonly admin_add_legal_translation:
     | "badLanguage"

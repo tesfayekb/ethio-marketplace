@@ -7,6 +7,7 @@
  */
 export const DOOR_PERMISSIONS = {
   admin_accept_category_image: { permission: "categories:assets", stepUp: "row" },
+  admin_ad_translation_jobs: { permission: "screening:view", stepUp: null },
   admin_add_category_pointer: { permission: "categories:restructure", stepUp: "row" },
   admin_add_legal_translation: { permission: "legal:publish", stepUp: "row" },
   admin_add_screening_test_items: { permission: "screening:policy", stepUp: "row" },

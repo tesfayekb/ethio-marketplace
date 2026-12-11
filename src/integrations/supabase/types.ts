@@ -5576,6 +5576,10 @@ export type Database = {
       }
       ad_translation_source: { Args: { p_listing: string }; Returns: Json }
       admin_accept_category_image: { Args: { p_id: string }; Returns: Json }
+      admin_ad_translation_jobs: {
+        Args: never
+        Returns: Json
+      }
       admin_add_category_pointer: {
         Args: { p_child_id: string; p_parent_id: string }
         Returns: Json
@@ -7935,11 +7939,22 @@ export type Database = {
         Args: { p_target_user: string }
         Returns: undefined
       }
-      public_listing: { Args: { p_public_id: string }; Returns: Json }
+      public_listing: {
+        Args: { p_language?: string; p_public_id: string }
+        Returns: Json
+      }
       public_listing_json: {
         Args: {
           l: Database["public"]["Tables"]["listings"]["Row"]
           p_viewer: string
+        }
+        Returns: Json
+      }
+      public_listing_translation: {
+        Args: {
+          p_language: string
+          p_on: boolean
+          p_row: Database["public"]["Tables"]["listings"]["Row"]
         }
         Returns: Json
       }

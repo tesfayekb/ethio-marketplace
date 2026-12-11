@@ -8,14 +8,23 @@ import { errorText } from "@/lib/error-text";
 import type { PhotoLinks } from "@/features/posting/photo-links";
 import { signPublicPhotos } from "@/server/media/links";
 import { log } from "@/server/log";
+import { isLanguageCode } from "@/i18n/i18n-context";
 
 export type AdPageAnswer =
   | { kind: "ad"; doc: PublicListingDoc; canonical: string; photoLinks: PhotoLinks | null }
   | { kind: "gone" }
   | { kind: "rate" };
 
-/** The server-only public read; refusals never disclose whether a private ad exists. */
-export async function readAdPage(request: Request, slug: string): Promise<AdPageAnswer> {
+/**
+ * The server-only public read; refusals never disclose whether a private ad exists. `language` is the reader's
+ * language (Stage 2 b9): the door answers the ad's checked translation into it beside the original, or none; a
+ * malformed code asks for none.
+ */
+export async function readAdPage(
+  request: Request,
+  slug: string,
+  language: string | null = null,
+): Promise<AdPageAnswer> {
   if (slug.length > 200) return { kind: "gone" };
   const parsed = parseAddressSegment(slug);
   if (parsed === null) return { kind: "gone" };
@@ -28,7 +37,11 @@ export async function readAdPage(request: Request, slug: string): Promise<AdPage
       return { kind: "gone" };
     }
     const started = performance.now();
-    const { data, error } = await client.rpc("public_listing", { p_public_id: parsed.publicId });
+    const { data, error } = await client.rpc("public_listing", {
+      p_public_id: parsed.publicId,
+      // An absent language asks for no translation (the door's DEFAULT NULL).
+      p_language: isLanguageCode(language) ? language.toLowerCase() : undefined,
+    });
     if (performance.now() - started > 5000) log.error("[slow-rpc] /l public_listing");
     if (error) throw new Error(`public_listing ${errorText(error.message)}`);
     if (data === null) return { kind: "gone" };

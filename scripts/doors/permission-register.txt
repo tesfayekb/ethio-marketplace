@@ -266,3 +266,4 @@ also | admin_screening_readings | screening:dials | enrich | a pass mark's value
 verb | admin_import_translations | the translations import asks update: a translator imports what a translator may edit (a decision on the within-resource list)
 verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)
+reference | admin_ad_translation_jobs | screening:view | the screening area's own read (screening:view); it counts the jobs of the ad translation queue, which runs on the screening area's model switch and budget, and answers counts by state and language with no ad's column, text or person; the word translation in its name is the queue's, not the translations kit's rows
