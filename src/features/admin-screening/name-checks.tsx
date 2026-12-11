@@ -62,7 +62,8 @@ import { ADMIN_SCREENING_KEY } from "./use-screening";
  * Testids: `admin-name-checks`; rows `admin-name-check-<profileId>` (cards add
  * `-card`); the actions `admin-name-check-<profileId>-actions-more-{allow,rename}`;
  * the dialog `admin-name-check-allow` (`-reason`, `-go`); the owner link
- * `admin-name-check-owner`; the of line `admin-name-check-of`.
+ * `admin-name-check-owner` (its name `-owner-name`, its id `-owner-id`, INC-1562); the of line
+ * `admin-name-check-of`.
  */
 const TABLE_ID = "admin-name-checks";
 const LOCKED = ["name"];
@@ -200,7 +201,16 @@ export function NameChecks({
           className="block min-w-0 underline-offset-4 hover:underline"
           data-testid="admin-name-check-owner"
         >
-          <CutText text={row.profileId} />
+          {/* INC-1562 — the owner's two halves (INC-1529): the name, then the id as a quiet line. */}
+          <span className="block min-w-0" data-testid="admin-name-check-owner-name">
+            <CutText text={label(row)} />
+          </span>
+          <span
+            className="block min-w-0 text-xs text-muted-foreground"
+            data-testid="admin-name-check-owner-id"
+          >
+            <CutText text={row.profileId} />
+          </span>
         </Link>
       ),
     },

@@ -30,6 +30,7 @@ import { ThemeProvider, THEME_INIT_SCRIPT } from "../providers/theme-provider";
 import type { GeoAnswer } from "../server/geo/guess";
 import { reportBrowserFailure } from "@/lib/error-report";
 import { errorText } from "@/lib/error-text";
+import { readLanguageGate, type GateLanguage } from "@/lib/language-gate-memory";
 import { refreshPage, reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { loadOnce } from "@/lib/load-once";
 import { projectEnv } from "@/lib/supabase-door";
@@ -200,24 +201,21 @@ const getSsrLangContext = createServerFn({ method: "GET" })
     // resolution order as the generated client (dev serves VITE_*; the deployed Worker serves the
     // unprefixed pair).
     const project = projectEnv();
-    let languages: Array<{ code: string; rtl: boolean }> = [];
+    // INC-1576: a failed or timed-out read answers from the last good list (src/lib/language-gate-memory.ts).
+    let languages: GateLanguage[] = [];
     if (project !== null) {
-      try {
-        const { upstream } = await import("../server/upstream");
-        const response = await upstream(
-          `${project.url}/rest/v1/languages?select=code,rtl&or=(enabled_public.eq.true,is_base.eq.true)&order=sort.asc`,
-          { headers: { apikey: project.key, accept: "application/json" }, cache: "no-store" },
-          { timeoutMs: LANGUAGE_GATE_TIMEOUT_MS, label: "ssr language gate" },
-        );
-        if (response.ok) {
-          const rows = (await response.json()) as Array<{ code: string; rtl: boolean }>;
-          if (Array.isArray(rows)) languages = rows;
-        } else {
-          log.error("[ssr-error] /__root gate fetch failed", response.status);
-        }
-      } catch (error) {
-        log.error("[ssr-error] /__root gate fetch threw", errorText(error));
-      }
+      languages = await readLanguageGate({
+        read: async () => {
+          const { upstream } = await import("../server/upstream");
+          return upstream(
+            `${project.url}/rest/v1/languages?select=code,rtl&or=(enabled_public.eq.true,is_base.eq.true)&order=sort.asc`,
+            { headers: { apikey: project.key, accept: "application/json" }, cache: "no-store" },
+            { timeoutMs: LANGUAGE_GATE_TIMEOUT_MS, label: "ssr language gate" },
+          );
+        },
+        log,
+        describe: errorText,
+      });
     }
 
     const firstReads = firstReadLinks({

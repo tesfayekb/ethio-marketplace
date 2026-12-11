@@ -1,6 +1,7 @@
 import type { BrowserKind } from "@/lib/error-clean";
 import { errorText } from "@/lib/error-text";
 import { loadOnce } from "@/lib/load-once";
+import { logOnDemandFailure } from "@/lib/on-demand-failure";
 
 /**
  * DEC-474 Part F — A FAILURE IN THE BROWSER IS REPORTED, BY ONE TRIGGER. The failure notice's
@@ -9,7 +10,8 @@ import { loadOnce } from "@/lib/load-once";
  * the client entry) call `reportBrowserFailure`; nothing else does (the reporter census,
  * scripts/conformance/error-reports.ts). The sender, the cleaner and the report's shape download
  * only when a failure happens. The reporter failing is silent to the person and never loops: a
- * failed download or send is logged once as `[error-report] send failed` and never retried.
+ * failed download is logged once through `logOnDemandFailure` (INC-1553) and a failed send once as
+ * `[error-report] send failed`; neither is retried.
  */
 export type BrowserFailure = {
   kind: BrowserKind;
@@ -25,7 +27,9 @@ export function reportBrowserFailure(failure: BrowserFailure): void {
   try {
     void sender.load().then(
       (module) => module.sendReport(failure),
-      (error: unknown) => console.error("[error-report] send failed", errorText(error)),
+      (error: unknown) => {
+        logOnDemandFailure("the error report sender", error);
+      },
     );
   } catch (error) {
     console.error("[error-report] send failed", errorText(error));

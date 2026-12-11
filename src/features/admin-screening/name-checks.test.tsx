@@ -104,6 +104,32 @@ describe("NCQ-U the queue section", () => {
     expect(screen.getAllByText("admin.screening.names.nameHidden").length).toBeGreaterThan(0);
   });
 
+  it("NCQ-U7 the owner cell draws the owner's name beside the id; a hidden name draws its hidden word (INC-1562)", () => {
+    state.queue.mockReturnValue(
+      answered({
+        rows: [
+          row,
+          { ...row, profileId: "p3", name: null, checkedText: null, of: null, nameHidden: true },
+        ],
+        next: null,
+      }),
+    );
+    wrap(
+      <NameChecks
+        mayList
+        mayClear
+        mayRename
+        mayViewJob={false}
+        mayResumeJob={false}
+        guard={guard}
+      />,
+    );
+    const names = screen.getAllByTestId("admin-name-check-owner-name").map((n) => n.textContent);
+    const ids = screen.getAllByTestId("admin-name-check-owner-id").map((n) => n.textContent);
+    expect(new Set(names)).toEqual(new Set(["CocaColaShop", "admin.screening.names.nameHidden"]));
+    expect(new Set(ids)).toEqual(new Set(["p1", "p3"]));
+  });
+
   it("NCQ-U5 without the listings section's door nothing is read or drawn", () => {
     state.queue.mockClear();
     state.queue.mockReturnValue(answered(undefined));

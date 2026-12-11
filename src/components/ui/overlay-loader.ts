@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-import { errorText } from "@/lib/error-text";
 import { isE2E } from "@/lib/env-flags";
 import { loadOnce } from "@/lib/load-once";
+import { logOnDemandFailure } from "@/lib/on-demand-failure";
 
 /**
  * DEC-259 (Foundations turn 31; D234 speed S8) — THE OVERLAY PRIMITIVES, FETCHED
@@ -33,7 +33,7 @@ export function loadOverlays(): Promise<OverlaysImpl> {
       return impl;
     },
     (error: unknown) => {
-      console.warn(`[overlays] loading the overlay primitives failed: ${errorText(error)}`);
+      logOnDemandFailure("the overlay primitives", error);
       throw error;
     },
   );

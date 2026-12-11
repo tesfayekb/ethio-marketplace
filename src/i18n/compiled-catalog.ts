@@ -1,4 +1,4 @@
-import { errorText } from "@/lib/error-text";
+import { logOnDemandFailure } from "@/lib/on-demand-failure";
 import { loadOnce } from "@/lib/load-once";
 
 import { enBase } from "./locales/en-base";
@@ -133,7 +133,7 @@ export function warmStringsLayers(layers: readonly StringsLayer[], codes: readon
   for (const layer of layers) {
     for (const code of new Set(codes)) {
       compiledLayerLoader(layer, code)?.().catch((error: unknown) => {
-        console.warn(`[i18n] warming the ${layer} strings for ${code} failed: ${errorText(error)}`);
+        logOnDemandFailure(`the ${layer} strings for ${code}`, error);
       });
     }
   }

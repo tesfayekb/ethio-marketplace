@@ -18,7 +18,7 @@ import { loadOnce } from "@/lib/load-once";
 const pageHeadClient = loadOnce(() => import("@/lib/page-head-client"));
 
 import { errorText } from "@/lib/error-text";
-import { reportOnDemandFailure } from "@/lib/on-demand-failure";
+import { logOnDemandFailure, reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { ownValue } from "@/lib/own-key";
 import { projectEnv } from "@/lib/supabase-door";
 
@@ -721,9 +721,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
             en = part;
           } catch (reason) {
             // F4 — never silent: the kept part, if any, still applies.
-            console.error(
-              `[i18n] ${layer} strings for ${BASE_LANGUAGE} failed: ${errorText(reason)}`,
-            );
+            logOnDemandFailure(`the ${layer} strings for ${BASE_LANGUAGE}`, reason);
           }
           let lang: Partial<Messages> | null = null;
           if (language !== BASE_LANGUAGE) {
