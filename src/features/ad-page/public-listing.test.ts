@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { adPageLevelName, adPageView, type PublicListingDoc } from "./public-listing";
+import {
+  adPageLevelName,
+  adPageView,
+  adTranslationOf,
+  withAdTranslation,
+  type PublicListingDoc,
+} from "./public-listing";
 
 function document(): PublicListingDoc {
   return {
@@ -287,5 +293,71 @@ it("AV-8 a definition's fact_rank and is_filterable travel into the view", () =>
   expect(adPageView(doc, "en").definitions[0]).toMatchObject({
     factRank: null,
     isFilterable: false,
+  });
+});
+
+describe("Stage 2 C2 — the ad's translation (screen law 10)", () => {
+  const translated = (translation: PublicListingDoc["translation"]) => ({
+    ...document(),
+    attributes: { note: "Pickup only", size: 3, colour: "red" },
+    translation,
+  });
+  const WORDS = {
+    language: "am",
+    title: "ማስታወቂያ",
+    description: "መግለጫ",
+    answers: { note: "ራስዎ ይውሰዱ" },
+  };
+
+  it("AVT-1 a translation into the page's language is read; any other language, or none, draws the original", () => {
+    expect(adTranslationOf(translated(WORDS), "am")).toEqual({
+      language: "am",
+      title: "ማስታወቂያ",
+      description: "መግለጫ",
+      answers: { note: "ራስዎ ይውሰዱ" },
+    });
+    expect(adTranslationOf(translated(WORDS), "AM")?.title).toBe("ማስታወቂያ");
+    expect(adTranslationOf(translated(WORDS), "en")).toBeNull();
+    expect(adTranslationOf(translated(null), "am")).toBeNull();
+    expect(adTranslationOf(document(), "am")).toBeNull();
+  });
+
+  it("AVT-2 a malformed translation is never drawn", () => {
+    for (const bad of [
+      "words",
+      [WORDS],
+      { ...WORDS, title: "" },
+      { ...WORDS, title: 7 },
+      { ...WORDS, description: 7 },
+      { ...WORDS, answers: ["ራስዎ ይውሰዱ"] },
+      { ...WORDS, answers: { note: 7 } },
+      { ...WORDS, language: null },
+    ]) {
+      expect(adTranslationOf(translated(bad as PublicListingDoc["translation"]), "am")).toBeNull();
+    }
+    expect(
+      adTranslationOf(translated({ ...WORDS, description: null, answers: null }), "am"),
+    ).toEqual({
+      language: "am",
+      title: "ማስታወቂያ",
+      description: null,
+      answers: {},
+    });
+  });
+
+  it("AVT-3 the translated document replaces the title, the description it holds and the written answers only", () => {
+    const doc = translated(WORDS);
+    const words = adTranslationOf(doc, "am");
+    if (words === null) throw new Error("translation missing");
+    const shown = withAdTranslation(doc, {
+      ...words,
+      answers: { ...words.answers, size: "ሦስት", missing: "የለም" },
+    });
+    expect(shown.title).toBe("ማስታወቂያ");
+    expect(shown.description).toBe("መግለጫ");
+    expect(shown.attributes).toEqual({ note: "ራስዎ ይውሰዱ", size: 3, colour: "red" });
+    expect(shown.price).toBe(doc.price);
+    expect(doc.title).toBe("Ad");
+    expect(withAdTranslation(doc, { ...words, description: null }).description).toBe("Description");
   });
 });

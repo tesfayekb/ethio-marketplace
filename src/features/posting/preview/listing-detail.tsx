@@ -317,6 +317,9 @@ export interface ListingDetailView {
   publicCounts?: { views: number; shares: number };
   // Bundle 19 turn 16 (D201 §12) — the public seller key, passed by the public ad page only
   sellerAdsKey?: string | null;
+  // Stage 2 C2 (screen law 10) — the line under a translated ad's title, passed by the public ad
+  // page only when it draws a translation
+  translationNote?: ReactNode;
 }
 
 export function ListingDetail(view: ListingDetailView) {
@@ -879,6 +882,7 @@ export function ListingDetail(view: ListingDetailView) {
               >
                 {view.title === "" ? t("post.review.noTitle") : view.title}
               </Title>
+              {view.translationNote}
               <div className="flex flex-wrap items-center gap-2">
                 <p
                   className={cn("text-2xl font-extrabold @4xl:text-3xl", look.ink)}

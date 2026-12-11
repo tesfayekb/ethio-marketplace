@@ -21,22 +21,34 @@ import { useShell } from "@/components/shell-context";
 import { fill } from "@/features/posting/refusal-text";
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { PageShell } from "@/components/layout/page-shell";
 import { ListingDetail } from "@/features/posting/preview/listing-detail";
 import { adPageLookOf, cardLookOf } from "@/components/marketplace/card-tier";
 import { TierFlag, TierTag } from "@/components/marketplace/tier-flag";
-import { adPageLevelName, adPageView } from "@/features/ad-page/public-listing";
+import {
+  adPageLevelName,
+  adPageView,
+  adTranslationOf,
+  withAdTranslation,
+} from "@/features/ad-page/public-listing";
+import { AdTranslationNote } from "@/features/ad-page/ad-translation-note";
 import { ownValue } from "@/lib/own-key";
 import { ribbonOf, SOLD_RIBBON } from "@/features/feed/feed-page";
-import { useI18n } from "@/i18n";
+import { LANGUAGE_STAR_COOKIE, useI18n } from "@/i18n";
 import { AdPageInputSchema } from "@/lib/schemas/server-fns";
 
 const readAdPageFn = createServerFn({ method: "GET" })
   .validator(AdPageInputSchema)
   .handler(async ({ data }) => {
     const { readAdPage } = await import("@/server/ad-page");
-    const answer = await readAdPage(getRequest(), data.slug);
+    // Stage 2 b9 — the reader's language is the one the server draws pages in (the device star's
+    // cookie, read by the root the same way); the read answers that language's checked translation.
+    const answer = await readAdPage(
+      getRequest(),
+      data.slug,
+      getCookie(LANGUAGE_STAR_COOKIE) ?? null,
+    );
     if (answer.kind === "rate") console.error("[ssr-error] /l rateLimited");
     return answer;
   });
@@ -257,7 +269,15 @@ function AdPage() {
   }, [doc.public_id]);
   const { t, tv, language } = useI18n();
   // INC-958 — one view (and one pin) per document and language, so the map effects run once.
-  const view = useMemo(() => adPageView(doc, language), [doc, language]);
+  // Stage 2 C2 (screen law 10) — a translation into the page's language is drawn in place of the
+  // ad's words, with the original one tap away; any other answer draws the original.
+  const translation = useMemo(() => adTranslationOf(doc, language), [doc, language]);
+  const [showingOriginal, setShowingOriginal] = useState(false);
+  const shown = useMemo(
+    () => (translation === null || showingOriginal ? doc : withAdTranslation(doc, translation)),
+    [doc, translation, showingOriginal],
+  );
+  const view = useMemo(() => adPageView(shown, language), [shown, language]);
   // Sage S5 (spec §12) — a badged ad's flag on its main photo and its tag above the title.
   // P-2 (c) c2a (DEC-351 §8, ruling 6 §3) — the look and the word are the document's own:
   // no store and no read, so a direct landing draws its flag from the server's answer.
@@ -291,6 +311,14 @@ function AdPage() {
       <ListingDetail
         {...view}
         photoLinks={photoLinks}
+        translationNote={
+          translation === null ? null : (
+            <AdTranslationNote
+              showingOriginal={showingOriginal}
+              onToggle={() => setShowingOriginal((current) => !current)}
+            />
+          )
+        }
         tierFlag={badge === null ? null : <TierFlag {...badge} on="photo" />}
         tierTag={badge === null ? null : <TierTag {...badge} />}
         share={

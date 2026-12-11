@@ -77,6 +77,11 @@ export interface PublicListingDoc {
     height: number | null;
   }>;
   cover_photo_id: string | null;
+  /**
+   * Stage 2 b9 — the ad's checked translation into the reader's language, or null; absent in an
+   * answer cached before b9. Read only through `adTranslationOf`, which checks its shape.
+   */
+  translation?: PublicValue;
   places: {
     location_id: string | null;
     coverage: string[];
@@ -199,5 +204,59 @@ export function adPageView(doc: PublicListingDoc, language: string): ListingDeta
     pinZoom: doc.places.pin?.zoom ?? null,
     directions: doc.places.directions,
     streetAddress: doc.places.street_address,
+  };
+}
+
+/** Stage 2 C2 (screen law 10) — the words of an ad translated for its reader, as the door answers them. */
+export interface AdTranslation {
+  language: string;
+  title: string;
+  description: string | null;
+  answers: Readonly<Record<string, string>>;
+}
+
+/**
+ * The document's translation when it is well formed and in the language the page is drawn in;
+ * otherwise null, and the page draws the original. A malformed translation is never drawn.
+ */
+export function adTranslationOf(doc: PublicListingDoc, language: string): AdTranslation | null {
+  const raw = doc.translation;
+  if (raw === null || raw === undefined || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+  const value = raw as Record<string, unknown>;
+  const { language: code, title, description, answers } = value;
+  if (typeof code !== "string" || code.toLowerCase() !== language.toLowerCase()) return null;
+  if (typeof title !== "string" || title === "") return null;
+  if (description !== null && typeof description !== "string") return null;
+  const words: Record<string, string> = {};
+  if (answers !== null && answers !== undefined) {
+    if (typeof answers !== "object" || Array.isArray(answers)) return null;
+    for (const [key, text] of Object.entries(answers as Record<string, unknown>)) {
+      if (typeof text !== "string") return null;
+      words[key] = text;
+    }
+  }
+  return { language: code, title, description: description ?? null, answers: words };
+}
+
+/**
+ * The document with its words replaced by the translation's: the title, the description when the
+ * translation holds one, and each written answer the translation holds for a key whose original
+ * value is text. Everything else — prices, places, choices, photos — stays the document's own.
+ */
+export function withAdTranslation(
+  doc: PublicListingDoc,
+  translation: AdTranslation,
+): PublicListingDoc {
+  const attributes: PublicRecord = { ...doc.attributes };
+  for (const [key, text] of Object.entries(translation.answers)) {
+    if (typeof attributes[key] === "string") attributes[key] = text;
+  }
+  return {
+    ...doc,
+    title: translation.title,
+    description: translation.description ?? doc.description,
+    attributes,
   };
 }
