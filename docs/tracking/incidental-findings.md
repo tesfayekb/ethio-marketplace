@@ -6687,6 +6687,8 @@ INC-1142 (later word, 2026-11-13; records turn R14): Open. Placement (DEC-379): 
 - **INC-1175** (the tests and CI brief's RECORDS (`docs/governance/briefs/tests-ci.md`), word for word): INC-1175 — ethio-staging's sign-up answers HTTP 500 "Error sending confirmation email" since at least 2026-11-01 (the staging mail sink; INC-026b's class, second occurrence): the reporter labels it STAGING-SINK; the fix is the operator's SMTP setting.
 - **INC-1175** (the supervisor's later word; records turn R17): CLOSED (environment) on 2026-11-16: the dispatched nightly 43833865447 ended `FAILURE — STAGING-SINK 1` with the new label; the operator replaced the Ethereal sink in ethio-staging's SMTP settings (his hands); the re-run 43838561443 ended SUCCESS and A-3 went green. Class: a staging dependency's failure labelled at the reporter (INC-026b's class, second occurrence — the label is the class rule).
 - **INC-1175** (the supervisor's later word; records turn R19): OPEN — it recurs: the nightly failed on it on 1 Dec (run 46693937435) and 2 Dec (run 46927946813) — A-3, ethio-staging's sign-up answering HTTP 500 "Error sending confirmation email" —, the third occurrence of its class (INC-026b; 16 Nov; now); on the before-launch list: the operator replaces the sink (his hands, as on 16 Nov), and a staging sink that does not expire is owed as its own item. The lines that say so: `docs/tracking/nightly-status.md:5` on the ci-evidence branch at `9aed088a9`: "- Conclusion: FAILURE — STAGING-SINK 1 (environment: the staging mail sink refused the send — INC-1175)"; `docs/tracking/nightly-status.md:5` on the ci-evidence branch at `757384e35`: "- Conclusion: FAILURE — STAGING-SINK 1 (environment: the staging mail sink refused the send — INC-1175)"; `docs/tracking/nightly-last-failure.md:18` on the ci-evidence branch at `757384e35`: "- Class: **STAGING-SINK (environment: the staging mail sink refused the send — INC-1175)**".
+- **INC-1175** (the running record, `claude/supervisor-running-record-2026-12-03-addendum-102.md`, word for word): INC-1175 (the staging mail sink), resolved again on 3 Dec. Cause: the ethio-staging Auth SMTP sink is a temporary test mailbox whose credentials expire; the signup mail on 2 Dec 16:43 failed with "535 Authentication failed" (read: the ethio-staging auth log). Fix: the operator replaced the sink's credentials on 3 Dec 03:3x New York (the password went to his password manager, never the chat); run 47068305408's test job passed with no gating failure. Prevention: file — docs/governance/launch-gate.md gains the before-launch line "a staging mail sink that does not expire" in the next records turn (on the tracker's before-launch list since revision 118); until it lands, a nightly red on the e-mail tests with "535" in the auth log is this class and names this INC.
+- **INC-1175** (the supervisor's later word; records turn R21): PART — resolved again on 3 Dec: the operator replaced ethio-staging's mail sink, and the nightly's sign-up passes since (10 Dec's run on `cd08e1968`: the job nightly-e2e success); what remains is a sink that does not expire, the operator's step before the e-mail channel's task, cursor-stage2-b11.
 
 ## INC-1176 — the staging country reaper cannot delete a scratch country that holds a market row or listings (2026-11-16; tests-ci ruling 1)
 
@@ -7210,6 +7212,8 @@ INC-1142 (later word, 2026-11-13; records turn R14): Open. Placement (DEC-379): 
 
 - **INC-1270** (the supervisor's record, the Stage 2 AI safety review): a provider safety block is read as an outage. `src/server/ai/providers/gemini.ts` answers `{ kind: "status" }` for every non-2xx response (:78, :198) and `unusable` for a 2xx with no usable candidate; the gateway answers a provider error; `screenAnswerOf` (`src/server/media/policy.ts` :126–:128) maps every non-ok answer other than `featureOff`, `budget` and `reserved` to `providerUnavailable` with a retry hint. Evidence: the code at dev `92fee7d1a`; Google's safety-settings page (read 2026-11-23): a blocked request is answered with an error and a block code, and child-safety blocks cannot be turned off. Effect: the photo stays held (fail closed), but the severe signal is lost — no staff notice, no severe path, and the uploader is told to try again. Class: a provider answer with no type. Concern: every provider answer is typed. Mechanism: the AI gateway's answer (`src/server/ai/gateway.ts`). Owner: the first Stage 2 Cursor bundle (G71).
 - **INC-1270** (the supervisor's later word; records turn R18): open. Owner: the first Stage 2 Cursor bundle (DEC-458's spec).
+- **INC-1270** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:212`, word for word): INC — INC-1270 FIXED: a provider's block is its own answer at the gateway (`providerBlocked`); the photo check holds the photo for a person. The audit row's outcome word is `unusableAnswer` until a migration adds the word (section 10).
+- **INC-1270** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
 
 ## INC-1271 — the Filters panel had too little room at mid-window (2026-11-23; Cursor bundle 5's red)
 
@@ -7622,6 +7626,7 @@ The text as assigned to the lane: `docs/governance/briefs/cursor-bundle-8b-rulin
 - **INC-1319** (Cursor bundle 8B's Records, `docs/governance/reports/cursor-bundle-8b.report.md:956`, word for word): register row — "a failure in the field is recorded, cleaned and readable by staff" → the reporter (`reportBrowserFailure`, `src/lib/error-report.ts`; the server's report in `serverError`), the route `POST /api/error-reports`, the table `error_reports` and its doors `admin_error_groups`, `admin_error_occurrences`, `admin_error_stats` → the reporter census `scripts/conformance/error-reports.ts` (ERCE-1…5; its `unseen` rule names every notice drawn without its failure, INC-1319) → exceptions: `scripts/conformance/error-reports-allowlist.txt`.
 - **INC-1319** (Cursor bundle 8B's Records, `docs/governance/reports/cursor-bundle-8b.report.md:967`, word for word): INC-1319 (the supervisor's record) — a page with no failure sent an error report: the notice's report sat in the reading hook `useFailureKind`, which reads `server` for an error of null or undefined, so the view-as bar (mounted for staff on every page), the view-as page, and every notice drawn with `error={null}` or with a given reading reported `{ kind: notice, code: null }`. Evidence: three rows on ethio-staging (2026-11-27 04:12–04:16 UTC, message `no message (null)`, signed in, path `/`); a test on the lane's head. Fixed in Cursor bundle 8b before the merge: a notice reports only a present failure whose drawn reading is `server`, and the reading hook sends nothing. Left: the notices drawn without their error (the seller page, the legal document page, the photo step's carried reading) are never reported; they are named in the reporter census's allowlist. Class: concern 'a failure report is sent only for a failure that happened'; mechanism the notice's report (`src/components/shell/failure-reason.ts`, `reportBrowserFailure`). Owner of what is left: the before-launch list.
 - **INC-1319** (the supervisor's later word; records turn R19): PART — the phantom report fixed in the lane; the notices drawn without their error are on the launch list. Lane: #117 (Cursor, `cursor/bundle-8b`, merged `32f68bb96`, 27 Nov). The line that says so: `claude/supervisor-running-record-2026-11-27-addendum-44.md:25`: "- INC-1319 — phantom error report on no failure (fixed in lane by ruling 5; left: notices drawn without their error, census-allowlisted; before-launch list).".
+- **INC-1319** (the supervisor's later word; records turn R21): FIXED — its remainder (the notices drawn without their error); by Lovable LS2, #172, merge `4c1f91454`; the pull request's title names it.
 
 ## INC-1320
 
@@ -9064,6 +9069,7 @@ The running record, `claude/supervisor-running-record-2026-12-02-addendum-89.md`
 - INC-1457 (the supervisor's record, 2 Dec) — six lines of `scripts/conformance/error-reports-allowlist.txt` defer work that Cursor bundle 8b's census found outside its scope, and no INC or list named them: two `reading` lines (`src/features/admin/translations/ai-bulk-bar.tsx#COUNT_UNREAD`, `src/features/admin/translations/delete-language-dialog.tsx#PREVIEW_EMPTY`: a hand-built `server` reading that is not reported) and four `boundary` lines (`src/routes/legal.$kind.tsx`, `src/routes/legal.publishing.tsx`, `src/routes/privacy.tsx`, `src/routes/terms.tsx`: a legal page's own crash boundary does not reach the reporter), each until 2027-02-26. Cause: 8b listed them as findings outside its scope and the supervisor registered none, so they waited on their date alone (read: docs/governance/reports/cursor-bundle-8b.report.md:906). Fix: a Lovable lane (every file is under `src/` and on screen) moves the two readings and the four boundaries onto the reporter, and the six lines leave. Prevention: `gate/launch-check.py` (S949) refuses a launch list that does not account for an allowance line which defers work outside a lane's scope and names no number; the census fails each line on 2027-02-26. Owner: Lovable, before launch.
 
 - **INC-1457** (the supervisor's later word; records turn R19): OPEN — on the launch list; owner a Lovable lane. The line that says so: `claude/supervisor-running-record-2026-12-02-addendum-89.md:49`: "- INC-1457 (the supervisor's record, 2 Dec) — six lines of `scripts/conformance/error-reports-allowlist.txt` defer work that Cursor bundle 8b's census found outside its scope, and no INC or list named them: two `reading` lines (`src/features/admin/translations/ai-bulk-bar.tsx#COUNT_UNREAD`,…".
+- **INC-1457** (the supervisor's later word; records turn R21): FIXED — by Lovable LS2, #172, merge `4c1f91454`; the pull request's title names it.
 
 ## INC-1458
 
@@ -9080,6 +9086,10 @@ The running record, `claude/supervisor-running-record-2026-12-02-addendum-90.md`
 - INC-1459 (the supervisor's record, 2 Dec) — the nightly's Cloudflare parity smoke failed on 2 Dec (run 46927946813, job 143628154785, on `a3eee6bcd`) and passed on 1 Dec (run 46693937435): wrangler 4.125.0's local server printed an empty `[ERROR]` (the job log's line 2908), wrote its own log on the runner (line 2937) and `script "serve:e2e:built:cloudflare" exited with code 1` (line 2938); the 39 requests after it met `ERR_CONNECTION_REFUSED`. The "supabase server env missing" lines stand on 1 Dec's passing run too (17 there, 12 here); they are not the cause. One occurrence. Cause: HYPOTHESIS — the tool's own crash; the decisive line is in wrangler's log, which the smoke job does not keep (read: .github/workflows/nightly-e2e.yml:370, the job's failure uploads hold the parity body and the Playwright report, not wrangler's log). Fix: none until the cause is read. Prevention: a Cursor lane (`.github/workflows/**` is Cursor's) — the smoke job uploads wrangler's log folder when it fails; on the before-launch list. Owner: a Cursor lane.
 
 - **INC-1459** (the supervisor's later word; records turn R19): OPEN — on the launch list; owner a Cursor lane: the parity smoke job keeps wrangler's own log when it fails, so the cause is read at its next red. The line that says so: `claude/supervisor-running-record-2026-12-02-addendum-90.md:26`: "- INC-1459 (the supervisor's record, 2 Dec) — the nightly's Cloudflare parity smoke failed on 2 Dec (run 46927946813, job 143628154785, on `a3eee6bcd`) and passed on 1 Dec (run 46693937435): wrangler 4.125.0's local server printed an empty `[ERROR]` (the job log's line 2908), wrote its own log on the runner (line 2937) and `script…".
+- **INC-1459** (the running record, `claude/supervisor-running-record-2026-12-03-addendum-102.md`, word for word): INC-1459 (the Cloudflare parity smoke), second occurrence: 2 Dec on `a3eee6bcd` and 3 Dec on `45c9eec96` (run 47068305408). What the log shows: `wrangler dev` (4.125.0) prints "Ready", about ten seconds later prints an empty "✘ [ERROR]" and exits with code 1; every later request answers ERR_CONNECTION_REFUSED; the one test that fails is smoke-auth-i18n's sign-out-private-identity ("app never declared ready"). Wrangler names its own log under `/home/runner/.config/.wrangler/logs/`, which the job does not keep, and says 4.170.0 exists. Cause: a HYPOTHESIS until wrangler's own log is read; the empty error line hides it (read: .github/workflows/nightly-e2e.yml:344, the smoke step whose log of run 47068305408 shows the empty "✘ [ERROR]" and the exit with code 1). Fix: lane C14, proposed (it needs the operator's word, card A4): the smoke job keeps wrangler's log as an artifact and its failure file quotes it (`.github/workflows/nightly-e2e.yml`, the parity smoke step), then the cause is read and fixed at its root; a wrangler upgrade, if the cause asks for one, is a package turn of its own (G42). Prevention: lane C14 (proposed) — file .github/workflows/nightly-e2e.yml keeps wrangler's log and its failure file quotes it, so the next occurrence is diagnosable on its first night; the fix carries its own guard once the cause is known.
+- **INC-1459** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:216`, word for word): INC — INC-1459 / DEC-557: the nightly's parity smoke keeps wrangler's own log (`wrangler-log-cf-parity`, retention 7 days) on failure; this pull request's CI cannot show it; the next red night is its proof.
+- **INC-1459** (cursor-stage2-b1's Records, `docs/governance/reports/cursor-stage2-b1.report.md:216`, word for word): INC — INC-1459 (the nightly's parity smoke fails and its cause is not read): PART — the parity failure file quotes wrangler's own log by one tested script, `scripts/ci/parity-evidence.mjs` (PEV-1 to PEV-4); the cause is read from the first failure the file carries and fixed in its own turn (a wrangler upgrade, if the cause asks for one, is a package turn of its own, G42). Open inside this part: whether the pinned wrangler (4.125.0) writes its debug lines to the log file whatever its console level; the first real failure answers it, and a file that holds nothing is a next-lane `WRANGLER_LOG` step.
+- **INC-1459** (the supervisor's later word; records turn R21): PART — the parity smoke's failure file now keeps wrangler's own log (Cursor's Stage 2 B part 1 (b1), #176, merge `538feac99`); the smoke still fails (the nightly of 10 Dec on `cd08e1968`); its cause is read and fixed in Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings).
 
 ## INC-1460
 
@@ -9088,6 +9098,10 @@ The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`
 - INC-1460 (the supervisor's record, 2 Dec) — the Lovable branch guard (DEC-413) has not run since 2 Dec 23:49Z: every run of `.github/workflows/lovable-branch-guard.yml` ended in `startup_failure` with zero jobs (cursor/bundle-c12 at 23:49Z and 01:08Z, lovable/next #164 at 01:14Z), where the last run on lovable/next (#162, 07:54Z) passed. GitHub blocks `pull_request_target` workflows in public repositories from 2 Dec 2026 unless an Actions event policy allows them (GitHub changelog of 2 Nov 2026; the repository is public, DEC-116). Cause: an outside platform's default changed, and nothing of ours read whether the guard ran, so a guard that did not start looked like a guard that had nothing to say (read: .github/workflows/lovable-branch-guard.yml:11, `pull_request_target:`, the trigger DEC-413 chose so the head never runs the guard). Fix: the operator's repository Actions policy that allows `pull_request_target` for that one workflow file (Settings › Actions › Policies, "Restrict events"); then the guard re-run on #164's head. Until then #164's guard verdict is the supervisor's presend run of the same script from the base ("branch guard pass, 25 files"). Prevention: file — gate/opmsg.sh refuses a merge word for a lovable/* head whose "Lovable branch guard" run did not conclude success (proven on #164's head with a probe stamp: "concluded 'startup_failure', not success"); a Cursor lane owes the CI-side half (ci.yml fails a lovable/* pull request whose guard run is not success), on the before-launch list.
 
 - **INC-1460** (the supervisor's later word; records turn R19): PART — the guard runs again: the operator's repository Actions policy of 2 Dec 21:06 New York allows its trigger, and its first run after it (47017130633) passed; the CI side of its prevention (a lovable/* pull request whose guard run did not conclude success fails CI) is on the launch list, owner a Cursor lane. The lines that say so: `claude/supervisor-running-record-2026-12-02-addendum-91.md:664`: "- 2 Dec 21:06 New York: the operator created the repository Actions policy "Lovable branch guard" (Settings › Actions › Policies; enforcement Active; target `.github/workflows/lovable-branch-guard.yml` only; Restrict events with the full list kept, `pull_request_target` among them; Restrict actors off). The guard's first run after it (47017130633, 02:07Z)…"; `claude/supervisor-running-record-2026-12-02-addendum-91.md:655`: "- INC-1460 (the supervisor's record, 2 Dec) — the Lovable branch guard (DEC-413) has not run since 2 Dec 23:49Z: every run of `.github/workflows/lovable-branch-guard.yml` ended in `startup_failure` with zero jobs (cursor/bundle-c12 at 23:49Z and 01:08Z, lovable/next #164 at 01:14Z), where the last run on lovable/next (#162, 07:54Z) passed. GitHub blocks…".
+- **INC-1460** (cursor-bundle-c13's Records, `docs/governance/reports/cursor-bundle-c13.report.md:190`, word for word): INC — INC-1460 — CI side built
+- **INC-1460** (cursor-bundle-c13's Records, `docs/governance/reports/cursor-bundle-c13.report.md:199`, word for word): // check-lovable-guard-ran.test.ts CF-GUARDRAN-1…12 (cursor bundle C13, INC-1460): ci.yml's job
+- **INC-1460** (cursor-bundle-c13's Records, `docs/governance/reports/cursor-bundle-c13.report.md:212`, word for word): > **CI's check that the Lovable branch guard ran (INC-1460, cursor bundle C13).** The branch guard (`lovable-branch-guard.yml`) runs on `pull_request_target`, which GitHub runs in a public repository only while a repository Actions policy allows it; while the policy is missing the guard ends in `startup_failure` with no jobs. ci.yml's job `lovable-guard-ran` (`Lovable branch guard ran (INC-1460)`, no `if:`, `contents: read` and `actions: read`, in `promote.needs`) runs `scripts/ci/check-lovable-guard-ran.ts`. On a `pull_request` whose head branch starts `lovable/` it asks `gh api repos/<repo>/actions/workflows/lovable-branch-guard.yml/runs?head_sha=<the pull request's head sha>&event=pull_request_target` every 15 seconds for at most 12 minutes (a guard run is found by its head commit, never by its pull request: its `pull_requests` list is empty) and judges the newest run by `created_at`: completed with `success` passes; completed with any other conclusion fails at once (a `startup_failure` names INC-1460 and the Actions policy "Lovable branch guard"); no run, or none completed, at the deadline fails and says what it read; an API answer that cannot be read is asked again. Any other event or branch answers `not a lovable/* pull request: nothing to judge` and passes without a call; an empty event name fails. The warning before an allowance ends (`scripts/ci/allowance-expiry.ts`, DEC-512) now reads every `*-allowlist.txt` under `src`, `e2e`, `scripts`, `supabase` and `docs` (a `fixtures/` folder left out) through the kit's parser; the files of another grammar are named in `OWN_GRAMMAR` with their reason and checker, and a found allowlist that is neither fails the run (CF-EXPIRY-4, CF-EXPIRY-5). Tests: `scripts/ci/check-lovable-guard-ran.test.ts`, CF-GUARDRAN-1…12 and 10b.
+- **INC-1460** (the supervisor's later word; records turn R21): FIXED — the CI side of its prevention; by Cursor C13, #167, merge `b085c2146`; its Records name it.
 
 ## INC-1461
 
@@ -9096,6 +9110,8 @@ The running record, `claude/supervisor-running-record-2026-12-02-addendum-91.md`
 - INC-1461 (the supervisor's record, 2 Dec) — the warning before an allowance ends (DEC-512, `scripts/ci/allowance-expiry.ts`) reads only `scripts/conformance/*-allowlist.txt`, so it cannot see the allowlists a census under `src/` keeps: L11a's `src/i18n/message-values-allowlist.txt` (96 lines ending 2026-12-31) and `src/test/logical-directions-allowlist.txt`, and the constant `src/components/ui/touch-size.census.test.ts:29` reads with its own parser instead of the kit's. Cause: the warning's file list was written when every allowlist lived in one folder, and Card A3 has since put Lovable's censuses under `src/` (read: scripts/ci/allowance-expiry.ts:17, `const DIR = "scripts/conformance";`). Fix: the warning walks `src/` too for `*-allowlist.txt`, and touch-size's allowances move to such a file read by the kit. Prevention: a Cursor lane (the warning widened, with a planted `src/` allowlist its test must find) and L11b (touch-size onto the kit, so a second parser is gone); on the before-launch list until each lands.
 
 - **INC-1461** (the supervisor's later word; records turn R19): OPEN — on the launch list; owners a Cursor lane (the warning walks `src/` too, proven on a planted allowlist there) and Lovable lane L11b (touch-size's allowances onto the kit). The line that says so: `claude/supervisor-running-record-2026-12-02-addendum-91.md:660`: "- INC-1461 (the supervisor's record, 2 Dec) — the warning before an allowance ends (DEC-512, `scripts/ci/allowance-expiry.ts`) reads only `scripts/conformance/*-allowlist.txt`, so it cannot see the allowlists a census under `src/` keeps: L11a's `src/i18n/message-values-allowlist.txt` (96 lines ending 2026-12-31) and…".
+- **INC-1461** (cursor-bundle-c13's Records, `docs/governance/reports/cursor-bundle-c13.report.md:192`, word for word): INC — INC-1461 — Cursor half built (its Lovable half is lane L11b's)
+- **INC-1461** (the supervisor's later word; records turn R21): FIXED — by Cursor C13, #167, merge `b085c2146` and Lovable L11b, #169, merge `ed3b2c110`; its Records name it.
 Numbering: next free INC-1462.
 
 ## INC-1462
@@ -9106,6 +9122,7 @@ The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`
 
 - **INC-1462** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:150`, word for word): INC — the every-page audit found serious or critical violations on today's screens; the list is the `a11y` lines of the crawl's allowlist; owner a Lovable lane.
 - **INC-1462** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner Lovable lane L12, before the seven lines end on 2026-12-31.
+- **INC-1462** (the supervisor's later word; records turn R21): FIXED — by Lovable L11b, #169, merge `ed3b2c110` and Lovable LS1, #171, merge `4a8b0f1ff`; read on dev `f3f134e43`.
 
 ## INC-1463
 
@@ -9115,6 +9132,7 @@ The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`
 
 - **INC-1463** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:152`, word for word): INC — `e2e/house-style.spec.ts:20-28` runs a private copy of the audit, with a line the reporter does not read; to move onto `auditPage`.
 - **INC-1463** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner a Cursor lane (`e2e/` is Cursor's).
+- **INC-1463** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens C, #181, merge `a3510dc29`; read on dev `f3f134e43`.
 
 ## INC-1464
 
@@ -9124,5 +9142,1354 @@ The running record, `claude/supervisor-running-record-2026-12-03-addendum-99.md`
 
 - **INC-1464** (Cursor bundle C12's Records, `docs/governance/reports/cursor-bundle-c12.report.md:154`, word for word): INC — the failure reporter's Accessibility section (`scripts/e2e-failure-report.ts:984-1009`) counts allowed violations under a "gating" heading and prints one line of about 134 entries; to be reshaped.
 - **INC-1464** (the supervisor's later word; records turn R20): OPEN — on the launch list; owner a Cursor lane (`scripts/` is Cursor's).
+- **INC-1464** (cursor-stage2-b1's Records, `docs/governance/reports/cursor-stage2-b1.report.md:214`, word for word): INC — INC-1464 (the failure reporter's accessibility section counts the violations an allowance line excuses under a heading that says they fail the run, and joins every page and project in one line): FIXED by Stage 2, pull request B, part 1: the crawl prints one `[a11y-verdict]` line per audited width, the section counts "Gating — fails the run" and "Allowed by an allowance line" apart, one line per page check, and a page check with no verdict line (the smoke's) is gating whole (A11V-1 to A11V-4; A11V-1 shown red on the base).
+- **INC-1464** (cursor-stage2-b1's Records, `docs/governance/reports/cursor-stage2-b1.report.md:234`, word for word): docs/features/failure-crawl.md (a Lovable file, one paragraph, the text for its lane): "**The verdict line and the report's two counts (INC-1464).** After its verdict on a page's audits (`judgeA11y`), the crawl prints, for each audited width, one line `[a11y-verdict] <row id> <layout> gating=<rule>×<n>,… allowed=<rule>×<n>,…` (`none` for an empty side), made by `a11yVerdictLines` from the same loads and the same allowance map as the verdict, so a rule an allowance line names is on the `allowed` side and every other is on the `gating` side; an audit that threw prints none (the crawl's problem line names it). The CI report reads these beside the `[a11y]` lines (`grepA11yVerdicts`, `a11ySection`, `scripts/e2e-failure-report.ts`) and counts each apart: 'Gating — fails the run' with one line per page check that has a gating violation, 'Allowed by an allowance line' with one line per page check, and the clean page checks in one line; a page check with no verdict line, as the smoke's, is gating whole. A later `a11y` allowance line counts as allowed with no reporter change."
+- **INC-1464** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 B part 1 (b1), #176, merge `538feac99`; its Records name it.
 
-Numbering: next free INC-1465.
+## INC-1465
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-106.md`, word for word:
+
+- INC-1465 (the supervisor's record, 3 Dec) — `.github/workflows/ci.yml:227` says the expiry warning "never fails the run"; since C13 it fails when it finds an allowlist of another grammar that `OWN_GRAMMAR` does not name. Cause: the comment states the script's behaviour, and the task's census of the warning's readers named code readers only, not the comments that describe it (read: .github/workflows/ci.yml:227 at `79140724e`). Fix: the comment says what the step does now, in the Stage 2 Cursor bundle's last part (`.github/workflows/` is Cursor's). Prevention: lane — the Stage 2 Cursor bundle's last part; its task's `old-file-readers` item names comments that describe a changed behaviour.
+
+- **INC-1465** (cursor-stage2-t1's Records, `docs/governance/reports/cursor-stage2-t1.report.md:118`, word for word): INC — INC-1483 FIXED (by number only until it is live on ethio-prod). INC-1484 FIXED (the posting hold reads the mark). INC-1485 FIXED (the seal door's answer; the table's law in place of the seed rule). INC-1465 FIXED and INC-1466's comment DONE.
+- **INC-1465** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; read on dev `f3f134e43`.
+
+## INC-1466
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-106.md`, word for word:
+
+- INC-1466 (the supervisor's record, 3 Dec) — CF-WIRED-1 takes a `check-*.test.ts` file into its domain and counts any test text that names the file, its own included, as a caller, so it judges nothing for test files; C13's new test names its own path in a comment to pass it. Cause: `wiredDomain` excludes `.test.ts` on one branch and not on the `check-` branch, and `callerText` reads every test file (read: scripts/conformance/wired.test.ts:20-38 at `79140724e`). Fix: the domain leaves out every `*.test.ts` (the unit suite runs every test file; its caller is vitest), in the Lovable close-out bundle (`scripts/conformance/wired.test.ts` is Lovable's), and the self-name comment in `scripts/ci/check-lovable-guard-ran.test.ts:19` goes in the Stage 2 Cursor bundle's last part. Prevention: file — scripts/conformance/wired.test.ts gains a plant: a `check-*.test.ts` that only names itself is outside the domain, and a `check-*.ts` named only by its own test fails.
+
+- **INC-1466** (cursor-stage2-t1's Records, `docs/governance/reports/cursor-stage2-t1.report.md:118`, word for word): INC — INC-1483 FIXED (by number only until it is live on ethio-prod). INC-1484 FIXED (the posting hold reads the mark). INC-1485 FIXED (the seal door's answer; the table's law in place of the seed rule). INC-1465 FIXED and INC-1466's comment DONE.
+- **INC-1466** (the supervisor's later word; records turn R21): FIXED — by Lovable L11b, #169, merge `ed3b2c110`; read on dev `f3f134e43`.
+
+## INC-1467
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-108.md`, word for word:
+
+- INC-1467 (the supervisor's record, 3 Dec) — the accessibility audit names a rule and a tally, never the element, so the lane that must fix a finding has nothing to act on; five of the seven allowed findings (three colour-contrast lines, two list lines on `/c/$slug`) cannot be fixed by Lovable. Cause: the audit's printed line carries `<impact>:<rule>×<nodes>` only, and the CI failure report carries only the summary lines to the evidence file (read: e2e/helpers/a11y.ts:48, the `rules` line built from `v.impact`, `v.id` and `v.nodes`; read: scripts/e2e-failure-report.ts:973, `grepA11y`); class: evidence that does not name what to change. Fix: a second printed line, `[a11y-nodes]`, with at most three selectors per rule and the two colours of a contrast finding, carried by the failure report into the evidence file on a green run too (lane CS2A, Part 1, Part F of `cursor-stage2-a1`). Prevention: file — src/test/a11y.test.ts (A11N-1, A11N-2; prototyped, passing) and scripts/e2e-failure-report.test.ts, in lane CS2A.
+
+- **INC-1467** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:213`, word for word): INC — INC-1467 FIXED: the accessibility audit prints `[a11y-nodes]` lines naming the first three elements of each serious or critical rule, with their colours and ratio; the failure report prints them.
+- **INC-1467** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1468
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-108.md`, word for word:
+
+- INC-1468 (the supervisor's record, 3 Dec; G51: its text enters the repository only at the records turn after the fix is live on ethio-prod and published, and until then it is named there by number alone) — a seller's door stores two typed lines of a published ad with no review, while the edit door sends the same lines to review (D187). Cause: `set_listing_pin` writes `street_address` and `directions` for every status it takes, a live ad's included, and takes a held ad (read: supabase/migrations/20261115203900_cf5771ed-622d-47a3-a7b4-cbc76afa1bd6.sql:128, `street_address = v_street, directions = v_dirs,`; the statuses at :65); class: a person's free text stored by a door with no screening hook. Fix: for an ad that is not a draft the door refuses a changed street or directions line (`notEditable`), and `held` leaves the statuses it takes; the edit door is the only way (lane CS2A, Part 1, Part C of `cursor-stage2-a1`; its migration proof is shown red on the base body). Prevention: file — scripts/conformance/screening-hooks.ts with scripts/conformance/screening-hooks.txt (lane CS2A, Part 1): every member's door and every writing route is classed, and a door that stores a published ad's typed text with no hook cannot land unclassed.
+
+- **INC-1468** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:214`, word for word): INC — INC-1468 FIXED (named by number only in this lane's files; its text comes with the records turn after the fix is live, rule 50).
+- **INC-1468** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1469
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-110.md`, word for word:
+
+- INC-1469 (the supervisor's record, 3 Dec) — Lovable's turn 1 moved the page head onto the reader with values, and three chunks joined every page's first download.
+  Cause: `src/lib/page-head.ts` is a shared-shell module (DEC-362); a shared-shell module that imports a module of the entry's own chunk makes the bundler lift that module, and what it imports, into chunks of their own (read: src/lib/page-head.ts:2 at b9ae26b5e, the import of the reader; and scripts/route-budgets.mjs:196, the list). My ruling 1, item 4, approved the import.
+  Fix: ruling 2, item 2: `src/lib/page-head.ts` and its allowance line are written back from the base; the prototype's build passes the budget.
+  Prevention: `gate/first-paint.py` in `ruling-gate.sh` (S985, below). Follow-up, a Cursor item before 2026-12-31 (the allowance's end): `src/lib/fill.ts` joins SHARED_SHELL_MODULES in `scripts/route-budgets.mjs`, the page head fills through it, the allowance leaves. It needs the operator's word (card A4) when Part 4 is cut.
+
+- **INC-1469** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:181`, word for word): INC — INC-1469's follow-up DONE for Cursor's line: `src/lib/fill.ts` joins the shared shell modules; the page head's fill is Lovable's, after the merge.
+- **INC-1469** (the supervisor's later word; records turn R21): FIXED — the three chunks written back in Lovable's lane; Cursor's follow-up line DONE in pull request A; by Cursor's Stage 2 pull request A, #168, merge `38b13fada` and Lovable L11b, #169, merge `ed3b2c110`; its Records name it.
+
+## INC-1470
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-110.md`, word for word:
+
+- INC-1470 (the supervisor's record, 3 Dec) — the tools that read the hook's `t("key")` form do not read `tv("key"`: the translator's "used on" map, the destructive-red check and the action-label list are blind to every message that moved to `tv`.
+  Cause: each tool's pattern was written when eight `tv` calls existed (read: scripts/i18n-usage-map.ts:42, `LITERAL_T`; scripts/destructive-red.ts:47; scripts/list-action-labels.ts:80).
+  Fix: none yet; nothing is red. The two censuses under `src/` with the same blindness are fixed in ruling 2 (items 12 and 13).
+  Prevention: a Cursor lane, with INC-1469's follow-up (the files are under `scripts/`): `scripts/i18n-usage-map.ts`, `scripts/destructive-red.ts` and `scripts/list-action-labels.ts` read both forms, each with a planted `tv` case in its own test. On the before-launch list until the operator's word.
+
+- **INC-1470** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:180`, word for word): INC — INC-1470 FIXED: the three label tools read `tv("key", values)` as well as `t("key")`.
+- **INC-1470** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1471
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-110.md`, word for word:
+
+- INC-1471 (the supervisor's record, 3 Dec) — two screens fill counts with a zero of their own where the read holds no row: `counts` in the strings page and the entity counts in the data scope.
+  Cause: CF-NUM-1 judges by three property names and these use others (read: src/features/admin/translations/strings-page.tsx:171 and src/features/admin/translations/data-scope.tsx:126 at b9ae26b5e).
+  Fix: ruling 2, item 14, corrects the two lines the census now names; the others stay.
+  Prevention: the before-launch list, a Lovable item: CF-NUM-1's names (`scripts/conformance/read-numbers.ts`) widened to a record of counts, with these two screens.
+
+- **INC-1471** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's client-code debts that Stage 2 touched (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1472
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-112.md`, word for word:
+
+- INC-1472 (3 Dec; class: a browser test that asserts a state the page's own idle-time code may erase, INC-1416's neighbour) — AW-3 (`e2e/app-worker.spec.ts`) registers the worker by hand on a page it has just read and counts one registration; the count read 0 on both attempts of #169's run (lane 8, desktop-1280: "the worker is registered before the page is read again"). The flake ledger holds ten retried passes of the test in three days (1 Dec six, 2 Dec one, 3 Dec three; both projects) and no incident was registered.
+  Cause: nothing holds the first read's own registrar; the root downloads it after the first paint and the E2E build's registrar removes every registration, so it can run between the hand-made registration and the count (read: e2e/app-worker.spec.ts:168 on fad4a7c42, the count straight after the hand-made registration with no hold; src/routes/__root.tsx:458 `const appWorker = loadOnce(() => import("@/lib/sw-register"));`; src/lib/sw-register.ts:60 `.map((registration) => registration.unregister()),`).
+  Fix: Cursor stage 2 part 1, ruling 1 item 9 (the lane in flight that owns the browser tests): the first read's registrar is held by the spec's own `holdRegistrar` until the hand-made registration has been counted; the assertions stand. The item grows the lane by one spec file, so it is put to the operator, whose paste of the ruling is his word (card A4).
+  Prevention: the same item (the hold removes the race; CI's repeat lane repeats the changed spec); `gate/flake-read.py` for the reading that missed it (S988).
+
+- **INC-1472** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:215`, word for word): INC — INC-1472: AW-3 raced the page's own registrar; the spec now holds the first read's registrar until the hand-made registration is counted and ends the hold by `page.unroute` before the second read; the red-first run read `Expected: 1 · Received: 0`; CI's repeat lane is the proof beside the lanes.
+- **INC-1472** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1473
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-115.md`, word for word:
+
+- INC-1473 (3 Dec; class: a job's ceiling met by its own honest work) — dev's "Component tests" job was cancelled at 20 minutes on the merge of #169 while its last step ran each changed test file alone. #169 changed 248 test files; the whole suite took 14 minutes on that runner and the alone-runs had done 138 files in 6 minutes when the job was cut. The same job on the pull request's run ended green in 19 minutes 12 seconds.
+  Cause: the job's ceiling is 20 minutes while its steps' own ceilings add up to more, and the cost of the alone-runs grows with the number of test files a change touches (read: .github/workflows/ci.yml:265 at ed3b2c110, `timeout-minutes: 20`, the job's; the step's own is 15 at line 290).
+  Fix: a Cursor lane (`.github/workflows/**` is Cursor's): the alone-runs leave the suite's job for a job of their own with its own ceiling, or carry a cap that names the files it left, as the repeat lane does (DEC-283's form); the design is the task's.
+  Prevention: the same lane: a workflow census that fails when a job's ceiling is below the sum of its steps' ceilings. On the tracker with its owner; it needs the operator's word when the next Cursor task is cut (card A4).
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-121.md`, word for word:
+
+- INC-1473 (3 Dec, amended 4 Dec; class: a job's ceiling met by its own honest work) — dev's Component tests job was cut at 20 minutes on the merge of #169 while its last step ran the 248 test files #169 changed, each alone. #168's cut run is not this one: it is INC-1476, and with the right base its alone-runs are its six files.
+  Cause: unchanged from addendum 115 — the alone-runs' cost grows with the number of test files a change touches, inside the suite's job and its fixed 20-minute ceiling (read: .github/workflows/ci.yml:265 at ed3b2c110, the job's `timeout-minutes: 20`).
+  Fix: unchanged — the next Cursor task: the alone-runs in a job of their own with a ceiling that covers their steps, or a cap that names what it left (DEC-283's form).
+  Prevention: narrowed on 4 Dec. The census recorded on 3 Dec (a job whose ceiling is below the sum of its steps' ceilings fails) is too wide. Run over the workflows at `c9e7a60c1` by script: of 33 jobs, 21 have declared step ceilings that add up past the job's own (the local backend proof's job 60 against 225; nightly 90 against 114), and 25 jobs hold steps that declare none; a step's ceiling is a worst case, not an expectation, so the rule would raise most ceilings or fail most jobs. The census becomes: a step whose work grows with the change (it reads what the push changes) sits in a job whose every step declares a ceiling and whose own ceiling covers their sum, and it carries a cap that names what it left; proven on a planted job; in the same next Cursor task (scripts/conformance/ci-deadlines.test.ts's family).
+
+- **INC-1473** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:178`, word for word): INC — INC-1473 FIXED: the changed test files alone run in their own job with a cap; the census rule is CF-CID-12 and CF-CID-13.
+- **INC-1473** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1474
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-117.md`, word for word:
+
+- INC-1474 (3 Dec; class: a second formatter beside the one number formatter, Lovable's K2 list) — the AI console draws its call counts by its own en-US formatter, while L11c's character count now goes through `tv` in the reader's language: two number forms on one page.
+  Cause: `countText` formats with `new Intl.NumberFormat("en-US")`, kept by an allowance whose stated reason is US-dollar cost, which a plain count is not (read: src/features/admin-ai/ai-service.ts:269; scripts/conformance/format-allowlist.txt:2).
+  Fix: the next Lovable lane (with L12's lines) moves its four readers (`ai-page.tsx:186`, `:187`; `ai-spend-days.tsx:117`, `:130`) to the one number formatter and removes `count`.
+  Prevention: `scripts/conformance/format-allowlist.txt`, whose own count for the file the format census fails when the file's uses change; the lane lowers it.
+
+- **INC-1474** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's client-code debts that Stage 2 touched (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1475
+
+The running record, `claude/supervisor-running-record-2026-12-03-addendum-119.md`, word for word:
+
+- INC-1475 (3 Dec, Cursor's stop-3 note; class: a scheduled sweep that a new table's rows can block) — a browser run killed mid-test can leave a scratch market's `auto_decide.listing` dial row behind, and the nightly sweep's delete of that scratch country would then fail on it.
+  Cause: the sweep in the global setup removes scratch countries and knows nothing of the screening tables the Stage 2 files add under a market (read: e2e/global-setup.ts:645; supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:275).
+  Fix: the next Cursor task (Part 4's first harness item) has the sweep remove a scratch market's screening rows before its country, with a test that plants such a row.
+  Prevention: the same lane adds the screening tables to the sweep's own census of tables keyed by a market, so a table added later without its sweep line fails a unit test.
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-143.md`, word for word:
+
+- INC-1475 (later word; the entry of addendum 141 stands): a scratch market left by a cut-off run on ethio-staging was not removed by the sweep.
+  Cause: the scratch-market removers knew no step for the screening tables, and nothing fails when a new market-keyed table has none (read: e2e/helpers/scratch-market-rows.ts:20).
+  Fix: the steps are on dev since #168 (e2e/global-setup.ts:849, e2e/helpers/scratch-market-rows.ts); the next nightly removes XK.
+  Prevention: the census of DEC-572 — its test in the Stage 2 screens task (scripts/conformance, Lovable's), its steps for CS2B's new tables in lane CS2B; the finding closes when both land.
+
+- **INC-1475** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:179`, word for word): INC — INC-1475 FIXED: the sweeps remove a scratch market's screening rows first (`e2e/helpers/scratch-market-rows.ts`).
+- **INC-1475** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1476
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-121.md`, word for word:
+
+- INC-1476 (4 Dec; class: what a run changes, read against a base that does not move with the commit the run tests) — pull request #168's CI run 47233734833 was cut at the Component tests job's 20-minute limit while its step "Changed test files, each alone" ran 254 test files; the lane changes six. The step read the changes against the event's recorded base `b085c2146`, where the pull request was opened; the run had checked out GitHub's merge commit on dev's head `ed3b2c110`, so the 248 test files of #169, merged after the pull request opened, came in with the lane's.
+  Cause: the step's base was `github.event.pull_request.base.sha`, which does not move when dev does, while a pull request's run tests the merge commit built on dev's newest head (read: .github/workflows/ci.yml:292 at c9e7a60c1; the run's log lines `CHANGED_BASE: b085c2146…`, `254 test file(s) changed against b085c2146…`, `HEAD is now at 53939e7 Merge c9e7a60c1… into ed3b2c110…`).
+  Fix: Cursor ruling 4 (`sup/s2/r4/cursor-stage2-a1-ruling-4.zip`; the ruling sha256 `22f589629bf7d18eaebd958b48f9aef1d7c1bf8b97cac7eda4b8945e8ba16329`, the patch `7daf46a38c0db7667dce86fe7b53152bd118c8a88f5fc2924170886f734d7896`, six files): on a pull request the base is the merge commit's first parent, read from the commit itself (`git cat-file -p HEAD`; the checkout is one commit deep, `HEAD^1` unreadable there, the parents named in the commit), and its second parent must be the pull request's head; the step reads `PR_HEAD` and `github.event.before`, never the recorded base. Built on `/tmp/s2a` at `c9e7a60c1`; presend there `133 test files run, Tests  671 passed (671);typecheck, format check and lint OK on the whole tree`; `git apply --check` clean on a fresh worktree and `sha256sum -c expected.txt` six OK; ruling-gate pass. It joins #168 at the operator's word (card A4) and goes to Cursor when its turn has ended (G32).
+  Prevention: CF-EVB-1…2 (scripts/conformance/event-base.test.ts, in the patch): a workflow names `pull_request.base.sha` only when `pull_request_target` is its one trigger; run against `c9e7a60c1`'s own ci.yml it fails naming line 292; CF-ALONE-4 and CF-ALONE-5 prove the base on planted commits and in a planted repository where dev moved.
+
+- **INC-1476** (cursor-stage2-a1's Records, `docs/governance/reports/cursor-stage2-a1.report.md:204`, word for word): INC-1476 (4 Dec; class: what a run changes, read against a base that does not move with the commit the run tests) — pull request #168's CI run 47233734833 was cut at the Component tests job's 20-minute limit while its step "Changed test files, each alone" ran 254 test files; the lane changes six. The step read the changes against the event's recorded base `b085c2146`, where the pull request was opened; the run had checked out GitHub's merge commit on dev's head `ed3b2c110`, so the 248 test files of #169, merged after the pull request opened, came in with the lane's.
+- **INC-1476** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1477
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-122.md`, word for word:
+
+- INC-1477 (4 Dec, Cursor's report sections 10 and 13; class: a closed list of outcome words that lacks a new answer's word) — the gateway answers a provider's block as `providerBlocked`, and the call log writes it as `unusableAnswer`, because the log's outcome CHECK, `ai_record_call` and the admin's `AI_OUTCOMES` list hold no word for a block.
+  Cause: the closed list was not widened with the new answer, because Part 1 allowed no migration for it (read: src/server/ai/gateway.ts:59 at dec8b73f4, `return reason === "providerBlocked" ? "unusableAnswer" : reason;`).
+  Fix: a migration adds the word to `ai_calls.outcome`'s CHECK and `ai_record_call`, the gateway writes it, and `AI_OUTCOMES` (src/features/admin-ai/ai-service.ts:324) gains it with its admin label in English and Amharic; owner: Stage 2's second pull request (the judge writes the call log), with the label in the Lovable lane of its screens.
+  Prevention: the outcome census in the same lane: a test that reads the gateway's answer reasons and fails when one has no word in the CHECK's list and in `AI_OUTCOMES` (the same `never`-check form the photo policy now uses).
+
+- **INC-1477** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b2, #177, merge `cad7de201`; read on dev `f3f134e43`.
+
+## INC-1478
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-131.md`, word for word:
+
+- INC-1478 (Cursor's files, found at this read, nothing applied): the proof of file 6 turns the site's own `auto_decide.listing` row on and asserts a count over every switch row of the table; the proof of file 5 seals the site's two pass-mark rows with a drawn number and reads them through the readers; the proofs of files 3 and 8 expect the site value file 1 seeds (5 tries, 14 days).
+  Cause: the proofs borrowed the seeded site rows where a planted scratch key proves the same (class: real rows in a proof, §7; read: supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:578, the UPDATE that turns the site's switch row on, and :586; supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:649 and :671; file 3 :571; file 8 :641).
+  Fix: ruling 1, answer 5: the four proofs corrected in place under DEC-345 (schema statements byte-identical; nothing applied anywhere), on scratch keys; the two pass-mark rows may be parked for one flag under DEC-350.
+  Prevention: ruling 1, answer 8 (ii): a rule in `scripts/conformance/migration-guards.ts` with its test, in this lane's step 4, refusing a proof's write of a site dial row unless marked as a park.
+
+- **INC-1478** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:177`, word for word): INC — The proofs of files 5, 6 and 8 still wrote or expected a site row; FIXED by ruling 2's answer 3; prevented by the dial-literal and park rules of the migration guard. (INC-1478's remainder.)
+- **INC-1478** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1479
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-136.md`, word for word:
+
+- INC-1479 (found 4 Dec while routing INC-1474; class: a decided item with a "rides lane X" clause that reached no lane): DEC-515 (c), the operator's yes of 28 Nov that Lovable's branch check admits a CHANGED allowlist line when the text is the supervisor's and its sha256 is proven, was never built. So a Lovable lane still cannot lower an allowance's count, and INC-1474 (which lowers one) could not go to Lovable.
+  Cause: the decision said "the change rides Cursor C3" and no item of any C3 lane carried it; nothing read decided clauses against the lanes (read: docs/spec/spec-ledger.md:5932).
+  Fix: lane CG in `gate/lanes.json` (planned, Cursor, ESTIMATE 0.25 to 0.75 turns, sum 0.45): the branch check's exception, modelled on the records exception (DEC-432), and INC-1474 with it. Its place is the operator's word (card A4); asked in the message that closes this turn.
+  Prevention: lane CG's item carries an open check (`! git show origin/dev:scripts/ci/lovable-branch-guard.sh | grep -q 'DEC-515'`), so `gate/open-items.py` keeps it on the tracker until dev's branch check names the decision (gate/lanes.json).
+
+- **INC-1479** (cursor-cg's Records, `docs/governance/reports/cursor-cg.report.md:219`, word for word): INC — INC-1479 FIXED in cursor-cg (pull request 188): `scripts/ci/lovable-branch-guard.sh` admits a changed or added allowlist line when the supervisor's records list (DEC-432) proves the file's head content by sha256; with no records line, DEC-396's rule (removed lines only) stands exactly; a deleted or renamed allowlist and every other path under `scripts/` stay refused; the records list's reason is added to DEC-396's words when a list was stated and does not admit it.
+- **INC-1479** (cursor-cg's Records, `docs/governance/reports/cursor-cg.report.md:223`, word for word): register row — the records exception's row (DEC-432) reads, after this task, "… and the conformance allowlists (DEC-515 (c), INC-1479)".
+- **INC-1479** (the supervisor's later word; records turn R21): FIXED — by Cursor CG, #188, merge `6602e6f6c`; its Records name it.
+
+## INC-1480
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-136.md`, word for word:
+
+- INC-1480 (Cursor's F2 at stop 2, and my lock census; the executor's Records carry its text): the decision door locked an appeal before its ad, the reverse of every writer, and the ask door opened an appeal with no lock on the ad.
+  Cause: the Part 4 task and ruling 1 gave no lock order; each door was written to its own needs (read: supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:196 on cursor/stage2-a).
+  Fix: file 10 (ruling 2, DEC-566).
+  Prevention: file 10's proof of the order by the bodies' text; step 4's `lock-order` rule in `scripts/conformance/migration-guards.ts` with its planted case, and SCD-8's second pair (lane CS2A, the `continue` chat).
+
+- **INC-1480** (cursor-stage2-a4's Records, `docs/governance/reports/cursor-stage2-a4.report.md:176`, word for word): INC — The decision door locked an appeal before its ad, the reverse of every writer, and the ask door opened an appeal with no lock on the ad; found by the executor and by the supervisor's lock census; FIXED by file 10; prevented by the lock-order rule of the migration guard (MGR-18). (INC-1480.)
+- **INC-1480** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request A, #168, merge `38b13fada`; its Records name it.
+
+## INC-1481
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-137.md`, word for word:
+
+- INC-1481 (found 4 Dec at my read of `c49c1d638`; class: a test whose title claims a case its plant does not hold): CF-TW-2 says "titles and right forms are not" found, and its planted title (`saves the blob`) holds no count message, so nothing proves that a title is skipped. The behaviour is right: on my prototype a planted title `shows 1 contacts and 3 save` gives the same two findings and no third.
+  Cause: the task described the test in words and I did not read the plant against each clause of its title (read: scripts/conformance/test-words.test.ts:30 at `c49c1d638`, the planted title; :21, the claim).
+  Fix: one line of `scripts/conformance/test-words.test.ts`: the planted title becomes `test("shows 1 contacts and 3 save", () => {`.
+  Prevention: lane LS1's ruling 2, EDIT 3 (landed in `a1975144f`): with that title CF-TW-2 itself fails the day a title is read.
+
+- **INC-1481** (the supervisor's later word; records turn R21): FIXED — by Lovable LS1, #171, merge `4a8b0f1ff`; fixed by a ruling inside the lane before its merge.
+
+## INC-1482
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-137.md`, word for word:
+
+- INC-1482 (found 4 Dec 12:05Z; class: an argument dropped from a call whose helper takes its optional arguments by position): on `1996f80e4` the categories console's two flags (the missing picture, the needs-card flag) passed their test id where the helper takes a class, so both badges lost `data-testid` and carried the id as a class. `e2e/admin-attributes-library.spec.ts:1410` and `e2e/admin-categories-console.spec.ts:728` find them by those ids. No unit test read the ids: my full check of that tree passed (2040 tests).
+  Cause: the helper took `className?` before `testid?`, and Lovable removed the class argument from the two calls (read: src/features/admin-categories/categories-page.tsx:620 and :634 at `1996f80e4`; the signature at :181).
+  Fix: ruling 2's EDIT 1: the helper loses its class argument, which no caller passes any more, so the two calls are right as written (`a1975144f`; the file's sha256 `e31ace91aafa5a9875e80341e368fa852a0abb66aea2a080921606a39a7c8aa9`).
+  Prevention: TPB-2 in `src/features/admin-categories/categories-page-states.test.tsx` (red on the defect, green with the fix), in the same commit.
+
+- **INC-1482** (the supervisor's later word; records turn R21): FIXED — by Lovable LS1, #171, merge `4a8b0f1ff`; fixed by a ruling inside the lane before its merge.
+
+## INC-1483
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-140.md`, word for word:
+
+- INC-1483 (found at the merge review; an authorization finding in code that cannot be reached while every market's switch is off; named here in full because this record is the Project's, not the repository's: in the repository it is named by number alone until its fix is live, G51): the reviewer's door `admin_review_listing` reaches the state law's overturn (an ad from `rejected` to `active` while an appeal is open) with `listings:review` alone.
+  Cause: Part 4 gave `transition_listing_core` the overturn for a service role, a reviewer or a decider (read: supabase/migrations/20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql:161); the older review door hands any target status to that core and never limits the status it moves from (read on ethio-staging: `admin_review_listing`'s body, its comment "screening or held"), so the appeal door's own checks (`screening:decide`, `appealNotForPerson`, a reason, the audit row `screening.appeal_decide`) are passed by. Class: a core's new move reached through an older door that asks another permission.
+  Fix: `admin_review_listing` refuses an ad that is not in `screening` or `held`, with a proof that a role holding `listings:review` alone is refused the overturn there. Lane: Cursor's second pull request, Part 1 (CS2B), on the operator's yes (card A4).
+  Prevention: `gate/task-lists.py` check 40 (S1014, below); the proof named above, which runs on every push.
+
+- **INC-1483** (cursor-stage2-t1's Records, `docs/governance/reports/cursor-stage2-t1.report.md:118`, word for word): INC — INC-1483 FIXED (by number only until it is live on ethio-prod). INC-1484 FIXED (the posting hold reads the mark). INC-1485 FIXED (the seal door's answer; the table's law in place of the seed rule). INC-1465 FIXED and INC-1466's comment DONE.
+- **INC-1483** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; its Records name it.
+
+## INC-1484
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-140.md`, word for word:
+
+- INC-1484 (found at the merge review): the posting hold (`screening_posting_gate`) stops a seller's posting for any `held` ad of an opened market; a reviewer's manual hold carries no severe mark, the gateway's does (`screening_apply` sets `screening.severe`).
+  Cause: the Part 4 task wrote "held is the gateway's severe hold", and `held` is also the reviewer's own parking state (read: supabase/migrations/20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql:56, the gate's `held` test; `admin_review_listing` accepts `held` as a target).
+  Fix: decided in the design of Cursor's second pull request (a Fable point): the gate reads the severe mark, or the wider reading is kept by decision. It errs toward caution today.
+  Prevention: lane CS2B's design point; the pack's section 7 names it, so the S2B task's census answers it.
+
+- **INC-1484** (cursor-stage2-t1's Records, `docs/governance/reports/cursor-stage2-t1.report.md:118`, word for word): INC — INC-1483 FIXED (by number only until it is live on ethio-prod). INC-1484 FIXED (the posting hold reads the mark). INC-1485 FIXED (the seal door's answer; the table's law in place of the seed rule). INC-1465 FIXED and INC-1466's comment DONE.
+- **INC-1484** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; its Records name it.
+
+## INC-1485
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-140.md`, word for word:
+
+- INC-1485 (found at the merge review; not reachable today): `admin_seal_screening_dial` accepts a switch row (value 0 or 1).
+  Cause: the seal door was written for every unsealed site row, and the law "the site's own switch is never set to 1 by any door" rests only on the seed's `sealed = true` (read: supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:275; supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql, `admin_seal_screening_dial`).
+  Fix: the seal door refuses a switch row (`switchByItsDoors`). Lane: CS2B, Part 1, on the operator's yes.
+  Prevention: a rule of the migration guard (`scripts/conformance/migration-guards.ts`): a switch row is seeded sealed and at 0. Lane: CS2B, Part 1.
+
+- **INC-1485** (cursor-stage2-t1's Records, `docs/governance/reports/cursor-stage2-t1.report.md:118`, word for word): INC — INC-1483 FIXED (by number only until it is live on ethio-prod). INC-1484 FIXED (the posting hold reads the mark). INC-1485 FIXED (the seal door's answer; the table's law in place of the seed rule). INC-1465 FIXED and INC-1466's comment DONE.
+- **INC-1485** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; its Records name it.
+
+## INC-1486
+
+The running record, `claude/supervisor-running-record-2026-12-04-addendum-144.md`, word for word:
+
+- INC-1486 (found 4 Dec 23:2xZ reading the bar for LS2's Q1; class: a control's label that names a state the control is not in): the AI translate button reads "Translating…" (`admin.translations.ai.pending`) whenever its count is not a success — while the count loads, when it failed, and when the language has no strings — though nothing runs and the button is disabled.
+  Cause: the button's label has two branches only, the counted action or the running word (read: src/features/admin/translations/ai-bulk-bar.tsx:250).
+  Fix: when the count is not known the label names the action without a number; the running word only while a run is on; one new key in both languages.
+  Prevention: a component test in `src/features/admin/translations/ai-bulk-bar.test.tsx` that each count state (pending, error, missing, success) draws its own label and none of them the running word; lane: the next Lovable lane that touches the translations screens, until then the before-launch list (card A6: LS2's content was fixed when its task was sent).
+
+- **INC-1486** (the supervisor's later word; records turn R21): FIXED — by Lovable L-1, #187, merge `8c48dedca`; read on dev `f3f134e43`.
+
+## INC-1487
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-153.md`, word for word:
+
+- INC-1487 (a finding, not a defect of this lane; class: a control the server lets only the super admin use is offered to every holder of its permission, because the client has no fact that says who the super admin is):
+  Cause: the client's permission read answers permission pairs only; `is_super_admin` is asked on the server alone (read: supabase/migrations/20261204060500_c4d8a7f3-2b1e-4a96-bd05-3e7f9a1c6d28.sql:229, the line of `admin_open_screening_market` that refuses `superAdminOnly`; src/lib/door-codes.generated.ts:291, the one place under `src` that names it).
+  Fix: none in this lane. The Emergency stop page offers "Turn on" to every holder of `screening:switch` with a line that only the super admin can use it, and words the refusal at the press (ruling 3 C5).
+  Prevention: the before-launch list, owner the permissions mechanism (a Cursor lane: the permission read answers whether the viewer is the super admin, and the manifest marks the doors that ask it, so `useMayCall` hides such a control; a census test then refuses a door whose body asks `is_super_admin` and whose manifest line lacks the mark).
+
+- **INC-1487** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1488
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-154.md`, word for word:
+
+- INC-1488 (executor and platform; INC-1168's class in a new form: the platform rewrote a generated file on Lovable's branch in the middle of a part, and Lovable changed a shared test outside the part to fit it; cost two short Lovable turns and about thirty minutes):
+  Cause: the platform regenerated `src/integrations/supabase/types.ts` with a newer generator whose form differs from the repository's (read: src/lib/supabase-door.test.ts:419, the assertion that is right against dev's types and fails against the platform's form), and no rule told Lovable what to do when a platform path breaks a typecheck before the part's last step; my continue message said such failures are "named, not chased" only for tests under `scripts`.
+  Fix: message 2c restored both files to the base's text (`2a634684d`); my typecheck on that head is green.
+  Prevention: `sup/s2l/lovable-stage2-a-ruling-3.md` A0 for this part (restore the file from the base and go on; never change a test outside the part); `docs/governance/lovable-knowledge.md` at v3.19 owes the same line for every Lovable task, with "every test under `scripts` before a turn ends" (lane: the Knowledge text v3.19, mine to write and the operator's to paste); `scripts/ci/lovable-branch-guard.sh` and my pull-request gate already fail any path outside the task's files against the base (INC-1168's guard), which is what fails if the class comes back at a part's end.
+
+- **INC-1488** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens A, #174, merge `53d9453c0`; fixed by a ruling inside the lane before its merge.
+
+## INC-1489
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-155.md`, word for word:
+
+- INC-1489 (Cursor's K2 finding; class: two readers of one fact in the browser tests): SCD-15's local `metered` reads a person's dial count as `dialCount` of `e2e/door-refusals.spec.ts` does.
+  Cause: the count reader lives inside one spec file, so a second spec that needs it writes its own (read: e2e/door-refusals.spec.ts:86, the function `dialCount`).
+  Fix: none in part 1 (outside its SCOPE, as Cursor says).
+  Prevention: lane CTR, the next part's task (`cursor-stage2-t2`): `dialCount` moves to `e2e/helpers/` and both specs read it; the test-ids law stays the judge of the specs.
+
+- **INC-1489** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1490
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-157.md`, word for word:
+
+- INC-1490 (a finding of my read, not Lovable's defect; the operator asked in m-0216): the policy door lets a holder of `screening:policy` retire any severe code but `provider_block`, or move it off severe, while one severe code stays active for every market; `provider_block` always is one, so the other four seeded severe codes are not pinned. The feature page's line that a severe row cannot be retired is untrue for them.
+  Cause: the table's law and the door pin the provider block alone, as DEC-455 words it (read: supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:90, the `provider_block` test of `screening_policy_floor`).
+  Fix: none yet; automatic decisions are off everywhere, so no ad is judged by the list today.
+  Prevention: lane CS2B (pull request B), on the operator's word "pin them" or "leave as is": the table's law pins the five seeded severe codes, with its proof, and `docs/features/screening-pipeline.md` says what is true.
+
+- **INC-1490** (cursor-stage2-b2's Records, `docs/governance/reports/cursor-stage2-b2.report.md:310`, word for word): INC — INC-1490 FIXED: the shipped severe codes are pinned (`screening_policy.pinned`, a table CHECK and the floor's row rule); `admin_set_screening_policy` reads the pin, so no pinned row moves off severe, retires or takes a market (DEC-578).
+- **INC-1490** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b2, #177, merge `cad7de201`; its Records name it.
+
+## INC-1491
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-157.md`, word for word:
+
+- INC-1491 (a known gap of the design, recorded before it is built): a catalogue undo that re-creates a row an import deleted writes it without `ai_approved_value`, so a name the checks approved reads "approved by a person" after that undo.
+  Cause: the three catalogue imports' snapshots hold text, state and machine flag alone (read: supabase/migrations/20261201144400_44bfbb59-ad61-46b3-af66-1b0f4c35a9c7.sql:22, `admin_undo_attribute_import`, whose insert names those three).
+  Fix: none in part 2; a proof states the present answer so a later fix changes it knowingly.
+  Prevention: the before-launch list; the lane that next redeclares the catalogue imports and their undos carries the column in their snapshots.
+
+- **INC-1491** (cursor-stage2-t2's Records, `docs/governance/reports/cursor-stage2-t2.report.md:180`, word for word): INC — INC-1491 OPEN (recorded by the brief, not fixed here): a catalogue undo that re-creates a deleted row loses the checks' mark, so a name the checks approved reads `person` after that undo; the lane that next redeclares the catalogue imports fixes it.
+- **INC-1491** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1492
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-158.md`, word for word:
+
+- INC-1492 (a finding of that read; not ordered): the browser-test selector has no area for the AI and safety screens, so a change under `src/features/admin-safety` selects ALL, and the screens' five browser tests sit in the admin services spec.
+  Cause: the screens are new and the table gained no area for them; Lovable cannot add one (read: scripts/e2e-select.ts:176, the area `admin-services`, the nearest one).
+  Fix: none now; ALL is the safe answer, only the slower one for a local selection.
+  Prevention: one area line (the screens' folder and routes, selecting the admin services spec) in a Cursor lane that touches the selector; on the before-launch list (tracker rev 186) until a lane owns it.
+
+- **INC-1492** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1493
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-159.md`, word for word:
+
+- INC-1493 (Cursor's file 3 of `cursor-stage2-t2`, at its migration stop; the carrier law's class, G65; found before any apply): the pre-check and proof (a) of `20261205090200_a28bed6c-7122-4964-8d52-7aed48b69105.sql` compare the md5 of `security_lints`' body as stored, carriage return included.
+  Cause: a three-file stop is applied on ethio-staging by the operator's paste in the SQL editor (DEC-384), which carries the file with CRLF line ends, so the new body holds a carriage return and proof (a) refuses a correct apply; the repository's carrier guard reads spanning literals, not md5 comparisons (read: supabase/migrations/20261205090200_a28bed6c-7122-4964-8d52-7aed48b69105.sql:14, `md5(p.prosrc)`, at 23f8f4c17; scripts/check-migrations.sh:958, `SPANNING_LITERAL_FLOOR`).
+  Fix: ruling 1 part 2: both comparisons read `md5(replace(<the body>, chr(13), ''))`, the form files 1 and 2 use, in place, before any apply; no other byte changes.
+  Prevention: ruling 1 part 3: `scripts/check-migrations.sh` refuses, in a migration stamped at or after 20261205090000, an `md5(…)` compared with a 32-hex-digit literal whose argument is not `replace(…, chr(13), '')`, red first on `23f8f4c17`; lane CTR (pull request T), in the same push.
+
+- **INC-1493** (cursor-stage2-t2's Records, `docs/governance/reports/cursor-stage2-t2.report.md:178`, word for word): INC — INC-1493 FIXED in this lane (5 Dec): file 3's pre-check and proof (a) compared the md5 of `security_lints`' body with the carriage return a paste in the SQL editor adds, so a correct apply would have been refused; corrected before any apply. Prevention: the raw-md5 guard in `scripts/check-migrations.sh` (the migration reader's `--raw-md5`, MGR-20 and MGR-20b; floor 20261205090000). Its named limit: a literal held in a variable is not read.
+- **INC-1493** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; its Records name it.
+
+## INC-1494
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-161.md`, word for word:
+
+- INC-1494 (AG-1 red at both widths, run 47516319864): the Emergency stop page drew `admin-section-safety-stop`; its section is `safetyStop` and every section's frame is `admin-section-<id>`, so AG-1 waited for a frame no page drew.
+  Cause: a section page's frame is written out by hand on each page, and nothing under `src/` checks it against its section's id (read: src/features/admin-safety/stop-page.tsx:46; e2e/admin-guides.spec.ts:63).
+  Fix: ruling 7 — the page draws `admin-section-safetyStop`; its readers SAF-E1 (`src/features/admin-safety/stop-page-states.test.tsx`:121) and ASF-5 (`e2e/admin-services.spec.ts`:1079) follow; AG-1's tableless list names `safetyStop` (the page draws no table).
+  Prevention: `src/features/admin/section-frames.census.test.ts` (SEC-FR-1 every section's page draws its frame; SEC-FR-2 the planted bypass; SEC-FR-3 its own frames are AG-1's), in ruling 7; red on `925ff2fb4`.
+
+- **INC-1494** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens A, #174, merge `53d9453c0`; fixed by a ruling inside the lane before its merge.
+
+## INC-1495
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-161.md`, word for word:
+
+- INC-1495 (A-7 red at both widths): the moderator's pinned sections were listings and audit; the moderator holds `screening:view` by the copy rule of pull request A, so the new section `safety` is its third.
+  Cause: the lane added an admin section a seeded role reaches, and the browser test that pins that role's sections was not named in the task or any ruling (read: e2e/admin-shell.spec.ts:210; supabase/migrations/20261204060000_a09fe317-4b0d-410d-a7be-6d794e6263e9.sql:84).
+  Fix: ruling 7 — A-7's list, title and comment name safety.
+  Prevention: `gate/e2e-importers.py` (S1033).
+
+- **INC-1495** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens A, #174, merge `53d9453c0`; fixed by a ruling inside the lane before its merge.
+
+## INC-1496
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-161.md`, word for word:
+
+- INC-1496 (ASF-1 passed on retry at mobile-360): the page's decided-today tile held no `pass` row while the test's earlier read held one.
+  Cause: the test judged a page against a separate earlier read of site-wide counts that the lane's other worker moves; a lease's reset or a test's teardown deletes ads and their verdicts with them (read: e2e/admin-services.spec.ts:629; .github/workflows/local-backend-proof.yml:194; e2e/helpers/pool-reset-map.ts:17).
+  Fix: ruling 7 — ASF-1 judges the page against the page's own response of `admin_screening_overview`; the node read stays as the door's proof for this caller.
+  Prevention: the shared-values register names `screening_verdicts` "read, not shared" though the overview door counts every verdict (scripts/conformance/shared-value-tables.txt:16); its readers' form for aggregate doors goes to Cursor's next tests and CI lane, on the tracker's before-launch list until a lane owns it.
+
+- **INC-1496** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens A, #174, merge `53d9453c0`; fixed by a ruling inside the lane before its merge.
+
+## INC-1497
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-161.md`, word for word:
+
+- INC-1497 (Cursor's finding in its part 2 report, §13; not a security hole, no data loss, no block): the header of `e2e/helpers/door-answer.ts` says an envelope door's refusal comes back with `error` null, while a door that answers through `door_refused` sets the response's status, so the call's `error` holds the code (TR-46 saw `termExists` there).
+  Cause: the helper's header describes the first envelope alone; the shell's refusal sets a status and its transport was never added to the header or to what CF-DOOR-1 says of a call (read: e2e/helpers/door-answer.ts:2; supabase/migrations/20261129145000_7e9527e2-3d03-468e-bb63-cf55eeb96e49.sql:67).
+  Fix: the header names both transports and which helper reads each; owed with its prevention.
+  Prevention: CF-DOOR-1 (`scripts/conformance/door-answers.test.ts`) judges a call of a shell door by the shell's transport — Cursor's next tests and CI lane, on the tracker's before-launch list until a lane owns it.
+
+- **INC-1497** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1498
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-162.md`, word for word:
+
+- INC-1498 (found by the Fable review of the task, before any caller existed; named by number only in the repository until its fix is live; nothing was exposed: no code calls the functions, no language's AI approval is on, production does not hold them): part 2's two verdict functions bind a verdict to the row's exact text and to its writer, and took the English text the checks read from nobody; the route would have handed it from the request.
+  Cause: a privileged step's input that the request supplies was not bound to the database's own value when the functions were designed; the design note named the row's text and the actor and never the source (read: supabase/migrations/20261205090100_4dccc259-037b-4d47-86cc-f8cc44777adf.sql:184).
+  Fix: `cursor-stage2-t3` Part 0 (DEC-581): one new migration drops and creates both functions with `p_source`; a verdict answers `stale` and writes nothing unless the source is the database's own (the base language's value for an interface text; `entity_source_value` for a catalogue name); a null source is stale.
+  Prevention: the migration's proofs (b) and (c) on both tables, and the route's test that sends a wrong source and reads `stale`, in `cursor/stage2-t` (lane CTR, part 3); the merge review S2T-MERGE reads every argument of the privileged module against the database's own values.
+
+- **INC-1498** (cursor-stage2-t3's Records, `docs/governance/reports/cursor-stage2-t3.report.md:186`, word for word): INC — INC-1498 FIXED (found by the supervisor's review of this task, before any caller existed: the verdict functions took no source; they now answer `stale` unless the source is the database's own).
+- **INC-1498** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; its Records name it.
+
+## INC-1499
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-164.md`, word for word:
+
+- INC-1499 (the admin home; found in the operator's screenshot of 14:45Z): five admin home cards say a page "arrives in U1", "U2", "U3", "U5", "U8", in English and Amharic, though each page shipped long ago.
+  Cause: placeholder card texts naming an internal build stage were written when the sections were stubs and no check reads shipped text for build-stage codes (read: src/i18n/locales/en-base.ts:447; src/i18n/locales/am-base.ts:425).
+  Fix: lane LNAV rewrites the five texts in both languages in the form of the cards written later (`en-base.ts` :456, :510, :518).
+  Prevention: lane LNAV, a census test under `src/i18n/` that refuses a build-stage code (U1, L5, P-2, D290, DEC-…, INC-…, S…) in any shipped locale value, shown failing on a planted code first.
+
+- **INC-1499** (the supervisor's later word; records turn R21): FIXED — by Lovable LNAV, #175, merge `1886faf63`; the pull request's title names it.
+
+## INC-1500
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-165.md`, word for word:
+
+- INC-1500 (Cursor's census of `cursor-stage2-t3`, stop 1): `scripts/e2e-select.ts`'s area `admin-translations` names, as its first source glob, a folder admin-translations under src/features that does not exist; the console's folder `src/features/admin/translations/` and the translate route `src/routes/api/translate.ts` select that area by no path.
+  Cause: the selector's areas are written by hand and no check proves each glob matches a file, so a folder renamed or never made leaves a glob that selects nothing (read: scripts/e2e-select.ts:126).
+  Fix: Cursor's next tests and CI lane corrects the area's globs to the console's folder and the route.
+  Prevention: Cursor's next tests and CI lane: a unit test in `scripts/` that fails when any area's source glob matches no file at the tree's head.
+
+- **INC-1500** (cursor-stage2-t3's Records, `docs/governance/reports/cursor-stage2-t3.report.md:184`, word for word): INC — INC-1500 OPEN (found by cursor-stage2-t3's census, 5 Dec): `scripts/e2e-select.ts`'s area `admin-translations` names, as its first source glob, a folder admin-translations under src/features that does not exist, and as its second `src/routes/api/admin/translations/`; the console's folder `src/features/admin/translations/` and the translate route `src/routes/api/translate.ts` select that area by no path, so a change to either picks its browser specs only through a migration's area header. Owner: Cursor's next tests and CI lane.
+- **INC-1500** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1501
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-166.md`, word for word:
+
+- INC-1501 (the nightly of 5 Dec, run 47542868764 on `53d9453c0`): the database-lint verdict red on `translation_ai_mark_writers`, "no baseline for this name"; every test passed.
+  Cause: ethio-staging holds `cursor/stage2-t`'s migration `20261205090200` (applied at T2's stop, 5 Dec 10:44Z), which adds the lint, while the nightly judges ethio-staging against dev's baseline, which lacks the name until #173 merges; INC-1437's class, its second occurrence (read: scripts/security-lints.ts:117, the "no baseline for this name" line; scripts/security-lints-baseline.json:10 at `cursor/stage2-t`, where the name stands).
+  Fix: none for the red: #173's merge carries the baseline line, and the next nightly after it judges. No re-run.
+  Prevention: `gate/ruling-gate.sh` (backup `.bak-s1037`): a Cursor ruling on a lane whose migrations or baseline add a lint name dev's baseline lacks is refused unless a line names the nightly's lint red; proven: it refuses T2's ruling 1 and T3's ruling 1 as sent, and a copy of T3's ruling with the line passes that check.
+
+- **INC-1501** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; read on dev `f3f134e43`.
+
+## INC-1502
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-166.md`, word for word:
+
+- INC-1502 (Lovable's K2 in LNAV, and my read of the panel): on the wide rail (768 px and up) a group's items open in a side panel whose rows draw no mark, and a group's own row carries none of its items' marks, so Operations' "Needs attention" has been drawn nowhere since it sat in a group, and Legal's "Review due" would have been once Legal moved under Content.
+  Cause: the mark is computed only in MenuNav's `toNode` for the rail's own rows; the panel's row builder receives no mark rule (read: src/components/ui/submenu-levels.ts:34, `items: opened.children.map`, no mark among a row's fields; src/components/shell/app-rail.tsx:845 `toNode`).
+  Fix: LNAV ruling 2: one `markOf` per item, a row whose items are out of sight carries their first raised mark, else their first failed read; `navLevelOf` takes `markOf` as a rule; one drawer, `src/components/shell/row-mark.tsx`, handed to the panel as `SubmenuLayer`'s `Mark` prop.
+  Prevention: file — `src/features/admin/admin-shell-states.test.tsx` (UFA-1, RAIL-AF-1, RAIL-AF-2 judge the row that shows Legal's mark wherever Legal sits), `src/components/ui/submenu-impl.test.tsx` (SMN-10, NLV-1: the panel's rows), `src/components/shell/failure-notice.census.test.ts` (FNC-7: `row-mark.tsx` the one drawer of the grey marker); lane LNAV.
+
+- **INC-1502** (the supervisor's later word; records turn R21): FIXED — by Lovable LNAV, #175, merge `1886faf63`; the pull request's title names it.
+
+## INC-1503
+
+The running record, `claude/supervisor-running-record-2026-12-05-addendum-168.md`, word for word:
+
+- INC-1503 (K2, harness; owner: Cursor's next tests and CI lane): three spec files reach a grouped admin section's menu row each in its own way — `e2e/admin-shell.spec.ts` :70 `railOffers`, `e2e/admin-services.spec.ts` :825 (inline), `e2e/legal-admin.spec.ts` `legalRows` (ruling 3).
+  Cause: no shared helper under `e2e/helpers/` reads a section's row where the menu draws it (the drawer below 768 px; its group's side panel from 768 px); each spec wrote its own when the menu grouped its sections (read: e2e/admin-shell.spec.ts:70 at `f635c1f98`, a function local to its spec).
+  Fix: one helper in `e2e/helpers/ui.ts` (a section's row, offered or not, at either width, derived from `ADMIN_SECTIONS` and `sectionGroupId`), with the three readers moved onto it.
+  Prevention: a census test under `scripts/conformance/` that refuses a spec reading `rail-item-ad-` or `admin-group-` outside that helper, with a dated allowlist.
+
+- **INC-1503** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1504
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-171.md`, word for word:
+
+- INC-1504 (found by the Fable review of cursor-stage2-t4; K2, the AI registry; owner: lane CTR, cursor-stage2-t4 Part D): a task's version was kept by hand with nothing tying it to its words. Part 3 brought in the stamp (task, version, model) that a verdict's note carries; from part 4 the switch is bound to versions, so an instruction could have changed while the switch stayed open under words that never passed.
+  Cause: the stamp was introduced without a guard that ties a version to the text the model reads; class: a self-describing value with no check against what it describes (read: src/server/ai/gateway.ts:76 at `4d803ecaa`, the stamp answers `task.version`; src/server/ai/tasks.ts:613, `version: 1` written by hand; `rg -n -i version src/server/ai/gateway.census.test.ts` answers no line).
+  Fix: cursor-stage2-t4 Part D: a version record for every task of the registry (its instruction, fields, temperature, prompt mode and derived response schema, hashed), written from the registry as it stands.
+  Prevention: src/server/ai/gateway.census.test.ts, GWC-16 (lane CTR, in cursor-stage2-t4): a changed word under the same version fails; a task with no line and a line with no task fail.
+
+- **INC-1504** (cursor-stage2-t4's Records, `docs/governance/reports/cursor-stage2-t4.report.md:216`, word for word): register row — a task's version and its words: `scripts/conformance/ai-task-versions.txt` holds the version and the canonical-JSON hash of the words of every task of the registry; GWC-16 fails when a task's words change under the same version (INC-1504's fix).
+- **INC-1504** (the supervisor's later word; records turn R21): FIXED — by Cursor's Stage 2 pull request T, #173, merge `a87391cd2`; read on dev `f3f134e43`.
+
+## INC-1505
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-172.md`, word for word:
+
+- INC-1505 (the supervisor's census of Lovable's part B, 6 Dec; Cursor's door; not a security hole, no data loss, no block: the screen links to the ad meanwhile; owner: lane CS2B, the screening readers of pull request B):
+  `admin_screening_exceptions` answers a held row with its ad's `title` and an appeal row without it, so a decider reading the appeals cannot tell which ad an appeal concerns without opening it.
+  Cause: one reader with two kinds of rows built before its screen, the second kind lacking a field the first carries; class: a reader's answer written without the screen's list of drawn fields (read: supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:261, the appeal row's keys hold no title; :238, the held row's hold it).
+  Fix: the appeal row of `admin_screening_exceptions` gains the ad's `title` in Cursor's next lane on the screening readers (pull request B), the body redeclared whole (DEC-383); Lovable's part B builds no stand-in, and its service's parser is asked to take the field absent today.
+  Prevention: lane CS2B: its task lists, for every reader it adds or changes, the fields each screen draws (from the work pack's screens section), and a door proof asserts each key on every kind of row.
+
+- **INC-1505** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's Cursor task cursor-stage2-b8 (in flight); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1506
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-173.md`, word for word:
+
+- INC-1506 (the operator's walk of #175, 5 Dec 20:39 New York; a walk finding, not a security hole, no data loss, no block; owner: lane LS2B, part B's B4):
+  At 1280 px, after any admin page has opened, pointing at a group of the left menu no longer opens its side panel; on the first load of /admin, with only the admin home shown, it does, as the marketplace menu does.
+  Cause: HYPOTHESIS until Lovable's reproduction names the decisive line. The side panel's first-paint half hands every pointer signal to one module-level handler slot that any mounted layer takes and any unmounting layer clears without checking that it holds it (read: src/components/shell/submenu/submenu-signal.ts:28, `let handler`; src/components/ui/submenu-impl.tsx:568, `return () => take(null)`), or the hover intent keeps a panel it believes open across a page change (read: src/components/ui/submenu-impl.tsx:117). Class, if the first holds: a shared slot released by a holder that does not own it.
+  Fix: LS2B's B4 finds the line with a component test that fails on the base, and fixes the mechanism for every menu that uses it, never one row.
+  Prevention: lane LS2B: the reproducing component test stays beside the mechanism (`src/components/ui/submenu-impl.test.tsx` or the rail's states test), with one browser test in `e2e/admin-services.spec.ts`, and the plan's K2 lists every other module-level slot that more than one mounted instance can take or release.
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-175.md`, word for word:
+
+- INC-1506 (update; owner: lane LS2B, part B's B4):
+  At 1280 px, after any admin page has opened, pointing at a group of the left menu no longer opens its side panel.
+  Cause: HYPOTHESIS, not reproduced. The owner-checked release fixes a real class (read: src/components/ui/submenu-impl.tsx:568, `return () => take(null)` at the base, which empties the slot whoever holds it), but only the desktop rail draws a layer (read: src/components/shell/app-rail.tsx:822), so the walk needs two layers mounted at once to meet it. Two other candidates stand: the hover intent's early return when it believes the same panel open (src/components/ui/submenu-impl.tsx:117), and a panel drawn but covered, which `toBeVisible` cannot tell.
+  Fix: the owner-checked release at the mechanism for every menu, on lovable/next `c70aa39c1` (`take` answers its own release, submenu-signal.ts :36 and :44; the layer returns it, submenu-impl.tsx :545).
+  Prevention: SMN-11 (`src/components/ui/submenu-impl.test.tsx` :247, red on the base); ASF-11 (`e2e/admin-services.spec.ts` :1141) with a hit test on a row of the panel after each hover (ruling 2); the operator's walk, click by click, returns to lane LS2B for the reproduction in turn 5.
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-176.md`, word for word:
+
+- INC-1506 (update):
+  At 1280 px, after any admin page has opened, pointing at a group of the left menu no longer opens its side panel.
+  Cause: HYPOTHESIS. The operator's walk names the path ASF-11 missed: a page opened from the admin home's card, with no pointing at the menu before it; a page opened through the menu restores hover (read: src/components/shell/app-rail.tsx:873).
+  Fix: the owner-checked release (turn 1) stands; ruling 3 orders the walk as ASF-11's first part, run on the base and the head, and the decisive line named.
+  Prevention: ASF-11 with the walk and the trial hovers (lane LS2B); SMN-11.
+
+- **INC-1506** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens B, #179, merge `23c49072a`; the pull request's title names it.
+
+## INC-1507
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-174.md`, word for word:
+
+- INC-1507 (found reading the date filters for part B's plan, 6 Dec 02:1xZ; a wrong answer on a staff page, not a security hole, no data loss, no block; owner: lane LS2B, turn 2):
+  The audit page sends the first day of its date filter as midnight UTC and its last day as the person's own last second, so for a reader west of UTC the list starts hours before the picked day.
+  Cause: no one mechanism turns a picked calendar day into a door's instant, so each screen converts by hand, and `new Date("YYYY-MM-DD")` reads a bare day as UTC; read: src/features/admin/audit/audit-service.ts:60 (the UTC start), src/features/admin/audit/audit-service.ts:61 (the local end), src/features/admin-monetisation/price-forms.ts:101 (the same conversion by hand, correct but a second version).
+  Fix: `src/components/shell/date-day.ts` gains the two instants, the start of a picked day and the start of the day after, in the person's own calendar; the audit reader (its door's end is inclusive, so the day after less one millisecond), the price forms and the new decision log move onto them (LS2B turn 2).
+  Prevention: lane LS2B turn 2: a census test beside `src/components/shell/date-day.ts` that refuses a picked day turned into an instant by hand outside it, proven on a planted bypass, its exceptions in the test with reason and expiry.
+
+- **INC-1507** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens B, #179, merge `23c49072a`; the pull request's title names it.
+
+## INC-1508
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-174.md`, word for word:
+
+- INC-1508 (Cursor's stop report of cursor-stage2-t4, finding 6, 6 Dec; not a security hole: no personal data and no screening number; owner: a Cursor database lane, before-launch list):
+  Every browser role reads every column of `languages` through a table-wide SELECT grant, so the switch's stamps (task, version and model names) and its closing time added by this part are readable by anyone who may read a language row.
+  Cause: the table's browser grant is table-wide, so every new column is public by default; read: supabase/migrations/20260829050332_d4f5cd34-655c-4781-9a7b-e70bbc268142.sql:33.
+  Fix: a Cursor lane counts every browser read of `languages` by column and replaces the table-wide grant with column grants for the public columns.
+  Prevention: the same lane: a guard in `scripts/check-migrations.sh` that refuses a table-wide browser SELECT grant on a table holding a column not on that table's public list.
+
+- **INC-1508** (cursor-stage2-t4's Records, `docs/governance/reports/cursor-stage2-t4.report.md:208`, word for word): INC — INC-1508 OPEN (found by cursor-stage2-t4's census, 6 Dec): `languages` is readable by the browser roles through a table-wide `GRANT SELECT` (`supabase/migrations/20260829050332_d4f5cd34-655c-4781-9a7b-e70bbc268142.sql` :33), so every new column is public by default, the switch's stamps (`ai_approval_tasks`: task, version and model names) and `ai_approval_shut_at` included. No personal data and no screening number. Owner: a Cursor database lane, before launch: column grants for the public columns, and a guard that refuses a table-wide browser SELECT grant on a table holding a column not on its public list.
+- **INC-1508** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1509
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-174.md`, word for word:
+
+- INC-1509 (Cursor's stop report of cursor-stage2-t4, 6 Dec; a report-only defect, the files are right; owner: Cursor's next rules turn):
+  The report gives `admin_list_languages`'s new md5 with a digit dropped (83b1b5b02edf4151d96a4323cb69bcd against the file's 83b1b5b02edf04151d96a4323cb69bcd) and `translation_ai_approval_shut`'s last argument as text where the file declares jsonb.
+  Cause: values typed into the report by hand rather than pasted from a command's output; read: docs/governance/reports/cursor-stage2-t4.stop-1.md:90 (the md5) and :49 (the argument list).
+  Fix: my G75 read takes every hash and argument list from the files by `tools/body-diff.py`, never from the report.
+  Prevention: lane Cursor's next rules turn: rule 60 requires every hash, mark and argument list in a report to be pasted from the output of the command that made it.
+
+- **INC-1509** (cursor-stage2-t4's Records, `docs/governance/reports/cursor-stage2-t4.report.md:210`, word for word): INC — INC-1509 OPEN (found at cursor-stage2-t4's stop 1, 6 Dec): the stop report typed two values by hand that differ from the files: `admin_list_languages`'s new md5 with a digit dropped, and the last argument of `translation_ai_approval_shut` as text where the file declares jsonb. The files are right. Owner: Cursor's next rules turn: rule 60 requires every hash, mark and argument list in a report to be pasted from the output of the command that made it.
+- **INC-1509** (the supervisor's later word; records turn R21): OPEN — owner: Cursor's next rules turn; an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1510
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-175.md`, word for word:
+
+- INC-1510 (LS2B turn 1, 6 Dec 03:20Z; executor process; not a security hole, no data loss; owner: lane LS2B):
+  Lovable ran the turn's checks (touched tests, typecheck, lint, format, the whole scripts suite) as ONE chained background command; the sandbox stopped it at 50 minutes during lint, the scripts suite never ran, and the turn ended with a two-line summary that left out the base download table and the reproduction's results.
+  Cause: ruling 1 listed the five checks in one sentence without saying how to run them (read: s2l/lovable-stage2-b-ruling-1.md:38), and one chained command outlives the sandbox's 50-minute limit. Class: a Lovable turn's checks run in a way the sandbox stops.
+  Fix: I ran lint and the whole scripts suite at `c70aa39c1` myself (both green) and ruling 2 asks the missing items at the head of turn 2's report, each item of a turn reported done or not done by its ruling line.
+  Prevention: `gate/ruling-gate.sh` refuses a Lovable ruling that lists the turn's checks without saying each runs as its own command (proven on a planted copy of ruling 2: REFUSED); Lovable's next Knowledge version owes the same line.
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-176.md`, word for word:
+
+- INC-1510 (second occurrence, the same day; LS2B turn 2):
+  Ruling 2 ordered each check as its own command; turn 2 ran lint with a 120 s limit and cancelled its own scripts run, and ended without either.
+  Cause: the sandbox cannot finish lint on the whole tree and the whole scripts suite inside the limits Lovable gives its commands (read: s2l/lovable-stage2-b-ruling-2.md:15), and a sentence in a ruling does not change how it runs them. Class: a Lovable turn's checks run in a way the sandbox stops.
+  Fix: lint on the whole tree and the whole scripts suite move to the supervisor at each Lovable turn's end, on its own worktree (green for turn 1; for turn 2 they found three reds, ruled in ruling 3); Lovable keeps the checks that fit its sandbox (touched tests, typecheck, format, eslint on its changed files), each its own foreground command at 600 s (ruling 3).
+  Prevention: `gate/ruling-gate.sh` refuses a Lovable ruling that orders work without my own whole-scripts run, with its `Tests` line, in CHECKED (proven on a planted copy of ruling 2: REFUSED; the real one passes).
+
+- **INC-1510** (the supervisor's later word; records turn R21): FIXED — fixed in the supervisor's gate `gate/ruling-gate.sh`: lint on the whole tree and the whole scripts suite run on the supervisor's worktree at each Lovable turn's end.
+
+## INC-1511
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-177.md`, word for word:
+
+- INC-1511 (finding 1 of Cursor's report; pre-existing on dev; owner: a Cursor lane, the before-launch list):
+  A manager who holds `translations:machine` and not `translations:view` gets `flagged: null`, `flagRead: "failed"` and an `[ssr-error]` line from every press of the machine-translation button; the count of marked rows the console draws after a press is lost for that holder.
+  Cause: the route gates on one permission and reads back through a door that gates on another (read: src/routes/api/translate.ts:97, scripts/doors/manifest.txt:82). Class: a route calls a door as the caller under a permission the route's own gate does not imply.
+  Fix: the route's read-back goes through a door the route's permission reaches (a machine-scoped read of the rows it just wrote), or the route's gate requires both; chosen in the lane by the role matrix.
+  Prevention: a route-to-door permission census under `scripts/conformance/` (Cursor lane): for every route, every door it calls as the caller must require a permission the route's gate implies; it fails on the pair above.
+
+- **INC-1511** (the supervisor's later word; records turn R21): FIXED — the same defect as INC-1561, whose fix the lane's Records names; by Cursor's cursor-stage2-b6, #189, merge `a67873c0a`; its Records name it.
+
+## INC-1512
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-177.md`, word for word:
+
+- INC-1512 (finding 3 of Cursor's report; owner: Cursor's tests lane, or its next rules turn):
+  TR-49 passes whichever way the language's test ends, and its result does not say which branch ran, so a green run does not show that the passed branch (the switch opening) was ever exercised by the browser test.
+  Cause: the assertion follows the bar's own answer (read: e2e/admin-translations-governance.spec.ts:2077), and nothing records the branch. Class: a test whose assertion follows a data-dependent branch without recording the branch it took.
+  Fix: TR-49 records the branch as a test annotation, and the report names it; a branch never taken in seven days of runs gets its own fixture.
+  Prevention: `.cursor/rules/20-tests.mdc` gains the line "a test whose assertion follows a data-dependent branch records the branch as an annotation", with a census test under `scripts/conformance/` that finds `toBe(<condition> ? … : …)` assertions without one (Cursor rules turn).
+
+- **INC-1512** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1513
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-177.md`, word for word:
+
+- INC-1513 (Cursor's report, final section; owner: Cursor's next rules turn, with INC-1509):
+  Cursor pushed part 4 before its self-review; the self-review then found three `?? ""` substitutions on the translator's answers, fixed in a second push (`2e6c9b89a`), which cancelled the first push's run; the fix's test TTS-4 was not shown red (shown by me, above).
+  Cause: the order "self-review, then the one push" is a sentence in the rules and nothing checks it (read: docs/governance/reports/cursor-stage2-t4.report.md:173). Class: an executor's gate step that only a sentence enforces.
+  Fix: the three substitutions are typed failures in `2e6c9b89a` (CI green); TTS-4's red shown on my worktree.
+  Prevention: `.cursor/hooks/judge-git.ts` refuses a `git push` unless the task's report names a self-review of the tree being pushed (its tree id), in Cursor's next rules turn; until then every Cursor ruling's checklist names the order.
+
+- **INC-1513** (the supervisor's later word; records turn R21): OPEN — owner: Cursor's next rules turn; an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1514
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-177.md`, word for word:
+
+- INC-1514 (my review; owner: the before-launch list; `route.py` on the helper, its census and the nine call sites: 5 of 11 files are Lovable's, 6 force Cursor):
+  Nine call sites cast a value at a database function's argument (`rg -n "p_[a-z_]+: [^,}]+ as (string|number)\b" src`, tests excluded, at `2e6c9b89a`: 9 lines), one of them new in this pull request (`src/server/translation-verdict.ts` :69, which passes null under `as string`). A cast there hides a wrong value as well as a null.
+  Cause: the generated argument types have no null for an argument without a default, so a caller that means null must lie to the type (read: src/server/translation-verdict.ts:67). Class: a type the generator cannot express, worked around by a local cast.
+  Fix: one helper under `src/lib` for a null argument, with its single documented cast (Lovable lane), and every call site moved onto it (the three under `src/features` and `src/components` in that lane; the six server and sign-in files in a Cursor lane).
+  Prevention: `src/lib/rpc-args.census.test.ts` (new, Lovable lane) refuses a cast at an `rpc(` argument outside the helper, with an allowlist line for each server call site until the Cursor lane moves it.
+
+- **INC-1514** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1515
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-181.md`, word for word:
+
+- INC-1515 (Lovable; class: an executor edits a file of the executors' rules):
+  Lovable's turn 3 added a line to `AGENTS.md` ("Screening exception screens reuse safety-service, …"), calling it a required shared-mechanism note; the branch check refuses AGENTS.md for a Lovable branch (`scripts/ci/lovable-branch-guard.sh` :159, INC-1398) and AGL-1, AGL-2 went red on its size.
+  Cause: Knowledge v3.18's NEVER list names `src/server/**`, `e2e/**`, `.github/**` and the ledgers but not the executors' rulebooks (AGENTS.md, CLAUDE.md, `.cursor/**`), so nothing Lovable reads told it the file is closed (read: k318/live/knowledge-live.md:3).
+  Fix: ruling 5 F1 writes AGENTS.md back from 02034a970; presend on a worktree holding that write-back reads `branch guard pass, 33 files`.
+  Prevention: `scripts/ci/lovable-branch-guard.sh` (:159) already refuses it, in CI and in my presend at every turn's end; and Knowledge v3.19 (file `k318/live/knowledge-live.md`, the Knowledge text, pasted by the operator) adds AGENTS.md, CLAUDE.md and `.cursor/**` to the NEVER list, owed with A6's correction.
+
+- **INC-1515** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens B, #179, merge `23c49072a`; fixed by a ruling inside the lane before its merge.
+
+## INC-1516
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-182.md`, word for word:
+
+- INC-1516 (found 09:4xZ from the operator's screenshots of 04:39 New York, read on ethio-prod): a translation stays approved and shown after its English text changes. On production the Oromo and Tigrinya rows of five admin home cards (admin.section.users/roles/audit/categories/images.body) still say "U1"…"U8" (stage codes INC-1499 removed from the English and Amharic on 5 Dec); Oromo is public (languages.enabled_public). Tier B.
+  - Cause: the sync rewrites the base language's row and only re-stamps every other language's existing row (`ON CONFLICT (key, lang_code) DO UPDATE SET origin = 'sync'`), so a row approved against the old English stays approved with its old text; INC-1499's census reads the code catalogues only, never the stored rows of other languages. read: supabase/migrations/20261114114000_337ffc64-88cc-4dc7-91a4-bb8c9c004293.sql:84 (the newest body of admin_sync_ui_keys in the repository; the live body on ethio-prod read by execute_sql 09:4xZ holds the same line)
+  - Fix: at the sync, a key whose English value changed marks every other language's approved row of that key out of date (flagged with a fixed code, its English-at-approval kept), and the site serves the English until a person or the AI pipeline re-approves; the five keys' rows re-marked by the same migration. A Cursor database change (the sync function), the console's out-of-date filter Lovable's.
+  - Prevention: a proof in that migration (an English change marks the other languages' rows) and a census over the stored rows that refuses a stage code in any language's approved value (INC-1499's pattern, extended to the database by a database lint); owner lane: the translation follow-ups (before-launch list until a lane takes it, card A6).
+
+- **INC-1516** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1517
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-183.md`, word for word:
+
+- INC-1517 (Lovable lane LS2B's finding, filed by me; before-launch list): an admin screen names a language the public catalogue does not hold (Tigrinya, admin-only) by its bare code.
+  Cause: the language-name hook names any code other than en and am from the public languages only (read: src/features/admin/language-name.ts:15 at c06f2d8ee); ti has enabled_public false on ethio-prod, so a ti ad's certification, a ti error report or a ti verdict shows "ti".
+  Fix: the hook names every language the site holds for staff, from a list every staff screen that names a language may read (a design point: the legal doors' list asks the legal permission, which a safety or listings viewer may lack).
+  Prevention: an LNM test with an admin-only language; owner: the lane that builds the fix (before-launch list, Lovable unless the list needs a door).
+
+- **INC-1517** (the supervisor's later word; records turn R21): FIXED — by Lovable L-1, #187, merge `8c48dedca`; read on dev `f3f134e43`.
+
+## INC-1518
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-183.md`, word for word:
+
+- INC-1518 (Cursor's b1 report §5, filed by me; attached to pull request B's part 2, the worker): two screening tests that move jobs at the same time against one database claim each other's job (SCD-7 failed in both projects in lockstep, passed alone).
+  Cause: the move helper puts its own job first in line and then claims whatever job is first, `screening_claim` with `p_limit: 1` (read: e2e/helpers/screening-moves.ts:150 at 402f37fbc; :129 jobFirst), so a concurrent test's job can be the one claimed.
+  Fix: part 2's census decides between a claim the E2E build can aim at one job and moves serialised across projects; never a retry that leaves another test's job claimed.
+  Prevention: the repeat lane runs SCD-7 in both projects at once and must pass; owner: CS2B part 2.
+
+- **INC-1518** (cursor-stage2-b2's Records, `docs/governance/reports/cursor-stage2-b2.report.md:312`, word for word): INC — INC-1518 FIXED: the helper's claim is aimed at its job (`screening_claim`'s `p_job`) and takes its version from the claim's answer, so two moves in lockstep no longer take each other's job; SPM-1 and SCD-7 hold it.
+- **INC-1518** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:276`, word for word): INC — INC-1570 (10 Dec 2026; found by Cursor at cursor-stage2-b7's stop 2; OPEN). Defect: `screening_test_claim` takes no aim: any claim on a backend opens a run for every active set on sealed marks, takes any due item and abandons a run whose rules version is not its caller's, so two workers on one backend, or a test and the minute job, take or abandon each other's runs. Class: a claim with no aim (INC-1518's class, the test queue's instance). Cause: the test claim was designed without the live claim's job argument (read: `docs/governance/briefs/cursor-stage2-b7-design.md`, the test claim's section). Fix: an optional set argument of the test claim, by a migration in the next Stage 2 database lane. Prevention: that lane's proof that a claim aimed at one set opens and takes nothing of another, and SPT-5 leaving the serial lane.
+- **INC-1518** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b2, #177, merge `cad7de201`; its Records name it.
+
+## INC-1519
+
+The running record, `claude/supervisor-running-record-2026-12-06-addendum-184.md`, word for word:
+
+- INC-1519 (the Feed bench gives no verdict since 22 Nov; class: a table's new rule and the writers that are not doors, a tool under scripts/ that only a schedule runs; not a security hole, no data lost; by the rule of 16 Nov a scheduled job that gives no verdict is fixed in the next tests and CI turn, S645):
+  Cause: Cursor bundle C2b (merged 29 Nov) put the trigger market_row_check() on the seven per-market tables; it refuses badValue:country for a country with no markets row (read: supabase/migrations/20261129145300_d612534a-cab2-4a2b-938d-60bf827274e2.sql:299). The bench's createMarket inserts its scratch country closed and then a market_settings row for it, and writes no markets row (read: scripts/feed-bench-market.ts:142), so the trigger refuses the bench's own setup. Nothing on a push runs that path: the bench's tests are pure functions (scripts/feed-bench.test.ts, FB-1 to FB-11 and FBK-1), so C2b's pull request and every run since were green, and the weekly run of 6 Dec was the first to reach the line.
+  Fix: createMarket makes the scratch country a market (its markets row, removed with the country by the key's ON DELETE CASCADE) before its settings row, with every other write of the bench read against the rules C2b and later lanes put on its tables (countries, locations, categories, category_tree_pointers, listings, market_settings); a Cursor item, ESTIMATE 0.2 to 0.4 turns, proposed to ride in part 2's task at its migration stop (the operator's word asked, card A4; lanes.json gains the item only at his yes). After its merge the operator may start the bench by hand for a verdict before Sunday 13 Dec.
+  Prevention: in the same item, a push-run proof of the bench's database path on CI's temporary backend (the scratch market made, a handful of ads seeded, one shape read, everything removed), so a rule that refuses a tool's write is red on the pull request that adds the rule; lane CS2B. On my side gate/table-writers.py (below).
+
+- **INC-1519** (cursor-stage2-b2's Records, `docs/governance/reports/cursor-stage2-b2.report.md:308`, word for word): INC — INC-1519 FIXED (found by the weekly Feed bench of 6 Dec; DEC-589): the bench's scratch market is a registered market before its settings row; FBP-1 proves the bench's database path on every push. Cause: C2b's trigger `market_row_check()` refused the bench's `market_settings` insert for a country with no `markets` row; nothing on a push ran the bench's path, so the bench gave no verdict from 22 Nov to this merge.
+- **INC-1519** (cursor-stage2-b2's Records, `docs/governance/reports/cursor-stage2-b2.report.md:316`, word for word): changelog — Stage 2, pull request B, part 2 (first half): the screening judges — a policy code's meaning and pin as data, the rules version, the claim that carries the rulebook and can be aimed at one job, the day budget of an AI feature, the cleaning, masking and rules check, the two judges (`screening_first`, `screening_second`) on the gateway, the screening worker and its `screening-run` job (shadow while a market's switch is off); the weekly Feed bench registers its scratch market (INC-1519) and its path is proven on every push (FBP-1).
+- **INC-1519** (cursor-stage2-b2's Records, `docs/governance/reports/cursor-stage2-b2.report.md:320`, word for word): slip — the bench's operator step: after the merge, start the weekly Feed bench by hand once (Actions → Feed bench → Run workflow, on `dev`, when no CI, Nightly E2E or Guard Proof run is queued or running); its first PASS is the evidence that INC-1519 is closed on the real tables.
+- **INC-1519** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b2, #177, merge `cad7de201`; its Records name it.
+
+## INC-1520
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1520 (found 7 Dec at the part C plan's read): my_listing_result answers no appeal id, so appeal_to_person (which takes an appeal id) cannot be called from a screen. Cause: read: supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:159 (the appeal object holds level and state, no id); the A4 reader was written before the seller's screens and names the appeal by level and state only; no screen read it. Fix: a new key `appeal_id` in the reader's appeal object (law 23: a new key), in Cursor's lane cursor-stage2-b4 (card A6: b3's content is fixed). Prevention: the part C plan's census lists every door argument a screen must supply and the reader that gives it (user-cases item); a gate check (gate update 8) refuses a Lovable task that names a door taking an id no reader of the task's doors answers. (lane cursor-stage2-b4)
+
+- **INC-1520** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b4, #182, merge `252b9d244` and Lovable's Stage 2 screens E, #185, merge `a92067b2c`; read on dev `f3f134e43`.
+
+## INC-1521
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1521 — Cause: read: supabase/migrations/20261207075510_da8c1e6d-9ef2-4d84-adf1-93b1c6f84971.sql:73 (the claim locks the job first) and supabase/migrations/20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql:77 (the ad's edit reaches the appeal, then the job); job holders (claim, apply) lock the job then an ad or appeal, while a seller's edit locks the ad, then the appeal (screening_appeal_left) and then the job (screening_entry's enqueue). Fix: one lock order for every holder of a job (cursor-stage2-b4). Prevention: the migration lock-order lint extended to the job row (cursor-stage2-b4). (lane cursor-stage2-b4)
+
+- **INC-1521** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:243`, word for word): INC — INC-1521 OPEN (found at cursor-stage2-b3's stop 1): a job holder can wait for an ad or an appeal that a seller's edit holds while the edit waits for the job; Postgres ends one with a deadlock error. Owner: cursor-stage2-b4.
+- **INC-1521** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b4, #182, merge `252b9d244`; read on dev `f3f134e43`.
+
+## INC-1522
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1522 — Cause: read: scripts/conformance/migration-reader.ts:651 (the --real-rows table list); the real-row lint's table list was written before ai_features held real feature rows proofs read. Fix: ai_features joins the list from a floor above 20261207100800 (cursor-stage2-b4). Prevention: the lint's list is checked against every table a proof's park comment names (cursor-stage2-b4). (lane cursor-stage2-b4)
+
+- **INC-1522** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:244`, word for word): INC — INC-1522 OPEN (found at cursor-stage2-b3's stop 1): the real-row lint's table list omits ai_features. Owner: cursor-stage2-b4.
+- **INC-1522** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1523
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1523 — Cause: read: supabase/migrations/20261207111000_db77f458-7152-487b-b816-8113c47695c1.sql:99 (at 7263b65f1: 60000 scratch readings); file 10's proof seeded 60000 scratch readings, sized for the throwaway stack and never timed against the shared databases' 2-minute statement limit; its ANALYZE inside the rolled-back block would leave inflated row estimates (pg_class written in place). Fix: proof made as small as the planner needs; ANALYZE of both tables after the block (in place, DEC-345). Prevention: db:proof fails a file from 20261207130000 that takes over 30 s (DBP-30), in this lane.
+
+- **INC-1523** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:258`, word for word): INC — INC-1523 FIXED (found at cursor-stage2-b3's final report): file 10's proof seeded sixty thousand scratch readings and ran past ethio-staging's two-minute statement timeout, and its ANALYZE inside the rolled-back block left the tables' row estimates behind. Cause: a migration proof sized for the throwaway stack and never timed against the shared databases' limit. Fix: the proof made as small as the planner needs, the tables analysed again after it. Prevention: db:proof fails a file from 20261207130000 that takes more than 30 seconds (DBP-30).
+- **INC-1523** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b3, #180, merge `b5bad1f91`; its Records name it.
+
+## INC-1524
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1524 — Cause: read: supabase/migrations/20261207111000_db77f458-7152-487b-b816-8113c47695c1.sql:158 (at 25774f7bf: proof (c) asserts the plan's text); file 10's proof asserted the planner's cost choice among paths that all serve the readings list (the partial index, screening_readings_pkey on verdict_id, the verdicts' indexes); statistics and dead entries from part (c)'s UPDATE decide it differently run to run, and lane 9's backend chose another path. Fix: the proof asserts only that each partial index serves its query under planner settings that leave it the only path, run twenty times green (in place, DEC-345; staging already holds the file). Prevention: MGR-21, the migration guard refuses an EXPLAIN-reading proof from 20261207130000 that sets no planner setting in its block (cursor-stage2-b3, ruling 3). (scripts/conformance/migration-guards.ts, MGR-21)
+
+- **INC-1524** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:251`, word for word): INC — INC-1524 FIXED (found on cursor-stage2-b3's first run with the browser lanes, lane 9): file 10's proof asserted which plan the planner chose for the readings list, and on one temporary backend it chose the table's primary key instead of the partial index. Cause: a proof that asserts a cost choice among paths that all serve the query, which statistics and dead entries decide differently from run to run. Fix: the proof asserts that each partial index serves its query under planner settings that leave it the only path, and was run twenty times green. Prevention: the migration guard refuses an EXPLAIN-reading proof from 20261207130000 that sets no planner setting in its block (MGR-21).
+- **INC-1524** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b3, #180, merge `b5bad1f91`; its Records name it.
+
+## INC-1525
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1525 — SJA-9: a first appeal read clean by the second AI leaves the ad rejected in the lanes. Cause: the test asserted a branch the shipped rows close on every lane: the route overturns an appeal only under the site's second.pass_mark, which ships 0 with band [0, 0] (Cursor's reading at stop 2, reproduced locally; mine on ethio-staging 17:1xZ); read: supabase/migrations/20261207075520_0c3c5898-18c3-4d2b-8974-c69c89643e79.sql:206 and supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:278. Fix: ruling 4 — SJA-9 asserts the shipped state with the mark read as its precondition; the overturn stays held by file 8's proof (c). Prevention: gate/seeded-gates.py and gate/task-lists.py check 27 (S1072); the end-to-end overturn is INC-1527.
+
+- **INC-1525** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:249`, word for word): slip — the owed browser run waited for file 10's application on staging; with staging applied, SJA-9 and SST-5 ran locally and failed; fixed by ruling 4 and run green on both projects (INC-1525, INC-1526).
+- **INC-1525** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:252`, word for word): INC — INC-1525 FIXED (cursor-stage2-b3's first run with the browser lanes, lane 15 and the repeat lane): SJA-9 asked an appeal read clean to overturn the refusal, and the ad stayed rejected. Cause: the test asserted a branch the shipped rows close on every lane: an appeal is overturned only under the site's `second.pass_mark`, which ships 0 with its band [0, 0] (pass nothing until staff set it), and no test may change a real row. Fix: SJA-9 asserts the shipped state, the mark read as its precondition, the appeal upheld, the ad rejected and the answer's verdict named; the overturn under a mark is held by file 8's proof (c). Prevention: the supervisor's gate asks every text that asks a browser test for an outcome to name the seeded gates its branch reads (S1072); the end-to-end overturn is INC-1527.
+- **INC-1525** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:253`, word for word): INC — INC-1526 FIXED (the same run): SST-5 waited 30 s for the start to claim the ad's job and nothing claimed it. Cause: the start runs after the answer and stops at its gate, since `screening_first` and `screening_second` ship off and no test may change a real row; the test asserted a claim no lane can reach. Fix: SST-5 asserts the shipped state, the two switches read as its precondition, the route's three answers and the job unclaimed after the answer; the start's call is held by SST-4 and SST-6 to SST-10. Prevention: as INC-1525 (S1072); the start's end-to-end claim is INC-1527.
+- **INC-1525** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:255`, word for word): INC — SST-5's "malformed id answers 400" line was never run on any lane (the claim poll before it failed first) and was wrong: the route answers the posting contract's 200 with `ok: false`. Cause: a line written from the brief's wording, never reached. Fix: SST-5 asserts the shipped answer. Prevention: a test's last lines are read by a run (the same as INC-1525's: run the whole test before trusting its tail).
+- **INC-1525** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b3, #180, merge `b5bad1f91`; its Records name it.
+
+## INC-1526
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1526 — SST-5: the screen route answers ok and no claim names `start` within 30 s in the lanes. Cause: the start runs after the answer and stops at its gate, the two screening switches shipping off (Cursor's reading at stop 2: the server log's `[screening-start] … switch_off`); read: src/server/screening/worker.ts:166 and supabase/migrations/20261206150443_81313935-77b3-40b2-9782-fd1a4c457f53.sql:50. Fix: ruling 4 — SST-5 asserts the shipped state with the switches read as its precondition; the start's call stays held by SST-4 and SST-6 to SST-10. Prevention: gate/seeded-gates.py and gate/task-lists.py check 27 (S1072); the start's end-to-end claim is INC-1527.
+
+- **INC-1526** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:249`, word for word): slip — the owed browser run waited for file 10's application on staging; with staging applied, SJA-9 and SST-5 ran locally and failed; fixed by ruling 4 and run green on both projects (INC-1525, INC-1526).
+- **INC-1526** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:253`, word for word): INC — INC-1526 FIXED (the same run): SST-5 waited 30 s for the start to claim the ad's job and nothing claimed it. Cause: the start runs after the answer and stops at its gate, since `screening_first` and `screening_second` ship off and no test may change a real row; the test asserted a claim no lane can reach. Fix: SST-5 asserts the shipped state, the two switches read as its precondition, the route's three answers and the job unclaimed after the answer; the start's call is held by SST-4 and SST-6 to SST-10. Prevention: as INC-1525 (S1072); the start's end-to-end claim is INC-1527.
+- **INC-1526** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b3, #180, merge `b5bad1f91`; its Records name it.
+
+## INC-1527
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-186.md`, word for word:
+
+- INC-1527 (OPEN, before launch; owner the tests-and-CI turn): no lane can prove end to end an appeal overturned by the second judge or the start's claim of an ad's job, because the site's `second.pass_mark` ships 0 with band [0, 0] (a market row cannot exceed the site's band) and the two screening switches ship off, and no test may change a real row (G27).
+  - Cause: the harness has no lane-only way to open a product gate for scratch rows; read: supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:278.
+  - Fix: before launch, a lane-only fixture mechanism under its own DEC (G22: the harness is a closed surface), or a scratch-market dial that the band admits — the tests-and-CI turn proposes, the operator decides.
+  - Prevention: gate/seeded-gates.py and check 27 (S1072) make every future test ask name its gates; the before-launch list carries this line until its tests land.
+
+- **INC-1527** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:252`, word for word): INC — INC-1525 FIXED (cursor-stage2-b3's first run with the browser lanes, lane 15 and the repeat lane): SJA-9 asked an appeal read clean to overturn the refusal, and the ad stayed rejected. Cause: the test asserted a branch the shipped rows close on every lane: an appeal is overturned only under the site's `second.pass_mark`, which ships 0 with its band [0, 0] (pass nothing until staff set it), and no test may change a real row. Fix: SJA-9 asserts the shipped state, the mark read as its precondition, the appeal upheld, the ad rejected and the answer's verdict named; the overturn under a mark is held by file 8's proof (c). Prevention: the supervisor's gate asks every text that asks a browser test for an outcome to name the seeded gates its branch reads (S1072); the end-to-end overturn is INC-1527.
+- **INC-1527** (cursor-stage2-b3's Records, `docs/governance/reports/cursor-stage2-b3.report.md:253`, word for word): INC — INC-1526 FIXED (the same run): SST-5 waited 30 s for the start to claim the ad's job and nothing claimed it. Cause: the start runs after the answer and stops at its gate, since `screening_first` and `screening_second` ship off and no test may change a real row; the test asserted a claim no lane can reach. Fix: SST-5 asserts the shipped state, the two switches read as its precondition, the route's three answers and the job unclaimed after the answer; the start's call is held by SST-4 and SST-6 to SST-10. Prevention: as INC-1525 (S1072); the start's end-to-end claim is INC-1527.
+- **INC-1527** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings), with the lane-only seed (A3) on the operator's word; an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1528
+
+The running record, `claude/supervisor-running-record-2026-12-07-addendum-187.md`, word for word:
+
+- INC-1528 (OPEN, before launch; owner the tests-and-CI turn): the footer's Amharic "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ" likely takes three lines in its phone column (98.7 px at 360) in Noto Sans Ethiopic, the face of Android and Linux. That is 52.5 px, past the 44 px row, so in Amharic the Help column's rows would lose their 28 px rhythm. ESTIMATE from the face's advance widths (npm @fontsource/noto-sans-ethiopic 5.3.1, 14 px: the first word 76 px, "ለምን ውድቅ ይደረጋሉ" 109 px); not seen in a browser.
+  - Cause: a footer label was written with no width for the column it lands in, and FT-1 measures the footer only in the site's default language; read: e2e/shell.spec.ts:580.
+  - Fix: part C's walk looks at the footer at 360 in Amharic. If it is seen there, a shorter Amharic label follows, the operator's or a translator's words.
+  - Prevention: FT-1 runs at 360 in both languages (the tests-and-CI turn, `e2e/shell.spec.ts`).
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-189.md`, word for word:
+
+- INC-1528 (CONFIRMED by the walk of 8 Dec 02:4xZ; owner Lovable's part after part D, route.py: L for both files): the footer's Amharic "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ" takes three lines at 360 and its last line sits on the copyright line.
+  - Cause: the footer's rows are 28 px apart because each 44 px tap box is pulled in by -my-2 (src/components/shell/app-footer.tsx:83, read at a3510dc29), which holds only for a one-line label; a three-line label (52.5 px at text-sm leading-tight) spills 8 px into the copyright band. FT-1 measures the footer in English only; read: src/components/shell/app-footer.tsx:83 and e2e/shell.spec.ts:625.
+  - Fix: the footer's rows hold a label of any length (the column grows with its text, the tap box stays 44 px); Lovable's part after part D.
+  - Prevention: FT-1 and FT-5 measure the footer at 360 in both languages (e2e/shell.spec.ts), the same lane.
+
+- **INC-1528** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens E, #185, merge `a92067b2c`; the pull request's title names it.
+
+## INC-1529
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-189.md`, word for word:
+
+- INC-1529 (OPEN, before launch; owner Cursor's next screening lane): the readings door answers the marker as an account id, so the page could name no person.
+  - Cause: admin_screening_readings builds 'marked_by', r.marked_by (supabase/migrations/20261207075600_89b57bc5-c2c3-48bb-93aa-2ba7adac8723.sql:142) with no name, where the audit reader answers actor_name; D2 drew the id in the mark's cell; read: supabase/migrations/20261207075600_89b57bc5-c2c3-48bb-93aa-2ba7adac8723.sql:142.
+  - Fix: ruling 3 draws the mark and its date and never the id; the door answers the marker's name (Cursor's next screening lane), and the page draws it then.
+  - Prevention: lane cursor-stage2-b5 (the door's name key with its proof; the page's states test reads a name, never an id).
+
+- **INC-1529** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1529** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:251`, word for word): INC-1529 (door half): `admin_screening_readings` answers `marked_by_name` beside `marked_by`.
+- **INC-1529** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971` and Lovable L-2, #190, merge `c6859fbf0`; its Records name it.
+
+## INC-1530
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-189.md`, word for word:
+
+- INC-1530 (OPEN, before launch; owner a Lovable lane after part D): a table's filter drawn as its own control instead of through the table-filters mechanism.
+  - Cause: the readings page put a native <select> in TableToolbar's filters slot (readings-page.tsx:295 at 0f8130dcc), where the Log page uses useTableFilters with FiltersButton and FilterChips (log-page.tsx:173, :304, :305); nothing checks what the slot takes. The Errors page's two NativeSelects sit in the same slot (errors-page.tsx:244, :262), bound to the address (A28.1): to be read by the census; read: src/features/admin-safety/readings-page.tsx:295.
+  - Fix: ruling 3 makes the readings' switch a filter of kind switch through the mechanism.
+  - Prevention: a census under src/components/shell that the toolbar's filters slot takes only FiltersButton, with the Errors page's two choices moved into Filters (select with addressValue/onAddress) or named by the lane; a Lovable lane after part D.
+
+- **INC-1530** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens D, #183, merge `fde200be7`; fixed by a ruling inside the lane before its merge.
+
+## INC-1531
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-190.md`, word for word:
+
+- INC-1531 (OPEN, before launch; owner Lovable's part after part D): two English keys and their Amharic stayed in the admin layer after their only reader was removed.
+  - Cause: D3 replaced the readings page's native select with the table-filters switch and left admin.safety.readings.filter and .unmarked; nothing refuses a key no source reads; read: src/i18n/locales/en-admin.ts:4.
+  - Fix: ruling 4 removes the two keys from both files (EDIT 12 and 13).
+  - Prevention: a census of keys no file under src/ reads, from the usage maps (lane: Lovable's part after part D).
+
+- **INC-1531** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens E, #185, merge `a92067b2c`; fixed by a ruling inside the lane before its merge.
+
+## INC-1532
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-190.md`, word for word:
+
+- INC-1532 (FIXED in ruling 4): one test id, UFA-90, on a single test and on a loop of tests in src/features/admin-ai/ai-page-states.test.tsx (:299, :326).
+  - Cause: TI-1 (scripts/test-ids.test.ts) was not among the censuses ruling 3 named, so Lovable's turn never ran it; read: src/features/admin-ai/ai-page-states.test.tsx:326.
+  - Fix: ruling 4 renames the loop UFA-93 and A27.12 names UFA-90,UFA-93 (EDIT 14 and 15).
+  - Prevention: gate/task-lists.py check 47: a Lovable ruling that names censuses of scripts/ by file names scripts/test-ids.test.ts (red on ruling 3's text).
+
+- **INC-1532** (the supervisor's later word; records turn R21): FIXED — by Lovable's Stage 2 screens E, #185, merge `a92067b2c`; fixed by a ruling inside the lane before its merge.
+
+## INC-1533
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-190.md`, word for word:
+
+- INC-1533 (OPEN; owner the next Cursor rules turn): the migration stop's checks run no conformance test that reads migration files, so PRF-5's refusal of file 3's LIKE lookups was first seen by CI.
+  - Cause: rule 30's pre-stop scan names db:proof, check-migrations.sh and the guard tests only; PRF-5 lives in scripts/conformance/proof-readers.test.ts; read: supabase/migrations/20261208025200_d5c5a2db-1d93-480a-b05e-25872d07ac6a.sql:29.
+  - Fix: file 3's three lookups corrected in place under DEC-595 in the lane's final push (ruling 1 of cursor-stage2-b4).
+  - Prevention: lane the next Cursor rules turn: rule 30's pre-stop scan runs every conformance test that reads supabase/migrations (rg -l "supabase/migrations" scripts/conformance --glob "*.test.ts").
+
+- **INC-1533** (cursor-stage2-b4's Records, `docs/governance/reports/cursor-stage2-b4.report.md:148`, word for word): INC — INC-1533 OPEN (found at cursor-stage2-b4's stop 1): the migration stop's checks run no conformance test that reads migration files, so PRF-5's refusal of file 3's LIKE lookups was first seen by CI; file 3 corrected in place under DEC-595. Owner: the next Cursor rules turn (rule 30's pre-stop scan).
+- **INC-1533** (the supervisor's later word; records turn R21): OPEN — owner: Cursor's next rules turn; an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1534
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-191.md`, word for word:
+
+- INC-1534 (OPEN; owner the next Cursor tests and CI turn): CF-HELPERS-1 refuses a spec's own copy of a shared helper only for a fixed list of names (COPIED_NAMES beside copyFindings, scripts/conformance/e2e-helpers.test.ts :156), not for every function e2e/helpers/ exports; two specs declared their own statusOf beside the shared one (e2e/helpers/posting.ts :305): e2e/admin-screening-reject.spec.ts :73 and SPD-6 in e2e/my-listings-screening.spec.ts (D5).
+  - Cause: the census enumerates a list, not the definition (every exported e2e helper); read: scripts/conformance/e2e-helpers.test.ts:156.
+  - Fix: SPD-6 moves onto the shared statusOf in ruling 7 of lovable-stage2-d (EDIT 15 and 16); admin-screening-reject's copy moves with the census's widening.
+  - Prevention: lane the next Cursor tests and CI turn: CF-HELPERS-1 reads the names every e2e/helpers module exports (the TypeScript tree) instead of COPIED_NAMES, with a planted spec-local copy.
+
+- **INC-1534** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1535
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-192.md`, word for word:
+
+- INC-1535 (OPEN; owner the next Cursor tests and CI turn): beside destroyCountry, five specs still remove one table's scratch rows by their own steps (e2e/my-listings-levels.spec.ts :203, :211; e2e/my-listings-promote.spec.ts :176, :184; e2e/legal-certify.spec.ts :102; e2e/admin-monetisation.spec.ts :293, :295; e2e/admin-services.spec.ts :906), a second place to keep in step with the one remover (cursor-stage2-b4 report §13).
+  - Cause: the census of the scratch market's remover (scripts/conformance/scratch-market-removal.test.ts) reads the remover's steps, not the specs' own removals of the tables it owns; read: e2e/my-listings-levels.spec.ts:203.
+  - Fix: each spec's fixture leaves its rows to destroyCountry or calls the remover; the next Cursor tests and CI turn.
+  - Prevention: lane the next Cursor tests and CI turn: the census gains a case that refuses a delete of a table the remover owns in any e2e file but the remover, with a planted spec.
+
+- **INC-1535** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1536
+
+The running record, `claude/supervisor-running-record-2026-12-08-addendum-195.md`, word for word:
+
+- INC-1536 (OPEN until ruling 2's fix lands on #184; owner cursor-stage2-b5): a listed word in a form the cleaning rewrites — a run of spaces, four spaced or dotted single letters, a look-alike letter inside a Latin word — passes `screening_word_ok` and can never match the cleaned text, so it never forces the second AI. Read on ethio-staging 19:0xZ: screening_word_ok accepts 'ab  cd', 's p a m', 's.p.a.m' and a Cyrillic а in 'pay'; it refuses a tab, a line break (the control range), a no-break and an ideographic space (NFKC). Cursor's report (13.1) named a tab and a line break too; those are refused.
+  - Cause: the brief stored a word "in its cleaned, lower-case form" and let an SQL predicate stand in for the JS cleaning (read: s2/b5/cursor-stage2-b5.md:19; supabase/migrations/20261208140000_3b1f6a9e-5c2d-4e8a-9d47-1a6e0c7b2f51.sql:43; src/server/screening/rules-check.ts:96 at 67696f8d6, the words compared uncleaned).
+  - Fix: ruling 2 of cursor-stage2-b5: the rules check cleans each listed word with the same function as the ad's texts (cleanForJudge then lower case), no migration; RULES_CONSTANT 3 → 4 (DEC-598); the feature document corrected.
+  - Prevention: SJC-15 in src/server/screening/rules-check.test.ts (the four forms planted as listed words; red on 67696f8d6, green with the fix, both shown in /tmp/wt-b5r2).
+
+- **INC-1536** (cursor-stage2-b5's Records, `docs/governance/reports/cursor-stage2-b5.report.md:180`, word for word): INC — INC-1536 (cursor-stage2-b5 ruling 2): a listed word in a form the cleaning rewrites — a run of spaces, spaced or dotted single letters, a look-alike letter inside a Latin word — passed `screening_word_ok` and could never match the cleaned text, so it never forced the second AI (a tab or a line break inside a word is refused by the predicate's control range). Cause: the brief stored a word in its cleaned form and let an SQL predicate stand in for the JS cleaning. Fix: the rules check cleans each listed word with the same function as the ad's texts (`src/server/screening/rules-check.ts`). Prevention: SJC-15, the four forms planted as listed words.
+- **INC-1536** (cursor-stage2-b5's Records, `docs/governance/reports/cursor-stage2-b5.report.md:183`, word for word): DEC — DEC-598 (the supervisor's, cursor-stage2-b5 ruling 2): RULES_CONSTANT raised from 3 to 4 with INC-1536's fix to the rules check (CF-SCW-2 as written); no verdict was recorded under 3 outside scratch rows, and ethio-prod holds none.
+- **INC-1536** (cursor-stage2-b5's Records, `docs/governance/reports/cursor-stage2-b5.report.md:188`, word for word): changelog — Stage 2, pull request B: the forcing word list. A closed table of words for the severe categories, two staff doors under `screening:dials`, the claim's `words` by rules version, and the rules check forcing the second AI on a whole-word match, a listed word cleaned as the ad's text is (INC-1536); the rules constant is 4.
+- **INC-1536** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b5, #184, merge `e44f3168d`; its Records name it.
+
+## INC-1537
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1537 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N1: the route spends no dial before it starts screening work, and starts it whatever the door answered.
+  - Cause: the review's finding N1 names it; the decisive line, read by me at dev e44f3168d (read: src/routes/api/listings/publish.ts:63).
+  - Fix: a Cursor lane (src/routes/api/listings/publish.ts): start screening only after the door answered ok, or spend screenStart first as screen.ts does.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1537** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1537** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:252`, word for word): INC-1537: the publish route starts the screening only for a publish the door accepted.
+- **INC-1537** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1538
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1538 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N2: the verdict's rules_version digest folds in the forcing words and is shown to every screening:view holder.
+  - Cause: the review's finding N2 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261208140100_8c4e7d21-6a3b-4f95-b1d8-2e5a9f0c3b62.sql:39).
+  - Fix: a Cursor lane (SQL): return only the policy half to callers without screening:dials, or derive the words part from a secret or a change counter.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1538** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1538** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:253`, word for word): INC-1538: the rulebook digest folds the active words in with the server's own secret; the secret is a closed singleton read by one function.
+- **INC-1538** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1538** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1539
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1539 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N3: my_listing_result names severe policy codes to the refused seller.
+  - Cause: the review's finding N3 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:149).
+  - Fix: the operator's decision first (a security trade-off, G17): if severe codes are not for the seller, a Cursor lane returns one generic marker with a proof case and a Lovable lane draws it.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1539** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1539** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:254`, word for word): INC-1539: a refused seller reads one general `severe` entry for every severe reason.
+- **INC-1539** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1539** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1540
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1540 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N4: admin_screening_dials and admin_screening_log reveal the private numbers on screening:dials without its step-up.
+  - Cause: the review's finding N4 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261204060400_7b3c1e52-90a4-4d68-8f2e-6a1d5c0b9e41.sql:160).
+  - Fix: a Cursor lane (SQL): require_step_up_if_needed('screening','dials') before revealing them, or answer set without them.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1540** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1540** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:255`, word for word): INC-1540: the dials, the log and the readings give the private numbers only to a holder of `screening:dials` whose second factor is fresh; a stale one reads the viewer's shape.
+- **INC-1540** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1540** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1541
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1541 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N5: admin_set_screening_meaning lets a pinned severe code's refuses be blanked, so the judges stop seeing it.
+  - Cause: the review's finding N5 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261207075610_e6d73de0-6433-4fd6-b993-9b9937ec5cfb.sql:54).
+  - Fix: a Cursor lane (SQL): refuse an empty refuses on a pinned row, in the door or the floor trigger.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1541** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1541** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:256`, word for word): INC-1541: a pinned code's text cannot be emptied, by the meaning door or the floor.
+- **INC-1541** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1542
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1542 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N6: screening_record and screening_apply accept a verdict from a worker whose lease has lapsed.
+  - Cause: the review's finding N6 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261203150300_3f1e98c6-b77a-4541-86eb-90805b7b40a8.sql:62).
+  - Fix: a Cursor lane (SQL and the worker): a claim token from screening_claim, required with a live lease in record and apply.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1542** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1542** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:257`, word for word): INC-1542: a job's record and apply take the claim's token and the live lease.
+- **INC-1542** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1542** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1543
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1543 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N7: the model's fit object is stored with no key allowlist or byte bound (OWASP LLM05).
+  - Cause: the review's finding N7 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261203150300_3f1e98c6-b77a-4541-86eb-90805b7b40a8.sql:122).
+  - Fix: a Cursor lane (SQL): a key and type allowlist with a byte ceiling, in the door and as a CHECK.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1543** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1543** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:258`, word for word): INC-1543: a judge's fit is stored only as `{category}` with `yes`, `no` or `unsure`, at most 256 octets, by the door and by a CHECK.
+- **INC-1543** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1543** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1544
+
+- **INC-1544** (the supervisor's record, 9 Dec; a finding of the security review of 2026-12-08, not yet fixed): its text stands in the Project's `claude/supervisor-running-record-2026-12-09-addendum-198.md` and enters this file at the records turn after its fix is live on ethio-prod (G51, G66).
+
+- **INC-1544** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1545
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1545 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N10: admin_edit_listing_core still lets an enforcer edit a held ad and delete its photo rows (DEC-455 keeps a held ad as evidence).
+  - Cause: the review's finding N10 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261203150500_9b342fe6-4b36-4420-98d2-e75d05ce2b3b.sql:87).
+  - Fix: a Cursor lane (SQL): refuse held too, or a DEC that records it as intended.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1545** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1545** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:259`, word for word): INC-1545: the staff edit refuses a held ad as `postingHeld`, with words.
+- **INC-1545** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1546
+
+- **INC-1546** (the supervisor's record, 9 Dec; a finding of the security review of 2026-12-08, not yet fixed): its text stands in the Project's `claude/supervisor-running-record-2026-12-09-addendum-198.md` and enters this file at the records turn after its fix is live on ethio-prod (G51, G66).
+
+- **INC-1546** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's gate: before any market's switch is turned on; an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1547
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1547 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N12: a person's pass and an enforcer's pass are reused for the same content under every later rules version, even after a new severe code.
+  - Cause: the review's finding N12 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261203150200_4fcfd50d-3b22-4f50-b677-ce38a2e53dc1.sql:158).
+  - Fix: the operator's confirmation (a security trade-off, G17): keep by DEC, or a Cursor lane re-judges on a new severe code.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1547** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1547** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:260`, word for word): INC-1547: a person's pass stands until a severe rule is made active after it.
+- **INC-1547** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1547** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1548
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1548 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N14: /api/translate-test makes two service-key reads before its dial, and readTestKit reads any language's kit without the translator's language scope (staff only).
+  - Cause: the review's finding N14 names it; the decisive line, read by me at dev e44f3168d (read: src/routes/api/translate-test.ts:119).
+  - Fix: a Cursor lane (route and server): the dial first and the scope check, and both in the role matrix.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1548** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1548** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:261`, word for word): INC-1548: the translation test spends its press dial before its first read made with the service key.
+- **INC-1548** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1549
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1549 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N15: admin_upsert_language and admin_upsert_country choose create or update from an unlocked read before the gate (staff race).
+  - Cause: the review's finding N15 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261201144600_d7e02c17-14c3-4d26-9704-eb85083efd96.sql:32).
+  - Fix: a Cursor lane (SQL): lock or serialise on the code.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1549** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1549** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:262`, word for word): INC-1549: the language and country upserts take an advisory lock before their existence read.
+- **INC-1549** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1550
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1550 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N16: the lint translation_ai_mark_writers counts only bodies naming ai_approved_value; it misses ai_note and service-key route writes.
+  - Cause: the review's finding N16 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261205090200_a28bed6c-7122-4964-8d52-7aed48b69105.sql:95).
+  - Fix: a Cursor lane (the lint): count ai_note and the route writers.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1550** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1550** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:263`, word for word): INC-1550 (database half): `security_lints`' `translation_ai_mark_writers` also counts a body that names the note column.
+- **INC-1550** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971` and Lovable L-2, #190, merge `c6859fbf0`; its Records name it.
+
+## INC-1551
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-198.md`, word for word:
+
+- INC-1551 (the supervisor's record, 9 Dec) — claude/security-review-2026-12-08.md, N18: the posting gate blocks a held ad only when its screening mark says severe, so a future hold writer that omits the mark fails open.
+  - Cause: the review's finding N18 names it; the decisive line, read by me at dev e44f3168d (read: supabase/migrations/20261205050100_85a3a054-20fc-44de-bab1-c543b8fc1fa2.sql:57).
+  - Fix: a Cursor lane: a census test that every hold writer sets the mark.
+  - Prevention: that lane's guard; until it lands, the tracker's before-launch block names this number and the review by name (revision 312), and every later review lists it as carried until the fix is live.
+
+- **INC-1551** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:250`, word for word): INC — FIXED in cursor-c1 (pull request 186), each by number and by what the code now does, for INC-1529 (door half), INC-1537, INC-1538, INC-1539, INC-1540, INC-1541, INC-1542, INC-1543, INC-1545, INC-1547, INC-1548, INC-1549, INC-1550 (database half) and INC-1551:
+- **INC-1551** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:264`, word for word): INC-1551: every move to `held` writes the screening mark's `severe` key, and `holdMarkOffenders` fails a body that holds without writing it.
+- **INC-1551** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:268`, word for word): register row — the screening pipeline's row gains: "the claim token (a job's record and apply take the live claim's token, INC-1542)", "the closed fit shape (INC-1543)", "a person's pass until a severe rule (`severe_since`, INC-1547)", "the salted words' part (`screening_secret`, INC-1538)", "the seller's general severe marker (INC-1539)", "the private numbers' read-side step-up (INC-1540)" and "the hold mark census (`holdMarkOffenders`, INC-1551)".
+- **INC-1551** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; its Records name it.
+
+## INC-1552
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-200.md`, word for word:
+
+- INC-1552 (OPEN; owner L-1 ruling 2 for the instance, C-6 for the guard): L-1 turn 1's import of the leaving mark into the reporter split src/lib/stale-chunk.ts into its own first-paint chunk on every page (/ +289 B, /admin +297 B; measured 03:41Z on two builds of fc8da99cd with the package write-back vs a92067b2c).
+  - Cause: a module the entry holds (stale-chunk.ts) became an import of a shared-shell module (on-demand-failure.ts, listed) while it is not in SHARED_SHELL_MODULES, so the bundler gave it a chunk of its own; nothing fails on a new first-paint chunk made only of the repository's own modules (read: scripts/route-budgets.mjs:212; src/lib/on-demand-failure.ts:4 at fc8da99cd).
+  - Fix: ruling 2 moves the mark into the reporter's module (prototype measured: / +46 B, /admin +23 B, no new chunk).
+  - Prevention: lane C-6 (CI tooling): the budget step fails on a first-paint chunk made only of the repository's own modules outside SHARED_SHELL_MODULES (scripts/check-bundle-size.mjs with the module census of scripts/bundle-closure.mjs).
+
+- **INC-1552** (the supervisor's later word; records turn R21): FIXED — by Lovable L-1, #187, merge `8c48dedca`; read on dev `f3f134e43`.
+
+## INC-1553
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-201.md`, word for word:
+
+- INC-1553 (OPEN; owner Lovable lane L-2, the on-demand loaders): six log lines in the failure paths of on-demand loads write their own warning or error without reading the page's leaving mark, so a page that is leaving can still log an abandoned download as a failure (Lovable's K2 list at ef09ded06).
+  - Cause: INC-1416's rule now lives in the one logger (logOnDemandFailure), but these loaders log by their own console calls, and the on-demand census reads only who reports and who says it in place, not every log line in a load's failure path — read: src/i18n/provider.tsx:724 at ef09ded06 (also src/components/ui/overlay-loader.ts:36, src/i18n/compiled-catalog.ts:136, src/lib/supabase-door.ts:366, src/lib/error-report.ts:29 and :32).
+  - Fix: each moves onto the one logger or names why it stays (supabase-door.ts is Cursor's file: its line goes to a Cursor lane).
+  - Prevention: lane L-2: scripts/conformance/on-demand-failure.test.ts gains a census that every console call in a .load() failure path goes through logOnDemandFailure or carries an allowance line with its reason.
+
+- **INC-1553** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's client-code debts that Stage 2 touched (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1554
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-201.md`, word for word:
+
+- INC-1554 (OPEN; owner Lovable lane L-2; found 05:3xZ while prototyping L1-4): the member's own legal page names the language of each acceptance by a branch of its own — literal `"en"` and `"am"` compared in app code, a template key `legal.lang.${row.language}`, and a language that is no longer public as its bare code — beside the one language-name hook the staff screens use.
+  - Cause: the language-name mechanism (useLanguageName, src/features/admin/language-name.ts) lives in the admin feature and its census LNM-C1 counts only builders of the staff prefix `admin.legal.lang.`, so a member page's builder of `legal.lang.` and its bare-code fallback were never consumers by its definition — read: src/features/legal/my-legal-page.tsx:80 at dffe5d53a (and :82, `languageRowName`, src/lib/format-locale.ts:21, whose fallback is the code).
+  - Fix: one language-name reader for every reader (member and staff): the en/am words, the row's own name, then formatLanguageName (L1-4's helper), with the member page calling it; languageRowName retired or folded into it.
+  - Prevention: lane L-2: the census widens to every builder of a `*.lang.` key and every caller of languageRowName outside the one reader (a planted member-page copy refused).
+
+- **INC-1554** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's client-code debts that Stage 2 touched (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1555
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-201.md`, word for word:
+
+- INC-1555 (OPEN; owner Cursor lane C-6; found 05:5xZ while prototyping L1-4): once L1-4 lands, the format allowance for the translation picker (scripts/conformance/format-allowlist.txt:11, src/server/translation-languages.ts) gives a reason that is no longer true — "reader-locale.ts has no language-name function" — while src/lib/language-names.ts holds one.
+  - Cause: an allowance line's reason names a fact about another file, and no check reads that fact again when the other file changes; G55's checks read a line's presence, reason and date, never its truth — read: scripts/conformance/format-allowlist.txt:11 at 1fcc993f1.
+  - Fix: C-6 moves the picker's names onto the one helper where its enumeration allows (the picker lists every two-letter code the runtime names, in the fallback language), or rewords the line with the reason that stands, by the supervisor's exact text.
+  - Prevention: lane C-6: an allowance line that names another file's absence of a function is refused by the allowlist reader when that file exports a function of that name (a planted line refused).
+
+- **INC-1555** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1556
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-203.md`, word for word:
+
+- INC-1556 (9 Dec 08:5xZ; the supervisor's record; class: a browser test whose work grows with a registry inside one fixed time budget). Cause: OLS-10 walks PATHS.slice(12), 11 of the 23 admin sections, in one 60 s test (each path in each mode with a language switch per public language), while OLS-6 to OLS-9 walk three each; the spec file's five tests took 103.2 s at mobile-360 on run 48200739761 (the lane weights), so OLS-10 alone takes about 49 s (ESTIMATE, by its share of paths), and every admin section Stage 2 adds lengthens it; it flaked on 27 Nov and 1 Dec and failed outright on #187. AG-1 walks all 23 sections in one test (e2e/admin-guides.spec.ts :132) — read: e2e/one-line-slots-admin.spec.ts:99. Fix: the walks run in bounded chunks of the registry, one test per chunk, so a test's work stays fixed as sections are added (OLS and AG-1). Prevention: a census refusing a browser test that loops over the admin registry, or a slice of it with no end, with a navigation per entry, outside the chunked form. Owner: lane CG (Cursor: e2e/** and scripts/test-ids.ts, whose case groups the chunked ids need), before Stage 2's Lovable admin screens add sections (DEC-605). L-1's code is not the cause on today's reading: its bundle loader keeps a GET with a deadline and the same fallback (src/i18n/bundle.ts, diff a92067b2c..10df9dbf6); a re-run of the failed jobs tests that reading.
+
+- **INC-1556** (cursor-cg's Records, `docs/governance/reports/cursor-cg.report.md:215`, word for word): INC — INC-1556 FIXED in cursor-cg (pull request 188): every browser test that walks a growing list is declared one test a part through `parts()` (`e2e/helpers/parts.ts`, `MOST_PAGES` = 6): OLS-6 to OLS-10 become one loop over `parts(PATHS, 3)`, AG-1 walks `parts(ADMIN_SECTIONS, 6)` with the Monetisation tail as AG-8, UG-9 keeps the routes that need the live ad and UG-10 walks the four that need a signed-in member only, A-5 asserts its group's length is at most `MOST_PAGES`; the census `scripts/conformance/registry-walks.test.ts` refuses a registry walk outside `parts()`.
+- **INC-1556** (the supervisor's later word; records turn R21): FIXED — by Cursor CG, #188, merge `6602e6f6c`; its Records name it.
+
+## INC-1557
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-203.md`, word for word:
+
+- INC-1557 (9 Dec 09:0xZ; the supervisor's record; class: a browser test that writes global state while the other project runs the same test). Cause: SCD-4's emergency stop closes every switch row that is on, every market's, so when mobile-360 and desktop-1280 run it at the same moment on the shared ethio-staging, the second project's first read sees 0 where it expects 1 — read: e2e/screening-pipeline.spec.ts:758 (cursor/c1 8601df1e7). CI is not hit (each lane has its own temporary backend and one worker), local runs on staging are. Fix: SCD-4 runs serial across projects or reads only its own scratch markets' rows. Prevention: the fix's census (a spec that presses the emergency stop runs in one project or is marked serial). Owner: Stage 2's next Cursor task that touches e2e/screening-pipeline.spec.ts (DEC-606: a problem found in a stage's test stays in the stage), not C-1 (its content is fixed, card A6, and SCD-4 touches none of its code).
+
+- **INC-1557** (cursor-c1's Records, `docs/governance/reports/cursor-c1.report.md:266`, word for word): INC — INC-1557 (named by ruling 2): the screening pipeline spec's emergency-stop test (SCD-4) collides when both projects run it at once on ethio-staging; CI is not hit; for Stage 2's next Cursor task that touches the spec.
+- **INC-1557** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1558
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-203.md`, word for word:
+
+- INC-1558 (9 Dec 09:1xZ; the supervisor's record; class: a test edit repeats a statement a text-keyed allowlist names, so its key matches two lines). Cause: the lane's SST-11 split repeats the outage answer and the door's refusal of src/routes/api/publish.test.ts, which scripts/conformance/provider-errors-allowlist.txt :37 and :38 name by their whole text; placeOf refuses a key that matches more than one line — read: scripts/conformance/kit.ts:230 (cursor/c1 8601df1e7; run 48266183515, Component tests, PROVERR-1). Fix: cursor-c1-ruling-2's patch cursor-c1-proverr.patch (sha256 85b8934d…): the two answers declared once and read four times, the two allowlist lines re-keyed to the declarations, none added; tested on /tmp/c1r2 (publish.test.ts and provider-errors.test.ts, 9 tests). Prevention: scripts/conformance/provider-errors.test.ts (CF-PROVERR-1, which caught it on its first CI run) and lane C-1's STEP 6 gate before its final push.
+
+- **INC-1558** (the supervisor's later word; records turn R21): FIXED — by Cursor C-1, #186, merge `e4833f971`; fixed by a ruling inside the lane before its merge.
+
+## INC-1559
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-204.md`, word for word:
+
+- INC-1559 (9 Dec 11:0xZ; the supervisor's record; class: the detail of a security hole not yet fixed on ethio-prod committed to the public repository). Cause: C-1's stop report states, for ten held numbers (INC-1538 to INC-1550 of the 8 Dec review), what the BASE did ("RED-FIRST INC-1542: base screening_record answered ok=true …"), pushed on the public branch cursor/c1 at the first stop, hours before the fix can be live; the brief's G51 line did not name red-first observations, and my read of that stop did not catch it (S1124) — read: docs/governance/reports/cursor-c1.stop-1.md:82 (cursor/c1 93ce2d6b8, lines 82 to 92). Fix: the window closes when the seven files are live on ethio-prod, right after #186's merge (the operator's apply); whether the ten lines are also struck from the tree before the merge is the operator's decision (they stay in the branch's history either way). Prevention: gate/held-detail.py (held numbers in gate/held-incs.txt), wired into gate/ruling-gate.sh so every ruling reads the lane's pushed head (backup ruling-gate.sh.bak-inc1559); it refuses exactly the ten lines on cursor/c1 and passes lovable/next; lane CG's GO carries the rule that a red-first line for a held number names the test and "red" only.
+
+- **INC-1559** (the supervisor's later word; records turn R21): FIXED — the window closed when #186's seven files were applied on ethio-prod; by Cursor C-1, #186, merge `e4833f971`; read on dev `f3f134e43`.
+
+## INC-1560
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-204.md`, word for word:
+
+- INC-1560 (9 Dec 12:1xZ, found by my census for lane CG's task on e4833f971): the phone frame's super admin walk ("super admin routes fit") checks a hand-written list of sixteen admin routes in one test, which misses every section added since it was written (the screening and safety pages, the AI console, listings, operations, errors), so the phone frame is never checked on them, and its one test grows with any route added by hand. Cause: the walk copies routes by hand instead of reading the sections registry, and nothing bounds a walk's length (read: e2e/phone-frame.spec.ts:72 at e4833f971, `await checkRoutes(page, [` with the list to :89). Fix: lane CG, Part A — the walk reads ADMIN_SECTIONS' paths plus its deep routes, in parts through the new parts helper. Prevention: the registry-walks census of lane CG (scripts/conformance/registry-walks.test.ts, new) refuses a navigating walk of more than six literal routes in one test and a walk of the registry outside parts().
+
+- **INC-1560** (cursor-cg's Records, `docs/governance/reports/cursor-cg.report.md:217`, word for word): INC — INC-1560 FIXED in cursor-cg (pull request 188): the phone frame's super admin walk reads `ADMIN_SECTIONS`' paths plus its deep routes in `parts(…, 6)`, one test a part, so a section added later joins a part with no edit; the census refuses a walk of more than six literal routes in one test.
+- **INC-1560** (the supervisor's later word; records turn R21): FIXED — by Cursor CG, #188, merge `6602e6f6c`; its Records name it.
+
+## INC-1561
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-205.md`, word for word:
+
+- INC-1561 (9 Dec 15:2xZ, Cursor's finding 1 in cursor-cg.report.md §13; the server census's one off-allowlist line on every lovable/next run since 47756664449 of 7 Dec): a staff member who holds translations:machine without translations:view gets every UI translate press answered "flagged: null, flagRead: failed" and a server error line `flag read-back admin_list_translations: permissionDenied` (TR-48's machine-only holder, e2e/admin-translations-governance.spec.ts:1763, makes it 8 times a run). Cause: the route's follow-up read calls a door whose permission the route's own gate does not grant (class: a route calls a door outside its gate's permission) — the route admits translations:machine (read: src/routes/api/translate.ts:98) and its flag read-back calls admin_list_translations (read: src/routes/api/translate.ts:260), whose door needs translations:view (read: scripts/doors/manifest.txt:83). Fix: the writer's own answer carries the validator's flag, so the route reads no second door (admin_machine_translation returns whether the text it stored is flagged; the read-back goes), at the door, in a Cursor lane (SQL and the route). Prevention: a census in scripts/conformance that, for every route under src/routes/api, refuses a door call whose manifest permission the route's auth does not grant, with its planted case; it rides the same lane. Not a security hole, no data lost, blocks no lane (DEC-083's census does not gate): before launch, Cursor (G71).
+
+- **INC-1561** (cursor-stage2-b6's Records, `docs/governance/reports/cursor-stage2-b6.report.md:249`, word for word): INC — INC-1561 FIXED: the translate route counted its flagged rows by reading `admin_list_translations` (permission `translations:view`) behind a `translations:machine` gate, so a holder of `translations:machine` alone met a refusal the route made for itself and the press logged a server error. `admin_machine_translation` now answers `{ ok: true, flagged }` and the route counts from each write's own answer; a write whose answer lacks `flagged` makes `flagged: null` with `flagRead: "failed"`, never 0; no read-back door is called. Prevention: CF-RDP-1..3 (a route calls only doors its own permission covers). Fix: pull request #189 (cursor-stage2-b6).
+- **INC-1561** (cursor-stage2-b6's Records, `docs/governance/reports/cursor-stage2-b6.report.md:253`, word for word): register row — Concern: a route calls only doors its own permission covers. Mechanism: the route's `defineRoute` `auth` blocks against the door manifest's permission column (`scripts/doors/manifest.txt`). Conformance guard: `scripts/conformance/route-door-permissions.test.ts` (CF-RDP-1..3). Exceptions: none. Notes: INC-1561's prevention; a door with no permission cell and a service-only function are not judged.
+- **INC-1561** (cursor-stage2-b6's Records, `docs/governance/reports/cursor-stage2-b6.report.md:259`, word for word): changelog — 2026-12-09 — cursor-stage2-b6 (DEC-611, INC-1561): a photo the upload check doubted is judged by the second AI on its image and shown only on a passing verdict that records it (`screening_material`, `screening_record`, `screening_apply`, `readObject`, the screening job's photos reader, the second judge and appeal tasks at version 2, the rules constant 5; browser tests SDP-9..12); the translate route counts `flagged` from `admin_machine_translation`'s own answer (INC-1561). apply f3f8167d → expect mark 20261209190000; apply 1b227e86 → expect mark 20261209190100; apply e5900dd6 → expect mark 20261209190200; apply 09c05624 → expect mark 20261209190300; apply 5c2a5a25 → expect mark 20261209190400; apply cfa6ec5f → expect mark 20261209190500.
+- **INC-1561** (cursor-stage2-b6's Records, `docs/governance/reports/cursor-stage2-b6.report.md:261`, word for word): roadmap — Stage 2, pull request B, part 2, task B6 (a doubted photo read by the second AI; INC-1561): ticked after its CI and merge.
+- **INC-1561** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b6, #189, merge `a67873c0a`; its Records name it.
+
+## INC-1562
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-205.md`, word for word:
+
+- INC-1562 (the supervisor's record, 9 Dec; Lovable's K2 line in its L-2 answer; class: a staff list draws a person's account id where a name belongs, INC-1529's class, the second instance). The name checks list draws the owner as the profile's id. Cause: the owner cell passes the id to the text primitive (read: src/features/admin-screening/name-checks.tsx:203). Fix: the before-launch list, a Lovable item after the door is read (the name beside the id, as INC-1529's two halves; a door key first if the list's door answers none). Prevention: lane LTR's successor on the before-launch plan builds, with the fix, a census under src/ that no admin table cell draws a field named as an id as its text; until then this number stands on the tracker's before-launch block.
+
+- **INC-1562** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's Stage 2 close-out screens (C2); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1563
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-206.md`, word for word:
+
+- INC-1563 (9 Dec 21:1xZ, found by Lovable's plan of lane LTR; class: a list built from a literal that will multiply, the length of a language's code; not a security hole, not a data loss, no block on a lane in flight): the guided add-a-language picker never offers a language that has only a three-letter code. The language door admits one and the Add form's typed code takes one, so such a language can be added by hand today.
+  - Cause: the server builds the picker's list by drawing every pair of two letters and never a code of three. read: src/server/translation-languages.ts:18 (the two loops over `LETTERS`); the door's own rule read at supabase/migrations (the code pattern of two to eight letters).
+  - Fix: the list also draws the three-letter codes the runtime names (Cursor's file under src/server); owner: the next Cursor lane after cursor-stage2-b6, by the operator's word (card A4), else the before-launch list. ESTIMATE of its size is that lane's to carry.
+  - Prevention: that lane's server test with a three-letter code in the list; on the screen side lane LTR's LP-3 (the picker offers and submits a three-letter code its list holds), turn 4.
+
+- **INC-1563** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1564
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-206.md`, word for word:
+
+- INC-1564 (9 Dec, from cursor-stage2-b6's report, D6 and finding 2; class: an allowance raised against its own law): `e2e/screening-pipeline.spec.ts` holds 31 tests against the rule's 25, and its allowance line's count was raised twice (cursor-stage2-b5, cursor-stage2-b6) though the line's law says a count only falls.
+  - Cause: two tasks of mine put their browser tests in that file by name. read: s2/b6/cursor-stage2-b6.md:74 (STEP 5 names the file for SDP-9 to SDP-12); s2/b6/final-report-8489d7104.md:160 (the allowance's change).
+  - Fix: the file split by area (the base, the word list, the photos) in Cursor's next tests and CI lane; the allowance line removed.
+  - Prevention: in the same lane, the spec-size census refuses a count higher than the base's for a line that already exists (a guard change); until then my tasks name a new spec file for a new group of tests in a file at its limit.
+
+- **INC-1564** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1565
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-206.md`, word for word:
+
+- INC-1565 (9 Dec, from the same report, findings 1 and 3; class: defence in depth owed at a new mechanism; MINOR): `readObject`'s catch drops the thrown error's text, so a network failure and a signing failure read the same in the log; and the second judge's and the appeal's image rule has no `all`, so the gateway would drop a bad image silently (the worker's own count check is the only guard).
+  - Cause: my prototype and my task fixed both forms. read: s2/b6/final-report-8489d7104.md:237 and :239.
+  - Fix: Cursor's next screening task logs the error's text through the one error-text reader and sets `all` on the two tasks' image rules.
+  - Prevention: lane CS2B7 (Cursor's next screening task): its tests in src/server/media/storage.test.ts (a read that throws names its cause in the log line) and src/server/screening/judge-tasks.test.ts (a call with one unreadable image is refused by the gateway itself).
+
+- **INC-1565** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:272`, word for word): INC — INC-1565 FIXED (cursor-stage2-b7): `readObject`'s catch answers the thrown error's name as `detail` and `screeningPhotos` writes it in its one log line, so a network failure and a signing failure read apart; the second judge's, its twin's and the appeal's image rule gains `all: true`, so the gateway fails a call rather than drop an image. Proven red-first by SOR-6 and SPH-4 (both fail on the base sources, pass on the fix; SOR-4's three typed failures unchanged), `src/server/media/storage.ts`, `src/server/jobs/screening-photos.ts`, `src/server/ai/tasks.ts`.
+- **INC-1565** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:288`, word for word): changelog — 2026-12-10 — cursor-stage2-b7: the test-set and attack-set runners and a language proven by its recorded run. Five migrations: the sets, items, photos, runs and run items as closed tables; the decision code moved into `screening_answer_read` and `screening_route_core` (the live record door and the test record door call the same two); the test queue's three doors, its photos door and its close with the frozen bars; three staff doors and a reader (`screening:policy`, `screening:view`); the minute job `screening-test-run`. The two test features ship off, every market's switch stays off, and a language forces the second AI until a recorded run of its test set passes. INC-1565 fixed (a thrown read names its error; the judges' image rule fails a call rather than drop an image). apply 77b516c3 → expect mark 20261210100000; apply e23516a3 → expect mark 20261210100100; apply 3b70f611 → expect mark 20261210100200; apply de066515 → expect mark 20261210100300; apply d1dd1537 → expect mark 20261210100400.
+- **INC-1565** (the supervisor's later word; records turn R21): FIXED — by Cursor's cursor-stage2-b7, #192, merge `d07f30fec`; its Records name it.
+
+## INC-1566
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-206.md`, word for word:
+
+- INC-1566 (9 Dec, from the same report, finding 4; class: e2e leftovers, INC-1344's): every scratch photo a browser test plants as a row only queues a storage-purge row when its ad is deleted, naming an object that never existed; what the purge job does with such a row is not read.
+  - Cause: the photo rows' delete trigger queues a purge for every row, and the tests' photos are rows without objects. read: supabase/migrations/20261129145400_139b3206-b788-468c-b6b0-e44125c65a20.sql:108 (as the report cites it; to be read again by me on ethio-staging).
+  - Fix: my read of ethio-staging's purge queue for keys of the e2e prefix (reads only), then, if rows stand, their removal by the tests' own cleanup in Cursor's next tests and CI lane.
+  - Prevention: that lane's reaper line for the purge queue, and its census.
+
+- **INC-1566** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1567
+
+The running record, `claude/supervisor-running-record-2026-12-09-addendum-206.md`, word for word:
+
+- INC-1567 (9 Dec, Lovable's K2 sweep of LTR turn 1, read only; class: staff screens outside three shared mechanisms): (a) raw model codes or evidence drawn on staff screens (src/features/admin-safety/code-list.tsx, policy-page.tsx, src/features/admin-listings/listing-photos.tsx); (b) two component door calls outside a declared family (translator-card.tsx, listing-settings.tsx); (c) search or filters held outside the address on twelve admin lists.
+  - Cause: each screen predates its mechanism's census or sits outside its domain. read: s2l/ltr-turn1-reply.md:81 (the sweep's list, file and line).
+  - Fix: (c) joins INC-1530's Lovable lane (the one Filters control and its census); (a) and (b) are items of the client-code debts lane.
+  - Prevention: lane INC-1530's census for (c); for (a) and (b) the censuses those lanes add (a staff screen draws a code through the closed list; a component calls a door through its family).
+
+- **INC-1567** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's Stage 2 close-out screens (C2) and its client-code debts (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1568
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-210.md`, word for word:
+
+- INC-1568 (10 Dec, Cursor's finding K2 at the migration stop; class: a census that reads a table's name as a function's call). The door census reads any name before a bracket as a call, so `INSERT INTO public.screening_test_photos (…)` in admin_add_screening_test_items reads as a call of the reader screening_test_photos(uuid, uuid) and the census asks the add door to carry its refusal staleJob.
+  - Cause: CALLED_NAME matches a name followed by an opening bracket with no regard to the keyword before it, and the index keeps every function's name. read: scripts/doors/chain.ts:31
+  - Fix: the allowance line Cursor wrote (callee-code-missing admin_add_screening_test_items … staleJob, until 2027-05-31), accepted by R3; the second chat names INC-1568 in the line's reason.
+  - Prevention: a table-aware read in scripts/doors/chain.ts (a name that follows INSERT INTO, UPDATE or DELETE FROM is a written table, never a call), with its self-test; lane: the before-launch Cursor lane that owns the door census (on the tracker's Before launch list).
+
+- **INC-1568** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:274`, word for word): INC — INC-1568 (10 Dec 2026; found by Cursor at cursor-stage2-b7's migration stop; OPEN). Defect: the door census reads any name before a bracket as a function's call (`scripts/doors/chain.ts` :31, `CALLED_NAME`), so `INSERT INTO public.<table> (` reads as a call of a function that shares the table's name; for the table `screening_test_photos` and the reader `screening_test_photos(uuid, uuid)` the census reported a refusal code the add door cannot raise. Class: a guard's reading of SQL text (concern: the door census's call graph; mechanism: `scripts/doors/chain.ts`). Cause: `CALLED_NAME` holds no notion of a table. Fix: one allowance line in `scripts/doors/check-doors-allowlist.txt` (`callee-code-missing … staleJob`, until 2027-05-31). Prevention: a table-aware read in `chain.ts` with a planted case, in a Cursor guards lane before launch.
+- **INC-1568** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:278`, word for word): INC — INC-1571 (10 Dec 2026; found by Cursor at cursor-stage2-b7's stop 2; OPEN). Defect: CF-SCW-1 (`scripts/conformance/screening-worker.test.ts`) reads `Uint8Array.from(` in the worker's folder as a table read. Class: a guard that reads a name before a bracket (INC-1568's class, its second instance). Cause: the census matches `.from(` by text, not by its receiver (read: `scripts/conformance/screening-worker.test.ts`, the pattern of CF-SCW-1). Fix: with INC-1568, in the lane that owns the door census. Prevention: that lane's planted cases, a typed array's `from` and a table that shares a function's name, each read as no call.
+- **INC-1568** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:282`, word for word): register row — Screening pipeline: one decision code in two cores, the test queue beside the live queue, and a language proven by its recorded run. Concern: what the pipeline decides after one pass is the same code for an ad and for a test item, and a language forces the second AI until a recorded run of its test set passes. Mechanism: `screening_answer_read` and `screening_route_core` (`supabase/migrations/20261210064600_e23516a3-8a66-43b6-82c5-e58c361fb20d.sql`) called by `screening_record` and `screening_test_record`; the test queue `screening_test_claim`, `screening_test_record`, `screening_test_apply`, `screening_test_photos` and `screening_test_close` (`20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql`) over the five closed tables of `20261210064500_77b516c3-4644-4142-853b-ce98451f88fd.sql`; `screening_language_proven(language, country, rules version)`; the staff doors of `20261210064800_de066515-0cf6-44f4-baa6-ec7ab617094b.sql`; the minute job `src/server/jobs/screening-test-run.ts` through the one job core `runQueueJob` (`src/server/jobs/screening-run.ts`). Guard: the migrations' own proofs (file 2 (every case of the earlier record-door proofs asserted again), file 3 (a)–(g)), the door census and manifest, CF-JOBS-1, STJ-1 to STJ-5, SPT-1, SPT-4, SPT-5. Exceptions: `scripts/doors/check-doors-allowlist.txt` (INC-1568, three `filter-off-helper` lines). Notes: the test claim takes no aim (INC-1570).
+- **INC-1568** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1569
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-211.md`, word for word:
+
+- INC-1569 (10 Dec, Lovable's K2 list at lane LTI's plan; OPEN; class: an import's result names no refused row and no reason, DEC-464). The strings import's result shows counts of skipped and flagged rows only. Cause: the import route answers counts alone and the bar draws them (read: src/features/admin/translations/transfer-bar.tsx:119). Fix: the route's answer gains the rows with their reasons (Cursor's file) and the bar lists them (Lovable's); owner: the before-launch list. Prevention: a user-facing row for the import's result with its component test, in the lane that fixes it.
+
+- **INC-1569** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1570
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-211.md`, word for word:
+
+- INC-1570 (10 Dec, Cursor's stop 2; OPEN; class: a claim with no aim, INC-1518's class). `screening_test_claim` opens and takes runs of every active set and abandons a run of another rules version. Cause: the test claim was designed without the live claim's job argument (read: docs/governance/briefs/cursor-stage2-b7-design.md:1). Fix: an optional set argument by a migration in the next Stage 2 database lane. Prevention: that lane's proof that an aimed claim touches no other set, and SPT-5 leaving the serial lane.
+
+- **INC-1570** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:276`, word for word): INC — INC-1570 (10 Dec 2026; found by Cursor at cursor-stage2-b7's stop 2; OPEN). Defect: `screening_test_claim` takes no aim: any claim on a backend opens a run for every active set on sealed marks, takes any due item and abandons a run whose rules version is not its caller's, so two workers on one backend, or a test and the minute job, take or abandon each other's runs. Class: a claim with no aim (INC-1518's class, the test queue's instance). Cause: the test claim was designed without the live claim's job argument (read: `docs/governance/briefs/cursor-stage2-b7-design.md`, the test claim's section). Fix: an optional set argument of the test claim, by a migration in the next Stage 2 database lane. Prevention: that lane's proof that a claim aimed at one set opens and takes nothing of another, and SPT-5 leaving the serial lane.
+- **INC-1570** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:282`, word for word): register row — Screening pipeline: one decision code in two cores, the test queue beside the live queue, and a language proven by its recorded run. Concern: what the pipeline decides after one pass is the same code for an ad and for a test item, and a language forces the second AI until a recorded run of its test set passes. Mechanism: `screening_answer_read` and `screening_route_core` (`supabase/migrations/20261210064600_e23516a3-8a66-43b6-82c5-e58c361fb20d.sql`) called by `screening_record` and `screening_test_record`; the test queue `screening_test_claim`, `screening_test_record`, `screening_test_apply`, `screening_test_photos` and `screening_test_close` (`20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql`) over the five closed tables of `20261210064500_77b516c3-4644-4142-853b-ce98451f88fd.sql`; `screening_language_proven(language, country, rules version)`; the staff doors of `20261210064800_de066515-0cf6-44f4-baa6-ec7ab617094b.sql`; the minute job `src/server/jobs/screening-test-run.ts` through the one job core `runQueueJob` (`src/server/jobs/screening-run.ts`). Guard: the migrations' own proofs (file 2 (every case of the earlier record-door proofs asserted again), file 3 (a)–(g)), the door census and manifest, CF-JOBS-1, STJ-1 to STJ-5, SPT-1, SPT-4, SPT-5. Exceptions: `scripts/doors/check-doors-allowlist.txt` (INC-1568, three `filter-off-helper` lines). Notes: the test claim takes no aim (INC-1570).
+- **INC-1570** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1571
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-211.md`, word for word:
+
+- INC-1571 (10 Dec, Cursor's stop 2; OPEN; class: a guard that reads a name before a bracket, INC-1568's class, second instance). CF-SCW-1 reads `Uint8Array.from(` in the worker's folder as a table read. Cause: the census matches `.from(` by text (read: scripts/conformance/screening-worker.test.ts:1). Fix: with INC-1568 in the lane that owns the door census. Prevention: planted cases in that lane (a typed array's `from`; a table sharing a function's name).
+
+- **INC-1571** (cursor-stage2-b7's Records, `docs/governance/reports/cursor-stage2-b7.report.md:278`, word for word): INC — INC-1571 (10 Dec 2026; found by Cursor at cursor-stage2-b7's stop 2; OPEN). Defect: CF-SCW-1 (`scripts/conformance/screening-worker.test.ts`) reads `Uint8Array.from(` in the worker's folder as a table read. Class: a guard that reads a name before a bracket (INC-1568's class, its second instance). Cause: the census matches `.from(` by text, not by its receiver (read: `scripts/conformance/screening-worker.test.ts`, the pattern of CF-SCW-1). Fix: with INC-1568, in the lane that owns the door census. Prevention: that lane's planted cases, a typed array's `from` and a table that shares a function's name, each read as no call.
+- **INC-1571** (the supervisor's later word; records turn R21): OPEN — owner: the before-launch list (docs/governance/launch-gate.md, its section of 2026-12-11); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1572
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1572 (10 Dec, cursor-stage2-b7's report, K2 and Findings 5; OPEN; class: two readers of a caught error). `thrownName` in src/server/media/storage.ts sits beside the one reader `errorText` (src/lib/error-text.ts); the design asked for the name alone. Cause: my design fixed a name-only reading and the one reader has no name-only mode (read: s2/b7/final-report-8c5ea52ad.md:176). Fix: `errorText` gains a name-only reading and storage.ts calls it, in Stage 2's next Cursor lane. Prevention: a census that refuses a second reader of a caught error under src/server, in that lane.
+
+- **INC-1572** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's Cursor task cursor-stage2-b8 (in flight); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1573
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1573 (10 Dec, the same report, K2 and Findings 6; OPEN; class: a cache keyed narrower than what it holds). The live `screening_claim` keys `policies` and `words` by the rules version, so two markets of one claim with equal policy versions but different word lists would share the first one's list. Cause: the claim's key was the rules version alone (read: s2/b7/final-report-8c5ea52ad.md:180). Fix: key by market and version, by a migration in Stage 2's next database lane (with INC-1570). Prevention: that lane's proof with two markets of one version and different word lists.
+
+- **INC-1573** (the supervisor's later word; records turn R21): CLOSED — no defect: one version means one rulebook and one word list, so the claim's cache by version is right; cursor-stage2-b8 carries the standing proof.
+
+## INC-1574
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1574 (10 Dec, the same report, Findings 8; OPEN; class: a shared mechanism without its conformance guard, G0.4). `runQueueJob` (src/server/jobs/screening-run.ts:152) is the job core of both queues and has no census; a third queue writing its own lease would pass. Cause: my design named no guard for the extracted core (read: s2/b7/final-report-8c5ea52ad.md:205). Fix: a census over src/server/jobs/ that every caller of job_lease_take goes through runQueueJob, in Stage 2's next Cursor lane. Prevention: that census in scripts/conformance/, proven on a planted second lease, in Stage 2's next Cursor lane.
+
+- **INC-1574** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's Cursor task cursor-stage2-b8 (in flight); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1575
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1575 (10 Dec, the same report, Findings 4 and 7; OPEN; class: stale references in tests). SCP-1's NEW_TABLES (e2e/screening-pipeline.spec.ts:66) lists seven screening tables and none of the later seven; e2e/helpers/screening-moves.ts:286 names the dropped screening_route in a comment. Cause: the closure list was written for the base and not extended (read: s2/b7/final-report-8c5ea52ad.md:233). Fix: the list derived from the migrations' screening tables, in Stage 2's next Cursor lane with the spec's split (INC-1564). Prevention: SCP-1 in e2e/screening-pipeline.spec.ts reads the tables from the catalogue by prefix rather than a hand list, in Stage 2's next Cursor lane.
+
+- **INC-1575** (the supervisor's later word; records turn R21): OPEN — owner: Stage 2's last Cursor task, cursor-stage2-b12 (the gate's proofs and the test findings); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1576
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1576 (10 Dec 16:1xZ; found by gate/census-lines.py on dev cd08e1968's run 48583624007, shard 7; the second occurrence of INC-1014 of 30 Oct): `[ssr-error] /__root gate fetch threw upstream ssr language gate timed out after 1500ms`, once, on a temporary backend, with no failed test (the next tests in the log: PW-89 and SAP-1). The page degraded as Law F4 says (base language only for that one document); the line is the only effect. Class: a server read with a deadline whose one slow answer drops a page's languages for that request.
+  - Cause: the server-side language gate reads the languages table on every document with a 1,500 ms deadline and keeps nothing from the last good read, so one slow answer of a loaded backend removes the published languages from that document. read: src/routes/__root.tsx:120
+  - Fix: the server keeps the last good language list for a short life and uses it when a read fails or times out, logging one quiet line; the [ssr-error] stays for a read with no list to fall back on. Owner: Lovable's client-code debts (DEC-618), the lane after LQ (src/routes/__root.tsx is Lovable's by the branch guard).
+  - Prevention: the server-line census already names every occurrence (gate/census-lines.py with gate/census-known.json now mapping the line to INC-1576; DEC-083's census in CI); the fix's lane adds a unit test of the fallback (a planted slow read answered from the kept list).
+
+- **INC-1576** (the supervisor's later word; records turn R21): OPEN — owner: Lovable's client-code debts that Stage 2 touched (C4); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
+
+## INC-1577
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-212.md`, word for word:
+
+- INC-1577 (10 Dec 16:3xZ; the operator's walk): the AI features page (/admin/ai, section `ai`, menu group `services`, "AI and safety") is the one page of the area that is not among the area's tabs and does not draw them. Class: a page of an area outside the area's tab mechanism.
+  - Cause: the tabs list was built for the screening pages (parts A to E) and the AI page, older, was never added; nothing ties a section of the group to a tab. read: src/features/admin-safety/safety-tabs.tsx:7
+  - Fix: lane LQ, ruling 1 item 12: the tab after Overview, the AI page draws the tabs, its component tests and row A27.16.
+  - Prevention: src/features/admin-safety/safety-tabs.census.test.ts (new in lane LQ, ruling 1 item 13): every section of the group `services` has its tab with the same path and door, and every tab its section.
+
+- **INC-1577** (the supervisor's later word; records turn R21): FIXED — by Lovable LQ, #195, merge `08981ac5a`; read on dev `f3f134e43`.
+
+## INC-1578
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-213.md`, word for word:
+
+- INC-1578 (10 Dec 18:5xZ; found by Cursor in lane CTOOLS, its question 1 of 2 put to the operator; class: an error report that can carry stored rows reaching a public log). The apply tool printed psql's last six stderr lines of a failed file into the job log and the job summary; the repository is public, so the log is public, and a DETAIL line can hold a whole row (a check violation's "Failing row contains …").
+  - Cause: the one psql runner spawned psql at its default verbosity, so DETAIL, HINT, QUERY and CONTEXT lines reached the printed tail. read: s2/ctools/pkg-cursor-ctools/cursor-ctools/apply-migrations.ts:230
+  - Fix: `-v VERBOSITY=terse` in psqlOf, so every psql call (the file apply and both mark reads) prints the primary message and position only; ruled to Cursor in the open chat (m-0162), a named Departure from my prototype. A security hole by card A6, so it rides lane CTOOLS.
+  - Prevention: lane CTOOLS's test asserting every call recorded by the fake psql (calls.log, scripts/ci/apply-migrations.test.ts) carries VERBOSITY=terse.
+
+- **INC-1578** (cursor-ctools's Records, `docs/governance/reports/cursor-ctools.report.md:215`, word for word): INC — INC-1578 (the number given by the operator's answer of this turn) — class: an error report that can carry stored rows reaching a public log. Cause: the apply script's psql calls ran at psql's default verbosity, whose error report adds DETAIL, HINT, QUERY and CONTEXT lines to the primary message, and the script prints the tail of that report into the job log, the error annotation and the run summary of a repository whose logs are public while it is. Fix: `psqlOf` (`scripts/ci/apply-migrations.ts`), the one place psql is spawned, passes `-v VERBOSITY=terse`, so every call's error report holds severity, primary text and position only; found in the self-review before the first push and never on dev. Prevention: CF-APM-3 asserts that every call the stand-in psql records carries `-v VERBOSITY=terse` and that a planted DETAIL row value reaches neither the printed log nor the summary; red-first: the same assertion failed against the script before the change.
+- **INC-1578** (the supervisor's later word; records turn R21): FIXED — by Cursor CTOOLS, #194, merge `8381ba897`; its Records name it.
+
+## INC-1579
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-213.md`, word for word:
+
+- INC-1579 (10 Dec 20:5xZ; reported by Cursor in lane CTOOLS's report, chat only (G51); pasted by the operator 15:43 New York; class: a CI job's database connection that encrypts without verifying the server; security: the repository gets this number alone until the fix is live (G51, G66)). The apply tool connects with libpq's mode `require`: TLS without a certificate or host-name check, so an active interceptor between GitHub's runner and Supabase's pooler could pose as the server and take the session.
+  - Cause: the connection block sets PGSSLMODE to require and names no root certificate. read: scripts/ci/apply-migrations.ts:137
+  - Fix: PGSSLMODE verify-full with PGSSLROOTCERT naming Supabase's root certificate committed beside the script (Supabase's psql guide documents verify-full with the session pooler); until it lands production migrations go by paste (DEC-617) and no production line for the workflow is given. The lane awaits the operator's word (card A4, m-0165 option A).
+  - Prevention: lane CAPMTLS (proposed in m-0165, awaiting his word): a test asserting verify-full, the certificate's path and its sha256. Census of the class on dev 8381ba897: `git grep -n -e sslmode -e PGSSLMODE -e sslrootcert` finds scripts/ci/apply-migrations.ts:18 and :137 and its fake in scripts/ci/apply-migrations.test.ts:302, nothing else.
+
+- **INC-1579** (cursor-capmtls's Records, `docs/governance/reports/cursor-capmtls.report.md:193`, word for word): INC — INC-1579 and INC-1580: fixed in this pull request (CF-APM-4, CF-APM-6); their text is the supervisor's and lands at the records turn after the fix is on dev.
+- **INC-1579** (the supervisor's later word; records turn R21): FIXED — by Cursor CAPMTLS, #196, merge `f3f134e43`; its Records name it.
+
+## INC-1580
+
+The running record, `claude/supervisor-running-record-2026-12-10-addendum-213.md`, word for word:
+
+- INC-1580 (10 Dec 20:5xZ; reported by Cursor with INC-1579, chat only; class: a printed failure line carrying an address the redaction does not cover; low: the shared pooler's address names no project). A libpq connection failure prints the resolved IP address beside the host name; the tool masks the password, the user and the host only, so the IP reaches the public job log.
+  - Cause: redact replaces the three connection secrets by exact match and nothing shaped like an address. read: scripts/ci/apply-migrations.ts:145
+  - Fix: redact also masks every IPv4 and IPv6 literal in a printed line; rides with INC-1579 (one file, one lane).
+  - Prevention: lane CAPMTLS's test: a planted libpq failure line holding an IPv4 and an IPv6 address comes out masked.
+
+- **INC-1580** (cursor-capmtls's Records, `docs/governance/reports/cursor-capmtls.report.md:193`, word for word): INC — INC-1579 and INC-1580: fixed in this pull request (CF-APM-4, CF-APM-6); their text is the supervisor's and lands at the records turn after the fix is on dev.
+- **INC-1580** (the supervisor's later word; records turn R21): FIXED — by Cursor CAPMTLS, #196, merge `f3f134e43`; its Records name it.
+
+Numbering: next free INC-1581.
