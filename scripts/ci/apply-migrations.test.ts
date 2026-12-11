@@ -1,10 +1,19 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { connectionOf, parseEntries, redact } from "./apply-migrations";
+import { connectionOf, parseEntries, redact, ROOT_CERTS, rootCertOf } from "./apply-migrations";
 import { readWorkflow, triggersOf } from "../conformance/workflow-reader";
 
 /**
@@ -23,6 +32,9 @@ import { readWorkflow, triggersOf } from "../conformance/workflow-reader";
  *   CF-APM-4 the address reaches psql by libpq's environment alone: no argument of any psql call and no
  *            line printed (but GitHub's mask lines, inside Actions only) holds its password, user or host.
  *   CF-APM-5 (one mark reader) sits beside the reader, scripts/lib/migration-mark.test.ts.
+ *   CF-APM-6 the server is verified (INC-1579): each target's root certificate is committed beside the
+ *     script and is the pinned file; a missing or changed one refuses; libpq gets verify-full and its path;
+ *     and an address libpq prints in a failure is masked (INC-1580).
  */
 
 const WORKFLOW = ".github/workflows/apply-migrations.yml";
@@ -287,6 +299,7 @@ const PASSWORD = `pw-${randomBytes(12).toString("hex")}`;
 const HOST = "pooler.planted.invalid";
 const USER = "postgres.plantedref";
 const URL_OK = `postgresql://${USER}:${PASSWORD}@${HOST}:5432/postgres`;
+const STAGING_CERT = join(process.cwd(), "scripts/ci", ROOT_CERTS["ethio-staging"].file);
 
 /** A fake psql beside its state: marks.txt is the ledger; calls.log records every argv and libpq variable. */
 function fakePsql(applied: string[]): { psql: string; dir: string } {
@@ -299,8 +312,12 @@ function fakePsql(applied: string[]): { psql: string; dir: string } {
 here="$(dirname "$0")"
 all=" $* "
 printf 'ARGS %s\\n' "$*" >> "$here/calls.log"
-printf 'ENV %s %s %s %s %s %s\\n' "$PGHOST" "$PGPORT" "$PGUSER" "$PGPASSWORD" "$PGDATABASE" "$PGSSLMODE" >> "$here/calls.log"
-if [ "$PGPASSWORD" = "wrong" ]; then echo "psql: error: connection to server at \\"$PGHOST\\" failed: FATAL: password authentication failed for user \\"$PGUSER\\"" >&2; exit 2; fi
+printf 'ENV %s %s %s %s %s %s %s\\n' "$PGHOST" "$PGPORT" "$PGUSER" "$PGPASSWORD" "$PGDATABASE" "$PGSSLMODE" "$PGSSLROOTCERT" >> "$here/calls.log"
+if [ "$PGPASSWORD" = "wrong" ]; then
+  echo "psql: error: connection to server at \\"$PGHOST\\" (203.0.113.7), port 5432 failed: FATAL: password authentication failed for user \\"$PGUSER\\"" >&2
+  echo "connection to server at \\"$PGHOST\\" (2001:db8:85a3::7), port 5432 failed: FATAL: password authentication failed for user \\"$PGUSER\\"" >&2
+  exit 2
+fi
 file=""; query=""
 while [ $# -gt 0 ]; do case "$1" in -f) file="$2"; shift ;; -c) query="$2"; shift ;; esac; shift; done
 if [ -n "$query" ]; then v="$(printf '%s' "$query" | grep -oE "[0-9]{14}")"; grep -qx "$v" "$here/marks.txt" && echo 1; exit 0; fi
@@ -408,7 +425,9 @@ describe("CF-APM-4 the address by libpq's environment alone", () => {
     for (const line of calls.split("\n").filter((l) => l.startsWith("ARGS"))) {
       for (const s of [PASSWORD, USER, HOST, URL_OK]) expect(line).not.toContain(s);
     }
-    expect(calls).toContain(`ENV ${HOST} 5432 ${USER} ${PASSWORD} postgres require`);
+    expect(calls).toContain(
+      `ENV ${HOST} 5432 ${USER} ${PASSWORD} postgres verify-full ${STAGING_CERT}`,
+    );
     const printed = a.out.split("\n").filter((l) => !l.startsWith("::add-mask::"));
     for (const s of [PASSWORD, USER, HOST]) expect(printed.join("\n")).not.toContain(s);
     expect(a.out.split("\n").filter((l) => l.startsWith("::add-mask::")).length).toBe(3);
@@ -429,9 +448,101 @@ describe("CF-APM-4 the address by libpq's environment alone", () => {
     );
     expect(wrong.status).toBe(1);
     expect(wrong.out).toMatch(/could not be read/);
-    for (const s of [USER, HOST]) expect(wrong.out).not.toContain(s);
-    expect(() => connectionOf("mysql://a:b@c/d")).toThrow(/postgresql/);
-    expect(() => connectionOf(`postgresql://${HOST}/postgres`)).toThrow(/host, user or password/);
+    for (const s of [USER, HOST, "203.0.113.7", "2001:db8:85a3::7"])
+      expect(wrong.out).not.toContain(s);
+    expect(wrong.out).toContain("<address>");
+    expect(() => connectionOf("mysql://a:b@c/d", STAGING_CERT)).toThrow(/postgresql/);
+    expect(() => connectionOf(`postgresql://${HOST}/postgres`, STAGING_CERT)).toThrow(
+      /host, user or password/,
+    );
     expect(redact(`a ${HOST} b`, [HOST])).toBe("a <withheld> b");
+  });
+});
+
+describe("CF-APM-6 the server is verified, and no address is printed", () => {
+  it("pins each target's committed root certificate and refuses a missing or changed one", () => {
+    for (const [target, pin] of Object.entries(ROOT_CERTS)) {
+      const bytes = readFileSync(join(process.cwd(), "scripts/ci", pin.file));
+      expect(bytes.toString("utf8")).toMatch(
+        /^-----BEGIN CERTIFICATE-----\n[\s\S]+\n-----END CERTIFICATE-----\n?$/,
+      );
+      expect(createHash("sha256").update(bytes).digest("hex"), target).toBe(pin.sha256);
+      expect(rootCertOf(target)).toBe(join(process.cwd(), "scripts/ci", pin.file));
+    }
+    // A key every object inherits is not a pinned target (the own-key rule, src/lib/own-key.ts).
+    for (const unpinned of ["ethio-elsewhere", "constructor", "__proto__", "toString"])
+      expect(() => rootCertOf(unpinned), unpinned).toThrow(/no root certificate is pinned/);
+    const base = temp("apm-ca-");
+    const at = pathToFileURL(join(base, "apply-migrations.ts")).href;
+    expect(() => rootCertOf("ethio-staging", at)).toThrow(/is missing/);
+    mkdirSync(join(base, "supabase-ca"));
+    const real = readFileSync(STAGING_CERT, "utf8");
+    writeFileSync(join(base, ROOT_CERTS["ethio-staging"].file), real.replace("A", "B"));
+    expect(() => rootCertOf("ethio-staging", at)).toThrow(/not the pinned file/);
+  });
+
+  it("refuses a target with no pinned certificate before any psql call, with no secret in a line", () => {
+    const { repo, head, files } = fixture();
+    const names = Object.keys(files).sort().slice(0, 1);
+    const applyDir = join(temp("apm-dir-"), "out");
+    const planned = run(
+      "plan",
+      {
+        INPUT_TARGET: "ethio-staging",
+        INPUT_COMMIT: head,
+        INPUT_FILES: names.map((n) => entry(files, n)).join(" "),
+        APPLY_DIR: applyDir,
+      },
+      repo,
+    );
+    expect(planned.status, planned.out).toBe(0);
+    const planPath = join(applyDir, "plan.json");
+    const pinned = readFileSync(planPath, "utf8");
+    const unpinned = pinned.replace('"target": "ethio-staging"', '"target": "constructor"');
+    expect(unpinned).not.toBe(pinned);
+    const { psql, dir } = fakePsql([PREV]);
+    const env = { APPLY_DIR: applyDir, PSQL: psql, DATABASE_URL: URL_OK, GITHUB_ACTIONS: "true" };
+    writeFileSync(planPath, unpinned);
+    const refused = run("apply", env, repo);
+    expect(refused.status).toBe(1);
+    expect(refused.out).toContain("REFUSED: no root certificate is pinned for constructor");
+    // the refused side effect did not happen: psql never ran, and no secret was announced or printed
+    expect(existsSync(join(dir, "calls.log"))).toBe(false);
+    expect(refused.out).not.toContain("::add-mask::");
+    for (const s of [PASSWORD, USER, HOST]) expect(refused.out).not.toContain(s);
+    // control: the same run with the pinned target does reach psql, so the absent log above can fail
+    writeFileSync(planPath, pinned);
+    const reached = run("apply", env, repo);
+    expect(reached.status, reached.out).toBe(0);
+    expect(existsSync(join(dir, "calls.log"))).toBe(true);
+  });
+
+  it("masks every IPv4 and IPv6 address in a printed line, and nothing that is not one", () => {
+    const line =
+      'at "pool.invalid" (203.0.113.7), port 5432; at "pool.invalid" (2001:db8:85a3::7); at (2600:1f18:2e13:9d00:1:2:3:4)';
+    const out = redact(line, ["pool.invalid"]);
+    expect(out).toBe(
+      'at "<withheld>" (<address>), port 5432; at "<withheld>" (<address>); at (<address>)',
+    );
+    // every written form of an IPv6 literal: short, compressed at either end, full, bracketed; an
+    // IPv4-mapped one keeps its prefix, which names no address, and loses the address
+    const forms: Array<[string, string]> = [
+      ["::1", "<address>"],
+      ["fe80::1", "<address>"],
+      ["2600::1", "<address>"],
+      ["2001:db8::", "<address>"],
+      ["2001:DB8:0:0:0:0:0:FF", "<address>"],
+      ["[2001:db8::7]:5432", "[<address>]:5432"],
+      ["::ffff:203.0.113.7", "::ffff:<address>"],
+    ];
+    for (const [form, masked] of forms)
+      expect(redact(`to ${form} failed`, []), form).toBe(`to ${masked} failed`);
+    // what is not an address stays: a version, a mark, a time, a hash, a cast, a date
+    for (const plain of [
+      "psql (PostgreSQL) 16.16; mark 20261210100400 at 21:50:38; sha 496684d364b4",
+      "ERROR:  cannot cast x::int near id::text at character 12",
+      "bun 1.3.14 at 2026-12-10T22:05:31Z, ratio 3:2",
+    ])
+      expect(redact(plain, [])).toBe(plain);
   });
 });
