@@ -5,8 +5,10 @@
  * request failed. Production output stays byte-identical to the clean page.
  *
  * Dependency-free by law: the same module-init failure that triggers this page
- * must not be able to break it.
+ * must not be able to break it. Its one import, src/lib/error-text.ts, imports
+ * nothing and runs no code at load but its constants (ERRT-11 holds it so).
  */
+import { errorName, errorText } from "./error-text";
 
 function sanitizeForMarkup(message: string): string {
   return message
@@ -18,14 +20,9 @@ function sanitizeForMarkup(message: string): string {
 }
 
 function describe(error: unknown): string {
-  // eslint-disable-next-line no-restricted-syntax -- the line names the Error's name
-  if (error instanceof Error) return `${error.name}: ${error.message}`;
-  if (typeof error === "string") return error;
-  try {
-    return JSON.stringify(error) ?? String(error);
-  } catch {
-    return String(error);
-  }
+  // eslint-disable-next-line no-restricted-syntax -- an Error's line is its name and its text
+  if (error instanceof Error) return `${errorName(error)}: ${errorText(error)}`;
+  return errorText(error);
 }
 
 /**

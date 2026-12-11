@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatLocale, languageRowName } from "./format-locale";
+import { formatLocale } from "./format-locale";
 
 /** DEC-229 (bundle 22 turn 24) — dates and numbers in the reader's language, else English. */
 describe("formatLocale (DEC-229)", () => {
@@ -29,20 +29,5 @@ describe("formatLocale (DEC-229)", () => {
 
   it("formats a malformed tag as en-GB", () => {
     expect(formatLocale("not a tag!")).toBe("en-GB");
-  });
-});
-
-describe("languageRowName (DEC-229)", () => {
-  const rows = [
-    { code: "en", name_native: "English" },
-    { code: "om", name_native: "Afaan Oromoo" },
-  ];
-
-  it("names an acceptance in a third language by its language row", () => {
-    expect(languageRowName("om", rows)).toBe("Afaan Oromoo");
-  });
-
-  it("names a language without a row by its bare code", () => {
-    expect(languageRowName("ti", rows)).toBe("ti");
   });
 });

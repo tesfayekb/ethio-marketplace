@@ -38,8 +38,8 @@ describe("one language-name reader", () => {
       state.rows = [{ code: "en", name_native: "row override" }];
       const { result } = renderHook(useLanguageName);
       const catalog = language === "en" ? en : am;
-      expect(result.current("en")).toBe(catalog["admin.legal.lang.en"]);
-      expect(result.current("am")).toBe(catalog["admin.legal.lang.am"]);
+      expect(result.current("en")).toBe(catalog["legal.lang.en"]);
+      expect(result.current("am")).toBe(catalog["legal.lang.am"]);
       expectTypeOf(result.current).toEqualTypeOf<
         (code: string, rows?: readonly LanguageNameRow[]) => string
       >();
@@ -73,8 +73,8 @@ describe("one language-name reader", () => {
       expect(result.current("ti", rows)).toBe(runtimeName("ti", language));
       expect(result.current("constructor", rows)).toBe("constructor");
       expect(result.current("om", [])).toBe(runtimeName("om", language));
-      expect(result.current("en", rows)).toBe(catalog["admin.legal.lang.en"]);
-      expect(result.current("am", rows)).toBe(catalog["admin.legal.lang.am"]);
+      expect(result.current("en", rows)).toBe(catalog["legal.lang.en"]);
+      expect(result.current("am", rows)).toBe(catalog["legal.lang.am"]);
     });
   }
   for (const language of ["en", "am"]) {

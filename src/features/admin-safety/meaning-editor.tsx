@@ -5,9 +5,8 @@ import { controlClass } from "@/components/forms/control-class";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n";
 
-import { POLICY_WORDS } from "./policy-words";
+import { SafetyCodeCell } from "./code-cell";
 import { SafetyConfirm } from "./safety-confirm";
-import { ownValue } from "@/lib/own-key";
 import {
   MEANING_MAX,
   type SafetyPolicyEntry,
@@ -37,7 +36,6 @@ export function MeaningEditor({
   const prefix = `safety-meaning-${entry.code}`;
   const [refuses, setRefuses] = useState(entry.refuses);
   const [allows, setAllows] = useState(entry.allows);
-  const words = ownValue(POLICY_WORDS, entry.code);
   return (
     <SafetyConfirm
       testid={prefix}
@@ -45,8 +43,7 @@ export function MeaningEditor({
       title={t("admin.safety.meaning.title")}
       body={
         <p className="text-sm">
-          <span className="font-medium">{words === undefined ? entry.code : t(words)}</span>{" "}
-          <code className="text-xs text-muted-foreground">{entry.code}</code>
+          <SafetyCodeCell code={entry.code} inline />
         </p>
       }
       action={t("admin.safety.meaning.save")}

@@ -59,7 +59,7 @@ import { ADMIN_LISTINGS_KEY, moveAdminListing } from "./use-admin-listings";
 import { doorCode } from "@/lib/door-codes";
 import { errorText } from "@/lib/error-text";
 import { catalogText, entityName } from "@/i18n/entity";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { dateFormatter } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { FailureNotice } from "@/components/shell/failure-notice";

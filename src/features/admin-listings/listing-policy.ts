@@ -2,6 +2,9 @@ import type { MessageKey } from "@/i18n";
 import { badValueWords } from "@/lib/bad-value-words";
 import { parseNumber } from "@/lib/parse-input";
 import { authKey } from "@/lib/query-keys";
+import { readFailed } from "@/lib/reader-failure";
+import { reportOnDemandFailure } from "@/lib/on-demand-failure";
+import { getSupabase, rpc } from "@/lib/supabase-door";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal } from "@/lib/refusal";
 
@@ -53,4 +56,35 @@ const POLICY_BAD_VALUES = {
 /** The door's refusal (`code[:detail]`), in the admin's words. */
 export function settingsErrorKey(refusal: unknown): MessageKey {
   return badValueWords(refusal, POLICY_BAD_VALUES) ?? readRefusal(refusal, POLICY_REFUSALS).key;
+}
+
+/**
+ * INC-1567 (b) — the renew settings' row, read through the door seam (the component calls no door itself, DW-9).
+ */
+export async function readPolicy(): Promise<ListingPolicy> {
+  let client: Awaited<ReturnType<typeof getSupabase>>;
+  try {
+    client = await getSupabase();
+  } catch (failure) {
+    // A failed download of the client says so through the one on-demand mechanism (INC-911).
+    reportOnDemandFailure("the listing settings", failure);
+    throw failure;
+  }
+  const { data, error } = await client
+    .from("listing_policy")
+    .select("renew_allowed, renew_days")
+    .maybeSingle();
+  if (error) throw readFailed(error);
+  const policy = parsePolicy(data);
+  if (policy === null) throw new Error("listing_policy: malformed answer");
+  return policy;
+}
+
+/** INC-1567 (b) — the renew settings saved through `admin_set_listing_policy`; a refusal throws its read. */
+export async function setListingPolicy(renewAllowed: boolean, renewDays: number): Promise<void> {
+  const { error } = await rpc("admin_set_listing_policy", {
+    p_renew_allowed: renewAllowed,
+    p_renew_days: renewDays,
+  });
+  if (error) throw readFailed(error);
 }

@@ -475,7 +475,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "አዲስ የሻጭ ስም የታወቀን ኩባንያ፣ የንግድ ምልክት ወይም ሰው አስመስሎ እንደሆነ ይፈትሻል (Google Gemini)።",
   "admin.ai.about.category_images": "ለሠራተኞች የምድብ ምስሎችን ይሠራል (Google Gemini)።",
   "admin.ai.about.category_icons": "ለሠራተኞች የምድብ አዶዎችን ይጠቁማል (Google Gemini)።",
-  "admin.ai.about.translations": "ለሠራተኞች ጽሑፍን በማሽን ይተረጉማል (Google Translate)።",
+  "admin.ai.about.translations": "ለሠራተኞች ጽሑፍን በማሽን ይተረጉማል።",
   "admin.ai.about.background_removal": "ሻጩ ሲጠይቅ የሽፋን ፎቶውን ዳራ ያስወግዳል (Photoroom)።",
   "admin.ai.about.screening_first": "የእያንዳንዱን ማስታወቂያ ቃላት ከገበያው ደንቦች ጋር ያነጻጽራል (Google Gemini)።",
   "admin.ai.about.screening_second":
@@ -2368,8 +2368,6 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.legal.view.changelog": "ምን ተለወጠ (ለሠራተኞች ብቻ)",
   "admin.legal.view.facts": "ሲታተም የተቀመጡ መረጃዎች",
   "admin.legal.view.draftFacts": "ረቂቅ የዛሬዎቹን መረጃዎች ያሳያል፤ ሲታተም ይቀመጣሉ።",
-  "admin.legal.lang.en": "እንግሊዝኛ",
-  "admin.legal.lang.am": "አማርኛ",
   "admin.legal.notFound": "ይህ ስሪት የለም።",
   "admin.legal.badDocument": "ይህ ሰነድ የለም።",
   "admin.legal.facts.title": "ሕጋዊ መረጃዎች",
@@ -2846,6 +2844,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.policy.code.violenceTerror": "ጥቃት እና ሽብርተኝነት",
   "admin.safety.policy.code.intimateNoConsent": "ያለ ፈቃድ የተጋራ የግል ይዘት",
   "admin.safety.policy.code.providerBlock": "የአቅራቢ እገዳ",
+  "admin.safety.policy.code.unknown": "ያልታወቀ ኮድ",
   "admin.safety.policy.error.badCode":
     "ከ2 እስከ 41 ቁምፊ ይጠቀሙ፦ በትንሽ የላቲን ፊደል ይጀምሩ፣ ከዚያ ትንንሽ የላቲን ፊደላት፣ አሃዞች ወይም የግርጌ ሰረዝ።",
   "admin.safety.policy.error.codeExists": "ይህ ኮድ አስቀድሞ አለ። በምትኩ በዝርዝሩ ውስጥ ያርትዑት።",

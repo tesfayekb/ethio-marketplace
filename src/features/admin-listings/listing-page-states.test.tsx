@@ -227,7 +227,7 @@ it("UFA-18 certifications show every action, language, country and statement ver
     const cert = state.certifications[index];
     if (!cert) throw new Error("Missing certification");
     expect(row).toHaveTextContent(en[`admin.listings.cert.action.${cert.action}`]);
-    expect(row).toHaveTextContent(en["admin.legal.lang.am"]);
+    expect(row).toHaveTextContent(en["legal.lang.am"]);
     expect(row).toHaveTextContent("ZZ");
     const name = [
       en["legal.kind.publishing"],

@@ -267,3 +267,9 @@ it("ERRT-10 errorName reads a caught error's name alone, letters only, and never
   expect(errorName("a text")).toBe("Error");
   expect(errorName(null)).toBe("Error");
 });
+
+it("ERRT-11 error-text.ts imports nothing, so the dependency-free error page may read through it", () => {
+  const text = readFileSync(resolve(__dirname, "error-text.ts"), "utf8");
+  expect(text.match(/^\s*import\s/gm) ?? []).toEqual([]);
+  expect(text.match(/\brequire\(|\bimport\(/g) ?? []).toEqual([]);
+});

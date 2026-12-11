@@ -172,3 +172,7 @@ src/server/ai/providers/google-translate.ts
 src/routes/api/translate.test.ts
 # stage2-b2 ruling 2 [intentional-delete]: the one set of screening helpers; the file was added by this lane and its readers moved to e2e/helpers/screening-paths.ts
 e2e/helpers/screening-ads.ts
+# LS2G ruling 1 [intentional-delete]: INC-1554, the one language-name reader moved to src/i18n/ (member and staff screens import it there)
+src/features/admin/language-name.ts
+src/features/admin/language-name.test.tsx
+src/features/admin/language-name.census.test.ts

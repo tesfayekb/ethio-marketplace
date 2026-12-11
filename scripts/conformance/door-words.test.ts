@@ -13,7 +13,8 @@ import {
   uncoveredDoors,
   type DoorWordsFinding,
 } from "./door-words";
-import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
+import { readAllowlist, report, TREE_SCAN_MS, typedProgram, walkFiles } from "./kit";
+import { readFileSync } from "node:fs";
 
 /**
  * INC-1280 (cursor bundle 7c, ruling 1) — EVERY DOOR'S CODES HAVE WORDS, OR A STATED REASON.
@@ -209,4 +210,29 @@ describe("every door's codes have words, or a stated reason (INC-1280)", () => {
     },
     TREE_SCAN_MS,
   );
+});
+
+/**
+ * INC-1567 (b) — a component (a `.tsx` under src/) never calls a door itself: its door calls live in its
+ * feature's service, beside the family's words.
+ */
+const COMPONENT_DOOR_CALL = /\.rpc\(/;
+function componentDoorCalls(files: readonly { file: string; text: string }[]): string[] {
+  return files.filter((f) => COMPONENT_DOOR_CALL.test(f.text)).map((f) => f.file);
+}
+
+describe("component door calls (INC-1567)", () => {
+  it("DW-9 no component calls a door itself; a planted component rpc( is refused", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+    const files = walkFiles([join(root, "src")], { ext: ["tsx"], skipTests: true }).map((file) => ({
+      file: file.slice(root.length + 1),
+      text: readFileSync(file, "utf8"),
+    }));
+    expect(componentDoorCalls(files)).toEqual([]);
+    const planted = {
+      file: "src/features/planted/panel.tsx",
+      text: 'await supabase.rpc("x", {});',
+    };
+    expect(componentDoorCalls([...files, planted])).toEqual(["src/features/planted/panel.tsx"]);
+  });
 });

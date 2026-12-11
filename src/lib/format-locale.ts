@@ -16,11 +16,3 @@ export function formatLocale(language: string): string {
     return FALLBACK_TAG;
   }
 }
-
-/** A language other than en/am is named by its public-language row's own name, else its bare code. */
-export function languageRowName(
-  code: string,
-  rows: ReadonlyArray<{ code: string; name_native: string }>,
-): string {
-  return rows.find((row) => row.code === code)?.name_native ?? code;
-}

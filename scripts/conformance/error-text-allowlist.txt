@@ -1,3 +1,2 @@
 # INC-937 (Foundations turn C2) — a file whose caught error's text cannot be read through errorText (src/lib/error-text.ts):
 # src/lib/error-text.test.ts ERRT-6 reads src/, e2e/ and scripts/. Key: `<file>` | reason | until.
-src/lib/error-page.ts | :25 and :27 are the root error page's own describer (an Error's name and message, an object's JSON); the page is dependency-free by law (INC-085c: it inlines even the E2E flag rather than import src/lib/env-flags.ts), so it cannot import errorText — held for the supervisor's ruling (Foundations turn C3) | DEC-517

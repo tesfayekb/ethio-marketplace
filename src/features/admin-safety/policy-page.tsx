@@ -22,14 +22,14 @@ import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { badValueWords } from "@/lib/bad-value-words";
-import { ownValue } from "@/lib/own-key";
 import { formatCountryName } from "@/lib/reader-locale";
 import { readRefusal, refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { MeaningEditor } from "./meaning-editor";
 import { PolicyEditor } from "./policy-editor";
-import { POLICY_KIND_WORDS, POLICY_WORDS } from "./policy-words";
+import { SafetyCodeCell } from "./code-cell";
+import { POLICY_KIND_WORDS } from "./policy-words";
 import { SafetyTabs } from "./safety-tabs";
 import {
   MEANING_BAD_VALUES,
@@ -272,13 +272,9 @@ function PolicyTable({
       key: "code",
       header: t("admin.safety.policy.col.code"),
       cell: (row) => {
-        const words = ownValue(POLICY_WORDS, row.code);
         return (
           <div className="min-w-0 space-y-1">
-            <span className="break-words font-medium">
-              {words === undefined ? row.code : t(words)}
-            </span>
-            <code className="block break-words text-xs text-muted-foreground">{row.code}</code>
+            <SafetyCodeCell code={row.code} />
             {row.pinned ? (
               <p
                 data-testid="safety-policy-provider-fixed"

@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
 
-import { TREE_SCAN_MS, visitTs, walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
 
-const OWNER = "src/features/admin/language-name.ts";
-const prefix = ["admin", "legal", "lang", ""].join(".");
+const OWNER = "src/i18n/language-name.ts";
+const prefix = ["legal", "lang", ""].join(".");
 function builds(file: string, text: string): boolean {
   let found = false;
   visitTs(

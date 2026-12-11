@@ -11,7 +11,7 @@ import { CutText } from "@/components/ui/cut-text";
 import { useI18n } from "@/i18n";
 import type { ErrorKind } from "@/lib/error-clean";
 import { dateFormatter } from "@/lib/format";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 
 import { DEVICE_WORDS, type ErrorWindow } from "./error-labels";
 import { isGroupKey, type ErrorOccurrence } from "./errors-service";

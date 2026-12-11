@@ -1,3 +1,5 @@
+import { errorName, errorStack, errorText } from "./error-text";
+
 // Captures the original Error out-of-band so server.ts can recover the stack
 // when h3 has already swallowed the throw into a generic 500 Response.
 
@@ -26,7 +28,10 @@ export function describeError(error: unknown): string {
     }
     const label = depth === 0 ? "" : "caused by: ";
     const status = describeStatus(current);
-    parts.push(`${label}${current.stack ?? `${current.name}: ${current.message}`}${status}`);
+    const stack = errorStack(current);
+    parts.push(
+      `${label}${stack !== undefined && stack !== "" ? stack : `${errorName(current)}: ${errorText(current)}`}${status}`,
+    );
     current = current.cause;
   }
   return parts.join("\n").slice(0, DESCRIPTION_LENGTH_LIMIT);

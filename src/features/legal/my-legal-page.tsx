@@ -11,7 +11,7 @@ import { ownValue } from "@/lib/own-key";
 import { legalMoment } from "./legal-dates";
 import { legalDocName } from "./legal-kinds";
 import { myLegalHistory } from "./legal-reader";
-import { languageRowName } from "@/lib/format-locale";
+import { useLanguageName } from "@/i18n/language-name";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
 const STATUS_KEYS: Record<string, MessageKey> = {
@@ -22,7 +22,8 @@ const STATUS_KEYS: Record<string, MessageKey> = {
 
 /** Bundle 22 turn 3 — the person's legal documents: what he accepted and the legal e-mails sent to him. */
 export function MyLegalPage() {
-  const { t, tv, language, publicLanguages } = useI18n();
+  const { t, tv, language } = useI18n();
+  const languageName = useLanguageName();
   const { user } = useShell();
   const history = useQuery({
     queryKey: [AUTH_DERIVED_ROOT, "legal", "history", user?.id ?? ""],
@@ -76,10 +77,7 @@ export function MyLegalPage() {
                       <p className="break-words text-sm text-muted-foreground">
                         {tv("myLegal.acceptedMeta", {
                           date: legalMoment(row.accepted_at, language),
-                          language:
-                            row.language === "en" || row.language === "am"
-                              ? t(`legal.lang.${row.language}`)
-                              : languageRowName(row.language, publicLanguages),
+                          language: languageName(row.language),
                         })}
                       </p>
                       {row.adult_confirmed ? (
