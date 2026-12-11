@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  drawScratchLanguageCode,
+  planLanguageReap,
+  SCRATCH_LANGUAGE_CODE,
+  scratchLanguageName,
+  type LanguageReapRow,
+} from "../../e2e/helpers/language-reap-plan";
+
+const OLD = "2026-12-11T10:00:00Z";
+const FRESH = "2026-12-11T12:30:00Z";
+const CUTOFF = "2026-12-11T12:00:00Z";
+
+/** A scratch language row as `scratchTarget` writes it, made at `created`. */
+const scratch = (code: string, created: string): LanguageReapRow => ({
+  code,
+  name_en: scratchLanguageName(code),
+  created_at: created,
+});
+
+describe("INC-1584 — planLanguageReap", () => {
+  it("SLP-1 plans the stale scratch language and never the fresh one", () => {
+    const plan = planLanguageReap([scratch("qabcdefg", OLD), scratch("qhijklmn", FRESH)], CUTOFF);
+    expect(plan).toEqual(["qabcdefg"]);
+  });
+
+  it("SLP-2 never plans a real code or a look-alike, whatever its age", () => {
+    const rows: LanguageReapRow[] = [
+      // A real language whose code begins with `q`, under its real name.
+      { code: "qu", name_en: "Quechua", created_at: OLD },
+      // The scratch name over a code of the wrong shape (too short, too long, a digit, a capital).
+      { code: "qu", name_en: scratchLanguageName("qu"), created_at: OLD },
+      { code: "qabcdefgh", name_en: scratchLanguageName("qabcdefgh"), created_at: OLD },
+      { code: "qabcde1g", name_en: scratchLanguageName("qabcde1g"), created_at: OLD },
+      { code: "Qabcdefg", name_en: scratchLanguageName("Qabcdefg"), created_at: OLD },
+      // The scratch code's shape under a real name, and under another scratch code's name.
+      { code: "qrstuvwx", name_en: "Quechua", created_at: OLD },
+      { code: "qrstuvwx", name_en: scratchLanguageName("qabcdefg"), created_at: OLD },
+      // A code that does not begin with the stem.
+      { code: "abcdefgh", name_en: scratchLanguageName("abcdefgh"), created_at: OLD },
+      // The one stale scratch language among them.
+      scratch("qzyxwvut", OLD),
+    ];
+    expect(planLanguageReap(rows, CUTOFF)).toEqual(["qzyxwvut"]);
+  });
+
+  it("SLP-3 a date or a cutoff that cannot be read plans nothing; a row made at the cutoff is kept", () => {
+    expect(planLanguageReap([scratch("qabcdefg", "not a date")], CUTOFF)).toEqual([]);
+    expect(planLanguageReap([scratch("qabcdefg", OLD)], "not a date")).toEqual([]);
+    expect(planLanguageReap([scratch("qabcdefg", CUTOFF)], CUTOFF)).toEqual([]);
+  });
+
+  it("SLP-4 plans the stale scratch languages in the order the rows came, skipping a fresh one between", () => {
+    const plan = planLanguageReap(
+      [scratch("qbbbbbbb", OLD), scratch("qcccccch", FRESH), scratch("qaaaaaaa", OLD)],
+      CUTOFF,
+    );
+    expect(plan).toEqual(["qbbbbbbb", "qaaaaaaa"]);
+  });
+
+  it("SLP-5 a language the maker draws is one the plan reads, at the draw's extremes too", () => {
+    for (const draw of [() => 0, () => 0.5, () => 0.999999, () => 1]) {
+      const code = drawScratchLanguageCode(draw);
+      expect(SCRATCH_LANGUAGE_CODE.test(code), code).toBe(true);
+      expect(planLanguageReap([scratch(code, OLD)], CUTOFF), code).toEqual([code]);
+    }
+    for (let drawn = 0; drawn < 50; drawn += 1)
+      expect(SCRATCH_LANGUAGE_CODE.test(drawScratchLanguageCode())).toBe(true);
+  });
+});

@@ -7,6 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { planAttributeReap, type ReapRow } from "./helpers/attribute-reap-plan";
 import { chunkByLength } from "./helpers/chunk-by-length";
+import { planLanguageReap } from "./helpers/language-reap-plan";
 import { destroyLegalChain } from "./helpers/legal-scratch";
 import { retryingFetch } from "./helpers/net-retry";
 import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
@@ -223,6 +224,51 @@ export async function listE2EUserIds(
     if (users.length < 200) break;
   }
   return ids;
+}
+
+/**
+ * INC-1584 (Stage 2 b9) — SCRATCH TARGET LANGUAGES. `scratchTarget` (e2e/helpers/ad-translation.ts)
+ * writes a public, AI-approved language and removes it in `afterEach`; a run killed between the two
+ * leaves it in the public list every page reads. A language made before `cutoff` (an hour ago)
+ * cannot belong to a live run. One cannot be removed while a translation is held in it
+ * (`listing_translations.language` has no ON DELETE), so the stale languages' translation rows go
+ * first: rows of a language no real catalogue holds, never an ad. The language's jobs go with it
+ * (ON DELETE CASCADE). A failure is LOGGED and never the setup's: this is residue, not state (the
+ * sweeps around it throw), and the next run tries again. Answers how many languages it removed.
+ */
+async function reapStaleScratchLanguages(
+  supabase: ReturnType<typeof adminClient>,
+  cutoff: string,
+): Promise<number> {
+  const { data: rows, error: readError } = await supabase
+    .from("languages")
+    .select("code, name_en, created_at")
+    .like("name_en", likePrefix(SCRATCH_PREFIXES.languageName))
+    .lt("created_at", cutoff);
+  if (readError) {
+    console.log(`[e2e:setup] reading the stale scratch languages failed: ${readError.message}`);
+    return 0;
+  }
+  let removed = 0;
+  for (const code of planLanguageReap(rows ?? [], cutoff)) {
+    const { error: heldError } = await supabase
+      .from("listing_translations")
+      .delete()
+      .eq("language", code);
+    if (heldError) {
+      console.log(`[e2e:setup] reaping the translations in ${code} failed: ${heldError.message}`);
+      continue;
+    }
+    const { error: languageError } = await supabase.from("languages").delete().eq("code", code);
+    if (languageError) {
+      console.log(
+        `[e2e:setup] reaping the scratch language ${code} failed: ${languageError.message}`,
+      );
+      continue;
+    }
+    removed += 1;
+  }
+  return removed;
 }
 
 /** The anon-facing key GoTrue's REST surface requires on every call. */
@@ -709,6 +755,13 @@ export default async function globalSetup() {
     }
     reaped += staleFenceEntities?.length ?? 0;
   }
+
+  // INC-1584 — scratch ad-translation languages a killed run left, an hour old or more.
+  const staleLanguages = await reapStaleScratchLanguages(
+    supabase,
+    new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+  );
+  console.log(`[e2e:setup] reaped ${staleLanguages} stale scratch language(s)`);
 
   /**
    * DEC-062 REAPER DELTA (LOCATIONS ERA L2a) — three corrections, delete-only,

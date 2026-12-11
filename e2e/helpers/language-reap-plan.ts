@@ -1,0 +1,52 @@
+import { SCRATCH_PREFIXES } from "./scratch";
+
+/**
+ * INC-1584 (Stage 2 b9) — HOW A SCRATCH TARGET LANGUAGE IS MADE, AND WHICH ONES THE SETUP REAPS.
+ *
+ * A scratch target language (`scratchTarget`, e2e/helpers/ad-translation.ts) is a `languages` row
+ * with TWO marks: its code is `q` and seven letters (the verdict's `language` takes `^[a-z]{2,8}$`,
+ * so no digit), and its English name is the scratch list's `languageName` and the code. The maker
+ * and this plan read the one form below, so they cannot drift apart.
+ *
+ * Pure (imports only the scratch list, INC-1104). A row is stale when it holds BOTH marks and was
+ * made before the cutoff; any other row is never returned, whatever its age: a real code that
+ * begins with `q`, an eight-letter code under a real name, a scratch-shaped name over a real-shaped
+ * code, and a row whose date cannot be read are all kept.
+ */
+export const SCRATCH_LANGUAGE_CODE = /^q[a-z]{7}$/;
+
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+const STEM = "q";
+const DRAWS = 7;
+
+/** A scratch language's code: `q` and seven letters; `draw` answers a number in [0, 1). */
+export function drawScratchLanguageCode(draw: () => number = Math.random): string {
+  let code = STEM;
+  for (let place = 0; place < DRAWS; place += 1)
+    code += LETTERS.charAt(Math.min(LETTERS.length - 1, Math.floor(draw() * LETTERS.length)));
+  return code;
+}
+
+/** A scratch language's English name, from the list and its code. */
+export function scratchLanguageName(code: string): string {
+  return `${SCRATCH_PREFIXES.languageName}${code}`;
+}
+
+export interface LanguageReapRow {
+  code: string;
+  name_en: string;
+  created_at: string;
+}
+
+/** The codes of the languages to remove, in the order the rows came. */
+export function planLanguageReap(rows: readonly LanguageReapRow[], cutoff: string): string[] {
+  const cut = Date.parse(cutoff);
+  return rows
+    .filter(
+      (row) =>
+        SCRATCH_LANGUAGE_CODE.test(row.code) &&
+        row.name_en === scratchLanguageName(row.code) &&
+        Date.parse(row.created_at) < cut,
+    )
+    .map((row) => row.code);
+}

@@ -37,6 +37,8 @@ export const SCRATCH_PREFIXES = {
   countryName: "E2E-Scratch-",
   /** The strings console's scratch keys (INC-095e, INC-289). */
   translationKey: "e2e.scratch.",
+  /** Scratch ad-translation target languages' English names (`scratchTarget`, INC-1584). */
+  languageName: "E2E ad translation ",
   /** Scratch users: the e-mail's local part and the display name. */
   user: "e2e+",
   /** What the staff Errors specs' (ERB-1, ERB-2) report messages carry: their tag's stem (INC-1334). */

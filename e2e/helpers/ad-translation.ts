@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { drawScratchLanguageCode, scratchLanguageName } from "./language-reap-plan";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { homeIn, pipelineMove, type PipelineMarket } from "./screening-moves";
 import { seedAd, type ScreeningReap, type ScreeningSeller } from "./screening-paths";
@@ -17,8 +18,6 @@ import { adminClient } from "./users";
  * BEFORE the step that can fail, and is removed by `reapTargets` AFTER the ads: a language that
  * holds a translation cannot be removed first.
  */
-
-const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
 function fail(step: string, message: string): never {
   throw new Error(`[e2e:ad-translation] ${step} failed: ${message}`);
@@ -44,13 +43,11 @@ export function sha256Hex(text: string): string {
 export type TargetKind = "target" | "unapproved" | "unpublished";
 
 /**
- * A scratch language of the kind, its code made of letters alone (the verdict's `language` takes
- * `^[a-z]{2,8}$`): a `q` and seven random letters. Registered in `codes` first.
+ * A scratch language of the kind, its code and name in the one form the setup's reaper reads
+ * (language-reap-plan.ts, INC-1584): a `q` and seven random letters. Registered in `codes` first.
  */
 export async function scratchTarget(codes: string[], kind: TargetKind = "target"): Promise<string> {
-  let code = "q";
-  for (let place = 0; place < 7; place += 1)
-    code += LETTERS.charAt(Math.floor(Math.random() * LETTERS.length));
+  const code = drawScratchLanguageCode();
   codes.push(code);
   const approved = kind !== "unapproved";
   const stamp = { task: "translation", version: 1, model: `${SCRATCH_PREFIXES.dash}scratch` };
@@ -58,7 +55,7 @@ export async function scratchTarget(codes: string[], kind: TargetKind = "target"
     .from("languages")
     .insert({
       code,
-      name_en: `E2E ad translation ${code}`,
+      name_en: scratchLanguageName(code),
       name_native: "E2E",
       enabled_admin: false,
       enabled_public: kind !== "unpublished",
