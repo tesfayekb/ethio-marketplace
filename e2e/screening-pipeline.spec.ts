@@ -1319,7 +1319,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
         row.appeal_id === kept.level2,
     );
     expect(queued.map(keysOf)).toEqual([
-      ["appeal_id", "asked_at", "codes", "country", "level", "listing_id", "sentence"],
+      ["appeal_id", "asked_at", "codes", "country", "level", "listing_id", "sentence", "title"],
     ]);
 
     expect((await decide(kept.level2, "maybe")).error).toBe("badValue:outcome");
