@@ -1,77 +1,72 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# Lane LS2F — Stage 2 client fixes (plan, A0)
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Branch `lovable/next`, head `855d9e480` (= dev), clean. Nothing changed but this plan file, which goes back to its base copy at the build turn's write-back.
+Searched: `rg` for each concern's mechanism and its callers (shown per item). New English strings: **none**. No CLOSED file is touched. One build turn, then a runs turn if you want browser runs.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## 1. INC-1576: the server's language gate keeps its last good list
+- Cause confirmed: `src/routes/__root.tsx` :203–:220. `languages` starts as `[]`, and both failure branches (`[ssr-error] … failed` :216 and `… threw` :219) leave it empty.
+- New `src/lib/language-gate-memory.ts`, a pure module with no server import: `keepGateList(rows, now)` and `gateFallback(now): rows | null`. The life is `GATE_MEMORY_MS`; I propose 5 min (question Q1).
+- In `__root.tsx`, a good read is kept. On failure or timeout with a kept list, the page answers from the kept list and logs one `log.warn("[ssr-gate] answered from the list kept <age>s ago:", errorText(e))`. With nothing kept, the `[ssr-error]` lines stay exactly as they are.
+- Test `src/lib/language-gate-memory.test.ts`:
+  - LGM-1: a planted slow read (`upstream` rejects with its timeout) is answered from the kept list, with one warn and no error line.
+  - LGM-2: an empty memory still logs `[ssr-error] /__root gate fetch threw`.
+  - LGM-3: a list past its life is not used.
+- To prove LGM-1/2 through the handler, the loader's read moves into an exported `readLanguageGate(project, deps)` in the same new file. `__root.tsx` calls it and only passes `upstream` and `log` in, so nothing under `src/server/` changes.
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+## 2. INC-1553: on-demand failure lines go through `logOnDemandFailure`
+The mechanism is `src/lib/on-demand-failure.ts` :68.
+- `src/components/ui/overlay-loader.ts` :36 moves to `logOnDemandFailure("the overlay primitives", error)`; the rethrow stays.
+- `src/i18n/compiled-catalog.ts` :136 (warming) moves to `logOnDemandFailure(\`the ${layer} strings for ${code}\`, error)`.
+- `src/i18n/provider.tsx` :724 and the language part of the same loader move to `logOnDemandFailure` (the English and language strings parts). The `reportOnDemandFailure` notice path stays.
+- `src/lib/error-report.ts` :29 (`sender.load()` rejected) moves to `logOnDemandFailure("the error report sender", error)`.
+- `src/lib/error-report.ts` :32 stays: it is a synchronous throw from `sendReport`, not a load. It gets an allowance line saying so.
+- `src/lib/supabase-door.ts` :367 stays, with an allowance line `src/lib/supabase-door.ts | INC-1553, Cursor's file; owner cursor-stage2-b12 | <until>`.
+- Census in `scripts/conformance/on-demand-failure.test.ts`, **ODC-8 "every console call in a `.load()` / loader failure path goes through logOnDemandFailure or has its allowance line; a planted copy is refused"**. It uses the kit's allowlist (`key | reason | until`) in a new `scripts/conformance/on-demand-log-allowlist.txt` with the two lines above.
+- Tests: the existing `overlay-loader`, `compiled-catalog` and `error-report` tests are updated to expect the one line. A planted leaving page gets no line (one case each).
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+## 3. INC-1554: one language-name reader for member and staff
+- Cause confirmed: `my-legal-page.tsx` :80–:82 has its own branch, and `languageRowName` (`format-locale.ts` :21) falls back to the bare code.
+- Mechanism: `useLanguageName` (`src/features/admin/language-name.ts`) moves to `src/i18n/language-name.ts`, so a member file does not import from admin. Its order stays: the words, the row's own name, then `formatLanguageName`. The six staff callers change only their import.
+- **Layer conflict (Q2):** the hook's words are `admin.legal.lang.en/am`, which are in the admin layer only. A member page needs `legal.lang.en/am` (`en-member.ts` :644; admin pages load the member layer too). The one reader would read `legal.lang.*`, which leaves `admin.legal.lang.*` unread. Retiring them touches `en-admin.ts`/`am-admin.ts`, which are CLOSED.
+- `languageRowName` is retired. Its test cases in `format-locale.test.ts` move to the hook's test, and the deletion has no file line.
+- Census LNM-C1 widens: no file outside the reader builds a `*.lang.${…}` key or calls `languageRowName`, and a planted member-page copy is refused. LNM-C2 follows the new path.
+- Tests: `my-legal-page` component test for en, am and om (row name) and an unknown code (`formatLanguageName`), in both languages.
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+## 4. INC-1567 (a): codes drawn through the closed list
+- `code-list.tsx` :17/:21 draws `entry.code` raw beside its word, and the file's own comment says this is deliberate ("keep their raw identity"). `policy-page.tsx` :281 draws `row.code` under the name. In `listing-photos.tsx` :229 the code already goes through `photoRefusalKey`; I would leave that line alone unless you name another one.
+- Fix: the word from `POLICY_WORDS` (`ownValue`), and a code with no word draws the list's one unknown word, never the code. Evidence is not a code and stays as data (F2). **Q3** asks whether the code also stays as a quiet second line for staff.
+- Census `src/features/admin-safety/model-codes.census.test.ts`, **MCC-1 "a staff screen draws a model code only through the closed list; a planted `{entry.code}` is refused"**.
+- Browser ids `safety-policy-<code>`, `-pinned-`, `-meaning-`, `-refuses-`, `-allows-` are test ids, not text, so they are unchanged and still pass.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+## 5. INC-1567 (b): door calls through the feature's family
+- `listing-settings.tsx` :45 (`listing_policy` read) and :99 (`admin_set_listing_policy`) move into the listings admin service. `translator-card.tsx` :59 (`admin_get_translator_scope`) moves into `translations-service.ts`. Each gets a `DoorFamily`-typed words entry (`src/lib/door-family.ts`). No new call or argument (E2).
+- Census in `scripts/conformance/door-words.test.ts`, **DW-9 "no component (.tsx) calls a door itself; a planted component `rpc(` is refused"**.
+- The component tests are updated to mock the service, not the client.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+## 6. INC-1562: the owner's name on the name checks list
+- The door `admin_name_check_list` answers `name` per row. It is null when the viewer lacks profiles:view, and `name_hidden` is then true (`use-name-checks.ts` :43–:47, :75–:88). This is the profile's own name, so the item can be built.
+- The owner cell shows `CutText` of `row.name` beside the id (INC-1529's two halves). A hidden name uses the existing `admin.screening.names.nameHidden`, so there is no new string. The link and `admin-name-check-owner` stay. The "name" column already shows the same name, so **Q4** asks whether the owner shows the name again or only the id half is reworked.
+- Census `src/components/shell/id-cells.census.test.ts`, **IDC-1 "no admin table cell draws a field named as an id as its text; a planted `<CutText text={row.profileId} />` is refused"**.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+## 7. Two error helpers read through `errorText`
+- `error-capture.ts` :18 `describeError` keeps the stack and cause chain through `errorStack` and uses `errorText` for anything that is not an Error. `error-page.ts` :20 `describe` uses `errorText`.
+- `error-text.ts` has no imports, so the error page stays dependency-free.
+- **Conflict (Q5):** `describe` prints `name: message`, and `errorText` gives no name. Keeping the output needs b8's `errorName`, so this item builds after b8 merges, or keeps its own name read under an allowance.
+- The caught-error census is to be confirmed by `rg` at build. It names both files. Their tests keep the exact outputs.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+## Browser tests (Cursor's, read only)
+- `legal-history.spec.ts` (`my-legal-*` ids): the words are unchanged for en/am.
+- `admin-screening.spec.ts` (`admin-name-check-owner`): the id and the link are kept.
+- `admin-services.spec.ts` (`safety-policy-*`): ids are unchanged.
+- `admin-listings*.spec.ts` and `admin-translations-console.spec.ts`: the screens draw the same answers.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+## K2 (reported, not touched)
+- `provider.tsx` :162/:171/:180 (gate fetch, not a load).
+- `supabase-door.ts` :259/:263.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
-
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
-
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
-
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
-
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
-
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+## Questions
+1. Q1: the kept list's life is 5 min?
+2. Q2: `admin.legal.lang.*` left unread until after b8, with an unread-keys allowance line; or the reader takes the layer's words?
+3. Q3: does the raw code stay as a quiet second line for staff?
+4. Q4: does the owner's name repeat beside the id?
+5. Q5: item 7 waits for b8's `errorName`?
