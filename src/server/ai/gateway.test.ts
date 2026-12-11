@@ -497,6 +497,7 @@ describe("the one AI call", () => {
       | "translation_back"
       | "translation_same"
       | "translation_versus"
+      | "ad_translation"
       | "screening_first"
       | "screening_second"
       | "screening_test_first"

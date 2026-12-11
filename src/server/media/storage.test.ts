@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { READ_DEADLINE_MS, readObject, thrownName, type StorageDownload } from "./storage";
+import { errorName } from "@/lib/error-text";
+import { READ_DEADLINE_MS, readObject, type StorageDownload } from "./storage";
 
 /**
  * Cursor stage 2 B6 (DEC-611) — THE ONE SERVER READ OF A STORED OBJECT'S BYTES (`readObject`). Both
@@ -150,7 +151,7 @@ describe("readObject (DEC-611)", () => {
       reason: "unavailable",
       detail: "Error",
     });
-    expect(thrownName(new DOMException("late", "TimeoutError"))).toBe("TimeoutError");
+    expect(errorName(new DOMException("late", "TimeoutError"))).toBe("TimeoutError");
   });
 
   it("SOR-5 a key outside the partition shape is refused before any call", async () => {

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { readAllowlist, walkFiles } from "../../scripts/conformance/kit";
 
-import { errorStack, errorText, errorWithStack } from "./error-text";
+import { errorName, errorStack, errorText, errorWithStack } from "./error-text";
 
 const PAGE =
   "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>cloudflare</body>\r\n</html>\r\n";
@@ -128,12 +128,14 @@ function ssrErrorCalls(text: string): string[] {
   return calls;
 }
 
-/** The four hand reads of a caught error's text the rule replaces (rule 10, F4). */
+/** The five hand reads of a caught error's text or name the rule replaces (rule 10, F4; INC-1572). */
 const HAND_READS: [RegExp, string][] = [
   [/instanceof Error\s*\?\s*\w+\.message/, "instanceof Error ? x.message"],
   [/(?<!new Error\()\bString\(\s*(?:error|err|e|caught|reason)\s*\)/, "String(error)"],
   [/as Error\)\.message/, "(error as Error).message"],
   [/as \{ message: unknown \}\)\.message/, "(error as { message }).message"],
+  // INC-1572: a caught error's name read by hand; errorName (src/lib/error-text.ts) is the one reader.
+  [/"name" in \w+\s*\?\s*\w+\.name\b/, '"name" in x ? x.name'],
 ];
 
 /**
@@ -208,6 +210,7 @@ describe("the caught-error census (INC-625, G29; INC-937, G55)", () => {
       "export const c = (error: unknown) => (error as Error).message;",
       "export const d = (body: unknown) => String((body as { message: unknown }).message);",
       "export const e = (error: unknown) => errorText(error instanceof Error ? error.message : 1);",
+      'export const f = (error: object) => ("name" in error ? error.name : "");',
       "",
     ].join("\n");
     try {
@@ -221,6 +224,7 @@ describe("the caught-error census (INC-625, G29; INC-937, G55)", () => {
           `${file}:3 String(error)`,
           `${file}:4 (error as Error).message`,
           `${file}:5 (error as { message }).message`,
+          `${file}:7 "name" in x ? x.name`,
         ]),
       );
     } finally {
@@ -254,4 +258,12 @@ describe("the caught-error census (INC-625, G29; INC-937, G55)", () => {
       "src/server/supabase/user-client.ts: logRouteError",
     ]);
   });
+});
+
+it("ERRT-10 errorName reads a caught error's name alone, letters only, and never its message (INC-1572)", () => {
+  expect(errorName(new DOMException("late", "TimeoutError"))).toBe("TimeoutError");
+  expect(errorName(new TypeError("fetch failed https://x/?sig=secret"))).toBe("TypeError");
+  expect(errorName({ name: "Bad name 1" })).toBe("Error");
+  expect(errorName("a text")).toBe("Error");
+  expect(errorName(null)).toBe("Error");
 });

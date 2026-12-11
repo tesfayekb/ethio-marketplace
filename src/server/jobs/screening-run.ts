@@ -1,9 +1,8 @@
-import { ReaderError } from "@/lib/reader-failure";
 import { aiCall, taskStamp } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
-import type { RunCounts, RunOutcome, RunResult } from "@/server/jobs/name-check-catchup";
+import { runLeasedJob, type Admin, type LeasedJob } from "@/server/jobs/job-core";
+import type { RunResult } from "@/server/jobs/name-check-catchup";
 import { log } from "@/server/log";
-import type { RouteContext } from "@/server/route";
 import { screeningPhotos } from "@/server/jobs/screening-photos";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
@@ -29,12 +28,11 @@ import { logRouteError } from "@/server/supabase/user-client";
  * acting person (`actorId: null`): the gateway meters it under the task and writes its audit row.
  */
 export const JOB = "screening-run";
-export const LEASE_SECONDS = 120;
 const PATH = "/api/public/jobs/screening-run";
 /** The name the start's failure lines carry (no route of its own: the publish and screen routes call it). */
 const START_PATH = "screening-start";
 
-export type Admin = Awaited<ReturnType<RouteContext["service"]>>;
+export type { Admin };
 
 /** The three registry doors, over the service client: the worker's folder holds what reads their answers. */
 const doors = (admin: Admin) =>
@@ -115,10 +113,10 @@ export async function startScreening(admin: Admin, item: string): Promise<void> 
 }
 
 /**
- * Stage 2 B7 — ONE JOB CORE FOR EVERY QUEUE THE ORCHESTRATOR WORKS. The live queue's job and the test
- * queue's (src/server/jobs/screening-test-run.ts) differ by their name, the path their lines carry and
- * how the orchestrator is wired (its doors, judges, gates and photos reader): each hands those three
- * here, and the lease, the run and the one heartbeat are written once, below.
+ * Stage 2 B7, B8 — every queue the orchestrator works is a job of the one job core
+ * (`runLeasedJob`, src/server/jobs/job-core.ts): the live queue's job and the test queue's
+ * (src/server/jobs/screening-test-run.ts) differ by their name, the path their lines carry and how the
+ * orchestrator is wired (its doors, judges, gates and photos reader).
  */
 export type QueueJob = {
   job: string;
@@ -126,6 +124,22 @@ export type QueueJob = {
   /** The orchestrator's dependencies over this run's service client; `log` writes one line under `path`. */
   wire: (admin: Admin, log: (line: string) => void, now: () => number) => ScreeningDeps;
 };
+
+/** A queue of the orchestrator, as a job of the one core: the orchestrator's figures become the run's. */
+export function screeningQueue(queue: QueueJob): LeasedJob {
+  return {
+    job: queue.job,
+    path: queue.path,
+    work: async (run) => {
+      const result = await runScreening(queue.wire(run.admin, run.log, run.now));
+      run.counts.asked = result.asked;
+      run.counts.clean = result.clean;
+      run.counts.imitates = result.imitates;
+      run.counts.unavailable = result.unavailable;
+      return { outcome: result.outcome, reason: result.reason };
+    },
+  };
+}
 
 const LIVE: QueueJob = {
   job: JOB,
@@ -146,76 +160,5 @@ export async function runScreeningJob(
   run: string,
   deps: { now?: () => number; holder?: string } = {},
 ): Promise<RunResult> {
-  return runQueueJob(LIVE, admin, run, deps);
-}
-
-export async function runQueueJob(
-  queue: QueueJob,
-  admin: Admin,
-  run: string,
-  deps: { now?: () => number; holder?: string } = {},
-): Promise<RunResult> {
-  const counts: RunCounts = { asked: 0, clean: 0, imitates: 0, unavailable: 0 };
-  let outcome: RunOutcome = "ok";
-  let reason: string | null = null;
-  let leased = false;
-  const holder = deps.holder ?? crypto.randomUUID();
-
-  try {
-    const lease = await admin.rpc("job_lease_take", {
-      p_job: queue.job,
-      p_holder: holder,
-      p_seconds: LEASE_SECONDS,
-    });
-    if (lease.error) throw new Error(`job_lease_take: ${lease.error.message}`);
-    // INC-1383: the lease door answers a boolean; any other answer fails the run, never reads as 'busy'.
-    if (typeof lease.data !== "boolean")
-      throw new ReaderError({ class: "malformed", message: "job_lease_take: answer out of shape" });
-    if (!lease.data) {
-      outcome = "busy";
-      return { outcome, reason, ...counts };
-    }
-    leased = true;
-
-    const result = await runScreening(
-      queue.wire(admin, (line) => logRouteError(queue.path, line), deps.now ?? Date.now),
-    );
-    outcome = result.outcome;
-    reason = result.reason;
-    counts.asked = result.asked;
-    counts.clean = result.clean;
-    counts.imitates = result.imitates;
-    counts.unavailable = result.unavailable;
-    return { outcome, reason, ...counts };
-  } catch (error) {
-    logRouteError(queue.path, error);
-    outcome = "failed";
-    reason = "server_error";
-    return { outcome, reason, ...counts };
-  } finally {
-    if (leased) {
-      const released = await admin
-        .rpc("job_lease_release", { p_job: queue.job, p_holder: holder })
-        .then(
-          (r) => r.error,
-          (error: unknown) => error,
-        );
-      if (released) logRouteError(queue.path, `job_lease_release failed`);
-    }
-    const finish = await admin
-      .rpc("job_run_finish", {
-        p_run: run,
-        p_outcome: outcome,
-        p_reason: reason as string,
-        p_asked: counts.asked,
-        p_clean: counts.clean,
-        p_imitates: counts.imitates,
-        p_unavailable: counts.unavailable,
-      })
-      .then(
-        (r) => r.error,
-        (error: unknown) => error,
-      );
-    if (finish) logRouteError(queue.path, `job_run_finish failed`);
-  }
+  return runLeasedJob(screeningQueue(LIVE), admin, run, deps);
 }

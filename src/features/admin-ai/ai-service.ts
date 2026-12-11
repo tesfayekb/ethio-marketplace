@@ -65,6 +65,7 @@ export const AI_FEATURE_ORDER = [
   "screening_second",
   "screening_test_first",
   "screening_test_second",
+  "ad_translation",
 ] as const;
 
 const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
@@ -79,6 +80,7 @@ const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   screening_second: "admin.ai.feature.screening_second",
   screening_test_first: "admin.ai.feature.screening_test_first",
   screening_test_second: "admin.ai.feature.screening_test_second",
+  ad_translation: "admin.ai.feature.ad_translation",
 };
 
 /**
@@ -98,6 +100,7 @@ const FEATURE_ABOUT: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   screening_second: "admin.ai.about.screening_second",
   screening_test_first: "admin.ai.about.screening_test_first",
   screening_test_second: "admin.ai.about.screening_test_second",
+  ad_translation: "admin.ai.about.ad_translation",
 };
 
 /** A feature's line of what it does, or null for a feature this build does not name. */
