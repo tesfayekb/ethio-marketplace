@@ -143,7 +143,8 @@ BEGIN
       RETURN v_out;
     EXCEPTION WHEN OTHERS THEN
       GET STACKED DIAGNOSTICS v_state = RETURNED_SQLSTATE, v_text = MESSAGE_TEXT;
-      RETURN jsonb_build_object('refused', v_text, 'state', v_state);
+      -- the shell's refusal comes as an envelope {"code", "message"}; the code a caller reads is its message
+      RETURN jsonb_build_object('refused', CASE WHEN v_state = 'PGRST' THEN ((v_text::jsonb) ->> 'message') ELSE v_text END, 'state', v_state);
     END
     $call$;
     REVOKE ALL ON FUNCTION pg_temp.s9k_call() FROM PUBLIC;
