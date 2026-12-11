@@ -327,6 +327,7 @@ describe("the AI console's seam (D158)", () => {
       "screening_second",
       "screening_test_first",
       "screening_test_second",
+      "ad_translation",
     ]) {
       expect(featureAboutKey(feature)).toBe(`admin.ai.about.${feature}`);
     }
