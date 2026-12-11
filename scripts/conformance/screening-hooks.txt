@@ -21,7 +21,7 @@ door#get_attribute_options(uuid) | no-content | a reader
 door#get_posting_schema(uuid) | no-content | a reader
 door#mark_sold(uuid) | no-content | a state
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
-door#public_listing(text) | no-content | a reader
+door#public_listing(text,text) | no-content | a reader
 door#publish_listing(uuid,uuid[],text) | hook | Publish sends the ad to review
 door#remove_listing_photo(uuid,uuid) | no-content | removes a photo
 door#remove_own_password() | no-content | removes a sign-in method

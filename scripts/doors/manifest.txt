@@ -248,7 +248,7 @@ my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | -
 pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 price_unit_labels() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 promote_options(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | listingNotFound,listingNotPlaced,marketNotSet | P-2 (b) M-2a (DEC-349): the seller's Promote sheet in one read — every candidate level's availability by set_listing_level's own reads and country rule
-public_listing(text) | public-door | anon,authenticated | - | - | listing_read | - | - | helper | - | -
+public_listing(text,text) | public-door | anon,authenticated | - | - | listing_read | - | - | helper | - | -
 publish_listing(uuid,uuid[],text) | owner | authenticated | - | - | post | - | - | checks | illegalTransition,listingNotPlaced,notYourListing,paused,postingHeld,tooManyTries,unknownDial | -
 remove_listing_photo(uuid,uuid) | owner | authenticated | - | - | photo_remove | - | - | takedown | notYourListing,photoGone | -
 remove_own_password() | owner | authenticated | - | - | password_remove | account.password_removed | - | account | lastSignInMethod | -
