@@ -179,6 +179,13 @@ BEGIN
     END IF;
     INSERT INTO public.user_roles (user_id, role_id, scope_type) VALUES (v_g, v_role, 'global');
     INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) VALUES (v_c, v_role, 'country', v_code), (v_x, v_role, 'country', v_code2);
+    -- the staff area asks a verified factor: every person has one and a session that used it just now (the session's id is the person's own id)
+    INSERT INTO auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+    SELECT gen_random_uuid(), u, v_tag || '-' || substr(u::text, 1, 8), 'totp', 'verified', now(), now() FROM unnest(ARRAY[v_g, v_c, v_x, v_m]) u;
+    INSERT INTO auth.sessions (id, user_id, created_at, updated_at, aal)
+    SELECT u, u, now(), now(), 'aal2' FROM unnest(ARRAY[v_g, v_c, v_x, v_m]) u;
+    INSERT INTO auth.mfa_amr_claims (id, session_id, created_at, updated_at, authentication_method)
+    SELECT gen_random_uuid(), u, now(), now(), 'totp' FROM unnest(ARRAY[v_g, v_c, v_x, v_m]) u;
 
     -- two scratch ads, live (the move into active makes a job for every language public with approval; the scratch ones are kept, the others removed)
     INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, price_mode, price_amount, price_currency)
