@@ -41,7 +41,7 @@ describe("the browser's one report trigger (DEC-474 Part F)", () => {
     expect(mocks.sendReport).not.toHaveBeenCalled();
   });
 
-  it("ERTR-4 a sender that cannot download is logged once as [error-report] send failed, never thrown", async () => {
+  it("ERTR-4 a sender that cannot download is logged once through the one on-demand line (INC-1553), never thrown", async () => {
     vi.resetModules();
     vi.doMock("@/lib/error-report-send", () => {
       throw new Error("Failed to fetch dynamically imported module");
@@ -51,9 +51,27 @@ describe("the browser's one report trigger (DEC-474 Part F)", () => {
     fresh.reportBrowserFailure({ kind: "crash", code: null, error: new Error("boom") });
     await vi.waitFor(() =>
       expect(
-        logged.mock.calls.filter(([first]) => first === "[error-report] send failed"),
+        logged.mock.calls.filter(([first]) =>
+          String(first).startsWith("[client-error] the error report sender failed to load: "),
+        ),
       ).toHaveLength(1),
     );
+    expect(logged).toHaveBeenCalledTimes(1);
+    vi.doUnmock("@/lib/error-report-send");
+  });
+
+  it("ERTR-5 a sender download abandoned by a leaving page writes no line (INC-1553)", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/error-report-send", () => {
+      throw new Error("Failed to fetch dynamically imported module");
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const fresh = await import("./error-report");
+    window.dispatchEvent(new Event("pagehide"));
+    fresh.reportBrowserFailure({ kind: "crash", code: null, error: new Error("boom") });
+    await new Promise((settle) => setTimeout(settle, 20));
+    expect(logged).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("pointerdown"));
     vi.doUnmock("@/lib/error-report-send");
   });
 });

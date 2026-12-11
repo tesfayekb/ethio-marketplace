@@ -117,13 +117,13 @@ describe("the account menu's code is warmed ahead and its arrival reported (INC-
   });
 
   it("SAH-2 a failed warm-up reports failed, logs once and raises no notice", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const pending = await warm(false);
     pending.splice(0).forEach((ask) => ask());
     await vi.waitFor(() => expect(shown()).toBe("failed"));
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[0]).toMatch(
-      /^\[overlays\] loading the overlay primitives failed: /,
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0]?.[0]).toMatch(
+      /^\[client-error\] the overlay primitives failed to load: /,
     );
     expect(raised.report, "the person asked for nothing: no notice").not.toHaveBeenCalled();
   });

@@ -1,8 +1,10 @@
 import type { MessageKey } from "@/i18n";
+import { supabase } from "@/integrations/supabase/client";
 import { badValueWords } from "@/lib/bad-value-words";
 import { parseNumber } from "@/lib/parse-input";
 import { authKey } from "@/lib/query-keys";
 import type { DoorFamily } from "@/lib/door-family";
+import { readFailed } from "@/lib/reader-failure";
 import { readRefusal } from "@/lib/refusal";
 
 /**
@@ -53,4 +55,25 @@ const POLICY_BAD_VALUES = {
 /** The door's refusal (`code[:detail]`), in the admin's words. */
 export function settingsErrorKey(refusal: unknown): MessageKey {
   return badValueWords(refusal, POLICY_BAD_VALUES) ?? readRefusal(refusal, POLICY_REFUSALS).key;
+}
+
+/** The one row, read by the Settings dialog (INC-1567 b: the screen calls no door itself). */
+export async function readPolicy(): Promise<ListingPolicy> {
+  const { data, error } = await supabase
+    .from("listing_policy")
+    .select("renew_allowed, renew_days")
+    .maybeSingle();
+  if (error) throw readFailed(error);
+  const policy = parsePolicy(data);
+  if (policy === null) throw new Error("listing_policy: malformed answer");
+  return policy;
+}
+
+/** Writes the two renew settings through `admin_set_listing_policy`; a refusal throws. */
+export async function setListingPolicy(renewAllowed: boolean, renewDays: number): Promise<void> {
+  const { error } = await supabase.rpc("admin_set_listing_policy", {
+    p_renew_allowed: renewAllowed,
+    p_renew_days: renewDays,
+  });
+  if (error) throw readFailed(error);
 }

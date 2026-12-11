@@ -5,7 +5,7 @@ import { ownValue } from "@/lib/own-key";
 import { PAGE_ROWS, readAllPages } from "@/lib/read-all-pages";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, type RefusalFamily } from "@/lib/refusal";
-import { readFailed } from "@/lib/reader-failure";
+import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { callRoute, routeFailure, type RouteAnswer } from "@/lib/route-client";
 import type { TranslateReason } from "@/lib/schemas/translate";
 
@@ -1583,4 +1583,35 @@ export async function deleteLanguage(code: string): Promise<LanguageDeleteCounts
   const { data, error } = await supabase.rpc("admin_delete_language", { p_code: code });
   if (error) throw readFailed(error);
   return mapDeleteCounts("admin_delete_language", data);
+}
+
+/** U4b-7 — whether a person may be given languages, and the languages they hold. */
+export type TranslatorScope = { eligible: boolean; languages: string[] };
+
+function isTranslatorScope(value: unknown): value is TranslatorScope {
+  if (value === null || typeof value !== "object") return false;
+  const row = value as { eligible?: unknown; languages?: unknown };
+  return (
+    typeof row.eligible === "boolean" &&
+    Array.isArray(row.languages) &&
+    row.languages.every((code) => typeof code === "string")
+  );
+}
+
+/** The one gated read `admin_get_translator_scope` (INC-1567 b: the card calls no door itself). */
+export async function fetchTranslatorScope(userId: string): Promise<TranslatorScope> {
+  const { data, error } = await supabase.rpc("admin_get_translator_scope", {
+    p_target: userId,
+  });
+  // Law F4 — an errored check is an error, never "no permission".
+  if (error) throw readFailed(error);
+  const row: unknown = Array.isArray(data) ? data[0] : data;
+  // INC-1436 — the door answers one row (eligible, languages); anything else is a failed
+  // read, never "not eligible".
+  if (!isTranslatorScope(row))
+    throw new ReaderError({
+      class: "malformed",
+      message: "admin_get_translator_scope: answer out of shape",
+    });
+  return { eligible: row.eligible, languages: row.languages };
 }
