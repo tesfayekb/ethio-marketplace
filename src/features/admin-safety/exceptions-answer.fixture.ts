@@ -16,6 +16,7 @@ export const HELD = {
 export const APPEAL = {
   appeal_id: "person-appeal",
   listing_id: "appeal-ad",
+  title: "Appealed listing",
   country: "ZZ",
   level: 1,
   asked_at: "2026-12-06T01:00:00Z",

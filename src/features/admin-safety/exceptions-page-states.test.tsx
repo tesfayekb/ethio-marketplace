@@ -123,6 +123,8 @@ describe("SAF-X Exceptions component answers", () => {
       expect(held.querySelector("b")).toBeNull();
       expect(within(held).getByText("title", { exact: true })).toHaveTextContent(/^title$/);
       const appeal = await screen.findByTestId("safety-exceptions-appeal-row-person-appeal");
+      // INC-1505 — an appeal row names its ad by the title the door answers, beside the level.
+      expect(appeal).toHaveTextContent("Appealed listing");
       expect(appeal).toHaveTextContent(word("admin.safety.exceptions.appeal.level1"));
       expect(appeal).toHaveTextContent(SENTENCE);
       expect(appeal.querySelector("i")).toBeNull();

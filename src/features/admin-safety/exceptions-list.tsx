@@ -85,24 +85,25 @@ export function ExceptionsList({
       cell: (row) => (
         <div className="min-w-0 space-y-1 break-words">
           <p className="font-medium">
-            {"title" in row ? (
-              <CutText text={row.title} />
-            ) : (
-              t(
+            <CutText text={row.title} />
+          </p>
+          {"appealId" in row ? (
+            <p>
+              {t(
                 row.level === 1
                   ? "admin.safety.exceptions.appeal.level1"
                   : "admin.safety.exceptions.appeal.level2",
-              )
-            )}
-          </p>
+              )}
+            </p>
+          ) : null}
           <p>
-            {"title" in row
-              ? t(
+            {"appealId" in row
+              ? row.sentence
+              : t(
                   row.severe
                     ? "admin.safety.exceptions.held.severe"
                     : "admin.safety.exceptions.held.review",
-                )
-              : row.sentence}
+                )}
           </p>
           {mayOpenAd ? (
             <Link
@@ -235,15 +236,7 @@ export function ExceptionsList({
             ? (row) => (
                 <RowActions
                   testid={`${prefix}-actions-${"appealId" in row ? row.appealId : row.listingId}`}
-                  name={
-                    "title" in row
-                      ? row.title
-                      : t(
-                          row.level === 1
-                            ? "admin.safety.exceptions.appeal.level1"
-                            : "admin.safety.exceptions.appeal.level2",
-                        )
-                  }
+                  name={row.title}
                   more={(kind === "held"
                     ? (["release", "refuse"] as const)
                     : (["uphold", "overturn"] as const)
