@@ -11,6 +11,7 @@
 # readers, 28 signed-in readers, 56 staff readers, 35 helpers). Sorted by key.
 accept_legal(uuid[],text,boolean,boolean) | owner | authenticated | - | - | legal_accept | - | - | legal | adultRequired,badLanguage,emptyList,notApplicable,notInForce | -
 admin_accept_category_image(uuid) | staff | authenticated | categories:assets | row | staff_config | category.accept_image | global | staff | acceptNoImage,unknownCategory | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
+admin_ad_translation_jobs() | staff-reader | authenticated | screening:view | - | - | - | filter | - | - | -
 admin_add_category_pointer(uuid,uuid) | staff | authenticated | categories:restructure | row | staff_config | - | global | staff | catchallParent,permissionDenied | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_add_legal_translation(uuid,text,text) | staff | authenticated | legal:publish | row | staff_config | manual | row:legal_documents.country_code | staff | badLanguage,badValue,factMissing,notPublished,tooLong,translationExists,unknownFact,unknownVersion | -
 admin_add_screening_test_items(text,character,text,jsonb,boolean,text) | staff | authenticated | screening:policy | row | staff_config | screening.test_items_add | global | staff | badValue,noteRequired,noteTooLong,tooManyItems,unknownMarket | -
