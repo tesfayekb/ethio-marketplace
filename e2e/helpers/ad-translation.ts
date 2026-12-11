@@ -208,7 +208,7 @@ export async function expireLease(jobId: string): Promise<void> {
 }
 
 /** The fingerprint of the ad's present words, read through the doors' own function. */
-export async function fingerprintOf(listingId: string): Promise<string> {
+async function fingerprintOf(listingId: string): Promise<string> {
   const read = await adminClient().rpc("ad_translation_fingerprint", { p_listing: listingId });
   if (read.error || typeof read.data !== "string")
     fail("ad_translation_fingerprint", read.error?.message ?? "no text answered");

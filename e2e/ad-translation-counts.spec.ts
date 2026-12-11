@@ -10,6 +10,7 @@ import {
   scratchTarget,
 } from "./helpers/ad-translation";
 import { asAnonymous, asPerson, type DoorCall } from "./helpers/door-callers";
+import { drawScratchLanguageCode } from "./helpers/language-reap-plan";
 import { openPipelineMarket } from "./helpers/screening-moves";
 import {
   heldAd,
@@ -354,7 +355,12 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
     test("PLT-4 a visitor and a signed-in member cannot execute the translation helper; the service role can", async () => {
       const seller = await scratchSeller(reap);
       const ad = await seedAd(reap, seller, "active");
-      const args = { p_row: await adRowOf(ad), p_language: "am", p_on: false };
+      // The switch argument is off, so the language is never read: any code of the right shape serves.
+      const args = {
+        p_row: await adRowOf(ad),
+        p_language: drawScratchLanguageCode(),
+        p_on: false,
+      };
 
       // Control: the service role's call is answered (its switch argument is off, so the answer is NULL).
       const control = await adminClient().rpc("public_listing_translation", args);
