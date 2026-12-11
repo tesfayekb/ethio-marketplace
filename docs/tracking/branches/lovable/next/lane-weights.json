@@ -1,53 +1,53 @@
 {
   "source": {
-    "run": 48651188762,
-    "date": "2026-12-10",
+    "run": 48797397155,
+    "date": "2026-12-11",
     "lanes": "1-16"
   },
   "files": {
     "account-saved.spec.ts": {
       "desktop-1280": {
-        "seconds": 6.3,
+        "seconds": 4.7,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 7.4,
+        "seconds": 6.1,
         "tests": 2
       }
     },
     "ad-page-doors.spec.ts": {
       "desktop-1280": {
-        "seconds": 15.2,
+        "seconds": 15.1,
         "tests": 15
       },
       "mobile-360": {
-        "seconds": 18.2,
+        "seconds": 16,
         "tests": 15
       }
     },
     "ad-page-layout.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.7,
+        "seconds": 2,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 2.4,
+        "seconds": 3.2,
         "tests": 1
       }
     },
     "ad-page-routes.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.3,
+        "seconds": 0.2,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 0.3,
+        "seconds": 0.4,
         "tests": 2
       }
     },
     "ad-page.spec.ts": {
       "desktop-1280": {
-        "seconds": 133.8,
+        "seconds": 114.8,
         "tests": 41
       },
       "mobile-360": {
@@ -55,427 +55,437 @@
         "tests": 41
       }
     },
+    "ad-translation-jobs.spec.ts": {
+      "desktop-1280": {
+        "seconds": 2.2,
+        "tests": 2
+      },
+      "mobile-360": {
+        "seconds": 4,
+        "tests": 2
+      }
+    },
     "admin-ai-calls.spec.ts": {
       "desktop-1280": {
-        "seconds": 4.1,
+        "seconds": 4.2,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 6.1,
+        "seconds": 6.2,
         "tests": 1
       }
     },
     "admin-attributes-editor.spec.ts": {
       "desktop-1280": {
-        "seconds": 133.7,
+        "seconds": 106.3,
         "tests": 18
       },
       "mobile-360": {
-        "seconds": 125.8,
+        "seconds": 103.2,
         "tests": 18
       }
     },
     "admin-attributes-import.spec.ts": {
       "desktop-1280": {
-        "seconds": 85.7,
+        "seconds": 60.4,
         "tests": 20
       },
       "mobile-360": {
-        "seconds": 71.9,
+        "seconds": 61.4,
         "tests": 20
       }
     },
     "admin-attributes-library.spec.ts": {
       "desktop-1280": {
-        "seconds": 187.7,
+        "seconds": 223.5,
         "tests": 21
       },
       "mobile-360": {
-        "seconds": 181.5,
+        "seconds": 212.6,
         "tests": 21
       }
     },
     "admin-attributes-links.spec.ts": {
       "desktop-1280": {
-        "seconds": 128.2,
+        "seconds": 140.3,
         "tests": 17
       },
       "mobile-360": {
-        "seconds": 125.2,
+        "seconds": 143.1,
         "tests": 17
       }
     },
     "admin-attributes-safety.spec.ts": {
       "desktop-1280": {
-        "seconds": 90.6,
+        "seconds": 100.6,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 93.9,
+        "seconds": 92.2,
         "tests": 9
       }
     },
     "admin-audit.spec.ts": {
       "desktop-1280": {
-        "seconds": 78.9,
+        "seconds": 67,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 86.8,
+        "seconds": 70.8,
         "tests": 9
       }
     },
     "admin-categories-console.spec.ts": {
       "desktop-1280": {
-        "seconds": 161.8,
+        "seconds": 165.7,
         "tests": 17
       },
       "mobile-360": {
-        "seconds": 130,
+        "seconds": 150.2,
         "tests": 17
       }
     },
     "admin-categories-home.spec.ts": {
       "desktop-1280": {
-        "seconds": 59.1,
+        "seconds": 52.8,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 61.9,
+        "seconds": 54.1,
         "tests": 5
       }
     },
     "admin-categories-images.spec.ts": {
       "desktop-1280": {
-        "seconds": 14.6,
+        "seconds": 15.8,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 15.3,
+        "seconds": 16.4,
         "tests": 1
       }
     },
     "admin-categories-lifecycle.spec.ts": {
       "desktop-1280": {
-        "seconds": 115.7,
+        "seconds": 135.1,
         "tests": 26
       },
       "mobile-360": {
-        "seconds": 114,
+        "seconds": 138.2,
         "tests": 26
       }
     },
     "admin-countries.spec.ts": {
       "desktop-1280": {
-        "seconds": 63.7,
+        "seconds": 65.6,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 70.3,
+        "seconds": 63.8,
         "tests": 9
       }
     },
     "admin-errors.spec.ts": {
       "desktop-1280": {
-        "seconds": 11.9,
+        "seconds": 9,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 13.2,
+        "seconds": 8.9,
         "tests": 2
       }
     },
     "admin-guides.spec.ts": {
       "desktop-1280": {
-        "seconds": 54.3,
+        "seconds": 92.8,
         "tests": 12
       },
       "mobile-360": {
-        "seconds": 55.1,
+        "seconds": 83,
         "tests": 12
       }
     },
     "admin-listings-detail.spec.ts": {
       "desktop-1280": {
-        "seconds": 11.8,
+        "seconds": 15.5,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 14.7,
+        "seconds": 12.8,
         "tests": 2
       }
     },
     "admin-listings.spec.ts": {
       "desktop-1280": {
-        "seconds": 197.2,
+        "seconds": 177.7,
         "tests": 40
       },
       "mobile-360": {
-        "seconds": 189.9,
+        "seconds": 184.2,
         "tests": 40
       }
     },
     "admin-locations.spec.ts": {
       "desktop-1280": {
-        "seconds": 198.2,
+        "seconds": 161.3,
         "tests": 23
       },
       "mobile-360": {
-        "seconds": 193.2,
+        "seconds": 170.6,
         "tests": 23
       }
     },
     "admin-monetisation.spec.ts": {
       "desktop-1280": {
-        "seconds": 87.6,
+        "seconds": 91,
         "tests": 15
       },
       "mobile-360": {
-        "seconds": 77,
+        "seconds": 92.1,
         "tests": 15
       }
     },
     "admin-roles.spec.ts": {
       "desktop-1280": {
-        "seconds": 213.3,
+        "seconds": 195.6,
         "tests": 16
       },
       "mobile-360": {
-        "seconds": 206.8,
+        "seconds": 196.7,
         "tests": 16
       }
     },
     "admin-screening-reject.spec.ts": {
       "desktop-1280": {
-        "seconds": 23.9,
+        "seconds": 31.7,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 27.5,
+        "seconds": 29.4,
         "tests": 5
       }
     },
     "admin-screening.spec.ts": {
       "desktop-1280": {
-        "seconds": 148.3,
+        "seconds": 158.5,
         "tests": 30
       },
       "mobile-360": {
-        "seconds": 146.8,
+        "seconds": 149.2,
         "tests": 30
       }
     },
     "admin-services.spec.ts": {
       "desktop-1280": {
-        "seconds": 138.5,
+        "seconds": 157.2,
         "tests": 22
       },
       "mobile-360": {
-        "seconds": 139.2,
+        "seconds": 154,
         "tests": 22
       }
     },
     "admin-shell.spec.ts": {
       "desktop-1280": {
-        "seconds": 67.5,
+        "seconds": 73.5,
         "tests": 6
       },
       "mobile-360": {
-        "seconds": 41.6,
+        "seconds": 46.2,
         "tests": 6
       }
     },
     "admin-translations-console.spec.ts": {
       "desktop-1280": {
-        "seconds": 213.1,
+        "seconds": 228.4,
         "tests": 23
       },
       "mobile-360": {
-        "seconds": 195.3,
+        "seconds": 233.8,
         "tests": 23
       }
     },
     "admin-translations-data.spec.ts": {
       "desktop-1280": {
-        "seconds": 67.7,
+        "seconds": 64.9,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 68.4,
+        "seconds": 66.7,
         "tests": 5
       }
     },
     "admin-translations-governance.spec.ts": {
       "desktop-1280": {
-        "seconds": 62.6,
+        "seconds": 69,
         "tests": 8
       },
       "mobile-360": {
-        "seconds": 64.5,
+        "seconds": 71.7,
         "tests": 8
       }
     },
     "admin-users.spec.ts": {
       "desktop-1280": {
-        "seconds": 121.3,
+        "seconds": 136.5,
         "tests": 14
       },
       "mobile-360": {
-        "seconds": 127.1,
+        "seconds": 133.6,
         "tests": 14
       }
     },
     "app-worker.spec.ts": {
       "desktop-1280": {
-        "seconds": 4,
+        "seconds": 6.9,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 4,
+        "seconds": 7.7,
         "tests": 4
       }
     },
     "auth-callback.spec.ts": {
       "mobile-360": {
-        "seconds": 6.4,
+        "seconds": 8.4,
         "tests": 4
       }
     },
     "auth-caller-gates.spec.ts": {
       "desktop-1280": {
-        "seconds": 11.1,
+        "seconds": 10.9,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 11.2,
+        "seconds": 11.3,
         "tests": 4
       }
     },
     "auth-google.spec.ts": {
       "mobile-360": {
-        "seconds": 2.7,
+        "seconds": 2,
         "tests": 2
       }
     },
     "auth-reset.spec.ts": {
       "mobile-360": {
-        "seconds": 20.6,
+        "seconds": 15.9,
         "tests": 7
       }
     },
     "auth-signin-errors.spec.ts": {
       "mobile-360": {
-        "seconds": 11.9,
+        "seconds": 13.3,
         "tests": 6
       }
     },
     "auth-signout.spec.ts": {
       "desktop-1280": {
-        "seconds": 157.9,
+        "seconds": 200.5,
         "tests": 23
       },
       "mobile-360": {
-        "seconds": 196.7,
+        "seconds": 181.3,
         "tests": 23
       }
     },
     "breadcrumbs.spec.ts": {
       "desktop-1280": {
-        "seconds": 11.8,
+        "seconds": 11.9,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 12,
+        "seconds": 10.9,
         "tests": 3
       }
     },
     "category-image-routes.spec.ts": {
       "desktop-1280": {
-        "seconds": 6.4,
+        "seconds": 5.8,
         "tests": 6
       },
       "mobile-360": {
-        "seconds": 6.2,
+        "seconds": 6,
         "tests": 6
       }
     },
     "category-nav.spec.ts": {
       "desktop-1280": {
-        "seconds": 9.4,
+        "seconds": 5.7,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 9.9,
+        "seconds": 6.5,
         "tests": 5
       }
     },
     "choice-lists.spec.ts": {
       "desktop-1280": {
-        "seconds": 93.2,
+        "seconds": 109.3,
         "tests": 48
       },
       "mobile-360": {
-        "seconds": 128.9,
+        "seconds": 141,
         "tests": 48
       }
     },
     "dark-cards.spec.ts": {
       "desktop-1280": {
-        "seconds": 4.1,
+        "seconds": 3.3,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 4.4,
+        "seconds": 3.2,
         "tests": 2
       }
     },
     "dialogs.spec.ts": {
       "desktop-1280": {
-        "seconds": 104.9,
+        "seconds": 83.9,
         "tests": 12
       },
       "mobile-360": {
-        "seconds": 80.6,
+        "seconds": 69.2,
         "tests": 12
       }
     },
     "door-refusals.spec.ts": {
       "desktop-1280": {
-        "seconds": 6.7,
+        "seconds": 5.4,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 4.5,
+        "seconds": 5.6,
         "tests": 7
       }
     },
     "error-reports.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.4,
+        "seconds": 3,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 2.5,
+        "seconds": 2.8,
         "tests": 2
       }
     },
     "failure-crawl-admin-catalog.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.9,
+        "seconds": 0.5,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 530.8,
+        "seconds": 472.2,
         "tests": 9
       }
     },
     "failure-crawl-admin-content.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.3,
+        "seconds": 0.4,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 195.2,
+        "seconds": 218.6,
         "tests": 4
       }
     },
@@ -485,17 +495,17 @@
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 252.6,
+        "seconds": 267.1,
         "tests": 3
       }
     },
     "failure-crawl-admin-people.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.6,
+        "seconds": 0.5,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 490.6,
+        "seconds": 476.1,
         "tests": 7
       }
     },
@@ -505,7 +515,7 @@
         "tests": 14
       },
       "mobile-360": {
-        "seconds": 645.3,
+        "seconds": 617.9,
         "tests": 14
       }
     },
@@ -515,17 +525,17 @@
         "tests": 8
       },
       "mobile-360": {
-        "seconds": 130.5,
+        "seconds": 136.7,
         "tests": 8
       }
     },
     "failure-crawl-member-listings.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.5,
+        "seconds": 0.4,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 475.1,
+        "seconds": 500.1,
         "tests": 5
       }
     },
@@ -535,63 +545,63 @@
         "tests": 8
       },
       "mobile-360": {
-        "seconds": 169.4,
+        "seconds": 170.5,
         "tests": 8
       }
     },
     "failure-crawl-public.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.3,
+        "seconds": 1.1,
         "tests": 15
       },
       "mobile-360": {
-        "seconds": 235.2,
+        "seconds": 265.7,
         "tests": 15
       }
     },
     "feed-bench-path.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.5,
+        "seconds": 2.6,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 2.7,
+        "seconds": 2.4,
         "tests": 1
       }
     },
     "feed-index.spec.ts": {
       "desktop-1280": {
-        "seconds": 5.9,
+        "seconds": 8.3,
         "tests": 15
       },
       "mobile-360": {
-        "seconds": 6.1,
+        "seconds": 9.5,
         "tests": 15
       }
     },
     "feed-route.spec.ts": {
       "desktop-1280": {
-        "seconds": 6.5,
+        "seconds": 4.6,
         "tests": 11
       },
       "mobile-360": {
-        "seconds": 6.8,
+        "seconds": 4.5,
         "tests": 11
       }
     },
     "feed-screens.spec.ts": {
       "desktop-1280": {
-        "seconds": 135.1,
+        "seconds": 140.6,
         "tests": 19
       },
       "mobile-360": {
-        "seconds": 151.4,
+        "seconds": 149.4,
         "tests": 19
       }
     },
     "fonts.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.1,
+        "seconds": 1.9,
         "tests": 1
       },
       "mobile-360": {
@@ -601,151 +611,151 @@
     },
     "geo.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.5,
+        "seconds": 0.4,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 0.3,
+        "seconds": 0.4,
         "tests": 5
       }
     },
     "house-style.spec.ts": {
       "desktop-1280": {
-        "seconds": 26.1,
+        "seconds": 30.7,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 25.5,
+        "seconds": 28.8,
         "tests": 9
       }
     },
     "i18n-bundle.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.1,
+        "seconds": 1.9,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 1,
+        "seconds": 1.2,
         "tests": 1
       }
     },
     "i18n-coverage.spec.ts": {
       "desktop-1280": {
-        "seconds": 8.9,
+        "seconds": 9.7,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 11.3,
+        "seconds": 14,
         "tests": 7
       }
     },
     "i18n-layers.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.4,
+        "seconds": 3.6,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 3,
+        "seconds": 3.5,
         "tests": 3
       }
     },
     "i18n-sign-in-language.spec.ts": {
       "desktop-1280": {
-        "seconds": 37.6,
+        "seconds": 26.1,
         "tests": 6
       },
       "mobile-360": {
-        "seconds": 34,
+        "seconds": 27.8,
         "tests": 6
       }
     },
     "import-security.spec.ts": {
       "desktop-1280": {
-        "seconds": 123.7,
+        "seconds": 152.7,
         "tests": 18
       },
       "mobile-360": {
-        "seconds": 130.5,
+        "seconds": 156.7,
         "tests": 18
       }
     },
     "layout.spec.ts": {
       "desktop-1280": {
-        "seconds": 9.7,
+        "seconds": 6.8,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 9.9,
+        "seconds": 5.8,
         "tests": 5
       }
     },
     "legal-accept.spec.ts": {
       "desktop-1280": {
-        "seconds": 14.5,
+        "seconds": 11.8,
         "tests": 6
       },
       "mobile-360": {
-        "seconds": 11.9,
+        "seconds": 12.2,
         "tests": 6
       }
     },
     "legal-admin.spec.ts": {
       "desktop-1280": {
-        "seconds": 101.2,
+        "seconds": 111.2,
         "tests": 24
       },
       "mobile-360": {
-        "seconds": 94.6,
+        "seconds": 103.1,
         "tests": 24
       }
     },
     "legal-certify.spec.ts": {
       "desktop-1280": {
-        "seconds": 88.5,
+        "seconds": 72,
         "tests": 25
       },
       "mobile-360": {
-        "seconds": 81,
+        "seconds": 66.6,
         "tests": 25
       }
     },
     "legal-doors.spec.ts": {
       "desktop-1280": {
-        "seconds": 23,
+        "seconds": 23.8,
         "tests": 16
       },
       "mobile-360": {
-        "seconds": 19.7,
+        "seconds": 21.5,
         "tests": 16
       }
     },
     "legal-history.spec.ts": {
       "desktop-1280": {
-        "seconds": 5.8,
+        "seconds": 6.1,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 5.3,
+        "seconds": 6,
         "tests": 3
       }
     },
     "legal-pages.spec.ts": {
       "desktop-1280": {
-        "seconds": 15.2,
+        "seconds": 13.8,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 15.4,
+        "seconds": 12.2,
         "tests": 7
       }
     },
     "locale-format.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.7,
+        "seconds": 2.9,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 1.8,
+        "seconds": 1.9,
         "tests": 1
       }
     },
@@ -755,13 +765,13 @@
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 32.5,
+        "seconds": 32.6,
         "tests": 4
       }
     },
     "menu-rows.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.5,
+        "seconds": 17.3,
         "tests": 1
       },
       "mobile-360": {
@@ -771,111 +781,111 @@
     },
     "mfa-stepup.spec.ts": {
       "desktop-1280": {
-        "seconds": 91.9,
+        "seconds": 90.1,
         "tests": 13
       },
       "mobile-360": {
-        "seconds": 84.6,
+        "seconds": 92.6,
         "tests": 13
       }
     },
     "my-listings-ad.spec.ts": {
       "desktop-1280": {
-        "seconds": 104.5,
+        "seconds": 125.5,
         "tests": 19
       },
       "mobile-360": {
-        "seconds": 103.4,
+        "seconds": 127.3,
         "tests": 19
       }
     },
     "my-listings-doors.spec.ts": {
       "desktop-1280": {
-        "seconds": 17.6,
+        "seconds": 14.5,
         "tests": 14
       },
       "mobile-360": {
-        "seconds": 18.1,
+        "seconds": 13.3,
         "tests": 14
       }
     },
     "my-listings-levels.spec.ts": {
       "desktop-1280": {
-        "seconds": 28.5,
+        "seconds": 28.8,
         "tests": 14
       },
       "mobile-360": {
-        "seconds": 26.3,
+        "seconds": 25.2,
         "tests": 14
       }
     },
     "my-listings-page.spec.ts": {
       "desktop-1280": {
-        "seconds": 34.6,
+        "seconds": 39.3,
         "tests": 11
       },
       "mobile-360": {
-        "seconds": 24.8,
+        "seconds": 35.4,
         "tests": 11
       }
     },
     "my-listings-promote.spec.ts": {
       "desktop-1280": {
-        "seconds": 39.5,
+        "seconds": 37.8,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 40.3,
+        "seconds": 38.3,
         "tests": 5
       }
     },
     "my-listings-screening.spec.ts": {
       "desktop-1280": {
-        "seconds": 27.1,
+        "seconds": 20.3,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 21.5,
+        "seconds": 20.9,
         "tests": 7
       }
     },
     "name-check-queue.spec.ts": {
       "desktop-1280": {
-        "seconds": 30.4,
+        "seconds": 26.1,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 31.4,
+        "seconds": 25.7,
         "tests": 3
       }
     },
     "offline.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.7,
+        "seconds": 2.2,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 1.5,
+        "seconds": 2.8,
         "tests": 1
       }
     },
     "on-demand-failure.spec.ts": {
       "desktop-1280": {
-        "seconds": 3.1,
+        "seconds": 4,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 2.4,
+        "seconds": 2.2,
         "tests": 1
       }
     },
     "one-line-slots-admin.spec.ts": {
       "desktop-1280": {
-        "seconds": 0.5,
+        "seconds": 0.8,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 123.6,
+        "seconds": 169.3,
         "tests": 9
       }
     },
@@ -885,389 +895,389 @@
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 20.9,
+        "seconds": 23.2,
         "tests": 5
       }
     },
     "overlay-shift.spec.ts": {
       "desktop-1280": {
-        "seconds": 3.9,
+        "seconds": 3.3,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 2.3,
+        "seconds": 2.8,
         "tests": 3
       }
     },
     "overlays.spec.ts": {
       "desktop-1280": {
-        "seconds": 5.9,
+        "seconds": 4.7,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 7.1,
+        "seconds": 5.8,
         "tests": 4
       }
     },
     "page-head.spec.ts": {
       "desktop-1280": {
-        "seconds": 9.8,
+        "seconds": 9.7,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 7.5,
+        "seconds": 6.9,
         "tests": 2
       }
     },
     "permissions-move.spec.ts": {
       "desktop-1280": {
-        "seconds": 18.5,
+        "seconds": 23.1,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 14.5,
+        "seconds": 20.8,
         "tests": 3
       }
     },
     "phone-frame.spec.ts": {
       "desktop-1280": {
-        "seconds": 52.5,
+        "seconds": 53.1,
         "tests": 13
       },
       "mobile-360": {
-        "seconds": 31,
+        "seconds": 31.9,
         "tests": 13
       }
     },
     "photo-pipeline.spec.ts": {
       "desktop-1280": {
-        "seconds": 142.7,
+        "seconds": 142.1,
         "tests": 35
       },
       "mobile-360": {
-        "seconds": 168.8,
+        "seconds": 126.8,
         "tests": 35
       }
     },
     "post-wizard-bundle2.spec.ts": {
       "desktop-1280": {
-        "seconds": 168.1,
+        "seconds": 171.5,
         "tests": 35
       },
       "mobile-360": {
-        "seconds": 174.2,
+        "seconds": 177.5,
         "tests": 35
       }
     },
     "post-wizard-category.spec.ts": {
       "desktop-1280": {
-        "seconds": 68.1,
+        "seconds": 92.7,
         "tests": 25
       },
       "mobile-360": {
-        "seconds": 78,
+        "seconds": 93.5,
         "tests": 25
       }
     },
     "post-wizard-details.spec.ts": {
       "desktop-1280": {
-        "seconds": 13,
+        "seconds": 11.7,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 12.1,
+        "seconds": 11.1,
         "tests": 4
       }
     },
     "post-wizard-finder.spec.ts": {
       "desktop-1280": {
-        "seconds": 15.3,
+        "seconds": 17.3,
         "tests": 4
       },
       "mobile-360": {
-        "seconds": 15.3,
+        "seconds": 18.5,
         "tests": 4
       }
     },
     "post-wizard-place.spec.ts": {
       "desktop-1280": {
-        "seconds": 125,
+        "seconds": 166.6,
         "tests": 20
       },
       "mobile-360": {
-        "seconds": 132.6,
+        "seconds": 159.4,
         "tests": 20
       }
     },
     "post-wizard-pricing.spec.ts": {
       "desktop-1280": {
-        "seconds": 105.2,
+        "seconds": 91.5,
         "tests": 26
       },
       "mobile-360": {
-        "seconds": 104.9,
+        "seconds": 95.1,
         "tests": 26
       }
     },
     "post-wizard-recent.spec.ts": {
       "desktop-1280": {
-        "seconds": 5.9,
+        "seconds": 5,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 4.8,
+        "seconds": 3.9,
         "tests": 1
       }
     },
     "post-wizard-removed.spec.ts": {
       "desktop-1280": {
-        "seconds": 19.2,
+        "seconds": 22.3,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 19.8,
+        "seconds": 24.3,
         "tests": 2
       }
     },
     "post-wizard-resets.spec.ts": {
       "desktop-1280": {
-        "seconds": 69.5,
+        "seconds": 103,
         "tests": 17
       },
       "mobile-360": {
-        "seconds": 70,
+        "seconds": 104.2,
         "tests": 17
       }
     },
     "post-wizard-session.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.1,
+        "seconds": 14.4,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 12.1,
+        "seconds": 14.1,
         "tests": 2
       }
     },
     "post-wizard-specs.spec.ts": {
       "desktop-1280": {
-        "seconds": 184.6,
+        "seconds": 144.3,
         "tests": 41
       },
       "mobile-360": {
-        "seconds": 181.2,
+        "seconds": 139.8,
         "tests": 41
       }
     },
     "post-wizard-units.spec.ts": {
       "desktop-1280": {
-        "seconds": 7.4,
+        "seconds": 11.6,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 8.2,
+        "seconds": 10.2,
         "tests": 2
       }
     },
     "post-wizard-where.spec.ts": {
       "desktop-1280": {
-        "seconds": 123.2,
+        "seconds": 123.1,
         "tests": 16
       },
       "mobile-360": {
-        "seconds": 121.5,
+        "seconds": 127.8,
         "tests": 16
       }
     },
     "posting-routes-catalog.spec.ts": {
       "desktop-1280": {
-        "seconds": 16.2,
+        "seconds": 31,
         "tests": 9
       },
       "mobile-360": {
-        "seconds": 14,
+        "seconds": 24,
         "tests": 9
       }
     },
     "posting-routes-dials.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.6,
+        "seconds": 16.1,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 13.5,
+        "seconds": 11.2,
         "tests": 7
       }
     },
     "posting-routes-identity.spec.ts": {
       "desktop-1280": {
-        "seconds": 8.5,
+        "seconds": 6.8,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 7.5,
+        "seconds": 5.2,
         "tests": 2
       }
     },
     "posting-routes.spec.ts": {
       "desktop-1280": {
-        "seconds": 64.3,
+        "seconds": 98.4,
         "tests": 40
       },
       "mobile-360": {
-        "seconds": 73.4,
+        "seconds": 87.7,
         "tests": 40
       }
     },
     "press.spec.ts": {
       "desktop-1280": {
-        "seconds": 49.3,
+        "seconds": 39.9,
         "tests": 11
       },
       "mobile-360": {
-        "seconds": 49.7,
+        "seconds": 40.1,
         "tests": 11
       }
     },
     "primitives-law.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.1,
+        "seconds": 14,
         "tests": 12
       },
       "mobile-360": {
-        "seconds": 11.3,
+        "seconds": 20.2,
         "tests": 12
       }
     },
     "rail-first-paint.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.1,
+        "seconds": 1.7,
         "tests": 2
       },
       "mobile-360": {
-        "seconds": 0.8,
+        "seconds": 1,
         "tests": 2
       }
     },
     "rbac.spec.ts": {
       "desktop-1280": {
-        "seconds": 9.7,
+        "seconds": 7.6,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 8.7,
+        "seconds": 6.5,
         "tests": 3
       }
     },
     "sage-ad-page.spec.ts": {
       "desktop-1280": {
-        "seconds": 48.7,
+        "seconds": 37.2,
         "tests": 10
       },
       "mobile-360": {
-        "seconds": 30.1,
+        "seconds": 23.6,
         "tests": 10
       }
     },
     "sage-bands.spec.ts": {
       "desktop-1280": {
-        "seconds": 54,
+        "seconds": 48.2,
         "tests": 38
       },
       "mobile-360": {
-        "seconds": 101.6,
+        "seconds": 100,
         "tests": 38
       }
     },
     "sage-cards.spec.ts": {
       "desktop-1280": {
-        "seconds": 25,
+        "seconds": 14.1,
         "tests": 14
       },
       "mobile-360": {
-        "seconds": 16.8,
+        "seconds": 11.8,
         "tests": 14
       }
     },
     "sage-shell.spec.ts": {
       "desktop-1280": {
-        "seconds": 38.6,
+        "seconds": 30.1,
         "tests": 40
       },
       "mobile-360": {
-        "seconds": 24.1,
+        "seconds": 18.8,
         "tests": 40
       }
     },
     "sage-tiers.spec.ts": {
       "desktop-1280": {
-        "seconds": 43,
+        "seconds": 45.8,
         "tests": 20
       },
       "mobile-360": {
-        "seconds": 22.2,
+        "seconds": 25.6,
         "tests": 20
       }
     },
     "screening-judge.spec.ts": {
       "desktop-1280": {
-        "seconds": 19.3,
+        "seconds": 17,
         "tests": 10
       },
       "mobile-360": {
-        "seconds": 18.6,
+        "seconds": 16.9,
         "tests": 10
       }
     },
     "screening-pipeline.spec.ts": {
       "desktop-1280": {
-        "seconds": 44.7,
+        "seconds": 48.9,
         "tests": 31
       },
       "mobile-360": {
-        "seconds": 45.7,
+        "seconds": 46.9,
         "tests": 31
       }
     },
     "screening-readings.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.6,
+        "seconds": 13.7,
         "tests": 7
       },
       "mobile-360": {
-        "seconds": 13,
+        "seconds": 9.7,
         "tests": 7
       }
     },
     "security-headers.spec.ts": {
       "desktop-1280": {
-        "seconds": 6.9,
+        "seconds": 10.4,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 8.3,
+        "seconds": 10,
         "tests": 3
       }
     },
     "seller-name-hidden.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.3,
+        "seconds": 2.2,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 1.8,
+        "seconds": 2.2,
         "tests": 1
       }
     },
     "settings.spec.ts": {
       "mobile-360": {
-        "seconds": 36.8,
+        "seconds": 43.9,
         "tests": 16
       }
     },
     "shell-bands.spec.ts": {
       "desktop-1280": {
-        "seconds": 17.5,
+        "seconds": 19.7,
         "tests": 7
       },
       "mobile-360": {
@@ -1277,47 +1287,47 @@
     },
     "shell-table-law.spec.ts": {
       "desktop-1280": {
-        "seconds": 3.1,
+        "seconds": 4.1,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 2.5,
+        "seconds": 4.3,
         "tests": 1
       }
     },
     "shell.spec.ts": {
       "desktop-1280": {
-        "seconds": 246.4,
+        "seconds": 275.6,
         "tests": 117
       },
       "mobile-360": {
-        "seconds": 333,
+        "seconds": 363.2,
         "tests": 117
       }
     },
     "smoke-auth-i18n.spec.ts": {
       "desktop-1280": {
-        "seconds": 4.3,
+        "seconds": 4.4,
         "tests": 1
       },
       "mobile-360": {
-        "seconds": 4,
+        "seconds": 5.1,
         "tests": 1
       }
     },
     "staff-gate.spec.ts": {
       "desktop-1280": {
-        "seconds": 33.7,
+        "seconds": 18.8,
         "tests": 3
       },
       "mobile-360": {
-        "seconds": 33.6,
+        "seconds": 16,
         "tests": 3
       }
     },
     "submenu-look.spec.ts": {
       "desktop-1280": {
-        "seconds": 1.8,
+        "seconds": 2.2,
         "tests": 1
       },
       "mobile-360": {
@@ -1327,7 +1337,7 @@
     },
     "submenu-touch.spec.ts": {
       "desktop-1280": {
-        "seconds": 2.9,
+        "seconds": 4.3,
         "tests": 3
       },
       "mobile-360": {
@@ -1337,41 +1347,41 @@
     },
     "submenu.spec.ts": {
       "desktop-1280": {
-        "seconds": 10.3,
+        "seconds": 15.6,
         "tests": 5
       },
       "mobile-360": {
-        "seconds": 0.2,
+        "seconds": 0.4,
         "tests": 5
       }
     },
     "supabase-door.spec.ts": {
       "desktop-1280": {
-        "seconds": 13.2,
+        "seconds": 17.2,
         "tests": 6
       },
       "mobile-360": {
-        "seconds": 13.1,
+        "seconds": 20.3,
         "tests": 6
       }
     },
     "user-guides.spec.ts": {
       "desktop-1280": {
-        "seconds": 31.4,
+        "seconds": 38.2,
         "tests": 10
       },
       "mobile-360": {
-        "seconds": 26.6,
+        "seconds": 34.2,
         "tests": 10
       }
     },
     "viewing-place.spec.ts": {
       "desktop-1280": {
-        "seconds": 118.1,
+        "seconds": 123.6,
         "tests": 11
       },
       "mobile-360": {
-        "seconds": 122.5,
+        "seconds": 121.5,
         "tests": 11
       }
     }
