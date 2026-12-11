@@ -8,7 +8,7 @@ import { ActionMessage } from "@/components/ui/action-message";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { useLanguages } from "@/features/admin/translations/use-translations";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";

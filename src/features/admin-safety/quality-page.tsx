@@ -10,7 +10,7 @@ import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableActions } from "@/components/shell/table-actions";
 import { LoadingState } from "@/components/ui/loading-state";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";

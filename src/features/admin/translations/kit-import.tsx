@@ -13,7 +13,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { useI18n } from "@/i18n";
 import { offered } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";

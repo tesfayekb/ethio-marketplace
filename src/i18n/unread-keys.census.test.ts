@@ -87,7 +87,6 @@ const FAMILIES: readonly Family[] = [
     prefix: "admin.roles.perm.help.",
     builder: "src/features/admin/roles/permission-matrix.tsx:47",
   },
-  { prefix: "legal.lang.", builder: "src/features/legal/my-legal-page.tsx:81" },
 ];
 
 type Reader = { template: string; at: string };

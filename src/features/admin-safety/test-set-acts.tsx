@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n";
 import { offered } from "@/i18n/read-with-values";
 import { formatCountryName } from "@/lib/reader-locale";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 
 import { SafetyConfirm } from "./safety-confirm";
 import {

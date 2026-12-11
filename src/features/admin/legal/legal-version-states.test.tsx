@@ -204,8 +204,8 @@ it("UFA-48 legal version changelog, language tabs and action words are Amharic w
   await screen.findByRole("heading", { level: 1 });
   for (const key of [
     "admin.legal.view.changelog",
-    "admin.legal.lang.en",
-    "admin.legal.lang.am",
+    "legal.lang.en",
+    "legal.lang.am",
     "admin.legal.action.download",
     "admin.legal.action.print",
   ] as const) {

@@ -499,7 +499,7 @@ export const enAdmin = {
     "Checks whether a new seller name imitates a well-known company, brand or person (Google Gemini).",
   "admin.ai.about.category_images": "Makes category pictures for staff (Google Gemini).",
   "admin.ai.about.category_icons": "Suggests category icons for staff (Google Gemini).",
-  "admin.ai.about.translations": "Machine-translates text for staff (Google Translate).",
+  "admin.ai.about.translations": "Machine-translates text for staff.",
   "admin.ai.about.background_removal":
     "Removes the background of a seller's cover photo when the seller asks (Photoroom).",
   "admin.ai.about.screening_first":
@@ -2536,8 +2536,6 @@ export const enAdmin = {
   "admin.legal.view.changelog": "What changed (staff only)",
   "admin.legal.view.facts": "Facts frozen at publishing",
   "admin.legal.view.draftFacts": "A draft shows today's facts; publishing freezes them.",
-  "admin.legal.lang.en": "English",
-  "admin.legal.lang.am": "Amharic",
   "admin.legal.notFound": "This version does not exist.",
   "admin.legal.badDocument": "This document does not exist.",
   "admin.legal.facts.title": "Legal facts",
@@ -3048,6 +3046,7 @@ export const enAdmin = {
   "admin.safety.policy.code.violenceTerror": "Violence and terrorism",
   "admin.safety.policy.code.intimateNoConsent": "Intimate content without consent",
   "admin.safety.policy.code.providerBlock": "Provider block",
+  "admin.safety.policy.code.unknown": "Unknown code",
   "admin.safety.policy.error.badCode":
     "Use 2 to 41 characters: start with a lowercase letter, then lowercase letters, digits or underscores.",
   "admin.safety.policy.error.codeExists": "That code already exists. Edit it in the list instead.",

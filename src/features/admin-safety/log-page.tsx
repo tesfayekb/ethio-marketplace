@@ -19,7 +19,7 @@ import { todayIso } from "@/components/shell/date-day";
 import { formatDate, formatNumber } from "@/lib/format";
 
 import { CodeList } from "./code-list";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { ownValue } from "@/lib/own-key";
 import {
   fetchSafetyLog,

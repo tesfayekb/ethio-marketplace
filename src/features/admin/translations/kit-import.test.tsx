@@ -148,7 +148,7 @@ for (const [width, language] of WIDTHS.flatMap((width) =>
       expect(
         within(dialog).getByText(
           fill("admin.translations.kit.import.confirmTitle", {
-            language: word("admin.legal.lang.am"),
+            language: word("legal.lang.am"),
           }),
         ),
       ).toBeTruthy();

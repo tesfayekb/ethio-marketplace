@@ -15,7 +15,7 @@ import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { LoadingState } from "@/components/ui/loading-state";
-import { useLanguageName } from "@/features/admin/language-name";
+import { useLanguageName } from "@/i18n/language-name";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall, type PermissionedDoor } from "@/features/permissions/use-may-call";

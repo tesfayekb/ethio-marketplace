@@ -3,8 +3,8 @@ import { formatLanguageName } from "@/lib/language-names";
 import { ownValue } from "@/lib/own-key";
 
 const LANGUAGE_WORDS = {
-  en: "admin.legal.lang.en",
-  am: "admin.legal.lang.am",
+  en: "legal.lang.en",
+  am: "legal.lang.am",
 } as const satisfies Record<string, MessageKey>;
 
 export type LanguageNameRow = { code: string; name_en: string };

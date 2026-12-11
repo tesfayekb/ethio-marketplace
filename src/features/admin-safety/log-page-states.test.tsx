@@ -244,8 +244,8 @@ describe("SAF-L decision log answers", () => {
           expect(text).toContain(i === 0 ? "synthetic model" : word("admin.safety.log.none"));
           expect(text).toContain(
             [
-              word("admin.legal.lang.en"),
-              word("admin.legal.lang.am"),
+              word("legal.lang.en"),
+              word("legal.lang.am"),
               "Afaan Oromo",
               "xx",
               word("admin.safety.log.language.none"),
