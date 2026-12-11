@@ -428,7 +428,12 @@ export const AREAS: Area[] = [
       "src/routes/api/listings/view.ts",
       "src/features/ad-page/**",
     ],
-    specs: ["e2e/ad-page-routes.spec.ts", "e2e/ad-page*.spec.ts"],
+    specs: [
+      "e2e/ad-page-routes.spec.ts",
+      "e2e/ad-page*.spec.ts",
+      // Stage 2 B9: the ad page's read answers a checked translation (PLT-1 to PLT-4); its counts, PLT-5 and PLT-6.
+      "e2e/ad-translation-counts.spec.ts",
+    ],
   },
   {
     // N1b-2c (INC-977) — the hidden seller name: the seller page, its head, the owner's notice.

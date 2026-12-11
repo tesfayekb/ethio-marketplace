@@ -190,3 +190,62 @@ export function claimOf(claimed: Record<string, unknown>): string {
   if (typeof token !== "string") fail("the claimed job", "it holds no token");
   return token;
 }
+
+/**
+ * The claimed job's lease made over (a time long past), so that the next claim takes the job over
+ * (Stage 2 b9, ATJ-8): the clock is the table's, and nothing waits five minutes. A job that is not
+ * claimed is a failure naming it.
+ */
+export async function expireLease(jobId: string): Promise<void> {
+  const aged = await adminClient()
+    .from("ad_translation_jobs")
+    .update({ lease_until: "2000-01-01T00:00:00Z" })
+    .eq("id", jobId)
+    .eq("state", "claimed")
+    .select("id");
+  if (aged.error) fail("making the lease over", aged.error.message);
+  if (aged.data?.length !== 1) fail("making the lease over", "the job is not claimed");
+}
+
+/** The fingerprint of the ad's present words, read through the doors' own function. */
+export async function fingerprintOf(listingId: string): Promise<string> {
+  const read = await adminClient().rpc("ad_translation_fingerprint", { p_listing: listingId });
+  if (read.error || typeof read.data !== "string")
+    fail("ad_translation_fingerprint", read.error?.message ?? "no text answered");
+  return read.data;
+}
+
+/**
+ * A translation of the ad into `language` as the judge's door leaves one: checked and made from the
+ * ad's present words unless `options` say otherwise (`fingerprint` of other words, `checked: false`).
+ */
+export async function plantTranslation(
+  listingId: string,
+  language: string,
+  options: { checked?: boolean; fingerprint?: string } = {},
+): Promise<void> {
+  const planted = await adminClient()
+    .from("listing_translations")
+    .insert({
+      listing_id: listingId,
+      language,
+      fingerprint: options.fingerprint ?? (await fingerprintOf(listingId)),
+      title: "scratch translated title",
+      description: "scratch translated description",
+      answers: {},
+      sources: {},
+      checked: options.checked ?? true,
+    });
+  if (planted.error) fail(`the translation into ${language}`, planted.error.message);
+}
+
+/** The ad's whole row, as the translation helper is handed it (the door passes its own row). */
+export async function adRowOf(listingId: string) {
+  const { data, error } = await adminClient()
+    .from("listings")
+    .select("*")
+    .eq("id", listingId)
+    .single();
+  if (error) fail("reading the ad's row", error.message);
+  return data;
+}

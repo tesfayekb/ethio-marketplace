@@ -119,6 +119,15 @@ describe("the seller's reasons area (cursor stage 2 B4, Part F)", () => {
   });
 });
 
+describe("the ad page's translation area (cursor stage 2 B9)", () => {
+  it("SEL-3 a change to the ad page's server read selects the translation counts spec, and the spec selects itself", () => {
+    expect(selectSpecs(["src/server/ad-page.ts"])).toContain("e2e/ad-translation-counts.spec.ts");
+    expect(selectSpecs(["e2e/ad-translation-counts.spec.ts"])).toEqual([
+      "e2e/ad-translation-counts.spec.ts",
+    ]);
+  });
+});
+
 describe("selfTest", () => {
   it("every spec is reachable and every area glob matches", () => {
     expect(selfTest()).toEqual([]);
