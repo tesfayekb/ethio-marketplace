@@ -560,6 +560,8 @@ export type HeldException = Readonly<{
 export type PersonAppeal = Readonly<{
   appealId: string;
   listingId: string;
+  /** INC-1505 — the ad's title, which the door's appeal row answers (b8). */
+  title: string;
   country: string;
   level: 1 | 2;
   sentence: string;
@@ -604,6 +606,7 @@ export function personAppealsOf(raw: unknown): ExceptionsPage<PersonAppeal> {
       return {
         appealId: text(row["appeal_id"], door),
         listingId: text(row["listing_id"], door),
+        title: text(row["title"], door),
         country: text(row["country"], door),
         level,
         sentence: text(row["sentence"], door),

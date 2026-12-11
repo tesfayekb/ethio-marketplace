@@ -8,6 +8,7 @@ vi.mock("@/lib/supabase-door", () => ({
 }));
 
 import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
+import { APPEAL } from "./exceptions-answer.fixture";
 import {
   addScreeningTestItems,
   languageRowsOf,
@@ -327,6 +328,10 @@ describe("Part B service contracts", () => {
       expect(() => personAppealsOf(raw)).toThrow(ReaderError);
     }
     expect(() => personAppealsOf({ total: 1, rows: [{ level: 3 }] })).toThrow(ReaderError);
+    // INC-1505 — an appeal row without its ad's title is a malformed answer, never a row drawn without a name.
+    const { title: _title, ...untitled } = APPEAL;
+    expect(personAppealsOf({ total: 1, rows: [APPEAL] }).rows[0]?.title).toBe("Appealed listing");
+    expect(() => personAppealsOf({ total: 1, rows: [untitled] })).toThrow(ReaderError);
   });
   it("keeps absent risk absent and answered null risk distinct", () => {
     const fields = {
