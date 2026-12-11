@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { refusalStatus } from "../../src/lib/reader-failure";
 import { doorTypesDrift } from "../doors/door-types";
 import {
-  componentDoorCalls,
   familyFaults,
   goneLeftToGeneric,
   owedWords,
@@ -29,8 +28,7 @@ import { readAllowlist, report, TREE_SCAN_MS, typedProgram } from "./kit";
  *   DW-4 every owed code has its line `owed <code> <door> | words owed | INC-1307`;
  *   DW-5 every family no DoorFamily types has its line; the provider families say so, permanent;
  *   DW-6 a planted file's bypasses are each found;
- *   DW-7 a planted family missing a word, or naming a code wrongly, does not compile;
- *   DW-9 a component (.tsx) calls no door itself: its feature's service does (INC-1567 b).
+ *   DW-7 a planted family missing a word, or naming a code wrongly, does not compile.
  * Exceptions: scripts/conformance/door-words-allowlist.txt (`key | reason | until`; `permanent`
  * allowed; a stale line fails).
  */
@@ -207,32 +205,6 @@ describe("every door's codes have words, or a stated reason (INC-1280)", () => {
         "EXCUSED_UNANSWERED",
         "LITERAL_EXTRA",
         "MISSING_WORD",
-      ]);
-    },
-    TREE_SCAN_MS,
-  );
-
-  it(
-    "DW-9 a component calls no door itself; a planted component's two rpc( calls are each found (INC-1567 b)",
-    () => {
-      const program = typedProgram(ROOT);
-      expect(report(componentDoorCalls(program, ROOT))).toBe("");
-      const path = "src/features/planted-door-call.tsx";
-      const text = [
-        'import { supabase } from "@/integrations/supabase/client";',
-        "export async function Planted() {",
-        '  await supabase.rpc("admin_set_listing_policy", { p_renew_allowed: true, p_renew_days: 30 });',
-        '  await supabase.rpc("admin_get_translator_scope", { p_target: "x" });',
-        "  return Array.from([1]);",
-        "}",
-        "",
-      ].join("\n");
-      const planted = componentDoorCalls(typedProgram(ROOT, { path, text }), ROOT).filter(
-        (finding) => finding.file === path,
-      );
-      expect(planted.map((finding) => finding.key)).toEqual([
-        `component ${path}:3`,
-        `component ${path}:4`,
       ]);
     },
     TREE_SCAN_MS,

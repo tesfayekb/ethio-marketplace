@@ -8,13 +8,11 @@ import { Button } from "@/components/ui/button";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
+import { supabase } from "@/integrations/supabase/client";
+import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { authKey } from "@/lib/query-keys";
 
-import {
-  fetchTranslatorScope,
-  translationRefusalKey,
-  type TranslatorScope,
-} from "./translations-service";
+import { translationRefusalKey } from "./translations-service";
 import { useLanguages, useSetTranslatorLanguages } from "./use-translations";
 
 /**
@@ -42,10 +40,37 @@ import { useLanguages, useSetTranslatorLanguages } from "./use-translations";
  * INC-078 root: the key lives under `authKey(...)` so the sign-out purge sees
  * it — the previous ad-hoc key sat outside the tripwire's sight.
  */
+type TranslatorScope = { eligible: boolean; languages: string[] };
+
+function isTranslatorScope(value: unknown): value is TranslatorScope {
+  if (value === null || typeof value !== "object") return false;
+  const row = value as { eligible?: unknown; languages?: unknown };
+  return (
+    typeof row.eligible === "boolean" &&
+    Array.isArray(row.languages) &&
+    row.languages.every((code) => typeof code === "string")
+  );
+}
+
 function useTranslatorScope(userId: string) {
   return useQuery<TranslatorScope>({
     queryKey: authKey("admin", "translator-scope", userId),
-    queryFn: () => fetchTranslatorScope(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_get_translator_scope", {
+        p_target: userId,
+      });
+      // Law F4 — an errored check is an error, never "no permission".
+      if (error) throw readFailed(error);
+      const row: unknown = Array.isArray(data) ? data[0] : data;
+      // INC-1436 — the door answers one row (eligible, languages); anything else is a failed
+      // read, never "not eligible".
+      if (!isTranslatorScope(row))
+        throw new ReaderError({
+          class: "malformed",
+          message: "admin_get_translator_scope: answer out of shape",
+        });
+      return { eligible: row.eligible, languages: row.languages };
+    },
   });
 }
 

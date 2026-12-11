@@ -13,16 +13,17 @@ import { CategoryModal } from "@/components/ui/category-modal";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
+import { supabase } from "@/integrations/supabase/client";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import {
   daysOf,
+  parsePolicy,
   POLICY_KEY,
-  readPolicy,
-  setListingPolicy,
   settingsErrorKey,
   type ListingPolicy,
 } from "./listing-policy";
+import { readFailed } from "@/lib/reader-failure";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
 /**
@@ -38,6 +39,17 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  * problem line `listings-settings-problem`, Save `listings-settings-save`, Cancel
  * `listings-settings-cancel`; a failed read `listings-settings-load-error`.
  */
+
+async function readPolicy(): Promise<ListingPolicy> {
+  const { data, error } = await supabase
+    .from("listing_policy")
+    .select("renew_allowed, renew_days")
+    .maybeSingle();
+  if (error) throw readFailed(error);
+  const policy = parsePolicy(data);
+  if (policy === null) throw new Error("listing_policy: malformed answer");
+  return policy;
+}
 
 export function ListingSettings({
   guard,
@@ -84,7 +96,11 @@ export function ListingSettings({
     setProblem(null);
     try {
       await guard(async () => {
-        await setListingPolicy(renewAllowed, value);
+        const { error } = await supabase.rpc("admin_set_listing_policy", {
+          p_renew_allowed: renewAllowed,
+          p_renew_days: value,
+        });
+        if (error) throw readFailed(error);
       });
     } catch (error) {
       setBusy(false);

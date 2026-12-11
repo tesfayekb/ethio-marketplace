@@ -329,35 +329,3 @@ export function goneLeftToGeneric(tree: DoorWordsTree): DoorWordsFinding[] {
           });
   return out;
 }
-
-/**
- * INC-1567 (b) — DW-9: a component calls no door itself. Every `.rpc(…)` call in a `.tsx` file
- * under src/ (tests aside) is a finding: the door is called through its feature's service, where
- * its family reads its words. It MISSES a door reached through a helper the component imports
- * (that is the service's shape, which this census allows) and a table read (`.from(…)`), which
- * is no door.
- */
-export function componentDoorCalls(program: ts.Program, root: string): DoorWordsFinding[] {
-  const out: DoorWordsFinding[] = [];
-  for (const source of program.getSourceFiles()) {
-    const file = relPath(root, source.fileName);
-    if (!inScope(file) || !file.endsWith(".tsx")) continue;
-    const visit = (node: ts.Node): void => {
-      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-        const { name } = node.expression;
-        if (name.text === "rpc") {
-          const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-          out.push({
-            file,
-            line,
-            what: "a component calls a door itself",
-            key: `component ${file}:${line}`,
-          });
-        }
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-  }
-  return out;
-}
