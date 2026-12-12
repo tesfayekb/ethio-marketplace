@@ -11,7 +11,8 @@ export type Finding = { file: string; line: number; what: string };
 export const EMIT = "notify_emit";
 export const EVENTS_FILE = "scripts/notices/events.txt";
 export const AUDIT_FILE = "scripts/notices/audit-actions.txt";
-export const ALLOW_FILE = "scripts/notices/allowlist.txt";
+// S1187 (cursor-stage2-b12): beside the other conformance allowlists, so a Lovable lane can retire its lines (DEC-396).
+export const ALLOW_FILE = "scripts/conformance/notice-events-allowlist.txt";
 export const CLIENT_LIST = "src/lib/notice-events.ts";
 
 const NOTICE_WRITE = /\bINSERT\s+INTO\s+(?:public\.)?(notices|notice_outbox)\b/i;

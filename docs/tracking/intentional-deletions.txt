@@ -176,3 +176,5 @@ e2e/helpers/screening-ads.ts
 src/features/admin/language-name.ts
 src/features/admin/language-name.test.tsx
 src/features/admin/language-name.census.test.ts
+# cursor-stage2-b12 A1 [intentional-delete]: S1187, the notice census's allowance moved to scripts/conformance/notice-events-allowlist.txt (the same lines), beside the other conformance allowlists
+scripts/notices/allowlist.txt
