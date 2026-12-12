@@ -24,6 +24,11 @@ import { lastDeclarations, type LastDeclaration } from "./migration-reader";
  * list (`for (const fn of [...]) x.rpc(fn)`) is not read here; it stays a
  * reviewer's law. Allowances `<file>#<text>` or `<file>#<scope>::<text>` (placeOf, kit.ts; INC-1293) | reason | until in
  * door-answers-allowlist.txt.
+ *
+ * INC-1497 — THE SHELL'S TRANSPORT. A door that answers through `door_refused` (DEC-333) sets the
+ * response's status, so its refusal is the call's `error` and its `data` null: `shellDoors` derive
+ * them the same way, and `shellDoorFindings` judges each e2e `.rpc` of one by that transport (an
+ * answer nobody reads is a finding; there is no allowance for it).
  */
 
 export type DoorFinding = { file: string; line: number; what: string };
@@ -142,6 +147,72 @@ function readsAnswer(call: ts.Node, source: ts.SourceFile, depth: number): boole
   if (name === null) return false;
   const callers = callsOf(name, source);
   return callers.length > 0 && callers.every((caller) => readsAnswer(caller, source, depth + 1));
+}
+
+const SHELL_REFUSES = /\bdoor_refused\s*\(/;
+
+/**
+ * The shell doors (DEC-333), derived like the envelope doors: functions whose LAST declaration
+ * refuses through `door_refused`. The shell sets the response's status, so a refusal it makes (a
+ * gate or a raised refusal) comes back in the call's `error` (its `message` begins with the code)
+ * and `data` is null; a refusal the body answers (`{ ok: false, reason }`) stays an envelope's
+ * (INC-1497).
+ */
+export function shellDoors(last: Map<string, LastDeclaration>): string[] {
+  const doors: string[] = [];
+  for (const [fn, declaration] of last)
+    if (fn !== "door_refused" && SHELL_REFUSES.test(declaration.body)) doors.push(fn);
+  return doors.sort();
+}
+
+/** The shell doors of the migrations under `root`. */
+export function shellDoorsOf(root: string): string[] {
+  return shellDoors(lastDeclarations(root));
+}
+
+/**
+ * INC-1497 — an e2e `.rpc("<shell door>")` is judged by the shell's transport: its answer is read
+ * (its `error` holds a refusal the shell made, its `data` the success), so a call whose answer is
+ * discarded — a bare statement, or a name nothing reads — passes a refusal as success.
+ */
+export function shellDoorFindings(files: string[], doors: readonly string[]): DoorFinding[] {
+  const known = new Set(doors);
+  const findings: DoorFinding[] = [];
+  for (const file of files) {
+    visitTs(file, (node, source) => {
+      if (!ts.isStringLiteralLike(node) || !known.has(node.text)) return;
+      const call = node.parent;
+      if (
+        !ts.isCallExpression(call) ||
+        !ts.isPropertyAccessExpression(call.expression) ||
+        call.expression.name.text !== "rpc" ||
+        call.arguments[0] !== node
+      )
+        return;
+      const holder = heldOf(call).parent;
+      const names = boundNames(holder);
+      let used = false;
+      if (names.length > 0) {
+        const visit = (inner: ts.Node) => {
+          if (
+            ts.isIdentifier(inner) &&
+            names.includes(inner.text) &&
+            inner.getStart(source) > call.getEnd()
+          )
+            used = true;
+          ts.forEachChild(inner, visit);
+        };
+        visit(scopeOf(call));
+      }
+      if (!ts.isExpressionStatement(holder) && (names.length === 0 || used)) return;
+      findings.push({
+        file,
+        line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+        what: `${node.text} is a shell door and its answer is discarded: a refusal the shell made is the call's error, so read it (INC-1497)`,
+      });
+    });
+  }
+  return findings;
 }
 
 /** Every e2e call of an envelope door whose answer is not read whole, by file and line. */
