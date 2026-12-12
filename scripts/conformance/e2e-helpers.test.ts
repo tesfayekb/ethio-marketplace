@@ -94,6 +94,9 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * - CF-HELPERS-18 (Stage 2 b12, INC-1566): the setup's reaper sweeps the storage purge queue —
  *   `.from("storage_purges").delete()` by the scratch key prefix, `attempts` 0 and the cutoff
  *   (queueSweepFindings); a row the job tried and failed is the job's to retry.
+ * - CF-HELPERS-19 (Stage 2 b12, INC-1557): a test whose body calls `.rpc("admin_stop_screening"` is
+ *   `@global-state` and skips every layout but one through `projectLayoutOf` (stopPressFindings):
+ *   the stop closes every market's switch, so two projects pressing it at once close each other's.
  * The page's client read by hand is CF-BC-1's (browser-client.test.ts) — one guard per concern.
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
@@ -258,6 +261,50 @@ export function queueSweepFindings(file: string, text: string): HelperFinding[] 
           key: `${file} storage_purges`,
         },
       ];
+}
+
+/**
+ * CF-HELPERS-19 (Stage 2 b12, INC-1557) — a test that PRESSES THE EMERGENCY STOP runs in one project.
+ * The stop (`admin_stop_screening`) sets to 0 every switch row that is on, every market's, so two
+ * projects pressing it at once on the shared database close each other's scratch markets between a
+ * test's two reads. A test whose body calls the door by name (`.rpc("admin_stop_screening"`) is
+ * `@global-state` (the serial pass) AND skips every layout but one through `projectLayoutOf`
+ * (e2e/helpers/layout.ts); a list of doors a test only calls to see them refused is no press.
+ */
+const STOP_PRESS = /\.rpc\(\s*"admin_stop_screening"/;
+export function stopPressFindings(files: Array<{ file: string; text: string }>): HelperFinding[] {
+  const findings: HelperFinding[] = [];
+  for (const { file, text: source } of files) {
+    if (!source.includes("admin_stop_screening")) continue;
+    visitTs(
+      file,
+      (node, tree) => {
+        if (
+          !ts.isCallExpression(node) ||
+          !/^test(?:\.(?:only|fixme|slow|fail))?$/.test(node.expression.getText(tree))
+        )
+          return;
+        const fn = node.arguments.find((a) => ts.isArrowFunction(a) || ts.isFunctionExpression(a));
+        if (fn === undefined || !STOP_PRESS.test(codeOf(fn.getText(tree)))) return;
+        const head = node.arguments
+          .filter((a) => a !== fn)
+          .map((a) => a.getText(tree))
+          .join(" ");
+        const body = codeOf(fn.getText(tree));
+        const serial = /["']@global-state["']/.test(head);
+        const once = /\btest\.skip\([^;]*projectLayoutOf\(/s.test(body);
+        if (serial && once) return;
+        findings.push({
+          file,
+          line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+          what: `presses the emergency stop in every project: tag it @global-state and test.skip(projectLayoutOf(testInfo) !== "<one layout>") (INC-1557)`,
+          key: `${file} stop-press`,
+        });
+      },
+      source,
+    );
+  }
+  return findings;
 }
 
 /** CF-HELPERS-2 — a `rules-of-hooks` disable (the helper's name is the cause). */
@@ -1168,6 +1215,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         ...cardTwinFindings(files),
         ...styleOpenFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...axeBuilderFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+        ...stopPressFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
       ];
       const allowances = readAllowlist(
         ALLOWLIST,
@@ -1770,6 +1818,46 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       expect(queueSweepFindings(setup, planted).map((f) => f.key)).toEqual([
         `${setup} storage_purges`,
       ]);
+  });
+
+  it("CF-HELPERS-19 a test that presses the emergency stop is @global-state and runs in one layout; a list of doors it only sees refused, and a commented press, are none", () => {
+    const test = (head: string, body: string) =>
+      [
+        'import { test } from "./fixtures";',
+        `test(${head}, async ({ request: _request }, testInfo) => {`,
+        body,
+        "});",
+      ].join("\n");
+    const press = 'await stopper.staff.rpc("admin_stop_screening", { p_reason: "x" });';
+    const once = 'test.skip(projectLayoutOf(testInfo) !== "desktop", "one layout");';
+    const read = (text: string) => stopPressFindings([{ file: "e2e/planted.spec.ts", text }]);
+    expect(read(test('"S a", { tag: "@global-state" }', `${once}\n${press}`))).toEqual([]);
+    for (const planted of [
+      test('"S b", { tag: "@global-state" }', press),
+      test('"S c"', `${once}\n${press}`),
+      test(
+        '"S d", { tag: "@global-state" }',
+        `test.skip(layoutOf(page) !== "desktop", "x");\n${press}`,
+      ),
+    ])
+      expect(read(planted).map((f) => [f.line, f.key])).toEqual([
+        [2, "e2e/planted.spec.ts stop-press"],
+      ]);
+    // doors listed to be seen refused, and a press in a comment, are not a press
+    expect(
+      read(
+        test('"S e"', 'for (const door of ["admin_stop_screening"]) await member.rpc(door, {});'),
+      ),
+    ).toEqual([]);
+    expect(read(test('"S f"', `// ${press}`))).toEqual([]);
+    expect(
+      stopPressFindings([
+        {
+          file: "e2e/screening-pipeline.spec.ts",
+          text: readFileSync("e2e/screening-pipeline.spec.ts", "utf8"),
+        },
+      ]),
+    ).toEqual([]);
   });
 
   it("CF-HELPERS-14 the setup's error-report sweep reads the tags the two specs build", () => {

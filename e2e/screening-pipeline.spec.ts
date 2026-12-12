@@ -3,6 +3,7 @@ import { destroyCountry, readCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
 import { destroyListingsOf, RUN, rand } from "./helpers/posting";
+import { projectLayoutOf } from "./helpers/layout";
 import { inOneWindow } from "./helpers/rate-window";
 import {
   appealsOf,
@@ -806,6 +807,12 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
         description:
           "the stop sets to 0 every switch row that is on, including other tests' scratch markets' rows",
       });
+      // INC-1557: a second project's stop would close this test's markets between its two reads, so one
+      // project presses it (CF-HELPERS-19).
+      test.skip(
+        projectLayoutOf(testInfo) !== "desktop",
+        "the stop closes every market's switch: it runs once, in the desktop layout",
+      );
       const first = await openPipelineMarket();
       markets.push(first);
       const second = await openPipelineMarket();
