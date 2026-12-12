@@ -57,6 +57,17 @@ export type ScratchPrefix = (typeof SCRATCH_PREFIXES)[ScratchKind];
 /** The domain every harness e-mail ends with (the scratch users' and the pool's). */
 export const SCRATCH_USER_DOMAIN = "@ethio-e2e.invalid";
 
+/**
+ * Whether an account's e-mail is in the scratch namespace: a fixture's, made by the harness (`e2e+…`
+ * under the domain above), never a person's. The one reading of it: the teardown's deletes and the
+ * setup's reaper of a stale market's scoped base roles (INC-1590) both ask it.
+ */
+export function inScratchNamespace(email: string | undefined): email is string {
+  return Boolean(
+    email && email.startsWith(SCRATCH_PREFIXES.user) && email.endsWith(SCRATCH_USER_DOMAIN),
+  );
+}
+
 /** The two language fences, by kind (DEC-148). */
 export const FENCE_PREFIXES = {
   bulk: SCRATCH_PREFIXES.fenceBulk,

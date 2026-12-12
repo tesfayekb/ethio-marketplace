@@ -10,6 +10,7 @@ import { chunkByLength } from "./helpers/chunk-by-length";
 import { planLanguageReap } from "./helpers/language-reap-plan";
 import { destroyLegalChain } from "./helpers/legal-scratch";
 import { retryingFetch } from "./helpers/net-retry";
+import { planScopedBaseReap, type ScopedBaseHolder } from "./helpers/scoped-base-roles";
 import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
 import migrationPreflight from "../scripts/e2e-migration-preflight";
 import { totp } from "./helpers/totp";
@@ -269,6 +270,53 @@ async function reapStaleScratchLanguages(
     removed += 1;
   }
   return removed;
+}
+
+/**
+ * INC-1590 — a stale scratch market's base `user` role rows scoped to it, which `user_roles_protect`
+ * refuses to delete while their account exists: the scratch staff ACCOUNT goes, and its role row
+ * with it, before the market's remover runs. The plan (e2e/helpers/scoped-base-roles.ts) removes an
+ * account whose e-mail is in the scratch namespace only; a person's account (or one that cannot be
+ * read) throws, naming it, and nothing is removed for it. Throws on any failure (the market sweep's
+ * own rule). Answers how many accounts it removed.
+ */
+async function removeScopedBaseHolders(
+  supabase: ReturnType<typeof adminClient>,
+  code: string,
+): Promise<number> {
+  const held = await supabase
+    .from("user_roles")
+    .select("user_id, roles!inner(name)")
+    .eq("scope_country", code)
+    .eq("roles.name", "user");
+  if (held.error) {
+    throw new Error(`[e2e:setup] reading the base roles scoped to ${code}: ${held.error.message}`);
+  }
+  const holders: ScopedBaseHolder[] = [];
+  for (const row of held.data ?? []) {
+    const account = await supabase.auth.admin.getUserById(row.user_id);
+    if (account.error) {
+      throw new Error(
+        `[e2e:setup] reading the account ${row.user_id} of ${code}: ${authErrorText(account.error)}`,
+      );
+    }
+    holders.push({ userId: row.user_id, email: account.data.user?.email });
+  }
+  const plan = planScopedBaseReap(holders);
+  if (plan.refused.length > 0) {
+    throw new Error(
+      `[e2e:setup] scratch market ${code} holds the base role of ${plan.refused.join(", ")}, not a scratch account: never removed`,
+    );
+  }
+  for (const id of plan.accounts) {
+    const { error } = await supabase.auth.admin.deleteUser(id);
+    if (error) {
+      throw new Error(
+        `[e2e:setup] removing the scratch account ${id} of ${code}: ${authErrorText(error)}`,
+      );
+    }
+  }
+  return plan.accounts.length;
 }
 
 /** The anon-facing key GoTrue's REST surface requires on every call. */
@@ -850,6 +898,8 @@ export default async function globalSetup() {
         `[e2e:setup] closing scratch country ${row.code} failed: ${closed.error.message}`,
       );
     }
+    // INC-1590: a scratch staff account that kept its base role scoped to the market goes first.
+    reaped += await removeScopedBaseHolders(supabase, row.code);
     // INC-1475: every row that holds the market's registry row in place goes first, by the one remover
     // (its places, rail order, scoped roles, ads, texts, settings and screening rows).
     reaped += await removeScratchMarketRows(supabase, row.code);
