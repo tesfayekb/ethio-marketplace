@@ -2,7 +2,8 @@
 
 The database half of telling people what the product did: seven tables, ONE function that writes a
 notice, four triggers that raise the screening events, four doors that read them, and a retention
-job. Nothing here sends anything (the senders are b11's) and no screen draws it (LS2H's).
+job. Nothing here sends anything (the senders are b11's); the screens that draw it (LS2H) are
+described under "The screens" below.
 
 ## The one writer
 
@@ -79,6 +80,21 @@ Member (cap 20 an hour): `listing.needs_edits`, `listing.refused`, `listing.held
 may read answer `badValue`. `notices_staff_scope(uuid)` is the one reading of which staff notices a
 person may read (each staff event with the countries where they hold its permission); both staff
 reads use it, and the service role alone may call it.
+
+## The screens (Stage 2, LS2H part 2)
+
+Three screens read the doors through one typed service, `src/features/notices/notices-service.ts`: a
+failed read is a typed `ReaderError`, an answer out of shape is `malformed`, and a staff notice's
+`country` is null when it was written for no market. The member's Notifications page
+(`/account/notifications`) and the account card read `my_notices`; the staff Notices page
+(`/admin/safety/notices`, shown only to a caller who may call `admin_screening_notices`) reads the
+staff door. Each page marks its audience seen once, after the first read that succeeds
+(`my_notices_seen`; a failed mark changes nothing on the page), and pages its list through
+`src/features/notices/use-notice-pages.ts` (a refetch of the first page drops the further pages held
+from the old one). Every sentence comes from `noticeLine`. The header's bell, a phone's dot and the
+staff tab's unseen mark (`my_notices_unseen`, `readUnseen`) follow in a later lane. Unit tests:
+`src/features/notices/` (NSV, NPS, NRT, SNLS) and `src/features/admin-safety/notices-page-states.test.tsx`
+(SNPG); the failure crawl rows FCR-94 and FCR-95.
 
 ## Retention
 
