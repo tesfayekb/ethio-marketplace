@@ -178,6 +178,8 @@ describe("a scratch market is removed whole (Cursor stage 2 B4, Part D, INC-1475
     expect(keys.has("market_settings.country_code")).toBe(true);
     expect(keys.has("listings.home_country_code")).toBe(true);
     expect(keys.has("user_roles.scope_country")).toBe(true);
+    // INC-1589: the one table no key holds a market by, whose staff notices the remover takes.
+    expect(keys.has("notices.country_code")).toBe(true);
     const files = walkFiles(["e2e"], { ext: ["ts"] }).map((name) => ({
       name,
       text: readFileSync(name, "utf8"),
