@@ -19,7 +19,7 @@ export type NumberFile = { file: string; text: string };
 
 /**
  * INC-1471 widened the names to the translation consoles' counts: a status chip's count
- * (`all`, `untranslated`, `machine`, `edited`, `approved`, `flagged`, `orphaned`) and the meters'
+ * (`all`, `untranslated`, `machine`, `edited`, `approved`, `flagged`, `orphaned`), the approve bar's `reviewable` and the meters'
  * four values (`uiApproved`, `uiTotal`, `dataApproved`, `dataTotal`).
  */
 const COUNT_NAMES = new Set([
@@ -33,6 +33,7 @@ const COUNT_NAMES = new Set([
   "approved",
   "flagged",
   "orphaned",
+  "reviewable",
   "uiApproved",
   "uiTotal",
   "dataApproved",

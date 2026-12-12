@@ -60,9 +60,11 @@ describe("a read's number is never invented (LAW-NUM-1)", () => {
       "});",
       "export const D = (s?: Stats) => <AiBulkBar untranslated={s?.untranslated ?? 0} />;",
       "export const E = (s?: Stats) => <AiBulkBar untranslated={s?.untranslated} />;",
+      "export const F = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable ?? 0} />;",
+      "export const G = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable} />;",
     ].join("\n");
     const found = (file: string) =>
       readNumberFindings([{ file, text: planted }]).map(({ line }) => line);
-    expect(found("src/features/x/planted.tsx")).toEqual([4, 5, 6, 7, 17, 18, 24, 25, 29]);
+    expect(found("src/features/x/planted.tsx")).toEqual([4, 5, 6, 7, 17, 18, 24, 25, 29, 31]);
   });
 });

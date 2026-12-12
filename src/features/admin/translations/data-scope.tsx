@@ -192,7 +192,8 @@ export function DataScope({
         : "missing";
 
   /** The entity layer has no flags: everything machine|edited is approvable. */
-  const reviewable = (langStats?.machineCount ?? 0) + (langStats?.edited ?? 0);
+  const reviewable =
+    langStats === undefined ? undefined : langStats.machineCount + langStats.edited;
 
   const total = list.data?.totalCount;
   const allColumns = dataColumns(t, rtl);
@@ -243,7 +244,7 @@ export function DataScope({
             filter={query}
           />
         ) : null}
-        {mayApproveAll ? (
+        {mayApproveAll && reviewable !== undefined ? (
           <ApproveAllBar lang={lang} scope="entity" reviewable={reviewable} guard={guard} />
         ) : null}
       </div>

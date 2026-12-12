@@ -15,6 +15,7 @@ const seams = vi.hoisted(() => ({
     isPending: boolean;
   },
   bulk: vi.fn(),
+  approve: vi.fn(),
   pager: vi.fn(),
   filters: vi.fn(),
   idle: () => ({ data: undefined, isLoading: false, isSuccess: false, error: null }),
@@ -28,6 +29,7 @@ vi.mock("@/features/admin/admin-context", () => ({
       // The bulk bar ORPH-U1 reads is gated by the machine route (strings-page.tsx:119, :406).
       permissionOf({ route: "/api/translate", method: "POST" }) ?? "",
       doorPermission("admin_set_key_context"),
+      doorPermission("admin_approve_all_translations"),
     ],
   }),
 }));
@@ -88,7 +90,12 @@ vi.mock("./ai-bulk-bar", () => ({
     return null;
   },
 }));
-vi.mock("./approve-bar", () => ({ ApproveAllBar: () => null }));
+vi.mock("./approve-bar", () => ({
+  ApproveAllBar: (props: unknown) => {
+    seams.approve(props);
+    return null;
+  },
+}));
 vi.mock("./transfer-bar", () => ({ TransferBar: () => null }));
 vi.mock("./history-drawer", () => ({ HistoryDrawer: () => null }));
 vi.mock("@/components/shell/filter-chips", () => ({
@@ -115,6 +122,7 @@ import { AdminTranslationsStringsPage } from "./strings-page";
 beforeEach(() => {
   seams.stats = { data: undefined, isSuccess: false, isError: true, isPending: false };
   seams.bulk.mockClear();
+  seams.approve.mockClear();
   seams.pager.mockClear();
   seams.filters.mockClear();
 });
@@ -149,4 +157,23 @@ it("INC-1471 a failed stats read hands the bulk bar no count and the meters no l
   expect(props).toBeDefined();
   expect(props?.untranslated).toBeUndefined();
   expect(document.querySelector('[data-testid="strings-meters"]')).toBeNull();
+});
+
+it("INC-1471 an unread reviewable count draws no approve bar; an answered zero draws it", () => {
+  const { unmount } = render(<AdminTranslationsStringsPage lang="xx" search={{}} />, {
+    wrapper: tableViewTestShell("strings-counts"),
+  });
+  expect(seams.approve).not.toHaveBeenCalled();
+  unmount();
+  seams.stats = {
+    data: [{ langCode: "xx", reviewable: 0 }],
+    isSuccess: true,
+    isError: false,
+    isPending: false,
+  };
+  render(<AdminTranslationsStringsPage lang="xx" search={{}} />, {
+    wrapper: tableViewTestShell("strings-counts"),
+  });
+  expect(seams.approve).toHaveBeenCalled();
+  expect(seams.approve.mock.calls.at(-1)?.[0]).toMatchObject({ reviewable: 0 });
 });

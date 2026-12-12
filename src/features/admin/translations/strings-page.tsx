@@ -311,7 +311,7 @@ export function AdminTranslationsStringsPage({
     );
   }
 
-  const reviewable = langStats?.reviewable ?? 0;
+  const reviewable = langStats?.reviewable;
   const dataStats = pickEntityStats(entityStats.data, lang);
 
   const rows = list.data?.rows ?? [];
@@ -440,7 +440,7 @@ export function AdminTranslationsStringsPage({
             </>
           ) : (
             <>
-              {mayApproveAll && !(known?.isBase ?? false) ? (
+              {mayApproveAll && !(known?.isBase ?? false) && reviewable !== undefined ? (
                 <ApproveAllBar lang={lang} reviewable={reviewable} guard={guard} />
               ) : null}
 
