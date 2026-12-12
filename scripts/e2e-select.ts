@@ -154,6 +154,9 @@ export const AREAS: Area[] = [
       "e2e/admin-screening-reject.spec.ts",
       "e2e/name-check-queue.spec.ts",
       "e2e/screening-pipeline.spec.ts",
+      "e2e/screening-words.spec.ts",
+      "e2e/screening-photos.spec.ts",
+      "e2e/screening-test-sets.spec.ts",
       "e2e/screening-readings.spec.ts",
       "e2e/screening-judge.spec.ts",
       // Stage 2 B8: the ad translation's queue and doors, and the exceptions door's rows.

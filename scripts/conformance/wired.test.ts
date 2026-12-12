@@ -387,10 +387,10 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/e2e-scratch-removal.test.ts"), "utf8"),
     ).toContain("CF-E2E-FINALLY-2");
-    // e2e-spec-size.test.ts CF-E2E-SIZE-1, 2 (cursor bundle C4, INC-1364) likewise; its limit is read
-    // from rule 20's sentence.
+    // e2e-spec-size.test.ts CF-E2E-SIZE-1 to 4 (cursor bundle C4, INC-1364; cursor stage 2 b12,
+    // INC-1564) likewise; its limit is read from rule 20's sentence and its ceilings only fall.
     expect(readFileSync(join(ROOT, "scripts/conformance/e2e-spec-size.test.ts"), "utf8")).toContain(
-      "CF-E2E-SIZE-2",
+      "CF-E2E-SIZE-4",
     );
     // e2e-menu-rows.test.ts CF-MENUROW-1, 2 (cursor stage 2 b12, INC-1503) likewise; the one reader
     // of an admin section's menu row is adminMenuRow (e2e/helpers/ui.ts).

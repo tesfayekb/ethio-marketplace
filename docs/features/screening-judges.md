@@ -206,7 +206,7 @@ fit holds no photos word (its judge was not given the photos) and the shadow bra
 **The tests.** SDP-1..8 (`worker.test.ts`, `judge-tasks.test.ts`), SDM-1..5 (`judge-material.test.ts`),
 SDA-1..3 (the answer, in `judge-tasks.test.ts`), SPH-1..3 (`screening-photos.test.ts`), SOR-1..5 (`storage.test.ts`),
 CF-STORAGE-READ-1..3 (`scripts/conformance/storage-reads.test.ts`), and, in the browser on the
-real doors, SDP-9..12 (`e2e/screening-pipeline.spec.ts`: the claim's `doubted` and `card`, the record
+real doors, SDP-9..12 (`e2e/screening-photos.spec.ts`: the claim's `doubted` and `card`, the record
 door's refusals, a live pass that shows the passed photo and keeps the named one hidden, the shadow
 branch). The helpers are `e2e/helpers/screening-photos.ts` (`plantPhoto`, `photosOf`,
 `photosShownOf`) and the `read` of `pipelineMove`, which plants the pass verdict's `fit` and `codes`.
