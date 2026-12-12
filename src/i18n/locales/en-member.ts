@@ -878,4 +878,17 @@ export const enMember = {
   "whyRefused.title": "Why an ad is refused",
   "whyRefused.whatYouCanDo":
     "Edit your ad and send it again. If you think a decision is wrong, you can appeal it once from your ad's page.",
+  "notices.event.needsEdits": "Your ad needs a few changes before it can go live.",
+  "notices.event.refused": "Your ad was not accepted.",
+  "notices.event.held": "Your ad is being reviewed by a person.",
+  "notices.event.decision.pass": "A person reviewed your ad. It is live.",
+  "notices.event.decision.reduce": "A person reviewed your ad. It is live with reduced reach.",
+  "notices.event.decision.refuse": "A person reviewed your ad. It was not accepted.",
+  "notices.event.decision.hold": "A person is still reviewing your ad.",
+  "notices.event.appeal.overturned": "Your appeal was accepted. Your ad is live.",
+  "notices.event.appeal.upheld": "Your appeal was not accepted.",
+  "notices.event.appeal.left": "Your appeal was closed because the ad changed.",
+  "notices.general": "You have a new notice.",
+  "notices.unseen": "New",
+  "notices.more": "Show more",
 } as const;

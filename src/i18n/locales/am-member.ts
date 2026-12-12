@@ -820,4 +820,17 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "whyRefused.title": "ማስታወቂያ ለምን ውድቅ ይደረጋል",
   "whyRefused.whatYouCanDo":
     "ማስታወቂያዎን አስተካክለው እንደገና ይላኩ። ውሳኔው ስህተት ነው ብለው ካሰቡ፣ ከማስታወቂያዎ ገጽ አንድ ጊዜ ይግባኝ ማለት ይችላሉ።",
+  "notices.event.needsEdits": "ማስታወቂያዎ ቀጥታ ከመሆኑ በፊት ጥቂት ለውጦች ያስፈልጉታል።",
+  "notices.event.refused": "ማስታወቂያዎ ተቀባይነት አላገኘም።",
+  "notices.event.held": "ማስታወቂያዎን አንድ ሰው እየገመገመ ነው።",
+  "notices.event.decision.pass": "አንድ ሰው ማስታወቂያዎን ገምግሟል። ቀጥታ ነው።",
+  "notices.event.decision.reduce": "አንድ ሰው ማስታወቂያዎን ገምግሟል። በተቀነሰ ተደራሽነት ቀጥታ ነው።",
+  "notices.event.decision.refuse": "አንድ ሰው ማስታወቂያዎን ገምግሟል። ተቀባይነት አላገኘም።",
+  "notices.event.decision.hold": "አንድ ሰው ማስታወቂያዎን አሁንም እየገመገመ ነው።",
+  "notices.event.appeal.overturned": "ይግባኝዎ ተቀባይነት አግኝቷል። ማስታወቂያዎ ቀጥታ ነው።",
+  "notices.event.appeal.upheld": "ይግባኝዎ ተቀባይነት አላገኘም።",
+  "notices.event.appeal.left": "ማስታወቂያው ስለተለወጠ ይግባኝዎ ተዘግቷል።",
+  "notices.general": "አዲስ ማሳወቂያ አለዎት።",
+  "notices.unseen": "አዲስ",
+  "notices.more": "ተጨማሪ አሳይ",
 };
