@@ -344,6 +344,24 @@ for (const width of [360, 768, 1280])
       );
     });
 
+    it(`INC-1591 ${width}px after Start and before the first step the run's size is unread: no progress line`, async () => {
+      state.test.mockReturnValueOnce(new Promise<TestCall>(() => undefined));
+      draw();
+      const cell = await row();
+      fireEvent.click(cell.getByRole("button", { name: en["admin.translations.aiTest.start"] }));
+      const dialog = await screen.findByTestId("lang-ai-test-confirm");
+      fireEvent.click(within(dialog).getByTestId("lang-ai-test-confirm-action"));
+      await waitFor(() =>
+        expect(
+          cell.getByRole("button", { name: en["admin.translations.aiTest.start"] }),
+        ).toBeDisabled(),
+      );
+      expect(cell.getByTestId("lang-ai-test-am")).not.toHaveTextContent(/\d/);
+      expect(cell.getByTestId("lang-ai-test-am")).not.toHaveTextContent(
+        en["admin.translations.aiTest.state.none"],
+      );
+    });
+
     it(`LAT-5 ${width}px each refused call is said at its row: what can go on offers Continue, a gone or replaced run offers a new start uf:A13.13`, async () => {
       const later = new Date(Date.now() + 3_600_000).toISOString();
       const cases: [Error, RegExp | string, boolean][] = [

@@ -154,7 +154,7 @@ export function AdminUsersList() {
     keptReady && filtersReady,
   );
 
-  const total = data?.totalCount ?? 0;
+  const total = data !== undefined && !error ? data.totalCount : undefined;
   const dateFmt = dateFormatter("dayNumeric", language);
 
   const allColumns: DataTableColumn<AdminUserRow>[] = [
@@ -279,11 +279,7 @@ export function AdminUsersList() {
               />
             }
             filters={
-              <FiltersButton
-                testid={"users-filters"}
-                resultCount={data !== undefined && !error ? total : undefined}
-                filters={tableFilters}
-              />
+              <FiltersButton testid={"users-filters"} resultCount={total} filters={tableFilters} />
             }
             columns={
               <ColumnsButton
@@ -305,7 +301,7 @@ export function AdminUsersList() {
             testid="users-pagination"
             offset={page * pageSize}
             pageSize={pageSize}
-            total={data !== undefined && !error ? total : undefined}
+            total={total}
             onPrevious={() => setPage((current) => Math.max(0, current - 1))}
             onNext={() => setPage((current) => current + 1)}
             onPage={setPage}

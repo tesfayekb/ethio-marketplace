@@ -228,3 +228,36 @@ it("PL2-8 pseudo control requires every door it calls and disappears when any pe
     cleanup();
   }
 });
+
+it("INC-1591 an unanswered stats read draws no coverage meter and blocks no public switch", async () => {
+  state.stats.mockRejectedValue(new TypeError("Failed to fetch"));
+  draw();
+  const table = await screen.findByRole("table");
+  await screen.findByTestId("translations-stat-keys-failed");
+  expect(within(table).getByTestId("lang-coverage-am")).not.toHaveTextContent(/\d/);
+  expect(within(table).getByTestId("lang-coverage-en")).not.toHaveTextContent(/\d/);
+  expect(within(table).getByTestId("lang-public-am").closest("[title]")).toBeNull();
+});
+it("INC-1591 an answered stats read with no row for a language reads 0 of the base", async () => {
+  state.stats.mockResolvedValue([stats]);
+  draw();
+  const table = await screen.findByRole("table");
+  await waitFor(() =>
+    expect(within(table).getByTestId("lang-coverage-am")).toHaveTextContent(
+      en["admin.translations.coverage"].replace("{approved}", "0").replace("{total}", "10"),
+    ),
+  );
+});
+it("INC-1591 no content-stats row for a language draws no content meter; a row draws it", async () => {
+  state.data.mockResolvedValue([
+    { langCode: "am", total: 4, approved: 1, machineCount: 0, edited: 0, untranslated: 3 },
+  ]);
+  draw();
+  const table = await screen.findByRole("table");
+  await waitFor(() =>
+    expect(within(table).getByTestId("lang-data-coverage-am")).toHaveTextContent(
+      en["admin.translations.coverage"].replace("{approved}", "1").replace("{total}", "4"),
+    ),
+  );
+  expect(within(table).getByTestId("lang-data-coverage-en")).not.toHaveTextContent(/\d/);
+});

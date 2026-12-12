@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -56,6 +56,12 @@ import { AdminUsersList } from "./users-list";
 
 const EMPTY: AdminUserPage = { users: [], totalCount: 0 };
 
+/** INC-1591 — the filters panel's footer, opened by its trigger (the panel loads on demand). */
+async function openedFooter(testid: string) {
+  fireEvent.click(screen.getByTestId(`${testid}-filters`));
+  return screen.findByTestId(`${testid}-filters-done`);
+}
+
 function draw() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -92,6 +98,21 @@ describe("the Users list (UF-2)", () => {
     fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
     expect(await screen.findByText(en["admin.users.empty"])).toBeTruthy();
     expect(mocks.users.mock.calls.length).toBeGreaterThan(calls);
+  });
+
+  it("INC-1591 a failed list read gives the filters footer no count; an answered zero gives it 0", async () => {
+    mocks.users.mockRejectedValueOnce(readFailed(new Error("down"), 503));
+    draw();
+    await screen.findByTestId("data-table-error");
+    expect(await openedFooter("users")).toHaveTextContent(en["prim.table.done"]);
+    cleanup();
+    mocks.users.mockResolvedValue(EMPTY);
+    draw();
+    await screen.findByText(en["admin.users.empty"]);
+    const done = await openedFooter("users");
+    await waitFor(() =>
+      expect(done).toHaveTextContent(en["prim.table.showResults.other"].replace("{count}", "0")),
+    );
   });
 
   it("UFA-6 the Users list's words are the Amharic catalogue's, none English uf:A3.7", async () => {

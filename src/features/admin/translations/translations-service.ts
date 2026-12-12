@@ -193,32 +193,65 @@ export interface TranslationStats {
  * of the BASE catalogue holds an approved row in that language; a language's
  * own rows are not the universe, so a language with no rows reads 0 of N,
  * never a complete 0 of 0. The base language keeps its own counts.
+ * A stats read that has not answered gives no coverage (INC-1591).
  */
 export function coverageAgainstBase(
   stats: TranslationStats | undefined,
-  baseTotal: number,
+  baseTotal: number | undefined,
   isBase: boolean,
-): { total: number; approved: number; remaining: number } {
+): { total: number; approved: number; remaining: number } | undefined {
+  // INC-1591 — `stats` undefined is a read that has not answered (or failed): no coverage, no
+  // meter. An answered read with no row for the language arrives as `statsOf`'s zero row.
+  if (stats === undefined) return undefined;
   if (isBase) {
-    const total = stats?.total ?? 0;
-    const approved = stats?.approved ?? 0;
+    const { total, approved } = stats;
     return { total, approved, remaining: Math.max(0, total - approved) };
   }
-  const approved = Math.min(stats?.approved ?? 0, baseTotal);
+  if (baseTotal === undefined) return undefined;
+  const approved = Math.min(stats.approved, baseTotal);
   return { total: baseTotal, approved, remaining: Math.max(0, baseTotal - approved) };
 }
 
 /**
+ * INC-1591 — the ONE place an answered stats read's missing row becomes a real zero. `byLang`
+ * undefined is a read that has not answered, or failed: the language's stats are undefined.
+ */
+export function statsOf(
+  byLang: ReadonlyMap<string, TranslationStats> | undefined,
+  langCode: string,
+): TranslationStats | undefined {
+  if (byLang === undefined) return undefined;
+  const row = byLang.get(langCode);
+  if (row !== undefined) return row;
+  return {
+    langCode,
+    total: 0,
+    untranslated: 0,
+    machineCount: 0,
+    edited: 0,
+    approved: 0,
+    flagged: 0,
+    orphaned: 0,
+    reviewable: 0,
+  };
+}
+
+/**
  * INC-1143 — the base catalogue's size: the total of the roster's one `isBase` language, never a
- * language code written in the code. No single base row reads 0, as an empty catalogue.
+ * language code written in the code. No single base row reads 0, as an empty catalogue;
+ * an unanswered read reads undefined (INC-1591).
  */
 export function baseTotalOf(
   roster: readonly LanguageRow[] | undefined,
-  statsByLang: ReadonlyMap<string, TranslationStats>,
-): number {
-  const bases = (roster ?? []).filter((language) => language.isBase);
+  statsByLang: ReadonlyMap<string, TranslationStats> | undefined,
+): number | undefined {
+  // INC-1591 — an unanswered roster or stats read has no catalogue size.
+  if (roster === undefined || statsByLang === undefined) return undefined;
+  const bases = roster.filter((language) => language.isBase);
   const base = bases.length === 1 ? bases[0] : undefined;
-  return base === undefined ? 0 : (statsByLang.get(base.code)?.total ?? 0);
+  if (base === undefined) return 0;
+  const stats = statsOf(statsByLang, base.code);
+  return stats === undefined ? undefined : stats.total;
 }
 
 export type TranslationStatus = "untranslated" | "machine" | "edited" | "approved";

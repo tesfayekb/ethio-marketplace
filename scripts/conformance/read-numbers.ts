@@ -10,8 +10,9 @@ import { visitTs } from "./kit";
  *
  * The forms found: (a) a JSX attribute `resultCount`, `total` or `totalCount`, and the `value` of a
  * `<StatCard>`, whose expression is `x ?? 0` (parentheses and `Number(…)` looked through); (b) an
- * object property `total`, `totalCount` or `resultCount` whose initializer is the same. The names
- * are COUNT_NAMES below.
+ * object property `total`, `totalCount` or `resultCount` whose initializer is the same; (c)
+ * (INC-1591) a variable of one of those names declared with the same initializer, then drawn. The
+ * names are COUNT_NAMES below. No allowance: a real zero is written without `?? 0`.
  */
 
 export type NumberFinding = { file: string; line: number; what: string };
@@ -89,6 +90,13 @@ export function readNumberFindings(files: readonly NumberFile[]): NumberFinding[
           }
         } else if (
           ts.isPropertyAssignment(node) &&
+          ts.isIdentifier(node.name) &&
+          COUNT_NAMES.has(node.name.text) &&
+          isZeroFallback(node.initializer)
+        )
+          hit = node;
+        else if (
+          ts.isVariableDeclaration(node) &&
           ts.isIdentifier(node.name) &&
           COUNT_NAMES.has(node.name.text) &&
           isZeroFallback(node.initializer)

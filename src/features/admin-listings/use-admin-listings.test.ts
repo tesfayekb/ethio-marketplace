@@ -41,6 +41,15 @@ beforeEach(() => {
 });
 
 describe("the All listings reader (DEC-420)", () => {
+  it("INC-1591 an answer with no row is a real zero; a row with no readable total is malformed", async () => {
+    door.answer = { data: [], error: null };
+    await expect(listAdminListings(NONE)).resolves.toEqual({ rows: [], total: 0 });
+    door.answer = { data: [{ id: "a", status: "active", seller_id: "s" }], error: null };
+    const failure = await listAdminListings(NONE).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ReaderError);
+    expect((failure as ReaderError).failure.class).toBe("malformed");
+  });
+
   it("ALR-1 the country and the category are lists of one on the door; none asked sends no list", async () => {
     const category = "6d1f1c2e-0000-4000-8000-000000000030";
     await listAdminListings({ ...NONE, country: ["ET"], category: [category] });

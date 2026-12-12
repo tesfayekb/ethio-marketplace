@@ -177,7 +177,7 @@ export function AdminAuditPage() {
 
   const stats = useAuditStats(14);
 
-  const total = list.data?.totalCount ?? 0;
+  const total = list.isSuccess ? list.data.totalCount : undefined;
 
   const timeFmt = dateFormatter("dayTimeNumeric", language);
 
@@ -378,7 +378,7 @@ export function AdminAuditPage() {
             filters={
               <FiltersButton
                 testid={"audit-filters"}
-                resultCount={list.isSuccess && total <= 10000 ? total : undefined}
+                resultCount={total !== undefined && total <= 10000 ? total : undefined}
                 filters={tableFilters}
               />
             }
@@ -436,13 +436,17 @@ export function AdminAuditPage() {
             testid="audit-pagination"
             offset={page * pageSize}
             pageSize={pageSize}
-            total={list.isSuccess ? total : undefined}
+            total={total}
             /* INC-129 — admin_list_audit caps the count at 10,001; the raw
                boundary number is never rendered as truth (C7 totalLabel). */
-            totalLabel={total > 10000 ? t("admin.audit.total.capped") : undefined}
+            totalLabel={
+              total !== undefined && total > 10000 ? t("admin.audit.total.capped") : undefined
+            }
             onPrevious={() => setPage((current) => Math.max(0, current - 1))}
             onNext={() =>
-              setPage((current) => ((current + 1) * pageSize < total ? current + 1 : current))
+              setPage((current) =>
+                total !== undefined && (current + 1) * pageSize < total ? current + 1 : current,
+              )
             }
             onPage={setPage}
             pageSizeOptions={pageSizeOptions}
