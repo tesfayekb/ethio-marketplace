@@ -446,7 +446,12 @@ areas on its `-- e2e-areas:` header line (no line → ALL); an unmapped src file
 or a harness file (playwright.config.ts, global setup/teardown,
 serve-e2e-node.ts) selects ALL. `bun run e2e:changed` runs the list locally;
 on ALL it prints and stops — CI carries the rest. The build job runs
-`--self-test`: every spec reachable from an area, no stale area glob.
+`--self-test`: every spec reachable from an area, no stale area glob. INC-1500
+(cursor-stage2-b12): `deadSourceGlobs` (SEL-5, `scripts/e2e-select.test.ts`) fails
+when any area's SOURCE glob matches no file at the tree's head, so a folder a
+rename left or one never made cannot select nothing in silence; INC-1492: the
+`admin-safety` area (the safety screens' folder and routes) selects the admin
+services spec, where their browser tests sit, instead of ALL.
 
 ## Byte-batched service reads (Bundle 6 Part G, INC-454, DEC-138)
 
