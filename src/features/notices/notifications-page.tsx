@@ -1,21 +1,12 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
-
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { useI18n } from "@/i18n";
-import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { NoticeList } from "./notice-list";
+import { useMarkSeenOnce } from "./use-mark-seen-once";
 import { useNoticePages } from "./use-notice-pages";
-import {
-  MEMBER_NOTICES_KEY,
-  NOTICE_PAGE,
-  UNSEEN_NOTICES_KEY,
-  markSeen,
-  readMyNotices,
-} from "./notices-service";
+import { MEMBER_NOTICES_KEY, NOTICE_PAGE, readMyNotices } from "./notices-service";
 
 /** The page's Guide: a row and its unseen dot; texts under `notifications.guide.*`; next: My listings. */
 const GUIDE: BlockGuideSpec = { prefix: "notifications", next: { to: "/my-listings" } };
@@ -31,18 +22,8 @@ const readPage = (before: string | null) => readMyNotices(NOTICE_PAGE, before);
 
 export function NotificationsPage() {
   const { t } = useI18n();
-  const queryClient = useQueryClient();
   const list = useNoticePages(MEMBER_NOTICES_KEY, readPage);
-  const marked = useRef(false);
-  const read = list.read;
-  useEffect(() => {
-    if (!read || marked.current) return;
-    marked.current = true;
-    markSeen("member").then(
-      () => void refreshAfterWrite(queryClient, { queryKey: UNSEEN_NOTICES_KEY }),
-      () => undefined,
-    );
-  }, [read, queryClient]);
+  useMarkSeenOnce("member", list.read);
   return (
     <PageShell as="main" width="wide" data-testid="notifications-page">
       <PageHeader

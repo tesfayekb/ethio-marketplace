@@ -14,11 +14,6 @@ const HOME = "src/lib/error-text.ts";
 
 export const EXCEPTIONS: readonly { file: string; text: string; reason: string }[] = [
   {
-    file: "src/server.ts",
-    text: 'error instanceof Error ? (error.stack ?? "").split("\\n").slice(1, 4).join("\\n") : "";',
-    reason: "Cursor's server file; its own lane moves it to errorStack",
-  },
-  {
     file: "src/components/app-shell.tsx",
     text: 'className={cn("sticky top-13 z-20 md:top-14", BAND_LOOK.stack)}',
     reason: "a style key of BAND_LOOK, not an error's stack",

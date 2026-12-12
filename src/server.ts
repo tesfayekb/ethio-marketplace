@@ -2,7 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { errorText } from "@/lib/error-text";
+import { errorStack, errorText } from "@/lib/error-text";
 import { clientAborted } from "@/server/answer";
 import { log } from "@/server/log";
 import { afterHookOf, runInRequestScope, type RequestScope } from "@/server/request-scope";
@@ -38,9 +38,7 @@ function logSsrError(request: Request, error: unknown) {
   // INC-625 — one rule for a caught error's text (src/lib/error-text.ts).
   // eslint-disable-next-line no-restricted-syntax -- the line names the Error's name
   const message = error instanceof Error ? `${error.name}: ${errorText(error)}` : errorText(error);
-  const stack =
-    // eslint-disable-next-line no-restricted-syntax -- only an Error has a stack
-    error instanceof Error ? (error.stack ?? "").split("\n").slice(1, 4).join("\n") : "";
+  const stack = (errorStack(error) ?? "").split("\n").slice(1, 4).join("\n");
   log.error("[ssr-error]", where, message, stack);
   log.error(error);
 }

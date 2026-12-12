@@ -113,4 +113,19 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
     expect(state.readStaffNotices).not.toHaveBeenCalled();
     expect(state.markSeen).not.toHaveBeenCalled();
   });
+
+  it("SNPG-5 a refused staff seen mark changes nothing on the page and is logged once", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    state.readStaffNotices.mockResolvedValue({ ...staffPage, next: null });
+    state.markSeen.mockRejectedValue(new Error("rateLimited:notice_seen"));
+    draw();
+    expect(await screen.findByTestId("staff-notice-list")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(errors).toHaveBeenCalledWith(
+        expect.stringContaining("[client-error] notices.markSeen failed to load:"),
+      ),
+    );
+    expect(screen.queryByTestId("staff-notice-list-failed")).toBeNull();
+    errors.mockRestore();
+  });
 });
