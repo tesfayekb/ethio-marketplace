@@ -240,6 +240,11 @@ export const enGuide = {
   "saved.guide.part.unavailable": "A greyed ad was sold or taken down.",
   "saved.guide.how": "Save ads from their own page with the heart.",
   "saved.guide.next": "Find more ads",
+  "notifications.guide.what": "Notices about your ads and appeals, newest first.",
+  "notifications.guide.part.item": "Each line says what happened; tap the ad's title to open it.",
+  "notifications.guide.part.unseen": "A dot marks a notice you had not seen.",
+  "notifications.guide.how": "Opening this page marks every notice seen.",
+  "notifications.guide.next": "Open My listings",
   "settings.guide.what": "How you sign in and keep your account safe.",
   "settings.guide.part.identity": "The e-mail and name on your account.",
   "settings.guide.part.signIn":

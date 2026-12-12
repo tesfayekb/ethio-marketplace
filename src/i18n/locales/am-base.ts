@@ -9,6 +9,9 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.safety.tabs.log": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.title": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.body": "የምርመራ ብይኖችና የተመዘገቡ ውጤቶቻቸው።",
+  "admin.safety.tabs.notices": "ማሳወቂያዎች",
+  "admin.section.safetyNotices.title": "ማሳወቂያዎች",
+  "admin.section.safetyNotices.body": "ለሰራተኞች የምርመራ ማሳወቂያዎች።",
 
   "admin.safety.tabs.exceptions": "ልዩ ጉዳዮች",
   "admin.section.safetyExceptions.title": "ልዩ ጉዳዮች",

@@ -206,10 +206,11 @@ test.describe("Admin shell (U0)", () => {
   // INC-1495: Stage 2's screening permissions were copied from the listing ones
   // (screening:view from listings:view, migration 20261204060000), so a moderator
   // reads the AI and safety overview: Safety is the third section. Admin menu by relation: the
-  // moderator holds ten, in the menu's order: listings, safety, safetyExceptions, safetyLog,
-  // safetyReadings (Stage 2 part D: the readings door is screening:view), safetyDials, safetyPolicy,
+  // moderator holds eleven, in the menu's order: listings, safety, safetyExceptions, safetyLog,
+  // safetyReadings (Stage 2 part D: the readings door is screening:view), safetyNotices (the staff
+  // notices' door is screening:view), safetyDials, safetyPolicy,
   // safetyLanguages and safetyQuality (lane LQ: the test sets' reader is screening:view), audit.
-  test("A-7 moderator fixture: ten sections [listings, safety, safetyExceptions, safetyLog, safetyReadings, safetyDials, safetyPolicy, safetyLanguages, safetyQuality, audit], other deep links refused, admin tab still visible", async ({
+  test("A-7 moderator fixture: eleven sections [listings, safety, safetyExceptions, safetyLog, safetyReadings, safetyNotices, safetyDials, safetyPolicy, safetyLanguages, safetyQuality, audit], other deep links refused, admin tab still visible", async ({
     page,
   }) => {
     const mod = await leaseUser();
@@ -221,6 +222,7 @@ test.describe("Admin shell (U0)", () => {
       "safetyExceptions",
       "safetyLog",
       "safetyReadings",
+      "safetyNotices",
       "safetyDials",
       "safetyPolicy",
       "safetyLanguages",

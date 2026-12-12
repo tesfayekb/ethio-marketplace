@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -68,14 +68,14 @@ describe("StaffNoticeList states (Stage 2, LS2H Part 1)", () => {
           const line = noticeLine(item);
           expect(row).not.toHaveTextContent(item.event);
           expect(row).toHaveTextContent(formatDate("dayTime", item.created_at, lang));
-          const link = screen.getAllByRole("link", { name: w(line.key) })[0];
+          // Two setting rows share one sentence, so each link is read inside its own row.
+          const link = within(row).getByRole("link", { name: w(line.key) });
           expect(link).toHaveAttribute("href", line.link?.to);
           if (line.second !== undefined) expect(row).toHaveTextContent(w(line.second));
         });
-        expect(screen.getAllByTestId("staff-notice-row-unseen")).toHaveLength(1);
-        expect(screen.getByTestId("staff-notice-row-unseen")).toHaveTextContent(
-          w("notices.unseen"),
-        );
+        const dots = screen.getAllByTestId("staff-notice-row-unseen");
+        expect(dots).toHaveLength(staffPage.items.filter((item) => !item.seen).length);
+        for (const dot of dots) expect(dot).toHaveTextContent(w("notices.unseen"));
       });
 
       it(`SNLS-2 ${at} Show more asks for the page before the door's next id`, () => {

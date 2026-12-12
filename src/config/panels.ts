@@ -105,7 +105,12 @@ export const PANELS: Record<PanelId, Panel> = {
       { id: "ac-overview", labelKey: "nav.overview", icon: Gauge, path: "/account" },
       { id: "ac-saved", labelKey: "nav.saved", icon: Heart, path: "/account/saved" },
       { id: "ac-activity", labelKey: "nav.activity", icon: ScrollText },
-      { id: "ac-notifications", labelKey: "nav.notifications", icon: Bell },
+      {
+        id: "ac-notifications",
+        labelKey: "nav.notifications",
+        icon: Bell,
+        path: "/account/notifications",
+      },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },
       // P1-f already owns this surface — link to it, never rebuild it.

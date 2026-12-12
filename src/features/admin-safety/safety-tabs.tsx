@@ -36,6 +36,12 @@ export const TABS = [
     key: "admin.safety.tabs.readings",
   },
   {
+    id: "notices",
+    to: "/admin/safety/notices",
+    door: "admin_screening_notices",
+    key: "admin.safety.tabs.notices",
+  },
+  {
     id: "dials",
     to: "/admin/safety/dials",
     door: "admin_screening_dials",

@@ -4,7 +4,7 @@ import { RowMark } from "@/components/shell/row-mark";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
-import type { StaffNotice } from "./notice-fixture";
+import type { StaffNotice } from "./notices-service";
 import { NOTICE_LABELS, noticeLine } from "./notice-words";
 
 /** Stage 2 — one staff screening notice: the sentence as its link, the action's word, the date. */

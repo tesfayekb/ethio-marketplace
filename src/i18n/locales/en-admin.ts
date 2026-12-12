@@ -3106,15 +3106,4 @@ export const enAdmin = {
     "This ad no longer exists. The list is updated. Choose another ad.",
   "admin.safety.exceptions.error.illegal":
     "This ad can no longer be moved this way. The list is updated. Choose another ad.",
-  "admin.safety.notices.event.severeHold": "An ad is held for a person's decision.",
-  "admin.safety.notices.event.itemFailed": "An item could not be checked after three tries.",
-  "admin.safety.notices.event.settingChanged": "A screening setting was changed.",
-  "admin.safety.notices.action.dialSet": "A dial's value",
-  "admin.safety.notices.action.dialSeal": "A dial's bounds",
-  "admin.safety.notices.action.policySet": "A policy code",
-  "admin.safety.notices.action.policyMeaning": "A policy code's meaning",
-  "admin.safety.notices.action.wordSet": "The word list",
-  "admin.safety.notices.action.marketOpen": "Automatic decisions in a market",
-  "admin.safety.notices.action.stop": "The emergency stop",
-  "admin.safety.notices.action.testSetSeal": "A test set",
 } as const;

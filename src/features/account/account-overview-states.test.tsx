@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -6,6 +7,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { readFailed } from "@/lib/reader-failure";
 
 const language = vi.hoisted(() => ({ value: "en" as "en" | "am" }));
 const session = vi.hoisted(() => vi.fn());
@@ -13,6 +15,7 @@ const maybeSingle = vi.hoisted(() => vi.fn());
 const readMyListings = vi.hoisted(() => vi.fn());
 const readSellerReview = vi.hoisted(() => vi.fn());
 const member = vi.hoisted(() => ({ id: "member-1" }));
+const readMyNotices = vi.hoisted(() => vi.fn());
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -49,8 +52,23 @@ vi.mock("@/features/my-listings/my-listings", async (original) => ({
   readMyListings,
 }));
 vi.mock("@/features/seller/seller-review", () => ({ readSellerReview }));
+vi.mock("@/features/notices/notices-service", async (original) => ({
+  ...(await original<typeof import("@/features/notices/notices-service")>()),
+  readMyNotices,
+}));
 
+import { memberPage } from "@/features/notices/notice-fixture";
 import { AccountOverview } from "./account-overview";
+
+/** LS2H Part 2 — the card reads notices through react-query: each draw gets its own client. */
+function draw() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <AccountOverview />
+    </QueryClientProvider>,
+  );
+}
 
 const counts = {
   live: 0,
@@ -90,6 +108,7 @@ beforeEach(() => {
     renewDays: 30,
   });
   readSellerReview.mockResolvedValue(false);
+  readMyNotices.mockReset().mockResolvedValue({ items: [], next: null, unseen: 0 });
 });
 
 describe("UF-1 the account overview", () => {
@@ -98,7 +117,7 @@ describe("UF-1 the account overview", () => {
     session
       .mockResolvedValueOnce({ failed: true, session: null })
       .mockResolvedValueOnce(goodSession);
-    render(<AccountOverview />);
+    draw();
     expect(screen.getByText(en["common.loading"])).toBeInTheDocument();
     expect(await screen.findByTestId("account-overview-failed")).toHaveTextContent(
       en["account.overview.loadError"],
@@ -109,23 +128,48 @@ describe("UF-1 the account overview", () => {
   });
 
   it("UFM-11 Edit profile is a named link to Settings uf:S11.3", async () => {
-    render(<AccountOverview />);
+    draw();
     const link = await screen.findByRole("link", { name: en["account.overview.editProfile"] });
     expect(link).toHaveAttribute("href", "/settings");
   });
 
   it("UFM-12 the Saved and notifications cards draw their empty words uf:S11.5", async () => {
-    render(<AccountOverview />);
+    draw();
     expect(await screen.findByTestId("account-saved-card")).toHaveTextContent(
       en["account.overview.nothingSaved"],
     );
-    expect(screen.getByTestId("account-notifications-card")).toHaveTextContent(
-      en["account.overview.noNotifications"],
+    await waitFor(() =>
+      expect(screen.getByTestId("account-notifications-card")).toHaveTextContent(
+        en["account.overview.noNotifications"],
+      ),
     );
   });
 
+  it("ANC-1 the notifications card draws the three newest notices and links to the page", async () => {
+    readMyNotices.mockResolvedValue({ ...memberPage, items: memberPage.items.slice(0, 3) });
+    draw();
+    await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(3));
+    expect(readMyNotices).toHaveBeenCalledWith(3);
+    expect(screen.queryByTestId("notice-list-more")).toBeNull();
+    expect(screen.getByTestId("account-notifications-more")).toHaveAttribute(
+      "href",
+      "/account/notifications",
+    );
+  });
+
+  it("ANC-2 a failed notices read draws the card's failure with Retry, and the rest of the page", async () => {
+    readMyNotices
+      .mockRejectedValueOnce(readFailed("route 503", 503))
+      .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
+    draw();
+    expect(await screen.findByTestId("notice-list-failed")).toBeInTheDocument();
+    expect(screen.getByTestId("account-saved-card")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
+    expect(await screen.findByTestId("notice-list-empty")).toBeInTheDocument();
+  });
+
   it("UFM-13 both quick actions are named links to their own screens uf:S11.7", async () => {
-    render(<AccountOverview />);
+    draw();
     expect(await screen.findByRole("link", { name: en["nav.postListing"] })).toHaveAttribute(
       "href",
       "/post",
@@ -138,7 +182,7 @@ describe("UF-1 the account overview", () => {
 
   it("UFM-14 a seller name held for review draws the shared notice uf:S11.8", async () => {
     readSellerReview.mockResolvedValue(true);
-    render(<AccountOverview />);
+    draw();
     expect(await screen.findByTestId("account-seller-review")).toHaveTextContent(
       en["post.seller.underReview"],
     );
@@ -147,7 +191,7 @@ describe("UF-1 the account overview", () => {
   it("UFM-15 the overview's own words are the Amharic catalogue's uf:S11.9", async () => {
     language.value = "am";
     readSellerReview.mockResolvedValue(true);
-    render(<AccountOverview />);
+    draw();
     expect(await screen.findByTestId("account-profile-card")).toBeInTheDocument();
     const keys = [
       "account.overview.title",

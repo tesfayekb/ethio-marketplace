@@ -1,4 +1,5 @@
 import {
+  Bell,
   Activity,
   BadgeDollarSign,
   BookCheck,
@@ -77,6 +78,7 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safety: ShieldHalf,
   safetyExceptions: ListChecks,
   safetyLog: ScrollText,
+  safetyNotices: Bell,
   safetyReadings: ClipboardCheck,
   safetyDials: Gauge,
   safetyPolicy: BookCheck,

@@ -46,7 +46,7 @@ const SECTIONS_PER_PART = 6;
  * The sections that draw no DataTable (Images is a tool page; Legal draws versions and texts; Emergency stop draws
  * its stop and the markets' switches, INC-1494).
  */
-const TABLELESS_SECTIONS = new Set<string>(["images", "legal", "safetyStop"]);
+const TABLELESS_SECTIONS = new Set<string>(["images", "legal", "safetyNotices", "safetyStop"]);
 const MARKETS = "admin-monetisation-markets";
 /** AG-6: the Listings table's next is the Screening queue (listings:review). */
 const LISTINGS = "admin-listings";

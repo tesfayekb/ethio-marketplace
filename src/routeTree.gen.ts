@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyRefusedRouteImport } from './routes/why-refused'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
+import { Route as AccountNotificationsRouteImport } from './routes/account_.notifications'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
@@ -78,6 +79,7 @@ import { Route as AdminSafetyDialsRouteImport } from './routes/admin.safety_.dia
 import { Route as AdminSafetyExceptionsRouteImport } from './routes/admin.safety_.exceptions'
 import { Route as AdminSafetyLanguagesRouteImport } from './routes/admin.safety_.languages'
 import { Route as AdminSafetyLogRouteImport } from './routes/admin.safety_.log'
+import { Route as AdminSafetyNoticesRouteImport } from './routes/admin.safety_.notices'
 import { Route as AdminSafetyPolicyRouteImport } from './routes/admin.safety_.policy'
 import { Route as AdminSafetyQualityRouteImport } from './routes/admin.safety_.quality'
 import { Route as AdminSafetyReadingsRouteImport } from './routes/admin.safety_.readings'
@@ -197,6 +199,11 @@ const WhyRefusedRoute = WhyRefusedRouteImport.update({
 const AccountLegalRoute = AccountLegalRouteImport.update({
   id: '/account_/legal',
   path: '/account/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
+  id: '/account_/notifications',
+  path: '/account/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountSavedRoute = AccountSavedRouteImport.update({
@@ -465,6 +472,11 @@ const AdminSafetyLogRoute = AdminSafetyLogRouteImport.update({
   path: '/safety/log',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSafetyNoticesRoute = AdminSafetyNoticesRouteImport.update({
+  id: '/safety_/notices',
+  path: '/safety/notices',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSafetyPolicyRoute = AdminSafetyPolicyRouteImport.update({
   id: '/safety_/policy',
   path: '/safety/policy',
@@ -691,6 +703,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
+  '/account/notifications': typeof AccountNotificationsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -744,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/admin/safety/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety/languages': typeof AdminSafetyLanguagesRoute
   '/admin/safety/log': typeof AdminSafetyLogRoute
+  '/admin/safety/notices': typeof AdminSafetyNoticesRoute
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety/quality': typeof AdminSafetyQualityRoute
   '/admin/safety/readings': typeof AdminSafetyReadingsRoute
@@ -801,6 +815,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
+  '/account/notifications': typeof AccountNotificationsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -854,6 +869,7 @@ export interface FileRoutesByTo {
   '/admin/safety/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety/languages': typeof AdminSafetyLanguagesRoute
   '/admin/safety/log': typeof AdminSafetyLogRoute
+  '/admin/safety/notices': typeof AdminSafetyNoticesRoute
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety/quality': typeof AdminSafetyQualityRoute
   '/admin/safety/readings': typeof AdminSafetyReadingsRoute
@@ -913,6 +929,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account_/legal': typeof AccountLegalRoute
+  '/account_/notifications': typeof AccountNotificationsRoute
   '/account_/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -966,6 +983,7 @@ export interface FileRoutesById {
   '/admin/safety_/exceptions': typeof AdminSafetyExceptionsRoute
   '/admin/safety_/languages': typeof AdminSafetyLanguagesRoute
   '/admin/safety_/log': typeof AdminSafetyLogRoute
+  '/admin/safety_/notices': typeof AdminSafetyNoticesRoute
   '/admin/safety_/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety_/quality': typeof AdminSafetyQualityRoute
   '/admin/safety_/readings': typeof AdminSafetyReadingsRoute
@@ -1026,6 +1044,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account/legal'
+    | '/account/notifications'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1079,6 +1098,7 @@ export interface FileRouteTypes {
     | '/admin/safety/exceptions'
     | '/admin/safety/languages'
     | '/admin/safety/log'
+    | '/admin/safety/notices'
     | '/admin/safety/policy'
     | '/admin/safety/quality'
     | '/admin/safety/readings'
@@ -1136,6 +1156,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account/legal'
+    | '/account/notifications'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1189,6 +1210,7 @@ export interface FileRouteTypes {
     | '/admin/safety/exceptions'
     | '/admin/safety/languages'
     | '/admin/safety/log'
+    | '/admin/safety/notices'
     | '/admin/safety/policy'
     | '/admin/safety/quality'
     | '/admin/safety/readings'
@@ -1247,6 +1269,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account_/legal'
+    | '/account_/notifications'
     | '/account_/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1300,6 +1323,7 @@ export interface FileRouteTypes {
     | '/admin/safety_/exceptions'
     | '/admin/safety_/languages'
     | '/admin/safety_/log'
+    | '/admin/safety_/notices'
     | '/admin/safety_/policy'
     | '/admin/safety_/quality'
     | '/admin/safety_/readings'
@@ -1359,6 +1383,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WhyRefusedRoute: typeof WhyRefusedRoute
   AccountLegalRoute: typeof AccountLegalRoute
+  AccountNotificationsRoute: typeof AccountNotificationsRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
   ApiFeedRoute: typeof ApiFeedRoute
@@ -1524,6 +1549,13 @@ declare module '@tanstack/react-router' {
       path: '/account/legal'
       fullPath: '/account/legal'
       preLoaderRoute: typeof AccountLegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/notifications': {
+      id: '/account_/notifications'
+      path: '/account/notifications'
+      fullPath: '/account/notifications'
+      preLoaderRoute: typeof AccountNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/saved': {
@@ -1897,6 +1929,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSafetyLogRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/safety_/notices': {
+      id: '/admin/safety_/notices'
+      path: '/safety/notices'
+      fullPath: '/admin/safety/notices'
+      preLoaderRoute: typeof AdminSafetyNoticesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/safety_/policy': {
       id: '/admin/safety_/policy'
       path: '/safety/policy'
@@ -2213,6 +2252,7 @@ interface AdminRouteChildren {
   AdminSafetyExceptionsRoute: typeof AdminSafetyExceptionsRoute
   AdminSafetyLanguagesRoute: typeof AdminSafetyLanguagesRoute
   AdminSafetyLogRoute: typeof AdminSafetyLogRoute
+  AdminSafetyNoticesRoute: typeof AdminSafetyNoticesRoute
   AdminSafetyPolicyRoute: typeof AdminSafetyPolicyRoute
   AdminSafetyQualityRoute: typeof AdminSafetyQualityRoute
   AdminSafetyReadingsRoute: typeof AdminSafetyReadingsRoute
@@ -2254,6 +2294,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSafetyExceptionsRoute: AdminSafetyExceptionsRoute,
   AdminSafetyLanguagesRoute: AdminSafetyLanguagesRoute,
   AdminSafetyLogRoute: AdminSafetyLogRoute,
+  AdminSafetyNoticesRoute: AdminSafetyNoticesRoute,
   AdminSafetyPolicyRoute: AdminSafetyPolicyRoute,
   AdminSafetyQualityRoute: AdminSafetyQualityRoute,
   AdminSafetyReadingsRoute: AdminSafetyReadingsRoute,
@@ -2308,6 +2349,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WhyRefusedRoute: WhyRefusedRoute,
   AccountLegalRoute: AccountLegalRoute,
+  AccountNotificationsRoute: AccountNotificationsRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
   ApiFeedRoute: ApiFeedRoute,

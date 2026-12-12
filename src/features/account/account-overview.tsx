@@ -1,4 +1,5 @@
 import { LoadingState } from "@/components/ui/loading-state";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -25,6 +26,8 @@ import { currentSession } from "@/lib/supabase-door";
 import { readSellerReview } from "@/features/seller/seller-review";
 import { SellerReviewNotice } from "@/features/seller/seller-review-notice";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { NoticeList } from "@/features/notices/notice-list";
+import { CARD_NOTICES_KEY, readMyNotices } from "@/features/notices/notices-service";
 
 type Profile = {
   seller_alias: string | null;
@@ -71,6 +74,12 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 
 export function AccountOverview() {
   const { t, language } = useI18n();
+  // LS2H Part 2 — the card's three newest notices, through the notices' one list and service.
+  const notices = useQuery({
+    queryKey: CARD_NOTICES_KEY,
+    queryFn: () => readMyNotices(3),
+    retry: false,
+  });
   const { user } = useShell();
   const [state, setState] = useState<State>(initialState);
   const [loading, setLoading] = useState(true);
@@ -261,9 +270,20 @@ export function AccountOverview() {
             </p>
           </Section>
           <Section title={t("account.overview.notifications")} testid="account-notifications-card">
-            <p className="mt-3 text-sm text-muted-foreground">
-              {t("account.overview.noNotifications")}
-            </p>
+            <div className="mt-3">
+              <NoticeList
+                items={notices.data?.items ?? []}
+                next={null}
+                loading={notices.isPending}
+                error={notices.error ?? undefined}
+                onRetry={() => void notices.refetch()}
+              />
+            </div>
+            <Button asChild variant="outline" className="mt-4 min-h-11">
+              <Link to="/account/notifications" data-testid="account-notifications-more">
+                {t("nav.notifications")}
+              </Link>
+            </Button>
           </Section>
           <Section title={t("account.legal.title")} testid="account-legal-card">
             <p className="mt-3 text-sm text-muted-foreground">{t("account.legal.body")}</p>
