@@ -80,6 +80,7 @@ notice_events | none | reference data set by migration: the eight events, their 
 notice_outbox | none | the notice pipeline's queue of one row for each channel and person, written only by notify_emit
 notice_seen | none | a member's own last-read time of their notice lists
 notices | none | the in-app notices, written only by notify_emit
+notices_prune_runs | none | job heartbeat
 package_prices | packages |
 pause_switches | operations | the site's pause switches
 permissions | roles | the catalogue: rows arrive and retire by migration, never by a door
