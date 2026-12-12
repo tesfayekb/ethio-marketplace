@@ -46,7 +46,8 @@ export type StaffNotice = Readonly<{
   id: string;
   event: string;
   facts: Readonly<Record<string, string>>;
-  country: string;
+  /** The notice's market; null for a notice written for no market (the door answers it as null). */
+  country: string | null;
   created_at: string;
   seen: boolean;
 }>;
@@ -132,7 +133,7 @@ function staffRow(raw: Raw, door: string): StaffNotice {
     id: text(raw["id"], door),
     event: text(raw["event"], door),
     facts: facts(raw["facts"], door),
-    country: text(raw["country"], door),
+    country: raw["country"] === null ? null : text(raw["country"], door),
     created_at: text(raw["created_at"], door),
     seen: flag(raw["seen"], door),
   };

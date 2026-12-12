@@ -28,19 +28,34 @@ export const memberPage: NoticePage<MemberNotice> = {
   unseen: 1,
 };
 
+const setting = (event: string) => event.endsWith("setting_changed");
+
 export const staffPage: NoticePage<StaffNotice> = {
-  items: WORDED_EVENTS.filter(staff).map(
-    (event, n): StaffNotice => ({
-      id: id(n + 11),
-      event,
-      facts: event.endsWith("setting_changed")
-        ? { action: "screening.dial_set" }
-        : { listing: LISTING, level: "severe" },
-      country: "ET",
-      created_at: "2026-12-10T09:30:00Z",
-      seen: n > 0,
-    }),
-  ),
+  items: [
+    ...WORDED_EVENTS.filter(staff).map(
+      (event, n): StaffNotice => ({
+        id: id(n + 11),
+        event,
+        facts: setting(event)
+          ? { action: "screening.dial_set" }
+          : { listing: LISTING, level: "severe" },
+        country: "ET",
+        created_at: "2026-12-10T09:30:00Z",
+        seen: n > 0,
+      }),
+    ),
+    // The last row is a changed setting written for no market: the door answers its `country` as null.
+    ...WORDED_EVENTS.filter(setting).map(
+      (event, n): StaffNotice => ({
+        id: id(n + 30),
+        event,
+        facts: { action: "screening.stop" },
+        country: null,
+        created_at: "2026-12-10T09:30:00Z",
+        seen: false,
+      }),
+    ),
+  ],
   next: null,
-  unseen: 1,
+  unseen: 2,
 };

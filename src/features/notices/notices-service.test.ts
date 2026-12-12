@@ -35,8 +35,28 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
     state.rpc.mockResolvedValue(ok(staffPage));
     const page = await readStaffNotices(20, null);
     expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_notices", { p_limit: 20 });
-    expect(page.items.map((item) => item.country)).toEqual(staffPage.items.map(() => "ET"));
+    // The fixture's last row is the notice written for no market: its country reads null, the rest read "ET".
+    expect(page.items.map((item) => item.country)).toEqual([
+      ...staffPage.items.slice(0, -1).map(() => "ET"),
+      null,
+    ]);
     expect(page.next).toBeNull();
+    // A country that is neither null nor a string — a number, or no key at all — is still malformed.
+    const [row] = staffPage.items;
+    if (row === undefined) throw new Error("fixture empty");
+    const noCountry = {
+      id: row.id,
+      event: row.event,
+      facts: row.facts,
+      created_at: row.created_at,
+      seen: row.seen,
+    };
+    for (const answered of [{ ...row, country: 7 }, noCountry]) {
+      state.rpc.mockResolvedValue(ok({ items: [answered], next: null, unseen: 0 }));
+      const error = await readStaffNotices(20, null).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(ReaderError);
+      expect((error as ReaderError).failure.class).toBe("malformed");
+    }
   });
 
   it("NSV-3 an answer out of shape is a malformed ReaderError, never a half-read row", async () => {

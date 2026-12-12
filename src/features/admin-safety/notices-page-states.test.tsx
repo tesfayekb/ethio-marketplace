@@ -75,6 +75,8 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
 
       it(`SNPG-1 ${at} draws its title, its tab, the rows, and marks staff notices seen once`, async () => {
         setUp();
+        // The list holds a notice written for no market (its country is null) and the page still draws it.
+        expect(staffPage.items.some((item) => item.country === null)).toBe(true);
         state.readStaffNotices.mockResolvedValue(staffPage);
         draw();
         expect(screen.getByTestId("admin-section-safetyNotices")).toHaveTextContent(

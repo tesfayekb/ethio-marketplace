@@ -835,4 +835,4 @@ A39.3 | LQQ-5 | A kind with no closed run says No run yet
 screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `admin.safety_.notices.tsx` → admin-safety/notices-page.tsx (Stage 2, LS2H Part 2)
 A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the rows, a failed read with Retry, and the staff notices marked seen once after the first read that succeeds, at 360, 768 and 1280 px in English and Amharic
 A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no read
-A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the market, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
+A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
