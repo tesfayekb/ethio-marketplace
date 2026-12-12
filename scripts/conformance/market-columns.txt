@@ -19,6 +19,7 @@ locations.country_code | reference | a place of the geography tree names its cou
 market_settings.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor bundle C2b, Part B)
 markets.country_code | reference | the registry's own key: one row per market, keyed to countries (cursor bundle C2b, Part A)
 name_checks.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
+notices.country_code | residency | the country of the ad a notice is about, which decides where the notice lives and which staff may read it (cursor stage 2 B10)
 package_prices.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor bundle C2b, Part B)
 profiles.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 protected_names.country_code | reference | the country a protected name is scoped to, NULL for every country (a catalogue row; keyed to countries, not markets)

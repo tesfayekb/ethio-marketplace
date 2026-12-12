@@ -73,6 +73,13 @@ name_checks | name_checks | held seller names
 name_folds | none | derived
 name_folds_runs | none | job heartbeat
 name_rule_words | none | reference data set by migration
+notice_audit_actions | none | reference data set by migration: the screening audit actions that tell staff
+notice_channels | none | reference data set by migration: the channels a notice can go out on
+notice_event_channels | none | reference data set by migration: which channels carry which event
+notice_events | none | reference data set by migration: the eight events, their audience, permission and hourly cap
+notice_outbox | none | the notice pipeline's queue of one row for each channel and person, written only by notify_emit
+notice_seen | none | a member's own last-read time of their notice lists
+notices | none | the in-app notices, written only by notify_emit
 package_prices | packages |
 pause_switches | operations | the site's pause switches
 permissions | roles | the catalogue: rows arrive and retire by migration, never by a door

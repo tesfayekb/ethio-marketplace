@@ -66,6 +66,12 @@ export const POOL_EXEMPT_TABLES = {
   market_settings:
     "created_by / updated_by are attribution on a global market-settings row (turn P-1b)",
   markets: "changed_by is attribution on a market's registry row (cursor bundle C2b)",
+  notices:
+    "EXEMPT — user_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its notices stay, and no test reads a pooled account's list (the notices tests use scratch users) (cursor-stage2-b10)",
+  notice_outbox:
+    "EXEMPT — user_id rows cascade with the account and with its notices; a pooled account's queue rows stay and nothing a lease reads is drawn from them (cursor-stage2-b10)",
+  notice_seen:
+    "EXEMPT — user_id rows cascade with the account; a last-read time on a pooled account stays and moves nothing a lease reads (cursor-stage2-b10)",
   screening_verdicts: "reviewer is attribution; the account's own verdicts cascade with listings",
   screening_words:
     "EXEMPT — attribution; retired_by goes null with the account, and no member's lease reads the list",
