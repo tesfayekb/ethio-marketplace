@@ -1,65 +1,60 @@
-# LS2H Part 2 — notice pages, bell, staff tab (plan, A0)
+# LC5 — INC-1471 and INC-1315's client line (plan, A0)
 
-Base lovable/next baafe15b3 (= dev). Nothing changed this turn except this plan.
+Base lovable/next 13c99fcb6. LS2H Part 2 is not built here (it went to Cursor). Nothing changed this turn except this plan.
 
-## Files
+## Item 1 — INC-1471: no invented zero on the two translation screens
 
-Service (decision 4)
-- NEW src/features/notices/notices-service.ts — `readMyNotices(limit, before)`, `readUnseen()`, `markSeen(audience)`, `readStaffNotices(limit, before)`; each through `rpc` (src/lib/supabase-door.ts:337); every failure `readFailed(error)` → `ReaderError` (src/lib/reader-failure.ts:249/268); answers parsed strictly (a row missing a field is a malformed answer). Owns the `MemberNotice`/`StaffNotice` types; notice-fixture.ts re-exports them (fixture stays authored, decision 9).
-- NEW src/features/notices/notices-service.test.ts — each door's arguments, the parsed answer, malformed answer, refusal (`notSignedIn`, `badValue`) reaching a `ReaderError` read by src/lib/refusal.ts.
+What the screens already draw while a read is out: the chip labels go through `countedLabel` (counted-label.ts:5), which draws the name alone until the read answers; the meters line only draws under `stats.isSuccess && entityStats.isSuccess`; the AI bar takes `countState` and `countRead` (its own loading and failure); the table's result count and pager take `undefined`; the page has `LoadingState` and `FailureNotice`.
 
-Member page (A, decision 5)
-- NEW src/routes/account_.notifications.tsx — form of account_.saved.tsx: `ssr:false`, `requireSignedIn("/account/notifications")`, `pageHead("head.site.pattern.title","head.notifications.description","nav.notifications",…)`, robots noindex, `staticData.strings: ["member"]`. head/search import only page-head (no search options).
-- NEW src/features/notices/notifications-page.tsx — `NoticeList`, Show more with `next`, `markSeen("member")` once after the first successful read (ref guard).
-- NEW src/features/notices/notifications-page-states.test.tsx — loading, rows, empty, failure + Retry, Show more passes `next`, seen called once (not on failure, not again on Show more), EN/AM, 360/768/1280.
-- src/lib/signed-in-pages.ts — NO line: "/account" already covers /account/notifications (sendsToSignIn prefix). CF-SIR-4 holds.
-- src/config/panels.ts:108 — `ac-notifications` gains `path: "/account/notifications"`.
+So the not-read form on each count is: **no number**, drawn in the place's existing loading or failed form, never "0".
 
-Account card (D, decision 6)
-- src/features/account/account-overview.tsx:263 — card draws `NoticeList` items from `readMyNotices(3)`, no Show more, empty line `NOTICE_LABELS.empty`. `account.overview.noNotifications` is NOT retired: notice-words.ts:35 (`NOTICE_LABELS.empty`) reads it.
-- src/features/account/account-overview-states.test.tsx — its two empty-line assertions stay; add three-rows and failure cases with the service mocked.
+strings-page.tsx
+- :180–188 `counts` becomes `Record<string, number | undefined>` with no `?? 0`; the chips already show the name alone while `countedLabel` has no answer.
+- :313 `reviewable` becomes `langStats?.reviewable` (number | undefined). The approve bar takes `reviewable: number | undefined`: while it is undefined, the bar draws its button disabled with no count, and the "nothing to approve" line is held back (see Q2).
+- :318 `total` becomes `list.data?.totalCount`; :541/:610 already pass `undefined` unless the read succeeded; the :614 page step is guarded by `total !== undefined`.
+- :363–366 meters: drawn only when `langStats` and `dataStats` both hold a row; otherwise the line is not drawn (same as while loading). See Q1.
+- :453 `untranslated={counts["untranslated"]}`; the AI bar's `untranslated` becomes `number | undefined`. It already draws its count state from `countState`/`countRead`, so `undefined` reads as "not read".
 
-Bell (B, decisions 2, 7)
-- NEW src/components/shell/notice-bell.tsx — Link to /account/notifications, accessible name `nav.notifications`, visible count (1–99, "99+" from formatLocale on 100), nothing at 0 or on failure; reads `readUnseen()` once per page load (module-level once holder via `loadOnce`).
-- NEW src/components/shell/notice-bell.test.tsx — 0, 7, 100 → "99+", failed read (link, no count, no error), AM name.
-- src/components/shell/app-header.tsx — `resilientLazy(() => import("./notice-bell"))`, mounted only when the session is signed in and after first paint (`useMounted`-style effect). No signed-out entry imports notice-bell or notices-service; the chunk is notice-bell.js (+ notices-service.js shared with the pages). Its on-demand failure goes through `reportOnDemandFailure` (INC-911) — the census caller list gains it (see Conflicts).
+data-scope.tsx
+- :134–140 `chipCounts` the same as `counts`.
+- :194 `reviewable` is undefined unless `langStats` answered; otherwise it is the sum.
+- :196 `total`, the same as strings-page :318; the :338 step is guarded.
+- :238 `untranslated={langStats?.untranslated}`.
 
-Staff tab (C, decision 8)
-- src/features/admin-safety/safety-tabs.tsx — the `notices` entry; the tab draws `RowMark` with the staff count from `readUnseen().staff` (null → no mark).
-- NEW src/routes/admin.safety_.notices.tsx — form of admin.safety_.log.tsx, no validateSearch; head `head.admin.pattern.*` with `nav.notifications`.
-- NEW src/features/admin-safety/notices-page.tsx — `StaffNoticeList`, Show more, `markSeen("staff")` once.
-- NEW src/features/admin-safety/notices-page-states.test.tsx — as the member page's.
-- src/features/admin/sections.ts — a `safetyNotices` record (path, door, navKey `nav.notifications`); needs titleKey/bodyKey (see Strings).
-- safety tab census test (existing) — confirm it reads the new entry.
+Files this touches beyond the two named: `approve-bar.tsx` and `ai-bulk-bar.tsx` (each prop's type widens to number | undefined, with the not-read draw). If they are outside the ruling, the fallback is that both screens hold the bar back until the count answers, with no prop change (Q3).
 
-## Records keyed by new routes (A8)
-- /account/notifications: route-budgets line, crawl row (yours), member layer, panels path; no guide.
-- /admin/safety/notices: route-budgets line, crawl row (yours), admin layer (admin.tsx), sections.ts record, rail icon (Bell, already imported in panels; admin rail icon to add in the sections' icon map).
+Tests
+- strings-page and data-scope states tests (their existing files; I will name them by rg in the build): stats loading, stats failed, and stats answered with no row for the language. Each one checks that no "0" is drawn in the chips, the meters, the approve bar or the AI bar, and that an answered real 0 still draws "0".
+- approve-bar.test.tsx and ai-bulk-bar.test.tsx: a case where the count is undefined.
 
-## New English strings
-- member/base: `head.notifications.description` — "Your notices on ethio.com."
-- admin: `admin.section.safetyNotices.title` — "Notices"; `admin.section.safetyNotices.body` — "Screening notices for staff." (only if the register requires both keys; otherwise none).
+Census: CF-NUM-1 widens in place
+- `scripts/conformance/read-numbers.ts:19` `COUNT_NAMES` gains the names these screens use: `all`, `untranslated`, `machine`, `edited`, `approved`, `flagged`, `orphaned`, `reviewable`, `uiApproved`, `uiTotal`, `dataApproved`, `dataTotal`.
+- A new form (c) is added: a `const` named in `COUNT_NAMES` whose initializer is `x ?? 0`. This catches :313/:318/:196.
+- `all` is a common word, so the build first runs the widened census over the tree. Any hit outside the two screens is reported (K2) and is a STOP, never allowlisted by me.
+- `scripts/conformance/read-numbers.test.ts`: CFN-2 gains planted cases: `{ untranslated: s?.untranslated ?? 0 }`, `<ApproveAllBar reviewable={s?.reviewable ?? 0} />` and `const total = d?.totalCount ?? 0;` are refused, while a real 0 (`?? undefined`, a literal `0`) passes. CFN-1 (the tree) then passes once the screens are fixed.
 
-## Test ids (new)
-`notice-bell`, `notice-bell-count`, `notifications-page`, `staff-notices-page`, `safety-tab-notices`, `account-notifications-more` (none if the card has no link). Existing `account-notifications-card` kept.
+## Item 2 — INC-1315 client line
 
-## Layout reads
-- ASF-5: a tenth tab adds one more wrapped/scrolled item in the safety tab row at 360 px; the row already scrolls horizontally, so width per tab is unchanged.
-- LY-1/PS-9/LY-5/PW-151: the card grows by up to three rows (~3×56 px) in the account column; the shell and profile card are untouched.
-- Header tests (BAR-E1, CL-E*, FF-1, LB-1, SB-1, SGS-*, SO-*, SP-8, SR-1, TB-1, shell.spec lines): the bell appears only signed in, after paint, one 44 px target beside the account control; signed-out header unchanged. Measured header widths at 360 px must be checked against the bell's 44 px.
-- e2e readers: none.
+- `src/lib/lovable-error-reporting.ts:54` becomes `stack: errorStack(error)`, imported from error-text.ts. This is the same value for an Error and undefined for anything else; one difference is that an Error with no stack now sends "" instead of undefined (Q4).
+- NEW `src/lib/error-stack.census.test.ts`, census **ESC-1** (card A3, beside the code). It walks src/**/*.{ts,tsx} without tests and refuses any `.stack` property read outside `src/lib/error-text.ts`. A matched name is reported, never a `BAND_LOOK.stack`-style false hit: the check reads only `x.stack` where `x` is typed or narrowed as Error, or as a catch/unknown value.
+  - Simplest exact form: a PropertyAccess `.stack` whose object is not an identifier named `BAND_LOOK`. Too loose. Chosen form: the TypeScript checker is not used; the check flags `.stack` on any expression except member reads of a declared `const` object literal in the same file. The census proves app-shell.tsx:1165/1186 pass.
+  - One exception, in code: `src/server.ts` (reason: Cursor's server file; its own lane fixes :43), held in a `{ file, reason }` list. If the file no longer reads `.stack`, the exception is stale and fails.
+  - Planted: `const s = (e as Error).stack;` is refused, `errorStack(e)` passes, the exception's stale case fails.
+- The existing error-text tests stay; one test is added in lovable-error-reporting's test file (if one exists; otherwise inside ESC-1's file) proving that the stack sent is the Error's.
 
-## User cases → tests
-works: page/card/bell/tab tests · refusals notSignedIn, badValue: service test · empty: page + card · signed out: route requireSignedIn (CF-SIR) + bell not mounted (header test) · sign-in ending: NONE (browser test) · both languages: each states test · 360/768/1280: page states tests · slow/failed network: loading + failure states; bell failure silent.
+## Questions
+- Q1: when the read answers but holds no row for the language, is that "not read" (hide the meters) or a true zero? My plan treats it as not read, which is what INC-1471 says.
+- Q2: while the approve bar's count is unread, should it show a disabled button with no number, or not be drawn at all?
+- Q3: are approve-bar.tsx and ai-bulk-bar.tsx in this ruling's scope?
+- Q4: is it accepted that an Error with no stack now sends "" instead of undefined?
 
 ## Conflicts with Knowledge
-1. Bell's lazy import needs a line in the on-demand-failure census allowlist or a `LoadFailedHere`; a silent bell (decision 7) conflicts with INC-911 unless the failure is reported quietly — your ruling.
-2. route-budgets lines and crawl rows: your exact text.
-3. sections.ts may require two new admin keys (above).
+- New strings: none. Allowlist lines: none (the server.ts exception lives in the census, as the task says).
+- `.lovable/plan.md` is written back from base at the last step.
 
-## Turns
-One build turn for all of Part 2; a second only if the bundle measure or the census allowance needs a ruling.
+## Turns (estimate)
+One build turn, or two if the widened CF-NUM-1 finds hits outside the two screens.
 
 ## K2
-- account-overview.tsx:258 `account-saved-card` draws a fixed line with no reader (same pattern the card leaves).
-- notice-fixture.ts types until moved into the service.
+- `counted-label.ts:6` `count ?? 0` inside an answered branch (a true read; reported, not a bypass).
+- `src/server.ts:43` `.stack` (Cursor's).
