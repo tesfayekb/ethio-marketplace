@@ -1,5 +1,5 @@
 -- Cursor stage 2 b10, file 1 of 5 — THE NOTICE TABLES (brief docs/governance/briefs/cursor-stage2-b10.md, contracts 1 to 3; DEC-490).
---   Six tables that tell a person or staff about an event, and the one function that checks what a notice may hold:
+--   Seven tables that tell a person or staff about an event, and the one function that checks what a notice may hold:
 --     notice_events         the events as data: audience, the permission a staff event is told to, the hourly cap of one recipient
 --     notice_channels       the channels as data: email, off
 --     notice_event_channels which channel carries which event, and whether a person may mute it
@@ -231,7 +231,7 @@ REVOKE ALL ON FUNCTION public.notice_facts_ok(jsonb) FROM PUBLIC, anon, authenti
 GRANT ALL ON FUNCTION public.notice_facts_ok(jsonb) TO service_role;
 
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
---   (a) the catalog: notice_facts_ok is immutable, definer-free sql with its search path pinned and no browser grant; each of the six tables has
+--   (a) the catalog: notice_facts_ok is immutable, definer-free sql with its search path pinned and no browser grant; each of the seven tables has
 --       row-level security, four deny policies and no privilege of anon or authenticated, and every privilege of the service role.
 --   (b) the seeds: the eight events with their audience, permission (a real permission of the register) and cap; the channel email, off; every event
 --       on email with may_mute false; the eight audit actions.
