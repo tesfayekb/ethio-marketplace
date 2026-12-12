@@ -1,20 +1,15 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
-
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { StaffNoticeList } from "@/features/notices/staff-notice-list";
 import {
   NOTICE_PAGE,
   STAFF_NOTICES_KEY,
-  UNSEEN_NOTICES_KEY,
-  markSeen,
   readStaffNotices,
 } from "@/features/notices/notices-service";
+import { useMarkSeenOnce } from "@/features/notices/use-mark-seen-once";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
-import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { SafetyTabs } from "./safety-tabs";
 
@@ -28,20 +23,10 @@ const readPage = (before: string | null) => readStaffNotices(NOTICE_PAGE, before
 
 export function SafetyNoticesPage() {
   const { t } = useI18n();
-  const queryClient = useQueryClient();
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_screening_notices" });
   const list = useNoticePages(STAFF_NOTICES_KEY, readPage, mayRead);
-  const marked = useRef(false);
-  const read = list.read;
-  useEffect(() => {
-    if (!read || marked.current) return;
-    marked.current = true;
-    markSeen("staff").then(
-      () => void refreshAfterWrite(queryClient, { queryKey: UNSEEN_NOTICES_KEY }),
-      () => undefined,
-    );
-  }, [read, queryClient]);
+  useMarkSeenOnce("staff", list.read);
   return (
     <div data-testid="admin-section-safetyNotices" className="min-w-0 space-y-4">
       <TableActions testid="safety-notices-header" title={t("admin.section.safetyNotices.title")} />

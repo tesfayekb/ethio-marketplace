@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -122,13 +122,47 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
     expect(service.markSeen).toHaveBeenCalledTimes(1);
   });
 
-  it("NPS-5 a refused seen mark changes nothing on the page", async () => {
+  it("NPS-5 a refused seen mark changes nothing on the page and is logged once", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     service.readMyNotices.mockResolvedValue({ ...memberPage, next: null });
     service.markSeen.mockRejectedValue(readFailed("rateLimited:notice_seen"));
     draw();
     expect(await screen.findByTestId("notice-list")).toBeInTheDocument();
     await waitFor(() => expect(service.markSeen).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("notice-list-failed")).toBeNull();
+    await waitFor(() =>
+      expect(errors).toHaveBeenCalledWith(
+        expect.stringContaining("[client-error] notices.markSeen failed to load:"),
+      ),
+    );
+    errors.mockRestore();
+  });
+
+  it("NPS-7 a window focus after Show more keeps every row drawn (INC-1594)", async () => {
+    const [head] = memberPage.items;
+    if (head === undefined) throw new Error("fixture empty");
+    const rows = memberPage.items.length;
+    service.readMyNotices
+      .mockResolvedValueOnce(memberPage)
+      .mockResolvedValueOnce({ items: [{ ...head, id: "further-notice" }], next: null, unseen: 1 })
+      .mockResolvedValue({ ...memberPage, next: null });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 0, refetchOnWindowFocus: true } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <NotificationsPage />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: en["notices.more"] }));
+    await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(rows + 1));
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    expect(screen.getAllByTestId("notice-row")).toHaveLength(rows + 1);
+    expect(service.readMyNotices).toHaveBeenCalledTimes(2);
+    focusManager.setFocused(undefined);
   });
 
   it("NPS-6 a refetch of the first page after Show more draws the new first page alone, and its Show more reads from the new next", async () => {

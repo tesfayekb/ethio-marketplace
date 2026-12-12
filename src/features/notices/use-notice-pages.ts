@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import type { NoticePage } from "./notices-service";
 
@@ -16,18 +16,29 @@ const NO_PAGES: readonly never[] = [];
  * A further page is held with the first page's `dataUpdatedAt` at the time it was read, and is
  * drawn only while the first page still carries that stamp. When the first page answers again (a
  * refetch) the held further pages are dropped: the list then shows the fresh first page and its own
- * Show more, so no row can fall between two pages read at different times.
+ * Show more, so no row can fall between two pages read at different times. A window focus does not
+ * refetch while further pages are held (INC-1594).
  */
 export function useNoticePages<T>(
   queryKey: readonly unknown[],
   read: (before: string | null) => Promise<NoticePage<T>>,
   enabled = true,
 ) {
-  const first = useQuery({ queryKey, queryFn: () => read(null), retry: false, enabled });
-  const stamp = first.dataUpdatedAt;
   const [held, setHeld] = useState<Held<T>>({ stamp: 0, pages: NO_PAGES });
+  // INC-1594 — a window focus never refetches the first page while further pages are drawn, so
+  // the list does not fold back after Show more; Retry and a refresh after a write still do.
+  const holding = useRef(false);
+  const first = useQuery({
+    queryKey,
+    queryFn: () => read(null),
+    retry: false,
+    enabled,
+    refetchOnWindowFocus: () => !holding.current,
+  });
+  const stamp = first.dataUpdatedAt;
   const [moreLoading, setMoreLoading] = useState(false);
   const more = held.stamp === stamp ? held.pages : NO_PAGES;
+  holding.current = more.length > 0;
   const last = more.length > 0 ? more[more.length - 1] : first.data;
   const next = last?.next ?? null;
   const onMore = useCallback(() => {
