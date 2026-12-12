@@ -430,7 +430,10 @@ sealed by `admin_seal_screening_test_set` and asked for a run by `admin_start_sc
 `screening_test_photos` mirror the live three: `screeningDoors` reads them unchanged, and the one
 worker (`runScreening`) works them. The claim opens the runs that are due (an active set with no
 run, a run asked for, a closed run over seven days old, another rules version) when both of the
-market's pass marks are sealed; it takes any due item on the backend and carries no aim (INC-1570).
+market's pass marks are sealed; called without a set it takes any due item on the backend. Its third
+argument `p_set` (trailing, `DEFAULT NULL`, INC-1570; the migration
+`20261212200244_41bae0ed-d9fd-4cf7-8448-eaf6822f6241.sql`) aims it: it then abandons, closes, opens and
+takes the runs of that set alone, and a set that is not in `screening_test_sets` is `badValue:set`.
 `screening_test_close` closes a run and applies the frozen bars (the language bar for `test`, the
 attack bar for `attack`); a `screening.language_proven` audit row is written only when the proven
 answer changes. The scheduled job `screening-test-run` (every minute; `src/server/jobs/screening-test-run.ts`)
