@@ -49,7 +49,7 @@ export function stackReads(path: string, text: string): { line: number; text: st
 /** The findings over a set of files: reads outside the home and the exceptions, and stale lines. */
 export function findings(
   files: readonly { file: string; text: string }[],
-  exceptions: readonly { file: string; text: string }[] = EXCEPTIONS,
+  exceptions: readonly { file: string; text: string; reason: string }[] = EXCEPTIONS,
 ): string[] {
   const out: string[] = [];
   const used = new Set<number>();
