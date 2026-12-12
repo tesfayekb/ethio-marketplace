@@ -179,8 +179,9 @@ GRANT EXECUTE ON FUNCTION public.screening_test_claim(integer, text, uuid) TO se
 --       the service role alone, volatile, its body the one declared (md5 7e2a4045d6eecc97c8ae8188b1206f4a).
 --   (b) the arguments: the limit and the rules version are judged as before, and a set that does not exist is badValue:set and leaves nothing.
 --   (c) an aimed claim opens one set's run alone (a second active set opens none, a retired set opens none) and takes that run's items alone.
---   (d) an aimed claim takes no item of another set's run, abandons no other set's run, closes no other set's complete run — each shown by the
---       claim without the aim doing it, one step later — and the aimed set's own abandon, close and reopen still happen.
+--   (d) an aimed claim takes no item of another set's run, abandons no other set's run, closes no other set's complete run, and
+--       closes no item of another set's abandoned run — each shown by the claim without the aim doing it, one step later — and the aimed set's own
+--       abandon, close and reopen still happen.
 --   (e) the claim without the argument (and with NULL) is the claim as it was: it opens and abandons the runs of every set.
 DO $proof$
 DECLARE
@@ -203,6 +204,7 @@ DECLARE
   v_run_b    uuid;
   v_run_a2   uuid;
   v_run_b2   uuid;
+  v_stale    uuid;
   v_a        jsonb;
   v_lo       numeric;
   v_hi       numeric;
@@ -429,6 +431,19 @@ BEGIN
     IF (SELECT r.state FROM public.screening_test_runs r WHERE r.id = v_run_b2) NOT IN ('passed', 'failed') OR pg_temp.s12_running(v_set_b) IS NOT NULL
        OR pg_temp.s12_jobs_of(v_a, v_run_b2) IS DISTINCT FROM 0 THEN
       RAISE EXCEPTION 'cursor-stage2-b12 file 1 proof (d): the claim aimed at the second set did not close its own complete run';
+    END IF;
+
+    -- an item an abandon could not take (a door held its row): one is put back, not done, on the second set's abandoned run. A claim aimed at the
+    -- first set leaves it as it is; the claim aimed at its own set closes it
+    SELECT i.id INTO v_stale FROM public.screening_test_run_items i WHERE i.run_id = v_run_b ORDER BY i.n LIMIT 1;
+    UPDATE public.screening_test_run_items SET state = 'queued', decision = NULL, lease_until = NULL, claim_token = NULL WHERE id = v_stale;
+    PERFORM public.screening_test_claim(20, 'scratch-code-two', v_set_a);
+    IF (SELECT i.state FROM public.screening_test_run_items i WHERE i.id = v_stale) IS DISTINCT FROM 'queued' THEN
+      RAISE EXCEPTION 'cursor-stage2-b12 file 1 proof (d): a claim aimed at one set closed an item of another set''s abandoned run';
+    END IF;
+    PERFORM public.screening_test_claim(20, 'scratch-code-two', v_set_b);
+    IF (SELECT i.state || ':' || coalesce(i.decision, 'none') FROM public.screening_test_run_items i WHERE i.id = v_stale) IS DISTINCT FROM 'done:undecided' THEN
+      RAISE EXCEPTION 'cursor-stage2-b12 file 1 proof (d): the claim aimed at a set did not close an item of its own abandoned run';
     END IF;
 
     -- (e) the claim without the argument is the claim as it was: a third set with no run, the first set's run under older rules and the second
