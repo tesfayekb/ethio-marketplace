@@ -1,19 +1,12 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+
+import { walkFiles } from "../../../scripts/conformance/kit";
 
 /** INC-1593 — MSC: `markSeen` is called only by the one mark-once hook (use-mark-seen-once.ts). */
 const HOME = "src/features/notices/use-mark-seen-once.ts";
 const SERVICE = "src/features/notices/notices-service.ts";
 const CALL = /\bmarkSeen\s*\(/;
-
-function sources(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sources(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name) ? [path] : [];
-  });
-}
 
 export function markSeenCalls(files: readonly { file: string; text: string }[]): string[] {
   const out: string[] = [];
@@ -28,7 +21,10 @@ export function markSeenCalls(files: readonly { file: string; text: string }[]):
 
 describe("the seen mark has one caller (INC-1593)", () => {
   it("MSC-1 no source outside the mark-once hook calls markSeen", () => {
-    const files = sources("src").map((file) => ({ file, text: readFileSync(file, "utf8") }));
+    const files = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true }).map((file) => ({
+      file,
+      text: readFileSync(file, "utf8"),
+    }));
     expect(markSeenCalls(files)).toEqual([]);
   });
 
