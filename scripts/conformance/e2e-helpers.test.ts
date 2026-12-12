@@ -26,7 +26,9 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * `signInStaff`, `asStaff`, `staffSession` and `declareStaffFactor` (e2e/helpers/staff-factor.ts, cursor
  * bundle 6), and the account's language (e2e/helpers/account-language.ts).
  * - CF-HELPERS-1: no e2e/*.spec.ts declares its own copy — a local `function`, or a `const` holding
- *   a function, of one of the names below (a `const asAnon = await …` answer is a value, not a copy);
+ *   a function, of a function any `e2e/helpers` module exports (read from the TypeScript tree,
+ *   INC-1534: `copiedNames`) or of a retired name below (a `const asAnon = await …` answer is a
+ *   value, not a copy);
  *   and no spec inserts a role inline (`.from("roles").insert(`, matched across lines; housekeeping
  *   turn 3b, LGA-22) — a scratch role is `grantScratchRole`'s (e2e/helpers/users.ts).
  * - CF-HELPERS-2: no e2e file disables `rules-of-hooks`: a harness helper is named by its verb,
@@ -93,13 +95,14 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
 
-export const COPIED_NAMES = [
-  "asPerson",
-  "asStaff",
-  "signInStaff",
-  "staffSession",
-  "declareStaffFactor",
-  "asAnonymous",
+/**
+ * INC-1534 — CF-HELPERS-1 reads THE DEFINITION, not a list: every function an `e2e/helpers` module
+ * exports (`export function`, `export const x = () => …`, or a local function named in an
+ * `export { … }`), read from the TypeScript tree. `RETIRED_NAMES` are the names of helpers that were
+ * folded into others and no module exports now; a copy of one is still refused. A name joins the
+ * census by being exported, never by an edit here.
+ */
+export const RETIRED_NAMES = [
   "asAnon",
   "rpcResult",
   "rpcFromBrowser",
@@ -108,24 +111,61 @@ export const COPIED_NAMES = [
   "clientReady",
   "restBase",
   "answerOf",
-  "bearerClient",
-  "grantRole",
   "grantAdmin",
   "scratchHolder",
   "signInAsSuperAdmin",
   "setAmharicAccount",
-  "setAccountLanguage",
-  "seedAccountLanguage",
-  "waitForLanguageSettled",
-  "chooseFilter",
-  "chooseInList",
-  "seedLegalDocument",
-  "seedLegalVersion",
-  "destroyLegalKind",
-  "destroyLegalChain",
-  "deleteLegalVersions",
-  "isCardTwin",
 ];
+const isExported = (node: ts.Node) =>
+  ts.canHaveModifiers(node) &&
+  (ts.getModifiers(node) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+const holdsFunction = (init: ts.Expression | undefined) =>
+  init !== undefined && (ts.isArrowFunction(init) || ts.isFunctionExpression(init));
+
+/** The function names each helper module exports, with the module that exports them. */
+export function helperExportNames(files: string[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const local = new Set<string>();
+    for (const statement of source.statements) {
+      if (ts.isFunctionDeclaration(statement) && statement.name) {
+        local.add(statement.name.text);
+        if (isExported(statement)) names.set(statement.name.text, file);
+      } else if (ts.isVariableStatement(statement)) {
+        for (const declaration of statement.declarationList.declarations) {
+          if (!ts.isIdentifier(declaration.name) || !holdsFunction(declaration.initializer))
+            continue;
+          local.add(declaration.name.text);
+          if (isExported(statement)) names.set(declaration.name.text, file);
+        }
+      }
+    }
+    for (const statement of source.statements) {
+      if (
+        !ts.isExportDeclaration(statement) ||
+        statement.moduleSpecifier !== undefined ||
+        statement.exportClause === undefined ||
+        !ts.isNamedExports(statement.exportClause)
+      )
+        continue;
+      for (const element of statement.exportClause.elements)
+        if (local.has((element.propertyName ?? element.name).text))
+          names.set(element.name.text, file);
+    }
+  }
+  return names;
+}
+
+/** The names a spec may not declare: what the helpers export now, and the retired names. */
+export const copiedNames = (
+  helperFiles: string[] = walkFiles(["e2e/helpers"], { ext: ["ts"] }),
+) => [...new Set([...helperExportNames(helperFiles).keys(), ...RETIRED_NAMES])];
 const HOOKS_DISABLE = /rules-of-hooks/;
 const LANGUAGE_WRITE =
   /\.from\(\s*["'`]profiles["'`]\s*\)\s*\.update\(\s*\{[^}]*?\bpreferred_language\b/g;
@@ -1084,7 +1124,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
     () => {
       const files = e2eFiles();
       const findings = [
-        ...copyFindings(specs(), COPIED_NAMES),
+        ...copyFindings(specs(), copiedNames()),
         ...roleInsertFindings(specs()),
         ...hooksDisableFindings(files),
         ...languageWriteFindings(specs()),
@@ -1161,17 +1201,54 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
           "});",
           "async function chooseFilter() {}",
           "async function chooseInList() {}",
+          "const plantedArrow = async () => {};",
+          "function plantedListed() {}",
+          "function plantedPrivate() {}",
           "",
         ].join("\n"),
       );
-      expect(roleInsertFindings([spec]).map((f) => f.line)).toEqual([13]);
-      expect(copyFindings([spec], COPIED_NAMES).map((f) => [f.line, f.key])).toEqual([
-        [2, `${spec} asPerson`],
-        [4, `${spec} rpcResult`],
-        [5, `${spec} scratchHolder`],
-        [16, `${spec} chooseFilter`],
-        [17, `${spec} chooseInList`],
+      // INC-1534: the names are read from the helper modules' exports (a declaration, an arrow held
+      // in a const, a local function named in an export list), never a list typed here; a function
+      // a module keeps to itself is not a name.
+      const helperModule = join(dir, "planted-helper.ts");
+      writeFileSync(
+        helperModule,
+        [
+          "export async function asPerson() {}",
+          "export function chooseFilter() {}",
+          "export const chooseInList = async () => {};",
+          "export const plantedArrow = async () => {};",
+          "function inner() {}",
+          "export { inner as plantedListed };",
+          "function plantedPrivate() {}",
+          "export const plantedValue = 1;",
+          "",
+        ].join("\n"),
+      );
+      expect([...helperExportNames([helperModule]).keys()].sort()).toEqual([
+        "asPerson",
+        "chooseFilter",
+        "chooseInList",
+        "plantedArrow",
+        "plantedListed",
       ]);
+      expect(
+        RETIRED_NAMES.every(
+          (name) => !helperExportNames(walkFiles(["e2e/helpers"], { ext: ["ts"] })).has(name),
+        ),
+      ).toBe(true);
+      expect(roleInsertFindings([spec]).map((f) => f.line)).toEqual([13]);
+      expect(copyFindings([spec], copiedNames([helperModule])).map((f) => [f.line, f.key])).toEqual(
+        [
+          [2, `${spec} asPerson`],
+          [4, `${spec} rpcResult`],
+          [5, `${spec} scratchHolder`],
+          [16, `${spec} chooseFilter`],
+          [17, `${spec} chooseInList`],
+          [18, `${spec} plantedArrow`],
+          [19, `${spec} plantedListed`],
+        ],
+      );
       expect(hooksDisableFindings([spec]).map((f) => f.line)).toEqual([6]);
       expect(languageWriteFindings([spec]).map((f) => f.line)).toEqual([8]);
       expect(languageWriteFindings([spec], spec)).toEqual([]);
@@ -1188,7 +1265,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
           "",
         ].join("\n"),
       );
-      expect(copyFindings([clean], COPIED_NAMES)).toEqual([]);
+      expect(copyFindings([clean], copiedNames([helperModule]))).toEqual([]);
       expect(roleInsertFindings([clean])).toEqual([]);
       expect(hooksDisableFindings([clean])).toEqual([]);
       expect(languageWriteFindings([clean])).toEqual([]);
