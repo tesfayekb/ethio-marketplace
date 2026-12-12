@@ -402,6 +402,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/e2e-branches.test.ts"), "utf8")).toContain(
       "CF-BRANCH-2",
     );
+    // lane-seed.test.ts CF-LSEED-1 to 5 (cursor stage 2 b12, DEC-627) likewise; the lane seed's
+    // folder is named by the lane workflow alone and the hosted apply reads supabase/migrations only.
+    expect(readFileSync(join(ROOT, "scripts/conformance/lane-seed.test.ts"), "utf8")).toContain(
+      "CF-LSEED-5",
+    );
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.
     expect(readFileSync(join(ROOT, "scripts/check-datatable-minwidth.sh"), "utf8")).toContain(

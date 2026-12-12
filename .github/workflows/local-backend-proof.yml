@@ -540,6 +540,10 @@ jobs:
           restore_background_work
           # Verify every repository migration version against the local ledger.
           ledger_check .ci-local local-backend-migrations.txt
+          # DEC-627 — the lane seed: the screening gates the end-to-end proofs need open, on this temporary backend
+          # alone, after the migrations and the ledger check in every lane. The one step that names the seed's
+          # folder (scripts/conformance/lane-seed.test.ts); a refusal fails the lane's setup, never a test.
+          apply_lane_seed supabase/lane-seed/screening-gates.sql
           echo "MIGRATIONS_OK=1" >> "$GITHUB_ENV"
           # DEC-313 — what `supabase start` gave before, proven here and not later in a test:
           # PostgREST serves the final schema, and the before_user_created hook answers a sign-up.
