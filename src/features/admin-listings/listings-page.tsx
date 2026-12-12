@@ -263,7 +263,7 @@ export function AdminListingsPage() {
     paging.ready && filtersReady,
   );
   const rows = query.data?.rows ?? [];
-  const total = query.data?.total ?? 0;
+  const total = query.isSuccess ? query.data.total : undefined;
   const mayReview = mayCall({ door: "admin_open_report_counts" });
   const reportsQuery = useOpenReportCounts(
     rows.map((row) => row.id),
@@ -693,7 +693,7 @@ export function AdminListingsPage() {
                 filters={
                   <FiltersButton
                     testid={"listings-filters"}
-                    resultCount={query.isSuccess ? total : undefined}
+                    resultCount={total}
                     filters={tableFilters}
                   />
                 }
@@ -759,7 +759,7 @@ export function AdminListingsPage() {
                 testid="listings-pagination"
                 offset={paging.page * paging.pageSize}
                 pageSize={paging.pageSize}
-                total={query.isSuccess ? total : undefined}
+                total={total}
                 onPrevious={() => {
                   paging.setPage((current) => Math.max(0, current - 1));
                   setSelected([]);

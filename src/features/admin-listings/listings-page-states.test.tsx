@@ -98,8 +98,16 @@ vi.mock("@/features/admin-screening/use-photo-changes", () => ({
 vi.mock("@/features/posting/use-price-unit-labels", () => ({ usePriceUnitLabels: () => ({}) }));
 vi.mock("@/components/shell/filter-chips", async (original) => ({
   ...(await original<typeof import("@/components/shell/filter-chips")>()),
-  FiltersButton: ({ testid, filters }: { testid: string; filters: readonly TableFilter[] }) => (
-    <div data-testid={testid}>
+  FiltersButton: ({
+    testid,
+    filters,
+    resultCount,
+  }: {
+    testid: string;
+    filters: readonly TableFilter[];
+    resultCount?: number;
+  }) => (
+    <div data-testid={testid} data-result-count={resultCount ?? "unread"}>
       {filters.map((filter) =>
         filter.kind === "select" ? (
           <fieldset key={filter.id} aria-label={filter.name}>
@@ -192,6 +200,9 @@ const lastFilters = (): AdminListingFilters => {
   if (last === undefined) throw new Error("the list was never read");
   return last[0] as AdminListingFilters;
 };
+/** INC-1591 — the count the page hands the filters button (the stand-in above records it). */
+const handedCount = () => screen.getByTestId("listings-filters").getAttribute("data-result-count");
+
 const draw = () => render(<AdminListingsPage />, { wrapper: tableViewTestShell("listings-uf2") });
 
 describe("All listings (UF-2)", () => {
@@ -317,6 +328,23 @@ describe("All listings (UF-2)", () => {
       fireEvent.click(screen.getByTestId("listings-pagination-next"));
     });
     expect(lastFilters().offset).toBeGreaterThan(before);
+  });
+
+  it("INC-1591 a failed list read hands the filters button no count; an answered zero hands it 0", async () => {
+    mocks.list.mockReturnValue({
+      ...answered([]),
+      data: undefined,
+      isSuccess: false,
+      error: readFailed(new Error("down"), 503),
+    });
+    const failed = draw();
+    await screen.findByTestId("data-table-error");
+    expect(handedCount()).toBe("unread");
+    failed.unmount();
+    mocks.list.mockReturnValue(answered([]));
+    draw();
+    await screen.findByTestId("listings-empty");
+    expect(handedCount()).toBe("0");
   });
 
   it("UFA-16 All listings' words are the Amharic catalogue's, none English uf:A5.12", () => {

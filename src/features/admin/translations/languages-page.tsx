@@ -41,6 +41,7 @@ import { PseudoBar } from "./pseudo-bar";
 import {
   baseTotalOf,
   coverageAgainstBase,
+  statsOf,
   serverMessage,
   TRANSLATION_REFUSALS,
   translationRefusalKey,
@@ -142,9 +143,11 @@ export function AdminTranslationsLanguagesPage() {
   const dataByLang = new Map<string, EntityTranslationStats>(
     (dataStats.data ?? []).map((row) => [row.langCode, row]),
   );
-  const statsByLang = new Map<string, TranslationStats>(
-    (stats.data ?? []).map((row) => [row.langCode, row]),
-  );
+  // INC-1591 — undefined until the stats read answers: no coverage is drawn from an unread read.
+  const statsByLang =
+    stats.data === undefined
+      ? undefined
+      : new Map<string, TranslationStats>(stats.data.map((row) => [row.langCode, row]));
   const rows = sortLanguages(languages.data);
   const baseTotal = baseTotalOf(languages.data, statsByLang);
   const enabledCount = rows.filter((row) => row.enabledAdmin || row.enabledPublic).length;
@@ -243,7 +246,7 @@ function LanguagesTable({
   readListAgain,
 }: {
   rows: LanguageRow[];
-  statsByLang: Map<string, TranslationStats>;
+  statsByLang: Map<string, TranslationStats> | undefined;
   dataByLang: Map<string, EntityTranslationStats>;
   loading: boolean;
   error: unknown;
@@ -455,26 +458,36 @@ function LanguagesTable({
       priority: "primary",
       card: "meta",
       cardCell: (row) => {
-        const { total, approved } = coverageAgainstBase(
-          statsByLang.get(row.code),
+        const coverage = coverageAgainstBase(
+          statsOf(statsByLang, row.code),
           baseKeyCount,
           row.isBase,
         );
+        if (coverage === undefined) return null;
         return cardMeter(
           `lang-coverage-${row.code}`,
           t("admin.translations.col.coverage"),
-          approved,
-          total,
+          coverage.approved,
+          coverage.total,
           "bg-primary",
         );
       },
       size: "text",
       cell: (row) => {
-        const { total, approved } = coverageAgainstBase(
-          statsByLang.get(row.code),
+        const coverage = coverageAgainstBase(
+          statsOf(statsByLang, row.code),
           baseKeyCount,
           row.isBase,
         );
+        if (coverage === undefined)
+          return (
+            <span className="block min-w-0" data-testid={`lang-coverage-${row.code}`}>
+              <span className="mb-1 block text-xs font-medium text-foreground md:hidden">
+                {t("admin.translations.col.coverage")}
+              </span>
+            </span>
+          );
+        const { total, approved } = coverage;
         const pct = total === 0 ? 0 : Math.round((approved / total) * 100);
         return (
           <span className="block min-w-0" data-testid={`lang-coverage-${row.code}`}>
@@ -505,19 +518,28 @@ function LanguagesTable({
       card: "meta",
       cardCell: (row) => {
         const entry = dataByLang.get(row.code);
+        // INC-1591 — no row is not read (LC5): no meter.
+        if (entry === undefined) return null;
         return cardMeter(
           `lang-data-coverage-${row.code}`,
           t("admin.translations.col.coverageData"),
-          entry?.approved ?? 0,
-          entry?.total ?? 0,
+          entry.approved,
+          entry.total,
           "bg-secondary-foreground",
         );
       },
       size: "text",
       cell: (row) => {
         const entry = dataByLang.get(row.code);
-        const total = entry?.total ?? 0;
-        const approved = entry?.approved ?? 0;
+        if (entry === undefined)
+          return (
+            <span className="block min-w-0" data-testid={`lang-data-coverage-${row.code}`}>
+              <span className="mb-1 block text-xs font-medium text-foreground md:hidden">
+                {t("admin.translations.col.coverageData")}
+              </span>
+            </span>
+          );
+        const { total, approved } = entry;
         const pct = total === 0 ? 0 : Math.round((approved / total) * 100);
         return (
           <span className="block min-w-0" data-testid={`lang-data-coverage-${row.code}`}>
@@ -588,18 +610,26 @@ function LanguagesTable({
       // Bundle 11 G3d — room for the gate's line under the switch (it broke inside words at w-16).
       size: "name",
       cell: (row) => {
-        const { total, remaining } = coverageAgainstBase(
-          statsByLang.get(row.code),
+        // INC-1591 — an unread count blocks nothing and says nothing; the door decides.
+        const coverage = coverageAgainstBase(
+          statsOf(statsByLang, row.code),
           baseKeyCount,
           row.isBase,
         );
         // EMPTY-SET LAW (INC-095h): an empty catalog is not vacuously complete.
         // The server refuses it explicitly; the switch says so before the click.
         const catalogEmpty = baseKeyCount === 0;
-        const blocked = !row.enabledPublic && (catalogEmpty || remaining > 0);
+        const blocked =
+          !row.enabledPublic &&
+          (catalogEmpty || (coverage !== undefined && coverage.remaining > 0));
         const hint = catalogEmpty
           ? t("admin.translations.syncFirstTooltip")
-          : tv("admin.translations.publicGate", { remaining, total });
+          : coverage === undefined
+            ? undefined
+            : tv("admin.translations.publicGate", {
+                remaining: coverage.remaining,
+                total: coverage.total,
+              });
         return (
           <span
             className="inline-flex min-w-0 flex-wrap items-center gap-x-2 xl:block"

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { readFailed } from "@/lib/reader-failure";
+import { ReaderError, readFailed } from "@/lib/reader-failure";
 
 /**
  * Bundle 11, the Listings console, turn L2 (D134) — All listings' read, through
@@ -110,7 +110,14 @@ export async function listAdminListings(
     publishedAt: text(row["published_at"]),
     expiresAt: text(row["expires_at"]),
   }));
-  const total = number(raw[0]?.["total_count"]) ?? 0;
+  // INC-1591 — an answer with no row is a real zero; a row with no readable total is malformed.
+  const first = raw[0];
+  const total = first === undefined ? 0 : number(first["total_count"]);
+  if (total === null)
+    throw new ReaderError({
+      class: "malformed",
+      message: "admin_list_listings: a row holds no readable total_count",
+    });
   return { rows, total };
 }
 

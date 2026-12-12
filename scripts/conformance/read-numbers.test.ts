@@ -28,7 +28,7 @@ describe("a read's number is never invented (LAW-NUM-1)", () => {
     TREE_SCAN_MS,
   );
 
-  it("CFN-2 planted: each form is named, the translation counts included; a real zero, a typed absence and another prop pass", () => {
+  it("CFN-2 planted: each form is named, the translation counts and a variable (c) included; a real zero written without `?? 0`, a typed absence and another name pass", () => {
     const planted = [
       "export function A({ q, s }: { q: Q; s: S }) {",
       "  return (",
@@ -62,9 +62,21 @@ describe("a read's number is never invented (LAW-NUM-1)", () => {
       "export const E = (s?: Stats) => <AiBulkBar untranslated={s?.untranslated} />;",
       "export const F = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable ?? 0} />;",
       "export const G = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable} />;",
+      "// INC-1591 — form (c): a count read into a variable with `?? 0`.",
+      "export function H(q: Q, rows: Row[]) {",
+      "  const total = q.data?.total ?? 0;",
+      "  const approved = q.data?.a ?? q.data?.b ?? 0;",
+      "  const counted = rows.length === 0 ? 0 : count(rows[0]);",
+      "  const total2 = rows.length === 0 ? 0 : count(rows[0]);",
+      "  const offset = q.data?.offset ?? 0;",
+      "  return total + approved + counted + total2 + offset;",
+      "}",
+      "export const I = (rows: Row[]) => { const total = rows.length === 0 ? 0 : count(rows[0]); return total; };",
     ].join("\n");
     const found = (file: string) =>
       readNumberFindings([{ file, text: planted }]).map(({ line }) => line);
-    expect(found("src/features/x/planted.tsx")).toEqual([4, 5, 6, 7, 17, 18, 24, 25, 29, 31]);
+    expect(found("src/features/x/planted.tsx")).toEqual([
+      4, 5, 6, 7, 17, 18, 24, 25, 29, 31, 35, 36,
+    ]);
   });
 });

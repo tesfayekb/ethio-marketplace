@@ -42,6 +42,12 @@ const row: AuditRow = {
   meta: { changed: "status" },
   createdAt: "2026-11-01T10:00:00Z",
 };
+/** INC-1591 — the filters panel's footer, opened by its trigger (the panel loads on demand). */
+async function openedFooter(testid: string) {
+  fireEvent.click(screen.getByTestId(`${testid}-filters`));
+  return screen.findByTestId(`${testid}-filters-done`);
+}
+
 function draw() {
   const Shell = tableViewTestShell("uf2-audit");
   return render(
@@ -158,6 +164,19 @@ it("UFA-31 audit list loads, fails with its own words and Retry reads again to a
   fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
   expect(await screen.findByTestId("data-table-empty")).toHaveTextContent(en["admin.audit.empty"]);
   expect(state.list).toHaveBeenCalledTimes(calls + 1);
+});
+it("INC-1591 a failed list read gives the filters footer no count; an answered zero gives it 0", async () => {
+  state.list.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  draw();
+  await screen.findByTestId("data-table-error");
+  expect(await openedFooter("audit")).toHaveTextContent(en["prim.table.done"]);
+  cleanup();
+  draw();
+  await screen.findByTestId("data-table-empty");
+  const done = await openedFooter("audit");
+  await waitFor(() =>
+    expect(done).toHaveTextContent(en["prim.table.showResults.other"].replace("{count}", "0")),
+  );
 });
 it("AUD-CHART-1 the audit chart is an image named by its title (L12, INC-1462)", async () => {
   draw();

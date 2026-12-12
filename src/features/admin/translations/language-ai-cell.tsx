@@ -74,7 +74,9 @@ export function LanguageAiCell({
   const stateLine = (() => {
     if (live) {
       const done = test.step?.done ?? 0;
-      const total = test.step?.total ?? listed?.total ?? 0;
+      // INC-1591 — the run's size is unread until its first step (or the listed test) names it.
+      const total = test.step?.total ?? listed?.total;
+      if (total === undefined) return "";
       return tv("admin.translations.aiTest.progress", { done: num(done), total: num(total) });
     }
     if (listed === null) return t("admin.translations.aiTest.state.none");
