@@ -78,9 +78,13 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
     const languages: string[] = [];
     const fixtures = adPageFixtures();
 
+    // INC-1588: the scratch languages go even when the screening rows' removal throws.
     test.afterEach(async () => {
-      await reapScreening(reap);
-      await reapTargets(languages);
+      try {
+        await reapScreening(reap);
+      } finally {
+        await reapTargets(languages);
+      }
     });
 
     function serial() {
