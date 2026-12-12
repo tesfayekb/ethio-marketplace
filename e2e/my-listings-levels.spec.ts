@@ -184,7 +184,6 @@ async function includedReach(): Promise<string> {
 test.describe("MY LISTINGS — an ad's level and its clocks (P-2 (a))", () => {
   const sellers: string[] = [];
   const listingIds: string[] = [];
-  const prices: string[] = [];
   const markets: string[] = [];
   const regions: string[] = [];
   const branches: string[][] = [];
@@ -198,20 +197,12 @@ test.describe("MY LISTINGS — an ad's level and its clocks (P-2 (a))", () => {
     const step = (label: string, error: { message: string } | null) => {
       if (error) failures.push(`${label}: ${error.message}`);
     };
-    const priced = prices.splice(0);
-    if (priced.length > 0)
-      step("prices", (await supabase.from("package_prices").delete().in("id", priced)).error);
     const owned = listingIds.splice(0);
     if (owned.length > 0)
       step("listings", (await supabase.from("listings").delete().in("id", owned)).error);
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
-    for (const code of markets.splice(0)) {
-      step(
-        `market ${code}`,
-        (await supabase.from("market_settings").delete().eq("country_code", code)).error,
-      );
-      await destroyCountry(code);
-    }
+    // The market's prices and settings go with it, by the one remover (INC-1535).
+    for (const code of markets.splice(0)) await destroyCountry(code);
     const reachFailure = await destroyScratchReaches(reachRows.splice(0));
     if (reachFailure !== null) failures.push(`reach rows: ${reachFailure}`);
     for (const slug of regions.splice(0)) await destroyLocation(slug);
@@ -274,7 +265,6 @@ test.describe("MY LISTINGS — an ad's level and its clocks (P-2 (a))", () => {
       .select("id")
       .single();
     if (error || !data) throw new Error(`${TAG} price seed: ${error?.message ?? "no row"}`);
-    prices.push(String(data.id));
     return String(data.id);
   }
 

@@ -159,7 +159,6 @@ function rowTwin(page: Page, id: string) {
 test.describe("MY LISTINGS — Promote: the level sheet and the staff Days field (P-2 (b))", () => {
   const sellers: string[] = [];
   const listingIds: string[] = [];
-  const prices: string[] = [];
   const markets: string[] = [];
   const branches: string[][] = [];
   /** P-2 (c) c3 — scratch reach rows (LVP-5), removed after the market that names one. */
@@ -171,20 +170,12 @@ test.describe("MY LISTINGS — Promote: the level sheet and the staff Days field
     const step = (label: string, error: { message: string } | null) => {
       if (error) failures.push(`${label}: ${error.message}`);
     };
-    const priced = prices.splice(0);
-    if (priced.length > 0)
-      step("prices", (await supabase.from("package_prices").delete().in("id", priced)).error);
     const owned = listingIds.splice(0);
     if (owned.length > 0)
       step("listings", (await supabase.from("listings").delete().in("id", owned)).error);
     for (const sellerId of sellers.splice(0)) await destroyListingsOf(sellerId);
-    for (const code of markets.splice(0)) {
-      step(
-        `market ${code}`,
-        (await supabase.from("market_settings").delete().eq("country_code", code)).error,
-      );
-      await destroyCountry(code);
-    }
+    // The market's prices and settings go with it, by the one remover (INC-1535).
+    for (const code of markets.splice(0)) await destroyCountry(code);
     const reachFailure = await destroyScratchReaches(reachRows.splice(0));
     if (reachFailure !== null) failures.push(`reach rows: ${reachFailure}`);
     for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
@@ -251,7 +242,6 @@ test.describe("MY LISTINGS — Promote: the level sheet and the staff Days field
       .select("id")
       .single();
     if (error || !data) throw new Error(`${TAG} price seed: ${error?.message ?? "no row"}`);
-    prices.push(String(data.id));
   }
 
   /** A complete live scratch ad in the market at the baseline: published 20 days ago, ending in 10. */

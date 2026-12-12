@@ -1,14 +1,17 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { TREE_SCAN_MS } from "./kit";
+import { report, TREE_SCAN_MS, walkFiles } from "./kit";
 import {
   holders,
   keysOf,
+  marketKeysOf,
+  outsideDeleteFindings,
   removalFindings,
   removalProblems,
+  REMOVER,
   stepsOf,
 } from "./scratch-market-removal";
 import { migrationSources, replayDdl, type DeleteAction } from "./schema-state";
@@ -17,6 +20,8 @@ import { migrationSources, replayDdl, type DeleteAction } from "./schema-state";
  * Cursor stage 2 B4, Part D (INC-1475) — a scratch market is removed whole. Every key to `countries`
  * or `markets` that holds the registry row in place has a step in the one remover or a line in the
  * allowlist; each rule is proven on a planted key or line through the same functions.
+ * Stage 2 b12, Part D (INC-1535): SMR-6 and SMR-7 — no other e2e file deletes a market's rows by the
+ * market's own key; the one remover does.
  */
 
 const BASE = [
@@ -165,5 +170,53 @@ describe("a scratch market is removed whole (Cursor stage 2 B4, Part D, INC-1475
       expect.stringContaining("legal_documents has a step"),
     ]);
     expect(problemsOf(sql, "", [LINE("legal_documents")])).toEqual([]);
+  });
+
+  it("SMR-6 the tree: no e2e file but the remover deletes a table by the market key the remover steps it by", () => {
+    const keys = marketKeysOf(readFileSync(REMOVER, "utf8"));
+    expect(keys.size).toBeGreaterThanOrEqual(20);
+    expect(keys.has("market_settings.country_code")).toBe(true);
+    expect(keys.has("listings.home_country_code")).toBe(true);
+    expect(keys.has("user_roles.scope_country")).toBe(true);
+    const files = walkFiles(["e2e"], { ext: ["ts"] }).map((name) => ({
+      name,
+      text: readFileSync(name, "utf8"),
+    }));
+    expect(files.length).toBeGreaterThan(100);
+    expect(report(outsideDeleteFindings(files, keys))).toBe("");
+  });
+
+  it("SMR-7 planted: a delete by a market key fails by line; a delete by id, another column, another table, a comment and the remover pass", () => {
+    const keys = new Set(["market_settings.country_code", "user_roles.scope_country"]);
+    const spec = (body: string) => [{ name: "e2e/planted.spec.ts", text: body }];
+    const planted = [
+      "afterEach(async () => {",
+      '  await supabase.from("market_settings").delete().eq("country_code", code);',
+      "  await supabase",
+      '    .from("user_roles")',
+      "    .delete()",
+      '    .in("scope_country", codes);',
+      "});",
+    ].join("\n");
+    expect(outsideDeleteFindings(spec(planted), keys).map((f) => f.line)).toEqual([2, 4]);
+    for (const clean of [
+      'await supabase.from("market_settings").delete().eq("id", id);',
+      'await supabase.from("user_roles").delete().eq("user_id", id);',
+      'await supabase.from("other_table").delete().eq("country_code", code);',
+      '// await supabase.from("market_settings").delete().eq("country_code", code);',
+      'await supabase.from("market_settings").select("x").eq("country_code", code);',
+    ])
+      expect(outsideDeleteFindings(spec(clean), keys)).toEqual([]);
+    expect(outsideDeleteFindings([{ name: REMOVER, text: planted }], keys)).toEqual([]);
+    expect([
+      ...marketKeysOf(
+        [
+          '// await supabase.from("hidden").delete().eq("country_code", code);',
+          'check("x", await supabase.from("market_settings").delete().eq("country_code", code));',
+          'check("y", await supabase.from("seller_places").delete().eq("home_country_code", code));',
+          'check("z", await supabase.from("protected_handles").delete().in("name_id", ids));',
+        ].join("\n"),
+      ),
+    ]).toEqual(["market_settings.country_code", "seller_places.home_country_code"]);
   });
 });

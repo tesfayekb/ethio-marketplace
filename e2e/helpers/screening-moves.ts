@@ -88,8 +88,8 @@ export async function reapRoles(roleIds: string[]): Promise<void> {
 }
 
 /**
- * A scratch market with its own `auto_decide.listing` row switched on. The row goes first on removal:
- * a market's rows hold its country in place.
+ * A scratch market with its own `auto_decide.listing` row switched on. The row goes with the market on
+ * removal: the one remover takes a market's dial rows before its country (INC-1535).
  */
 export async function openPipelineMarket(): Promise<PipelineMarket> {
   const code = await scratchCountryCode();
@@ -109,9 +109,8 @@ export async function openPipelineMarket(): Promise<PipelineMarket> {
   }
   return {
     code,
+    // The market's dial rows go with it, by the one remover (INC-1535).
     remove: async () => {
-      const gone = await adminClient().from("screening_dials").delete().eq("country_code", code);
-      if (gone.error) fail(`removing the switch of ${code}`, gone.error.message);
       await destroyCountry(code);
     },
   };

@@ -298,12 +298,15 @@ async function destroyProduct(key: string) {
   if (row.error) throw new Error(`${TAG} product reap failed: ${row.error.message}`);
 }
 
-/** The rows a scratch market or category still anchors (FK), before the fixture goes. */
-async function destroyScoped(column: "country_code" | "category_id", value: string) {
+/**
+ * The rows a scratch category still anchors (FK), before the fixture goes. A scratch market's own
+ * rows (its overrides, prices and settings) go with it, by the one remover (`destroyCountry`,
+ * INC-1535).
+ */
+async function destroyCategoryScoped(categoryId: string) {
   const supabase = adminClient();
-  for (const table of ["level_overrides", "package_prices", "market_settings"] as const) {
-    if (table === "market_settings" && column === "category_id") continue;
-    const removed = await supabase.from(table).delete().eq(column, value);
+  for (const table of ["level_overrides", "package_prices"] as const) {
+    const removed = await supabase.from(table).delete().eq("category_id", categoryId);
     if (removed.error) throw new Error(`${TAG} ${table} reap failed: ${removed.error.message}`);
   }
 }
@@ -373,12 +376,9 @@ test.describe("P-1b Admin › Monetisation", () => {
   test.afterEach(async () => {
     const supabase = adminClient();
     for (const key of products.splice(0)) await destroyProduct(key);
-    for (const id of categoryIds.splice(0)) await destroyScoped("category_id", id);
+    for (const id of categoryIds.splice(0)) await destroyCategoryScoped(id);
     for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
-    for (const code of countries.splice(0)) {
-      await destroyScoped("country_code", code);
-      await destroyCountry(code);
-    }
+    for (const code of countries.splice(0)) await destroyCountry(code);
     for (const roleId of roles.splice(0)) {
       const a = await supabase.from("role_permissions").delete().eq("role_id", roleId);
       if (a.error) throw new Error(`${TAG} role_permissions reap failed: ${a.error.message}`);

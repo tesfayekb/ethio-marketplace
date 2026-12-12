@@ -151,7 +151,10 @@ scoped roles, settings and screening rows, in the order the keys demand; a perso
 deleted by it, the scratch user's removal takes it first): the market's own remover, the
 stale-market reaper of `e2e/global-setup.ts` and the Feed bench's clean-up call it first (INC-1475; SCD-14).
 `scripts/conformance/scratch-market-removal.test.ts` (SMR-1 to SMR-4) fails a key to `countries` or
-`markets` that holds the row in place and has neither a step there nor a line in its allowlist.
+`markets` that holds the row in place and has neither a step there nor a line in its allowlist; SMR-6 and
+SMR-7 (INC-1535) fail any other e2e file that deletes a table by the market key the remover steps it by
+(`market_settings` by `country_code`, `listings` by `home_country_code`, …): a market's rows are left to
+`destroyCountry`, and a delete by id of one scratch row is not read.
 
 **Beside it** (Part F): the changed test files, each alone, have a job of their own and a cap
 (`changed-tests`, `CHANGED_TESTS_BUDGET_SECONDS`; `scripts/conformance/changed-tests.ts`, CF-CID-12,
