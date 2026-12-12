@@ -10,13 +10,35 @@ import { visitTs } from "./kit";
  *
  * The forms found: (a) a JSX attribute `resultCount`, `total` or `totalCount`, and the `value` of a
  * `<StatCard>`, whose expression is `x ?? 0` (parentheses and `Number(…)` looked through); (b) an
- * object property `total`, `totalCount` or `resultCount` whose initializer is the same.
+ * object property `total`, `totalCount` or `resultCount` whose initializer is the same. The names
+ * are COUNT_NAMES below.
  */
 
 export type NumberFinding = { file: string; line: number; what: string };
 export type NumberFile = { file: string; text: string };
 
-const COUNT_NAMES = new Set(["resultCount", "total", "totalCount"]);
+/**
+ * INC-1471 widened the names to the translation consoles' counts: a status chip's count
+ * (`all`, `untranslated`, `machine`, `edited`, `approved`, `flagged`, `orphaned`), the approve bar's `reviewable` and the meters'
+ * four values (`uiApproved`, `uiTotal`, `dataApproved`, `dataTotal`).
+ */
+const COUNT_NAMES = new Set([
+  "resultCount",
+  "total",
+  "totalCount",
+  "all",
+  "untranslated",
+  "machine",
+  "edited",
+  "approved",
+  "flagged",
+  "orphaned",
+  "reviewable",
+  "uiApproved",
+  "uiTotal",
+  "dataApproved",
+  "dataTotal",
+]);
 const PLAIN = "invents a zero for a read that has not answered (`?? 0`)";
 
 /** The expression with parentheses and a `Number(…)` call looked through. */

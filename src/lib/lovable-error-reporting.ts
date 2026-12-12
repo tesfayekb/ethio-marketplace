@@ -1,4 +1,4 @@
-import { errorText } from "./error-text";
+import { errorStack, errorText } from "./error-text";
 
 type LovableErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
@@ -51,7 +51,7 @@ export function reportLovableError(error: unknown, context: Record<string, unkno
       : errorText(error);
   window.__lovableReportRuntimeError?.({
     message,
-    stack: error instanceof Error ? error.stack : undefined,
+    stack: errorStack(error),
     filename: window.location.pathname,
   });
 }

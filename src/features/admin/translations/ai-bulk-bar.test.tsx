@@ -83,6 +83,25 @@ describe("AiBulkBar", () => {
     expect(screen.queryByTestId("ai-bulk-count-error")).toBeNull();
   });
 
+  it("INC-1471 a success state with no count read draws no number and keeps the action off", () => {
+    render(
+      <AiBulkBar
+        lang="am"
+        untranslated={undefined}
+        guard={guard}
+        countState="success"
+        countRead={noRead}
+      />,
+      {
+        wrapper,
+      },
+    );
+
+    const start = screen.getByTestId("ai-bulk-start");
+    expect(start).toBeDisabled();
+    expect(start).not.toHaveTextContent(/\d/);
+  });
+
   it("never renders a zero for a pending count", () => {
     render(
       <AiBulkBar

@@ -177,14 +177,15 @@ export function AdminTranslationsStringsPage({
   // INC-1144: a count is drawn only from a read that answered (counted-label.ts).
   const counted = (label: string, count: number | undefined) =>
     countedLabel(label, count, stats.isSuccess);
-  const counts: Record<string, number> = {
-    all: langStats?.total ?? 0,
-    untranslated: langStats?.untranslated ?? 0,
-    machine: langStats?.machineCount ?? 0,
-    edited: langStats?.edited ?? 0,
-    approved: langStats?.approved ?? 0,
-    flagged: langStats?.flagged ?? 0,
-    orphaned: langStats?.orphaned ?? 0,
+  // INC-1471: a count the read has not answered stays undefined, never a zero of our own.
+  const counts: Record<string, number | undefined> = {
+    all: langStats?.total,
+    untranslated: langStats?.untranslated,
+    machine: langStats?.machineCount,
+    edited: langStats?.edited,
+    approved: langStats?.approved,
+    flagged: langStats?.flagged,
+    orphaned: langStats?.orphaned,
   };
   const writeStatus = (value: string) => {
     setSearchParams({
@@ -310,12 +311,12 @@ export function AdminTranslationsStringsPage({
     );
   }
 
-  const reviewable = langStats?.reviewable ?? 0;
+  const reviewable = langStats?.reviewable;
   const dataStats = pickEntityStats(entityStats.data, lang);
 
   const rows = list.data?.rows ?? [];
   const baseLang = (languages.data ?? []).find((row) => row.isBase)?.code ?? "en";
-  const total = list.data?.totalCount ?? 0;
+  const total = list.data?.totalCount;
   const outOfScope =
     !mayReadScope &&
     scope.data !== undefined &&
@@ -357,13 +358,17 @@ export function AdminTranslationsStringsPage({
               </p>
             ) : null}
             {/* U4k — both meters side by side: interface AND content names. */}
-            {stats.isSuccess && entityStats.isSuccess ? (
+            {/* INC-1471 — the meters draw only when both reads hold this language's row. */}
+            {stats.isSuccess &&
+            entityStats.isSuccess &&
+            langStats !== undefined &&
+            dataStats !== undefined ? (
               <p data-testid="strings-meters" className="text-sm text-muted-foreground">
                 {tv("admin.translations.meters", {
-                  uiApproved: counts["approved"] ?? 0,
-                  uiTotal: counts["all"] ?? 0,
-                  dataApproved: dataStats?.approved ?? 0,
-                  dataTotal: dataStats?.total ?? 0,
+                  uiApproved: langStats.approved,
+                  uiTotal: langStats.total,
+                  dataApproved: dataStats.approved,
+                  dataTotal: dataStats.total,
                 })}
               </p>
             ) : null}
@@ -435,7 +440,7 @@ export function AdminTranslationsStringsPage({
             </>
           ) : (
             <>
-              {mayApproveAll && !(known?.isBase ?? false) ? (
+              {mayApproveAll && !(known?.isBase ?? false) && reviewable !== undefined ? (
                 <ApproveAllBar lang={lang} reviewable={reviewable} guard={guard} />
               ) : null}
 
@@ -450,7 +455,7 @@ export function AdminTranslationsStringsPage({
               {mayMachine && !(known?.isBase ?? false) ? (
                 <AiBulkBar
                   lang={lang}
-                  untranslated={counts["untranslated"] ?? 0}
+                  untranslated={counts["untranslated"]}
                   countState={
                     langStats
                       ? "success"
@@ -611,7 +616,9 @@ export function AdminTranslationsStringsPage({
                     onPrevious={() => setPage((current) => Math.max(0, current - 1))}
                     onNext={() =>
                       setPage((current) =>
-                        (current + 1) * pageSize < total ? current + 1 : current,
+                        total !== undefined && (current + 1) * pageSize < total
+                          ? current + 1
+                          : current,
                       )
                     }
                     onPage={setPage}

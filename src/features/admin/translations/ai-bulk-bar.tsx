@@ -63,7 +63,8 @@ export function AiBulkBar({
   usage,
 }: {
   lang: string;
-  untranslated: number;
+  /** INC-1471 — undefined while the read has not answered: no number is drawn. */
+  untranslated: number | undefined;
   guard: GuardFn;
   scope?: "ui" | "entity";
   /**
@@ -217,8 +218,8 @@ export function AiBulkBar({
         ? "pending"
         : "success"
     : countState;
-  const effectiveCount = filtered ? (filteredCount.data?.totalCount ?? 0) : untranslated;
-  const countKnown = effectiveCountState === "success";
+  const effectiveCount = filtered ? filteredCount.data?.totalCount : untranslated;
+  const countKnown = effectiveCountState === "success" && effectiveCount !== undefined;
 
   /**
    * INC-219 — READINESS IS A FACT, NOT A HOPE. A click that lands before the
@@ -354,7 +355,9 @@ export function AiBulkBar({
           <PanelHeader tone={"confirm"} icon={<Sparkles />}>
             <AlertDialogTitle>{t("admin.translations.ai.confirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {tv("admin.translations.ai.confirmBody", { count: effectiveCount })}
+              {effectiveCount === undefined
+                ? null
+                : tv("admin.translations.ai.confirmBody", { count: effectiveCount })}
             </AlertDialogDescription>
           </PanelHeader>
           <PanelBody>{null}</PanelBody>
@@ -368,7 +371,9 @@ export function AiBulkBar({
               disabled={!ready}
               onClick={start}
             >
-              {tv("admin.translations.ai.confirmCta", { count: effectiveCount })}
+              {effectiveCount === undefined
+                ? null
+                : tv("admin.translations.ai.confirmCta", { count: effectiveCount })}
             </AlertDialogAction>
           </PanelFooter>
         </AlertDialogContent>

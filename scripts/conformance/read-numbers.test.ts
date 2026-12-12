@@ -28,7 +28,7 @@ describe("a read's number is never invented (LAW-NUM-1)", () => {
     TREE_SCAN_MS,
   );
 
-  it("CFN-2 planted: each form is named; a real zero, a typed absence and another prop pass", () => {
+  it("CFN-2 planted: each form is named, the translation counts included; a real zero, a typed absence and another prop pass", () => {
     const planted = [
       "export function A({ q, s }: { q: Q; s: S }) {",
       "  return (",
@@ -51,9 +51,20 @@ describe("a read's number is never invented (LAW-NUM-1)", () => {
       "  moved: Number(row.moved ?? 0),",
       "  total: row.n,",
       "});",
+      "// INC-1471 — the translation consoles' counts.",
+      "export const c = (s?: Stats) => ({",
+      "  untranslated: s?.untranslated ?? 0,",
+      "  dataTotal: s?.total ?? 0,",
+      "  approved: s?.approved,",
+      "  uiTotal: 0,",
+      "});",
+      "export const D = (s?: Stats) => <AiBulkBar untranslated={s?.untranslated ?? 0} />;",
+      "export const E = (s?: Stats) => <AiBulkBar untranslated={s?.untranslated} />;",
+      "export const F = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable ?? 0} />;",
+      "export const G = (s?: Stats) => <ApproveAllBar reviewable={s?.reviewable} />;",
     ].join("\n");
     const found = (file: string) =>
       readNumberFindings([{ file, text: planted }]).map(({ line }) => line);
-    expect(found("src/features/x/planted.tsx")).toEqual([4, 5, 6, 7, 17, 18]);
+    expect(found("src/features/x/planted.tsx")).toEqual([4, 5, 6, 7, 17, 18, 24, 25, 29, 31]);
   });
 });
