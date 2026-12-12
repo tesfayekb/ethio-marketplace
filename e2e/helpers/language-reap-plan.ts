@@ -27,6 +27,27 @@ export function drawScratchLanguageCode(draw: () => number = Math.random): strin
   return code;
 }
 
+/**
+ * INC-1588 — codes the verdict's `language` shape (`^[a-z]{2,8}$`) must read as none, each made from one
+ * scratch code so that no spec writes a language code as a literal: a blank, a space, one letter, two
+ * parts joined by an underscore, the code five times over (forty letters), a quote and a comment, and
+ * capitals joined by hyphens. `draw` answers a number in [0, 1), as for the code itself.
+ */
+export function malformedLanguageCodes(draw: () => number = Math.random): string[] {
+  const code = drawScratchLanguageCode(draw);
+  const head = code.slice(0, 2);
+  const middle = code.slice(2, 4);
+  return [
+    "",
+    " ",
+    code.slice(0, 1),
+    `${head}_${middle.toUpperCase()}`,
+    code.repeat(5),
+    `${head}'--`,
+    `${head}-${middle}-${code.slice(4, 5)}`.toUpperCase(),
+  ];
+}
+
 /** A scratch language's English name, from the list and its code. */
 export function scratchLanguageName(code: string): string {
   return `${SCRATCH_PREFIXES.languageName}${code}`;

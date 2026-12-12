@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   drawScratchLanguageCode,
+  malformedLanguageCodes,
   planLanguageReap,
   SCRATCH_LANGUAGE_CODE,
   scratchLanguageName,
@@ -67,5 +68,27 @@ describe("INC-1584 — planLanguageReap", () => {
     }
     for (let drawn = 0; drawn < 50; drawn += 1)
       expect(SCRATCH_LANGUAGE_CODE.test(drawScratchLanguageCode())).toBe(true);
+  });
+
+  it("SLP-6 every malformed code is made from the scratch code, reads as none under the verdict's shape, and is no scratch code (INC-1588)", () => {
+    const shape = /^[a-z]{2,8}$/;
+    const read = (draw: () => number) => {
+      const codes = malformedLanguageCodes(draw);
+      expect(codes, "seven shapes").toHaveLength(7);
+      expect(new Set(codes).size, "no two alike").toBe(7);
+      for (const code of codes) {
+        expect(shape.test(code), `"${code}"`).toBe(false);
+        expect(SCRATCH_LANGUAGE_CODE.test(code), `"${code}"`).toBe(false);
+      }
+      return codes;
+    };
+    for (const draw of [() => 0, () => 0.5, () => 0.999999, () => 1]) {
+      // Each is made from the code the same draw gives: none carries a letter that code lacks.
+      const letters = new Set(drawScratchLanguageCode(draw));
+      for (const code of read(draw))
+        for (const letter of code.toLowerCase().replace(/[^a-z]/g, ""))
+          expect(letters.has(letter), `"${code}" holds ${letter}`).toBe(true);
+    }
+    for (let drawn = 0; drawn < 50; drawn += 1) read(Math.random);
   });
 });

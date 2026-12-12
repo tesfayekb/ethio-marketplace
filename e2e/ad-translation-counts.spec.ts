@@ -11,7 +11,7 @@ import {
 } from "./helpers/ad-translation";
 import { asAnonymous, asPerson, type DoorCall } from "./helpers/door-callers";
 import { laneSeeded } from "./helpers/lane-seed";
-import { drawScratchLanguageCode } from "./helpers/language-reap-plan";
+import { drawScratchLanguageCode, malformedLanguageCodes } from "./helpers/language-reap-plan";
 import { openPipelineMarket } from "./helpers/screening-moves";
 import {
   heldAd,
@@ -234,7 +234,7 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
         narrow(await helperAnswer(other, target, true), "the control")["language"],
         "PLT-3: the control of the malformed codes",
       ).toBe(target);
-      for (const code of ["", " ", "x", "am_ET", "a".repeat(40), "am'--", "AM-ET-X"]) {
+      for (const code of malformedLanguageCodes()) {
         expect(await helperAnswer(other, code, true), `PLT-3: the code "${code}"`).toBeNull();
       }
     });
