@@ -131,12 +131,13 @@ export function DataScope({
   // INC-1144: a count is drawn only from a read that answered (counted-label.ts).
   const counted = (label: string, count: number | undefined) =>
     countedLabel(label, count, stats.isSuccess);
-  const chipCounts: Record<string, number> = {
-    all: langStats?.total ?? 0,
-    untranslated: langStats?.untranslated ?? 0,
-    machine: langStats?.machineCount ?? 0,
-    edited: langStats?.edited ?? 0,
-    approved: langStats?.approved ?? 0,
+  // INC-1471: a count the read has not answered stays undefined, never a zero of our own.
+  const chipCounts: Record<string, number | undefined> = {
+    all: langStats?.total,
+    untranslated: langStats?.untranslated,
+    machine: langStats?.machineCount,
+    edited: langStats?.edited,
+    approved: langStats?.approved,
   };
   const { filters: tableFilters, ready: filtersReady } = useTableFilters(
     "admin-data",
@@ -193,7 +194,7 @@ export function DataScope({
   /** The entity layer has no flags: everything machine|edited is approvable. */
   const reviewable = (langStats?.machineCount ?? 0) + (langStats?.edited ?? 0);
 
-  const total = list.data?.totalCount ?? 0;
+  const total = list.data?.totalCount;
   const allColumns = dataColumns(t, rtl);
   /** Bundle 11 G3e — the Filters panel's status pills; the chosen one is a chip. */
 
@@ -235,7 +236,7 @@ export function DataScope({
           <AiBulkBar
             lang={lang}
             scope="entity"
-            untranslated={langStats?.untranslated ?? 0}
+            untranslated={langStats?.untranslated}
             countState={countState}
             countRead={{ error: stats.error, onRetry: () => void stats.refetch() }}
             guard={guard}
@@ -335,7 +336,9 @@ export function DataScope({
             total={list.isSuccess ? total : undefined}
             onPrevious={() => setPage((current) => Math.max(0, current - 1))}
             onNext={() =>
-              setPage((current) => ((current + 1) * pageSize < total ? current + 1 : current))
+              setPage((current) =>
+                total !== undefined && (current + 1) * pageSize < total ? current + 1 : current,
+              )
             }
             onPage={setPage}
             pageSizeOptions={paging.pageSizeOptions}

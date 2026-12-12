@@ -140,3 +140,13 @@ it("ORPH-U1 a failed stats read draws no count: the orphaned and status choices 
   expect(seams.bulk.mock.calls.at(-1)?.[0]).toMatchObject({ countState: "error" });
   for (const [props] of seams.pager.mock.calls) expect(props.total).toBeUndefined();
 });
+
+it("INC-1471 a failed stats read hands the bulk bar no count and the meters no line, never a zero", () => {
+  render(<AdminTranslationsStringsPage lang="xx" search={{}} />, {
+    wrapper: tableViewTestShell("strings-counts"),
+  });
+  const props = seams.bulk.mock.calls.at(-1)?.[0] as { untranslated?: number } | undefined;
+  expect(props).toBeDefined();
+  expect(props?.untranslated).toBeUndefined();
+  expect(document.querySelector('[data-testid="strings-meters"]')).toBeNull();
+});
