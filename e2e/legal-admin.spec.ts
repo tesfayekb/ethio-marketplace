@@ -8,14 +8,14 @@ import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers
 import { bearerClient, passwordGrant } from "./helpers/session";
 import { ensureFenceLanguage } from "./helpers/translations";
 import {
+  adminMenuRow,
   gotoReady,
-  menuIsOverlay,
-  openRailScope,
   signInJobSuperAdmin,
   stepUpIfPrompted,
+  type AdminMenuRowKind,
 } from "./helpers/ui";
 import { adminClient, createUser, leaseUser, grantScratchRole } from "./helpers/users";
-import { ADMIN_SECTIONS, sectionGroupId } from "../src/features/admin/sections";
+import { ADMIN_SECTIONS } from "../src/features/admin/sections";
 import { PSEUDO_LANG } from "../src/features/admin/translations/pseudo";
 import { errorText } from "../src/lib/error-text";
 
@@ -227,38 +227,10 @@ function legalSection() {
 
 async function legalRows(
   page: Page,
-  read: (row: Locator, kind: "row" | "group") => Promise<void>,
+  read: (row: Locator, kind: AdminMenuRowKind) => Promise<void>,
 ): Promise<void> {
-  const groupId = sectionGroupId(legalSection());
-  const scope = await openRailScope(page);
-  await expect
-    .poll(
-      () => scope.locator('[data-testid^="rail-item-ad-"], [data-testid^="admin-group-"]').count(),
-      {
-        timeout: 15000,
-      },
-    )
-    .toBeGreaterThan(0);
-  if (menuIsOverlay(page) || !groupId) {
-    await read(scope.getByTestId("rail-item-ad-legal"), "row");
-    if (menuIsOverlay(page)) await page.keyboard.press("Escape");
-    return;
-  }
-  // From 768 px a grouped section's row is in its group's side panel, never in the rail.
-  await expect(scope.getByTestId("rail-item-ad-legal")).toHaveCount(0);
-  const group = scope.getByTestId(`admin-group-${groupId}`);
-  if ((await group.count()) === 0) {
-    // None of the group's sections is offered, so Legal's row is drawn nowhere.
-    await read(page.getByTestId("rail-item-ad-legal"), "row");
-    return;
-  }
-  await read(group, "group");
-  await group.hover();
-  const panel = page.getByTestId("submenu-panel");
-  await expect(panel).toBeVisible();
-  await read(panel.getByTestId("rail-item-ad-legal"), "row");
-  await page.mouse.move(900, 700);
-  await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+  // INC-1503: the one reader of a section's row, where the menu draws it (e2e/helpers/ui.ts).
+  await adminMenuRow(page, legalSection().id, read);
 }
 
 /** The menu offers Legal's row, linked to its page, to a legal:view reader; for anyone else it draws none. */

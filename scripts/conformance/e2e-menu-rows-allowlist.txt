@@ -1,0 +1,5 @@
+# CF-MENUROW-1 (INC-1503): a file's key is <file>#<lines>, the count of code lines naming a menu row's testid; the count only falls (a stale line fails). A reader that can move onto adminMenuRow (e2e/helpers/ui.ts) does, and its line goes.
+# key | reason | until
+e2e/admin-services.spec.ts#8 | the menu's hover and panel-edge tests read the rows' own geometry, which the one reader does not hand out (INC-1503) | 2027-06-30
+e2e/admin-shell.spec.ts#19 | the shell's drawer, geometry and group tests read the rows' boxes and the strip, which the one reader does not hand out (INC-1503) | 2027-06-30
+e2e/submenu.spec.ts#1 | the submenu spec opens one group's panel to test the panel itself, not a section's row (INC-1503) | 2027-06-30

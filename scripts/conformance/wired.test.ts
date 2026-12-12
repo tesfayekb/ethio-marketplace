@@ -341,6 +341,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/notice-events.test.ts"), "utf8")).toContain(
       "CF-NTC-4",
     );
+    // The census's allowance sits with the other conformance lists, scripts/conformance/
+    // notice-events-allowlist.txt (S1187, Stage 2 b12 A1): its reader names it, so a Lovable lane
+    // can retire a line of it (DEC-396).
+    expect(readFileSync(join(ROOT, "scripts/conformance/notice-events.ts"), "utf8")).toContain(
+      "scripts/conformance/notice-events-allowlist.txt",
+    );
     // look-values.test.ts CF-LOOK-1…2 (turn SAGE-S0) is discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/look-values.test.ts"), "utf8")).toContain(
       "CF-LOOK-2",
@@ -385,6 +391,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // from rule 20's sentence.
     expect(readFileSync(join(ROOT, "scripts/conformance/e2e-spec-size.test.ts"), "utf8")).toContain(
       "CF-E2E-SIZE-2",
+    );
+    // e2e-menu-rows.test.ts CF-MENUROW-1, 2 (cursor stage 2 b12, INC-1503) likewise; the one reader
+    // of an admin section's menu row is adminMenuRow (e2e/helpers/ui.ts).
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-menu-rows.test.ts"), "utf8")).toContain(
+      "CF-MENUROW-2",
     );
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.

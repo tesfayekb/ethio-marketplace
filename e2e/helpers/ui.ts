@@ -28,6 +28,7 @@ import { inBrowserClient } from "./browser-client";
 import { totp, totpStep } from "./totp";
 import { expectValueHeld, watchValue } from "./value-drift";
 import { errorText } from "../../src/lib/error-text";
+import { ADMIN_SECTIONS, sectionGroupId } from "../../src/features/admin/sections";
 import { flaggedPattern, type PatternTag } from "../../scripts/lib/pattern";
 
 /**
@@ -494,6 +495,63 @@ export async function openRailScope(page: Page) {
   const rail = page.getByTestId("app-rail");
   await expect(rail).toBeVisible();
   return rail;
+}
+
+/** Which locator `adminMenuRow` hands its reader: the section's own row, or its group's row. */
+export type AdminMenuRowKind = "row" | "group";
+
+/**
+ * INC-1503, THE ONE READER of an admin section's menu row (`rail-item-ad-<id>`, and its group's
+ * `admin-group-<groupId>`), where the menu draws it: below 768 px in the drawer, whose groups hold
+ * their rows in place; from 768 px a grouped section's row is in its group's side panel, which the
+ * group's row opens by hover (D240), never in the rail. Derived from `ADMIN_SECTIONS` and
+ * `sectionGroupId`, so a section that moves group moves the reading. Offered or not, the reading
+ * is made where the row would be, once the menu has drawn its admin rows: `read` is handed the
+ * group's row (kind "group", grouped sections from 768 px, when the menu draws the group) and the
+ * section's row (kind "row"); a reader that asserts "not offered" asserts `toHaveCount(0)` on the
+ * row. The panel is left shut and the drawer closed afterwards, unless `leave` is false (a click
+ * that navigates leaves them itself). CF-MENUROW-1 refuses any other spec reading these testids.
+ */
+export async function adminMenuRow(
+  page: Page,
+  sectionId: string,
+  read: (row: Locator, kind: AdminMenuRowKind) => Promise<void>,
+  options: { leave?: boolean } = {},
+): Promise<void> {
+  const leave = options.leave ?? true;
+  const section = ADMIN_SECTIONS.find((entry) => entry.id === sectionId);
+  if (!section) throw new Error(`[e2e:menu] ADMIN_SECTIONS holds no section ${sectionId}`);
+  const groupId = sectionGroupId(section);
+  const rowTestId = `rail-item-ad-${sectionId}`;
+  const scope = await openRailScope(page);
+  await expect
+    .poll(
+      () => scope.locator('[data-testid^="rail-item-ad-"], [data-testid^="admin-group-"]').count(),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThan(0);
+  if (menuIsOverlay(page) || !groupId) {
+    await read(scope.getByTestId(rowTestId), "row");
+    if (leave && menuIsOverlay(page)) await page.keyboard.press("Escape");
+    return;
+  }
+  // From 768 px a grouped section's row is in its group's side panel, never in the rail.
+  await expect(scope.getByTestId(rowTestId)).toHaveCount(0);
+  const group = scope.getByTestId(`admin-group-${groupId}`);
+  if ((await group.count()) === 0) {
+    // None of the group's sections is offered, so the row is drawn nowhere.
+    await read(page.getByTestId(rowTestId), "row");
+    return;
+  }
+  await read(group, "group");
+  await group.hover();
+  const panel = page.getByTestId("submenu-panel");
+  await expect(panel).toBeVisible();
+  await read(panel.getByTestId(rowTestId), "row");
+  if (leave) {
+    await page.mouse.move(900, 700);
+    await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+  }
 }
 
 /**

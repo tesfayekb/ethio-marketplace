@@ -47,7 +47,7 @@ import {
   stepUpIfPrompted,
   expectNoHorizontalOverflow,
   menuIsOverlay,
-  openRailScope,
+  adminMenuRow,
   settled,
   waitForHydration,
 } from "./helpers/ui";
@@ -824,6 +824,32 @@ function twinId(page: Page, id: string): string {
 type ExceptionKind = "held" | "appeal";
 type ExceptionDecision = "release" | "refuse" | "uphold" | "overturn";
 
+/**
+ * INC-1503 — opens an admin section by its menu row, where the menu draws it (the drawer below
+ * 768 px, the group's side panel from it), through the one reader of a section's row.
+ */
+async function openFromMenu(page: Page, id: string) {
+  await adminMenuRow(
+    page,
+    id,
+    async (row, kind) => {
+      if (kind !== "row") return;
+      await expect(row).toBeVisible({ timeout: 15_000 });
+      if (!menuIsOverlay(page)) await settled(page);
+      await row.click();
+    },
+    { leave: false },
+  );
+}
+
+/** INC-1503 — the menu draws none of these sections' rows, in the drawer, the rail or the panel. */
+async function expectNotOffered(page: Page, ids: string[]) {
+  for (const id of ids)
+    await adminMenuRow(page, id, async (row, kind) => {
+      if (kind === "row") await expect(row).toHaveCount(0);
+    });
+}
+
 /** Opens one of the two new sections through the admin menu, never through its address. */
 async function openSafetyFromMenu(
   page: Page,
@@ -832,21 +858,12 @@ async function openSafetyFromMenu(
   door: "admin_screening_exceptions" | "admin_screening_log",
 ) {
   await gotoReady(page, "/admin");
-  const menu = await openRailScope(page);
   const answered = page.waitForResponse(
     (response) =>
       response.url().includes(`/rest/v1/rpc/${door}`) && response.request().method() === "POST",
     { timeout: 30_000 },
   );
-  if (menuIsOverlay(page)) {
-    await menu.getByTestId(`rail-item-ad-${id}`).click();
-  } else {
-    await menu.getByTestId("admin-group-services").hover();
-    const panel = page.getByTestId("submenu-panel");
-    await expect(panel.getByTestId(`rail-item-ad-${id}`)).toBeVisible({ timeout: 15_000 });
-    await settled(page);
-    await panel.getByTestId(`rail-item-ad-${id}`).click();
-  }
+  await openFromMenu(page, id);
   await expect(page).toHaveURL(new RegExp(`${path}$`));
   await waitForHydration(page);
   expect((await answered).ok(), `${id}: the page's own ${door} call`).toBe(true);
@@ -1094,16 +1111,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
         response.request().method() === "POST",
       { timeout: 30_000 },
     );
-    const menu = await openRailScope(page);
-    if (menuIsOverlay(page)) {
-      await menu.getByTestId("rail-item-ad-safety").click();
-    } else {
-      await menu.getByTestId("admin-group-services").hover();
-      const panel = page.getByTestId("submenu-panel");
-      await expect(panel.getByTestId("rail-item-ad-safety")).toBeVisible({ timeout: 15_000 });
-      await settled(page);
-      await panel.getByTestId("rail-item-ad-safety").click();
-    }
+    await openFromMenu(page, "safety");
     await expect(page).toHaveURL(/\/admin\/safety$/);
     await waitForHydration(page);
     await expect(page.getByTestId("admin-section-safety")).toBeVisible({ timeout: 20_000 });
@@ -1271,19 +1279,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     );
     await signInStaff(page, account);
     await gotoReady(page, "/admin");
-    const menu = await openRailScope(page);
-    await expect(menu.getByTestId("rail-item-ad-safety")).toHaveCount(0);
-    await expect(menu.getByTestId("rail-item-ad-safetyStop")).toHaveCount(0);
-    await expect(menu.getByTestId("rail-item-ad-safetyDials")).toHaveCount(0);
-    await expect(menu.getByTestId("rail-item-ad-safetyPolicy")).toHaveCount(0);
-    if (!menuIsOverlay(page) && (await menu.getByTestId("admin-group-services").count()) > 0) {
-      await menu.getByTestId("admin-group-services").hover();
-      const panel = page.getByTestId("submenu-panel");
-      await expect(panel.getByTestId("rail-item-ad-safety")).toHaveCount(0);
-      await expect(panel.getByTestId("rail-item-ad-safetyStop")).toHaveCount(0);
-      await expect(panel.getByTestId("rail-item-ad-safetyDials")).toHaveCount(0);
-      await expect(panel.getByTestId("rail-item-ad-safetyPolicy")).toHaveCount(0);
-    }
+    await expectNotOffered(page, ["safety", "safetyStop", "safetyDials", "safetyPolicy"]);
 
     for (const path of [
       "/admin/safety",
@@ -1533,16 +1529,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       );
       const { secret } = await signInStaff(page, account);
       await gotoReady(page, "/admin");
-      const menu = await openRailScope(page);
-      if (menuIsOverlay(page)) {
-        await menu.getByTestId("rail-item-ad-safetyStop").click();
-      } else {
-        await menu.getByTestId("admin-group-services").hover();
-        const panel = page.getByTestId("submenu-panel");
-        await expect(panel.getByTestId("rail-item-ad-safetyStop")).toBeVisible({ timeout: 15_000 });
-        await settled(page);
-        await panel.getByTestId("rail-item-ad-safetyStop").click();
-      }
+      await openFromMenu(page, "safetyStop");
       await expect(page).toHaveURL(/\/admin\/safety-stop$/);
       await waitForHydration(page);
       await expect(page.getByTestId("admin-section-safetyStop")).toBeVisible({ timeout: 20_000 });
@@ -1650,15 +1637,7 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
     );
     await signInStaff(page, account);
     await gotoReady(page, "/admin");
-    const menu = await openRailScope(page);
-    await expect(menu.getByTestId("rail-item-ad-safetyExceptions")).toHaveCount(0);
-    await expect(menu.getByTestId("rail-item-ad-safetyLog")).toHaveCount(0);
-    if (!menuIsOverlay(page) && (await menu.getByTestId("admin-group-services").count()) > 0) {
-      await menu.getByTestId("admin-group-services").hover();
-      const panel = page.getByTestId("submenu-panel");
-      await expect(panel.getByTestId("rail-item-ad-safetyExceptions")).toHaveCount(0);
-      await expect(panel.getByTestId("rail-item-ad-safetyLog")).toHaveCount(0);
-    }
+    await expectNotOffered(page, ["safetyExceptions", "safetyLog"]);
 
     expect(
       (await pageDoor(page, "admin_screening_exceptions", { p_kind: "held" })).error,
