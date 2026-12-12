@@ -123,6 +123,7 @@ export const DOOR_PERMISSIONS = {
   admin_screening_exceptions: { permission: "screening:view", stepUp: null },
   admin_screening_facts: { permission: "listings:review", stepUp: null },
   admin_screening_log: { permission: "screening:view", stepUp: null },
+  admin_screening_notices: { permission: "screening:view", stepUp: null },
   admin_screening_overview: { permission: "screening:view", stepUp: null },
   admin_screening_policy: { permission: "screening:view", stepUp: null },
   admin_screening_queue: { permission: "listings:review", stepUp: null },

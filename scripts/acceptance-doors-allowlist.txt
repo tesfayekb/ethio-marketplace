@@ -115,6 +115,7 @@ get_attribute_options(uuid) | helper | Writes only the options_read rate meter a
 get_posting_schema(uuid) | helper | Writes only the schema_read rate meter and returns posting schema and plan caps; no listing or schema content is changed
 mark_sold(uuid) | takedown | Sets the caller’s posted listing to sold, clears kept-clock fields and inserts a state revision; taking down passes acceptance_guard — DEC-216, LG-29
 move_listing_photo(uuid,uuid,integer) | guarded | Reorders listing_photos and replaces cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28
+my_notices_seen(text) | account | Writes only the caller’s own notice_seen row (when the caller last read their list); the row holds no person’s text and changes nothing a person sees; a refused seller reads and marks their own notices while an acceptance is owed
 public_listing(text,text) | helper | Writes only the listing_read rate meter and returns the existing public listing projection; does not change the ad or reveal an extra contact
 remove_listing_photo(uuid,uuid) | takedown | Deletes a listing photo, replaces its cover and records live-photo removal for review; removal and its cover/stamp changes pass acceptance_guard — DEC-216, LG-29
 remove_own_password() | account | Clears only auth.uid()’s encrypted_password after verifying another sign-in provider exists; own sign-in/security remains available

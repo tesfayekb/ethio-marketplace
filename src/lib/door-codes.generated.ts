@@ -419,6 +419,7 @@ export type DoorCodeMap = {
   readonly admin_screening_exceptions: "badValue" | "unknownDial";
   readonly admin_screening_facts: "listingNotFound";
   readonly admin_screening_log: "badValue";
+  readonly admin_screening_notices: "badValue" | "notSignedIn";
   readonly admin_screening_overview: "unknownDial";
   readonly admin_screening_policy: never;
   readonly admin_screening_queue: "badValue";
@@ -766,6 +767,9 @@ export type DoorCodeMap = {
   readonly my_listing_private: "notSignedIn" | "notYourListing";
   readonly my_listing_result: "badValue" | "notSignedIn" | "notYourListing" | "unknownDial";
   readonly my_listings: "badValue" | "notSignedIn";
+  readonly my_notices: "badValue" | "notSignedIn";
+  readonly my_notices_seen: "badValue" | "notSignedIn";
+  readonly my_notices_unseen: "notSignedIn";
   readonly my_permission_answer: never;
   readonly my_recent_categories: "notSignedIn";
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";

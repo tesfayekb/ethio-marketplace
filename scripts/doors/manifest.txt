@@ -128,6 +128,7 @@ admin_screening_dials() | staff-reader | authenticated | screening:view | - | - 
 admin_screening_exceptions(text,integer,integer) | staff-reader | authenticated | screening:view | - | - | - | filter | - | badValue,unknownDial | -
 admin_screening_facts(uuid) | staff-reader | authenticated | listings:review | - | - | - | filter | - | listingNotFound | -
 admin_screening_log(uuid,text,timestamp with time zone,timestamp with time zone,integer,integer) | staff-reader | authenticated | screening:view | - | - | - | filter | - | badValue | -
+admin_screening_notices(integer,uuid) | staff-reader | authenticated | screening:view | - | - | - | filter | - | badValue,notSignedIn | -
 admin_screening_overview() | staff-reader | authenticated | screening:view | - | - | - | filter | - | unknownDial | -
 admin_screening_policy() | staff-reader | authenticated | screening:view | - | - | - | filter | - | - | -
 admin_screening_queue(text,text[],text,text,integer,integer) | staff-reader | authenticated | listings:review | - | - | - | filter | - | badValue | -
@@ -240,6 +241,9 @@ my_listing_private(uuid) | signed-in-reader | authenticated | - | - | - | - | - 
 my_listing(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 my_listing_result(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn,notYourListing,unknownDial | -
 my_listings(text,integer,integer,text,uuid[],text) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
+my_notices(integer,uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
+my_notices_seen(text) | owner | authenticated | - | - | notice_seen | - | - | account | badValue,notSignedIn | -
+my_notices_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_permission_answer(text,text) | helper | authenticated | - | - | - | - | - | - | - | none: caller src/server/route.ts (callerHasPermission, the route mechanism's one staff question)
 my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
