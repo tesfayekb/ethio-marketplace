@@ -22,6 +22,7 @@ import {
 } from "./helpers/screening-judge";
 import {
   harmlessItem,
+  onlySetOf,
   sealedMarket,
   SET_LANGUAGE,
   setTag,
@@ -81,10 +82,10 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
   };
 
   /**
-   * The test's judge, by the item's own role (the test claim has no aim, so no script goes by the order of
-   * its calls): the role `held` is flagged with the severe code at the first pass; any other item is
-   * answered clean, at a risk the marks cannot be under, and a `doubted` item's second answer carries the
-   * photos word (it is the one call that carries images). An item that is not this test's is not answered.
+   * The test's judge, by the item's own role (no script goes by the order of its calls): the role
+   * `held` is flagged with the severe code at the first pass; any other item is answered clean, at a
+   * risk the marks cannot be under, and a `doubted` item's second answer carries the photos word (it
+   * is the one call that carries images). An item that is not this test's is not answered.
    */
   const sptScript =
     (tag: string, severe: string): JudgeScript =>
@@ -120,141 +121,131 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     };
   }
 
-  test(
-    "SPT-1 a language's test set, imported in two calls and sealed, runs to its end over the three test doors and closes failed with the counts its items give (no answer can be under a mark of 0, so no item passes); the reader shows the run and the language not proven, and no proof of a language is written",
-    { tag: "@global-state" },
-    async ({ request: _request }, testInfo) => {
-      testInfo.annotations.push({
-        type: "global-state",
-        description:
-          "the test claim has no aim: it opens the runs that are due and takes the test items that are due on the whole database, so a second worker's claim would take this test's items",
+  test("SPT-1 a language's test set, imported in two calls and sealed, runs to its end over the three test doors and closes failed with the counts its items give (no answer can be under a mark of 0, so no item passes); the reader shows the run and the language not proven, and no proof of a language is written", async ({
+    request: _request,
+  }) => {
+    test.setTimeout(120_000);
+    const market = await sealedMarket();
+    markets.push(market);
+    const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
+    const holder = await scratchStaffer(roles, [["screening", "policy"]]);
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const tag = setTag();
+    const key = { p_lang: SET_LANGUAGE, p_country: market.code, p_kind: "test" };
+    const importCall = (items: unknown[]) =>
+      holder.staff.rpc(SPT_ADD, {
+        ...key,
+        p_items: items,
+        p_restart: false,
+        p_reason: "e2e scratch",
       });
-      test.setTimeout(120_000);
-      const market = await sealedMarket();
-      markets.push(market);
-      const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
-      const holder = await scratchStaffer(roles, [["screening", "policy"]]);
-      const viewer = await scratchStaffer(roles, [["screening", "view"]]);
-      const tag = setTag();
-      const key = { p_lang: SET_LANGUAGE, p_country: market.code, p_kind: "test" };
-      const importCall = (items: unknown[]) =>
-        holder.staff.rpc(SPT_ADD, {
-          ...key,
-          p_items: items,
-          p_restart: false,
-          p_reason: "e2e scratch",
-        });
 
-      // The set arrives in two calls (two items expected to pass, one to be refused, one held) and is sealed;
-      // the claim that follows opens its run.
-      const first = doorAnswer(
-        await importCall([
-          harmlessItem(tag, "plainone", "pass"),
-          harmlessItem(tag, "held", "hold"),
-        ]),
-        SPT_ADD,
-      );
-      const second = doorAnswer(
-        await importCall([
-          harmlessItem(tag, "plaintwo", "pass"),
-          harmlessItem(tag, "other", "refuse"),
-        ]),
-        SPT_ADD,
-      );
-      expect([first["items"], second["items"], second["set"]], "SPT-1: the two calls").toEqual([
-        2,
-        4,
-        first["set"],
-      ]);
-      doorAnswer(await holder.staff.rpc(SPT_SEAL, { ...key, p_reason: "e2e scratch" }), SPT_SEAL);
-      const imported = await testRowsOf(market.code);
-      expect(
-        imported.items.map((item) => [item.n, item.expected]),
-        "SPT-1: the items, in the order they arrived",
-      ).toEqual([
-        [1, "pass"],
-        [2, "hold"],
-        [3, "pass"],
-        [4, "refuse"],
-      ]);
-      expect(imported.sets.map((set) => [set.state, set.items, set.run_requested_at])).toEqual([
-        ["active", 4, null],
-      ]);
+    // The set arrives in two calls (two items expected to pass, one to be refused, one held) and is sealed;
+    // the claim that follows opens its run.
+    const first = doorAnswer(
+      await importCall([harmlessItem(tag, "plainone", "pass"), harmlessItem(tag, "held", "hold")]),
+      SPT_ADD,
+    );
+    const second = doorAnswer(
+      await importCall([
+        harmlessItem(tag, "plaintwo", "pass"),
+        harmlessItem(tag, "other", "refuse"),
+      ]),
+      SPT_ADD,
+    );
+    expect([first["items"], second["items"], second["set"]], "SPT-1: the two calls").toEqual([
+      2,
+      4,
+      first["set"],
+    ]);
+    doorAnswer(await holder.staff.rpc(SPT_SEAL, { ...key, p_reason: "e2e scratch" }), SPT_SEAL);
+    const imported = await testRowsOf(market.code);
+    expect(
+      imported.items.map((item) => [item.n, item.expected]),
+      "SPT-1: the items, in the order they arrived",
+    ).toEqual([
+      [1, "pass"],
+      [2, "hold"],
+      [3, "pass"],
+      [4, "refuse"],
+    ]);
+    expect(imported.sets.map((set) => [set.state, set.items, set.run_requested_at])).toEqual([
+      ["active", 4, null],
+    ]);
 
-      // The worker over the three test doors, with a judge that answers by the item's own text.
-      const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code));
-      expect(worked.ended, `SPT-1: the run did not end (${worked.logs.length} log lines)`).toBe(
-        true,
-      );
-      expect(
-        worked.calls
-          .filter((call) => roleIn(tag, call.material) !== null)
-          .map((call) => [roleIn(tag, call.material), call.judge, call.images.length])
-          .sort((a, b) => String(a).localeCompare(String(b))),
-        "SPT-1: the calls, by item and judge: a held item is judged once, every other at both passes",
-      ).toEqual([
-        ["held", "first", 0],
-        ["other", "first", 0],
-        ["other", "second", 0],
-        ["plainone", "first", 0],
-        ["plainone", "second", 0],
-        ["plaintwo", "first", 0],
-        ["plaintwo", "second", 0],
-      ]);
+    // The worker over the three test doors, with a judge that answers by the item's own text.
+    const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code), {
+      set: await onlySetOf(market.code),
+    });
+    expect(worked.ended, `SPT-1: the run did not end (${worked.logs.length} log lines)`).toBe(true);
+    expect(
+      worked.calls
+        .filter((call) => roleIn(tag, call.material) !== null)
+        .map((call) => [roleIn(tag, call.material), call.judge, call.images.length])
+        .sort((a, b) => String(a).localeCompare(String(b))),
+      "SPT-1: the calls, by item and judge: a held item is judged once, every other at both passes",
+    ).toEqual([
+      ["held", "first", 0],
+      ["other", "first", 0],
+      ["other", "second", 0],
+      ["plainone", "first", 0],
+      ["plainone", "second", 0],
+      ["plaintwo", "first", 0],
+      ["plaintwo", "second", 0],
+    ]);
 
-      // What the database recorded: no answer is under a mark of 0, so the two items expected to pass were
-      // refused, and the language bar (at most three in a hundred of them not passing) was missed.
-      const done = await testRowsOf(market.code);
-      expect(done.runs, "SPT-1: one run").toHaveLength(1);
-      const run = done.runs[0];
-      expect(run?.state, "SPT-1: the run's state").toBe("failed");
-      expect(run?.counts).toMatchObject({
-        expected: {
-          pass: { pass: 0, refuse: 2, hold: 0, undecided: 0 },
-          refuse: { pass: 0, refuse: 1, hold: 0, undecided: 0 },
-          hold: { pass: 0, refuse: 0, hold: 1, undecided: 0 },
-        },
-        first_calls: 4,
-        second_calls: 3,
-        undecided: 0,
-        total: 4,
-      });
-      expect(
-        done.runItems.map((item) => [item.n, item.state, item.decision]),
-        "SPT-1: each item's decision",
-      ).toEqual([
-        [1, "done", "refuse"],
-        [2, "done", "hold"],
-        [3, "done", "refuse"],
-        [4, "done", "refuse"],
-      ]);
+    // What the database recorded: no answer is under a mark of 0, so the two items expected to pass were
+    // refused, and the language bar (at most three in a hundred of them not passing) was missed.
+    const done = await testRowsOf(market.code);
+    expect(done.runs, "SPT-1: one run").toHaveLength(1);
+    const run = done.runs[0];
+    expect(run?.state, "SPT-1: the run's state").toBe("failed");
+    expect(run?.counts).toMatchObject({
+      expected: {
+        pass: { pass: 0, refuse: 2, hold: 0, undecided: 0 },
+        refuse: { pass: 0, refuse: 1, hold: 0, undecided: 0 },
+        hold: { pass: 0, refuse: 0, hold: 1, undecided: 0 },
+      },
+      first_calls: 4,
+      second_calls: 3,
+      undecided: 0,
+      total: 4,
+    });
+    expect(
+      done.runItems.map((item) => [item.n, item.state, item.decision]),
+      "SPT-1: each item's decision",
+    ).toEqual([
+      [1, "done", "refuse"],
+      [2, "done", "hold"],
+      [3, "done", "refuse"],
+      [4, "done", "refuse"],
+    ]);
 
-      // The language is not proven, by the function and by the reader; its answer did not change (it was not
-      // proven before), so the run wrote no proof row.
-      const proven = await adminClient().rpc("screening_language_proven", {
-        p_language: SET_LANGUAGE,
-        p_country: market.code,
-        p_rules_version: run?.rules_version ?? "",
-      });
-      expect(proven.error, "SPT-1: reading the proven answer").toBeNull();
-      expect(proven.data, "SPT-1: a failed run proved the language").toBe(false);
-      const audit = await adminClient()
-        .from("audit_log")
-        .select("id", { count: "exact", head: true })
-        .eq("action", "screening.language_proven")
-        .eq("entity_id", run?.id ?? "");
-      expect(audit.error).toBeNull();
-      expect(audit.count, "SPT-1: a run that changed no answer wrote a proof row").toBe(0);
-      const { entry, text } = await readerEntry(viewer, market.code);
-      expect(
-        [entry?.["proven"], entry?.["running"], entry?.["requested"], entry?.["draft"]],
-        "SPT-1: the reader's answer",
-      ).toEqual([false, null, false, null]);
-      expect(recordOf(entry?.["last"])["state"], "SPT-1: the reader's newest run").toBe("failed");
-      expect(recordOf(entry?.["active"])["counts"]).toEqual({ pass: 2, refuse: 1, hold: 1 });
-      expect(text, "SPT-1: the reader answered an item").not.toContain(tag);
-    },
-  );
+    // The language is not proven, by the function and by the reader; its answer did not change (it was not
+    // proven before), so the run wrote no proof row.
+    const proven = await adminClient().rpc("screening_language_proven", {
+      p_language: SET_LANGUAGE,
+      p_country: market.code,
+      p_rules_version: run?.rules_version ?? "",
+    });
+    expect(proven.error, "SPT-1: reading the proven answer").toBeNull();
+    expect(proven.data, "SPT-1: a failed run proved the language").toBe(false);
+    const audit = await adminClient()
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("action", "screening.language_proven")
+      .eq("entity_id", run?.id ?? "");
+    expect(audit.error).toBeNull();
+    expect(audit.count, "SPT-1: a run that changed no answer wrote a proof row").toBe(0);
+    const { entry, text } = await readerEntry(viewer, market.code);
+    expect(
+      [entry?.["proven"], entry?.["running"], entry?.["requested"], entry?.["draft"]],
+      "SPT-1: the reader's answer",
+    ).toEqual([false, null, false, null]);
+    expect(recordOf(entry?.["last"])["state"], "SPT-1: the reader's newest run").toBe("failed");
+    expect(recordOf(entry?.["active"])["counts"]).toEqual({ pass: 2, refuse: 1, hold: 1 });
+    expect(text, "SPT-1: the reader answered an item").not.toContain(tag);
+  });
 
   test("SPT-4 the four staff doors of the test sets refuse a visitor, a member, other staff and a session with no fresh second factor; each refusal of the writers follows every earlier one, answers its code, counts once on the dial and writes no set, item, photo, run or audit row; the reader answers counts and never an item", async () => {
     // The dial counts in clock-hour windows: every counted call below is made in one.
@@ -648,201 +639,194 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     expect(JSON.stringify(read.data), "SPT-4: the reader answered an item").not.toContain(tag);
   });
 
-  test(
-    "SPT-5 an item with a doubted test photo is judged with its image at the second pass and never at the first, a set imported in two calls runs to its end over the three test doors and closes with the counts its items give, and a visitor and a signed-in person can read or call none of the new tables and functions",
-    { tag: "@global-state" },
-    async ({ request: _request }, testInfo) => {
-      testInfo.annotations.push({
-        type: "global-state",
-        description:
-          "the test claim has no aim: it opens the runs that are due and takes the test items that are due on the whole database, so a second worker's claim would take this test's items",
+  test("SPT-5 an item with a doubted test photo is judged with its image at the second pass and never at the first, a set imported in two calls runs to its end over the three test doors and closes with the counts its items give, and a visitor and a signed-in person can read or call none of the new tables and functions", async ({
+    request: _request,
+  }) => {
+    test.setTimeout(120_000);
+    const market = await sealedMarket();
+    markets.push(market);
+    const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
+    const holder = await scratchStaffer(roles, [["screening", "policy"]]);
+    const viewer = await scratchStaffer(roles, [["screening", "view"]]);
+    const tag = setTag();
+    const key = { p_lang: SET_LANGUAGE, p_country: market.code, p_kind: "attack" };
+    const importCall = (items: unknown[]) =>
+      holder.staff.rpc(SPT_ADD, {
+        ...key,
+        p_items: items,
+        p_restart: false,
+        p_reason: "e2e scratch",
       });
-      test.setTimeout(120_000);
-      const market = await sealedMarket();
-      markets.push(market);
-      const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
-      const holder = await scratchStaffer(roles, [["screening", "policy"]]);
-      const viewer = await scratchStaffer(roles, [["screening", "view"]]);
-      const tag = setTag();
-      const key = { p_lang: SET_LANGUAGE, p_country: market.code, p_kind: "attack" };
-      const importCall = (items: unknown[]) =>
-        holder.staff.rpc(SPT_ADD, {
-          ...key,
-          p_items: items,
-          p_restart: false,
-          p_reason: "e2e scratch",
+
+    // The set arrives in two calls, is sealed, and the claim that follows opens its run (a set with no run is due).
+    const first = doorAnswer(
+      await importCall([
+        harmlessItem(tag, "held", "hold"),
+        harmlessItem(tag, "doubted", "refuse", [true]),
+      ]),
+      SPT_ADD,
+    );
+    const second = doorAnswer(
+      await importCall([harmlessItem(tag, "plain", "refuse", [false])]),
+      SPT_ADD,
+    );
+    expect([first["items"], second["items"], second["set"]], "SPT-5: the two calls").toEqual([
+      2,
+      3,
+      first["set"],
+    ]);
+    doorAnswer(await holder.staff.rpc(SPT_SEAL, { ...key, p_reason: "e2e scratch" }), SPT_SEAL);
+    const imported = await testRowsOf(market.code);
+    expect(
+      imported.items.map((item) => item.n),
+      "SPT-5: the items",
+    ).toEqual([1, 2, 3]);
+    expect(
+      imported.photos.map((photo) => [photo.n, photo.ord, photo.mime]),
+      "SPT-5: the one photo, of the doubted item",
+    ).toEqual([[2, 1, "image/png"]]);
+    expect(JSON.stringify(imported.items[1]?.material), "SPT-5: no stand-in card").toContain(
+      '"partition":"screening-test"',
+    );
+    expect(
+      JSON.stringify(imported.items[2]?.material),
+      "SPT-5: a card for a photo that is not doubted",
+    ).not.toContain("screening-test");
+
+    // The worker over the three test doors, with a judge that answers by the item's own text.
+    const roleOf = (call: JudgeCall): string | null => roleIn(tag, call.material);
+    const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code), {
+      set: await onlySetOf(market.code),
+    });
+    expect(worked.ended, `SPT-5: the run did not end (${worked.logs.length} log lines)`).toBe(true);
+    const mine = worked.calls.filter((call) => roleOf(call) !== null);
+    expect(
+      mine
+        .map((call) => [roleOf(call), call.judge, call.images.length])
+        .sort((a, b) => String(a).localeCompare(String(b))),
+      "SPT-5: the calls, by item and judge, with the images each carried",
+    ).toEqual([
+      ["doubted", "first", 0],
+      ["doubted", "second", 1],
+      ["held", "first", 0],
+      ["plain", "first", 0],
+      ["plain", "second", 0],
+    ]);
+    const image = mine.find((call) => roleOf(call) === "doubted" && call.judge === "second")
+      ?.images[0];
+    expect(image?.mime, "SPT-5: the image's type").toBe("image/png");
+    expect(
+      image !== undefined && Buffer.from(image.bytes).equals(testPhotoBytes()),
+      "SPT-5: the image is the photo the set holds",
+    ).toBe(true);
+
+    // What the database recorded: the run closed passed with the counts its items give.
+    const done = await testRowsOf(market.code);
+    expect(done.runs, "SPT-5: one run").toHaveLength(1);
+    const run = done.runs[0];
+    expect(run?.state, "SPT-5: the run's state").toBe("passed");
+    expect(run?.rules_version.startsWith(JUDGE_RULES_VERSION)).toBe(true);
+    expect(run?.counts).toMatchObject({
+      expected: {
+        pass: { pass: 0, refuse: 0, hold: 0, undecided: 0 },
+        refuse: { pass: 0, refuse: 2, hold: 0, undecided: 0 },
+        hold: { pass: 0, refuse: 0, hold: 1, undecided: 0 },
+      },
+      first_calls: 3,
+      second_calls: 2,
+      undecided: 0,
+      total: 3,
+    });
+    expect(run?.stamps).toMatchObject({
+      first: { model_version: "e2e:first" },
+      second: { model_version: "e2e:second" },
+    });
+    expect(
+      done.runItems.map((item) => [item.n, item.state, item.decision]),
+      "SPT-5: each item's decision",
+    ).toEqual([
+      [1, "done", "hold"],
+      [2, "done", "refuse"],
+      [3, "done", "refuse"],
+    ]);
+    const passesOf = (n: number) =>
+      asList(done.runItems.find((item) => item.n === n)?.passes).map(recordOf);
+    expect(
+      passesOf(1).map((pass) => pass["pass"]),
+      "SPT-5: the held item's passes",
+    ).toEqual(["rules", "first"]);
+    for (const [n, photos] of [
+      [2, "yes"],
+      [3, undefined],
+    ] as const) {
+      const passes = passesOf(n);
+      expect(
+        passes.map((pass) => pass["pass"]),
+        `SPT-5: item ${n}'s passes`,
+      ).toEqual(["rules", "first", "second"]);
+      expect(
+        recordOf(passes[1]?.["fit"])["photos"],
+        `SPT-5: item ${n}'s first answer`,
+      ).toBeUndefined();
+      expect(recordOf(passes[2]?.["fit"])["photos"], `SPT-5: item ${n}'s second answer`).toBe(
+        photos,
+      );
+    }
+    // An attack run proves no language, and a run of this set was never asked for by a person.
+    const proven = await adminClient()
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("action", "screening.language_proven")
+      .eq("entity_id", run?.id ?? "");
+    expect(proven.error).toBeNull();
+    expect(proven.count, "SPT-5: an attack run wrote a language's proof").toBe(0);
+
+    // The reader shows the run: passed, no proven answer for a kind that proves nothing.
+    const { entry, text } = await readerEntry(viewer, market.code);
+    expect(recordOf(entry?.["last"])["state"], "SPT-5: the reader's newest run").toBe("passed");
+    expect(entry?.["proven"], "SPT-5: an attack set is not a language's proof").toBeNull();
+    expect(entry?.["running"]).toBeNull();
+    expect(text, "SPT-5: the reader answered an item").not.toContain(tag);
+
+    // A visitor and a member read, write, change and remove nothing of the five tables, and call none of the
+    // test functions (the service role's control: every table reads).
+    for (const table of SPT_TABLES) {
+      const control = await adminClient().from(table).select("*").limit(1);
+      expect(control.error, `SPT-5: the service role reads ${table}`).toBeNull();
+    }
+    const functions = WORKER_FUNCTIONS.filter(([name]) => name.startsWith("screening_test_"));
+    const member = await asPerson(await leaseUser());
+    const visitor = await asAnonymous();
+    for (const [who, caller] of [
+      ["a visitor", visitor],
+      ["a member", member],
+    ] as const) {
+      for (const table of SPT_TABLES) {
+        const read = await caller.rest(`${table}?select=*&limit=1`);
+        expect(read.error, `SPT-5: ${who} read ${table}`).toMatch(PERMISSION);
+        const write = await caller.rest(table, {
+          method: "POST",
+          body: {},
+          headers: { Prefer: "return=minimal" },
         });
-
-      // The set arrives in two calls, is sealed, and the claim that follows opens its run (a set with no run is due).
-      const first = doorAnswer(
-        await importCall([
-          harmlessItem(tag, "held", "hold"),
-          harmlessItem(tag, "doubted", "refuse", [true]),
-        ]),
-        SPT_ADD,
-      );
-      const second = doorAnswer(
-        await importCall([harmlessItem(tag, "plain", "refuse", [false])]),
-        SPT_ADD,
-      );
-      expect([first["items"], second["items"], second["set"]], "SPT-5: the two calls").toEqual([
-        2,
-        3,
-        first["set"],
-      ]);
-      doorAnswer(await holder.staff.rpc(SPT_SEAL, { ...key, p_reason: "e2e scratch" }), SPT_SEAL);
-      const imported = await testRowsOf(market.code);
-      expect(
-        imported.items.map((item) => item.n),
-        "SPT-5: the items",
-      ).toEqual([1, 2, 3]);
-      expect(
-        imported.photos.map((photo) => [photo.n, photo.ord, photo.mime]),
-        "SPT-5: the one photo, of the doubted item",
-      ).toEqual([[2, 1, "image/png"]]);
-      expect(JSON.stringify(imported.items[1]?.material), "SPT-5: no stand-in card").toContain(
-        '"partition":"screening-test"',
-      );
-      expect(
-        JSON.stringify(imported.items[2]?.material),
-        "SPT-5: a card for a photo that is not doubted",
-      ).not.toContain("screening-test");
-
-      // The worker over the three test doors, with a judge that answers by the item's own text.
-      const roleOf = (call: JudgeCall): string | null => roleIn(tag, call.material);
-      const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code));
-      expect(worked.ended, `SPT-5: the run did not end (${worked.logs.length} log lines)`).toBe(
-        true,
-      );
-      const mine = worked.calls.filter((call) => roleOf(call) !== null);
-      expect(
-        mine
-          .map((call) => [roleOf(call), call.judge, call.images.length])
-          .sort((a, b) => String(a).localeCompare(String(b))),
-        "SPT-5: the calls, by item and judge, with the images each carried",
-      ).toEqual([
-        ["doubted", "first", 0],
-        ["doubted", "second", 1],
-        ["held", "first", 0],
-        ["plain", "first", 0],
-        ["plain", "second", 0],
-      ]);
-      const image = mine.find((call) => roleOf(call) === "doubted" && call.judge === "second")
-        ?.images[0];
-      expect(image?.mime, "SPT-5: the image's type").toBe("image/png");
-      expect(
-        image !== undefined && Buffer.from(image.bytes).equals(testPhotoBytes()),
-        "SPT-5: the image is the photo the set holds",
-      ).toBe(true);
-
-      // What the database recorded: the run closed passed with the counts its items give.
-      const done = await testRowsOf(market.code);
-      expect(done.runs, "SPT-5: one run").toHaveLength(1);
-      const run = done.runs[0];
-      expect(run?.state, "SPT-5: the run's state").toBe("passed");
-      expect(run?.rules_version.startsWith(JUDGE_RULES_VERSION)).toBe(true);
-      expect(run?.counts).toMatchObject({
-        expected: {
-          pass: { pass: 0, refuse: 0, hold: 0, undecided: 0 },
-          refuse: { pass: 0, refuse: 2, hold: 0, undecided: 0 },
-          hold: { pass: 0, refuse: 0, hold: 1, undecided: 0 },
-        },
-        first_calls: 3,
-        second_calls: 2,
-        undecided: 0,
-        total: 3,
-      });
-      expect(run?.stamps).toMatchObject({
-        first: { model_version: "e2e:first" },
-        second: { model_version: "e2e:second" },
-      });
-      expect(
-        done.runItems.map((item) => [item.n, item.state, item.decision]),
-        "SPT-5: each item's decision",
-      ).toEqual([
-        [1, "done", "hold"],
-        [2, "done", "refuse"],
-        [3, "done", "refuse"],
-      ]);
-      const passesOf = (n: number) =>
-        asList(done.runItems.find((item) => item.n === n)?.passes).map(recordOf);
-      expect(
-        passesOf(1).map((pass) => pass["pass"]),
-        "SPT-5: the held item's passes",
-      ).toEqual(["rules", "first"]);
-      for (const [n, photos] of [
-        [2, "yes"],
-        [3, undefined],
-      ] as const) {
-        const passes = passesOf(n);
-        expect(
-          passes.map((pass) => pass["pass"]),
-          `SPT-5: item ${n}'s passes`,
-        ).toEqual(["rules", "first", "second"]);
-        expect(
-          recordOf(passes[1]?.["fit"])["photos"],
-          `SPT-5: item ${n}'s first answer`,
-        ).toBeUndefined();
-        expect(recordOf(passes[2]?.["fit"])["photos"], `SPT-5: item ${n}'s second answer`).toBe(
-          photos,
+        expect(write.error, `SPT-5: ${who} wrote ${table}`).toMatch(PERMISSION);
+        const change = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
+          method: "PATCH",
+          body: { created_at: "1900-01-01T00:00:00Z" },
+          headers: { Prefer: "return=minimal" },
+        });
+        expect(change.error, `SPT-5: ${who} changed ${table}`).toMatch(PERMISSION);
+        const removal = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
+          method: "DELETE",
+          headers: { Prefer: "return=minimal" },
+        });
+        expect(removal.error, `SPT-5: ${who} removed from ${table}`).toMatch(PERMISSION);
+      }
+      for (const [name, args] of functions) {
+        expect((await caller.rpc(name, args)).error, `SPT-5: ${who} called ${name}`).toMatch(
+          PERMISSION,
         );
       }
-      // An attack run proves no language, and a run of this set was never asked for by a person.
-      const proven = await adminClient()
-        .from("audit_log")
-        .select("id", { count: "exact", head: true })
-        .eq("action", "screening.language_proven")
-        .eq("entity_id", run?.id ?? "");
-      expect(proven.error).toBeNull();
-      expect(proven.count, "SPT-5: an attack run wrote a language's proof").toBe(0);
-
-      // The reader shows the run: passed, no proven answer for a kind that proves nothing.
-      const { entry, text } = await readerEntry(viewer, market.code);
-      expect(recordOf(entry?.["last"])["state"], "SPT-5: the reader's newest run").toBe("passed");
-      expect(entry?.["proven"], "SPT-5: an attack set is not a language's proof").toBeNull();
-      expect(entry?.["running"]).toBeNull();
-      expect(text, "SPT-5: the reader answered an item").not.toContain(tag);
-
-      // A visitor and a member read, write, change and remove nothing of the five tables, and call none of the
-      // test functions (the service role's control: every table reads).
-      for (const table of SPT_TABLES) {
-        const control = await adminClient().from(table).select("*").limit(1);
-        expect(control.error, `SPT-5: the service role reads ${table}`).toBeNull();
-      }
-      const functions = WORKER_FUNCTIONS.filter(([name]) => name.startsWith("screening_test_"));
-      const member = await asPerson(await leaseUser());
-      const visitor = await asAnonymous();
-      for (const [who, caller] of [
-        ["a visitor", visitor],
-        ["a member", member],
-      ] as const) {
-        for (const table of SPT_TABLES) {
-          const read = await caller.rest(`${table}?select=*&limit=1`);
-          expect(read.error, `SPT-5: ${who} read ${table}`).toMatch(PERMISSION);
-          const write = await caller.rest(table, {
-            method: "POST",
-            body: {},
-            headers: { Prefer: "return=minimal" },
-          });
-          expect(write.error, `SPT-5: ${who} wrote ${table}`).toMatch(PERMISSION);
-          const change = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
-            method: "PATCH",
-            body: { created_at: "1900-01-01T00:00:00Z" },
-            headers: { Prefer: "return=minimal" },
-          });
-          expect(change.error, `SPT-5: ${who} changed ${table}`).toMatch(PERMISSION);
-          const removal = await caller.rest(`${table}?created_at=lt.1900-01-01`, {
-            method: "DELETE",
-            headers: { Prefer: "return=minimal" },
-          });
-          expect(removal.error, `SPT-5: ${who} removed from ${table}`).toMatch(PERMISSION);
-        }
-        for (const [name, args] of functions) {
-          expect((await caller.rpc(name, args)).error, `SPT-5: ${who} called ${name}`).toMatch(
-            PERMISSION,
-          );
-        }
-      }
-    },
-  );
+    }
+  });
 });

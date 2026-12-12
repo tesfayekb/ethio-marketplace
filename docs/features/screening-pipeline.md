@@ -451,8 +451,10 @@ imported in two calls and sealed, run to its end over the three test doors, clos
 counts its items give; the reader shows the language not proven and no proof row is written), SPT-4
 (every refusal of the four staff doors, with nothing written) and SPT-5 (an `attack` set, a doubted
 test photo judged with its image at the second pass and never at the first, a run closing `passed`,
-and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 are
-`@global-state`: the test claim has no aim.
+and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 aim the test
+claim at their own set (`runTestWorkerUntil`'s `set`, which the helper hands to `p_set`; `onlySetOf`
+reads the market's one set), so neither is `@global-state`; a test that calls the claim with no set
+still is, because that claim takes whatever test item is due on the database.
 
 ## The test sets' screens (Lovable, lane LQ)
 
