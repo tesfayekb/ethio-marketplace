@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -42,15 +42,17 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 import { memberPage } from "./notice-fixture";
+import { MEMBER_NOTICES_KEY } from "./notices-service";
 import { NotificationsPage } from "./notifications-page";
 
 function draw() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  render(
     <QueryClientProvider client={client}>
       <NotificationsPage />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 beforeEach(() => {
@@ -127,5 +129,43 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
     expect(await screen.findByTestId("notice-list")).toBeInTheDocument();
     await waitFor(() => expect(service.markSeen).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("notice-list-failed")).toBeNull();
+  });
+
+  it("NPS-6 a refetch of the first page after Show more draws the new first page alone, and its Show more reads from the new next", async () => {
+    const [head] = memberPage.items;
+    if (head === undefined) throw new Error("fixture empty");
+    const rows = memberPage.items.length;
+    // The new first page has one new notice on top, so the last old row is pushed off its end.
+    const fresh = {
+      items: [{ ...head, id: "fresh-notice" }, ...memberPage.items.slice(0, -1)],
+      next: "fresh-next",
+      unseen: 1,
+    };
+    service.readMyNotices
+      .mockResolvedValueOnce(memberPage)
+      .mockResolvedValueOnce({ items: [{ ...head, id: "further-notice" }], next: null, unseen: 1 })
+      .mockResolvedValueOnce(fresh)
+      .mockResolvedValueOnce({ items: [], next: null, unseen: 1 });
+    // Only the clock is held, so the two answers of the first page carry different stamps.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const client = draw();
+      fireEvent.click(await screen.findByRole("button", { name: en["notices.more"] }));
+      await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(rows + 1));
+      expect(screen.queryByTestId("notice-list-more")).toBeNull();
+
+      vi.setSystemTime(Date.now() + 1000);
+      await act(async () => {
+        await client.refetchQueries({ queryKey: MEMBER_NOTICES_KEY });
+      });
+      // The held further page is gone: the new first page alone, and its own Show more.
+      await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(rows));
+      fireEvent.click(screen.getByRole("button", { name: en["notices.more"] }));
+      await waitFor(() => expect(service.readMyNotices).toHaveBeenCalledTimes(4));
+      expect(service.readMyNotices).toHaveBeenNthCalledWith(3, 20, null);
+      expect(service.readMyNotices).toHaveBeenNthCalledWith(4, 20, "fresh-next");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
