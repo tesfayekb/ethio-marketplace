@@ -21,6 +21,7 @@ import {
   languageRowsOf,
   runHolds,
   runScore,
+  useAdTranslationJobs,
   useScreeningTests,
   type LanguageRow,
   type TestSetKind,
@@ -48,6 +49,7 @@ export function SafetyQualityPage() {
         <FailureNotice error={error} testid="safety-quality-permissions-error" size="line" />
       )}
       {!loading && mayCall({ door: "admin_screening_tests" }) ? <QualityBody /> : null}
+      {!loading && mayCall({ door: "admin_ad_translation_jobs" }) ? <AdTranslationCounts /> : null}
     </div>
   );
 }
@@ -185,6 +187,61 @@ function QualityBody() {
           </p>
         }
       />
+    </section>
+  );
+}
+
+/**
+ * Stage 2 C2 — the ad translation queue's counts (cursor-stage2-b9's `admin_ad_translation_jobs`):
+ * translated, waiting or in progress, and failed after three tries, with the failed ones by
+ * language. Counts only: no ad, no text and no person. A failed read says so and offers a retry.
+ */
+function AdTranslationCounts() {
+  const { t, tv, language } = useI18n();
+  const nameOf = useLanguageName();
+  const jobs = useAdTranslationJobs(true);
+  const num = (value: number) => formatNumber(value, language);
+  return (
+    <section className="min-w-0 space-y-2" data-testid="safety-quality-ads">
+      <h2 className="text-base font-semibold">{t("admin.safety.quality.ads.title")}</h2>
+      {jobs.isPending ? (
+        <LoadingState testid="safety-quality-ads-loading" label={t("common.loading")} />
+      ) : jobs.error !== null ? (
+        <FailureNotice
+          error={jobs.error}
+          testid="safety-quality-ads-error"
+          size="line"
+          onRetry={() => void jobs.refetch()}
+        />
+      ) : (
+        <div className="space-y-1 text-sm">
+          <p data-testid="safety-quality-ads-done">
+            {tv("admin.safety.quality.ads.done", {
+              count: num(jobs.data.byState.done + jobs.data.byState.same),
+            })}
+          </p>
+          <p data-testid="safety-quality-ads-waiting">
+            {tv("admin.safety.quality.ads.waiting", {
+              count: num(jobs.data.byState.queued + jobs.data.byState.claimed),
+            })}
+          </p>
+          <p data-testid="safety-quality-ads-failed">
+            {tv("admin.safety.quality.ads.stopped", { count: num(jobs.data.byState.failed) })}
+          </p>
+          {jobs.data.failedByLanguage.length === 0 ? null : (
+            <ul className="space-y-1" data-testid="safety-quality-ads-languages">
+              {jobs.data.failedByLanguage.map((row) => (
+                <li key={row.language} data-testid={`safety-quality-ads-language-${row.language}`}>
+                  {tv("admin.safety.quality.ads.language", {
+                    language: nameOf(row.language),
+                    count: num(row.count),
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }

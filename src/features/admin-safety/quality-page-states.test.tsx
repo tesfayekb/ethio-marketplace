@@ -94,11 +94,18 @@ const ATTACK_ROW = {
   proven: null,
 };
 
-function answer() {
+const JOBS = {
+  by_state: { queued: 2, claimed: 1, done: 5, same: 2, stale: 1, failed: 3 },
+  failed_by_language: { am: 1, en: 2 },
+};
+
+function answer(jobs: unknown = JOBS) {
   state.rpc.mockImplementation(async (name: string) =>
     name === "admin_screening_tests"
       ? { data: state.tests, error: null }
-      : { data: null, error: { message: `unexpected ${name}` } },
+      : name === "admin_ad_translation_jobs"
+        ? { data: jobs, error: null }
+        : { data: null, error: { message: `unexpected ${name}` } },
   );
 }
 
@@ -227,5 +234,51 @@ describe("Lane LQ — Quality", () => {
     expect(screen.getAllByTestId("safety-quality-xx-ZZ-attack")[0]).toHaveTextContent(
       word("admin.safety.quality.noRun"),
     );
+  });
+
+  for (const width of [360, 768, 1280])
+    for (const language of ["en", "am"])
+      it(`LQQ-6 ${width}px ${language} the ad translations' counts: translated, waiting, failed, and the failed by language`, async () => {
+        state.language = language;
+        atWidth(width);
+        draw();
+        const done = await screen.findByTestId("safety-quality-ads-done");
+        const said = (key: string, count: string) => word(key).replace("{count}", count);
+        expect(done).toHaveTextContent(said("admin.safety.quality.ads.done", "7"));
+        expect(screen.getByTestId("safety-quality-ads-waiting")).toHaveTextContent(
+          said("admin.safety.quality.ads.waiting", "3"),
+        );
+        expect(screen.getByTestId("safety-quality-ads-failed")).toHaveTextContent(
+          said("admin.safety.quality.ads.stopped", "3"),
+        );
+        const rows = within(screen.getByTestId("safety-quality-ads-languages"))
+          .getAllByRole("listitem")
+          .map((row) => row.getAttribute("data-testid"));
+        expect(rows).toEqual(["safety-quality-ads-language-am", "safety-quality-ads-language-en"]);
+      });
+
+  it("LQQ-7 no failed job draws no language list; a malformed answer draws the one failure with Retry", async () => {
+    answer({ ...JOBS, failed_by_language: {} });
+    draw();
+    expect(await screen.findByTestId("safety-quality-ads-failed")).toBeInTheDocument();
+    expect(screen.queryByTestId("safety-quality-ads-languages")).toBeNull();
+    cleanup();
+    answer({ by_state: { queued: 1 }, failed_by_language: {} });
+    draw();
+    expect(await screen.findByTestId("safety-quality-ads-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("safety-quality-ads-done")).toBeNull();
+    answer();
+    fireEvent.click(screen.getByTestId("safety-quality-ads-error-retry"));
+    expect(await screen.findByTestId("safety-quality-ads-done")).toBeInTheDocument();
+  });
+
+  it("LQQ-8 without the jobs door's permission the counts are not drawn and their door is not called", async () => {
+    state.permissions = [];
+    draw();
+    await waitFor(() =>
+      expect(screen.getByTestId("admin-section-safetyQuality")).toBeInTheDocument(),
+    );
+    expect(screen.queryByTestId("safety-quality-ads")).toBeNull();
+    expect(state.rpc.mock.calls.some(([name]) => name === "admin_ad_translation_jobs")).toBe(false);
   });
 });

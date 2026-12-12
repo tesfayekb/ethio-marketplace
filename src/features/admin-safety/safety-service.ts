@@ -1033,6 +1033,51 @@ export function useScreeningTests(enabled: boolean) {
   return useQuery({ queryKey: SAFETY_TESTS_KEY, queryFn: fetchScreeningTests, enabled });
 }
 
+export const SAFETY_AD_TRANSLATION_KEY = [...SAFETY_KEY, "adTranslation"] as const;
+
+/** cursor-stage2-b9 — the states of an ad translation job, as `admin_ad_translation_jobs` counts them. */
+export const AD_TRANSLATION_STATES = [
+  "queued",
+  "claimed",
+  "done",
+  "same",
+  "stale",
+  "failed",
+] as const;
+export type AdTranslationState = (typeof AD_TRANSLATION_STATES)[number];
+
+/** The ad translation queue's counts: by state, and the failed jobs by target language. */
+export type AdTranslationJobs = Readonly<{
+  byState: Readonly<Record<AdTranslationState, number>>;
+  failedByLanguage: ReadonlyArray<Readonly<{ language: string; count: number }>>;
+}>;
+
+export function adTranslationJobsOf(data: unknown): AdTranslationJobs {
+  const door = "admin_ad_translation_jobs";
+  const raw = record(data, door);
+  const states = record(raw["by_state"], door);
+  const byState = {} as Record<AdTranslationState, number>;
+  for (const state of AD_TRANSLATION_STATES) byState[state] = count(states[state], door);
+  const failedByLanguage = Object.entries(record(raw["failed_by_language"], door))
+    .map(([language, value]) => ({ language, count: count(value, door) }))
+    .sort((a, b) => (a.language < b.language ? -1 : a.language > b.language ? 1 : 0));
+  return { byState, failedByLanguage };
+}
+
+export async function fetchAdTranslationJobs(): Promise<AdTranslationJobs> {
+  const { data, error } = await rpc("admin_ad_translation_jobs");
+  if (error) throw readFailed(error);
+  return adTranslationJobsOf(data);
+}
+
+export function useAdTranslationJobs(enabled: boolean) {
+  return useQuery({
+    queryKey: SAFETY_AD_TRANSLATION_KEY,
+    queryFn: fetchAdTranslationJobs,
+    enabled,
+  });
+}
+
 /** A run's right answers: each expected outcome that ended as expected, of every item. */
 export function runScore(run: TestRun): Readonly<{ right: number; total: number; share: number }> {
   const right = run.expected.pass.pass + run.expected.refuse.refuse + run.expected.hold.hold;
