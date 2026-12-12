@@ -318,7 +318,6 @@ const fine = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 6,
 });
-const count = new Intl.NumberFormat("en-US");
 
 /** A spend in millionths of a dollar, to the cent; a spend under a cent says so. */
 export function spendText(microusd: number): string {
@@ -334,10 +333,6 @@ export function budgetText(cents: number): string {
 /** A unit price as the console shows it: a call's price, or a million characters' price. */
 export function priceText(unit: AiUnit, microusd: number): string {
   return unit === "call" ? fine.format(microusd / 1_000_000) : dollars.format(microusd);
-}
-
-export function countText(value: number): string {
-  return count.format(value);
 }
 
 /** The door's ceilings (admin_set_ai_feature), mirrored so the form refuses first (F3). */

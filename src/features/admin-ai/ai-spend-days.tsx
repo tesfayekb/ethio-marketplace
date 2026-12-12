@@ -6,15 +6,9 @@ import { PageCard } from "@/components/shell/page-card";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useI18n } from "@/i18n";
+import { formatNumber } from "@/lib/format";
 
-import {
-  AI_FEATURE_ORDER,
-  countText,
-  featureLabelKey,
-  spendByDay,
-  spendText,
-  SPEND_DAYS,
-} from "./ai-service";
+import { AI_FEATURE_ORDER, featureLabelKey, spendByDay, spendText, SPEND_DAYS } from "./ai-service";
 import { useAiSpendDays } from "./use-ai-features";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
@@ -30,7 +24,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
  * row's Edit, above.
  */
 export function AiSpendDays() {
-  const { t, tv } = useI18n();
+  const { t, tv, language } = useI18n();
   const query = useAiSpendDays();
   const [feature, setFeature] = useState("");
   const pickerId = useId();
@@ -114,7 +108,7 @@ export function AiSpendDays() {
                 <tr key={line.day} data-testid="ai-days-row" data-day={line.day}>
                   <td className="py-2 pe-2 tabular-nums">{line.day}</td>
                   <td className="py-2 pe-2 text-end tabular-nums" data-testid="ai-days-calls">
-                    {countText(line.calls)}
+                    {formatNumber(line.calls, language)}
                   </td>
                   <td className="py-2 text-end tabular-nums" data-testid="ai-days-cost">
                     {spendText(line.costMicrousd)}
@@ -127,7 +121,7 @@ export function AiSpendDays() {
             {tv("admin.ai.days.total", {
               days: SPEND_DAYS,
               spend: spendText(totalCost),
-              calls: countText(totalCalls),
+              calls: totalCalls,
             })}
           </p>
         </>
