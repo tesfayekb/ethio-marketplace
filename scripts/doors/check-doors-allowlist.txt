@@ -158,7 +158,3 @@ filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the on
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_start_screening_test(text,character,text,text) | the one market the door asks a run for (a value it names), never a list filter | 2027-05-31
-grant-without-caller admin_screening_notices(integer,uuid) | cursor-stage2-b10: its callers are NTC-1 to NTC-10 in e2e/notifications-core.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31
-grant-without-caller my_notices(integer,uuid) | cursor-stage2-b10: its callers are NTC-1 to NTC-10 in e2e/notifications-core.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31
-grant-without-caller my_notices_seen(text) | cursor-stage2-b10: its callers are NTC-1 to NTC-10 in e2e/notifications-core.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31
-grant-without-caller my_notices_unseen() | cursor-stage2-b10: its callers are NTC-1 to NTC-10 in e2e/notifications-core.spec.ts, written after the supervisor's continue (the brief's step 5); the line leaves with the tests | 2026-12-31

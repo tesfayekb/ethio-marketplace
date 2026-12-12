@@ -128,6 +128,20 @@ describe("the ad page's translation area (cursor stage 2 B9)", () => {
   });
 });
 
+describe("the notifications core's area (cursor stage 2 B10)", () => {
+  it("SEL-4 a change to the screening worker selects the notifications spec, a change to the spec selects itself, and a migration of the screening area selects it", () => {
+    expect(selectSpecs(["src/server/screening/claim.ts"])).toContain(
+      "e2e/notifications-core.spec.ts",
+    );
+    expect(selectSpecs(["e2e/notifications-core.spec.ts"])).toEqual([
+      "e2e/notifications-core.spec.ts",
+    ]);
+    expect(
+      selectSpecs(["supabase/migrations/20261212010800_93608ba0-de6b-498d-b81c-ab21b28accf0.sql"]),
+    ).toContain("e2e/notifications-core.spec.ts");
+  });
+});
+
 describe("selfTest", () => {
   it("every spec is reachable and every area glob matches", () => {
     expect(selfTest()).toEqual([]);

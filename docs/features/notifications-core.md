@@ -93,8 +93,19 @@ lists, the permission register, the public-surface and acceptance allowlists, th
 list, `market-columns.txt` (`notices.country_code`, residency), the pool reset map (the three
 person-keyed tables are exempt: a pooled account is never deleted) and the job census.
 
-## Not here yet
+## The browser tests
 
-The types patch and the browser tests (NTC-1 to NTC-10) follow the supervisor's ruling on the
-migration stop. The four `grant-without-caller` lines of `scripts/doors/check-doors-allowlist.txt`
-leave with those tests.
+`e2e/notifications-core.spec.ts` (NTC-1 to NTC-10; the lists' shape guards and the market-scoped
+staff holder live in `e2e/helpers/notice-paths.ts`), on scratch rows only: what a person's refusal,
+a pipeline refusal for a fixable or a rule code, a hold, a pass and a person's answer to an appeal
+tell the seller and staff (NTC-1 to NTC-5); marking a list read, for staff and for the seller
+(NTC-1, NTC-6); keyset paging and its `badValue` refusals (NTC-7); the deny census over the four
+doors and the seven tables (NTC-8); a closed audience (NTC-9); and the rows of `notice_events` and
+`notice_audit_actions` against their files (NTC-10). The four `grant-without-caller` lines of
+`scripts/doors/check-doors-allowlist.txt` left with the spec, and `scripts/e2e-select.ts` runs it
+with the screening area.
+
+Not proven by a browser test: the outbox row, the job's event and the audit's event (the migration
+files' own proofs), and the e-mail channel, which ships off. A scratch market's staff notices
+outlive the market until the 180-day prune, and its code can be drawn again, so the tests read
+staff notices by the fact `listing` and judge a staff count as a difference from before the act.

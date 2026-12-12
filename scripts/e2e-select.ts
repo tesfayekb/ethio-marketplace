@@ -150,6 +150,8 @@ export const AREAS: Area[] = [
       "e2e/screening-judge.spec.ts",
       // Stage 2 B8: the ad translation's queue and doors, and the exceptions door's rows.
       "e2e/ad-translation-jobs.spec.ts",
+      // Stage 2 B10: the notifications core's triggers and doors (its migrations carry this area).
+      "e2e/notifications-core.spec.ts",
     ],
   },
   {
