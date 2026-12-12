@@ -53,8 +53,15 @@ describe("the staff readers' level (P-2 (b))", () => {
   it("ALV-2 the roster's row keeps its level; a row without one is null, never regular", async () => {
     rpc.mockResolvedValueOnce({
       data: [
-        { id: "a", status: "active", tier: "featured", seller_id: "s", created_at: "x" },
-        { id: "b", status: "active", seller_id: "s", created_at: "x" },
+        {
+          id: "a",
+          status: "active",
+          tier: "featured",
+          seller_id: "s",
+          created_at: "x",
+          total_count: 2,
+        },
+        { id: "b", status: "active", seller_id: "s", created_at: "x", total_count: 2 },
       ],
       error: null,
     });
