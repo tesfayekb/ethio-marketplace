@@ -1,0 +1,19 @@
+# THE SCREENING AUDIT ACTIONS AND THEIR NOTICE (Stage 2 b10). One line for EVERY audit action of the door
+# manifest (scripts/doors/manifest.txt) that starts "screening.", sorted by key:
+#   action | yes or no | reason
+# yes: the action is a changed screening setting; its audit row raises staff.setting_changed (the row stands in
+# public.notice_audit_actions). no: it raises none, for the reason given.
+# Judged by scripts/conformance/notice-events.test.ts (CF-NTC-2) and, against the table, by NTC-10.
+screening.appeal_decide | no | a decision on one appeal: the seller is told by appeal.result
+screening.dial_seal | yes | a dial's bounds are a setting
+screening.dial_set | yes | a dial's value is a setting
+screening.exception_decide | no | a decision on one ad: the seller is told by the ad's own event
+screening.market_open | yes | a market's switch is a setting
+screening.policy_meaning | yes | a code's meaning is a setting
+screening.policy_set | yes | a code's kind, market and activity are settings
+screening.reading_mark | no | a mark on one reading, not a setting
+screening.stop | yes | the emergency stop is a setting
+screening.test_items_add | no | work on a draft test set, not a setting
+screening.test_set_seal | yes | a sealed set decides which languages are proven
+screening.test_start | no | a run of a set, not a setting
+screening.word_set | yes | the forcing list is a setting

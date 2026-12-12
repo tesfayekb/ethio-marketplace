@@ -73,6 +73,14 @@ name_checks | name_checks | held seller names
 name_folds | none | derived
 name_folds_runs | none | job heartbeat
 name_rule_words | none | reference data set by migration
+notice_audit_actions | none | reference data set by migration: the screening audit actions that tell staff
+notice_channels | none | reference data set by migration: the channels a notice can go out on
+notice_event_channels | none | reference data set by migration: which channels carry which event
+notice_events | none | reference data set by migration: the eight events, their audience, permission and hourly cap
+notice_outbox | none | the notice pipeline's queue of one row for each channel and person, written only by notify_emit
+notice_seen | none | a member's own last-read time of their notice lists
+notices | none | the in-app notices, written only by notify_emit
+notices_prune_runs | none | job heartbeat
 package_prices | packages |
 pause_switches | operations | the site's pause switches
 permissions | roles | the catalogue: rows arrive and retire by migration, never by a door
@@ -267,3 +275,4 @@ verb | admin_import_translations | the translations import asks update: a transl
 verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)
 reference | admin_ad_translation_jobs | screening:view | the screening area's own read (screening:view); it counts the jobs of the ad translation queue, which runs on the screening area's model switch and budget, and answers counts by state and language with no ad's column, text or person; the word translation in its name is the queue's, not the translations kit's rows
+reference | admin_screening_notices | screening:view | the screening area's own read (screening:view); it reads the staff notices of the area's events and joins no ad's columns, and the word screening in its name is the area's, not the review queue's ads

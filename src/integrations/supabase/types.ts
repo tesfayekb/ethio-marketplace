@@ -3315,6 +3315,285 @@ export type Database = {
         }
         Relationships: []
       }
+      notice_audit_actions: {
+        Row: {
+          action: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notice_channels: {
+        Row: {
+          channel: string
+          created_at: string
+          enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notice_event_channels: {
+        Row: {
+          channel: string
+          created_at: string
+          event: string
+          may_mute: boolean
+          updated_at: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          event: string
+          may_mute?: boolean
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          event?: string
+          may_mute?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notice_event_channels_channel_fkey"
+            columns: ["channel"]
+            isOneToOne: false
+            referencedRelation: "notice_channels"
+            referencedColumns: ["channel"]
+          },
+          {
+            foreignKeyName: "notice_event_channels_event_fkey"
+            columns: ["event"]
+            isOneToOne: false
+            referencedRelation: "notice_events"
+            referencedColumns: ["event"]
+          },
+        ]
+      }
+      notice_events: {
+        Row: {
+          action: string | null
+          audience: string
+          created_at: string
+          event: string
+          hourly_cap: number
+          resource: string | null
+          updated_at: string
+        }
+        Insert: {
+          action?: string | null
+          audience: string
+          created_at?: string
+          event: string
+          hourly_cap: number
+          resource?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action?: string | null
+          audience?: string
+          created_at?: string
+          event?: string
+          hourly_cap?: number
+          resource?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notice_outbox: {
+        Row: {
+          channel: string
+          claim_token: string | null
+          created_at: string
+          id: string
+          last_failure: string | null
+          lease_until: string | null
+          notice_id: string
+          run_after: string
+          state: string
+          tries: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          claim_token?: string | null
+          created_at?: string
+          id?: string
+          last_failure?: string | null
+          lease_until?: string | null
+          notice_id: string
+          run_after?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          claim_token?: string | null
+          created_at?: string
+          id?: string
+          last_failure?: string | null
+          lease_until?: string | null
+          notice_id?: string
+          run_after?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notice_outbox_channel_fkey"
+            columns: ["channel"]
+            isOneToOne: false
+            referencedRelation: "notice_channels"
+            referencedColumns: ["channel"]
+          },
+          {
+            foreignKeyName: "notice_outbox_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "notices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notice_outbox_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      notice_seen: {
+        Row: {
+          audience: string
+          created_at: string
+          seen_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audience: string
+          created_at?: string
+          seen_at: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          seen_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notice_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      notices: {
+        Row: {
+          cause: string
+          country_code: string | null
+          created_at: string
+          event: string
+          facts: Json
+          id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          cause: string
+          country_code?: string | null
+          created_at?: string
+          event: string
+          facts?: Json
+          id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          cause?: string
+          country_code?: string | null
+          created_at?: string
+          event?: string
+          facts?: Json
+          id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notices_event_fkey"
+            columns: ["event"]
+            isOneToOne: false
+            referencedRelation: "notice_events"
+            referencedColumns: ["event"]
+          },
+          {
+            foreignKeyName: "notices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      notices_prune_runs: {
+        Row: {
+          created_at: string
+          deleted: number
+          id: number
+          ran_at: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deleted: number
+          id?: number
+          ran_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deleted?: number
+          id?: number
+          ran_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       package_prices: {
         Row: {
           amount: number
@@ -6634,6 +6913,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_screening_notices: {
+        Args: { p_before?: string; p_limit?: number }
+        Returns: Json
+      }
       admin_screening_overview: { Args: never; Returns: Json }
       admin_screening_policy: { Args: never; Returns: Json }
       admin_screening_queue: {
@@ -7840,6 +8123,12 @@ export type Database = {
         }
         Returns: Json
       }
+      my_notices: {
+        Args: { p_before?: string; p_limit?: number }
+        Returns: Json
+      }
+      my_notices_seen: { Args: { p_audience: string }; Returns: Json }
+      my_notices_unseen: { Args: never; Returns: Json }
       my_permission_answer: {
         Args: { p_action: string; p_resource: string }
         Returns: string
@@ -7891,6 +8180,25 @@ export type Database = {
       name_unaccent: { Args: { p: string }; Returns: string }
       new_public_id: { Args: never; Returns: string }
       next_language_sort: { Args: never; Returns: number }
+      notice_facts_ok: { Args: { p_facts: Json }; Returns: boolean }
+      notices_prune: { Args: never; Returns: number }
+      notices_staff_scope: {
+        Args: { p_user: string }
+        Returns: {
+          countries: string[]
+          event: string
+        }[]
+      }
+      notify_emit: {
+        Args: {
+          p_cause: string
+          p_country: string
+          p_event: string
+          p_facts: Json
+          p_user: string
+        }
+        Returns: string
+      }
       pause_state: { Args: never; Returns: Json }
       peek_rate_limit: {
         Args: {
