@@ -942,6 +942,23 @@ export default async function globalSetup() {
     reaped += staleReports?.length ?? 0;
   }
 
+  // INC-1566 — THE STORAGE PURGE QUEUE: a scratch photo row's deletion queues its file (a key of the
+  // scratch prefix, often an object that never existed), and the purge job (every five minutes, a
+  // missing file counts as deleted) drops each queued row. A row of that key older than the cutoff that
+  // the job never tried (`attempts` 0) stands on a backend where no job runs; it is dropped here. A row
+  // the job tried and failed (`attempts` above 0) is the job's to retry, so its file is never stranded.
+  const { data: staleQueue, error: queueError } = await supabase
+    .from("storage_purges")
+    .delete()
+    .like("key", likePrefix(SCRATCH_PREFIXES.dash))
+    .eq("attempts", 0)
+    .lt("created_at", cutoff)
+    .select("id");
+  if (queueError) {
+    throw new Error(`[e2e:setup] reaping the scratch purge queue failed: ${queueError.message}`);
+  }
+  reaped += staleQueue?.length ?? 0;
+
   // INC-1334 (G41) — SCRATCH LEGAL DOCUMENTS: a kind with the scratch prefix, older than the cutoff,
   // goes with its acceptances, notices and versions through the helper's one removal (the keys are
   // RESTRICT, so the order is its law). A real kind never carries the prefix, and the helper

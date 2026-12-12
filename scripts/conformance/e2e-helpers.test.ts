@@ -91,6 +91,9 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  *   imports `@axe-core/playwright` or constructs `AxeBuilder` — every audit goes through the one
  *   audit, `auditPage` (axeBuilderFindings). Planted: house-style.spec.ts at 0866d9756 (its lines 1
  *   and 22, inline).
+ * - CF-HELPERS-18 (Stage 2 b12, INC-1566): the setup's reaper sweeps the storage purge queue —
+ *   `.from("storage_purges").delete()` by the scratch key prefix, `attempts` 0 and the cutoff
+ *   (queueSweepFindings); a row the job tried and failed is the job's to retry.
  * The page's client read by hand is CF-BC-1's (browser-client.test.ts) — one guard per concern.
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
@@ -233,6 +236,28 @@ export function roleInsertFindings(specs: string[]): HelperFinding[] {
       });
   }
   return findings;
+}
+
+/**
+ * CF-HELPERS-18 (Stage 2 b12, INC-1566) — the setup's reaper sweeps THE STORAGE PURGE QUEUE: the
+ * deletion of a scratch photo row queues its file (a key of the scratch prefix), and the queue's
+ * rows the job never tried (`attempts` 0) are dropped by key prefix and age; a row the job tried
+ * and failed is its to retry. `text` is the setup's source; an empty answer is a sweep that
+ * reads `.from("storage_purges").delete()` with the three filters.
+ */
+const QUEUE_SWEEP =
+  /\.from\(\s*"storage_purges"\s*\)\s*\.delete\(\)\s*\.like\(\s*"key"\s*,\s*likePrefix\(\s*SCRATCH_PREFIXES\.dash\s*\)\s*\)\s*\.eq\(\s*"attempts"\s*,\s*0\s*\)\s*\.lt\(\s*"created_at"\s*,\s*cutoff\s*\)/;
+export function queueSweepFindings(file: string, text: string): HelperFinding[] {
+  return QUEUE_SWEEP.test(codeOf(text))
+    ? []
+    : [
+        {
+          file,
+          line: 1,
+          what: "does not sweep storage_purges by the scratch key prefix, attempts 0 and the cutoff (INC-1566)",
+          key: `${file} storage_purges`,
+        },
+      ];
 }
 
 /** CF-HELPERS-2 — a `rules-of-hooks` disable (the helper's name is the cause). */
@@ -1725,6 +1750,26 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         e2eFiles().map((path) => ({ file: path, text: readFileSync(path, "utf8") })),
       ),
     ).toEqual([]);
+  });
+
+  it("CF-HELPERS-18 the setup's reaper sweeps the storage purge queue by the scratch key prefix, and a setup without the line, or with another filter, fails", () => {
+    const setup = "e2e/global-setup.ts";
+    expect(queueSweepFindings(setup, readFileSync(setup, "utf8"))).toEqual([]);
+    const sweep = (filters: string) =>
+      `await supabase.from("storage_purges").delete()${filters}.select("id");`;
+    const whole =
+      '.like("key", likePrefix(SCRATCH_PREFIXES.dash)).eq("attempts", 0).lt("created_at", cutoff)';
+    expect(queueSweepFindings(setup, sweep(whole))).toEqual([]);
+    for (const planted of [
+      "",
+      sweep(".lt('created_at', cutoff)"),
+      sweep('.like("key", likePrefix(SCRATCH_PREFIXES.dash)).lt("created_at", cutoff)'),
+      sweep('.like("key", "e2e-%").eq("attempts", 0).lt("created_at", cutoff)'),
+      `// ${sweep(whole)}`,
+    ])
+      expect(queueSweepFindings(setup, planted).map((f) => f.key)).toEqual([
+        `${setup} storage_purges`,
+      ]);
   });
 
   it("CF-HELPERS-14 the setup's error-report sweep reads the tags the two specs build", () => {
