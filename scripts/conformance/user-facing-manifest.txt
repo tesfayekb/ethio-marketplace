@@ -400,6 +400,15 @@ S20.2 | WFR-1,WFR-4 | `whyRefused.title`, `whyRefused.intro`; the rules under `w
 S20.3 | WFR-5 | A code with no words: `screening.reason.general` and no fix line; a severe code is never drawn
 S20.4 | WFR-6 | An empty answer `why-refused-empty` says so and keeps the seller's next steps
 S20.5 | WFR-2 | A malformed answer is a failed read, never an empty list
+screen S21 | /account/notifications | Screen 21 — Notifications: `src/routes/account_.notifications.tsx` (`requireSignedIn`) → notices/notifications-page.tsx (Stage 2, LS2H Part 2)
+S21.1 | NPS-1,NPS-3 | Loading, the rows newest first, a failed read with Retry; the member notices marked seen once after the first read that succeeds and never after a failed one, at 360, 768 and 1280 px in English and Amharic
+S21.2 | NPS-2 | Empty `account.overview.noNotifications`
+S21.3 | NPS-4,NLS-2 | Show more `notices.more` asks for the page after the answered id, hides without one, and never marks seen again
+S21.4 | NPS-5 | A refused seen mark changes nothing on the page
+S21.5 | NLS-1,NLS-3 | Each row: the event's sentence, the ad's title as its link, the date and the unseen dot; a row with no ad draws the sentence alone, an unknown event the general line
+S21.6 | NRT-1,NRT-2 | Signed out: the sign-in return (`/account` covers the path)
+S21.7 | ANC-1,ANC-2 | The account page's Notifications card: the three newest, a failed read with Retry, and the link to this page
+
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
 A1.2 | A-7 | Deep link to a section
@@ -822,3 +831,8 @@ screen A39 | /admin/safety/quality | Screen A39 — AI and safety, Quality: `adm
 A39.1 | LQQ-1,LQQ-2,LQQ-3 | Quality tab and section after Models and languages; loading, a failed or malformed read with Retry, and no run yet, at 360, 768 and 1280 px
 A39.2 | LQQ-4 | Each language and market row: the test run's verdict, right answers of total and share, and the attack run's verdict, right answers, share and holds held, with each run's time
 A39.3 | LQQ-5 | A kind with no closed run says No run yet
+
+screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `admin.safety_.notices.tsx` → admin-safety/notices-page.tsx (Stage 2, LS2H Part 2)
+A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the rows, a failed read with Retry, and the staff notices marked seen once after the first read that succeeds, at 360, 768 and 1280 px in English and Amharic
+A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no read
+A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the market, the date and the unseen dot; Show more; a setting with no word draws the sentence alone

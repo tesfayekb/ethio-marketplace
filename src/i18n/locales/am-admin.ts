@@ -2897,15 +2897,4 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "ይህ ማስታወቂያ ከእንግዲህ የለም። ዝርዝሩ ታድሷል። ሌላ ማስታወቂያ ይምረጡ።",
   "admin.safety.exceptions.error.illegal":
     "ይህ ማስታወቂያ ከእንግዲህ በዚህ መንገድ ሊንቀሳቀስ አይችልም። ዝርዝሩ ታድሷል። ሌላ ማስታወቂያ ይምረጡ።",
-  "admin.safety.notices.event.severeHold": "አንድ ማስታወቂያ ለሰው ውሳኔ ተይዟል።",
-  "admin.safety.notices.event.itemFailed": "አንድ ንጥል ከሦስት ሙከራዎች በኋላ ሊመረመር አልቻለም።",
-  "admin.safety.notices.event.settingChanged": "የምርመራ ቅንብር ተቀይሯል።",
-  "admin.safety.notices.action.dialSet": "የቅንብር እሴት",
-  "admin.safety.notices.action.dialSeal": "የቅንብር ወሰኖች",
-  "admin.safety.notices.action.policySet": "የፖሊሲ ኮድ",
-  "admin.safety.notices.action.policyMeaning": "የፖሊሲ ኮድ ትርጉም",
-  "admin.safety.notices.action.wordSet": "የቃላት ዝርዝር",
-  "admin.safety.notices.action.marketOpen": "በአንድ ገበያ በራስ-ሰር የሚሰጡ ውሳኔዎች",
-  "admin.safety.notices.action.stop": "አስቸኳይ ማቆሚያ",
-  "admin.safety.notices.action.testSetSeal": "የሙከራ ስብስብ",
 };

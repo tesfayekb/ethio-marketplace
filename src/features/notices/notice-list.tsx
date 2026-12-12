@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
 
-import type { MemberNotice } from "./notice-fixture";
+import type { MemberNotice } from "./notices-service";
 import { NOTICE_LABELS } from "./notice-words";
 import { NoticeRow } from "./notice-row";
 

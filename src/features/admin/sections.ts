@@ -140,6 +140,16 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    // Stage 2 (LS2H Part 2) — the staff Notices page, gated by its reader door.
+    id: "safetyNotices",
+    path: "/admin/safety/notices",
+    door: "admin_screening_notices",
+    titleKey: "admin.section.safetyNotices.title",
+    bodyKey: "admin.section.safetyNotices.body",
+    navKey: "admin.safety.tabs.notices",
+    group: "services",
+  },
+  {
     // Admin menu by relation — the Dials page as a section of its own, gated by its reader door.
     id: "safetyDials",
     path: "/admin/safety/dials",

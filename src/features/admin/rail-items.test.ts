@@ -47,6 +47,7 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
       "/admin/safety/exceptions",
       "/admin/safety/log",
       "/admin/safety/readings",
+      "/admin/safety/notices",
       "/admin/safety/dials",
       "/admin/safety/policy",
       "/admin/safety/languages",

@@ -4,7 +4,7 @@ import { RowMark } from "@/components/shell/row-mark";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
-import type { MemberNotice } from "./notice-fixture";
+import type { MemberNotice } from "./notices-service";
 import { NOTICE_LABELS, noticeLine } from "./notice-words";
 
 /** Stage 2 — one member notice: our sentence, the ad's title as its link, the date, the unseen mark. */
