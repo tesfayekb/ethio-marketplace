@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
+import { laneSeeded } from "./helpers/lane-seed";
 import { inOneWindow } from "./helpers/rate-window";
 import {
   plantMarketDial,
@@ -571,7 +572,15 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
       ["a start while a run is asked for", SPT_START, keyArgs(), "runOpen"],
     ]);
     expect((await asking(null)).error, "SPT-4: clearing the request").toBeNull();
-    // The market has no mark of its own, so it reads the site's: they ship unsealed, and this test never seals them.
+    // The market has no mark of its own, so it reads the site's: they ship unsealed, and this test never seals them. A backend that carries
+    // the lane seed (e2e/helpers/lane-seed.ts, DEC-627) has the second one sealed, and the first stays unsealed, so the door's refusal holds.
+    const seeded = await laneSeeded();
+    test.info().annotations.push({
+      type: "branch",
+      description: seeded
+        ? "SPT-4: the lane seed seals the site's second mark, the first stays unsealed"
+        : "SPT-4: the migrations' two site marks, both unsealed",
+    });
     const site = await adminClient()
       .from("screening_dials")
       .select("dial, sealed")
@@ -581,10 +590,10 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     expect(site.error, "SPT-4: reading the site's pass marks").toBeNull();
     expect(
       (site.data ?? []).map((mark) => [mark.dial, mark.sealed]),
-      "SPT-4: the precondition, the site's two pass marks unsealed",
+      "SPT-4: the precondition, the site's first pass mark unsealed and its second sealed only by the lane seed",
     ).toEqual([
       ["first.pass_mark.new", false],
-      ["second.pass_mark", false],
+      ["second.pass_mark", seeded],
     ]);
     await refusedAll("a start on a pass mark that is not sealed", [
       ["a start on marks that are not sealed", SPT_START, keyArgs(), "passMarkUnsealed"],
