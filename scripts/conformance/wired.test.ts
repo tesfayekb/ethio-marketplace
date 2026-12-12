@@ -335,6 +335,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "src/server/jobs/job-core.census.test.ts"), "utf8")).toContain(
       "JCC-2",
     );
+    // notice-events.test.ts CF-NTC-1…4 (Stage 2 b10, DEC-490) holds every notice to the one emit function,
+    // the screening audit actions to their list and the client's event list to the events file; it is
+    // discovered by test:unit's scripts/**/*.test.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/notice-events.test.ts"), "utf8")).toContain(
+      "CF-NTC-4",
+    );
     // look-values.test.ts CF-LOOK-1…2 (turn SAGE-S0) is discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/look-values.test.ts"), "utf8")).toContain(
       "CF-LOOK-2",

@@ -1,0 +1,12 @@
+# THE NOTICE EVENTS (Stage 2 b10, DEC-490). One line per row of public.notice_events, sorted by key:
+#   event | audience | permission
+# audience: member (told to one person, permission "-") or staff (told to the holders of the permission).
+# Judged by scripts/conformance/notice-events.test.ts (CF-NTC-1, CF-NTC-4) and, against the table, by NTC-10.
+appeal.result | member | -
+listing.held | member | -
+listing.needs_edits | member | -
+listing.person_decision | member | -
+listing.refused | member | -
+staff.item_failed | staff | screening:view
+staff.setting_changed | staff | screening:switch
+staff.severe_hold | staff | screening:decide

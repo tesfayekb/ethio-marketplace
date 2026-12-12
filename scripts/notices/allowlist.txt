@@ -1,0 +1,3 @@
+# The notice census's allowances (G55): key | reason | until (a date). A line past its date, or a line whose
+# file exists, fails CF-NTC-4.
+src/lib/notice-events.ts | LS2H makes the list its screens draw from | until 2026-12-31
