@@ -5,6 +5,7 @@ import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
 import { destroyListingsOf, RUN, rand } from "./helpers/posting";
 import { projectLayoutOf } from "./helpers/layout";
 import { inOneWindow } from "./helpers/rate-window";
+import { screeningTables } from "./helpers/screening-tables";
 import {
   appealsOf,
   freshMember,
@@ -83,16 +84,11 @@ import { adminClient, leaseUser } from "./helpers/users";
 const NIL = "00000000-0000-0000-0000-000000000000";
 const PERMISSION = /permission denied|row-level security/i;
 
-/** The tables the pipeline's first part made, closed to every browser role. */
-const NEW_TABLES = [
-  "screening_kinds",
-  "screening_policy",
-  "screening_dials",
-  "screening_jobs",
-  "screening_appeals",
-  "screening_readings",
-  "listing_translations",
-] as const;
+/**
+ * Every table the pipeline made, closed to every browser role: read from the migrations (INC-1575),
+ * so a table a later part adds joins SCP-1 without a line here.
+ */
+const NEW_TABLES = screeningTables();
 
 /** The worker's doors and the helpers beneath them, each with arguments of its own shape. */
 const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, unknown>]> = [

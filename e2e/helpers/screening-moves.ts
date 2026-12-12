@@ -282,7 +282,7 @@ export async function pipelineMove(
         claimed.rulesVersion,
       );
     } else if (flagged.length > 0) {
-      // A flagged rules check decides at once: any code that is not severe is a refusal (screening_route).
+      // A flagged rules check decides at once: any code that is not severe is a refusal (screening_route_core).
       await record(
         jobId,
         claimed.claim,
