@@ -11,7 +11,8 @@ export type Finding = { file: string; line: number; what: string };
 export const EMIT = "notify_emit";
 export const EVENTS_FILE = "scripts/notices/events.txt";
 export const AUDIT_FILE = "scripts/notices/audit-actions.txt";
-// S1187 (cursor-stage2-b12): beside the other conformance allowlists, so a Lovable lane can retire its lines (DEC-396).
+// S1187 (cursor-stage2-b12): beside the other conformance allowlists, so a Lovable lane can retire its lines
+// (DEC-396), and in the kit's grammar (`key | reason | date`), so the expiry warning (DEC-512) reads it too.
 export const ALLOW_FILE = "scripts/conformance/notice-events-allowlist.txt";
 export const CLIENT_LIST = "src/lib/notice-events.ts";
 
@@ -112,7 +113,7 @@ export function clientListErrors(
   if (clientText === null) {
     if (allowance === undefined)
       return [{ file: ALLOW_FILE, line: 1, what: `${CLIENT_LIST} is absent and has no allowance` }];
-    const until = /^until (\d{4}-\d{2}-\d{2})$/.exec(allowance.cells[2] ?? "")?.[1];
+    const until = /^(\d{4}-\d{2}-\d{2})$/.exec(allowance.cells[2] ?? "")?.[1];
     if ((allowance.cells[1] ?? "") === "" || until === undefined)
       found.push({ file: ALLOW_FILE, line: allowance.line, what: "no reason or no end date" });
     else if (until < today)
