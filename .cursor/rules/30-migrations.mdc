@@ -101,7 +101,12 @@ after `continue`. Never an empty or placeholder migration.
      `chr(10)`); `check-migrations.sh`'s spanning-literal guard refuses a new file that breaks it
      (INC-1056, INC-1089, INC-1093 — the SQL editor's paste carries CRLF; the connector and psql
      carry LF; a landed file that strips one side only is carried to a database by an LF carrier).
-  The scan's result is one line in the stop report: `pre-stop scan: 7 of 7, <file fragments>`.
+  8. every conformance test that reads `supabase/migrations` passes with the stop's files in the
+     tree: `bunx vitest run $(rg -l "supabase/migrations" scripts/conformance --glob "*.test.ts")
+     --maxWorkers=2` (the migration guard's own tests, the lane seed, the doors' and permissions'
+     censuses read the whole directory; a file that breaks one is a red of the laws job, caught
+     here first — INC-1533).
+  The scan's result is one line in the stop report: `pre-stop scan: 8 of 8, <file fragments>`.
 - Run `bash scripts/check-migrations.sh` and paste its guard lines ("Self-marking guard OK" among
   them) before you commit.
 - Before the push, run `bun run db:proof` on the final tree and paste its last line in the stop
