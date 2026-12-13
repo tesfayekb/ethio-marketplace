@@ -702,6 +702,7 @@ A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outco
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 A27.16 | AIP-5 | The AI and safety tabs above the page, AI features current after Overview; a viewer who may open only this page of the area gets no tabs
 A27.17 | SFT-1,SFT-2,SFT-3 | The AI and safety tabs in one row that scrolls sideways when it does not fit, the open page brought into view on load and marked with the breadcrumb's current style (safety-tabs.tsx)
+A27.18 | SPL-1,SPL-2,SPL-3 | Each AI and safety page's purpose line `safety-purpose` (`admin.safety.purpose.*`) under its title, also for a viewer who may open only that page; each tab link's tooltip is its page's purpose, at 360, 768 and 1280 px
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
 A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
 A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows
@@ -755,6 +756,9 @@ A32.9 | SAF-D1 | Loading and a failed or malformed dials read: the one failure n
 A32.10 | SAF-D11 | Each of the set and seal writes refused with dialUnsealed, switchByItsDoors, unknownDial, noteRequired, noteTooLong, badValue:limits, the hourly limit or permission lost since loading: its own words, form and reason kept, buttons enabled, no success
 A32.11 | SAF-D12 | The markets read fails while the dials read answers: safety-dials-markets-error with Retry, the dials table still drawn; Retry restores the inherited market rows
 A32.12 | SAF-D13 | The automatic-decision switch's help links to Emergency stop only for a viewer who may call the stop; no link for another viewer
+A32.13 | DMF-1,DMF-2,DMF-3 | The Dials market filter `safety-dials-filters`: no choice shows every row; a market shows its row of every dial beside the whole site's; Whole site shows the whole site's rows alone, at 360, 768 and 1280 px
+A32.14 | DMF-4 | The filter's chip in `safety-dials-chips` names the market and clears the choice
+A32.15 | DMF-5 | The markets read fails: the filter's failure notice `safety-dials-filter-markets-error` with Retry, the dials table still drawn
 
 screen A33 | /admin/safety/policy | Screen A33 — AI and safety, Policy: `admin.safety_.policy.tsx` → admin-safety/policy-page.tsx (Stage 2 screens, part A, turn 3)
 A33.1 | SAF-P1 | Policy tab and page; loading while the policy reads
@@ -833,11 +837,13 @@ A38.7 | LQF-7,LQF-8 | A refused call names the file's item and its reason and of
 A38.8 | LQF-9,LQF-10 | A cancelled second factor sends and says nothing; no second factor set up draws the shared hint (the shared verdict `stepUpAbortKey`)
 A38.9 | LQ-7,LQ-8 | Seal through the reason and second factor rereads the list; noDraft and emptySet for each kind draw their own words
 A38.10 | LQ-9,LQ-10,LQ-11 | Ask for a run says the job opens it within a minute; noActiveSet, runOpen, passMarkUnsealed with Dials, featureOff with the AI page when it may be opened, unknownMarket, badValue and each shared gate refusal draw their own words; a cancelled factor is silent
+A38.11 | WPF-1 | "What this page is for" `safety-languages-about` (`admin.safety.about.*`): no AI is trained here, what a test set and a run are, what sealed means, and that a language is proven before its market's automatic decisions
 
 screen A39 | /admin/safety/quality | Screen A39 — AI and safety, Quality: `admin.safety_.quality.tsx` → admin-safety/quality-page.tsx (Stage 2 screens, lane LQ)
 A39.1 | LQQ-1,LQQ-2,LQQ-3 | Quality tab and section after Models and languages; loading, a failed or malformed read with Retry, and no run yet, at 360, 768 and 1280 px
 A39.2 | LQQ-4 | Each language and market row: the test run's verdict, right answers of total and share, and the attack run's verdict, right answers, share and holds held, with each run's time
 A39.3 | LQQ-5 | A kind with no closed run says No run yet
+A39.4 | WPF-2 | "What this page is for" `safety-quality-about` (`admin.safety.about.*`), the same four lines
 
 screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `admin.safety_.notices.tsx` → admin-safety/notices-page.tsx (Stage 2, LS2H Part 2)
 A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the rows, a failed read with Retry, and the staff notices marked seen once after the first read that succeeds, at 360, 768 and 1280 px in English and Amharic

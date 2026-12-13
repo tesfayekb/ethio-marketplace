@@ -1,14 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { TableFilter } from "@/components/shell/table-filters";
+import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
+import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { formatCountryName } from "@/lib/reader-locale";
 import { fill } from "@/lib/refusal";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -19,10 +23,35 @@ const state = vi.hoisted(() => ({
   rpc: vi.fn(),
   guard: vi.fn(),
   permissions: [] as string[],
+  language: "en" as "en" | "am",
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => i18nStandIn((key: string) => ownValue(en, key), "en"),
+  useI18n: () =>
+    i18nStandIn((key: string) => ownValue(state.language === "am" ? am : en, key), state.language),
+}));
+// The filter panel is drawn as its declarations (its own tests cover the panel); the chips are real.
+vi.mock("@/components/shell/filter-chips", async (original) => ({
+  ...(await original<typeof import("@/components/shell/filter-chips")>()),
+  FiltersButton: ({ testid, filters }: { testid: string; filters: readonly TableFilter[] }) => (
+    <div data-testid={testid}>
+      {filters.map((filter) =>
+        filter.kind === "select" ? (
+          <fieldset key={filter.id} aria-label={filter.name}>
+            {filter.options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => filter.onChange([option.value])}
+              >
+                {option.label}
+              </button>
+            ))}
+          </fieldset>
+        ) : null,
+      )}
+    </div>
+  ),
 }));
 vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
@@ -44,7 +73,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
 
 import { SafetyDialsPage } from "./dials-page";
 
-const word = (key: string) => ownValue(en, key) ?? key;
+const word = (key: string) => ownValue(state.language === "am" ? am : en, key) ?? key;
 const writes = () =>
   state.rpc.mock.calls.filter(
     ([name]) => name === "admin_set_screening_dial" || name === "admin_seal_screening_dial",
@@ -103,6 +132,8 @@ async function fillSeal(prefix: string) {
 }
 
 beforeEach(() => {
+  forgetTableViewsForTests();
+  state.language = "en";
   state.rpc.mockReset();
   state.guard.mockReset();
   state.guard.mockImplementation((action: () => unknown) => Promise.resolve(action()));
@@ -396,6 +427,128 @@ describe("SAF-D the Dials page", () => {
     fireEvent.click(screen.getByTestId("safety-dials-markets-error-retry"));
     await waitFor(() => expect(screen.queryByTestId("safety-dials-markets-error")).toBeNull());
     expect(await screen.findAllByTestId("safety-dial-first.pass_mark.new-ZZ")).not.toHaveLength(0);
+    expect(writes()).toHaveLength(0);
+  });
+});
+
+const TWO_MARKETS = {
+  ...OVERVIEW_ANSWER,
+  switches: {
+    ...OVERVIEW_ANSWER.switches,
+    markets: [
+      { country: "ZZ", on: true },
+      { country: "YY", on: false },
+    ],
+  },
+};
+
+function answerTwoMarkets(failOverview?: () => boolean) {
+  state.rpc.mockImplementation(async (name: string) => {
+    if (name === "admin_screening_dials") return { data: DIALS_ANSWER, error: null };
+    if (name === "admin_screening_overview")
+      return failOverview?.()
+        ? { data: null, error: { message: "TypeError: Failed to fetch" } }
+        : { data: TWO_MARKETS, error: null };
+    throw new Error(`unexpected ${name}`);
+  });
+}
+
+const rowIds = () =>
+  [...screen.getByTestId("safety-dials").querySelectorAll("[data-testid^='safety-dial-value-']")]
+    .map((cell) => cell.getAttribute("data-testid") ?? "")
+    .filter((id, at, all) => all.indexOf(id) === at);
+const choose = (label: string) =>
+  act(async () => {
+    fireEvent.click(
+      within(screen.getByRole("group", { name: word("admin.safety.dials.market") })).getByRole(
+        "button",
+        { name: label },
+      ),
+    );
+  });
+
+describe("INC-1605 the Dials market filter", () => {
+  it("DMF-1 with no choice every row is drawn: the whole site's and each market's uf:A32.13", async () => {
+    answerTwoMarkets();
+    draw();
+    expect(await screen.findAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
+    const ids = rowIds();
+    for (const place of ["site", "ZZ", "YY"])
+      expect(ids).toContain(`safety-dial-value-tries.max-${place}`);
+    expect(screen.queryByTestId("safety-dials-chips")).toBeNull();
+  });
+
+  it("DMF-2 a market shows its row of every dial beside the whole site's, in English and Amharic uf:A32.13", async () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      forgetTableViewsForTests();
+      answerTwoMarkets();
+      draw();
+      expect(await screen.findAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
+      await choose(formatCountryName("ZZ", language));
+      await waitFor(() =>
+        expect(screen.queryAllByTestId("safety-dial-tries.max-YY")).toHaveLength(0),
+      );
+      const ids = rowIds();
+      expect(ids).toContain("safety-dial-value-tries.max-site");
+      expect(ids).toContain("safety-dial-value-tries.max-ZZ");
+      expect(ids).toContain("safety-dial-value-first.pass_mark.new-ZZ");
+      expect(ids.some((id) => id.endsWith("-YY"))).toBe(false);
+      cleanup();
+    }
+  });
+
+  it("DMF-3 Whole site shows the whole site's rows alone uf:A32.13", async () => {
+    answerTwoMarkets();
+    draw();
+    expect(await screen.findAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
+    await choose(word("admin.safety.dials.wholeSite"));
+    await waitFor(() =>
+      expect(screen.queryAllByTestId("safety-dial-tries.max-ZZ")).toHaveLength(0),
+    );
+    const ids = rowIds();
+    expect(ids).toContain("safety-dial-value-tries.max-site");
+    expect(ids.every((id) => id.endsWith("-site"))).toBe(true);
+  });
+
+  it("DMF-4 the chip names the market and removing it brings every row back uf:A32.14", async () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      forgetTableViewsForTests();
+      answerTwoMarkets();
+      draw();
+      expect(await screen.findAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
+      const name = formatCountryName("YY", language);
+      await choose(name);
+      const chips = await screen.findByTestId("safety-dials-chips");
+      expect(chips).toHaveTextContent(name);
+      await act(async () => {
+        fireEvent.click(
+          within(chips).getByRole("button", {
+            name: `${word("prim.table.removeFilter")} — ${name}`,
+          }),
+        );
+      });
+      expect(screen.queryByTestId("safety-dials-chips")).toBeNull();
+      expect(await screen.findAllByTestId("safety-dial-tries.max-ZZ")).not.toHaveLength(0);
+      expect(screen.getAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
+      cleanup();
+    }
+  });
+
+  it("DMF-5 a failed markets read is the filter's failure notice with Retry, the dials table still drawn uf:A32.15", async () => {
+    let failed = true;
+    answerTwoMarkets(() => failed);
+    draw();
+    expect(await screen.findByTestId("safety-dials-filter-markets-error")).toBeInTheDocument();
+    expect(screen.getByTestId("safety-dials")).toBeInTheDocument();
+    expect(screen.getAllByTestId("safety-dial-value-tries.max-site")[0]).toHaveTextContent("3");
+    failed = false;
+    fireEvent.click(screen.getByTestId("safety-dials-filter-markets-error-retry"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("safety-dials-filter-markets-error")).toBeNull(),
+    );
+    expect(await screen.findAllByTestId("safety-dial-tries.max-YY")).not.toHaveLength(0);
     expect(writes()).toHaveLength(0);
   });
 });

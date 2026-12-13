@@ -16,6 +16,7 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
 
+import { AboutTesting } from "./about-testing";
 import { SafetyTabs } from "./safety-tabs";
 import {
   languageRowsOf,
@@ -45,6 +46,7 @@ export function SafetyQualityPage() {
     <div data-testid="admin-section-safetyQuality" className="min-w-0 space-y-6">
       <TableActions testid="safety-quality-header" title={t("admin.safety.quality.title")} />
       <SafetyTabs active="quality" />
+      <AboutTesting testid="safety-quality-about" />
       {error === null || error === undefined ? null : (
         <FailureNotice error={error} testid="safety-quality-permissions-error" size="line" />
       )}

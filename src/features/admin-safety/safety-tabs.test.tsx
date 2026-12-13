@@ -98,3 +98,48 @@ describe("INC-1603 the AI and safety tab row", () => {
     expect(screen.queryByTestId("safety-tabs")).toBeNull();
   });
 });
+
+describe("INC-1606 each page's purpose", () => {
+  it("SPL-1 every page of the area draws its purpose line, outside the tab row uf:A27.18", () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      const words = language === "en" ? en : am;
+      for (const tab of TABS) {
+        render(<SafetyTabs active={tab.id} />);
+        const line = screen.getByTestId("safety-purpose");
+        expect(line).toHaveTextContent(ownValue(words, tab.purpose) ?? tab.purpose);
+        expect(
+          within(screen.getByTestId("safety-tabs")).queryByTestId("safety-purpose"),
+        ).toBeNull();
+        cleanup();
+      }
+    }
+  });
+
+  it("SPL-2 a viewer with one page of the area still reads its purpose, with no row uf:A27.18", () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      state.permissions = [doorPermission("admin_stop_screening")];
+      render(<SafetyTabs active="stop" />);
+      expect(screen.queryByTestId("safety-tabs")).toBeNull();
+      expect(screen.getByTestId("safety-purpose")).toHaveTextContent(
+        ownValue(language === "en" ? en : am, "admin.safety.purpose.stop") ?? "",
+      );
+      cleanup();
+    }
+  });
+
+  it("SPL-3 each tab link's tooltip is its page's purpose uf:A27.18", () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      const words = language === "en" ? en : am;
+      render(<SafetyTabs active="overview" />);
+      for (const tab of TABS) {
+        expect(
+          screen.getByRole("link", { name: ownValue(words, tab.key) ?? tab.key }),
+        ).toHaveAttribute("title", ownValue(words, tab.purpose) ?? tab.purpose);
+      }
+      cleanup();
+    }
+  });
+});

@@ -23,6 +23,7 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
 
+import { AboutTesting } from "./about-testing";
 import { SafetyTabs } from "./safety-tabs";
 import {
   TEST_SET_KINDS,
@@ -62,6 +63,7 @@ export function SafetyLanguagesPage() {
             title={t("admin.safety.languages.title")}
           />
           <SafetyTabs active="languages" />
+          <AboutTesting testid="safety-languages-about" />
           {error === null || error === undefined ? null : (
             <FailureNotice error={error} testid="safety-languages-permissions-error" size="line" />
           )}
