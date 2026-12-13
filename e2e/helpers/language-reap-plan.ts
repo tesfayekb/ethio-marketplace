@@ -48,6 +48,23 @@ export function malformedLanguageCodes(draw: () => number = Math.random): string
   ];
 }
 
+/**
+ * INC-1588 — a language the guided picker offers that no roster row holds, drawn: of `offered` (the
+ * picker's own list, `GET /api/translate`) the entries whose code `held` does not name, one chosen by
+ * `draw` (a number in [0, 1), as for the code itself); null when the roster holds every one. A test
+ * that creates a language THROUGH the picker takes its code here and never writes it as a literal
+ * (TR-25 wrote `sw`, a code a real row can come to hold, and deleted that row first).
+ */
+export function drawFreePickerLanguage<T extends { code: string }>(
+  offered: readonly T[],
+  held: ReadonlySet<string>,
+  draw: () => number = Math.random,
+): T | null {
+  const free = offered.filter((language) => !held.has(language.code));
+  if (free.length === 0) return null;
+  return free[Math.min(free.length - 1, Math.floor(draw() * free.length))] ?? null;
+}
+
 /** A scratch language's English name, from the list and its code. */
 export function scratchLanguageName(code: string): string {
   return `${SCRATCH_PREFIXES.languageName}${code}`;

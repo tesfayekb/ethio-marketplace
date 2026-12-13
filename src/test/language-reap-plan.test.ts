@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  drawFreePickerLanguage,
   drawScratchLanguageCode,
   malformedLanguageCodes,
   planLanguageReap,
@@ -90,5 +91,33 @@ describe("INC-1584 — planLanguageReap", () => {
           expect(letters.has(letter), `"${code}" holds ${letter}`).toBe(true);
     }
     for (let drawn = 0; drawn < 50; drawn += 1) read(Math.random);
+  });
+
+  it("SLP-7 a picker language is drawn from those the roster does not hold, at the draw's extremes too; none left is null (INC-1588)", () => {
+    const offered = [
+      { code: "aa", name: "A" },
+      { code: "bb", name: "B" },
+      { code: "cc", name: "C" },
+      { code: "dd", name: "D" },
+    ];
+    const held = new Set(["aa", "cc"]);
+    // The offered entry is returned as it came (its name too), in the picker's order.
+    expect(drawFreePickerLanguage(offered, held, () => 0)).toEqual({ code: "bb", name: "B" });
+    expect(drawFreePickerLanguage(offered, held, () => 0.5)).toEqual({ code: "dd", name: "D" });
+    expect(drawFreePickerLanguage(offered, held, () => 0.999999)).toEqual({
+      code: "dd",
+      name: "D",
+    });
+    expect(drawFreePickerLanguage(offered, held, () => 1)).toEqual({ code: "dd", name: "D" });
+    for (let drawn = 0; drawn < 50; drawn += 1)
+      expect(held.has(drawFreePickerLanguage(offered, held)?.code ?? "aa")).toBe(false);
+    // The roster holds every one, or the picker offers none.
+    expect(drawFreePickerLanguage(offered, new Set(offered.map((entry) => entry.code)))).toBeNull();
+    expect(drawFreePickerLanguage([], held)).toBeNull();
+    // The draw never reads a held code, whatever the order they come in.
+    expect(drawFreePickerLanguage(offered, new Set(["bb", "dd"]), () => 0)).toEqual({
+      code: "aa",
+      name: "A",
+    });
   });
 });

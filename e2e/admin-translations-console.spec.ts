@@ -37,6 +37,7 @@ import {
   slug,
   scratchKey,
   bulkFence,
+  drawPickerLanguage,
   ensureFenceLanguage,
   seedScratchKey,
   reapScratchKey,
@@ -989,7 +990,8 @@ test.describe("U4b translations console", () => {
    *
    * INC-115e: creating a language mutates the GLOBAL roster, so this walk runs
    * in ONE project and carries the @global-state quarantine tag (INC-117).
-   * Fake mode's provider list contains `sw`, which the roster does not.
+   * The picker offers the runtime's two-letter languages (GET /api/translate); the walk creates
+   * one the roster does not hold, drawn by `drawPickerLanguage` (INC-1588).
    */
   /** INC-1367: TR-25's language is removed in a hook inside its @global-state describe (J3), so the write stays serial (CF-LANES-4). */
   test.describe("TR-25 guided language creation", { tag: "@global-state" }, () => {
@@ -1015,16 +1017,17 @@ test.describe("U4b translations console", () => {
         });
         test.setTimeout(120_000);
         const supabase = adminClient();
-        const code = "sw";
-        createdLanguages.push(code);
-        await supabase.from("languages").delete().eq("code", code);
         const { secret } = await signInJobSuperAdmin(page);
         await gotoReady(page, "/admin/translations");
         await expect(page.getByTestId("translations-add-picker")).toBeVisible({ timeout: 20000 });
+        // INC-1588: the picker's language is one the roster does not hold, drawn (never a literal a
+        // real row may come to hold, and nothing is deleted before the walk).
+        const { code, name } = await drawPickerLanguage(page);
+        createdLanguages.push(code);
         await chooseInList(page, "translations-add-option", code);
 
         await expect(page.getByTestId("translations-add-code")).toHaveValue(code);
-        await expect(page.getByTestId("translations-add-name-en")).toHaveValue("Swahili");
+        await expect(page.getByTestId("translations-add-name-en")).toHaveValue(name);
         // The native name is DERIVED, never left blank for the operator to guess.
         expect(await page.getByTestId("translations-add-name-native").inputValue()).not.toBe("");
         await chooseInList(page, "translations-add-country", "ET", { multiple: true });
@@ -1045,7 +1048,7 @@ test.describe("U4b translations console", () => {
             },
             { timeout: 20000, message: "the created language never reached the roster" },
           )
-          .toBe("Swahili|true|ET");
+          .toBe(`${name}|true|ET`);
       },
     );
   });
