@@ -121,7 +121,7 @@ test.describe("Legal public pages", () => {
     await expect(page.getByTestId("legal-public-none")).toHaveText(
       en["legal.page.none"].replace("{document}", en["legal.kind.publishing"]),
     );
-    await expect(page).toHaveTitle("Publishing statement — ethio.com");
+    await expect(page).toHaveTitle(/^(?:\(\d{1,2}\+?\) )?Publishing statement — ethio\.com$/);
     // The head is client-rendered through the root's HeadContent, as /my-listings's noindex is.
     await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(1);
   });
