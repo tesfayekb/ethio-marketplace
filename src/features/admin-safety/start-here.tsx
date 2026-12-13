@@ -2,9 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { CARD_SURFACE } from "@/components/layout/surface";
-import { NAV_ALERT_FAILED_LABEL } from "@/components/shell/admin-nav-layer";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
 
@@ -25,11 +23,15 @@ const STATE_WORDS: Readonly<Record<StepState, MessageKey>> = {
   done: "admin.safety.start.done",
   notDone: "admin.safety.start.notDone",
   checking: "admin.safety.start.checking",
-  failed: NAV_ALERT_FAILED_LABEL,
+  failed: "admin.nav.alert.failed",
 };
 
 /** INC-1604 — the Overview's first three steps, each read from an existing read (DEC-464). */
-export function StartHere({ overview }: { overview: SafetyOverview }) {
+export function StartHere({
+  overview,
+}: {
+  overview: Pick<SafetyOverview, "passMarksSet" | "markets">;
+}) {
   const { t } = useI18n();
   const { mayCall } = useMayCall();
   const mayTests = mayCall({ door: "admin_screening_tests" });
@@ -110,24 +112,25 @@ export function StartHere({ overview }: { overview: SafetyOverview }) {
     >
       <h2 className="text-base font-semibold">{t("admin.safety.start.title")}</h2>
       {allDone ? (
-        <Collapsible open={open} onOpenChange={setOpen} className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <p data-testid="safety-overview-start-done" className="min-w-0 text-sm">
               {t("admin.safety.start.allDone")}
             </p>
-            <CollapsibleTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="touch"
-                data-testid="safety-overview-start-toggle"
-              >
-                {t(open ? "admin.safety.start.hide" : "admin.safety.start.show")}
-              </Button>
-            </CollapsibleTrigger>
+            <Button
+              type="button"
+              variant="ghost"
+              size="touch"
+              aria-expanded={open}
+              aria-controls="safety-overview-start-steps"
+              data-testid="safety-overview-start-toggle"
+              onClick={() => setOpen((value) => !value)}
+            >
+              {t(open ? "admin.safety.start.hide" : "admin.safety.start.show")}
+            </Button>
           </div>
-          <CollapsibleContent>{list}</CollapsibleContent>
-        </Collapsible>
+          {open ? <div id="safety-overview-start-steps">{list}</div> : null}
+        </div>
       ) : (
         list
       )}

@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
-import { StripArrows } from "@/components/ui/strip-arrows";
 
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -110,7 +109,7 @@ export function SafetyTabs({ active }: { active: SafetyTabId }) {
       data-testid="safety-tabs"
       className="relative min-w-0"
     >
-      <ul ref={stripRef} className="scrollbar-none flex min-w-0 flex-nowrap gap-2 overflow-x-auto">
+      <ul ref={stripRef} className="flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1">
         {tabs.map((tab) => (
           <li key={tab.id} className="shrink-0">
             <Link
@@ -129,12 +128,6 @@ export function SafetyTabs({ active }: { active: SafetyTabId }) {
           </li>
         ))}
       </ul>
-      <StripArrows
-        stripRef={stripRef}
-        backLabel={t("admin.safety.tabs.back")}
-        moreLabel={t("admin.safety.tabs.more")}
-        testIdPrefix="safety-tabs-strip"
-      />
     </nav>
   );
 }

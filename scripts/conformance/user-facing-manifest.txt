@@ -701,7 +701,7 @@ A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an u
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 A27.16 | AIP-5 | The AI and safety tabs above the page, AI features current after Overview; a viewer who may open only this page of the area gets no tabs
-A27.17 | SFT-1,SFT-2,SFT-3 | The AI and safety tabs in one row that scrolls sideways when it does not fit, the open page brought into view on load and marked with the breadcrumb's current style; arrows `safety-tabs-strip-back` `admin.safety.tabs.back` and `safety-tabs-strip-more` `admin.safety.tabs.more` (safety-tabs.tsx, StripArrows)
+A27.17 | SFT-1,SFT-2,SFT-3 | The AI and safety tabs in one row that scrolls sideways when it does not fit, the open page brought into view on load and marked with the breadcrumb's current style (safety-tabs.tsx)
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
 A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
 A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows

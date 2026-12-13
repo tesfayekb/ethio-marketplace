@@ -3003,8 +3003,6 @@ export const enAdmin = {
   "admin.safety.start.hide": "Hide steps",
   "admin.safety.overview.waitingPerson":
     "No market has automatic decisions on, so these ads wait for a person in the Screening queue.",
-  "admin.safety.tabs.back": "Earlier pages",
-  "admin.safety.tabs.more": "More pages",
   "admin.safety.dials.stopLink": "Open Emergency stop",
   "admin.safety.policy.title": "Policy",
   "admin.safety.policy.add": "Add a code",

@@ -58,8 +58,11 @@ const tests = (...proven: boolean[]) =>
   }));
 const DOORS = ["admin_screening_tests", "admin_screening_dials", "admin_stop_screening"] as const;
 
-function overview(passMarksSet: boolean, on: boolean): SafetyOverview {
-  return { passMarksSet, markets: [{ country: "ZZ", on }] } as unknown as SafetyOverview;
+function overview(
+  passMarksSet: boolean,
+  on: boolean,
+): Pick<SafetyOverview, "passMarksSet" | "markets"> {
+  return { passMarksSet, markets: [{ country: "ZZ", on }] };
 }
 
 function answer(result: unknown) {
@@ -68,7 +71,7 @@ function answer(result: unknown) {
   );
 }
 
-function draw(view: SafetyOverview) {
+function draw(view: Pick<SafetyOverview, "passMarksSet" | "markets">) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

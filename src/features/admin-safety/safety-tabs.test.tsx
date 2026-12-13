@@ -92,10 +92,9 @@ describe("INC-1603 the AI and safety tab row", () => {
     }
   });
 
-  it("SFT-4 a viewer with one page of the area gets no row, and no arrows", () => {
+  it("SFT-4 a viewer with one page of the area gets no row", () => {
     state.permissions = [doorPermission("admin_stop_screening")];
     render(<SafetyTabs active="stop" />);
     expect(screen.queryByTestId("safety-tabs")).toBeNull();
-    expect(screen.queryByTestId("safety-tabs-strip-more")).toBeNull();
   });
 });
