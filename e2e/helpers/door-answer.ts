@@ -16,6 +16,23 @@
  * error, asserted as such by the spec. CF-DOOR-1
  * (scripts/conformance/door-answers.test.ts) derives the envelope doors from the
  * migrations and judges every e2e call of one.
+ *
+ * INC-1497 — TWO TRANSPORTS, and which reads each:
+ *
+ * - an ENVELOPE door refuses in its body (`error` null, `{ ok: false, … }`): read
+ *   by `doorAnswer` (the yes) and `doorRefusal` (a named refusal), above;
+ * - a SHELL door (DEC-333; its body answers through `door_refused`) refuses in the
+ *   transport what the shell refuses (a gate, a raised refusal): the shell sets
+ *   the response's status, so the call's `error` holds the code (its `message`
+ *   begins with it, as `termExists` did in TR-46) and `data` is null. No helper
+ *   reads that refusal — a spec asserts the error
+ *   (`expect(error?.message).toContain(code)`), and `doorRefusal`, which needs
+ *   `error` null, never reads it. A shell door may also answer a business refusal
+ *   in its body (`renew_listing`'s `renewNeedsExpired`): that one is an envelope's,
+ *   read by `doorRefusal` as above. A call whose answer nobody reads passes either
+ *   refusal as success. CF-DOOR-1 derives the shell doors from the migrations too
+ *   (`shellDoors`) and judges every e2e `.rpc` of one by that transport
+ *   (CFD-4, CFD-5).
  */
 
 type Row = Record<string, unknown>;

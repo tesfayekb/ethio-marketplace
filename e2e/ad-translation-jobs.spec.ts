@@ -4,6 +4,7 @@ import {
   claimOne,
   dueFirst,
   expireLease,
+  fingerprintOf,
   jobOf,
   jobRows,
   liveAd,
@@ -85,9 +86,13 @@ test.describe("AD TRANSLATION JOBS — the queue and its two doors (stage 2, b8)
     const { markets } = reap;
     const languages: string[] = [];
 
+    // INC-1588: the scratch languages go even when the screening rows' removal throws.
     test.afterEach(async () => {
-      await reapScreening(reap);
-      await reapTargets(languages);
+      try {
+        await reapScreening(reap);
+      } finally {
+        await reapTargets(languages);
+      }
     });
 
     function serial() {
@@ -119,13 +124,6 @@ test.describe("AD TRANSLATION JOBS — the queue and its two doors (stage 2, b8)
         ...(args.failure === undefined ? {} : { p_failure: args.failure }),
         ...(args.codes === undefined ? {} : { p_codes: args.codes }),
       });
-    }
-
-    async function fingerprintOf(ad: string): Promise<string> {
-      const read = await adminClient().rpc("ad_translation_fingerprint", { p_listing: ad });
-      if (read.error || typeof read.data !== "string")
-        throw new Error(`[e2e:atj] ad_translation_fingerprint failed: ${read.error?.message}`);
-      return read.data;
     }
 
     async function adRow(ad: string) {

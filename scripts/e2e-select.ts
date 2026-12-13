@@ -30,7 +30,7 @@
 //                (INC-967); `--repeat --ranks` prefixes each with its rank
 
 import { execSync } from "node:child_process";
-import { appendFileSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import {
   chooseWeights,
@@ -93,17 +93,18 @@ export const AREAS: Area[] = [
   },
   {
     name: "admin-countries",
-    src: ["src/features/admin-countries/**", "src/routes/api/admin/countries/**"],
+    src: ["src/features/admin-countries/**"],
     specs: ["e2e/admin-countries.spec.ts"],
   },
   {
     name: "admin-users",
-    src: ["src/features/admin/users/**", "src/routes/api/admin/users/**"],
+    src: ["src/features/admin/users/**"],
     specs: ["e2e/admin-users.spec.ts"],
   },
   {
     name: "admin-roles",
-    src: ["src/features/admin-roles/**", "src/routes/api/admin/roles/**"],
+    // INC-1500: the console's folder and its routes (the old names matched no file).
+    src: ["src/features/admin/roles/**", "src/routes/admin.roles*"],
     specs: ["e2e/admin-roles.spec.ts", "e2e/rbac.spec.ts", "e2e/permissions-move.spec.ts"],
   },
   {
@@ -123,12 +124,19 @@ export const AREAS: Area[] = [
   },
   {
     name: "admin-translations",
-    src: ["src/features/admin-translations/**", "src/routes/api/admin/translations/**"],
+    // INC-1500: the console's folder, its routes and the translate route (the first name matched no file).
+    src: [
+      "src/features/admin/translations/**",
+      "src/routes/admin.translations*",
+      "src/routes/api/admin/translations/**",
+      "src/routes/api/translate.ts",
+    ],
     specs: ["e2e/admin-translations-*.spec.ts"],
   },
   {
     name: "admin-audit",
-    src: ["src/features/admin-audit/**", "src/routes/api/admin/audit/**"],
+    // INC-1500: the console's folder and its route (the old names matched no file).
+    src: ["src/features/admin/audit/**", "src/routes/admin.audit.tsx"],
     specs: ["e2e/admin-audit.spec.ts"],
   },
   {
@@ -146,6 +154,9 @@ export const AREAS: Area[] = [
       "e2e/admin-screening-reject.spec.ts",
       "e2e/name-check-queue.spec.ts",
       "e2e/screening-pipeline.spec.ts",
+      "e2e/screening-words.spec.ts",
+      "e2e/screening-photos.spec.ts",
+      "e2e/screening-test-sets.spec.ts",
       "e2e/screening-readings.spec.ts",
       "e2e/screening-judge.spec.ts",
       // Stage 2 B8: the ad translation's queue and doors, and the exceptions door's rows.
@@ -192,6 +203,13 @@ export const AREAS: Area[] = [
     specs: ["e2e/admin-services.spec.ts", "e2e/admin-ai-calls.spec.ts"],
   },
   {
+    // INC-1492 — the safety screens (/admin/safety and its pages): their browser tests sit in the
+    // admin services spec, and a change to their folder selected ALL for want of an area.
+    name: "admin-safety",
+    src: ["src/features/admin-safety/**", "src/routes/admin.safety*"],
+    specs: ["e2e/admin-services.spec.ts"],
+  },
+  {
     name: "admin-imports",
     src: ["src/routes/api/admin/*/import*", "src/features/admin-*/**/*import*"],
     specs: ["e2e/import-security.spec.ts"],
@@ -220,7 +238,7 @@ export const AREAS: Area[] = [
   },
   {
     name: "auth",
-    src: ["src/features/auth/**", "src/routes/auth.tsx", "src/routes/api/auth/**"],
+    src: ["src/features/auth/**", "src/routes/auth.tsx"],
     specs: [
       "e2e/auth-*.spec.ts",
       "e2e/door-refusals.spec.ts",
@@ -310,7 +328,6 @@ export const AREAS: Area[] = [
     // INC-925 (Foundations turn 34w) — S-1 proves every door-step page; the shell's guard reads the list.
     src: [
       "src/routes/settings.tsx",
-      "src/features/settings/**",
       "src/lib/signed-in-pages.ts",
       "src/lib/signed-in-route.ts",
       "src/components/app-shell.tsx",
@@ -1016,6 +1033,22 @@ export const SHARED_SELECTS_ALL = [
   "src/lib/locale.ts",
   "src/lib/format-locale.ts",
 ] as const;
+
+/**
+ * INC-1500 — every area's source glob matches a file at the tree's head. A glob that names a folder
+ * a rename left, or one never made, selects nothing and says so nowhere. The files read are those
+ * under the top folders the globs start with (`src/`, `e2e/`, `scripts/`, `public/`).
+ */
+export function deadSourceGlobs(root = "."): string[] {
+  const tops = new Set(AREAS.flatMap((area) => area.src.map((glob) => glob.split("/")[0] ?? "")));
+  const files: string[] = [];
+  for (const top of tops) if (existsSync(join(root, top))) walk(join(root, top), top, files);
+  return AREAS.flatMap((area) =>
+    area.src
+      .filter((glob) => !files.some((file) => matches(glob, file)))
+      .map((glob) => `area "${area.name}" source glob matches no file: ${glob}`),
+  );
+}
 
 /** Guard: every spec reachable from an area; every area glob matches. */
 export function selfTest(root = "."): string[] {

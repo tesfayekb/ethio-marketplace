@@ -715,11 +715,12 @@ test.describe("Legal doors", () => {
     const admin = await leaseUser();
     await grantRole(admin.id, "admin");
     const caller = await asPerson(person);
-    await caller.rpc("accept_legal", {
+    const accepted = await caller.rpc("accept_legal", {
       p_version_ids: [fixture.publishedId],
       p_language: "en",
       p_adult: true,
     });
+    expect(accepted.error, "the setup acceptance is taken").toBeNull();
     // A legal e-mail recorded by the service client (the sender's door, D4).
     const recorded = await adminClient().rpc("record_legal_notice", {
       p_user_id: person.id,
@@ -792,11 +793,12 @@ test.describe("Legal doors", () => {
     const person = await leaseUser();
     const bystander = await leaseUser();
     const caller = await asPerson(person);
-    await caller.rpc("accept_legal", {
+    const accepted = await caller.rpc("accept_legal", {
       p_version_ids: [fixture.publishedId],
       p_language: "en",
       p_adult: true,
     });
+    expect(accepted.error, "the setup acceptance is taken").toBeNull();
 
     const history = await caller.rpc("my_legal_history");
     expect(history.error).toBeNull();

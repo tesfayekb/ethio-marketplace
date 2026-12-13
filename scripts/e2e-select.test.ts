@@ -1,11 +1,13 @@
 // DEC-115 — unit tests for the e2e selector (scripts/e2e-select.ts).
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  AREAS,
   changedIds,
+  deadSourceGlobs,
   globToRegExp,
   matches,
   repeatRanks,
@@ -139,6 +141,44 @@ describe("the notifications core's area (cursor stage 2 B10)", () => {
     expect(
       selectSpecs(["supabase/migrations/20261212010800_93608ba0-de6b-498d-b81c-ab21b28accf0.sql"]),
     ).toContain("e2e/notifications-core.spec.ts");
+  });
+});
+
+describe("the areas' source globs (cursor stage 2 b12, INC-1500, INC-1492)", () => {
+  it("SEL-5 every area's source glob matches a file at the tree's head; a planted tree names every glob that matches none", () => {
+    expect(deadSourceGlobs()).toEqual([]);
+    const root = mkdtempSync(join(tmpdir(), "sel-dead-"));
+    try {
+      const all = AREAS.flatMap((area) => area.src);
+      expect(deadSourceGlobs(root)).toHaveLength(all.length);
+      mkdirSync(join(root, "src/features/admin/translations"), { recursive: true });
+      writeFileSync(join(root, "src/features/admin/translations/kit-panel.tsx"), "");
+      const dead = deadSourceGlobs(root);
+      // The planted file lives under two areas' globs: the console's own and the admin shell's.
+      expect(dead).toHaveLength(all.length - 2);
+      expect(dead.join("\n")).not.toContain("src/features/admin/translations/**");
+      expect(dead.join("\n")).toContain("src/features/admin-countries/**");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("SEL-6 the translations console, its routes and the translate route select the translation specs; the safety screens select the admin services spec; neither selects ALL", () => {
+    for (const file of [
+      "src/features/admin/translations/kit-panel.tsx",
+      "src/routes/admin.translations_.$lang.tsx",
+      "src/routes/api/translate.ts",
+    ])
+      expect(selectSpecs([file]), file).toContain("e2e/admin-translations-governance.spec.ts");
+    expect(selectSpecs(["src/features/admin-safety/dials-page.tsx"])).toEqual([
+      "e2e/admin-services.spec.ts",
+    ]);
+    for (const file of ["src/routes/admin.safety_.dials.tsx", "src/routes/admin.safety.tsx"])
+      expect(selectSpecs([file]), file).toContain("e2e/admin-services.spec.ts");
+    for (const file of ["src/features/admin/roles/roles-list.tsx", "src/routes/admin.roles.tsx"])
+      expect(selectSpecs([file]), file).toContain("e2e/admin-roles.spec.ts");
+    for (const file of ["src/features/admin/audit/audit-page.tsx", "src/routes/admin.audit.tsx"])
+      expect(selectSpecs([file]), file).toContain("e2e/admin-audit.spec.ts");
   });
 });
 

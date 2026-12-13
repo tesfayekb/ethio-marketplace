@@ -11,6 +11,7 @@ import {
   rand,
   RUN,
   seedCategoryBranch,
+  statusOf,
 } from "./helpers/posting";
 import { isCardTwin } from "./helpers/layout";
 import { gotoReady, signInJobSuperAdmin, stepUpIfPrompted } from "./helpers/ui";
@@ -68,16 +69,6 @@ test.describe("ADMIN SCREENING REJECT", () => {
     const id = row.id as string;
     listings.push(id);
     return { id, sellerId: seller.id, title };
-  }
-
-  async function statusOf(id: string) {
-    const { data, error } = await adminClient()
-      .from("listings")
-      .select("status")
-      .eq("id", id)
-      .single();
-    if (error || !data) throw new Error(`[e2e:srj] reading the listing failed: ${error?.message}`);
-    return data.status as string;
   }
 
   async function noticesOf(id: string) {

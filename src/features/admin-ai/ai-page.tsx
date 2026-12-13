@@ -27,7 +27,6 @@ import { AiCalls } from "./ai-calls";
 import {
   AI_COLUMN_PRIORITIES,
   budgetText,
-  countText,
   featureAboutKey,
   featureLabelKey,
   priceText,
@@ -203,8 +202,8 @@ export function AdminAiPage() {
       cell: (row) => (
         <span className="text-sm tabular-nums" data-testid={`ai-${row.feature}-calls`}>
           {tv("admin.ai.calls.line", {
-            month: countText(row.monthCalls),
-            today: countText(row.todayCalls),
+            month: row.monthCalls,
+            today: row.todayCalls,
           })}
           {row.unit === "character" ? (
             <span className="block text-muted-foreground">

@@ -11,8 +11,9 @@ import { removeMarketLegalChain } from "./legal-chain";
  * A country's row is held in place by every key that names it and does not cascade (a market's
  * settings, texts, places, scoped roles, screening rows; an ad homed in it and what names the ad's
  * home), so a sweep that deletes a scratch country with one of them standing fails on the delete.
- * `removeScratchMarketRows` holds EVERY step in the order the keys demand; the callers keep only their
- * own guards, the close first, the country's own delete and the read after it: `destroyCountry`
+ * `removeScratchMarketRows` holds EVERY step in the order the keys demand, and the one table no key
+ * holds the market by (`notices`, a staff notice's `country_code`, INC-1589); the callers keep only
+ * their own guards, the close first, the country's own delete and the read after it: `destroyCountry`
  * (e2e/helpers/countries.ts, which `PipelineMarket.remove` and every spec's `afterEach` call), the stale
  * scratch-market reaper (e2e/global-setup.ts), the Feed bench's clean-up (scripts/feed-bench.ts) and
  * the screening pipeline's own spec. scripts/conformance/scratch-market-removal.test.ts (SMR-1 to
@@ -179,6 +180,10 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
     "screening dial rows",
     await supabase.from("screening_dials").delete().eq("country_code", code),
   );
+
+  // The market's staff notices (`notices.country_code`, no person): no key holds the market, so the census
+  // above never names them, and they would stay until the 180-day prune (INC-1589).
+  check("staff notices", await supabase.from("notices").delete().eq("country_code", code));
 
   // A person homed in the market is the scratch user's helper's to remove first: named, never deleted here.
   const homed = [

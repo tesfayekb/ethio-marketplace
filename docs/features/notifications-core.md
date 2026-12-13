@@ -51,7 +51,10 @@ Member (cap 20 an hour): `listing.needs_edits`, `listing.refused`, `listing.held
 `listing.person_decision`, `appeal.result`. Staff (cap 200): `staff.severe_hold`
 (`screening:decide`), `staff.item_failed` (`screening:view`), `staff.setting_changed`
 (`screening:switch`). The audit actions that raise `staff.setting_changed` are the `yes` lines of
-`scripts/notices/audit-actions.txt` (one line for every `screening.` action of the door manifest).
+`scripts/notices/audit-actions.txt` (one line for every `screening.` action of the door manifest). The
+one dated allowance of the census (`key | reason | until`, CF-NTC-4) lives beside the other
+conformance allowlists, in `scripts/conformance/notice-events-allowlist.txt`, so a Lovable lane can
+retire its lines (DEC-396).
 
 ## The triggers (none locks or updates a row of the table it listens to)
 

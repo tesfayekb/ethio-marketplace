@@ -1903,7 +1903,7 @@ test.describe("U4g bulk approval, order and orphans", () => {
    */
   test("TR-49 a language's test and its switch through the app: a manager's test of a scratch language runs to its end call by call, the database's count decides it, the switch opens under what passed, a press approves a clean text with no approver, and the first press under other stamps closes the switch @global-state", async ({
     request,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(420_000);
     const supabase = adminClient();
     const language = await kitLanguage("tr49", false, true);
@@ -2074,6 +2074,12 @@ test.describe("U4g bulk approval, order and orphans", () => {
       p_same: counted.same_ok,
     });
     if (bar.error) throw new Error(`[e2e:stage2-t4] TR-49 bar failed: ${bar.error.message}`);
+    // INC-1512: the run passes or fails by the database's bar, so the test records which half it
+    // exercised (CF-BRANCH-1) and the report names it
+    testInfo.annotations.push({
+      type: "branch",
+      description: `TR-49 the bar's verdict on the run: ${bar.data === true ? "passed" : "failed"}`,
+    });
     expect(answer.state).toBe(bar.data === true ? "passed" : "failed");
     // where every sampled text is this test's own, nothing is held against the stand-ins
     if (rows.every((item) => item.key.startsWith(`${own}-base-`)))

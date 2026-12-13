@@ -110,3 +110,50 @@ export function removalFindings(root: string, allowlist = join(root, ALLOWLIST))
     allowlist,
   );
 }
+
+/**
+ * Cursor stage 2 b12, Part D (INC-1535) — A MARKET'S ROWS HAVE ONE REMOVER, AND NO SECOND PLACE.
+ * The remover steps a table by the market's own key: a `.from("<table>").delete().eq("<column>",
+ * code)` of its code (`market_settings` by `country_code`, `listings` by `home_country_code`, `user_roles` by
+ * `scope_country`). A test or a helper that deletes the same table by the same column of a market it
+ * made is a second place to keep in step with the remover, and the day a key moves it is the one
+ * that is forgotten: the market's removal belongs to `destroyCountry` alone. A delete of those rows
+ * by id (one scratch ad, one scratch role) is a row's own removal, not the market's, and is not read.
+ */
+const MARKET_STEP =
+  /\.from\(\s*"([a-z_]+)"\s*\)\s*\.delete\(\)\s*\.eq\(\s*"([a-z_]+)"\s*,\s*code\b/g;
+const DELETE_CHAIN =
+  /\.from\(\s*["'`]([a-z_]+)["'`]\s*\)\s*\.delete\(\)((?:\s*\.(?:eq|in|neq|is|match|gte|lte|or)\([^)]*\))*)/g;
+
+/** The `table.column` pairs the remover steps by the market's code. */
+export function marketKeysOf(removerText: string): Set<string> {
+  const keys = new Set<string>();
+  for (const step of codeOf(removerText).matchAll(MARKET_STEP)) keys.add(`${step[1]}.${step[2]}`);
+  return keys;
+}
+
+/** A delete of a table by the column the remover steps it by, in a file other than the remover. */
+export function outsideDeleteFindings(
+  files: Array<{ name: string; text: string }>,
+  keys: ReadonlySet<string>,
+): Array<{ file: string; line: number; what: string }> {
+  const found: Array<{ file: string; line: number; what: string }> = [];
+  for (const { name, text } of files) {
+    if (name === REMOVER) continue;
+    const code = codeOf(text);
+    for (const chain of code.matchAll(DELETE_CHAIN)) {
+      const table = chain[1] ?? "";
+      const columns = [...(chain[2] ?? "").matchAll(/\(\s*["'`]([a-z_]+)["'`]/g)].map(
+        (column) => column[1] ?? "",
+      );
+      const hit = columns.find((column) => keys.has(`${table}.${column}`));
+      if (hit !== undefined)
+        found.push({
+          file: name,
+          line: code.slice(0, chain.index).split("\n").length,
+          what: `deletes ${table} by ${hit}, a step of the one remover (${REMOVER}): leave the market's rows to destroyCountry`,
+        });
+    }
+  }
+  return found;
+}

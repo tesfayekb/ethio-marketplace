@@ -117,6 +117,26 @@ if missing:
 PY
 }
 
+# Cursor stage 2 b12, Part B (DEC-627) — A LANE SEED, APPLIED TO THIS TEMPORARY BACKEND ALONE. One SQL file of
+# lane-only data (the screening gates the browser tests' end-to-end proofs need open), run by the database's own
+# superuser in ONE transaction (ON_ERROR_STOP), after the migrations and the ledger check. The path is the caller's
+# argument: the one workflow that applies a seed names it (scripts/conformance/lane-seed.test.ts judges that no
+# other file does), and db:proof never calls this function. A refusal writes one line to $LOCAL_BACKEND_FAILURE
+# (the seed's name and the server's first 300 characters) and returns 1: the lane's setup fails, never a test.
+# Usage (from the repository root): apply_lane_seed <seed-file>
+apply_lane_seed() {
+  local seed_file="$1" seed_error
+  if [ ! -f "$seed_file" ]; then
+    echo "lane seed: ${seed_file##*/} is not a file" >> "$LOCAL_BACKEND_FAILURE"
+    return 1
+  fi
+  if ! seed_error=$(docker exec -i "$DATABASE_CONTAINER" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 --single-transaction -q -f - < "$seed_file" 2>&1 > /dev/null); then
+    echo "lane seed: ${seed_file##*/} refused: ${seed_error:0:300}" >> "$LOCAL_BACKEND_FAILURE"
+    return 1
+  fi
+  echo "lane seed: ${seed_file##*/} applied" >> "$LOCAL_BACKEND_STATUS"
+}
+
 # INC-1399 (cursor bundle C3a, Part D) — THE REFERENCE ROWS PRODUCTION HOLDS AND A BARE STACK LACKS.
 # A published global terms, privacy and publishing version, and every pause switch set once with its
 # `since` and `changed_by` written. Each is planted by the SQL the app's own door writes —

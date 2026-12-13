@@ -8512,7 +8512,7 @@ export type Database = {
         Returns: string
       }
       screening_test_claim: {
-        Args: { p_limit: number; p_rules_version: string }
+        Args: { p_limit: number; p_rules_version: string; p_set?: string }
         Returns: Json
       }
       screening_test_close: { Args: { p_run: string }; Returns: Json }

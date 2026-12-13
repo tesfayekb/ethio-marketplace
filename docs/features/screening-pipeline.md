@@ -151,7 +151,10 @@ scoped roles, settings and screening rows, in the order the keys demand; a perso
 deleted by it, the scratch user's removal takes it first): the market's own remover, the
 stale-market reaper of `e2e/global-setup.ts` and the Feed bench's clean-up call it first (INC-1475; SCD-14).
 `scripts/conformance/scratch-market-removal.test.ts` (SMR-1 to SMR-4) fails a key to `countries` or
-`markets` that holds the row in place and has neither a step there nor a line in its allowlist.
+`markets` that holds the row in place and has neither a step there nor a line in its allowlist; SMR-6 and
+SMR-7 (INC-1535) fail any other e2e file that deletes a table by the market key the remover steps it by
+(`market_settings` by `country_code`, `listings` by `home_country_code`, …): a market's rows are left to
+`destroyCountry`, and a delete by id of one scratch row is not read.
 
 **Beside it** (Part F): the changed test files, each alone, have a job of their own and a cap
 (`changed-tests`, `CHANGED_TESTS_BUDGET_SECONDS`; `scripts/conformance/changed-tests.ts`, CF-CID-12,
@@ -325,7 +328,7 @@ reached before the list is judged again.
 cleaning's joins and folds, a longer word, the list as the only source), SJC-14 (`judge-material.test.ts`:
 no word in either material or its rendered text), SJW-12 and SJW-13 (`worker.test.ts`), MGR-27 (the
 real-row lint names the table for files after `20261208140300`), and the browser tests SWL-1 to SWL-4 of
-`e2e/screening-pipeline.spec.ts` on the doors and on the claim's `words` for a scratch market. Every
+`e2e/screening-words.spec.ts` (SWL-1..4, split out of the pipeline's spec by INC-1564) on the doors and on the claim's `words` for a scratch market. Every
 test plants scratch words of its own; no real word is in the repository.
 
 ## The doors' claim, the salted words and the hold mark (cursor-c1)
@@ -396,7 +399,7 @@ passes `second` and `appeal`, and only for the label `photo <order>` of a doubte
 or appeal verdict did not name, and only when its fit holds the photos word (the record that its judge
 was given the photos); the shadow branch shows none. The worker's side and the proof are in
 `docs/features/screening-judges.md` ("The doubted photos"); the browser proof is SDP-9..12 in
-`e2e/screening-pipeline.spec.ts`. The rules constant is 5 (`rules-version.ts`) because the judge
+`e2e/screening-photos.spec.ts`. The rules constant is 5 (`rules-version.ts`) because the judge
 material and fields are rules modules.
 
 ## The test queue and a language's proof (cursor-stage2-b7, DEC-615)
@@ -427,7 +430,10 @@ sealed by `admin_seal_screening_test_set` and asked for a run by `admin_start_sc
 `screening_test_photos` mirror the live three: `screeningDoors` reads them unchanged, and the one
 worker (`runScreening`) works them. The claim opens the runs that are due (an active set with no
 run, a run asked for, a closed run over seven days old, another rules version) when both of the
-market's pass marks are sealed; it takes any due item on the backend and carries no aim (INC-1570).
+market's pass marks are sealed; called without a set it takes any due item on the backend. Its third
+argument `p_set` (trailing, `DEFAULT NULL`, INC-1570; the migration
+`20261212200244_41bae0ed-d9fd-4cf7-8448-eaf6822f6241.sql`) aims it: it then abandons, closes, opens and
+takes the runs of that set alone, and a set that is not in `screening_test_sets` is `badValue:set`.
 `screening_test_close` closes a run and applies the frozen bars (the language bar for `test`, the
 attack bar for `attack`); a `screening.language_proven` audit row is written only when the proven
 answer changes. The scheduled job `screening-test-run` (every minute; `src/server/jobs/screening-test-run.ts`)
@@ -440,13 +446,15 @@ closing `passed` and the reader's "proven", a clean first answer passing at the 
 proven language, and a failed run or a changed policy un-proving a language with its audit row
 (`supabase/migrations/20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql`, proofs (d), (e), (f)).
 The browser lane cannot reach a decided `pass` (the site's marks ship closed and a band moves only at
-its one-way seal), so `e2e/screening-pipeline.spec.ts` proves what it can reach: SPT-1 (a `test` set
+its one-way seal), so `e2e/screening-test-sets.spec.ts` proves what it can reach: SPT-1 (a `test` set
 imported in two calls and sealed, run to its end over the three test doors, closing `failed` with the
 counts its items give; the reader shows the language not proven and no proof row is written), SPT-4
 (every refusal of the four staff doors, with nothing written) and SPT-5 (an `attack` set, a doubted
 test photo judged with its image at the second pass and never at the first, a run closing `passed`,
-and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 are
-`@global-state`: the test claim has no aim.
+and no table or function open to a visitor or a signed-in person). SPT-1 and SPT-5 aim the test
+claim at their own set (`runTestWorkerUntil`'s `set`, which the helper hands to `p_set`; `onlySetOf`
+reads the market's one set), so neither is `@global-state`; a test that calls the claim with no set
+still is, because that claim takes whatever test item is due on the database.
 
 ## The test sets' screens (Lovable, lane LQ)
 

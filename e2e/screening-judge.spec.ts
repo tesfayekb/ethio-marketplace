@@ -4,11 +4,13 @@ import { postRoute } from "./helpers/posting";
 import { passwordGrant } from "./helpers/session";
 import { adminClient } from "./helpers/users";
 import { doorAnswer } from "./helpers/door-answer";
+import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { cleanAnswer, flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import {
   appealsOf,
   jobsOf,
   listingRow,
+  plantMarketDial,
   plantPolicyCode,
   reapScreening,
   scratchMarket,
@@ -71,6 +73,25 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     const [row] = await appealsOf(ad);
     return row;
   }
+
+  /** A job's state, outcome and who claimed it: `start` is the screen route's aimed claim, null no claim at all. */
+  async function jobClaim(job: string) {
+    const { data, error } = await adminClient()
+      .from("screening_jobs")
+      .select("state, outcome, claim_source")
+      .eq("id", job)
+      .single();
+    expect(error, "the job's read").toBeNull();
+    return {
+      state: String(data?.state),
+      outcome: data?.outcome ?? null,
+      claim_source: data?.claim_source ?? null,
+    };
+  }
+
+  /** A scratch market's own second pass mark inside the seeded band: a clean answer (risk 0) lies under it. */
+  const markUnderBand = (market: PipelineMarket) =>
+    plantMarketDial(market, "second.pass_mark", { value: 0.5, floor: 0, ceiling: SEEDED_CEILING });
 
   function codesOf(verdict: { codes: unknown } | undefined): string[] {
     const codes = verdict?.codes;
@@ -187,8 +208,17 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
   });
 
   test("SJA-9 a first appeal read clean by the second AI is upheld while the site's pass mark ships closed: the ad stays rejected, the appeal upheld, the answer's verdict named and the job applied", async () => {
-    // The precondition (INC-1525): an appeal is overturned only under the site's `second.pass_mark`, which ships 0 with its band [0, 0]
-    // (pass nothing until staff set it); no test may change a real row, so no lane reaches the overturn. File 8's proof (c) holds it on SQL.
+    // The precondition (INC-1525, DEC-627): an appeal is overturned only under the `second.pass_mark` its market reads, and this market has no
+    // row of its own, so it reads the site's: value 0 (pass nothing until staff set it) with its band [0, 0] as the migrations leave it, or [0, 1]
+    // on a backend that carries the lane seed (e2e/helpers/lane-seed.ts), which widens the band and leaves the value. No test changes a real row;
+    // SJA-13 holds the overturn on a market's own mark inside the seeded band.
+    const seeded = await laneSeeded();
+    test.info().annotations.push({
+      type: "branch",
+      description: seeded
+        ? "SJA-9: the lane seed's band, the site's mark at value 0 inside [0, 1]"
+        : "SJA-9: the migrations' band, the site's mark at value 0 inside [0, 0]",
+    });
     const mark = await adminClient()
       .from("screening_dials")
       .select("value, ceiling")
@@ -197,8 +227,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     expect(mark.error, "SJA-9: the pass mark's read").toBeNull();
     expect(
       mark.data,
-      "SJA-9's precondition: the site's second.pass_mark ships closed (value 0, ceiling 0), so no answer is under it",
-    ).toEqual([{ value: 0, ceiling: 0 }]);
+      "SJA-9's precondition: the site's second.pass_mark holds value 0, so no answer is under it",
+    ).toEqual([{ value: 0, ceiling: seeded ? SEEDED_CEILING : 0 }]);
     const market = await openPipelineMarket();
     markets.push(market);
     const rule = await plantPolicyCode(market, "fixable");
@@ -323,25 +353,97 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     expect((await listingRow(ad)).status).toBe("rejected");
   });
 
-  test("SST-5 the screen route answers at once and, while the two screening switches ship off, the ad's job stays queued and unclaimed after the answer", async ({
+  test("SJA-13 on a lane that opens the gates, an appeal the second AI reads clean is overturned through the screen route's start: the ad is live, the appeal overturned with the answer's verdict named, the job claimed by the start", async ({
     page,
   }) => {
-    // The precondition (INC-1526): the start runs after the answer and stops at its gate, `screening_first` and `screening_second` shipping
-    // off (staff) and no test being allowed to change a real row; no lane reaches the start's claim. SST-4 and SST-6 to SST-10 hold its call,
-    // its aim and its place after the answer.
-    const switches = await adminClient()
-      .from("ai_features")
-      .select("feature, enabled, off_reason")
-      .in("feature", ["screening_first", "screening_second"])
-      .order("feature");
-    expect(switches.error, "SST-5: the switches' read").toBeNull();
-    expect(
-      switches.data,
-      "SST-5's precondition: both screening switches ship off (staff), so the start's gate is shut",
-    ).toEqual([
-      { feature: "screening_first", enabled: false, off_reason: "staff" },
-      { feature: "screening_second", enabled: false, off_reason: "staff" },
+    test.skip(
+      !(await laneSeeded()),
+      "SJA-13 needs the lane seed (DEC-627): it runs on CI's temporary backends, never on ethio-staging",
+    );
+    test.setTimeout(120_000);
+    const market = await openPipelineMarket();
+    markets.push(market);
+    await markUnderBand(market);
+    const rule = await plantPolicyCode(market, "fixable");
+    const { ad, appeal, seller } = await appealedAd(market, rule);
+    const [queued] = (await jobsOf(ad)).slice(-1);
+    expect([queued?.state, queued?.stage], "SJA-13: the appeal made a job at stage appeal").toEqual(
+      ["queued", "appeal"],
+    );
+
+    // The real route, as the seller calls it after a door: it answers at once and the start runs the second AI's read after the answer.
+    const session = await passwordGrant(seller.email, seller.password);
+    const started = await postRoute(
+      page,
+      "/api/listings/screen",
+      { listingId: ad },
+      { token: session.access_token },
+    );
+    expect([started.status, started.payload["ok"]], JSON.stringify(started.payload)).toEqual([
+      200,
+      true,
     ]);
+    await expect
+      .poll(async () => (await appealRow(ad))?.state, {
+        message: "SJA-13: the clean answer under the market's mark overturns the appeal",
+        timeout: 60_000,
+        intervals: [1_000],
+      })
+      .toBe("overturned");
+    expect((await listingRow(ad)).status, "SJA-13: the refusal is lifted").toBe("active");
+    const last = (await verdictsOf(ad)).at(-1);
+    expect([last?.pass, last?.decision], "SJA-13: the answer is the appeal's pass").toEqual([
+      "appeal",
+      "pass",
+    ]);
+    const row = await appealRow(ad);
+    expect([row?.id, row?.answer_verdict_id], "SJA-13: the answer's verdict is named").toEqual([
+      appeal,
+      last?.id,
+    ]);
+    await expect
+      .poll(async () => (await jobClaim(String(queued?.id))).state, {
+        message: "SJA-13: the job closes",
+        timeout: 30_000,
+        intervals: [500],
+      })
+      .toBe("done");
+    expect(await jobClaim(String(queued?.id)), "SJA-13: the start's own claim, applied").toEqual({
+      state: "done",
+      outcome: "applied",
+      claim_source: "start",
+    });
+  });
+
+  test("SST-5 the screen route answers at once; with the two screening switches shut (a backend without the lane seed) the ad's job stays queued and unclaimed after the answer", async ({
+    page,
+  }) => {
+    // The precondition (INC-1526, DEC-627): the start runs after the answer and stops at its gate where `screening_first` and `screening_second`
+    // ship off (staff) — every backend but a lane that carries the seed (e2e/helpers/lane-seed.ts), which turns them on; no test changes a real
+    // row. On such a lane the answer, the refusals and the 401 below hold the same, and the start's claim is SST-12's. SST-4 and SST-6 to SST-10
+    // hold its call, its aim and its place after the answer.
+    const seeded = await laneSeeded();
+    test.info().annotations.push({
+      type: "branch",
+      description: seeded
+        ? "SST-5: the lane seed's gates are open, the start's claim is SST-12's"
+        : "SST-5: the gates ship shut, the job stays queued after the answer",
+    });
+    if (!seeded) {
+      const switches = await adminClient()
+        .from("ai_features")
+        .select("feature, enabled, off_reason")
+        .in("feature", ["screening_first", "screening_second"])
+        .order("feature");
+      expect(switches.error, "SST-5: the switches' read").toBeNull();
+      expect(
+        switches.data,
+        "SST-5's precondition: both screening switches ship off (staff), so the start's gate is shut",
+      ).toEqual([
+        { feature: "screening_first", enabled: false, off_reason: "staff" },
+        { feature: "screening_second", enabled: false, off_reason: "staff" },
+      ]);
+    }
     const market = await openPipelineMarket();
     markets.push(market);
     const seller = await scratchSeller(reap);
@@ -350,13 +452,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     const [before] = await jobsOf(ad);
     expect(before?.state, "SST-5: the ad's job waits").toBe("queued");
     const jobState = async (): Promise<{ state: string; claim_source: string | null }> => {
-      const { data, error } = await adminClient()
-        .from("screening_jobs")
-        .select("state, claim_source")
-        .eq("id", String(before?.id))
-        .single();
-      expect(error, "SST-5: the job's read").toBeNull();
-      return { state: String(data?.state), claim_source: data?.claim_source ?? null };
+      const { state, claim_source } = await jobClaim(String(before?.id));
+      return { state, claim_source };
     };
     expect(await jobState(), "SST-5: nothing has claimed it").toEqual({
       state: "queued",
@@ -376,20 +473,22 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     ]);
     // The start runs in the answer's tail and stops at its closed gate within a request; the window below is how long the test lets it, so a
     // claim that does come shows (the ruling's window: no longer than the 30 s the claim was waited for before).
-    const START_WINDOW_MS = 10_000;
-    const answered = Date.now();
-    await expect
-      .poll(
-        async () =>
-          Date.now() - answered >= START_WINDOW_MS ? await jobState() : "within the window",
-        {
-          message:
-            "SST-5: after the window the job is still queued and unclaimed (the gate is shut)",
-          timeout: START_WINDOW_MS + 10_000,
-          intervals: [1_000],
-        },
-      )
-      .toEqual({ state: "queued", claim_source: null });
+    if (!seeded) {
+      const START_WINDOW_MS = 10_000;
+      const answered = Date.now();
+      await expect
+        .poll(
+          async () =>
+            Date.now() - answered >= START_WINDOW_MS ? await jobState() : "within the window",
+          {
+            message:
+              "SST-5: after the window the job is still queued and unclaimed (the gate is shut)",
+            timeout: START_WINDOW_MS + 10_000,
+            intervals: [1_000],
+          },
+        )
+        .toEqual({ state: "queued", claim_source: null });
+    }
 
     const bad = await postRoute(
       page,
@@ -407,6 +506,62 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     ).toEqual([200, false, [{ field: "listingId", reason: "badShape", detail: "invalid_format" }]]);
     const anonymous = await postRoute(page, "/api/listings/screen", { listingId: ad });
     expect(anonymous.status, "SST-5: no bearer").toBe(401);
+  });
+
+  test("SST-12 on a lane that opens the gates, the screen route's start claims the ad's job after its answer: the claim is the start's and the job runs to its end", async ({
+    page,
+  }) => {
+    test.skip(
+      !(await laneSeeded()),
+      "SST-12 needs the lane seed (DEC-627): it runs on CI's temporary backends, never on ethio-staging",
+    );
+    test.setTimeout(120_000);
+    const market = await openPipelineMarket();
+    markets.push(market);
+    await markUnderBand(market);
+    const seller = await scratchSeller(reap);
+    const ad = await seedAd(reap, seller, "screening");
+    await homeIn(ad, market);
+    const [before] = await jobsOf(ad);
+    expect(before?.state, "SST-12: the ad's job waits").toBe("queued");
+    const job = String(before?.id);
+    expect(await jobClaim(job), "SST-12: nothing has claimed it").toEqual({
+      state: "queued",
+      outcome: null,
+      claim_source: null,
+    });
+
+    const session = await passwordGrant(seller.email, seller.password);
+    const answer = await postRoute(
+      page,
+      "/api/listings/screen",
+      { listingId: ad },
+      { token: session.access_token },
+    );
+    expect([answer.status, answer.payload["ok"]], JSON.stringify(answer.payload)).toEqual([
+      200,
+      true,
+    ]);
+    // The gate is open: the start's aimed claim takes the job, whatever the judges then decide.
+    await expect
+      .poll(async () => (await jobClaim(job)).claim_source, {
+        message: "SST-12: the start claimed the ad's job",
+        timeout: 60_000,
+        intervals: [500],
+      })
+      .toBe("start");
+    await expect
+      .poll(async () => (await jobClaim(job)).state, {
+        message: "SST-12: the claimed job runs to its end",
+        timeout: 60_000,
+        intervals: [1_000],
+      })
+      .toBe("done");
+    expect(await jobClaim(job), "SST-12: the start's claim, applied").toEqual({
+      state: "done",
+      outcome: "applied",
+      claim_source: "start",
+    });
   });
 
   test("SPM-1 two moves side by side take their own ad's job, never each other's (INC-1518)", async () => {

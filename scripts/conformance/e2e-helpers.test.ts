@@ -26,7 +26,9 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * `signInStaff`, `asStaff`, `staffSession` and `declareStaffFactor` (e2e/helpers/staff-factor.ts, cursor
  * bundle 6), and the account's language (e2e/helpers/account-language.ts).
  * - CF-HELPERS-1: no e2e/*.spec.ts declares its own copy — a local `function`, or a `const` holding
- *   a function, of one of the names below (a `const asAnon = await …` answer is a value, not a copy);
+ *   a function, of a function any `e2e/helpers` module exports (read from the TypeScript tree,
+ *   INC-1534: `copiedNames`) or of a retired name below (a `const asAnon = await …` answer is a
+ *   value, not a copy);
  *   and no spec inserts a role inline (`.from("roles").insert(`, matched across lines; housekeeping
  *   turn 3b, LGA-22) — a scratch role is `grantScratchRole`'s (e2e/helpers/users.ts).
  * - CF-HELPERS-2: no e2e file disables `rules-of-hooks`: a harness helper is named by its verb,
@@ -89,17 +91,24 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  *   imports `@axe-core/playwright` or constructs `AxeBuilder` — every audit goes through the one
  *   audit, `auditPage` (axeBuilderFindings). Planted: house-style.spec.ts at 0866d9756 (its lines 1
  *   and 22, inline).
+ * - CF-HELPERS-18 (Stage 2 b12, INC-1566): the setup's reaper sweeps the storage purge queue —
+ *   `.from("storage_purges").delete()` by the scratch key prefix, `attempts` 0 and the cutoff
+ *   (queueSweepFindings); a row the job tried and failed is the job's to retry.
+ * - CF-HELPERS-19 (Stage 2 b12, INC-1557): a test whose body calls `.rpc("admin_stop_screening"` is
+ *   `@global-state` and skips every layout but one through `projectLayoutOf` (stopPressFindings):
+ *   the stop closes every market's switch, so two projects pressing it at once close each other's.
  * The page's client read by hand is CF-BC-1's (browser-client.test.ts) — one guard per concern.
  * Allowlist: e2e-helpers-allowlist.txt, `<file> <name> | reason | until`.
  */
 
-export const COPIED_NAMES = [
-  "asPerson",
-  "asStaff",
-  "signInStaff",
-  "staffSession",
-  "declareStaffFactor",
-  "asAnonymous",
+/**
+ * INC-1534 — CF-HELPERS-1 reads THE DEFINITION, not a list: every function an `e2e/helpers` module
+ * exports (`export function`, `export const x = () => …`, or a local function named in an
+ * `export { … }`), read from the TypeScript tree. `RETIRED_NAMES` are the names of helpers that were
+ * folded into others and no module exports now; a copy of one is still refused. A name joins the
+ * census by being exported, never by an edit here.
+ */
+export const RETIRED_NAMES = [
   "asAnon",
   "rpcResult",
   "rpcFromBrowser",
@@ -108,24 +117,61 @@ export const COPIED_NAMES = [
   "clientReady",
   "restBase",
   "answerOf",
-  "bearerClient",
-  "grantRole",
   "grantAdmin",
   "scratchHolder",
   "signInAsSuperAdmin",
   "setAmharicAccount",
-  "setAccountLanguage",
-  "seedAccountLanguage",
-  "waitForLanguageSettled",
-  "chooseFilter",
-  "chooseInList",
-  "seedLegalDocument",
-  "seedLegalVersion",
-  "destroyLegalKind",
-  "destroyLegalChain",
-  "deleteLegalVersions",
-  "isCardTwin",
 ];
+const isExported = (node: ts.Node) =>
+  ts.canHaveModifiers(node) &&
+  (ts.getModifiers(node) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+const holdsFunction = (init: ts.Expression | undefined) =>
+  init !== undefined && (ts.isArrowFunction(init) || ts.isFunctionExpression(init));
+
+/** The function names each helper module exports, with the module that exports them. */
+export function helperExportNames(files: string[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const local = new Set<string>();
+    for (const statement of source.statements) {
+      if (ts.isFunctionDeclaration(statement) && statement.name) {
+        local.add(statement.name.text);
+        if (isExported(statement)) names.set(statement.name.text, file);
+      } else if (ts.isVariableStatement(statement)) {
+        for (const declaration of statement.declarationList.declarations) {
+          if (!ts.isIdentifier(declaration.name) || !holdsFunction(declaration.initializer))
+            continue;
+          local.add(declaration.name.text);
+          if (isExported(statement)) names.set(declaration.name.text, file);
+        }
+      }
+    }
+    for (const statement of source.statements) {
+      if (
+        !ts.isExportDeclaration(statement) ||
+        statement.moduleSpecifier !== undefined ||
+        statement.exportClause === undefined ||
+        !ts.isNamedExports(statement.exportClause)
+      )
+        continue;
+      for (const element of statement.exportClause.elements)
+        if (local.has((element.propertyName ?? element.name).text))
+          names.set(element.name.text, file);
+    }
+  }
+  return names;
+}
+
+/** The names a spec may not declare: what the helpers export now, and the retired names. */
+export const copiedNames = (
+  helperFiles: string[] = walkFiles(["e2e/helpers"], { ext: ["ts"] }),
+) => [...new Set([...helperExportNames(helperFiles).keys(), ...RETIRED_NAMES])];
 const HOOKS_DISABLE = /rules-of-hooks/;
 const LANGUAGE_WRITE =
   /\.from\(\s*["'`]profiles["'`]\s*\)\s*\.update\(\s*\{[^}]*?\bpreferred_language\b/g;
@@ -191,6 +237,72 @@ export function roleInsertFindings(specs: string[]): HelperFinding[] {
         what: "inserts a role inline: grantScratchRole (e2e/helpers/users.ts)",
         key: `${file} roles.insert`,
       });
+  }
+  return findings;
+}
+
+/**
+ * CF-HELPERS-18 (Stage 2 b12, INC-1566) — the setup's reaper sweeps THE STORAGE PURGE QUEUE: the
+ * deletion of a scratch photo row queues its file (a key of the scratch prefix), and the queue's
+ * rows the job never tried (`attempts` 0) are dropped by key prefix and age; a row the job tried
+ * and failed is its to retry. `text` is the setup's source; an empty answer is a sweep that
+ * reads `.from("storage_purges").delete()` with the three filters.
+ */
+const QUEUE_SWEEP =
+  /\.from\(\s*"storage_purges"\s*\)\s*\.delete\(\)\s*\.like\(\s*"key"\s*,\s*likePrefix\(\s*SCRATCH_PREFIXES\.dash\s*\)\s*\)\s*\.eq\(\s*"attempts"\s*,\s*0\s*\)\s*\.lt\(\s*"created_at"\s*,\s*cutoff\s*\)/;
+export function queueSweepFindings(file: string, text: string): HelperFinding[] {
+  return QUEUE_SWEEP.test(codeOf(text))
+    ? []
+    : [
+        {
+          file,
+          line: 1,
+          what: "does not sweep storage_purges by the scratch key prefix, attempts 0 and the cutoff (INC-1566)",
+          key: `${file} storage_purges`,
+        },
+      ];
+}
+
+/**
+ * CF-HELPERS-19 (Stage 2 b12, INC-1557) — a test that PRESSES THE EMERGENCY STOP runs in one project.
+ * The stop (`admin_stop_screening`) sets to 0 every switch row that is on, every market's, so two
+ * projects pressing it at once on the shared database close each other's scratch markets between a
+ * test's two reads. A test whose body calls the door by name (`.rpc("admin_stop_screening"`) is
+ * `@global-state` (the serial pass) AND skips every layout but one through `projectLayoutOf`
+ * (e2e/helpers/layout.ts); a list of doors a test only calls to see them refused is no press.
+ */
+const STOP_PRESS = /\.rpc\(\s*"admin_stop_screening"/;
+export function stopPressFindings(files: Array<{ file: string; text: string }>): HelperFinding[] {
+  const findings: HelperFinding[] = [];
+  for (const { file, text: source } of files) {
+    if (!source.includes("admin_stop_screening")) continue;
+    visitTs(
+      file,
+      (node, tree) => {
+        if (
+          !ts.isCallExpression(node) ||
+          !/^test(?:\.(?:only|fixme|slow|fail))?$/.test(node.expression.getText(tree))
+        )
+          return;
+        const fn = node.arguments.find((a) => ts.isArrowFunction(a) || ts.isFunctionExpression(a));
+        if (fn === undefined || !STOP_PRESS.test(codeOf(fn.getText(tree)))) return;
+        const head = node.arguments
+          .filter((a) => a !== fn)
+          .map((a) => a.getText(tree))
+          .join(" ");
+        const body = codeOf(fn.getText(tree));
+        const serial = /["']@global-state["']/.test(head);
+        const once = /\btest\.skip\([^;]*projectLayoutOf\(/s.test(body);
+        if (serial && once) return;
+        findings.push({
+          file,
+          line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+          what: `presses the emergency stop in every project: tag it @global-state and test.skip(projectLayoutOf(testInfo) !== "<one layout>") (INC-1557)`,
+          key: `${file} stop-press`,
+        });
+      },
+      source,
+    );
   }
   return findings;
 }
@@ -1084,7 +1196,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
     () => {
       const files = e2eFiles();
       const findings = [
-        ...copyFindings(specs(), COPIED_NAMES),
+        ...copyFindings(specs(), copiedNames()),
         ...roleInsertFindings(specs()),
         ...hooksDisableFindings(files),
         ...languageWriteFindings(specs()),
@@ -1103,6 +1215,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         ...cardTwinFindings(files),
         ...styleOpenFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...axeBuilderFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+        ...stopPressFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
       ];
       const allowances = readAllowlist(
         ALLOWLIST,
@@ -1161,17 +1274,54 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
           "});",
           "async function chooseFilter() {}",
           "async function chooseInList() {}",
+          "const plantedArrow = async () => {};",
+          "function plantedListed() {}",
+          "function plantedPrivate() {}",
           "",
         ].join("\n"),
       );
-      expect(roleInsertFindings([spec]).map((f) => f.line)).toEqual([13]);
-      expect(copyFindings([spec], COPIED_NAMES).map((f) => [f.line, f.key])).toEqual([
-        [2, `${spec} asPerson`],
-        [4, `${spec} rpcResult`],
-        [5, `${spec} scratchHolder`],
-        [16, `${spec} chooseFilter`],
-        [17, `${spec} chooseInList`],
+      // INC-1534: the names are read from the helper modules' exports (a declaration, an arrow held
+      // in a const, a local function named in an export list), never a list typed here; a function
+      // a module keeps to itself is not a name.
+      const helperModule = join(dir, "planted-helper.ts");
+      writeFileSync(
+        helperModule,
+        [
+          "export async function asPerson() {}",
+          "export function chooseFilter() {}",
+          "export const chooseInList = async () => {};",
+          "export const plantedArrow = async () => {};",
+          "function inner() {}",
+          "export { inner as plantedListed };",
+          "function plantedPrivate() {}",
+          "export const plantedValue = 1;",
+          "",
+        ].join("\n"),
+      );
+      expect([...helperExportNames([helperModule]).keys()].sort()).toEqual([
+        "asPerson",
+        "chooseFilter",
+        "chooseInList",
+        "plantedArrow",
+        "plantedListed",
       ]);
+      expect(
+        RETIRED_NAMES.every(
+          (name) => !helperExportNames(walkFiles(["e2e/helpers"], { ext: ["ts"] })).has(name),
+        ),
+      ).toBe(true);
+      expect(roleInsertFindings([spec]).map((f) => f.line)).toEqual([13]);
+      expect(copyFindings([spec], copiedNames([helperModule])).map((f) => [f.line, f.key])).toEqual(
+        [
+          [2, `${spec} asPerson`],
+          [4, `${spec} rpcResult`],
+          [5, `${spec} scratchHolder`],
+          [16, `${spec} chooseFilter`],
+          [17, `${spec} chooseInList`],
+          [18, `${spec} plantedArrow`],
+          [19, `${spec} plantedListed`],
+        ],
+      );
       expect(hooksDisableFindings([spec]).map((f) => f.line)).toEqual([6]);
       expect(languageWriteFindings([spec]).map((f) => f.line)).toEqual([8]);
       expect(languageWriteFindings([spec], spec)).toEqual([]);
@@ -1188,7 +1338,7 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
           "",
         ].join("\n"),
       );
-      expect(copyFindings([clean], COPIED_NAMES)).toEqual([]);
+      expect(copyFindings([clean], copiedNames([helperModule]))).toEqual([]);
       expect(roleInsertFindings([clean])).toEqual([]);
       expect(hooksDisableFindings([clean])).toEqual([]);
       expect(languageWriteFindings([clean])).toEqual([]);
@@ -1647,6 +1797,66 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       styleOpenFindings(
         e2eFiles().map((path) => ({ file: path, text: readFileSync(path, "utf8") })),
       ),
+    ).toEqual([]);
+  });
+
+  it("CF-HELPERS-18 the setup's reaper sweeps the storage purge queue by the scratch key prefix, and a setup without the line, or with another filter, fails", () => {
+    const setup = "e2e/global-setup.ts";
+    expect(queueSweepFindings(setup, readFileSync(setup, "utf8"))).toEqual([]);
+    const sweep = (filters: string) =>
+      `await supabase.from("storage_purges").delete()${filters}.select("id");`;
+    const whole =
+      '.like("key", likePrefix(SCRATCH_PREFIXES.dash)).eq("attempts", 0).lt("created_at", cutoff)';
+    expect(queueSweepFindings(setup, sweep(whole))).toEqual([]);
+    for (const planted of [
+      "",
+      sweep(".lt('created_at', cutoff)"),
+      sweep('.like("key", likePrefix(SCRATCH_PREFIXES.dash)).lt("created_at", cutoff)'),
+      sweep('.like("key", "e2e-%").eq("attempts", 0).lt("created_at", cutoff)'),
+      `// ${sweep(whole)}`,
+    ])
+      expect(queueSweepFindings(setup, planted).map((f) => f.key)).toEqual([
+        `${setup} storage_purges`,
+      ]);
+  });
+
+  it("CF-HELPERS-19 a test that presses the emergency stop is @global-state and runs in one layout; a list of doors it only sees refused, and a commented press, are none", () => {
+    const test = (head: string, body: string) =>
+      [
+        'import { test } from "./fixtures";',
+        `test(${head}, async ({ request: _request }, testInfo) => {`,
+        body,
+        "});",
+      ].join("\n");
+    const press = 'await stopper.staff.rpc("admin_stop_screening", { p_reason: "x" });';
+    const once = 'test.skip(projectLayoutOf(testInfo) !== "desktop", "one layout");';
+    const read = (text: string) => stopPressFindings([{ file: "e2e/planted.spec.ts", text }]);
+    expect(read(test('"S a", { tag: "@global-state" }', `${once}\n${press}`))).toEqual([]);
+    for (const planted of [
+      test('"S b", { tag: "@global-state" }', press),
+      test('"S c"', `${once}\n${press}`),
+      test(
+        '"S d", { tag: "@global-state" }',
+        `test.skip(layoutOf(page) !== "desktop", "x");\n${press}`,
+      ),
+    ])
+      expect(read(planted).map((f) => [f.line, f.key])).toEqual([
+        [2, "e2e/planted.spec.ts stop-press"],
+      ]);
+    // doors listed to be seen refused, and a press in a comment, are not a press
+    expect(
+      read(
+        test('"S e"', 'for (const door of ["admin_stop_screening"]) await member.rpc(door, {});'),
+      ),
+    ).toEqual([]);
+    expect(read(test('"S f"', `// ${press}`))).toEqual([]);
+    expect(
+      stopPressFindings([
+        {
+          file: "e2e/screening-pipeline.spec.ts",
+          text: readFileSync("e2e/screening-pipeline.spec.ts", "utf8"),
+        },
+      ]),
     ).toEqual([]);
   });
 

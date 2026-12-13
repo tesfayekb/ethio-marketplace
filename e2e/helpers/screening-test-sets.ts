@@ -12,9 +12,9 @@ import { adminClient } from "./users";
  * What a browser test needs beside the shared market and judge helpers to drive the test queue, and
  * nothing else (K1): a scratch market whose two pass marks are its own sealed rows (a run opens only on
  * sealed marks), items of harmless scratch text in the shape the staff door takes, a tag of letters that
- * is each test's own (the judge's script answers by it: the test claim has no aim, so the script is
- * content-keyed, never order-keyed), and a reader of the five tables for one market (a refused call
- * leaves them as they were).
+ * is each test's own (the judge's script answers by it, so the script is content-keyed, never
+ * order-keyed), the one set a market holds (the aim of the test claim), and a reader of the five
+ * tables for one market (a refused call leaves them as they were).
  *
  * No item here is a real test item: a title is the tag and a role word; a description says it is a
  * scratch item; the expected outcome is the test's own plan for that scratch row. Every row made through
@@ -113,6 +113,23 @@ export async function sealedMarket(): Promise<PipelineMarket> {
 
 function fail(step: string, message: string): never {
   throw new Error(`[e2e:spt] ${step} failed: ${message}`);
+}
+
+/**
+ * The id of the one set a scratch market holds: what a test that runs its own set aims the test claim
+ * at (`p_set`, C1). A market with none, or with more than one, is a failure of the test's own setup.
+ */
+export async function onlySetOf(code: string): Promise<string> {
+  const read = await adminClient()
+    .from("screening_test_sets")
+    .select("id")
+    .eq("country_code", code);
+  if (read.error) fail("reading the market's set", read.error.message);
+  const [one, ...rest] = read.data;
+  if (one === undefined || rest.length > 0) {
+    fail("the market's set", `expected one set, found ${read.data.length}`);
+  }
+  return one.id;
 }
 
 /**

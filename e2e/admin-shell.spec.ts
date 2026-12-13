@@ -14,6 +14,7 @@ import { ITEM_ACTIVE } from "../src/components/shell/menu-row";
 import { signInStaff } from "./helpers/staff-factor";
 import { MOST_PAGES } from "./helpers/parts";
 import {
+  adminMenuRow,
   expectPanelOffered,
   gotoReady,
   openPanel,
@@ -69,19 +70,10 @@ function isMobile(page: import("@playwright/test").Page): boolean {
  * panel, not in the rail: the group's row is hovered, and the row is read in the panel.
  */
 async function railOffers(page: import("@playwright/test").Page, id: string) {
-  const rail = page.getByTestId("app-rail");
-  const section = ADMIN_SECTIONS.find((s) => s.id === id);
-  const groupId = section ? sectionGroupId(section) : null;
-  if (!groupId) {
-    await expect(rail.getByTestId(`rail-item-ad-${id}`)).toBeVisible({ timeout: 15000 });
-    return;
-  }
-  await expect(rail.getByTestId(`rail-item-ad-${id}`)).toHaveCount(0);
-  await rail.getByTestId(`admin-group-${groupId}`).hover();
-  const panel = page.getByTestId("submenu-panel");
-  await expect(panel.getByTestId(`rail-item-ad-${id}`)).toBeVisible({ timeout: 15000 });
-  await page.mouse.move(900, 700);
-  await expect(page.getByTestId("submenu-panel")).toHaveCount(0);
+  // INC-1503: the one reader of a section's row, where the menu draws it (e2e/helpers/ui.ts).
+  await adminMenuRow(page, id, async (row, kind) => {
+    if (kind === "row") await expect(row).toBeVisible({ timeout: 15000 });
+  });
 }
 
 /**

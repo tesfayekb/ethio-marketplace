@@ -1,7 +1,7 @@
 import { type Locator, type Page } from "@playwright/test";
 
-import { expect } from "../fixtures";
-import { countrySlotCodes, userAssignedCodes } from "./country-slot";
+import { expect, test } from "../fixtures";
+import { countrySlotCodes, planSlotDraw, userAssignedCodes } from "./country-slot";
 import { isCardTwin } from "./layout";
 import { removeScratchMarketRows } from "./scratch-market-rows";
 import { SCRATCH_PREFIXES } from "./scratch";
@@ -31,19 +31,56 @@ export function isUserAssigned(code: string): boolean {
   return userAssignedCodes().includes(code.toUpperCase());
 }
 
-/** A free user-assigned code, asserted ABSENT from `countries` before use. */
+/**
+ * INC-1586 — the codes this worker's process has handed out and not yet destroyed: a market a hook
+ * made and a later test still uses. The maker never reaps one of them (`planSlotDraw`'s `live`).
+ */
+const handedOut = new Set<string>();
+
+/**
+ * INC-1586 — when the running test began, as the maker sees it: its first draw (a TestInfo carries no
+ * start time, and a market the test makes follows a draw of its own, so nothing the test made is older
+ * than this). A new test, or a retry of one, starts a new reading.
+ */
+const began = { test: "", at: new Date(0) };
+function testBeganAt(): Date {
+  const info = test.info();
+  const id = `${info.testId}#${String(info.retry)}`;
+  if (began.test !== id) {
+    began.test = id;
+    began.at = new Date();
+  }
+  return began.at;
+}
+
+/**
+ * A free user-assigned code, asserted ABSENT from `countries` before use. INC-1586 — when every code
+ * of the worker's slot is held, the maker first reaps the slot's STALE scratch markets (the scratch
+ * name, made before the running test's first draw, not handed out by this process), through the one
+ * market remover (`destroyCountry`), and refuses only when nothing could be reaped: `planSlotDraw`
+ * (e2e/helpers/country-slot.ts) decides, and the maker reaps once.
+ */
 export async function scratchCountryCode(): Promise<string> {
   const parallelIndex = Number(process.env["TEST_PARALLEL_INDEX"] ?? "0");
   const slot = parallelIndex % 8;
   const pool = countrySlotCodes(parallelIndex);
-  const { data, error } = await adminClient().from("countries").select("code").in("code", pool);
-  if (error) throw new Error(`[e2e:l2b] reading the scratch pool failed: ${error.message}`);
-  const taken = new Set((data ?? []).map((row) => row.code));
-  const free = pool.filter((code) => !taken.has(code));
-  if (free.length === 0)
-    throw new Error(`[e2e:l2b] every user-assigned code in slot ${slot} is taken`);
-  const picked = free[Math.floor(Math.random() * free.length)] as string;
-  return picked;
+  const startedAt = testBeganAt();
+  for (let attempt = 0; ; attempt += 1) {
+    const { data, error } = await adminClient()
+      .from("countries")
+      .select("code, name_en, created_at")
+      .in("code", pool);
+    if (error) throw new Error(`[e2e:l2b] reading the scratch pool failed: ${error.message}`);
+    const plan = planSlotDraw(pool, data ?? [], startedAt, handedOut);
+    if (plan.act === "draw") {
+      const picked = plan.free[Math.floor(Math.random() * plan.free.length)] as string;
+      handedOut.add(picked);
+      return picked;
+    }
+    if (plan.act === "refuse" || attempt > 0)
+      throw new Error(`[e2e:l2b] every user-assigned code in slot ${slot} is taken`);
+    for (const code of plan.codes) await destroyCountry(code);
+  }
 }
 
 /** The scratch market's name — what the reaper's predicate reads. */
@@ -283,6 +320,9 @@ export async function countCountries(): Promise<number> {
  */
 export async function destroyCountry(code: string) {
   if (!isUserAssigned(code)) throw new Error(`[e2e:l2b] refusing to destroy ${code}`);
+  // INC-1586: a market being destroyed is no longer one this process holds (a failed removal's row is
+  // the stale one the maker reaps).
+  handedOut.delete(code);
   const supabase = adminClient();
   const fail = (step: string, message: string) => {
     throw new Error(`[e2e:l2b] destroying ${code} failed at ${step}: ${message}`);

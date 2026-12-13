@@ -766,12 +766,12 @@ const baseDir = (() => {
   return dir;
 })();
 
-/** `git diff`'s patch (the API's form, three lines of context) of the fixture and a changed copy. */
-function bundlePatch(change: (lines: string[]) => void, context = 3): string {
-  const head = [...bundleLines];
+/** `git diff`'s patch (the API's form, three lines of context) of a fixture and a changed copy. */
+function patchOf(base: string[], change: (lines: string[]) => void, context = 3): string {
+  const head = [...base];
   change(head);
   const dir = mkdtempSync(join(SCRATCH, "diff-"));
-  writeFileSync(join(dir, "a"), `${bundleLines.join("\n")}\n`);
+  writeFileSync(join(dir, "a"), `${base.join("\n")}\n`);
   writeFileSync(join(dir, "b"), `${head.join("\n")}\n`);
   const result = spawnSync("git", ["diff", "--no-index", `--unified=${context}`, "a", "b"], {
     cwd: dir,
@@ -784,6 +784,9 @@ function bundlePatch(change: (lines: string[]) => void, context = 3): string {
   if (!patch.startsWith("@@")) throw new Error("the planted patch is empty");
   return patch;
 }
+
+const bundlePatch = (change: (lines: string[]) => void, context = 3): string =>
+  patchOf(bundleLines, change, context);
 
 function runAt(cwd: string, pages: Entry[][]) {
   const input = pages.map((p) => JSON.stringify(p)).join("");
@@ -1720,5 +1723,187 @@ describe("the records exception admits an allowlist the list proves (DEC-515 (c)
     });
     expect(unreadable.code, unreadable.out).toBe(0);
     expect(unreadable.out).toContain(ALL_PASS(1));
+  }, 120_000);
+});
+
+/**
+ * cursor-stage2-b12 (A2) — the entry's closure of the ceilings file (the DEC-390 reading). Each case
+ * runs in a scratch directory that holds a fixture of scripts/route-budgets.mjs in its form
+ * (INC-1201: never the live file, which a lane that adds a chunk rewrites), and every patch is
+ * `git diff`'s own output over two fixture texts, with the API's three lines of context and with none
+ * (git's own, for a file the API carries no patch for).
+ */
+const CLOSURE_FILE = "scripts/route-budgets.mjs";
+const closureLines = [
+  "/** A fixture of the ceilings file in its form. */",
+  "export const ROUTE_BUDGETS_KIB = {",
+  CEILING_LINE,
+  "};",
+  "",
+  "export const ENTRY_CLOSURE = {",
+  '  "bundle-mjs": ["a fixture reason that is a whole entry"],',
+  "  chunkTwo: [",
+  '    "the first reason",',
+  '    "the second reason",',
+  "  ],",
+  '  "chunk-three": ["the only reason"],',
+  "};",
+  "",
+  "export const AFTER = { ceiling: 1 };",
+];
+const OPEN_AT = closureLines.indexOf("export const ENTRY_CLOSURE = {");
+const CLOSE_AT = closureLines.indexOf("};", OPEN_AT);
+const SECOND_AT = closureLines.indexOf('    "the second reason",');
+const TWO_AT = closureLines.indexOf("  chunkTwo: [");
+const THREE_AT = closureLines.indexOf('  "chunk-three": ["the only reason"],');
+
+const closureDir = (() => {
+  const dir = mkdtempSync(join(SCRATCH, "closure-"));
+  mkdirSync(join(dir, "scripts"), { recursive: true });
+  writeFileSync(join(dir, CLOSURE_FILE), `${closureLines.join("\n")}\n`);
+  return dir;
+})();
+
+const closureRun = (patch: string, dir = closureDir) =>
+  runAt(dir, [[modified(CLOSURE_FILE, patch)]]);
+const closurePatch = (change: (lines: string[]) => void, context = 3) =>
+  patchOf(closureLines, change, context);
+
+const NOT_A_CEILING = `${CLOSURE_FILE} — a changed line that is not a ceiling line; DEC-390 allows ceiling lines only`;
+const NOT_A_SHAPE = `${CLOSURE_FILE} — a changed line inside the entry's closure that is not a chunk's key line, a one-line entry, a reason or an entry's close; DEC-390 (the entry's closure) admits those four shapes only`;
+const NOT_THE_BASE = `${CLOSURE_FILE} — a change inside the entry's closure whose patch does not agree with the base's file at line`;
+
+describe("the entry's closure of the ceilings file (DEC-390, cursor-stage2-b12 A2)", () => {
+  it("CF-LVB-35 an added or removed line of an entry in the block passes, by the API's patch and by git's", () => {
+    const admitted: [string, (lines: string[]) => void][] = [
+      [
+        "a one-line entry before the closing line",
+        (l) => l.splice(CLOSE_AT, 0, '  "new-chunk": ["why it is in the entry"],'),
+      ],
+      [
+        "a many-line entry before the closing line",
+        (l) => l.splice(CLOSE_AT, 0, "  newChunk: [", '    "first",', '    "second",', "  ],"),
+      ],
+      [
+        "an entry as the block's first line",
+        (l) => l.splice(OPEN_AT + 1, 0, '  "first-chunk": ["why"],'),
+      ],
+      ["a reason added to an entry", (l) => l.splice(SECOND_AT + 1, 0, '    "a third reason",')],
+      ["a reason reworded", (l) => (l[SECOND_AT] = '    "the second reason, reworded",')],
+      ["a one-line entry removed", (l) => l.splice(THREE_AT, 1)],
+      ["a many-line entry removed", (l) => l.splice(TWO_AT, 4)],
+      [
+        "the last entry replaced by a many-line one",
+        (l) => l.splice(THREE_AT, 1, "  replaced: [", '    "why",', "  ],"),
+      ],
+      [
+        "an entry added and a ceiling line moved in one patch",
+        (l) => {
+          l[2] = CEILING.grown;
+          l.splice(CLOSE_AT, 0, '  "new-chunk": ["why"],');
+        },
+      ],
+    ];
+    for (const [what, change] of admitted) {
+      for (const context of [3, 0]) {
+        const result = closureRun(closurePatch(change, context));
+        expect(result.code, `${what} u${context}\n${result.out}`).toBe(0);
+        expect(result.out, what).toContain(NONE_OUTSIDE);
+      }
+    }
+
+    // The file with no patch from the API is read from git, the base's own file beside it.
+    const head = [...closureLines];
+    head.splice(CLOSE_AT, 0, '  "new-chunk": ["why it is in the entry"],');
+    const tree = plant(
+      { [CLOSURE_FILE]: `${closureLines.join("\n")}\n` },
+      { [CLOSURE_FILE]: `${head.join("\n")}\n` },
+    );
+    mkdirSync(join(tree.work, "scripts"), { recursive: true });
+    writeFileSync(join(tree.work, CLOSURE_FILE), `${closureLines.join("\n")}\n`);
+    const patchless = runInGit([[noPatch(CLOSURE_FILE)]], tree);
+    expect(patchless.code, patchless.out).toBe(0);
+    expect(patchless.out).toContain(NONE_OUTSIDE);
+  }, 120_000);
+
+  it("CF-LVB-36 a line of another shape in the block, the same shape outside it, a changed bound, another line, and a patch of another base refuse", () => {
+    const refusedInside: [string, string][] = [
+      ["code", "  evil(),"],
+      ["a comment line", "  // a note"],
+      ["a trailing comment", '  "x": ["why"], // loose'],
+      ["an escaped quote", '    "a \\" b",'],
+      ["a template", "  x: [`why`],"],
+      ["a computed key", '  [evil()]: ["why"],'],
+      ["an empty line", ""],
+    ];
+    for (const [what, text] of refusedInside) {
+      for (const context of [3, 0]) {
+        const result = closureRun(closurePatch((l) => l.splice(CLOSE_AT, 0, text), context));
+        expect(result.code, `${what} u${context}\n${result.out}`).toBe(1);
+        expect(result.out, what).toContain(NOT_A_SHAPE);
+        expect(result.out, what).toContain("1 change(s) outside what a Lovable branch may change");
+      }
+    }
+
+    const refusedOutside: [string, (lines: string[]) => void][] = [
+      ["an entry after the closing line", (l) => l.splice(CLOSE_AT + 1, 0, '  "x": ["why"],')],
+      ["an entry before the opening line", (l) => l.splice(OPEN_AT, 0, '  "x": ["why"],')],
+      ["an entry in the page block", (l) => l.splice(2, 0, '  "x": ["why"],')],
+      ["a reason in the page block", (l) => l.splice(2, 0, '    "why",')],
+      ["the opening line removed", (l) => l.splice(OPEN_AT, 1)],
+      ["the closing line removed", (l) => l.splice(CLOSE_AT, 1)],
+      ["the closing line changed", (l) => (l[CLOSE_AT] = "};evil();")],
+      ["a line after the block", (l) => (l[l.length - 1] = "export const AFTER = { ceiling: 2 };")],
+      ["a line appended", (l) => l.push("const MORE = true;")],
+    ];
+    for (const [what, change] of refusedOutside) {
+      for (const context of [3, 0]) {
+        const result = closureRun(closurePatch(change, context));
+        expect(result.code, `${what} u${context}\n${result.out}`).toBe(1);
+        expect(result.out, what).toContain(NOT_A_CEILING);
+      }
+    }
+    // The opening line rewritten: its replacement lands after the opening line, inside the block
+    // by the base's own place, and is refused for its shape.
+    const reopened = closureRun(
+      closurePatch((l) => (l[OPEN_AT] = "export const ENTRY_CLOSURE = { extra: 1,")),
+    );
+    expect(reopened.code, reopened.out).toBe(1);
+    expect(reopened.out).toContain(NOT_A_SHAPE);
+
+    // A patch built on a base one line shorter at the top: its lines of the block fall inside the
+    // real block's bounds, but its lines around them are not the base's.
+    const shorter = closureLines.slice(1);
+    const onAnotherBase = patchOf(shorter, (l) =>
+      l.splice(CLOSE_AT - 1, 0, '  "new-chunk": ["why"],'),
+    );
+    const other = closureRun(onAnotherBase);
+    expect(other.code, other.out).toBe(1);
+    expect(other.out).toContain(NOT_THE_BASE);
+
+    // A base that holds no such block judges the file as before: an entry-shaped line is no ceiling.
+    const noBlock = closureLines.filter((_, i) => i < OPEN_AT || i > CLOSE_AT);
+    const noBlockDir = mkdtempSync(join(SCRATCH, "closure-none-"));
+    mkdirSync(join(noBlockDir, "scripts"), { recursive: true });
+    writeFileSync(join(noBlockDir, CLOSURE_FILE), `${noBlock.join("\n")}\n`);
+    const none = closureRun(
+      patchOf(noBlock, (l) => l.push('  "x": ["why"],')),
+      noBlockDir,
+    );
+    expect(none.code, none.out).toBe(1);
+    expect(none.out).toContain(NOT_A_CEILING);
+
+    // The patchless path (git's own text) refuses a line of another shape too.
+    const head = [...closureLines];
+    head.splice(CLOSE_AT, 0, "  evil(),");
+    const tree = plant(
+      { [CLOSURE_FILE]: `${closureLines.join("\n")}\n` },
+      { [CLOSURE_FILE]: `${head.join("\n")}\n` },
+    );
+    mkdirSync(join(tree.work, "scripts"), { recursive: true });
+    writeFileSync(join(tree.work, CLOSURE_FILE), `${closureLines.join("\n")}\n`);
+    const viaGit = runInGit([[noPatch(CLOSURE_FILE)]], tree);
+    expect(viaGit.code, viaGit.out).toBe(1);
+    expect(viaGit.out).toContain(NOT_A_SHAPE);
   }, 120_000);
 });

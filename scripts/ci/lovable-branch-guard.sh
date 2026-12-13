@@ -69,10 +69,24 @@
 # a removed empty line is admitted the same way beside a removed route line whose key the patch adds
 # nowhere. Any other empty line still refuses with the ceiling-line message.
 #
+# ENTRY_CLOSURE (cursor-stage2-b12, A2; the DEC-390 reading): the ceilings file also holds the entry's
+# closure, the chunk names every page downloads before it can run (`export const ENTRY_CLOSURE = {` …
+# `};`), and a Lovable lane that adds a chunk to the entry (the bell) must list it there with its
+# reason. An added or removed line INSIDE that block is admitted as a page's ceiling line is, by its
+# shape and its place: the line is a chunk's key line (`  name: [`), a whole one-line entry
+# (`  name: ["reason"],`), one reason of an entry (`    "reason",`) or an entry's close (`  ],`), and
+# its place is read from the base's own file (the guard runs in the base, DEC-413):
+# an added line lands after the block's opening line and not past its closing `};`, a removed line is
+# one of the lines between them. A hunk that touches the block must also agree with the base's file
+# line by line (a patch built on another base is refused, never guessed). Every other changed line of
+# the file stays a ceiling line or a refusal: a line of any other shape inside the block, a line of the
+# same shape outside it, a changed `};` or opening line.
+#
 # Every offending path is listed with its rule; then exit 1. The four exceptions are judged by
 # content: the deletions file takes added lines only; every changed line of the ceilings file is a
-# ceiling line; an allowlist takes removed lines only; the bundle-size file takes its css limit and
-# that one comment. Input that is not the API's JSON arrays is an error (exit 2), never a pass.
+# ceiling line or a line of the entry's closure; an allowlist takes removed lines only; the bundle-size
+# file takes its css limit and that one comment. Input that is not the API's JSON arrays is an error
+# (exit 2), never a pass.
 #
 # A patchless exception file, DEC-398 (INC-1185): GitHub's files API drops `patch` for a file whose
 # diff is too large to carry (the ceilings file's long lines: pull request #55's nine changed lines
@@ -126,6 +140,15 @@ readonly CEILINGS="scripts/route-budgets.mjs"
 readonly BUNDLE_SIZE="scripts/check-bundle-size.mjs"
 # The shape of every route line of scripts/route-budgets.mjs, read from the file.
 readonly CEILING_LINE='^  "[^"]+": \{ ceiling: [0-9]+, public: (true|false) \}, // .+$'
+# cursor-stage2-b12 (A2): the block of the entry's closure in the ceilings file, and the four shapes of
+# a line inside it (read from the file as it is: a chunk's key line, a whole one-line entry, one reason,
+# an entry's close). A string holds no quote and no backslash, so a line that matches is data and can
+# neither end its string nor start code; a comment line is not one of them.
+readonly CLOSURE_OPEN='export const ENTRY_CLOSURE = {'
+readonly CLOSURE_KEY_LINE='^  ("[^"\\]+"|[A-Za-z_][A-Za-z0-9_]*): \[$'
+readonly CLOSURE_ONE_LINE='^  ("[^"\\]+"|[A-Za-z_][A-Za-z0-9_]*): \[("[^"\\]*"(, "[^"\\]*")*)?\],$'
+readonly CLOSURE_REASON_LINE='^    "[^"\\]*",$'
+readonly CLOSURE_END_LINE='^  \],$'
 # DEC-425 and DEC-468: the shape of the stylesheet's and the entry's limit lines, and of DEC-296's
 # comment for each (groups: the measuring place, the old limit, the new limit, `Local`, the `was`
 # value).
@@ -362,6 +385,123 @@ changed_lines() {
   done <<<"$1"
 }
 
+# cursor-stage2-b12 (A2) — the entry's closure in the ceilings file. `closure_bounds` prints the
+# first and the last line number ("start end") of `export const ENTRY_CLOSURE = {` … `};` in the
+# base's own file, nothing when the file holds no such block.
+closure_bounds() {
+  awk -v open="$CLOSURE_OPEN" '$0 == open { s = NR } s && NR > s && $0 == "};" { print s, NR; exit }' "$CEILINGS" 2>/dev/null || true
+}
+
+# One line of the block is a chunk's key line, a whole one-line entry, one reason or an entry's close.
+closure_shape_ok() {
+  local text="$1"
+  if [[ "$text" =~ $CLOSURE_KEY_LINE ]] || [[ "$text" =~ $CLOSURE_ONE_LINE ]] ||
+    [[ "$text" =~ $CLOSURE_REASON_LINE ]] || [[ "$text" =~ $CLOSURE_END_LINE ]]; then
+    return 0
+  fi
+  return 1
+}
+
+# The hunk collected so far (cl_head, and for each line its kind, text and place in the base's file:
+# cl_k, cl_t, cl_o) is judged: a line changed inside the block is taken out of `closure_patch`
+# when its shape is one of the four; the other lines of the hunk go on, untouched, to be judged as
+# ceiling lines. A refusal is left in `closure_why`: a hunk that touches the block and disagrees with
+# the base's file on any line it holds, or a changed line inside the block of another shape.
+closure_flush() {
+  local i n="${#cl_k[@]}" touched=0 base_line
+  local -a admit=()
+  if [ -n "$cl_head" ]; then closure_patch+="${cl_head}"$'\n'; fi
+  for ((i = 0; i < n; i++)); do
+    admit[i]=0
+    if [ "${cl_k[i]}" = "+" ] && [ "${cl_o[i]}" -gt "$cl_start" ] && [ "${cl_o[i]}" -le "$cl_end" ]; then admit[i]=1; fi
+    if [ "${cl_k[i]}" = "-" ] && [ "${cl_o[i]}" -gt "$cl_start" ] && [ "${cl_o[i]}" -lt "$cl_end" ]; then admit[i]=1; fi
+    if [ "${admit[i]}" = "1" ]; then touched=1; fi
+  done
+  if [ "$touched" = "1" ]; then
+    for ((i = 0; i < n; i++)); do
+      if [ "${cl_k[i]}" = " " ] || [ "${cl_k[i]}" = "-" ]; then
+        base_line="$(sed -n "${cl_o[i]}p" "$CEILINGS")"
+        if [ "$base_line" != "${cl_t[i]}" ]; then
+          closure_why="${CEILINGS} — a change inside the entry's closure whose patch does not agree with the base's file at line ${cl_o[i]}; DEC-390 (the entry's closure) judges a patch built on the base only"
+          return
+        fi
+      fi
+    done
+  fi
+  for ((i = 0; i < n; i++)); do
+    if [ "${admit[i]}" = "1" ]; then
+      if ! closure_shape_ok "${cl_t[i]}"; then
+        closure_why="${CEILINGS} — a changed line inside the entry's closure that is not a chunk's key line, a one-line entry, a reason or an entry's close; DEC-390 (the entry's closure) admits those four shapes only"
+        return
+      fi
+    else
+      closure_patch+="${cl_k[i]}${cl_t[i]}"$'\n'
+    fi
+  done
+}
+
+# The patch with the lines it changes inside the entry's closure taken out (`closure_patch`), or the
+# reason it is refused (`closure_why`). A patch of a base that holds no such block goes on whole. The
+# place of each line is the base's: a hunk header's old start, counted on by each context or removed
+# line; an added line takes the old line it lands before, so one added before the block's closing
+# line is inside and one added before its opening line is not.
+closure_filter() {
+  local patch="$1" line bounds old_no=0 a b
+  local hunk_re='^@@ -([0-9]+)(,([0-9]+))? \+[0-9]+(,[0-9]+)? @@'
+  closure_patch=""
+  closure_why=""
+  bounds="$(closure_bounds)"
+  if [ -z "$bounds" ]; then
+    closure_patch="$patch"
+    return
+  fi
+  read -r cl_start cl_end <<<"$bounds"
+  while [ "${patch: -1}" = $'\n' ]; do patch="${patch%$'\n'}"; done
+  cl_k=()
+  cl_t=()
+  cl_o=()
+  cl_head=""
+  while IFS= read -r line; do
+    if [[ "$line" =~ $hunk_re ]]; then
+      closure_flush
+      if [ -n "$closure_why" ]; then return; fi
+      cl_k=()
+      cl_t=()
+      cl_o=()
+      cl_head="$line"
+      a="${BASH_REMATCH[1]}"
+      b="${BASH_REMATCH[3]:-1}"
+      if [ "$b" = "0" ]; then old_no=$((a + 1)); else old_no="$a"; fi
+      continue
+    fi
+    case "$line" in
+      "" | " "*)
+        cl_k+=(" ")
+        cl_t+=("${line:1}")
+        cl_o+=("$old_no")
+        old_no=$((old_no + 1))
+        ;;
+      -*)
+        cl_k+=("-")
+        cl_t+=("${line:1}")
+        cl_o+=("$old_no")
+        old_no=$((old_no + 1))
+        ;;
+      +*)
+        cl_k+=("+")
+        cl_t+=("${line:1}")
+        cl_o+=("$old_no")
+        ;;
+      *)
+        cl_k+=("${line:0:1}")
+        cl_t+=("${line:1}")
+        cl_o+=(0)
+        ;;
+    esac
+  done <<<"$patch"
+  closure_flush
+}
+
 # DEC-425 and DEC-468 — the stylesheet's (`css:`) and the entry's (`js:`) limit lines, judged by
 # content: empty when the patch holds, for each limit it changes, exactly one removed and one added
 # line of that limit and at most one added DEC-296 comment line naming that limit (agreeing with its
@@ -532,6 +672,14 @@ exception_refusal() {
     fi
     bundle_size_refusal "$path" "$patch"
     return
+  fi
+  if [ "$path" = "$CEILINGS" ]; then
+    closure_filter "$patch"
+    if [ -n "$closure_why" ]; then
+      echo "$closure_why"
+      return
+    fi
+    patch="$closure_patch"
   fi
   local added_keys="" removed_keys="" added_empty=0 removed_empty=0 text key
   while IFS= read -r line; do

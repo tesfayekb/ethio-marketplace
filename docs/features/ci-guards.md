@@ -1452,7 +1452,14 @@ once it is on dev; the check's name is `Lovable branch guard (DEC-413)`.
 - **The four exceptions, by content (the fourth, DEC-425, is the next bullet):** `docs/tracking/intentional-deletions.txt` takes
   added lines only; every changed line of `scripts/route-budgets.mjs` must be a ceiling line (the
   shape of its route lines: a quoted route key, `{ ceiling: <n>, public: <true|false> },` and a
-  `//` comment) (DEC-390); and a conformance allowlist, `scripts/conformance/<name>-allowlist.txt`
+  `//` comment) (DEC-390), or — cursor-stage2-b12 A2, the entry's closure — a line inside the base
+  file's `export const ENTRY_CLOSURE = {` … `};` block that is one of four shapes (a chunk's key
+  line, a whole one-line entry, one reason, an entry's close; a string holds no quote or backslash,
+  a comment line is not one) and whose place, read from the base's own file, is inside the block
+  (an added line after the opening line and not past the closing `};`, a removed line between them;
+  CF-LVB-35, CF-LVB-36): a hunk that touches the block must agree with the base's file on every
+  line it holds, and every other line of the file stays a ceiling line or a refusal; and a
+  conformance allowlist, `scripts/conformance/<name>-allowlist.txt`
   directly under that folder (a glob in `is_allowlist`, a nested path ruled out beside it), takes
   removed lines only (DEC-396, which amends DEC-390): the form kit's wave 3 retires the CF-FORM-1
   lines its own change makes stale, as pull request #48 did, and removing an allowance narrows,

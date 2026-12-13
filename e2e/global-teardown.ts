@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 
 import { netRetryLedgerFile } from "./helpers/net-retry";
-import { SCRATCH_PREFIXES, SCRATCH_USER_DOMAIN } from "./helpers/scratch";
+import { inScratchNamespace, SCRATCH_USER_DOMAIN } from "./helpers/scratch";
 import { accountLedgerFile } from "./helpers/users";
 
 import { adminClient, authErrorText, processId, STATE_FILE, type E2EUser } from "./global-setup";
@@ -24,15 +24,9 @@ async function listAll(supabase: ReturnType<typeof adminClient>): Promise<Listed
   return all;
 }
 
-function inNamespace(email: string | undefined): email is string {
-  return Boolean(
-    email && email.startsWith(SCRATCH_PREFIXES.user) && email.endsWith(SCRATCH_USER_DOMAIN),
-  );
-}
-
 /** A fixture belongs to this process iff its local part carries the process id. */
 function ownedBy(email: string | undefined, id: string): email is string {
-  return inNamespace(email) && email.includes(`+${id}-`);
+  return inScratchNamespace(email) && email.includes(`+${id}-`);
 }
 
 /**
@@ -75,7 +69,7 @@ export default async function globalTeardown() {
   const faults: string[] = [];
   for (const user of targets) {
     // Hard rule: never delete anything outside the reserved namespace.
-    if (!inNamespace(user.email)) {
+    if (!inScratchNamespace(user.email)) {
       throw new Error(`[e2e:teardown] refusing to delete out-of-namespace user ${user.id}`);
     }
     try {
@@ -111,14 +105,14 @@ export async function sweepStaleUsers(): Promise<number> {
   const users = await listAll(supabase);
   const cutoff = Date.now() - STALE_MAX_AGE_MS;
   const targets = users.filter((u) => {
-    if (!inNamespace(u.email)) return false;
+    if (!inScratchNamespace(u.email)) return false;
     const createdAt = u.created_at ? Date.parse(u.created_at) : Number.NaN;
     return Number.isFinite(createdAt) && createdAt < cutoff;
   });
 
   let deleted = 0;
   for (const user of targets) {
-    if (!inNamespace(user.email)) {
+    if (!inScratchNamespace(user.email)) {
       throw new Error(`[e2e:sweep] refusing to delete out-of-namespace user ${user.id}`);
     }
     const { error } = await supabase.auth.admin.deleteUser(user.id);

@@ -1,0 +1,14 @@
+# CF-BRANCH-1 (INC-1512): a file's key is <file> (<count>), the matchers that judge a conditional outside a test that records its branch; the count only falls (a stale line fails). A site is cleared by recording the branch in its test (testInfo.annotations.push({ type: "branch", description })), not by a line here.
+# key | reason | until
+e2e/ad-page.spec.ts (2) | the condition reads the browser's share capability and a measured width, not a door's answer; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/dialogs.spec.ts (1) | the condition reads the viewport's band, not a door's answer; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/layout.spec.ts (1) | the condition reads the layout the page draws, not a door's answer; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/legal-admin.spec.ts (1) | the condition reads whether a field holds a value; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/menu-rows.spec.ts (1) | the condition reads a count of the menu's rows; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/my-listings-page.spec.ts (1) | the condition reads which account a row names; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/post-wizard-place.spec.ts (3) | the conditions read whether a place level had room to draw; annotated when their test is next touched (INC-1512) | 2027-03-31
+e2e/primitives-law.spec.ts (1) | the condition reads the viewport's width, not a door's answer; annotated when its test is next touched (INC-1512) | 2027-03-31
+e2e/sage-bands.spec.ts (9) | the conditions read the viewport's width and whether the page scrolled or raised a band, not a door's answer; annotated when their tests are next touched (INC-1512) | 2027-03-31
+e2e/sage-cards.spec.ts (3) | the conditions read whether the card is drawn compact, not a door's answer; annotated when their test is next touched (INC-1512) | 2027-03-31
+e2e/sage-tiers.spec.ts (6) | the conditions read a tier, whether the card is compact and the viewport's width; annotated when their tests are next touched (INC-1512) | 2027-03-31
+e2e/shell.spec.ts (2) | the conditions read whether the shell is drawn narrow, not a door's answer; annotated when their test is next touched (INC-1512) | 2027-03-31

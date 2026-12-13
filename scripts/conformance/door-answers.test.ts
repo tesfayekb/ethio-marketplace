@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { readPlacedAllowlist, report, TREE_SCAN_MS, walkFiles } from "./kit";
 import { lastDeclarations } from "./migration-reader";
-import { doorAnswerFindings, envelopeDoors } from "./door-answers";
+import { doorAnswerFindings, envelopeDoors, shellDoorFindings, shellDoors } from "./door-answers";
 
 /**
  * P-2 (a) ruling 14 item 2 (CF-DOOR-1, INC-1062) — every e2e call of an envelope
@@ -134,5 +134,76 @@ describe("a test reads an envelope door's answer (CF-DOOR-1)", () => {
         ]),
       ),
     ).toEqual(["refuses"]);
+  });
+
+  it(
+    "CFD-4 every e2e call of a shell door reads its answer (INC-1497)",
+    () => {
+      const doors = shellDoors(lastDeclarations(ROOT));
+      const files = walkFiles([join(ROOT, "e2e")], { ext: ["ts"] }).filter(
+        (file) => !file.endsWith(HELPER),
+      );
+      const findings = shellDoorFindings(files, doors).map((finding) => ({
+        ...finding,
+        file: finding.file.slice(ROOT.length + 1),
+      }));
+      console.log(
+        `[door-answers] shell doors: ${doors.length}; files read: ${files.length}; findings: ${findings.length}`,
+      );
+      // Not blind: the doors the shell was built on are among those derived, and the shell's own
+      // refusal function is not a door a test calls.
+      expect(doors).toEqual(
+        expect.arrayContaining(["edit_my_listing", "mark_sold", "transition_listing"]),
+      );
+      expect(doors).not.toContain("door_refused");
+      // No allowance line: a shell door's call is read, or it is fixed.
+      expect(report(findings)).toBe("");
+    },
+    TREE_SCAN_MS,
+  );
+
+  it("CFD-5 the census names a shell door's discarded answer, and passes an error read, a data read, doorAnswer, doorRefusal and another door", () => {
+    const body = (text: string) => ({
+      fn: "",
+      header: "",
+      body: text,
+      line: 1,
+      offset: 0,
+      bodyLine: 1,
+      file: "x.sql",
+    });
+    expect(
+      shellDoors(
+        new Map([
+          ["walls_in", body("RETURN public.door_refused('walls_in', NULL, SQLERRM);")],
+          ["door_refused", body("RETURN jsonb_build_object('ok', false);")],
+          ["plain", body("RETURN jsonb_build_object('ok', true);")],
+        ]),
+      ),
+    ).toEqual(["walls_in"]);
+
+    const lines = [
+      "export async function c() {",
+      '  await me.rpc("accept_legal", { p_adult: true }); // finding',
+      '  const gone = await me.rpc("accept_legal"); // finding',
+      '  const { data } = await me.rpc("mark_sold");',
+      "  expect(data).toEqual({ ok: true });",
+      '  expect((await me.rpc("mark_sold")).error).toBeNull();',
+      '  const done = await me.rpc("mark_sold");',
+      "  expect(done.error).toBeNull();",
+      '  doorAnswer(await me.rpc("accept_legal"), "the yes");',
+      '  doorRefusal(await me.rpc("mark_sold"), "noFreeSlot", "a refusal the body answers");',
+      '  await me.rpc("set_listing_pin");',
+      '  await rpcResult(null, "accept_legal");',
+      "}",
+    ];
+    const file = planted("shell", lines);
+    // planted() writes four declaration lines first.
+    const expected = lines.flatMap((line, index) =>
+      line.includes("// finding") ? [index + 5] : [],
+    );
+    expect(
+      shellDoorFindings([file], ["accept_legal", "mark_sold"]).map((finding) => finding.line),
+    ).toEqual(expected);
   });
 });

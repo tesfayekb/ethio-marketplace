@@ -10,7 +10,8 @@ import {
   scratchTarget,
 } from "./helpers/ad-translation";
 import { asAnonymous, asPerson, type DoorCall } from "./helpers/door-callers";
-import { drawScratchLanguageCode } from "./helpers/language-reap-plan";
+import { laneSeeded } from "./helpers/lane-seed";
+import { drawScratchLanguageCode, malformedLanguageCodes } from "./helpers/language-reap-plan";
 import { openPipelineMarket } from "./helpers/screening-moves";
 import {
   heldAd,
@@ -30,11 +31,13 @@ import { adminClient, leaseUser } from "./helpers/users";
  * The feature `ad_translation` ships off and no test turns a real feature on (CF-E2E-AI-1), so the
  * translated answer is proven where it is made: the service-only helper `public_listing_translation`
  * called as the service role with its switch argument on (PLT-2, PLT-3) — the reading `public_listing`
- * makes of the feature is the one thing the door's answer cannot show here, and PLT-1 shows its other
- * half: with the switch off the door answers `translation: null` whatever the language asked.
+ * makes of the feature is the one thing the helper's answer cannot show, and the door's answer shows it
+ * on each kind of backend: with the switch off (every backend but a lane that carries the seed,
+ * DEC-627) PLT-1 shows `translation: null` whatever the language asked, and with the lane seed's switch
+ * on PLT-7 shows the checked translation through the door, the other half.
  *
- * PLT-1 to PLT-3 and PLT-5 make scratch target languages (public, so they join the list every page
- * reads) and run in the serial lane (`@global-state`); PLT-4 and PLT-6 write no shared table.
+ * PLT-1 to PLT-3, PLT-5 and PLT-7 make scratch target languages (public, so they join the list every
+ * page reads) and run in the serial lane (`@global-state`); PLT-4 and PLT-6 write no shared table.
  */
 
 const PERMISSION = /permission denied|row-level security/i;
@@ -75,9 +78,13 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
     const languages: string[] = [];
     const fixtures = adPageFixtures();
 
+    // INC-1588: the scratch languages go even when the screening rows' removal throws.
     test.afterEach(async () => {
-      await reapScreening(reap);
-      await reapTargets(languages);
+      try {
+        await reapScreening(reap);
+      } finally {
+        await reapTargets(languages);
+      }
     });
 
     function serial() {
@@ -107,8 +114,13 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
       );
     }
 
-    test("PLT-1 with the switch off, the ad page's read answers `translation: null` for a language with a checked current translation, and its other keys are what the read answers without a language", async () => {
+    test("PLT-1 with the switch off (a backend without the lane seed), the ad page's read answers `translation: null` for a language with a checked current translation, and its other keys are what the read answers without a language", async () => {
       serial();
+      // The premise is the switch off: a lane that carries the seed turns it on (DEC-627), and PLT-7 judges the door there.
+      test.skip(
+        await laneSeeded(),
+        "PLT-1 premises the switch off; this backend carries the lane seed, PLT-7 holds the on half",
+      );
       const market = await openPipelineMarket();
       markets.push(market);
       const target = await scratchTarget(languages);
@@ -226,7 +238,7 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
         narrow(await helperAnswer(other, target, true), "the control")["language"],
         "PLT-3: the control of the malformed codes",
       ).toBe(target);
-      for (const code of ["", " ", "x", "am_ET", "a".repeat(40), "am'--", "AM-ET-X"]) {
+      for (const code of malformedLanguageCodes()) {
         expect(await helperAnswer(other, code, true), `PLT-3: the code "${code}"`).toBeNull();
       }
     });
@@ -342,6 +354,53 @@ test.describe("AD TRANSLATION READ AND COUNTS (stage 2, b9)", () => {
         expect(countOf(zeros, state), `PLT-5: the other market's ${state}`).toBe(0);
       }
       expect(none["failed_by_language"], "PLT-5: the other market's failed ones").toEqual({});
+    });
+
+    test("PLT-7 with the lane seed's switch on, the ad page's read answers the checked current translation through its door, and a language with none still answers null", async () => {
+      serial();
+      test.skip(
+        !(await laneSeeded()),
+        "PLT-7 needs the lane seed (DEC-627): it runs on CI's temporary backends, never on ethio-staging",
+      );
+      const market = await openPipelineMarket();
+      markets.push(market);
+      const target = await scratchTarget(languages);
+      const without = await scratchTarget(languages);
+      const seller = await scratchSeller(reap);
+      const ad = await liveAd(reap, seller, market);
+      await plantTranslation(ad, target);
+      const publicId = await fixtures.publicIdOf(ad);
+
+      // The premise: the feature is on (a precondition read, never a write).
+      const feature = await adminClient()
+        .from("ai_features")
+        .select("feature, enabled")
+        .eq("feature", "ad_translation");
+      expect(feature.error, "PLT-7: the feature switch is readable").toBeNull();
+      expect(
+        (feature.data ?? []).map((row) => [row.feature, row.enabled]),
+        "PLT-7: ad_translation is on (the lane seed's, the premise of this test)",
+      ).toEqual([["ad_translation", true]]);
+
+      const plain = await pageRead(publicId, "the read without a language");
+      const asked = await pageRead(publicId, "the read with a language", target);
+      const lacking = await pageRead(publicId, "the read with a language that has none", without);
+      expect(plain["translation"], "PLT-7: no language asked").toBeNull();
+      expect(
+        asked["translation"],
+        "PLT-7: the checked translation, as the helper answers it",
+      ).toEqual({
+        language: target,
+        title: "scratch translated title",
+        description: "scratch translated description",
+        answers: {},
+      });
+      expect(lacking["translation"], "PLT-7: a language with no translation").toBeNull();
+      expect(
+        { ...asked, translation: null },
+        "PLT-7: a language asked changes nothing but the translation",
+      ).toEqual(plain);
+      expect(asked["title"], "PLT-7: the ad's own words travel").toBe((await adRowOf(ad)).title);
     });
   });
 

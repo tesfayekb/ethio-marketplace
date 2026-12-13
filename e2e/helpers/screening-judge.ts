@@ -99,16 +99,18 @@ export async function runWorkerOn(
  * Stage 2 B7 — ONE ROUND OF THE WORKER ON THE TEST QUEUE: the same orchestrator over the three TEST doors
  * (`screening_test_claim`, `screening_test_record`, `screening_test_apply`), the test's own judge, and the
  * REAL photos reader of the test queue (src/server/screening/test-photos.ts: the job runs the same one),
- * so a doubted test photo reaches the second judge as the image the database holds. The test claim has
- * no aim: it opens the runs that are due and takes whatever test item is due on the database, which a
- * shared one holds for other tests too — a test that calls this is `@global-state`, and its script
- * answers by the item's own text (the scratch tag), never by the order of the calls. A round claims
- * until the claim answers fewer jobs than it asked for; an item of another market under the same rules
- * version waits for the next round (`screening_test_claim`), so a test that waits for a run's end runs
- * rounds (`runTestWorkerUntil`).
+ * so a doubted test photo reaches the second judge as the image the database holds. The claim takes
+ * an optional `set` (`p_set`, C1): given, it opens and takes only that set's runs and items, so a test
+ * that makes its own set is not a `@global-state` test; left out, it opens the runs that are due and
+ * takes whatever test item is due on the database, which a shared one holds for other tests too, and a
+ * test that calls it so is `@global-state`. The script answers by the item's own text (the scratch
+ * tag), never by the order of the calls. A round claims until the claim answers fewer jobs than it
+ * asked for; an item of another market under the same rules version waits for the next round
+ * (`screening_test_claim`), so a test that waits for a run's end runs rounds (`runTestWorkerUntil`).
  */
 export async function runTestWorker(
   script: JudgeScript,
+  set?: string,
 ): Promise<{ result: ScreeningResult; calls: JudgeCall[]; logs: string[] }> {
   const admin = adminClient();
   const calls: JudgeCall[] = [];
@@ -119,6 +121,7 @@ export async function runTestWorker(
         admin.rpc("screening_test_claim", {
           p_limit: args.p_limit,
           p_rules_version: args.p_rules_version,
+          ...(set === undefined ? {} : { p_set: set }),
         }),
       record: (args) => admin.rpc("screening_test_record", args),
       apply: (args) => admin.rpc("screening_test_apply", args),
@@ -134,18 +137,19 @@ export async function runTestWorker(
 
 /**
  * Rounds of `runTestWorker` until `done` says the run has ended (read from the database, never from a
- * round's figures), at most `rounds` of them: the calls and the log lines of every round, and whether it
- * ended. A run that has not ended is answered, never waited for beyond the rounds.
+ * round's figures), at most `rounds` of them (eight when not given): the calls and the log lines of
+ * every round, and whether it ended. `set` aims every round's claim at one set (`runTestWorker`). A run
+ * that has not ended is answered, never waited for beyond the rounds.
  */
 export async function runTestWorkerUntil(
   script: JudgeScript,
   done: () => Promise<boolean>,
-  rounds = 8,
+  options: { rounds?: number; set?: string } = {},
 ): Promise<{ ended: boolean; calls: JudgeCall[]; logs: string[] }> {
   const calls: JudgeCall[] = [];
   const logs: string[] = [];
-  for (let round = 0; round < rounds; round += 1) {
-    const one = await runTestWorker(script);
+  for (let round = 0; round < (options.rounds ?? 8); round += 1) {
+    const one = await runTestWorker(script, options.set);
     calls.push(...one.calls);
     logs.push(...one.logs);
     if (await done()) return { ended: true, calls, logs };
