@@ -171,6 +171,7 @@ function DialsBody({
     }
   };
 
+  const retryMarkets = () => void overview.refetch();
   const activeEntry = active?.row.numbers === true ? active.row : null;
   const activeWords = active === null ? undefined : dialWords(active.row.dial);
   const activeName =
@@ -194,7 +195,7 @@ function DialsBody({
           marketsRead={{
             ready: !overview.isLoading,
             failure: overview.error ?? null,
-            retry: () => void overview.refetch(),
+            retry: retryMarkets,
           }}
           mayWrite={mayWrite}
           maySeal={maySeal}
