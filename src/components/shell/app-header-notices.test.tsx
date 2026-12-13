@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
@@ -129,7 +130,7 @@ describe("the notices bell (LB item 1)", () => {
     expect(screen.queryByTestId("header-notices")).toBeNull();
   });
 
-  it("UNB-6 a failed read draws the shared failed mark in the count's place and names the bell, in English and Amharic uf:S6a.7", () => {
+  it("UNB-6 a failed read draws the shared failed mark in the count's place and names the bell, in English and Amharic uf:S6a.7", async () => {
     for (const language of ["en", "am"] as const) {
       state.language = language;
       state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
@@ -138,7 +139,7 @@ describe("the notices bell (LB item 1)", () => {
       const link = bell(`${words["nav.notifications"]} — ${words["admin.nav.alert.failed"]}`);
       const mark = screen.getByTestId("header-notices-failed");
       expect(link.contains(mark)).toBe(true);
-      expect(mark.getAttribute("data-failure-reason")).toBe("network");
+      expect(await failureReasonOf(mark)).toBe("network");
       expect(mark.getAttribute("data-failure-class")).toBe("network");
       expect(mark.getAttribute("aria-hidden")).toBe("true");
       expect(screen.queryByTestId("header-notices-count")).toBeNull();

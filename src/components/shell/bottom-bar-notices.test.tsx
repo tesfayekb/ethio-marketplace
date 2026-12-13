@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
@@ -96,7 +97,7 @@ describe("the Account dot (LB item 2)", () => {
     expect(screen.getByTestId("bottom-bar").className.split(" ")).toContain("md:hidden");
   });
 
-  it("UBD-4 a failed read draws the shared failed mark in the dot's place and names Account, in English and Amharic uf:S6e.6", () => {
+  it("UBD-4 a failed read draws the shared failed mark in the dot's place and names Account, in English and Amharic uf:S6e.6", async () => {
     for (const language of ["en", "am"] as const) {
       state.language = language;
       state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
@@ -107,7 +108,7 @@ describe("the Account dot (LB item 2)", () => {
       });
       const mark = screen.getByTestId("bottom-bar-account-failed");
       expect(item.contains(mark)).toBe(true);
-      expect(mark.getAttribute("data-failure-reason")).toBe("network");
+      expect(await failureReasonOf(mark)).toBe("network");
       expect(mark.getAttribute("data-failure-class")).toBe("network");
       expect(mark.getAttribute("aria-hidden")).toBe("true");
       expect(screen.queryByTestId("bottom-bar-account-dot")).toBeNull();
