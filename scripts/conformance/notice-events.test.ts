@@ -86,9 +86,10 @@ describe("one pipeline tells a person or staff about an event (Stage 2 b10, DEC-
     const events = read(EVENTS_FILE);
     const allow = read(ALLOW_FILE);
     const client = existsSync(CLIENT_LIST) ? read(CLIENT_LIST) : null;
+    const plantedAllow = CLIENT_LIST + " | a planted allowance | 2026-12-31\n";
     expect(report(clientListErrors(events, allow, client, today))).toBe("");
     // planted: an allowance past its date; a list that exists beside its allowance, short one event and long one
-    expect(clientListErrors(events, allow, null, "2099-01-01").map((f) => f.what)).toEqual([
+    expect(clientListErrors(events, plantedAllow, null, "2099-01-01").map((f) => f.what)).toEqual([
       "the allowance ended 2026-12-31",
     ]);
     expect(clientListErrors(events, "", null, today).map((f) => f.what)).toEqual([
@@ -100,7 +101,7 @@ describe("one pipeline tells a person or staff about an event (Stage 2 b10, DEC-
       .map((line) => `"${line.split(" | ")[0]}",`)
       .join("\n");
     expect(
-      clientListErrors(events, allow, `${short}\n"zz.planted",\n`, today).map((f) => f.what),
+      clientListErrors(events, plantedAllow, `${short}\n"zz.planted",\n`, today).map((f) => f.what),
     ).toEqual([
       `${CLIENT_LIST} exists: remove its line`,
       "no entry for appeal.result",

@@ -11,9 +11,10 @@ import { WORDED_EVENTS } from "./notice-words";
  * Stage 2 (DEC-490) — THE NOTICE WORDS CENSUS (NWC-1…3). A notice's sentence is drawn through
  * `noticeLine` (notice-words.ts) alone: a screen that names a notice key, or an event's own key,
  * by itself is a second wording of the same event. Read by text over src/ (the locale files, this
- * module and the tests aside).
+ * module and the tests aside and the events list it draws from).
  */
 const HOME = "src/features/notices/notice-words.ts";
+const LIST = "src/lib/notice-events.ts"; // the events the words draw from (CF-NTC-4 holds it equal to scripts/notices/events.txt)
 const KEY = /["'`](?:notices\.event\.|notices\.general|admin\.safety\.notices\.(?:event|action)\.)/;
 const EVENT =
   /["'`](?:listing\.(?:needs_edits|refused|held|person_decision)|appeal\.result|staff\.(?:severe_hold|item_failed|setting_changed))["'`]/;
@@ -23,7 +24,7 @@ type Finding = { file: string; line: number; what: string };
 export function noticeKeySites(entries: ReadonlyArray<{ file: string; text: string }>): Finding[] {
   const found: Finding[] = [];
   for (const { file, text } of entries) {
-    if (file === HOME || file.startsWith("src/i18n/locales/")) continue;
+    if (file === HOME || file === LIST || file.startsWith("src/i18n/locales/")) continue;
     text.split("\n").forEach((row, index) => {
       if (KEY.test(row))
         found.push({ file, line: index + 1, what: "a notice key outside noticeLine" });
