@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import { FLOOR_STAMP, stampOf } from "../ci/migration-time";
 import { flaggedPattern } from "../lib/pattern";
 import {
+  adChildTablesOf,
   doBlocksOf,
   lastDeclarationsOf,
   listingUpdateTriggersOf,
   sqlCodeOf,
+  type AdChildren,
   type LastDeclaration,
   type MigrationText,
 } from "./migration-reader";
@@ -34,9 +36,10 @@ import {
  * - The dial a proof writes (same floor): a proof statement that calls a door which writes a dial
  *   (`admin_set_screening_dial`, `admin_seal_screening_dial`) with a literal dial that does not
  *   start `e2e_mig_` writes a real dial (`dialLiteralHeads`).
- * - INC-1480, INC-1521, `lock-order`: whoever takes an ad's, its appeal's and its job's row (in its
- *   own statements, its calls, or the triggers an ad's update fires) takes them in that order, and a
- *   holder of a later one never waits on an earlier one (`lockOrderOffenders`, DEC-566).
+ * - INC-1480, INC-1521, INC-1599, `lock-order`: whoever takes an ad's, its appeal's and its job's row
+ *   (in its own statements, its calls, or the triggers an ad's update fires) takes them in that order,
+ *   and a holder of a later one never waits on an earlier one; and whoever writes a row of one of the
+ *   ad's child tables takes the ad's row before it (`lockOrderOffenders`, DEC-566).
  * - INC-1551, `hold-mark`: a function whose newest body moves a listing to `held` writes the
  *   screening mark's `severe` key (true or false) in the same body, so no hold leaves the mark of an
  *   earlier one standing (`holdMarkOffenders`, HWM-1, HWM-2).
@@ -283,40 +286,96 @@ export function explainPlanBlocks(sql: string): string[] {
 }
 
 /**
- * THE LOCK ORDER (INC-1480, DEC-566; INC-1521): whoever takes an ad's row, its appeal's row and its
- * job's row takes them in this order, so two transactions that meet on one ad never wait on each
- * other in a circle.
+ * THE LOCK ORDER (INC-1480, DEC-566; INC-1521; INC-1599): whoever takes an ad's row, its appeal's
+ * row and its job's row takes them in this order, so two transactions that meet on one ad never
+ * wait on each other in a circle; and whoever writes a row of one of an ad's child tables takes the
+ * ad's row first (the second half of the same order: every child row comes after its ad).
  */
 export const LOCK_ORDER = ["listings", "screening_appeals", "screening_jobs"] as const;
 
 /** `LOCK_ORDER`'s names as one alternation (MGR-22 holds the two equal). */
 export const LOCK_TABLE = /listings|screening_appeals|screening_jobs/;
-const LOCK_OF = byCase`\\bFROM${WS}+(?:public\\.)?(${LOCK_TABLE})\\b`;
-const UPDATE_OF = byCase`\\bUPDATE${WS}+(?:ONLY${WS}+)?(?:public\\.)?(${LOCK_TABLE})\\b(?!${WS}*\\()`;
+const IN_ORDER = byCase`^${LOCK_TABLE}$`;
+const AD = "listings";
 const NO_WAIT = /\b(?:SKIP[ \t\n\r\f\v]+LOCKED|NOWAIT)\b/i;
-const FOR_UPDATE = /\bFOR[ \t\n\r\f\v]+UPDATE\b/i;
 const CALL = /\b(?:public\.)?([a-z_][a-z0-9_]*)[ \t\n\r\f\v]*\(/gi;
+const TRIGGER_RETURN = /\bRETURNS[ \t\n\r\f\v]+trigger\b/i;
+/** A row-lock clause and its strength (`NO KEY UPDATE`, `UPDATE`, `KEY SHARE`, `SHARE`). */
+const ROW_LOCK = byCase`\\bFOR${WS}+(NO${WS}+KEY${WS}+UPDATE|UPDATE|KEY${WS}+SHARE|SHARE)\\b`;
+const FROM_TABLE = flaggedPattern(
+  "gi",
+)`\\bFROM${WS}+(?:ONLY${WS}+)?(?:public\\.)?([a-z_][a-z0-9_]*)\\b`;
+const UPDATE_TABLE = flaggedPattern(
+  "gi",
+)`\\bUPDATE${WS}+(?:ONLY${WS}+)?(?:public\\.)?([a-z_][a-z0-9_]*)\\b(?!${WS}*\\()`;
+const DELETE_TABLE = flaggedPattern(
+  "gi",
+)`\\bDELETE${WS}+FROM${WS}+(?:ONLY${WS}+)?(?:public\\.)?([a-z_][a-z0-9_]*)\\b`;
+const INSERT_TABLE = flaggedPattern(
+  "gi",
+)`\\bINSERT${WS}+INTO${WS}+(?:public\\.)?([a-z_][a-z0-9_]*)\\b`;
 
-/** One lock a function takes (itself, through a call, or through an ad's trigger), in the order it is reached. */
-type Lock = { table: string; wait: boolean };
+/**
+ * One lock a function takes (itself, through a call, or through an ad's trigger), in the order it
+ * is reached. `ranked`: a `FOR UPDATE` / `FOR NO KEY UPDATE` or an `UPDATE` of a table of
+ * `LOCK_ORDER`, the events the order's own rule reads. `key`: held as a key share (a `FOR KEY SHARE`,
+ * or the share an INSERT into a direct child of an ad takes on the ad), which a writer of the ad's
+ * non-key columns lets through but a delete or a key change waits on.
+ */
+type Lock = { table: string; wait: boolean; ranked: boolean; key: boolean };
 
 /** A function that waits on a table of the order after it holds a later one: the pair names both. */
 export type LockOrderOffender = { fn: string; file: string; pair: string };
 
+/** The first table of `tables` a pattern's capture names in a statement, and where the match starts. */
+function firstTableOf(
+  statement: string,
+  pattern: RegExp,
+  tables: ReadonlySet<string>,
+): { table: string; at: number } | null {
+  for (const found of statement.matchAll(pattern)) {
+    const table = (found[1] ?? "").toLowerCase();
+    if (tables.has(table)) return { table, at: found.index ?? 0 };
+  }
+  return null;
+}
+
 /**
  * The functions whose LAST declaration, followed into the last declarations of the functions it
  * calls and into the AFTER UPDATE triggers of `public.listings` an update of an ad fires (name
- * order), waits on one table of `LOCK_ORDER` after it holds a later one (INC-1480, INC-1521). By text:
- * a `FOR UPDATE` of a table, or an `UPDATE` of it, is a lock; a lock taken with `SKIP LOCKED` or
- * `NOWAIT` waits on nothing; a table already held is held. `triggers` maps a trigger's name to the
- * function it runs (`listingUpdateTriggersOf`).
+ * order), breaks THE LOCK ORDER, by text (INC-1480, INC-1521, INC-1599):
+ *
+ * - waits on one table of `LOCK_ORDER` after it holds a later one: a `FOR UPDATE` / `FOR NO KEY
+ *   UPDATE` of a table, or an `UPDATE` of it, is a lock; a lock taken with `SKIP LOCKED` or `NOWAIT`
+ *   waits on nothing; a table already held is held;
+ * - (with `children`, the tables `adChildTablesOf` reads) waits on the ad's row after it holds a row
+ *   of one of the ad's child tables: an `UPDATE`, a `DELETE` or a `FOR UPDATE` / `FOR SHARE` of a
+ *   child row is a held child row; any lock of the ad, and an `INSERT` into a DIRECT child (which
+ *   takes a key share on the ad through its foreign key), is the ad's row; the ad's row taken before
+ *   the first child row is the order. This half judges only a ROOT: a function no other function
+ *   calls and no trigger function, so a core a door calls after it holds the ad is judged through
+ *   its caller (the order is the caller's to keep).
+ *
+ * `triggers` maps a trigger's name to the function it runs (`listingUpdateTriggersOf`); `children`
+ * left empty judges the first half alone, as before INC-1599.
+ *
+ * What it does not read (the register's limits): a trigger on a CHILD table is not followed (an
+ * ad's AFTER UPDATE triggers are); two ads are not ordered against each other (a set-based
+ * statement locks its ads in scan order); a function another function calls, or one a schedule runs
+ * (`feed_reindex_sweep`, INC-1602), is judged as the SQL reaches it, never as its own entry; a foreign
+ * key dropped by an ALTER TABLE leaves its table a child (the reader over-counts, never under-counts).
  */
 export function lockOrderOffenders(
   last: ReadonlyMap<string, LastDeclaration>,
   triggers: ReadonlyMap<string, string> = new Map(),
+  children: AdChildren = new Map(),
 ): LockOrderOffender[] {
   const order: readonly string[] = LOCK_ORDER;
   const rank = (table: string) => order.indexOf(table);
+  const tables: ReadonlySet<string> = new Set([...order, ...children.keys()]);
+  const direct: ReadonlySet<string> = new Set(
+    [...children].filter(([, kind]) => kind === "direct").map(([table]) => table),
+  );
   const triggerFns = [...triggers].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, fn]) => fn);
   const memo = new Map<string, Lock[]>();
   const locksOf = (fn: string, path: readonly string[]): Lock[] => {
@@ -327,22 +386,44 @@ export function lockOrderOffenders(
     const reached = [...path, fn];
     const locks: Lock[] = [];
     for (const statement of declaration.body.split(";")) {
-      const forUpdate = FOR_UPDATE.test(statement);
-      const lock = forUpdate ? LOCK_OF.exec(statement) : null;
-      const update = lock === null ? UPDATE_OF.exec(statement) : null;
       const here: Array<{ at: number; locks: Lock[] }> = [];
-      if (lock !== null)
+      const clause = ROW_LOCK.exec(statement);
+      const lock = clause === null ? null : firstTableOf(statement, FROM_TABLE, tables);
+      if (clause !== null && lock !== null) {
+        const strength = (clause[1] ?? "").toLowerCase().replace(/[ \t\n\r\f\v]+/g, " ");
         here.push({
-          at: lock.index,
-          locks: [{ table: (lock[1] ?? "").toLowerCase(), wait: !NO_WAIT.test(statement) }],
+          at: lock.at,
+          locks: [
+            {
+              table: lock.table,
+              wait: !NO_WAIT.test(statement),
+              ranked: IN_ORDER.test(lock.table) && strength.endsWith("update"),
+              key: strength === "key share",
+            },
+          ],
         });
-      if (update !== null) {
-        const table = (update[1] ?? "").toLowerCase();
-        const taken: Lock[] = [{ table, wait: true }];
-        if (table === "listings")
-          for (const trigger of triggerFns) taken.push(...locksOf(trigger, reached));
-        here.push({ at: update.index, locks: taken });
       }
+      const update = lock === null ? firstTableOf(statement, UPDATE_TABLE, tables) : null;
+      if (update !== null) {
+        const taken: Lock[] = [
+          { table: update.table, wait: true, ranked: IN_ORDER.test(update.table), key: false },
+        ];
+        if (update.table === AD)
+          for (const trigger of triggerFns) taken.push(...locksOf(trigger, reached));
+        here.push({ at: update.at, locks: taken });
+      }
+      const deleted = firstTableOf(statement, DELETE_TABLE, tables);
+      if (deleted !== null)
+        here.push({
+          at: deleted.at,
+          locks: [{ table: deleted.table, wait: true, ranked: false, key: false }],
+        });
+      const inserted = firstTableOf(statement, INSERT_TABLE, direct);
+      if (inserted !== null)
+        here.push({
+          at: inserted.at,
+          locks: [{ table: AD, wait: true, ranked: false, key: true }],
+        });
       for (const call of statement.matchAll(CALL)) {
         const callee = (call[1] ?? "").toLowerCase();
         if (callee !== fn && last.has(callee))
@@ -353,20 +434,48 @@ export function lockOrderOffenders(
     memo.set(fn, locks);
     return locks;
   };
+  const called = new Set<string>();
+  for (const [fn, declaration] of last) {
+    if (declaration.computed === true) continue;
+    for (const call of declaration.body.matchAll(CALL)) {
+      const callee = (call[1] ?? "").toLowerCase();
+      if (callee !== fn && last.has(callee)) called.add(callee);
+    }
+  }
   const offenders: LockOrderOffender[] = [];
   for (const [fn, declaration] of last) {
     const held: string[] = [];
+    const heldChildren = new Set<string>();
     const pairs = new Set<string>();
-    for (const { table, wait } of locksOf(fn, [])) {
-      if (held.includes(table)) continue;
-      if (wait)
-        for (const before of held)
-          if (rank(before) > rank(table)) pairs.add(`${before} -> ${table}`);
-      held.push(table);
+    const judgesChildren =
+      children.size > 0 && !called.has(fn) && !TRIGGER_RETURN.test(declaration.header);
+    let adHeld = false;
+    for (const { table, wait, ranked, key } of locksOf(fn, [])) {
+      if (ranked && !held.includes(table)) {
+        if (wait)
+          for (const before of held)
+            if (rank(before) > rank(table)) pairs.add(`${before} -> ${table}`);
+        held.push(table);
+      }
+      if (!judgesChildren) continue;
+      if (table === AD) {
+        if (!adHeld && wait) for (const child of heldChildren) pairs.add(`${child} -> ${AD}`);
+        adHeld = true;
+      } else if (!key && children.has(table)) heldChildren.add(table);
     }
     if (pairs.size > 0) offenders.push({ fn, file: declaration.file, pair: [...pairs].join(", ") });
   }
   return offenders;
+}
+
+/** The line `--real-rows` prints for an offender: a pair among the order's own tables and a pair with an ad's child table are worded apart. */
+export function lockOrderLine(file: string, fn: string, pair: string): string {
+  const ordered = pair
+    .split(", ")
+    .every((one) => one.split(" -> ").every((table) => IN_ORDER.test(table)));
+  return ordered
+    ? `${file}: lock-order ${fn} waits on a row of the order ad, appeal, job after it holds a later one: ${pair} (INC-1480, INC-1521)`
+    : `${file}: lock-order ${fn} waits on its ad's row after it holds a row of one of the ad's child tables: ${pair} (INC-1599)`;
 }
 
 /** The UPDATE of an ad, up to its WHERE: what it sets (the statement's own clause, `SET` to `WHERE`). */
@@ -561,12 +670,13 @@ export function newRuleLines(
       lines.push(
         `${file}: explain-plan a proof compares an EXPLAIN's text and sets no planner setting (SET LOCAL enable_*) in its block (INC-1524): ${head}`,
       );
-  const offenders = lockOrderOffenders(lastDeclarationsOf(whole), listingUpdateTriggersOf(whole));
+  const offenders = lockOrderOffenders(
+    lastDeclarationsOf(whole),
+    listingUpdateTriggersOf(whole),
+    adChildTablesOf(whole),
+  );
   for (const { fn, file, pair } of offenders)
-    if (judgedNames.has(baseName(file)))
-      lines.push(
-        `${file}: lock-order ${fn} waits on a row of the order ad, appeal, job after it holds a later one: ${pair} (INC-1480, INC-1521)`,
-      );
+    if (judgedNames.has(baseName(file))) lines.push(lockOrderLine(file, fn, pair));
   for (const { fn, file } of holdMarkOffenders(lastDeclarationsOf(whole)))
     if (judgedNames.has(baseName(file)))
       lines.push(

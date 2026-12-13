@@ -13,6 +13,7 @@ export type RefusalRule =
   | "secret-expansion"
   | "env-file-read"
   | "git-push"
+  | "push-unreviewed"
   | "git-forbidden"
   | "gh-forbidden"
   | "database-client"

@@ -38,6 +38,9 @@ Review: <the self-review's last line, word for word — READY · <n> BLOCKER · 
 Rules of the report:
 - Every number comes from a command you ran in this turn. Totals, counts and file lists are pasted,
   not remembered.
+- Every hash, mark and argument list in a report is pasted from the output of the command that
+  made it, never typed (a sha, a sha256, a migration mark, a tree id, the arguments a command ran
+  with: INC-1509).
 - Section 2 is `git diff --name-only <BASE>` exactly; every path in it is in SCOPE or the standing
   allowance, or it is a Departure with its ruling.
 - A heading with nothing to say says "none" — after the check that proves it, which you name.

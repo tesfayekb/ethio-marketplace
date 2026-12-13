@@ -9,10 +9,13 @@ import { FLOOR_STAMP } from "../ci/migration-time";
 import { walkFiles } from "./kit";
 
 import {
+  adChildTables,
+  adChildTablesOf,
   declarationsOf,
   lastDeclarations,
   listingUpdateTriggers,
   listingUpdateTriggersOf,
+  type AdChildren,
   type LastDeclaration,
 } from "./migration-reader";
 import {
@@ -24,6 +27,7 @@ import {
   headSha,
   holdMarkOffenders,
   holdWriters,
+  lockOrderLine,
   lockOrderOffenders,
   LOCK_ORDER,
   LOCK_TABLE,
@@ -220,9 +224,17 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       ),
     ])
       expect(lockOrderOffenders(decl("20261204060000_a.sql", right))).toEqual([]);
-    // the tree's own functions hold the three tables in order, through calls and the ad's triggers
+    // the tree's own functions hold the three tables in order, through calls and the ad's triggers,
+    // and take the ad's row before a row of any of its child tables (INC-1599)
     expect(
       lockOrderOffenders(lastDeclarations(process.cwd()), listingUpdateTriggers(process.cwd())),
+    ).toEqual([]);
+    expect(
+      lockOrderOffenders(
+        lastDeclarations(process.cwd()),
+        listingUpdateTriggers(process.cwd()),
+        adChildTables(process.cwd()),
+      ),
     ).toEqual([]);
   }, 30_000);
 
@@ -665,5 +677,160 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       named("s2_other", "  UPDATE public.screening_jobs SET state = 'held' WHERE id = p;"),
     ])
       expect(holdWriters(decl("20261209050100_planted.sql", text))).toEqual([]);
+  });
+
+  /** Child tables as `adChildTablesOf` reads them from the tree: photo, job and verdict rows hang from an ad; a reading from a verdict. */
+  const kids: AdChildren = new Map([
+    ["listing_photos", "direct"],
+    ["screening_jobs", "direct"],
+    ["screening_verdicts", "direct"],
+    ["screening_readings", "keyed"],
+  ]);
+  const kidOffenders = (text: string, file = "20261213100000_planted.sql") =>
+    lockOrderOffenders(decl(file, text), new Map(), kids).map((offender) => offender.pair);
+  /** An UPDATE of one table's row. */
+  const write = (table: string) => `  UPDATE public.${table} SET note = 'x' WHERE id = p;`;
+  /** The ad's row taken as the migration of INC-1599 takes it: no key update, before any child row. */
+  const adFirst = "  PERFORM 1 FROM public.listings l WHERE l.id = p FOR NO KEY UPDATE;";
+
+  it("MGR-29 a function that holds a row of one of an ad's child tables and then waits on the ad's row is refused, the pair named, in the three shapes of the INC-1599 circle; the ad first, one table only, a lock that waits on nothing, a weak lock and a core a door calls are not", () => {
+    // the photo doors' shape: a photo row, then the ad
+    expect(kidOffenders(named("s2_x", `${write("listing_photos")}\n${write("listings")}`))).toEqual(
+      ["listing_photos -> listings"],
+    );
+    // the record door's shape: a job's row, then a verdict (an INSERT into a direct child takes a key share on the ad)
+    expect(
+      kidOffenders(
+        named(
+          "s2_x",
+          `${take("screening_jobs")}\n  INSERT INTO public.screening_verdicts (job_id) VALUES (p);`,
+        ),
+      ),
+    ).toEqual(["screening_jobs -> listings"]);
+    // a delete of a child row and a share lock of one hold it as well; a named table and its schema are read alike
+    for (const held of [
+      "  DELETE FROM public.listing_photos WHERE id = p;",
+      "  PERFORM 1 FROM listing_photos t WHERE t.id = p FOR SHARE;",
+      take("listing_photos"),
+    ])
+      expect(kidOffenders(named("s2_x", `${held}\n${take("listings")}`)), held).toEqual([
+        "listing_photos -> listings",
+      ]);
+    // the same writers with the ad's row taken first, as the migration writes it, and the ad alone
+    for (const right of [
+      `${adFirst}\n${write("listing_photos")}\n${write("listings")}`,
+      `${adFirst}\n${take("screening_jobs")}\n  INSERT INTO public.screening_verdicts (job_id) VALUES (p);`,
+      `${write("listings")}\n${write("listing_photos")}`,
+      write("listing_photos"),
+      write("listings"),
+      // an INSERT into a keyed child reaches no ad row; a KEY SHARE read of a child holds nothing a delete of the ad waits on
+      `${write("screening_readings")}\n  INSERT INTO public.screening_readings (verdict_id) VALUES (p);\n${write("screening_jobs")}`,
+      "  PERFORM 1 FROM public.listing_photos t WHERE t.id = p FOR KEY SHARE;\n" +
+        write("listings"),
+      // a lock that waits on nothing, and a mention only a comment makes
+      `${take("listing_photos", " SKIP LOCKED")}\n${take("listings", " NOWAIT")}`,
+      `  -- ${write("listing_photos")}\n${write("listings")}`,
+    ])
+      expect(kidOffenders(named("s2_x", right)), right).toEqual([]);
+    // judged by its own words only: no child tables passed, the first half of the order alone is read
+    expect(
+      lockOrderOffenders(
+        decl(
+          "20261213100000_planted.sql",
+          named("s2_x", `${write("listing_photos")}\n${write("listings")}`),
+        ),
+      ),
+    ).toEqual([]);
+    // a core the door calls after it holds the ad is judged through its caller: the caller that took the ad first is in order, the one that did not is named
+    const core = named("s2_core", `${write("listing_photos")}\n${write("listings")}`);
+    expect(
+      kidOffenders(core + named("s2_door", `${adFirst}\n  PERFORM public.s2_core(p);`)),
+    ).toEqual([]);
+    expect(kidOffenders(core + named("s2_door", "  PERFORM public.s2_core(p);"))).toEqual([
+      "listing_photos -> listings",
+    ]);
+    // a trigger function is read through the ad's UPDATE that fires it, never as its own entry
+    const trigger =
+      "CREATE OR REPLACE FUNCTION public.s2_trg() RETURNS trigger LANGUAGE plpgsql AS $f$\nBEGIN\n" +
+      `${write("listing_photos")}\n${write("listings")}\n  RETURN NEW;\nEND;\n$f$;\n`;
+    expect(kidOffenders(trigger)).toEqual([]);
+  });
+
+  it("MGR-30 the ad's child tables are read from the tree's CREATE TABLE and ALTER TABLE statements: a table that references the ad is a direct child, one that references a child a keyed one, a dropped table is none and the reader counts nothing a comment, a proof block or another schema writes (INC-1599)", () => {
+    const files = (...sql: string[]) =>
+      sql.map((text, index) => ({ file: `2026121300000${String(index)}_t.sql`, sql: text }));
+    const read = (...sql: string[]) => [...adChildTablesOf(files(...sql))].sort();
+    expect(
+      read(
+        "CREATE TABLE public.s2_a (id uuid PRIMARY KEY, listing_id uuid NOT NULL REFERENCES public.listings(id) ON DELETE CASCADE);\n" +
+          "CREATE TABLE public.s2_b (a_id uuid REFERENCES public.s2_a(id));\n" +
+          "CREATE TABLE public.s2_c (note text);\n" +
+          "CREATE TABLE public.s2_d (owner uuid REFERENCES auth.users(id));",
+      ),
+    ).toEqual([
+      ["s2_a", "direct"],
+      ["s2_b", "keyed"],
+    ]);
+    // a column or a constraint added later, in another file, makes a child; a table that references an ad's child through a later file too
+    expect(
+      read(
+        "CREATE TABLE public.s2_c (id uuid, note text);\nCREATE TABLE public.s2_e (c_id uuid);",
+        "ALTER TABLE public.s2_c ADD COLUMN listing_id uuid REFERENCES public.listings(id);",
+        "ALTER TABLE ONLY public.s2_e ADD CONSTRAINT s2_e_c FOREIGN KEY (c_id) REFERENCES public.s2_c(id);",
+      ),
+    ).toEqual([
+      ["s2_c", "direct"],
+      ["s2_e", "keyed"],
+    ]);
+    // a table dropped is no child, nor is what hung only from it; created again with no reference it stays none
+    expect(
+      read(
+        "CREATE TABLE public.s2_a (listing_id uuid REFERENCES public.listings(id));\nCREATE TABLE public.s2_b (a_id uuid REFERENCES public.s2_a(id));",
+        "DROP TABLE public.s2_a CASCADE;",
+        "CREATE TABLE public.s2_a (listing_id uuid);",
+      ),
+    ).toEqual([]);
+    // what a comment, a proof block's scratch table or another schema's table says is no child
+    expect(
+      read(
+        "-- CREATE TABLE public.s2_f (listing_id uuid REFERENCES public.listings(id));\n" +
+          "CREATE TABLE other.s2_g (listing_id uuid REFERENCES public.listings(id));\n" +
+          proof("  CREATE TABLE public.s2_h (listing_id uuid REFERENCES public.listings(id));"),
+      ),
+    ).toEqual([]);
+    // the ad is never its own child
+    expect(
+      read("ALTER TABLE public.listings ADD COLUMN parent uuid REFERENCES public.listings(id);"),
+    ).toEqual([]);
+    // the tree's own: the photo, job and verdict rows hang from the ad, a reading from a verdict
+    const own = adChildTables(process.cwd());
+    for (const table of ["listing_photos", "screening_jobs", "screening_verdicts"])
+      expect(own.get(table), table).toBe("direct");
+    expect(own.get("screening_readings")).toBe("keyed");
+    expect(own.has("listings")).toBe(false);
+  }, 30_000);
+
+  it("MGR-31 the shell's reader names a child-table pair in its own words, only for a function declared in a file stamped at the floor or later, and the order's own pairs keep theirs (INC-1599)", () => {
+    expect(lockOrderLine("a.sql", "s2_x", "screening_appeals -> listings")).toBe(
+      "a.sql: lock-order s2_x waits on a row of the order ad, appeal, job after it holds a later one: screening_appeals -> listings (INC-1480, INC-1521)",
+    );
+    expect(lockOrderLine("a.sql", "s2_x", "listing_photos -> listings")).toBe(
+      "a.sql: lock-order s2_x waits on its ad's row after it holds a row of one of the ad's child tables: listing_photos -> listings (INC-1599)",
+    );
+    const table = {
+      file: "20261213000000_table.sql",
+      sql: "CREATE TABLE public.s2_kid (id uuid, listing_id uuid REFERENCES public.listings(id));\n",
+    };
+    const bad = named("s2_x", `${write("s2_kid")}\n${write("listings")}`);
+    const planted = (stamp: string) => ({ file: `${stamp}_planted.sql`, sql: bad });
+    // the tree's own tables come from the whole tree the reader is handed, the judged files are the planted ones
+    expect(newRuleLines([planted("20261213100000")], [table, planted("20261213100000")])).toEqual([
+      "20261213100000_planted.sql: lock-order s2_x waits on its ad's row after it holds a row of one of the ad's child tables: s2_kid -> listings (INC-1599)",
+    ]);
+    expect(newRuleLines([planted("20261204055959")], [table, planted("20261204055959")])).toEqual(
+      [],
+    );
+    // with no table of the tree that hangs from an ad, the same text is no offender
+    expect(newRuleLines([planted("20261213100000")], [planted("20261213100000")])).toEqual([]);
   });
 });

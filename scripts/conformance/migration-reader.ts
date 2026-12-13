@@ -423,6 +423,69 @@ export function tableCreatesOf(sql: string): Array<{ name: string; offset: numbe
   }));
 }
 
+const ALTER_TABLE =
+  /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:public\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?(?![.\w])/gi;
+const REFERENCES_OF = /\bREFERENCES\s+(?:public\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?/gi;
+
+/**
+ * An ad's child tables (INC-1599): each table with a foreign key to `listings` is a DIRECT child (the
+ * INSERT of its row takes a key share on the ad's row); each table with a foreign key to a child is
+ * a KEYED one (its rows hang from the ad through that child). Read by text, file order, over the
+ * CREATE TABLE and ALTER TABLE statements outside `DO` blocks (a `REFERENCES` anywhere in the
+ * statement is a foreign key), a DROP TABLE forgetting its table. A foreign key an ALTER TABLE drops
+ * is not forgotten: the reader over-counts the children, never under-counts them.
+ */
+export type AdChildren = ReadonlyMap<string, "direct" | "keyed">;
+
+export function adChildTablesOf(files: ReadonlyArray<MigrationText>): AdChildren {
+  const references = new Map<string, Set<string>>();
+  for (const { sql } of files) {
+    const code = functionCodeOf(sql);
+    const namedIn = (from: number): string[] => {
+      const end = code.indexOf(";", from);
+      return Array.from(
+        code.slice(from, end === -1 ? code.length : end).matchAll(REFERENCES_OF),
+        (match) => (match[1] ?? "").toLowerCase(),
+      );
+    };
+    const events: Array<{ offset: number; apply: () => void }> = [
+      ...tableCreatesOf(sql).map(({ name, offset }) => ({
+        offset,
+        apply: () => references.set(name, new Set(namedIn(offset))),
+      })),
+      ...Array.from(code.matchAll(ALTER_TABLE), (match) => ({
+        offset: match.index ?? 0,
+        apply: () => {
+          const name = (match[1] ?? "").toLowerCase();
+          const parents = references.get(name) ?? new Set<string>();
+          for (const parent of namedIn(match.index ?? 0)) parents.add(parent);
+          references.set(name, parents);
+        },
+      })),
+      ...dropsOf(sql)
+        .filter((drop) => drop.kind === "table")
+        .map(({ name, offset }) => ({ offset, apply: () => references.delete(name) })),
+    ];
+    events.sort((a, b) => a.offset - b.offset).forEach((event) => event.apply());
+  }
+  const children = new Map<string, "direct" | "keyed">();
+  for (const [table, parents] of references)
+    if (table !== "listings" && parents.has("listings")) children.set(table, "direct");
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [table, parents] of references)
+      if (
+        table !== "listings" &&
+        !children.has(table) &&
+        [...parents].some((p) => children.has(p))
+      ) {
+        children.set(table, "keyed");
+        grew = true;
+      }
+  }
+  return children;
+}
+
 /** The migrations' file paths, in file order. */
 function migrationFiles(root: string): string[] {
   return walkFiles([join(root, "supabase", "migrations")], { ext: ["sql"] }).sort();
@@ -655,6 +718,11 @@ export function listingUpdateTriggersOf(files: ReadonlyArray<MigrationText>): Ma
 /** The tree's own AFTER UPDATE triggers on `public.listings` (see `listingUpdateTriggersOf`). */
 export function listingUpdateTriggers(root: string): Map<string, string> {
   return listingUpdateTriggersOf(readTree(root));
+}
+
+/** The tree's own child tables of an ad (see `adChildTablesOf`). */
+export function adChildTables(root: string): AdChildren {
+  return adChildTablesOf(readTree(root));
 }
 
 /** COMPUTED_BY_HAND's stale lines: a name no file declares, or whose last event the reader reads. */

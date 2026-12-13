@@ -18,8 +18,8 @@ import { codeOf, readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from 
  * - CF-BRANCH-2: the self-test — a planted unrecorded conditional matcher is refused; one inside a
  *   test that records the branch, a plain expected value and a comment are not.
  *
- * The rule's own sentence (`.cursor/rules/20-tests.mdc`) is the rules turn's to add; this census is
- * the mechanism it will name.
+ * The rule's own sentence is in `.cursor/rules/20-tests.mdc` (Proof laws, since cursor-stage2-b14);
+ * this census is the mechanism it names.
  */
 
 type Finding = { file: string; line: number; what: string };

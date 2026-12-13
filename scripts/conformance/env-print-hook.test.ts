@@ -1,13 +1,15 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { reportFilesOf, reportStems } from "../../.cursor/hooks/judge-git";
 import {
   hookAnswer,
   judgeCommand,
   readPackageTurn,
+  readPushReview,
   type RefusalRule,
 } from "../../.cursor/hooks/refuse-env-print";
 
@@ -533,9 +535,195 @@ describe("a command that prints an environment is refused before it runs (INC-13
     }
   });
 
-  function runHook(stdin: string) {
-    const result = spawnSync("bun", [".cursor/hooks/refuse-env-print.ts"], {
-      cwd: ROOT,
+  /** The scratch lanes a test made; each is removed after its test (PPF-1: a planted tree is removed by its own file). */
+  const lanes: string[] = [];
+  afterEach(() => {
+    for (const dir of lanes.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** A scratch lane (INC-1513): a repository on `branch`, and `commit` writes files, commits them and answers the commit's tree. */
+  function scratchLane(branch: string) {
+    const dir = mkdtempSync(join(tmpdir(), "pushreview-"));
+    lanes.push(dir);
+    const git = (...args: string[]): string => {
+      const result = spawnSync(
+        "git",
+        ["-c", "user.name=lane", "-c", "user.email=lane@example.invalid", ...args],
+        { cwd: dir, encoding: "utf8" },
+      );
+      expect(result.status, `git ${args.join(" ")}: ${result.stderr}`).toBe(0);
+      return result.stdout.trim();
+    };
+    git("init", "-q", "-b", branch);
+    const commit = (message: string, ...files: Array<[string, string]>): string => {
+      for (const [path, text] of files) {
+        mkdirSync(join(dir, path, ".."), { recursive: true });
+        writeFileSync(join(dir, path), text);
+      }
+      git("add", "-A");
+      git("commit", "-q", "--no-gpg-sign", "-m", message);
+      return git("rev-parse", "HEAD^{tree}");
+    };
+    return { dir, git, commit };
+  }
+
+  /** Rule 80's line, in its form, for a tree. */
+  const reviewLine = (tree: string, verdict = "READY · 0 BLOCKER · 1 MAJOR · 2 MINOR") =>
+    `Review: ${verdict} · on abc1234 · tree ${tree}\n`;
+  const REPORT_DIR = "docs/governance/reports";
+  const NO_REVIEW = { refused: true, rule: "push-unreviewed" };
+
+  it("CF-ENVHOOK-10 a push of the lane's own branch is refused unless the report at HEAD names, in rule 80's form, the tree of the last commit that changes more than reports: no report, another tree's id, a NOT READY line and a line with no tree refuse; reports committed after that commit and the line of a newer tree pass (INC-1513)", () => {
+    const push = "git push -u origin cursor/x";
+    const lane = scratchLane("cursor/x");
+    const judged = (command = push) => judgeCommand(command, null, readPushReview(lane.dir));
+    const report = `${REPORT_DIR}/cursor-x.report.md`;
+    const tree1 = lane.commit("code", ["src/a.txt", "one\n"]);
+    expect(judged()).toEqual(NO_REVIEW);
+    lane.commit("a report naming another tree", [report, reviewLine("0".repeat(40))]);
+    expect(judged()).toEqual(NO_REVIEW);
+    // the line of the code's tree, committed alone: HEAD's own tree is a newer one, the push still carries tree1
+    lane.commit("the report names the tree", [report, reviewLine(tree1)]);
+    expect(lane.git("rev-parse", "HEAD^{tree}")).not.toBe(tree1);
+    expect(judged()).toEqual({ refused: false });
+    lane.commit("another report", [`${REPORT_DIR}/cursor-x.stop-1.md`, "STOP\n"]);
+    expect(judged()).toEqual({ refused: false });
+    // a commit that changes more than reports moves the tree: the old line no longer stands, a line of the new tree does
+    const tree2 = lane.commit("more code", ["src/b.txt", "two\n"]);
+    expect(judged()).toEqual(NO_REVIEW);
+    lane.commit(
+      "a commit that changes code and a report cannot name its own tree",
+      ["src/c.txt", "c\n"],
+      [report, reviewLine(tree2)],
+    );
+    expect(judged()).toEqual(NO_REVIEW);
+    const tree3 = lane.git("rev-parse", "HEAD^{tree}");
+    for (const wrong of [
+      reviewLine(tree3, "NOT READY · 1 BLOCKER · 0 MAJOR · 0 MINOR"),
+      `Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on abc1234\n`,
+      `Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on abc1234 · tree ${tree3.slice(0, 12)}\n`,
+      `review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on abc1234 · tree ${tree3}\n`,
+      reviewLine(tree3).replace("Review:", "- Review:"),
+    ]) {
+      lane.commit("a wrong line", [report, reviewLine(tree1) + wrong]);
+      expect(judged(), wrong).toEqual(NO_REVIEW);
+    }
+    lane.commit("the line of the new tree", [report, reviewLine(tree1) + reviewLine(tree3)]);
+    expect(judged()).toEqual({ refused: false });
+    // the other forms keep their own rules and never ask: a push anywhere else, a forced push and a command that is no push
+    const asked: string[] = [];
+    const ask = () => {
+      asked.push("asked");
+      return false;
+    };
+    for (const [command, rule] of [
+      ["git push origin dev", "git-push"],
+      ["git push --force origin cursor/x", "git-push"],
+      ["git push origin HEAD:main", "git-push"],
+    ] as const)
+      expect(judgeCommand(command, null, ask), command).toEqual({ refused: true, rule });
+    for (const command of [
+      "git status",
+      'git commit -m "x"',
+      "gh pr ready 1",
+      "git fetch origin dev",
+    ])
+      expect(judgeCommand(command, null, ask), command).toEqual({ refused: false });
+    expect(asked).toEqual([]);
+    expect(judgeCommand("git push origin HEAD:cursor/x", null, ask)).toEqual(NO_REVIEW);
+    expect(asked).toEqual(["asked"]);
+  }, 60_000);
+
+  it("CF-ENVHOOK-11 the report is the lane's own: the report of the branch's stem or the newest stop report counts, another lane's report, an older stop, a branch that is no cursor/ branch and a folder with no repository do not (INC-1513)", () => {
+    const push = "git push -u origin cursor/y";
+    const lane = scratchLane("cursor/y");
+    const judged = () => judgeCommand(push, null, readPushReview(lane.dir));
+    const tree = lane.commit("code", ["src/a.txt", "one\n"]);
+    // another lane's report, a stop report of another stem and a name that is no report of the stem name the tree: not this lane's
+    lane.commit(
+      "other lanes' reports",
+      [`${REPORT_DIR}/cursor-z.report.md`, reviewLine(tree)],
+      [`${REPORT_DIR}/cursor-yy.stop-1.md`, reviewLine(tree)],
+      [`${REPORT_DIR}/cursor-y.stop-x.md`, reviewLine(tree)],
+      [`${REPORT_DIR}/cursor-y.census.md`, reviewLine(tree)],
+    );
+    expect(judged()).toEqual(NO_REVIEW);
+    // the stop report: only the newest counts, by its number (stop-10 is newer than stop-9)
+    lane.commit("a stop report", [`${REPORT_DIR}/cursor-y.stop-9.md`, reviewLine(tree)]);
+    expect(judged()).toEqual({ refused: false });
+    lane.commit("a newer stop report with no line", [
+      `${REPORT_DIR}/cursor-y.stop-10.md`,
+      "STOP\n",
+    ]);
+    expect(judged()).toEqual(NO_REVIEW);
+    lane.commit("the report", [`${REPORT_DIR}/cursor-y.report.md`, "# r\n" + reviewLine(tree)]);
+    expect(judged()).toEqual({ refused: false });
+    // the stem is the branch's name with or without `cursor-`, and a re-land's `-2` is dropped
+    expect(reportStems("cursor/x")).toEqual(["x", "cursor-x"]);
+    expect(reportStems("cursor/bundle-7a-2")).toEqual([
+      "bundle-7a-2",
+      "cursor-bundle-7a-2",
+      "bundle-7a",
+      "cursor-bundle-7a",
+    ]);
+    expect(reportStems("main")).toEqual([]);
+    expect(reportStems("cursor/")).toEqual([]);
+    expect(
+      reportFilesOf(
+        ["a.report.md", "a.stop-2.md", "a.stop-11.md", "ab.stop-12.md", "a.stop-x.md"],
+        ["a"],
+      ),
+    ).toEqual(["a.report.md", "a.stop-11.md"]);
+    // a branch that is not a cursor/ branch is never judged reviewed; nor is a folder that holds no repository, or no commit
+    lane.git("branch", "-m", "main");
+    expect(judged()).toEqual(NO_REVIEW);
+    const bare = mkdtempSync(join(tmpdir(), "pushreview-none-"));
+    try {
+      expect(readPushReview(bare)()).toBe(false);
+      expect(readPushReview(join(bare, "missing"))()).toBe(false);
+      spawnSync("git", ["init", "-q", "-b", "cursor/y"], { cwd: bare });
+      expect(readPushReview(bare)()).toBe(false);
+    } finally {
+      rmSync(bare, { recursive: true, force: true });
+    }
+    // a re-land's branch reads the first lane's report
+    const relanded = scratchLane("cursor/w-2");
+    const relandedTree = relanded.commit("code", ["src/a.txt", "one\n"]);
+    relanded.commit("the report", [`${REPORT_DIR}/cursor-w.report.md`, reviewLine(relandedTree)]);
+    expect(
+      judgeCommand("git push -u origin cursor/w-2", null, readPushReview(relanded.dir)),
+    ).toEqual({ refused: false });
+  }, 60_000);
+
+  it("CF-ENVHOOK-12 the refusal of a push with no review names rule 80, the line's form and the command that pastes it, and repeats nothing of the command (INC-1513)", () => {
+    const answer = hookAnswer({ refused: true, rule: "push-unreviewed" });
+    expect(answer.permission).toBe("deny");
+    expect(answer.user_message).toContain("rule 80");
+    for (const text of [answer.agent_message ?? "", answer.user_message ?? ""]) {
+      expect(text).not.toContain("git push");
+      expect(text).not.toContain("cursor/x");
+    }
+    for (const part of [
+      "rule 80",
+      "Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>",
+      "git log --first-parent -1 --abbrev=7 --format='%h %T' -- . ':(exclude)docs/governance/reports'",
+      "<stem>.report.md",
+      "<stem>.stop-<n>.md",
+    ])
+      expect(answer.agent_message, part).toContain(part);
+    // rule 80 words the line the same way, and its command is the one the hook's reader runs
+    const rule = readFileSync(join(ROOT, ".cursor/rules/80-review.mdc"), "utf8");
+    expect(rule).toContain(
+      "Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>",
+    );
+    expect(rule).toContain(
+      "git log --first-parent -1 --abbrev=7 --format='%h %T' -- . ':(exclude)docs/governance/reports'",
+    );
+  });
+
+  function runHook(stdin: string, cwd = ROOT) {
+    const result = spawnSync("bun", [join(ROOT, ".cursor/hooks/refuse-env-print.ts")], {
+      cwd,
       input: stdin,
       encoding: "utf8",
     });
@@ -557,15 +745,23 @@ describe("a command that prints an environment is refused before it runs (INC-13
   );
 
   it(
-    "CF-ENVHOOK-5b the script on stdin: a push to dev exits 2 with a deny that repeats nothing, the lane's own push exits 0",
+    "CF-ENVHOOK-5b the script on stdin: a push to dev exits 2 with a deny that repeats nothing, the lane's own push exits 2 with no self-review of its tree in the report and exits 0 once the report names it (INC-1513)",
     () => {
       const refused = runHook(JSON.stringify({ command: "git push origin dev", cwd: ROOT }));
       expect(refused.code).toBe(2);
       expect(JSON.parse(refused.out)).toMatchObject({ permission: "deny" });
       expect(refused.out).not.toContain("git push origin dev");
-      const allowed = runHook(
-        JSON.stringify({ command: "git push -u origin cursor/x", cwd: ROOT }),
-      );
+      // the lane's own push is judged in a scratch lane: the hook reads the repository it runs in
+      const lane = scratchLane("cursor/x");
+      const tree = lane.commit("code", ["src/a.txt", "one\n"]);
+      const push = JSON.stringify({ command: "git push -u origin cursor/x", cwd: lane.dir });
+      const unreviewed = runHook(push, lane.dir);
+      expect(unreviewed.code).toBe(2);
+      expect(JSON.parse(unreviewed.out)).toMatchObject({ permission: "deny" });
+      expect(unreviewed.out).toContain("push-unreviewed");
+      expect(unreviewed.out).not.toContain("git push -u origin cursor/x");
+      lane.commit("the report", [`${REPORT_DIR}/cursor-x.report.md`, reviewLine(tree)]);
+      const allowed = runHook(push, lane.dir);
       expect(allowed.code).toBe(0);
       expect(JSON.parse(allowed.out)).toEqual({ permission: "allow" });
     },

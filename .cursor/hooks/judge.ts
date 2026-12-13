@@ -12,6 +12,8 @@ import {
   secretExpansion,
 } from "./env-forms";
 import type { RefusalRule, Segment, Verdict } from "./hook-types";
+import { setCurrentReview } from "./judge-git";
+import type { PushReview } from "./judge-git";
 import { setCurrentTurn } from "./judge-packages";
 import type { PackageTurn } from "./judge-packages";
 import { judgeListed } from "./judge-programs";
@@ -103,9 +105,19 @@ function judgeText(command: string, depth: number): RefusalRule | null {
   return null;
 }
 
-/** The one pure function: a refusal with the rule that fired, or nothing. */
-export function judgeCommand(command: string, turn: PackageTurn = null): Verdict {
+/**
+ * The one function: a refusal with the rule that fired, or nothing. `review` answers whether the
+ * report holds the self-review of the tree a push would send (INC-1513); the hook's entry passes
+ * the repository's own (`readPushReview`), and it is asked only of a push that passed every other
+ * form's test. The default, a review that always stands, is for the tests of the other families.
+ */
+export function judgeCommand(
+  command: string,
+  turn: PackageTurn = null,
+  review: PushReview = () => true,
+): Verdict {
   setCurrentTurn(turn);
+  setCurrentReview(review);
   const rule = judgeText(command, 0);
   return rule ? { refused: true, rule } : { refused: false };
 }

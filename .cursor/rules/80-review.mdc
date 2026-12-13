@@ -50,7 +50,23 @@ Severity per finding: BLOCKER (a law broken), MAJOR (a contract or proof gap), M
 finding because the brief asked for the change; the brief can be wrong, and that is a finding too.
 End with exactly one line, the last of your answer:
 
-Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha>
+Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>
 
-— NOT READY instead of READY when any BLOCKER stands; `<sha>` is `git log -1 --format=%h --abbrev=7
-HEAD`, the commit you read.
+— NOT READY instead of READY when any BLOCKER stands. `<sha>` and `<id>` are the commit you read
+and its tree, pasted (rule 60) from the one command's output:
+
+`git log --first-parent -1 --abbrev=7 --format='%h %T' -- . ':(exclude)docs/governance/reports'`
+
+That commit is the last one that changes a path outside `docs/governance/reports/` (HEAD itself,
+unless later commits changed only reports).
+
+THE LINE AND THE PUSH (INC-1513). The push judge (`.cursor/hooks/judge-git.ts`) refuses a
+`git push` of your `cursor/…` branch unless the task's report at HEAD (`docs/governance/reports/
+<stem>.report.md`, or the newest `<stem>.stop-<n>.md`; `<stem>` is the branch's name, `cursor/x` →
+`x` or `cursor-x`) holds a line of exactly this form, READY, whose `tree <id>` is the tree of that
+last commit. So before a push you write the line into the report (its `Review:` header, rule 60; a
+stop report carries it after its FILES line, a migration stop's too) and commit the report alone:
+a commit that changes only reports leaves the tree where it is, so the line stays true. Any other
+commit moves the tree: review again and write the new line (a line of an older tree is not
+deleted; it just no longer matches). A commit that changes both code and a report can never name
+its own tree, so a report is committed alone.
