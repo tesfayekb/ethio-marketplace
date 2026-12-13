@@ -82,3 +82,16 @@ it("PGH-6 navigation head mutations re-title with the current catalogue, then ba
   applyPageHead(i18nStandIn(en));
   expect(document.title).toBe("Sign in — ethio.com");
 });
+it("PGH-7 the tab's mark leads the title at 1, 99 and 99+, and leaves it plain at none uf:S6a.8", async () => {
+  const { setTitleMark } = await import("./title-mark");
+  document.head.innerHTML =
+    '<title>base</title><meta property="og:title"><meta name="ethio-head" content=\'["head.home.title",null,null,null]\'>';
+  for (const mark of ["(1) ", "(99) ", "(99+) "]) {
+    setTitleMark(mark);
+    applyPageHead(i18nStandIn(en));
+    expect(document.title).toBe(`${mark}${en["head.home.title"]}`);
+  }
+  setTitleMark(null);
+  applyPageHead(i18nStandIn(en));
+  expect(document.title).toBe(en["head.home.title"]);
+});

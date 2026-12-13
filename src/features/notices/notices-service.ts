@@ -1,5 +1,4 @@
 import type { DoorFamily } from "@/lib/door-family";
-import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
@@ -11,12 +10,13 @@ import { rpc } from "@/lib/supabase-door";
  * never draws a half-read row. Screens read notices only through here.
  */
 
-export const NOTICES_KEY = [AUTH_DERIVED_ROOT, "notices"] as const;
-export const MEMBER_NOTICES_KEY = [...NOTICES_KEY, "member"] as const;
-/** The account card's three newest: a key of its own, so the page's pages never mix with it. */
-export const CARD_NOTICES_KEY = [...NOTICES_KEY, "card"] as const;
-export const STAFF_NOTICES_KEY = [...NOTICES_KEY, "staff"] as const;
-export const UNSEEN_NOTICES_KEY = [...NOTICES_KEY, "unseen"] as const;
+export {
+  CARD_NOTICES_KEY,
+  MEMBER_NOTICES_KEY,
+  NOTICES_KEY,
+  STAFF_NOTICES_KEY,
+  UNSEEN_NOTICES_KEY,
+} from "./notice-keys";
 
 /**
  * INC-1280 — the notices' doors as one typed family. Their own refusal is badValue alone, and no

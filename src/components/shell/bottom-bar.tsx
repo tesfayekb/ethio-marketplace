@@ -22,7 +22,10 @@ import { useSwitchPanel } from "@/components/shell/use-switch-panel";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { NAV_ALERT_FAILED_LABEL } from "@/components/shell/admin-nav-layer";
+import { FailedMark } from "@/components/shell/failed-mark";
 import { SignInLink } from "@/components/shell/sign-in-link";
+import { useUnseenNotices } from "@/features/notices/use-unseen-notices";
 
 const ITEM = `${PRESSED.bar} flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`;
 
@@ -88,6 +91,7 @@ export function BottomBar() {
   const { auth, authLoading, signingOut } = useShell();
   const switchPanel = useSwitchPanel();
   const at = useMenuAt();
+  const unseen = useUnseenNotices();
 
   // While the session is read, nothing — never the signed-out set flashing.
   if (authLoading) return null;
@@ -152,11 +156,29 @@ export function BottomBar() {
           to="/account"
           data-testid="bottom-bar-account"
           data-tick=""
-          aria-label={label("panel.account")}
+          aria-label={
+            unseen?.kind === "failed"
+              ? `${label("panel.account")} — ${t(NAV_ALERT_FAILED_LABEL)}`
+              : label("panel.account")
+          }
           aria-current={account ? "page" : undefined}
-          className={cn(ITEM, tone(account))}
+          className={cn(ITEM, "relative", tone(account))}
         >
           <ItemBody icon={CircleUser} label={label("panel.account")} current={account} />
+          {unseen?.kind === "failed" ? (
+            <FailedMark
+              testId="bottom-bar-account-failed"
+              reason={unseen.reason}
+              diagnostic={unseen.diagnostic}
+            />
+          ) : unseen?.kind === "count" && unseen.count > 0 ? (
+            // LB — the unseen dot (S6e.6): hidden from assistive reading; the pages carry the words.
+            <span
+              data-testid="bottom-bar-account-dot"
+              aria-hidden="true"
+              className="absolute top-2 start-1/2 ms-3 size-2.5 rounded-full bg-destructive"
+            />
+          ) : null}
         </Link>
       ) : (
         <SignInLink

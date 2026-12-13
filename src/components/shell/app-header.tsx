@@ -3,7 +3,7 @@ import { CutText } from "@/components/ui/cut-text";
 import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
 import { Link } from "@tanstack/react-router";
-import { LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
+import { Bell, LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
 import { Logo } from "@/components/brand/logo";
@@ -23,8 +23,14 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
-import { useAdminNav } from "@/components/shell/admin-nav-layer";
+import { NAV_ALERT_FAILED_LABEL, useAdminNav } from "@/components/shell/admin-nav-layer";
+import { FailedMark } from "@/components/shell/failed-mark";
 import { SignInLink } from "@/components/shell/sign-in-link";
+import {
+  UnseenNoticesRead,
+  unseenMark,
+  useUnseenNotices,
+} from "@/features/notices/use-unseen-notices";
 
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
  *  shared with the dialog's close button since turn S6-1). */
@@ -100,7 +106,7 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
  * grid row to fill and the bar is its own compact 3.25rem.
  */
 export function AppHeader() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const {
     auth,
     authLoading,
@@ -113,6 +119,11 @@ export function AppHeader() {
     setSearchOpen,
   } = useShell();
   const adminNav = useAdminNav();
+  const unseenState = useUnseenNotices();
+  const unseen = unseenMark(
+    unseenState?.kind === "count" ? unseenState.count : undefined,
+    language,
+  );
   const marksId = useId();
 
   return (
@@ -223,6 +234,38 @@ export function AppHeader() {
             user switch read it as "signed out", skipped the sign-out and sent the
             next sign-in to /auth with a session, which sends it home.
           */}
+          <UnseenNoticesRead />
+          {auth.isAuthenticated && !signingOut ? (
+            // LB — the notices bell, from md: its name is the word and the unseen count (S6a.7).
+            <Link
+              to="/account/notifications"
+              data-testid="header-notices"
+              className={cn(ICON_BUTTON, "relative hidden gap-1 px-2 md:inline-flex md:w-auto")}
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">
+                {t("nav.notifications")}
+                {unseenState?.kind === "failed" ? ` — ${t(NAV_ALERT_FAILED_LABEL)}` : ""}
+              </span>
+              {unseenState?.kind === "failed" ? (
+                <FailedMark
+                  testId="header-notices-failed"
+                  reason={unseenState.reason}
+                  diagnostic={unseenState.diagnostic}
+                />
+              ) : unseen ? (
+                <>
+                  {" "}
+                  <span
+                    data-testid="header-notices-count"
+                    className="rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground"
+                  >
+                    {unseen.count}
+                  </span>
+                </>
+              ) : null}
+            </Link>
+          ) : null}
           {auth.isAuthenticated && !signingOut ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -1382,7 +1382,7 @@ test.describe("Legal certification", () => {
     // (d) The real kind's page carries its title.
     await gotoReady(page, "/legal/publishing");
     await expect(page.getByTestId("legal-public-page")).toBeVisible();
-    await expect(page).toHaveTitle("Publishing statement — ethio.com");
+    await expect(page).toHaveTitle(/^(?:\(\d{1,2}\+?\) )?Publishing statement — ethio\.com$/);
   });
 
   test("LGC-7 Show contact refused for an owed acceptance goes to the acceptance with the ad as next; back on the ad, a second press shows the contact (DEC-196) uf:S2.9", async ({

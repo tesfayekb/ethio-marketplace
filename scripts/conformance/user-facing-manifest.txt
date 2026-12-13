@@ -88,6 +88,8 @@ S6a.3 | CL-E1,OLS-6 | Language switch `language.label` "Language" / "ቋንቋ" 
 S6a.4 | FS-16 | Theme `shell.themeToggle` "Switch light or dark theme" / "ብሩህ ወይም ጨለማ ገጽታ ቀይር" (en:347, am:325), theme-toggle.tsx:20-21
 S6a.5 | - | Sign in `auth.signIn` "Sign in" / "ይግቡ" (en:49, am:45), app-header.tsx:273-278, from md only; hidden while the session is unknown (:272)
 S6a.6 | - | Account menu `shell.accountMenu` "Account menu" / "የአካውንት ዝርዝር" (en:345, am:323), :218-270: identity, Profile `nav.profile` → /account, Settings `settings.navLabel` → /settings, Sign out `auth.signOut` "Sign out" / "ይውጡ" (en:84, am:77)
+S6a.7 | - | Notices bell `header-notices`, name `nav.notifications` with the member's unseen count `header-notices-count` (1 to 99, then 99+, in the reader's numerals), → /account/notifications; signed in, from md; no count at 0 or on a failed read
+S6a.8 | - | The tab's title begins "(n) " while the member's unseen count is above 0 (99+ at 100), through applyPageHead; plain at 0, on a failed read and signed out
 screen S6b | - | 6b Rail toggle, left rail and categories — app-rail.tsx (1,183 lines), favourite-category.ts
 S6b.1 | IN-1 | Rail toggle `shell.collapseRail` / `shell.expandRail` "Collapse sidebar" / "Expand sidebar" (en:372-373, am:350-351), app-shell.tsx:1086-1095, from md; phone menu (app-header.tsx:130)
 S6b.2 | B21SC-3,PSP-1,RM-1 | Categories `shell.categoriesLabel` "Categories" / "ምድቦች" (en:352, am:330): rows, submenu trigger, back `shell.mainMenu` "Main Menu" / "ዋና ዝርዝር" (en:336, am:314), app-rail.tsx:333-361, :494, :635
@@ -110,6 +112,7 @@ S6e.2 | PS-5 | Bottom Sign in → `/auth` (:160-161)
 S6e.3 | ODE-1,SBE-6 | On-demand notice `common.loadFailed` with Refresh `common.refreshPage` "Refresh page" / "ገጹን ያድሱ" (en:39-41, am:37-38) and Close `common.close`; on-demand-notice.tsx:37-60
 S6e.4 | - | Footer: Terms `footer.terms` → /terms, Privacy `footer.privacy` → /privacy (app-footer.tsx:9-11); About `footer.about`, Contact, Safety drawn as text (:82); copyright `footer.rights` (:94)
 S6e.5 | UFP-35,FTC-1 | Footer: Why ads are refused `footer.whyRefused` → /why-refused (app-footer.tsx, `ROUTED`), in Help after Safety
+S6e.6 | - | Bottom bar Account dot `bottom-bar-account-dot` while the member's unseen count is above 0; hidden from assistive reading
 screen S7 | /post /post/$listingId | Screen 7 — the wizard frame (every step)
 S7.1 | - | Signed out on `/post` or `/post/$id`
 S7.2 | - | Loading `post.loading` "Opening the form…" / "ቅጹ እየተከፈተ ነው…" (en-member:295, am-member:286), wizard.tsx:848
