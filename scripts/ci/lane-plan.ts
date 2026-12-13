@@ -190,6 +190,36 @@ export function medianCost(weights: Weights): number {
   return medianOf(costs);
 }
 
+/**
+ * INC-1587 — the weights with every spec file they do not hold costed by its tests: the tests the
+ * lanes run in each Chromium project (the serial and nightly ones left out) times `medianCost`. A
+ * split or a new file is unweighed until a green run publishes its seconds, because the lanes plan
+ * from the newest run's copy; `planLanes` weighs it as the median FILE, and this costs it as what its
+ * tests usually cost, so the plan with the file in it is judged before its run exists. Files the
+ * weights hold keep their seconds; `costed` names the files it added, sorted.
+ */
+export function costUnweighed(
+  tests: readonly ListedTest[],
+  weights: Weights,
+): { weights: Weights; costed: string[] } {
+  const cost = medianCost(weights);
+  const counts = new Map<string, Map<string, number>>();
+  for (const test of tests) {
+    if (isOutsideLanes(test) || !LANE_PROJECTS.some((project) => project === test.project))
+      continue;
+    if (weights.files[test.file] !== undefined) continue;
+    const byProject = counts.get(test.file) ?? new Map<string, number>();
+    byProject.set(test.project, (byProject.get(test.project) ?? 0) + 1);
+    counts.set(test.file, byProject);
+  }
+  const files = { ...weights.files };
+  for (const [file, byProject] of counts)
+    files[file] = Object.fromEntries(
+      [...byProject].map(([project, n]) => [project, { seconds: n * cost, tests: n }]),
+    );
+  return { weights: { ...weights, files }, costed: [...counts.keys()].sort() };
+}
+
 export function planLanes(files: string[], weights: Weights, count = NUMBERED_LANES): Plan {
   const median = medianOf(Object.keys(weights.files).map((file) => weightOf(weights, file) ?? 0));
   const unweighed: string[] = [];

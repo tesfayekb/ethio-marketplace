@@ -726,6 +726,14 @@ evidence, `backend-images` reads the newest one once per run and hands it to the
 names with its reason (docs/features/ci-local-backend.md). The lanes' measured spread is
 a finding line, `- Measured lane spread (DEC-375 b): …`, in the run's summary and the
 failure file, never a verdict. Guards: CF-LANES-7, LWM-3 → 9.
+Since Stage 2 b13 (INC-1587) the weights' maker leaves out a file `e2e/` no longer holds
+(`weightsFrom`'s `holds`; LWM-13), so a split is re-weighed from the last green run in the
+same commit without the old name (LWM-11 reads the weights' names against the tree). The files a
+split makes are unweighed until a run publishes them: LWM-12 costs each spec file the lanes run
+that the committed weights lack at its tests times `medianCost` (`costUnweighed`,
+`scripts/ci/lane-plan.ts`) and fails a plan with a lane over the mean by more than `SPREAD_LIMIT`;
+a planted unweighed file shows it. `listPlaywrightTests` is the one `playwright test --list`
+the censuses (CF-LANES, CFC-7, LWM-12) read.
 Since housekeeping turn 3c (INC-1107) the E2E report's head carries the lane's
 coverage — `- Repeat: <U> of <T> tests repeated — specs directly changed <a>/<b>,
 importers of a changed helper <c>/<d>; budget <B> s` — wherever `repeat` is an
