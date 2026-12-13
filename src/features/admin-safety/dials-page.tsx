@@ -85,7 +85,7 @@ const MARKET_FILTER = "safety-dials-filter-market";
 const SITE = "site";
 
 /** INC-1605 — no choice: every row; Whole site: its rows alone; a market: its rows beside the site's. */
-export function rowsForMarket(rows: readonly DialRow[], choice: string | undefined): DialRow[] {
+function rowsForMarket(rows: readonly DialRow[], choice: string | undefined): DialRow[] {
   if (choice === undefined) return [...rows];
   if (choice === SITE) return rows.filter((row) => row.country === null);
   return rows.filter((row) => row.country === null || row.country === choice);

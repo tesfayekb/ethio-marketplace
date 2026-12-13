@@ -2938,21 +2938,28 @@ export const enAdmin = {
   "admin.safety.dials.saveValue": "Save value",
   "admin.safety.dials.market": "Market",
   "admin.safety.dials.wholeSite": "Whole site",
-  "admin.safety.purpose.overview": "See at a glance whether automatic screening is set up and working.",
+  "admin.safety.purpose.overview":
+    "See at a glance whether automatic screening is set up and working.",
   "admin.safety.purpose.features": "Turn each AI feature on or off and set its budget.",
   "admin.safety.purpose.exceptions": "Decide the ads held for a person and the sellers' appeals.",
   "admin.safety.purpose.log": "Look up every screening decision and who or what made it.",
-  "admin.safety.purpose.readings": "Read the AI's decisions again and mark each one right or wrong.",
+  "admin.safety.purpose.readings":
+    "Read the AI's decisions again and mark each one right or wrong.",
   "admin.safety.purpose.notices": "Read the alerts screening sent to staff.",
   "admin.safety.purpose.dials": "Set the limits screening uses, for the whole site or one market.",
-  "admin.safety.purpose.policy": "Write and change the rules screening judges ads by in each market.",
-  "admin.safety.purpose.languages": "Check that the AI judges ads in each language correctly before it may decide on its own.",
+  "admin.safety.purpose.policy":
+    "Write and change the rules screening judges ads by in each market.",
+  "admin.safety.purpose.languages":
+    "Check that the AI judges ads in each language correctly before it may decide on its own.",
   "admin.safety.purpose.quality": "See each language's newest test and attack results.",
   "admin.safety.purpose.stop": "Stop automatic screening at once if something goes wrong.",
   "admin.safety.about.title": "What this page is for",
-  "admin.safety.about.noTraining": "No AI is trained here: these pages only test how well it judges ads.",
-  "admin.safety.about.testSet": "A language's test set is a fixed list of example ads, each with the answer it should get; a run asks the AI to judge them and scores how often it agrees.",
-  "admin.safety.about.sealed": "Sealed means the set is locked, so its score can be trusted and compared; a language must be proven before its market's automatic decisions can be turned on.",
+  "admin.safety.about.noTraining":
+    "No AI is trained here: these pages only test how well it judges ads.",
+  "admin.safety.about.testSet":
+    "A language's test set is a fixed list of example ads, each with the answer it should get; a run asks the AI to judge them and scores how often it agrees.",
+  "admin.safety.about.sealed":
+    "Sealed means the set is locked, so its score can be trusted and compared; a language must be proven before its market's automatic decisions can be turned on.",
   "admin.safety.dials.followsBeforeSave":
     "This market follows the whole site. Saving creates this market's own value.",
   "admin.safety.dials.value": "Value",
