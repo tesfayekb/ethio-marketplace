@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +7,7 @@ import {
   LANE_WORKERS,
   laneFilesOf,
   laneLine,
-  listedTests,
+  listPlaywrightTests,
   NIGHTLY_TAGS,
   ONE_WORKER_LANES,
   planLanes,
@@ -75,22 +74,7 @@ const SHARED_ALLOWLIST = "scripts/conformance/shared-values-allowlist.txt";
 const NUMBERED = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
 function listAll(): ListedTest[] {
-  const run = spawnSync(
-    "bunx",
-    [
-      "playwright",
-      "test",
-      "--list",
-      "--reporter=json",
-      "--project=mobile-360",
-      "--project=desktop-1280",
-      "--project=email-serial",
-    ],
-    { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
-  const tests = run.status === 0 ? listedTests(run.stdout) : null;
-  if (tests === null) throw new Error(`playwright --list failed: ${run.stderr.slice(0, 2000)}`);
-  return tests;
+  return listPlaywrightTests(["mobile-360", "desktop-1280", "email-serial"]);
 }
 
 /** The "Run proof lane" step's branches: `smoke`, `repeat`, `webkit`, `email` and `numbered`. */

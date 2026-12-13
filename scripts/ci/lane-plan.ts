@@ -17,6 +17,7 @@
  * copy of the weights, read by scripts/ci/lane-weights-read.sh in the backend-images job; without
  * it, or when it does not parse, the committed file (`chooseWeights`; the plan's line names which).
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { errorText } from "../../src/lib/error-text";
 import {
@@ -101,6 +102,34 @@ export function listedTests(text: string): ListedTest[] | null {
   };
   for (const suite of value["suites"]) walk(suite);
   return broken ? null : out;
+}
+
+/**
+ * The tests of `projects` as `playwright test --list --reporter=json` names them, parsed by
+ * `listedTests`; `match` narrows it to the spec files whose path matches one of its words (Playwright's
+ * own filter). It collects: no browser, server or backend starts. The one listing the censuses share
+ * (lanes.test.ts, failure-crawl.test.ts, lane-weights.test.ts); a list that fails or parses to another
+ * shape throws with the first 2000 characters of its error.
+ */
+export function listPlaywrightTests(
+  projects: readonly string[],
+  match: readonly string[] = [],
+): ListedTest[] {
+  const run = spawnSync(
+    "bunx",
+    [
+      "playwright",
+      "test",
+      "--list",
+      "--reporter=json",
+      ...projects.map((project) => `--project=${project}`),
+      ...match,
+    ],
+    { cwd: process.cwd(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  const tests = run.status === 0 ? listedTests(run.stdout) : null;
+  if (tests === null) throw new Error(`playwright --list failed: ${run.stderr.slice(0, 2000)}`);
+  return tests;
 }
 
 /** A test the serial lane runs. */
