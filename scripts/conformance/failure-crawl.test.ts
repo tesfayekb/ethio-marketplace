@@ -4,8 +4,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { readAllowlist } from "./kit";
-import { CRAWL_ALLOWLIST, crawlCensus, pageRoutes, unroutedFooterItems } from "./failure-crawl";
+import { CRAWL_PAGES } from "../../e2e/helpers/crawl-pages";
+import { listPlaywrightTests } from "../ci/lane-plan";
+import { readAllowlist, TREE_SCAN_MS } from "./kit";
+import {
+  CRAWL_ALLOWLIST,
+  crawlCensus,
+  pageRoutes,
+  rowRunFindings,
+  unroutedFooterItems,
+  type CrawlTest,
+} from "./failure-crawl";
 
 /**
  * DEC-459 (c), INC-1278 (CF-CRAWL-1) — every page route is crawled or named; every footer item
@@ -131,4 +140,47 @@ describe("the failure crawl's page coverage (CF-CRAWL-1)", () => {
         /stale allowance/,
       );
   });
+
+  /** The crawl spec files' tests in the phone's project, as `playwright test --list` names them (it collects; it starts no browser). */
+  function crawlTests(): CrawlTest[] {
+    return listPlaywrightTests(["mobile-360"], ["failure-crawl-"]).map(({ file, title }) => ({
+      file,
+      title,
+    }));
+  }
+
+  it(
+    "CFC-7 every row of the table is run by exactly one test of the crawl's spec files; a row no file takes, a row two take and a test no row leads fail",
+    () => {
+      const tests = crawlTests();
+      expect(tests.length).toBeGreaterThan(0);
+      expect(rowRunFindings(CRAWL_PAGES, tests)).toEqual([]);
+
+      // Planted: the first row's test gone, another row's test in a second file, a test of no row.
+      const [first, second] = tests;
+      if (first === undefined || second === undefined) throw new Error("the crawl lists no tests");
+      const firstId = /^(\S+) /.exec(first.title)?.[1] ?? "";
+      const secondId = /^(\S+) /.exec(second.title)?.[1] ?? "";
+      const row = (id: string) => CRAWL_PAGES.find((page) => page.id === id);
+      const gone = rowRunFindings(
+        CRAWL_PAGES,
+        tests.filter((test) => test !== first),
+      );
+      expect(gone).toEqual([
+        `${firstId} ${row(firstId)?.route} as ${row(firstId)?.audience} is run 0 times`,
+      ]);
+      const twice = rowRunFindings(CRAWL_PAGES, [...tests, { ...second, file: "planted.spec.ts" }]);
+      expect(twice).toEqual([
+        `${secondId} ${row(secondId)?.route} as ${row(secondId)?.audience} is run 2 times (${second.file}, planted.spec.ts)`,
+      ]);
+      const stray = rowRunFindings(CRAWL_PAGES, [
+        ...tests,
+        { file: "planted.spec.ts", title: "FCR-9999 /nowhere as staff: loads clean" },
+      ]);
+      expect(stray).toEqual([
+        `planted.spec.ts runs "FCR-9999 /nowhere as staff: loads clean", which leads with no row's id`,
+      ]);
+    },
+    TREE_SCAN_MS,
+  );
 });

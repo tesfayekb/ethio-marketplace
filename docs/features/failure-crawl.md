@@ -9,18 +9,27 @@ audit (`e2e/helpers/a11y.ts`, cursor bundle C12), as its own audience.
 
 **Mechanism.** The crawl, `e2e/helpers/failure-crawl.ts` (`crawlPage`), with its pure judge
 `e2e/helpers/failure-crawl-judge.ts`, its table `e2e/helpers/crawl-pages.ts` and the one audit
-`e2e/helpers/a11y.ts` (`auditPage`, shared with the smoke's `e2e/a11y.spec.ts`). Nine spec files,
-one per area, each declaring its own tests from `crawlArea` (`e2e/helpers/failure-crawl-tests.ts`:
-the rows, the titles, the body, the cleanup) — a test belongs to the file that calls `test(`,
-which the lanes and the e2e areas read: `failure-crawl-public`, `-member-public`,
-`-member-account`, `-member-listings`, `-admin-catalog`, `-admin-content`, `-admin-legal`,
-`-admin-system`, `-admin-people` (the e2e area `failure-crawl`). Each runs in a phone's project
+`e2e/helpers/a11y.ts` (`auditPage`, shared with the smoke's `e2e/a11y.spec.ts`). Eleven spec files
+over nine areas, each declaring its own tests from `crawlArea`
+(`e2e/helpers/failure-crawl-tests.ts`: the rows, the titles, the body, the cleanup) — a test
+belongs to the file that calls `test(`, which the lanes and the e2e areas read:
+`failure-crawl-public`, `-member-public`, `-member-account`, `-member-listings`,
+`-admin-catalog`, `-admin-content`, `-admin-legal`, `-admin-people`, and the area `admin-system`
+in three, each taking its rows of the area by route: `-admin-system-site` (the translation,
+error and operations pages), `-admin-system-controls` and `-admin-system-records` (the safety
+console's controls, and its overview, log, readings, languages, quality and notices) — the e2e
+area `failure-crawl`. Each runs in a phone's project
 only (the crawl sets its own widths), so a spec file's whole time is one worker's: a lane's two
 workers each take whole files per project, and a file longer than half a lane's share sets that
 lane's wall time (INC-1381: `admin-content` held twelve rows, 659 s, and its lane ran 677 s
-against a 500 s mean; it is now three areas of 182, 242 and 228 s). A crawl area stays under
+against a 500 s mean; it is now three areas of 182, 242 and 228 s. INC-1587: `admin-system`
+held fifteen rows, 656 s in one group against a 639 s ceiling; its rows' seconds in that run sum
+to about 259, 182 and 215 s over the three files). A crawl area stays under
 that share plus the spread limit: `heavyGroups` (`scripts/ci/lane-plan.ts`) reads it from the
-committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file over it.
+committed weights, and LWM-11 (`scripts/ci/lane-weights.test.ts`) fails a file over it. A split
+by route leaves each row to exactly one file: CFC-7 (`scripts/conformance/failure-crawl.test.ts`,
+`rowRunFindings`) lists the crawl's tests and fails a row no file runs, a row two files run and a
+crawl test no row leads.
 
 ## What one page's crawl does
 
