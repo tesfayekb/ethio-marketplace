@@ -2806,7 +2806,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.start.allDone": "ምርመራው ተዘጋጅቷል",
   "admin.safety.start.show": "ደረጃዎቹን አሳይ",
   "admin.safety.start.hide": "ደረጃዎቹን ደብቅ",
-  "admin.safety.overview.waitingPerson": "በራስ-ሰር የሚሰጡ ውሳኔዎች የበሩበት ገበያ የለም፤ ስለዚህ እነዚህ ማስታወቂያዎች በምርመራ ወረፋው ውስጥ የሰው ውሳኔ ይጠብቃሉ።",
+  "admin.safety.overview.waitingPerson":
+    "በራስ-ሰር የሚሰጡ ውሳኔዎች የበሩበት ገበያ የለም፤ ስለዚህ እነዚህ ማስታወቂያዎች በምርመራ ወረፋው ውስጥ የሰው ውሳኔ ይጠብቃሉ።",
   "admin.safety.tabs.back": "ቀዳሚ ገጾች",
   "admin.safety.tabs.more": "ተጨማሪ ገጾች",
   "admin.safety.dials.stopLink": "አስቸኳይ ማቆሚያን ክፈት",

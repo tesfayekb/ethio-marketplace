@@ -27,7 +27,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ),
 }));
 
-import { SafetyTabs, TABS, scrollOpenIntoStrip } from "./safety-tabs";
+import { SafetyTabs, TABS } from "./safety-tabs";
 
 beforeEach(() => {
   state.language = "en";
@@ -72,24 +72,23 @@ describe("INC-1603 the AI and safety tab row", () => {
     const into = vi.fn();
     const held = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = into;
+    const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.getAttribute("data-testid") === "safety-tab-stop" ? 900 : 0;
+    });
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    const client = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
     try {
-      const strip = document.createElement("ul");
-      const link = document.createElement("a");
-      Object.defineProperties(strip, {
-        offsetLeft: { value: 0 },
-        clientWidth: { value: 300 },
-      });
-      Object.defineProperties(link, { offsetLeft: { value: 900 }, offsetWidth: { value: 100 } });
-      scrollOpenIntoStrip(strip, link);
-      expect(strip.scrollLeft).toBe(800);
-      const shown = document.createElement("a");
-      Object.defineProperties(shown, { offsetLeft: { value: 820 }, offsetWidth: { value: 100 } });
-      scrollOpenIntoStrip(strip, shown);
-      expect(strip.scrollLeft).toBe(800);
       render(<SafetyTabs active="stop" />);
+      const list = within(screen.getByTestId("safety-tabs")).getByRole("list");
+      expect(list.scrollLeft).toBe(800);
       expect(into).not.toHaveBeenCalled();
     } finally {
       Element.prototype.scrollIntoView = held;
+      left.mockRestore();
+      width.mockRestore();
+      client.mockRestore();
     }
   });
 

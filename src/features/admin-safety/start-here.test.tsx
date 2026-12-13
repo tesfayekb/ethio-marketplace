@@ -56,7 +56,7 @@ const tests = (...proven: boolean[]) =>
     country: "ZZ",
     proven: value,
   }));
-const DOORS = ["admin_screening_tests", "admin_screening_dials", "admin_stop_screening"];
+const DOORS = ["admin_screening_tests", "admin_screening_dials", "admin_stop_screening"] as const;
 
 function overview(passMarksSet: boolean, on: boolean): SafetyOverview {
   return { passMarksSet, markets: [{ country: "ZZ", on }] } as unknown as SafetyOverview;

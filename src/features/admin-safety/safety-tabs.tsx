@@ -80,7 +80,7 @@ export const TABS = [
 type SafetyTabId = (typeof TABS)[number]["id"];
 
 /** INC-1603 — the strip's own scroll that brings the open link into view, never the page's. */
-export function scrollOpenIntoStrip(strip: HTMLElement, link: HTMLElement): void {
+function scrollOpenIntoStrip(strip: HTMLElement, link: HTMLElement): void {
   const start = link.offsetLeft - strip.offsetLeft;
   const end = start + link.offsetWidth;
   if (start >= strip.scrollLeft && end <= strip.scrollLeft + strip.clientWidth) return;
