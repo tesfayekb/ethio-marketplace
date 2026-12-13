@@ -57,6 +57,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/features/notices/use-unseen-notices", async (original) => ({
   ...(await original<typeof import("@/features/notices/use-unseen-notices")>()),
   useUnseenNotices: () => state.count,
+  UnseenNoticesRead: () => null,
 }));
 vi.mock("@/components/shell/admin-nav-layer", async (original) => ({
   ...(await original<typeof import("@/components/shell/admin-nav-layer")>()),

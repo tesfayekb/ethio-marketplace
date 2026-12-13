@@ -25,7 +25,8 @@ vi.mock("./notices-service", async (original) => ({
   readUnseen: () => state.readUnseen(),
 }));
 
-const { UNSEEN_KEY, unseenMark, useUnseenNotices } = await import("./use-unseen-notices");
+const { UNSEEN_KEY, UnseenNoticesRead, unseenMark, useUnseenNotices } =
+  await import("./use-unseen-notices");
 const { UNSEEN_NOTICES_KEY } = await import("./notices-service");
 
 function Probe({ id }: { id: string }) {
@@ -57,6 +58,7 @@ describe("useUnseenNotices (LB item 4)", () => {
     render(
       wrap(
         <>
+          <UnseenNoticesRead />
           <Probe id="a" />
           <Probe id="b" />
           <Probe id="c" />
@@ -71,7 +73,14 @@ describe("useUnseenNotices (LB item 4)", () => {
 
   it("UUN-3 signed out reads nothing and draws no count or mark", async () => {
     state.signedIn = false;
-    render(wrap(<Probe id="a" />));
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(state.readUnseen).not.toHaveBeenCalled();
     expect(screen.getByTestId("a").textContent).toBe("none");
@@ -81,10 +90,17 @@ describe("useUnseenNotices (LB item 4)", () => {
   it("UUN-4 a failed read is logged once and draws no count or mark", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.readUnseen.mockRejectedValue(new Error("down"));
-    render(wrap(<Probe id="a" />));
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
     await waitFor(() =>
       expect(logged).toHaveBeenCalledWith(
-        expect.stringContaining("[client-error] notices.unseen failed to load:"),
+        expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
       ),
     );
     expect(logged).toHaveBeenCalledTimes(1);
@@ -94,12 +110,31 @@ describe("useUnseenNotices (LB item 4)", () => {
 
   it("UUN-5 a refresh of the key after a seen mark draws the new count", async () => {
     state.readUnseen.mockResolvedValueOnce({ member: 2, staff: null });
-    render(wrap(<Probe id="a" />));
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
     await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("2"));
     state.readUnseen.mockResolvedValueOnce({ member: 0, staff: null });
     await act(() => client.invalidateQueries({ queryKey: UNSEEN_NOTICES_KEY }));
     await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0"));
     expect(titleMark()).toBeNull();
+  });
+
+  it("UUN-7 with no query client the read is not drawn and no count is read", async () => {
+    render(
+      <>
+        <UnseenNoticesRead />
+        <Probe id="a" />
+      </>,
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(state.readUnseen).not.toHaveBeenCalled();
+    expect(screen.getByTestId("a").textContent).toBe("none");
   });
 
   it("UUN-6 the one form: nothing at 0, 1 and 99 as read, 99+ at 100, in the reader's numerals", () => {

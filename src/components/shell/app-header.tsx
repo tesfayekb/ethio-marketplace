@@ -25,7 +25,11 @@ import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/men
 import { useShell } from "@/components/shell-context";
 import { useAdminNav } from "@/components/shell/admin-nav-layer";
 import { SignInLink } from "@/components/shell/sign-in-link";
-import { unseenMark, useUnseenNotices } from "@/features/notices/use-unseen-notices";
+import {
+  UnseenNoticesRead,
+  unseenMark,
+  useUnseenNotices,
+} from "@/features/notices/use-unseen-notices";
 
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
  *  shared with the dialog's close button since turn S6-1). */
@@ -225,6 +229,7 @@ export function AppHeader() {
             user switch read it as "signed out", skipped the sign-out and sent the
             next sign-in to /auth with a session, which sends it home.
           */}
+          <UnseenNoticesRead />
           {auth.isAuthenticated && !signingOut ? (
             // LB — the notices bell, from md: its name is the word and the unseen count (S6a.7).
             <Link
