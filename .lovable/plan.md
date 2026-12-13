@@ -1,95 +1,77 @@
-# Lane LW, part 1 — the AI and safety tab row, and "Start here" on the Overview
+# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
 
-Branch lovable/next, base 35b99753c (read at that commit; the sandbox reports edit/<id>, never a stop).
+(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
 
-## Item 1 — INC-1603, the tab row (`src/features/admin-safety/safety-tabs.tsx`)
+## CI first
+- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
+- No completed run on 836d1030 yet. Read again before the build turn's push.
 
-- The list becomes one line that scrolls sideways: `flex min-w-0 flex-nowrap gap-2 overflow-x-auto scrollbar-none` (each `li` `shrink-0`, each link `whitespace-nowrap`), inside a `relative` wrapper.
-- The ends are shown by the shared `StripArrows` (`src/components/ui/strip-arrows.tsx`, the mechanism `mobile-step-strip.tsx` already uses), test id prefix `safety-tabs-strip` (gives `safety-tabs-strip-back` / `safety-tabs-strip-more`, both free across src, e2e and scripts). Its two names reuse existing keys if a census finds them (question Q1).
-- On load the open link is brought into view by scrolling the strip itself (`strip.scrollLeft`, from the link's `offsetLeft`), never `scrollIntoView`, so the page does not move (StripArrows' own rule). Runs once per `active`.
-- Touch targets: links keep `min-h-11` (44 px). The open link's look: `BAND_SEGMENT_CURRENT` from `src/components/shell/band-row.ts:42` added through `cn`, replacing `bg-sidebar-accent text-primary`; no copy of the style. Idle stays as today. `aria-current="page"` kept.
-- Test ids kept unchanged: `safety-tabs`, `safety-tab-<id>` (all eleven). The nav's `aria-label` unchanged.
+## What the operator will see
+Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
 
-Tests (`src/features/admin-safety/safety-tabs.test.tsx`, new; the existing census `safety-tabs.census.test.ts` unchanged):
-- STB-1 the list is one row that scrolls (`flex-nowrap`, `overflow-x-auto`) and every link is at least `min-h-11`.
-- STB-2 the open link has `aria-current="page"` and the classes of `BAND_SEGMENT_CURRENT`; the others have neither.
-- STB-3 on load the strip's `scrollLeft` reaches the open link (jsdom: measured offsets stubbed), and `scrollIntoView` is never called.
-- STB-4 every test id `safety-tab-<id>` that the admin may call is drawn, by role `link` and name, in EN and AM.
-- Widths checked in the browser at 360, 768, 1024 and 1280 px (one line, open link visible).
+## Census (836d1030; build turn pastes full file:line)
+Primitive consumers — "uses the primitive":
+- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
+- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
+- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
+- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
+- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
 
-## Item 2 — INC-1604, "Start here" and the waiting tile (`src/features/admin-safety/overview-page.tsx`)
+"Draws its own":
+- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
+- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
+- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
+- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
 
-New component file `src/features/admin-safety/start-here.tsx` (one component a file, B4); the page draws it first inside `OverviewBody`.
+Own classes on dialog parts outside the primitive:
+- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
 
-States, all from reads that exist:
-1. Languages proven — `useScreeningTests(mayCall({door: "admin_screening_tests"}))` (`safety-service.ts:1032`, door `admin_screening_tests`, the same query key `SAFETY_TESTS_KEY` the Models and languages page uses, so one cache), grouped by `languageRowsOf` (line 1101). Done when there is at least one language row and every row's `test?.proven === true`. Link `/admin/safety/languages`.
-2. Pass marks sealed — `overview.passMarksSet`. Link `/admin/safety/dials` (door `admin_screening_dials`).
-3. A market on — `overview.markets.some((m) => m.on)`. Link `/admin/safety-stop` (door `admin_stop_screening`).
-- Each link is drawn only when `useMayCall` allows its door; otherwise the step's words alone.
-- Step 1 while its read loads: "Checking…" state; on a failed read: the step says it could not be checked (existing `NAV_ALERT_FAILED_LABEL`, "Could not be checked") and its link stays — never "not done" (F4). If the admin may not call `admin_screening_tests`, step 1 is not known: it draws "Could not be checked" without a link (question Q2).
-- All three done: one line "Screening is set up" with a disclosure button "Show steps" (`aria-expanded`), through the existing `Collapsible` (`src/components/ui/collapsible.tsx`); open shows the three steps.
-- Layout: an ordered list (`ol`) in a `CARD_SURFACE` card; each step: number, words, state word, link (`min-h-11`).
+Unused primitives:
+- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
+- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
 
-The waiting-jobs section (`WaitingCards`): when no market is on (`markets.every(!on)`) and any job waits, a line under its header says the ads wait for a person, with a link to `/admin/screening` named "Screening queue", drawn only when `mayCall({door: "admin_screening_queue"})`; otherwise the sentence alone. With a market on, the line is not drawn. Needs `markets` passed in (prop).
+Allowlists:
+- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
+- look-values-allowlist :3 (drawer) goes with drawer.tsx.
 
-No new door call or argument (E2): only `useScreeningTests` / `fetchScreeningTests` (existing), the overview read, and `useMayCall`.
+## Mechanism
+1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
+   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
+2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
+3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
+4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
+5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
+6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
 
-New test ids (free across src, e2e and scripts — `rg "safety-overview-start|safety-tabs-strip"` finds none):
-- `safety-overview-start` (the card), `safety-overview-start-<step>` with step `languages | pass-marks | market` (each with `data-done="1|0"`), `safety-overview-start-<step>-link`, `safety-overview-start-done` (folded line), `safety-overview-start-toggle`, `safety-overview-waiting-person`, `safety-overview-queue-link`.
+## Guard
+- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
+- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
 
-Existing Overview test ids kept unchanged: `admin-section-safety`, `safety-header`, `safety-overview-loading`, `safety-overview-error`, `safety-overview-switch-site`, `safety-overview-pass-marks`, `safety-overview-held`, `safety-overview-appeals`, `safety-overview-decided-1d`, `safety-overview-decided-7d`, `safety-overview-decision-<d>`, `safety-overview-share`, `safety-overview-blocked`, `safety-overview-spend`, `safety-overview-ai-link`, `safety-overview-markets`, `safety-overview-market-<c>`, `safety-overview-waiting`, `safety-overview-waiting-header`, `safety-overview-waiting-empty`, `safety-overview-waiting-stage-<s>`, `safety-overview-waiting-<s>-<b>`, `safety-overview-failed*`.
+## Tests
+- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
+- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
+- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
+- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
+- DLG-E6 reduced motion: no transition.
+- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
+- Touched specs whole, both projects, retries 0.
 
-Tests (`src/features/admin-safety/start-here.test.tsx` new; `overview-page-states.test.tsx` extended), by role and name, EN and AM:
-- SH-1 each step not done: its words, "Not done", its link by name.
-- SH-2 each step done: "Done".
-- SH-3 step 1 needs every language proven: one proven and one not proven gives not done; no rows gives not done.
-- SH-4 all done: only "Screening is set up" and "Show steps"; pressing it shows the three steps.
-- SH-5 an admin who may not call a step's door sees the words without a link (per step).
-- SH-6 step 1 loading and failed read: "Checking…" / "Could not be checked", never "Not done".
-- SAF-O10 waiting tile with no market on: the sentence and the "Screening queue" link; with a market on: neither; without the queue door: the sentence, no link.
+## G38 list (build turn greps and names old → new)
+- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
 
-`uf:` rows (supervisor supplies the text): the Start here list and its three steps; the folded line and its Show steps control; the waiting line's Screening queue link; the tab row's sideways strip and its two arrows.
+## Growth
+- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
+- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
 
-## New English strings (`src/i18n/locales/en-admin.ts`; Amharic from the supervisor)
+## Turns
+- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
+- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
+- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
 
-- `admin.safety.start.title` — "Start here"
-- `admin.safety.start.languages` — "Seal, run and prove each language's test set"
-- `admin.safety.start.languagesLink` — "Models and languages"
-- `admin.safety.start.passMarks` — "Seal the pass marks"
-- `admin.safety.start.passMarksLink` — "Dials"
-- `admin.safety.start.market` — "Turn on a market"
-- `admin.safety.start.marketLink` — "Emergency stop"
-- `admin.safety.start.done` — "Done"
-- `admin.safety.start.notDone` — "Not done"
-- `admin.safety.start.checking` — "Checking…"
-- `admin.safety.start.allDone` — "Screening is set up"
-- `admin.safety.start.show` — "Show steps"
-- `admin.safety.start.hide` — "Hide steps"
-- `admin.safety.overview.waitingPerson` — "No market has automatic decisions on, so these ads wait for a person in the Screening queue."
-- `admin.safety.overview.queueLink` — "Screening queue"
-- `admin.safety.tabs.back` — "Earlier pages" / `admin.safety.tabs.more` — "More pages" (only if Q1 finds no existing pair)
+## Open points for the ruling
+1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
+2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
+3. Map pin dropper on the Radix dialog, or allowlisted.
 
-The link words "Models and languages", "Dials", "Emergency stop" may instead reuse the tab keys `admin.safety.tabs.languages|dials|stop` (Q3) — then three keys fewer.
-
-## Files
-
-- `src/features/admin-safety/safety-tabs.tsx`, `safety-tabs.test.tsx` (new)
-- `src/features/admin-safety/start-here.tsx` (new), `start-here.test.tsx` (new)
-- `src/features/admin-safety/overview-page.tsx`, `overview-page-states.test.tsx`
-- `src/i18n/locales/en-admin.ts`, `am-admin.ts` (Amharic pasted byte for byte)
-- `scripts/conformance/user-facing-manifest.txt` (rows given by the supervisor)
-- `docs/features/<admin-safety doc>.md` (H1, if the supervisor names it)
-- The i18n usage maps regenerated by the build, never committed.
-
-## Questions and conflicts
-
-- Q1 StripArrows needs two names; reuse an existing back/more key pair if one exists, or the two new keys above.
-- Q2 Step 1 for an admin who may not call `admin_screening_tests`: "Could not be checked" without a link (proposed), or the step hidden.
-- Q3 Link words: reuse the tab keys (proposed) or new keys.
-- C1 "every language proven": done needs at least one language row; an empty test-set list is not done.
-- C2 First paint: the Overview is an admin page, not public; `start-here.tsx` and StripArrows ride in the admin chunk. Growth to be measured after the build; any ceiling line is the supervisor's.
-- C3 The browser spec `e2e/admin-services.spec.ts` (`safety-tabs` at :1540, 15 `safety-overview-` reads) is not edited; no id changes.
-
-## Estimate
-
-One build turn after the ruling and the Amharic; a second only if a census asks for a line outside scope.
+## Technical scope (build)
+src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.

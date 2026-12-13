@@ -23,6 +23,7 @@ import { relativeTime } from "@/lib/relative-time";
 
 import { BAND_KEY, DECISION_KEY, FAILURE_KEY, STAGE_KEY } from "./overview-words";
 import { SafetyTabs } from "./safety-tabs";
+import { StartHere } from "./start-here";
 import {
   useSafetyOverview,
   type DecisionCount,
@@ -108,6 +109,7 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
 
   return (
     <div className="min-w-0 space-y-6">
+      <StartHere overview={overview} />
       <section className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Tile testid="safety-overview-switch-site" label={t("admin.safety.overview.marketsOn")}>
           {overview.markets.length === 0
@@ -182,7 +184,10 @@ function OverviewBody({ overview }: { overview: SafetyOverview }) {
         )}
       </section>
 
-      <WaitingCards rows={overview.jobsWaiting} />
+      <WaitingCards
+        rows={overview.jobsWaiting}
+        anyMarketOn={overview.markets.some((market) => market.on)}
+      />
       <FailedTable
         total={overview.jobsFailed.count}
         rows={overview.jobsFailed.rows}
@@ -198,8 +203,15 @@ function orderOf(map: Readonly<Record<string, MessageKey>>, value: string): numb
   return found === -1 ? keys.length : found;
 }
 
-function WaitingCards({ rows }: { rows: readonly JobsWaitingRow[] }) {
+function WaitingCards({
+  rows,
+  anyMarketOn,
+}: {
+  rows: readonly JobsWaitingRow[];
+  anyMarketOn: boolean;
+}) {
   const { t, tv, language } = useI18n();
+  const { mayCall } = useMayCall();
   const ordered = rows
     .map((row, index) => ({ row, index }))
     .sort(
@@ -217,6 +229,20 @@ function WaitingCards({ rows }: { rows: readonly JobsWaitingRow[] }) {
         level="h2"
         title={t("admin.safety.overview.waiting")}
       />
+      {anyMarketOn || ordered.length === 0 ? null : (
+        <p data-testid="safety-overview-waiting-person" className="min-w-0 text-sm">
+          {t("admin.safety.overview.waitingPerson")}{" "}
+          {mayCall({ door: "admin_screening_queue" }) ? (
+            <Link
+              to="/admin/screening"
+              data-testid="safety-overview-queue-link"
+              className="inline-flex min-h-11 items-center text-primary underline"
+            >
+              {t("admin.section.screening.title")}
+            </Link>
+          ) : null}
+        </p>
+      )}
       {ordered.length === 0 ? (
         <p data-testid="safety-overview-waiting-empty" className="text-sm text-muted-foreground">
           {t("admin.safety.overview.waitingNone")}
