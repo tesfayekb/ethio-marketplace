@@ -701,6 +701,7 @@ A27.13 | UFA-91 | A cancelled second factor saves nothing and says nothing; an u
 A27.14 | UFA-92 | Provider block is drawn in a call row and offered in the outcome filter
 A27.15 | UFA-88,AID-3,AID-5,UFA-92 | Both screening judges have their names and explanations in feature rows and their names in the spend-by-day and call-log feature choices
 A27.16 | AIP-5 | The AI and safety tabs above the page, AI features current after Overview; a viewer who may open only this page of the area gets no tabs
+A27.17 | SFT-1,SFT-2,SFT-3 | The AI and safety tabs in one row that scrolls sideways when it does not fit, the open page brought into view on load and marked with the breadcrumb's current style (safety-tabs.tsx)
 screen A28 | /admin/errors | Screen A28 — Errors: `admin.errors.tsx` → admin-errors/errors-page.tsx (rows by the supervisor, Cursor 8c-1, INC-1331)
 A28.1 | ERB-1,ERP-5,ERP-9,ERP-11,ERP-12,ERP-13 | Window choice `errors-window` (`admin.errors.window.label`) sits in the filters panel `errors-filters` with chips `errors-chips`: the offered windows, 7 days by default with no chip; every read and the address follow the ready kept choice
 A28.2 | ERP-5 | Kind choice `errors-kind` (`admin.errors.kind.label`, `admin.errors.kind.all`) sits in the filters panel `errors-filters` with chips `errors-chips`: every kind or one; every read follows
@@ -737,6 +738,9 @@ A31.5 | SAF-O3 | Failed jobs `safety-overview-failed`: each closed failure code 
 A31.6 | SAF-O4 | An answered empty overview: zeros, `admin.safety.overview.waitingNone`, `.failedNone`, `.shareNone`, `.noDecisions`, `.noMarkets`
 A31.7 | SAF-O5,SAF-O6,SAF-S2,SAF-S3 | A failed read, or one out of shape: the one failure notice `safety-overview-error` with Retry, never zeros
 A31.8 | SAF-O7 | Without `screening:view`: no read is made and no tile is drawn
+A31.9 | STH-1,STH-2,STH-3,STH-5,STH-6 | Start here `safety-overview-start` `admin.safety.start.title`: three steps (every language's test set proven, the pass marks sealed, a market on), each Done, Not done, Checking…, Could not be checked when its door is not the admin's, or the failure notice `safety-overview-start-languages-error` with Retry when its read fails, each with its page's link when the admin may call its door (start-here.tsx)
+A31.10 | STH-4 | Once every step is done: the folded line `safety-overview-start-done` `admin.safety.start.allDone` with Show steps / Hide steps `safety-overview-start-toggle`
+A31.11 | SAF-O10 | Under the waiting jobs while no market is on: `admin.safety.overview.waitingPerson`, with the link `safety-overview-queue-link` to the Screening queue when the admin may call `admin_screening_queue`
 
 screen A32 | /admin/safety/dials | Screen A32 — AI and safety, Dials: `admin.safety_.dials.tsx` → admin-safety/dials-page.tsx (Stage 2 screens, part A, turn 2)
 A32.1 | SAF-D1,SAF-D2 | Dials tab and page; DataTable toolbar, Columns, kept page size, pagination and Guide

@@ -275,3 +275,41 @@ describe.each(WIDTHS)("SAF-O the Overview at %ipx", (width) => {
     );
   });
 });
+
+describe("INC-1604 the waiting jobs while no market is on", () => {
+  beforeEach(() => {
+    state.rpc.mockReset();
+  });
+  afterEach(cleanup);
+  const OFF = {
+    ...OVERVIEW_ANSWER,
+    switches: { site: false, markets: [{ country: "ZZ", on: false }] },
+  };
+
+  it("SAF-O10 no market on: the ads wait for a person, linked to the Screening queue; a market on: no line; no queue door: no link uf:A31.11", async () => {
+    state.permissions = [
+      doorPermission("admin_screening_overview"),
+      doorPermission("admin_screening_queue"),
+    ];
+    answer({ data: OFF, error: null });
+    draw();
+    const line = await screen.findByTestId("safety-overview-waiting-person");
+    expect(line).toHaveTextContent(word("admin.safety.overview.waitingPerson"));
+    expect(
+      within(line).getByRole("link", { name: word("admin.section.screening.title") }),
+    ).toHaveAttribute("href", "/admin/screening");
+    cleanup();
+
+    state.permissions = [doorPermission("admin_screening_overview")];
+    answer({ data: OFF, error: null });
+    draw();
+    const bare = await screen.findByTestId("safety-overview-waiting-person");
+    expect(within(bare).queryByRole("link")).toBeNull();
+    cleanup();
+
+    answer({ data: OVERVIEW_ANSWER, error: null });
+    draw();
+    expect(await screen.findByTestId("safety-overview-held")).toBeInTheDocument();
+    expect(screen.queryByTestId("safety-overview-waiting-person")).toBeNull();
+  });
+});

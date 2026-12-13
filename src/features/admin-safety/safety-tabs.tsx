@@ -1,4 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
 
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -75,26 +78,48 @@ export const TABS = [
 
 type SafetyTabId = (typeof TABS)[number]["id"];
 
-/** The area's own navigation: links, not a console's tab control; one available page draws no tabs. */
+/** INC-1603 — the strip's own scroll that brings the open link into view, never the page's. */
+function scrollOpenIntoStrip(strip: HTMLElement, link: HTMLElement): void {
+  const start = link.offsetLeft - strip.offsetLeft;
+  const end = start + link.offsetWidth;
+  if (start >= strip.scrollLeft && end <= strip.scrollLeft + strip.clientWidth) return;
+  strip.scrollLeft = Math.max(0, start - (strip.clientWidth - link.offsetWidth) / 2);
+}
+
+/**
+ * The area's own navigation: links, not a console's tab control; one available page draws no tabs.
+ * INC-1603: one row at every width that scrolls sideways, the open link in the shared current style.
+ */
 export function SafetyTabs({ active }: { active: SafetyTabId }) {
   const { t } = useI18n();
   const { mayCall, loading } = useMayCall();
-  if (loading) return null;
-  const tabs = TABS.filter((tab) => mayCall({ door: tab.door }));
-  if (tabs.length < 2) return null;
+  const stripRef = useRef<HTMLUListElement>(null);
+  const tabs = loading ? [] : TABS.filter((tab) => mayCall({ door: tab.door }));
+  const drawn = tabs.length >= 2;
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!drawn || strip === null) return;
+    const link = strip.querySelector<HTMLElement>('[aria-current="page"]');
+    if (link !== null) scrollOpenIntoStrip(strip, link);
+  }, [active, drawn]);
+  if (!drawn) return null;
   return (
-    <nav aria-label={t("admin.safety.tabs.label")} data-testid="safety-tabs">
-      <ul className="flex min-w-0 flex-wrap gap-2">
+    <nav
+      aria-label={t("admin.safety.tabs.label")}
+      data-testid="safety-tabs"
+      className="relative min-w-0"
+    >
+      <ul ref={stripRef} className="flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1">
         {tabs.map((tab) => (
-          <li key={tab.id}>
+          <li key={tab.id} className="shrink-0">
             <Link
               to={tab.to}
               data-testid={`safety-tab-${tab.id}`}
               aria-current={active === tab.id ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium",
                 active === tab.id
-                  ? "bg-sidebar-accent text-primary"
+                  ? BAND_SEGMENT_CURRENT
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >

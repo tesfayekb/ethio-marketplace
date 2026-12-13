@@ -2991,6 +2991,18 @@ export const enAdmin = {
   "admin.safety.dials.dial.refusedTries.help":
     "How many refused tries a seller may make in one day.",
   "admin.safety.tabs.stop": "Emergency stop",
+  "admin.safety.start.title": "Start here",
+  "admin.safety.start.languages": "Seal, run and prove each language's test set",
+  "admin.safety.start.passMarks": "Seal the pass marks",
+  "admin.safety.start.market": "Turn on a market",
+  "admin.safety.start.done": "Done",
+  "admin.safety.start.notDone": "Not done",
+  "admin.safety.start.checking": "Checking…",
+  "admin.safety.start.allDone": "Screening is set up",
+  "admin.safety.start.show": "Show steps",
+  "admin.safety.start.hide": "Hide steps",
+  "admin.safety.overview.waitingPerson":
+    "No market has automatic decisions on, so these ads wait for a person in the Screening queue.",
   "admin.safety.dials.stopLink": "Open Emergency stop",
   "admin.safety.policy.title": "Policy",
   "admin.safety.policy.add": "Add a code",

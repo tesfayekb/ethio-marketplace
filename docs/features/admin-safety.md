@@ -11,6 +11,12 @@ Stage 2 screens, part A. Four staff screens steer automatic screening through th
 
 The area's tab links are permission-filtered and draw only when the viewer has at least two. Emergency stop also has its own Services menu entry. Its address is deliberately **not nested** below `/admin/safety`: the shell's first-matching-section rule would otherwise require the Overview permission and mark two menu items current, excluding a stop-only holder.
 
+## Tab row and Start here (INC-1603, INC-1604)
+
+- The tab row is one line at every width. When it does not fit it scrolls sideways inside its own box, its scrollbar showing that more pages follow (no arrows: they cost about 1 KiB on every page of the area, INC-1603); on load the strip, never the page, scrolls the open link into view. The open link takes the shell's current-segment style (`BAND_SEGMENT_CURRENT`), the one the breadcrumb's current item uses.
+- The Overview opens with **Start here**, three steps in order: every language's test set proven (the Models and languages read, `admin_screening_tests`, `proven` per language; an empty list is not done), the pass marks sealed (the Overview's `pass_marks_set`), and a market turned on (the Overview's market switches). Each step links to its page (Models and languages, Dials, Emergency stop) only when the viewer may call that page's door; a step whose read is loading says Checking…, one whose read failed is the failure notice with Retry (`safety-overview-start-languages-error`), one that may not be read says Could not be checked, never Not done. With every step done the list folds into "Screening is set up", the steps one tap away.
+- While no market is on, the waiting jobs section says the ads wait for a person, linking to the Screening queue when the viewer may call `admin_screening_queue`.
+
 ## Private numbers and unsealed dials
 
 A private dial's value and limits are drawn only when its own answer carries them. An answer carrying only `set` draws Set or Not set. Private numbers never enter a query key, test id or write answer.
