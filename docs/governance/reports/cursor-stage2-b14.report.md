@@ -28,7 +28,7 @@ f7935d942 cursor-stage2-b14: task saved
 - STEP 1 (the census): done at the migration stop; its answers by key word are in `docs/governance/reports/cursor-stage2-b14.stop-1.md` sections 2 to 5 (committed in `743d86de7`), with the post-"continue" greps in section 4 below.
 - STEP 2 (item 1, ONE migration file with its proofs on scratch rows, then the stop): done (`ba1304be4`); the supervisor applied it on ethio-staging and read it back (ruling 1: "APPLIED"), and sent "continue" with ruling 1 (`990a2c21f`).
 - STEP 3 (the widened judge shown red on the base, items 2 to 5, each in its own commit): done. The judge `76ad37244`; item 2 `bc7cf2f46`; item 3 `63e5f5f08`; item 5 `f8d7337ef`; item 4 `a40feb644` and its test-file cleanup `6deaa4c3b` (the first `bun run checks` run had two PPF-1 FAILs, both in this one test file; fixed at the root, section 11 and 5).
-- STEP 4: the three browser runs, typecheck, lint, `bunx vitest run scripts`, `bun run checks` (second whole run, 0 FAIL), `bun scripts/brief/check-go.ts`, `bun run db:proof --fresh`, the self-review: done. Premise (2) (the deadlock reproduced on a local seeded stack, PR-23 run there before the fix) is NOT RUN, with the reason in section 12 (ruling 1 answer 1). `gh pr ready 214` first and ONE push follow this commit; CI's result is in section 11 once it is green.
+- STEP 4: the three browser runs, typecheck, lint, `bunx vitest run scripts`, `bun run checks` (second whole run, 0 FAIL), `bun scripts/brief/check-go.ts`, `bun run db:proof --fresh`, the self-review: done. Premise (2) (the deadlock reproduced on a local seeded stack, PR-23 run there before the fix) is NOT RUN, with the reason in section 12 (ruling 1 answer 1). `gh pr ready 214` was run first, then the ONE push (the hook let it through on the review line of this tree); CI's result is in section 11.
 - STEP 5: this report. Section 14 holds every record, word for word.
 - Item 1 (INC-1599): the migration (`screening_record`, `move_listing_photo`, `set_cover_photo` take the ad's row `FOR NO KEY UPDATE` before any child row) and the widened judge (`lockOrderOffenders` with the ad's child tables). Item 2 (INC-1509): rule 60's bullet. Item 3 (INC-1512's rule sentence): rule 20's bullet. Item 4 (INC-1513): the push judge. Item 5 (INC-1533): rule 30's eighth point and every reader of "7 of 7".
 
@@ -340,13 +340,42 @@ This pull request's branch before the push, `git show origin/ci-evidence:docs/tr
 
 ```
 
-The red of the earlier turns I fixed first: none named at the start apart from item 1 itself. The reds of this pull request's own runs on its last code commit, and its check list (`gh pr checks 214`), are written into this section after the push, when every check is green, in the report's own commit (rule 00 step 10; rule 60). Reds of my own local runs: the first `bun run checks` (two PPF-1 FAILs, class (e), mine; fixed in `6deaa4c3b`).
+The red of the earlier turns I fixed first: none named at the start apart from item 1 itself. This pull request's run on the pushed head `c86337a4b` (the report-only commit over the last code commit `6deaa4c`; the tree is the same), `git show origin/ci-evidence:docs/tracking/branches/cursor/stage2-b14/ci-status.md | head -7`, the conclusion first and the commit second (the commit equals the head I pushed):
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `c86337a4b1a6c09c988cda468f415b28d17dd312` (short `c86337a`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-13T10:40:45Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49097880004
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-58c019bdd3bb… (0 read)
+```
+
+`git show origin/ci-evidence:docs/tracking/branches/cursor/stage2-b14/e2e-last-failure.md | head -6`:
+
+```
+# Last E2E failure (auto-generated — do not edit by hand)
+
+last E2E run 49097880004 passed
+
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49097880004
+- Commit: `e749c24659a2d2e2b742feef54bbede8f519724b`
+```
+
+`gh pr checks 214` (once, after the watch ended; output file `pr-checks-final.out`): 45 pass, 0 fail, 0 pending, 2 skipping (Lovable branch guard (DEC-413); Promote to main (fast-forward on green); rule 40: promote runs only on dev). Reds on this pull request's runs: none; nothing was re-run. The ledger line this run wrote (the run's id, in `flake-ledger.md`; a pass on retry is never my proof):
+
+```
+- 2026-12-13 · `desktop-1280` · offline.spec.ts › OFFLINE — a waiting read says so (INC-1286) › OFF-1 offline with a read waiting shows the shell's line once; back online it leaves by itself · source `shard 3` · run https://github.com/tesfayekb/ethio-marketplace/actions/runs/49097880004 · commit `e749c24659a2d2e2b742feef54bbede8
+```
+
+PR-23, PR-25, MLA-15, LG-16 and LG-21 have no line from this run: each passed on its first attempt in its lane. `e2e-last-failure.md` names a different commit than `ci-status.md` (see the two blocks); I did not investigate the difference, and it reads "last E2E run … passed". Reds of my own local runs: the first `bun run checks` (two PPF-1 FAILs, class (e), mine; fixed in `6deaa4c3b`).
 
 ## 12. Limits
 
 - **Premise (2), the local seeded stack, NOT RUN.** `bun run e2e:local` reaches ethio-staging with the three `E2E_SUPABASE_*` names (set here; their values were never printed or read). The lane seed's three switches are off there, so the deadlock cannot occur on that target, and the only other stack on this computer is `bun run db:proof`'s, whose keys rule 50 forbids me to read; I did not look for another way. PR-23 was therefore not run before the fix with its output kept. CI's lanes, which carry the lane seed, are the proof that the deadlock is gone; one green run does not prove a flaky class absent.
 - The three owed spec files were run against ethio-staging after the fix (section 5); they prove nothing about the deadlock itself.
-- **Logs read and not read.** Read: the Base's run's failed log (section 11); `ci-evidence`'s root and branch `ci-status.md`, `e2e-last-failure.md`, `guards-last-failure.md`, `local-backend-proof.md`, `flake-ledger.md` (copies in scratch). Not read by me: the three runs the brief cites for the deadlock's earlier appearances; `bun run db:proof`'s own logs under `~/.cache/ethio-db-proof/` (rule 50). The runs of this pull request are read after the push.
+- **Logs read and not read.** Read: the Base's run's failed log (section 11); `ci-evidence`'s root and branch `ci-status.md`, `e2e-last-failure.md`, `guards-last-failure.md`, `local-backend-proof.md`, `flake-ledger.md` (copies in scratch). Not read by me: the three runs the brief cites for the deadlock's earlier appearances; `bun run db:proof`'s own logs under `~/.cache/ethio-db-proof/` (rule 50). The run of this pull request on the pushed head: its `ci-status.md`, `e2e-last-failure.md`, `gh pr checks 214` and its ledger line (section 11); its job logs were not opened (nothing failed).
 - The order between two sessions has no unit test: a `DO` block holds one session. It rests on the widened judge (text) and CI's lanes (MAJOR, section 13).
 - The push judge proves that a line of the right form and tree is written in the report, not that a review happened: it is a gate on the step, not a witness of its content. It reads HEAD's branch and tree, not the ref the command names (a lane pushes only its own branch).
 - The judge's own limits (section 6).
@@ -358,7 +387,7 @@ The red of the earlier turns I fixed first: none named at the start apart from i
 2. **The judge's limits** (section 6): two ads against each other are not ordered; a trigger on a child table is not followed. Two overlapping set-based writers (a `DELETE FROM listings WHERE seller_id = …` against another) are not ordered by this fix or its judge. MAJOR if one ever pairs; none found in the census.
 3. **Rule 00's step order against the push judge** (`.cursor/rules/00-protocol.mdc:129-140`): step 8 runs the self-review before the push, step 9 pushes, step 10 writes the report "while CI runs". The hook now refuses the push unless a committed report holds the review's line. So the report's header (and a line) must be written and committed alone before the push; rule 00 and its stop-report template (`§Stopping before the end`) do not say it, and rule 80 (`.cursor/rules/80-review.mdc:63`) and rule 30 now do. Rule 00 is outside my scope (A1, rule 50): raised for the supervisor.
 4. **The push judge reads HEAD's lane, not the pushed ref** (`.cursor/hooks/judge-git.ts`, `readPushReview`): a command naming another `cursor/…` ref while another lane's branch is checked out is judged by HEAD's report. Rule 00 permits one branch per lane; raised.
-5. **Flake ledger** (`git show origin/ci-evidence:docs/tracking/flake-ledger.md`, read whole; counts from the 2026-12-07 to 2026-12-13 lines): PR-23 has 4 lines and OFF-1 has 3, both three or more in seven days, with no flake incident for either (INC-511 is another PR-23 defect, dated 2026-10-09; OFF-1's "INC-1286" is its feature's id). PR-44, LG-16 and MLA-15 have 2 each, LG-21 has 1. By rule 40 the first two are a finding; I did not classify their causes.
+5. **Flake ledger** (`git show origin/ci-evidence:docs/tracking/flake-ledger.md`, read whole; counts from the 2026-12-07 to 2026-12-13 lines): PR-23 has 4 lines and OFF-1 has 3, both three or more in seven days, with no flake incident for either (INC-511 is another PR-23 defect, dated 2026-10-09; OFF-1's "INC-1286" is its feature's id). PR-44, LG-16 and MLA-15 have 2 each, LG-21 has 1. This pull request's own run (section 11) added one more OFF-1 line (desktop-1280, a pass on retry), so OFF-1 now has 4 in seven days. By rule 40 the first two are a finding; I did not classify their causes.
 6. **origin/dev moved during the task** (rule 00 §Git: finish, push, say so): `git rev-parse origin/dev` and `git diff --name-only 557e97099 origin/dev`:
 
 ```
