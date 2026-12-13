@@ -23,7 +23,8 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
-import { useAdminNav } from "@/components/shell/admin-nav-layer";
+import { NAV_ALERT_FAILED_LABEL, useAdminNav } from "@/components/shell/admin-nav-layer";
+import { FailedMark } from "@/components/shell/failed-mark";
 import { SignInLink } from "@/components/shell/sign-in-link";
 import {
   UnseenNoticesRead,
@@ -118,7 +119,11 @@ export function AppHeader() {
     setSearchOpen,
   } = useShell();
   const adminNav = useAdminNav();
-  const unseen = unseenMark(useUnseenNotices(), language);
+  const unseenState = useUnseenNotices();
+  const unseen = unseenMark(
+    unseenState?.kind === "count" ? unseenState.count : undefined,
+    language,
+  );
   const marksId = useId();
 
   return (
@@ -238,15 +243,26 @@ export function AppHeader() {
               className={cn(ICON_BUTTON, "relative hidden gap-1 px-2 md:inline-flex md:w-auto")}
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{t("nav.notifications")}</span>
-              {unseen ? " " : null}
-              {unseen ? (
-                <span
-                  data-testid="header-notices-count"
-                  className="rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground"
-                >
-                  {unseen.count}
-                </span>
+              <span className="sr-only">
+                {t("nav.notifications")}
+                {unseenState?.kind === "failed" ? ` — ${t(NAV_ALERT_FAILED_LABEL)}` : ""}
+              </span>
+              {unseenState?.kind === "failed" ? (
+                <FailedMark
+                  testId="header-notices-failed"
+                  reason={unseenState.reason}
+                  diagnostic={unseenState.diagnostic}
+                />
+              ) : unseen ? (
+                <>
+                  {" "}
+                  <span
+                    data-testid="header-notices-count"
+                    className="rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground"
+                  >
+                    {unseen.count}
+                  </span>
+                </>
               ) : null}
             </Link>
           ) : null}

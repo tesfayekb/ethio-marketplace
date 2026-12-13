@@ -22,6 +22,8 @@ import { useSwitchPanel } from "@/components/shell/use-switch-panel";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { NAV_ALERT_FAILED_LABEL } from "@/components/shell/admin-nav-layer";
+import { FailedMark } from "@/components/shell/failed-mark";
 import { SignInLink } from "@/components/shell/sign-in-link";
 import { useUnseenNotices } from "@/features/notices/use-unseen-notices";
 
@@ -154,12 +156,22 @@ export function BottomBar() {
           to="/account"
           data-testid="bottom-bar-account"
           data-tick=""
-          aria-label={label("panel.account")}
+          aria-label={
+            unseen?.kind === "failed"
+              ? `${label("panel.account")} — ${t(NAV_ALERT_FAILED_LABEL)}`
+              : label("panel.account")
+          }
           aria-current={account ? "page" : undefined}
           className={cn(ITEM, "relative", tone(account))}
         >
           <ItemBody icon={CircleUser} label={label("panel.account")} current={account} />
-          {unseen !== undefined && unseen > 0 ? (
+          {unseen?.kind === "failed" ? (
+            <FailedMark
+              testId="bottom-bar-account-failed"
+              reason={unseen.reason}
+              diagnostic={unseen.diagnostic}
+            />
+          ) : unseen?.kind === "count" && unseen.count > 0 ? (
             // LB — the unseen dot (S6e.6): hidden from assistive reading; the pages carry the words.
             <span
               data-testid="bottom-bar-account-dot"

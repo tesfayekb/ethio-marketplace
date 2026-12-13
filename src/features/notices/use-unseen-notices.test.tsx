@@ -12,11 +12,15 @@ import { titleMark } from "@/lib/title-mark";
 /** LB item 4 — the one unseen read: who reads, how often, what a failure draws, and the one form. */
 const state = vi.hoisted(() => ({
   signedIn: true,
+  signingOut: false,
   load: vi.fn(),
   readUnseen: vi.fn(),
 }));
 vi.mock("@/components/shell-context", () => ({
-  useShell: () => ({ auth: { isAuthenticated: state.signedIn }, signingOut: false }),
+  useShell: () => ({
+    auth: { isAuthenticated: state.signedIn },
+    signingOut: state.signingOut,
+  }),
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -30,8 +34,17 @@ const { UnseenNoticesRead, unseenMark, useUnseenNotices } = await import("./use-
 const { UNSEEN_NOTICES_KEY } = await import("./notice-keys");
 
 function Probe({ id }: { id: string }) {
-  const count = useUnseenNotices();
-  return <p data-testid={id}>{count === undefined ? "none" : String(count)}</p>;
+  const unseen = useUnseenNotices();
+  return (
+    <p
+      data-testid={id}
+      data-kind={unseen?.kind ?? "none"}
+      data-reason={unseen?.kind === "failed" ? unseen.reason : undefined}
+      data-diagnostic={unseen?.kind === "failed" ? unseen.diagnostic : undefined}
+    >
+      {unseen === undefined ? "none" : unseen.kind === "count" ? String(unseen.count) : "failed"}
+    </p>
+  );
 }
 
 function DownloadFailures() {
@@ -46,6 +59,7 @@ const wrap = (children: ReactNode) => (
 beforeEach(() => {
   client = new QueryClient();
   state.signedIn = true;
+  state.signingOut = false;
   state.load.mockReset();
   state.load.mockImplementation(async () => ({ readUnseen: () => state.readUnseen() }));
   state.readUnseen.mockReset();
@@ -87,7 +101,7 @@ describe("useUnseenNotices (LB item 4)", () => {
     expect(titleMark()).toBe("(3) ");
   });
 
-  it("UUN-3 signed out reads nothing and draws no count or mark", async () => {
+  it("UUN-3 signed out reads nothing, creates no unseen query and draws no count or title mark", async () => {
     state.signedIn = false;
     render(
       wrap(
@@ -99,11 +113,12 @@ describe("useUnseenNotices (LB item 4)", () => {
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(state.readUnseen).not.toHaveBeenCalled();
+    expect(client.getQueryCache().find({ queryKey: UNSEEN_NOTICES_KEY })).toBeUndefined();
     expect(screen.getByTestId("a").textContent).toBe("none");
     expect(titleMark()).toBeNull();
   });
 
-  it("UUN-4 a failed read is logged once and draws no count, mark or shell notice", async () => {
+  it("UUN-4 a failed read is logged once, exposes its failed reading and draws no title mark or shell notice", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.readUnseen.mockRejectedValue(new Error("down"));
     render(
@@ -116,18 +131,19 @@ describe("useUnseenNotices (LB item 4)", () => {
       ),
     );
     const failures = screen.getByTestId("download-failures").textContent;
-    await waitFor(() =>
-      expect(logged).toHaveBeenCalledWith(
-        expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
-      ),
+    await waitFor(() => expect(screen.getByTestId("a").getAttribute("data-kind")).toBe("failed"));
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
     );
     expect(logged).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("a").textContent).toBe("none");
+    expect(screen.getByTestId("a").getAttribute("data-reason")).toBe("server");
+    expect(screen.getByTestId("a").getAttribute("data-diagnostic")).not.toBe("");
+    expect(screen.getByTestId("a").textContent).toBe("failed");
     expect(screen.getByTestId("download-failures").textContent).toBe(failures);
     expect(titleMark()).toBeNull();
   });
 
-  it("UUN-8 a failed service download raises the shell's notice and never calls the read", async () => {
+  it("UUN-8 a failed service download raises the shell's notice, exposes its failed reading and never calls the read", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.load.mockRejectedValue(new Error("offline"));
     const view = render(wrap(<DownloadFailures />));
@@ -148,8 +164,21 @@ describe("useUnseenNotices (LB item 4)", () => {
       expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
     );
     expect(state.readUnseen).not.toHaveBeenCalled();
-    expect(screen.getByTestId("a").textContent).toBe("none");
+    expect(screen.getByTestId("a").getAttribute("data-kind")).toBe("failed");
+    expect(screen.getByTestId("a").getAttribute("data-reason")).toBe("server");
     expect(titleMark()).toBeNull();
+  });
+
+  it("UUN-9 signing out unmounts the observer before the hard reset, so no unseen query survives", async () => {
+    state.readUnseen.mockResolvedValue({ member: 3, staff: null });
+    const view = render(wrap(<UnseenNoticesRead />));
+    await waitFor(() =>
+      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({ member: 3, staff: null }),
+    );
+    state.signingOut = true;
+    view.rerender(wrap(<UnseenNoticesRead />));
+    act(() => client.clear());
+    expect(client.getQueryCache().find({ queryKey: UNSEEN_NOTICES_KEY })).toBeUndefined();
   });
 
   it("UUN-5 a refresh of the key after a seen mark draws the new count", async () => {

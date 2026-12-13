@@ -2,6 +2,7 @@ import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import { createElement, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 import { useShell } from "@/components/shell-context";
+import { useFailureKind, type FailureKind } from "@/components/shell/failure-reason";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { loadOnce } from "@/lib/load-once";
@@ -11,10 +12,15 @@ import { UNSEEN_NOTICES_KEY } from "./notice-keys";
 
 const service = loadOnce(() => import("./notices-service"));
 
-/** The member's count as last read (undefined: unread, failed or signed out), for every reader. */
-let current: number | undefined;
+/** The one unseen read's state for every reader (undefined: unread or signed out). */
+export type UnseenNoticesState =
+  | { kind: "count"; count: number }
+  | { kind: "failed"; reason: FailureKind; diagnostic: string }
+  | undefined;
+
+let current: UnseenNoticesState;
 const listeners = new Set<() => void>();
-function publish(next: number | undefined): void {
+function publish(next: UnseenNoticesState): void {
   if (next === current) return;
   current = next;
   for (const listener of listeners) listener();
@@ -47,20 +53,18 @@ export function unseenMark(
  * title. One query on the unseen key, once per session (no refetch on focus; the seen mark,
  * useMarkSeenOnce, refreshes it), only for a signed-in person and only after the first paint. The
  * service arrives on demand; a failed download raises the shell's one notice, while a failed read
- * is logged and draws no mark (the Notifications page says why a read fails). The header draws
- * `UnseenNoticesRead` once; the
- * readers take the count through `useUnseenNotices`. The census (unseen-reader.census.test.ts)
+ * is logged and its FailedMark says so in the bell or the Account item. The header draws
+ * `UnseenNoticesRead` once; the readers take the read's state through `useUnseenNotices`. The
+ * census (unseen-reader.census.test.ts)
  * refuses a `readUnseen` call anywhere else.
  */
 function UnseenQuery(): null {
-  const { auth, signingOut } = useShell();
   const { language } = useI18n();
   const [painted, setPainted] = useState(false);
   useEffect(() => setPainted(true), []);
-  const signedIn = auth.isAuthenticated && !signingOut;
   const query = useQuery({
     queryKey: UNSEEN_NOTICES_KEY,
-    enabled: painted && signedIn,
+    enabled: painted,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
@@ -80,12 +84,19 @@ function UnseenQuery(): null {
       }
     },
   });
-  const count = signedIn && query.isSuccess ? query.data.member : undefined;
+  const failure = useFailureKind(query.error);
+  const count = query.isSuccess ? query.data.member : undefined;
   const title = unseenMark(count, language)?.title ?? null;
   useEffect(() => {
-    publish(count);
+    publish(
+      query.isError
+        ? { kind: "failed", reason: failure.kind, diagnostic: failure.diagnostic }
+        : count === undefined
+          ? undefined
+          : { kind: "count", count },
+    );
     setTitleMark(title);
-  }, [count, title]);
+  }, [count, failure.diagnostic, failure.kind, query.isError, title]);
   useEffect(
     () => () => {
       publish(undefined);
@@ -96,13 +107,16 @@ function UnseenQuery(): null {
   return null;
 }
 
-/** The one read's place in the tree: it reads only where the app's query client is. */
+/** The one read's place in the tree: signing out unmounts its observer before the hard reset. */
 export function UnseenNoticesRead(): ReturnType<typeof createElement> | null {
-  return useContext(QueryClientContext) ? createElement(UnseenQuery) : null;
+  const { auth, signingOut } = useShell();
+  return useContext(QueryClientContext) && auth.isAuthenticated && !signingOut
+    ? createElement(UnseenQuery)
+    : null;
 }
 
-/** The member's unseen count: undefined while unread, after a failed read and signed out. */
-export function useUnseenNotices(): number | undefined {
+/** The member's unseen read: a count, its failed reading, or undefined while unread/signed out. */
+export function useUnseenNotices(): UnseenNoticesState {
   return useSyncExternalStore(
     subscribe,
     () => current,
