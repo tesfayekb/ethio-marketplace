@@ -98,6 +98,17 @@ describe("the lane plan's weights (DEC-375 b)", () => {
     expect(Object.keys(committed?.files ?? {}).length).toBeGreaterThan(100);
     expect(parseWeights('{"source": {}, "files": {}}')).toBeNull();
   });
+
+  it("LWM-13 a spec file the tree no longer holds is left out of the weights; every other file keeps the run's seconds (INC-1587)", () => {
+    const all = weightsFrom(results, 43431755160);
+    const gone = "admin-shell.spec.ts";
+    const kept = weightsFrom(results, 43431755160, (file) => file !== gone);
+    expect(Object.keys(all.files)).toContain(gone);
+    expect(Object.keys(kept.files)).toEqual(Object.keys(all.files).filter((file) => file !== gone));
+    for (const [file, byProject] of Object.entries(kept.files))
+      expect(byProject, file).toEqual(all.files[file]);
+    expect(kept.source).toEqual(all.source);
+  });
 });
 
 const roots: string[] = [];

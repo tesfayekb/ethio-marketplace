@@ -6,11 +6,12 @@
  * the test count, with the run's id and its date. `scripts/ci/lane-plan.ts` reads it.
  * Since cursor-ci-speed every green run with all sixteen lanes' results publishes its own copy
  * (`runWeights`, written by scripts/e2e-failure-report.ts to WEIGHTS_EVIDENCE), and the lanes plan
- * from the newest one on ci-evidence; this file is their fallback.
+ * from the newest one on ci-evidence; this file is their fallback. This command leaves out a spec
+ * file the tree no longer holds (INC-1587: a file split since the run), and names it.
  *
  *   bun scripts/ci/lane-weights.ts <folder> --run <id>
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { errorText } from "../../src/lib/error-text";
 
@@ -55,8 +56,18 @@ function testsOf(results: unknown): Array<{ file: string; project: string; ms: n
   return out;
 }
 
-/** The weights of lanes 1 → 16's results files (one per lane), keyed by file then project. */
-export function weightsFrom(results: unknown[], run: number): Weights {
+/**
+ * The weights of lanes 1 → 16's results files (one per lane), keyed by file then project. `holds`
+ * (INC-1587) says whether the tree still holds a spec file: a run weighed after its tree moved on
+ * (a file split or renamed since) leaves the gone file out, so the committed weights name the
+ * tree's files only (LWM-11), and the files the run never ran are costed by LWM-12. By default
+ * every file a run ran is kept, as the reporter writes the run's own copy.
+ */
+export function weightsFrom(
+  results: unknown[],
+  run: number,
+  holds: (file: string) => boolean = () => true,
+): Weights {
   const files: Record<string, Record<string, Weight>> = {};
   let start = "";
   for (const one of results) {
@@ -74,6 +85,7 @@ export function weightsFrom(results: unknown[], run: number): Weights {
   }
   const sorted: Record<string, Record<string, Weight>> = {};
   for (const file of Object.keys(files).sort()) {
+    if (!holds(file)) continue;
     const byProject = files[file] ?? {};
     sorted[file] = {};
     for (const project of Object.keys(byProject).sort()) {
@@ -167,9 +179,13 @@ if (import.meta.main) {
       process.exit(2);
     }
   }
-  const weights = weightsFrom(results, run);
+  const weights = weightsFrom(results, run, (file) => existsSync(join("e2e", file)));
+  const gone = Object.keys(weightsFrom(results, run).files).filter(
+    (file) => weights.files[file] === undefined,
+  );
   writeFileSync(WEIGHTS_FILE, `${JSON.stringify(weights, null, 2)}\n`);
   console.log(
     `lane-weights: ${String(Object.keys(weights.files).length)} files from run ${String(run)} (${weights.source.date}) → ${WEIGHTS_FILE}`,
   );
+  if (gone.length > 0) console.log(`lane-weights: left out, no longer in e2e/: ${gone.join(", ")}`);
 }
