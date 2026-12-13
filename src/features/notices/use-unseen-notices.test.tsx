@@ -15,12 +15,17 @@ const state = vi.hoisted(() => ({
   signingOut: false,
   load: vi.fn(),
   readUnseen: vi.fn(),
+  failureKind: vi.fn(),
 }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({
     auth: { isAuthenticated: state.signedIn },
     signingOut: state.signingOut,
   }),
+}));
+vi.mock("@/components/shell/failure-reason", async (original) => ({
+  ...(await original<typeof import("@/components/shell/failure-reason")>()),
+  useFailureKind: (error: unknown) => state.failureKind(error),
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -63,6 +68,8 @@ beforeEach(() => {
   state.load.mockReset();
   state.load.mockImplementation(async () => ({ readUnseen: () => state.readUnseen() }));
   state.readUnseen.mockReset();
+  state.failureKind.mockReset();
+  state.failureKind.mockReturnValue({ kind: "server", diagnostic: "server 503", until: undefined });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -164,7 +171,7 @@ describe("useUnseenNotices (LB item 4)", () => {
       expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
     );
     expect(state.readUnseen).not.toHaveBeenCalled();
-    expect(screen.getByTestId("a").getAttribute("data-kind")).toBe("failed");
+    await waitFor(() => expect(screen.getByTestId("a").getAttribute("data-kind")).toBe("failed"));
     expect(screen.getByTestId("a").getAttribute("data-reason")).toBe("server");
     expect(titleMark()).toBeNull();
   });
