@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { asPerson, pageDoor } from "./helpers/door-callers";
-import { isCardTwin } from "./helpers/layout";
+import { isCardTwin, projectLayoutOf } from "./helpers/layout";
 
 import { en } from "../src/i18n/locales/en";
 import { dateFormatter, formatNumber } from "../src/lib/format";
@@ -1518,6 +1518,10 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
         description:
           "the stop sets to 0 every switch row that is on, including other tests' scratch markets' rows",
       });
+      test.skip(
+        projectLayoutOf(testInfo) !== "desktop",
+        "the stop closes every market's switch: it runs once, in the desktop layout",
+      );
       const account = await leaseUser();
       await grantScratchRole(
         account.id,

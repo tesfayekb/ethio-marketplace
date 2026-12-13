@@ -126,4 +126,14 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);
     }
   });
+  it("NW-9 every listed event has its own words, none falls to the general notice", () => {
+    for (const event of WORDED_EVENTS)
+      expect(
+        noticeLine({
+          event,
+          facts: { listing: AD, decision: "pass", state: "upheld", action: "screening.dial_set" },
+        }).key,
+        event,
+      ).not.toBe(GENERAL_NOTICE);
+  });
 });
