@@ -1,13 +1,13 @@
-import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readMigrationBytes } from "./migration-guards";
+import { walkFiles } from "./kit";
 import { doBlocksOf, sqlCodeOf } from "./migration-reader";
 
 /**
  * CF-AIOFF (INC-1596): the five Stage 2 AI features ship off. No migration inserts one of them with
  * `enabled` true, or updates one by name to `enabled = true`. A rolled-back proof statement (inside
  * a DO block, its preceding line carrying the `e2e-mig-` park mark, DEC-350) is no ship.
- * The lane seed (supabase/lane-seed/) opens them on CI's backends and is not read.
+ * The lane seed (DEC-627) opens them on CI's backends and is not read.
  */
 export const SHIPPED_OFF = [
   "screening_first",
@@ -77,11 +77,12 @@ export function shippedOnFindings(file: string, sql: string): AiOffFinding[] {
 
 /** The tree's migrations, in name order, read by their bytes. */
 export function shippedOnTree(root = "."): AiOffFinding[] {
-  const dir = join(root, MIGRATIONS_DIR);
-  return readdirSync(dir)
-    .filter((name) => name.endsWith(".sql"))
+  return walkFiles([join(root, MIGRATIONS_DIR)], { ext: ["sql"] })
     .sort()
-    .flatMap((name) =>
-      shippedOnFindings(`${MIGRATIONS_DIR}/${name}`, readMigrationBytes(join(dir, name))),
+    .flatMap((path) =>
+      shippedOnFindings(
+        `${MIGRATIONS_DIR}/${path.split("/").pop() ?? path}`,
+        readMigrationBytes(path),
+      ),
     );
 }
