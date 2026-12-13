@@ -131,7 +131,15 @@ pull request's merge) read and write only through doors. This part lays them, an
   (`scripts/conformance/screening-hooks.txt`, CF-SHK-9) asks every hook and at-publish door for it.
 - **The lock order** (DEC-566): an ad's row is locked first, then its appeals
   (`screening_appeal_close_core` is the one writer of an appeal's state), so a decider and a seller
-  who meet on one ad wait in one order.
+  who meet on one ad wait in one order. The order has a second half (INC-1599): whoever writes a row
+  of one of the ad's child tables (photos, jobs, verdicts, readings, and the rest the reader derives
+  from the migrations' foreign keys, `adChildTablesOf`) takes the ad's row first, `FOR NO KEY UPDATE`
+  (it lets a counter or a trigger's write through and makes a delete of the ad wait), so a job or a
+  photo move that holds a child row never waits on the ad while a delete or a staff move holds the ad
+  and waits on that child row. `screening_record`, `move_listing_photo` and `set_cover_photo` take it;
+  the judge (`lockOrderOffenders`, MGR-29 to MGR-31) reads a function no other function calls and no
+  trigger function, so a core is judged through its door. Its limits: a trigger on a child table is
+  not followed, and two ads against each other are not ordered.
 
 **What guards it.** The migration guard gains three rules in the reader's `--real-rows` mode, for the
 files stamped `20261204060000` or later (`scripts/conformance/migration-guards.ts`, MGR-16 to MGR-19):

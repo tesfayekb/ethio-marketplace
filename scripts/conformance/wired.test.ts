@@ -262,6 +262,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/migration-reader.ts"), "utf8")).toContain(
       'await import("./migration-guards")',
     );
+    // INC-1599: the lock order's child half (MGR-29 to MGR-31) reads the tree's own child tables of an ad
+    // (adChildTablesOf) in the --real-rows mode the loop above holds in scripts/check-migrations.sh.
+    expect(readFileSync(join(ROOT, "scripts/conformance/migration-guards.ts"), "utf8")).toContain(
+      "adChildTablesOf(whole)",
+    );
     expect(readFileSync(join(ROOT, "scripts/security-lints.ts"), "utf8")).toContain(
       'from "./public-surface"',
     );
