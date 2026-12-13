@@ -47,6 +47,12 @@ must obey too.
 - A test's premise is measured AFTER its own fixture is in place: a fixture that changes the layout
   or roster it measures (a scratch root joining the menu, a seeded row joining a list) is seeded
   first, then the page is read (INC-1015).
+- A test whose assertion follows a data-dependent branch (a matcher whose expected value is a
+  conditional, `toBe(cond ? a : b)`) records the branch it took as an annotation
+  (`testInfo.annotations.push({ type: "branch", description })`), so the report names the branch a
+  green run exercised. `CF-BRANCH-1` (`scripts/conformance/e2e-branches.test.ts`) fails a
+  conditional-valued matcher outside such a test, by file and count, and `CF-BRANCH-2` plants one
+  (INC-1512).
 - Tests see what a person sees: typed by keyboard, boxes measured, nothing read while an animation
   runs (`settled(page)` after an overlay opens, and after any press or click before a computed style
   is read: the press fades out over 120 ms, and SGB-5 read a colour mid-fade in turn C1); every box a test compares is read together in one
