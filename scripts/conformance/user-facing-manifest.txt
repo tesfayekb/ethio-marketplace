@@ -738,7 +738,7 @@ A31.5 | SAF-O3 | Failed jobs `safety-overview-failed`: each closed failure code 
 A31.6 | SAF-O4 | An answered empty overview: zeros, `admin.safety.overview.waitingNone`, `.failedNone`, `.shareNone`, `.noDecisions`, `.noMarkets`
 A31.7 | SAF-O5,SAF-O6,SAF-S2,SAF-S3 | A failed read, or one out of shape: the one failure notice `safety-overview-error` with Retry, never zeros
 A31.8 | SAF-O7 | Without `screening:view`: no read is made and no tile is drawn
-A31.9 | STH-1,STH-2,STH-3,STH-5,STH-6 | Start here `safety-overview-start` `admin.safety.start.title`: three steps (every language's test set proven, the pass marks sealed, a market on), each Done, Not done, Checking… or Could not be checked, each with its page's link when the admin may call its door (start-here.tsx)
+A31.9 | STH-1,STH-2,STH-3,STH-5,STH-6 | Start here `safety-overview-start` `admin.safety.start.title`: three steps (every language's test set proven, the pass marks sealed, a market on), each Done, Not done, Checking…, Could not be checked when its door is not the admin's, or the failure notice `safety-overview-start-languages-error` with Retry when its read fails, each with its page's link when the admin may call its door (start-here.tsx)
 A31.10 | STH-4 | Once every step is done: the folded line `safety-overview-start-done` `admin.safety.start.allDone` with Show steps / Hide steps `safety-overview-start-toggle`
 A31.11 | SAF-O10 | Under the waiting jobs while no market is on: `admin.safety.overview.waitingPerson`, with the link `safety-overview-queue-link` to the Screening queue when the admin may call `admin_screening_queue`
 

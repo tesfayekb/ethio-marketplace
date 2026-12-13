@@ -8,6 +8,7 @@ import { doorPermission } from "@/features/permissions/use-may-call";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { SafetyOverview } from "./safety-service";
@@ -179,7 +180,7 @@ describe("INC-1604 Start here", () => {
     expect(state.rpc).not.toHaveBeenCalled();
   });
 
-  it("STH-6 the languages read loading says Checking…, a failed read Could not be checked, never Not done uf:A31.9", async () => {
+  it("STH-6 the languages read loading says Checking…, a failed read is the failure notice with Retry, never Not done uf:A31.9", async () => {
     answer(() => new Promise(() => undefined));
     draw(overview(true, true));
     expect(
@@ -188,13 +189,19 @@ describe("INC-1604 Start here", () => {
     cleanup();
     answer({ data: null, error: { message: "TypeError: Failed to fetch" } });
     draw(overview(true, true));
-    expect(
-      await within(step("languages")).findByText(word(NAV_ALERT_FAILED_LABEL)),
-    ).toBeInTheDocument();
-    expect(within(step("languages")).queryByText(word("admin.safety.start.notDone"))).toBeNull();
-    expect(within(step("languages")).getByRole("link")).toHaveAttribute(
-      "href",
-      "/admin/safety/languages",
+    const notice = await within(step("languages")).findByTestId(
+      "safety-overview-start-languages-error",
     );
+    expect(await failureReasonOf(notice)).toBe("network");
+    expect(within(step("languages")).queryByText(word("admin.safety.start.notDone"))).toBeNull();
+    expect(
+      within(step("languages")).getByRole("link", { name: word("admin.safety.tabs.languages") }),
+    ).toHaveAttribute("href", "/admin/safety/languages");
+    answer({ data: tests(true, true), error: null });
+    fireEvent.click(
+      within(step("languages")).getByTestId("safety-overview-start-languages-error-retry"),
+    );
+    expect(await screen.findByTestId("safety-overview-start-done")).toBeInTheDocument();
+    expect(screen.queryByTestId("safety-overview-start-languages-error")).toBeNull();
   });
 });

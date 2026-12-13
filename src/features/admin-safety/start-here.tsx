@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { CARD_SURFACE } from "@/components/layout/surface";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -89,7 +90,16 @@ export function StartHere({
           </span>
           <div className="min-w-0 space-y-1">
             <p className="break-words font-medium text-foreground">{t(step.words)}</p>
-            <p className="text-muted-foreground">{t(STATE_WORDS[step.state])}</p>
+            {step.id === "languages" && tests.error ? (
+              <FailureNotice
+                testid="safety-overview-start-languages-error"
+                error={tests.error}
+                onRetry={() => void tests.refetch()}
+                size="line"
+              />
+            ) : (
+              <p className="text-muted-foreground">{t(STATE_WORDS[step.state])}</p>
+            )}
             {step.mayLink ? (
               <Link
                 to={step.to}
