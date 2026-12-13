@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  useSyncExternalStore,
 } from "react";
 
 import { fetchPreferredLanguage, savePreferredLanguage } from "@/features/auth/preferred-language";
@@ -20,6 +21,7 @@ const pageHeadClient = loadOnce(() => import("@/lib/page-head-client"));
 import { errorText } from "@/lib/error-text";
 import { logOnDemandFailure, reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { ownValue } from "@/lib/own-key";
+import { subscribeTitleMark, titleMark } from "@/lib/title-mark";
 import { projectEnv } from "@/lib/supabase-door";
 
 import { fetchEntityBundle, fetchUiBundle, overlayBundle } from "./bundle";
@@ -297,6 +299,8 @@ function useAuthIdentity(): {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(BASE_LANGUAGE);
+  // LB — the tab's mark: a change re-runs the one title writer (applyPageHead).
+  const mark = useSyncExternalStore(subscribeTitleMark, titleMark, () => null);
   const [messages, setMessages] = useState<Messages>(enFirstPaint);
   // INC-872 — the language whose compiled layer `messages` holds: the ONE source
   // of `<html lang|dir>`. `language` is the selection; this follows it only when
@@ -765,7 +769,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const rtl = publicLanguages.find((row) => row.code === appliedLanguage)?.rtl ?? false;
     document.documentElement.lang = appliedLanguage;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
-    if (appliedLanguage === BASE_LANGUAGE && pageHeadClient.ready() === null) return;
+    // LB — a tab's mark ("(n) ") needs the one title writer in the base language too.
+    if (appliedLanguage === BASE_LANGUAGE && pageHeadClient.ready() === null && mark === null)
+      return;
     let cancelled = false;
     void pageHeadClient.load().then(
       (head) => {
@@ -787,7 +793,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [appliedLanguage, publicLanguages, messages, englishMessages]);
+  }, [appliedLanguage, publicLanguages, messages, englishMessages, mark]);
 
   // U4g-21 (INC-113) — the gate snapshot an E2E failure dump reads. Mirrored
   // state only: nothing in the app reads it, and it is written, never watched.

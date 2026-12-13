@@ -1,5 +1,6 @@
 import { offered, type Translate } from "@/i18n/read-with-values";
 import type { MessageKey } from "@/i18n/types";
+import { titleMark } from "@/lib/title-mark";
 
 /** INC-990: the sole re-title effect, downloaded only for an applied non-base catalogue. */
 let read: Translate;
@@ -26,7 +27,9 @@ export function applyPageHead(words: Translate): void {
       if (!meta || text === undefined) continue;
       if (meta.content !== text) meta.content = text;
       if (property === "og:title") {
-        if (document.title !== text) document.title = text;
+        // LB — the tab's mark ("(n) ", src/lib/title-mark.ts) leads the one title write.
+        const title = `${titleMark() ?? ""}${text}`;
+        if (document.title !== title) document.title = title;
       } else {
         const description = document.head.querySelector<HTMLMetaElement>(
           'meta[name="description"]',
