@@ -27,6 +27,17 @@ const LIST_REFUSALS: Partial<Record<RefusalRule, string>> = {
   "claude-program": "the other executor's program is never started from here.",
 };
 
+/**
+ * INC-1513 — what a push refused for want of its self-review says (rule 80, not rule 50's list): the
+ * line's form and where it is read from, a fixed text that repeats nothing of the command.
+ */
+const PUSH_UNREVIEWED =
+  "a push goes only after the task's report (docs/governance/reports/<stem>.report.md, or the newest <stem>.stop-<n>.md), committed, holds the self-review line of the tree the push sends: " +
+  '"Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>", with <sha> and <id> pasted from ' +
+  "`git log --first-parent -1 --abbrev=7 --format='%h %T' -- . ':(exclude)docs/governance/reports'`. " +
+  "A commit that changes only reports leaves that tree where it is; any other commit moves it, and the review is run again. " +
+  "Write the line, commit it alone, and push again; do not look for another way to push.";
+
 /** The hook's answer for a verdict; the agent message never repeats the command. */
 export function hookAnswer(verdict: Verdict): {
   permission: "allow" | "deny";
@@ -34,6 +45,13 @@ export function hookAnswer(verdict: Verdict): {
   agent_message?: string;
 } {
   if (!verdict.refused) return { permission: "allow" };
+  if (verdict.rule === "push-unreviewed")
+    return {
+      permission: "deny",
+      user_message:
+        "Refused: a push needs the report's self-review of its tree (rule 80, INC-1513).",
+      agent_message: `Refused by rule 80 (push-unreviewed): ${PUSH_UNREVIEWED}`,
+    };
   const listed = LIST_REFUSALS[verdict.rule];
   if (listed !== undefined)
     return {

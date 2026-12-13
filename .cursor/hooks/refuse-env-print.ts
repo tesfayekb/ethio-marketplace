@@ -30,14 +30,20 @@
  * branch, `gh pr create` and the other reads, `bun run db:proof`, a plain `bun install`, the
  * project's scripts). Everything else passes. The hook judges the command typed, not what a
  * script it names runs.
+ *
+ * INC-1513 — the allowed push is one more test: the lane's report at HEAD must hold the
+ * self-review line of the tree the push sends (rule 80), else the rule `push-unreviewed` refuses it
+ * (`readPushReview`, judge-git.ts; the entry reads it from the repository here, the tests plant it).
  */
 import { readFileSync } from "node:fs";
 import { hookAnswer } from "./answer";
 import { judgeCommand } from "./judge";
+import { readPushReview } from "./judge-git";
 import { readPackageTurn } from "./judge-packages";
 export type { RefusalRule, Verdict } from "./hook-types";
+export type { PushReview } from "./judge-git";
 export type { PackageTurn } from "./judge-packages";
-export { hookAnswer, judgeCommand, readPackageTurn };
+export { hookAnswer, judgeCommand, readPackageTurn, readPushReview };
 
 /** Reads the event from stdin; anything unreadable is a refusal (the hook is fail-closed). */
 function main(): void {
@@ -48,7 +54,7 @@ function main(): void {
       typeof event === "object" && event !== null ? Reflect.get(event, "command") : undefined;
     answer =
       typeof command === "string"
-        ? hookAnswer(judgeCommand(command, readPackageTurn()))
+        ? hookAnswer(judgeCommand(command, readPackageTurn(), readPushReview()))
         : hookAnswer({ refused: true, rule: "unreadable" });
   } catch {
     answer = hookAnswer({ refused: true, rule: "unreadable" });

@@ -119,7 +119,8 @@ For each file: its name; `sha256sum`; the declared mark; the objects it creates 
 proofs it carries; the guard lines; and the apply pairing line, exactly:
 `apply <uuid-fragment of the file name> → expect mark <MARK>`. Write it as
 `docs/governance/reports/<brief-stem>.stop-<n>.md` — first line `MIGRATION — <stem> part X:
-<subject>`, then DONE / LEFT / CI / FILES, the per-file lines and the pairing line — commit it on its
+<subject>`, then DONE / LEFT / CI / FILES, the per-file lines, the pairing line and rule 80's `Review:`
+line for the tree the push sends (the push judge reads it, INC-1513) — commit it on its
 own, push the branch, open or update the draft pull request, say so in the chat and stop. The pull
 request's CI builds its temporary backends from every migration in the repository, so your file's
 proofs run there; its preflight job reports "STAGING BEHIND" until ethio-staging holds the mark —

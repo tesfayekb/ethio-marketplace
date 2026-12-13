@@ -848,12 +848,17 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/route-acts-allowlist.txt"), "utf8"),
     ).toContain("# CF-RAC-1");
-    // env-print-hook.test.ts CF-ENVHOOK-1…9 (cursor bundle C2a, Part A, INC-1377; C3a, Part B, DEC-527; C9, INC-1423 and
-    // INC-1425) is discovered by the same glob; it drives .cursor/hooks/refuse-env-print.ts, the beforeShellExecution hook
-    // named in .cursor/hooks.json (failClosed), from one table of commands refused and allowed.
+    // env-print-hook.test.ts CF-ENVHOOK-1…12 (cursor bundle C2a, Part A, INC-1377; C3a, Part B, DEC-527; C9, INC-1423 and
+    // INC-1425; cursor-stage2-b14, INC-1513) is discovered by the same glob; it drives .cursor/hooks/refuse-env-print.ts, the
+    // beforeShellExecution hook named in .cursor/hooks.json (failClosed), from one table of commands refused and allowed,
+    // and (CF-ENVHOOK-10…12, 5b) a push's self-review in a scratch repository: the entry hands the push judge the
+    // repository's own reader (readPushReview).
     expect(
       readFileSync(join(ROOT, "scripts/conformance/env-print-hook.test.ts"), "utf8"),
-    ).toContain("CF-ENVHOOK-9");
+    ).toContain("CF-ENVHOOK-12");
+    expect(readFileSync(join(ROOT, ".cursor/hooks/refuse-env-print.ts"), "utf8")).toContain(
+      "judgeCommand(command, readPackageTurn(), readPushReview())",
+    );
     expect(readFileSync(join(ROOT, ".cursor/hooks.json"), "utf8")).toContain(
       ".cursor/hooks/refuse-env-print.ts",
     );
