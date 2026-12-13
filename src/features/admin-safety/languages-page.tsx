@@ -1,7 +1,6 @@
 import { Upload } from "lucide-react";
 import { useState } from "react";
 
-import { CARD_SURFACE } from "@/components/layout/surface";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -23,8 +22,8 @@ import { useMayCall, type PermissionedDoor } from "@/features/permissions/use-ma
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
-import { cn } from "@/lib/utils";
 
+import { AboutTesting } from "./about-testing";
 import { SafetyTabs } from "./safety-tabs";
 import {
   TEST_SET_KINDS,
@@ -64,20 +63,7 @@ export function SafetyLanguagesPage() {
             title={t("admin.safety.languages.title")}
           />
           <SafetyTabs active="languages" />
-          <section
-            data-testid="safety-languages-about"
-            aria-labelledby="safety-languages-about-title"
-            className={cn(CARD_SURFACE, "min-w-0 space-y-2 p-4 text-sm")}
-          >
-            <h2 id="safety-languages-about-title" className="font-semibold text-foreground">
-              {t("admin.safety.about.title")}
-            </h2>
-            <ul className="list-disc space-y-1 ps-5 text-muted-foreground">
-              <li>{t("admin.safety.about.noTraining")}</li>
-              <li>{t("admin.safety.about.testSet")}</li>
-              <li>{t("admin.safety.about.sealed")}</li>
-            </ul>
-          </section>
+          <AboutTesting testid="safety-languages-about" />
           {error === null || error === undefined ? null : (
             <FailureNotice error={error} testid="safety-languages-permissions-error" size="line" />
           )}
