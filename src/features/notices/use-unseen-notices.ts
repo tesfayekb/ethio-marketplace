@@ -3,14 +3,11 @@ import { createElement, useContext, useEffect, useState, useSyncExternalStore } 
 
 import { useShell } from "@/components/shell-context";
 import { useI18n } from "@/i18n";
-import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { formatNumber } from "@/lib/format";
 import { loadOnce } from "@/lib/load-once";
-import { logOnDemandFailure } from "@/lib/on-demand-failure";
+import { logOnDemandFailure, reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { setTitleMark } from "@/lib/title-mark";
-
-/** UNSEEN_NOTICES_KEY, restated so the service (and the Supabase door) stays off the entry; UUN-1 proves they agree. */
-export const UNSEEN_KEY = [AUTH_DERIVED_ROOT, "notices", "unseen"] as const;
+import { UNSEEN_NOTICES_KEY } from "./notice-keys";
 
 const service = loadOnce(() => import("./notices-service"));
 
@@ -49,8 +46,9 @@ export function unseenMark(
  * LB (item 4) — THE ONE UNSEEN READ for the header's bell, the bottom bar's dot and the tab's
  * title. One query on the unseen key, once per session (no refetch on focus; the seen mark,
  * useMarkSeenOnce, refreshes it), only for a signed-in person and only after the first paint. The
- * service arrives on demand; a failed download or read is logged and draws no mark (the
- * Notifications page says why a read fails). The header draws `UnseenNoticesRead` once; the
+ * service arrives on demand; a failed download raises the shell's one notice, while a failed read
+ * is logged and draws no mark (the Notifications page says why a read fails). The header draws
+ * `UnseenNoticesRead` once; the
  * readers take the count through `useUnseenNotices`. The census (unseen-reader.census.test.ts)
  * refuses a `readUnseen` call anywhere else.
  */
@@ -61,14 +59,20 @@ function UnseenQuery(): null {
   useEffect(() => setPainted(true), []);
   const signedIn = auth.isAuthenticated && !signingOut;
   const query = useQuery({
-    queryKey: UNSEEN_KEY,
+    queryKey: UNSEEN_NOTICES_KEY,
     enabled: painted && signedIn,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
     queryFn: async () => {
+      let readUnseen: typeof import("./notices-service").readUnseen;
       try {
-        const { readUnseen } = await service.load();
+        ({ readUnseen } = await service.load());
+      } catch (error) {
+        reportOnDemandFailure("notices.unseenRead", error);
+        throw error;
+      }
+      try {
         return await readUnseen();
       } catch (error) {
         logOnDemandFailure("notices.unseenRead", error);

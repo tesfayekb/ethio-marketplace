@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { i18nStandIn } from "@/test/i18n-stand-in";
 import { en } from "@/i18n/locales/en";
+import { useOnDemandFailures } from "@/lib/on-demand-failure";
 import { ownValue } from "@/lib/own-key";
 import { titleMark } from "@/lib/title-mark";
 
 /** LB item 4 — the one unseen read: who reads, how often, what a failure draws, and the one form. */
 const state = vi.hoisted(() => ({
   signedIn: true,
+  load: vi.fn(),
   readUnseen: vi.fn(),
 }));
 vi.mock("@/components/shell-context", () => ({
@@ -20,18 +22,20 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
 }));
-vi.mock("./notices-service", async (original) => ({
-  ...(await original<typeof import("./notices-service")>()),
-  readUnseen: () => state.readUnseen(),
+vi.mock("@/lib/load-once", () => ({
+  loadOnce: () => ({ ready: () => null, load: () => state.load() }),
 }));
 
-const { UNSEEN_KEY, UnseenNoticesRead, unseenMark, useUnseenNotices } =
-  await import("./use-unseen-notices");
-const { UNSEEN_NOTICES_KEY } = await import("./notices-service");
+const { UnseenNoticesRead, unseenMark, useUnseenNotices } = await import("./use-unseen-notices");
+const { UNSEEN_NOTICES_KEY } = await import("./notice-keys");
 
 function Probe({ id }: { id: string }) {
   const count = useUnseenNotices();
   return <p data-testid={id}>{count === undefined ? "none" : String(count)}</p>;
+}
+
+function DownloadFailures() {
+  return <p data-testid="download-failures">{useOnDemandFailures()}</p>;
 }
 
 let client: QueryClient;
@@ -42,6 +46,8 @@ const wrap = (children: ReactNode) => (
 beforeEach(() => {
   client = new QueryClient();
   state.signedIn = true;
+  state.load.mockReset();
+  state.load.mockImplementation(async () => ({ readUnseen: () => state.readUnseen() }));
   state.readUnseen.mockReset();
 });
 afterEach(() => {
@@ -49,8 +55,18 @@ afterEach(() => {
 });
 
 describe("useUnseenNotices (LB item 4)", () => {
-  it("UUN-1 the hook's key is the service's unseen key", () => {
-    expect(UNSEEN_KEY).toEqual(UNSEEN_NOTICES_KEY);
+  it("UUN-1 the hook queries UNSEEN_NOTICES_KEY itself", async () => {
+    state.readUnseen.mockResolvedValue({ member: 3, staff: null });
+    render(wrap(<UnseenNoticesRead />));
+    await waitFor(() =>
+      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({ member: 3, staff: null }),
+    );
+    expect(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.queryKey),
+    ).toEqual([UNSEEN_NOTICES_KEY]);
   });
 
   it("UUN-2 three consumers make one read; the count reaches each and the tab's mark", async () => {
@@ -87,7 +103,7 @@ describe("useUnseenNotices (LB item 4)", () => {
     expect(titleMark()).toBeNull();
   });
 
-  it("UUN-4 a failed read is logged once and draws no count or mark", async () => {
+  it("UUN-4 a failed read is logged once and draws no count, mark or shell notice", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     state.readUnseen.mockRejectedValue(new Error("down"));
     render(
@@ -95,15 +111,43 @@ describe("useUnseenNotices (LB item 4)", () => {
         <>
           <UnseenNoticesRead />
           <Probe id="a" />
+          <DownloadFailures />
         </>,
       ),
     );
+    const failures = screen.getByTestId("download-failures").textContent;
     await waitFor(() =>
       expect(logged).toHaveBeenCalledWith(
         expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
       ),
     );
     expect(logged).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("a").textContent).toBe("none");
+    expect(screen.getByTestId("download-failures").textContent).toBe(failures);
+    expect(titleMark()).toBeNull();
+  });
+
+  it("UUN-8 a failed service download raises the shell's notice and never calls the read", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    state.load.mockRejectedValue(new Error("offline"));
+    const view = render(wrap(<DownloadFailures />));
+    const failures = Number(screen.getByTestId("download-failures").textContent);
+    view.rerender(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+          <DownloadFailures />
+        </>,
+      ),
+    );
+    await waitFor(() =>
+      expect(Number(screen.getByTestId("download-failures").textContent)).toBe(failures + 1),
+    );
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining("[client-error] notices.unseenRead failed to load:"),
+    );
+    expect(state.readUnseen).not.toHaveBeenCalled();
     expect(screen.getByTestId("a").textContent).toBe("none");
     expect(titleMark()).toBeNull();
   });

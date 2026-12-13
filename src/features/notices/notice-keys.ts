@@ -1,0 +1,9 @@
+import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
+
+/** The notices' query keys, kept apart from the service so the entry carries no database door. */
+export const NOTICES_KEY = [AUTH_DERIVED_ROOT, "notices"] as const;
+export const MEMBER_NOTICES_KEY = [...NOTICES_KEY, "member"] as const;
+/** The account card's three newest: a key of its own, so the page's pages never mix with it. */
+export const CARD_NOTICES_KEY = [...NOTICES_KEY, "card"] as const;
+export const STAFF_NOTICES_KEY = [...NOTICES_KEY, "staff"] as const;
+export const UNSEEN_NOTICES_KEY = [...NOTICES_KEY, "unseen"] as const;
