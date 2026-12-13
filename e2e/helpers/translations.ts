@@ -290,8 +290,9 @@ export async function drawPickerLanguage(page: Page): Promise<{ code: string; na
   const answer = await inBrowserClient(page, async (client) => {
     const { data, error } = await client.auth.getSession();
     if (error) throw new Error(`[e2e:u4j] the page's session was not read: ${error.message}`);
+    if (data.session === null) throw new Error("[e2e:u4j] the page holds no session to read with");
     const response = await fetch("/api/translate", {
-      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+      headers: { Authorization: `Bearer ${data.session.access_token}` },
     });
     const body: unknown = response.ok ? await response.json() : null;
     return { status: response.status, body };
