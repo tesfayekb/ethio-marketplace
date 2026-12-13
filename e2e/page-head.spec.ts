@@ -30,7 +30,9 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 async function headText(page: import("@playwright/test").Page, title: string, description: string) {
-  await expect(page).toHaveTitle(new RegExp("^(?:\\(\\d{1,2}\\+?\\) )?" + escapeRegExp(title) + "$"));
+  await expect(page).toHaveTitle(
+    new RegExp("^(?:\\(\\d{1,2}\\+?\\) )?" + escapeRegExp(title) + "$"),
+  );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
