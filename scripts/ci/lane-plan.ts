@@ -17,6 +17,7 @@
  * copy of the weights, read by scripts/ci/lane-weights-read.sh in the backend-images job; without
  * it, or when it does not parse, the committed file (`chooseWeights`; the plan's line names which).
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { errorText } from "../../src/lib/error-text";
 import {
@@ -103,6 +104,34 @@ export function listedTests(text: string): ListedTest[] | null {
   return broken ? null : out;
 }
 
+/**
+ * The tests of `projects` as `playwright test --list --reporter=json` names them, parsed by
+ * `listedTests`; `match` narrows it to the spec files whose path matches one of its words (Playwright's
+ * own filter). It collects: no browser, server or backend starts. The one listing the censuses share
+ * (lanes.test.ts, failure-crawl.test.ts, lane-weights.test.ts); a list that fails or parses to another
+ * shape throws with the first 2000 characters of its error.
+ */
+export function listPlaywrightTests(
+  projects: readonly string[],
+  match: readonly string[] = [],
+): ListedTest[] {
+  const run = spawnSync(
+    "bunx",
+    [
+      "playwright",
+      "test",
+      "--list",
+      "--reporter=json",
+      ...projects.map((project) => `--project=${project}`),
+      ...match,
+    ],
+    { cwd: process.cwd(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  const tests = run.status === 0 ? listedTests(run.stdout) : null;
+  if (tests === null) throw new Error(`playwright --list failed: ${run.stderr.slice(0, 2000)}`);
+  return tests;
+}
+
 /** A test the serial lane runs. */
 export function isSerial(test: ListedTest): boolean {
   return test.tags.some((tag) => SERIAL_TAGS.some((serial) => serial === tag));
@@ -159,6 +188,36 @@ export function medianCost(weights: Weights): number {
       if (cost !== null) costs.push(cost);
     }
   return medianOf(costs);
+}
+
+/**
+ * INC-1587 — the weights with every spec file they do not hold costed by its tests: the tests the
+ * lanes run in each Chromium project (the serial and nightly ones left out) times `medianCost`. A
+ * split or a new file is unweighed until a green run publishes its seconds, because the lanes plan
+ * from the newest run's copy; `planLanes` weighs it as the median FILE, and this costs it as what its
+ * tests usually cost, so the plan with the file in it is judged before its run exists. Files the
+ * weights hold keep their seconds; `costed` names the files it added, sorted.
+ */
+export function costUnweighed(
+  tests: readonly ListedTest[],
+  weights: Weights,
+): { weights: Weights; costed: string[] } {
+  const cost = medianCost(weights);
+  const counts = new Map<string, Map<string, number>>();
+  for (const test of tests) {
+    if (isOutsideLanes(test) || !LANE_PROJECTS.some((project) => project === test.project))
+      continue;
+    if (weights.files[test.file] !== undefined) continue;
+    const byProject = counts.get(test.file) ?? new Map<string, number>();
+    byProject.set(test.project, (byProject.get(test.project) ?? 0) + 1);
+    counts.set(test.file, byProject);
+  }
+  const files = { ...weights.files };
+  for (const [file, byProject] of counts)
+    files[file] = Object.fromEntries(
+      [...byProject].map(([project, n]) => [project, { seconds: n * cost, tests: n }]),
+    );
+  return { weights: { ...weights, files }, costed: [...counts.keys()].sort() };
 }
 
 export function planLanes(files: string[], weights: Weights, count = NUMBERED_LANES): Plan {

@@ -2,6 +2,8 @@ import { type Locator, type Page } from "@playwright/test";
 
 import { expect, test } from "../fixtures";
 import { fenceLang, processId } from "../global-setup";
+import { inBrowserClient } from "./browser-client";
+import { drawFreePickerLanguage } from "./language-reap-plan";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { isMobile, switchUser, signInJobSuperAdmin, waitForHydration } from "./ui";
 import { adminClient } from "./users";
@@ -259,4 +261,49 @@ export function serializeRevisions(rows: RevisionDumpRow[]): string {
         `changed_by=${r.changed_by} changed_at=${r.changed_at}`,
     )
     .join("\n");
+}
+
+/** The entries of `GET /api/translate`'s answer, or null when it has another shape. */
+function pickerEntries(body: unknown): Array<{ code: string; name: string }> | null {
+  if (typeof body !== "object" || body === null) return null;
+  if (!("languages" in body) || !Array.isArray(body.languages)) return null;
+  const entries: Array<{ code: string; name: string }> = [];
+  for (const entry of body.languages) {
+    if (typeof entry !== "object" || entry === null) return null;
+    if (!("code" in entry) || typeof entry.code !== "string") return null;
+    if (!("name" in entry) || typeof entry.name !== "string") return null;
+    entries.push({ code: entry.code, name: entry.name });
+  }
+  return entries;
+}
+
+/**
+ * INC-1588 — THE LANGUAGE OF A TEST THAT CREATES ONE THROUGH THE PICKER. The picker offers the
+ * runtime's own two-letter languages (`GET /api/translate`, read here as the page's signed-in staff
+ * member, the route the picker reads), so the code cannot be a scratch code (`drawScratchLanguageCode`);
+ * it is drawn from the offered ones that no `languages` row holds (`drawFreePickerLanguage`), so the
+ * test never writes a code a real row may already hold, and never deletes one. The page must be signed
+ * in as a staff member who holds `translations:manage`. The entry is the picker's own: `name` is the
+ * English name the form fills in.
+ */
+export async function drawPickerLanguage(page: Page): Promise<{ code: string; name: string }> {
+  const answer = await inBrowserClient(page, async (client) => {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw new Error(`[e2e:u4j] the page's session was not read: ${error.message}`);
+    if (data.session === null) throw new Error("[e2e:u4j] the page holds no session to read with");
+    const response = await fetch("/api/translate", {
+      headers: { Authorization: `Bearer ${data.session.access_token}` },
+    });
+    const body: unknown = response.ok ? await response.json() : null;
+    return { status: response.status, body };
+  });
+  const offered = pickerEntries(answer.body);
+  if (offered === null)
+    throw new Error(`[e2e:u4j] the picker's list was not read (status ${String(answer.status)})`);
+  const roster = await adminClient().from("languages").select("code");
+  if (roster.error) throw new Error(`[e2e:u4j] reading the roster failed: ${roster.error.message}`);
+  const picked = drawFreePickerLanguage(offered, new Set(roster.data.map((row) => row.code)));
+  if (picked === null)
+    throw new Error("[e2e:u4j] the roster holds every language the picker offers");
+  return picked;
 }

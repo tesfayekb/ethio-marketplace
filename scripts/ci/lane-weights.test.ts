@@ -3,18 +3,24 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { walkFiles } from "../conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../conformance/kit";
 import {
   chooseWeights,
   costPerTest,
+  costUnweighed,
   heavyGroups,
+  laneFilesOf,
   LANE_WORKERS,
+  listPlaywrightTests,
   measuredSpreadLine,
   medianCost,
+  planLanes,
   readWeights,
   SPREAD_LIMIT,
+  type ListedTest,
 } from "./lane-plan";
 import {
+  LANE_PROJECTS,
   laneSeconds,
   NUMBERED_LANES,
   parseWeights,
@@ -97,6 +103,17 @@ describe("the lane plan's weights (DEC-375 b)", () => {
     });
     expect(Object.keys(committed?.files ?? {}).length).toBeGreaterThan(100);
     expect(parseWeights('{"source": {}, "files": {}}')).toBeNull();
+  });
+
+  it("LWM-13 a spec file the tree no longer holds is left out of the weights; every other file keeps the run's seconds (INC-1587)", () => {
+    const all = weightsFrom(results, 43431755160);
+    const gone = "admin-shell.spec.ts";
+    const kept = weightsFrom(results, 43431755160, (file) => file !== gone);
+    expect(Object.keys(all.files)).toContain(gone);
+    expect(Object.keys(kept.files)).toEqual(Object.keys(all.files).filter((file) => file !== gone));
+    for (const [file, byProject] of Object.entries(kept.files))
+      expect(byProject, file).toEqual(all.files[file]);
+    expect(kept.source).toEqual(all.source);
   });
 });
 
@@ -507,4 +524,59 @@ describe("a file no lane can share (INC-1381)", () => {
     expect(heavyGroups(planted(under), withPlanted)).toEqual([]);
     expect(heavyGroups(planted(over), files)).toEqual([]);
   });
+});
+
+describe("a file the weights do not hold yet (INC-1587)", () => {
+  it(
+    "LWM-12 the spec files the lanes run that the committed weights do not hold, each costed at its tests times the median cost, leave no lane over the mean by more than the limit; a planted one is named",
+    () => {
+      const listed = listPlaywrightTests([...LANE_PROJECTS]);
+      const committed = readWeights();
+      const cost = medianCost(committed);
+      expect(cost).toBeGreaterThan(0);
+      const total = Object.values(committed.files).reduce(
+        (sum, byProject) => sum + Object.values(byProject).reduce((one, w) => one + w.seconds, 0),
+        0,
+      );
+      const judged = (tests: ListedTest[]) => {
+        const { weights, costed } = costUnweighed(tests, committed);
+        const plan = planLanes(laneFilesOf(tests), weights);
+        const over = plan.lanes
+          .filter((lane) => lane.seconds > plan.mean * (1 + SPREAD_LIMIT))
+          .map((lane) => lane.lane);
+        return { costed, unweighed: plan.unweighed, over };
+      };
+
+      // The tree: the files the weights lack (a split or a new file, until the next run's weights)
+      // are all costed, and the plan keeps its spread with them.
+      const now = judged(listed);
+      expect(now.costed).toEqual(
+        laneFilesOf(listed).filter((file) => committed.files[file] === undefined),
+      );
+      expect(now.unweighed).toEqual([]);
+      expect(now.over).toEqual([]);
+
+      // Planted: an unweighed file of tests costing a fifth of every measured second (a lane's mean
+      // share is a sixteenth) puts a lane over and is named; one costing a fiftieth keeps the spread;
+      // its serial-tagged tests are no lane's and cost nothing.
+      const planted = (count: number, tags: string[]): ListedTest[] => [
+        ...listed,
+        ...Array.from({ length: count }, (_, i) => ({
+          file: "planted.spec.ts",
+          project: "mobile-360",
+          title: `PL-${String(i)}`,
+          tags,
+        })),
+      ];
+      const big = judged(planted(Math.ceil((total * 0.2) / cost), []));
+      expect(big.costed).toEqual([...now.costed, "planted.spec.ts"].sort());
+      expect(big.unweighed).toEqual([]);
+      expect(big.over).toHaveLength(1);
+      expect(judged(planted(Math.ceil((total * 0.02) / cost), [])).over).toEqual([]);
+      expect(judged(planted(Math.ceil((total * 0.2) / cost), ["a11y"]))).toEqual(now);
+      // The listing is a Playwright collect (`bunx playwright test --list`): 7.9 s on a cold runner, so
+      // the test takes the kit's tree-scan ceiling, as the other listing censuses do (CFC-7).
+    },
+    TREE_SCAN_MS,
+  );
 });

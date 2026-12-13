@@ -609,9 +609,10 @@ list is SAID (F4), with the manual form as the way through.
 
 E2E: TR-24 (fence language, two axes-namespaced scratch locations) asserts a
 per-row machine write and a bulk sweep reaching the second row, plus the data
-meter's presence; TR-25 (desktop-only, `@global-state`) creates `sw` through
-the picker with a derived native name and one country, and deletes it in
-`finally`.
+meter's presence; TR-25 (desktop-only, `@global-state`) creates through the
+picker a language the roster does not hold, drawn from the picker's own list
+(`drawPickerLanguage`, INC-1588; it was `sw`), with a derived native name and
+one country, and deletes it in an `afterEach` hook.
 
 ## U4j-3 — the Data scope enumerates the entity UNIVERSE
 

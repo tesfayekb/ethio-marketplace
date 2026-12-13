@@ -111,3 +111,31 @@ export function crawlCensus(
   }
   return { findings, owed, found };
 }
+
+/** A test of a crawl spec file, as `playwright test --list` names it. */
+export type CrawlTest = { file: string; title: string };
+
+/**
+ * INC-1587 (CFC-7) — EVERY ROW OF THE TABLE IS RUN BY EXACTLY ONE TEST. A spec file takes the rows of
+ * its area, or a part of one by route (the safety console's two files and the rest of `admin-system`),
+ * so a row no file takes would never run and a row two files take would run twice, and nothing else
+ * reads it. A test is a row's when its title leads with the row's id (`crawlArea`'s title,
+ * e2e/helpers/failure-crawl-tests.ts); a crawl test led by no row's id is a finding too. `tests` are
+ * the crawl spec files' tests in one project: the crawl runs in the phone's only.
+ */
+export function rowRunFindings(rows: readonly CrawlPage[], tests: readonly CrawlTest[]): string[] {
+  const findings: string[] = [];
+  for (const row of rows) {
+    const mine = tests.filter((test) => test.title.startsWith(`${row.id} `));
+    if (mine.length === 1) continue;
+    const where = mine.map((test) => test.file).join(", ");
+    findings.push(
+      `${row.id} ${row.route} as ${row.audience} is run ${String(mine.length)} times${where === "" ? "" : ` (${where})`}`,
+    );
+  }
+  const known = new Set(rows.map((row) => row.id));
+  for (const test of tests)
+    if (!known.has(/^(\S+) /.exec(test.title)?.[1] ?? ""))
+      findings.push(`${test.file} runs "${test.title}", which leads with no row's id`);
+  return findings;
+}
