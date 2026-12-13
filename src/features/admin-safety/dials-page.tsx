@@ -10,8 +10,10 @@ import {
   type DataTableColumn,
 } from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { RowActions } from "@/components/shell/row-actions";
 import { TableActions } from "@/components/shell/table-actions";
+import { filterValues, useTableFilters } from "@/components/shell/table-filters";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -77,6 +79,16 @@ function dialRows(entries: readonly SafetyDial[], markets: readonly MarketSwitch
     rows.push({ ...orphan, own: true });
   }
   return rows;
+}
+
+const MARKET_FILTER = "safety-dials-filter-market";
+const SITE = "site";
+
+/** INC-1605 — no choice: every row; Whole site: its rows alone; a market: its rows beside the site's. */
+export function rowsForMarket(rows: readonly DialRow[], choice: string | undefined): DialRow[] {
+  if (choice === undefined) return [...rows];
+  if (choice === SITE) return rows.filter((row) => row.country === null);
+  return rows.filter((row) => row.country === null || row.country === choice);
 }
 
 function dialWords(dial: string) {
@@ -179,6 +191,11 @@ function DialsBody({
         <DialsTable
           entries={dials.data}
           markets={overview.data?.markets ?? []}
+          marketsRead={{
+            ready: !overview.isLoading,
+            failure: overview.error ?? null,
+            retry: () => void overview.refetch(),
+          }}
           mayWrite={mayWrite}
           maySeal={maySeal}
           onEdit={(row) => {
@@ -254,6 +271,7 @@ function DialsBody({
 function DialsTable({
   entries,
   markets,
+  marketsRead,
   mayWrite,
   maySeal,
   onEdit,
@@ -261,6 +279,7 @@ function DialsTable({
 }: {
   entries: readonly SafetyDial[];
   markets: readonly MarketSwitch[];
+  marketsRead: { ready: boolean; failure: unknown; retry: () => void };
   mayWrite: boolean;
   maySeal: boolean;
   onEdit: (row: DialRow) => void;
@@ -271,7 +290,28 @@ function DialsTable({
   const mayStop = !permissionsLoading && mayCall({ door: "admin_stop_screening" });
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(PAGE_KEY);
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
-  const rows = dialRows(entries, markets);
+  const { filters } = useTableFilters(
+    TABLE_ID,
+    [
+      {
+        kind: "select",
+        id: MARKET_FILTER,
+        choices: { testid: "safety-dials-filter-markets-error", ...marketsRead },
+        chipKey: "market",
+        name: t("admin.safety.dials.market"),
+        kept: true,
+        options: [
+          { value: SITE, label: t("admin.safety.dials.wholeSite") },
+          ...markets.map((market) => ({
+            value: market.country,
+            label: formatCountryName(market.country, language),
+          })),
+        ],
+      },
+    ],
+    { onAnyChange: () => setPage(0) },
+  );
+  const rows = rowsForMarket(dialRows(entries, markets), filterValues(filters, MARKET_FILTER)[0]);
   const nameOf = (dial: string) => {
     const words = dialWords(dial);
     return words === undefined ? dial : t(words.name);
@@ -382,6 +422,8 @@ function DialsTable({
         toolbar={
           <TableToolbar
             testid="safety-dials-toolbar"
+            filters={<FiltersButton testid="safety-dials-filters" filters={filters} />}
+            chips={<FilterChips testid="safety-dials-chips" filters={filters} />}
             columns={
               <ColumnsButton
                 testid="safety-dials-columns"

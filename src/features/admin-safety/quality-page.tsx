@@ -1,3 +1,4 @@
+import { CARD_SURFACE } from "@/components/layout/surface";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -15,6 +16,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
+import { cn } from "@/lib/utils";
 
 import { SafetyTabs } from "./safety-tabs";
 import {
@@ -45,6 +47,20 @@ export function SafetyQualityPage() {
     <div data-testid="admin-section-safetyQuality" className="min-w-0 space-y-6">
       <TableActions testid="safety-quality-header" title={t("admin.safety.quality.title")} />
       <SafetyTabs active="quality" />
+      <section
+        data-testid="safety-quality-about"
+        aria-labelledby="safety-quality-about-title"
+        className={cn(CARD_SURFACE, "min-w-0 space-y-2 p-4 text-sm")}
+      >
+        <h2 id="safety-quality-about-title" className="font-semibold text-foreground">
+          {t("admin.safety.about.title")}
+        </h2>
+        <ul className="list-disc space-y-1 ps-5 text-muted-foreground">
+          <li>{t("admin.safety.about.noTraining")}</li>
+          <li>{t("admin.safety.about.testSet")}</li>
+          <li>{t("admin.safety.about.sealed")}</li>
+        </ul>
+      </section>
       {error === null || error === undefined ? null : (
         <FailureNotice error={error} testid="safety-quality-permissions-error" size="line" />
       )}

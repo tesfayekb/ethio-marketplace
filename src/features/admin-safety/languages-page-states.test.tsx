@@ -415,3 +415,25 @@ describe("Lane LQ — Models and languages", () => {
     expect(screen.queryByTestId("safety-languages-notice")?.textContent ?? "").toBe("");
   });
 });
+
+describe("INC-1606 Models and languages: what this page is for", () => {
+  it("WPF-1 the block says no AI is trained here, what a test set and a run are, and what sealed means uf:A38.11", async () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      answer();
+      draw();
+      const block = await screen.findByRole("region", { name: word("admin.safety.about.title") });
+      expect(block).toHaveAttribute("data-testid", "safety-languages-about");
+      for (const key of [
+        "admin.safety.about.noTraining",
+        "admin.safety.about.testSet",
+        "admin.safety.about.sealed",
+      ])
+        expect(within(block).getByText(word(key))).toBeInTheDocument();
+      expect(screen.getByTestId("safety-purpose")).toHaveTextContent(
+        word("admin.safety.purpose.languages"),
+      );
+      cleanup();
+    }
+  });
+});

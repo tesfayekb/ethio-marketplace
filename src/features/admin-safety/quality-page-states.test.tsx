@@ -282,3 +282,25 @@ describe("Lane LQ — Quality", () => {
     expect(state.rpc.mock.calls.some(([name]) => name === "admin_ad_translation_jobs")).toBe(false);
   });
 });
+
+describe("INC-1606 Quality: what this page is for", () => {
+  it("WPF-2 the block says no AI is trained here, what a test set and a run are, and what sealed means uf:A39.4", async () => {
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      answer();
+      draw();
+      const block = await screen.findByRole("region", { name: word("admin.safety.about.title") });
+      expect(block).toHaveAttribute("data-testid", "safety-quality-about");
+      for (const key of [
+        "admin.safety.about.noTraining",
+        "admin.safety.about.testSet",
+        "admin.safety.about.sealed",
+      ])
+        expect(within(block).getByText(word(key))).toBeInTheDocument();
+      expect(screen.getByTestId("safety-purpose")).toHaveTextContent(
+        word("admin.safety.purpose.quality"),
+      );
+      cleanup();
+    }
+  });
+});

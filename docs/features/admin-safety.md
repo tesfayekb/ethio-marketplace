@@ -4,6 +4,10 @@ Stage 2 screens, part A. Four staff screens steer automatic screening through th
 
 ## Pages and who sees them
 
+- Every page of the area draws one purpose line (`safety-purpose`, `admin.safety.purpose.<tab>`, held on each `TABS` entry) under its title, outside the tab row, so a viewer with one page still reads it; on a computer each tab link's tooltip is its page's purpose (INC-1606).
+- Dials has a market filter (the shared table filters, kept per table): no choice shows every row, a market shows its row of every dial beside the whole site's, Whole site shows the whole site's rows alone; its choices come from the Overview read the page already makes, and that read's failure is said by the filters' own notice with Retry (INC-1605).
+- Models and languages and Quality draw a short "What this page is for" block (`admin.safety.about.*`): no AI is trained here, what a test set and a run are, what sealed means, and that a language is proven before its market's automatic decisions.
+
 - **Overview** (`/admin/safety`): a holder of `admin_screening_overview` reads the answered jobs, decisions, waiting work, provider blocks and market switches. AI spend is a link to the existing AI page, not a second spend read.
 - **Dials** (`/admin/safety/dials`): a holder of `admin_screening_dials` reads whole-site and market values. `admin_set_screening_dial` edits a sealed numeric value; `admin_seal_screening_dial` seals the whole site's value and limits once. Seal never appears on a market row.
 - **Policy** (`/admin/safety/policy`): a holder of `admin_screening_policy` reads codes. `admin_set_screening_policy` adds or changes one code whole. Active off retires; Active on restores. There is no delete. `provider_block` always stays severe, active and for every market.
