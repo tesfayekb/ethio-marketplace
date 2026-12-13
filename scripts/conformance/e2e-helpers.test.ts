@@ -270,12 +270,18 @@ export function queueSweepFindings(file: string, text: string): HelperFinding[] 
  * test's two reads. A test whose body calls the door by name (`.rpc("admin_stop_screening"`) is
  * `@global-state` (the serial pass) AND skips every layout but one through `projectLayoutOf`
  * (e2e/helpers/layout.ts); a list of doors a test only calls to see them refused is no press.
+ * INC-1595: a press through the screen — a click of `safety-stop-confirm-go`, or a wait for the
+ * door's response `/rpc/admin_stop_screening` — is a press too.
  */
-const STOP_PRESS = /\.rpc\(\s*"admin_stop_screening"/;
+// INC-1595: a press through the screen counts too — a click of the stop's confirming control
+// (`safety-stop-confirm-go`) and a wait for the door's response (`/rpc/admin_stop_screening`).
+const STOP_PRESS =
+  /\.rpc\(\s*"admin_stop_screening"|getByTestId\(\s*["'`]safety-stop-confirm-go["'`]\s*\)\s*\.click\(|waitForResponse\([^;]*\/rpc\/admin_stop_screening/s;
 export function stopPressFindings(files: Array<{ file: string; text: string }>): HelperFinding[] {
   const findings: HelperFinding[] = [];
   for (const { file, text: source } of files) {
-    if (!source.includes("admin_stop_screening")) continue;
+    if (!source.includes("admin_stop_screening") && !source.includes("safety-stop-confirm-go"))
+      continue;
     visitTs(
       file,
       (node, tree) => {
@@ -1850,14 +1856,23 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       ),
     ).toEqual([]);
     expect(read(test('"S f"', `// ${press}`))).toEqual([]);
+    // INC-1595: a press through the screen, by its click or by its wait for the door's response
+    const click = 'await confirmation.getByTestId("safety-stop-confirm-go").click();';
+    const wait =
+      'const answered = page.waitForResponse((r) => r.url().includes("/rest/v1/rpc/admin_stop_screening"));';
+    for (const planted of [
+      test('"S g", { tag: "@global-state" }', click),
+      test('"S h", { tag: "@global-state" }', wait),
+    ])
+      expect(read(planted).map((f) => [f.line, f.key])).toEqual([
+        [2, "e2e/planted.spec.ts stop-press"],
+      ]);
+    expect(read(test('"S i", { tag: "@global-state" }', `${once}\n${click}`))).toEqual([]);
     expect(
-      stopPressFindings([
-        {
-          file: "e2e/screening-pipeline.spec.ts",
-          text: readFileSync("e2e/screening-pipeline.spec.ts", "utf8"),
-        },
-      ]),
+      read(test('"S j"', 'await page.getByTestId("safety-stop-open-confirm").click();')),
     ).toEqual([]);
+    for (const file of ["e2e/screening-pipeline.spec.ts", "e2e/admin-services.spec.ts"])
+      expect(stopPressFindings([{ file, text: readFileSync(file, "utf8") }])).toEqual([]);
   });
 
   it("CF-HELPERS-14 the setup's error-report sweep reads the tags the two specs build", () => {

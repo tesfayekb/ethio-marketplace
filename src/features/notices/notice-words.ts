@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/i18n";
+import { NOTICE_EVENTS, type NoticeEvent } from "@/lib/notice-events";
 import { ownValue } from "@/lib/own-key";
 import { UUID_RE } from "@/lib/uuid";
 
@@ -39,7 +40,7 @@ const PLAIN = {
   "listing.needs_edits": "notices.event.needsEdits",
   "listing.refused": "notices.event.refused",
   "listing.held": "notices.event.held",
-} as const satisfies Record<string, MessageKey>;
+} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const BY_DECISION = {
   pass: "notices.event.decision.pass",
@@ -57,7 +58,7 @@ const BY_APPEAL_STATE = {
 const STAFF_ITEM = {
   "staff.severe_hold": "admin.safety.notices.event.severeHold",
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
-} as const satisfies Record<string, MessageKey>;
+} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const SETTING_CHANGED: MessageKey = "admin.safety.notices.event.settingChanged";
 /** A changed setting's own word and its page, by the audit action that told it. */
@@ -129,11 +130,5 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   return { key: GENERAL_NOTICE };
 }
 
-/** Every event this module has words for (the census and the tests read it). */
-export const WORDED_EVENTS = [
-  ...Object.keys(PLAIN),
-  "listing.person_decision",
-  "appeal.result",
-  ...Object.keys(STAFF_ITEM),
-  "staff.setting_changed",
-].sort();
+/** Every event this module has words for: the events list itself (the census and the tests read it). */
+export const WORDED_EVENTS: readonly NoticeEvent[] = [...NOTICE_EVENTS];
