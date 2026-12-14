@@ -540,6 +540,7 @@ A13.10 | - | AI approval switch per language but the base, its state for a reade
 A13.11 | - | The newest test's state (none, running done of total, passed, failed, abandoned, outdated), when it ended, its counts by name and its two maps (a count per check code and per review word) (language-ai-cell.tsx)
 A13.12 | - | Start test with its confirmation (what a test does; a running test is abandoned), the loop's progress, leaving the page stops it (language-ai-confirm.tsx, use-language-test.ts)
 A13.13 | - | Continue test for a running or refused run; each refused call said at its row (rateLimited with when, unknownRun, runAbandoned, featureOff, providerUnavailable, reviewUnavailable, sampleTooSmall)
+A13.14 | - | The public switch of a language not yet public while its count is read: disabled, its line says Loading… (`lang-public-gate-<code>`); once the count answers, enabled when complete or disabled with the gate's words; a failed count read stays as INC-1591 left it
 screen A14 | /admin/translations/$lang | Screen A14 — one language: `admin.translations_.$lang.tsx` → strings-page.tsx (P), data-scope.tsx
 A14.1 | TR-14,TR-21,TR-39,TR-5 | Interface / Data scope; status, flagged and orphaned filters; search; Columns; rows (P:68-485, :624-628)
 A14.2 | TR-4 | Not assigned to this language: notice `admin.translations.editor.notAssigned` (P:278-282)
@@ -759,6 +760,7 @@ A32.12 | SAF-D13 | The automatic-decision switch's help links to Emergency stop 
 A32.13 | DMF-1,DMF-2,DMF-3 | The Dials market filter `safety-dials-filters`: no choice shows every row; a market shows its row of every dial beside the whole site's; Whole site shows the whole site's rows alone, at 360, 768 and 1280 px
 A32.14 | DMF-4 | The filter's chip in `safety-dials-chips` names the market and clears the choice
 A32.15 | DMF-5 | The markets read fails: the filter's failure notice `safety-dials-filter-markets-error` with Retry, the dials table still drawn
+A32.16 | - | A Dials row drawn with no action names why: a switch row says it is turned on and off on the Emergency stop page (`safety-dial-switch-on-stop-<dial>-<country|site>`); a market row of an unsealed numeric dial, for a viewer who may seal, says to seal limits on the Whole site row first (`safety-dial-seal-site-first-<dial>-<country>`); a viewer with neither write door reads the page's read-only notice
 
 screen A33 | /admin/safety/policy | Screen A33 — AI and safety, Policy: `admin.safety_.policy.tsx` → admin-safety/policy-page.tsx (Stage 2 screens, part A, turn 3)
 A33.1 | SAF-P1 | Policy tab and page; loading while the policy reads

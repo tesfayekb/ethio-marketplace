@@ -2984,6 +2984,8 @@ export const enAdmin = {
   "admin.safety.dials.unset": "Not set",
   "admin.safety.dials.marketOwn": "{market} — this market's own",
   "admin.safety.dials.followsSite": "Follows the whole site's value.",
+  "admin.safety.dials.sealSiteFirst": "Seal limits on the Whole site row first.",
+  "admin.safety.dials.switchOnStop": "Turned on and off on the Emergency stop page.",
   "admin.safety.dials.editAction": "Edit value",
   "admin.safety.dials.error.badValue": "Enter a value between the lowest and highest limits.",
   "admin.safety.dials.error.badLimits":

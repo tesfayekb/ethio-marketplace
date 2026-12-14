@@ -552,3 +552,70 @@ describe("INC-1605 the Dials market filter", () => {
     expect(writes()).toHaveLength(0);
   });
 });
+
+describe("INC-1615 a row drawn without an action names why", () => {
+  const PRIVATE_ROW = {
+    dial: "first.pass_mark.new",
+    country: "ZZ",
+    is_switch: false,
+    sealed: true,
+    private: true,
+    set: true,
+  };
+  const rowIds = () =>
+    screen
+      .getAllByTestId(/^safety-dial-[^-]+-(site|[A-Z]{2})$/)
+      .map((node) => node.getAttribute("data-testid") ?? "");
+  const hasAction = (id: string) =>
+    screen.queryAllByTestId(`${id.replace("safety-dial-", "safety-dial-actions-")}-edit`).length +
+      screen.queryAllByTestId(`${id.replace("safety-dial-", "safety-dial-actions-")}-more`).length >
+    0;
+  const reasonOf = (id: string) => {
+    const tail = id.replace("safety-dial-", "");
+    return (
+      screen.queryAllByTestId(`safety-dial-switch-on-stop-${tail}`).length +
+        screen.queryAllByTestId(`safety-dial-seal-site-first-${tail}`).length +
+        screen.queryAllByTestId(`safety-dial-follows-${tail}`).length >
+      0
+    );
+  };
+
+  for (const language of ["en", "am"] as const) {
+    it(`DSF-1 a writer who may seal: every row with no action draws its reason line (${language}) uf:A32.16`, async () => {
+      state.language = language;
+      draw();
+      await screen.findByTestId("safety-dials");
+      const bare = [...new Set(rowIds())].filter((id) => !hasAction(id));
+      expect(bare).toContain("safety-dial-auto_decide.listing-site");
+      expect(bare).toContain("safety-dial-first.pass_mark.new-ZZ");
+      for (const id of bare) expect(reasonOf(id), id).toBe(true);
+      expect(
+        screen.getAllByTestId("safety-dial-switch-on-stop-auto_decide.listing-site")[0],
+      ).toHaveTextContent(word("admin.safety.dials.switchOnStop"));
+      expect(
+        screen.getAllByTestId("safety-dial-seal-site-first-first.pass_mark.new-ZZ")[0],
+      ).toHaveTextContent(word("admin.safety.dials.sealSiteFirst"));
+      expect(screen.queryByTestId("safety-dial-seal-site-first-tries.max-ZZ")).toBeNull();
+      expect(writes()).toHaveLength(0);
+    });
+  }
+
+  it("DSF-2 a viewer who may not seal gets no seal-first line and the page's read-only notice, a private row included uf:A32.16", async () => {
+    state.permissions = [
+      doorPermission("admin_screening_dials"),
+      doorPermission("admin_screening_overview"),
+    ];
+    answer([...DIALS_ANSWER, PRIVATE_ROW]);
+    draw();
+    await screen.findByTestId("safety-dials");
+    expect(await screen.findByTestId("safety-dials-read-only")).toHaveTextContent(
+      word("admin.safety.dials.readOnly"),
+    );
+    expect(screen.queryAllByTestId(/^safety-dial-seal-site-first-/)).toHaveLength(0);
+    for (const id of new Set(rowIds())) expect(hasAction(id), id).toBe(false);
+    expect(
+      screen.getAllByTestId("safety-dial-switch-on-stop-auto_decide.listing-site")[0],
+    ).toHaveTextContent(word("admin.safety.dials.switchOnStop"));
+    expect(writes()).toHaveLength(0);
+  });
+});

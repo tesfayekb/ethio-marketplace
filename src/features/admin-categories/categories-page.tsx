@@ -1,4 +1,5 @@
 import { LoadingState } from "@/components/ui/loading-state";
+import { runLimited } from "@/lib/run-limited";
 import { readRefusal } from "@/lib/refusal";
 import type { MessageKey } from "@/i18n";
 import { useTableFilters, filterOn } from "@/components/shell/table-filters";
@@ -787,7 +788,9 @@ export function AdminCategoriesPage() {
     setBulkProgress({ done: 0, total: batch.length });
     let generated = 0;
     const failures: string[] = [];
-    for (const [index, row] of batch.entries()) {
+    let done = 0;
+    // INC-1612 — one billed image job at a time, as before: a limit above 1 is a spend decision.
+    await runLimited(batch, 1, async (row) => {
       try {
         await generateCategoryImage({ categoryId: row.id });
         generated += 1;
@@ -801,8 +804,9 @@ export function AdminCategoriesPage() {
         );
         failures.push(`${row.slug}: ${t("admin.categories.image.stageLabel")}${stage}`);
       }
-      setBulkProgress({ done: index + 1, total: batch.length });
-    }
+      done += 1;
+      setBulkProgress({ done, total: batch.length });
+    });
     setBulkFailures(failures);
     setBulkSummary(
       `${generated} ${t("admin.categories.bulk.generated")} · ${failures.length} ${t("admin.categories.bulk.failed")}${

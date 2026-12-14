@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { runLimited } from "@/lib/run-limited";
 import { readFailed } from "@/lib/reader-failure";
 import { readStaticJson } from "@/lib/static-json";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -343,6 +344,9 @@ export type PseudoSummary = {
  * creates the target's row. A per-row refusal and an empty source are counted
  * and their keys named, never only counted (F4).
  */
+/** INC-1612 — the pseudo generator's writes in flight at once (ESTIMATE, ruling 1 of LS2F). */
+export const PSEUDO_IN_FLIGHT = 6;
+
 export function usePseudoGenerate() {
   const invalidate = useInvalidateTranslations();
   return useMutation({
@@ -359,24 +363,28 @@ export function usePseudoGenerate() {
       const keys = (await fetchAllTranslationRows(base.code)).filter((row) => !row.orphaned);
       const total = keys.length;
       let written = 0;
-      const failedKeys: string[] = [];
+      // Indexes of the failed rows: the named keys keep the base's order whatever finishes first.
+      const failed: number[] = [];
 
-      for (const row of keys) {
+      // INC-1612 — six writes in flight (the door's hourly dial leaves room); each row's refusal
+      // is caught here and named, so the others go on (F4).
+      await runLimited(keys, PSEUDO_IN_FLIGHT, async (row, index) => {
         const source = row.value ?? "";
         if (source === "") {
-          failedKeys.push(row.key);
+          failed.push(index);
         } else {
           try {
             await writePseudoRow({ key: row.key, value: input.transform(source) });
             written += 1;
           } catch {
             // A single refused row must not lose the other 400 (F4: named).
-            failedKeys.push(row.key);
+            failed.push(index);
           }
         }
-        input.onProgress?.(written + failedKeys.length, total);
-      }
+        input.onProgress?.(written + failed.length, total);
+      });
 
+      const failedKeys = [...failed].sort((a, b) => a - b).map((index) => keys[index]?.key ?? "");
       return { written, failed: failedKeys.length, total, failedKeys };
     },
     onSettled: invalidate,

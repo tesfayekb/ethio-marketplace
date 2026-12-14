@@ -3,6 +3,7 @@ import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { allowanceLines, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
+import { literal } from "../../../scripts/lib/pattern";
 
 /**
  * L4 Part A (code laws C1, WCAG 2.5.8) — A CONTROL A FINGER PRESSES IS AT LEAST 44 PX. On a touch
@@ -98,7 +99,7 @@ export function openingTags(file: string, source: string): Tag[] {
 
 /** The expression of one attribute (`name="…"` or `name={…}`), or null. */
 export function attribute(text: string, name: string): string | null {
-  const at = new RegExp(`\\s${name.replace(".", "\\.")}=`).exec(text);
+  const at = new RegExp(`\\s${literal(name)}=`).exec(text);
   if (at === null) return null;
   let i = at.index + at[0].length;
   const first = text[i];

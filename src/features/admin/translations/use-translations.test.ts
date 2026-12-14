@@ -5,7 +5,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CALL_DEADLINES_MS } from "@/lib/call-deadline";
 
-import { useUsageMap } from "./use-translations";
+import type { LanguageRow } from "./translations-service";
+import { PSEUDO_IN_FLIGHT, usePseudoGenerate, useUsageMap } from "./use-translations";
+
+const pseudo = vi.hoisted(() => ({
+  rows: [] as { key: string; value: string | null; orphaned: boolean }[],
+  write: vi.fn<(input: { key: string; value: string }) => Promise<void>>(),
+}));
+vi.mock("./translations-service", async (original) => ({
+  ...(await original<typeof import("./translations-service")>()),
+  ensurePseudoLanguage: async () => undefined,
+  fetchAllTranslationRows: async () => pseudo.rows,
+  writePseudoRow: (input: { key: string; value: string }) => pseudo.write(input),
+}));
 
 /**
  * INC-1304 (cursor-bundle-8a) — the "used on" map, a static asset, is read under its class's
@@ -65,5 +77,58 @@ describe("useUsageMap (INC-1304)", () => {
     const { result } = renderHook(() => useUsageMap(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 4_000 });
     expect(result.current.data).toBeUndefined();
+  });
+});
+
+const BASE_ROW: LanguageRow = {
+  code: "en",
+  nameEn: "English",
+  nameNative: "English",
+  rtl: false,
+  isBase: true,
+  enabledAdmin: true,
+  enabledPublic: true,
+  sort: 0,
+  aiApproval: false,
+  aiApprovalShutAt: null,
+  aiTest: null,
+};
+
+describe("usePseudoGenerate (INC-1612)", () => {
+  it("PSN-1 writes overlap up to six, progress reaches the total, a refused or empty key is named and the rest go on", async () => {
+    pseudo.rows = [
+      ...Array.from({ length: 20 }, (_, i) => ({ key: `k.${i}`, value: `v${i}`, orphaned: false })),
+      { key: "k.empty", value: "", orphaned: false },
+      { key: "k.gone", value: "x", orphaned: true },
+    ];
+    let inFlight = 0;
+    let most = 0;
+    pseudo.write.mockImplementation(async ({ key }) => {
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      inFlight -= 1;
+      if (key === "k.3") throw new Error("refused");
+    });
+    const progress: [number, number][] = [];
+    const { result } = renderHook(() => usePseudoGenerate(), { wrapper });
+    const summary = await result.current.mutateAsync({
+      roster: [BASE_ROW],
+      transform: (source) => `[${source}]`,
+      onProgress: (done, total) => progress.push([done, total]),
+    });
+    expect(PSEUDO_IN_FLIGHT).toBe(6);
+    expect(most).toBe(6);
+    expect(pseudo.write).toHaveBeenCalledTimes(20);
+    expect(pseudo.write).toHaveBeenCalledWith({ key: "k.0", value: "[v0]" });
+    expect(summary).toEqual({
+      written: 19,
+      failed: 2,
+      total: 21,
+      failedKeys: ["k.3", "k.empty"],
+    });
+    expect(progress).toHaveLength(21);
+    expect(progress.at(-1)).toEqual([21, 21]);
+    expect(progress.map(([done]) => done)).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
   });
 });

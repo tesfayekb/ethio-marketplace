@@ -261,3 +261,44 @@ it("INC-1591 no content-stats row for a language draws no content meter; a row d
   );
   expect(within(table).getByTestId("lang-data-coverage-en")).not.toHaveTextContent(/\d/);
 });
+for (const language of ["en", "am"] as const) {
+  it(`LPS-1 the public switch is not offered while its count is read, then follows the count (${language}) uf:A13.14`, async () => {
+    state.language = language;
+    const words = language === "am" ? am : en;
+    state.languages.mockResolvedValue([base, { ...other, enabledPublic: false }]);
+    let answerStats: (rows: TranslationStats[]) => void = () => undefined;
+    state.stats.mockReturnValue(
+      new Promise<TranslationStats[]>((resolve) => {
+        answerStats = resolve;
+      }),
+    );
+    draw();
+    const table = await screen.findByRole("table");
+    expect(within(table).getByTestId("lang-public-am")).toBeDisabled();
+    const pending = within(table).getByTestId("lang-public-gate-am");
+    expect(pending).toHaveAttribute("aria-busy", "true");
+    expect(within(pending).getByRole("status")).toHaveTextContent(words["common.loading"]);
+    answerStats([stats, { ...stats, langCode: "am" }]);
+    await waitFor(() => expect(within(table).getByTestId("lang-public-am")).toBeEnabled());
+    expect(within(table).queryByTestId("lang-public-gate-am")).toBeNull();
+  });
+}
+it("LPS-2 a count that answers short keeps the switch off with the gate's words, never enabled first uf:A13.14", async () => {
+  state.languages.mockResolvedValue([base, { ...other, enabledPublic: false }]);
+  let answerStats: (rows: TranslationStats[]) => void = () => undefined;
+  state.stats.mockReturnValue(
+    new Promise<TranslationStats[]>((resolve) => {
+      answerStats = resolve;
+    }),
+  );
+  draw();
+  const table = await screen.findByRole("table");
+  expect(within(table).getByTestId("lang-public-am")).toBeDisabled();
+  answerStats([stats, { ...stats, langCode: "am", approved: 4 }]);
+  await waitFor(() =>
+    expect(within(table).getByTestId("lang-public-gate-am")).toHaveTextContent(
+      en["admin.translations.publicGate"].replace("{remaining}", "6").replace("{total}", "10"),
+    ),
+  );
+  expect(within(table).getByTestId("lang-public-am")).toBeDisabled();
+});

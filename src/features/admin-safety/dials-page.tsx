@@ -391,6 +391,23 @@ function DialsTable({
               {t("admin.safety.dials.followsSite")}
             </p>
           ) : null}
+          {/* INC-1615 (DEC-464) — a row drawn without an action names why and what to do next. */}
+          {row.isSwitch ? (
+            <p
+              data-testid={`safety-dial-switch-on-stop-${row.dial}-${row.country ?? "site"}`}
+              className="text-xs text-muted-foreground"
+            >
+              {t("admin.safety.dials.switchOnStop")}
+            </p>
+          ) : null}
+          {maySeal && row.country !== null && !row.sealed && row.numbers && !row.isSwitch ? (
+            <p
+              data-testid={`safety-dial-seal-site-first-${row.dial}-${row.country}`}
+              className="text-xs text-muted-foreground"
+            >
+              {t("admin.safety.dials.sealSiteFirst")}
+            </p>
+          ) : null}
         </div>
       ),
       priority: "primary",
