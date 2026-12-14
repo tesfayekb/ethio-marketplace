@@ -440,7 +440,20 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const log = await holder.staff.rpc("admin_screening_log", { p_listing: held });
     expect(log.error).toBeNull();
     expect(keysOf(log.data)).toEqual(["more", "rows"]);
-    expect(asList((log.data as { rows: unknown[] }).rows)).toHaveLength(1);
+    const logRows = asList((log.data as { rows: unknown[] }).rows);
+    expect(logRows).toHaveLength(1);
+
+    // INC-1582: each row of the log names its ad by the ad's own title, read from the ad's row.
+    const stored = await adminClient().from("listings").select("title").eq("id", held).single();
+    expect(stored.error, "SCD-1: reading the held ad's title").toBeNull();
+    expect(typeof stored.data?.title, "SCD-1: the held ad has a title to answer").toBe("string");
+    expect(stored.data?.title, "SCD-1: the held ad's title is not empty").not.toBe("");
+    expect(
+      logRows.map((row) =>
+        typeof row === "object" && row !== null ? Reflect.get(row, "title") : undefined,
+      ),
+      "SCD-1: each log row answers the ad's title",
+    ).toEqual([stored.data?.title]);
 
     // The log's own refusals are typed.
     expect((await holder.staff.rpc("admin_screening_log", { p_limit: 51 })).error).toBe(
@@ -696,6 +709,7 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
         "model",
         "pass",
         "rules_version",
+        "title",
       ]);
     }
     const risks = (await logOf(keeper)).map((row) => row["risk"]);

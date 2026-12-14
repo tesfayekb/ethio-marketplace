@@ -278,7 +278,9 @@ first for every ad, or one ad's verdicts first to last when the address names th
 only when it is a UUID). It filters by decision and by local days, the first day sent as the start of
 that day and the last as the start of the day after (`src/components/shell/date-day.ts`). Its pager
 follows the door's `more`; the log has no total. The risk column is drawn only when the door's rows
-bring the key, which they do for a holder of `screening:dials`; a recorded null reads None. A
+bring the key, which they do for a holder of `screening:dials`; a recorded null reads None. Each row
+also answers its ad's own title (`title`, read from the ad the verdict names, as `admin_screening_exceptions`
+answers it; INC-1582, the door half); the screen draws the ad's id until its cell reads that key. A
 language is named through `useLanguageName` (`src/features/admin/language-name.ts`).
 
 **The Screening page and an ad's edit page** say where an ad went when it is no longer in review:
