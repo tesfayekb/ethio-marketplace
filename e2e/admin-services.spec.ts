@@ -882,6 +882,12 @@ async function exceptionRow(page: Page, kind: ExceptionKind, id: string): Promis
     const next = page
       .getByTestId(prefix)
       .getByRole("button", { name: en["prim.table.next"], exact: true });
+    // INC-1608 — Next is dead until the list's read has answered (its total is drawn from that
+    // answer alone): on every turn of the walk the pager is sampled only while the total stands.
+    await expect(
+      page.getByTestId(`${prefix}-total`),
+      `${kind}: the list's own read drew its total`,
+    ).toBeVisible({ timeout: 20_000 });
     if (await next.isDisabled()) throw new Error(`[e2e:asf] ${kind} row ${id} is not listed`);
     const answered = page.waitForResponse(
       (response) =>

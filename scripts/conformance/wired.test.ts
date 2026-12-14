@@ -417,6 +417,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/e2e-codes.test.ts"), "utf8")).toContain(
       "CF-E2E-CODE-2",
     );
+    // e2e-reads.test.ts CF-E2E-READ-1, 2 (cursor stage 2 b16, INC-1608) likewise; a control's state
+    // is sampled only after the wait for the read that decides it, named on the statement before.
+    expect(readFileSync(join(ROOT, "scripts/conformance/e2e-reads.test.ts"), "utf8")).toContain(
+      "CF-E2E-READ-2",
+    );
     // ACT-023: the min-width guard (run by shell-guards.test.ts GW-2, GW-4) reads each minWidth
     // through scripts/datatable-minwidth.ts.
     expect(readFileSync(join(ROOT, "scripts/check-datatable-minwidth.sh"), "utf8")).toContain(

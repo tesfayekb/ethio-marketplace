@@ -790,6 +790,12 @@ test.describe("C2 categories console", () => {
       for (const [slug, icon] of batch) rendered.set(slug!, icon!);
       if (rendered.size >= ratified.length) break;
       const next = page.getByTestId("category-pagination-next");
+      // INC-1608 — the pager draws Next dead until the list's read has answered its total: the range
+      // is the read's own mark, so Next is sampled once it is there, never a state taken before.
+      await expect(
+        page.getByTestId("category-pagination-range"),
+        "CT-29: the roster's read drew its page range",
+      ).toBeVisible({ timeout: 20000 });
       if (!(await next.isEnabled().catch(() => false))) break;
       await next.click();
     }
