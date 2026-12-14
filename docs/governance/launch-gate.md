@@ -243,3 +243,15 @@ The open findings of block S96 that no Stage 2 task owns, each on its own line, 
 - [ ] INC-1569: the strings import's result shows counts of skipped and flagged rows only, never the refused rows and their reasons (a Cursor route and a Lovable bar).
 - [ ] INC-1571: CF-SCW-1 reads `Uint8Array.from(` in the screening worker's folder as a table read (INC-1568's class; fixed with it).
 - [ ] INC-1546: a finding of the security review of 2026-12-08, by number alone until its fix is live (G51); it is closed before any market's switch is turned on (Stage 2's gate, roadmap.md).
+
+## Added 2026-12-13 (records turn R22)
+
+The open findings of block S97, and of block S96's that moved here, that no Stage 2 task owns, each on its own line, held to its later word by `scripts/conformance/open-items.test.ts`. The findings of the section of 2026-12-11 still open stand on their own lines there. Each line is the supervisor's summary; the finding's own text is its entry in docs/tracking/incidental-findings.md.
+
+- [ ] INC-1489: `dialCount` stands in one spec file instead of `e2e/helpers/` (the before-launch tests lane).
+- [ ] INC-1555: the picker's names line: the allowance it stands on names a reason no lane has re-read (the before-launch list).
+- [ ] INC-1585: the platform's generated client types and the repository's form differ for an argument-less function, so SBD-21 fails between the platform's commit and the write-back (`DoorArgs`, a Lovable or Cursor lane by the branch check).
+- [ ] INC-1600: a browser test failed once on #211's run, first seen, not seen since (watched; the before-launch tests lane).
+- [ ] INC-1601: OFF-1 has four lines in the flake ledger in seven days (the before-launch tests lane; cause read from a trace first).
+- [ ] INC-1602: `feed_reindex_sweep` locks queue rows before the ad, the reverse of LOCK_ORDER (a Cursor database lane).
+- [ ] INC-1608: TR-30 read the zxa publish switch once and clicked a switch that turned disabled (the before-launch tests lane; cause read from a trace first).

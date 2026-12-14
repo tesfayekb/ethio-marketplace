@@ -1423,3 +1423,24 @@
 - 2026-12-10 Lovable LQ: Models and languages, Quality and the AI features tab (#195, Lovable).
 - 2026-12-10 The operator's apply verifies its server: libpq's verify-full against Supabase's root certificate, committed at scripts/ci/supabase-ca/ and pinned by its sha256 in the script, and no line it prints carries an IP address (CF-APM-4, CF-APM-6; lane CAPMTLS). (#196, Cursor, `cursor-capmtls`).
 - 2026-12-11 records turn R21: block S96 (records turn R20; Cursor C13, Stage 2's pull requests A and T and B's parts 1 and 2, C-1, CG, CTOOLS and CAPMTLS; the Lovable lanes L11b → LQ; DEC-547 → DEC-625, ACT-037 → ACT-039, INC-1465 → INC-1580 and the later words of ten older findings, the slips S975 → S1176, the register rows 230 → 254); the launch gate's section of 2026-12-11.
+- 2026-12-11 Records turn R21: block S96, INC-1465 to INC-1580 and every finding's later word (DEC-432) (#197, Lovable).
+- 2026-12-11 Stage 2 b8: the ad translation's queue, doors and run (shipped off), one job core for every route job, the appeal row's title. (#198, Cursor, `cursor-stage2-b8`).
+- 2026-12-11 LS2F: the language gate's kept list, shared failure lines, the name checks owner's name (INC-1576, INC-1553, INC-1562) (#199, Lovable).
+- 2026-12-11 Stage 2 b9: the ad page's read answers a checked translation in the reader's language (switched off), the claim counts every try, the staff count of translation jobs (#200, Cursor, `cursor-stage2-b9`).
+- 2026-12-11 LS2G: one language-name reader, the safety code cell, two door calls into services, error helpers on the shared reader (#201, Lovable).
+- 2026-12-11 LS2J: the appeals list names its ad (INC-1505's screen half) (#202, Lovable).
+- 2026-12-11 LS2I: the ad page draws its checked translation with the original one tap away; the Quality page counts the ad translations (#203, Lovable).
+- 2026-12-11 LS2H part 1: the fixed words of the eight notice events, their one reader, and the notice rows and lists (#204, Lovable).
+- 2026-12-12 Stage 2 b10: the notifications core (one emit function, the events as data, the notice list's doors, Stage 2's eight events raised by triggers; the e-mail channel ships off) (#205, Cursor, `cursor-stage2-b10`).
+- 2026-12-12 Stage 2: the notice screens (the Notifications page, the account card, the staff Notices page; the bell follows) (#206, Cursor, `cursor-stage2-notices`).
+- 2026-12-12 LC5: unread translation counts draw no number (INC-1471); the error stack through errorStack (INC-1315) (#207, Lovable).
+- 2026-12-12 LC6: a count drawn before its read answers gets no zero of its own (INC-1591); CF-NUM-1 form (c) (#208, Lovable).
+- 2026-12-12 LC7: one seen mark for the notice pages, logged on failure (INC-1593); focus keeps Show more pages (INC-1594) (#209, Lovable).
+- 2026-12-12 Stage 2 b12: the lane seed and the gate's end-to-end proofs; an aimed test claim; Stage 2's test findings (#210, Cursor, `cursor-stage2-b12`).
+- 2026-12-13 Lovable LB: the notice bell, the phone's dot and the tab's unread mark (#211, Lovable).
+- 2026-12-13 Stage 2 b13: the browser lanes balanced again (the admin-system crawl split, LWM-12); the browser tests' codes drawn from their helpers (#212, Cursor, `cursor-stage2-b13`).
+- 2026-12-13 Lovable LC8: Stage 2 test guards (INC-1595, INC-1596, the notice-events list) (#213, Lovable).
+- 2026-12-13 Stage 2 b14: one lock order for an ad's rows (INC-1599); Cursor's rules turn (INC-1509, INC-1512, INC-1513, INC-1533) (#214, Cursor, `cursor-stage2-b14`).
+- 2026-12-13 Lovable LW part 1: the AI and safety tab row and Start here (INC-1603, INC-1604) (#215, Lovable).
+- 2026-12-13 Admin AI and safety: Dials by market and each page's purpose line (INC-1605, INC-1606) (#216, Lovable).
+- 2026-12-13 records turn R22: block S97 (records turn R21; Cursor's cursor-stage2-b8, b9, b10, notices, b12, b13 and b14; the Lovable lanes LS2F → LC8 and LW; DEC-626 → DEC-633, INC-1581 → INC-1608 and the later words of the forty findings records turn R21 left open, the slips S1177 → S1214, the register rows 255 → 265); the launch gate's section of 2026-12-13.
