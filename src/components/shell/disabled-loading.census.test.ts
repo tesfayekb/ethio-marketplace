@@ -27,18 +27,19 @@ import { TREE_SCAN_MS, visitTs, walkFiles } from "../../../scripts/conformance/k
 
 /**
  * The residue on lovable/next b13500e1f after INC-1610 (LS2F ruling 1: named under K2, filed by
- * the supervisor, not moved in this lane), as `file | query`. A new hit fails; a listed hit that
+ * the supervisor, not moved in this lane), as `file | query | reason | until` (G55's form). A hit
+ * matches a line's first two fields; a line without four fields fails. A new hit fails; a listed hit that
  * no longer appears fails until its line is removed, so the list only falls.
  */
 const FILED = [
-  "src/features/admin-attributes/attribute-dialogs.tsx | holders",
-  "src/features/admin-attributes/category-attributes-dialog.tsx | links",
-  "src/features/admin/legal/legal-page.tsx | version",
-  "src/features/admin/roles/role-detail.tsx | __hook",
-  "src/features/admin/translations/ai-bulk-bar.tsx | filteredCount",
+  "src/features/admin-attributes/attribute-dialogs.tsx | holders | drawn before its read answers | INC-1620",
+  "src/features/admin-attributes/category-attributes-dialog.tsx | links | drawn before its read answers | INC-1620",
+  "src/features/admin/legal/legal-page.tsx | version | drawn before its read answers | INC-1620",
+  "src/features/admin/roles/role-detail.tsx | __hook | drawn before its read answers | INC-1620",
+  "src/features/admin/translations/ai-bulk-bar.tsx | filteredCount | false positive: countKnown holds the count | INC-1620",
   // The roster's rows exist only once the languages read answers; the stats read now looks.
-  "src/features/admin/translations/languages-page.tsx | languages",
-  "src/features/legal/legal-accept-screen.tsx | status",
+  "src/features/admin/translations/languages-page.tsx | languages | false positive: the rows exist only once the read answers | INC-1620",
+  "src/features/legal/legal-accept-screen.tsx | status | drawn before its read answers | INC-1620",
 ];
 
 const LOADING = "isLoading|isPending|isFetching|isFetched|isSuccess|status";
@@ -143,10 +144,12 @@ describe("DQL-1 a control a read decides is not enabled while the read is pendin
         ),
       );
       const keys = [...new Set(hits.map((hit) => hit.key))].sort();
+      expect(FILED.filter((line) => line.split(" | ").length !== 4)).toEqual([]);
+      const filedKeys = FILED.map((line) => line.split(" | ").slice(0, 2).join(" | "));
       expect(
-        hits.filter((hit) => !FILED.includes(hit.key)).map((hit) => `${hit.at} ${hit.key}`),
+        hits.filter((hit) => !filedKeys.includes(hit.key)).map((hit) => `${hit.at} ${hit.key}`),
       ).toEqual([]);
-      expect(FILED.filter((key) => !keys.includes(key))).toEqual([]);
+      expect(filedKeys.filter((key) => !keys.includes(key))).toEqual([]);
     },
     TREE_SCAN_MS,
   );

@@ -2790,6 +2790,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.dials.unset": "አልተቀመጠም",
   "admin.safety.dials.marketOwn": "{market} — የዚህ ገበያ የራሱ",
   "admin.safety.dials.followsSite": "የመላው ድረ-ገጹን እሴት ይከተላል።",
+  "admin.safety.dials.sealSiteFirst": "መጀመሪያ በ“መላው ድረ-ገጽ” ረድፍ ላይ ገደቦቹን ቋሚ ያድርጉ።",
+  "admin.safety.dials.switchOnStop": "የሚበራውና የሚጠፋው በ“አስቸኳይ ማቆሚያ” ገጽ ላይ ነው።",
   "admin.safety.dials.editAction": "እሴቱን አርትዕ",
   "admin.safety.dials.error.badValue": "በዝቅተኛውና በከፍተኛው ገደብ መካከል ያለ እሴት ያስገቡ።",
   "admin.safety.dials.error.badLimits":
