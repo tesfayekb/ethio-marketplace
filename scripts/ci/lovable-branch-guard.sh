@@ -113,8 +113,9 @@
 # well-formed lines; each ledger file's head content must hash to its one line. Anything else — no body
 # line, two body lines, an unreadable body or list, a list whose hash differs, a path with no line or
 # two, a content one byte off, a deleted file — leaves the refusal of rule_for as it stands. Only the
-# five ledger paths and the allowlists (is_allowlist, DEC-515 (c), INC-1479, below) are ever admitted: no
-# other path rule (supabase/**, the rest of scripts/**, …) reads the list.
+# five ledger paths, the allowlists (is_allowlist, DEC-515 (c), INC-1479, below) and a NEW migration file
+# (is_new_migration, DEC-699, below) are ever admitted: no other path rule (the rest of supabase/**, the
+# rest of scripts/**, …) reads the list.
 # TRUST BASIS: the pull request's body is written only by the supervisor when it opens the pull request
 # (G76: the supervisor opens every Lovable pull request), and Lovable has no path to it; the list is
 # pinned by the sha256 in that body, so a list the branch itself writes admits nothing the supervisor's
@@ -133,6 +134,22 @@
 # even when the list names it. The trust basis is DEC-432's: the body is the supervisor's, and the list
 # is pinned by its sha256 there. This script runs from the base checkout (DEC-413), so the rule judges a
 # Lovable pull request only once dev holds it.
+#
+# THE MIGRATIONS EXCEPTION, DEC-698 and DEC-699 (the operator, 14 Dec 2026: a low-complexity database
+# change goes to Lovable, and the supervisor reads every file before the merge). Lovable writes no SQL of
+# its own: a migration file reaches its branch only as the supervisor's text, copied by the ruling's
+# script. The main loop asks the same list (records_admits) about a path that is_new_migration admits: a
+# file the pull request ADDS, directly under supabase/migrations/, named as every migration is named
+# (MIGRATION_PATH: a 14-digit stamp, `_`, a name of a-z, 0-9 and `-`, `.sql`). When its head content hashes
+# to the list's one line for it, the supabase/** refusal is dropped; when a list was stated and does not
+# admit it, the refusal gains "; the records list (DEC-432) does not admit it: <why>"; with no records
+# line DEC-386's refusal stands exactly. A migration file that is modified, removed, renamed or copied is
+# never asked (a landed file is not edited), and neither is any other path under supabase/** (the
+# config, a seed, a function, a nested folder) nor a `.sql` file anywhere else, even when the list names
+# it. The trust basis is DEC-432's: the body is the supervisor's, and the list is pinned by its sha256
+# there, so the branch can add no SQL the supervisor's line does not name. What proves the file itself
+# is unchanged: the migration linter and CI's temporary databases run it on the pull request, and no
+# database outside CI sees it before the merge.
 #
 # DEC-637 (cursor-stage2-s2s) opens src/server/** to PLAIN SERVER MODULES: a file under src/server/
 # whose name is not on the closed list and whose content (at the base, and every added line of its
@@ -186,6 +203,13 @@ is_ledger() {
     roadmap.md | docs/tracking/* | docs/governance/mechanisms.md | docs/_changelog.md | docs/spec/*) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+# DEC-698, DEC-699 — the one shape of a migration file's path (every file of supabase/migrations/ has
+# it), and the one status the migrations exception reads: a file the pull request adds.
+readonly MIGRATION_PATH='^supabase/migrations/[0-9]{14}_[a-z0-9-]+\.sql$'
+is_new_migration() {
+  [[ "$1" =~ $MIGRATION_PATH && "$2" == "added" ]]
 }
 
 # One path rule per line: the path's pattern, then the rule and its DEC.
@@ -928,7 +952,7 @@ while IFS=$'\x1f' read -r filename previous status has_patch; do
       if [ -n "$server_why" ]; then refusals+=("${filename} — ${status}: ${rule}; ${server_why}"); fi
     elif [ -n "$rule" ]; then
       records_why=""
-      if is_ledger "$filename" && records_admits "$filename" "$status"; then
+      if { is_ledger "$filename" || is_new_migration "$filename" "$status"; } && records_admits "$filename" "$status"; then
         :
       elif [ -n "$records_why" ]; then
         refusals+=("${filename} — ${status}: ${rule}; the records list (DEC-432) does not admit it: ${records_why}")
