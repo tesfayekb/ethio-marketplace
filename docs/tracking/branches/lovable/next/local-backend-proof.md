@@ -22,16 +22,16 @@
 | 12 | 713 | 79 | applied 675/675 | 168 | 0 | 0 | 6 | 174 |
 | 13 | 734 | 78 | applied 675/675 | 113 | 0 | 0 | 70 | 183 |
 | 14 | 685 | 78 | applied 675/675 | 181 | 0 | 0 | 43 | 224 |
-| 15 | 787 | 79 | applied 675/675 | 235 | 1 | 0 | 4 | 240 |
+| 15 | 787 | 77 | applied 675/675 | 235 | 0 | 1 | 4 | 240 |
 | 16 | 715 | 75 | applied 675/675 | 189 | 0 | 0 | 5 | 194 |
 | repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 3026 | 1 | 1 | 449 | 3477 |
+| TOTAL | — | — | — | 3026 | 0 | 2 | 449 | 3477 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
 - Slowest lane: smoke 957 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
 - Database session samples during each start (INC-944): smoke 12, email 9, webkit 9, 1 12, 2 9, 3 9, 4 9, 5 9, 6 14, 7 8, 8 8, 9 9, 10 11, 11 9, 12 9, 13 9, 14 9, 15 9, 16 9, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 147 files, weights from run 49193582568 (2026-12-14), docs/tracking/branches/cursor/stage2-b15/lane-weights.json at evidence 28720d3d3 (run 49193582568; 0 of 45 files unread); mean 1011 s, largest 1012 s (+0 %); alone: none; unweighed (median 42 s): none; repeat budget 1012 s; planned/test seconds: 1 1010/730, 2 1011/516, 3 1012/508, 4 1011/501, 5 1011/478, 6 1011/644, 7 1010/527, 8 1010/545, 9 1011/459, 10 1012/528, 11 1011/488, 12 1011/523, 13 1011/544, 14 1011/510, 15 1011/607, 16 1011/544
+- Lane plan (DEC-375 b): 16 lanes over 147 files, weights from run 49193582568 (2026-12-14), docs/tracking/branches/cursor/stage2-b15/lane-weights.json at evidence 28720d3d3 (run 49193582568; 0 of 45 files unread); mean 1011 s, largest 1012 s (+0 %); alone: none; unweighed (median 42 s): none; repeat budget 1012 s; planned/test seconds: 1 1010/730, 2 1011/516, 3 1012/508, 4 1011/501, 5 1011/478, 6 1011/644, 7 1010/527, 8 1010/545, 9 1011/459, 10 1012/528, 11 1011/488, 12 1011/523, 13 1011/544, 14 1011/510, 15 1011/587, 16 1011/544
 - Teardown:
   - smoke: [e2e:teardown] deleted 8 user(s) owned by process 49202269725-localproof
   - email: [e2e:teardown] deleted 3 user(s) owned by process 49202269725-local-email
@@ -83,9 +83,6 @@ Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 - admin-translations-governance.spec.ts / U4g bulk approval, order and orphans / TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state / desktop-1280 — Test timeout of 300000ms exceeded.
 
 ## Lane 15
-- Step failure:
-Step smoke: outcome failure
-  
-- admin-services.spec.ts / AI AND SAFETY — the Stage 2 screens at their real doors / ASF-3 Dials draws every real-door row read only, unsealed values as Not set and no private number to a viewer / desktop-1280 — Error: expect(locator).toHaveText(expected) failed
+- admin-services.spec.ts / AI AND SAFETY — the Stage 2 screens at their real doors / ASF-3 Dials draws every real-door row read only, unsealed values as Not set and no private number to a viewer / desktop-1280 — Error: expect(locator).toBeVisible() failed
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
