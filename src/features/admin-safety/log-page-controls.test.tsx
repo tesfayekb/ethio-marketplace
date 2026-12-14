@@ -69,6 +69,7 @@ function verdict(id = "one", over: Record<string, unknown> = {}) {
   return {
     id,
     listing_id: AD,
+    title: "Synthetic test ad",
     pass: "rules",
     decision: "pass",
     codes: [],

@@ -813,6 +813,7 @@ A36.8 | SAF-L7 | Shared date filter sends local start and exclusive next-day end
 A36.9 | SAF-L8,SAF-L9 | Address accepts only a UUID-shaped ad; one ad's door order stays first to last, its line and Open ad link draw, Every ad clears the selection at every width in both catalogues
 A36.10 | SAF-L10 | Failed permission read starts no log read and draws its failure; no ad permission draws no Open ad but keeps Every ad
 A36.11 | SAF-L11 | Both Exceptions lists offer Its verdicts to the ad-filtered log even without the Open ad permission at every width in both catalogues
+A36.12 | SAF-L12 | The ad cell draws the ad's title, then its id as a quiet line; Open ad unchanged; a row without a title is a failed read at every width in both catalogues
 
 screen A37 | /admin/safety/readings | Screen A37 — AI and safety, Readings: `admin.safety_.readings.tsx` → admin-safety/readings-page.tsx (Stage 2 screens, part D, D2)
 A37.1 | SAF-RD1 | Readings section follows Log, its reader door, current tab and links to Readings and Log

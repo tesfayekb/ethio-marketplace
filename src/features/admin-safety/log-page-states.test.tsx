@@ -72,6 +72,7 @@ function verdict(id = "one", over: Record<string, unknown> = {}) {
   return {
     id,
     listing_id: AD,
+    title: "Synthetic test ad",
     pass: "rules",
     decision: "pass",
     codes: [],
@@ -300,4 +301,46 @@ describe("SAF-L decision log answers", () => {
       screen.getByRole("button", { name: word("admin.safety.log.everyAd") }),
     ).toBeInTheDocument();
   });
+  for (const width of [360, 768, 1280])
+    for (const language of ["en", "am"]) {
+      it(`SAF-L12 ${width}px ${language} the ad cell draws its title, then its id as a quiet line; a row without a title is a failed read uf:A36.12`, async () => {
+        state.language = language;
+        Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+        const long = "A long synthetic test ad title that runs past a phone's narrow cell "
+          .repeat(3)
+          .trim();
+        state.rpc.mockResolvedValue({
+          data: {
+            rows: [verdict("one", { title: long }), verdict("two", { title: "የሙከራ ማስታወቂያ" })],
+            more: false,
+          },
+          error: null,
+        });
+        draw();
+        await textOf("one");
+        for (const [id, title] of [
+          ["one", long],
+          ["two", "የሙከራ ማስታወቂያ"],
+        ] as const) {
+          const row = screen.getAllByTestId(`safety-log-row-${id}`).filter((r) => r.isConnected)[0];
+          if (!row) throw new Error(`row ${id} not drawn`);
+          const titleLine = within(row).getByTestId("safety-log-ad-title");
+          const idLine = within(row).getByTestId("safety-log-ad-id");
+          expect(titleLine).toHaveTextContent(title);
+          expect(idLine).toHaveTextContent(AD);
+          expect(
+            titleLine.compareDocumentPosition(idLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ).toBeTruthy();
+          expect(
+            within(row).getByRole("link", { name: word("admin.safety.exceptions.openAd") }),
+          ).toHaveAttribute("data-testid", `safety-log-ad-${id}`);
+        }
+        cleanup();
+        const { title: _title, ...untitled } = verdict("three");
+        state.rpc.mockResolvedValue({ data: { rows: [untitled], more: false }, error: null });
+        draw();
+        expect(await screen.findByTestId("data-table-error")).toBeInTheDocument();
+        expect(screen.queryByTestId("safety-log-ad-title")).toBeNull();
+      });
+    }
 });
