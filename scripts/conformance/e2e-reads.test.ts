@@ -196,7 +196,7 @@ describe("a browser test judges a page by the page's own read (INC-1608)", () =>
   );
 
   it("CF-E2E-READ-2 planted: a sample with no wait, on its own control, unnamed or after a plain expect fails by line; a named wait, a poll and the page's answer pass", () => {
-    const test = (body: string) => `test("P-1 a test", async ({ page }) => {\n${body}\n});`;
+    const test = (body: string) => `test("a planted read", async ({ page }) => {\n${body}\n});`;
     const planted = new Map([
       [
         "e2e/planted-own-control.spec.ts",
