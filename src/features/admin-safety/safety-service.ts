@@ -644,6 +644,8 @@ export type LogFilters = Readonly<{
 export type SafetyVerdict = Readonly<{
   id: string;
   listingId: string;
+  /** INC-1582 — the ad's own title; the door answers it in every row. */
+  title: string;
   pass: "rules" | "first" | "second" | "appeal" | "person";
   decision: "pass" | "reduce" | "refuse" | "hold" | null;
   codes: readonly SafetyCode[];
@@ -686,6 +688,7 @@ export function safetyLogOf(raw: unknown): SafetyLogPage {
       return {
         id: text(row["id"], door),
         listingId: text(row["listing_id"], door),
+        title: text(row["title"], door),
         pass,
         decision,
         codes: codesOf(row["codes"], door),

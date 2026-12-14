@@ -5,6 +5,7 @@ Stage 2 screens, part A. Four staff screens steer automatic screening through th
 ## Pages and who sees them
 
 - Every page of the area draws one purpose line (`safety-purpose`, `admin.safety.purpose.<tab>`, held on each `TABS` entry) under its title, outside the tab row, so a viewer with one page still reads it; on a computer each tab link's tooltip is its page's purpose (INC-1606).
+- The Decision log's ad cell names each ad by its title, its id as a quiet line below it, and a row without a title is a failed read (INC-1582).
 - Dials has a market filter (the shared table filters, kept per table): no choice shows every row, a market shows its row of every dial beside the whole site's, Whole site shows the whole site's rows alone; its choices come from the Overview read the page already makes, and that read's failure is said by the filters' own notice with Retry (INC-1605).
 - Models and languages and Quality draw a short "What this page is for" block (`admin.safety.about.*`): no AI is trained here, what a test set and a run are, what sealed means, and that a language is proven before its market's automatic decisions.
 

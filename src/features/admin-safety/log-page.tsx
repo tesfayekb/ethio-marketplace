@@ -60,7 +60,16 @@ function useLogColumns(mayOpenAd: boolean, hasRisk: boolean) {
       size: "text",
       cell: (row) => (
         <div className="min-w-0 space-y-1">
-          <CutText text={row.listingId} />
+          {/* INC-1582 — the ad's two halves (INC-1562's form): its title, then its id as a quiet line. */}
+          <span className="block min-w-0" data-testid="safety-log-ad-title">
+            <CutText text={row.title} />
+          </span>
+          <span
+            className="block min-w-0 text-xs text-muted-foreground"
+            data-testid="safety-log-ad-id"
+          >
+            <CutText text={row.listingId} />
+          </span>
           {mayOpenAd ? (
             <Link
               to="/admin/listings/$listingId"

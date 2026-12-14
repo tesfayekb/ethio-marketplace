@@ -337,6 +337,7 @@ describe("Part B service contracts", () => {
     const fields = {
       id: "verdict",
       listing_id: "ad",
+      title: "Synthetic test ad",
       pass: "person",
       decision: null,
       codes: [],
