@@ -41,8 +41,10 @@ function cellBodies(source: string): string[] {
       opened = false;
     for (; end < source.length; end++) {
       const c = source[end];
-      if (c === "(" || c === "{" || c === "[") (depth++, (opened = true));
-      else if (c === ")" || c === "}" || c === "]") {
+      if (c === "(" || c === "{" || c === "[") {
+        depth++;
+        opened = true;
+      } else if (c === ")" || c === "}" || c === "]") {
         if (depth === 0) break;
         depth--;
       } else if (opened && depth === 0 && c === ",") break;
