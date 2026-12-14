@@ -91,6 +91,7 @@ export type Database = {
           provider_status: number | null
           task: string
           task_version: number
+          unusable_cause: string | null
           updated_at: string
         }
         Insert: {
@@ -106,6 +107,7 @@ export type Database = {
           provider_status?: number | null
           task: string
           task_version: number
+          unusable_cause?: string | null
           updated_at?: string
         }
         Update: {
@@ -121,6 +123,7 @@ export type Database = {
           provider_status?: number | null
           task?: string
           task_version?: number
+          unusable_cause?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -7320,6 +7323,7 @@ export type Database = {
           p_provider_status?: number
           p_task: string
           p_task_version: number
+          p_unusable_cause?: string
         }
         Returns: string
       }
@@ -8468,6 +8472,15 @@ export type Database = {
       }
       screening_policy_version: { Args: { p_country: string }; Returns: string }
       screening_posting_gate: { Args: { p_seller: string }; Returns: undefined }
+      screening_proof_read: {
+        Args: {
+          p_country: string
+          p_language: string
+          p_policy_half?: boolean
+          p_rules_version: string
+        }
+        Returns: boolean
+      }
       screening_reading_reason: { Args: { p_verdict: string }; Returns: string }
       screening_reasons: { Args: never; Returns: Json }
       screening_record: {
