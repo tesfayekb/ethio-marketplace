@@ -85,15 +85,12 @@ describe("the rules check (SJC-5 to SJC-7)", () => {
     ).toHaveLength(1);
   });
 
-  it("SJC-6 it is silent when contact_in_text is not on the claim's list, and for a text with no e-mail address or link; it repeats no posting door's rule", () => {
+  it("SJC-6 it is silent when contact_in_text is not on the claim's list, and for a text with no e-mail address, link or handle; it repeats no posting door's rule", () => {
     const contact = judgePart({ description: "write to seller.name@example.org" });
     expect(rulesCheck(contact, ["child_safety"], NO_WORDS).codes).toEqual([]);
     expect(rulesCheck(contact, [], NO_WORDS).codes).toEqual([]);
     expect(rulesCheck(judgePart(), LISTED, NO_WORDS).codes).toEqual([]);
-    // a handle, and a phone-like run, are not this check's: the judges report the one, the posting door the other
-    expect(
-      rulesCheck(judgePart({ description: "ask @fake_handle" }), LISTED, NO_WORDS).codes,
-    ).toEqual([]);
+    // a phone-like run is not this check's but the posting door's (a handle is this check's: SJC-16)
     expect(
       rulesCheck(judgePart({ description: "call 0911 234 567" }), LISTED, NO_WORDS).codes,
     ).toEqual([]);
@@ -102,6 +99,51 @@ describe("the rules check (SJC-5 to SJC-7)", () => {
       codes: [],
       forced_second: false,
     });
+  });
+
+  it("SJC-16 a handle the masking hides is contact_in_text, with the box and the mark [handle] as evidence; a number after an at sign, a lone at sign and an address are no handle", () => {
+    const only = (over: Partial<JudgePart>, listed: readonly string[] = LISTED) =>
+      rulesCheck(judgePart(over), listed, NO_WORDS).codes;
+    const handle = (box: "title" | "description" | "answers") => ({
+      code: "contact_in_text",
+      box,
+      evidence: "[handle]",
+    });
+    expect(only({ description: "ask @fake_handle" })).toEqual([handle("description")]);
+    expect(only({ title: "Sofa @fake_handle" })).toEqual([handle("title")]);
+    expect(only({ answers: [["note", "ask @_fake"]] })).toEqual([handle("answers")]);
+    // a dotted handle is one handle; two handles in one box are one report of the box
+    expect(only({ description: "ask @addis.dress.house" })).toEqual([handle("description")]);
+    // a full-width at sign is read as an at sign, as the masking reads it
+    expect(only({ description: "ask \uFF20fake_handle" })).toEqual([handle("description")]);
+    // the code is the claim's: off the list, a handle is not reported
+    expect(only({ description: "ask @fake_handle" }, ["child_safety"])).toEqual([]);
+    // what the masking does not hide as a handle is no handle
+    for (const text of [
+      "costs @5000 birr",
+      "price @ 5000",
+      "meet @ noon",
+      "a @ b",
+      "@5000",
+      "@.",
+    ]) {
+      expect(only({ description: text }), text).toEqual([]);
+    }
+    // an e-mail address and a link that hold an at sign are the one report of their own kind
+    expect(only({ description: "write to seller.name@example.org" })).toEqual([
+      { code: "contact_in_text", box: "description", evidence: "[email]" },
+    ]);
+    expect(only({ description: "see https://example.org/@name" })).toEqual([
+      { code: "contact_in_text", box: "description", evidence: "[link]" },
+    ]);
+    // each kind in one box is its own report, in the order e-mail, link, handle
+    expect(
+      only({ description: "a@example.org www.example.org @fake_handle" }).map(
+        (code) => code.evidence,
+      ),
+    ).toEqual(["[email]", "[link]", "[handle]"]);
+    // the evidence is the mark, never any part of the handle
+    expect(JSON.stringify(only({ description: "ask @fake_handle" }))).not.toContain("fake_handle");
   });
 
   it("SJC-7 forced_second is true when any photo carries a check label of the upload check, and false when none does", () => {

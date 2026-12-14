@@ -124,8 +124,12 @@ const ENTITY_RE = /&(?:[A-Za-z][A-Za-z0-9]{1,31}|#[0-9]{1,8}|#[xX][0-9A-Fa-f]{1,
 export const WEB_RE = /(?:https?:\/\/|www\.)\S{1,2048}/gi;
 /** An e-mail address. Bound: local part at most 64, domain at most 255 characters. */
 export const EMAIL_RE = /[\p{L}\p{Nd}._%+-]{1,64}@[\p{L}\p{Nd}.-]{1,255}/gu;
-/** A handle: `@` and a name. Bound: the name is at most 32 characters. */
-export const HANDLE_RE = /@[\p{L}\p{Nd}_]{2,32}/gu;
+/**
+ * A handle (INC-1617): `@`, a letter or an underscore, then letters, digits, underscores or dots, two to
+ * thirty-two characters after the `@`: `@5000` is no handle, `@addis.dress.house` is one. The screening's
+ * masking and its rules check read this one pattern. Bound: the name is at most 32 characters.
+ */
+export const HANDLE_RE = /@[\p{L}_][\p{L}\p{Nd}_.]{1,31}/gu;
 /** A markup link: an anchor tag or `[text](address)`. Bound: text at most 200, address at most 2048. */
 const MARKUP_LINK_RE = /<a\s|\[[^\]\n]{0,200}\]\([^)\n]{0,2048}\)/i;
 

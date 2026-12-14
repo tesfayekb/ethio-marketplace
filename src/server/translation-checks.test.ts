@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AD_CHECK_CODES,
+  HANDLE_RE,
   ROUTE_CHECK_CODES,
   SITE_CHECK_CODES,
   TRANSLATION_CHECK_CODES,
@@ -332,6 +333,32 @@ describe("the translation checks", () => {
     expect(standsIn("", "listing")).toBe(false);
   });
 
+  it("TXC-16 a handle is an at sign, a letter or an underscore, then letters, digits, underscores or dots, two to thirty-two characters after the at sign (INC-1617)", () => {
+    const found = (text: string) => text.match(HANDLE_RE) ?? [];
+    expect(found("ask @fake_handle now")).toEqual(["@fake_handle"]);
+    expect(found("@_fake")).toEqual(["@_fake"]);
+    expect(found("@ab")).toEqual(["@ab"]);
+    expect(found("@ab1.c_d")).toEqual(["@ab1.c_d"]);
+    // a dotted name is one handle
+    expect(found("@addis.dress.house")).toEqual(["@addis.dress.house"]);
+    expect(found("@\u1200\u1201\u1202")).toEqual(["@\u1200\u1201\u1202"]);
+    // two handles stay two
+    expect(found("@one and @two")).toEqual(["@one", "@two"]);
+    // a number after the at sign, a name of one character and a name that opens with a dot are none
+    for (const text of ["@5000", "price @5000", "@1abc", "@a", "@.ab", "@ ab", "@", "a @ b"]) {
+      expect(found(text), text).toEqual([]);
+    }
+    // thirty-two characters after the at sign at most: a longer name is read in pieces of thirty-two
+    expect(found(`@${"a".repeat(32)}`)).toEqual([`@${"a".repeat(32)}`]);
+    expect(found(`@${"a".repeat(40)}`)).toEqual([`@${"a".repeat(32)}`]);
+    // level two reads the same pattern: an added handle is added, a number after an at sign is not
+    const only = (original: string, translation: string) =>
+      checkAdText(ad({ original, translation })).filter((code) => code === "added");
+    expect(only("Ask me", "Uliza @addis.dress.house")).toEqual(["added"]);
+    expect(only("Ask @addis.dress.house", "Uliza @addis.dress.house")).toEqual([]);
+    expect(only("Ask me", "Uliza @5000")).toEqual([]);
+  });
+
   it("TXC-14 a check never throws and never runs long: empty texts, lone surrogates and 5000-character texts built against each pattern", () => {
     const hostile = [
       "",
@@ -358,6 +385,9 @@ describe("the translation checks", () => {
       "⟦1⟧".repeat(1666),
       "+(1 ".repeat(1666),
       "@".repeat(5000),
+      "@a".repeat(2500),
+      "@a.".repeat(1666),
+      `@${"a".repeat(5000)}`,
       "x".repeat(5000),
       ETHIOPIC.repeat(1666),
     ];
