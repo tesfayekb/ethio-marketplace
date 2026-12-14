@@ -125,9 +125,8 @@ describe("usePseudoGenerate (INC-1612)", () => {
       written: 19,
       failed: 2,
       total: 21,
-      failedKeys: expect.arrayContaining(["k.3", "k.empty"]),
+      failedKeys: ["k.3", "k.empty"],
     });
-    expect(summary.failedKeys).toHaveLength(2);
     expect(progress).toHaveLength(21);
     expect(progress.at(-1)).toEqual([21, 21]);
     expect(progress.map(([done]) => done)).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
