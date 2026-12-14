@@ -15,7 +15,7 @@ CI of the base (rule 40, two-step read): `git show origin/ci-evidence:docs/track
   - `18be0d813 cursor-stage2-b16: the census's planted test takes no id` (a fix to the commit before it, §10 item 5)
 - STEP 3 done, with the limits of §12: both spec files whole in both projects; TR-30 and ASF-3 by id with `--repeat-each 12` (ASF-3 whole in both projects; TR-30 only its part B, §12); `bun run typecheck`, `bun run lint`, `bunx vitest run scripts --maxWorkers=2` (inside `bun run checks`), `bun run checks`, `check-go`; the self-review.
 - STEP 4: this report. The pull request, its CI and the final push are §11 and the chat.
-- Not done: nothing the brief asked for is left, except what the repeat lane and CI alone can prove (§12).
+- Not done: the brief's guard that the fixed TR-30 passes CI's repeat lane — the lane did not repeat it (§11, §12 item 3); everything else the brief asked for is done.
 
 ## 2. Files changed
 
@@ -189,13 +189,29 @@ Base (`git show origin/ci-evidence:docs/tracking/ci-status.md | head -6`):
 ```
 Two-step check: conclusion SUCCESS; reported commit equals the base I started from. `e2e-last-failure.md` for that run: "ran no lanes — the code tree was proven by run 49193582568"; its `guards-last-failure.md` is for the same run (commit 1bfb28153, attempt 1). No red of an earlier turn stood at the base, so none was fixed first. (The INC-1608 reds this task fixes are runs 49078349325, 49119515173 and 49193582568 attempt 1 — the TR-30 race itself, not a red of the base.)
 
-This pull request's own runs: not yet run when this report was written; the section is completed once CI on the last code commit has finished.
+This pull request ([#221](https://github.com/tesfayekb/ethio-marketplace/pull/221)): run [49242745119](https://github.com/tesfayekb/ethio-marketplace/actions/runs/49242745119) on the pushed head `5539ab5bc9917df5208a2ef7bd2e48297b4a2b46` (the report commit; the last code commit is `18be0d813`, and the report commit changes only reports, so its tree is the one of the Review line, `7195fe08ecc3befed91c74b114dcb95d3e240dde`). `gh pr checks 221`, tallied by its state column: **45 pass · 2 skipping · 0 fail · 0 pending**; the two skipping are `Promote to main (fast-forward on green)` (it runs only on `dev`) and `Lovable branch guard (DEC-413)`. No red, so no class to name, nothing fixed and no re-run. The branch's evidence, `git show origin/ci-evidence:docs/tracking/branches/cursor/stage2-b16/ci-status.md | head -7`:
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `5539ab5bc9917df5208a2ef7bd2e48297b4a2b46` (short `5539ab5`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-14T08:43:44Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49242745119
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-245ff4af8a1e… (0 read)
+```
+Two-step check: SUCCESS, and the reported commit equals the pushed head. (The branch's `e2e-last-failure.md` — "last E2E run 49242745119 passed" — names `7daadbc673de7ab53187a3ccef0c9543f8f844ec` as its commit, not the head; I did not trace why (I read it as the merge commit the lanes ran on, unverified); the run id is the same.)
+
+**The repeat lane's count for the two tests** (the brief asks for it). From the run's `local-backend-proof.md` for the branch and its `e2e-results-repeat` artifact (read with `jq` over `results.json`): the plan was "Repeat: each 3 on both projects; 57 tests selected, 18 repeated; budget 990 s at 17.0 s a test; directly changed: 2 of 3 repeated".
+- **ASF-3: repeated by id, each 3 on `mobile-360` and `desktop-1280` — 6 results, 6 passed** ("Repeat by id: e2e/admin-services.spec.ts — ASF-3 (1 of 24 tests, the ids on lines this push changed)"; `Not repeated: e2e/admin-services.spec.ts (23 tests)`).
+- **CT-29: 6 results, 6 passed** (its file, `admin-categories-console.spec.ts`, was repeated whole).
+- **TR-30: NOT repeated.** The plan line reads "Not repeated: e2e/admin-translations-governance.spec.ts (16 tests)" and the repeat artifact holds no TR-30 result; the line gives no reason beyond the plan's budget. TR-30 ran once in the smoke lane (`@global-state`): `desktop-1280` passed (parts A and B, full), `mobile-360` skipped by the spec (`jq` over `e2e-results-smoke`).
+So the brief's guard "the two fixed tests pass CI's repeat lane" is met for ASF-3 and **not met for TR-30**, by the repeat plan's selection and not by a red: the proof for TR-30 on this pull request is one green full run in the smoke lane, which cannot show a race absent (§12 item 3). If a repeated proof is wanted, that is the operator-dispatched Flake check (DEC-184, rule 20) or a ruling.
 
 ## 12. Limits
 
 1. **TR-30 cannot finish locally against ethio-staging.** Its part A runs the pseudo generator, which writes one rpc per key — 4,538 keys on staging; in an earlier local run of TR-30 this turn (part A's text is the base's) 2,843 had been written when the test's 240 s wait ended and the whole generation took about 385 s (figures from that run, whose log I did not keep; the whole-file run of §5 shows the same timeout) — so TR-30 on `desktop-1280` times out at `strings-pseudo-summary` (spec line 2225, before the first line this task changed, 2263). That is the failure in the whole-file run of §5, and it is not caused by this change; CI's local backend is the proof, and no timeout was raised. To run part B, an uncommitted scratch flag (`B16_SKIP_A=1`, gating part A and its row poll) was in the working tree for the red-first run, the delayed positive control and the 12 repeats of part B; it is not in any commit, and the tree was written back from `git show HEAD:` and checked clean each time. So no local run proves part A of the fixed TR-30; only CI does.
 2. **The TR-30 red-first is an emulated interleaving** (§5): a scratch route holds the stats response and releases it between the sample and the click. It shows the failure mode the brief names (a click on a switch that then disables); it is not the CI timing, and CI's reds (runs 49078349325, 49119515173, 49193582568 attempt 1) are the proof of the real one.
-3. **One green run does not prove a race absent.** The proof of repeatability is CI's repeat lane (DEC-283) on this pull request's changed specs; its counts for TR-30 and for ASF-3 are written in §11 once the run has finished. Locally: ASF-3 24 of 24 (12 × 2 projects), TR-30 part B 12 of 12 (desktop only; TR-30 is skipped on `mobile-360` by the spec).
+3. **One green run does not prove a race absent, and TR-30 was not repeated by CI.** CI's repeat lane (DEC-283) repeated ASF-3 (6 of 6) and CT-29 (6 of 6) but not TR-30 (§11: the plan left `admin-translations-governance.spec.ts` out); TR-30 has one green full run in CI's smoke lane. Locally: ASF-3 24 of 24 (12 × 2 projects), TR-30 part B 12 of 12 (desktop only; TR-30 is skipped on `mobile-360` by the spec) — and part A has no repeat anywhere.
 4. **ASF-3's holder's private values are still read by the test, before the page loads.** They are what the page never shows. A dial another test of the lane changes between that read and the page's load could only make the "no private number appears" assertion test a stale number (a false pass on that one number, never a false red); the row count, the markets and every figure the page draws come from the page's own answers.
 5. **The TR-30 branch the fixed test takes** is the disabled one on every run against a pseudo-language whose coverage read has answered (the language has 4,538 untranslated keys), so the enabled branch (a click the server refuses) is kept in the test as the brief asks but is not reached while the language stays blocked (§13 item 1). Local runs did not record the branch annotation in the line reporter's output; I did not read it from a trace.
 6. **Partial runs:** the first attempt at the TR-30 red-first ran in a background shell that was killed when the tool call returned; a stale preview server of my own on port 4173 then made `e2e-port-guard` refuse the next run, and I stopped that server (my own process) and re-ran with the output redirected to a file. Every log kept under `/tmp/ethio-scratch/cursor-stage2-b16/` is of a completed run.
@@ -209,6 +225,8 @@ This pull request's own runs: not yet run when this report was written; the sect
 4. **TR-30's part A costs one rpc per key (4,538 on staging)** (`src/features/admin/translations/use-translations.ts`, `usePseudoGenerate`), about 385 s against staging from this computer: a test whose local run cannot finish inside its own wait is a test nobody can run before a push. Raised, not fixed (a `src/` change or a batch door).
 5. **Rule 20 and a brief's STEP 3 disagree** about local whole-file and `--repeat-each` runs (§10 item 3); one of them wants a line.
 6. **The hook refuses an amend before a push** (§10 item 5), which rule 00 §Git allows; the rule text and the hook differ.
+
+7. **The repeat plan left a directly changed spec out** (`local-backend-proof.md` for the branch: "directly changed: 2 of 3 repeated"; "Not repeated: e2e/admin-translations-governance.spec.ts (16 tests)"), so "every changed spec repeated" in the brief's guard is not what the lane did; the file holding the test the brief most wanted repeated is the one the plan left out (its budget is 990 s; the line states no reason). The plan's selection and weights are `scripts/e2e-select.ts` and the weights file — raised, not touched.
 
 The self-review's three MINORs (rule 80; none a BLOCKER or MAJOR): (a) `exceptionRow`'s added wait repeats the total the function already waited for at its top — a form-only change (§10 item 2); (b) `scripts/conformance/e2e-reads.test.ts` is 304 lines, at rule 10's "~300" line for a split; (c) the TR-30 enabled branch is kept but not reached while the language stays blocked (item 1 above, §12 item 5).
 
