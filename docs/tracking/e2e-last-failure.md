@@ -1,9 +1,9 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-last E2E run 49184111105 ran no lanes — the code tree was proven by run 49175421478
+last E2E run 49197828702 ran no lanes — the code tree was proven by run 49193582568
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49184111105
-- Commit: `da891b94690e579a98728234741ecaa13a7d3977`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49197828702
+- Commit: `dbf2c2b2c470810d8269099b75b0c04d34932e44`
 - Attempt: 1
-- Written (UTC): 2026-12-14T00:18:53.142Z
-- Lanes: skipped — the code tree was proven by run 49175421478 (pull_request, lovable/next, head 92cc309)
+- Written (UTC): 2026-12-14T02:21:56.799Z
+- Lanes: skipped — the code tree was proven by run 49193582568 (pull_request, cursor/stage2-b15, head 8ece999)
