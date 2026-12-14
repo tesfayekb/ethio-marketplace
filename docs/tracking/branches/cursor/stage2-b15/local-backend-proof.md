@@ -5,7 +5,7 @@
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 1088 | 75 | applied 675/675 | 66 | 1 | 0 | 21 | 88 |
+| smoke | 530 | 77 | applied 675/675 | 67 | 0 | 0 | 21 | 88 |
 | email | 189 | 69 | applied 675/675 | 6 | 0 | 0 | 0 | 6 |
 | webkit | 914 | 78 | applied 675/675 | 89 | 0 | 1 | 24 | 114 |
 | 1 | 708 | 63 | applied 675/675 | 264 | 0 | 0 | 70 | 334 |
@@ -25,10 +25,10 @@
 | 15 | 917 | 93 | applied 675/675 | 235 | 0 | 0 | 3 | 238 |
 | 16 | 663 | 62 | applied 675/675 | 160 | 0 | 0 | 28 | 188 |
 | repeat | 640 | 71 | applied 675/675 | 270 | 0 | 0 | 6 | 276 |
-| TOTAL | — | — | — | 3295 | 1 | 2 | 455 | 3753 |
+| TOTAL | — | — | — | 3296 | 0 | 2 | 455 | 3753 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: smoke 1088 s
+- Slowest lane: 14 920 s
 - Repeat lane (DEC-283): Repeat cost: weights from run 49175421478 (2026-12-13), docs/tracking/branches/lovable/next/lane-weights.json at evidence f1e6d0ab9 (run 49175421478; 0 of 44 files unread); mean 3.0 s a repeated test, 69.0 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.8 s; Repeat: each 6 on both projects; 23 tests selected, 23 repeated; budget 1019 s at 3.0 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 1 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
 - Database session samples during each start (INC-944): smoke 9, email 8, webkit 9, 1 7, 2 11, 3 7, 4 9, 5 9, 6 9, 7 11, 8 10, 9 10, 10 9, 11 9, 12 10, 13 10, 14 12, 15 13, 16 7, repeat 9
 - Lane plan (DEC-375 b): 16 lanes over 147 files, weights from run 49175421478 (2026-12-13), docs/tracking/branches/lovable/next/lane-weights.json at evidence f1e6d0ab9 (run 49175421478; 0 of 44 files unread); mean 1019 s, largest 1019 s (+0 %); alone: none; unweighed (median 51 s): none; repeat budget 1019 s; planned/test seconds: 1 1019/545, 2 1019/529, 3 1019/513, 4 1019/533, 5 1019/537, 6 1019/329, 7 1018/552, 8 1019/634, 9 1019/560, 10 1019/492, 11 1019/472, 12 1018/550, 13 1018/572, 14 1018/687, 15 1019/705, 16 1018/507
@@ -78,12 +78,6 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
-
-## Lane smoke
-- Step failure:
-Step smoke: outcome failure
-  
-- admin-translations-governance.spec.ts / U4g bulk approval, order and orphans / TR-30 pseudo-localization fills zxa with stretched machine rows that can never be published @global-state / desktop-1280 — Test timeout of 300000ms exceeded.
 
 ## Lane webkit
 - dialogs.spec.ts / the full-screen surfaces on the one primitive (turn S6-4) / DLG-E8 the photo viewer, the preview and the pin map: Escape closes the top layer only, the focus returns to the opener, the page does not move, reduced motion is respected / webkit-1280 — Error: Timeout 30000ms exceeded while waiting on the predicate
