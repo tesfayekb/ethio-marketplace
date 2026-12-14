@@ -78,7 +78,7 @@ describe("IDC-1 no admin table cell draws an id as its only text", () => {
     expect(hits).toEqual([]);
   });
 
-  it("IDC-1 a planted id-only cell is a hit, and the same cell with a title first is not", () => {
+  it("IDC-2 a planted id-only cell is a hit, and the same cell with a title first is not", () => {
     expect(
       idOnlyCells("{ key: 'ad', cell: (row) => <CutText text={row.listingId} />, },"),
     ).toHaveLength(1);
