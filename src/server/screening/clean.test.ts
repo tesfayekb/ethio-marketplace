@@ -24,6 +24,15 @@ describe("the masking (SJC-1)", () => {
     );
     expect(maskContacts(`call ${PHONE} now`)).toBe(`call ${MARKS.phone} now`);
     expect(maskContacts(`ask ${HANDLE} now`)).toBe(`ask ${MARKS.handle} now`);
+    // INC-1617: a dotted name is one handle; a number after an at sign, and a lone at sign, are none
+    expect(maskContacts("ask @addis.dress.house now")).toBe(`ask ${MARKS.handle} now`);
+    expect(maskContacts("ask @_fake now")).toBe(`ask ${MARKS.handle} now`);
+    expect(maskContacts("one @a_b and two @c.d")).toBe(
+      `one ${MARKS.handle} and two ${MARKS.handle}`,
+    );
+    for (const text of ["costs @5000 birr", "price @ 5000", "a @ b", "@1abc", "@."]) {
+      expect(maskContacts(text), text).toBe(text);
+    }
     // a link that holds an at sign is one link, not a link and a handle
     expect(maskContacts("see https://example.org/@name now")).toBe(`see ${MARKS.link} now`);
     const plain = "A red sofa, three seats, 120 cm wide. Good condition.";
@@ -98,6 +107,9 @@ describe("a pattern's bound on a long text (SJC-9)", () => {
       "1 ".repeat(40_000),
       "1".repeat(80_000),
       "@".repeat(80_000),
+      "@a".repeat(40_000),
+      "@a.".repeat(26_000),
+      `@${"a".repeat(80_000)}`,
       "a@".repeat(40_000),
       `t.me/${"x".repeat(80_000)}`,
       `www.${"x.".repeat(40_000)}`,

@@ -46,6 +46,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
+import { UNUSABLE_CAUSES } from "./audit";
 import { aiCall, renderTask, taskStamp, type AiAnswer } from "./gateway";
 import { maskByTable, maskTokens, restoreTokens, stripFakeMark } from "./translate-tokens";
 import {
@@ -336,6 +337,132 @@ describe("the one AI call", () => {
     expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "unusableAnswer" });
     expect(state.spends).toEqual(["name_check"]);
     expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+  });
+  // INC-1618 — an unusable answer's record says what made it unusable, one word, never the answer.
+  describe("the unusable answer's cause (INC-1618)", () => {
+    const keyed = () => vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
+    it("AIG-60 an answer that is not JSON is recorded with the cause parse", async () => {
+      keyed();
+      state.text = "not json";
+      expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "unusableAnswer" });
+      expect(state.writes).toHaveLength(1);
+      expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+      expect(state.writes[0]?.p_unusable_cause).toBe("parse");
+    });
+    it("AIG-61 an answer the task's own check refuses is recorded with the cause validate", async () => {
+      keyed();
+      state.text = JSON.stringify({
+        title: "A car",
+        description: "Reach me at seller@example.com for a deal",
+      });
+      expect(await aiCall("writing_helper", ASSIST_MATERIAL, ctx)).toEqual({
+        ok: false,
+        reason: "unusableAnswer",
+      });
+      expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+      expect(state.writes[0]?.p_unusable_cause).toBe("validate");
+    });
+    it.each(['{"imitates":false,"extra":true}', JSON.stringify({ imitates: "yes" })])(
+      "AIG-62 an answer the schema refuses is recorded with the cause schema (%s)",
+      async (text) => {
+        keyed();
+        state.text = text;
+        expect(await aiCall("name_check", {}, ctx)).toEqual({
+          ok: false,
+          reason: "unusableAnswer",
+        });
+        expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+        expect(state.writes[0]?.p_unusable_cause).toBe("schema");
+      },
+    );
+    it("AIG-63 an answer in which the provider held nothing usable is recorded with the cause provider, whichever provider answered", async () => {
+      // the text model: a body that cannot be read as an answer at all
+      keyed();
+      vi.stubGlobal("fetch", async () => new Response("<html>", { status: 200 }));
+      expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "unusableAnswer" });
+      expect(state.writes[0]?.p_unusable_cause).toBe("provider");
+      // the image model: an answer with no image in it
+      state.writes = [];
+      vi.stubGlobal(
+        "fetch",
+        async () =>
+          new Response(
+            JSON.stringify({ candidates: [{ content: { parts: [{ text: "no image" }] } }] }),
+          ),
+      );
+      expect(await aiCall("category_image", {}, ctx)).toEqual({
+        ok: false,
+        reason: "unusableAnswer",
+      });
+      expect(state.writes[0]?.p_unusable_cause).toBe("provider");
+      // the cut-out service: an image of a type it was not asked for
+      state.writes = [];
+      vi.stubEnv("PHOTOROOM_API_KEY", "test-only-photoroom-key");
+      vi.stubGlobal(
+        "fetch",
+        async () => new Response("{}", { headers: { "content-type": "image/gif" } }),
+      );
+      expect(
+        await aiCall("background_removal", {}, ctx, [
+          { bytes: new Uint8Array([1]), mime: "image/jpeg" },
+        ]),
+      ).toEqual({ ok: false, reason: "unusableAnswer" });
+      expect(state.writes[0]?.p_outcome).toBe("unusableAnswer");
+      expect(state.writes[0]?.p_unusable_cause).toBe("provider");
+    });
+    it("AIG-65 the four words of the code are the four words of the column's CHECK, in the migration that added it", () => {
+      const file = "supabase/migrations/20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql";
+      const check = /unusable_cause IN \(([^)]*)\)/.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+      expect(
+        check
+          .split(",")
+          .map((word) => word.trim().replace(/^'|'$/g, ""))
+          .sort(),
+      ).toEqual([...UNUSABLE_CAUSES].sort());
+    });
+    it("AIG-64 every other outcome is recorded with no cause: an answer, a block, a deadline, a provider error, a switch that is off and a key that is missing", async () => {
+      const none = () => {
+        expect(state.writes).toHaveLength(1);
+        expect(state.writes[0]).not.toHaveProperty("p_unusable_cause");
+        state.writes = [];
+      };
+      keyed();
+      expect(await aiCall("name_check", {}, ctx)).toMatchObject({ ok: true });
+      none();
+      vi.stubGlobal(
+        "fetch",
+        async () =>
+          new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), {
+            status: 200,
+          }),
+      );
+      expect(await aiCall("name_check", {}, ctx)).toMatchObject({
+        ok: false,
+        reason: "providerBlocked",
+      });
+      none();
+      vi.stubGlobal("fetch", async () => new Response("slow down", { status: 429 }));
+      expect(await aiCall("name_check", {}, ctx)).toMatchObject({
+        ok: false,
+        reason: "providerError",
+      });
+      none();
+      vi.stubGlobal("fetch", async () => {
+        throw new UpstreamTimeout("gemini name_check", 15_000);
+      });
+      expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "timeout" });
+      none();
+      state.gate = { on: false, reason: "staff" };
+      expect(await aiCall("name_check", {}, ctx)).toMatchObject({
+        ok: false,
+        reason: "featureOff",
+      });
+      none();
+      state.gate = { on: true };
+      vi.stubEnv("GEMINI_API_KEY", " ");
+      expect(await aiCall("name_check", {}, ctx)).toEqual({ ok: false, reason: "unavailable" });
+      none();
+    });
   });
   // INC-1270 — a provider's block is its own answer, billed as the provider bills it, never an outage.
   describe("the provider's block (INC-1270)", () => {

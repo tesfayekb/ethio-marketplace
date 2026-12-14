@@ -1,6 +1,6 @@
 import { logRouteError } from "@/server/supabase/user-client";
 import { standInMode } from "@/server/stand-in";
-import { recordAiCall } from "./audit";
+import { recordAiCall, type UnusableCause } from "./audit";
 import { errorText } from "@/lib/error-text";
 import { ownValue } from "@/lib/own-key";
 import { aiGate, recordAiSpend, type AiGate } from "./meter";
@@ -180,6 +180,8 @@ export async function aiCall<T extends TaskId>(
   const log = (message: string) => logRouteError(ctx.path, `ai ${task.id} ${message}`);
   let answer: AiAnswer<OutputOf<T>> = { ok: false, reason: "unavailable" };
   let status: number | null = null;
+  // INC-1618 — what made an unusable answer unusable; set only where the answer is made unusable.
+  let unusableCause: UnusableCause | null = null;
   let fake = false;
   let billed = false;
   let model = task.model.fallback;
@@ -267,6 +269,7 @@ export async function aiCall<T extends TaskId>(
                 // provider charged for it.
                 status = provider.status;
                 billed = true;
+                unusableCause = "provider";
                 answer = { ok: false, reason: "unusableAnswer" };
               } else if (provider.kind === "status") {
                 status = provider.status;
@@ -292,6 +295,7 @@ export async function aiCall<T extends TaskId>(
             } else if (provider.kind === "unusable") {
               status = provider.status;
               billed = true;
+              unusableCause = "provider";
               answer = { ok: false, reason: "unusableAnswer" };
             } else if (provider.kind === "blocked") {
               // INC-1270 — answered, so billed as the provider bills it; its own answer, never an outage.
@@ -328,11 +332,13 @@ export async function aiCall<T extends TaskId>(
               } catch {
                 // INC-1002 — content-free sub-reason: never the text, a name or the answer.
                 log("unusable answer: parse");
+                unusableCause = "parse";
                 answer = { ok: false, reason: "unusableAnswer" };
               }
             } else if (provider.kind === "unusable") {
               status = provider.status;
               billed = true;
+              unusableCause = "provider";
               answer = { ok: false, reason: "unusableAnswer" };
             } else if (provider.kind === "blocked") {
               // INC-1270 — as the image model's: answered, billed, its own kind.
@@ -353,7 +359,10 @@ export async function aiCall<T extends TaskId>(
             const parsed = task.output.safeParse(raw);
             if (parsed.success) {
               const refused = task.validate !== undefined && !task.validate(parsed.data, resolved);
-              if (refused) log("unusable answer: shape");
+              if (refused) {
+                log("unusable answer: shape");
+                unusableCause = "validate";
+              }
               answer = refused
                 ? { ok: false, reason: "unusableAnswer" }
                 : {
@@ -364,6 +373,7 @@ export async function aiCall<T extends TaskId>(
                   };
             } else {
               log("unusable answer: shape");
+              unusableCause = "schema";
               answer = { ok: false, reason: "unusableAnswer" };
             }
           }
@@ -399,6 +409,8 @@ export async function aiCall<T extends TaskId>(
       // INC-1477: the answer's own word, a block's included (the log's check and its staff reader hold it).
       outcome: answer.ok ? "ok" : answer.reason,
       providerStatus: status,
+      // INC-1618: a cause rides only on the outcome it explains, whatever a path set on the way.
+      unusableCause: !answer.ok && answer.reason === "unusableAnswer" ? unusableCause : null,
       latencyMs: Math.max(0, Date.now() - started),
       fake,
     },

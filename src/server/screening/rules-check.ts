@@ -1,5 +1,5 @@
 import type { JudgePart } from "./claim-shape";
-import { MARKS, cleanForJudge, holdsEmail, holdsLink } from "./clean";
+import { MARKS, cleanForJudge, holdsEmail, holdsHandle, holdsLink } from "./clean";
 import { ANSWER_MAX, DESCRIPTION_MAX, TITLE_MAX } from "./judge-fields";
 
 /**
@@ -9,10 +9,10 @@ import { ANSWER_MAX, DESCRIPTION_MAX, TITLE_MAX } from "./judge-fields";
  * It answers `{codes, forced_second}` and nothing else.
  *
  *  - `contact_in_text`, with the box it was found in and the MARK as its evidence (never the detail
- *    itself, so no verdict stores a seller's contact): an e-mail address or a web link (a scheme,
- *    `www.`, or an address at `t.me/` or `wa.me/`) in the title, the description or a written
- *    answer — and only when the claim's list for the job holds that code (a retired code is a rule
- *    switched off).
+ *    itself, so no verdict stores a seller's contact): an e-mail address, a web link (a scheme,
+ *    `www.`, or an address at `t.me/` or `wa.me/`) or a handle (INC-1617: every handle the masking
+ *    hides) in the title, the description or a written answer — and only when the claim's list for
+ *    the job holds that code (a retired code is a rule switched off).
  *  - `forced_second` is true when any photo of the material carries a check label of the upload check,
  *    or when the title, the description or a written answer holds a word of the claim's word list for
  *    the job as a whole word (no letter, mark or digit just before or after it), compared in the cleaned,
@@ -20,9 +20,9 @@ import { ANSWER_MAX, DESCRIPTION_MAX, TITLE_MAX } from "./judge-fields";
  *    refuses nothing by itself, and it is never written into any answer, evidence or log.
  *
  * It repeats no rule a posting door already enforces before the ad reaches the pipeline (a phone-like
- * run, an empty or over-long text, the posting limit). A handle, or a contact detail spelled out in
- * words, is the judges' to report: `contact_in_text` is on their list. The street and directions
- * lines are not read here: the doors' rule covers them.
+ * run, an empty or over-long text, the posting limit). A contact detail spelled out in words is the
+ * judges' to report: `contact_in_text` is on their list. The street and directions lines are not
+ * read here: the doors' rule covers them.
  *
  * Pure, never throws, linear in the texts and the list: the texts are cleaned first (cut to the fields' limits), and each
  * pattern is bounded (clean.ts, the translation checks). This file is one of the RULES MODULES
@@ -34,7 +34,7 @@ export const CONTACT_CODE = "contact_in_text";
 export type RulesCode = {
   code: typeof CONTACT_CODE;
   box: "title" | "description" | "answers";
-  evidence: typeof MARKS.email | typeof MARKS.link;
+  evidence: typeof MARKS.email | typeof MARKS.link | typeof MARKS.handle;
 };
 
 export type RulesAnswer = { codes: RulesCode[]; forced_second: boolean };
@@ -91,6 +91,7 @@ export function rulesCheck(
     for (const [box, text] of texts) {
       if (holdsEmail(text)) codes.push({ code: CONTACT_CODE, box, evidence: MARKS.email });
       if (holdsLink(text)) codes.push({ code: CONTACT_CODE, box, evidence: MARKS.link });
+      if (holdsHandle(text)) codes.push({ code: CONTACT_CODE, box, evidence: MARKS.handle });
     }
   }
   const lowered = texts.map(([, text]) => text.toLowerCase());

@@ -1,3 +1,12 @@
+/**
+ * INC-1618 — what made an answer unusable, one word (the column `ai_calls.unusable_cause`, its CHECK on
+ * these four words): `parse` (the text was not JSON), `validate` (the task's own check refused the
+ * answer), `schema` (the schema refused it), `provider` (the provider's answer held nothing usable).
+ * Content-free: the word names a step, never the answer.
+ */
+export const UNUSABLE_CAUSES = ["parse", "validate", "schema", "provider"] as const;
+export type UnusableCause = (typeof UNUSABLE_CAUSES)[number];
+
 export type AiAuditRow = {
   feature: string;
   task: string;
@@ -7,6 +16,8 @@ export type AiAuditRow = {
   inputHash: string;
   outcome: string;
   providerStatus: number | null;
+  /** The cause of an `unusableAnswer` outcome; null for every other outcome. */
+  unusableCause: UnusableCause | null;
   latencyMs: number;
   fake: boolean;
 };
@@ -33,6 +44,7 @@ export async function recordAiCall(
       p_fake: row.fake,
       ...(row.actorId === null ? {} : { p_actor: row.actorId }),
       ...(row.providerStatus === null ? {} : { p_provider_status: row.providerStatus }),
+      ...(row.unusableCause === null ? {} : { p_unusable_cause: row.unusableCause }),
     });
     if (error) {
       log(`ai audit ${row.task} ${row.outcome}: write failed`);

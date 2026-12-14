@@ -133,8 +133,15 @@
 # even when the list names it. The trust basis is DEC-432's: the body is the supervisor's, and the list
 # is pinned by its sha256 there. This script runs from the base checkout (DEC-413), so the rule judges a
 # Lovable pull request only once dev holds it.
+#
+# DEC-637 (cursor-stage2-s2s) opens src/server/** to PLAIN SERVER MODULES: a file under src/server/
+# whose name is not on the closed list and whose content (at the base, and every added line of its
+# patch) holds none of the closed patterns passes; the rest of DEC-386's rule for src/server/ stands.
+# The list and the patterns are read at server_judge, below. Every other path rule is untouched.
 set -euo pipefail
 
+# DEC-386's rule for src/server/**, which DEC-637 opens to plain server modules (judged by server_judge).
+readonly SERVER_RULE="src/server/** — server code (DEC-386)"
 readonly DELETIONS="docs/tracking/intentional-deletions.txt"
 readonly CEILINGS="scripts/route-budgets.mjs"
 readonly BUNDLE_SIZE="scripts/check-bundle-size.mjs"
@@ -188,7 +195,7 @@ rule_for() {
     *.sql) echo "*.sql — SQL anywhere (DEC-386)" ;;
     src/features/auth/*) echo "src/features/auth/** — sign-in code (DEC-386)" ;;
     src/lib/supabase-door.ts) echo "src/lib/supabase-door.ts — sign-in code (DEC-386)" ;;
-    src/server/*) echo "src/server/** — server code (DEC-386)" ;;
+    src/server/*) echo "$SERVER_RULE" ;;
     src/routes/api/*) echo "src/routes/api/** — server routes (DEC-386)" ;;
     src/server.ts) echo "src/server.ts — the server's entry (INC-1372, INC-1398)" ;;
     src/routes/admin.tsx) echo "src/routes/admin.tsx — the staff gate (INC-1372, INC-1398)" ;;
@@ -714,6 +721,146 @@ exception_refusal() {
   fi
 }
 
+# DEC-637 — a PLAIN SERVER MODULE under src/server/ passes (DEC-386's blanket rule for src/server/** is
+# opened to it). The judgement is by name and by content; a line of source is only ever matched against
+# the patterns below, never run, never echoed (a refusal prints a rule's own name and a line number).
+#   BY NAME — closed whatever the file holds: the mechanisms (route, door, request-scope,
+#   security-headers, upstream, stand-in under src/server/, and src/server/ai/gateway.ts), everything
+#   under src/server/ai/providers/ and src/server/supabase/, and every file named route.ts.
+#   BY CONTENT — the file at the base (when it exists there), and every added line of its patch, hold none
+#   of: an import of @supabase/ or of @/server/supabase; process.env or import.meta.env; fetch(;
+#   getRequest, setCookie or createServerFn; supabaseAdmin; aiCall(; an import of a server mechanism
+#   (the alias forms of the closed names, @/server/ai/providers/ and @/server/media/storage, and the
+#   same files by a relative specifier). Each line is judged on its own; the review of a pull request
+#   that changes src/server/ stays the other half of the check.
+#   A RENAME (or copy) passes only when both names pass: the new name by name and by its added lines,
+#   the old name by name, and the file's content at the base from wherever it sat (an unchanged line
+#   of a renamed file is read there, not in the patch). A patch the API does not carry is read from
+#   git as DEC-398 reads it (an unreadable side refuses); a removal needs no patch (the base's content
+#   is the whole judgement). A path that is not plainly a repository path (a character outside
+#   A-Z a-z 0-9 . _ -, an empty or dot segment) refuses.
+readonly SERVER_PATH='^src/server/([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+$'
+readonly ANY_PATH='^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9._-]+)*$'
+readonly HUNK_HEADER='^@@ -[0-9]+(,[0-9]+)? \+([0-9]+)(,[0-9]+)? @@'
+readonly QUOTE="[\"'\`]"
+readonly IMPORT_WORD='(^|[^[:alnum:]_$])(import|from|require)([^[:alnum:]_$]|$)'
+readonly IMPORT_SUPABASE_PKG="${QUOTE}@supabase/"
+readonly IMPORT_SUPABASE_DIR="${QUOTE}@/server/supabase(${QUOTE}|/)"
+readonly IMPORT_MECHANISM="${QUOTE}@/server/(route|door|request-scope|security-headers|upstream|stand-in|ai/gateway|media/storage)(\\.[jt]sx?)?${QUOTE}|${QUOTE}@/server/ai/providers/"
+readonly IMPORT_RELATIVE="${QUOTE}\\.{1,2}/([^\"'\`]*/)?(route|door|request-scope|security-headers|upstream|stand-in|gateway|storage)(\\.[jt]sx?)?${QUOTE}|${QUOTE}\\.{1,2}/([^\"'\`]*/)?(providers|supabase)/"
+readonly USE_PROCESS_ENV='process[[:space:]]*\??\.[[:space:]]*env'
+readonly USE_META_ENV='import[[:space:]]*\.[[:space:]]*meta[[:space:]]*\.[[:space:]]*env'
+readonly USE_FETCH='fetch[[:space:]]*\('
+readonly USE_AI_CALL='aiCall[[:space:]]*\('
+
+# Sets `closed_why` to why a path under src/server/ is closed by name or by shape, else empty.
+server_closed_by_name() {
+  local path="$1"
+  closed_why=""
+  if ! [[ "$path" =~ $SERVER_PATH ]] || [[ "/${path}/" == */./* || "/${path}/" == */../* ]]; then
+    closed_why="a path its rule cannot read as a file name"
+    return
+  fi
+  case "$path" in
+    src/server/route.ts | src/server/door.ts | src/server/request-scope.ts | src/server/security-headers.ts | src/server/upstream.ts | src/server/stand-in.ts)
+      closed_why="${path} is on the closed list (a server mechanism)" ;;
+    src/server/ai/gateway.ts) closed_why="${path} is on the closed list (the AI gateway)" ;;
+    src/server/ai/providers/*) closed_why="everything under src/server/ai/providers/ is on the closed list" ;;
+    src/server/supabase/*) closed_why="everything under src/server/supabase/ is on the closed list" ;;
+    */route.ts) closed_why="every file named route.ts is on the closed list" ;;
+  esac
+}
+
+# Sets `hit_rule` to the name of the first closed pattern one line of source holds, else empty.
+server_line_hit() {
+  local line="$1"
+  hit_rule=""
+  if [[ "$line" =~ $IMPORT_WORD ]]; then
+    if [[ "$line" =~ $IMPORT_SUPABASE_PKG ]]; then hit_rule="an import of @supabase/"; return; fi
+    if [[ "$line" =~ $IMPORT_SUPABASE_DIR ]]; then hit_rule="an import of @/server/supabase"; return; fi
+    if [[ "$line" =~ $IMPORT_MECHANISM || "$line" =~ $IMPORT_RELATIVE ]]; then hit_rule="an import of a server mechanism"; return; fi
+  fi
+  if [[ "$line" =~ $USE_PROCESS_ENV ]]; then hit_rule="process.env"; return; fi
+  if [[ "$line" =~ $USE_META_ENV ]]; then hit_rule="import.meta.env"; return; fi
+  if [[ "$line" =~ $USE_FETCH ]]; then hit_rule="fetch("; return; fi
+  if [[ "$line" == *getRequest* ]]; then hit_rule="getRequest"; return; fi
+  if [[ "$line" == *setCookie* ]]; then hit_rule="setCookie"; return; fi
+  if [[ "$line" == *createServerFn* ]]; then hit_rule="createServerFn"; return; fi
+  if [[ "$line" == *supabaseAdmin* ]]; then hit_rule="supabaseAdmin"; return; fi
+  if [[ "$line" =~ $USE_AI_CALL ]]; then hit_rule="aiCall("; return; fi
+}
+
+# Sets `server_why` to why the base's file at `$1` is not plain ("line N of <path> at the base holds
+# <rule>"), else empty. A file the base does not hold has nothing to refuse.
+server_scan_base() {
+  local file="$1" line n=0
+  server_why=""
+  if ! [[ "$file" =~ $ANY_PATH ]] || [[ "/${file}/" == */./* || "/${file}/" == */../* ]]; then
+    server_why="a path its rule cannot read as a file name"
+    return
+  fi
+  if [ ! -f "$file" ]; then return; fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    server_line_hit "$line"
+    if [ -n "$hit_rule" ]; then
+      server_why="line ${n} of ${file} at the base holds ${hit_rule}"
+      return
+    fi
+  done <"$file"
+}
+
+# Sets `server_why` to why the added lines of a patch are not plain ("line N of <path> in the head (an
+# added line) holds <rule>"), else empty. N is the line's number in the head's file.
+server_scan_patch() {
+  local path="$1" patch="$2" line next_no=0
+  server_why=""
+  while IFS= read -r line; do
+    if [[ "$line" =~ $HUNK_HEADER ]]; then
+      next_no=$((10#${BASH_REMATCH[2]}))
+      continue
+    fi
+    case "$line" in
+      "+"*)
+        server_line_hit "${line:1}"
+        if [ -n "$hit_rule" ]; then
+          server_why="line ${next_no} of ${path} in the head (an added line) holds ${hit_rule}"
+          return
+        fi
+        next_no=$((next_no + 1))
+        ;;
+      "-"* | "\\"*) ;;
+      *) next_no=$((next_no + 1)) ;;
+    esac
+  done <<<"$patch"
+}
+
+# DEC-637 — the verdict on one name under src/server/: `server_why` is empty when it passes. `$1` is the
+# name judged; `$2` the file whose content at the base counts (empty when the base holds none); `$3` the
+# patch of added lines (empty for none); `$4` why the patch could not be had (empty when it could).
+server_judge() {
+  local path="$1" base_file="$2" patch="$3" unreadable="$4"
+  server_why=""
+  server_closed_by_name "$path"
+  if [ -n "$closed_why" ]; then
+    server_why="DEC-637 keeps it closed: ${closed_why}"
+    return
+  fi
+  if [ -n "$base_file" ]; then
+    server_scan_base "$base_file"
+    if [ -n "$server_why" ]; then
+      server_why="DEC-637 keeps it closed: ${server_why}"
+      return
+    fi
+  fi
+  if [ -n "$unreadable" ]; then
+    server_why="DEC-637 cannot judge it: the API carries no patch for it (a binary or a very large diff) and its two sides could not be read from git: ${unreadable}"
+    return
+  fi
+  server_scan_patch "$path" "$patch"
+  if [ -n "$server_why" ]; then server_why="DEC-637 keeps it closed: ${server_why}"; fi
+}
+
 input="$(cat)"
 if ! jq -e -s 'length > 0 and all(.[]; type == "array")' >/dev/null 2>&1 <<<"$input"; then
   echo "::error title=lovable-branch-guard::the input is not the pull request's files from the GitHub API (JSON arrays)" >&2
@@ -753,7 +900,33 @@ while IFS=$'\x1f' read -r filename previous status has_patch; do
     if [ -n "$reason" ]; then refusals+=("$reason"); fi
   else
     rule="$(rule_for "$filename")"
-    if [ -n "$rule" ]; then
+    if [ "$rule" = "$SERVER_RULE" ]; then
+      # DEC-637: a plain server module passes. The base's content is read from the old name of a rename
+      # or copy; an added file has none; a removal needs no patch.
+      server_base="$filename"
+      case "$status" in
+        added) server_base="" ;;
+        renamed | copied) server_base="$previous" ;;
+      esac
+      patch=""
+      unreadable=""
+      if [ "$status" != "removed" ]; then
+        patch="$(jq -r --arg f "$filename" '.[] | select(.filename == $f) | .patch // ""' <<<"$input")"
+        if [ "$has_patch" != "1" ]; then
+          fetch_sides
+          if [ -n "$sides_error" ]; then
+            unreadable="$sides_error"
+          elif patch="$(patch_from_git "$filename")"; then
+            :
+          else
+            unreadable="$patch"
+            patch=""
+          fi
+        fi
+      fi
+      server_judge "$filename" "$server_base" "$patch" "$unreadable"
+      if [ -n "$server_why" ]; then refusals+=("${filename} — ${status}: ${rule}; ${server_why}"); fi
+    elif [ -n "$rule" ]; then
       records_why=""
       if is_ledger "$filename" && records_admits "$filename" "$status"; then
         :
@@ -766,7 +939,16 @@ while IFS=$'\x1f' read -r filename previous status has_patch; do
   fi
   if [ -n "$previous" ]; then
     rule="$(rule_for "$previous")"
-    if [ -n "$rule" ]; then refusals+=("${previous} — renamed to ${filename}: ${rule}"); fi
+    if [ "$rule" = "$SERVER_RULE" ]; then
+      # DEC-637: the old name is judged by name, and by its base content unless the new name (a server
+      # path too) already read it.
+      old_base="$previous"
+      if [ "$(rule_for "$filename")" = "$SERVER_RULE" ]; then old_base=""; fi
+      server_judge "$previous" "$old_base" "" ""
+      if [ -n "$server_why" ]; then refusals+=("${previous} — renamed to ${filename}: ${rule}; ${server_why}"); fi
+    elif [ -n "$rule" ]; then
+      refusals+=("${previous} — renamed to ${filename}: ${rule}")
+    fi
   fi
 done < <(jq -r '.[] | [.filename, (.previous_filename // ""), .status, (if .patch == null then "0" else "1" end)] | join("\u001f")' <<<"$input")
 

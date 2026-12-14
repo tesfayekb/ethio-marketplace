@@ -428,7 +428,7 @@ const JUDGE_IMAGES: AiImageRules = {
   lowDetailAfterFirst: true,
 };
 const JUDGE_FIRST = {
-  version: 2,
+  version: 3,
   provider: "gemini-text",
   model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
   timeoutMs: 10_000,
@@ -441,7 +441,7 @@ const JUDGE_FIRST = {
   validate: judgeAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 const JUDGE_SECOND = {
-  version: 2,
+  version: 3,
   provider: "gemini-text",
   model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
   timeoutMs: 20_000,
@@ -1052,7 +1052,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "screening_appeal",
-    version: 2,
+    version: 3,
     feature: "screening_second",
     judgesPerson: true,
     provider: "gemini-text",

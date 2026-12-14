@@ -146,14 +146,21 @@ export function cleanForJudge(value: unknown, max: number, options?: { lines?: b
   return joined(cleanUntrusted(value, max, options).normalize("NFKC"));
 }
 
-/** Each link, e-mail address, phone-like string and handle replaced by its mark. */
-export function maskContacts(text: string): string {
+/**
+ * The text with its links, e-mail addresses and phone-like strings replaced by their marks: what the
+ * masking holds before it reads a handle, so an at sign inside a link or an address is no handle.
+ */
+function withoutOtherContacts(text: string): string {
   return text
     .replace(WEB_RE, MARKS.link)
     .replace(MESSENGER_RE, MARKS.link)
     .replace(EMAIL_RE, MARKS.email)
-    .replace(PHONE_RE, MARKS.phone)
-    .replace(HANDLE_RE, MARKS.handle);
+    .replace(PHONE_RE, MARKS.phone);
+}
+
+/** Each link, e-mail address, phone-like string and handle replaced by its mark. */
+export function maskContacts(text: string): string {
+  return withoutOtherContacts(text).replace(HANDLE_RE, MARKS.handle);
 }
 
 /** The one way a seller's text becomes judge material: cleaned, then masked. */
@@ -169,4 +176,13 @@ export function holdsEmail(text: string): boolean {
 /** Whether a cleaned text holds a web link: a scheme, `www.`, or an address at `t.me/` or `wa.me/`. */
 export function holdsLink(text: string): boolean {
   return text.match(WEB_RE) !== null || text.match(MESSENGER_RE) !== null;
+}
+
+/**
+ * Whether a cleaned text holds a handle the masking hides (INC-1617): read as the masking reads it,
+ * after the links, the e-mail addresses and the phone-like strings are marked, so an at sign inside
+ * a link or an address is no handle.
+ */
+export function holdsHandle(text: string): boolean {
+  return withoutOtherContacts(text).match(HANDLE_RE) !== null;
 }

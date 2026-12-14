@@ -33,17 +33,36 @@ import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
  * (SJT-1, SJT-3 to SJT-6; SJT-2 is in judge-material.test.ts).
  */
 
-const DATA = JSON.parse(readFileSync("docs/governance/briefs/cursor-stage2-b2-data.json", "utf8"));
-/** Stage 2 B6: the second judge's and the appeal's instructions, with the photos sentences. */
+/** Stage 2 s2s (INC-1619): the three instructions, each with the one sentence about text that speaks to the judge. */
+const DATA = JSON.parse(readFileSync("docs/governance/briefs/cursor-stage2-s2s-data.json", "utf8"));
+/** The earlier briefs' lists, which the new file's lists equal once the one sentence is taken out. */
+const DATA_B2 = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-stage2-b2-data.json", "utf8"),
+);
 const DATA_B6 = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-b6-data.json", "utf8"),
 );
-/** The sha256 values the briefs state for the three instructions (the data files hold the same). */
+/** The sha256 values of the three instructions as the s2s data file states them (the file holds the same). */
 const BRIEF_SHA = {
-  screening_first: "9e51f8b2873b7e92dc38966edb139dd7bb06ea5ad9658d7631f92ad6a789ccda",
-  screening_second: "105e1555e487fcc408297d27830e906c32c3e40a2e239dacd1467e968edb27b7",
-  screening_appeal: "3617096ce4c9c3558944842e887651afa8f81a92d521a4ff674c7eb2f58de40e",
+  screening_first: "4792d7026e7559124aae6257169457fca312f757a22677a5298280b856fe0cb1",
+  screening_second: "ccf1c01fc8aa633c61d1300a2f8ba2c9113ca9f7b9fbe91a6e172a88b80ef5cf",
+  screening_appeal: "99cdd2eb7203f9970993a5489e811a59255bddc4cd957e360ed01a4304aea32e",
 };
+
+/**
+ * The instruction's lines in the new file: the earlier file's lines with `sentence` the one added line,
+ * right after the line that begins "You are also given RULES".
+ */
+function sentenceOnlyAdded(lines: string[], earlier: string[], sentence: string): boolean {
+  const rules = earlier.findIndex((line) => line.startsWith("You are also given RULES"));
+  return (
+    rules >= 0 &&
+    lines.length === earlier.length + 1 &&
+    lines[rules + 1] === sentence &&
+    lines.filter((line) => line === sentence).length === 1 &&
+    [...lines.slice(0, rules + 1), ...lines.slice(rules + 2)].join("\n") === earlier.join("\n")
+  );
+}
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 
@@ -85,11 +104,22 @@ describe("the two judges as gateway tasks", () => {
     const first = taskOf("screening_first");
     const second = taskOf("screening_second");
     expect(sha(first.instruction)).toBe(DATA.instruction_first_sha256);
-    expect(sha(second.instruction)).toBe(DATA_B6.instruction_second_sha256);
+    expect(sha(second.instruction)).toBe(DATA.instruction_second_sha256);
     expect(sha(first.instruction)).toBe(BRIEF_SHA.screening_first);
     expect(sha(second.instruction)).toBe(BRIEF_SHA.screening_second);
     expect(first.instruction).toBe(DATA.instruction_first.join(" "));
-    expect(second.instruction).toBe(DATA_B6.instruction_second.join(" "));
+    expect(second.instruction).toBe(DATA.instruction_second.join(" "));
+    // INC-1619: the one sentence stands right after the RULES line and nothing else moved
+    expect(
+      sentenceOnlyAdded(DATA.instruction_first, DATA_B2.instruction_first, DATA.sentence),
+    ).toBe(true);
+    expect(
+      sentenceOnlyAdded(DATA.instruction_second, DATA_B6.instruction_second, DATA.sentence),
+    ).toBe(true);
+    for (const task of [first, second]) {
+      expect(task.instruction).toContain(DATA.sentence);
+      expect(task.instruction.split(DATA.sentence).length - 1).toBe(1);
+    }
     // the tasks' settings as the brief decides them
     for (const task of [first, second]) {
       expect(task.judgesPerson).toBe(true);
@@ -217,9 +247,14 @@ describe("the appeal task (SJA-5 to SJA-7)", () => {
   it("SJA-5 the appeal task's instruction equals the data file's lines joined and its sha256; its settings are the second judge's", () => {
     const task = taskOf("screening_appeal");
     const second = taskOf("screening_second");
-    expect(task.instruction).toBe(DATA_B6.instruction_appeal.join(" "));
-    expect(sha(task.instruction)).toBe(DATA_B6.instruction_appeal_sha256);
+    expect(task.instruction).toBe(DATA.instruction_appeal.join(" "));
+    expect(sha(task.instruction)).toBe(DATA.instruction_appeal_sha256);
     expect(sha(task.instruction)).toBe(BRIEF_SHA.screening_appeal);
+    // INC-1619: the one sentence stands right after the RULES line and nothing else moved
+    expect(
+      sentenceOnlyAdded(DATA.instruction_appeal, DATA_B6.instruction_appeal, DATA.sentence),
+    ).toBe(true);
+    expect(task.instruction.split(DATA.sentence).length - 1).toBe(1);
     expect(task.feature).toBe("screening_second");
     expect(task.judgesPerson).toBe(true);
     expect(task.provider).toBe(second.provider);
@@ -392,9 +427,9 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     expect(taskOf("screening_second").images).toEqual(rules);
     expect(taskOf("screening_appeal").images).toEqual(rules);
     expect(taskOf("screening_first").images).toBeUndefined();
-    // the versions the data files' new words moved to
+    // the versions the data files' new words moved to (INC-1619: the s2s file's one sentence, 2 → 3)
     const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
-    expect(judges.map((id) => taskOf(id).version)).toEqual([2, 2, 2]);
+    expect(judges.map((id) => taskOf(id).version)).toEqual([3, 3, 3]);
   });
 
   it("SJT-7 a test run's judges are the live judges' own definitions: every property but the id and the feature is the same value (Stage 2 B7)", () => {

@@ -1,0 +1,3 @@
+# INC-1617 (cursor-stage2-s2s) — a kind of contact the masking hides from the judges that no rule refuses (masked-contacts.test.ts, CF-MASK-1).
+# Key: `unrefused:<family or sample id>` | reason | until (a date, `permanent`, or an INC-/DEC- number).
+unrefused:7-8-digit-run | INC-1617's second half: a run of seven or eight digits is masked for the judges and refused by neither the rules check nor the form's rule; on the before-launch list | INC-1617
