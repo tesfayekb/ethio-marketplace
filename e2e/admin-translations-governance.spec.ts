@@ -2260,16 +2260,44 @@ test.describe("U4g bulk approval, order and orphans", () => {
 
       // B. THE REFUSAL. The roster's publish control is the operator's only
       //    path, and the server rule stands behind it.
+      // INC-1608 — the switch's state is decided by the roster's coverage read (`blocked`,
+      // languages-page.tsx): it draws enabled until that read has answered and then goes dead for
+      // this language. The branch is taken on the state the page reaches after its own read, never
+      // on one sample of the switch right after it drew: the read's answer is awaited (registered
+      // before the page's navigation makes the call), then the coverage it drew.
+      const statsRead = page.waitForResponse(
+        (response) =>
+          response.url().includes("/rest/v1/rpc/admin_translation_stats") &&
+          response.request().method() === "POST",
+        { timeout: 30_000 },
+      );
       await gotoReady(page, "/admin/translations");
       // INC-182 (J5) — the roster renders BOTH twins, so the publish switch
       // exists twice: it is read through the viewport's own row, never bare.
       const publish = langRow(page, PSEUDO_LANG).getByTestId(`lang-public-${PSEUDO_LANG}`);
       await expect(publish).toBeVisible({ timeout: 20000 });
+      expect(
+        (await statsRead).ok(),
+        "TR-30: the roster's own admin_translation_stats read answered",
+      ).toBe(true);
+      await expect(
+        langRow(page, PSEUDO_LANG).getByTestId(`lang-coverage-${PSEUDO_LANG}`),
+        "TR-30: the roster drew the language's coverage from that read",
+      ).toContainText(/\d/, { timeout: 20000 });
       if (await publish.isEnabled()) {
+        test.info().annotations.push({
+          type: "branch",
+          description:
+            "the switch stayed enabled after its coverage read: the door refuses the click",
+        });
         await publish.click();
         await stepUpIfPrompted(page, secret);
         await expect(page.getByTestId("lang-flags-error")).toBeVisible({ timeout: 20000 });
       } else {
+        test.info().annotations.push({
+          type: "branch",
+          description: "the switch went dead after its coverage read: its gate line says why",
+        });
         // Disabled is a legal refusal too, but only WITH its stated reason.
         await expect(
           langRow(page, PSEUDO_LANG).getByTestId(`lang-public-gate-${PSEUDO_LANG}`),

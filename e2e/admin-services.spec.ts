@@ -882,6 +882,12 @@ async function exceptionRow(page: Page, kind: ExceptionKind, id: string): Promis
     const next = page
       .getByTestId(prefix)
       .getByRole("button", { name: en["prim.table.next"], exact: true });
+    // INC-1608 — Next is dead until the list's read has answered (its total is drawn from that
+    // answer alone): on every turn of the walk the pager is sampled only while the total stands.
+    await expect(
+      page.getByTestId(`${prefix}-total`),
+      `${kind}: the list's own read drew its total`,
+    ).toBeVisible({ timeout: 20_000 });
     if (await next.isDisabled()) throw new Error(`[e2e:asf] ${kind} row ${id} is not listed`);
     const answered = page.waitForResponse(
       (response) =>
@@ -1315,23 +1321,37 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       ],
       roles,
     );
-    const viewerReader = await asStaff(viewer);
     const holderReader = await asStaff(holder);
-    const [dialsAnswer, overviewAnswer, holderDialsAnswer] = await Promise.all([
-      viewerReader.rpc("admin_screening_dials"),
-      viewerReader.rpc("admin_screening_overview"),
-      holderReader.rpc("admin_screening_dials"),
-    ]);
-    expect(dialsAnswer.error, "ASF-3: the viewer's dials door").toBeNull();
-    expect(overviewAnswer.error, "ASF-3: the viewer's overview door").toBeNull();
+    // The holder's private numbers are the one thing the page never shows, so they stay a call of
+    // this test's own (the viewer's answer must hold none of them).
+    const holderDialsAnswer = await holderReader.rpc("admin_screening_dials");
     expect(holderDialsAnswer.error, "ASF-3: the holder's dials door").toBeNull();
-    const dials = dialsAnswer.data as DialAnswer[];
-    const overview = overviewAnswer.data as OverviewAnswer;
     const holderDials = holderDialsAnswer.data as DialAnswer[];
 
+    // INC-1609 — the rows, the markets and the counts belong to the whole site, and another test
+    // of the lane adds a market between this test's reads and the page's load. The expected rows
+    // are built from the two answers the page itself drew from (registered before the load makes
+    // the calls), never from a read made earlier by this test.
     await signInStaff(page, viewer);
+    const dialsRead = page.waitForResponse(
+      (response) =>
+        response.url().includes("/rest/v1/rpc/admin_screening_dials") &&
+        response.request().method() === "POST",
+      { timeout: 30_000 },
+    );
+    const overviewRead = page.waitForResponse(
+      (response) =>
+        response.url().includes("/rest/v1/rpc/admin_screening_overview") &&
+        response.request().method() === "POST",
+      { timeout: 30_000 },
+    );
     await gotoReady(page, "/admin/safety/dials");
     await expect(page.getByTestId("safety-dials")).toBeVisible({ timeout: 20_000 });
+    const [dialsResponse, overviewResponse] = await Promise.all([dialsRead, overviewRead]);
+    expect(dialsResponse.ok(), "ASF-3: the page's own call of the dials door").toBe(true);
+    expect(overviewResponse.ok(), "ASF-3: the page's own call of the overview door").toBe(true);
+    const dials = (await dialsResponse.json()) as DialAnswer[];
+    const overview = (await overviewResponse.json()) as OverviewAnswer;
     await page.getByTestId("safety-dials-pagination-size").selectOption("100");
     await expect(page.getByTestId("safety-dials-read-only")).toHaveText(
       en["admin.safety.dials.readOnly"],
