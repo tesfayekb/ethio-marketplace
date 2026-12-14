@@ -1524,8 +1524,8 @@ ceilingFor(Local)?(<size>); was <old>.`), agreeing with the js lines, above the 
   path. Closed by content: a line of the file at the base, or an added line of its patch, holding an
   import of `@supabase/` or `@/server/supabase`, `process.env`, `import.meta.env`, `fetch(`,
   `getRequest`, `setCookie`, `createServerFn`, `supabaseAdmin`, `aiCall(` or an import of a server
-  mechanism (the alias forms, and the same files by a relative specifier). Each line is judged
-  alone (a pattern split over two lines is not read). A rename or copy passes only when both names
+  mechanism (the alias forms, and the same files by a relative specifier). Each line is judged on
+  its own; the review of the pull request stays the other half. A rename or copy passes only when both names
   pass, the file's unchanged lines read from the base at its old name; a patchless entry is read
   from git as DEC-398 reads it, and a removal needs no patch. A refusal names DEC-386's rule, the
   closed-list entry or the pattern's name, and the line (the base's, or the head's for an added

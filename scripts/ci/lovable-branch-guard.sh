@@ -731,9 +731,8 @@ exception_refusal() {
 #   of: an import of @supabase/ or of @/server/supabase; process.env or import.meta.env; fetch(;
 #   getRequest, setCookie or createServerFn; supabaseAdmin; aiCall(; an import of a server mechanism
 #   (the alias forms of the closed names, @/server/ai/providers/ and @/server/media/storage, and the
-#   same files by a relative specifier). Each line is judged alone: a pattern split over two lines is
-#   not read, and this guard is a gate for the common slip, not a parser (the review of the pull
-#   request stays the other half).
+#   same files by a relative specifier). Each line is judged on its own; the review of a pull request
+#   that changes src/server/ stays the other half of the check.
 #   A RENAME (or copy) passes only when both names pass: the new name by name and by its added lines,
 #   the old name by name, and the file's content at the base from wherever it sat (an unchanged line
 #   of a renamed file is read there, not in the patch). A patch the API does not carry is read from
