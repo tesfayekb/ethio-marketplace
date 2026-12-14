@@ -4,6 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { TREE_SCAN_MS, visitTs, walkFiles } from "../../../scripts/conformance/kit";
+import { literal } from "../../../scripts/lib/pattern";
 
 /**
  * INC-1610 — DQL-1, THE PENDING-READ CONTROLS' CENSUS. A control whose enabled state a read
@@ -116,10 +117,8 @@ export function pendingReadControls(file: string, text: string): Hit[] {
     const reached = closure(node.getText(source));
     const unguarded = [...queries].filter(
       (query) =>
-        new RegExp(String.raw`(?<![\w$.])${query.replace("$", "\\$")}\.data\b`).test(reached) &&
-        !new RegExp(String.raw`(?<![\w$.])${query.replace("$", "\\$")}\.(?:${LOADING})\b`).test(
-          reached,
-        ),
+        new RegExp(String.raw`(?<![\w$.])${literal(query)}\.data\b`).test(reached) &&
+        !new RegExp(String.raw`(?<![\w$.])${literal(query)}\.(?:${LOADING})\b`).test(reached),
     );
     if (unguarded.length > 0) {
       hits.push({
