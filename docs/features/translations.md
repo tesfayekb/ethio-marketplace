@@ -98,7 +98,7 @@ EMPTY-SET LAW (U4b-4, INC-095h): every completeness/totality gate defines its
 behavior on the empty set explicitly. An empty source catalog is NOT vacuously
 complete — when the base catalog holds zero keys the server refuses first with
 `catalogEmpty` (F1-3; the languages page reads it as the sync-first line), and
-the console's public switch is disabled with the sync-first tooltip.
+the console's public switch is disabled with the sync-first tooltip. While the coverage count is still being read, a language's public switch that is off is disabled and says Loading… (INC-1610); the pseudo generator writes six rows at a time through `runLimited` (src/lib/run-limited.ts, INC-1612), each refused key still named.
 
 INC-790 (2026-10-20): the console judges a language exactly as the door does — against the base catalogue's live keys, never against the language's own rows (`coverageAgainstBase`, translations-service.ts). A language holding no rows reads 0 of N, not 0 of 0, and its switch stays closed with the gate's line; the base language keeps its own counts.
 

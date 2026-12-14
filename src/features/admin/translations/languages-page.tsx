@@ -203,6 +203,7 @@ export function AdminTranslationsLanguagesPage() {
           <LanguagesTable
             rows={rows}
             statsByLang={statsByLang}
+            statsPending={stats.isLoading}
             dataByLang={dataByLang}
             loading={languages.isLoading}
             error={languages.error}
@@ -236,6 +237,7 @@ export function AdminTranslationsLanguagesPage() {
 function LanguagesTable({
   rows,
   statsByLang,
+  statsPending,
   dataByLang,
   loading,
   error,
@@ -247,6 +249,8 @@ function LanguagesTable({
 }: {
   rows: LanguageRow[];
   statsByLang: Map<string, TranslationStats> | undefined;
+  /** INC-1610 — the coverage read has not answered yet. */
+  statsPending: boolean;
   dataByLang: Map<string, EntityTranslationStats>;
   loading: boolean;
   error: unknown;
@@ -619,17 +623,21 @@ function LanguagesTable({
         // EMPTY-SET LAW (INC-095h): an empty catalog is not vacuously complete.
         // The server refuses it explicitly; the switch says so before the click.
         const catalogEmpty = baseKeyCount === 0;
+        // INC-1610 — while the count is read the switch is not offered: it says it is loading.
+        const countPending = !row.enabledPublic && !row.isBase && statsPending;
         const blocked =
           !row.enabledPublic &&
-          (catalogEmpty || (coverage !== undefined && coverage.remaining > 0));
-        const hint = catalogEmpty
-          ? t("admin.translations.syncFirstTooltip")
-          : coverage === undefined
-            ? undefined
-            : tv("admin.translations.publicGate", {
-                remaining: coverage.remaining,
-                total: coverage.total,
-              });
+          (countPending || catalogEmpty || (coverage !== undefined && coverage.remaining > 0));
+        const hint = countPending
+          ? t("common.loading")
+          : catalogEmpty
+            ? t("admin.translations.syncFirstTooltip")
+            : coverage === undefined
+              ? undefined
+              : tv("admin.translations.publicGate", {
+                  remaining: coverage.remaining,
+                  total: coverage.total,
+                });
         return (
           <span
             className="inline-flex min-w-0 flex-wrap items-center gap-x-2 xl:block"

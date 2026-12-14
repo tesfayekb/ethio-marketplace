@@ -1,5 +1,10 @@
 import { enBase } from "@/i18n/locales/en-base";
 import type { MessageKey } from "@/i18n/types";
+import { fill } from "@/lib/fill";
+
+/** INC-1616 — a head's `{name}` is filled by the one filler, every occurrence. */
+const fillName = (written: string | undefined, name: string) =>
+  written === undefined ? undefined : fill(written, { name });
 
 /** INC-990: base-first head. Layer fallbacks stay in the route that already carried them. */
 export function pageHead(
@@ -13,13 +18,11 @@ export function pageHead(
   const base = enBase as Partial<Record<MessageKey, string>>;
   const value = name ?? (nameKey ? base[nameKey] : "") ?? "";
   const title =
-    (nameKey && base[nameKey] === undefined
-      ? titleFallback
-      : base[titleKey]?.replace("{name}", value)) ??
+    (nameKey && base[nameKey] === undefined ? titleFallback : fillName(base[titleKey], value)) ??
     titleFallback ??
     "";
   const description = descriptionKey
-    ? base[descriptionKey]?.replace("{name}", value) || descriptionFallback || ""
+    ? fillName(base[descriptionKey], value) || descriptionFallback || ""
     : (descriptionFallback ?? "");
   return {
     meta: [

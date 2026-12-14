@@ -3,9 +3,9 @@ import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { pageHead } from "./page-head";
 import { applyPageHead } from "./page-head-client";
+import { fill } from "@/lib/fill";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-const fillOne = (text: string, name: string) => text.replace("{name}", name);
 afterEach(() => {
   document.head.innerHTML = "";
 });
@@ -78,7 +78,7 @@ it("PGH-6 navigation head mutations re-title with the current catalogue, then ba
       JSON.stringify(["head.site.pattern.title", "head.home.description", "auth.signIn", null]),
     );
   await Promise.resolve();
-  expect(document.title).toBe(fillOne(am["head.site.pattern.title"], am["auth.signIn"]));
+  expect(document.title).toBe(fill(am["head.site.pattern.title"], { name: am["auth.signIn"] }));
   applyPageHead(i18nStandIn(en));
   expect(document.title).toBe("Sign in — ethio.com");
 });
@@ -94,4 +94,34 @@ it("PGH-7 the tab's mark leads the title at 1, 99 and 99+, and leaves it plain a
   setTitleMark(null);
   applyPageHead(i18nStandIn(en));
   expect(document.title).toBe(en["head.home.title"]);
+});
+it("PGH-8 every head that carries {name} keeps its exact English, the name in every place", () => {
+  expect(
+    pageHead("head.site.pattern.title", "head.seller.description", null, "Abebe").meta,
+  ).toEqual([
+    { title: "Abebe — ethio.com" },
+    { name: "description", content: "Ads by Abebe on ethio.com." },
+    { property: "og:title", content: "Abebe — ethio.com" },
+    { property: "og:description", content: "Ads by Abebe on ethio.com." },
+    {
+      name: "ethio-head",
+      content: JSON.stringify([
+        "head.site.pattern.title",
+        "head.seller.description",
+        null,
+        "Abebe",
+      ]),
+    },
+  ]);
+  expect(pageHead("head.site.pattern.title", null, "auth.signIn").meta[0]).toEqual({
+    title: "Sign in — ethio.com",
+  });
+  expect(fill("{name} and {name}", { name: "x" })).toBe("x and x");
+  document.head.innerHTML =
+    '<title>base</title><meta name="description"><meta property="og:title"><meta property="og:description"><meta name="ethio-head" content=\'["head.admin.pattern.title","head.admin.pattern.description","admin.section.ai.title",null]\'>';
+  applyPageHead(i18nStandIn(en));
+  expect(document.title).toBe("AI features — ethio.com Admin");
+  expect(document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content).toBe(
+    "AI features in the ethio.com staff panel.",
+  );
 });

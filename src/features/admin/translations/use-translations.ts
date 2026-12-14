@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { runLimited } from "@/lib/run-limited";
 import { readFailed } from "@/lib/reader-failure";
 import { readStaticJson } from "@/lib/static-json";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -343,6 +344,9 @@ export type PseudoSummary = {
  * creates the target's row. A per-row refusal and an empty source are counted
  * and their keys named, never only counted (F4).
  */
+/** INC-1612 — the pseudo generator's writes in flight at once (ESTIMATE, ruling 1 of LS2F). */
+export const PSEUDO_IN_FLIGHT = 6;
+
 export function usePseudoGenerate() {
   const invalidate = useInvalidateTranslations();
   return useMutation({
@@ -361,7 +365,9 @@ export function usePseudoGenerate() {
       let written = 0;
       const failedKeys: string[] = [];
 
-      for (const row of keys) {
+      // INC-1612 — six writes in flight (the door's hourly dial leaves room); each row's refusal
+      // is caught here and named, so the others go on (F4).
+      await runLimited(keys, PSEUDO_IN_FLIGHT, async (row) => {
         const source = row.value ?? "";
         if (source === "") {
           failedKeys.push(row.key);
@@ -375,7 +381,7 @@ export function usePseudoGenerate() {
           }
         }
         input.onProgress?.(written + failedKeys.length, total);
-      }
+      });
 
       return { written, failed: failedKeys.length, total, failedKeys };
     },
