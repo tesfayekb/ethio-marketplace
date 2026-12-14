@@ -7424,3 +7424,204 @@ OPEN AT THE CLOSE OF THIS BLOCK: Cursor — cursor-stage2-b8 (the ad translation
 CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
 
 NUMBERING after this block: next free DEC-626, INC-1581, S1177, ACT-040, D323; the register's next row 255.
+
+## S97 — Engineering thread 2026-12-11 → 2026-12-13: records turn R21 landed; Stage 2's Cursor tasks cursor-stage2-b8, b9, b10, notices, b12, b13 and b14; the Lovable lanes LS2F → LC8 and LW; DEC-626 → DEC-633; records turn R22
+
+S97 · 2026-12-11 02:03 New York (records turn R21's merge) → 2026-12-13 (records turn R22's package, built on Lovable LW part 2's merge) · PULL REQUESTS #198 → #216 merged into dev · THE RUNNING RECORD: the Project's `claude/supervisor-running-record-2026-12-11-addendum-214.md` → `claude/supervisor-running-record-2026-12-13-addendum-217.md`. Each number's entries below are the running record's own text, copied by script from the addendum named before them; "I", "me" and "mine" in them are the supervisor. A heading entry is set as a bullet with its lines under it, as records turn R19 did.
+
+What landed (merge times New York, UTC−5):
+- 11 Dec 02:03 — #197 (Lovable, `lovable/next`, merge `855d9e480`): Records turn R21: block S96, INC-1465 to INC-1580 and every finding's later word (DEC-432) (dev's run 48733182074 success).
+- 11 Dec 06:22 — #198 (Cursor, `cursor/stage2-b8`, merge `3ae51f7b6`): Stage 2, Cursor's task b8: the ad translation's database half and its run on the one job core, the rules version's standing proof, and the appeal row's title (dev's run 48772462440 success).
+- 11 Dec 09:19 — #199 (Lovable, `lovable/next`, merge `b7acd3bfc`): LS2F: the language gate's kept list, shared failure lines, the name checks owner's name (INC-1576, INC-1553, INC-1562) (dev's run 48801095909 success).
+- 11 Dec 13:57 — #201 (Lovable, `lovable/next`, merge `9bd5b2779`): LS2G: one language-name reader, the safety code cell, two door calls into services, error helpers on the shared reader (dev's run 48852901392 success).
+- 11 Dec 15:25 — #202 (Lovable, `lovable/next`, merge `6fadcb345`): LS2J: the appeals list names its ad (INC-1505's screen half) (dev's run 48868564350 success).
+- 11 Dec 16:56 — #200 (Cursor, `cursor/stage2-b9`, merge `53ec79b64`): Stage 2, Cursor's task b9: the ad page's one public read answers a checked translation in the reader's language, the claim counts a try on a taken-over lease, the staff count of translation jobs, and two of b8's small gaps. (dev's run 48884130207 success).
+- 11 Dec 19:23 — #203 (Lovable, `lovable/next`, merge `99d8c65a9`): LS2I: the ad page draws its checked translation with the original one tap away; the Quality page counts the ad translations (dev's run 48905361388 success).
+- 11 Dec 21:50 — #204 (Lovable, `lovable/next`, merge `84d3f5f4d`): LS2H part 1: the fixed words of the eight notice events, their one reader, and the notice rows and lists (dev's run 48921573036 success).
+- 12 Dec 05:38 — #205 (Cursor, `cursor/stage2-b10`, merge `baafe15b3`): Stage 2, Cursor's task b10: the notifications core. One emit function from an event to a person's or staff's notice list and to the outbox of every enabled channel, the events as data, the closed tables, the four doors, the limit per person and per event, and Stage 2's eight events raised by triggers on the facts they tell (dev's run 48964272488 success).
+- 12 Dec 11:59 — #207 (Lovable, `lovable/next`, merge `9bb6d55ec`): LC5: unread translation counts draw no number (INC-1471); the error stack through errorStack (INC-1315) (dev's run 49000887243 success).
+- 12 Dec 12:51 — #206 (Cursor, `cursor/stage2-notices`, merge `ca1d7be89`): Stage 2, Cursor's task "notices": the notice screens on b10's doors (the member's Notifications page, the account card, the staff Notices page and tab, the notices' one service), landed from the supervisor's built and tested patch, which carries the two entry-closure lines and the page budget lines the lane's build demands. (dev's run 49006366869 success).
+- 12 Dec 13:16 — #208 (Lovable, `lovable/next`, merge `005076d66`): LC6: a count drawn before its read answers gets no zero of its own (INC-1591); CF-NUM-1 form (c) (dev's run 49008874347 success).
+- 12 Dec 15:14 — #209 (Lovable, `lovable/next`, merge `24290c11b`): LC7: one seen mark for the notice pages, logged on failure (INC-1593); focus keeps Show more pages (INC-1594) (dev's run 49021047548 success).
+- 12 Dec 21:04 — #210 (Cursor, `cursor/stage2-b12`, merge `19119fe40`): Stage 2, Cursor's task b12: the gate's proofs, Stage 2's test findings, and today's follow-ups (dev's run 49054435183 success).
+- 13 Dec 02:05 — #212 (Cursor, `cursor/stage2-b13`, merge `6ec53e024`): Stage 2, Cursor's task b13: the test lanes balanced again, and the code values in the browser tests drawn from their helpers (dev's run 49080017911 success).
+- 13 Dec 02:20 — #211 (Lovable, `lovable/next`, merge `557e97099`): Lovable LB: the notice bell, the phone's dot and the tab's unread mark (dev's run 49081256027 failure).
+- 13 Dec 04:12 — #213 (Lovable, `lovable/next`, merge `35b99753c`): Lovable LC8: Stage 2 test guards (INC-1595, INC-1596, the notice-events list) (dev's run 49091323495 success).
+- 13 Dec 05:58 — #214 (Cursor, `cursor/stage2-b14`, merge `54dbde3cd`): Stage 2, Cursor's task b14 (dev's run 49101108015 success).
+- 13 Dec 10:32 — #215 (Lovable, `lovable/next`, merge `132123065`): Lovable LW part 1: the AI and safety tab row and Start here (INC-1603, INC-1604) (dev's run 49128296970 success).
+- 13 Dec 18:22 — #216 (Lovable, `lovable/next`, merge `7185bb553`): Admin AI and safety: Dials by market and each page's purpose line (INC-1605, INC-1606) (dev's run 49178274494 success).
+The running record, `claude/supervisor-running-record-2026-12-12-addendum-215.md`, word for word:
+
+- DEC-626 (the operator, 11 Dec 17:5x NY, by question card): b10's open design goes to Fable now; he switches this chat to Fable ("fable: design and cut b10"); the delay review in the same visit.
+The running record, `claude/supervisor-running-record-2026-12-12-addendum-215.md`, word for word:
+
+- DEC-627 (the operator, same card): A3's lane-only seed approved: a test-only setting for CI's temporary backends that widens `second.pass_mark`'s site band and sets the screening test switches and the ad translation's switch there; never a migration, never on ethio-staging or ethio-prod; a conformance test refuses any other reader of its folder. Built in b12.
+The running record, `claude/supervisor-running-record-2026-12-12-addendum-215.md`, word for word:
+
+- DEC-628 (12 Dec 09:11 New York, the operator's "A B C D E" to the supervisor's five proposals of 08:1x): (A) a Lovable plan is answered with decisions within 15 minutes, Lovable builds, and CI with one supervisor run judges its head; only exact text is prototyped. (B) the supervisor applies every migration stop without a DROP on ethio-staging by the connector, whatever the file count (amends DEC-617); production stays the operator's. (C) Cursor tasks are cut larger: b11 and b12 as one task with one migration stop. (D) a slip gets a script only at its second occurrence, and the gates that refused wrongly are listed and removed. (E) one Cursor chat per task: the second half continues after "continue" (amends DEC-387's split).
+
+- DEC-628 D gate change: gate/package-task.sh no longer demands a prototype of new files that the executor designs (a task with DECIDE-AND-NAME and no PROTOTYPE, packaged under NO_PRESEND); it refused b12 wrongly. Backup gate/package-task.sh.bak-dec628d.
+The running record, `claude/supervisor-running-record-2026-12-13-addendum-216.md`, word for word:
+
+- DEC-629 (13 Dec 05:0xZ; the operator, 00:04 New York, after a walk of Lovable's preview: "may be the changes can wait for messaging and notification work in stage 3"): LB (#211) merges as built. The phone's place for notices and the admin menu's marks are reworked in Stage 3 (messaging and notifications). INC-1597 and INC-1598 are owned by that stage, not by the before-launch list.
+The running record, `claude/supervisor-running-record-2026-12-13-addendum-216.md`, word for word:
+
+- DEC-630 (the operator, 13 Dec 02:33 New York: "Yes, what other choice I have. Will there be more cursor turn before we complete this stage? Hope more and we should complete that this turn. If it can be done by lovable, we should have lovable do it") — INC-1599 becomes its own Cursor lane, cursor-stage2-b14, grown at his word (card A4) by Cursor's rules turn (INC-1509, INC-1512's rule sentence, INC-1513, INC-1533: all `.cursor/` files, which Lovable's branch check refuses). INC-1459's wrangler raise stays out (the parity smoke passed on the nightlies of 11 and 12 Dec; a package turn, G42). The e-mail sender (b11) is the one Cursor lane after it; it may join b14 at its stop once the operator names a staging mail sink that does not expire (INC-1175); the sending domain is DEC-235's.
+The running record, `claude/supervisor-running-record-2026-12-13-addendum-216.md`, word for word:
+
+- DEC-631 (the operator, 13 Dec 02:42 New York: "can we do this turn with b11, its just too many turns we are doing and it doesn't feel with all delays we can finish a single stage") — b11, the e-mail sender, joins cursor-stage2-b14 (card A4, his word). It is built and proven on CI's temporary backends against their own mail sink (Inbucket, `e2e/helpers/mail-sink.ts:9`); the staging sink of INC-1175 stays on the before-launch list. The task re-cut at 557e97099: sha256 e36bd2f8dd5276cd076cdaeec94975b64c0e869caf5eb198120e1eda5c603a87, replacing dd6aa2a1… (m-0221). Lane CB14's band 4 to 12 Cursor turns (ESTIMATE, items 4 against Cursor's last three measured ratios 1.11 to 3.00).
+The running record, `claude/supervisor-running-record-2026-12-13-addendum-216.md`, word for word:
+
+- DEC-632 (the operator, 13 Dec 02:56 New York: "email later. I have not given cursor any of the turns. please give it to me again ...") — the e-mail sender (b11) leaves Stage 2 and is built in the messaging and notifications stage from its full spec (REQ-031 written in full first); b10's core and the bell stay as built (DEC-490 (2)). b14's final task: sha256 e41005c15d61c747da6353061b102a98f8bd1067e854d3307f48c0886f5327f5 at 557e97099 (m-0223); the files dd6aa2a1… and e36bd2f8… are withdrawn, never started. Lane CB14 at 2.25 to 7 Cursor turns (ESTIMATE).
+The running record, `claude/supervisor-running-record-2026-12-13-addendum-217.md`, word for word:
+
+- DEC-633 (the operator, 05:24 New York, 13 Dec): "LW yes, please dont wait for me, continue working". Lane LW (INC-1603 to INC-1606) goes to Lovable now in two pull requests; records turn R22 follows it.
+### `docs/governance/reports/cursor-stage2-b8.report.md` §Records (#198, merge `3ae51f7b6`), word for word
+
+DEC — none.
+
+INC — INC-1581 (11 Dec 2026; found by Cursor at cursor-stage2-b8's migration stop; OPEN). Defect: `ad_translation_claim` counts no try when it takes over a claim whose lease is over, so a job whose worker always ends before it records (a crash, a timeout of the route) is claimed again at every lease end without limit, and its AI spend with it. Class: a queue's retry bound (concern: the ad translation queue; mechanism: `ad_translation_claim` and `ad_translation_record`, `supabase/migrations/20261211062400_feab926b-535e-4bdb-b838-25a9cc7cc7e9.sql`). Cause: the design counts a try only at a recorded `failed`. Fix: the takeover of an expired claim counts one try and the third closes the job `failed` with the failure `timeout`, in cursor-stage2-b9 (Stage 2's next ad translation lane, the ad page's read, with a migration stop), before the feature `ad_translation` is switched on. Prevention: a proof case and a browser test of a lease that runs out three times.
+
+INC — INC-1505 FIXED (the appeal row carries its ad's title; the screen draws it in Lovable's close-out).
+
+INC — INC-1572 FIXED (`errorName` in `src/lib/error-text.ts`; the caught-error census's fifth form, ERRT-8, ERRT-10).
+
+INC — INC-1574 FIXED (`runLeasedJob` for every route job; JCC-1 and JCC-2).
+
+INC — INC-1573 CLOSED — no defect (`screening_policy_version` digests the word list through the secret hash; the standing proof is in migration file 1, on scratch markets only, and is the prevention).
+
+INC — the storage purge's allowance line of INC-1383's class is removed (`scripts/conformance/answer-shapes-allowlist.txt`; SPG-9): its lease answer is shape-checked.
+
+INC — finding (not numbered): the brief's CONSUMERS line for `admin_screening_exceptions` said no browser test asserts the appeal row's key list; SCD-9 did (`e2e/screening-pipeline.spec.ts:1322`); corrected in this lane by the operator's authorisation. The brief template's census for "exact lists over an answer's keys" missed an `e2e` spec because `rg -n admin_screening_exceptions e2e` finds the call and not the assertion beside it: the census should grep each answer's key names too (rule 00's own plan step already says so).
+
+INC — finding (not numbered): the one job core's guard (JCC-1, JCC-2, `src/server/jobs/job-core.census.test.ts`) is not named in `scripts/conformance/wired.test.ts` (K3). Fix: one `toContain("JCC-2")` line beside the gateway census's (`wired.test.ts:330`), in a lane whose scope names that file.
+
+register row — `ad_translation_jobs`, `ad_translation_enqueue`, `ad_translation_claim`, `ad_translation_record`, `ad_translation_source`, `ad_translation_fingerprint`, `ad_translation_language`, trigger `ad_translation_entry` | concern: a live ad's own words put into the other site languages, one queue | mechanism: the table `ad_translation_jobs` (born closed), the trigger on `listings`, the two service-only doors, the job `ad-translation-run` (`src/server/jobs/ad-translation-run.ts`) on the feature `ad_translation` (ships off), the task `ad_translation` (`src/server/ai/tasks.ts`) | guard: ATJ-1 to ATJ-7 (`e2e/ad-translation-jobs.spec.ts`), ADT-1 to ADT-8, GWC-16, AIM-6, CF-JOBS-1 | doc: `docs/governance/moderation-design.md` §10.
+
+register row — the one job core: `runLeasedJob` (`src/server/jobs/job-core.ts`) | concern: the pause read, the lease, the release and the one heartbeat of every route job | consumers: `screening-run`, `screening-test-run`, `name-check-catchup`, `storage-purge`, `ad-translation-run` | guard: JCC-1 (no other caller of `job_lease_take`, `job_lease_release`, `job_run_finish` under `src/`), JCC-2 (proven on a plant), SPG-9.
+
+register row — `errorName` (`src/lib/error-text.ts`) | concern: a caught error's name for a log line | guard: ERRT-8 (the form `"name" in x ? x.name` read elsewhere), ERRT-10.
+
+register row — `kitMaterialOf` (`src/server/translation-pipeline.ts`) | concern: the kit as a translator is given it | consumers: the screens' translator (`runChunk`) and the ad translation | the one builder.
+
+register row — `ad_translation_language(uuid)` (K1: the one read of the language the newest verdict that named one gave the ad; the enqueue and the claim both read it).
+
+changelog — Stage 2 b8: the ad translation's queue, doors and run (shipped off), one job core for every route job, the appeal row's title.
+
+roadmap — tick the line for Stage 2 b8 (the ad translation's database half and its run, the one job core, the rules version's proof, the appeal row's title) after CI is green and the operator has merged; next: cursor-stage2-b9 (the ad page's read, the Quality page's count, INC-1581's fix, with a migration stop).
+
+slip — none.
+### `docs/governance/reports/cursor-stage2-b9.report.md` §Records (#200, merge `53ec79b64`), word for word
+
+DEC — none.
+
+INC — INC-1581 FIXED (a takeover counts a try; three close the job `failed`)
+
+INC — INC-1583 FIXED (the job core's census named in the wiring list)
+
+INC — INC-1584 FIXED (the reaper removes stale scratch languages)
+
+INC — (new, raise) a scratch market that fails its removal holds one of its worker's five codes for three hours, and a test whose `afterEach` throws leaves the rows of its later reapers (section 13).
+
+INC — (new, raise) CI's measured lane spread is over its 25 % limit (mean 538 s, largest 699 s, lane 1, +30 %): the lanes' times no longer match the plan's weights (section 13).
+
+register row — the ad page's one public read: `public_listing(text,text)` answers the reader's checked translation through the one rule `public_listing_translation(listings,text,boolean)` (service-only; the switch is an argument, so a proof drives every branch); guard: PLT-1 to PLT-4, ADP-4 and ADP-5.
+
+register row — the translation queue's claim: `ad_translation_claim(integer)` counts a try on every takeover of an expired lease and closes the third one `failed` with `lease`; guard: ATJ-8 and file 2's proof.
+
+register row — the screening readers: `admin_ad_translation_jobs()` (`screening:view`; counts by state and the failed ones by language, scoped by the ads' home country) joins the screening area's readers; guard: PLT-5 and PLT-6.
+
+register row — the e2e residue reaper: `reapStaleScratchLanguages` (`e2e/global-setup.ts`) with its pure plan `e2e/helpers/language-reap-plan.ts`, which the maker `scratchTarget` also reads; guard: SLP-1 to SLP-5.
+
+changelog — Stage 2 b9: the ad page's read answers a checked translation in the reader's language (switched off), the claim counts every try, the staff count of translation jobs
+
+roadmap — none (the tick lands through the records turn).
+
+slip — none.
+### `docs/governance/reports/cursor-stage2-b10.report.md` §Records (#205, merge `baafe15b3`), word for word
+
+INC — a scratch market's staff notices (`notices.country_code`, no person) are not removed by `removeScratchMarketRows` and stay until the 180-day prune. Class: test residue; mechanism: the scratch-market reaper. Owner: cursor-stage2-b12.
+(INC-1589, assigned by ruling 1, point 5; the text is the ruling's, word for word.)
+
+INC — a scratch market whose scratch staff account has its base `user` role scoped to the market cannot be removed: `removeScratchMarketRows` deletes `user_roles` by `scope_country`, `user_roles_protect` refuses the base role's row while its user exists, and the setup reaper throws at the countries step before it reaches the scratch users, so the maintenance pass stops and the market's code stays out of the worker's scratch pool. Seen on ethio-staging on 12 Dec: three markets (QM, XC, XK) from 11 Dec, which cost the first `screening-pipeline` run four tests. Class: test residue and reaper order; mechanism: the scratch-market reaper (`e2e/helpers/scratch-market-rows.ts`, `e2e/global-setup.ts`). Owner: the supervisor to assign.
+
+register row — telling a person or staff about an event → `notify_emit` → the notice census (CF-NTC-1 to CF-NTC-4) → exceptions: none
+
+changelog — Stage 2 b10: the notifications core (one emit function, the events as data, the notice list's doors, Stage 2's eight events raised by triggers; the e-mail channel ships off)
+
+roadmap — Stage 2, b10 (the notifications core): done; LS2H (the notice screens) and b11 (the e-mail channel) follow
+
+DEC — none asked by this lane.
+
+slip — none.
+### `docs/governance/reports/cursor-stage2-notices.report.md` §Records (#206, merge `ca1d7be89`), word for word
+
+INC — INC-1592 FIXED (cursor-stage2-notices stop 1, 12 Dec): a refetch of a notice list's first page after Show more could leave a row out until the page was reopened (lines 17 and 18 of src/features/notices/use-notice-pages.ts). Fixed in this task by ruling 1 item 3; NPS-6.
+
+changelog — Stage 2: the notice screens (the Notifications page, the account card, the staff Notices page; the bell follows)
+
+roadmap — Stage 2, the notice screens (LS2H part 2): done; the bell, a phone's dot and the tab's mark follow as a small lane
+
+register row — none: the brief's REGISTER line says this task adds no row.
+
+DEC — none.
+
+slip — none.
+### `docs/governance/reports/cursor-stage2-b12.report.md` §Records (#210, merge `19119fe40`), word for word
+
+DEC-346: the lane never edits the shared ledgers; these lines go word for word, with no numbers.
+
+- INC — INC-1595 OPEN (cursor-stage2-b12 stop 1, finding F2; owner: the before-launch list): ASF-5 (e2e/admin-services.spec.ts:1513) presses the emergency stop through its screen, which CF-HELPERS-19 does not see because it judges a call of the stop door by name.
+- INC — INC-1587 OPEN (cursor-stage2-b12 stop 2; owner: the next Cursor tests-and-CI lane). Cause: `e2e/failure-crawl-admin-system.spec.ts` grew to one 745 s group on mobile-360 (15 tests over the pages of `e2e/helpers/crawl-pages.ts` area admin-system), above LWM-11's 653 s ceiling, so one lane's wall time is at least 745 s whatever the plan does; and the committed fallback `scripts/ci/lane-weights.json` lacks 13 spec files, which CF-LANES-2 costs at the median file and cannot see. Fix: split that crawl spec by area (cursor-bundle-c6 part C's form), then re-weigh by `scripts/ci/lane-weights.ts` from a green all-lanes run. Prevention: LWM-12 in `scripts/ci/lane-weights.test.ts` (the files the committed weights do not hold, costed by tests × `medianCost`, at most SPREAD_LIMIT of one lane's mean seconds), landed with the re-weigh.
+- INC — INC-1588 FIXED (cursor-stage2-b12): the three siblings and the afterEach chain in both ad translation specs. Its prevention, a census of code-shaped literals in `e2e/` specs with a dated allowlist, is owned by the next Cursor tests-and-CI lane.
+- INC — the later word "FIXED in cursor-stage2-b12" on each Part D item built here, with its commit: INC-1575 (`de7618c06`), INC-1564 (`64fa73e8e`), INC-1557 (`b50081f2a`), INC-1566 (`56bef9314`), INC-1492 and INC-1500 (`c25f1dad0`), INC-1497 (`8c91b34c4`), INC-1503 (`8b641df96`), INC-1512 (`08baba1c5`; its rule 20 sentence waits for a rules turn), INC-1534 (`12f27735e`), INC-1535 (`d0e93bbd5`), INC-1589 (`3e74756c3`), INC-1590 (`bc0286d3c`), INC-1586 (`bada61f11`), INC-1588 (`bce1ba140`, `79af22239`), INC-1570 (`e4eebc86d`, the migration; `3c7b4f1f2`, its first callers), INC-1474 (`b8e1006d8`), INC-1315's server line (`4a175b681`). INC-1583 and INC-1584 were FIXED before the base (`707052da3`, `6bd1f4729`). INC-1459 and INC-1533 stay OPEN (a package turn; a rules turn).
+- register row — a new row "a switch or band a test needs on a temporary backend" → the lane seed (`supabase/lane-seed/screening-gates.sql`, applied by `apply_lane_seed` in `scripts/ci/local-backend-db.sh` from `.github/workflows/local-backend-proof.yml` alone) → its census (`scripts/conformance/lane-seed.test.ts`, CF-LSEED-1 to 5) → exceptions: none.
+- register row — the screening claim's row (`screening_test_claim`) gains "aimed by set": `p_set uuid DEFAULT NULL`, an unknown set is `badValue:set`, a call without it claims every set as before; callers: the test-run job (no set), `runTestWorker` and `runTestWorkerUntil` (SPT-1, SPT-5 pass their own).
+- changelog — Stage 2 b12: the lane seed and the gate's end-to-end proofs; an aimed test claim; Stage 2's test findings
+- roadmap — Stage 2, b12 (the gate's proofs): done; b11 (the e-mail sender) follows
+- slip — none.
+### `docs/governance/reports/cursor-stage2-b13.report.md` §Records (#212, merge `6ec53e024`), word for word
+
+DEC-346: the lane never edits the shared ledgers; these lines go word for word, with no numbers.
+
+- INC — OPEN (found at cursor-stage2-b13, finding F1; owner: the next lane that may write a migration): "deadlock detected" ends a test on a listing path in four tests, six occurrences in the pull request's three CI runs (`e2e/posting-routes.spec.ts:1105` PR-23 twice, `e2e/legal-certify.spec.ts` LG-16 twice and LG-21, `e2e/my-listings-ad.spec.ts` MLA-15), none of them before in the flake ledger; PR-23 failed both attempts once and failed its lane. Cause: not read (no Postgres log in the artifacts); a second session that takes a lock on a listing against `admin_review_listing` or a listing reap, with the lane seed's stand-in job workers on, is the reading and is unproven. Fix: read the cycle from a lane's Postgres log and give the holders one lock order. Prevention: the lock-order census over the job workers' paths in the lane seed's mode.
+- INC — INC-1587 FIXED in cursor-stage2-b13: `e2e/failure-crawl-admin-system.spec.ts` split by route into `-site`, `-controls` and `-records` (`3989c8882`); the weights written again from run 49041140913 with a tree filter (`0048ab34f`, `3989c8882`); LWM-12 costs the spec files the committed weights lack by their tests (`b9fe150af`); CFC-7 holds every crawl row to one test (`3989c8882`).
+- INC — INC-1588 its prevention landed in cursor-stage2-b13: CF-E2E-CODE-1 and 2 (`scripts/conformance/e2e-codes.test.ts`, `93fb54fc5`), no allowlist line; the one hit, TR-25's `sw`, drawn from the picker's list (`ce2355636`, `713038eb2`).
+- INC — operators' steps: none.
+- register row — the lane plan's row (`scripts/ci/lane-plan.ts`, `scripts/ci/lane-weights.ts`) gains "unweighed files costed by LWM-12" (`costUnweighed`: the spec files the committed weights lack, at their tests × `medianCost`, put a lane at most `SPREAD_LIMIT` above the mean); `listPlaywrightTests` is the one Playwright listing the lane censuses share (`lanes.test.ts`, `failure-crawl.test.ts`, `lane-weights.test.ts`); the weighing step leaves out a file the tree no longer holds (LWM-13).
+- register row — a new row "a code a browser test writes" → the helpers' draws (`drawScratchLanguageCode`, `malformedLanguageCodes` and `drawFreePickerLanguage` in `e2e/helpers/language-reap-plan.ts`; `scratchCountryCode` in `e2e/helpers/countries.ts`; `drawPickerLanguage` in `e2e/helpers/translations.ts`) → its census (`scripts/conformance/e2e-codes.test.ts`, CF-E2E-CODE-1 and 2) → exceptions: none.
+- changelog — Stage 2 b13: the browser lanes balanced again (the admin-system crawl split, LWM-12); the browser tests' codes drawn from their helpers
+- roadmap — Stage 2, b13 (tests and CI): done; b11 (the e-mail sender) follows
+- slip — none.
+### `docs/governance/reports/cursor-stage2-b14.report.md` §Records (#214, merge `54dbde3cd`), word for word
+
+DEC — none this turn.
+
+INC — INC-1599: the INC's later word: FIXED in cursor-stage2-b14 (commits `ba1304be4` and `76ad37244`). INC-1509: FIXED in cursor-stage2-b14 (commit `bc7cf2f46`). INC-1513: FIXED in cursor-stage2-b14 (commits `a40feb644`, `6deaa4c3b`). INC-1533: FIXED in cursor-stage2-b14 (commit `f8d7337ef`). INC-1512: its rule sentence landed in cursor-stage2-b14 (commit `63e5f5f08`).
+
+INC — INC-1602, text word for word from ruling 1, item 5: "Your finding on `feed_reindex_sweep` is INC-1602 (the queue rows before the ad, no cycle found because every queue writer uses `ON CONFLICT DO NOTHING`). It is not this task's: it joins the before-launch list (card A6). If the widened `lockOrderOffenders` names it, it takes one allowlist line in the judge's own allowlist form, reason "INC-1602: queue rows locked SKIP LOCKED before the ad; every queue writer inserts ON CONFLICT DO NOTHING, so no cycle", until INC-1602." (The widened judge does not name it; no allowlist line was written. Location: `supabase/migrations/20261009052418_8f39bc0a-40c5-4c4a-b699-d99a4c333a3c.sql:423-446`, then `feed_index_refresh` `:43-47`.)
+
+register row — THE LOCK ORDER (amended): `LOCK_ORDER` (`scripts/conformance/migration-guards.ts`: listings, screening_appeals, screening_jobs, held equal to `LOCK_TABLE` by MGR-22) and its judge `lockOrderOffenders`; now also the second half of the order: whoever writes a row of one of an ad's child tables (any table with a foreign key to `listings` and any table keyed by one of those, derived by `adChildTablesOf` in `scripts/conformance/migration-reader.ts`: 20 on the tree) takes the ad's row first (`FOR NO KEY UPDATE`), the ad's row counting for an `UPDATE`, a `DELETE`, a `FOR UPDATE` / `FOR SHARE` / `FOR KEY SHARE`, or an INSERT into a direct child (its foreign key's key share); judged for roots (a function no other function calls and no trigger function). Tests MGR-17, MGR-22 to MGR-24, MGR-29 to MGR-31; its caller named in `wired.test.ts`. Limits: a trigger on a child table is not followed; two ads against each other are not ordered; a function another function calls or a schedule runs is judged as the SQL reaches it; a foreign key dropped by an ALTER TABLE leaves its table a child.
+
+register row — THE PUSH JUDGE (amended): `.cursor/hooks/judge-git.ts` — a push of the lane's own `cursor/…` branch, unforced, passes only when the task's report (`<stem>.report.md`, or the newest `<stem>.stop-<n>.md`) at HEAD holds a line `Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>` whose `<id>` is the tree of the last commit that changes more than `docs/governance/reports/**` (a push needs the report's self-review of the tree); else the rule `push-unreviewed`. Tests CF-ENVHOOK-10, -11, -12 beside the hook's own; rule 80 names the line's form.
+
+changelog — Stage 2 b14: one lock order for an ad's rows (INC-1599); Cursor's rules turn (INC-1509, INC-1512, INC-1513, INC-1533)
+
+roadmap — Stage 2, b14 (the lock order and the rules turn): done; Stage 2's Cursor work is complete; the e-mail sender moves to the messaging and notifications stage
+
+roadmap — the line "Cursor's next rules turn: INC-1509, INC-1513, INC-1533" ticked
+
+slip — none.
+
+The operator's step: after the merge, the production apply of the one migration file, `apply 894a597d → expect mark 20261213100000`.
+The findings of this block, INC-1581 → INC-1608, are in docs/tracking/incidental-findings.md, each with the running record's entry, every line of a lane's Records that names it, and the supervisor's later word. The later words of the forty findings records turn R21 left open are there too, each read again on dev: twenty-five FIXED (INC-1522 since 7 Dec: R21's OPEN word for it was a misread, S1214), fifteen OPEN with their owners.
+
+The slips of 11 → 13 Dec, S1177 → S1214, are in docs/governance/instructions-amendments.md §Slips, word for word from the running record.
+
+THIS TURN — records turn R22: everything since block S96 into the repository, and every finding's later word from INC-1581 on and of the findings R21 left open, each FIXED word read against a lane's Records, the pull request that names it, or dev `7185bb553`, each OPEN word with a read that shows the defect still on dev or names its owner's lane that has not run. The register rows 255 → 265 from the lanes' Records, their amendment lines under records turn R22's heading; the changelog; the roadmap (the order of work from 2026-12-13, one unticked line per owner of an open finding, line 3 this turn's brief); the launch gate (its section of 2026-12-13); system-state; the handoff of 2026-12-13.
+
+OPEN AT THE CLOSE OF THIS BLOCK: Stage 2's planned work is merged and on ethio-prod. What remains of Stage 2: INC-1582 (the safety log draws an ad's id: the door half for a Cursor lane on the operator's word, then Lovable's screen half). The operator: the Amharic test answers, the sets and the pass marks sealed; then the translation switch and each market's switch; the e-mail channel (cursor-stage2-b11) later, by his word (DEC-632). Cursor's next rules turn: INC-1512's rule 20 sentence, INC-1533, INC-1607. Every screening AI feature is off.
+
+CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
+
+NUMBERING after this block: next free DEC-634, INC-1609, S1215, ACT-040, D323; the register's next row 266.
