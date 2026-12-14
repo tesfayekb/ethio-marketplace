@@ -245,6 +245,7 @@ Not yet run: the first push of this branch carries this report with this section
 - The guard judges a line by itself and by the patterns of the brief's list (with the choices of Departure 5); it is a check beside the supervisor's review of any Lovable pull request that touches `src/server/`, not a parser of the language. It is exercised only by planted inputs and the 133 real files of today's tree: it has not yet judged a real Lovable pull request, which can happen only once dev holds it (it runs from the base, DEC-413).
 - The logs of the earlier CI run 49294102576 were not read beyond the one job's name and conclusion the ruling gives.
 - Not run: a prototype (DEC-628 A, as the brief says).
+- The scratch directory `/tmp/ethio-scratch/cursor-stage2-s2s/` (the red-first outputs named in section 5, the census script and its output, the probe, the gate's logs, the migration's working files) was removed after the gate, as ruling 1 orders; the files named there no longer exist, and the figures in this report are the ones the commands printed while they did.
 
 ## 13. Findings
 
