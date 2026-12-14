@@ -234,7 +234,11 @@ None. FLAGS `no-new-string`: no key added or changed (`git diff --name-only 5651
 
 ## 11. CI
 
-Not yet run: the first push of this branch carries this report with this section open; the verdicts follow in the `cursor-stage2-s2s: report` commit.
+The pull request's checks (`gh pr checks 223`) on the head of the one push, `966f66a68` (its code tree is the last code commit `f7de3c5a8`'s: the two commits after it change only `docs/governance/reports/`), run 49340565220 (workflow CI, event pull_request, 27 min 32 s): 45 pass, 0 fail, 2 skipping (`Lovable branch guard (DEC-413)`, which judges a Lovable branch, and `Promote to main (fast-forward on green)`, which runs only on `dev`). The jobs: Build, typecheck, lint; Component tests; Changed test files, each alone; Migration linter (with self-test); i18n used-on map; Hardcoded string scan; Import gate guard; Listing-write seam guard; Browse-path guard; Marketplace weight guard; First-paint bundle budget; Gitleaks; Dependency vulnerability audit; Semgrep; E2E preflight (migration parity, staging); Lovable branch guard ran (INC-1460); Scope; CodeQL and its three analyses (actions, python, javascript-typescript); E2E lanes: Backend images, lanes 1 to 16, smoke, e-mail, webkit and repeat on a temporary Supabase, and the lanes' summary; `E2E (Playwright, ethio-staging)`.
+
+`branches/cursor/stage2-s2s/ci-status.md` on `ci-evidence` (first six lines): commit `966f66a684c2cc51e40f7cf606777a3a66dadd37`, conclusion SUCCESS, completed 2026-12-14T17:20:42Z, run 49340565220. `branches/cursor/stage2-s2s/e2e-last-failure.md`: "last E2E run 49340565220 passed". The base's (dev) evidence is in the report's first paragraph.
+
+Other runs on the branch, read by `gh run list`: 49340544305 (CI, cancelled after 27 s, superseded by the push's run: no verdict, rule 40 (d)); 49340560853 (Lovable branch guard, skipped); 49294102576 (the migration stop's push, failed at the staging preflight, ruled not to be re-run, section 10 item 9). One `gh pr checks --watch` ended on a transport error (`TLS handshake timeout` reaching api.github.com) and was started again; no run was re-run.
 
 ## 12. Limits
 
