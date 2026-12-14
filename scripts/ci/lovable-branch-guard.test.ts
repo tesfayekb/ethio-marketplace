@@ -242,18 +242,19 @@ describe("a Lovable branch's pull request changes only screen files (DEC-394)", 
   });
 
   it("CF-LVB-8 a rename away from a forbidden path refuses; a forbidden path on a later page refuses", () => {
+    // DEC-637: a plain server module is no longer forbidden, so the planted old name is a closed file.
     const renamed = run([
       [
         {
           filename: "src/components/x.ts",
-          previous_filename: "src/server/x.ts",
+          previous_filename: "src/server/route.ts",
           status: "renamed",
         },
       ],
     ]);
     expect(renamed.code).toBe(1);
     expect(renamed.out).toContain(
-      "src/server/x.ts — renamed to src/components/x.ts: src/server/** — server code (DEC-386)",
+      "src/server/route.ts — renamed to src/components/x.ts: src/server/** — server code (DEC-386)",
     );
     const later = run([[modified("src/routes/index.tsx")], [modified("package.json")]]);
     expect(later.code).toBe(1);
@@ -1905,5 +1906,399 @@ describe("the entry's closure of the ceilings file (DEC-390, cursor-stage2-b12 A
     const viaGit = runInGit([[noPatch(CLOSURE_FILE)]], tree);
     expect(viaGit.code, viaGit.out).toBe(1);
     expect(viaGit.out).toContain(NOT_A_SHAPE);
+  }, 120_000);
+});
+
+/**
+ * DEC-637 (cursor-stage2-s2s) — a plain server module under src/server/ passes. Every case plants a
+ * base checkout (a scratch directory holding the base's files: the guard runs in the base, DEC-413)
+ * and the API's patch for the change; the patchless cases plant a remote as CF-LVB-13 does.
+ */
+const SERVER_RULE = "src/server/** — server code (DEC-386)";
+const PLAIN = [
+  "export const a = 1;",
+  "export const b = 2;",
+  "export function sum(x: number) {",
+  "  return x + a + b;",
+  "}",
+];
+const asText = (lines: string[]) => `${lines.join("\n")}\n`;
+const addedPatch = (lines: string[]) =>
+  `@@ -0,0 +1,${lines.length} @@\n${lines.map((line) => `+${line}`).join("\n")}`;
+const removedPatch = (lines: string[]) =>
+  `@@ -1,${lines.length} +0,0 @@\n${lines.map((line) => `-${line}`).join("\n")}`;
+
+/** A scratch directory standing for the base checkout, holding `files`. */
+function baseWith(files: Record<string, string>): string {
+  const dir = mkdtempSync(join(SCRATCH, "server-base-"));
+  for (const [path, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), body);
+  }
+  return dir;
+}
+
+/** The refusal's own words for a closed file. */
+const closedBy = (path: string, status: string, why: string) =>
+  `${path} — ${status}: ${SERVER_RULE}; DEC-637 keeps it closed: ${why}`;
+
+/** A plain file at the base with `line` inserted as its third line: the API's patch and the new line's number. */
+const withLine = (line: string) => patchOf(PLAIN, (lines) => lines.splice(2, 0, line));
+
+describe("a plain server module passes the Lovable branch guard (DEC-637)", () => {
+  it("CF-LVB-37 a plain server module's change passes — modified, added, removed, nested", () => {
+    const dir = baseWith({
+      "src/server/plain.ts": asText(PLAIN),
+      "src/server/nested/deep.ts": asText(PLAIN),
+      "src/server/gone.ts": asText(PLAIN),
+    });
+    const edit = patchOf(PLAIN, (lines) => {
+      lines[1] = "export const b = 3;";
+    });
+    const result = runAt(dir, [
+      [
+        modified("src/server/plain.ts", edit),
+        modified("src/server/nested/deep.ts", edit),
+        { filename: "src/server/fresh.ts", status: "added", patch: addedPatch(PLAIN) },
+        { filename: "src/server/gone.ts", status: "removed", patch: removedPatch(PLAIN) },
+      ],
+    ]);
+    expect(result.code, result.out).toBe(0);
+    expect(result.out).toContain("4 file(s), none outside what a Lovable branch may change");
+  });
+
+  it("CF-LVB-38 an added line holding any closed pattern refuses with the rule and the line; a line beside it passes", () => {
+    const dir = baseWith({ "src/server/plain.ts": asText(PLAIN) });
+    const mechanisms = [
+      "route",
+      "door",
+      "request-scope",
+      "security-headers",
+      "upstream",
+      "stand-in",
+      "ai/gateway",
+      "media/storage",
+    ];
+    const table: [string, string][] = [
+      ['import { createClient } from "@supabase/supabase-js";', "an import of @supabase/"],
+      ["import { x } from '@/server/supabase/user-client';", "an import of @/server/supabase"],
+      ['import { x } from "@/server/supabase";', "an import of @/server/supabase"],
+      ["const key = process.env.KEY;", "process.env"],
+      ["const key = process?.env.KEY;", "process.env"],
+      ["const mode = import.meta.env.MODE;", "import.meta.env"],
+      ["const r = await fetch(url);", "fetch("],
+      ["const r = await fetch (url);", "fetch("],
+      ["const r = getRequest();", "getRequest"],
+      ["setCookie(name, value);", "setCookie"],
+      ["export const f = createServerFn();", "createServerFn"],
+      ["const client = supabaseAdmin;", "supabaseAdmin"],
+      ["const verdict = await aiCall(task);", "aiCall("],
+      ['import { x } from "@/server/ai/providers/gemini";', "an import of a server mechanism"],
+      ...mechanisms.map((name): [string, string] => [
+        `import { x } from "@/server/${name}";`,
+        "an import of a server mechanism",
+      ]),
+      ['import { x } from "./upstream";', "an import of a server mechanism"],
+      ['import { x } from "../door";', "an import of a server mechanism"],
+      ['import { x } from "./providers/gemini";', "an import of a server mechanism"],
+      ['import { x } from "../supabase/user-client";', "an import of a server mechanism"],
+      ['const m = await import("@supabase/supabase-js");', "an import of @supabase/"],
+      ['const x = require("@supabase/supabase-js");', "an import of @supabase/"],
+    ];
+    for (const [line, rule] of table) {
+      const result = runAt(dir, [[modified("src/server/plain.ts", withLine(line))]]);
+      expect(result.code, line).toBe(1);
+      expect(result.out, line).toContain(
+        closedBy(
+          "src/server/plain.ts",
+          "modified",
+          `line 3 of src/server/plain.ts in the head (an added line) holds ${rule}`,
+        ),
+      );
+    }
+    // Lines beside the patterns: other imports, names that merely contain a word, a server module that
+    // is not a mechanism.
+    const open = [
+      'import { formatPrice } from "@/lib/format";',
+      'import { clean } from "@/server/screening/clean";',
+      'import { ok } from "@/server/answer";',
+      'import type { Row } from "@/integrations/supabase/types";',
+      'import { helper } from "./helper";',
+      "const fetched = items.filter(Boolean);",
+      "export const processEnvelope = 1;",
+      "export const aiCallCount = 0;",
+    ];
+    for (const line of open) {
+      const result = runAt(dir, [[modified("src/server/plain.ts", withLine(line))]]);
+      expect(result.code, `${line}\n${result.out}`).toBe(0);
+    }
+    // An added file is judged line by line from its first line: the number is the file's own.
+    const added = runAt(dir, [
+      [
+        {
+          filename: "src/server/fresh.ts",
+          status: "added",
+          patch: addedPatch([...PLAIN, "const r = await fetch(url);"]),
+        },
+      ],
+    ]);
+    expect(added.code, added.out).toBe(1);
+    expect(added.out).toContain(
+      closedBy(
+        "src/server/fresh.ts",
+        "added",
+        "line 6 of src/server/fresh.ts in the head (an added line) holds fetch(",
+      ),
+    );
+  });
+
+  it("CF-LVB-39 the base's own lines count: a closed line already in the file refuses a patch that never touches it", () => {
+    const base = [...PLAIN];
+    base.splice(2, 0, "const key = process.env.KEY;");
+    const dir = baseWith({ "src/server/leaky.ts": asText(base) });
+    const edit = patchOf(base, (lines) => {
+      lines[0] = "export const a = 2;";
+    });
+    const result = runAt(dir, [[modified("src/server/leaky.ts", edit)]]);
+    expect(result.code, result.out).toBe(1);
+    expect(result.out).toContain(
+      closedBy(
+        "src/server/leaky.ts",
+        "modified",
+        "line 3 of src/server/leaky.ts at the base holds process.env",
+      ),
+    );
+    // Deleting the line does not open the file: the base held it.
+    const removal = runAt(dir, [
+      [
+        modified(
+          "src/server/leaky.ts",
+          patchOf(base, (lines) => lines.splice(2, 1)),
+        ),
+      ],
+    ]);
+    expect(removal.code, removal.out).toBe(1);
+    expect(removal.out).toContain("line 3 of src/server/leaky.ts at the base holds process.env");
+    // Removing the file refuses as well: a deletion is a change of the same file.
+    const gone = runAt(dir, [
+      [{ filename: "src/server/leaky.ts", status: "removed", patch: removedPatch(base) }],
+    ]);
+    expect(gone.code, gone.out).toBe(1);
+  });
+
+  it("CF-LVB-40 the closed files stay refused whatever they hold, at the base and in the tree", () => {
+    const table: [string, string][] = [
+      ["src/server/route.ts", "src/server/route.ts is on the closed list (a server mechanism)"],
+      ["src/server/door.ts", "src/server/door.ts is on the closed list (a server mechanism)"],
+      [
+        "src/server/request-scope.ts",
+        "src/server/request-scope.ts is on the closed list (a server mechanism)",
+      ],
+      [
+        "src/server/security-headers.ts",
+        "src/server/security-headers.ts is on the closed list (a server mechanism)",
+      ],
+      [
+        "src/server/upstream.ts",
+        "src/server/upstream.ts is on the closed list (a server mechanism)",
+      ],
+      [
+        "src/server/stand-in.ts",
+        "src/server/stand-in.ts is on the closed list (a server mechanism)",
+      ],
+      [
+        "src/server/ai/gateway.ts",
+        "src/server/ai/gateway.ts is on the closed list (the AI gateway)",
+      ],
+      [
+        "src/server/ai/providers/planted.ts",
+        "everything under src/server/ai/providers/ is on the closed list",
+      ],
+      [
+        "src/server/supabase/planted.ts",
+        "everything under src/server/supabase/ is on the closed list",
+      ],
+      [
+        "src/server/supabase/deep/planted.ts",
+        "everything under src/server/supabase/ is on the closed list",
+      ],
+      ["src/server/imports/route.ts", "every file named route.ts is on the closed list"],
+      ["src/server/a/b/route.ts", "every file named route.ts is on the closed list"],
+    ];
+    const dir = baseWith(Object.fromEntries(table.map(([path]) => [path, asText(PLAIN)])));
+    const edit = patchOf(PLAIN, (lines) => {
+      lines[1] = "export const b = 3;";
+    });
+    for (const [path, why] of table) {
+      const result = runAt(dir, [[modified(path, edit)]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(closedBy(path, "modified", why));
+      const added = runAt(dir, [[{ filename: path, status: "added", patch: addedPatch(PLAIN) }]]);
+      expect(added.code, `${path} added`).toBe(1);
+      expect(added.out, `${path} added`).toContain(closedBy(path, "added", why));
+    }
+    // The tree: every file the closed list names today, and every file under the two closed folders
+    // and named route.ts, is refused at the repository's own root.
+    const inTree = (readdirSync("src/server", { recursive: true }) as string[])
+      .map((entry) => `src/server/${entry}`)
+      .filter(
+        (path) =>
+          /\.[a-z]+$/.test(path) &&
+          (path.startsWith("src/server/supabase/") ||
+            path.startsWith("src/server/ai/providers/") ||
+            path.endsWith("/route.ts") ||
+            [
+              "src/server/door.ts",
+              "src/server/request-scope.ts",
+              "src/server/security-headers.ts",
+              "src/server/upstream.ts",
+              "src/server/stand-in.ts",
+              "src/server/ai/gateway.ts",
+            ].includes(path)),
+      );
+    expect(inTree.length, "the closed list's files in the tree today").toBeGreaterThan(10);
+    for (const path of inTree) {
+      const result = runAt(process.cwd(), [[modified(path)]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(
+        `${path} — modified: ${SERVER_RULE}; DEC-637 keeps it closed:`,
+      );
+    }
+  });
+
+  it("CF-LVB-41 a rename passes only when both names pass", () => {
+    const leaky = [...PLAIN];
+    leaky.splice(2, 0, "const r = await fetch(url);");
+    const dir = baseWith({
+      "src/server/a.ts": asText(PLAIN),
+      "src/server/route.ts": asText(PLAIN),
+      "src/server/leaky.ts": asText(leaky),
+      "src/lib/leaky-lib.ts": asText(leaky),
+      "src/lib/plain-lib.ts": asText(PLAIN),
+    });
+    const moved = (filename: string, previous: string, patch?: string): Entry => ({
+      filename,
+      previous_filename: previous,
+      status: "renamed",
+      patch: patch ?? "@@ -1 +1 @@\n-export const a = 1;\n+export const a = 2;",
+    });
+    // Both names plain: inside src/server, out of it and into it.
+    const both = runAt(dir, [
+      [
+        moved("src/server/b.ts", "src/server/a.ts"),
+        moved("src/components/a.ts", "src/server/a.ts"),
+        moved("src/server/plain-lib.ts", "src/lib/plain-lib.ts"),
+      ],
+    ]);
+    expect(both.code, both.out).toBe(0);
+    // The new name closed (a mechanism's name, a route.ts), the old name closed, either alone refuses.
+    const intoClosed = runAt(dir, [[moved("src/server/door.ts", "src/server/a.ts")]]);
+    expect(intoClosed.code, intoClosed.out).toBe(1);
+    expect(intoClosed.out).toContain(
+      closedBy(
+        "src/server/door.ts",
+        "renamed",
+        "src/server/door.ts is on the closed list (a server mechanism)",
+      ),
+    );
+    const outOfClosed = runAt(dir, [[moved("src/server/b.ts", "src/server/route.ts")]]);
+    expect(outOfClosed.code, outOfClosed.out).toBe(1);
+    expect(outOfClosed.out).toContain(
+      "src/server/route.ts — renamed to src/server/b.ts: src/server/** — server code (DEC-386); DEC-637 keeps it closed: src/server/route.ts is on the closed list (a server mechanism)",
+    );
+    // The old file's own lines count at its new name, wherever the old name sat.
+    const outOfLeaky = runAt(dir, [[moved("src/lib/leaky.ts", "src/server/leaky.ts")]]);
+    expect(outOfLeaky.code, outOfLeaky.out).toBe(1);
+    expect(outOfLeaky.out).toContain(
+      "src/server/leaky.ts — renamed to src/lib/leaky.ts: src/server/** — server code (DEC-386); DEC-637 keeps it closed: line 3 of src/server/leaky.ts at the base holds fetch(",
+    );
+    const intoServer = runAt(dir, [[moved("src/server/leaky-lib.ts", "src/lib/leaky-lib.ts")]]);
+    expect(intoServer.code, intoServer.out).toBe(1);
+    expect(intoServer.out).toContain(
+      closedBy(
+        "src/server/leaky-lib.ts",
+        "renamed",
+        "line 3 of src/lib/leaky-lib.ts at the base holds fetch(",
+      ),
+    );
+    // A renamed file's added line is judged too.
+    const withHandle = runAt(dir, [
+      [moved("src/server/b.ts", "src/server/a.ts", withLine("const k = process.env.K;"))],
+    ]);
+    expect(withHandle.code, withHandle.out).toBe(1);
+    expect(withHandle.out).toContain("holds process.env");
+  });
+
+  it("CF-LVB-42 a patchless server file is read from git; an unreadable side, a shape it cannot read and every other rule stay refused", () => {
+    // No shas, no patch: refused with the reason, never a pass.
+    const dir = baseWith({ "src/server/plain.ts": asText(PLAIN) });
+    const unread = runAt(dir, [[noPatch("src/server/plain.ts")]]);
+    expect(unread.code, unread.out).toBe(1);
+    expect(unread.out).toContain(
+      `src/server/plain.ts — modified: ${SERVER_RULE}; DEC-637 cannot judge it: the API carries no patch for it`,
+    );
+    // Planted git: the change is plain, then holds a closed line, then the file is a pure rename.
+    const head = [...PLAIN];
+    head[1] = "export const b = 3;";
+    const dirty = [...PLAIN, "const k = process.env.K;"];
+    const tree = plant(
+      { "src/server/plain.ts": asText(PLAIN), "src/server/old.ts": asText(PLAIN) },
+      {
+        "src/server/plain.ts": asText(head),
+        "src/server/dirty.ts": asText(dirty),
+        "src/server/new.ts": asText(PLAIN),
+      },
+    );
+    mkdirSync(join(tree.work, "src/server"), { recursive: true });
+    writeFileSync(join(tree.work, "src/server/plain.ts"), asText(PLAIN));
+    writeFileSync(join(tree.work, "src/server/old.ts"), asText(PLAIN));
+    const viaGit = runInGit(
+      [
+        [
+          noPatch("src/server/plain.ts"),
+          {
+            filename: "src/server/new.ts",
+            previous_filename: "src/server/old.ts",
+            status: "renamed",
+          },
+        ],
+      ],
+      tree,
+    );
+    expect(viaGit.code, viaGit.out).toBe(0);
+    const viaGitDirty = runInGit([[{ filename: "src/server/dirty.ts", status: "added" }]], tree);
+    expect(viaGitDirty.code, viaGitDirty.out).toBe(1);
+    expect(viaGitDirty.out).toContain(
+      closedBy(
+        "src/server/dirty.ts",
+        "added",
+        "line 6 of src/server/dirty.ts in the head (an added line) holds process.env",
+      ),
+    );
+    // A deletion needs no patch: the base's own content is the whole judgement.
+    const gone = runAt(dir, [[{ filename: "src/server/plain.ts", status: "removed" }]]);
+    expect(gone.code, gone.out).toBe(0);
+    // A name the guard cannot read as a path refuses; so do the rules beside src/server/.
+    for (const filename of [
+      "src/server/a b.ts",
+      "src/server/../routes/api/x.ts",
+      "src/server/a;b.ts",
+    ]) {
+      const odd = runAt(dir, [[modified(filename, withLine("const a = 1;"))]]);
+      expect(odd.code, filename).toBe(1);
+      expect(odd.out, filename).toContain(
+        `${filename} — modified: ${SERVER_RULE}; DEC-637 keeps it closed: a path its rule cannot read as a file name`,
+      );
+    }
+    const beside: [string, string][] = [
+      ["src/server/plain.sql", "*.sql — SQL anywhere (DEC-386)"],
+      ["src/server.ts", "src/server.ts — the server's entry (INC-1372, INC-1398)"],
+      ["src/routes/api/x.ts", "src/routes/api/** — server routes (DEC-386)"],
+    ];
+    for (const [path, rule] of beside) {
+      const result = runAt(dir, [[modified(path, withLine("const a = 1;"))]]);
+      expect(result.code, path).toBe(1);
+      expect(result.out, path).toContain(`${path} — modified: ${rule}`);
+    }
   }, 120_000);
 });
