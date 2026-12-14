@@ -424,8 +424,13 @@ and no set exists until staff import one.
 `screening_route_core` (the route's decision with the job's reads as arguments; `screening_route` is
 gone). `screening_rulebook` and `screening_wordlist` are the claim's own two subqueries, moved into
 functions. `screening_language_proven(language, country, rules version)` is true exactly when the
-newest closed run of kind `test` for the language and market passed under that rules version. The
-decision is `pass` only where a risk is strictly under the market's mark, so a market whose marks
+newest closed run of kind `test` and the newest closed run of kind `attack` for the language and
+market both passed under that rules version (INC-1619; a language with no attack run is not
+proven). Both are read by the one function `screening_proof_read(language, country, rules version,
+policy half)`, which `screening_language_proven` answers on the whole version, `admin_screening_tests`
+reads on the policy half for its `proven` cell and `screening_test_close` reads before and after it
+closes a run (the migration `supabase/migrations/20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql`).
+The decision is `pass` only where a risk is strictly under the market's mark, so a market whose marks
 are closed at their limits decides no `pass`.
 
 **The tables** (born closed, service role only): `screening_test_sets` (a draft and an active set at
@@ -446,7 +451,7 @@ argument `p_set` (trailing, `DEFAULT NULL`, INC-1570; the migration
 takes the runs of that set alone, and a set that is not in `screening_test_sets` is `badValue:set`.
 `screening_test_close` closes a run and applies the frozen bars (the language bar for `test`, the
 attack bar for `attack`); a `screening.language_proven` audit row is written only when the proven
-answer changes. The scheduled job `screening-test-run` (every minute; `src/server/jobs/screening-test-run.ts`)
+answer changes, whichever kind of run closed it (INC-1619). The scheduled job `screening-test-run` (every minute; `src/server/jobs/screening-test-run.ts`)
 is the live job's core with its own doors, the two twin judges `screening_test_first` and
 `screening_test_second` (each its live twin's definition under its own feature, so a run spends none
 of the live judges' budgets) and the photos reader `testPhotos` (`src/server/screening/test-photos.ts`).
