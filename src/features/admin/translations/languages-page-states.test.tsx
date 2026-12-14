@@ -275,9 +275,9 @@ for (const language of ["en", "am"] as const) {
     draw();
     const table = await screen.findByRole("table");
     expect(within(table).getByTestId("lang-public-am")).toBeDisabled();
-    expect(within(table).getByTestId("lang-public-gate-am")).toHaveTextContent(
-      words["common.loading"],
-    );
+    const pending = within(table).getByTestId("lang-public-gate-am");
+    expect(pending).toHaveAttribute("aria-busy", "true");
+    expect(within(pending).getByRole("status")).toHaveTextContent(words["common.loading"]);
     answerStats([stats, { ...stats, langCode: "am" }]);
     await waitFor(() => expect(within(table).getByTestId("lang-public-am")).toBeEnabled());
     expect(within(table).queryByTestId("lang-public-gate-am")).toBeNull();
@@ -296,8 +296,8 @@ it("LPS-2 a count that answers short keeps the switch off with the gate's words,
   expect(within(table).getByTestId("lang-public-am")).toBeDisabled();
   answerStats([stats, { ...stats, langCode: "am", approved: 4 }]);
   await waitFor(() =>
-    expect(within(table).getByTestId("lang-public-gate-am")).not.toHaveTextContent(
-      en["common.loading"],
+    expect(within(table).getByTestId("lang-public-gate-am")).toHaveTextContent(
+      en["admin.translations.publicGate"].replace("{remaining}", "6").replace("{total}", "10"),
     ),
   );
   expect(within(table).getByTestId("lang-public-am")).toBeDisabled();

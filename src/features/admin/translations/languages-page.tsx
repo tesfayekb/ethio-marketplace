@@ -628,20 +628,18 @@ function LanguagesTable({
         const blocked =
           !row.enabledPublic &&
           (countPending || catalogEmpty || (coverage !== undefined && coverage.remaining > 0));
-        const hint = countPending
-          ? t("common.loading")
-          : catalogEmpty
-            ? t("admin.translations.syncFirstTooltip")
-            : coverage === undefined
-              ? undefined
-              : tv("admin.translations.publicGate", {
-                  remaining: coverage.remaining,
-                  total: coverage.total,
-                });
+        const hint = catalogEmpty
+          ? t("admin.translations.syncFirstTooltip")
+          : coverage === undefined
+            ? undefined
+            : tv("admin.translations.publicGate", {
+                remaining: coverage.remaining,
+                total: coverage.total,
+              });
         return (
           <span
             className="inline-flex min-w-0 flex-wrap items-center gap-x-2 xl:block"
-            title={blocked ? hint : undefined}
+            title={blocked && !countPending ? hint : undefined}
           >
             <span className="text-xs font-normal text-muted-foreground xl:hidden">
               {t("admin.translations.col.public")}
@@ -664,7 +662,13 @@ function LanguagesTable({
                 />
               )}
             </Field>
-            {blocked ? (
+            {countPending ? (
+              <LoadingState
+                testid={`lang-public-gate-${row.code}`}
+                label={t("common.loading")}
+                className="mt-1 basis-full text-xs"
+              />
+            ) : blocked ? (
               <span
                 data-testid={`lang-public-gate-${row.code}`}
                 className="mt-1 block basis-full text-xs font-normal text-muted-foreground"
