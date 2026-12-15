@@ -1726,6 +1726,7 @@ export type Database = {
           legal_phone: string | null
           liability_limit_usd: number
           listed_ad_keep_months: number
+          message_keep_months: number
           notice_days: number
           operator_address: string
           operator_details: string | null
@@ -1756,6 +1757,7 @@ export type Database = {
           legal_phone?: string | null
           liability_limit_usd?: number
           listed_ad_keep_months?: number
+          message_keep_months?: number
           notice_days?: number
           operator_address?: string
           operator_details?: string | null
@@ -1786,6 +1788,7 @@ export type Database = {
           legal_phone?: string | null
           liability_limit_usd?: number
           listed_ad_keep_months?: number
+          message_keep_months?: number
           notice_days?: number
           operator_address?: string
           operator_details?: string | null
@@ -3361,6 +3364,7 @@ export type Database = {
         Row: {
           channel: string
           created_at: string
+          enabled: boolean
           event: string
           may_mute: boolean
           updated_at: string
@@ -3368,6 +3372,7 @@ export type Database = {
         Insert: {
           channel: string
           created_at?: string
+          enabled?: boolean
           event: string
           may_mute?: boolean
           updated_at?: string
@@ -3375,6 +3380,7 @@ export type Database = {
         Update: {
           channel?: string
           created_at?: string
+          enabled?: boolean
           event?: string
           may_mute?: boolean
           updated_at?: string
@@ -3401,8 +3407,13 @@ export type Database = {
           action: string | null
           audience: string
           created_at: string
+          enabled: boolean
           event: string
+          grp: string
           hourly_cap: number
+          locked: boolean
+          panel: string
+          priority: string
           resource: string | null
           updated_at: string
         }
@@ -3410,8 +3421,13 @@ export type Database = {
           action?: string | null
           audience: string
           created_at?: string
+          enabled?: boolean
           event: string
+          grp: string
           hourly_cap: number
+          locked?: boolean
+          panel: string
+          priority: string
           resource?: string | null
           updated_at?: string
         }
@@ -3419,8 +3435,13 @@ export type Database = {
           action?: string | null
           audience?: string
           created_at?: string
+          enabled?: boolean
           event?: string
+          grp?: string
           hourly_cap?: number
+          locked?: boolean
+          panel?: string
+          priority?: string
           resource?: string | null
           updated_at?: string
         }
@@ -6692,6 +6713,19 @@ export type Database = {
         Returns: Json
       }
       admin_name_check_summary: { Args: never; Returns: Json }
+      admin_notice_channel_set: {
+        Args: { p_channel: string; p_enabled: boolean }
+        Returns: Json
+      }
+      admin_notice_event_channel_set: {
+        Args: { p_channel: string; p_enabled: boolean; p_event: string }
+        Returns: Json
+      }
+      admin_notice_event_set: {
+        Args: { p_enabled: boolean; p_event: string; p_priority: string }
+        Returns: Json
+      }
+      admin_notice_matrix: { Args: never; Returns: Json }
       admin_open_report_counts: {
         Args: { p_listing_ids: string[] }
         Returns: Json
@@ -8127,12 +8161,27 @@ export type Database = {
         }
         Returns: Json
       }
+      my_notice_pref_set: {
+        Args: { p_channel: string; p_event: string; p_on: boolean }
+        Returns: Json
+      }
+      my_notice_prefs: { Args: never; Returns: Json }
       my_notices: {
         Args: { p_before?: string; p_limit?: number }
         Returns: Json
       }
       my_notices_seen: { Args: { p_audience: string }; Returns: Json }
       my_notices_unseen: { Args: never; Returns: Json }
+      my_panel_notices: {
+        Args: {
+          p_before?: string
+          p_group?: string
+          p_limit?: number
+          p_panel: string
+        }
+        Returns: Json
+      }
+      my_panel_seen: { Args: { p_panel: string }; Returns: Json }
       my_permission_answer: {
         Args: { p_action: string; p_resource: string }
         Returns: string
@@ -8144,6 +8193,7 @@ export type Database = {
       }
       my_seller_line: { Args: never; Returns: Json }
       my_seller_place: { Args: never; Returns: Json }
+      my_unseen: { Args: never; Returns: Json }
       my_viewing_location: { Args: never; Returns: Json }
       name_brand_folds: { Args: never; Returns: string[] }
       name_check_mark: {
@@ -8185,6 +8235,10 @@ export type Database = {
       new_public_id: { Args: never; Returns: string }
       next_language_sort: { Args: never; Returns: number }
       notice_facts_ok: { Args: { p_facts: Json }; Returns: boolean }
+      notice_panel_unseen: {
+        Args: { p_panel: string; p_user: string }
+        Returns: number
+      }
       notices_prune: { Args: never; Returns: number }
       notices_staff_scope: {
         Args: { p_user: string }
