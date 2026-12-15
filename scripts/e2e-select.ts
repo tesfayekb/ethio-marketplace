@@ -163,6 +163,8 @@ export const AREAS: Area[] = [
       "e2e/ad-translation-jobs.spec.ts",
       // Stage 2 B10: the notifications core's triggers and doors (its migrations carry this area).
       "e2e/notifications-core.spec.ts",
+      // Stage 3 a1: the notice control data's doors (its migrations carry this area).
+      "e2e/notice-control.spec.ts",
     ],
   },
   {
