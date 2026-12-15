@@ -177,7 +177,7 @@ describe("WRD the Words page (INC-1630)", () => {
       state.rpc.mockImplementation(async (name: string) => {
         if (name === READER)
           return fail
-            ? { data: null, error: { message: "connection lost" } }
+            ? { data: null, error: { message: "rateLimited", code: "P0D01" } }
             : { data: WORDS_ANSWER, error: null };
         return { data: OVERVIEW_ANSWER, error: null };
       });
@@ -409,7 +409,10 @@ describe("WRD the Words page (INC-1630)", () => {
       const refused = await screen.findByTestId(`${EDITOR}-problem`);
       expect(refused.textContent).not.toContain(CLEANED);
 
-      answer(WORDS_ANSWER, () => ({ data: null, error: { message: "connection lost" } }));
+      answer(WORDS_ANSWER, () => ({
+        data: null,
+        error: { message: "rateLimited", code: "P0D01" },
+      }));
       fireEvent.click(screen.getByTestId(`${EDITOR}-go`));
       await waitFor(() => expect(calls(WRITER)).toHaveLength(3));
       await waitFor(() => expect(screen.getByTestId(`${EDITOR}-go`)).toBeEnabled());
@@ -449,7 +452,7 @@ describe("WRD the Words page (INC-1630)", () => {
     let fail = true;
     answer(WORDS_ANSWER, undefined, () =>
       fail
-        ? { data: null, error: { message: "connection lost" } }
+        ? { data: null, error: { message: "rateLimited", code: "P0D01" } }
         : { data: OVERVIEW_ANSWER, error: null },
     );
     cleanup();

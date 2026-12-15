@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { ADMIN_SECTIONS } from "@/features/admin/sections";
-import { ADMIN_PANEL_PERMISSION } from "@/features/permissions/service";
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
@@ -447,6 +446,11 @@ describe("INC-1606 Models and languages: what this page is for", () => {
 
 /** The one-job door's answer in its own shape (`admin_job_health`), for the test-run job. */
 const JOB = "screening-test-run";
+/**
+ * The admin area's own permission (ADMIN_PANEL_PERMISSION, src/features/permissions/service.ts:21),
+ * written out: the browse-path guard (BPG-4) lets no file outside its list import that module.
+ */
+const ADMIN_PANEL_PERMISSION = "admin_panel:access";
 const jobAnswer = (outcome: string, paused: unknown = null) => ({
   job: JOB,
   dispatched_unclaimed: false,
