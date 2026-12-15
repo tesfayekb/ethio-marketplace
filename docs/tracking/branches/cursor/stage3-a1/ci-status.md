@@ -1,53 +1,32 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `9f6aad58894709c1ca87669bf87c515c9cde382b` (short `9f6aad5`)
+- Commit: `5efb98725987608ed9e2dab2c073a6dac25af721` (short `5efb987`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-15T11:47:38Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49529676546
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-0455187e2536… (0 read)
+- Completed (UTC): 2026-12-15T12:07:26Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49533131324
+- Lanes: skipped — the code tree was proven by run 49529676546 (pull_request, cursor/stage3-a1, head 9f6aad5)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Scope (docs-only push, DEC-365) | success |
-| Build, typecheck, lint | success |
-| Semgrep (enforcing on ERROR) | success |
-| Hardcoded string scan (enforcing) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Listing-write seam guard (with self-test) | success |
-| E2E preflight (migration parity, staging) | success |
-| Component tests | success |
 | Gitleaks secrets scan | success |
 | Changed test files, each alone | success |
+| Component tests | success |
+| Build, typecheck, lint | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Scope (docs-only push, DEC-365) | success |
 | Migration linter (with self-test) | success |
+| Hardcoded string scan (enforcing) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
 | Import gate guard (with self-test) | success |
-| First-paint bundle budget (gzipped ceiling) | success |
-| E2E lanes / Backend images (DEC-309) | success |
-| E2E lanes / Lane 4 on temporary Supabase | success |
-| E2E lanes / Lane 2 on temporary Supabase | success |
-| E2E lanes / Lane 5 on temporary Supabase | success |
-| E2E lanes / Lane 9 on temporary Supabase | success |
-| E2E lanes / Lane webkit on temporary Supabase | success |
-| E2E lanes / Lane 8 on temporary Supabase | success |
-| E2E lanes / Lane 3 on temporary Supabase | success |
-| E2E lanes / Lane 6 on temporary Supabase | success |
-| E2E lanes / Lane 15 on temporary Supabase | success |
-| E2E lanes / Lane 10 on temporary Supabase | success |
-| E2E lanes / Lane 11 on temporary Supabase | success |
-| E2E lanes / Lane smoke on temporary Supabase | success |
-| E2E lanes / Lane 12 on temporary Supabase | success |
-| E2E lanes / Lane 14 on temporary Supabase | success |
-| E2E lanes / Lane 7 on temporary Supabase | success |
-| E2E lanes / Lane 13 on temporary Supabase | success |
-| E2E lanes / Lane repeat on temporary Supabase | success |
-| E2E lanes / Lane 16 on temporary Supabase | success |
-| E2E lanes / Lane 1 on temporary Supabase | success |
-| E2E lanes / Lane email on temporary Supabase | success |
-| E2E lanes / Summarize temporary backend lanes | success |
+| Listing-write seam guard (with self-test) | success |
+| Semgrep (enforcing on ERROR) | success |
+| E2E preflight (migration parity, staging) | success |
+| i18n used-on map is fresh (U4i ②) | success |
 | E2E (Playwright, ethio-staging) | success |
+| E2E lanes | skipped (proven tree) |
+| First-paint bundle budget (gzipped ceiling) | skipped (proven tree) |
 | Promote to main (fast-forward on green) | skipped |
