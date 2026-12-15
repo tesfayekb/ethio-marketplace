@@ -2569,6 +2569,7 @@ export const enAdmin = {
     "Keep sold and expired ads in the seller's list, months",
   "admin.legal.fact.account_keep_months": "Keep a closed account's identity, months",
   "admin.legal.fact.technical_keep_months": "Keep technical records, months",
+  "admin.legal.fact.message_keep_months": "Keep messages, months",
   "admin.legal.fact.sold_visible_days": "Days a sold ad stays visible to buyers",
   "admin.legal.fact.appeal_months": "Appeal a decision within, months",
   "admin.legal.fact.claims_limit_months": "Bring a claim within, months",

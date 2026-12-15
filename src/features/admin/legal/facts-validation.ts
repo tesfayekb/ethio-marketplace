@@ -11,6 +11,7 @@ export const FACT_BOUNDS: Partial<Record<FactKey, readonly [number, number]>> = 
   dispute_keep_years: [0, 20],
   account_keep_months: [1, 120],
   technical_keep_months: [1, 120],
+  message_keep_months: [12, 120],
   sold_visible_days: [1, 365],
   appeal_months: [1, 24],
   claims_limit_months: [1, 60],
