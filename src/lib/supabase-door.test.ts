@@ -416,8 +416,7 @@ describe("the client's door (DEC-261)", () => {
       p_id: string | null;
       p_reassign_to: string | null;
     }>();
-    expectTypeOf<DoorArgs<"admin_list_categories">>().toExtend<Record<PropertyKey, null>>();
-    expectTypeOf<Record<PropertyKey, null>>().toExtend<DoorArgs<"admin_list_categories">>();
+    expectTypeOf<DoorArgs<"admin_list_categories">>().toBeNever();
     fetchMock.mockImplementation(async () => new Response(null, { status: 204 }));
     const { rpc } = await door();
     await rpc("admin_retire_category", { p_id: "c-1", p_reassign_to: null });
