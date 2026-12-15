@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { ADMIN_SECTIONS } from "@/features/admin/sections";
+import { ADMIN_PANEL_PERMISSION } from "@/features/permissions/service";
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
@@ -21,6 +22,7 @@ const state = vi.hoisted(() => ({
   permissions: [] as string[],
   language: "en",
   tests: [] as unknown[],
+  job: null as unknown,
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -113,6 +115,7 @@ function answer(write?: (name: string, args: unknown) => unknown) {
   state.rpc.mockImplementation(async (name: string, args: unknown) => {
     if (name === "admin_screening_tests") return { data: state.tests, error: null };
     if (name === "admin_screening_overview") return { data: OVERVIEW_ANSWER, error: null };
+    if (name === "admin_job_health") return { data: state.job, error: null };
     if (write !== undefined) return write(name, args);
     return { data: { ok: true, set: "s1", items: 2 }, error: null };
   });
@@ -155,6 +158,7 @@ beforeEach(() => {
   state.guard.mockImplementation((action: () => unknown) => Promise.resolve(action()));
   state.language = "en";
   state.tests = [TEST_ROW, ATTACK_ROW];
+  state.job = null;
   state.permissions = [
     doorPermission("admin_screening_tests"),
     doorPermission("admin_screening_overview"),
@@ -174,8 +178,10 @@ describe("Lane LQ — Models and languages", () => {
         state.language = language;
         atWidth(width);
         const ids = ADMIN_SECTIONS.map((section) => section.id);
-        expect(ids.slice(ids.indexOf("safetyPolicy"), ids.indexOf("safetyPolicy") + 3)).toEqual([
+        // Lane LWORDS: Words sits between Policy and this page.
+        expect(ids.slice(ids.indexOf("safetyPolicy"), ids.indexOf("safetyPolicy") + 4)).toEqual([
           "safetyPolicy",
+          "safetyWords",
           "safetyLanguages",
           "safetyQuality",
         ]);
@@ -239,7 +245,7 @@ describe("Lane LQ — Models and languages", () => {
     expect(within(test).getByTestId("safety-languages-xx-ZZ-test-proven")).toHaveTextContent(
       word("admin.safety.languages.proven"),
     );
-    expect(test).toHaveTextContent(word("admin.safety.languages.provenHelp"));
+    expect(test).toHaveTextContent(word("admin.safety.languages.provenBoth"));
     expect(within(test).getByTestId("safety-languages-xx-ZZ-test-active")).toHaveTextContent(
       "9 sealed: 3 pass, 4 refuse, 2 hold",
     );
@@ -271,6 +277,7 @@ describe("Lane LQ — Models and languages", () => {
     draw();
     const [bare] = await screen.findAllByTestId("safety-languages-xx-ZZ-test");
     expect(bare).toHaveTextContent(word("admin.safety.languages.notProven"));
+    expect(bare).toHaveTextContent(word("admin.safety.languages.notProven.noTest"));
     expect(bare).toHaveTextContent(word("admin.safety.languages.noActive"));
     expect(screen.getAllByTestId("safety-languages-xx-ZZ-attack")[0]).toHaveTextContent(
       word("admin.safety.languages.noSet"),
@@ -427,7 +434,7 @@ describe("INC-1606 Models and languages: what this page is for", () => {
       for (const key of [
         "admin.safety.about.noTraining",
         "admin.safety.about.testSet",
-        "admin.safety.about.sealed",
+        "admin.safety.about.sealedBoth",
       ])
         expect(within(block).getByText(word(key))).toBeInTheDocument();
       expect(screen.getByTestId("safety-purpose")).toHaveTextContent(
@@ -435,5 +442,172 @@ describe("INC-1606 Models and languages: what this page is for", () => {
       );
       cleanup();
     }
+  });
+});
+
+/** The one-job door's answer in its own shape (`admin_job_health`), for the test-run job. */
+const JOB = "screening-test-run";
+const jobAnswer = (outcome: string, paused: unknown = null) => ({
+  job: JOB,
+  dispatched_unclaimed: false,
+  paused,
+  last: {
+    outcome,
+    started_at: "2026-12-14T19:29:00Z",
+    finished_at: "2026-12-14T19:29:05Z",
+  },
+});
+
+describe("INC-1627 Models and languages: a run held by its job is said", () => {
+  beforeEach(() => {
+    state.permissions = [...state.permissions, doorPermission("admin_job_health")];
+  });
+
+  it("LJH-1 while a run is running the test-run job's line draws above the table with its last run, and no link when it is not held uf:A38.12", async () => {
+    state.job = jobAnswer("ok");
+    draw();
+    const holder = await screen.findByTestId("safety-languages-job");
+    const line = await within(holder).findByTestId("admin-job-line");
+    expect(line).toHaveAttribute("data-state", "lastRun");
+    expect(line).toHaveTextContent(word("admin.safety.languages.job.title"));
+    expect(line).toHaveTextContent(word("admin.screening.job.outcome.ok"));
+    expect(screen.queryByTestId("safety-languages-job-next")).toBeNull();
+    expect(calls("admin_job_health")[0]?.[1]).toEqual({ p_job: JOB });
+    const table = screen.getByRole("table");
+    expect(holder.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  for (const [name, outcome, paused, words] of [
+    ["over the day budget", "budget_spent", null, "admin.screening.job.outcome.budget_spent"],
+    ["switched off", "switch_off", null, "admin.screening.job.outcome.switch_off"],
+    ["a paused run", "paused", null, "admin.screening.job.outcome.paused"],
+    [
+      "paused by the provider",
+      "ok",
+      { reason: "credits", since: "2026-12-14T19:00:00Z" },
+      "admin.screening.job.pause.credits",
+    ],
+  ] as const)
+    it(`LJH-2 a job held ${name} says so in its words, with the link to AI features uf:A38.12`, async () => {
+      state.job = jobAnswer(outcome, paused);
+      draw();
+      const line = await screen.findByTestId("admin-job-line");
+      expect(line).toHaveTextContent(word(words));
+      const next = within(line).getByTestId("safety-languages-job-next");
+      expect(next).toHaveAttribute("href", "/admin/ai");
+      expect(next).toHaveTextContent(word("admin.safety.languages.job.next"));
+      expect(next.className).toContain("min-h-11");
+    });
+
+  it("LJH-3 a paused job offers Resume only to a person who may call admin_job_resume; resumed says so, notPaused says so and rereads the line uf:A38.13", async () => {
+    state.job = jobAnswer("ok", { reason: "rate_limit", since: "2026-12-14T19:00:00Z" });
+    draw();
+    await screen.findByTestId("admin-job-line");
+    expect(screen.queryByTestId("admin-job-resume")).toBeNull();
+    cleanup();
+
+    state.permissions = [...state.permissions, doorPermission("admin_job_resume")];
+    answer((name) =>
+      name === "admin_job_resume"
+        ? { data: { ok: true }, error: null }
+        : { data: null, error: { message: `unexpected ${name}` } },
+    );
+    draw();
+    fireEvent.click(await screen.findByTestId("admin-job-resume"));
+    await waitFor(() => expect(calls("admin_job_resume")).toHaveLength(1));
+    expect(calls("admin_job_resume")[0]?.[1]).toEqual({ p_job: JOB });
+    expect(state.guard).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("safety-languages-notice")).toHaveTextContent(
+      word("admin.safety.languages.job.resumed"),
+    );
+    cleanup();
+
+    state.rpc.mockClear();
+    answer((name) =>
+      name === "admin_job_resume"
+        ? { data: { ok: false, reason: "notPaused" }, error: null }
+        : { data: null, error: { message: `unexpected ${name}` } },
+    );
+    draw();
+    fireEvent.click(await screen.findByTestId("admin-job-resume"));
+    expect(await screen.findByTestId("safety-languages-notice")).toHaveTextContent(
+      word("admin.safety.languages.job.notPaused"),
+    );
+    await waitFor(() => expect(calls("admin_job_health").length).toBeGreaterThan(1));
+  });
+
+  it("LJH-4 no running run draws no job line and makes no read; a staff viewer who may not read job health gets none either uf:A38.14", async () => {
+    state.job = jobAnswer("budget_spent");
+    state.tests = [TEST_ROW, { ...ATTACK_ROW, running: null }];
+    draw();
+    await screen.findAllByTestId("safety-languages-xx-ZZ-test");
+    expect(screen.queryByTestId("safety-languages-job")).toBeNull();
+    expect(screen.queryByTestId("admin-job-line")).toBeNull();
+    expect(calls("admin_job_health")).toHaveLength(0);
+    cleanup();
+
+    // A staff member (the admin area's own permission) with the page's permission and no
+    // operations:view: scratch permissions by name, no real role's set.
+    state.tests = [TEST_ROW, ATTACK_ROW];
+    state.permissions = [ADMIN_PANEL_PERMISSION, doorPermission("admin_screening_tests")];
+    expect(state.permissions).not.toContain(doorPermission("admin_job_health"));
+    draw();
+    const [attack] = await screen.findAllByTestId("safety-languages-xx-ZZ-attack-running");
+    expect(attack).toBeInTheDocument();
+    expect(screen.queryByTestId("admin-job-line")).toBeNull();
+    expect(calls("admin_job_health")).toHaveLength(0);
+  });
+});
+
+describe("INC-1622 Models and languages: the proof line is true for its state", () => {
+  const proofOf = async () => {
+    const [cell] = await screen.findAllByTestId("safety-languages-xx-ZZ-test-proven");
+    if (cell === undefined) throw new Error("proof cell missing");
+    return cell;
+  };
+
+  it("LPR-1 Proven says the newest test run and the newest attack run both passed, never the test run alone uf:A38.15", async () => {
+    state.tests = [TEST_ROW, { ...ATTACK_ROW, last: run("passed") }];
+    draw();
+    const cell = await proofOf();
+    expect(cell).toHaveAttribute("data-state", "both");
+    expect(cell).toHaveTextContent(word("admin.safety.languages.proven"));
+    expect(cell).toHaveTextContent(word("admin.safety.languages.provenBoth"));
+    expect(cell).toHaveAttribute("title", word("admin.safety.languages.provenBoth"));
+    expect(screen.getByText(word("admin.safety.languages.introBoth"))).toBeInTheDocument();
+  });
+
+  for (const [state_, test, attack, key] of [
+    ["noTest", null, run("passed"), "admin.safety.languages.notProven.noTest"],
+    ["testFailed", run("failed"), run("passed"), "admin.safety.languages.notProven.testFailed"],
+    ["noAttack", run("passed"), null, "admin.safety.languages.notProven.noAttack"],
+    ["attackFailed", run("passed"), run("failed"), "admin.safety.languages.notProven.attackFailed"],
+  ] as const)
+    it(`LPR-2 Not proven names which run has not passed: ${state_} uf:A38.15`, async () => {
+      state.tests = [
+        { ...TEST_ROW, proven: false, last: test },
+        { ...ATTACK_ROW, last: attack },
+      ];
+      draw();
+      const cell = await proofOf();
+      expect(cell).toHaveAttribute("data-state", state_);
+      expect(cell).toHaveTextContent(word("admin.safety.languages.notProven"));
+      expect(cell).toHaveTextContent(word(key));
+      expect(cell).not.toHaveTextContent(word("admin.safety.languages.provenBoth"));
+    });
+
+  it("LPR-3 Not proven with both newest runs passed says a run was judged under an earlier policy; a row with no attack set names the attack run uf:A38.15", async () => {
+    state.tests = [
+      { ...TEST_ROW, proven: false },
+      { ...ATTACK_ROW, last: run("passed") },
+    ];
+    draw();
+    const cell = await proofOf();
+    expect(cell).toHaveAttribute("data-state", "stale");
+    expect(cell).toHaveTextContent(word("admin.safety.languages.notProven.stale"));
+    cleanup();
+    state.tests = [{ ...TEST_ROW, proven: false }];
+    draw();
+    expect(await proofOf()).toHaveTextContent(word("admin.safety.languages.notProven.noAttack"));
   });
 });

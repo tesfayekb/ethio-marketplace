@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { OUTCOME_KEY, PAUSE_KEY, type JobLine } from "@/lib/job-health";
 
-import { resumeJob, useJobLine } from "./use-name-checks";
+import { NAME_JOB, resumeJob, useJobLine } from "./use-name-checks";
 import { ADMIN_SCREENING_KEY } from "./use-screening";
 
 /**
@@ -26,21 +26,45 @@ import { ADMIN_SCREENING_KEY } from "./use-screening";
  *
  * Testids: `admin-job-line` (data-state = the line's kind, or `error`),
  * Resume `admin-job-resume`.
+ *
+ * INC-1627 — any job the door knows: `job` names it and `words` its title, its failed read and
+ * its two Resume answers (the name re-check's by default); `next` draws the line's next step
+ * after its sentence. With none of them the line is the seller-name re-check's, as it was.
  */
+export interface JobLineWords {
+  title: MessageKey;
+  error: MessageKey;
+  resumed: MessageKey;
+  notPaused: MessageKey;
+}
+
+const NAME_JOB_WORDS: JobLineWords = {
+  title: "admin.screening.job.title",
+  error: "admin.screening.job.error",
+  resumed: "admin.screening.job.resume.done",
+  notPaused: "admin.screening.job.resume.notPaused",
+};
+
 export function JobHealthLine({
   mayView,
   mayResume,
   guard,
   onNotice,
+  job = NAME_JOB,
+  words = NAME_JOB_WORDS,
+  next,
 }: {
   mayView: boolean;
   mayResume: boolean;
   guard: GuardFn;
   onNotice: (key: MessageKey, tone: "ok" | "error") => void;
+  job?: string;
+  words?: JobLineWords;
+  next?: (line: JobLine) => ReactNode;
 }) {
   const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
-  const health = useJobLine(mayView);
+  const health = useJobLine(mayView, job);
   const [busy, setBusy] = useState(false);
 
   if (!mayView || health.isLoading) return null;
@@ -70,7 +94,7 @@ export function JobHealthLine({
     setBusy(true);
     let answer: "done" | "notPaused";
     try {
-      answer = await guard(() => resumeJob());
+      answer = await guard(() => resumeJob(job));
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
@@ -81,12 +105,7 @@ export function JobHealthLine({
     }
     setBusy(false);
     await refreshAfterWrite(queryClient, { queryKey: ADMIN_SCREENING_KEY });
-    onNotice(
-      answer === "done"
-        ? "admin.screening.job.resume.done"
-        : "admin.screening.job.resume.notPaused",
-      "ok",
-    );
+    onNotice(answer === "done" ? words.resumed : words.notPaused, "ok");
   };
 
   const line = health.error === null && health.data !== undefined ? health.data : null;
@@ -97,18 +116,19 @@ export function JobHealthLine({
       data-state={line === null ? "error" : line.kind}
       className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm"
     >
-      <span className="font-medium">{t("admin.screening.job.title")}</span>
+      <span className="font-medium">{t(words.title)}</span>
       {line === null ? (
         <FailureNotice
           error={health.error}
           testid="admin-job-line-error"
           size="line"
-          subject={t("admin.screening.job.error")}
+          subject={t(words.error)}
           onRetry={() => void health.refetch()}
         />
       ) : (
         <span className="min-w-0 break-words">{sentence(line)}</span>
       )}
+      {line === null || next === undefined ? null : next(line)}
       {line?.kind === "paused" && mayResume ? (
         <Button
           type="button"

@@ -50,6 +50,7 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
       "/admin/safety/notices",
       "/admin/safety/dials",
       "/admin/safety/policy",
+      "/admin/safety/words",
       "/admin/safety/languages",
       "/admin/safety/quality",
       "/admin/safety-stop",
@@ -75,6 +76,9 @@ it("AMR-2 Dials and Policy are entries gated by their own reader doors", () => {
   expect(items.find((item) => item.id === "ad-safetyPolicy")?.requiredPermission).toBe(
     doorPermission("admin_screening_policy"),
   );
+  expect(items.find((item) => item.id === "ad-safetyWords")?.requiredPermission).toBe(
+    doorPermission("admin_screening_words"),
+  );
 });
 
 it("AMR-3 the menu shows the section's navKey; the home card and heading keep its title", () => {
@@ -83,6 +87,8 @@ it("AMR-3 the menu shows the section's navKey; the home card and heading keep it
   expect(label("safety")).toBe("admin.safety.tabs.overview");
   expect(label("safetyDials")).toBe("admin.safety.tabs.dials");
   expect(label("safetyPolicy")).toBe("admin.safety.tabs.policy");
+  expect(label("safetyWords")).toBe("admin.safety.tabs.words");
+  expect(sectionById("safetyWords").titleKey).toBe("admin.section.safetyWords.title");
   expect(sectionById("safety").titleKey).toBe("admin.section.safety.title");
   expect(sectionById("safetyDials").titleKey).toBe("admin.section.safetyDials.title");
   expect(label("listings")).toBe(sectionById("listings").titleKey);

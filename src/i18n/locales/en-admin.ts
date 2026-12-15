@@ -2781,8 +2781,8 @@ export const enAdmin = {
   "admin.safety.tabs.label": "AI and safety pages",
   "admin.safety.tabs.features": "AI features",
   "admin.safety.languages.title": "Models and languages",
-  "admin.safety.languages.intro":
-    "A language is proven for a market only by a recorded run of its test set.",
+  "admin.safety.languages.introBoth":
+    "A language is proven for a market only when its newest test run and its newest attack run both passed under the market's present policy.",
   "admin.safety.languages.empty": "No language has a test set yet.",
   "admin.safety.languages.col.language": "Language",
   "admin.safety.languages.col.market": "Market",
@@ -2790,8 +2790,19 @@ export const enAdmin = {
   "admin.safety.languages.col.attack": "Attack set",
   "admin.safety.languages.proven": "Proven",
   "admin.safety.languages.notProven": "Not proven",
-  "admin.safety.languages.provenHelp":
-    "The newest test run passed under the market's present policy.",
+  "admin.safety.languages.provenBoth":
+    "The newest test run and the newest attack run both passed under the market's present policy.",
+  "admin.safety.languages.notProven.noTest": "No test run has finished yet.",
+  "admin.safety.languages.notProven.testFailed": "The newest test run failed.",
+  "admin.safety.languages.notProven.noAttack": "No attack run has finished yet.",
+  "admin.safety.languages.notProven.attackFailed": "The newest attack run failed.",
+  "admin.safety.languages.notProven.stale":
+    "A newest run was judged under an earlier policy. Run both sets again.",
+  "admin.safety.languages.job.title": "Test runs",
+  "admin.safety.languages.job.error": "The test runs' status could not be loaded.",
+  "admin.safety.languages.job.next": "Open AI features",
+  "admin.safety.languages.job.resumed": "The test runs will go on at the job's next turn.",
+  "admin.safety.languages.job.notPaused": "The test-run job was not paused, so nothing changed.",
   "admin.safety.languages.active": "{count} sealed: {pass} pass, {refuse} refuse, {hold} hold",
   "admin.safety.languages.noActive": "Nothing sealed",
   "admin.safety.languages.noSet": "No set",
@@ -2950,6 +2961,47 @@ export const enAdmin = {
   "admin.safety.purpose.dials": "Set the limits screening uses, for the whole site or one market.",
   "admin.safety.purpose.policy":
     "Write and change the rules screening judges ads by in each market.",
+  "admin.safety.purpose.words":
+    "An ad whose text holds one of these words always goes to the second judge, in every market or in the one market the word names.",
+  "admin.safety.words.title": "Words",
+  "admin.safety.words.empty": "No word has been added yet.",
+  "admin.safety.words.col.word": "Word",
+  "admin.safety.words.col.market": "Market",
+  "admin.safety.words.col.state": "State",
+  "admin.safety.words.col.typed": "Added",
+  "admin.safety.words.everyMarket": "All markets",
+  "admin.safety.words.active": "Active",
+  "admin.safety.words.retired": "Retired {date}",
+  "admin.safety.words.add": "Add word",
+  "admin.safety.words.addTitle": "Add a word",
+  "admin.safety.words.addBody": "Ads that hold this word will always go to the second judge.",
+  "admin.safety.words.addAction": "Add word",
+  "admin.safety.words.wordHint":
+    "2 to 64 characters. Capital letters become small letters, and spaces at the ends are removed.",
+  "admin.safety.words.sent": "Will be saved as: {word}",
+  "admin.safety.words.reasonNote": "The reason is kept in the log. It must not hold the word.",
+  "admin.safety.words.retireAction": "Retire word",
+  "admin.safety.words.retireTitle": "Retire this word?",
+  "admin.safety.words.retireBody":
+    "Ads that hold it will no longer be sent to the second judge for this reason.",
+  "admin.safety.words.restoreAction": "Bring back",
+  "admin.safety.words.restoreTitle": "Bring this word back?",
+  "admin.safety.words.restoreBody": "Ads that hold it will go to the second judge again.",
+  "admin.safety.words.added": "The word was added.",
+  "admin.safety.words.retiredDone": "The word was retired.",
+  "admin.safety.words.restored": "The word was brought back.",
+  "admin.safety.words.readOnly": "You can read this list. Changing it needs another permission.",
+  "admin.safety.words.error.badWord":
+    "This word cannot be saved. Use 2 to 64 characters with no hidden characters, then try again.",
+  "admin.safety.words.error.tooShort": "Type at least 2 characters.",
+  "admin.safety.words.error.tooLong": "Use {max} characters or fewer.",
+  "admin.safety.words.error.reasonHoldsWord":
+    "The reason holds the word. Write the reason without it.",
+  "admin.safety.words.error.unknownMarket": "This market is no longer on record. Choose another.",
+  "admin.safety.words.error.unknownWord":
+    "This word is no longer on the list. The list was read again.",
+  "admin.safety.words.error.nothingChanged":
+    "The word is already in that state. The list was read again.",
   "admin.safety.purpose.languages":
     "Check that the AI judges ads in each language correctly before it may decide on its own.",
   "admin.safety.purpose.quality": "See each language's newest test and attack results.",
@@ -2959,8 +3011,8 @@ export const enAdmin = {
     "No AI is trained here: these pages only test how well it judges ads.",
   "admin.safety.about.testSet":
     "A language's test set is a fixed list of example ads, each with the answer it should get; a run asks the AI to judge them and scores how often it agrees.",
-  "admin.safety.about.sealed":
-    "Sealed means the set is locked, so its score can be trusted and compared; a language must be proven before its market's automatic decisions can be turned on.",
+  "admin.safety.about.sealedBoth":
+    "Sealed means the set is locked, so its score can be trusted and compared; a language must be proven, by its newest test run and its newest attack run, before its market's automatic decisions can be turned on.",
   "admin.safety.dials.followsBeforeSave":
     "This market follows the whole site. Saving creates this market's own value.",
   "admin.safety.dials.value": "Value",

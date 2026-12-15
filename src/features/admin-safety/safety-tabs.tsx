@@ -65,6 +65,13 @@ export const TABS = [
     purpose: "admin.safety.purpose.policy",
   },
   {
+    id: "words",
+    to: "/admin/safety/words",
+    door: "admin_screening_words",
+    key: "admin.safety.tabs.words",
+    purpose: "admin.safety.purpose.words",
+  },
+  {
     id: "languages",
     to: "/admin/safety/languages",
     door: "admin_screening_tests",

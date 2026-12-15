@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Upload } from "lucide-react";
 import { useState } from "react";
 
@@ -15,12 +16,14 @@ import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { LoadingState } from "@/components/ui/loading-state";
+import { JobHealthLine, type JobLineWords } from "@/features/admin-screening/job-line";
 import { useLanguageName } from "@/i18n/language-name";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall, type PermissionedDoor } from "@/features/permissions/use-may-call";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
+import type { JobLine } from "@/lib/job-health";
 import { formatCountryName } from "@/lib/reader-locale";
 
 import { AboutTesting } from "./about-testing";
@@ -28,9 +31,11 @@ import { SafetyTabs } from "./safety-tabs";
 import {
   TEST_SET_KINDS,
   languageRowsOf,
+  proofLine,
   runScore,
   useScreeningTests,
   type LanguageRow,
+  type ProofLine,
   type TestSetKind,
   type TestSetTarget,
 } from "./safety-service";
@@ -43,6 +48,33 @@ type Importing = Readonly<{ target: TestSetTarget | null; restart: boolean; key:
 const PAGE_KEY = "ethio.admin.safety.languages.pageSize";
 const TABLE_ID = "admin-safety-languages";
 const LOCKED = ["language"];
+
+/** INC-1627 — the job that opens and works the test runs, and its line's words on this page. */
+const TEST_RUN_JOB = "screening-test-run";
+const JOB_WORDS: JobLineWords = {
+  title: "admin.safety.languages.job.title",
+  error: "admin.safety.languages.job.error",
+  resumed: "admin.safety.languages.job.resumed",
+  notPaused: "admin.safety.languages.job.notPaused",
+};
+const HELD_OUTCOMES: readonly string[] = ["budget_spent", "switch_off", "paused"];
+
+/** A line that says the job is not working the runs: paused, over the day budget or switched off. */
+function jobHeld(line: JobLine): boolean {
+  return (
+    line.kind === "paused" || (line.kind === "lastRun" && HELD_OUTCOMES.includes(line.outcome))
+  );
+}
+
+/** INC-1622 — the proof line true for its state. */
+const PROOF_WORDS: Record<ProofLine, MessageKey> = {
+  both: "admin.safety.languages.provenBoth",
+  noTest: "admin.safety.languages.notProven.noTest",
+  testFailed: "admin.safety.languages.notProven.testFailed",
+  noAttack: "admin.safety.languages.notProven.noAttack",
+  attackFailed: "admin.safety.languages.notProven.attackFailed",
+  stale: "admin.safety.languages.notProven.stale",
+};
 
 /**
  * Lane LQ — Admin › AI and safety › Models and languages. Every staff viewer of the sets' reader
@@ -75,6 +107,8 @@ export function SafetyLanguagesPage() {
               mayRun={may("admin_start_screening_test")}
               mayStart={may("admin_add_screening_test_items") && may("admin_list_languages")}
               mayOpenAi={may("admin_ai_features")}
+              mayViewJob={may("admin_job_health")}
+              mayResumeJob={may("admin_job_resume")}
             />
           ) : null}
         </div>
@@ -90,6 +124,8 @@ function LanguagesBody({
   mayRun,
   mayStart,
   mayOpenAi,
+  mayViewJob,
+  mayResumeJob,
 }: {
   guard: GuardFn;
   mayAdd: boolean;
@@ -97,6 +133,8 @@ function LanguagesBody({
   mayRun: boolean;
   mayStart: boolean;
   mayOpenAi: boolean;
+  mayViewJob: boolean;
+  mayResumeJob: boolean;
 }) {
   const { t, tv, language } = useI18n();
   const nameOf = useLanguageName();
@@ -106,10 +144,13 @@ function LanguagesBody({
   const [importing, setImporting] = useState<Importing | null>(null);
   const [act, setAct] = useState<TestSetAct | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [jobProblem, setJobProblem] = useState<string | null>(null);
   const entries = tests.data ?? [];
   const rows = tests.data === undefined ? undefined : languageRowsOf(tests.data);
   const num = (value: number) => formatNumber(value, language);
   const readOnly = !mayAdd && !maySeal && !mayRun;
+  // INC-1627 — a run drawn as running is worked by the job: its line says when the job is held.
+  const running = entries.some((entry) => entry.running !== null);
 
   const openImport = (target: TestSetTarget | null, restart: boolean) => {
     setNotice(null);
@@ -125,20 +166,22 @@ function LanguagesBody({
           {t("admin.safety.languages.noSet")}
         </span>
       );
+    const proof = proofLine(row);
     const judges = [entry.last?.first, entry.last?.second].filter(
       (stamp) => stamp !== null && stamp !== undefined,
     );
     return (
       <div className="min-w-0 space-y-1 text-sm" data-testid={`safety-languages-${id}`}>
-        {entry.proven === null ? null : (
+        {entry.proven === null || proof === null ? null : (
           <p
             className="font-medium"
-            title={t("admin.safety.languages.provenHelp")}
+            title={t(PROOF_WORDS[proof])}
             data-testid={`safety-languages-${id}-proven`}
+            data-state={proof}
           >
             {t(entry.proven ? "admin.safety.languages.proven" : "admin.safety.languages.notProven")}
             <span className="block text-xs font-normal text-muted-foreground">
-              {t("admin.safety.languages.provenHelp")}
+              {t(PROOF_WORDS[proof])}
             </span>
           </p>
         )}
@@ -226,7 +269,8 @@ function LanguagesBody({
       card: "sub",
     },
     {
-      key: "test",
+      // The key names the guide's sentence (`col.testBoth`): the rule is both runs (INC-1625, D5).
+      key: "testBoth",
       header: t("admin.safety.languages.col.test"),
       cell: (row) => kindCell(row, "test"),
       priority: "secondary",
@@ -284,7 +328,7 @@ function LanguagesBody({
 
   return (
     <section className="min-w-0 space-y-4">
-      <p className="text-sm text-muted-foreground">{t("admin.safety.languages.intro")}</p>
+      <p className="text-sm text-muted-foreground">{t("admin.safety.languages.introBoth")}</p>
       {readOnly ? (
         <p className="text-sm text-muted-foreground" data-testid="safety-languages-read-only">
           {t("admin.safety.languages.readOnly")}
@@ -298,6 +342,33 @@ function LanguagesBody({
             label={t("admin.safety.languages.start")}
             onClick={() => openImport(null, false)}
           />
+        </div>
+      ) : null}
+      {running ? (
+        <div data-testid="safety-languages-job" className="min-w-0">
+          <JobHealthLine
+            mayView={mayViewJob}
+            mayResume={mayResumeJob}
+            guard={guard}
+            onNotice={(key, tone) => {
+              setNotice(tone === "ok" ? t(key) : null);
+              setJobProblem(tone === "error" ? t(key) : null);
+            }}
+            job={TEST_RUN_JOB}
+            words={JOB_WORDS}
+            next={(line) =>
+              jobHeld(line) ? (
+                <Link
+                  to="/admin/ai"
+                  data-testid="safety-languages-job-next"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
+                >
+                  {t("admin.safety.languages.job.next")}
+                </Link>
+              ) : null
+            }
+          />
+          <ActionMessage tone="error" testid="safety-languages-job-problem" text={jobProblem} />
         </div>
       ) : null}
       <ActionMessage tone="done" testid="safety-languages-notice" text={notice} />

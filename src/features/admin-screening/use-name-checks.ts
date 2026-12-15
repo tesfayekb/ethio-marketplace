@@ -153,16 +153,21 @@ export async function clearNameCheck(row: NameQueueRow, reason: string): Promise
 
 /* ------------------------------ the job's health ------------------------------ */
 
-export async function fetchJobLine(): Promise<JobLine> {
-  const { data, error } = await rpc("admin_job_health", { p_job: NAME_JOB });
+/** The key of one job's line; the name re-check's is the key it always had. */
+export const jobLineKey = (job: string = NAME_JOB) =>
+  [...ADMIN_SCREENING_KEY, "jobHealth", job] as const;
+
+/** One job's line (INC-1627: any job the door knows; the name re-check by default). */
+export async function fetchJobLine(job: string = NAME_JOB): Promise<JobLine> {
+  const { data, error } = await rpc("admin_job_health", { p_job: job });
   if (error) throw readFailed(error);
-  return jobLineOf(data);
+  return jobLineOf(data, job);
 }
 
-export function useJobLine(enabled: boolean) {
+export function useJobLine(enabled: boolean, job: string = NAME_JOB) {
   return useQuery({
-    queryKey: [...ADMIN_SCREENING_KEY, "jobHealth", NAME_JOB],
-    queryFn: fetchJobLine,
+    queryKey: jobLineKey(job),
+    queryFn: () => fetchJobLine(job),
     enabled,
     staleTime: 30_000,
   });
@@ -170,8 +175,8 @@ export function useJobLine(enabled: boolean) {
 
 export type ResumeAnswer = "done" | "notPaused";
 
-export async function resumeJob(): Promise<ResumeAnswer> {
-  const { data, error } = await rpc("admin_job_resume", { p_job: NAME_JOB });
+export async function resumeJob(job: string = NAME_JOB): Promise<ResumeAnswer> {
+  const { data, error } = await rpc("admin_job_resume", { p_job: job });
   if (error) throw readFailed(error);
   const answer = data as { ok?: unknown; reason?: unknown } | null;
   if (answer?.ok === true) return "done";
