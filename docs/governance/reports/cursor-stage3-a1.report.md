@@ -14,7 +14,7 @@ Done, in order:
 - Step 5 (`7620a6bff`): `e2e/notice-control.spec.ts` (NCT-1 to NCT-7), its helper `e2e/helpers/notice-panel-paths.ts` (a new file; no existing helper changed), its line in the `admin-screening` area of `scripts/e2e-select.ts` with SEL-7 in `scripts/e2e-select.test.ts`, and the nine `grant-without-caller` lines leaving `scripts/doors/check-doors-allowlist.txt` in the same commit (the file equals the base again). NCT-1 to NCT-7 ran in both projects, retries 0 (§5). The owed run, `e2e/notifications-core.spec.ts` whole, both projects, retries 0: 20 passed (§5).
 - Step 6: the guide `docs/features/notifications-core.md` (`ab5627df8`); the two first-download ceilings (`33b7fdefb`, §10 Departure 7); `bun run typecheck`, `bun run lint`, `bunx vitest run scripts --maxWorkers=2`, `bun run checks` (twice, whole), `check-go --at 5cd047230`, `bun run db:proof --fresh` on the final tree.
 - Step 8 (`ff41c5de5`): the self-review's one fix, the six `test.setTimeout` raises removed from the spec (§13 and the review below).
-- Steps 9 and 10 follow this report's first commit: `gh pr ready 226`, one push of `cursor/stage3-a1`, the watch; §11 is completed when every check is green.
+- Step 9: `gh pr ready 226` first, then one push of `cursor/stage3-a1` (`536a25d64..9f6aad588`, which carries this report's first commit above the code commit `ff41c5de5`). Step 10: `gh pr checks 226 --watch --interval 60`; every check is green (§11). No code commit followed the push.
 
 Not done and not mine: the apply on ethio-prod (the operator's, after the merge, §10 "Operator's steps"); the pull request is never merged by me; the notice screens (LS3A) and the sender (a2) follow.
 
@@ -207,12 +207,24 @@ The branch's earlier run, on the stop's push `536a25d64`: run 49502345121, FAILU
 
 Flake ledger (read whole, 1577 lines, from `origin/ci-evidence`): no line names `notice-control.spec.ts` or `notifications-core.spec.ts`. Three tests have three or more lines in the last seven days (OFF-1 five, PR-23 four, AG-1 three); not mine, raised in §13.
 
-This pull request's own run on the last code commit: pending at the time of this commit. This section is completed, in the report's last commit, with `gh pr checks 226`, the first six lines of `branches/cursor/stage3-a1/ci-status.md` and the commit they name.
+This pull request's own run, https://github.com/tesfayekb/ethio-marketplace/actions/runs/49529676546, on `9f6aad58894709c1ca87669bf87c515c9cde382b`: the one push carried the last code commit `ff41c5de5` and, above it, the report-only commit `9f6aad588` (the report's `Review:` line names the tree of `ff41c5d`, which `9f6aad588` leaves as it was). `git show origin/ci-evidence:docs/tracking/branches/cursor/stage3-a1/ci-status.md | head -6` after the run:
+
+```
+- Commit: `9f6aad58894709c1ca87669bf87c515c9cde382b` (short `9f6aad5`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-15T11:47:38Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49529676546
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-0455187e2536… (0 read)
+```
+
+The two-step check: the conclusion is SUCCESS, and the reported commit equals `origin/cursor/stage3-a1` and my HEAD at the read. The branch's `e2e-last-failure.md`: "last E2E run 49529676546 passed".
+
+`gh pr checks 226`, once the watch ended (`/tmp/ethio-scratch/cursor-stage3-a1/runs/pr-checks-final.txt`): 45 pass, 0 fail, 2 skipping. The two skipping are `Promote to main (fast-forward on green)`, which runs only on `dev`, and `Lovable branch guard (DEC-413)`, a `pull_request_target` job skipped for a cursor branch as it was on the earlier runs. Passing, among them: `Build, typecheck, lint` (2m30s), `Component tests` (11m54s), `First-paint bundle budget (gzipped ceiling)` (23s: CI's own judge accepts the two raised ceilings of §10 Departure 7), `E2E preflight (migration parity, staging)` (17s: staging holds the four marks), `Migration linter (with self-test)` (1m9s), `Gitleaks secrets scan`, `Dependency vulnerability audit`, `Semgrep OSS`, `Hardcoded string scan`, `i18n used-on map is fresh`, `E2E (Playwright, ethio-staging)` (the merged verdict) and all 20 `E2E lanes / Lane …` jobs (the 16 numbered lanes, smoke, email, repeat and webkit). No red, so nothing was classified, fixed or re-run; no `gh run rerun` was used.
 
 ## 12. Limits
 
 - `bun run checks` NOT RUN lines (28, each with the reason the gate printed): `scope` ×2 and `lovable-guard-ran` ×1 and `e2e` ×6 (verdict, artifact downloads and the merged report) and `promote` ×4 (they read the Actions API or push `main`; GitHub-only, CF-DOCS-1…10 and CF-GUARDRAN-1… are their local proof); `Workflow lint (actionlint)` and `Secrets scan (gitleaks)` (the pinned binaries are linux/x64, this machine is darwin/arm64); the `Install dependencies` steps of `build-and-check`, `component-tests`, `changed-tests`, `i18n-usage-map`, `bundle-budget` (installed already; a package change is its own turn) and of `e2e-preflight`, with the preflight's cache, parity and cache-hit steps (they compare migrations with ethio-staging through credentials the script never holds); `dependency-audit › Install dependencies` and `Audit` (the advisory service is not reachable from here); `semgrep › Upload SARIF` and its warning (GitHub-only).
-- Not proven locally, so CI proves: gitleaks and the dependency audit; the merged E2E verdict; the repeat lane's repetition of the new spec (DEC-283); the 16 numbered lanes with the whole browser suite on CI's temporary backend; CI's own bundle-budget job on the two raised ceilings (my numbers are from local builds, which read about 0.1 KiB under CI).
+- Not proven locally, so CI proves (each green in the run of §11): gitleaks and the dependency audit; the merged E2E verdict; the whole browser suite on CI's temporary backend in the 16 numbered lanes, smoke, email, webkit and repeat; CI's own bundle-budget job on the two raised ceilings (my numbers are from local builds, which read about 0.1 KiB under CI). I did not read the lanes' job logs, so which lane ran `notice-control.spec.ts`, and what the repeat lane repeated, is not stated here.
 - Browser runs used ethio-staging, not CI's backend; no webkit project (no `@webkit` test is added).
 - No mutant of a door body was run against the browser tests (§5); the tests' sensitivity rests on their positive controls.
 - The setters' effects, the emit's obedience to the switches and a mutable setting are proven by the migration files' own proofs on scratch rows, not by a browser test: the events and the channel `email` are real reference rows (G27), and no test switches one.
