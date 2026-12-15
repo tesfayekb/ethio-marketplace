@@ -304,6 +304,10 @@ export type DoorCodeMap = {
   readonly admin_name_check_clear: "badValue";
   readonly admin_name_check_list: never;
   readonly admin_name_check_summary: never;
+  readonly admin_notice_channel_set: "badValue" | "nothingChanged";
+  readonly admin_notice_event_channel_set: "badValue" | "nothingChanged";
+  readonly admin_notice_event_set: "badValue" | "notEditable" | "nothingChanged";
+  readonly admin_notice_matrix: never;
   readonly admin_open_report_counts: "badSize";
   readonly admin_open_screening_market:
     | "alreadyOn"
@@ -767,14 +771,19 @@ export type DoorCodeMap = {
   readonly my_listing_private: "notSignedIn" | "notYourListing";
   readonly my_listing_result: "badValue" | "notSignedIn" | "notYourListing" | "unknownDial";
   readonly my_listings: "badValue" | "notSignedIn";
+  readonly my_notice_pref_set: "badValue" | "notEditable" | "notSignedIn";
+  readonly my_notice_prefs: "notSignedIn";
   readonly my_notices: "badValue" | "notSignedIn";
   readonly my_notices_seen: "badValue" | "notSignedIn";
   readonly my_notices_unseen: "notSignedIn";
+  readonly my_panel_notices: "badValue" | "notSignedIn";
+  readonly my_panel_seen: "badValue" | "notSignedIn";
   readonly my_permission_answer: never;
   readonly my_recent_categories: "notSignedIn";
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
+  readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
   readonly pause_state: never;
   readonly price_unit_labels: never;
