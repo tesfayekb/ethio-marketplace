@@ -1,32 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
 - Commit: `536a25d640e6fc695b721c8b7c794bba5e085567` (short `536a25d`)
-- Conclusion: **FAILURE**
-- Completed (UTC): 2026-12-15T09:10:53Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49502345121
-- Lanes: skipped: draft pull request
+- Conclusion: **CANCELLED**
+- Completed (UTC): 2026-12-15T11:29:31Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49529651402
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Lovable branch guard ran (INC-1460) | success |
-| Scope (docs-only push, DEC-365) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Hardcoded string scan (enforcing) | success |
-| Component tests | success |
-| Build, typecheck, lint | success |
-| Gitleaks secrets scan | success |
-| E2E preflight (migration parity, staging) | failure |
-| Listing-write seam guard (with self-test) | success |
-| Migration linter (with self-test) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Changed test files, each alone | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Import gate guard (with self-test) | success |
-| E2E (Playwright, ethio-staging) | success |
-| First-paint bundle budget (gzipped ceiling) | skipped |
+| Gitleaks secrets scan | cancelled |
+| i18n used-on map is fresh (U4i ②) | cancelled |
+| Changed test files, each alone | cancelled |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | cancelled |
+| Scope (docs-only push, DEC-365) | cancelled |
+| Semgrep (enforcing on ERROR) | cancelled |
+| E2E preflight (migration parity, staging) | cancelled |
+| Lovable branch guard ran (INC-1460) | cancelled |
+| Listing-write seam guard (with self-test) | cancelled |
+| Build, typecheck, lint | cancelled |
+| Hardcoded string scan (enforcing) | cancelled |
+| Dependency vulnerability audit (enforcing on high/critical) | cancelled |
+| Component tests | cancelled |
+| Migration linter (with self-test) | cancelled |
+| Marketplace weight guard (no heavy deps on the first-paint path) | cancelled |
+| Import gate guard (with self-test) | cancelled |
+| E2E (Playwright, ethio-staging) | failure |
+| First-paint bundle budget (gzipped ceiling) | cancelled |
 | E2E lanes | skipped |
-| Promote to main (fast-forward on green) | skipped |
+| Promote to main (fast-forward on green) | cancelled |
