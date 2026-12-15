@@ -532,12 +532,21 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.policy.guide.how":
     "“ኮድ ጨምር” አዲስ መለያ ይፈጥራል፤ ያለ ኮድ የሚቀየረው በ“አርትዕ” ነው፣ በ“ኮድ ጨምር” ፈጽሞ አይተካም። ኮድን ከአገልግሎት ለማውጣት “ንቁ”ን ያጥፉ፣ ለመመለስ ያብሩት፤ ምንም አይሰረዝም። የአቅራቢ እገዳ ሁልጊዜ ከባድ፣ ንቁ እና ለሁሉም ገበያዎች ሆኖ ይቆያል። እያንዳንዱ ለውጥ ምክንያት እና ማንነትዎን ማረጋገጥ ይጠይቃል።",
   "admin.safety.policy.guide.next": "የሰው ሰራሽ አስተውሎት እና ደህንነት አጠቃላይ እይታ ገጽን ይክፈቱ።",
+  "admin.safety.words.guide.what":
+    "ማስታወቂያን ሁልጊዜ ወደ ሁለተኛው ዳኛ የሚልኩ ቃላት፦ እያንዳንዱ ቃል፣ ገበያው፣ ሁኔታው እና የተጨመረበት ጊዜ።",
+  "admin.safety.words.guide.col.word": "ቃሉ እንደተቀመጠው፦ የጸዳና በትንንሽ ፊደላት።",
+  "admin.safety.words.guide.col.market": "ሁሉም ገበያዎች፣ ወይም ቃሉ የሚመለከተው አንድ ገበያ።",
+  "admin.safety.words.guide.col.state": "ንቁ፣ ወይም ከአገልግሎት የወጣ ከቀኑ ጋር፣ በመዝገብ ተይዞ።",
+  "admin.safety.words.guide.col.typed": "ቃሉ መጀመሪያ የተጨመረበት ቀን።",
+  "admin.safety.words.guide.how":
+    "“ቃል ጨምር” አዲስ ቃል ለሁሉም ገበያዎች ወይም ለአንድ ገበያ ያስቀምጣል። በረድፉ ምናሌ ላይ “ቃሉን ከአገልግሎት አስወጣ” ንቁ ቃልን ያቆማል፤ “መልስ” ከአገልግሎት የወጣን ቃል ይመልሳል፤ ምንም አይሰረዝም። እያንዳንዱ ለውጥ ምክንያት ይጠይቃል፣ የማረጋገጫ ኮድዎንም ያስገባሉ። ምክንያቱ በኦዲት መዝገብ ይቀመጣል፤ ቃሉን መያዝ የለበትም።",
+  "admin.safety.words.guide.next": "የሰው ሰራሽ አስተውሎት እና ደህንነት አጠቃላይ እይታ ገጽን ይክፈቱ።",
   "admin.safety.languages.guide.what":
     "የእያንዳንዱ ቋንቋና ገበያ የሙከራ ስብስብና የጥቃት ስብስብ፦ ቋሚ የሆነው፣ ረቂቁ፣ የተጠየቀ ወይም በመካሄድ ላይ ያለ ሂደት፣ እና የቅርብ ጊዜው ሂደት።",
   "admin.safety.languages.guide.col.language": "ስብስቦቹ የተጻፉበት ቋንቋ።",
   "admin.safety.languages.guide.col.market": "ስብስቦቹ በፖሊሲው የሚዳኙበት ገበያ።",
-  "admin.safety.languages.guide.col.test":
-    "ተረጋግጧል ወይም አልተረጋገጠም፣ ቋሚ የሆኑ ንጥሎች በሚጠበቀው መልስ፣ የረቂቁ መጠን፣ የተጠየቀ ወይም በመካሄድ ላይ ያለ ሂደት፣ እና የቅርብ ጊዜው የሙከራ ሂደት ከውጤቱና ከዳኞቹ ጋር።",
+  "admin.safety.languages.guide.col.testBoth":
+    "የሚረጋገጠው የቅርብ ጊዜው የሙከራ ሂደትና የቅርብ ጊዜው የጥቃት ሂደት ሁለቱም ሲያልፉ ብቻ ነው፤ ከዚያም ቋሚ የሆኑ ንጥሎች በሚጠበቀው መልስ፣ የረቂቁ መጠን፣ የተጠየቀ ወይም በመካሄድ ላይ ያለ ሂደት፣ እና የቅርብ ጊዜው የሙከራ ሂደት ከውጤቱና ከዳኞቹ ጋር።",
   "admin.safety.languages.guide.col.attack":
     "ቋሚ የሆኑ የጥቃት ንጥሎች በሚጠበቀው መልስ፣ የረቂቁ መጠን፣ የተጠየቀ ወይም በመካሄድ ላይ ያለ ሂደት፣ እና የቅርብ ጊዜው የጥቃት ሂደት ከውጤቱና ከዳኞቹ ጋር።",
   "admin.safety.languages.guide.how":

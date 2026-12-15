@@ -5,7 +5,7 @@ import { rpc } from "@/lib/supabase-door";
 import { jobLineOf, type JobLine } from "@/lib/job-health";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 
-import { ADMIN_SCREENING_KEY } from "./use-screening";
+import { ADMIN_SCREENING_KEY } from "./screening-key";
 
 /**
  * N1b-3c (INC-977) — THE STAFF QUEUE FOR HELD SELLER NAMES AND THE RE-CHECK'S

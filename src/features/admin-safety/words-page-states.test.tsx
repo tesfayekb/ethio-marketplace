@@ -8,6 +8,7 @@ import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-serv
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { en } from "@/i18n/locales/en";
+import { errorText } from "@/lib/error-text";
 import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { formatCountryName } from "@/lib/reader-locale";
@@ -390,7 +391,7 @@ describe("WRD the Words page (INC-1630)", () => {
     const said = () =>
       spies
         .flatMap((spy) => spy.mock.calls)
-        .map((args) => args.map((arg) => (arg instanceof Error ? arg.message : String(arg))))
+        .map((args) => args.map((arg) => errorText(arg)))
         .join(" ");
     try {
       draw();

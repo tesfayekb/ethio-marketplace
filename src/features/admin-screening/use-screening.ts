@@ -10,7 +10,8 @@ import {
 } from "@/features/posting/posting-service";
 import { supabase } from "@/integrations/supabase/client";
 import { tierOf } from "@/components/marketplace/card-tier";
-import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
+
+import { ADMIN_SCREENING_KEY } from "./screening-key";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, refusalText } from "@/lib/refusal";
@@ -30,7 +31,7 @@ import {
  * is `admin_listing_photos` (listings:view, the ad in the caller's countries;
  * posting-service.ts `readStaffPhotos`).
  */
-export const ADMIN_SCREENING_KEY = [AUTH_DERIVED_ROOT, "admin", "screening"] as const;
+export { ADMIN_SCREENING_KEY };
 export const SCREENING_PAGE_SIZE = 25;
 /** Bundle 11 A2 — the footer's rows-per-page choices. */
 export const SCREENING_PAGE_SIZES = [25, 50, 100];

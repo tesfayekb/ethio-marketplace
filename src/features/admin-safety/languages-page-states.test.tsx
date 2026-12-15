@@ -446,11 +446,6 @@ describe("INC-1606 Models and languages: what this page is for", () => {
 
 /** The one-job door's answer in its own shape (`admin_job_health`), for the test-run job. */
 const JOB = "screening-test-run";
-/**
- * The admin area's own permission (ADMIN_PANEL_PERMISSION, src/features/permissions/service.ts:21),
- * written out: the browse-path guard (BPG-4) lets no file outside its list import that module.
- */
-const ADMIN_PANEL_PERMISSION = "admin_panel:access";
 const jobAnswer = (outcome: string, paused: unknown = null) => ({
   job: JOB,
   dispatched_unclaimed: false,
@@ -550,10 +545,10 @@ describe("INC-1627 Models and languages: a run held by its job is said", () => {
     expect(calls("admin_job_health")).toHaveLength(0);
     cleanup();
 
-    // A staff member (the admin area's own permission) with the page's permission and no
-    // operations:view: scratch permissions by name, no real role's set.
+    // A viewer with the page's permission and no operations:view. The page is drawn alone, so the
+    // admin area's own gate is not in play here; no seeded permission is typed (DPM-7).
     state.tests = [TEST_ROW, ATTACK_ROW];
-    state.permissions = [ADMIN_PANEL_PERMISSION, doorPermission("admin_screening_tests")];
+    state.permissions = [doorPermission("admin_screening_tests")];
     expect(state.permissions).not.toContain(doorPermission("admin_job_health"));
     draw();
     const [attack] = await screen.findAllByTestId("safety-languages-xx-ZZ-attack-running");

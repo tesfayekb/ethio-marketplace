@@ -5,7 +5,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { fill } from "@/features/posting/refusal-text";
+import { fill } from "@/lib/fill";
 import { useI18n, type MessageKey } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -13,7 +13,7 @@ import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { OUTCOME_KEY, PAUSE_KEY, type JobLine } from "@/lib/job-health";
 
 import { NAME_JOB, resumeJob, useJobLine } from "./use-name-checks";
-import { ADMIN_SCREENING_KEY } from "./use-screening";
+import { ADMIN_SCREENING_KEY } from "./screening-key";
 
 /**
  * N1b-3c (INC-977) — THE SELLER-NAME RE-CHECK'S HEALTH, one line in Admin ›
