@@ -205,7 +205,7 @@ it("LBL-3 listBaseLanguages surfaces the door's refusal as one typed failure, ne
     message: "permissionDenied",
   });
 });
-it("lists the 24 facts in order, without providers", () => {
+it("lists the 25 facts in order, without providers", () => {
   expect(FACT_KEYS).toEqual([
     "operator_name",
     "operator_details",
@@ -225,6 +225,7 @@ it("lists the 24 facts in order, without providers", () => {
     "dispute_keep_years",
     "account_keep_months",
     "technical_keep_months",
+    "message_keep_months",
     "sold_visible_days",
     "appeal_months",
     "claims_limit_months",

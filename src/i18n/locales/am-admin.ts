@@ -2399,6 +2399,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.legal.fact.listed_ad_keep_months": "የተሸጡ እና ጊዜያቸው ያለፈ ማስታወቂያዎች በሻጩ ዝርዝር የሚቆዩበት ጊዜ፣ በወራት",
   "admin.legal.fact.account_keep_months": "የተዘጋ መለያ ማንነት የሚቆይበት ጊዜ፣ በወራት",
   "admin.legal.fact.technical_keep_months": "ቴክኒካዊ መዛግብት የሚቆዩበት ጊዜ፣ በወራት",
+  "admin.legal.fact.message_keep_months": "መልእክቶች የሚቆዩበት ጊዜ፣ በወራት",
   "admin.legal.fact.sold_visible_days": "የተሸጠ ማስታወቂያ ለገዢዎች የሚታይበት ጊዜ፣ በቀናት",
   "admin.legal.fact.appeal_months": "በውሳኔ ላይ ይግባኝ የሚባልበት ጊዜ፣ በወራት",
   "admin.legal.fact.claims_limit_months": "የይገባኛል ጥያቄ የሚቀርብበት ጊዜ፣ በወራት",

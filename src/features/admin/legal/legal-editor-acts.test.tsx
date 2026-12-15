@@ -132,6 +132,7 @@ const facts: LegalSettings = {
   dispute_keep_years: 5,
   account_keep_months: 24,
   technical_keep_months: 12,
+  message_keep_months: 12,
   sold_visible_days: 30,
   appeal_months: 6,
   claims_limit_months: 24,

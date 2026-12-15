@@ -70,6 +70,7 @@ export const FACT_KEYS = [
   "dispute_keep_years",
   "account_keep_months",
   "technical_keep_months",
+  "message_keep_months",
   "sold_visible_days",
   "appeal_months",
   "claims_limit_months",
