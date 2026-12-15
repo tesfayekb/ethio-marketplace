@@ -1577,8 +1577,8 @@ sha256 <64 hex>` and the head's content of the path hashes to the list's line fo
   body's value and to hold only `<sha256>  <path>` lines, and compares each ledger file's head content
   with its one line. No line in the body, two lines, an unreadable body or list, a list whose hash
   differs, a path with no line or two, one byte off and a deleted file each leave the old refusal
-  (with the reason added when a list was stated); no other path rule (`supabase/**`, `scripts/**`, …)
-  ever reads the list. The trust basis is in the script's header: the body is written only by the
+  (with the reason added when a list was stated); no other path rule (`scripts/**`, the rest of
+  `supabase/**` beside a new migration file, below, …) ever reads the list. The trust basis is in the script's header: the body is written only by the
   supervisor when it opens the pull request (G76) and Lovable has no path to it. CF-LVB-19 / 20 run
   the script against a planted remote and a fake `gh` on `PATH`.
 - **The records exception reaches the allowlists (DEC-515 (c), INC-1479; CF-LVB-27…34):** a Lovable
@@ -1599,6 +1599,21 @@ no content to prove`); with no records line the rule is DEC-396's exactly (remov
   `scripts/doors/manifest.txt` keep their own rules even when the list names them. The `scripts/**`
   refusal text names the exception beside the removed allowlist line. The guard runs from the base
   checkout (DEC-413), so the rule judges a Lovable pull request only once dev holds it.
+- **The migrations exception (DEC-698, DEC-699; CF-LVB-43, CF-LVB-44):** by the operator's word of
+  14 Dec 2026 a low-complexity database change goes to Lovable, which writes no SQL of its own: a
+  migration file reaches its branch only as the supervisor's text, copied by the ruling's script. The
+  main loop asks the same list about a path `is_new_migration` admits: a file the pull request adds
+  (status `added`), directly under `supabase/migrations/`, named as every migration is named
+  (`MIGRATION_PATH`: a 14-digit stamp, `_`, a name of a-z, 0-9 and `-`, `.sql`). When its head content
+  hashes to the list's one line for it the `supabase/**` refusal is dropped; when a list was stated and
+  does not admit it the refusal gains `; the records list (DEC-432) does not admit it: <why>`; with no
+  records line DEC-386's refusal stands exactly. A migration file that is modified, removed, renamed
+  or copied is never asked, and neither is any other path under `supabase/**` nor a `.sql` file
+  anywhere else, even when the list names it. The trust basis is DEC-432's. The file itself is proven
+  as before: the migration linter and CI's temporary databases run it on the pull request; the
+  shared databases see it only after the supervisor has read it (ethio-staging) and after the merge
+  (ethio-prod, the Apply migrations workflow). Lovable's own database tool stays forbidden (its
+  Knowledge): it writes to ethio-prod on save.
 - **Its fixtures are its own (INC-1201):** the four `CF-FORM-1` lines and the ceiling line the
   tests remove, keep and grow are written in the test (invented paths in
   `scripts/conformance/forms-allowlist.txt`'s line form; a `/fixture-page` line in DEC-296's form

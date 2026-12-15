@@ -2302,3 +2302,111 @@ describe("a plain server module passes the Lovable branch guard (DEC-637)", () =
     }
   }, 120_000);
 });
+
+/**
+ * DEC-698, DEC-699 — THE MIGRATIONS EXCEPTION. A migration file the pull request adds is admitted when
+ * the records list (DEC-432) proves its head content; every other change under supabase/** and every
+ * other `.sql` file stays refused, list or no list. Built on the records plant: a planted remote and a
+ * fake `gh` on `PATH`. INC-1201: every text here is the test's own.
+ */
+const NEW_MIGRATION = "supabase/migrations/20270101000000_fixture-a-b-9.sql";
+const MIGRATION_SQL = "-- a planted migration\nselect 1;\n";
+const DATABASE_RULE = "supabase/** — the database (DEC-386)";
+const SQL_RULE = "*.sql — SQL anywhere (DEC-386)";
+const addedFile = (filename: string): Entry => ({
+  filename,
+  status: "added",
+  patch: "@@ -0,0 +1,2 @@\n+-- a planted migration\n+select 1;",
+});
+/** The head holds `head` and the list; the body states the list unless `body` is given. */
+function migrationRun(
+  entries: Entry[],
+  head: Record<string, string>,
+  list: string | null,
+  body?: string,
+) {
+  const tree = plant(
+    { "README.md": "base\n" },
+    list === null ? head : { ...head, [RECORDS_LIST_PATH]: list },
+  );
+  const bodyFile = join(SCRATCH, `body-${(bodies += 1)}.txt`);
+  writeFileSync(bodyFile, body ?? stated(sha256(list ?? "")));
+  return runInGit([entries], tree, {
+    PATH: `${ghBin}:${process.env.PATH ?? ""}`,
+    REPO: "owner/name",
+    PR_NUMBER: "7",
+    FAKE_GH_BODY: bodyFile,
+  });
+}
+
+describe("a new migration file the records list proves passes (DEC-698, DEC-699)", () => {
+  it("CF-LVB-43 an added migration file equal to the list's line passes, alone and beside a ledger and a screen", () => {
+    const head = { [NEW_MIGRATION]: MIGRATION_SQL };
+    const alone = migrationRun([addedFile(NEW_MIGRATION)], head, listOf(head));
+    expect(alone.code, alone.out).toBe(0);
+    expect(alone.out).toContain(ALL_PASS(1));
+    const more = { ...head, "roadmap.md": LEDGERS["roadmap.md"] ?? "" };
+    const beside = migrationRun(
+      [addedFile(NEW_MIGRATION), modified("roadmap.md"), modified("src/features/home/home.tsx")],
+      more,
+      listOf(more),
+    );
+    expect(beside.code, beside.out).toBe(0);
+    expect(beside.out).toContain(ALL_PASS(3));
+  }, 120_000);
+
+  it("CF-LVB-44 no records line, a content one byte off, a path the list does not name, a file that is not added, a path of another shape and any other database or SQL path each stay refused", () => {
+    const head = { [NEW_MIGRATION]: MIGRATION_SQL };
+    const one = "1 change(s) outside what a Lovable branch may change (DEC-394)";
+    const refused = (what: string, result: { code: number | null; out: string }, line: string) => {
+      expect(result.code, `${what}\n${result.out}`).toBe(1);
+      expect(result.out, what).toContain(one);
+      expect(result.out, what).toContain(line);
+    };
+    // No records line: DEC-386's refusal exactly, with no word of the list.
+    const none = migrationRun([addedFile(NEW_MIGRATION)], head, listOf(head), "A screen turn.\n");
+    refused("no line", none, `${NEW_MIGRATION} — added: ${DATABASE_RULE}`);
+    expect(none.out).not.toContain("DEC-432");
+    // One byte off the list's line.
+    refused(
+      "one byte off",
+      migrationRun(
+        [addedFile(NEW_MIGRATION)],
+        { [NEW_MIGRATION]: `${MIGRATION_SQL} ` },
+        listOf(head),
+      ),
+      `${NEW_MIGRATION} — added: ${DATABASE_RULE}${NOT_ADMITTED("its head content is not the list's line for it")}`,
+    );
+    // A list that names another path.
+    refused(
+      "not named",
+      migrationRun([addedFile(NEW_MIGRATION)], head, listOf({ "roadmap.md": "x\n" })),
+      `${NEW_MIGRATION} — added: ${DATABASE_RULE}${NOT_ADMITTED("the list holds 0 lines for it, not one")}`,
+    );
+    // A landed file is never edited, removed, renamed or copied: the list is not asked.
+    for (const status of ["modified", "removed", "renamed", "copied", "changed"]) {
+      const result = migrationRun([{ ...addedFile(NEW_MIGRATION), status }], head, listOf(head));
+      refused(status, result, `${NEW_MIGRATION} — ${status}: ${DATABASE_RULE}`);
+      expect(result.out, status).not.toContain("DEC-432");
+    }
+    // A path of another shape under supabase/**, and SQL anywhere else: never asked, even when named.
+    const others: [string, string][] = [
+      ["supabase/migrations/nested/20270101000000_fixture.sql", DATABASE_RULE],
+      ["supabase/migrations/20270101000000_Fixture.sql", DATABASE_RULE],
+      ["supabase/migrations/2027010100000_fixture.sql", DATABASE_RULE],
+      ["supabase/migrations/20270101000000_fixture.sql.txt", DATABASE_RULE],
+      ["supabase/migrations/20270101000000_fixture_b.sql", DATABASE_RULE],
+      ["supabase/config.toml", DATABASE_RULE],
+      ["supabase/seed.sql", DATABASE_RULE],
+      ["supabase/functions/fixture/index.ts", DATABASE_RULE],
+      ["docs/20270101000000_fixture.sql", SQL_RULE],
+      ["src/features/home/20270101000000_fixture.sql", SQL_RULE],
+    ];
+    for (const [path, rule] of others) {
+      const planted = { [path]: MIGRATION_SQL };
+      const result = migrationRun([addedFile(path)], planted, listOf(planted));
+      refused(path, result, `${path} — added: ${rule}`);
+      expect(result.out, path).not.toContain("DEC-432");
+    }
+  }, 240_000);
+});
