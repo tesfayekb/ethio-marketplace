@@ -88,7 +88,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-1 a person refuses a scratch seller's ad through the staff door: the seller's my_unseen counts one more under selling and no more under account, its admin is null, and marking selling read makes it 0 and leaves the member mark as it was", async () => {
-    test.setTimeout(120_000);
     const seller = await scratchFreshSeller(reap);
     const reviewer = await scratchStaffer(reap.roles, [["listings", "review"]]);
     const me = await asPerson(seller);
@@ -135,7 +134,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-2 that notice through my_panel_notices('selling') holds group ads, priority important, the ad's own title and no country; the account panel does not hold it; a group of ads keeps it and one of account drops it; a bad panel, a bad group, a limit of 0 or 51 and another member's notice as the position each answer badValue", async () => {
-    test.setTimeout(180_000);
     const reviewer = await scratchStaffer(reap.roles, [["listings", "review"]]);
     const seller = await scratchFreshSeller(reap);
     const other = await scratchFreshSeller(reap);
@@ -196,7 +194,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-3 in a scratch market with the switch on, an ad the pipeline holds: a staff holder of screening:decide there reads its staff.severe_hold through my_panel_notices('admin') with the market's country, my_unseen counts it under admin, my_panel_seen('admin') reads it seen, and a member's admin list is empty", async () => {
-    test.setTimeout(120_000);
     const market = await openPipelineMarket();
     reap.markets.push(market);
     const seller = await scratchFreshSeller(reap);
@@ -267,7 +264,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-4 my_notice_prefs for a member lists the five member events with their group, priority and panel and no channel while email is off, and no staff switch; a fixed row answers notEditable, an unknown event, an unknown channel and the staff word each badValue, and the column is unchanged; a staff holder's staff switch is stored off and removed on", async () => {
-    test.setTimeout(120_000);
     const member = await freshMember();
     const me = await asPerson(member);
 
@@ -351,7 +347,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter", async () => {
-    test.setTimeout(180_000);
     const viewer = await scratchStaffer(reap.roles, [["services", "view"]]);
     const manager = await scratchStaffer(reap.roles, [
       ["services", "manage"],
@@ -473,7 +468,6 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
   });
 
   test("NCT-6 deny: a visitor executes none of the nine doors, a member's control doors answer permissionDenied, and one member's panel list never holds another member's notice", async () => {
-    test.setTimeout(180_000);
     const reviewer = await scratchStaffer(reap.roles, [["listings", "review"]]);
     const sellerA = await scratchFreshSeller(reap);
     const sellerB = await scratchFreshSeller(reap);
