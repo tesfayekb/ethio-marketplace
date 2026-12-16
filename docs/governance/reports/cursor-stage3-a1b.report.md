@@ -8,8 +8,10 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 2 MINOR · on 29a51a1 · tree b4ebf01d2
 - STEP 0 — done. `git fetch origin dev main ci-evidence`; `git status --short` empty; `git switch -c cursor/stage3-a1b origin/dev`; `origin/dev` is `d454cc51c`, which is the brief's base, so no file between BASE and HEAD moved. The brief was saved by `cp` from the attached file and compared: `cmp` says byte-identical, and `shasum -a 256` of the saved file equals the value in `expected.txt` (643e92c3…f5ce). Roadmap line 3 written (one line changed, `bunx prettier --check roadmap.md` clean). Commit `d3fd8cfca cursor-stage3-a1b: task saved`.
 - STEP 1 — done: the census is §4.
 - STEP 2 — done. The one line is in commit `29a51a11d`, inserted by script directly after line 61 (`read /admin/safety/notices as staff rpc my_notices_seen …`); the line was extracted from the saved brief by `grep`, not retyped. `shasum -a 256 scripts/conformance/failure-crawl-allowlist.txt` = `c4a0d3d710b55020ddb1c6397cf9206fba5120c4abfe1b5de824ffe987909e37`, the brief's value.
-- STEP 3 — done except the push and CI: `bunx vitest run scripts/conformance/failure-crawl.test.ts` green (§5); prettier on the touched files (§12 for the `.txt`); `bun run checks` on the final tree, no FAIL (§5); `check-go` no finding (§4); the self-review above (rule 80).
-- NOT YET (this report is committed before the push, because the push judge, INC-1513, refuses a push whose report has no matching `Review:` line): the push, the pull request, its CI, and §10 and §11's final words. The report's last commit completes them and is pushed before the task is called done.
+- STEP 3 — done: `bunx vitest run scripts/conformance/failure-crawl.test.ts` green (§5); prettier on the touched files (§12 for the `.txt`); `bun run checks` on the final tree, no FAIL (§5); `check-go` no finding (§4); the self-review above (rule 80).
+- Push and pull request — done. The report's first commit went before the push, because the push judge (INC-1513) refuses a push whose report has no matching `Review:` line. One push of `cursor/stage3-a1b` (no force) carried the three code-side commits and that report; pull request [#229](https://github.com/tesfayekb/ethio-marketplace/pull/229) was then opened ready (`isDraft: false`). Its head at that push: `aff2d13a1b74696ac401c8704bf184de850de8bd`.
+- CI — done: every check green on that head (§11).
+- This report's last commit (`cursor-stage3-a1b: report`, records only) completes §1, §10, §11, §12 and §13 after CI; it is pushed before the task is called done.
 - STEP 4 — this report.
 
 ## 2. Files changed
@@ -118,7 +120,7 @@ checks: 39 PASS · 0 FAIL · 28 NOT RUN · 997s
   - `e2e › Download shard results`, `Download job log tails`, `Download error contexts`, `Verify the downloaded artifacts belong to this attempt`, `Publish merged E2E report`, `Verdict` — merge the browser lanes' artifacts from GitHub.
   - `promote › Promote token present`, `Configure the actions bot`, `Fast-forward guard`, `Promote dev to main` — only CI promotes (DEC-020).
   - `semgrep › Upload SARIF`, `semgrep › Warn: the SARIF upload failed` — only GitHub can receive the upload.
-- Browser runs: none owed locally ("no page on dev calls the door", the brief's OWED RUN); none run. The brief's OWED RUN is CI, every lane. `e2e/**` did not change, so no J-audit line is owed, and no server ran, so there is no `[ssr-error]` count.
+- Browser runs: none owed locally ("no page on dev calls the door", the brief's OWED RUN); none run. The brief's OWED RUN is CI, every lane: all 16 numbered lanes, smoke, email, webkit and repeat passed on the head (§11). `e2e/**` did not change, so no J-audit line is owed, and no server ran, so there is no `[ssr-error]` count.
 
 ## 6. K2 — siblings that bypass the mechanism
 
@@ -148,8 +150,8 @@ None. FLAGS `no-migration`; the diff touches nothing under `supabase/`.
 ## 10. Departures
 
 1. Roadmap line 3. The brief says to write the new text "+ the line as it stands after 'The brief in force: '". I kept each older entry's own `The brief in force: ` opener after `Previous: `, as the previous task's task-saved commit (`ab4163789`) did for the same wording, so the new line reads `The brief in force: …cursor-stage3-a1b.md (…). Previous: The brief in force: …cursor-stage2-j1629.md (…)`. A literal reading would drop that opener from the first Previous entry only.
-2. `gh pr ready <n>` "FIRST, then ONE push" cannot be done in that order: no pull request exists before the branch is pushed, and no stop opened a draft (NO STOP). The pull request is opened ready (`gh pr create`, no `--draft`) right after the one code push, so no draft run is spent. (Completed in the final report commit.)
-3. The report is committed before the push, not while CI runs, because the push judge (INC-1513) refuses a push without it. Its CI section (§11) and §10 item 2 are completed after CI.
+2. `gh pr ready <n>` "FIRST, then ONE push" cannot be done in that order: no pull request exists before the branch is pushed, and no stop opened a draft (NO STOP). The pull request was opened ready (`gh pr create`, no `--draft`) right after the one code push, so no draft run was spent: `gh pr view 229` printed `"isDraft":false`.
+3. The report's first commit was made before the push, not while CI ran, because the push judge (INC-1513) refuses a push without it. This final commit completes its CI section (§11) after CI, as rule 00 step 10 says; being records only, it changes no tree.
 4. No ruling was in force; no STOP.
 
 ## 11. CI
@@ -167,7 +169,72 @@ The base's CI, the first six lines of `ci-status.md` on `ci-evidence`, with the 
 
 `guards-last-failure.md` for that run: "No failed build/guard jobs in this run." `e2e-last-failure.md`: "last E2E run 49787768638 ran no lanes — the code tree was proven by run 49779839986". No red of an earlier turn to fix first.
 
-This pull request's own runs: not yet run (the branch is not pushed). Completed in the final report commit.
+This pull request's run, on its head `aff2d13a1b74696ac401c8704bf184de850de8bd` (`gh pr view 229 --json headRefOid`). That head is the report's first commit on top of code commit `29a51a11d` (tree `b4ebf01d21034b8248a6c1589e96b330292481aa`, the one the self-review and the gate judged); it adds only the report file, so the run judges the reviewed code. `gh pr checks 229`, once complete: 45 pass, 2 skipping, 0 fail; `mergeStateStatus: CLEAN`. The list, as printed (state, time, name):
+
+```
+pass	45s	Analyze (actions)
+pass	1m36s	Analyze (javascript-typescript)
+pass	50s	Analyze (python)
+pass	11s	Browse-path guard (no RBAC seam on the marketplace path, with self-test)
+pass	3m12s	Build, typecheck, lint
+pass	13s	Changed test files, each alone
+pass	5s	CodeQL
+pass	11m1s	Component tests
+pass	19s	Dependency vulnerability audit (enforcing on high/critical)
+pass	18s	E2E (Playwright, ethio-staging)
+pass	31s	E2E lanes / Backend images (DEC-309)
+pass	14m24s	E2E lanes / Lane 1 on temporary Supabase
+pass	19m21s	E2E lanes / Lane 10 on temporary Supabase
+pass	15m21s	E2E lanes / Lane 11 on temporary Supabase
+pass	14m55s	E2E lanes / Lane 12 on temporary Supabase
+pass	14m17s	E2E lanes / Lane 13 on temporary Supabase
+pass	15m6s	E2E lanes / Lane 14 on temporary Supabase
+pass	14m28s	E2E lanes / Lane 15 on temporary Supabase
+pass	12m28s	E2E lanes / Lane 16 on temporary Supabase
+pass	11m50s	E2E lanes / Lane 2 on temporary Supabase
+pass	12m39s	E2E lanes / Lane 3 on temporary Supabase
+pass	12m2s	E2E lanes / Lane 4 on temporary Supabase
+pass	12m17s	E2E lanes / Lane 5 on temporary Supabase
+pass	11m48s	E2E lanes / Lane 6 on temporary Supabase
+pass	13m28s	E2E lanes / Lane 7 on temporary Supabase
+pass	14m9s	E2E lanes / Lane 8 on temporary Supabase
+pass	12m8s	E2E lanes / Lane 9 on temporary Supabase
+pass	4m26s	E2E lanes / Lane email on temporary Supabase
+pass	41s	E2E lanes / Lane repeat on temporary Supabase
+pass	9m28s	E2E lanes / Lane smoke on temporary Supabase
+pass	17m3s	E2E lanes / Lane webkit on temporary Supabase
+pass	20s	E2E lanes / Summarize temporary backend lanes
+pass	15s	E2E preflight (migration parity, staging)
+pass	27s	First-paint bundle budget (gzipped ceiling)
+pass	12s	Gitleaks secrets scan
+pass	12s	Hardcoded string scan (enforcing)
+pass	18s	Import gate guard (with self-test)
+pass	12s	Listing-write seam guard (with self-test)
+skipping	0	Lovable branch guard (DEC-413)
+pass	8s	Lovable branch guard ran (INC-1460)
+pass	9s	Marketplace weight guard (no heavy deps on the first-paint path)
+pass	1m7s	Migration linter (with self-test)
+skipping	0	Promote to main (fast-forward on green)
+pass	10s	Scope (docs-only push, DEC-365)
+pass	3m1s	Semgrep (enforcing on ERROR)
+pass	7s	Semgrep OSS
+pass	26s	i18n used-on map is fresh (U4i ②)
+```
+
+The two skipping checks are the ones that do not apply to a `cursor/` branch's pull request: the Lovable branch guard (DEC-413) and the promote job (it runs only on `dev`, rule 40). The first six lines of `branches/cursor/stage3-a1b/ci-status.md` on `ci-evidence`, with the two-step check (conclusion SUCCESS; the commit equals the pull request's head above, so it is current):
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `aff2d13a1b74696ac401c8704bf184de850de8bd` (short `aff2d13`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-16T15:57:15Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49834837662
+```
+
+The branch's `e2e-last-failure.md` for the same run: "last E2E run 49834837662 passed"; `Lanes: ran — no proven code tree` (so every lane ran, which is the brief's OWED RUN); `Repeat: nothing to repeat`; `Flaky (passed on retry, DEC-030, non-gating): 0`; `Errors outside any test (INC-589): none` (19 of 19 results files and logs read). It names commit `e17f1d49d5fed77861dd16cb9055bf0286ec9a17`, which is not on my branch: it is GitHub's merge commit of the pull request (`gh api repos/tesfayekb/ethio-marketplace/pulls/229 --jq '.merge_commit_sha'`, a read, printed the same value), the tree a `pull_request` run checks out. `guards-last-failure.md` for the branch: "No failed build/guard jobs in this run."
+
+Reds of this pull request's own runs: none, so no class to give, no fix and no re-run (`gh run rerun` was not used). Reds of an earlier turn fixed first: none (the base was green).
 
 ## 12. Limits
 
@@ -176,14 +243,17 @@ This pull request's own runs: not yet run (the branch is not pushed). Completed 
 - `bunx prettier --check` has no parser for a `.txt` file ("No parser could be inferred"), so the allowlist itself cannot be prettier-checked; the project's own `format:check` globs (`package.json:20`) do not include it, and the format step of `bun run checks` passed. The two `.md` files were checked.
 - 28 NOT RUN in `bun run checks`, each named in §5 with its reason; CI is their proof.
 - No browser test ran (none owed); I did not check whether the E2E environment names are set. CI runs every lane.
-- Evidence read: `ci-status.md`, `guards-last-failure.md`, `e2e-last-failure.md`, `flake-ledger.md` (counted over 9–16 Dec) and `local-backend-proof.md` (its commit is `8ede104b9714b22327c24d887bc34895c768a894`, not the base; it is non-gating) from `origin/ci-evidence`, fetched with `git fetch origin ci-evidence`. No CI job log was read: no job of this task has run.
+- Evidence read, all from `origin/ci-evidence` after `git fetch origin ci-evidence`: for the base, `ci-status.md`, `guards-last-failure.md`, `e2e-last-failure.md`; `flake-ledger.md` (counted over 9–16 Dec) and `local-backend-proof.md` (its commit is `8ede104b9714b22327c24d887bc34895c768a894`, not the base; it is non-gating); for this pull request, `branches/cursor/stage3-a1b/ci-status.md`, `e2e-last-failure.md` and `guards-last-failure.md`. Not read: any CI job log (no check failed, so none was needed), and the 57 "post-test warnings" the branch's `e2e-last-failure.md` counts in its header (I did not open what they are; the count is non-gating).
+- The proof of the line's own behaviour is thin by nature: no crawled page asks `my_panel_seen` on dev, so the green lanes show that the line parses, joins no list it should not and is not stale (CFC-1), and not that a forced failure of that read is met quietly. LS3A's pull request is that proof.
 - A scratch copy lives under `/tmp/ethio-scratch/cursor-stage3-a1b/` (the extracted line, the new list, `check-go` and `checks` output); it is the operator's to remove.
 
 ## 13. Findings
 
 - MINOR (the brief's claim against its proof) — `src/features/notices/notifications-page-states.test.tsx:133-137`: NPS-5 asserts the failure log with `toHaveBeenCalledWith(expect.stringContaining(...))`, not a count of one, though the brief's lens says NPS-5 "proves it is logged once". Once holds by construction (the hook's `marked` ref, `src/features/notices/use-mark-seen-once.ts:18-21`, plus `toHaveBeenCalledTimes(1)` on `markSeen`, `notifications-page-states.test.tsx:131`), but the log's count is not asserted. Raised, not fixed: a test file outside this task's scope. The line's own reason text says only what NPS-5 proves (a failed mark changes nothing on the page).
 - MINOR (transient) — the line's reason names a hook that calls the old door until LS3A lands (§12).
-- Flake ledger (rule 40: three or more lines in seven days, no incident): over 9–16 Dec the ledger has 41 entries on `origin/ci-evidence`; OFF-1 has 5 lines (incident INC-1601, open), AG-1 has 3 (INC-1382), and **PR-23** (`e2e/posting-routes.spec.ts`, "an ad has no end unless the seller sets a date or the category holds a limit") has 4, all on 13 Dec in shards 16, 4, 6 and 6, and I found no incident for it: `rg -n -w -- "PR-23" docs/tracking/incidental-findings.md` has no hit past line 9000 (the earlier hits sit at lines 3112–3590, in a register that is appended in time order: INC-511 among them, written before 13 Dec — I did not read each in full). I read only that file and not the supervisor's own flake list (`gate/` is not in this checkout), so this is raised for the supervisor to confirm, not claimed as missing. No security hole met; nothing else major.
+- Flake ledger (rule 40: three or more lines in seven days, no incident): over 9–16 Dec the ledger has 41 entries on `origin/ci-evidence`; OFF-1 has 5 lines (incident INC-1601, open), AG-1 has 3 (INC-1382), and **PR-23** (`e2e/posting-routes.spec.ts`, "an ad has no end unless the seller sets a date or the category holds a limit") has 4, all on 13 Dec in shards 16, 4, 6 and 6, and I found no incident for it: `rg -n -w -- "PR-23" docs/tracking/incidental-findings.md` has no hit past line 9000 (the earlier hits sit at lines 3112–3590, in a register that is appended in time order: INC-511 among them, written before 13 Dec — I did not read each in full). I read only that file and not the supervisor's own flake list (`gate/` is not in this checkout), so this is raised for the supervisor to confirm, not claimed as missing.
+- Server-error census of this pull request's run (non-gating, DEC-083): `docs/tracking/branches/cursor/stage3-a1b/e2e-last-failure.md:24` says "79 line(s), 30 message(s): 3 off the allowlist, 27 allowlisted", and `:61-89` names the three, all `[ssr-error] screening-start screening job [account id] … refused transport`: `rules` ×8 (shards 4 and 12), `first` ×5 (shards 4 and 9), `second` ×4 (shards 9 and 15). This diff cannot cause them (it changes no server code); I report them because rule 10 says no violation a check surfaces is deferred as pre-existing, and I could not compare with dev, whose last run ran no lanes (`e2e-last-failure.md` at the root). As an observation and not a diagnosis: PR-23, the flake above, is among the tests the file lists as finishing next to those lines, under two of the three messages (`:66` and `:75`; the file aggregates across the sources' shards).
+- No security hole met; nothing else major.
 
 ## 14. Records
 
