@@ -1,6 +1,6 @@
 # LS3A plan (phase 0: notice screens on the panel doors)
 
-Branch lovable/next, head 65a4d4e04. CI evidence for the lane: 236f34c SUCCESS (2026-12-15), older than this head. Nothing changed but this plan file.
+Branch lovable/next, head 65a4d4e04. CI evidence for the lane: 236f34c SUCCESS (2026-12-15), older than this head. Only this plan file changed.
 
 ## Premises at 65a4d4e04
 Every TODAY line holds. Five things differ from the brief:
@@ -10,7 +10,7 @@ Every TODAY line holds. Five things differ from the brief:
 4. `SIGNED_IN_PAGES` and `pathPanel` (`menu-current.ts:70-72`) already cover any page under `/my-listings`.
 5. `my_panel_notices` asks no permission, so it cannot be a section's door under PL1 as written.
 
-## Mechanisms (read; all extended, none duplicated)
+## Mechanisms (all extended, none duplicated)
 - Count: `use-unseen-notices.ts` (one query, one store, `unseenMark`, `setTitleMark`), census UNR.
 - Seen: `use-mark-seen-once.ts`, census MSC. Lists: `use-notice-pages.ts`, `notice-list.tsx`, `staff-notice-list.tsx`, `notice-words.ts`.
 - Marks: `row-mark.tsx`, `failed-mark.tsx`, `markOf` (`app-rail.tsx:836-855`), the ☰ marks `features/admin/menu-button-marks.tsx` at `app-header.tsx:145-150`, words `NAV_ALERT_LABELS` (`admin-nav-layer.ts:38-44`).
@@ -71,4 +71,4 @@ No spec reads the bell, the Account dot or a Notifications row. FCR-94 and FCR-9
 5. Seller route `/my-listings/notifications` and control route `/admin/notices`, section id `noticeControl`: agreed?
 6. Your exact lines for failure-crawl-allowlist 60-61, the two budget lines, the two crawl rows and the manifest rows.
 7. Item 4 at 360 px: words on the drawer rows only, the ☰ keeping the mark alone?
-8. The 99+ cap for a panel's count and for the summed title: keep both at 99+?
+8. Keep the 99+ cap for each panel's count and for the summed title?
