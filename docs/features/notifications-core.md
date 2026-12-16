@@ -236,7 +236,7 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
   the Admin panel's count (`unseen: "admin"`), while the section's gate stays
   `admin_screening_notices`, because the panel doors ask no permission (PL1). From 768 px the row
   sits in the group's side panel, where its count is said in the row's own words beside its name.
-- The control page (`/admin/notices`, section `noticeControl`, `src/features/admin-notices/`) reads
+- The control page (`/admin/notices`, section `noticeControl` in the System group, `src/features/admin-notices/`) reads
   `admin_notice_matrix` once through its own typed service (`notice-control-service.ts`) and draws
   two tables in the one console shape: the channels (switch, waiting, failed in 24 hours) and the
   kinds (name, group, panel, priority, the site switch, one switch per channel), with a group filter

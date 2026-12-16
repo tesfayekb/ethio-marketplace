@@ -32,9 +32,21 @@ const malformed = async (call: Promise<unknown>) => {
 
 beforeEach(() => state.rpc.mockReset());
 
+/** `admin_notice_matrix`'s answer as captured on ethio-staging on 2026-12-16 (LS3A ruling 3), untouched. */
+const CAPTURED =
+  '{"channels":[{"channel":"email","enabled":false,"queued":0,"failed_24h":0}],"events":[{"event":"appeal.result","audience":"member","group":"ads","priority":"important","panel":"selling","enabled":true,"locked":true,"hourly_cap":20,"permission":null,"channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"listing.held","audience":"member","group":"ads","priority":"important","panel":"selling","enabled":true,"locked":true,"hourly_cap":20,"permission":null,"channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"listing.needs_edits","audience":"member","group":"ads","priority":"important","panel":"selling","enabled":true,"locked":true,"hourly_cap":20,"permission":null,"channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"listing.person_decision","audience":"member","group":"ads","priority":"important","panel":"selling","enabled":true,"locked":true,"hourly_cap":20,"permission":null,"channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"listing.refused","audience":"member","group":"ads","priority":"important","panel":"selling","enabled":true,"locked":true,"hourly_cap":20,"permission":null,"channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"staff.item_failed","audience":"staff","group":"staff","priority":"important","panel":"admin","enabled":true,"locked":false,"hourly_cap":200,"permission":"screening:view","channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"staff.setting_changed","audience":"staff","group":"staff","priority":"routine","panel":"admin","enabled":true,"locked":false,"hourly_cap":200,"permission":"screening:switch","channels":[{"channel":"email","enabled":true,"may_mute":false}]},{"event":"staff.severe_hold","audience":"staff","group":"staff","priority":"urgent","panel":"admin","enabled":true,"locked":false,"hourly_cap":200,"permission":"screening:decide","channels":[{"channel":"email","enabled":true,"may_mute":false}]}]}';
+
 describe("the notice control page's service (Stage 3, LS3A: the control doors)", () => {
+  it("NCSV-7 the fixture is the captured answer, key for key", () => {
+    expect(MATRIX_ANSWER).toEqual(JSON.parse(CAPTURED));
+  });
+
   it("NCSV-1 readNoticeMatrix asks admin_notice_matrix and reads every channel with its counts and every kind with its switches", async () => {
-    state.rpc.mockResolvedValue(ok(MATRIX_ANSWER));
+    // The capture's counts are zero: this copy sets a waiting count of 4 and a failed count of 1.
+    const [email] = MATRIX_ANSWER.channels;
+    state.rpc.mockResolvedValue(
+      ok({ ...MATRIX_ANSWER, channels: [{ ...email, queued: 4, failed_24h: 1 }] }),
+    );
     const matrix = await readNoticeMatrix();
     expect(state.rpc).toHaveBeenLastCalledWith("admin_notice_matrix", undefined);
     expect(matrix.channels).toEqual([

@@ -191,7 +191,12 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
         word("admin.notices.loading"),
       );
       expect(screen.queryByTestId("notice-control-channels")).toBeNull();
-      release({ data: MATRIX_ANSWER, error: null });
+      // The capture's counts are zero: this copy sets a waiting count of 4 and a failed count of 1.
+      const [email] = MATRIX_ANSWER.channels;
+      release({
+        data: { ...MATRIX_ANSWER, channels: [{ ...email, queued: 4, failed_24h: 1 }] },
+        error: null,
+      });
       await ready();
       expect(screen.queryByTestId("notice-control-loading")).toBeNull();
       const channel = first("notice-channel-email");

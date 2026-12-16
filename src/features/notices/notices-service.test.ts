@@ -8,6 +8,8 @@ vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
 }));
 
+import { MATRIX_ANSWER } from "@/features/admin-notices/matrix-answer.fixture";
+
 import { memberPage, staffPage } from "./notice-fixture";
 import {
   markSeen,
@@ -27,24 +29,28 @@ const refused = (reason: string) => ({
 beforeEach(() => state.rpc.mockReset());
 
 /**
- * The door's own rows (LS3A ruling 2, read on staging): `my_panel_notices` answers nine keys a row —
- * id, event, group, priority, facts, country, created_at, seen, listing — and an Admin row's
- * listing is null. The parser reads these; the typed screen fixture keeps the keys a screen draws.
+ * The door's own rows: `my_panel_notices` answers nine keys a row — id, event, group, priority,
+ * facts, country, created_at, seen, listing — and an Admin row's listing is null. The parser reads
+ * these; the typed screen fixture keeps the keys a screen draws. The values beside the fixture's
+ * (LS3A ruling 3, I1) are captured on ethio-staging on 2026-12-16: every stored notice there is a
+ * changed setting with group `staff`, priority `routine`, panel `admin`, country null and one fact
+ * (the action), which the fixture's last row is. Every other row is COMPOSED: its group and
+ * priority are its own event's line of the captured matrix (matrix-answer.fixture.ts), and a
+ * member row's country is null, the one country the capture holds.
  */
-const PRIORITY: Record<string, string> = {
-  "staff.setting_changed": "routine",
-  "staff.severe_hold": "urgent",
+const kindOf = (event: string) => {
+  const kind = MATRIX_ANSWER.events.find((entry) => entry.event === event);
+  if (kind === undefined) throw new Error(`the captured matrix has no ${event}`);
+  return { group: kind.group, priority: kind.priority };
 };
 const memberRow = (item: (typeof memberPage.items)[number]) => ({
   ...item,
-  group: "ads",
-  priority: "important",
-  country: "ET",
+  ...kindOf(item.event),
+  country: null,
 });
 const adminRow = (item: (typeof staffPage.items)[number]) => ({
   ...item,
-  group: "staff",
-  priority: PRIORITY[item.event] ?? "important",
+  ...kindOf(item.event),
   listing: null,
 });
 const memberAnswer = { ...memberPage, items: memberPage.items.map(memberRow) };
