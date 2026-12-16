@@ -3196,6 +3196,7 @@ export const enAdmin = {
     "This ad no longer exists. The list is updated. Choose another ad.",
   "admin.safety.exceptions.error.illegal":
     "This ad can no longer be moved this way. The list is updated. Choose another ad.",
+  "admin.safety.tabs.notices": "Notices",
   "admin.notices.channels.caption": "Channels",
   "admin.notices.channels.empty": "No channel yet.",
   "admin.notices.kinds.caption": "Notices",

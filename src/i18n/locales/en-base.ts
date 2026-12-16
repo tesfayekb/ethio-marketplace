@@ -7,7 +7,6 @@ export const enBase = {
   "admin.safety.tabs.log": "Decision log",
   "admin.section.safetyLog.title": "Decision log",
   "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
-  "admin.safety.tabs.notices": "Notices",
   "admin.section.safetyNotices.title": "Notices",
   "admin.section.safetyNotices.body": "Screening notices for staff.",
   "admin.section.noticeControl.title": "Notification control",

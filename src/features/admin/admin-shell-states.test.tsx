@@ -190,10 +190,12 @@ describe("the staff rail (UF-2)", () => {
   });
 
   it("RAIL-AR-1 a raised mark's reason is drawn in words beside the row's name, the same words its name carries, in English and Amharic; a row with no mark draws none uf:A1.9", () => {
-    for (const [language, words] of [
+    const catalogues: readonly (readonly ["en" | "am", Readonly<Record<string, string>>])[] = [
       ["en", en],
       ["am", am],
-    ] as const) {
+    ];
+    for (const [language, words] of catalogues) {
+      const read = (key: string) => ownValue(words, key) ?? key;
       state.language = language;
       state.alerts = new Map();
       const plain = render(<AppRail />);
@@ -201,9 +203,9 @@ describe("the staff rail (UF-2)", () => {
       plain.unmount();
       state.alerts = new Map([["legalReview", { state: "raised" }]]);
       const marked = render(<AppRail />);
-      const reason = words["admin.nav.alert.legalReview"];
+      const reason = read("admin.nav.alert.legalReview");
       const item = within(screen.getByTestId("app-rail")).getAllByRole("link", {
-        name: `${ownValue(words, LEGAL_ROW.labelKey) ?? LEGAL_ROW.labelKey} — ${reason}`,
+        name: `${read(LEGAL_ROW.labelKey)} — ${reason}`,
       })[0];
       if (item === undefined) throw new Error("no raised legal entry");
       const drawn = within(item).getByTestId("rail-alert-reason");

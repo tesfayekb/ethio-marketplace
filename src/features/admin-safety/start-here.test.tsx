@@ -175,7 +175,9 @@ describe("INC-1604 Start here", () => {
     for (const id of ["languages", "pass-marks", "market"]) {
       expect(within(step(id)).queryByRole("link")).toBeNull();
     }
-    expect(within(step("languages")).getByText(word(navMarkWords({ state: "failed" })))).toBeInTheDocument();
+    expect(
+      within(step("languages")).getByText(word(navMarkWords({ state: "failed" }))),
+    ).toBeInTheDocument();
     expect(within(step("languages")).queryByText(word("admin.safety.start.notDone"))).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
   });
