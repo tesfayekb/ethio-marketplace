@@ -10,11 +10,11 @@ Every TODAY line holds. Five things differ from the brief:
 4. `SIGNED_IN_PAGES` and `pathPanel` (`menu-current.ts:70-72`) already cover any page under `/my-listings`.
 5. `my_panel_notices` asks no permission, so it cannot be a section's door under PL1 as written.
 
-## Mechanisms that serve each concern (read; all extended, none duplicated)
-- Count: `use-unseen-notices.ts` (one query, one store, `unseenMark`, `setTitleMark`) + census UNR.
-- Seen: `use-mark-seen-once.ts` + census MSC. Lists: `use-notice-pages.ts`, `notice-list.tsx`, `notice-row.tsx`, `staff-notice-list.tsx`, words in `notice-words.ts`.
-- Marks: `row-mark.tsx`, `failed-mark.tsx`, `markOf` at `app-rail.tsx:836-855`, the phone's ☰ marks `features/admin/menu-button-marks.tsx` drawn at `app-header.tsx:145-150`, words `NAV_ALERT_LABELS` (`admin-nav-layer.ts:38-44`).
-- Admin page: sections register, `StepUpGate` (`ai-page.tsx:276`), `useMayCall`, DataTable, `refusal.ts`, `DoorFamily`, `ui/switch.tsx`, `ui/native-select.tsx`, Field.
+## Mechanisms (read; all extended, none duplicated)
+- Count: `use-unseen-notices.ts` (one query, one store, `unseenMark`, `setTitleMark`), census UNR.
+- Seen: `use-mark-seen-once.ts`, census MSC. Lists: `use-notice-pages.ts`, `notice-list.tsx`, `staff-notice-list.tsx`, `notice-words.ts`.
+- Marks: `row-mark.tsx`, `failed-mark.tsx`, `markOf` (`app-rail.tsx:836-855`), the ☰ marks `features/admin/menu-button-marks.tsx` at `app-header.tsx:145-150`, words `NAV_ALERT_LABELS` (`admin-nav-layer.ts:38-44`).
+- Admin page: sections register, `StepUpGate`, `useMayCall`, DataTable, `refusal.ts`, `DoorFamily`, `ui/switch.tsx`, `ui/native-select.tsx`.
 
 ## Turns
 Turn 1 (items 1 and 2), turn 2 (items 3 and 4), turn 3 the Amharic. English only in 1 and 2.
@@ -45,9 +45,8 @@ States and tests (new ids, all free in src, e2e, scripts by rg):
 ## Lists a new thing joins
 Route: `routeTree.gen.ts` (generated), `route-budgets.mjs` line, `crawl-pages.ts` row, the failure-crawl spec's page list (Cursor), manifest screen rows, `docs/features`. Section: `sections.ts`, `rail-items.ts` + `rail-items.test.ts`, `sections.test.ts`, landing grid and breadcrumbs (derived). Row: `panels.ts`, manifest. Keys: layer files + layer census. Test ids: manifest rows.
 
-## Files
-Turn 1: `src/features/notices/` (service, keys, panels map, unseen hook, mark hook, pages, settings, their tests and the two censuses), `src/components/shell/` (app-header, bottom-bar, panel-header, panel-tabs, app-rail, panel-dot + tests), `src/config/panels.ts`, `panels.types.ts`, `panels.test.ts`, `src/routes/my-listings_.notifications.tsx`, `account_.notifications.tsx`, `en-base.ts`, `en-member.ts`, `en-guide.ts`, manifest, `docs/features/notifications-core.md`; needing your word: `admin-safety/notices-page.tsx` + test, `account/account-overview.tsx` + test.
-Turn 2: `src/features/admin-notices/**`, `src/routes/admin.notices.tsx`, `features/admin/` (sections, rail-items, nav-alerts census, menu-button-marks + tests), `shell/row-mark.tsx`, `en-base.ts`, `en-admin.ts`, `en-guide.ts`, manifest, docs; needing your word: `admin-operations/jobs-table.tsx` + test.
+## Files outside the named areas (need your word)
+Turn 1: `admin-safety/notices-page.tsx` + test, `account/account-overview.tsx` + test, `config/panels.types.ts`. Turn 2: `admin-operations/jobs-table.tsx` + test. Every other file is named in its turn above, each with its test, plus the English layers (`en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`), the manifest and `docs/features/notifications-core.md`.
 
 ## New English (layer, key, text, control)
 Base: `shell.panelUnseen` "{panel}: {count} unread" (dot name); `shell.panelUnseenFailed` "{panel}: notifications could not be checked"; `admin.section.noticeControl.title` "Notification control"; `.body` "Switch each notice and channel for the whole site."
