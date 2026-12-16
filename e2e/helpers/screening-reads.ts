@@ -42,6 +42,7 @@ export const WORKER_FUNCTIONS: ReadonlyArray<readonly [string, Record<string, un
   ["screening_dial", { p_dial: "auto_decide.listing" }],
   ["screening_language_proven", { p_language: "en", p_country: "XX", p_rules_version: "x" }],
   ["screening_proof_read", { p_language: "en", p_country: "XX", p_rules_version: "x" }],
+  ["screening_spent_stage", { p_stage: "first" }],
   ["screening_decision_status", { p_decision: "pass" }],
   ["screening_status_decision", { p_status: "active" }],
   ["screening_codes_ok", { p_codes: [] }],
