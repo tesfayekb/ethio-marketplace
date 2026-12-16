@@ -17,7 +17,7 @@ Every TODAY line holds. Five things differ from the brief:
 - Admin page: sections register, `StepUpGate`, `useMayCall`, DataTable, `refusal.ts`, `DoorFamily`, `ui/switch.tsx`, `ui/native-select.tsx`.
 
 ## Turns
-Turn 1 (items 1 and 2), turn 2 (items 3 and 4), turn 3 the Amharic. English only in 1 and 2.
+Turn 1: items 1 and 2. Turn 2: items 3 and 4. Turn 3: the Amharic.
 
 ### Turn 1: panel notices and settings
 - `notices-service.ts`: `readUnseen` reads `my_unseen` into `{account, selling, admin|null}`; `readPanelNotices(panel, limit, before)` on `my_panel_notices`; `markSeen(panel)` on `my_panel_seen`; `readNoticePrefs`, `setNoticePref`; refusal family gains the pref door (`notEditable`). `readMyNotices`, `readStaffNotices` leave.
@@ -57,8 +57,8 @@ Retired: none. `nav.notifications` keeps its readers (panels.ts, the pages); `rg
 ## First download
 Every signed-in page: minus the bell's markup and `Bell` in the header; plus `panel-dot.tsx` and `notice-panels.ts` (no door, no service); the unseen read stays on demand after first paint. New pages: `/my-listings/notifications`, `/admin/notices`. `/account/notifications` and `/admin/safety/notices`: plus the settings section. Admin layer chunk: plus mark words. Ceiling lines are yours.
 
-## K2 (bypasses seen, not touched)
-`menu-button-marks.tsx:20` and `app-rail.tsx:847,852` each join a mark's words themselves; `start-here.tsx:27` names `admin.nav.alert.failed` on its own; `bottom-bar.tsx:164` and `app-header.tsx:246` build the failed name by hand (both replaced by the dot in turn 1).
+## K2 (seen, not touched)
+`menu-button-marks.tsx:20` and `app-rail.tsx:847,852` each join a mark's words themselves; `start-here.tsx:27` names `admin.nav.alert.failed` on its own.
 
 ## Browser tests (none edited)
 No spec reads the bell, the Account dot or a Notifications row. FCR-94 and FCR-95 keep their routes; the failure crawl will see three new reads on each (`my_panel_notices`, `my_panel_seen`, `my_notice_prefs`). The dot is absolute and adds no cut text, so `shell-bands`, `sage-bands` and `one-line-slots` read the same boxes and counts.
