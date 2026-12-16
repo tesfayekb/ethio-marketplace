@@ -5,6 +5,11 @@ notice, four triggers that raise the screening events, four doors that read them
 job. Nothing here sends anything (the senders are b11's); the screens that draw it (LS2H) are
 described under "The screens" below.
 
+Stage 3 a1 adds the events' control data (group, priority, panel, a site-wide switch and a lock),
+three doors for the panels, two for a person's own settings and four for the super admin's control
+page: "The control data", "The panel doors", "The settings doors" and "The control doors" below. No
+screen draws them yet (LS3A's).
+
 ## The one writer
 
 `notify_emit(p_event, p_user, p_country, p_cause, p_facts)` is the only function that writes
@@ -15,35 +20,41 @@ nothing else does.
 - The event is a row of `notice_events`; an unknown event, a member event with no person or with a
   country, and a staff event with a person each raise (a programming fault fails the cause's own
   transaction).
+- An event whose `enabled` is false answers NULL straight after its row is read and writes nothing,
+  for the list and for every channel at once: the emergency stop. The switch stops new notices only:
+  a notice already written records what happened and stays in its panel's list and count.
 - At most one notice for each `(event, cause, person)`: the unique index `notices_once_idx` treats a
   null person as one value (`NULLS NOT DISTINCT`). The same cause answers the same id and writes
   nothing.
 - At most `hourly_cap` notices of one event in the last hour for one recipient: a member's own
   notices, or a staff event's notices of one country (no country is its own group). Over the cap the
   answer is NULL and nothing is written.
-- For each enabled channel of the event (`notice_event_channels` joined to `notice_channels`) one
-  `notice_outbox` row: for a member, unless the channel `may_mute` and the person's
-  `profiles.notification_prefs -> event ->> channel` is `false`; for staff, one row for each holder of
-  the event's permission whose scope (`has_permission_scoped_core`, mode `filter`) names the notice's
-  country, or has no country scope.
+- For each enabled channel of the event (`notice_event_channels` whose own `enabled` is true, joined
+  to `notice_channels` whose `enabled` is true) one `notice_outbox` row: for a member, unless the
+  channel `may_mute` and the person's `profiles.notification_prefs -> event ->> channel` is `false`;
+  for staff, one row for each holder of the event's permission whose scope
+  (`has_permission_scoped_core`, mode `filter`) names the notice's country, or has no country scope,
+  unless the holder's `profiles.notification_prefs -> 'staff' ->> channel` is `false` (the one staff
+  switch).
 
 ## The tables (all born closed: row level security on, four deny policies, the service role alone)
 
-| Table                   | Holds                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `notice_events`         | the eight events: audience, the permission a staff event is told to, the hourly cap |
-| `notice_channels`       | the channels as data (`email`, off)                                                 |
-| `notice_event_channels` | which channel carries which event, and whether a person may mute it                 |
-| `notice_audit_actions`  | the screening audit actions that are a changed setting                              |
-| `notices`               | the list: one row for each cause; `facts` closed by `notice_facts_ok`               |
-| `notice_outbox`         | one row for each notice, channel and recipient; b11's sender reads it               |
-| `notice_seen`           | when a person last marked their member or staff list read                           |
-| `notices_prune_runs`    | one row for each run of the retention job                                           |
+| Table                   | Holds                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `notice_events`         | the eight events: audience, the permission a staff event is told to, the hourly cap, and (a1) group, priority, panel, switch and lock |
+| `notice_channels`       | the channels as data (`email`, off)                                                                                                   |
+| `notice_event_channels` | which channel carries which event, whether a person may mute it, and (a1) its own switch                                              |
+| `notice_audit_actions`  | the screening audit actions that are a changed setting                                                                                |
+| `notices`               | the list: one row for each cause; `facts` closed by `notice_facts_ok`                                                                 |
+| `notice_outbox`         | one row for each notice, channel and recipient; b11's sender reads it                                                                 |
+| `notice_seen`           | when a person last marked a list read: `member`, `staff`, or (a1) a panel: `account`, `selling`, `admin`                              |
+| `notices_prune_runs`    | one row for each run of the retention job                                                                                             |
 
 `notice_facts_ok(jsonb)` is the whole of what a notice may hold: an object whose keys are `listing`,
-`appeal`, `job`, `decision`, `state`, `level`, `kind` and `action`, and whose every value is a string
-of `[a-z0-9_.:-]`, 1 to 64 long. No person's words, no number of a dial, no word of a list is
-storable.
+`appeal`, `job`, `decision`, `state`, `level`, `kind`, `action` and (a1, for the messages, questions,
+cases and shops of later phases) `conversation`, `question`, `case` and `shop`, and whose every value
+is a string of `[a-z0-9_.:-]`, 1 to 64 long. No person's words, no number of a dial, no word of a list
+is storable.
 
 ## The events (`scripts/notices/events.txt`, judged against the table)
 
@@ -55,6 +66,42 @@ Member (cap 20 an hour): `listing.needs_edits`, `listing.refused`, `listing.held
 one dated allowance of the census (`key | reason | until`, CF-NTC-4) lives beside the other
 conformance allowlists, in `scripts/conformance/notice-events-allowlist.txt`, so a Lovable lane can
 retire its lines (DEC-396).
+
+## The control data (Stage 3 a1)
+
+Every reader of an event (the emit, a panel's list, a person's settings, the control page) reads its
+group, priority, panel, switch and lock from its one row of `notice_events`. The columns are NOT NULL
+with CHECKs, so a row without them cannot stand.
+
+| Column     | Holds                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `grp`      | `messages`, `ads`, `account`, `community` or `staff`                                                          |
+| `priority` | `urgent`, `important` or `routine`                                                                            |
+| `panel`    | `account`, `selling` or `admin`: a staff event's panel is `admin`, a member event's is `account` or `selling` |
+| `enabled`  | the site-wide switch (default true)                                                                           |
+| `locked`   | true: the site-wide switch cannot go off                                                                      |
+
+`notice_event_channels.enabled` (default true) is the switch of one channel of one event;
+`notice_channels.enabled` stays the channel's own. The eight events:
+
+| Event                     | Group   | Priority  | Panel     | Locked |
+| ------------------------- | ------- | --------- | --------- | ------ |
+| `appeal.result`           | `ads`   | important | `selling` | yes    |
+| `listing.held`            | `ads`   | important | `selling` | yes    |
+| `listing.needs_edits`     | `ads`   | important | `selling` | yes    |
+| `listing.person_decision` | `ads`   | important | `selling` | yes    |
+| `listing.refused`         | `ads`   | important | `selling` | yes    |
+| `staff.item_failed`       | `staff` | important | `admin`   | no     |
+| `staff.setting_changed`   | `staff` | routine   | `admin`   | no     |
+| `staff.severe_hold`       | `staff` | urgent    | `admin`   | no     |
+
+Every event and every event-channel row is enabled; the channel `email` stays off. Later events
+(messages, questions, shops, cases) are rows with their group and panel; a new channel is a row.
+
+Where the lock holds: in the setter `admin_notice_event_set` alone, which answers `notEditable` for
+switching a locked event off. No CHECK or trigger ties `locked` to `enabled`, so the service role and
+a migration are not bound by it (a table CHECK is filed for task a2, which writes these tables next).
+A locked event's channel may be switched off: the in-app notice still stands.
 
 ## The triggers (none locks or updates a row of the table it listens to)
 
@@ -84,6 +131,81 @@ may read answer `badValue`. `notices_staff_scope(uuid)` is the one reading of wh
 person may read (each staff event with the countries where they hold its permission); both staff
 reads use it, and the service role alone may call it.
 
+## The panel doors (Stage 3 a1, DEC-659)
+
+Each panel (Account, Seller, Admin) shows the notices of its own panel, with one unseen count for each
+panel and a mark on its own list that touches no other panel's. The three doors stand beside the
+audience doors above, which stay until every screen has moved to them (phase 1's Cursor task retires
+`my_notices`, `my_notices_unseen` and `my_notices_seen` and folds the `member` and `staff` marks of
+`notice_seen` into the panels' marks). The caller is `auth.uid()` alone.
+
+| Door                                                    | Class                     | Answer                                                                                                       |
+| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `my_unseen()`                                           | signed-in reader          | `{panels: {account: {notices}, selling: {notices}, admin: {notices} or null}}`, each count at most 100       |
+| `my_panel_notices(p_panel, p_group, p_limit, p_before)` | signed-in reader          | `{items, next, unseen}`; each item `{id, event, group, priority, facts, country, created_at, seen, listing}` |
+| `my_panel_seen(p_panel)`                                | owner, dial `notice_seen` | `{seen_at}`; writes the caller's own `notice_seen` row whose `audience` is the panel's word                  |
+
+A member panel counts and lists the caller's own notices whose event's `panel` is that panel; `listing`
+is the caller's own ad a fact names, and `country` is null. The `admin` panel is the staff notices
+`notices_staff_scope` reaches for the caller (the one reading of what staff may read), its `country`
+the notice's; `admin` is null in the count, and the list is empty, for a caller the scope reaches
+nothing for. A notice is `seen` when it is no newer than the later of the caller's marks for that panel
+and for the older audience word (`member` for a member panel, `staff` for `admin`), so a list already
+marked read stays read. `notice_panel_unseen(uuid, text)` is the one counting both doors use (the
+service role's alone). `p_panel` not one of the three, `p_group` not one of the five groups, `p_limit`
+outside 1 to 50, and a `p_before` that is not a notice this call would answer (the caller's own, in
+that panel and group) answer `badValue`. Paging is keyset by (`created_at`, `id`) on the table's two
+existing indexes.
+
+## The settings doors (Stage 3 a1, DEC-664)
+
+A person reads which notices they can switch and sets their own switch; a required notice cannot be
+muted; staff have one switch for staff notices. Both doors read and write the caller's own
+`profiles.notification_prefs` through no user id.
+
+| Door                                           | Class                                    | Answer                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `my_notice_prefs()`                            | signed-in reader                         | `{events: [{event, group, priority, panel, channels: [{channel, on, may_mute}]}], staff: {channels} or null}` |
+| `my_notice_pref_set(p_event, p_channel, p_on)` | owner, dial `notice_pref` (60 in 3600 s) | `{event, channel, on}`                                                                                        |
+
+`events` holds every enabled member event, sorted, with the channels whose event-channel row and whose
+channel are both enabled, so while the channel `email` is off every `channels` list is empty. `on` is
+false only when the row's `may_mute` is true and the caller's `notification_prefs -> event ->> channel`
+is the text `false`: the emit and the reader compute "on" by that one rule. The writer stores `false`
+at `event -> channel` and, for `true`, removes that key (and the event's object when it empties), so
+the column holds only what a person switched off. A `p_on` of NULL, a channel that is no row, an event
+that is neither a member event with a channel row for that channel nor the word `staff`: `badValue`; a
+row whose `may_mute` is false: `notEditable`. A key stored for a row that is switched off is harmless
+(the emit never reads it) and is kept for when the row is switched on again.
+
+The staff switch: `staff` is null unless `notices_staff_scope` reaches a row for the caller; it lists
+every enabled channel (not only the channels a staff event uses), and `my_notice_pref_set('staff', …)`
+takes any existing channel from such a caller (`badValue` from any other). The emit reads it as
+`notification_prefs -> 'staff' ->> channel`.
+
+## The control doors (Stage 3 a1, DEC-686)
+
+The super admin's control page reads one matrix and changes one switch at a time. They ask the
+Services area's permissions (a notice channel is an outside service's switch, like an AI feature's):
+`services:view` and `services:manage`, whose cell is `global` (the control data has no country). The
+three tables' owner in `scripts/doors/permission-register.txt` is the resource `services`.
+
+| Door                                                            | Class                                                        | Answer                                                                                                                                                                                                                         |
+| --------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `admin_notice_matrix()`                                         | staff reader, `services:view`                                | `{channels: [{channel, enabled, queued, failed_24h}], events: [{event, audience, group, priority, panel, enabled, locked, hourly_cap, permission, channels: [{channel, enabled, may_mute}]}]}`, both lists sorted by their key |
+| `admin_notice_event_set(p_event, p_enabled, p_priority)`        | staff, `services:manage`, step-up `row`, dial `staff_config` | `{event, enabled, priority}`; audit action `notices.event_set`                                                                                                                                                                 |
+| `admin_notice_event_channel_set(p_event, p_channel, p_enabled)` | the same                                                     | `{event, channel, enabled}`; audit action `notices.event_channel_set`                                                                                                                                                          |
+| `admin_notice_channel_set(p_channel, p_enabled)`                | the same                                                     | `{channel, enabled}`; audit action `notices.channel_set`                                                                                                                                                                       |
+
+`queued` counts a channel's outbox rows in the states `queued` and `claimed`, `failed_24h` those
+`failed` and updated in the last 24 hours; `permission` is `<resource>:<action>` for a staff event and
+null for a member event. The setters are the only writers of the switches after the seed, each on the
+form of `admin_set_ai_day_budget`: the door gate, validation, the row held `FOR UPDATE`, the
+comparison, the update, then `log_audit`. The audit row carries the names and values set and a
+`before` object (names and booleans only, never a person's words); a refused attempt leaves no row.
+`badValue` for an unknown name or a NULL, `nothingChanged` for a value as it stands, `notEditable` for
+switching a locked event off (its priority and channel rows may change).
+
 ## The screens (Stage 2, LS2H part 2)
 
 Three screens read the doors through one typed service, `src/features/notices/notices-service.ts`: a
@@ -107,10 +229,13 @@ and keeps those of the last 14 days.
 
 ## Guards and lists
 
-`scripts/conformance/notice-events.test.ts` (CF-NTC-1 to CF-NTC-4); the door manifest, its generated
-lists, the permission register, the public-surface and acceptance allowlists, the screening-hook
-list, `market-columns.txt` (`notices.country_code`, residency), the pool reset map (the three
-person-keyed tables are exempt: a pooled account is never deleted) and the job census.
+`scripts/conformance/notice-events.test.ts` (CF-NTC-1 to CF-NTC-4; CF-NTC-1 judges the redeclared
+emit as the one writer of `notices` and `notice_outbox`); the door manifest, its generated lists, the
+permission register, the public-surface and acceptance allowlists, the screening-hook list,
+`market-columns.txt` (`notices.country_code`, residency), the pool reset map (the three person-keyed
+tables are exempt: a pooled account is never deleted) and the job census. The nine a1 doors have
+their manifest lines (`scripts/doors/check-doors.ts` reconciles each with its body); the events file
+and CF-NTC-1 compare four columns of `notice_events` and say nothing of the five control columns.
 
 ## The browser tests
 
@@ -128,3 +253,18 @@ Not proven by a browser test: the outbox row, the job's event and the audit's ev
 files' own proofs), and the e-mail channel, which ships off. A scratch market's staff notices
 outlive the market until the 180-day prune, and its code can be drawn again, so the tests read
 staff notices by the fact `listing` and judge a staff count as a difference from before the act.
+
+`e2e/notice-control.spec.ts` (NCT-1 to NCT-7; its readers of the nine doors' answers, contract 1's
+table and the refused-ad fixture live in `e2e/helpers/notice-panel-paths.ts`), on scratch rows only:
+a person's refusal counted under the seller's `selling` panel and marked read without touching the
+`member` mark (NCT-1); the panel list with its group, priority and listing, the group filter and
+every `badValue` (NCT-2); a hold read through the `admin` panel by a staff holder scoped to a scratch
+market, counted and marked (NCT-3); a person's settings, a fixed row's `notEditable` and the staff
+switch stored and removed (NCT-4); the control page's matrix and the setters' refusals (NCT-5); the
+deny census over the nine doors (NCT-6); and the control data of every event of the events file
+(NCT-7). No test switches an event or a channel: they are real reference rows (G27), so the setters'
+effects, the emit's obedience to the switches and a mutable setting are proven by the migration
+files' own proofs on scratch rows, and the setters' refusals are called with a value as it stands
+whenever the call passes the gate, so an answered call would still write nothing. The nine
+`grant-without-caller` lines of `scripts/doors/check-doors-allowlist.txt` left with the spec, and
+`scripts/e2e-select.ts` runs it with the screening area.

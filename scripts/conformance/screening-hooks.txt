@@ -22,6 +22,8 @@ door#get_posting_schema(uuid) | no-content | a reader
 door#mark_sold(uuid) | no-content | a state
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
 door#my_notices_seen(text) | no-content | marks the caller's own notice list read; it stores a time and no text of a person
+door#my_panel_seen(text) | no-content | marks the caller's own notice panel read; it stores a time and no text of a person
+door#my_notice_pref_set(text,text,boolean) | no-content | stores a person's own switch of one notice channel for one event; a code and a word of the product's own, no text of a person
 door#public_listing(text,text) | no-content | a reader
 door#publish_listing(uuid,uuid[],text) | hook | Publish sends the ad to review
 door#remove_listing_photo(uuid,uuid) | no-content | removes a photo

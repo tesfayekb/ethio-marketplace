@@ -100,6 +100,10 @@ admin_move_location(uuid,uuid) | staff | authenticated | locations:restructure |
 admin_name_check_clear(uuid,text,text,text) | staff | authenticated | name_checks:review | row | staff_moderation | name_check.cleared | global | staff | badValue | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_name_check_list(timestamp with time zone,uuid,integer) | staff-reader | authenticated | name_checks:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_name_check_summary() | staff-reader | authenticated | name_checks:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
+admin_notice_channel_set(text,boolean) | staff | authenticated | services:manage | row | staff_config | notices.channel_set | global | staff | badValue,nothingChanged | the control data has no country: one row serves every market
+admin_notice_event_channel_set(text,text,boolean) | staff | authenticated | services:manage | row | staff_config | notices.event_channel_set | global | staff | badValue,nothingChanged | the control data has no country: one row serves every market
+admin_notice_event_set(text,boolean,text) | staff | authenticated | services:manage | row | staff_config | notices.event_set | global | staff | badValue,notEditable,nothingChanged | the control data has no country: one row serves every market
+admin_notice_matrix() | staff-reader | authenticated | services:view | - | - | - | global | - | - | the control data has no country: one row serves every market
 admin_open_report_counts(uuid[]) | staff-reader | authenticated | listings:review | - | - | - | global | - | badSize | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_open_screening_market(character,text) | staff | authenticated | screening:switch | row | staff_config | screening.market_open | global | staff | alreadyOn,badValue,noteRequired,noteTooLong,passMarkUnsealed,superAdminOnly,unknownDial,unknownMarket | -
 admin_photo_changes() | staff-reader | authenticated | listings:review | - | - | - | filter | - | - | cursor-bundle-4 (INC-1242): the staff screens' photo read moved off the table's row rule onto the gate; the open photo changes on ads in reach, at most 100 (PHOTO_CHANGES_LIMIT)
@@ -241,14 +245,19 @@ my_listing_private(uuid) | signed-in-reader | authenticated | - | - | - | - | - 
 my_listing(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 my_listing_result(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn,notYourListing,unknownDial | -
 my_listings(text,integer,integer,text,uuid[],text) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
+my_notice_pref_set(text,text,boolean) | owner | authenticated | - | - | notice_pref | - | - | account | badValue,notEditable,notSignedIn | -
+my_notice_prefs() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_notices(integer,uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
 my_notices_seen(text) | owner | authenticated | - | - | notice_seen | - | - | account | badValue,notSignedIn | -
 my_notices_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_panel_notices(text,text,integer,uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
+my_panel_seen(text) | owner | authenticated | - | - | notice_seen | - | - | account | badValue,notSignedIn | -
 my_permission_answer(text,text) | helper | authenticated | - | - | - | - | - | - | - | none: caller src/server/route.ts (callerHasPermission, the route mechanism's one staff question)
 my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 price_unit_labels() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data

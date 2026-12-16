@@ -74,9 +74,9 @@ name_folds | none | derived
 name_folds_runs | none | job heartbeat
 name_rule_words | none | reference data set by migration
 notice_audit_actions | none | reference data set by migration: the screening audit actions that tell staff
-notice_channels | none | reference data set by migration: the channels a notice can go out on
-notice_event_channels | none | reference data set by migration: which channels carry which event
-notice_events | none | reference data set by migration: the eight events, their audience, permission and hourly cap
+notice_channels | services | the channels a notice can go out on; a person with services:manage switches one through admin_notice_channel_set
+notice_event_channels | services | which channels carry which event; a person with services:manage switches one row through admin_notice_event_channel_set
+notice_events | services | the eight events, their audience, group, priority, panel, permission and hourly cap; a person with services:manage switches one and sets its priority through admin_notice_event_set
 notice_outbox | none | the notice pipeline's queue of one row for each channel and person, written only by notify_emit
 notice_seen | none | a member's own last-read time of their notice lists
 notices | none | the in-app notices, written only by notify_emit

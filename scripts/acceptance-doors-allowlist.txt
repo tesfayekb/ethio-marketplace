@@ -53,6 +53,9 @@ admin_save_translation(text,text,text) | staff | Writes ui_translation_revisions
 admin_seal_screening_dial(text,numeric,numeric,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
 admin_seal_screening_test_set(text,character,text,text) | staff | Writes screening_test_sets, screening_test_runs, screening_test_run_items, audit_log; rejects callers lacking screening:policy before its mutations
 admin_set_account_status(uuid,text,text) | staff | Writes profiles; rejects callers lacking profiles:update before its mutations
+admin_notice_channel_set(text,boolean) | staff | Writes notice_channels, audit_log; rejects callers lacking services:manage before its mutations
+admin_notice_event_channel_set(text,text,boolean) | staff | Writes notice_event_channels, audit_log; rejects callers lacking services:manage before its mutations
+admin_notice_event_set(text,boolean,text) | staff | Writes notice_events, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_ai_day_budget(text,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_ai_feature(text,boolean,integer,integer) | staff | Writes ai_features, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_attribute_link_order(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
@@ -115,7 +118,9 @@ get_attribute_options(uuid) | helper | Writes only the options_read rate meter a
 get_posting_schema(uuid) | helper | Writes only the schema_read rate meter and returns posting schema and plan caps; no listing or schema content is changed
 mark_sold(uuid) | takedown | Sets the caller’s posted listing to sold, clears kept-clock fields and inserts a state revision; taking down passes acceptance_guard — DEC-216, LG-29
 move_listing_photo(uuid,uuid,integer) | guarded | Reorders listing_photos and replaces cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28
+my_notice_pref_set(text,text,boolean) | account | Writes only the caller’s own profiles.notification_prefs, one switch of a channel the person may mute; a person's own settings stay open while an acceptance is owed
 my_notices_seen(text) | account | Writes only the caller’s own notice_seen row (when the caller last read their list); the row holds no person’s text and changes nothing a person sees; a refused seller reads and marks their own notices while an acceptance is owed
+my_panel_seen(text) | account | Writes only the caller’s own notice_seen row of one panel (when the caller last read it); the row holds no person’s text and changes nothing a person sees; a refused seller reads and marks their own notices while an acceptance is owed
 public_listing(text,text) | helper | Writes only the listing_read rate meter and returns the existing public listing projection; does not change the ad or reveal an extra contact
 remove_listing_photo(uuid,uuid) | takedown | Deletes a listing photo, replaces its cover and records live-photo removal for review; removal and its cover/stamp changes pass acceptance_guard — DEC-216, LG-29
 remove_own_password() | account | Clears only auth.uid()’s encrypted_password after verifying another sign-in provider exists; own sign-in/security remains available
