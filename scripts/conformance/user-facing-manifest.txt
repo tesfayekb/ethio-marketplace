@@ -305,7 +305,7 @@ S11.1 | - | Loading `common.loading` / failed `account.overview.loadError` "Your
 S11.2 | PW-151 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
 S11.3 | - | Edit profile `account.overview.editProfile` (:216)
 S11.4 | MLP-4 | Listings counts `account-listings-counts` (:219-237); none `account.overview.noListings`; Open `account-open-listings`
-S11.5 | - | Saved and notifications cards; empty `account.overview.nothingSaved` / `noNotifications` (:242-249)
+S11.5 | - | Saved and notifications cards; empty `account.overview.nothingSaved` / `notices.empty.account`
 S11.6 | LGH-1 | Legal card, Open `account.legal.open` "Open" (en-member:144), :252-256
 S11.7 | - | Quick actions `nav.postListing`, `nav.signInSecurity` (:260-266)
 S11.8 | - | Seller review notice (`SellerReviewNotice`, :24-25)
@@ -416,6 +416,13 @@ S21.5 | NLS-1,NLS-3 | Each row: the event's sentence, the ad's title as its link
 S21.6 | NRT-1,NRT-2 | Signed out: the sign-in return (`/account` covers the path)
 S21.7 | ANC-1,ANC-2 | The account page's Notifications card: the Account panel's three newest, a failed read with Retry, and the link to its page
 S21.8 | - | The Account panel's notice settings under the list (`my_notice_prefs`): loading, a failed read with Retry, the line `notices.settings.none` while no notice can be switched, a required row drawn with `notices.settings.required` and no switch, a switch per channel that sets it (`my_notice_pref_set`), and a refusal's words through the one refusal reader
+screen S22 | /my-listings/notifications | Screen 22 — Seller notifications: `src/routes/my-listings_.notifications.tsx` → notices/seller-notifications-page.tsx (Stage 3, LS3A)
+S22.1 | - | Loading, the Seller panel's rows newest first (`my_panel_notices` for `selling`), a failed read with Retry; the Seller panel marked seen once after the first read that succeeds, in English and Amharic
+S22.2 | - | Empty `notices.empty.selling`
+S22.3 | - | Show more asks for the page after the answered id, hides without one, and never marks seen again; a refused seen mark changes nothing on the page
+S22.4 | - | Each row: the event's sentence, the ad's title as its link, the date and the unseen dot
+S22.5 | - | The Seller panel's notice settings under the list, as S21.8 for the Seller panel's events
+S22.6 | NRT-3,NRT-4 | Signed out: the sign-in return to /my-listings/notifications
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin

@@ -116,7 +116,7 @@ export function PanelHeader({ className }: { className?: string }) {
                     dot={option}
                     testId={`panel-dot-option-${panel.id}`}
                     failedTestId={`panel-dot-failed-option-${panel.id}`}
-                    className="relative ms-2 shrink-0"
+                    className="relative shrink-0"
                   />
                 </DropdownMenuRadioItem>
               );

@@ -10,10 +10,10 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { readRefusal, refusalText, type RefusalRead } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { NOTICE_REFUSALS } from "./notice-refusals";
 import { NOTICE_SETTINGS, noticeChannelLabel, noticeKindLabel } from "./notice-words";
 import {
   NOTICE_PREFS_KEY,
-  NOTICE_REFUSALS,
   readNoticePrefs,
   setNoticePref,
   type NoticeChannelPref,
