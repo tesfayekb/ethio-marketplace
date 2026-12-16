@@ -1,77 +1,75 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# LS3A plan (phase 0: notice screens on the panel doors)
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Branch lovable/next, head 65a4d4e04. CI evidence for the lane: 236f34c SUCCESS (2026-12-15), older than this head. Nothing changed but this plan file.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Premises at 65a4d4e04
+Every TODAY line holds. Five things differ from the brief:
+1. The staff page is `src/features/admin-safety/notices-page.tsx` (with `safety-tabs.tsx:48`), outside the named areas.
+2. A third screen calls `my_notices`: the Account page's card (`src/features/account/account-overview.tsx:79-80`, `CARD_NOTICES_KEY`), also outside the areas.
+3. `scripts/conformance/failure-crawl-allowlist.txt:60-61` name `my_notices_seen` on both pages; they go stale once the pages call `my_panel_seen`.
+4. `SIGNED_IN_PAGES` and `pathPanel` (`menu-current.ts:70-72`) already cover any page under `/my-listings`.
+5. `my_panel_notices` asks no permission, so it cannot be a section's door under PL1 as written.
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
-
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
-
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
-
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
-
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
-
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
-
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
-
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
-
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
-
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
-
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+## Mechanisms that serve each concern (read; all extended, none duplicated)
+- Count: `use-unseen-notices.ts` (one query, one store, `unseenMark`, `setTitleMark`) + census UNR.
+- Seen: `use-mark-seen-once.ts` + census MSC. Lists: `use-notice-pages.ts`, `notice-list.tsx`, `notice-row.tsx`, `staff-notice-list.tsx`, words in `notice-words.ts`.
+- Marks: `row-mark.tsx`, `failed-mark.tsx`, `markOf` at `app-rail.tsx:836-855`, the phone's ☰ marks `features/admin/menu-button-marks.tsx` drawn at `app-header.tsx:145-150`, words `NAV_ALERT_LABELS` (`admin-nav-layer.ts:38-44`).
+- Admin page: sections register, `StepUpGate` (`ai-page.tsx:276`), `useMayCall`, DataTable, `refusal.ts`, `DoorFamily`, `ui/switch.tsx`, `ui/native-select.tsx`, Field.
 
 ## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Turn 1 (items 1 and 2), turn 2 (items 3 and 4), turn 3 the Amharic. English only in 1 and 2.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+### Turn 1: panel notices and settings
+- `notices-service.ts`: `readUnseen` reads `my_unseen` into `{account, selling, admin|null}`; `readPanelNotices(panel, limit, before)` on `my_panel_notices`; `markSeen(panel)` on `my_panel_seen`; `readNoticePrefs`, `setNoticePref`; refusal family gains the pref door (`notEditable`). `readMyNotices`, `readStaffNotices` leave.
+- New `notice-panels.ts`: the one map panel id to door word (my-listings is `selling`), and the path of each panel's page.
+- `use-unseen-notices.ts`: publishes the three counts or the failed reading; `usePanelUnseen(panelId)`; the title mark is the sum.
+- `use-mark-seen-once.ts` takes a panel. `notice-keys.ts`: one key per panel; card key stays.
+- New `panel-notices-page.tsx` (one page, panel prop: list, own empty line, settings under it); `notifications-page.tsx` becomes the Account use; new `seller-notifications-page.tsx` and route `src/routes/my-listings_.notifications.tsx` (path `/my-listings/notifications`, `requireSignedIn`, member strings); staff page reads the admin panel.
+- New `notice-settings.tsx`: per event one row, per channel a Switch or "Required"; one line when no channel exists; staff switch on Admin.
+- Shell: the bell and its import leave `app-header.tsx` (`UnseenNoticesRead` stays); new `panel-dot.tsx` (absolute, so boxes keep their size; name = panel + count; failed = FailedMark with words) drawn in `panel-tabs.tsx`, `panel-header.tsx` (title and each option), `bottom-bar.tsx:135,177,198` (the three panel items) and on the ☰ (`app-header.tsx:145`) for the panel shown.
+- Rows: `panels.ts` gains `ml-notifications` after `ml-messages`; `NavItem` gains `unseen?: panel`; `app-rail.tsx` draws the count beside the row (99+ rule), in the collapsed strip as the dot.
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+States and tests (new ids, all free in src, e2e, scripts by rg):
+- PND-1..6 `panel-dot.test.tsx`: none at 0/unread; dot with name; failed mark with words; en and am; tabs, band, bottom bar, ☰.
+- UUN (updated): three counts, null admin, sum in title, failed.
+- PNP-1..7 `panel-notices-page-states.test.tsx` per panel: loading, rows, empty words per panel, failed with Retry, seen once for its own panel only, refused mark changes nothing, Show more.
+- NSET-1..7 `notice-settings.test.tsx`: loading, failed, none switchable line, Required row without switch, switch on/off, refusal words through refusal.ts, staff switch only when not null.
+- NSV (updated), MSC, UNR (same judge; new case UNR-3: no source names `my_notices`, `my_notices_unseen`, `my_notices_seen`), `panels.test.ts` (new: both Notifications rows and their paths), `app-header-notices.test.tsx` rewritten to "no bell", `bottom-bar-notices.test.tsx`, `app-rail-states.test.tsx`.
+- Widths: 360 (bottom bar dots, ☰ dot, drawer rows with counts), 768 and 1280 (tabs, band, rail).
+
+### Turn 2: control page and menu marks
+- New `src/features/admin-notices/`: `notice-control-service.ts` (matrix + three setters, typed, `DoorFamily`), `notice-control-page.tsx` (channels DataTable: switch, queued, failed in 24 h; kinds DataTable: label, group, panel, priority select, site switch or "Always on", one switch per channel; group filter in the toolbar with all five values; `StepUpGate`; each control enabled by `useMayCall` of its door), tests NCP-1..12 (loading, failed, empty, no permission, view-only, step-up asked and resumed, saved, `nothingChanged`, `notEditable`, locked row, every group/priority/panel value drawn, filter).
+- Route `src/routes/admin.notices.tsx` (`/admin/notices`); section `noticeControl` in `sections.ts` (group services, door `admin_notice_matrix`), icon in `features/admin/rail-items.ts`, words in base.
+- Item 4: `row-mark.tsx` and `menu-button-marks.tsx` draw the reason as visible text beside the mark, from `NAV_ALERT_LABELS` (existing words become visible; the ☰ at 360 keeps the mark and the drawer row carries the words); the Operations jobs table names the jobs the mark points at; census NAR-1..2 beside `nav-alerts.ts`: every `NavAlertId` has a label key present in en and am, and every drawer of a mark draws it.
+
+## Lists a new thing joins
+Route: `routeTree.gen.ts` (generated), `route-budgets.mjs` line, `crawl-pages.ts` row, the failure-crawl spec's page list (Cursor), manifest screen rows, `docs/features`. Section: `sections.ts`, `rail-items.ts` + `rail-items.test.ts`, `sections.test.ts`, landing grid and breadcrumbs (derived). Row: `panels.ts`, manifest. Keys: layer files + layer census. Test ids: manifest rows.
+
+## Files
+Turn 1: `src/features/notices/` (service, keys, panels map, unseen hook, mark hook, pages, settings, their tests and the two censuses), `src/components/shell/` (app-header, bottom-bar, panel-header, panel-tabs, app-rail, panel-dot + tests), `src/config/panels.ts`, `panels.types.ts`, `panels.test.ts`, `src/routes/my-listings_.notifications.tsx`, `account_.notifications.tsx`, `en-base.ts`, `en-member.ts`, `en-guide.ts`, manifest, `docs/features/notifications-core.md`; needing your word: `admin-safety/notices-page.tsx` + test, `account/account-overview.tsx` + test.
+Turn 2: `src/features/admin-notices/**`, `src/routes/admin.notices.tsx`, `features/admin/` (sections, rail-items, nav-alerts census, menu-button-marks + tests), `shell/row-mark.tsx`, `en-base.ts`, `en-admin.ts`, `en-guide.ts`, manifest, docs; needing your word: `admin-operations/jobs-table.tsx` + test.
+
+## New English (layer, key, text, control)
+Base: `shell.panelUnseen` "{panel}: {count} unread" (dot name); `shell.panelUnseenFailed` "{panel}: notifications could not be checked"; `admin.section.noticeControl.title` "Notification control"; `.body` "Switch each notice and channel for the whole site."
+Member: `notices.empty.account` "No account notifications yet. Notices about your ads are in Seller Centre."; `notices.empty.selling` "No seller notifications yet"; `notices.empty.admin` "No staff notifications yet"; `notices.settings.title` "Notification settings"; `.loading` "Loading settings"; `.error` "Settings could not be loaded"; `.none` "No notification can be switched off yet."; `.required` "Required"; `.staff` "Staff notifications"; `notices.channel.email` "Email"; `notices.kind.<event>` x8 (e.g. "Ad needs changes", "Ad not accepted", "Ad under review", "Review decision", "Appeal result", "Item failed", "Setting changed", "Urgent hold"); `notices.refusal.notEditable` "This notification is required."
+Admin: `admin.notices.channels.caption` "Channels"; `.kinds.caption` "Notices"; `.col.channel|enabled|queued|failed|kind|group|panel|priority|site`; `.group.messages|ads|account|community|staff`; `.priority.urgent|important|routine`; `.panel.account|selling|admin`; `.locked` "Always on"; `.loading`, `.error`, `.empty`; `.refusal.nothingChanged` "Nothing changed."; `.refusal.notEditable` "This notice is always on."; `admin.operations.jobs.marked` "The menu mark points at: {jobs}"; guide lines for both new pages in the guide layer.
+Retired: none. `nav.notifications` keeps its readers (panels.ts, the pages); `rg -n "header-notices" src` after the change must hit only the "no bell" test.
+
+## First download
+Every signed-in page: minus the bell's markup and the `Bell` icon in the header chunk; plus `panel-dot.tsx` and `notice-panels.ts` (no door, no service) in the shell; the unseen read stays on demand after first paint. `/my-listings/notifications` new: page, list, settings, service. `/account/notifications`, `/admin/safety/notices`: plus settings. `/account`: the card reads the panel reader. `/admin/notices` new. Admin layer chunk: plus mark words. Ceiling lines are yours.
+
+## K2 (bypasses seen, not touched)
+`menu-button-marks.tsx:20` and `app-rail.tsx:847,852` each join a mark's words themselves; `start-here.tsx:27` names `admin.nav.alert.failed` on its own; `bottom-bar.tsx:164` and `app-header.tsx:246` build the failed name by hand (both replaced by the dot in turn 1).
+
+## Browser tests (none edited)
+No spec reads `header-notices`, the Account dot, or a Notifications row. The two crawl rows (FCR-94, FCR-95) keep their routes but the pages now call `my_panel_notices`, `my_panel_seen`, `my_notice_prefs`: the failure crawl will see three new reads on each. `shell-bands.spec.ts:62-84` and `sage-bands.spec.ts` measure the tabs and band: the dot is absolute. `one-line-slots.spec.ts:74,111` counts cut texts in the bottom bar: the dot adds none. `i18n-coverage.spec.ts:87-89` reads the bars' words: dot names are keys.
+
+## Questions
+1. May I touch `admin-safety/notices-page.tsx`, `account/account-overview.tsx`, `admin-operations/jobs-table.tsx` and `config/panels.types.ts`, with their tests?
+2. The staff section's door: keep `admin_screening_notices` as the gate while the list reads the panel door, or another door?
+3. Is the Admin "Notifications" row the existing section renamed (`navKey` to `nav.notifications`), keeping its place in AI and safety?
+4. The Account card: read `my_panel_notices('selling', 3)`, `'account'`, or leave the card to Cursor's phase 1?
+5. Seller route `/my-listings/notifications` and control route `/admin/notices`, section id `noticeControl`: agreed?
+6. Your exact lines for failure-crawl-allowlist 60-61, the two budget lines, the two crawl rows and the manifest rows.
+7. Item 4 at 360 px: words on the drawer rows only, the ☰ keeping the mark alone?
+8. The 99+ cap for a panel's count and for the summed title: keep both at 99+?
