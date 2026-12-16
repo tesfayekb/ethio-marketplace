@@ -57,7 +57,7 @@ describe("NoticeList states (Stage 2, LS2H Part 1)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`NLS-1 ${at} draws each row's sentence, the ad's title as its link, the date and the unseen mark`, () => {
+      it(`NLS-1 ${at} draws each row's sentence, the ad's title as its link, the date and the unseen mark uf:S21.5`, () => {
         setUp();
         render(<NoticeList items={memberPage.items} next={null} />);
         const rows = screen.getAllByTestId("notice-row");
@@ -80,7 +80,7 @@ describe("NoticeList states (Stage 2, LS2H Part 1)", () => {
         expect(unseen[0]).toHaveTextContent(w("notices.unseen"));
       });
 
-      it(`NLS-2 ${at} Show more asks for the page before the door's next id, and hides without one`, () => {
+      it(`NLS-2 ${at} Show more asks for the page before the door's next id, and hides without one uf:S21.3`, () => {
         setUp();
         const onMore = vi.fn();
         const { rerender } = render(
@@ -92,7 +92,7 @@ describe("NoticeList states (Stage 2, LS2H Part 1)", () => {
         expect(screen.queryByRole("button", { name: w("notices.more") })).toBeNull();
       });
 
-      it(`NLS-3 ${at} a row with no ad draws the sentence alone; an unknown event the general line`, () => {
+      it(`NLS-3 ${at} a row with no ad draws the sentence alone; an unknown event the general line uf:S21.5`, () => {
         setUp();
         const [first] = memberPage.items;
         if (first === undefined) throw new Error("fixture empty");

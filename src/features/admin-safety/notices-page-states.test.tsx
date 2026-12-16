@@ -12,7 +12,7 @@ import { readFailed } from "@/lib/reader-failure";
 const state = vi.hoisted(() => ({
   language: "en" as "en" | "am",
   may: true,
-  readStaffNotices: vi.fn(),
+  readAdminNotices: vi.fn(),
   markSeen: vi.fn(),
 }));
 
@@ -20,7 +20,8 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
     ...i18nStandIn(
-      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      // A key Amharic does not hold yet reads English, as the provider's own fallback does.
+      (key: string) => ownValue(state.language === "am" ? am : en, key) ?? ownValue(en, key),
       state.language,
     ),
     language: state.language,
@@ -29,8 +30,14 @@ vi.mock("@/i18n", async (original) => ({
 }));
 vi.mock("@/features/notices/notices-service", async (original) => ({
   ...(await original<typeof import("@/features/notices/notices-service")>()),
-  readStaffNotices: state.readStaffNotices,
+  readAdminNotices: state.readAdminNotices,
   markSeen: state.markSeen,
+}));
+// The settings section has its own states test (notice-settings.test.tsx); here, only its place.
+vi.mock("@/features/notices/notice-settings", () => ({
+  NoticeSettings: ({ panel }: { panel: string }) => (
+    <div data-testid="notice-settings-stub" data-panel={panel} />
+  ),
 }));
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({ mayCall: () => state.may, loading: false, error: null }),
@@ -59,7 +66,7 @@ function draw() {
 beforeEach(() => {
   state.language = "en";
   state.may = true;
-  state.readStaffNotices.mockReset();
+  state.readAdminNotices.mockReset();
   state.markSeen.mockReset().mockResolvedValue(undefined);
 });
 
@@ -73,11 +80,11 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`SNPG-1 ${at} draws its title, its tab, the rows, and marks staff notices seen once`, async () => {
+      it(`SNPG-1 ${at} draws its title, its tab, the rows, and marks the Admin panel seen once uf:A40.1`, async () => {
         setUp();
         // The list holds a notice written for no market (its country is null) and the page still draws it.
         expect(staffPage.items.some((item) => item.country === null)).toBe(true);
-        state.readStaffNotices.mockResolvedValue(staffPage);
+        state.readAdminNotices.mockResolvedValue(staffPage);
         draw();
         expect(screen.getByTestId("admin-section-safetyNotices")).toHaveTextContent(
           words["admin.section.safetyNotices.title"],
@@ -88,12 +95,12 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
         expect(await screen.findByTestId("staff-notice-list")).toBeInTheDocument();
         expect(screen.getAllByTestId("staff-notice-row")).toHaveLength(staffPage.items.length);
         await waitFor(() => expect(state.markSeen).toHaveBeenCalledTimes(1));
-        expect(state.markSeen).toHaveBeenCalledWith("staff");
+        expect(state.markSeen).toHaveBeenCalledWith("admin");
       });
 
-      it(`SNPG-2 ${at} a failed read draws the failure with Retry and marks nothing seen`, async () => {
+      it(`SNPG-2 ${at} a failed read draws the failure with Retry and marks nothing seen uf:A40.1`, async () => {
         setUp();
-        state.readStaffNotices
+        state.readAdminNotices
           .mockRejectedValueOnce(readFailed("route 503", 503))
           .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
         draw();
@@ -101,22 +108,33 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
         expect(state.markSeen).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: words["common.retry"] }));
         expect(await screen.findByTestId("staff-notice-list-empty")).toHaveTextContent(
-          words["account.overview.noNotifications"],
+          ownValue(words, "notices.empty.admin") ?? en["notices.empty.admin"],
         );
       });
     }
+
+  it("SNPG-6 the Admin panel's notice settings sit under the list, and the list reads the Admin panel's door uf:A40.4", async () => {
+    state.readAdminNotices.mockResolvedValue({ ...staffPage, next: null });
+    draw();
+    const list = await screen.findByTestId("staff-notice-list");
+    const settings = screen.getByTestId("notice-settings-stub");
+    expect(settings).toHaveAttribute("data-panel", "admin");
+    expect(list.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(state.readAdminNotices).toHaveBeenCalledWith(20, null);
+  });
 
   it("SNPG-4 a person who may not read the staff notices is never read for them", () => {
     state.may = false;
     draw();
     expect(screen.queryByTestId("staff-notice-list")).toBeNull();
-    expect(state.readStaffNotices).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("notice-settings-stub")).toBeNull();
+    expect(state.readAdminNotices).not.toHaveBeenCalled();
     expect(state.markSeen).not.toHaveBeenCalled();
   });
 
   it("SNPG-5 a refused staff seen mark changes nothing on the page and is logged once", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    state.readStaffNotices.mockResolvedValue({ ...staffPage, next: null });
+    state.readAdminNotices.mockResolvedValue({ ...staffPage, next: null });
     state.markSeen.mockRejectedValue(new Error("rateLimited:notice_seen"));
     draw();
     expect(await screen.findByTestId("staff-notice-list")).toBeInTheDocument();

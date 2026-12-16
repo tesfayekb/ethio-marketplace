@@ -361,6 +361,8 @@ export const enBase = {
   "shell.breadcrumbLabel": "Breadcrumb",
   "shell.switchPanel": "Switch section",
   "shell.panelLabel": "Section",
+  "shell.panelUnseen": "{panel}: {count} unread",
+  "shell.panelUnseenFailed": "{panel}: notifications could not be checked",
   "shell.mainNav": "Main navigation",
   "shell.categoriesLabel": "Categories",
   "shell.categoriesEmpty": "No categories yet",

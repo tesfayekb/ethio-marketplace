@@ -9,6 +9,8 @@ import {
 } from "@/components/shell/band-row";
 import { useShell } from "@/components/shell-context";
 import { panelAt } from "@/components/shell/menu-current";
+import { PanelDot } from "@/components/shell/panel-dot";
+import { usePanelDots } from "@/components/shell/use-panel-dots";
 import { useMenuAt } from "@/components/shell/use-shown-pathname";
 import { useSwitchPanel } from "@/components/shell/use-switch-panel";
 import { panelsForUser } from "@/config/panels";
@@ -28,6 +30,9 @@ import { cn } from "@/lib/utils";
  *
  * Turn W3 (D263/D271) — the chosen tab is current at once: its mark reads panelAt on the
  * chosen page (useMenuAt), while the frame keeps following the shown one (INC-581).
+ *
+ * Stage 3 (LS3A, DEC-659) — a panel holding something unseen carries its red dot on its tab; the
+ * tab's name then carries the panel and the count (the dot is out of the flow: the tab keeps its box).
  */
 export function PanelTabs() {
   const { t } = useI18n();
@@ -37,6 +42,7 @@ export function PanelTabs() {
   const switchPanel = useSwitchPanel();
   const chosen = panelAt(useMenuAt().pathname, panelChoice);
   const panels = panelsForUser(auth);
+  const dotOf = usePanelDots();
 
   if (!auth.isAuthenticated || panels.length < 2) return null;
 
@@ -60,12 +66,14 @@ export function PanelTabs() {
         {panels.map((panel) => {
           const Icon = panel.icon;
           const active = panel.id === chosen;
+          const dot = dotOf(panel.id);
           return (
             <button
               key={panel.id}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-label={dot.name ?? undefined}
               data-testid={`panel-tab-${panel.id}`}
               onClick={() => switchPanel(panel.id)}
               className={cn(
@@ -77,6 +85,12 @@ export function PanelTabs() {
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <CutText text={t(panel.labelKey)} />
+              <PanelDot
+                dot={dot}
+                testId={`panel-dot-tab-${panel.id}`}
+                failedTestId={`panel-dot-failed-tab-${panel.id}`}
+                className="end-0.5 top-0.5"
+              />
             </button>
           );
         })}

@@ -7,6 +7,12 @@ import type { MessageKey } from "@/i18n";
 export type PanelId = "marketplace" | "my-listings" | "account" | "admin";
 
 /**
+ * Stage 3 (LS3A, DEC-659) — the three panels that hold notices, by the word the notice doors know
+ * each by: Account, Seller Centre (`selling`) and Admin. Marketplace holds none.
+ */
+export type NoticePanel = "account" | "selling" | "admin";
+
+/**
  * Permission slug required to see a nav item. Strings, not an enum: the real
  * RBAC vocabulary is owned by the (not yet built) permissions table, and the
  * shell must not become a second source of truth for it.
@@ -72,6 +78,11 @@ export interface NavItem {
    * A section the server says needs attention: the rail draws a dot on its icon and adds the alert's words to its accessible name. Never a count.
    */
   alert?: NavAlertId;
+  /**
+   * Stage 3 (LS3A, DEC-659) — the panel's Notifications row: the rail draws that panel's unseen
+   * count beside it (a dot while the rail is folded), or the failed mark when the count's read failed.
+   */
+  unseen?: NoticePanel;
 }
 
 export interface Panel {

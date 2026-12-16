@@ -1,33 +1,48 @@
+import type { NoticePanel } from "@/config/panels.types";
 import type { DoorFamily } from "@/lib/door-family";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
+import { NOTICE_NOT_EDITABLE } from "./notice-words";
+
 /**
- * Stage 2 (LS2H Part 2) — THE NOTICES' ONE SERVICE: the four doors of Cursor's b10, each a typed
- * read or write. A member's notices (`my_notices`), the staff notices (`admin_screening_notices`),
- * the two unseen counts (`my_notices_unseen`) and the seen mark (`my_notices_seen`). Every failure
- * is a ReaderError made at the call (readFailed), and an answer out of shape is one too, so a screen
- * never draws a half-read row. Screens read notices only through here.
+ * Stage 3 (LS3A, DEC-659, DEC-664) — THE NOTICES' ONE SERVICE: the panel doors of Cursor's a1, each a
+ * typed read or write. A panel's notices (`my_panel_notices`), the one count for each panel
+ * (`my_unseen`), a panel's seen mark (`my_panel_seen`), and a person's notice settings
+ * (`my_notice_prefs`, `my_notice_pref_set`). Every failure is a ReaderError made at the call
+ * (readFailed), and an answer out of shape is one too, so a screen never draws a half-read row.
+ * Screens read notices only through here.
  */
 
 export {
   CARD_NOTICES_KEY,
   MEMBER_NOTICES_KEY,
+  NOTICE_PREFS_KEY,
   NOTICES_KEY,
+  SELLING_NOTICES_KEY,
   STAFF_NOTICES_KEY,
   UNSEEN_NOTICES_KEY,
 } from "./notice-keys";
 
 /**
- * INC-1280 — the notices' doors as one typed family. Their own refusal is badValue alone, and no
- * screen can send one: every read asks for NOTICE_PAGE or 3 rows, a next page names an id the same
- * door answered, and the seen mark's audience is one of the two words the door takes. Gate codes
- * (notSignedIn, rateLimited) are read by the shared refusal reader.
+ * INC-1280 — the notices' doors as one typed family. A required notice's switch answers
+ * notEditable, which has its own words. badValue no screen can send: every read asks for
+ * NOTICE_PAGE or 3 rows of one of the three panels, a next page names an id the same door
+ * answered, the seen mark names one of the three panels, and a switch names an event and a channel
+ * the settings door answered. Gate codes (notSignedIn, rateLimited) are read by the shared refusal
+ * reader.
  */
-export const NOTICE_REFUSALS = {} as const satisfies DoorFamily<{
-  doors: "my_notices" | "admin_screening_notices" | "my_notices_seen";
+export const NOTICE_REFUSALS = {
+  words: { notEditable: NOTICE_NOT_EDITABLE },
+} as const satisfies DoorFamily<{
+  doors:
+    | "my_unseen"
+    | "my_panel_notices"
+    | "my_panel_seen"
+    | "my_notice_prefs"
+    | "my_notice_pref_set";
   unreachable: {
-    badValue: "the service sends a fixed limit, a next id the door answered, and member or staff";
+    badValue: "the service sends a fixed limit, one of the three panels, a next id the door answered, and an event and channel the settings door answered";
   };
 }>;
 
@@ -52,9 +67,23 @@ export type StaffNotice = Readonly<{
   seen: boolean;
 }>;
 export type NoticePage<T> = Readonly<{ items: readonly T[]; next: string | null; unseen: number }>;
-/** The two unseen counts; `staff` is null for a person who holds no staff notices. */
-export type UnseenNotices = Readonly<{ member: number; staff: number | null }>;
-export type NoticeAudience = "member" | "staff";
+/** One unseen count for each panel; `admin` is null for a person who reads no staff notice. */
+export type UnseenNotices = Readonly<{ account: number; selling: number; admin: number | null }>;
+/** The two panels a member's own notices belong to. */
+export type MemberNoticePanel = Exclude<NoticePanel, "admin">;
+
+/** One channel of one notice: its state, and whether the person may switch it. */
+export type NoticeChannelPref = Readonly<{ channel: string; on: boolean; mayMute: boolean }>;
+export type NoticeEventPref = Readonly<{
+  event: string;
+  panel: string;
+  channels: readonly NoticeChannelPref[];
+}>;
+/** A person's notice settings; `staff` is null for a person who reads no staff notice. */
+export type NoticePrefs = Readonly<{
+  events: readonly NoticeEventPref[];
+  staff: Readonly<{ channels: readonly NoticeChannelPref[] }> | null;
+}>;
 
 type Raw = Record<string, unknown>;
 
@@ -139,53 +168,108 @@ function staffRow(raw: Raw, door: string): StaffNotice {
   };
 }
 
-/** The caller's own notices, newest first; `before` is the last id of the previous page. */
-export async function readMyNotices(
+function pageArgs(panel: NoticePanel, limit: number, before: string | null) {
+  return { p_panel: panel, p_limit: limit, ...(before === null ? {} : { p_before: before }) };
+}
+
+/** A member panel's notices (the caller's own), newest first; `before` is the last id of the previous page. */
+export async function readPanelNotices(
+  panel: MemberNoticePanel,
   limit: number = NOTICE_PAGE,
   before: string | null = null,
 ): Promise<NoticePage<MemberNotice>> {
-  const door = "my_notices";
-  const { data, error } = await rpc(door, {
-    p_limit: limit,
-    ...(before === null ? {} : { p_before: before }),
-  });
+  const door = "my_panel_notices";
+  const { data, error } = await rpc(door, pageArgs(panel, limit, before));
   if (error) throw readFailed(error);
   return page(data, door, (raw) => memberRow(raw, door));
 }
 
-/** The staff notices the caller may read, in its markets, newest first. */
-export async function readStaffNotices(
+/** The Admin panel's notices: the staff notices the caller may read, in its markets, newest first. */
+export async function readAdminNotices(
   limit: number = NOTICE_PAGE,
   before: string | null = null,
 ): Promise<NoticePage<StaffNotice>> {
-  const door = "admin_screening_notices";
-  const { data, error } = await rpc(door, {
-    p_limit: limit,
-    ...(before === null ? {} : { p_before: before }),
-  });
+  const door = "my_panel_notices";
+  const { data, error } = await rpc(door, pageArgs("admin", limit, before));
   if (error) throw readFailed(error);
   return page(data, door, (raw) => staffRow(raw, door));
 }
 
-/** The two unseen counts (each counted to 100 at most by the door). */
+/** One unseen count for each panel (each counted to 100 at most by the door). */
 export async function readUnseen(): Promise<UnseenNotices> {
-  const door = "my_notices_unseen";
+  const door = "my_unseen";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const panels = record(record(data, door)["panels"], door);
+  const of = (panel: NoticePanel) => count(record(panels[panel], door)["notices"], door);
+  return {
+    account: of("account"),
+    selling: of("selling"),
+    admin: panels["admin"] === null ? null : of("admin"),
+  };
+}
+
+/** Marks every notice of one panel seen up to now; a refusal comes back as the door's answer. */
+export async function markSeen(panel: NoticePanel): Promise<void> {
+  const door = "my_panel_seen";
+  const { data, error } = await rpc(door, { p_panel: panel });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  text(answer["seen_at"], door);
+}
+
+function list(value: unknown, door: string): unknown[] {
+  if (!Array.isArray(value)) throw malformed(door);
+  return value;
+}
+
+/** A person's notice settings: each member event with its channels, and the staff switch. */
+export async function readNoticePrefs(): Promise<NoticePrefs> {
+  const door = "my_notice_prefs";
   const { data, error } = await rpc(door);
   if (error) throw readFailed(error);
   const answer = record(data, door);
   const staff = answer["staff"];
   return {
-    member: count(answer["member"], door),
-    staff: staff === null ? null : count(staff, door),
+    events: list(answer["events"], door).map((value) => {
+      const event = record(value, door);
+      return {
+        event: text(event["event"], door),
+        panel: text(event["panel"], door),
+        channels: list(event["channels"], door).map((entry) => {
+          const channel = record(entry, door);
+          return {
+            channel: text(channel["channel"], door),
+            on: flag(channel["on"], door),
+            mayMute: flag(channel["may_mute"], door),
+          };
+        }),
+      };
+    }),
+    staff:
+      staff === null
+        ? null
+        : {
+            channels: list(record(staff, door)["channels"], door).map((entry) => {
+              const channel = record(entry, door);
+              // The staff switch is the person's own: every channel it lists may be switched.
+              return {
+                channel: text(channel["channel"], door),
+                on: flag(channel["on"], door),
+                mayMute: true,
+              };
+            }),
+          },
   };
 }
 
-/** Marks every notice of one audience seen up to now; a refusal comes back as the door's answer. */
-export async function markSeen(audience: NoticeAudience): Promise<void> {
-  const door = "my_notices_seen";
-  const { data, error } = await rpc(door, { p_audience: audience });
+/** Sets one switch (`event` is a member event, or the word `staff`); a refusal is a ReaderError. */
+export async function setNoticePref(event: string, channel: string, on: boolean): Promise<void> {
+  const door = "my_notice_pref_set";
+  const { data, error } = await rpc(door, { p_event: event, p_channel: channel, p_on: on });
   if (error) throw readFailed(error);
   const answer = record(data, door);
   if (answer["ok"] === false) throw readFailed(answer);
-  text(answer["seen_at"], door);
+  flag(answer["on"], door);
 }

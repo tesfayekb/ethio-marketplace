@@ -15,7 +15,7 @@ const maybeSingle = vi.hoisted(() => vi.fn());
 const readMyListings = vi.hoisted(() => vi.fn());
 const readSellerReview = vi.hoisted(() => vi.fn());
 const member = vi.hoisted(() => ({ id: "member-1" }));
-const readMyNotices = vi.hoisted(() => vi.fn());
+const readPanelNotices = vi.hoisted(() => vi.fn());
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -54,7 +54,7 @@ vi.mock("@/features/my-listings/my-listings", async (original) => ({
 vi.mock("@/features/seller/seller-review", () => ({ readSellerReview }));
 vi.mock("@/features/notices/notices-service", async (original) => ({
   ...(await original<typeof import("@/features/notices/notices-service")>()),
-  readMyNotices,
+  readPanelNotices,
 }));
 
 import { memberPage } from "@/features/notices/notice-fixture";
@@ -108,7 +108,7 @@ beforeEach(() => {
     renewDays: 30,
   });
   readSellerReview.mockResolvedValue(false);
-  readMyNotices.mockReset().mockResolvedValue({ items: [], next: null, unseen: 0 });
+  readPanelNotices.mockReset().mockResolvedValue({ items: [], next: null, unseen: 0 });
 });
 
 describe("UF-1 the account overview", () => {
@@ -140,16 +140,16 @@ describe("UF-1 the account overview", () => {
     );
     await waitFor(() =>
       expect(screen.getByTestId("account-notifications-card")).toHaveTextContent(
-        en["account.overview.noNotifications"],
+        en["notices.empty.account"],
       ),
     );
   });
 
-  it("ANC-1 the notifications card draws the three newest notices and links to the page", async () => {
-    readMyNotices.mockResolvedValue({ ...memberPage, items: memberPage.items.slice(0, 3) });
+  it("ANC-1 the notifications card draws the Account panel's three newest notices and links to its page uf:S21.7", async () => {
+    readPanelNotices.mockResolvedValue({ ...memberPage, items: memberPage.items.slice(0, 3) });
     draw();
     await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(3));
-    expect(readMyNotices).toHaveBeenCalledWith(3);
+    expect(readPanelNotices).toHaveBeenCalledWith("account", 3);
     expect(screen.queryByTestId("notice-list-more")).toBeNull();
     expect(screen.getByTestId("account-notifications-more")).toHaveAttribute(
       "href",
@@ -157,8 +157,8 @@ describe("UF-1 the account overview", () => {
     );
   });
 
-  it("ANC-2 a failed notices read draws the card's failure with Retry, and the rest of the page", async () => {
-    readMyNotices
+  it("ANC-2 a failed notices read draws the card's failure with Retry, and the rest of the page uf:S21.7", async () => {
+    readPanelNotices
       .mockRejectedValueOnce(readFailed("route 503", 503))
       .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
     draw();
@@ -198,7 +198,6 @@ describe("UF-1 the account overview", () => {
       "account.overview.profile",
       "account.overview.editProfile",
       "account.overview.nothingSaved",
-      "account.overview.noNotifications",
       "account.overview.quickActions",
       "nav.postListing",
       "nav.signInSecurity",

@@ -5,6 +5,8 @@ import { ChevronDown } from "lucide-react";
 
 import { useShell } from "@/components/shell-context";
 import { panelAt } from "@/components/shell/menu-current";
+import { PanelDot } from "@/components/shell/panel-dot";
+import { usePanelDots } from "@/components/shell/use-panel-dots";
 import { useMenuAt } from "@/components/shell/use-shown-pathname";
 import {
   DropdownMenu,
@@ -35,6 +37,10 @@ import { OPEN_CONTROL } from "@/components/shell/menu-row";
  *
  * Turn T1 (W3's K2, D263/D271) — the switcher's checked panel is the chosen one at once
  * (panelAt on useMenuAt, as the tabs), while the heading keeps naming the panel shown (the frame).
+ *
+ * Stage 3 (LS3A, DEC-659) — the panel named here carries its red dot while it holds something
+ * unseen, and so does each panel in the switcher's list; the control's name carries the panel and
+ * the count. The dot is out of the flow, so the band keeps its box.
  */
 // D258 (R1d-c) — one band row tall (BAND_ROW), flush under the top bar, its label centred.
 const BAND = `flex items-center px-2 ${BAND_ROW} ${RAIL_HEADER}`;
@@ -49,6 +55,8 @@ export function PanelHeader({ className }: { className?: string }) {
   const current = panels.find((p) => p.id === activePanel) ?? panels[0]!;
   const label = t(current.labelKey);
   const chosen = panelAt(useMenuAt().pathname, panelChoice);
+  const dotOf = usePanelDots();
+  const dot = dotOf(current.id);
 
   if (panels.length < 2) {
     return (
@@ -68,13 +76,21 @@ export function PanelHeader({ className }: { className?: string }) {
             bare
             type="button"
             data-testid="panel-header-switcher"
-            aria-label={t("shell.switchPanel")}
-            className={`flex h-11 md:pointer-fine:h-8 w-full items-center gap-2 rounded-md px-1 text-start text-base font-semibold text-foreground hover:bg-sidebar-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${OPEN_CONTROL}`}
+            aria-label={
+              dot.name === null ? t("shell.switchPanel") : `${t("shell.switchPanel")} — ${dot.name}`
+            }
+            className={`relative flex h-11 md:pointer-fine:h-8 w-full items-center gap-2 rounded-md px-1 text-start text-base font-semibold text-foreground hover:bg-sidebar-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${OPEN_CONTROL}`}
           >
             <span data-testid="panel-header-title" className={BAND_LOOK.heading}>
               <CutText text={label} />
             </span>
             <ChevronDown className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
+            <PanelDot
+              dot={dot}
+              testId="panel-dot-band"
+              failedTestId="panel-dot-failed-band"
+              className="end-6 top-2"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -83,10 +99,12 @@ export function PanelHeader({ className }: { className?: string }) {
           <DropdownMenuRadioGroup value={chosen}>
             {panels.map((panel) => {
               const Icon = panel.icon;
+              const option = dotOf(panel.id);
               return (
                 <DropdownMenuRadioItem
                   key={panel.id}
                   value={panel.id}
+                  aria-label={option.name ?? undefined}
                   data-testid={`panel-header-option-${panel.id}`}
                   onSelect={() => switchPanel(panel.id)}
                 >
@@ -94,6 +112,12 @@ export function PanelHeader({ className }: { className?: string }) {
                     <Icon />
                   </DropdownMenuIcon>
                   <CutText text={t(panel.labelKey)} />
+                  <PanelDot
+                    dot={option}
+                    testId={`panel-dot-option-${panel.id}`}
+                    failedTestId={`panel-dot-failed-option-${panel.id}`}
+                    className="relative ms-2 shrink-0"
+                  />
                 </DropdownMenuRadioItem>
               );
             })}

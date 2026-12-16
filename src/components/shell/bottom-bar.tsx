@@ -22,10 +22,12 @@ import { useSwitchPanel } from "@/components/shell/use-switch-panel";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { NAV_ALERT_FAILED_LABEL } from "@/components/shell/admin-nav-layer";
-import { FailedMark } from "@/components/shell/failed-mark";
+import { PanelDot } from "@/components/shell/panel-dot";
+import { usePanelDots } from "@/components/shell/use-panel-dots";
 import { SignInLink } from "@/components/shell/sign-in-link";
-import { useUnseenNotices } from "@/features/notices/use-unseen-notices";
+
+/** A panel's mark on its item: beside the icon's top corner, out of the flow. */
+const DOT = "top-2 start-1/2 ms-3 size-2.5";
 
 const ITEM = `${PRESSED.bar} flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`;
 
@@ -91,7 +93,7 @@ export function BottomBar() {
   const { auth, authLoading, signingOut } = useShell();
   const switchPanel = useSwitchPanel();
   const at = useMenuAt();
-  const unseen = useUnseenNotices();
+  const dotOf = usePanelDots();
 
   // While the session is read, nothing — never the signed-out set flashing.
   if (authLoading) return null;
@@ -106,6 +108,10 @@ export function BottomBar() {
   const tone = (current: boolean) =>
     current ? "text-primary" : "text-muted-foreground hover:text-foreground";
   const label = (key: MessageKey) => t(key);
+  // Stage 3 (LS3A, DEC-659) — each panel's own mark on its item.
+  const sellingDot = dotOf("my-listings");
+  const accountDot = dotOf("account");
+  const adminDot = dotOf("admin");
 
   return (
     <nav
@@ -134,12 +140,18 @@ export function BottomBar() {
           type="button"
           data-testid="bottom-bar-my-listings"
           data-tick=""
-          aria-label={t("panel.myListingsShort")}
+          aria-label={sellingDot.name ?? t("panel.myListingsShort")}
           aria-current={myListings ? "page" : undefined}
           onClick={() => switchPanel("my-listings")}
-          className={cn(ITEM, tone(myListings))}
+          className={cn(ITEM, "relative", tone(myListings))}
         >
           <ItemBody icon={ClipboardList} label={t("panel.myListingsShort")} current={myListings} />
+          <PanelDot
+            dot={sellingDot}
+            testId="bottom-bar-my-listings-dot"
+            failedTestId="bottom-bar-my-listings-failed"
+            className={DOT}
+          />
         </Button>
       ) : null}
       <Link
@@ -156,29 +168,18 @@ export function BottomBar() {
           to="/account"
           data-testid="bottom-bar-account"
           data-tick=""
-          aria-label={
-            unseen?.kind === "failed"
-              ? `${label("panel.account")} — ${t(NAV_ALERT_FAILED_LABEL)}`
-              : label("panel.account")
-          }
+          aria-label={accountDot.name ?? label("panel.account")}
           aria-current={account ? "page" : undefined}
           className={cn(ITEM, "relative", tone(account))}
         >
           <ItemBody icon={CircleUser} label={label("panel.account")} current={account} />
-          {unseen?.kind === "failed" ? (
-            <FailedMark
-              testId="bottom-bar-account-failed"
-              reason={unseen.reason}
-              diagnostic={unseen.diagnostic}
-            />
-          ) : unseen?.kind === "count" && unseen.count > 0 ? (
-            // LB — the unseen dot (S6e.6): hidden from assistive reading; the pages carry the words.
-            <span
-              data-testid="bottom-bar-account-dot"
-              aria-hidden="true"
-              className="absolute top-2 start-1/2 ms-3 size-2.5 rounded-full bg-destructive"
-            />
-          ) : null}
+          {/* LB, LS3A — the panel's dot (S6e.6): hidden from assistive reading; the item's name carries its words. */}
+          <PanelDot
+            dot={accountDot}
+            testId="bottom-bar-account-dot"
+            failedTestId="bottom-bar-account-failed"
+            className={DOT}
+          />
         </Link>
       ) : (
         <SignInLink
@@ -197,11 +198,17 @@ export function BottomBar() {
           to="/admin"
           data-testid="bottom-bar-admin"
           data-tick=""
-          aria-label={label("panel.admin")}
+          aria-label={adminDot.name ?? label("panel.admin")}
           aria-current={admin ? "page" : undefined}
-          className={cn(ITEM, tone(admin))}
+          className={cn(ITEM, "relative", tone(admin))}
         >
           <ItemBody icon={Shield} label={label("panel.admin")} current={admin} />
+          <PanelDot
+            dot={adminDot}
+            testId="bottom-bar-admin-dot"
+            failedTestId="bottom-bar-admin-failed"
+            className={DOT}
+          />
         </Link>
       ) : null}
     </nav>

@@ -3,44 +3,26 @@ import { PageShell } from "@/components/layout/page-shell";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { useI18n } from "@/i18n";
 
-import { NoticeList } from "./notice-list";
-import { useMarkSeenOnce } from "./use-mark-seen-once";
-import { useNoticePages } from "./use-notice-pages";
-import { MEMBER_NOTICES_KEY, NOTICE_PAGE, readMyNotices } from "./notices-service";
+import { PanelNotices } from "./panel-notices";
 
-/** The page's Guide: a row and its unseen dot; texts under `notifications.guide.*`; next: My listings. */
-const GUIDE: BlockGuideSpec = { prefix: "notifications", next: { to: "/my-listings" } };
-const GUIDE_PARTS: readonly GuidePart[] = [{ key: "item" }, { key: "unseen" }];
+/** The page's Guide: a row, its unseen dot and the settings; texts under `accountNotifications.guide.*`; next: Settings. */
+const GUIDE: BlockGuideSpec = { prefix: "accountNotifications", next: { to: "/settings" } };
+const GUIDE_PARTS: readonly GuidePart[] = [{ key: "item" }, { key: "unseen" }, { key: "settings" }];
 
 /**
- * Stage 2 (LS2H Part 2) — the member's Notifications page: the caller's notices newest first, Show
- * more while the door names a next id, and the member notices marked seen once after the first read
- * that succeeds (never on a failed read, never again on Show more); the bell's count is read again
- * after the mark. A failed mark changes nothing on the page: the rows are already drawn.
+ * Stage 3 (LS3A, DEC-659) — the Account panel's Notifications page: that panel's own notices and
+ * its notice settings (PanelNotices). The notices about a person's ads belong to the Seller panel,
+ * and the empty line here says so.
  */
-const readPage = (before: string | null) => readMyNotices(NOTICE_PAGE, before);
-
 export function NotificationsPage() {
   const { t } = useI18n();
-  const list = useNoticePages(MEMBER_NOTICES_KEY, readPage);
-  useMarkSeenOnce("member", list.read);
   return (
     <PageShell as="main" width="wide" data-testid="notifications-page">
       <PageHeader
         title={t("nav.notifications")}
         guide={<PageGuide spec={GUIDE} title={t("nav.notifications")} parts={GUIDE_PARTS} />}
       />
-      <div className="mt-4">
-        <NoticeList
-          items={list.items}
-          next={list.next}
-          loading={list.loading}
-          error={list.error}
-          onRetry={list.onRetry}
-          onMore={list.onMore}
-          moreLoading={list.moreLoading}
-        />
-      </div>
+      <PanelNotices panel="account" />
     </PageShell>
   );
 }

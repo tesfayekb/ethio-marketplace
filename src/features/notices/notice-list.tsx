@@ -1,7 +1,7 @@
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 
 import type { MemberNotice } from "./notices-service";
 import { NOTICE_LABELS } from "./notice-words";
@@ -19,6 +19,7 @@ export function NoticeList({
   onRetry,
   onMore,
   moreLoading = false,
+  empty = NOTICE_LABELS.empty,
 }: {
   items: readonly MemberNotice[];
   next: string | null;
@@ -27,6 +28,8 @@ export function NoticeList({
   onRetry?: () => void;
   onMore?: (before: string) => void;
   moreLoading?: boolean;
+  /** The line an empty list draws: each panel's own words. */
+  empty?: MessageKey;
 }) {
   const { t } = useI18n();
   if (error !== undefined)
@@ -36,7 +39,7 @@ export function NoticeList({
   if (items.length === 0)
     return (
       <p data-testid="notice-list-empty" className="text-sm text-muted-foreground">
-        {t(NOTICE_LABELS.empty)}
+        {t(empty)}
       </p>
     );
   return (

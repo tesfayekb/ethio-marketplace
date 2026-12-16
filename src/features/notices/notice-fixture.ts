@@ -2,10 +2,11 @@ import type { MemberNotice, NoticePage, StaffNotice } from "./notices-service";
 import { WORDED_EVENTS } from "./notice-words";
 
 /**
- * Stage 2 (LS2H Part 1) — AUTHORED test data in the shape of `my_notices` and
- * `admin_screening_notices` (Cursor's b10), one item per worded event; replaced by a captured
- * answer in Part 2 (I1). Part 2 moved its types into the service, which owns the doors' shapes. The events come from notice-words.ts's own list, so no event key is
- * written twice (NWC-1).
+ * Stage 2 (LS2H Part 1) — AUTHORED test data in the shape the Stage 2 audience doors answered
+ * (Cursor's b10), one item per worded event. The panel doors (Stage 3, a1) answer every key these
+ * rows hold, and `group` and `priority` beside them, which no screen draws yet. The types live in
+ * the service, which owns the doors' shapes. The events come from notice-words.ts's own list, so no
+ * event key is written twice (NWC-1).
  */
 export type { MemberNotice, NoticePage, StaffNotice } from "./notices-service";
 

@@ -85,6 +85,14 @@ export const PANELS: Record<PanelId, Panel> = {
       { id: "ml-dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
       { id: "ml-listings", labelKey: "nav.myListings", icon: ListChecks, path: "/my-listings" },
       { id: "ml-messages", labelKey: "nav.messages", icon: MessageSquare },
+      // Stage 3 (LS3A, DEC-659) — the Seller panel's own notices, with its count.
+      {
+        id: "ml-notifications",
+        labelKey: "nav.notifications",
+        icon: Bell,
+        path: "/my-listings/notifications",
+        unseen: "selling",
+      },
       { id: "ml-featured", labelKey: "nav.featured", icon: Sparkles },
       {
         id: "ml-manage",
@@ -110,6 +118,7 @@ export const PANELS: Record<PanelId, Panel> = {
         labelKey: "nav.notifications",
         icon: Bell,
         path: "/account/notifications",
+        unseen: "account",
       },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },

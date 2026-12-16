@@ -10,13 +10,14 @@ import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 
 const language = vi.hoisted(() => ({ value: "en" as "en" | "am" }));
-const service = vi.hoisted(() => ({ readMyNotices: vi.fn(), markSeen: vi.fn() }));
+const service = vi.hoisted(() => ({ readPanelNotices: vi.fn(), markSeen: vi.fn() }));
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
     ...i18nStandIn(
-      (key: string) => ownValue(language.value === "am" ? am : en, key),
+      // A key Amharic does not hold yet reads English, as the provider's own fallback does.
+      (key: string) => ownValue(language.value === "am" ? am : en, key) ?? ownValue(en, key),
       language.value,
     ),
     language: language.value,
@@ -25,8 +26,14 @@ vi.mock("@/i18n", async (original) => ({
 }));
 vi.mock("./notices-service", async (original) => ({
   ...(await original<typeof import("./notices-service")>()),
-  readMyNotices: service.readMyNotices,
+  readPanelNotices: service.readPanelNotices,
   markSeen: service.markSeen,
+}));
+// The settings section has its own states test (notice-settings.test.tsx).
+vi.mock("./notice-settings", () => ({
+  NoticeSettings: ({ panel }: { panel: string }) => (
+    <div data-testid="notice-settings-stub" data-panel={panel} />
+  ),
 }));
 vi.mock("@/components/shell/page-guide", () => ({ PageGuide: () => null }));
 vi.mock("@/components/layout/page-shell", () => ({
@@ -57,11 +64,11 @@ function draw() {
 
 beforeEach(() => {
   language.value = "en";
-  service.readMyNotices.mockReset();
+  service.readPanelNotices.mockReset();
   service.markSeen.mockReset().mockResolvedValue(undefined);
 });
 
-describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
+describe("the Account panel's Notifications page (Stage 3, LS3A)", () => {
   for (const width of [360, 768, 1280])
     for (const lang of ["en", "am"] as const) {
       const at = `at ${width} px in ${lang}`;
@@ -71,9 +78,9 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`NPS-1 ${at} draws loading, then the rows, and marks the member notices seen once`, async () => {
+      it(`NPS-1 ${at} draws loading, then the Account panel's rows, and marks the Account panel seen once uf:S21.1`, async () => {
         setUp();
-        service.readMyNotices.mockResolvedValue({ ...memberPage, next: null });
+        service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
         draw();
         expect(screen.getByTestId("notice-list-loading")).toBeInTheDocument();
         expect(await screen.findByTestId("notice-list")).toBeInTheDocument();
@@ -82,21 +89,23 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
         );
         expect(screen.getAllByTestId("notice-row")).toHaveLength(memberPage.items.length);
         await waitFor(() => expect(service.markSeen).toHaveBeenCalledTimes(1));
-        expect(service.markSeen).toHaveBeenCalledWith("member");
+        expect(service.markSeen).toHaveBeenCalledWith("account");
+        expect(service.readPanelNotices).toHaveBeenCalledWith("account", 20, null);
       });
 
-      it(`NPS-2 ${at} draws the empty line when there is no notice`, async () => {
+      it(`NPS-2 ${at} draws the Account panel's empty line, which says where the ad notices are uf:S21.2`, async () => {
         setUp();
-        service.readMyNotices.mockResolvedValue({ items: [], next: null, unseen: 0 });
+        service.readPanelNotices.mockResolvedValue({ items: [], next: null, unseen: 0 });
         draw();
         expect(await screen.findByTestId("notice-list-empty")).toHaveTextContent(
-          words["account.overview.noNotifications"],
+          ownValue(words, "notices.empty.account") ?? en["notices.empty.account"],
         );
+        expect(en["notices.empty.account"]).toContain(en["panel.myListings"]);
       });
 
-      it(`NPS-3 ${at} a failed read draws the failure with Retry and marks nothing seen`, async () => {
+      it(`NPS-3 ${at} a failed read draws the failure with Retry and marks nothing seen uf:S21.1`, async () => {
         setUp();
-        service.readMyNotices
+        service.readPanelNotices
           .mockRejectedValueOnce(readFailed("route 503", 503))
           .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
         draw();
@@ -109,22 +118,31 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
       });
     }
 
-  it("NPS-4 Show more asks for the page after the answered id, and never marks seen again", async () => {
-    service.readMyNotices
+  it("NPS-8 the panel's own notice settings sit under the list uf:S21.8", async () => {
+    service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
+    draw();
+    const list = await screen.findByTestId("notice-list");
+    const settings = screen.getByTestId("notice-settings-stub");
+    expect(settings).toHaveAttribute("data-panel", "account");
+    expect(list.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it("NPS-4 Show more asks for the page after the answered id, and never marks seen again uf:S21.3", async () => {
+    service.readPanelNotices
       .mockResolvedValueOnce(memberPage)
       .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
     draw();
     fireEvent.click(await screen.findByRole("button", { name: en["notices.more"] }));
-    await waitFor(() => expect(service.readMyNotices).toHaveBeenCalledTimes(2));
-    expect(service.readMyNotices).toHaveBeenNthCalledWith(1, 20, null);
-    expect(service.readMyNotices).toHaveBeenNthCalledWith(2, 20, memberPage.next);
+    await waitFor(() => expect(service.readPanelNotices).toHaveBeenCalledTimes(2));
+    expect(service.readPanelNotices).toHaveBeenNthCalledWith(1, "account", 20, null);
+    expect(service.readPanelNotices).toHaveBeenNthCalledWith(2, "account", 20, memberPage.next);
     await waitFor(() => expect(screen.queryByTestId("notice-list-more")).toBeNull());
     expect(service.markSeen).toHaveBeenCalledTimes(1);
   });
 
-  it("NPS-5 a refused seen mark changes nothing on the page and is logged once", async () => {
+  it("NPS-5 a refused seen mark changes nothing on the page and is logged once uf:S21.4", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    service.readMyNotices.mockResolvedValue({ ...memberPage, next: null });
+    service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
     service.markSeen.mockRejectedValue(readFailed("rateLimited:notice_seen"));
     draw();
     expect(await screen.findByTestId("notice-list")).toBeInTheDocument();
@@ -142,7 +160,7 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
     const [head] = memberPage.items;
     if (head === undefined) throw new Error("fixture empty");
     const rows = memberPage.items.length;
-    service.readMyNotices
+    service.readPanelNotices
       .mockResolvedValueOnce(memberPage)
       .mockResolvedValueOnce({ items: [{ ...head, id: "further-notice" }], next: null, unseen: 1 })
       .mockResolvedValue({ ...memberPage, next: null });
@@ -161,7 +179,7 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
       focusManager.setFocused(true);
     });
     expect(screen.getAllByTestId("notice-row")).toHaveLength(rows + 1);
-    expect(service.readMyNotices).toHaveBeenCalledTimes(2);
+    expect(service.readPanelNotices).toHaveBeenCalledTimes(2);
     focusManager.setFocused(undefined);
   });
 
@@ -175,7 +193,7 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
       next: "fresh-next",
       unseen: 1,
     };
-    service.readMyNotices
+    service.readPanelNotices
       .mockResolvedValueOnce(memberPage)
       .mockResolvedValueOnce({ items: [{ ...head, id: "further-notice" }], next: null, unseen: 1 })
       .mockResolvedValueOnce(fresh)
@@ -195,9 +213,9 @@ describe("the Notifications page (Stage 2, LS2H Part 2)", () => {
       // The held further page is gone: the new first page alone, and its own Show more.
       await waitFor(() => expect(screen.getAllByTestId("notice-row")).toHaveLength(rows));
       fireEvent.click(screen.getByRole("button", { name: en["notices.more"] }));
-      await waitFor(() => expect(service.readMyNotices).toHaveBeenCalledTimes(4));
-      expect(service.readMyNotices).toHaveBeenNthCalledWith(3, 20, null);
-      expect(service.readMyNotices).toHaveBeenNthCalledWith(4, 20, "fresh-next");
+      await waitFor(() => expect(service.readPanelNotices).toHaveBeenCalledTimes(4));
+      expect(service.readPanelNotices).toHaveBeenNthCalledWith(3, "account", 20, null);
+      expect(service.readPanelNotices).toHaveBeenNthCalledWith(4, "account", 20, "fresh-next");
     } finally {
       vi.useRealTimers();
     }

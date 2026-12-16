@@ -206,20 +206,36 @@ comparison, the update, then `log_audit`. The audit row carries the names and va
 `badValue` for an unknown name or a NULL, `nothingChanged` for a value as it stands, `notEditable` for
 switching a locked event off (its priority and channel rows may change).
 
-## The screens (Stage 2, LS2H part 2)
+## The screens (Stage 2, LS2H part 2; Stage 3, LS3A turn 1)
 
-Three screens read the doors through one typed service, `src/features/notices/notices-service.ts`: a
-failed read is a typed `ReaderError`, an answer out of shape is `malformed`, and a staff notice's
-`country` is null when it was written for no market. The member's Notifications page
-(`/account/notifications`) and the account card read `my_notices`; the staff Notices page
-(`/admin/safety/notices`, shown only to a caller who may call `admin_screening_notices`) reads the
-staff door. Each page marks its audience seen once, after the first read that succeeds
-(`my_notices_seen`; a failed mark changes nothing on the page), and pages its list through
-`src/features/notices/use-notice-pages.ts` (a refetch of the first page drops the further pages held
-from the old one). Every sentence comes from `noticeLine`. The header's bell, a phone's dot and the
-staff tab's unseen mark (`my_notices_unseen`, `readUnseen`) follow in a later lane. Unit tests:
-`src/features/notices/` (NSV, NPS, NRT, SNLS) and `src/features/admin-safety/notices-page-states.test.tsx`
-(SNPG); the failure crawl rows FCR-94 and FCR-95.
+Every screen reads the panel doors through one typed service, `src/features/notices/notices-service.ts`:
+a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, and a staff notice's
+`country` is null when it was written for no market. No screen calls `my_notices`,
+`my_notices_unseen` or `my_notices_seen` any more (census UNR-3).
+
+- Each panel has its own Notifications page: Account (`/account/notifications`), Seller Centre
+  (`/my-listings/notifications`) and Admin (`/admin/safety/notices`, shown only to a caller who may
+  call `admin_screening_notices`, the section's door under PL1). Each reads `my_panel_notices` for
+  its own panel, marks only that panel seen once after the first read that succeeds (`my_panel_seen`,
+  `use-mark-seen-once.ts`; a failed mark changes nothing on the page) and pages its list through
+  `use-notice-pages.ts`. The five member events belong to the Seller panel, so the Account list is
+  empty for now and says where the ad notices are. The account page's card reads the Account panel.
+- One count read (`my_unseen`, `use-unseen-notices.ts`) serves every mark: there is no bell. A panel
+  holding something unseen carries a red dot on its name in the top tabs and the panel band, on its
+  bottom-bar item and on the menu button for the panel shown (`panel-dot.tsx`, `use-panel-dots.ts`);
+  the control's name carries the panel and the count. A panel's Notifications row carries the count
+  (`NavItem.unseen`). A failed count draws the shared failed mark, never a zero. The tab's title
+  carries the sum of the panels' counts. `notice-panels.ts` is the one map from a shell panel to
+  the doors' word.
+- Each page carries its panel's notice settings under the list (`notice-settings.tsx`,
+  `my_notice_prefs`, `my_notice_pref_set`): a switch where the person may switch a channel,
+  "Required" where they may not, one line while no notice can be switched, and the staff switch on
+  the Admin page when the door answers `staff`.
+
+Every sentence and label comes from `notice-words.ts`. Unit tests: `src/features/notices/` (NSV, UUN,
+NPS, SLN, NSET, NRT, SNLS, UNR, MSC), `src/components/shell/` (PND, UNB, UBD, RNC),
+`src/config/panels.test.ts` (PNL) and `src/features/admin-safety/notices-page-states.test.tsx` (SNPG);
+the failure crawl rows FCR-94 and FCR-95.
 
 ## Retention
 

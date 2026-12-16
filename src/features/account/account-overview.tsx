@@ -27,7 +27,8 @@ import { readSellerReview } from "@/features/seller/seller-review";
 import { SellerReviewNotice } from "@/features/seller/seller-review-notice";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { NoticeList } from "@/features/notices/notice-list";
-import { CARD_NOTICES_KEY, readMyNotices } from "@/features/notices/notices-service";
+import { NOTICE_EMPTY } from "@/features/notices/notice-words";
+import { CARD_NOTICES_KEY, readPanelNotices } from "@/features/notices/notices-service";
 
 type Profile = {
   seller_alias: string | null;
@@ -74,10 +75,11 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 
 export function AccountOverview() {
   const { t, language } = useI18n();
-  // LS2H Part 2 — the card's three newest notices, through the notices' one list and service.
+  // LS2H Part 2, LS3A — the card's three newest notices of the Account panel (its own panel),
+  // through the notices' one list and service.
   const notices = useQuery({
     queryKey: CARD_NOTICES_KEY,
-    queryFn: () => readMyNotices(3),
+    queryFn: () => readPanelNotices("account", 3),
     retry: false,
   });
   const { user } = useShell();
@@ -277,6 +279,7 @@ export function AccountOverview() {
                 loading={notices.isPending}
                 error={notices.error ?? undefined}
                 onRetry={() => void notices.refetch()}
+                empty={NOTICE_EMPTY.account}
               />
             </div>
             <Button asChild variant="outline" className="mt-4 min-h-11">
