@@ -43,7 +43,7 @@ States and tests (new ids, all free in src, e2e, scripts by rg):
 - Item 4: `row-mark.tsx` and `menu-button-marks.tsx` draw the reason as visible text beside the mark, from `NAV_ALERT_LABELS` (existing words become visible; the ☰ at 360 keeps the mark and the drawer row carries the words); the Operations jobs table names the jobs the mark points at; census NAR-1..2 beside `nav-alerts.ts`: every `NavAlertId` has a label key present in en and am, and every drawer of a mark draws it.
 
 ## Lists a new thing joins
-Route: `routeTree.gen.ts` (generated), `route-budgets.mjs` line, `crawl-pages.ts` row, the failure-crawl spec's page list (Cursor), manifest screen rows, `docs/features`. Section: `sections.ts`, `rail-items.ts` + `rail-items.test.ts`, `sections.test.ts`, landing grid and breadcrumbs (derived). Row: `panels.ts`, manifest. Keys: layer files + layer census. Test ids: manifest rows.
+Route: `route-budgets.mjs`, `crawl-pages.ts`, the failure-crawl spec's list (Cursor), manifest, docs. Section: `sections.ts`, `rail-items.ts` and both tests. Row: `panels.ts`, manifest. Keys: layer files.
 
 ## Files outside the named areas (need your word)
 Turn 1: `admin-safety/notices-page.tsx` + test, `account/account-overview.tsx` + test, `config/panels.types.ts`. Turn 2: `admin-operations/jobs-table.tsx` + test. Every other file is named in its turn above, each with its test, plus the English layers (`en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`), the manifest and `docs/features/notifications-core.md`.
@@ -55,7 +55,7 @@ Admin: `admin.notices.channels.caption` "Channels"; `.kinds.caption` "Notices"; 
 Retired: none. `nav.notifications` keeps its readers (panels.ts, the pages); `rg -n "header-notices" src` after the change must hit only the "no bell" test.
 
 ## First download
-Every signed-in page: minus the bell's markup and the `Bell` icon in the header chunk; plus `panel-dot.tsx` and `notice-panels.ts` (no door, no service) in the shell; the unseen read stays on demand after first paint. `/my-listings/notifications` new: page, list, settings, service. `/account/notifications`, `/admin/safety/notices`: plus settings. `/account`: the card reads the panel reader. `/admin/notices` new. Admin layer chunk: plus mark words. Ceiling lines are yours.
+Every signed-in page: minus the bell's markup and `Bell` in the header; plus `panel-dot.tsx` and `notice-panels.ts` (no door, no service); the unseen read stays on demand after first paint. New pages: `/my-listings/notifications`, `/admin/notices`. `/account/notifications` and `/admin/safety/notices`: plus the settings section. Admin layer chunk: plus mark words. Ceiling lines are yours.
 
 ## K2 (bypasses seen, not touched)
 `menu-button-marks.tsx:20` and `app-rail.tsx:847,852` each join a mark's words themselves; `start-here.tsx:27` names `admin.nav.alert.failed` on its own; `bottom-bar.tsx:164` and `app-header.tsx:246` build the failed name by hand (both replaced by the dot in turn 1).
