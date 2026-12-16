@@ -37,7 +37,8 @@ review.
 ## The worker's three doors (service role only)
 
 1. `screening_claim(limit, rules_version)` takes due jobs oldest first (`run_after`, `created_at`),
-   skips an ad no longer in review (`stale`), fails a job past `tries.max`, and returns the material.
+   skips an ad no longer in review (`stale`), moves a job past `tries.max` at the first judge to the
+   second judge and fails a job past it at any other stage (below), and returns the material.
    A job whose content has a verdict already for this rules version goes straight to `apply`.
 2. `screening_record(job, fingerprint, pass, answer)` checks the shape of the answer, writes the
    verdict and routes (`screening_route`): rules with a severe code → `hold`; otherwise `first`,
@@ -46,6 +47,33 @@ review.
 3. `screening_apply(job)` re-checks the fingerprint, reads the newest decision verdict and, with the
    market's `auto_decide.listing` on, moves the ad through `transition_listing_core`; with it off the
    job closes `shadow` and the ad stays in review.
+
+## A job out of tries at the first judge (stage 2 j1629, INC-1629)
+
+`screening_spent_stage(stage)` is the one answer to where a job, or a test item, that is out of tries
+at a stage goes next: `first` goes to `second`; every other stage, and no stage, has no next stage and
+ends as it always did. Both claim doors ask it at the branch where they find a job out of tries
+(`tries >= tries.max`, the market's dial), and no other function does (the migration's proof lists
+the askers).
+
+- **`screening_claim`** moves a job at `first` to `second`: `queued`, `tries` 0, `forced_second` true,
+  `last_failure` kept, `claimed_at`, `lease_until` and `claim_token` cleared. The NEXT claim takes it,
+  with every check a claim makes (the ad still in review, the content's fingerprint, a verdict to
+  reuse). A job out of tries at any other stage ends `failed`, outcome `failed`, on the staff failure
+  list, as before.
+- **`screening_test_claim`** moves an item the same way (an item has no `claimed_at` or outcome); an
+  item out of tries at any other stage ends `done`, decision `undecided`, and the run closes with its
+  last item, as before. A moved item holds its run open until its second pass is applied; the run's
+  close counts it by the decision that pass gave it.
+- The second pass of a moved job or item is read by `screening_record` / `screening_test_record` as
+  any second pass: `screening_route_core` decides it (a severe code holds; the market's
+  `second.pass_mark` decides the rest) and no first pass has to be on record. The apply doors apply it
+  as any other decision. Both record doors are unchanged.
+
+The migration `20261216081500_d293f92d-3c65-4c4b-853b-ac7dc6ee6461.sql` carries the proofs: the stages
+a job and an item can hold, enumerated against their tables' own checks; the shared answer for each;
+the live and the test queue end to end for the moved case; and both queues unchanged for every other
+stage.
 
 ## The state law
 
