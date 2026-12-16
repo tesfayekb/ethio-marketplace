@@ -35,7 +35,7 @@ States and tests (new ids, all free in src, e2e, scripts by rg):
 - PNP-1..7 `panel-notices-page-states.test.tsx` per panel: loading, rows, empty words per panel, failed with Retry, seen once for its own panel only, refused mark changes nothing, Show more.
 - NSET-1..7 `notice-settings.test.tsx`: loading, failed, none switchable line, Required row without switch, switch on/off, refusal words through refusal.ts, staff switch only when not null.
 - NSV (updated), MSC, UNR (same judge; new case UNR-3: no source names `my_notices`, `my_notices_unseen`, `my_notices_seen`), `panels.test.ts` (new: both Notifications rows and their paths), `app-header-notices.test.tsx` rewritten to "no bell", `bottom-bar-notices.test.tsx`, `app-rail-states.test.tsx`.
-- Widths: 360 (bottom bar dots, ☰ dot, drawer rows with counts), 768 and 1280 (tabs, band, rail).
+- Widths: 360 (bottom bar and ☰ dots, drawer counts), 768 and 1280 (tabs, band, rail).
 
 ### Turn 2: control page and menu marks
 - New `src/features/admin-notices/`: `notice-control-service.ts` (matrix + three setters, typed, `DoorFamily`), `notice-control-page.tsx` (channels DataTable: switch, queued, failed in 24 h; kinds DataTable: label, group, panel, priority select, site switch or "Always on", one switch per channel; group filter in the toolbar with all five values; `StepUpGate`; each control enabled by `useMayCall` of its door), tests NCP-1..12 (loading, failed, empty, no permission, view-only, step-up asked and resumed, saved, `nothingChanged`, `notEditable`, locked row, every group/priority/panel value drawn, filter).
@@ -61,7 +61,7 @@ Every signed-in page: minus the bell's markup and `Bell` in the header; plus `pa
 `menu-button-marks.tsx:20` and `app-rail.tsx:847,852` each join a mark's words themselves; `start-here.tsx:27` names `admin.nav.alert.failed` on its own; `bottom-bar.tsx:164` and `app-header.tsx:246` build the failed name by hand (both replaced by the dot in turn 1).
 
 ## Browser tests (none edited)
-No spec reads `header-notices`, the Account dot, or a Notifications row. The two crawl rows (FCR-94, FCR-95) keep their routes but the pages now call `my_panel_notices`, `my_panel_seen`, `my_notice_prefs`: the failure crawl will see three new reads on each. `shell-bands.spec.ts:62-84` and `sage-bands.spec.ts` measure the tabs and band: the dot is absolute. `one-line-slots.spec.ts:74,111` counts cut texts in the bottom bar: the dot adds none. `i18n-coverage.spec.ts:87-89` reads the bars' words: dot names are keys.
+No spec reads the bell, the Account dot or a Notifications row. FCR-94 and FCR-95 keep their routes; the failure crawl will see three new reads on each (`my_panel_notices`, `my_panel_seen`, `my_notice_prefs`). The dot is absolute and adds no cut text, so `shell-bands`, `sage-bands` and `one-line-slots` read the same boxes and counts.
 
 ## Questions
 1. May I touch `admin-safety/notices-page.tsx`, `account/account-overview.tsx`, `admin-operations/jobs-table.tsx` and `config/panels.types.ts`, with their tests?
