@@ -880,3 +880,12 @@ A41.5 | WRD-6,WRD-7 | Each refusal draws its own words: badValue word and reason
 A41.6 | WRD-8 | A cancelled second factor sends and says nothing; no second factor set up draws the shared hint
 A41.7 | WRD-9 | No word reaches the console, a toast or a notice; a success line names the action only
 A41.8 | WRD-10 | A viewer without the writer sees the list and the read-only line and no Add, Retire or Bring back; the market list failing draws its line with Retry and keeps All markets
+
+screen A42 | /admin/notices | Screen A42 — System, Notification control: `src/routes/admin.notices.tsx` → admin-notices/notice-control-page.tsx (Stage 3, LS3A; DEC-686)
+A42.1 | NCP-1,NCP-2,NCP-3,NCP-4 | The section in System, shown to a person who may call `admin_notice_matrix`; loading, a failed read said once with Retry, each table's empty line, and no read without the permission, at 360, 768 and 1280 px
+A42.2 | NCP-1,NCP-6 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours
+A42.3 | NCP-1,NCP-7,NCP-12 | Notices: each kind's label first, its group, panel and priority, its site switch and one switch per channel; a filter by group with every group the door can answer
+A42.4 | NCP-8 | A locked kind draws `admin.notices.locked` and no site switch; its priority and its channel switches still work
+A42.5 | NCP-10,NCP-11 | Each write asks the second factor first; a cancelled second factor sends nothing and says nothing; while one change is out every control waits
+A42.6 | NCP-9 | `nothingChanged` and `notEditable` draw their own words and read the page again; a saved change says Saved
+A42.7 | NCP-5 | A person who may read and not change sees every switch drawn as its state with no control, and the line that says so

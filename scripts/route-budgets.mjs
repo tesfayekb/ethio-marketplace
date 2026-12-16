@@ -355,6 +355,9 @@ export function sharedShellOwns(key) {
  * renames one is a red with a cause, and a package change is its own turn.
  */
 export const ENTRY_CLOSURE = {
+  "admin-nav-layer": [
+    "the admin navigation layer's store and the menu marks' one words reader (src/components/shell/admin-nav-layer.ts, 0.6 KiB): read by the entry's shell and, since INC-1598's words reader, by shared-shell's rows, so the bundler cuts it from both (LS3A ruling 3)",
+  ],
   "bundle-mjs": ["clsx and tailwind-merge, the class joiner and merger behind src/lib/utils.ts"],
   createLucideIcon: ["lucide-react's icon factory (Icon, createLucideIcon, the case helpers)"],
   dist: [

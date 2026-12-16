@@ -55,14 +55,13 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
       "/admin/safety/quality",
       "/admin/safety-stop",
       "/admin/ai",
-      "/admin/notices",
     ],
     ["/admin/users", "/admin/roles"],
     ["/admin/categories", "/admin/attributes", "/admin/images"],
     ["/admin/places", "/admin/countries"],
     ["/admin/monetisation"],
     ["/admin/translations", "/admin/legal"],
-    ["/admin/operations", "/admin/errors", "/admin/audit"],
+    ["/admin/operations", "/admin/errors", "/admin/audit", "/admin/notices"],
   ]);
   expect(ADMIN_NAV_ITEMS.map((item) => item.testid)).toContain("admin-group-services");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/packages");
@@ -108,14 +107,14 @@ it("AMR-5 the Admin panel's Notifications row is the staff notices section: the 
   ]);
 });
 
-it("AMR-6 Notification control is the last entry of AI and safety, gated by the matrix's read, with a glyph no sibling shares", () => {
+it("AMR-6 Notification control is the last entry of System, gated by the matrix's read, with a glyph no sibling shares", () => {
   const items = all(ADMIN_NAV_ITEMS);
   const item = items.find((entry) => entry.id === "ad-noticeControl");
   expect(item?.path).toBe("/admin/notices");
   expect(item?.labelKey).toBe("admin.section.noticeControl.title");
   expect(item?.requiredPermission).toBe(doorPermission("admin_notice_matrix"));
   expect(item?.icon).toBeDefined();
-  const siblings = ADMIN_NAV_ITEMS.find((group) => group.id === "ad-group-services")?.children;
+  const siblings = ADMIN_NAV_ITEMS.find((group) => group.id === "ad-group-system")?.children;
   expect(siblings?.at(-1)?.id).toBe("ad-noticeControl");
   expect(siblings?.filter((entry) => entry.icon === item?.icon)).toHaveLength(1);
 });

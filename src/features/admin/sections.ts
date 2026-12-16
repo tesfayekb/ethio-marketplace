@@ -222,16 +222,6 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
-    // Stage 3 (LS3A, DEC-686) — the site-wide notice switches, gated by the matrix's read
-    // (services:view); each write asks services:manage and a second factor inside its door.
-    id: "noticeControl",
-    path: "/admin/notices",
-    door: "admin_notice_matrix",
-    titleKey: "admin.section.noticeControl.title",
-    bodyKey: "admin.section.noticeControl.body",
-    group: "services",
-  },
-  {
     id: "users",
     path: "/admin/users",
     door: "admin_list_users",
@@ -339,6 +329,17 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_audit",
     titleKey: "admin.section.audit.title",
     bodyKey: "admin.section.audit.body",
+    group: "system",
+  },
+  {
+    // Stage 3 (LS3A, DEC-686) — the site-wide notice switches, in System (no AI and safety tab:
+    // SAT-1), gated by the matrix's read
+    // (services:view); each write asks services:manage and a second factor inside its door.
+    id: "noticeControl",
+    path: "/admin/notices",
+    door: "admin_notice_matrix",
+    titleKey: "admin.section.noticeControl.title",
+    bodyKey: "admin.section.noticeControl.body",
     group: "system",
   },
 ] as const satisfies readonly AdminSectionShape[];
