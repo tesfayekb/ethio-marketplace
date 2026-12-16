@@ -497,6 +497,7 @@ export const enBase = {
   "admin.safety.tabs.overview": "Overview",
   "admin.safety.tabs.dials": "Dials",
   "admin.safety.tabs.policy": "Policy",
+  "admin.safety.tabs.words": "Words",
   "admin.safety.tabs.languages": "Models and languages",
   "admin.safety.tabs.quality": "Quality",
   "admin.section.safetyLanguages.title": "Models and languages",
@@ -516,6 +517,9 @@ export const enBase = {
   "admin.section.safetyPolicy.title": "Screening policy",
   "admin.section.safetyPolicy.body":
     "Every automatic-screening policy code, its kind and the markets it applies to.",
+  "admin.section.safetyWords.title": "Second-judge words",
+  "admin.section.safetyWords.body":
+    "Words that always send an ad to the second judge, for every market or one.",
   "admin.section.safetyStop.title": "Emergency stop",
   "admin.section.safetyStop.body":
     "Turn automatic decisions off everywhere, or turn one market on.",

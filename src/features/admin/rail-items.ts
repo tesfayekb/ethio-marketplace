@@ -31,6 +31,7 @@ import {
   ShieldHalf,
   SlidersHorizontal,
   Users,
+  WholeWord,
   type LucideIcon,
 } from "lucide-react";
 
@@ -82,6 +83,7 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safetyReadings: ClipboardCheck,
   safetyDials: Gauge,
   safetyPolicy: BookCheck,
+  safetyWords: WholeWord,
   safetyLanguages: FlaskConical,
   safetyQuality: ChartColumn,
   safetyStop: OctagonAlert,

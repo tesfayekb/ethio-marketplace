@@ -594,12 +594,21 @@ export const enGuide = {
   "admin.safety.policy.guide.how":
     "Add a code creates a new identity; an existing code is changed with Edit, never overwritten by Add. Switch Active off to retire a code and on to restore it; nothing is deleted. Provider block always stays severe, active and for every market. Each change asks for a reason and your second factor.",
   "admin.safety.policy.guide.next": "Open the AI and safety Overview page.",
+  "admin.safety.words.guide.what":
+    "The words that always send an ad to the second judge: each word, its market, its state and when it was added.",
+  "admin.safety.words.guide.col.word": "The word as it is saved: cleaned and in small letters.",
+  "admin.safety.words.guide.col.market": "All markets, or the one market the word applies to.",
+  "admin.safety.words.guide.col.state": "Active, or Retired with its date and kept on record.",
+  "admin.safety.words.guide.col.typed": "The day the word was first added.",
+  "admin.safety.words.guide.how":
+    "Add word saves a new word for all markets or one. On a row's menu, Retire word stops an active word and Bring back restores a retired one; nothing is deleted. Each change asks for a reason and your second factor. The reason is kept in the log and must not hold the word.",
+  "admin.safety.words.guide.next": "Open the AI and safety Overview page.",
   "admin.safety.languages.guide.what":
     "Each language and market's test set and attack set: what is sealed, the draft, a run asked for or running, and the newest run.",
   "admin.safety.languages.guide.col.language": "The language the sets are written in.",
   "admin.safety.languages.guide.col.market": "The market whose policy judges the sets.",
-  "admin.safety.languages.guide.col.test":
-    "Proven or Not proven, the sealed items by expected answer, the draft's size, a run asked for or running, and the newest test run with its score and judges.",
+  "admin.safety.languages.guide.col.testBoth":
+    "Proven only when the newest test run and the newest attack run both passed; then the sealed items by expected answer, the draft's size, a run asked for or running, and the newest test run with its score and judges.",
   "admin.safety.languages.guide.col.attack":
     "The sealed attack items by expected answer, the draft's size, a run asked for or running, and the newest attack run with its score and judges.",
   "admin.safety.languages.guide.how":

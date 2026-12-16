@@ -170,6 +170,16 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
+    // Lane LWORDS (INC-1630) — the forcing word list, gated by its reader door.
+    id: "safetyWords",
+    path: "/admin/safety/words",
+    door: "admin_screening_words",
+    titleKey: "admin.section.safetyWords.title",
+    bodyKey: "admin.section.safetyWords.body",
+    navKey: "admin.safety.tabs.words",
+    group: "services",
+  },
+  {
     // Lane LQ — Models and languages: the test sets, gated by the sets' reader (PL1, SEC-RD-1).
     id: "safetyLanguages",
     path: "/admin/safety/languages",

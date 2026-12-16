@@ -294,7 +294,7 @@ describe("INC-1606 Quality: what this page is for", () => {
       for (const key of [
         "admin.safety.about.noTraining",
         "admin.safety.about.testSet",
-        "admin.safety.about.sealed",
+        "admin.safety.about.sealedBoth",
       ])
         expect(within(block).getByText(word(key))).toBeInTheDocument();
       expect(screen.getByTestId("safety-purpose")).toHaveTextContent(

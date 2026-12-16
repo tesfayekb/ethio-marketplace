@@ -83,6 +83,7 @@ import { Route as AdminSafetyNoticesRouteImport } from './routes/admin.safety_.n
 import { Route as AdminSafetyPolicyRouteImport } from './routes/admin.safety_.policy'
 import { Route as AdminSafetyQualityRouteImport } from './routes/admin.safety_.quality'
 import { Route as AdminSafetyReadingsRouteImport } from './routes/admin.safety_.readings'
+import { Route as AdminSafetyWordsRouteImport } from './routes/admin.safety_.words'
 import { Route as AdminTranslationsLangRouteImport } from './routes/admin.translations_.$lang'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
@@ -492,6 +493,11 @@ const AdminSafetyReadingsRoute = AdminSafetyReadingsRouteImport.update({
   path: '/safety/readings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSafetyWordsRoute = AdminSafetyWordsRouteImport.update({
+  id: '/safety_/words',
+  path: '/safety/words',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTranslationsLangRoute = AdminTranslationsLangRouteImport.update({
   id: '/translations_/$lang',
   path: '/translations/$lang',
@@ -761,6 +767,7 @@ export interface FileRoutesByFullPath {
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety/quality': typeof AdminSafetyQualityRoute
   '/admin/safety/readings': typeof AdminSafetyReadingsRoute
+  '/admin/safety/words': typeof AdminSafetyWordsRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -873,6 +880,7 @@ export interface FileRoutesByTo {
   '/admin/safety/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety/quality': typeof AdminSafetyQualityRoute
   '/admin/safety/readings': typeof AdminSafetyReadingsRoute
+  '/admin/safety/words': typeof AdminSafetyWordsRoute
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -987,6 +995,7 @@ export interface FileRoutesById {
   '/admin/safety_/policy': typeof AdminSafetyPolicyRoute
   '/admin/safety_/quality': typeof AdminSafetyQualityRoute
   '/admin/safety_/readings': typeof AdminSafetyReadingsRoute
+  '/admin/safety_/words': typeof AdminSafetyWordsRoute
   '/admin/translations_/$lang': typeof AdminTranslationsLangRoute
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
@@ -1102,6 +1111,7 @@ export interface FileRouteTypes {
     | '/admin/safety/policy'
     | '/admin/safety/quality'
     | '/admin/safety/readings'
+    | '/admin/safety/words'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1214,6 +1224,7 @@ export interface FileRouteTypes {
     | '/admin/safety/policy'
     | '/admin/safety/quality'
     | '/admin/safety/readings'
+    | '/admin/safety/words'
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
@@ -1327,6 +1338,7 @@ export interface FileRouteTypes {
     | '/admin/safety_/policy'
     | '/admin/safety_/quality'
     | '/admin/safety_/readings'
+    | '/admin/safety_/words'
     | '/admin/translations_/$lang'
     | '/admin/users_/$userId'
     | '/api/catalog/find'
@@ -1957,6 +1969,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSafetyReadingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/safety_/words': {
+      id: '/admin/safety_/words'
+      path: '/safety/words'
+      fullPath: '/admin/safety/words'
+      preLoaderRoute: typeof AdminSafetyWordsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/translations_/$lang': {
       id: '/admin/translations_/$lang'
       path: '/translations/$lang'
@@ -2256,6 +2275,7 @@ interface AdminRouteChildren {
   AdminSafetyPolicyRoute: typeof AdminSafetyPolicyRoute
   AdminSafetyQualityRoute: typeof AdminSafetyQualityRoute
   AdminSafetyReadingsRoute: typeof AdminSafetyReadingsRoute
+  AdminSafetyWordsRoute: typeof AdminSafetyWordsRoute
   AdminTranslationsLangRoute: typeof AdminTranslationsLangRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminListingsListingIdEditRoute: typeof AdminListingsListingIdEditRoute
@@ -2298,6 +2318,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSafetyPolicyRoute: AdminSafetyPolicyRoute,
   AdminSafetyQualityRoute: AdminSafetyQualityRoute,
   AdminSafetyReadingsRoute: AdminSafetyReadingsRoute,
+  AdminSafetyWordsRoute: AdminSafetyWordsRoute,
   AdminTranslationsLangRoute: AdminTranslationsLangRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminListingsListingIdEditRoute: AdminListingsListingIdEditRoute,

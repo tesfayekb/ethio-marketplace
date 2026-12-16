@@ -9,6 +9,7 @@ vi.mock("@/lib/supabase-door", () => ({
 
 import { OVERVIEW_ANSWER } from "./overview-answer.fixture";
 import { APPEAL } from "./exceptions-answer.fixture";
+import { WORDS_ANSWER } from "./words-answer.fixture";
 import {
   addScreeningTestItems,
   languageRowsOf,
@@ -48,6 +49,8 @@ import {
   setSafetyPolicy,
   setScreeningMeaning,
   stopScreening,
+  screeningWordsOf,
+  setScreeningWord,
 } from "./safety-service";
 
 const DIALS = [
@@ -772,5 +775,63 @@ describe("the test sets' reader and writers (lane LQ)", () => {
       p_kind: "attack",
       p_reason: "scratch",
     });
+  });
+});
+
+describe("lane LWORDS — the second-judge words' reader and writer (INC-1630)", () => {
+  it("WSV-1 the reader's answer is read whole; an answer out of shape is a malformed ReaderError", () => {
+    expect(screeningWordsOf(WORDS_ANSWER)).toEqual([
+      {
+        id: "00000000-0000-4000-8000-0000000000a1",
+        word: "scratchword",
+        country: null,
+        active: true,
+        retiredAt: null,
+        createdAt: "2026-12-01T10:00:00+00:00",
+      },
+      {
+        id: "00000000-0000-4000-8000-0000000000a2",
+        word: "scratch two",
+        country: "ZZ",
+        active: false,
+        retiredAt: "2026-12-05T09:30:00+00:00",
+        createdAt: "2026-12-02T08:00:00+00:00",
+      },
+    ]);
+    expect(screeningWordsOf([])).toEqual([]);
+    const [row] = WORDS_ANSWER;
+    for (const bad of [
+      { rows: [] },
+      [{ ...row, word: "" }],
+      [{ ...row, country: 7 }],
+      [{ ...row, created_at: "not a date" }],
+      // an active word cannot carry a retirement, nor a retired one lack it
+      [{ ...row, retired_at: "2026-12-05T09:30:00+00:00" }],
+      [{ ...row, active: false }],
+    ]) {
+      expect(() => screeningWordsOf(bad)).toThrowError(ReaderError);
+    }
+  });
+
+  it("WSV-2 the writer sends the word, market, state and reason; a failed call and an answer out of shape reject as ReaderErrors", async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: { ok: true, id: "i", country: null, active: false },
+      error: null,
+    });
+    await setScreeningWord({ word: "scratchword", country: null, active: false, reason: "why" });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_set_screening_word", {
+      p_word: "scratchword",
+      p_country: null,
+      p_active: false,
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, active: true }, error: null });
+    await expect(
+      setScreeningWord({ word: "scratchword", country: null, active: false, reason: "why" }),
+    ).rejects.toBeInstanceOf(ReaderError);
+    state.rpc.mockResolvedValueOnce({ data: null, error: { message: "unknownWord" } });
+    await expect(
+      setScreeningWord({ word: "scratchword", country: "ZZ", active: false, reason: "why" }),
+    ).rejects.toBeInstanceOf(ReaderError);
   });
 });

@@ -841,6 +841,10 @@ A38.8 | LQF-9,LQF-10 | A cancelled second factor sends and says nothing; no seco
 A38.9 | LQ-7,LQ-8 | Seal through the reason and second factor rereads the list; noDraft and emptySet for each kind draw their own words
 A38.10 | LQ-9,LQ-10,LQ-11 | Ask for a run says the job opens it within a minute; noActiveSet, runOpen, passMarkUnsealed with Dials, featureOff with the AI page when it may be opened, unknownMarket, badValue and each shared gate refusal draw their own words; a cancelled factor is silent
 A38.11 | WPF-1 | "What this page is for" `safety-languages-about` (`admin.safety.about.*`): no AI is trained here, what a test set and a run are, what sealed means, and that a language is proven before its market's automatic decisions
+A38.12 | LJH-1,LJH-2 | While a run is running, the test-run job's line above the table: its last run, or held over the day budget, switched off or paused, with the link to AI features
+A38.13 | LJH-3 | A paused test-run job offers Resume to a person who may call admin_job_resume; notPaused rereads the line
+A38.14 | LJH-4 | No running run, or a viewer who may not read job health: no job line and no read
+A38.15 | LPR-1,LPR-2,LPR-3 | The proof line: Proven when the newest test run and the newest attack run both passed; Not proven names no test run, the test run failed, no attack run, the attack run failed, or a run judged under an earlier policy
 
 screen A39 | /admin/safety/quality | Screen A39 — AI and safety, Quality: `admin.safety_.quality.tsx` → admin-safety/quality-page.tsx (Stage 2 screens, lane LQ)
 A39.1 | LQQ-1,LQQ-2,LQQ-3 | Quality tab and section after Models and languages; loading, a failed or malformed read with Retry, and no run yet, at 360, 768 and 1280 px
@@ -852,3 +856,13 @@ screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `adm
 A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the rows, a failed read with Retry, and the staff notices marked seen once after the first read that succeeds, at 360, 768 and 1280 px in English and Amharic
 A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no read
 A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
+
+screen A41 | /admin/safety/words | Screen A41 — AI and safety, Second-judge words: `admin.safety_.words.tsx` → admin-safety/words-page.tsx (Stage 2, lane LWORDS)
+A41.1 | WRD-1,WRD-2 | Words tab and section after Policy; loading, a failed or malformed read with Retry, and the empty caption, at 360, 768 and 1280 px
+A41.2 | WRD-3 | DataTable with Columns, kept page size, pagination and Guide; each row: the word, All markets or the market's name, Active or Retired with its date, and the date added
+A41.3 | WRD-4,WDF-1,WDF-2,WDF-3,WDF-4 | Add a word: the cleaned word shown before it is sent; blank, under 2 or over 64 characters, and a reason that holds the word are refused before any call; a valid word, market, reason and second factor call admin_set_screening_word and reread the list
+A41.4 | WRD-5 | Retire on an active word and Bring back on a retired one, each through the reason and second factor
+A41.5 | WRD-6,WRD-7 | Each refusal draws its own words: badValue word and reason, unknownMarket, unknownWord and nothingChanged (each rereads the list), noteRequired, noteTooLong and the shared gate refusals
+A41.6 | WRD-8 | A cancelled second factor sends and says nothing; no second factor set up draws the shared hint
+A41.7 | WRD-9 | No word reaches the console, a toast or a notice; a success line names the action only
+A41.8 | WRD-10 | A viewer without the writer sees the list and the read-only line and no Add, Retire or Bring back; the market list failing draws its line with Retry and keeps All markets

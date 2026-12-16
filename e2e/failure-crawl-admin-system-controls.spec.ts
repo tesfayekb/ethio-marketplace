@@ -11,13 +11,14 @@ import { crawlArea } from "./helpers/failure-crawl-tests";
 const CONTROLS = [
   "/admin/safety/dials",
   "/admin/safety/policy",
+  "/admin/safety/words",
   "/admin/safety/exceptions",
   "/admin/safety-stop",
 ];
 const crawl = crawlArea("admin-system");
 const rows = crawl.rows.filter((row) => CONTROLS.includes(row.route));
 
-test.describe("FAILURE CRAWL — the safety console's controls: dials, policy, exceptions and stop (DEC-459 c)", () => {
+test.describe("FAILURE CRAWL — the safety console's controls: dials, policy, words, exceptions and stop (DEC-459 c)", () => {
   test.afterEach(() => crawl.cleanup());
   for (const row of rows)
     test(crawl.title(row), ({ page }, testInfo) => crawl.run(page, testInfo, row));

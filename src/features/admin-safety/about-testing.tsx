@@ -21,7 +21,7 @@ export function AboutTesting({ testid }: { testid: string }) {
       <ul className="list-disc space-y-1 ps-5 text-muted-foreground">
         <li>{t("admin.safety.about.noTraining")}</li>
         <li>{t("admin.safety.about.testSet")}</li>
-        <li>{t("admin.safety.about.sealed")}</li>
+        <li>{t("admin.safety.about.sealedBoth")}</li>
       </ul>
     </section>
   );

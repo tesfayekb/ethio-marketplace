@@ -921,7 +921,10 @@ export type TestSetEntry = Readonly<{
   requested: boolean;
   running: Readonly<{ done: number; total: number }> | null;
   last: TestRun | null;
-  /** Kind test only: the newest closed test run passed under the market's present policy. */
+  /**
+   * Kind test only: the language is proven for the market — the newest closed test run AND the
+   * newest closed attack run both passed under the market's present rules (lane CS2S).
+   */
   proven: boolean | null;
 }>;
 
@@ -1120,6 +1123,28 @@ export function languageRowsOf(entries: readonly TestSetEntry[]): LanguageRow[] 
   return [...rows.values()];
 }
 
+/** INC-1622 — what the proof line says under Proven or Not proven, read from the row alone. */
+export type ProofLine = "both" | "noTest" | "testFailed" | "noAttack" | "attackFailed" | "stale";
+
+/**
+ * The line true for a row's proof: proven says both newest runs passed; not proven names the first
+ * that holds — no closed test run, the test run failed, no closed attack run, the attack run
+ * failed — and, when both newest runs passed, that one was judged under an earlier policy.
+ * Null when the row has no test entry (no proof is drawn).
+ */
+export function proofLine(row: LanguageRow): ProofLine | null {
+  const proven = row.test?.proven ?? null;
+  if (proven === null) return null;
+  if (proven) return "both";
+  const test = row.test?.last ?? null;
+  if (test === null) return "noTest";
+  if (test.state === "failed") return "testFailed";
+  const attack = row.attack?.last ?? null;
+  if (attack === null) return "noAttack";
+  if (attack.state === "failed") return "attackFailed";
+  return "stale";
+}
+
 export type TestSetTarget = Readonly<{ language: string; country: string; kind: TestSetKind }>;
 
 /** The three writers' words: the area's gate entries (SAFETY_REFUSALS) and their own codes. */
@@ -1226,4 +1251,120 @@ export function sealScreeningTestSet(input: TestSetTarget & Readonly<{ reason: s
 
 export function startScreeningTest(input: TestSetTarget & Readonly<{ reason: string }>) {
   return setWriter("admin_start_screening_test", input);
+}
+
+/* ------------------------------ the second-judge words (INC-1630) ------------------------------ */
+
+/**
+ * Lane LWORDS — the forcing word list's two doors. The list is private: a word is held in the read's
+ * answer and in the one call that changes it, and nowhere else — no query key, no log line, no
+ * notice. The write's answer carries no word.
+ */
+export const SAFETY_WORDS_KEY = [...SAFETY_KEY, "words"] as const;
+
+export type ScreeningWord = Readonly<{
+  id: string;
+  word: string;
+  country: string | null;
+  active: boolean;
+  retiredAt: string | null;
+  createdAt: string;
+}>;
+
+export const WORD_LIMITS = { min: 2, max: 64 } as const;
+
+export const WORD_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    required: "post.refusal.required",
+    tooShort: "admin.safety.words.error.tooShort",
+    tooLong: "admin.safety.words.error.tooLong",
+    reasonHoldsWord: "admin.safety.words.error.reasonHoldsWord",
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownMarket: "admin.safety.words.error.unknownMarket",
+    unknownWord: "admin.safety.words.error.unknownWord",
+    nothingChanged: "admin.safety.words.error.nothingChanged",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_screening_words" | "admin_set_screening_word";
+  also: {
+    P0009: "raise";
+    required: "formGate";
+    tooShort: "parser";
+    tooLong: "parser";
+    reasonHoldsWord: "parser";
+  };
+  unreachable: {
+    badValue: "badValue:word and badValue:reason through WORD_BAD_VALUES; badValue:active cannot be reached: the screen sends only true or false";
+  };
+}>;
+
+export const WORD_BAD_VALUES = {
+  word: "admin.safety.words.error.badWord",
+  reason: "admin.safety.words.error.reasonHoldsWord",
+} as const satisfies Record<string, MessageKey>;
+
+function nullableDate(value: unknown, door: string): string | null {
+  if (value === null || value === undefined) return null;
+  return dated(value, door);
+}
+
+function dated(value: unknown, door: string): string {
+  const iso = text(value, door);
+  if (!Number.isFinite(Date.parse(iso))) throw malformed(door);
+  return iso;
+}
+
+export function screeningWordsOf(raw: unknown): ScreeningWord[] {
+  const door = "admin_screening_words";
+  return list(raw, door).map((row) => {
+    const country = row["country"];
+    if (country !== null && typeof country !== "string") throw malformed(door);
+    const id = text(row["id"], door);
+    const word = text(row["word"], door);
+    if (id === "" || word === "") throw malformed(door);
+    const active = boolean(row["active"], door);
+    const retiredAt = nullableDate(row["retired_at"], door);
+    if (active !== (retiredAt === null)) throw malformed(door);
+    return { id, word, country, active, retiredAt, createdAt: dated(row["created_at"], door) };
+  });
+}
+
+export async function fetchScreeningWords(): Promise<ScreeningWord[]> {
+  const { data, error } = await rpc("admin_screening_words");
+  if (error) throw readFailed(error);
+  return screeningWordsOf(data);
+}
+
+export function useScreeningWords(enabled: boolean) {
+  return useQuery({ queryKey: SAFETY_WORDS_KEY, queryFn: fetchScreeningWords, enabled });
+}
+
+export type SetScreeningWordInput = Readonly<{
+  word: string;
+  country: string | null;
+  active: boolean;
+  reason: string;
+}>;
+
+export async function setScreeningWord(input: SetScreeningWordInput): Promise<void> {
+  const door = "admin_set_screening_word";
+  const { data, error } = await rpc(door, {
+    p_word: input.word,
+    p_country: input.country,
+    p_active: input.active,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["active"] !== input.active) throw malformed(door);
 }
