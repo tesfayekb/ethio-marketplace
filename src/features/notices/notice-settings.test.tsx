@@ -110,7 +110,7 @@ describe("a panel's notice settings (Stage 3, LS3A)", () => {
     expect(service.readNoticePrefs).toHaveBeenCalledTimes(2);
   });
 
-  it("NSET-4 a panel draws its own events only: a required row says Required and has no switch; a row the person may switch has one switch for its channel, in the door's state uf:S21.8", async () => {
+  it("NSET-4 a panel draws its own events only: a required row says Required and has no switch; a row the person may switch has one switch for its channel, in the door's state uf:S21.8 uf:S22.5", async () => {
     service.readNoticePrefs.mockResolvedValue(WITH_EMAIL);
     draw("selling");
     const required = await screen.findByRole("group", { name: en["notices.kind.refused"] });

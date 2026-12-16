@@ -78,7 +78,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`SLN-1 ${at} draws loading, then the Seller panel's rows, and marks the Seller panel alone seen once`, async () => {
+      it(`SLN-1 ${at} draws loading, then the Seller panel's rows, and marks the Seller panel alone seen once uf:S22.1 uf:S22.4`, async () => {
         setUp();
         service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
         draw();
@@ -93,7 +93,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
         expect(service.readPanelNotices).toHaveBeenCalledWith("selling", 20, null);
       });
 
-      it(`SLN-2 ${at} draws the Seller panel's empty line`, async () => {
+      it(`SLN-2 ${at} draws the Seller panel's empty line uf:S22.2`, async () => {
         setUp();
         service.readPanelNotices.mockResolvedValue({ items: [], next: null, unseen: 0 });
         draw();
@@ -102,7 +102,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
         );
       });
 
-      it(`SLN-3 ${at} a failed read draws the failure with Retry and marks nothing seen`, async () => {
+      it(`SLN-3 ${at} a failed read draws the failure with Retry and marks nothing seen uf:S22.1`, async () => {
         setUp();
         service.readPanelNotices
           .mockRejectedValueOnce(readFailed("route 503", 503))
@@ -117,7 +117,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
       });
     }
 
-  it("SLN-8 the panel's own notice settings sit under the list", async () => {
+  it("SLN-8 the panel's own notice settings sit under the list uf:S22.5", async () => {
     service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
     draw();
     const list = await screen.findByTestId("notice-list");
@@ -126,7 +126,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
     expect(list.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 
-  it("SLN-4 Show more asks for the page after the answered id, and never marks seen again", async () => {
+  it("SLN-4 Show more asks for the page after the answered id, and never marks seen again uf:S22.3", async () => {
     service.readPanelNotices
       .mockResolvedValueOnce(memberPage)
       .mockResolvedValueOnce({ items: [], next: null, unseen: 0 });
@@ -139,7 +139,7 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
     expect(service.markSeen).toHaveBeenCalledTimes(1);
   });
 
-  it("SLN-5 a refused seen mark changes nothing on the page and is logged once", async () => {
+  it("SLN-5 a refused seen mark changes nothing on the page and is logged once uf:S22.3", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
     service.markSeen.mockRejectedValue(readFailed("rateLimited:notice_seen"));

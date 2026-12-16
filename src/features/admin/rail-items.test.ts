@@ -55,6 +55,7 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
       "/admin/safety/quality",
       "/admin/safety-stop",
       "/admin/ai",
+      "/admin/notices",
     ],
     ["/admin/users", "/admin/roles"],
     ["/admin/categories", "/admin/attributes", "/admin/images"],
@@ -92,6 +93,31 @@ it("AMR-3 the menu shows the section's navKey; the home card and heading keep it
   expect(sectionById("safety").titleKey).toBe("admin.section.safety.title");
   expect(sectionById("safetyDials").titleKey).toBe("admin.section.safetyDials.title");
   expect(label("listings")).toBe(sectionById("listings").titleKey);
+});
+
+it("AMR-5 the Admin panel's Notifications row is the staff notices section: the menu says Notifications, carries the Admin panel's unseen count and keeps its reader door's permission; no other admin row carries a count uf:S6b.9", () => {
+  const items = all(ADMIN_NAV_ITEMS);
+  const row = items.find((item) => item.id === "ad-safetyNotices");
+  expect(row?.path).toBe("/admin/safety/notices");
+  expect(row?.labelKey).toBe("nav.notifications");
+  expect(row?.unseen).toBe("admin");
+  expect(row?.requiredPermission).toBe(doorPermission("admin_screening_notices"));
+  expect(sectionById("safetyNotices").titleKey).toBe("admin.section.safetyNotices.title");
+  expect(items.filter((item) => item.unseen !== undefined).map((item) => item.id)).toEqual([
+    "ad-safetyNotices",
+  ]);
+});
+
+it("AMR-6 Notification control is the last entry of AI and safety, gated by the matrix's read, with a glyph no sibling shares", () => {
+  const items = all(ADMIN_NAV_ITEMS);
+  const item = items.find((entry) => entry.id === "ad-noticeControl");
+  expect(item?.path).toBe("/admin/notices");
+  expect(item?.labelKey).toBe("admin.section.noticeControl.title");
+  expect(item?.requiredPermission).toBe(doorPermission("admin_notice_matrix"));
+  expect(item?.icon).toBeDefined();
+  const siblings = ADMIN_NAV_ITEMS.find((group) => group.id === "ad-group-services")?.children;
+  expect(siblings?.at(-1)?.id).toBe("ad-noticeControl");
+  expect(siblings?.filter((entry) => entry.icon === item?.icon)).toHaveLength(1);
 });
 
 it("AMR-4 a group never shares its glyph with one of its children", () => {

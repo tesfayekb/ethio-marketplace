@@ -88,3 +88,19 @@ it("SAF-L-M1 Decision log resolves independently after Exceptions with its own r
     expect(catalog["admin.section.safetyLog.body"]).not.toBe("");
   }
 });
+
+// Stage 3 (LS3A, DEC-686) — the notice control page: one entry under AI and safety, gated by the
+// matrix's read (services:view), its words in the base catalogue (the rail draws outside the
+// strings gate). The Amharic words arrive with the lane's words turn.
+it("NCS-1 Notification control sits last under AI and safety with the matrix's door, and resolves its own path", () => {
+  const section = sectionForPath("/admin/notices");
+  expect(section?.id).toBe("noticeControl");
+  expect(section?.door).toBe("admin_notice_matrix");
+  expect(section !== null && "group" in section ? section.group : null).toBe("services");
+  const services = ADMIN_SECTIONS.filter((entry) => "group" in entry && entry.group === "services");
+  expect(services.at(-1)?.id).toBe("noticeControl");
+  expect(enBase["admin.section.noticeControl.title"]).toBe("Notification control");
+  expect(enBase["admin.section.noticeControl.body"]).not.toBe("");
+  // The staff notices page keeps its own section and path beside it.
+  expect(sectionForPath("/admin/safety/notices")?.id).toBe("safetyNotices");
+});

@@ -40,6 +40,7 @@ import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminMonetisationRouteImport } from './routes/admin.monetisation'
+import { Route as AdminNoticesRouteImport } from './routes/admin.notices'
 import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPlacesRouteImport } from './routes/admin.places'
@@ -276,6 +277,11 @@ const AdminLocationsRoute = AdminLocationsRouteImport.update({
 const AdminMonetisationRoute = AdminMonetisationRouteImport.update({
   id: '/monetisation',
   path: '/monetisation',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNoticesRoute = AdminNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOperationsRoute = AdminOperationsRouteImport.update({
@@ -729,6 +735,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -843,6 +850,7 @@ export interface FileRoutesByTo {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -959,6 +967,7 @@ export interface FileRoutesById {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -1076,6 +1085,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1190,6 +1200,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1305,6 +1316,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1679,6 +1691,13 @@ declare module '@tanstack/react-router' {
       path: '/monetisation'
       fullPath: '/admin/monetisation'
       preLoaderRoute: typeof AdminMonetisationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/notices': {
+      id: '/admin/notices'
+      path: '/notices'
+      fullPath: '/admin/notices'
+      preLoaderRoute: typeof AdminNoticesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/operations': {
@@ -2271,6 +2290,7 @@ interface AdminRouteChildren {
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
   AdminMonetisationRoute: typeof AdminMonetisationRoute
+  AdminNoticesRoute: typeof AdminNoticesRoute
   AdminOperationsRoute: typeof AdminOperationsRoute
   AdminPackagesRoute: typeof AdminPackagesRoute
   AdminPlacesRoute: typeof AdminPlacesRoute
@@ -2314,6 +2334,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsRoute: AdminListingsRoute,
   AdminLocationsRoute: AdminLocationsRoute,
   AdminMonetisationRoute: AdminMonetisationRoute,
+  AdminNoticesRoute: AdminNoticesRoute,
   AdminOperationsRoute: AdminOperationsRoute,
   AdminPackagesRoute: AdminPackagesRoute,
   AdminPlacesRoute: AdminPlacesRoute,

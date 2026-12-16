@@ -26,9 +26,33 @@ const refused = (reason: string) => ({
 
 beforeEach(() => state.rpc.mockReset());
 
+/**
+ * The door's own rows (LS3A ruling 2, read on staging): `my_panel_notices` answers nine keys a row —
+ * id, event, group, priority, facts, country, created_at, seen, listing — and an Admin row's
+ * listing is null. The parser reads these; the typed screen fixture keeps the keys a screen draws.
+ */
+const PRIORITY: Record<string, string> = {
+  "staff.setting_changed": "routine",
+  "staff.severe_hold": "urgent",
+};
+const memberRow = (item: (typeof memberPage.items)[number]) => ({
+  ...item,
+  group: "ads",
+  priority: "important",
+  country: "ET",
+});
+const adminRow = (item: (typeof staffPage.items)[number]) => ({
+  ...item,
+  group: "staff",
+  priority: PRIORITY[item.event] ?? "important",
+  listing: null,
+});
+const memberAnswer = { ...memberPage, items: memberPage.items.map(memberRow) };
+const adminAnswer = { ...staffPage, items: staffPage.items.map(adminRow) };
+
 describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
   it("NSV-1 readPanelNotices asks my_panel_notices for a member panel's page, and for the next page after an id", async () => {
-    state.rpc.mockResolvedValue(ok(memberPage));
+    state.rpc.mockResolvedValue(ok(memberAnswer));
     expect(await readPanelNotices("selling")).toEqual(memberPage);
     expect(state.rpc).toHaveBeenLastCalledWith("my_panel_notices", {
       p_panel: "selling",
@@ -43,7 +67,7 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
   });
 
   it("NSV-2 readAdminNotices asks my_panel_notices for the admin panel and keeps each row's market", async () => {
-    state.rpc.mockResolvedValue(ok(staffPage));
+    state.rpc.mockResolvedValue(ok(adminAnswer));
     const page = await readAdminNotices(20, null);
     expect(state.rpc).toHaveBeenLastCalledWith("my_panel_notices", {
       p_panel: "admin",
@@ -56,7 +80,7 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
     ]);
     expect(page.next).toBeNull();
     // A country that is neither null nor a string — a number, or no key at all — is still malformed.
-    const [row] = staffPage.items;
+    const [row] = adminAnswer.items;
     if (row === undefined) throw new Error("fixture empty");
     const noCountry = {
       id: row.id,
@@ -64,6 +88,9 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
       facts: row.facts,
       created_at: row.created_at,
       seen: row.seen,
+      group: row.group,
+      priority: row.priority,
+      listing: row.listing,
     };
     for (const answered of [{ ...row, country: 7 }, noCountry]) {
       state.rpc.mockResolvedValue(ok({ items: [answered], next: null, unseen: 0 }));
@@ -74,7 +101,7 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
   });
 
   it("NSV-3 an answer out of shape is a malformed ReaderError, never a half-read row", async () => {
-    const [first] = memberPage.items;
+    const [first] = memberAnswer.items;
     for (const data of [
       null,
       { items: "x", next: null, unseen: 0 },

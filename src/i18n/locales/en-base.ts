@@ -10,6 +10,8 @@ export const enBase = {
   "admin.safety.tabs.notices": "Notices",
   "admin.section.safetyNotices.title": "Notices",
   "admin.section.safetyNotices.body": "Screening notices for staff.",
+  "admin.section.noticeControl.title": "Notification control",
+  "admin.section.noticeControl.body": "Switch each notice and channel for the whole site.",
 
   "admin.safety.tabs.exceptions": "Exceptions",
   "admin.section.safetyExceptions.title": "Exceptions",

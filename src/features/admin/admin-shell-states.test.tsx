@@ -189,6 +189,63 @@ describe("the staff rail (UF-2)", () => {
     expect(within(item).queryByTestId("rail-alert-failed")).toBeNull();
   });
 
+  it("RAIL-AR-1 a raised mark's reason is drawn in words beside the row's name, the same words its name carries, in English and Amharic; a row with no mark draws none uf:A1.9", () => {
+    for (const [language, words] of [
+      ["en", en],
+      ["am", am],
+    ] as const) {
+      state.language = language;
+      state.alerts = new Map();
+      const plain = render(<AppRail />);
+      expect(screen.queryAllByTestId("rail-alert-reason")).toHaveLength(0);
+      plain.unmount();
+      state.alerts = new Map([["legalReview", { state: "raised" }]]);
+      const marked = render(<AppRail />);
+      const reason = words["admin.nav.alert.legalReview"];
+      const item = within(screen.getByTestId("app-rail")).getAllByRole("link", {
+        name: `${ownValue(words, LEGAL_ROW.labelKey) ?? LEGAL_ROW.labelKey} — ${reason}`,
+      })[0];
+      if (item === undefined) throw new Error("no raised legal entry");
+      const drawn = within(item).getByTestId("rail-alert-reason");
+      expect(drawn).toHaveTextContent(reason);
+      expect(drawn.className).toMatch(/text-destructive/);
+      // Exactly one row is marked, so exactly one reason is drawn.
+      expect(screen.getAllByTestId("rail-alert-reason")).toHaveLength(1);
+      marked.unmount();
+    }
+  });
+
+  it("RAIL-AR-2 a failed mark's reason is drawn as the words that it could not be checked, never the raised mark's words or colour uf:A1.9", () => {
+    state.alerts = new Map([
+      ["jobsAttention", { state: "failed", reason: "server", diagnostic: "server 503" }],
+    ]);
+    render(<AppRail />);
+    const drawn = within(screen.getByTestId("app-rail")).getAllByTestId("rail-alert-reason");
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]).toHaveTextContent(en["admin.nav.alert.failed"]);
+    expect(drawn[0]).not.toHaveTextContent(en["admin.nav.alert.jobsAttention"]);
+    expect(drawn[0]?.className).not.toMatch(/destructive/);
+  });
+
+  it("RAIL-AR-3 the phone menu's own row draws its mark's reason in words, each mark its own uf:A1.9", async () => {
+    state.navOpen = true;
+    state.alerts = new Map<string, unknown>([
+      ["legalReview", { state: "raised" }],
+      ["jobsAttention", { state: "failed", reason: "network", diagnostic: "network" }],
+    ]);
+    render(<AppRail />);
+    const menu = within(within(await screen.findByRole("dialog")).getByTestId("rail-scroll"));
+    const legal = menu.getAllByRole("link", {
+      name: `${ownValue(en, LEGAL.labelKey) ?? LEGAL.labelKey} — ${en["admin.nav.alert.legalReview"]}`,
+    })[0];
+    if (legal === undefined) throw new Error("no raised legal row");
+    expect(within(legal).getByTestId("rail-alert-reason")).toHaveTextContent(
+      en["admin.nav.alert.legalReview"],
+    );
+    const reasons = menu.getAllByTestId("rail-alert-reason").map((node) => node.textContent);
+    expect(reasons).toEqual([en["admin.nav.alert.legalReview"], en["admin.nav.alert.failed"]]);
+  });
+
   it("RAIL-AF-3 the phone menu's row draws the same failed marker and words, in Amharic too uf:A1.8", async () => {
     state.language = "am";
     state.navOpen = true;

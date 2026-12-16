@@ -1,5 +1,5 @@
 import { groupAt, sectionAt } from "@/components/shell/admin-nav-layer";
-import type { NavAlertId } from "@/config/panels.types";
+import type { NavAlertId, NoticePanel } from "@/config/panels.types";
 import type { PermissionedDoor } from "@/features/permissions/use-may-call";
 import type { MessageKey } from "@/i18n";
 
@@ -44,6 +44,8 @@ type AdminSectionShape = {
   readonly group?: AdminGroupId;
   /** Bundle 22 turn 20 (DEC-219) — the menu alert the server raises for this section. */
   readonly alert?: NavAlertId;
+  /** Stage 3 (LS3A, DEC-659) — the section is a panel's Notifications row: its menu line carries that panel's unseen count. */
+  readonly unseen?: NoticePanel;
 };
 
 /** The admin nav's groups. Brands and Tags join `categories` when they land. */
@@ -140,14 +142,17 @@ export const ADMIN_SECTIONS = [
     group: "services",
   },
   {
-    // Stage 2 (LS2H Part 2) — the staff Notices page, gated by its reader door.
+    // Stage 2 (LS2H Part 2) — the staff Notices page, gated by its reader door. Stage 3 (LS3A):
+    // it is the Admin panel's Notifications row; its list, count and seen mark read the panel
+    // doors, which ask no permission, so the section keeps this door as its gate (PL1).
     id: "safetyNotices",
     path: "/admin/safety/notices",
     door: "admin_screening_notices",
     titleKey: "admin.section.safetyNotices.title",
     bodyKey: "admin.section.safetyNotices.body",
-    navKey: "admin.safety.tabs.notices",
+    navKey: "nav.notifications",
     group: "services",
+    unseen: "admin",
   },
   {
     // Admin menu by relation — the Dials page as a section of its own, gated by its reader door.
@@ -214,6 +219,16 @@ export const ADMIN_SECTIONS = [
     door: "admin_ai_features",
     titleKey: "admin.section.ai.title",
     bodyKey: "admin.section.ai.body",
+    group: "services",
+  },
+  {
+    // Stage 3 (LS3A, DEC-686) — the site-wide notice switches, gated by the matrix's read
+    // (services:view); each write asks services:manage and a second factor inside its door.
+    id: "noticeControl",
+    path: "/admin/notices",
+    door: "admin_notice_matrix",
+    titleKey: "admin.section.noticeControl.title",
+    bodyKey: "admin.section.noticeControl.body",
     group: "services",
   },
   {

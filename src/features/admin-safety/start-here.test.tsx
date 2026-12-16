@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NAV_ALERT_FAILED_LABEL } from "@/components/shell/admin-nav-layer";
+import { navMarkWords } from "@/components/shell/admin-nav-layer";
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
@@ -175,7 +175,7 @@ describe("INC-1604 Start here", () => {
     for (const id of ["languages", "pass-marks", "market"]) {
       expect(within(step(id)).queryByRole("link")).toBeNull();
     }
-    expect(within(step("languages")).getByText(word(NAV_ALERT_FAILED_LABEL))).toBeInTheDocument();
+    expect(within(step("languages")).getByText(word(navMarkWords({ state: "failed" })))).toBeInTheDocument();
     expect(within(step("languages")).queryByText(word("admin.safety.start.notDone"))).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
   });
