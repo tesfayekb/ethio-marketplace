@@ -69,6 +69,11 @@ the askers).
   any second pass: `screening_route_core` decides it (a severe code holds; the market's
   `second.pass_mark` decides the rest) and no first pass has to be on record. The apply doors apply it
   as any other decision. Both record doors are unchanged.
+- **The rules constant** (`src/server/screening/rules-version.ts`) rose from 6 to 7 with this path, so
+  every language's proof is made again from new runs: a run is proven under the rules version it was
+  made with, and the code's half of that version holds the constant. No rules module's text changed,
+  so the digest in `scripts/conformance/screening-rules-hash.txt` is the same and only its `constant`
+  line moved (CF-SCW-2).
 
 The migration `20261216081500_d293f92d-3c65-4c4b-853b-ac7dc6ee6461.sql` carries the proofs: the stages
 a job and an item can hold, enumerated against their tables' own checks; the shared answer for each;
