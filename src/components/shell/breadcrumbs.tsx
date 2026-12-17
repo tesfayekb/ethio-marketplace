@@ -14,7 +14,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { PANELS } from "@/config/panels";
+import { PANELS, panelRowAt } from "@/config/panels";
 import { groupAt, sectionAt, useAdminNav } from "@/components/shell/admin-nav-layer";
 import { pathOf, useCategoryTree } from "@/features/categories/category-tree";
 import { useI18n } from "@/i18n";
@@ -379,9 +379,16 @@ export function Breadcrumbs() {
    * an ad (/my-listings/<id>…): "Post listing" stays current on /post/<id>,
    * which is the same screen resuming a draft.
    */
+  /**
+   * INC-1657 — a panel's own page under /my-listings/ (Notifications) is a fixed page, never an
+   * ad: its row in panels.ts names it, the trail ends on the row's own name, and no ad is read.
+   */
+  const fixedRow = pathname.startsWith("/my-listings/")
+    ? panelRowAt(pathname.replace(/\/$/, ""))
+    : null;
   const ownPage: { key: MessageKey; path: "/my-listings" | "/post" | "/settings" } | null =
     pathname === "/my-listings" || pathname.startsWith("/my-listings/")
-      ? { key: "nav.myListings", path: "/my-listings" }
+      ? { key: fixedRow?.labelKey ?? "nav.myListings", path: "/my-listings" }
       : pathname === "/post" || pathname.startsWith("/post/")
         ? { key: "nav.postListing", path: "/post" }
         : pathname === "/settings" || pathname.startsWith("/settings/")
@@ -389,7 +396,8 @@ export function Breadcrumbs() {
           : null;
   if (ownPage) {
     const home = PANELS[activePanel].homePath;
-    const adMatch = /^\/my-listings\/([^/]+)(\/edit)?\/?$/.exec(pathname);
+    const adMatch =
+      fixedRow === null ? /^\/my-listings\/([^/]+)(\/edit)?\/?$/.exec(pathname) : null;
     const adId = adMatch?.[1] ?? null;
     const adEditing = adMatch?.[2] !== undefined;
     return (

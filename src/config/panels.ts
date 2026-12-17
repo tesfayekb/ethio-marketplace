@@ -155,6 +155,19 @@ export const PANELS: Record<PanelId, Panel> = {
 };
 
 /**
+ * INC-1657 — the row of a panel's own page at this address, or null. A panel row with a path is a
+ * fixed page (My listings, Notifications …), so a reader that takes the last part of an address
+ * for a row's id (the breadcrumbs' ad crumb under /my-listings/) asks here first: a fixed page is
+ * never an id. It reads the panels' top rows, where every such page sits; the census PRW-1 fails
+ * when a fixed route under such a base has no row here.
+ */
+export function panelRowAt(pathname: string): NavItem | null {
+  for (const panel of Object.values(PANELS))
+    for (const item of panel.items) if (item.path === pathname) return item;
+  return null;
+}
+
+/**
  * The ordered panels this user may see.
  *   logged out            -> [marketplace]
  *   logged in, non-admin  -> [marketplace, my-listings, account]
