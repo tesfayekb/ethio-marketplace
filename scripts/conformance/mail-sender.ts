@@ -8,7 +8,10 @@ import { codeOf, visitTs } from "./kit";
  * the rule's own file is changed in the same turn, never excused.
  *
  *  1  Only src/server/mail/resend.ts names the provider's host or the secret
- *     RESEND_API_KEY: a second file that does is a second adapter.
+ *     RESEND_API_KEY: a second file that does is a second adapter. Each of the
+ *     other two secrets has its one reader too: RESEND_WEBHOOK_SECRET in
+ *     src/server/mail/svix.ts, MAIL_LINK_SECRET in src/server/mail/link-token.ts
+ *     (ruling 2, F7).
  *  2  Each of the four service-only doors has exactly one caller file: the job
  *     claims and records, the delivery route records a delivery, the off-link
  *     route switches a mail off. (src/integrations/supabase/types.ts is the
@@ -40,19 +43,29 @@ export const ADDRESS_FILES: readonly string[] = [
 /** The platform-generated list of every function; it names doors without calling them. */
 const GENERATED_TYPES = "src/integrations/supabase/types.ts";
 
-/** CF-NSEND-1 — the provider's host and its key, in the adapter alone. */
+/** Each secret's one reader (the provider's host is the adapter's, too). */
+export const SECRET_READERS: ReadonlyArray<readonly [name: string, reader: string]> = [
+  ["RESEND_API_KEY", ADAPTER_FILE],
+  ["RESEND_WEBHOOK_SECRET", "src/server/mail/svix.ts"],
+  ["MAIL_LINK_SECRET", "src/server/mail/link-token.ts"],
+];
+
+/** CF-NSEND-1 — the provider's host and each secret, in their one file. */
 export function providerNamers(entries: Entry[]): Finding[] {
   const found: Finding[] = [];
-  const pattern = /RESEND_API_KEY|\bresend\.com\b/gi;
+  const pattern = /RESEND_API_KEY|RESEND_WEBHOOK_SECRET|MAIL_LINK_SECRET|\bresend\.com\b/gi;
   for (const { file, text } of entries) {
-    if (file === ADAPTER_FILE) continue;
     const code = codeOf(text);
-    for (const match of code.matchAll(pattern))
+    for (const match of code.matchAll(pattern)) {
+      const named = match[0].toUpperCase();
+      const reader = SECRET_READERS.find(([name]) => name === named)?.[1] ?? ADAPTER_FILE;
+      if (file === reader) continue;
       found.push({
         file,
         line: lineOf(code, match.index ?? 0),
-        what: `names ${match[0]} outside ${ADAPTER_FILE}`,
+        what: `names ${match[0]} outside ${reader}`,
       });
+    }
   }
   return found;
 }

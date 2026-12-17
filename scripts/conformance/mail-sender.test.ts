@@ -8,6 +8,7 @@ import {
   providerNamers,
   RENDERER_FILE,
   rendererBreaches,
+  SECRET_READERS,
   type Entry,
 } from "./mail-sender";
 
@@ -24,12 +25,16 @@ const real = (file: string): Entry => ({ file, text: readFileSync(file, "utf8") 
 
 describe("the notice sender keeps to its mechanisms (Stage 3 a2)", () => {
   it(
-    "CF-NSEND-1 only the adapter names the provider's host or its key",
+    "CF-NSEND-1 only the adapter names the provider's host or its key, and each other secret has its one reader",
     () => {
       const found = providerNamers(tree);
-      console.log(`[CF-NSEND-1] files outside the adapter naming either: ${found.length}`);
+      console.log(`[CF-NSEND-1] files outside a name's one file naming it: ${found.length}`);
       expect(report(found)).toBe("");
-      expect(tree.some((entry) => entry.file === ADAPTER_FILE)).toBe(true);
+      for (const [, reader] of SECRET_READERS)
+        expect(
+          tree.some((entry) => entry.file === reader),
+          reader,
+        ).toBe(true);
       const planted = "src/server/second-adapter.ts";
       expect(
         report(
@@ -44,6 +49,28 @@ describe("the notice sender keeps to its mechanisms (Stage 3 a2)", () => {
         [
           `${planted}:1 names RESEND_API_KEY outside ${ADAPTER_FILE}`,
           `${planted}:1 names resend.com outside ${ADAPTER_FILE}`,
+        ].join("\n"),
+      );
+      // A second reader of each of the other two secrets, and one secret read in another's file.
+      const hook = "src/server/mail/svix.ts";
+      const token = "src/server/mail/link-token.ts";
+      expect(
+        report(
+          providerNamers([
+            { file: "src/routes/second-hook.ts", text: 'process.env["RESEND_WEBHOOK_SECRET"];\n' },
+            { file: "src/routes/second-link.ts", text: 'process.env["MAIL_LINK_SECRET"];\n' },
+            { file: token, text: 'process.env["RESEND_WEBHOOK_SECRET"];\n' },
+            { file: hook, text: 'process.env["MAIL_LINK_SECRET"];\n' },
+            { file: hook, text: 'process.env["RESEND_WEBHOOK_SECRET"];\n' },
+            { file: token, text: 'process.env["MAIL_LINK_SECRET"];\n' },
+          ]),
+        ),
+      ).toBe(
+        [
+          `src/routes/second-hook.ts:1 names RESEND_WEBHOOK_SECRET outside ${hook}`,
+          `src/routes/second-link.ts:1 names MAIL_LINK_SECRET outside ${token}`,
+          `${token}:1 names RESEND_WEBHOOK_SECRET outside ${hook}`,
+          `${hook}:1 names MAIL_LINK_SECRET outside ${token}`,
         ].join("\n"),
       );
     },
