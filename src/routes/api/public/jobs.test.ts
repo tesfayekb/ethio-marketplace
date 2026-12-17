@@ -188,6 +188,7 @@ describe("NCJ — the scheduled jobs route (INC-977)", () => {
       query: undefined,
       body: undefined,
       form: null,
+      raw: null,
       userId: null,
       supabase: null,
       service: async () => {

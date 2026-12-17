@@ -33,11 +33,13 @@ import {
  *                             own core and rule, answered 403 or 428)
  *   3b the beforeParse dials → the denial-of-service choice, spent before
  *                             any byte of the body is read
- *   4  the content type     → 415 before the body is read
- *   4b the bounded read     → the counting reader, only when a body or form
- *                             is declared; over the ceiling → 413
+ *   4  the content type     → 415 before the body is read (a `raw` spec asks
+ *                             for none: its body is the caller's own text)
+ *   4b the bounded read     → the counting reader, only when a body, form or
+ *                             raw is declared; over the ceiling → 413
  *   5  the shape            → params, query, body through their schemas;
- *                             a failure is the route's declared badShape answer
+ *                             a failure is the route's declared badShape answer;
+ *                             a `raw` body is decoded strictly (400 invalidEncoding)
  *   6  the afterParse dials → spend (src/server/dials.ts) after the parse (the default)
  *   7  the handler          → typed ctx in, an answer.ts Response out
  *
@@ -79,6 +81,8 @@ export type RouteContext<B = unknown, P = unknown, Q = unknown> = {
   query: Q;
   body: B;
   form: FormData | null;
+  /** The body's own text, strictly decoded, for a spec that declares `raw`; null for every other. */
+  raw: string | null;
   userId: string | null;
   /** The caller's client (RLS as the caller); null for an anonymous route. */
   supabase: SupabaseClient<Database> | null;
@@ -96,6 +100,14 @@ export type RouteSpec<B = unknown, P = unknown, Q = unknown> = {
   /** The body's shape; the handler's `body` is this schema's output type. */
   body?: z.ZodType<B>;
   form?: { maxBytes: number };
+  /**
+   * Stage 3 a2 (ruling 2) — the body as the caller sent it, for a body whose signature is over its
+   * own text (a provider's signed report). It stands alone (never with `body` or `form`), its
+   * ceiling is `limits.bodyBytes` (required with it), no content type is asked of the caller, and
+   * the handler's `raw` is the bytes decoded strictly (invalid UTF-8 answers 400 `invalidEncoding`).
+   * The handler parses `raw` itself, after it has checked what the signature covers.
+   */
+  raw?: true;
   /**
    * `tooLarge` (Foundations turn 12): the word of BOTH 413 answers — by header
    * (step 2) and by the counting reader (step 4b); default `payloadTooLarge`.
@@ -190,6 +202,13 @@ function malformedJsonAnswer(mode: NonNullable<RouteSpec["badShape"]>): Response
 export function defineRoute<B = unknown, P = unknown, Q = unknown>(
   spec: RouteSpec<B, P, Q>,
 ): (args: { request: Request; params: unknown }) => Promise<Response> {
+  // A raw spec names its one ceiling in `limits.bodyBytes` and reads the body through no other part.
+  if (spec.raw === true) {
+    if (spec.body !== undefined || spec.form !== undefined)
+      throw new Error(`defineRoute ${spec.path}: raw stands alone, without body or form`);
+    if (spec.limits?.bodyBytes === undefined)
+      throw new Error(`defineRoute ${spec.path}: raw needs limits.bodyBytes`);
+  }
   const ceiling = spec.form?.maxBytes ?? spec.limits?.bodyBytes ?? DEFAULT_BODY_BYTES;
   const tooLarge = spec.limits?.tooLarge ?? "payloadTooLarge";
   const badShape = spec.badShape ?? "verdict";
@@ -198,7 +217,7 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
     const incident = crypto.randomUUID();
     try {
       // (2) the byte ceiling by header — nothing is read.
-      const needsBody = spec.body !== undefined || spec.form !== undefined;
+      const needsBody = spec.body !== undefined || spec.form !== undefined || spec.raw === true;
       if (needsBody && overByHeader(request, ceiling)) {
         return clientError(tooLarge, 413);
       }
@@ -345,6 +364,15 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
           return verdict([{ field: "body", reason: "badShape" }]);
         }
       }
+      let raw: string | null = null;
+      if (spec.raw === true) {
+        // Stage 3 a2 (ruling 2) — the body's own text, strictly decoded and handed on unparsed.
+        try {
+          raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes ?? new Uint8Array(0));
+        } catch {
+          return clientError("invalidEncoding", 400);
+        }
+      }
 
       // (6) the afterParse dials — the default.
       for (const entry of spec.rate ?? []) {
@@ -362,6 +390,7 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
         query,
         body,
         form,
+        raw,
         userId,
         supabase,
         service: async () => {
