@@ -298,7 +298,7 @@ test.describe("D240 the admin, account and seller menus' side panels", () => {
     await expect(opener).toHaveAttribute("aria-current", /^(page|true)$/);
   });
 
-  test("SMN-E12 the seller's Manage group opens its panel; the account menu has no group", async ({
+  test("SMN-E12 the seller's Settings row opens the Seller Centre's own settings; no member menu has a group", async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1280", "the side panel opens from 768 px");
@@ -306,21 +306,30 @@ test.describe("D240 the admin, account and seller menus' side panels", () => {
     await signIn(page, user.email, user.password);
     await gotoReady(page, "/my-listings");
     const rail = page.getByTestId("app-rail");
-    const manage = rail.getByTestId("rail-item-ml-manage");
-    await expect(manage).toBeVisible({ timeout: 15000 });
-    await expect(manage).toHaveAttribute("aria-expanded", "false");
-    await expect(manage).not.toHaveAttribute("aria-current", /.*/);
-    await expect(rail.getByTestId("rail-item-ml-listings")).toHaveAttribute("aria-current", "page");
-    await expect(rail.getByTestId("rail-item-ml-settings")).toHaveCount(0);
-    await manage.hover();
-    const panel = page.getByTestId("submenu-panel");
-    const settings = panel.getByTestId("rail-item-ml-settings");
-    await expect(settings).toBeVisible();
+    const settings = rail.getByTestId("rail-item-ml-settings");
+    await expect(settings).toBeVisible({ timeout: 15000 });
     await expect(settings).not.toHaveAttribute("aria-current", /.*/);
+    await expect(rail.getByTestId("rail-item-ml-listings")).toHaveAttribute("aria-current", "page");
+    await expect(rail.getByTestId("rail-item-ml-manage")).toHaveCount(0);
+    await expect(rail.locator("[data-submenu]")).toHaveCount(0);
     await settings.click();
-    await expect(page).toHaveURL(/\/settings$/);
-    // /settings belongs to the account menu: no group there, and one rule marks one row
-    // (menu-current.ts) — Settings, never its anchored neighbour "Sign-in and security".
+    await expect(page).toHaveURL(/\/my-listings\/settings$/);
+    // One rule marks one row (menu-current.ts): the Seller Centre's Settings, never My listings
+    // above it (INC-1661).
+    await expect(rail.getByTestId("rail-item-ml-settings")).toHaveAttribute(
+      "aria-current",
+      "page",
+      {
+        timeout: 15000,
+      },
+    );
+    await expect(rail.getByTestId("rail-item-ml-listings")).not.toHaveAttribute(
+      "aria-current",
+      /.*/,
+    );
+    // /settings belongs to the account menu: no group there, and Settings is the one current row,
+    // never its anchored neighbour "Sign-in and security".
+    await gotoReady(page, "/settings");
     await expect(rail.getByTestId("rail-item-ac-settings")).toHaveAttribute(
       "aria-current",
       "page",
