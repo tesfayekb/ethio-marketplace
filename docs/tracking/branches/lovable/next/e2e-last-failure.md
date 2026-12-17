@@ -1,55 +1,180 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50017783612
-- Commit: `ec336361ac5aca1e09139ec0718c7e12794a273c`
+last E2E run 50018532853 passed
+
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50018532853
+- Commit: `07a35719387161585fe3fe02a90259a0f5ab8f0c`
 - Attempt: 1
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-37799ca66198… (0 read)
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-37799ca66198… (1 read: 50017783612 not green)
 - Repeat: 28 of 102 tests repeated — specs directly changed 0/0, importers of a changed helper 2/12; budget 1043 s
-- Measured lane spread (DEC-375 b): not measured — lane(s) 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 recorded no results
-- Written (UTC): 2026-12-17T09:16:41.051Z
-- Passed: 0 · Skipped: 0 · Failed: 0
-- Gating failures: 0 · STAGING-SINK (INC-1175, still gating): 0
-- Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): none
-- Sources without results: smoke, email (INFRA: install-chromium-s-system-libraries), webkit, shard 1, shard 2 (INFRA: load-backend-images), shard 3, shard 4 (INFRA: install-chromium-s-system-libraries), shard 5, shard 6 (INFRA: install-chromium-s-system-libraries), shard 7, shard 8, shard 9, shard 10 (INFRA: install-chromium-s-system-libraries), shard 11, shard 12, shard 13 (INFRA: install-chromium-s-system-libraries), shard 14, shard 15, shard 16
-- Infrastructure: 6 lane(s) died before any test at install-chromium-s-system-libraries, load-backend-images — No VM guests are running outdated hypervisor (qemu) binaries on this host.
+- Measured lane spread (DEC-375 b): mean 562 s, largest 684 s (lane 13, +22 %); within the 25 % limit
+- Written (UTC): 2026-12-17T09:38:44.961Z
+- Post-test warnings: 62
+- Flaky (passed on retry, DEC-030, non-gating): 1
 - Errors outside any test (INC-589): none
+
+## Flake ledger (DEC-030)
+
+These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
+a test flaky 3× in 7 days gets an INC and root-cause work.
+
+- FLAKY (passed on retry) · `mobile-360` · source `shard 3` · offline.spec.ts › OFFLINE — a waiting read says so (INC-1286) › OFF-1 offline with a read waiting shows the shell's line once; back online it leaves by itself — Error: expect(locator).toHaveCount(expected) failed
+
+## Flaky bodies (DEC-078)
+
+### offline.spec.ts › OFFLINE — a waiting read says so (INC-1286) › OFF-1 offline with a read waiting shows the shell's line once; back online it leaves by itself
+
+- Source: `shard 3`
+- Project: `mobile-360`
+
+```text
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator:  getByTestId('on-demand-failed')
+Expected: 0
+Received: 1
+Timeout:  10000ms
+
+Call log:
+  - Expect "toHaveCount" with timeout 10000ms
+  - waiting for getByTestId('on-demand-failed')
+    14 × locator resolved to 1 element
+       - unexpected value "1"
+
+--- further error 1 ---
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator:  getByTestId('on-demand-failed')
+Expected: 0
+Received: 1
+Timeout:  10000ms
+
+Call log:
+  - Expect "toHaveCount" with timeout 10000ms
+  - waiting for getByTestId('on-demand-failed')
+    14 × locator resolved to 1 element
+       - unexpected value "1"
+
+
+  32 |     await expect(line).toHaveCount(0);
+  33 |     await expect(page.getByTestId("saved-empty")).toBeVisible();
+> 34 |     await expect(page.getByTestId("on-demand-failed")).toHaveCount(0);
+     |                                                        ^
+  35 |   });
+  36 | });
+--- client errors of this attempt (DEC-177) ---
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: [client-error] the overlay primitives failed to load: Failed to fetch dynamically imported module: http://127.0.0.1:4173/assets/overlays-impl-VwoUo5Ig.js
+[client-error] console.error: [client-error] app worker failed to load: Failed to fetch dynamically imported module: http://127.0.0.1:4173/assets/sw-register-iaXqGHJs.js
+[client-error] request failed: GET /assets/dist-BCgDtyiB.js (net::ERR_ABORTED)
+[client-error] request failed: GET /assets/overlays-impl-VwoUo5Ig.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/check-BBunavD4.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/visible-area-BkviFi5P.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/dist-CsAInr6_.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/dialog-look-C1wIGy60.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/dist-BCgDtyiB.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/dialog-parts-look-D9gzS97o.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/sw-register-iaXqGHJs.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/app-version-Comgnj8Q.js (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_INTERNET_DISCONNECTED)
+```
+
+Context:
+
+```text
+            - generic [ref=e166]: Contact
+      - navigation "Help" [ref=e167]:
+        - heading "Help" [level=2] [ref=e168]
+        - list [ref=e169]:
+          - listitem [ref=e170]:
+            - generic [ref=e171]: Safety
+          - listitem [ref=e172]:
+            - link "Why ads are refused" [ref=e173] [cursor=pointer]:
+              - /url: /why-refused
+      - navigation "Legal" [ref=e174]:
+        - heading "Legal" [level=2] [ref=e175]
+        - list [ref=e176]:
+          - listitem [ref=e177]:
+            - link "Terms" [ref=e178] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e179]:
+            - link "Privacy" [ref=e180] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e182]: © 2026 ethio.com — All rights reserved.
+```
+```
 
 ## Errors outside any test (INC-589)
 
-None: no results file lists one and no log's summary names one (0 of 19 results files read, 8 of 19 logs read).
-
-## Backend start failure (INC-973)
-
-The temporary backend never came up, so these sources have neither results nor a lane log: webkit, shard 14. The start log's error lines, redacted, from `webkit` (one lane's lines stand for every lane that failed the same way):
-
-```text
-migration: Applying migration 20261004144146_923dd4cb-91bb-43a1-9c0d-e4b418c23c23.sql...
-no ERROR/SQLSTATE line in the log
-Server record (DEC-340): not captured (the apply did not begin)
-```
+None: no results file lists one and no log's summary names one (20 of 20 results files read, 20 of 20 logs read).
 
 ## Server errors — census (DEC-083, non-gating)
 
-Logs read: smoke, shard 1, shard 3, shard 5, shard 7, shard 8, shard 11, shard 12 · unavailable: email, webkit, shard 2, shard 4, shard 6, shard 9, shard 10, shard 13, shard 14, shard 15, shard 16
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
 
-`email`, `webkit`, `shard 2`, `shard 4`, `shard 6`, `shard 9`, `shard 10`, `shard 13`, `shard 14`, `shard 15`, `shard 16`: log unavailable.
-
-2 line(s), 2 message(s): 2 off the allowlist, 0 allowlisted.
+81 line(s), 31 message(s): 4 off the allowlist, 27 allowlisted.
 
 | Message | Count | Sources |
 | --- | --- | --- |
-| `screening-start screening job [account id] first refused transport` | 1 | shard 8 |
-| `screening-start screening job [account id] second refused transport` | 1 | shard 8 |
+| `screening-start screening job [account id] rules refused transport` | 7 | shard 8, shard 9 |
+| `screening-start screening job [account id] first refused transport` | 6 | shard 8 |
+| `categories badHeader` (quiet) | 4 | shard 10, shard 15 |
+| `categories wrongFile` (quiet) | 4 | shard 10, shard 15 |
+| `definitions badHeader` (quiet) | 4 | shard 14, shard 15 |
+| `definitions wrongFile` (quiet) | 4 | shard 14, shard 15 |
+| `screening-start screening job [account id] second refused transport` | 4 | shard 8 |
+| `categories file too large` (quiet) | 2 | shard 15 |
+| `categories nulByte` (quiet) | 2 | shard 15 |
+| `categories unknownColumn` (quiet) | 2 | shard 15 |
+| `countries badHeader` (quiet) | 2 | shard 15 |
+| `countries nulByte` (quiet) | 2 | shard 15 |
+| `countries tooManyRows` (quiet) | 2 | shard 15 |
+| `countries unknownColumn` (quiet) | 2 | shard 15 |
+| `countries wrongFile` (quiet) | 2 | shard 15 |
+| `definitions nulByte` (quiet) | 2 | shard 15 |
+| `definitions tooManyRows` (quiet) | 2 | shard 15 |
+| `definitions unknownColumn` (quiet) | 2 | shard 15 |
+| `links unknownColumn` (quiet) | 2 | shard 15 |
+| `locations badHeader` (quiet) | 2 | shard 15 |
+| `locations file too large` (quiet) | 2 | shard 15 |
+| `locations nulByte` (quiet) | 2 | shard 15 |
+| `locations unknownColumn` (quiet) | 2 | shard 15 |
+| `locations wrongFile` (quiet) | 2 | shard 15 |
+| `screening-start screening job [account id] apply refused transport` | 2 | shard 8 |
+| `strings badHeader` (quiet) | 2 | shard 15 |
+| `strings emptyFile` (quiet) | 2 | shard 15 |
+| `strings nulByte` (quiet) | 2 | shard 15 |
+| `strings tooManyRows` (quiet) | 2 | shard 15 |
+| `strings unknownColumn` (quiet) | 2 | shard 15 |
+| `strings wrongFile` (quiet) | 2 | shard 15 |
 
-Quiet (allowlisted): none
+Quiet (allowlisted): categories badHeader ×4 · categories wrongFile ×4 · definitions badHeader ×4 · definitions wrongFile ×4 · categories file too large ×2 · categories nulByte ×2 · categories unknownColumn ×2 · countries badHeader ×2 · countries nulByte ×2 · countries tooManyRows ×2 · countries unknownColumn ×2 · countries wrongFile ×2 · definitions nulByte ×2 · definitions tooManyRows ×2 · definitions unknownColumn ×2 · links unknownColumn ×2 · locations badHeader ×2 · locations file too large ×2 · locations nulByte ×2 · locations unknownColumn ×2 · locations wrongFile ×2 · strings badHeader ×2 · strings emptyFile ×2 · strings nulByte ×2 · strings tooManyRows ×2 · strings unknownColumn ×2 · strings wrongFile ×2
 
 Off the allowlist:
 
+### screening-start screening job [account id] rules refused transport
+
+- Count: 7 · Sources: shard 8, shard 9
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): FSL-2 an ad marked sold frees its slot: the same publish then goes to screening ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · PR-3 a complete draft publishes to screening and never to active ×2 · FSL-3 the Resume button: refused with the no-free-slot words while the slot is t ×1 · PR-25 a successful publish stamps the seller's statement (bundle 4 step 19) ×1 · PR-4 identity: the alias is saved, and a second seller cannot take it ×1
+
+```text
+[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] rules refused transport
+```
+
 ### screening-start screening job [account id] first refused transport
 
-- Count: 1 · Sources: shard 8
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-16 publish_listing refuses without the exact certified set and records the ce ×1 · LG-17 an owed acceptance refuses a certified publish until it is accepted ×1
+- Count: 6 · Sources: shard 8
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-16 publish_listing refuses without the exact certified set and records the ce ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · ACS-E5b: an e-mail change on a page whose sign-in ended elsewhere says the sign- ×1 · LAC-2 only a terms document: the Terms-only tick ×1 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1 · LG-22 the sold ad's shown days are the legal setting: the public read follows so ×1
 
 ```text
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport
@@ -57,659 +182,228 @@ Off the allowlist:
 
 ### screening-start screening job [account id] second refused transport
 
-- Count: 1 · Sources: shard 8
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LAC-4 a material change brings the screen back with version 2, asking no 18+ sta ×1 · LG-18 edit_my_listing and renew_listing refuse without the certification and rec ×1
+- Count: 4 · Sources: shard 8
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-18 edit_my_listing and renew_listing refuse without the certification and rec ×2 · ACS-E4: a password change sends the password-changed notice to the account's add ×1 · LAC-3 the exempt pages stay; other pages redirect; Decline, sign out records not ×1 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1 · MLA-15 Edit, complete: a second city and a channel apply at once from the Place  ×1 · MLA-6 Renew an expired ad; a draft continues; an ad in review waits; another sel ×1
 
 ```text
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
 ```
 
+### screening-start screening job [account id] apply refused transport
+
+- Count: 2 · Sources: shard 8
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): MLA-7 Delete asks first; the deleted ad leaves My listings for good (call F) ×2 · LG-22 the sold ad's shown days are the legal setting: the public read follows so ×1 · LG-25 an owed acceptance refuses edit_my_listing until it is accepted; nothing i ×1
+
+```text
+[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] apply refused transport
+```
+
 ## Accessibility (DEC-084)
 
-Logs read: smoke, shard 1, shard 3, shard 5, shard 7, shard 8, shard 11, shard 12 · unavailable: email, webkit, shard 2, shard 4, shard 6, shard 9, shard 10, shard 13, shard 14, shard 15, shard 16
-
-`email`, `webkit`, `shard 2`, `shard 4`, `shard 6`, `shard 9`, `shard 10`, `shard 13`, `shard 14`, `shard 15`, `shard 16`: log unavailable.
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
 
 Gating — fails the run: 0 violation(s) on 0 page check(s)
 
 Allowed by an allowance line: 0 violation(s) on 0 page check(s)
 
-Clean page checks: 7 of 7
+Clean page checks: 178 of 178
 
 ## Timing (DEC-087, non-gating)
 
-Results read: none · unavailable: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16
-
-No timing: no source carried a results.json.
-
-## Server errors: smoke
-
-No `[ssr-error]` lines in the `smoke` log (or no log was uploaded).
-
-## Client errors: smoke
-
-No `[client-error]` lines in the `smoke` log (or no log was uploaded).
-
-## Server errors: email
-
-No `[ssr-error]` lines in the `email` log (or no log was uploaded).
-
-## Client errors: email
-
-No `[client-error]` lines in the `email` log (or no log was uploaded).
-
-## Server errors: webkit
-
-No `[ssr-error]` lines in the `webkit` log (or no log was uploaded).
-
-## Client errors: webkit
-
-No `[client-error]` lines in the `webkit` log (or no log was uploaded).
-
-## Server errors: shard 1
-
-No `[ssr-error]` lines in the `shard 1` log (or no log was uploaded).
-
-## Client errors: shard 1
-
-No `[client-error]` lines in the `shard 1` log (or no log was uploaded).
-
-## Server errors: shard 2
-
-No `[ssr-error]` lines in the `shard 2` log (or no log was uploaded).
-
-## Client errors: shard 2
-
-No `[client-error]` lines in the `shard 2` log (or no log was uploaded).
-
-## Server errors: shard 3
-
-No `[ssr-error]` lines in the `shard 3` log (or no log was uploaded).
-
-## Client errors: shard 3
-
-No `[client-error]` lines in the `shard 3` log (or no log was uploaded).
-
-## Server errors: shard 4
-
-No `[ssr-error]` lines in the `shard 4` log (or no log was uploaded).
-
-## Client errors: shard 4
-
-No `[client-error]` lines in the `shard 4` log (or no log was uploaded).
-
-## Server errors: shard 5
-
-No `[ssr-error]` lines in the `shard 5` log (or no log was uploaded).
-
-## Client errors: shard 5
-
-No `[client-error]` lines in the `shard 5` log (or no log was uploaded).
-
-## Server errors: shard 6
-
-No `[ssr-error]` lines in the `shard 6` log (or no log was uploaded).
-
-## Client errors: shard 6
-
-No `[client-error]` lines in the `shard 6` log (or no log was uploaded).
-
-## Server errors: shard 7
-
-No `[ssr-error]` lines in the `shard 7` log (or no log was uploaded).
-
-## Client errors: shard 7
-
-No `[client-error]` lines in the `shard 7` log (or no log was uploaded).
-
-## Server errors: shard 8
-
-```text
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
-```
-
-## Client errors: shard 8
-
-No `[client-error]` lines in the `shard 8` log (or no log was uploaded).
-
-## Server errors: shard 9
-
-No `[ssr-error]` lines in the `shard 9` log (or no log was uploaded).
-
-## Client errors: shard 9
-
-No `[client-error]` lines in the `shard 9` log (or no log was uploaded).
-
-## Server errors: shard 10
-
-No `[ssr-error]` lines in the `shard 10` log (or no log was uploaded).
-
-## Client errors: shard 10
-
-No `[client-error]` lines in the `shard 10` log (or no log was uploaded).
-
-## Server errors: shard 11
-
-No `[ssr-error]` lines in the `shard 11` log (or no log was uploaded).
-
-## Client errors: shard 11
-
-No `[client-error]` lines in the `shard 11` log (or no log was uploaded).
-
-## Server errors: shard 12
-
-No `[ssr-error]` lines in the `shard 12` log (or no log was uploaded).
-
-## Client errors: shard 12
-
-No `[client-error]` lines in the `shard 12` log (or no log was uploaded).
-
-## Server errors: shard 13
-
-No `[ssr-error]` lines in the `shard 13` log (or no log was uploaded).
-
-## Client errors: shard 13
-
-No `[client-error]` lines in the `shard 13` log (or no log was uploaded).
-
-## Server errors: shard 14
-
-No `[ssr-error]` lines in the `shard 14` log (or no log was uploaded).
-
-## Client errors: shard 14
-
-No `[client-error]` lines in the `shard 14` log (or no log was uploaded).
-
-## Server errors: shard 15
-
-No `[ssr-error]` lines in the `shard 15` log (or no log was uploaded).
-
-## Client errors: shard 15
-
-No `[client-error]` lines in the `shard 15` log (or no log was uploaded).
-
-## Server errors: shard 16
-
-No `[ssr-error]` lines in the `shard 16` log (or no log was uploaded).
-
-## Client errors: shard 16
-
-No `[client-error]` lines in the `shard 16` log (or no log was uploaded).
-
-## smoke: no results file
-
-smoke: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
--  14 [mobile-360] › e2e/admin-categories-images.spec.ts:173:3 › C2 categories console › CI-5 bulk fill: the missing-assets run fills every seeded row @global-state
-[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
-[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
-  ✓  15 [mobile-360] › e2e/admin-countries.spec.ts:261:3 › L2b countries console › CO-6 rail order: two roots are stored in position order, and the reset removes every row @global-state (12.8s)
-[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
-[e2e:pool] slot 0 counter baseline cleared 2 rate_limits row(s) (INC-1071)
-[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-```
-
-## email: no results file
-
-email: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `install-chromium-s-system-libraries`; re-run the failed jobs, never a code finding
-- Failed step: `install-chromium-s-system-libraries` (outcome cancelled) — No VM guests are running outdated hypervisor (qemu) binaries on this host.
-
-```text
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  Restarting services...
-  
-  Service restarts being deferred:
-   /etc/needrestart/restart.d/dbus.service
-   systemctl restart networkd-dispatcher.service
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## webkit: no results file
-
-webkit: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `backend` (outcome cancelled) — ::add-mask::[masked]
-
-```text
-Step backend: outcome cancelled
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 1: no results file
-
-shard 1: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[e2e:pool] slot 1 counter baseline cleared 2 rate_limits row(s) (INC-1071)
-[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
-  ✓    6 [mobile-360] › e2e/admin-shell.spec.ts:205:3 › Admin shell (U0) › A-7 moderator fixture: eleven sections [listings, safety, safetyExceptions, safetyLog, safetyReadings, safetyNotices, safetyDials, safetyPolicy, safetyLanguages, safetyQuality, audit], other deep links refused, admin tab still visible (10.0s)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
-[e2e:pool] staff e2e-pool-slocal1b-000 minted a fresh aal2 session in node ([e-mail])
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
-```
-
-## shard 2: no results file
-
-shard 2: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `load-backend-images`; re-run the failed jobs, never a code finding
-- Failed step: `load-backend-images` (outcome cancelled) — (step load-backend-images kept no output)
-
-```text
-Step load-backend-images: outcome cancelled
-  
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 3: no results file
-
-shard 3: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-  ✓    4 [mobile-360] › e2e/admin-countries.spec.ts:163:3 › L2b countries console › CO-3 creation is absent from the header; the countries file is the only creation path (2.7s)
-[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
-[e2e:pool] slot 0 counter baseline cleared 1 rate_limits row(s) (INC-1071)
-[e2e:pool] slot 0 language baseline cleared en → null (INC-173b)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 12ms
-```
-
-## shard 4: no results file
-
-shard 4: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `install-chromium-s-system-libraries`; re-run the failed jobs, never a code finding
-- Failed step: `install-chromium-s-system-libraries` (outcome cancelled) — Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-
-```text
-Step install-chromium-s-system-libraries: outcome cancelled
-  update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
-  Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
-  Setting up libpangoft2-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
-  Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
-  Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
-  Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
-  Setting up libpangocairo-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
-  Setting up fonts-unifont (1:15.1.01-1build1) ...
-  Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
-  Setting up xfonts-utils (1:7.7+6build3) ...
-  Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
-  Setting up dbus (1.14.10-4ubuntu4.2) ...
-  A reboot is required to replace the running dbus-daemon.
-  Please reboot the system when convenient.
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 5: no results file
-
-shard 5: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-✓    2 [mobile-360] › e2e/admin-attributes-library.spec.ts:125:3 › C3 attributes console › AT-1 gating: a plain user is refused; the library renders for an admin (7.7s)
-  ✓    3 [mobile-360] › e2e/breadcrumbs.spec.ts:160:3 › breadcrumbs — the seller's and the account's pages (D198) › BR-2 the panel's home, Post listing and Settings: Home › Seller Centre › My listings; Home › Seller Centre › Post listing; Home › Account › Settings (3.9s)
-[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
-[WebServer] [req [account id]] [upstream] ssr language gate 200 5ms
-[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
-```
-
-## shard 6: no results file
-
-shard 6: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `install-chromium-s-system-libraries`; re-run the failed jobs, never a code finding
-- Failed step: `install-chromium-s-system-libraries` (outcome cancelled) — No VM guests are running outdated hypervisor (qemu) binaries on this host.
-
-```text
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  Restarting services...
-  
-  Service restarts being deferred:
-   /etc/needrestart/restart.d/dbus.service
-   systemctl restart networkd-dispatcher.service
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 7: no results file
-
-shard 7: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[WebServer] [req [account id]] [upstream] ssr language gate 200 6ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 4ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-  ✓    5 [mobile-360] › e2e/admin-guides.spec.ts:137:5 › Admin › the Guide on every block (P-1c, D313) › AG-1 every admin section draws, part 3 of 5: every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not (8.5s)
-[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
-[e2e:pool] slot 1 counter baseline cleared 1 rate_limits row(s) (INC-1071)
-[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
-```
-
-## shard 8: no results file
-
-shard 8: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
-  ✓   24 [mobile-360] › e2e/legal-certify.spec.ts:615:3 › Legal certification › LGC-2 Renew in My listings shows the statement; confirm waits for the tick and records the renewal (3.1s)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-  ✓   26 [mobile-360] › e2e/my-listings-ad.spec.ts:350:3 › MY LISTINGS — one ad's page (bundle 16 turn 3) › MLA-3 The ad's page: Open from the list, the status and dates, Reserved on and off (D173) (2.6s)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 1ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-[WebServer] [req [account id]] [screening-start] [account id] ok asked 1 clean 1 unavailable 0
-[e2e:pool] slot 0 minted a fresh aal2 session in node ([e-mail])
-```
-
-```text
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
-```
-
-## shard 9: no results file
-
-shard 9: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `backend` (outcome cancelled) — ::add-mask::[masked]
-
-```text
-Step backend: outcome cancelled
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 10: no results file
-
-shard 10: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `install-chromium-s-system-libraries`; re-run the failed jobs, never a code finding
-- Failed step: `install-chromium-s-system-libraries` (outcome cancelled) — No VM guests are running outdated hypervisor (qemu) binaries on this host.
-
-```text
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  Restarting services...
-  
-  Service restarts being deferred:
-   /etc/needrestart/restart.d/dbus.service
-   systemctl restart networkd-dispatcher.service
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 11: no results file
-
-shard 11: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[e2e:setup] pooled factor [account id] status = verified (1 totp factor)
-[e2e:setup] pooled super admin slot 1: [account id] ([e-mail], factor [account id])
-[e2e:setup] identity pool size = 2 (E2E_WORKERS=2)
-[e2e:setup] healed 0 stale EN rows (INC-175; probe complete; 5 ms)
-[e2e:setup] maintenance skipped (owner: shard 1)
-[e2e:setup] state written; setup complete
-
-Running 164 tests using 2 workers
-```
-
-## shard 12: no results file
-
-shard 12: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `smoke` (outcome cancelled) — (step smoke kept no output)
-
-```text
-Step smoke: outcome cancelled
-  
-```
-
-```text
---- final 10 lines ---
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-  ✓    6 [mobile-360] › e2e/admin-listings-detail.spec.ts:148:3 › ADMIN LISTINGS — one listing › AL-35 the edit page opened directly by a staff member who may view but not enforce does not open: the staff home says so and nothing is written (INC-1363) uf:A7.6 (3.2s)
-[e2e:pool] slot 1 minted a fresh aal2 session in node ([e-mail])
-[e2e:pool] slot 1 counter baseline cleared 3 rate_limits row(s) (INC-1071)
-[e2e:pool] slot 1 language baseline cleared en → null (INC-173b)
-[WebServer] [req [account id]] [upstream] ssr language gate 200 3ms
-[WebServer] [req [account id]] [upstream] ssr language gate 200 2ms
-```
-
-## shard 13: no results file
-
-shard 13: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Class: **infrastructure** (INC-1101) — died before any test at `install-chromium-s-system-libraries`; re-run the failed jobs, never a code finding
-- Failed step: `install-chromium-s-system-libraries` (outcome cancelled) — No VM guests are running outdated hypervisor (qemu) binaries on this host.
-
-```text
-Step install-chromium-s-system-libraries: outcome cancelled
-  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
-  Setting up xfonts-scalable (1:1.0.3-1.3) ...
-  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
-  Processing triggers for man-db (2.12.0-4build2) ...
-  Not building database; man-db/auto-update is not 'true'.
-  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
-  
-  Running kernel seems to be up-to-date.
-  
-  Restarting services...
-  
-  Service restarts being deferred:
-   /etc/needrestart/restart.d/dbus.service
-   systemctl restart networkd-dispatcher.service
-  
-  No containers need to be restarted.
-  
-  No user sessions are running outdated binaries.
-  
-  No VM guests are running outdated hypervisor (qemu) binaries on this host.
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 14: no results file
-
-shard 14: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `backend` (outcome cancelled) — (step backend kept no output)
-
-```text
-Step backend: outcome cancelled
-  
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 15: no results file
-
-shard 15: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `build` (outcome cancelled) — computing gzip size...
-
-```text
-Step build: outcome cancelled
-  
-  [PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
-    - tanstack-start-core:import-protection (45%)
-    - vite-tsconfig-paths (39%)
-    - tanstack-start-core:import-protection-transform-cache (7%)
-    - tanstack-router:code-splitter:compile-reference-file (4%)
-    - vite:css-post (3%)
-  See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
-  
-  ✓ built in 4.35s
-  [start] [nitro] Building [Nitro] (preset: `node-server`, compatibility: `2026-08-27`)
-  [success] [nitro] Generated public dist/client
-  vite v8.1.7 building nitro environment for production...
-  [2K
-transforming...✓ 3569 modules transformed.
-  [info] Tracing dependencies:
-  - `tslib` (2.8.1)
-  [success] Traced 1 dependencies (4 files) in 58ms.
-  [info] Ensure your production environment matches the builder OS and architecture (`linux-x64`) to avoid native module issues.
-  rendering chunks...
-  computing gzip size...
-```
-
-```text
-(no log tail was uploaded for this source)
-```
-
-## shard 16: no results file
-
-shard 16: no results file — the process failed outside test results (setup/teardown/preflight).
-
-```text
-(no log tail was uploaded for this source)
-```
+Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
+
+| Source | Started (UTC) | Wall time |
+| --- | --- | --- |
+| smoke | 2026-12-17T09:20:48.248Z | 5.7 min |
+| email | 2026-12-17T09:20:41.040Z | 0.3 min |
+| webkit | 2026-12-17T09:21:42.233Z | 15.5 min |
+| shard 1 | 2026-12-17T09:21:15.066Z | 10.3 min |
+| shard 2 | 2026-12-17T09:21:45.089Z | 9.6 min |
+| shard 3 | 2026-12-17T09:20:53.011Z | 8.2 min |
+| shard 4 | 2026-12-17T09:21:25.266Z | 10.8 min |
+| shard 5 | 2026-12-17T09:20:40.816Z | 8.9 min |
+| shard 6 | 2026-12-17T09:20:32.729Z | 8.2 min |
+| shard 7 | 2026-12-17T09:21:17.086Z | 7.3 min |
+| shard 8 | 2026-12-17T09:21:23.602Z | 10.6 min |
+| shard 9 | 2026-12-17T09:21:33.431Z | 10.6 min |
+| shard 10 | 2026-12-17T09:24:47.160Z | 8.2 min |
+| shard 11 | 2026-12-17T09:22:45.329Z | 8.9 min |
+| shard 12 | 2026-12-17T09:21:09.667Z | 8.3 min |
+| shard 13 | 2026-12-17T09:21:46.760Z | 11.4 min |
+| shard 14 | 2026-12-17T09:20:37.160Z | 8.1 min |
+| shard 15 | 2026-12-17T09:21:30.642Z | 9.6 min |
+| shard 16 | 2026-12-17T09:24:48.673Z | 10.9 min |
+| repeat | 2026-12-17T09:21:33.866Z | 16.3 min |
+
+| Spec file | Tests | Summed duration | Ran in |
+| --- | --- | --- | --- |
+| `admin-services.spec.ts` | 144 | 16.6 min | smoke, shard 15, repeat |
+| `shell.spec.ts` | 234 | 10.0 min | shard 1 |
+| `failure-crawl-admin-catalog.spec.ts` | 18 | 9.0 min | shard 4 |
+| `failure-crawl-admin-content.spec.ts` | 24 | 8.7 min | shard 10, repeat |
+| `admin-listings.spec.ts` | 82 | 8.2 min | webkit, shard 16 |
+| `failure-crawl-member-listings.spec.ts` | 12 | 8.1 min | shard 3 |
+| `failure-crawl-admin-people.spec.ts` | 14 | 7.8 min | shard 2 |
+| `dialogs.spec.ts` | 36 | 7.1 min | webkit, shard 15 |
+| `post-wizard-specs.spec.ts` | 82 | 6.5 min | shard 8 |
+| `admin-translations-console.spec.ts` | 48 | 6.3 min | smoke, shard 6 |
+| `admin-attributes-library.spec.ts` | 42 | 6.3 min | shard 5 |
+| `post-wizard-bundle2.spec.ts` | 70 | 6.0 min | shard 9 |
+| `auth-signout.spec.ts` | 48 | 5.9 min | webkit, shard 11 |
+| `admin-roles.spec.ts` | 32 | 5.9 min | shard 7 |
+| `admin-screening.spec.ts` | 64 | 5.7 min | webkit, shard 12 |
+| `post-wizard-place.spec.ts` | 40 | 5.6 min | shard 16 |
+| `admin-categories-console.spec.ts` | 34 | 5.5 min | shard 13 |
+| `ad-page.spec.ts` | 104 | 5.5 min | webkit, shard 6 |
+| `admin-locations.spec.ts` | 46 | 5.2 min | shard 10 |
+| `feed-screens.spec.ts` | 42 | 5.2 min | webkit, shard 13 |
+| `import-security.spec.ts` | 36 | 5.2 min | shard 15 |
+| `failure-crawl-admin-system-site.spec.ts` | 12 | 5.0 min | shard 11 |
+| `choice-lists.spec.ts` | 96 | 4.6 min | shard 4 |
+| `failure-crawl-public.spec.ts` | 30 | 4.5 min | shard 4 |
+| `failure-crawl-admin-system-controls.spec.ts` | 10 | 4.5 min | shard 9 |
+| `admin-monetisation.spec.ts` | 34 | 4.4 min | smoke, shard 1 |
+| `my-listings-ad.spec.ts` | 38 | 4.3 min | shard 8 |
+| `admin-attributes-editor.spec.ts` | 36 | 4.3 min | shard 16 |
+| `failure-crawl-admin-system-records.spec.ts` | 12 | 4.3 min | shard 2 |
+| `admin-attributes-links.spec.ts` | 34 | 4.3 min | shard 14 |
+| `viewing-place.spec.ts` | 22 | 4.2 min | shard 13 |
+| `failure-crawl-admin-legal.spec.ts` | 6 | 4.2 min | shard 5 |
+| `photo-pipeline.spec.ts` | 74 | 4.2 min | webkit, shard 3 |
+| `posting-routes.spec.ts` | 80 | 4.1 min | shard 8 |
+| `post-wizard-where.spec.ts` | 32 | 3.9 min | shard 12 |
+| `admin-users.spec.ts` | 28 | 3.9 min | shard 14 |
+| `admin-categories-lifecycle.spec.ts` | 52 | 3.8 min | shard 10 |
+| `mfa-stepup.spec.ts` | 28 | 3.7 min | webkit, shard 14 |
+| `admin-translations-governance.spec.ts` | 32 | 3.5 min | smoke, shard 12 |
+| `legal-certify.spec.ts` | 50 | 3.3 min | shard 8 |
+| `post-wizard-pricing.spec.ts` | 52 | 3.0 min | shard 12 |
+| `admin-attributes-safety.spec.ts` | 18 | 3.0 min | shard 9 |
+| `sage-bands.spec.ts` | 76 | 3.0 min | shard 15 |
+| `post-wizard-category.spec.ts` | 54 | 3.0 min | webkit, shard 11 |
+| `post-wizard-resets.spec.ts` | 34 | 3.0 min | shard 2 |
+| `failure-crawl-member-public.spec.ts` | 16 | 3.0 min | shard 5 |
+| `sage-ad-page.spec.ts` | 34 | 2.9 min | webkit, shard 5 |
+| `legal-admin.spec.ts` | 48 | 2.7 min | shard 7 |
+| `admin-countries.spec.ts` | 20 | 2.4 min | smoke, shard 3 |
+| `one-line-slots-admin.spec.ts` | 20 | 2.4 min | shard 6 |
+| `admin-translations-data.spec.ts` | 10 | 2.4 min | shard 9 |
+| `failure-crawl-member-account.spec.ts` | 18 | 2.3 min | shard 10 |
+| `admin-audit.spec.ts` | 18 | 2.2 min | shard 11 |
+| `phone-frame.spec.ts` | 28 | 2.0 min | shard 13 |
+| `admin-shell.spec.ts` | 12 | 2.0 min | shard 1 |
+| `admin-guides.spec.ts` | 24 | 2.0 min | shard 7 |
+| `sage-tiers.spec.ts` | 52 | 1.9 min | webkit, shard 6 |
+| `press.spec.ts` | 22 | 1.8 min | shard 13 |
+| `admin-categories-images.spec.ts` | 6 | 1.8 min | smoke, webkit, shard 16 |
+| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 7 |
+| `admin-attributes-import.spec.ts` | 40 | 1.7 min | shard 14 |
+| `my-listings-promote.spec.ts` | 10 | 1.5 min | shard 16 |
+| `user-guides.spec.ts` | 20 | 1.3 min | shard 4 |
+| `sage-shell.spec.ts` | 80 | 1.1 min | shard 16 |
+| `locations-tree.spec.ts` | 8 | 1.1 min | shard 2 |
+| `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 6 |
+| `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 1 |
+| `screening-pipeline.spec.ts` | 46 | 1.0 min | smoke, shard 14 |
+| `settings.spec.ts` | 16 | 1.0 min | shard 8 |
+| `sage-cards.spec.ts` | 40 | 1.0 min | webkit, shard 3 |
+| `my-listings-levels.spec.ts` | 28 | 1.0 min | shard 9 |
+| `staff-gate.spec.ts` | 6 | 0.9 min | shard 2 |
+| `admin-screening-reject.spec.ts` | 10 | 0.8 min | shard 7 |
+| `house-style.spec.ts` | 18 | 0.8 min | shard 3 |
+| `supabase-door.spec.ts` | 12 | 0.8 min | shard 13 |
+| `permissions-move.spec.ts` | 6 | 0.8 min | shard 4 |
+| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 11 |
+| `app-worker.spec.ts` | 16 | 0.8 min | webkit, shard 9 |
+| `legal-doors.spec.ts` | 34 | 0.7 min | smoke, shard 10 |
+| `primitives-law.spec.ts` | 24 | 0.7 min | shard 13 |
+| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 12 |
+| `posting-routes-catalog.spec.ts` | 18 | 0.7 min | shard 15 |
+| `legal-accept.spec.ts` | 12 | 0.7 min | shard 8 |
+| `my-listings-screening.spec.ts` | 14 | 0.7 min | shard 5 |
+| `my-listings-doors.spec.ts` | 28 | 0.6 min | shard 9 |
+| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 11 |
+| `layout.spec.ts` | 18 | 0.6 min | webkit, shard 10 |
+| `ad-page-doors.spec.ts` | 30 | 0.5 min | shard 15 |
+| `screening-judge.spec.ts` | 24 | 0.5 min | shard 4 |
+| `notifications-core.spec.ts` | 20 | 0.5 min | shard 2 |
+| `post-wizard-finder.spec.ts` | 8 | 0.5 min | shard 6 |
+| `legal-pages.spec.ts` | 14 | 0.4 min | shard 1 |
+| `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 2 |
+| `one-line-slots.spec.ts` | 10 | 0.4 min | shard 10 |
+| `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 6 |
+| `breadcrumbs.spec.ts` | 6 | 0.4 min | shard 5 |
+| `page-head.spec.ts` | 4 | 0.4 min | shard 16 |
+| `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 11 |
+| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 3 |
+| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 12 |
+| `notice-control.spec.ts` | 14 | 0.4 min | shard 4 |
+| `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 7 |
+| `legal-history.spec.ts` | 6 | 0.4 min | shard 16 |
+| `screening-readings.spec.ts` | 14 | 0.3 min | shard 1 |
+| `posting-routes-dials.spec.ts` | 14 | 0.3 min | shard 14 |
+| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 8 |
+| `screening-words.spec.ts` | 8 | 0.3 min | shard 13 |
+| `security-headers.spec.ts` | 6 | 0.3 min | shard 5 |
+| `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 12 |
+| `category-nav.spec.ts` | 10 | 0.3 min | shard 15 |
+| `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 11 |
+| `door-refusals.spec.ts` | 14 | 0.3 min | shard 8 |
+| `auth-signup.spec.ts` | 6 | 0.3 min | email |
+| `admin-errors.spec.ts` | 4 | 0.3 min | shard 14 |
+| `offline.spec.ts` | 2 | 0.2 min | shard 3 |
+| `a11y.spec.ts` | 4 | 0.2 min | smoke |
+| `rbac.spec.ts` | 6 | 0.2 min | shard 10 |
+| `overlays.spec.ts` | 8 | 0.2 min | shard 15 |
+| `auth-reset.spec.ts` | 7 | 0.2 min | shard 7 |
+| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 9 |
+| `feed-index.spec.ts` | 30 | 0.2 min | shard 3 |
+| `screening-test-sets.spec.ts` | 6 | 0.2 min | shard 7 |
+| `ad-translation-counts.spec.ts` | 14 | 0.2 min | smoke, shard 4 |
+| `ad-translation-jobs.spec.ts` | 16 | 0.2 min | smoke, shard 10 |
+| `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 3 |
+| `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 5 |
+| `account-saved.spec.ts` | 4 | 0.2 min | shard 12 |
+| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 1 |
+| `feed-route.spec.ts` | 22 | 0.2 min | shard 14 |
+| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 6 |
+| `category-image-routes.spec.ts` | 12 | 0.1 min | shard 11 |
+| `auth-callback.spec.ts` | 4 | 0.1 min | shard 8 |
+| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 5 |
+| `smoke-auth-i18n.spec.ts` | 2 | 0.1 min | shard 15 |
+| `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 16 |
+| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 9 |
+| `error-reports.spec.ts` | 4 | 0.1 min | shard 13 |
+| `dark-cards.spec.ts` | 4 | 0.1 min | shard 6 |
+| `i18n-layers.spec.ts` | 6 | 0.1 min | shard 1 |
+| `locale-format.spec.ts` | 2 | 0.1 min | shard 2 |
+| `screening-photos.spec.ts` | 8 | 0.1 min | shard 14 |
+| `feed-bench-path.spec.ts` | 2 | 0.1 min | shard 9 |
+| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 7 |
+| `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 11 |
+| `fonts.spec.ts` | 2 | 0.1 min | shard 16 |
+| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 12 |
+| `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 5 |
+| `auth-google.spec.ts` | 2 | 0.0 min | shard 12 |
+| `geo.spec.ts` | 10 | 0.0 min | shard 15 |
+| `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 4 |
+
+15 slowest tests:
+
+| Test | Project | Duration |
+| --- | --- | --- |
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 294.8 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 125.8 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 121.6 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 108.0 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 92.0 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 87.2 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 75.1 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 74.7 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 71.5 s |
+| `failure-crawl-admin-system-site.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 71.2 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 66.1 s |
+| `failure-crawl-admin-system-controls.spec.ts` › FCR-85 /admin/safety/policy as staff: loads clean and says every failed read | mobile-360 | 64.1 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 63.9 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 62.6 s |
+| `failure-crawl-admin-system-controls.spec.ts` › FCR-84 /admin/safety/dials as staff: loads clean and says every failed read | mobile-360 | 62.4 s |
