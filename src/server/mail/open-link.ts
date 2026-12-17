@@ -3,11 +3,10 @@ import { siteHref } from "@/lib/safe-href";
 
 /**
  * Stage 3 a2 (ruling 1, premise 6) — WHERE A MAIL OPENS. The notice rows' own builder
- * (`noticeLine`, src/features/notices/notice-words.ts) names the page an event leads to: the ad's
- * page in My listings for the `listing.*` events and `appeal.result`, a staff page for a staff item,
- * the action's safety page for `staff.setting_changed`. The server imports that builder (its runtime
- * imports are plain libraries, no page's code) and writes the address from the same answer, so a
- * mail and the notice row can never lead to two places.
+ * (`noticeLine`, src/features/notices/notice-words.ts) names the page an event leads to: each
+ * event's page, as the builder names it. The server imports that builder (its runtime imports are
+ * plain libraries, no page's code) and writes the address from the same answer, so a mail and the
+ * notice row can never lead to two places.
  *
  * An event whose facts name no page (the builder answers no link) opens the panel's own
  * notifications page: the seller's for a member, the safety page for staff.
