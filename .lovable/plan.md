@@ -14,7 +14,7 @@ Every cited line holds at `014db15a2`, except:
 
 ## Mechanisms read
 
-- Settings page: `Section` (`layout/section.tsx`), an `h2` each; anchor by `id` (`settings.tsx:888`) and a row's `hash` (`panels.ts:128-133`); one-current rule `isCurrentAt` (`menu-current.ts:11`).
+- Settings page: `Section` with an `h2`; anchor by `id` (`settings.tsx:888`) and a row's `hash`; one-current rule `isCurrentAt` (`menu-current.ts:11`).
 - `panelRowAt` (`panels.ts:164`, top rows only) and PRW-1.
 - `usePanelDots` and `PanelDot`; the row's count in `markOf` (`app-rail.tsx:867-898`), which already gathers a closed group's alerts (`all(item)`), not its `unseen`.
 - Admin menu: `ADMIN_SECTIONS` order is the menu's order; `rail-items.ts:138` already places a section with no group as a top row. SAT-1 ties every `services` section to a safety tab.
@@ -22,7 +22,7 @@ Every cited line holds at `014db15a2`, except:
 
 ## What a person sees
 
-- A (360: one column, each way on its own line under the kind; 768 and 1280: the ways in a row at the end). Section "Notifications" (`nav.notifications`), id `notifications`. Each kind: name (`noticeKindLabel`), one line of what it tells, "In the app" with a lock and "Required"; one more cell per channel the door lists: a switch (`may_mute`) or lock and "Required". A2: rows with the in-app cell alone, no sentence. A form of `Field`s, not a `DataTable` (Q8). A3: the staff switch row "Email for staff notices" above the staff kinds, the scope line and the link to `/admin/notices` for a holder of `admin_notice_matrix`. A4: `LoadingState` rows, `FailureNotice` with Retry, the refusal through `readRefusal`, switches disabled while one saves.
+- A At 360 px each way sits on its own line under the kind; at 768 and 1280 the ways sit in a row at the end. Section "Notifications" (`nav.notifications`), id `notifications`. Each kind: name (`noticeKindLabel`), one line of what it tells, "In the app" with a lock and "Required"; one more cell per channel the door lists: a switch (`may_mute`) or lock and "Required". A2: rows with the in-app cell alone, no sentence. A form of `Field`s, not a `DataTable` (Q8). A3: the staff switch row "Email for staff notices" above the staff kinds, the scope line and the link to `/admin/notices` for a holder of `admin_notice_matrix`. A4: `LoadingState` rows, `FailureNotice` with Retry, the refusal through `readRefusal`, switches disabled while one saves.
 - B. Under each list, in every state: the link "Notification settings" to the panel's section.
 - C. Tab and bottom-bar dots stay; band, switcher options and (Q4) ☰ lose theirs. The Notifications row draws the dot on its icon at every width beside its count. Admin: Notifications is a top row. A closed group, and its fly-out row, take the dot of an unseen row inside.
 - D. The cell's switch sits under its heading, start-aligned.
@@ -54,25 +54,13 @@ Each build turn: write-back from `014db15a2` first, then the checks you listed.
 
 New, English (layer by the census; expected member unless noted):
 
-| Key | English | Shown on |
-| --- | --- | --- |
-| `notices.channel.inApp` | In the app | each row's first cell |
-| `notices.settings.staffEmail` | Email for staff notices | Admin's switch row |
-| `notices.settings.scope` | These choices apply to you. What the whole site sends is set in Notification control. | Admin, under the heading |
-| `notices.settings.openControl` | Open Notification control | the link beside it (Q7) |
-| `notices.tells.needsEdits` | Your ad needs changes before it can go live. | kind row |
-| `notices.tells.refused` | Your ad was not accepted. | kind row |
-| `notices.tells.held` | Your ad is waiting for a review. | kind row |
-| `notices.tells.personDecision` | A reviewer decided on your ad. | kind row |
-| `notices.tells.appealResult` | Your appeal has an answer. | kind row |
-| `notices.tells.itemFailed` | An item could not be screened. | kind row |
-| `notices.tells.settingChanged` | A screening setting was changed. | kind row |
-| `notices.tells.severeHold` | An ad was held for an urgent review. | kind row |
-| `head.sellerSettings.title` | Seller Centre settings | tab title |
-| `head.sellerSettings.description` | Your Seller Centre settings on ethio.com. | page description |
-| `settings.guide.part.notifications` (guide) | Which notifications reach you, and how. | Settings guide |
-| `notifications.guide.part.settingsLink`, `accountNotifications.guide.part.settingsLink` (guide) | Under the list, a link to this panel's notification settings. | the two guides |
-| `sellerSettings.guide.what` / `.part.notifications` / `.how` / `.next`, `adminSettings.guide.*` (guide) | proposed with the build if Q9 is yes | new pages' guides |
+- `notices.channel.inApp`: "In the app" (each row's first cell)
+- `notices.settings.staffEmail`: "Email for staff notices" (Admin's switch row)
+- `notices.settings.scope`: "These choices apply to you. What the whole site sends is set in Notification control." (Admin, under the heading)
+- `notices.settings.openControl`: "Open Notification control" (the link beside it, Q7)
+- `notices.tells.*`, one line on each kind's row: needsEdits "Your ad needs changes before it can go live."; refused "Your ad was not accepted."; held "Your ad is waiting for a review."; personDecision "A reviewer decided on your ad."; appealResult "Your appeal has an answer."; itemFailed "An item could not be screened."; settingChanged "A screening setting was changed."; severeHold "An ad was held for an urgent review."
+- `head.sellerSettings.title`: "Seller Centre settings"; `head.sellerSettings.description`: "Your Seller Centre settings on ethio.com." (the new page's head)
+- Guide layer: `settings.guide.part.notifications`: "Which notifications reach you, and how."; `notifications.guide.part.settingsLink` and `accountNotifications.guide.part.settingsLink`: "Under the list, a link to this panel's notification settings."; the two new pages' guide keys with the build if Q9 is yes.
 
 The guide holds no line per kind (`admin.notices.kinds.guide.*` describe columns), so the `notices.tells.*` keys are new. Reused: `nav.notifications` (heading), `notices.settings.title` "Notification settings" (the link), `notices.settings.required`, `settings.title`, `admin.section.noticeControl.title`.
 
