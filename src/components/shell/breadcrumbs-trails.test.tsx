@@ -86,6 +86,30 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
+  it("BRC-6 the Seller Centre's Settings page ends on Settings and reads no ad; Admin's Settings page ends on Settings after a link to Admin (LS3B, INC-1658) uf:S23.2 uf:A43.1", () => {
+    state.pathname = "/my-listings/settings";
+    const seller = render(<Breadcrumbs />);
+    const trail = () => screen.getByRole("navigation", { name: en["shell.breadcrumbLabel"] });
+    expect(trail().querySelector('[aria-current="page"]')).toHaveTextContent(
+      en["settings.navLabel"],
+    );
+    expect(within(trail()).queryByText(en["nav.myListings"])).toBeNull();
+    expect(screen.queryByTestId("breadcrumb-ad")).toBeNull();
+    seller.unmount();
+    for (const pathname of ["/admin/settings", "/admin/settings/"]) {
+      state.pathname = pathname;
+      const admin = render(<Breadcrumbs />);
+      expect(trail().querySelector('[aria-current="page"]')).toHaveTextContent(
+        en["settings.navLabel"],
+      );
+      expect(within(trail()).getByRole("link", { name: en["panel.admin"] })).toHaveAttribute(
+        "href",
+        "/admin",
+      );
+      expect(trail().querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+      admin.unmount();
+    }
+  });
   it("BRC-5 a fixed page under My listings ends on its own name and reads no ad (INC-1657); an ad's page still draws its ad crumb", async () => {
     state.pathname = "/my-listings/notifications";
     const fixed = render(<Breadcrumbs />);

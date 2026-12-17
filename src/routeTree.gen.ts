@@ -48,6 +48,7 @@ import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminSafetyRouteImport } from './routes/admin.safety'
 import { Route as AdminSafetyStopRouteImport } from './routes/admin.safety-stop'
 import { Route as AdminScreeningRouteImport } from './routes/admin.screening'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as ApiErrorReportsRouteImport } from './routes/api/error-reports'
@@ -69,6 +70,7 @@ import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
 import { Route as LegalPublishingRouteImport } from './routes/legal.publishing'
 import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$listingId'
 import { Route as MyListingsNotificationsRouteImport } from './routes/my-listings_.notifications'
+import { Route as MyListingsSettingsRouteImport } from './routes/my-listings_.settings'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
 import { Route as AccountLegalVersionIdRouteImport } from './routes/account_.legal_.$versionId'
 import { Route as AdminErrorsGroupRouteImport } from './routes/admin.errors_.$group'
@@ -319,6 +321,11 @@ const AdminScreeningRoute = AdminScreeningRouteImport.update({
   path: '/screening',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTranslationsRoute = AdminTranslationsRouteImport.update({
   id: '/translations',
   path: '/translations',
@@ -422,6 +429,11 @@ const MyListingsListingIdRoute = MyListingsListingIdRouteImport.update({
 const MyListingsNotificationsRoute = MyListingsNotificationsRouteImport.update({
   id: '/my-listings_/notifications',
   path: '/my-listings/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyListingsSettingsRoute = MyListingsSettingsRouteImport.update({
+  id: '/my-listings_/settings',
+  path: '/my-listings/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostListingIdRoute = PostListingIdRouteImport.update({
@@ -743,6 +755,7 @@ export interface FileRoutesByFullPath {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -764,6 +777,7 @@ export interface FileRoutesByFullPath {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -858,6 +872,7 @@ export interface FileRoutesByTo {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -879,6 +894,7 @@ export interface FileRoutesByTo {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -975,6 +991,7 @@ export interface FileRoutesById {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -996,6 +1013,7 @@ export interface FileRoutesById {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings_/$listingId': typeof MyListingsListingIdRoute
   '/my-listings_/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings_/settings': typeof MyListingsSettingsRoute
   '/post_/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account_/legal_/$versionId': typeof AccountLegalVersionIdRoute
@@ -1093,6 +1111,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/settings'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -1114,6 +1133,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/my-listings/notifications'
+    | '/my-listings/settings'
     | '/post/$listingId'
     | '/admin/'
     | '/account/legal/$versionId'
@@ -1208,6 +1228,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/settings'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -1229,6 +1250,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/my-listings/notifications'
+    | '/my-listings/settings'
     | '/post/$listingId'
     | '/admin'
     | '/account/legal/$versionId'
@@ -1324,6 +1346,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/settings'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -1345,6 +1368,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings_/$listingId'
     | '/my-listings_/notifications'
+    | '/my-listings_/settings'
     | '/post_/$listingId'
     | '/admin/'
     | '/account_/legal_/$versionId'
@@ -1440,6 +1464,7 @@ export interface RootRouteChildren {
   LegalPublishingRoute: typeof LegalPublishingRoute
   MyListingsListingIdRoute: typeof MyListingsListingIdRoute
   MyListingsNotificationsRoute: typeof MyListingsNotificationsRoute
+  MyListingsSettingsRoute: typeof MyListingsSettingsRoute
   PostListingIdRoute: typeof PostListingIdRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
@@ -1749,6 +1774,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminScreeningRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/translations': {
       id: '/admin/translations'
       path: '/translations'
@@ -1894,6 +1926,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings/notifications'
       fullPath: '/my-listings/notifications'
       preLoaderRoute: typeof MyListingsNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-listings_/settings': {
+      id: '/my-listings_/settings'
+      path: '/my-listings/settings'
+      fullPath: '/my-listings/settings'
+      preLoaderRoute: typeof MyListingsSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post_/$listingId': {
@@ -2298,6 +2337,7 @@ interface AdminRouteChildren {
   AdminSafetyRoute: typeof AdminSafetyRoute
   AdminSafetyStopRoute: typeof AdminSafetyStopRoute
   AdminScreeningRoute: typeof AdminScreeningRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2342,6 +2382,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSafetyRoute: AdminSafetyRoute,
   AdminSafetyStopRoute: AdminSafetyStopRoute,
   AdminScreeningRoute: AdminScreeningRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -2432,6 +2473,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPublishingRoute: LegalPublishingRoute,
   MyListingsListingIdRoute: MyListingsListingIdRoute,
   MyListingsNotificationsRoute: MyListingsNotificationsRoute,
+  MyListingsSettingsRoute: MyListingsSettingsRoute,
   PostListingIdRoute: PostListingIdRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,

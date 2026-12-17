@@ -1,7 +1,7 @@
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { StaffNoticeList } from "@/features/notices/staff-notice-list";
-import { NoticeSettings } from "@/features/notices/notice-settings";
+import { NoticeSettingsLink } from "@/features/notices/notice-settings-link";
 import { NOTICE_EMPTY } from "@/features/notices/notice-words";
 import {
   NOTICE_PAGE,
@@ -20,7 +20,8 @@ import { SafetyTabs } from "./safety-tabs";
  * the Admin panel's notices (the staff notices the caller may read in its markets), newest first,
  * Show more while the door names a next id, and the Admin panel alone marked seen once after the
  * first read that succeeds (never on a failed read, never again on Show more); the panel's count is
- * read again after the mark. The staff notice switch sits under the list (DEC-664). The section's
+ * read again after the mark. Under the list, the link to the staff notice settings on Admin's
+ * Settings page (LS3B, INC-1658). The section's
  * own door stays `admin_screening_notices` (PL1): the panel door asks no permission.
  */
 const readPage = (before: string | null) => readAdminNotices(NOTICE_PAGE, before);
@@ -54,7 +55,7 @@ export function SafetyNoticesPage() {
             moreLoading={list.moreLoading}
             empty={NOTICE_EMPTY.admin}
           />
-          <NoticeSettings panel="admin" />
+          <NoticeSettingsLink panel="admin" />
         </>
       ) : null}
     </div>

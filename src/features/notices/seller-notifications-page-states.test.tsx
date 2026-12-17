@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -29,10 +29,10 @@ vi.mock("./notices-service", async (original) => ({
   readPanelNotices: service.readPanelNotices,
   markSeen: service.markSeen,
 }));
-// The settings section has its own states test (notice-settings.test.tsx).
-vi.mock("./notice-settings", () => ({
-  NoticeSettings: ({ panel }: { panel: string }) => (
-    <div data-testid="notice-settings-stub" data-panel={panel} />
+// The link has its own test (notice-settings-link.test.tsx); here, only its place.
+vi.mock("./notice-settings-link", () => ({
+  NoticeSettingsLink: ({ panel }: { panel: string }) => (
+    <div data-testid="notice-settings-link-stub" data-panel={panel} />
   ),
 }));
 vi.mock("@/components/shell/page-guide", () => ({ PageGuide: () => null }));
@@ -117,13 +117,26 @@ describe("the Seller panel's Notifications page (Stage 3, LS3A)", () => {
       });
     }
 
-  it("SLN-8 the panel's own notice settings sit under the list uf:S22.5", async () => {
+  it("SLN-8 the page draws no settings block (INC-1658); the link to the panel's notice settings sits under the list in every state of it: rows, empty and failed uf:S22.5", async () => {
+    const link = () => screen.getByTestId("notice-settings-link-stub");
+    const under = (testid: string) =>
+      screen.getByTestId(testid).compareDocumentPosition(link()) & Node.DOCUMENT_POSITION_FOLLOWING;
     service.readPanelNotices.mockResolvedValue({ ...memberPage, next: null });
     draw();
-    const list = await screen.findByTestId("notice-list");
-    const settings = screen.getByTestId("notice-settings-stub");
-    expect(settings).toHaveAttribute("data-panel", "selling");
-    expect(list.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    await screen.findByTestId("notice-list");
+    expect(link()).toHaveAttribute("data-panel", "selling");
+    expect(under("notice-list")).not.toBe(0);
+    expect(screen.queryByTestId("notice-settings")).toBeNull();
+    cleanup();
+    service.readPanelNotices.mockResolvedValue({ items: [], next: null, unseen: 0 });
+    draw();
+    await screen.findByTestId("notice-list-empty");
+    expect(under("notice-list-empty")).not.toBe(0);
+    cleanup();
+    service.readPanelNotices.mockRejectedValue(readFailed("route 503", 503));
+    draw();
+    await screen.findByTestId("notice-list-failed");
+    expect(under("notice-list-failed")).not.toBe(0);
   });
 
   it("SLN-4 Show more asks for the page after the answered id, and never marks seen again uf:S22.3", async () => {

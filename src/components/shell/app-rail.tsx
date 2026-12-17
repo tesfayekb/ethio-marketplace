@@ -11,7 +11,12 @@ import { useCategoryGlyphs } from "@/components/shell/use-category-glyphs";
 import { PanelHeader } from "@/components/shell/panel-header";
 import { useMenuAt, useShownPathname } from "@/components/shell/use-shown-pathname";
 import { levelFor, setMenuLevel, useMenuLevel } from "@/components/shell/menu-level";
-import { MENU_LINK_ACTIVE, categoryPath, isCurrentAt } from "@/components/shell/menu-current";
+import {
+  MENU_LINK_ACTIVE,
+  categoryPath,
+  isCurrentAmong,
+  isCurrentAt,
+} from "@/components/shell/menu-current";
 import {
   MENU_FIT_MAX,
   SUBMENU_SIGNALS,
@@ -839,13 +844,12 @@ function PanelMenuNav({
    * at /settings, and the old rule (path prefix) lit both at once. An item that
    * names a section carries its `hash`, and a routed item is current only when
    * the path AND the hash match exactly — so exactly one item is ever current.
+   * INC-1661 — and among the menu's rows the longest matching path wins (isCurrentAmong).
    */
-  const isCurrent = (item: NavItem): boolean =>
-    isCurrentAt(
-      item,
-      at,
-      panelItems.some((other) => other.path === item.path && other.hash !== undefined),
-    );
+  const everyRow = (list: readonly NavItem[]): NavItem[] =>
+    list.flatMap((item) => [item, ...everyRow(item.children ?? [])]);
+  const rows = everyRow(visibleItems(panelItems, auth));
+  const isCurrent = (item: NavItem): boolean => isCurrentAmong(item, rows, at);
   const holdsCurrent = (item: NavItem): boolean =>
     isCurrent(item) || (item.children ?? []).some(holdsCurrent);
   // D240 (R1d-b Part 4, R1d-c) — from 768 px a group opens its items in a side panel on the

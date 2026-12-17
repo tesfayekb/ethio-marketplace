@@ -1,17 +1,27 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { Lock } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Field } from "@/components/forms/field";
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Switch } from "@/components/ui/switch";
 import type { NoticePanel } from "@/config/panels.types";
-import { useI18n, type MessageKey } from "@/i18n";
+import { useI18n } from "@/i18n";
 import { readRefusal, refusalText, type RefusalRead } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { NOTICE_REFUSALS } from "./notice-refusals";
-import { NOTICE_SETTINGS, noticeChannelLabel, noticeKindLabel } from "./notice-words";
+import {
+  NOTICE_SETTINGS,
+  NOTICE_SETTINGS_ANCHOR,
+  STAFF_NOTICE_KINDS,
+  noticeChannelLabel,
+  noticeKindLabel,
+  noticeKindTells,
+  staffSwitchLabel,
+} from "./notice-words";
 import {
   NOTICE_PREFS_KEY,
   readNoticePrefs,
@@ -22,37 +32,60 @@ import {
 
 /** The word `my_notice_pref_set` takes for the one staff switch. */
 const STAFF = "staff";
+type Row = { event: string; channels: readonly NoticeChannelPref[] };
+/**
+ * What a panel's section draws out of the door's answer: a row for every kind, the one staff
+ * switch's channels (Admin alone), and whether the person gets no staff notice at all.
+ */
+type Shown = { rows: Row[]; staff: readonly NoticeChannelPref[]; noStaff: boolean };
 
-type Row = { event: string; label: string; channels: readonly NoticeChannelPref[] };
-
-/** The panel's rows: its member events, or the one staff switch (null when there is none). */
-function rowsOf(
-  read: NoticePrefs,
-  panel: NoticePanel,
-  t: (key: MessageKey) => string,
-): Row[] | null {
+/**
+ * A member panel's kinds are the door's own events of that panel. The Admin panel's are the staff
+ * kinds of the client's list (the door answers no staff event): each goes out in the app alone,
+ * and the door's one staff switch sits above them.
+ */
+function shownOf(read: NoticePrefs, panel: NoticePanel): Shown {
   if (panel === "admin")
     return read.staff === null
-      ? null
-      : [{ event: STAFF, label: t(NOTICE_SETTINGS.staff), channels: read.staff.channels }];
-  return read.events
-    .filter((event) => event.panel === panel)
-    .map((event) => ({
-      event: event.event,
-      label: t(noticeKindLabel(event.event)),
-      channels: event.channels,
-    }));
+      ? { rows: [], staff: [], noStaff: true }
+      : {
+          rows: STAFF_NOTICE_KINDS.map((event) => ({ event, channels: [] })),
+          staff: read.staff.channels,
+          noStaff: false,
+        };
+  return {
+    rows: read.events
+      .filter((event) => event.panel === panel)
+      .map((event) => ({ event: event.event, channels: event.channels })),
+    staff: [],
+    noStaff: false,
+  };
 }
 
 /**
- * Stage 3 (LS3A, DEC-664) — ONE PANEL'S NOTICE SETTINGS, under that panel's list. A member panel
- * draws its own events, each with its channels: a switch where the person may switch it, the word
- * "Required" and no switch where they may not. The Admin panel draws the one staff switch, and
- * nothing for a person who reads no staff notice. While no channel can be switched (the e-mail
- * channel is off) the section draws one line that says so, never an empty box (DEC-464). A refused
- * switch is said through the one refusal reader, and the switch keeps the state the door holds.
+ * Stage 3 (LS3A, DEC-664; LS3B, INC-1658) — THE SECTION "NOTIFICATIONS" OF A PANEL'S SETTINGS PAGE.
+ * A row for every kind of notice of the panel: its name, one line of what it tells, "In the app"
+ * with the lock and "Required" (never a switch), and one more cell for each channel the door
+ * lists: a switch where the person may mute it, the lock and "Required" where they may not. While
+ * no channel is on for the site the rows are drawn with the in-app cell alone, never a sentence in
+ * their place. A member panel with no kind draws no section at all (the Account panel today); a
+ * `quiet` section (the Account page's) also draws nothing while its read is out, so a page whose
+ * panel has no kind never shows a block that then leaves. A failed read is always said, with Retry.
+ * The Admin panel draws the door's one staff switch above the staff kinds, or the one line that the
+ * person gets no staff notice. A refused switch is said through the one refusal reader, and the
+ * switch keeps the state the door holds.
  */
-export function NoticeSettings({ panel }: { panel: NoticePanel }) {
+export function NoticeSettings({
+  panel,
+  quiet = false,
+  intro,
+}: {
+  panel: NoticePanel;
+  /** No block while the read is out: the section appears once the door answers a kind. */
+  quiet?: boolean;
+  /** A line under the heading (the Admin page's scope line and its link). */
+  intro?: ReactNode;
+}) {
   const { t, language } = useI18n();
   const queryClient = useQueryClient();
   const heading = useId();
@@ -60,13 +93,14 @@ export function NoticeSettings({ panel }: { panel: NoticePanel }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [refused, setRefused] = useState<RefusalRead | null>(null);
 
-  const rows = prefs.data === undefined ? undefined : rowsOf(prefs.data, panel, t);
-  // A person who reads no staff notice has no staff switch: the Admin page draws no section.
-  if (rows === null) return null;
+  const shown = prefs.data === undefined ? undefined : shownOf(prefs.data, panel);
+  const failed = prefs.error !== null;
+  // A panel with no kind has no section; a quiet section waits for the answer before it draws.
+  if (!failed && shown === undefined && quiet) return null;
+  if (!failed && shown !== undefined && shown.rows.length === 0 && !shown.noStaff) return null;
 
   const set = (event: string, channel: string, on: boolean) => {
-    const id = `${event}:${channel}`;
-    setBusy(id);
+    setBusy(`${event}:${channel}`);
     setRefused(null);
     setNoticePref(event, channel, on)
       .then(
@@ -75,77 +109,103 @@ export function NoticeSettings({ panel }: { panel: NoticePanel }) {
       )
       .finally(() => setBusy(null));
   };
+  const required = (name: string, testid: string) => (
+    <p
+      key={testid}
+      data-testid={testid}
+      className="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground"
+    >
+      <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>
+        {name}: {t(NOTICE_SETTINGS.required)}
+      </span>
+    </p>
+  );
+  const toggle = (event: string, channel: NoticeChannelPref, label: string) => (
+    <Field
+      key={channel.channel}
+      id={`${heading}-${event}:${channel.channel}`}
+      label={label}
+      required={false}
+      layout="inline"
+      refusal={null}
+    >
+      {(control) => (
+        <Switch
+          {...control}
+          data-testid={`notice-setting-${event}-${channel.channel}`}
+          checked={channel.on}
+          disabled={busy !== null}
+          onCheckedChange={(on) => set(event, channel.channel, on)}
+        />
+      )}
+    </Field>
+  );
 
   return (
-    <section data-testid="notice-settings" aria-labelledby={heading} className="mt-8 min-w-0">
+    <Section id={NOTICE_SETTINGS_ANCHOR} testid="notice-settings" aria-labelledby={heading}>
       <h2 id={heading} className="text-base font-semibold text-foreground">
-        {t(NOTICE_SETTINGS.title)}
+        {t("nav.notifications")}
       </h2>
+      {intro}
       <div className="mt-3">
-        {prefs.error !== null ? (
+        {failed ? (
           <FailureNotice
             error={prefs.error}
             onRetry={() => void prefs.refetch()}
             testid="notice-settings-failed"
           />
-        ) : rows === undefined ? (
+        ) : shown === undefined ? (
           <LoadingState
             label={t(NOTICE_SETTINGS.loading)}
             shape="rows"
             testid="notice-settings-loading"
           />
-        ) : rows.every((row) => row.channels.length === 0) ? (
-          <p data-testid="notice-settings-none" className="text-sm text-muted-foreground">
-            {t(NOTICE_SETTINGS.none)}
+        ) : shown.noStaff ? (
+          <p data-testid="notice-settings-no-staff" className="text-sm text-muted-foreground">
+            {t(NOTICE_SETTINGS.noStaff)}
           </p>
         ) : (
-          <ul className="divide-y divide-border">
-            {rows
-              .filter((row) => row.channels.length > 0)
-              .map((row) => (
-                <li
-                  key={row.event}
-                  role="group"
-                  aria-label={row.label}
-                  data-testid={`notice-setting-${row.event}`}
-                  className="py-3"
-                >
-                  <p className="text-sm font-medium text-foreground">{row.label}</p>
-                  {row.channels.map((channel) => {
-                    const id = `${row.event}:${channel.channel}`;
-                    const name = t(noticeChannelLabel(channel.channel));
-                    return channel.mayMute ? (
-                      <Field
-                        key={channel.channel}
-                        id={`${heading}-${id}`}
-                        label={name}
-                        required={false}
-                        layout="inline"
-                        refusal={null}
-                      >
-                        {(control) => (
-                          <Switch
-                            {...control}
-                            data-testid={`notice-setting-${row.event}-${channel.channel}`}
-                            checked={channel.on}
-                            disabled={busy !== null}
-                            onCheckedChange={(on) => set(row.event, channel.channel, on)}
-                          />
-                        )}
-                      </Field>
-                    ) : (
-                      <p
-                        key={channel.channel}
-                        data-testid={`notice-setting-${row.event}-${channel.channel}`}
-                        className="mt-1 text-sm text-muted-foreground"
-                      >
-                        {name}: {t(NOTICE_SETTINGS.required)}
-                      </p>
-                    );
-                  })}
-                </li>
-              ))}
-          </ul>
+          <>
+            {shown.staff.length === 0 ? null : (
+              <div data-testid="notice-settings-staff" className="border-b border-border pb-3">
+                {shown.staff.map((channel) =>
+                  toggle(STAFF, channel, t(staffSwitchLabel(channel.channel))),
+                )}
+              </div>
+            )}
+            <ul className="divide-y divide-border">
+              {shown.rows.map((row) => {
+                const name = t(noticeKindLabel(row.event));
+                const tells = noticeKindTells(row.event);
+                return (
+                  <li
+                    key={row.event}
+                    role="group"
+                    aria-label={name}
+                    data-testid={`notice-setting-${row.event}`}
+                    className="flex flex-col gap-2 py-3 md:flex-row md:items-start md:justify-between md:gap-6"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">{name}</p>
+                      {tells === null ? null : (
+                        <p className="mt-0.5 text-sm text-muted-foreground">{t(tells)}</p>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 shrink-0 flex-col gap-1 md:flex-row md:items-center md:gap-6">
+                      {required(t(NOTICE_SETTINGS.inApp), `notice-setting-${row.event}-app`)}
+                      {row.channels.map((channel) => {
+                        const label = t(noticeChannelLabel(channel.channel));
+                        return channel.mayMute
+                          ? toggle(row.event, channel, label)
+                          : required(label, `notice-setting-${row.event}-${channel.channel}`);
+                      })}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
         {refused === null || refused.silent ? null : (
           <p
@@ -157,7 +217,7 @@ export function NoticeSettings({ panel }: { panel: NoticePanel }) {
           </p>
         )}
       </div>
-    </section>
+    </Section>
   );
 }
 

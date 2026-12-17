@@ -22,6 +22,7 @@ import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/she
 import { PageShell } from "@/components/layout/page-shell";
 import { Section } from "@/components/layout/section";
 import { Switch } from "@/components/ui/switch";
+import { NoticeSettings } from "@/features/notices/notice-settings";
 import { canTapTick, setTapTick, subscribeTapTick, tapTickSnapshot } from "@/lib/press";
 import {
   changeEmail,
@@ -1070,6 +1071,10 @@ function SettingsScreen() {
           </div>
         </Section>
 
+        {/* LS3B (INC-1658) — the Account panel's notice settings, in their own file. The section
+            draws itself only once the door answers a kind of notice for this panel (none today):
+            no block while the read is out, none when the panel has no kind. */}
+        <NoticeSettings panel="account" quiet />
         <ThisDeviceSection />
         {/* REQ-039 (Lovable L7) — the App part: the one Install control and its hints. */}
         <InstallControl />

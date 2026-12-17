@@ -327,7 +327,6 @@ export const enBase = {
   "panel.myListingsShort": "My listing",
   "panel.account": "Account",
   "panel.admin": "Admin",
-  "navSection.manage": "Manage",
   "nav.dashboard": "Dashboard",
   "nav.postListing": "Post listing",
   "nav.postShort": "Post listing",

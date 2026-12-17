@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
   panel: "account" as PanelId,
   navOpen: false,
   unseen: undefined as UnseenNoticesState,
+  pathname: "/",
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -55,8 +56,14 @@ vi.mock("@tanstack/react-router", () => ({
   useRouterState: ({ select }: { select?: (state: unknown) => unknown } = {}) =>
     select
       ? select({
-          matches: [{ staticData: { adminNav: state.panel === "admin" } }],
-          location: { pathname: "/", hash: "", href: "/", searchStr: "" },
+          matches: [
+            {
+              staticData: { adminNav: state.panel === "admin" },
+              routeId: state.pathname,
+              pathname: state.pathname,
+            },
+          ],
+          location: { pathname: state.pathname, hash: "", href: state.pathname, searchStr: "" },
           resolvedLocation: { pathname: "/", hash: "", href: "/" },
         })
       : {},
@@ -126,6 +133,24 @@ describe("each panel's Notifications row (LS3A)", () => {
     state.panel = "account";
     state.navOpen = false;
     state.unseen = undefined;
+    state.pathname = "/";
+  });
+
+  it("RNC-6 one row is current: on the Seller Centre's Settings and Notifications pages the page's own row alone, never My listings above it (INC-1661); on an ad's page, My listings uf:S23.2", () => {
+    state.panel = "my-listings";
+    const currentAt = (pathname: string) => {
+      state.pathname = pathname;
+      const { unmount } = render(<AppRail />);
+      const rows = ["ml-listings", "ml-notifications", "ml-settings"].filter(
+        (id) => screen.getByTestId(`rail-item-${id}`).getAttribute("aria-current") === "page",
+      );
+      unmount();
+      return rows;
+    };
+    expect(currentAt("/my-listings/settings")).toEqual(["ml-settings"]);
+    expect(currentAt("/my-listings/notifications")).toEqual(["ml-notifications"]);
+    expect(currentAt("/my-listings")).toEqual(["ml-listings"]);
+    expect(currentAt("/my-listings/3b241101-e2bb-4255-8caf-4136c566a962")).toEqual(["ml-listings"]);
   });
 
   it("RNC-1 the row of the Account, Seller Centre and Admin panel carries its own panel's count beside it (99+ at 100) and in its name, in English and Amharic uf:S6b.9", () => {

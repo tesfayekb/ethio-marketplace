@@ -399,6 +399,7 @@ S18.24 | INST-3 | Dismissed: the spent prompt is gone until the browser offers a
 S18.25 | INST-4 | Not offered: no App part drawn
 S18.26 | INST-5 | Telegram's or Facebook's in-app browser: `settings.app.inApp.hint` `settings-app-inApp`
 S18.27 | INST-6 | An iPhone: `settings.app.ios.hint` `settings-app-ios`
+S18.28 | - | The section Notifications (`notice-settings`, id `notifications`, after Security) is drawn only while the Account panel has a kind of notice (`my_notice_prefs` answers one); none today, so no section and no empty block, nor while the read is out; a failed read is said in the section with Retry
 screen S19 | /offline | Screen 19 — the offline page: `src/routes/offline.tsx`, the service worker's answer when a page's network read fails (public/sw.js, REQ-039)
 S19.1 | OFP-1,OFP-2 | `offline.title`, `offline.body` and Try again `common.tryAgain` `offline-try-again`, which reads the page afresh; never indexed
 screen S20 | /why-refused | Screen 20 — why an ad is refused: `src/routes/why-refused.tsx` → screening/why-refused-page.tsx (Stage 2 screens, part C)
@@ -415,14 +416,21 @@ S21.4 | NPS-5 | A refused seen mark changes nothing on the page
 S21.5 | NLS-1,NLS-3 | Each row: the event's sentence, the ad's title as its link, the date and the unseen dot; a row with no ad draws the sentence alone, an unknown event the general line
 S21.6 | NRT-1,NRT-2 | Signed out: the sign-in return (`/account` covers the path)
 S21.7 | ANC-1,ANC-2 | The account page's Notifications card: the Account panel's three newest, a failed read with Retry, and the link to its page
-S21.8 | - | The Account panel's notice settings under the list (`my_notice_prefs`): loading, a failed read with Retry, the line `notices.settings.none` while no notice can be switched, a required row drawn with `notices.settings.required` and no switch, a switch per channel that sets it (`my_notice_pref_set`), and a refusal's words through the one refusal reader
+S21.8 | - | No settings block on the page (INC-1658). Under the list in every state of it (rows, empty, failed), the link `notice-settings-link` "Notification settings" (`notices.settings.title`) to /settings at its Notifications section, drawn only while the Account panel has a kind of notice (`my_notice_prefs` answers one); it has none today, so no link is drawn, nor while that read is out or failed
 screen S22 | /my-listings/notifications | Screen 22 — Seller notifications: `src/routes/my-listings_.notifications.tsx` → notices/seller-notifications-page.tsx (Stage 3, LS3A)
 S22.1 | - | Loading, the Seller panel's rows newest first (`my_panel_notices` for `selling`), a failed read with Retry; the Seller panel marked seen once after the first read that succeeds, in English and Amharic
 S22.2 | - | Empty `notices.empty.selling`
 S22.3 | - | Show more asks for the page after the answered id, hides without one, and never marks seen again; a refused seen mark changes nothing on the page
 S22.4 | - | Each row: the event's sentence, the ad's title as its link, the date and the unseen dot
-S22.5 | - | The Seller panel's notice settings under the list, as S21.8 for the Seller panel's events
+S22.5 | - | No settings block on the page (INC-1658). Under the list in every state of it (rows, empty, failed), the link `notice-settings-link` "Notification settings" to /my-listings/settings at its Notifications section
 S22.6 | NRT-3,NRT-4 | Signed out: the sign-in return to /my-listings/notifications
+screen S23 | /my-listings/settings | Screen 23 — Seller Centre settings: `src/routes/my-listings_.settings.tsx` (`requireSignedIn`) → notices/seller-settings-page.tsx (LS3B, INC-1658)
+S23.1 | - | Signed out: the sign-in return to /my-listings/settings; the page is drawn on the client, with the member strings, and asks not to be indexed
+S23.2 | - | The title "Settings" (`settings.title`), the Guide `sellerSettings-guide`, the trail Home › Seller Centre › Settings, and the one current row `rail-item-ml-settings` (never My listings above it, INC-1661)
+S23.3 | - | The section Notifications (`notice-settings`, id `notifications`): loading, and a failed read with Retry
+S23.4 | - | A row for every kind of notice of the Seller panel: its name, one line of what it tells, and "In the app" with the lock and Required, never a switch
+S23.5 | - | No channel on for the site: each row with the in-app cell alone, and no sentence in place of the rows
+S23.6 | - | A channel on for the site: its cell on each row, a switch where the notice may be muted (`my_notice_pref_set`), the lock and Required where it may not; every switch disabled while one saves; a refusal's words through the one refusal reader, the switch keeping the door's state
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
@@ -869,7 +877,7 @@ screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `adm
 A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the Admin panel's rows (`my_panel_notices` for `admin`), a failed read with Retry, and the Admin panel marked seen once after the first read that succeeds, in English and Amharic
 A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no read
 A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
-A40.4 | - | The staff notice switch under the list when `my_notice_prefs` answers `staff`: one switch per channel, or the line `notices.settings.none`
+A40.4 | - | No settings block on the page (INC-1658). Under the list in every state of it (rows, empty, failed), the link `notice-settings-link` "Notification settings" to /admin/settings at its Notifications section
 
 screen A41 | /admin/safety/words | Screen A41 — AI and safety, Second-judge words: `admin.safety_.words.tsx` → admin-safety/words-page.tsx (Stage 2, lane LWORDS)
 A41.1 | WRD-1,WRD-2 | Words tab and section after Policy; loading, a failed or malformed read with Retry, and the empty caption, at 360, 768 and 1280 px
@@ -889,3 +897,11 @@ A42.4 | NCP-8 | A locked kind draws `admin.notices.locked` and no site switch; i
 A42.5 | NCP-10,NCP-11 | Each write asks the second factor first; a cancelled second factor sends nothing and says nothing; while one change is out every control waits
 A42.6 | NCP-9 | `nothingChanged` and `notEditable` draw their own words and read the page again; a saved change says Saved
 A42.7 | NCP-5 | A person who may read and not change sees every switch drawn as its state with no control, and the line that says so
+
+screen A43 | /admin/settings | Screen A43 — Admin, Settings: `src/routes/admin.settings.tsx` → admin-notices/admin-settings-page.tsx (LS3B, INC-1658); no admin section, the /admin layout's gate alone
+A43.1 | - | The title "Settings" (`settings.title`) and the trail Home › Admin › Settings; the page is no section and asks what /admin asks; it carries no Guide yet (the Guide census leaves admin routes out; ruling owed)
+A43.2 | - | Under the section's heading, the scope line `notice-settings-scope` (`notices.settings.scope`), with the link `notice-settings-control-link` to /admin/notices only for a holder of `admin_notice_matrix`'s permission; a failed permission read is said as a failure
+A43.3 | - | A row for every staff kind of notice (the client's own list): its name, what it tells, and "In the app" with the lock and Required, never a switch
+A43.4 | - | The one switch row `notice-settings-staff` above the kinds when `my_notice_prefs` answers `staff` with a channel ("Email for staff notices"), set by the word `staff`
+A43.5 | - | The line `notice-settings-no-staff` (`notices.settings.noStaff`) when the door answers `staff` null: no row and no switch
+A43.6 | - | The section's loading, and a failed read with Retry
