@@ -5,6 +5,7 @@ import { clientError, ok, upstreamUnavailable } from "@/server/answer";
 import type { RouteContext } from "@/server/route";
 import { runAdTranslationJob } from "@/server/jobs/ad-translation-run";
 import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-catchup";
+import { runNoticeSendJob } from "@/server/jobs/notice-send";
 import { runScreeningJob } from "@/server/jobs/screening-run";
 import { runScreeningTestJob } from "@/server/jobs/screening-test-run";
 import { runStoragePurge } from "@/server/jobs/storage-purge";
@@ -28,13 +29,20 @@ import { log } from "@/server/log";
  * Every refusal is the same constant 401 body. The answer is counts only
  * (INC-981: pg_net's response table is readable at the SQL level).
  */
+/**
+ * Stage 3 a2 — a core is also handed the request's own origin (`new URL(request.url).origin`, the
+ * address the database called, as the sitemap's is): a job that writes a link to the site uses it;
+ * no stored origin exists and none is invented.
+ */
 type Core = (
   admin: Awaited<ReturnType<RouteContext["service"]>>,
   run: string,
+  origin: string,
 ) => Promise<RunResult>;
 export const JOBS: Readonly<Record<JobName, Core>> = {
   "ad-translation-run": (admin, run) => runAdTranslationJob(admin, run),
   "name-check-catchup": (admin, run) => runNameCheckCatchup(admin, run),
+  "notice-send": (admin, run, origin) => runNoticeSendJob(admin, run, origin),
   "screening-run": (admin, run) => runScreeningJob(admin, run),
   "screening-test-run": (admin, run) => runScreeningTestJob(admin, run),
   "storage-purge": (admin, run) => runStoragePurge(admin, run),
@@ -86,7 +94,7 @@ export async function jobHandler(
     return upstreamUnavailable(ctx.path, "job_run_claim", claim.status ?? 0);
   }
   const run = claim.data;
-  const result = await core(admin, run);
+  const result = await core(admin, run, new URL(ctx.request.url).origin);
   return ok({
     outcome: result.outcome,
     asked: result.asked,
