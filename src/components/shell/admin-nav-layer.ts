@@ -35,13 +35,29 @@ declare module "@tanstack/react-router" {
  * The rail draws them outside the strings gate (src/routes/__root.tsx), so their keys are
  * base keys and the map is the shell's (housekeeping turn 4, ruling 3).
  */
-export const NAV_ALERT_LABELS: Readonly<Record<NavAlertId, MessageKey>> = {
+const NAV_ALERT_LABELS: Readonly<Record<NavAlertId, MessageKey>> = {
   legalReview: "admin.nav.alert.legalReview",
   jobsAttention: "admin.nav.alert.jobsAttention",
 };
 
 /** INC-1407 — the words a mark whose read failed adds to its entry's name (a base key, as above). */
-export const NAV_ALERT_FAILED_LABEL: MessageKey = "admin.nav.alert.failed";
+const NAV_ALERT_FAILED_LABEL: MessageKey = "admin.nav.alert.failed";
+
+/** A mark, as its words are asked for: a raised alert by its id, or a read that failed. */
+export type NavMarkOf =
+  | { readonly state: "raised"; readonly alert: NavAlertId }
+  | { readonly state: "failed" };
+
+/**
+ * INC-1598 — THE ONE WORDS READER OF A MENU MARK: which check raised it, or that it could not be
+ * checked. Every drawer of a mark takes its words here (the rail's rows and their visible reason,
+ * the side panel's rows, the ☰'s hidden line, the Overview's failed step), so a mark is never
+ * drawn without a translated reason and no second place names these keys.
+ * Guard: src/features/admin/nav-alerts.census.test.ts (NAR).
+ */
+export function navMarkWords(mark: NavMarkOf): MessageKey {
+  return mark.state === "failed" ? NAV_ALERT_FAILED_LABEL : NAV_ALERT_LABELS[mark.alert];
+}
 
 /**
  * INC-1407 — the failed mark's marker: a hollow grey diamond, never the raised mark's red dot; the

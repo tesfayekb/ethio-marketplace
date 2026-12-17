@@ -206,20 +206,65 @@ comparison, the update, then `log_audit`. The audit row carries the names and va
 `badValue` for an unknown name or a NULL, `nothingChanged` for a value as it stands, `notEditable` for
 switching a locked event off (its priority and channel rows may change).
 
-## The screens (Stage 2, LS2H part 2)
+## The screens (Stage 2, LS2H part 2; Stage 3, LS3A turns 1 and 2)
 
-Three screens read the doors through one typed service, `src/features/notices/notices-service.ts`: a
-failed read is a typed `ReaderError`, an answer out of shape is `malformed`, and a staff notice's
-`country` is null when it was written for no market. The member's Notifications page
-(`/account/notifications`) and the account card read `my_notices`; the staff Notices page
-(`/admin/safety/notices`, shown only to a caller who may call `admin_screening_notices`) reads the
-staff door. Each page marks its audience seen once, after the first read that succeeds
-(`my_notices_seen`; a failed mark changes nothing on the page), and pages its list through
-`src/features/notices/use-notice-pages.ts` (a refetch of the first page drops the further pages held
-from the old one). Every sentence comes from `noticeLine`. The header's bell, a phone's dot and the
-staff tab's unseen mark (`my_notices_unseen`, `readUnseen`) follow in a later lane. Unit tests:
-`src/features/notices/` (NSV, NPS, NRT, SNLS) and `src/features/admin-safety/notices-page-states.test.tsx`
-(SNPG); the failure crawl rows FCR-94 and FCR-95.
+Every screen reads the panel doors through one typed service, `src/features/notices/notices-service.ts`:
+a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, and a staff notice's
+`country` is null when it was written for no market. No screen calls `my_notices`,
+`my_notices_unseen` or `my_notices_seen` any more (census UNR-3).
+
+- Each panel has its own Notifications page: Account (`/account/notifications`), Seller Centre
+  (`/my-listings/notifications`) and Admin (`/admin/safety/notices`, shown only to a caller who may
+  call `admin_screening_notices`, the section's door under PL1). Each reads `my_panel_notices` for
+  its own panel, marks only that panel seen once after the first read that succeeds (`my_panel_seen`,
+  `use-mark-seen-once.ts`; a failed mark changes nothing on the page) and pages its list through
+  `use-notice-pages.ts`. The five member events belong to the Seller panel, so the Account list is
+  empty for now and says where the ad notices are. The account page's card reads the Account panel.
+- One count read (`my_unseen`, `use-unseen-notices.ts`) serves every mark: there is no bell. A panel
+  holding something unseen carries a red dot on its name in the top tabs and the panel band, on its
+  bottom-bar item and on the menu button for the panel shown (`panel-dot.tsx`, `use-panel-dots.ts`);
+  the control's name carries the panel and the count. A panel's Notifications row carries the count
+  (`NavItem.unseen`). A failed count draws the shared failed mark, never a zero. The tab's title
+  carries the sum of the panels' counts. `notice-panels.ts` is the one map from a shell panel to
+  the doors' word.
+- Each page carries its panel's notice settings under the list (`notice-settings.tsx`,
+  `my_notice_prefs`, `my_notice_pref_set`): a switch where the person may switch a channel,
+  "Required" where they may not, one line while no notice can be switched, and the staff switch on
+  the Admin page when the door answers `staff`.
+- The Admin panel's Notifications row is the staff notices section (`safetyNotices` in
+  `src/features/admin/sections.ts`): the menu says Notifications (`nav.notifications`) and carries
+  the Admin panel's count (`unseen: "admin"`), while the section's gate stays
+  `admin_screening_notices`, because the panel doors ask no permission (PL1). From 768 px the row
+  sits in the group's side panel, where its count is said in the row's own words beside its name.
+- The control page (`/admin/notices`, section `noticeControl` in the System group, `src/features/admin-notices/`) reads
+  `admin_notice_matrix` once through its own typed service (`notice-control-service.ts`) and draws
+  two tables in the one console shape: the channels (switch, waiting, failed in 24 hours) and the
+  kinds (name, group, panel, priority, the site switch, one switch per channel), with a group filter
+  that offers every group the table allows. Each control names the door it calls (`useMayCall`);
+  without `services:manage` the state is drawn in words. A write goes through the second sign-in
+  (`StepUpGate`), reads the matrix again and says Saved; `nothingChanged` and `notEditable` draw
+  their own words through the one refusal reader and read the matrix again. A locked kind that is on
+  draws "Always on" and no site switch; its priority and its channels may still change. A group,
+  priority or panel outside the tables' lists is a malformed answer, never a half-read row.
+
+Every sentence and label comes from `notice-words.ts`; the control page's own labels are
+`admin.notices.*`. Unit tests: `src/features/notices/` (NSV, UUN, NPS, SLN, NSET, NRT, SNLS, UNR,
+MSC), `src/components/shell/` (PND, UNB, UBD, RNC), `src/config/panels.test.ts` (PNL),
+`src/features/admin-safety/notices-page-states.test.tsx` (SNPG), `src/features/admin-notices/` (NCSV,
+NCP) and `src/features/admin/` (NCS-1, AMR-5, AMR-6); the failure crawl rows FCR-94, FCR-95 and
+FCR-97.
+
+### The admin menu's marks say their reason (INC-1598)
+
+A menu mark is never colour or shape alone. `navMarkWords` (`src/components/shell/admin-nav-layer.ts`)
+is the one reader of a mark's words: which check raised it, or that it could not be checked. A
+marked row draws them beside its name (`RowMarkReason`, `rail-alert-reason`) in the rail and in the
+phone menu; a side panel's row says them in its own name; the folded rail and the closed menu's
+button keep the mark alone, their accessible name carrying the words. The Operations page names the
+jobs the mark points at above its jobs table (`admin-operations-jobs-marked`). The census
+`src/features/admin/nav-alerts.census.test.ts` (NAR-1 to NAR-4) fails when an alert has no words in
+both base catalogues, when another file names a mark's key, or when a mark is built without its
+reason.
 
 ## Retention
 

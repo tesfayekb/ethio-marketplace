@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { CARD_SURFACE } from "@/components/layout/surface";
+import { navMarkWords } from "@/components/shell/admin-nav-layer";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { useMayCall } from "@/features/permissions/use-may-call";
@@ -24,7 +25,8 @@ const STATE_WORDS: Readonly<Record<StepState, MessageKey>> = {
   done: "admin.safety.start.done",
   notDone: "admin.safety.start.notDone",
   checking: "admin.safety.start.checking",
-  failed: "admin.nav.alert.failed",
+  // INC-1598 — "could not be checked" is the menu marks' own word, from their one reader.
+  failed: navMarkWords({ state: "failed" }),
 };
 
 /** INC-1604 — the Overview's first three steps, each read from an existing read (DEC-464). */

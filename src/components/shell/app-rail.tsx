@@ -23,14 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANELS, categoryIcon, visibleItems } from "@/config/panels";
-import { RowMark, type RowMarkState } from "@/components/shell/row-mark";
+import { RowMark, RowMarkReason, type RowMarkState } from "@/components/shell/row-mark";
 import type { NavAlertStates, NavItem } from "@/config/panels.types";
-import {
-  NAV_ALERT_FAILED_LABEL,
-  NAV_ALERT_LABELS,
-  useAdminNav,
-  type AdminNavLayer,
-} from "@/components/shell/admin-nav-layer";
+import { usePanelDots } from "@/components/shell/use-panel-dots";
+import { panelOfNotices } from "@/features/notices/notice-panels";
+import { navMarkWords, useAdminNav, type AdminNavLayer } from "@/components/shell/admin-nav-layer";
 import {
   childrenOf,
   feedRouteOf,
@@ -171,6 +168,10 @@ type RailNode = {
   alert?: boolean;
   /** INC-1407 — the mark's read failed: its reader's failure class, drawn as the grey marker. */
   alertFailed?: RowMarkState["alertFailed"];
+  /** INC-1598 — the mark's reason in words, drawn beside the row's name. */
+  reason?: string;
+  /** Stage 3 (LS3A, DEC-659) — the row's unseen count (its panel's), as drawn: "3", "99+". */
+  count?: string;
 };
 
 /**
@@ -185,6 +186,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
   const strip = variant === "strip";
   const compact = variant === "strip" || variant === "menu";
   const hide = useHide();
+  const collapsed = useContext(CollapsedContext);
   const itemBase = useItemBase();
   const testid =
     node.testid && (strip ? `strip-${node.testid.replace(/^rail-/, "")}` : node.testid);
@@ -225,9 +227,37 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             />
           ) : null}
           <RowMark alert={node.alert} alertFailed={node.alertFailed} />
+          {/* LS3A — a folded rail has no room for the count: the row's icon carries the dot. */}
+          {node.count !== undefined && (collapsed || strip) ? (
+            <span
+              aria-hidden="true"
+              data-testid="rail-count-dot"
+              className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive"
+            />
+          ) : null}
         </span>
       ) : null}
       <CutText className={cn(hide, strip && "sr-only")} text={node.label} />
+      {/* INC-1598 — the mark's reason in words; the folded rail keeps the mark, its name the words. */}
+      {node.reason !== undefined && !strip ? (
+        <RowMarkReason
+          reason={node.reason}
+          failed={node.alertFailed !== undefined}
+          className={hide}
+        />
+      ) : null}
+      {node.count !== undefined && !strip ? (
+        <span
+          aria-hidden="true"
+          data-testid="rail-count"
+          className={cn(
+            hide,
+            "ms-auto shrink-0 rounded-full bg-destructive px-1.5 text-xs font-semibold leading-5 text-destructive-foreground",
+          )}
+        >
+          {node.count}
+        </span>
+      ) : null}
     </>
   );
   const pad = { "--rail-pad": `${0.75 + depth * 1}rem` } as React.CSSProperties;
@@ -794,6 +824,7 @@ function PanelMenuNav({
   const { t } = useI18n();
   const { auth } = useShell();
   const collapsed = useContext(CollapsedContext);
+  const dotOf = usePanelDots();
   const items = visibleItems(panelItems, auth).filter(
     (item) => !compact || item.id !== "post-entry",
   );
@@ -833,25 +864,37 @@ function PanelMenuNav({
    * a side panel, a closed sub-menu), the first raised alert among its items, else the first failed
    * read, in the row's own name. The panel's rows carry their own marks (navLevelOf's `mark`).
    */
-  const markOf = (item: NavItem): RowMarkState & { accessibleLabel?: string } => {
+  const markOf = (item: NavItem): RowMarkState & { accessibleLabel?: string; count?: string } => {
     const own = (from: NavItem) =>
       from.alert === undefined ? undefined : { id: from.alert, mark: alerts.get(from.alert) };
     const all = (from: NavItem): NavItem[] => [from, ...(from.children ?? []).flatMap(all)];
     const hides = (item.children?.length ?? 0) > 0 && (opensPanel(item) || !item.group);
     const found = (hides ? all(item) : [item]).map(own);
     const raised = found.find((entry) => entry?.mark?.state === "raised");
-    if (raised)
-      return {
-        alert: true,
-        accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_LABELS[raised.id])}`,
-      };
+    if (raised) {
+      const reason = t(navMarkWords({ state: "raised", alert: raised.id }));
+      return { alert: true, reason, accessibleLabel: `${t(item.labelKey)} — ${reason}` };
+    }
+    const couldNotCheck = t(navMarkWords({ state: "failed" }));
     const failed = found.find((entry) => entry?.mark?.state === "failed")?.mark;
-    return failed?.state === "failed"
+    if (failed?.state === "failed")
+      return {
+        alertFailed: { reason: failed.reason, diagnostic: failed.diagnostic },
+        reason: couldNotCheck,
+        accessibleLabel: `${t(item.labelKey)} — ${couldNotCheck}`,
+      };
+    // Stage 3 (LS3A, DEC-659) — a panel's Notifications row: its panel's count, or the failed mark.
+    if (item.unseen === undefined) return {};
+    const dot = dotOf(panelOfNotices(item.unseen));
+    if (dot.kind === "none") return {};
+    const accessibleLabel = `${t(item.labelKey)} — ${dot.name}`;
+    return dot.kind === "failed"
       ? {
-          alertFailed: { reason: failed.reason, diagnostic: failed.diagnostic },
-          accessibleLabel: `${t(item.labelKey)} — ${t(NAV_ALERT_FAILED_LABEL)}`,
+          alertFailed: { reason: dot.reason, diagnostic: dot.diagnostic },
+          reason: couldNotCheck,
+          accessibleLabel,
         }
-      : {};
+      : { count: dot.count, accessibleLabel };
   };
 
   const toNode = (item: NavItem): RailNode => {
@@ -933,7 +976,15 @@ function PanelMenuNav({
           // DEC-302 (R1d-c b) — the rows are built in the on-demand layer (navLevelOf).
           itemsOf={(id: string) =>
             overlays.submenuLevels.navLevelOf(items, id, {
-              label: (item) => t(item.labelKey),
+              // INC-1598 — a side panel's row says its mark's reason, or its count, in its own
+              // words beside its name; the panel's header (the opened row) keeps its name alone.
+              label: (item) => {
+                const name = t(item.labelKey);
+                if (item.id === id) return name;
+                const mark = markOf(item);
+                const beside = mark.reason ?? mark.count;
+                return beside === undefined ? name : `${name} — ${beside}`;
+              },
               isCurrent,
               holdsCurrent,
               opensPanel,

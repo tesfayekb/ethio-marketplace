@@ -1,5 +1,6 @@
 import {
   Bell,
+  BellRing,
   Activity,
   BadgeDollarSign,
   BookCheck,
@@ -75,6 +76,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   monetisation: Coins,
   listings: List,
   ai: Sparkles,
+  // Stage 3 (LS3A, DEC-686) — the notice control page: the bell that rings for the whole site.
+  noticeControl: BellRing,
   // Stage 2 screens, part A — the AI and safety area.
   safety: ShieldHalf,
   safetyExceptions: ListChecks,
@@ -117,6 +120,7 @@ function toItem(section: AdminSection): NavItem {
     path: section.path,
     requiredPermission: doorPermission(section.door),
     ...("alert" in section ? { alert: section.alert } : {}),
+    ...("unseen" in section ? { unseen: section.unseen } : {}),
   };
 }
 

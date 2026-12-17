@@ -243,8 +243,18 @@ export const enGuide = {
   "notifications.guide.what": "Notices about your ads and appeals, newest first.",
   "notifications.guide.part.item": "Each line says what happened; tap the ad's title to open it.",
   "notifications.guide.part.unseen": "A dot marks a notice you had not seen.",
+  "notifications.guide.part.settings":
+    "Under the list, the notifications you may switch off, each with its switch.",
   "notifications.guide.how": "Opening this page marks every notice seen.",
   "notifications.guide.next": "Open My listings",
+  "accountNotifications.guide.what":
+    "Notices about your account, newest first. Notices about your ads are in Seller Centre.",
+  "accountNotifications.guide.part.item": "Each line says what happened.",
+  "accountNotifications.guide.part.unseen": "A dot marks a notice you had not seen.",
+  "accountNotifications.guide.part.settings":
+    "Under the list, the notifications you may switch off, each with its switch.",
+  "accountNotifications.guide.how": "Opening this page marks every notice here seen.",
+  "accountNotifications.guide.next": "Open Settings",
   "settings.guide.what": "How you sign in and keep your account safe.",
   "settings.guide.part.identity": "The e-mail and name on your account.",
   "settings.guide.part.signIn":
@@ -625,4 +635,29 @@ export const enGuide = {
   "admin.safety.quality.guide.how":
     "Read the scores and choose which columns to show. This table has no write action; sets are brought in, sealed and run on Models and languages.",
   "admin.safety.quality.guide.next": "Open Models and languages to bring in, seal or run a set.",
+  "admin.notices.channels.guide.what":
+    "Each way a notice can go out, for the whole site: its switch, and how many notices are waiting or failed.",
+  "admin.notices.channels.guide.col.channel": "The way the notice goes out, such as email.",
+  "admin.notices.channels.guide.col.enabled":
+    "On: notices go out this way. Off: nothing goes out this way, whatever each notice says.",
+  "admin.notices.channels.guide.col.queued": "Notices waiting to go out this way.",
+  "admin.notices.channels.guide.col.failed":
+    "Notices that could not go out this way in the last 24 hours.",
+  "admin.notices.channels.guide.how":
+    "Turn a channel's switch on or off. Each change asks for your second factor and is kept in the audit log. Nothing here is added or removed.",
+  "admin.notices.channels.guide.next": "Go to the notices and set each one's switches.",
+  "admin.notices.kinds.guide.what":
+    "Every notice the site sends: its group, the panel it shows in, its priority, its switch for the whole site and its switch for each channel.",
+  "admin.notices.kinds.guide.col.kind": "What the notice tells a person.",
+  "admin.notices.kinds.guide.col.group": "The group the notice belongs to. Filters sort by it.",
+  "admin.notices.kinds.guide.col.panel":
+    "The panel whose Notifications page lists it: Account, Seller Centre or Admin.",
+  "admin.notices.kinds.guide.col.priority": "Urgent, Important or Routine.",
+  "admin.notices.kinds.guide.col.site":
+    "On: the notice is sent. Off: it is not sent to anyone. Always on: this notice cannot be switched off.",
+  "admin.notices.kinds.guide.col.channels":
+    "One switch for each channel the notice can go out on. A channel that is off for the whole site sends nothing.",
+  "admin.notices.kinds.guide.how":
+    "Choose a priority or turn a switch. Each change asks for your second factor and is kept in the audit log. Use Filters to show one group. Nothing here is added or removed.",
+  "admin.notices.kinds.guide.next": "Open Notifications to read the staff notices.",
 } as const;

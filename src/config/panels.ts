@@ -85,6 +85,14 @@ export const PANELS: Record<PanelId, Panel> = {
       { id: "ml-dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
       { id: "ml-listings", labelKey: "nav.myListings", icon: ListChecks, path: "/my-listings" },
       { id: "ml-messages", labelKey: "nav.messages", icon: MessageSquare },
+      // Stage 3 (LS3A, DEC-659) — the Seller panel's own notices, with its count.
+      {
+        id: "ml-notifications",
+        labelKey: "nav.notifications",
+        icon: Bell,
+        path: "/my-listings/notifications",
+        unseen: "selling",
+      },
       { id: "ml-featured", labelKey: "nav.featured", icon: Sparkles },
       {
         id: "ml-manage",
@@ -110,6 +118,7 @@ export const PANELS: Record<PanelId, Panel> = {
         labelKey: "nav.notifications",
         icon: Bell,
         path: "/account/notifications",
+        unseen: "account",
       },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },
@@ -144,6 +153,19 @@ export const PANELS: Record<PanelId, Panel> = {
     items: [],
   },
 };
+
+/**
+ * INC-1657 — the row of a panel's own page at this address, or null. A panel row with a path is a
+ * fixed page (My listings, Notifications …), so a reader that takes the last part of an address
+ * for a row's id (the breadcrumbs' ad crumb under /my-listings/) asks here first: a fixed page is
+ * never an id. It reads the panels' top rows, where every such page sits; the census PRW-1 fails
+ * when a fixed route under such a base has no row here.
+ */
+export function panelRowAt(pathname: string): NavItem | null {
+  for (const panel of Object.values(PANELS))
+    for (const item of panel.items) if (item.path === pathname) return item;
+  return null;
+}
 
 /**
  * The ordered panels this user may see.

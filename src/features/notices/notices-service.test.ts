@@ -8,8 +8,17 @@ vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
 }));
 
+import { MATRIX_ANSWER } from "@/features/admin-notices/matrix-answer.fixture";
+
 import { memberPage, staffPage } from "./notice-fixture";
-import { markSeen, readMyNotices, readStaffNotices, readUnseen } from "./notices-service";
+import {
+  markSeen,
+  readAdminNotices,
+  readNoticePrefs,
+  readPanelNotices,
+  readUnseen,
+  setNoticePref,
+} from "./notices-service";
 
 const ok = (data: unknown) => ({ data, error: null });
 const refused = (reason: string) => ({
@@ -19,22 +28,57 @@ const refused = (reason: string) => ({
 
 beforeEach(() => state.rpc.mockReset());
 
-describe("the notices' service (Stage 2, LS2H Part 2)", () => {
-  it("NSV-1 readMyNotices asks my_notices for a page, and for the next page after an id", async () => {
-    state.rpc.mockResolvedValue(ok(memberPage));
-    expect(await readMyNotices()).toEqual(memberPage);
-    expect(state.rpc).toHaveBeenLastCalledWith("my_notices", { p_limit: 20 });
-    await readMyNotices(3, "00000000-0000-4000-8000-000000000099");
-    expect(state.rpc).toHaveBeenLastCalledWith("my_notices", {
+/**
+ * The door's own rows: `my_panel_notices` answers nine keys a row — id, event, group, priority,
+ * facts, country, created_at, seen, listing — and an Admin row's listing is null. The parser reads
+ * these; the typed screen fixture keeps the keys a screen draws. The values beside the fixture's
+ * (LS3A ruling 3, I1) are captured on ethio-staging on 2026-12-16: every stored notice there is a
+ * changed setting with group `staff`, priority `routine`, panel `admin`, country null and one fact
+ * (the action), which the fixture's last row is. Every other row is COMPOSED: its group and
+ * priority are its own event's line of the captured matrix (matrix-answer.fixture.ts), and a
+ * member row's country is null, the one country the capture holds.
+ */
+const kindOf = (event: string) => {
+  const kind = MATRIX_ANSWER.events.find((entry) => entry.event === event);
+  if (kind === undefined) throw new Error(`the captured matrix has no ${event}`);
+  return { group: kind.group, priority: kind.priority };
+};
+const memberRow = (item: (typeof memberPage.items)[number]) => ({
+  ...item,
+  ...kindOf(item.event),
+  country: null,
+});
+const adminRow = (item: (typeof staffPage.items)[number]) => ({
+  ...item,
+  ...kindOf(item.event),
+  listing: null,
+});
+const memberAnswer = { ...memberPage, items: memberPage.items.map(memberRow) };
+const adminAnswer = { ...staffPage, items: staffPage.items.map(adminRow) };
+
+describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
+  it("NSV-1 readPanelNotices asks my_panel_notices for a member panel's page, and for the next page after an id", async () => {
+    state.rpc.mockResolvedValue(ok(memberAnswer));
+    expect(await readPanelNotices("selling")).toEqual(memberPage);
+    expect(state.rpc).toHaveBeenLastCalledWith("my_panel_notices", {
+      p_panel: "selling",
+      p_limit: 20,
+    });
+    await readPanelNotices("account", 3, "00000000-0000-4000-8000-000000000099");
+    expect(state.rpc).toHaveBeenLastCalledWith("my_panel_notices", {
+      p_panel: "account",
       p_limit: 3,
       p_before: "00000000-0000-4000-8000-000000000099",
     });
   });
 
-  it("NSV-2 readStaffNotices asks admin_screening_notices and keeps each row's market", async () => {
-    state.rpc.mockResolvedValue(ok(staffPage));
-    const page = await readStaffNotices(20, null);
-    expect(state.rpc).toHaveBeenLastCalledWith("admin_screening_notices", { p_limit: 20 });
+  it("NSV-2 readAdminNotices asks my_panel_notices for the admin panel and keeps each row's market", async () => {
+    state.rpc.mockResolvedValue(ok(adminAnswer));
+    const page = await readAdminNotices(20, null);
+    expect(state.rpc).toHaveBeenLastCalledWith("my_panel_notices", {
+      p_panel: "admin",
+      p_limit: 20,
+    });
     // The fixture's last row is the notice written for no market: its country reads null, the rest read "ET".
     expect(page.items.map((item) => item.country)).toEqual([
       ...staffPage.items.slice(0, -1).map(() => "ET"),
@@ -42,7 +86,7 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
     ]);
     expect(page.next).toBeNull();
     // A country that is neither null nor a string — a number, or no key at all — is still malformed.
-    const [row] = staffPage.items;
+    const [row] = adminAnswer.items;
     if (row === undefined) throw new Error("fixture empty");
     const noCountry = {
       id: row.id,
@@ -50,17 +94,20 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
       facts: row.facts,
       created_at: row.created_at,
       seen: row.seen,
+      group: row.group,
+      priority: row.priority,
+      listing: row.listing,
     };
     for (const answered of [{ ...row, country: 7 }, noCountry]) {
       state.rpc.mockResolvedValue(ok({ items: [answered], next: null, unseen: 0 }));
-      const error = await readStaffNotices(20, null).catch((caught: unknown) => caught);
+      const error = await readAdminNotices(20, null).catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(ReaderError);
       expect((error as ReaderError).failure.class).toBe("malformed");
     }
   });
 
   it("NSV-3 an answer out of shape is a malformed ReaderError, never a half-read row", async () => {
-    const [first] = memberPage.items;
+    const [first] = memberAnswer.items;
     for (const data of [
       null,
       { items: "x", next: null, unseen: 0 },
@@ -71,7 +118,7 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
       { items: [{ ...first, listing: { id: "a" } }], next: null, unseen: 0 },
     ]) {
       state.rpc.mockResolvedValue(ok(data));
-      const error = await readMyNotices().catch((caught: unknown) => caught);
+      const error = await readPanelNotices("selling").catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(ReaderError);
       expect((error as ReaderError).failure.class).toBe("malformed");
     }
@@ -80,26 +127,35 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
   it("NSV-4 a refusal (notSignedIn, badValue) reaches the screen as a ReaderError the refusal reader reads", async () => {
     for (const reason of ["notSignedIn", "badValue"]) {
       state.rpc.mockResolvedValue(refused(reason));
-      const error = await readMyNotices().catch((caught: unknown) => caught);
+      const error = await readPanelNotices("account").catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(ReaderError);
       expect(refusalCode(error)).toBe(reason);
     }
   });
 
-  it("NSV-5 readUnseen reads both counts, and a null staff count for a person who holds none", async () => {
-    state.rpc.mockResolvedValue(ok({ member: 7, staff: null }));
-    expect(await readUnseen()).toEqual({ member: 7, staff: null });
-    expect(state.rpc).toHaveBeenLastCalledWith("my_notices_unseen", undefined);
-    state.rpc.mockResolvedValue(ok({ member: 100, staff: 3 }));
-    expect(await readUnseen()).toEqual({ member: 100, staff: 3 });
-    state.rpc.mockResolvedValue(ok({ member: "7", staff: null }));
-    await expect(readUnseen()).rejects.toBeInstanceOf(ReaderError);
+  it("NSV-5 readUnseen reads one count for each panel, and a null Admin count for a person who reads no staff notice", async () => {
+    const panels = (account: unknown, selling: unknown, admin: unknown) => ({
+      panels: {
+        account: { notices: account },
+        selling: { notices: selling },
+        admin: admin === null ? null : { notices: admin },
+      },
+    });
+    state.rpc.mockResolvedValue(ok(panels(7, 2, null)));
+    expect(await readUnseen()).toEqual({ account: 7, selling: 2, admin: null });
+    expect(state.rpc).toHaveBeenLastCalledWith("my_unseen", undefined);
+    state.rpc.mockResolvedValue(ok(panels(0, 100, 3)));
+    expect(await readUnseen()).toEqual({ account: 0, selling: 100, admin: 3 });
+    for (const data of [panels("7", 0, null), panels(1, -1, null), { panels: null }, {}]) {
+      state.rpc.mockResolvedValue(ok(data));
+      await expect(readUnseen()).rejects.toBeInstanceOf(ReaderError);
+    }
   });
 
-  it("NSV-6 markSeen names its audience; the door's returned refusal is a ReaderError too", async () => {
+  it("NSV-6 markSeen names its panel; the door's returned refusal is a ReaderError too", async () => {
     state.rpc.mockResolvedValue(ok({ seen_at: "2026-12-12T11:00:00Z" }));
-    await markSeen("staff");
-    expect(state.rpc).toHaveBeenLastCalledWith("my_notices_seen", { p_audience: "staff" });
+    await markSeen("admin");
+    expect(state.rpc).toHaveBeenLastCalledWith("my_panel_seen", { p_panel: "admin" });
     state.rpc.mockResolvedValue(
       ok({
         ok: false,
@@ -108,8 +164,67 @@ describe("the notices' service (Stage 2, LS2H Part 2)", () => {
         refusals: [{ reason: "rateLimited", detail: "notice_seen" }],
       }),
     );
-    const error = await markSeen("member").catch((caught: unknown) => caught);
+    const error = await markSeen("selling").catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ReaderError);
     expect(refusalCode(error)).toBe("rateLimited");
+  });
+
+  it("NSV-7 readNoticePrefs reads each event's channels and the staff switch; a null staff stays null; an answer out of shape is malformed", async () => {
+    const event = {
+      event: "listing.refused",
+      group: "ads",
+      priority: "important",
+      panel: "selling",
+      channels: [{ channel: "email", on: true, may_mute: false }],
+    };
+    state.rpc.mockResolvedValue(ok({ events: [event], staff: null }));
+    expect(await readNoticePrefs()).toEqual({
+      events: [
+        {
+          event: "listing.refused",
+          panel: "selling",
+          channels: [{ channel: "email", on: true, mayMute: false }],
+        },
+      ],
+      staff: null,
+    });
+    expect(state.rpc).toHaveBeenLastCalledWith("my_notice_prefs", undefined);
+    state.rpc.mockResolvedValue(
+      ok({ events: [], staff: { channels: [{ channel: "email", on: false }] } }),
+    );
+    expect(await readNoticePrefs()).toEqual({
+      events: [],
+      staff: { channels: [{ channel: "email", on: false, mayMute: true }] },
+    });
+    for (const data of [
+      null,
+      { events: "x", staff: null },
+      {
+        events: [{ ...event, channels: [{ channel: "email", on: "yes", may_mute: true }] }],
+        staff: null,
+      },
+      { events: [], staff: { channels: "x" } },
+    ]) {
+      state.rpc.mockResolvedValue(ok(data));
+      const error = await readNoticePrefs().catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(ReaderError);
+      expect((error as ReaderError).failure.class).toBe("malformed");
+    }
+  });
+
+  it("NSV-8 setNoticePref names the event, the channel and the state; notEditable reaches the screen as a ReaderError", async () => {
+    state.rpc.mockResolvedValue(ok({ event: "staff", channel: "email", on: false }));
+    await setNoticePref("staff", "email", false);
+    expect(state.rpc).toHaveBeenLastCalledWith("my_notice_pref_set", {
+      p_event: "staff",
+      p_channel: "email",
+      p_on: false,
+    });
+    state.rpc.mockResolvedValue(refused("notEditable"));
+    const error = await setNoticePref("listing.refused", "email", false).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(ReaderError);
+    expect(refusalCode(error)).toBe("notEditable");
   });
 });

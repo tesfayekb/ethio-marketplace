@@ -18,7 +18,7 @@ import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n, type MessageKey } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
-import { OUTCOME_KEY, PAUSE_KEY, type JobHealth } from "@/lib/job-health";
+import { jobNeedsAttention, OUTCOME_KEY, PAUSE_KEY, type JobHealth } from "@/lib/job-health";
 import { ownValue } from "@/lib/own-key";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { fill, readRefusal, refusalText } from "@/lib/refusal";
@@ -39,7 +39,9 @@ const LOCKED = ["job", "action"];
  * last run, and Resume on a paused row for a caller `mayResume` allows (admin_job_resume, through
  * the page's guard). A failed read is the failure notice with Retry, never an empty table.
  *
- * Testids: `admin-operations-jobs`, rows `admin-operations-job-<job>`, Resume
+ * INC-1598 — above the table, one line names the jobs the menu's mark points at, while any does.
+ *
+ * Testids: `admin-operations-jobs`, `admin-operations-jobs-marked`, rows `admin-operations-job-<job>`, Resume
  * `admin-operations-job-resume-<job>`, `admin-operations-jobs-loading`,
  * `admin-operations-jobs-error`, `admin-operations-jobs-notice`.
  */
@@ -162,6 +164,9 @@ export function JobsTable({
   ];
   const columns = visibleColumns(allColumns, hidden, LOCKED);
   const rows = jobs.data ?? [];
+  // INC-1598 — the menu's mark on Operations is raised by these jobs (the mark's own rule,
+  // jobNeedsAttention, over this same read): the page names them, so the mark leads somewhere.
+  const marked = rows.filter(jobNeedsAttention).map((row) => nameOf(row.job));
 
   return (
     <section data-testid="admin-operations-jobs" className="min-w-0 space-y-3">
@@ -170,6 +175,14 @@ export function JobsTable({
         level="h2"
         title={t("admin.operations.jobs.title")}
       />
+      {marked.length > 0 ? (
+        <p
+          data-testid="admin-operations-jobs-marked"
+          className="break-words text-sm text-foreground"
+        >
+          {tv("admin.operations.jobs.marked", { jobs: marked.join(", ") })}
+        </p>
+      ) : null}
       <DataTable<JobHealth>
         columns={columns}
         rows={rows}

@@ -22,7 +22,8 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({
     ...i18nStandIn(
-      (key: string) => ownValue(state.language === "am" ? am : en, key),
+      // A key with no Amharic yet reads the English, as the app's own fallback does (D3).
+      (key: string) => ownValue(state.language === "am" ? am : en, key) ?? ownValue(en, key),
       state.language,
     ),
     language: state.language,
@@ -271,6 +272,46 @@ describe("OPS-J within the row", () => {
       ),
     );
     expect(within(row("ai-calls-prune") as HTMLElement).queryByRole("button")).toBeNull();
+  });
+
+  it("OPS-J12 the page names the jobs the menu's mark points at (late, sent but not answered, paused), in the door's order, and draws no such line while none needs attention uf:A1.9", async () => {
+    answer({
+      data: [
+        entry("ai-calls-prune", { last: run("ok") }),
+        entry("storage-purge", { overdue: true }),
+        entry("name-check-catchup", {
+          last: run("dispatched", { finished_at: null }),
+          dispatched_unclaimed: true,
+        }),
+        entry("seller-name-sweep", { paused: PAUSE }),
+        entry("brand-new-job", { overdue: true }),
+      ],
+      error: null,
+    });
+    draw();
+    const line = await screen.findByTestId("admin-operations-jobs-marked");
+    expect(line).toHaveTextContent(
+      word("admin.operations.jobs.marked").replace(
+        "{jobs}",
+        [
+          word("admin.operations.jobs.name.storage_purge"),
+          word("admin.screening.job.title"),
+          word("admin.operations.jobs.name.seller_name_sweep"),
+          "brand-new-job",
+        ].join(", "),
+      ),
+    );
+    expect(line).not.toHaveTextContent(word("admin.operations.jobs.name.ai_calls_prune"));
+    cleanup();
+
+    answer({ data: [entry("ai-calls-prune", { last: run("ok") })], error: null });
+    draw();
+    await waitFor(() =>
+      expect(screen.getAllByTestId("admin-operations-job-ai-calls-prune").length).toBeGreaterThan(
+        0,
+      ),
+    );
+    expect(screen.queryByTestId("admin-operations-jobs-marked")).toBeNull();
   });
 
   it("OPS-J11 an answered empty list says so; a read that never ran says nothing", async () => {

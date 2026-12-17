@@ -40,6 +40,7 @@ import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminMonetisationRouteImport } from './routes/admin.monetisation'
+import { Route as AdminNoticesRouteImport } from './routes/admin.notices'
 import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPlacesRouteImport } from './routes/admin.places'
@@ -67,6 +68,7 @@ import { Route as LegalKindRouteImport } from './routes/legal.$kind'
 import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
 import { Route as LegalPublishingRouteImport } from './routes/legal.publishing'
 import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$listingId'
+import { Route as MyListingsNotificationsRouteImport } from './routes/my-listings_.notifications'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
 import { Route as AccountLegalVersionIdRouteImport } from './routes/account_.legal_.$versionId'
 import { Route as AdminErrorsGroupRouteImport } from './routes/admin.errors_.$group'
@@ -277,6 +279,11 @@ const AdminMonetisationRoute = AdminMonetisationRouteImport.update({
   path: '/monetisation',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminNoticesRoute = AdminNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOperationsRoute = AdminOperationsRouteImport.update({
   id: '/operations',
   path: '/operations',
@@ -410,6 +417,11 @@ const LegalPublishingRoute = LegalPublishingRouteImport.update({
 const MyListingsListingIdRoute = MyListingsListingIdRouteImport.update({
   id: '/my-listings_/$listingId',
   path: '/my-listings/$listingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyListingsNotificationsRoute = MyListingsNotificationsRouteImport.update({
+  id: '/my-listings_/notifications',
+  path: '/my-listings/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostListingIdRoute = PostListingIdRouteImport.update({
@@ -723,6 +735,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -750,6 +763,7 @@ export interface FileRoutesByFullPath {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -836,6 +850,7 @@ export interface FileRoutesByTo {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -863,6 +878,7 @@ export interface FileRoutesByTo {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -951,6 +967,7 @@ export interface FileRoutesById {
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/monetisation': typeof AdminMonetisationRoute
+  '/admin/notices': typeof AdminNoticesRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/packages': typeof AdminPackagesRoute
   '/admin/places': typeof AdminPlacesRoute
@@ -978,6 +995,7 @@ export interface FileRoutesById {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings_/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings_/notifications': typeof MyListingsNotificationsRoute
   '/post_/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account_/legal_/$versionId': typeof AccountLegalVersionIdRoute
@@ -1067,6 +1085,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1094,6 +1113,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings/$listingId'
+    | '/my-listings/notifications'
     | '/post/$listingId'
     | '/admin/'
     | '/account/legal/$versionId'
@@ -1180,6 +1200,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1207,6 +1228,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings/$listingId'
+    | '/my-listings/notifications'
     | '/post/$listingId'
     | '/admin'
     | '/account/legal/$versionId'
@@ -1294,6 +1316,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/locations'
     | '/admin/monetisation'
+    | '/admin/notices'
     | '/admin/operations'
     | '/admin/packages'
     | '/admin/places'
@@ -1321,6 +1344,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings_/$listingId'
+    | '/my-listings_/notifications'
     | '/post_/$listingId'
     | '/admin/'
     | '/account_/legal_/$versionId'
@@ -1415,6 +1439,7 @@ export interface RootRouteChildren {
   LegalAcceptRoute: typeof LegalAcceptRoute
   LegalPublishingRoute: typeof LegalPublishingRoute
   MyListingsListingIdRoute: typeof MyListingsListingIdRoute
+  MyListingsNotificationsRoute: typeof MyListingsNotificationsRoute
   PostListingIdRoute: typeof PostListingIdRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
@@ -1668,6 +1693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMonetisationRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/notices': {
+      id: '/admin/notices'
+      path: '/notices'
+      fullPath: '/admin/notices'
+      preLoaderRoute: typeof AdminNoticesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/operations': {
       id: '/admin/operations'
       path: '/operations'
@@ -1855,6 +1887,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings/$listingId'
       fullPath: '/my-listings/$listingId'
       preLoaderRoute: typeof MyListingsListingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-listings_/notifications': {
+      id: '/my-listings_/notifications'
+      path: '/my-listings/notifications'
+      fullPath: '/my-listings/notifications'
+      preLoaderRoute: typeof MyListingsNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post_/$listingId': {
@@ -2251,6 +2290,7 @@ interface AdminRouteChildren {
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
   AdminMonetisationRoute: typeof AdminMonetisationRoute
+  AdminNoticesRoute: typeof AdminNoticesRoute
   AdminOperationsRoute: typeof AdminOperationsRoute
   AdminPackagesRoute: typeof AdminPackagesRoute
   AdminPlacesRoute: typeof AdminPlacesRoute
@@ -2294,6 +2334,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsRoute: AdminListingsRoute,
   AdminLocationsRoute: AdminLocationsRoute,
   AdminMonetisationRoute: AdminMonetisationRoute,
+  AdminNoticesRoute: AdminNoticesRoute,
   AdminOperationsRoute: AdminOperationsRoute,
   AdminPackagesRoute: AdminPackagesRoute,
   AdminPlacesRoute: AdminPlacesRoute,
@@ -2390,6 +2431,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalAcceptRoute: LegalAcceptRoute,
   LegalPublishingRoute: LegalPublishingRoute,
   MyListingsListingIdRoute: MyListingsListingIdRoute,
+  MyListingsNotificationsRoute: MyListingsNotificationsRoute,
   PostListingIdRoute: PostListingIdRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,

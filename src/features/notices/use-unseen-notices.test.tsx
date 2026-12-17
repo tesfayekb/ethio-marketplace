@@ -35,7 +35,8 @@ vi.mock("@/lib/load-once", () => ({
   loadOnce: () => ({ ready: () => null, load: () => state.load() }),
 }));
 
-const { UnseenNoticesRead, unseenMark, useUnseenNotices } = await import("./use-unseen-notices");
+const { UnseenNoticesRead, panelUnseen, unseenMark, useUnseenNotices } =
+  await import("./use-unseen-notices");
 const { UNSEEN_NOTICES_KEY } = await import("./notice-keys");
 
 function Probe({ id }: { id: string }) {
@@ -47,7 +48,11 @@ function Probe({ id }: { id: string }) {
       data-reason={unseen?.kind === "failed" ? unseen.reason : undefined}
       data-diagnostic={unseen?.kind === "failed" ? unseen.diagnostic : undefined}
     >
-      {unseen === undefined ? "none" : unseen.kind === "count" ? String(unseen.count) : "failed"}
+      {unseen === undefined
+        ? "none"
+        : unseen.kind === "counts"
+          ? `${unseen.counts.account}/${unseen.counts.selling}/${String(unseen.counts.admin)}`
+          : "failed"}
     </p>
   );
 }
@@ -77,10 +82,14 @@ afterEach(() => {
 
 describe("useUnseenNotices (LB item 4)", () => {
   it("UUN-1 the hook queries UNSEEN_NOTICES_KEY itself", async () => {
-    state.readUnseen.mockResolvedValue({ member: 3, staff: null });
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
     render(wrap(<UnseenNoticesRead />));
     await waitFor(() =>
-      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({ member: 3, staff: null }),
+      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({
+        account: 1,
+        selling: 2,
+        admin: null,
+      }),
     );
     expect(
       client
@@ -90,8 +99,8 @@ describe("useUnseenNotices (LB item 4)", () => {
     ).toEqual([UNSEEN_NOTICES_KEY]);
   });
 
-  it("UUN-2 three consumers make one read; the count reaches each and the tab's mark", async () => {
-    state.readUnseen.mockResolvedValue({ member: 3, staff: null });
+  it("UUN-2 three consumers make one read; each panel's count reaches each, and the tab's mark is their sum uf:S6a.8", async () => {
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
     render(
       wrap(
         <>
@@ -102,8 +111,8 @@ describe("useUnseenNotices (LB item 4)", () => {
         </>,
       ),
     );
-    await waitFor(() => expect(screen.getByTestId("c").textContent).toBe("3"));
-    expect(screen.getByTestId("a").textContent).toBe("3");
+    await waitFor(() => expect(screen.getByTestId("c").textContent).toBe("1/2/null"));
+    expect(screen.getByTestId("a").textContent).toBe("1/2/null");
     expect(state.readUnseen).toHaveBeenCalledTimes(1);
     expect(titleMark()).toBe("(3) ");
   });
@@ -177,10 +186,14 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-9 signing out unmounts the observer before the hard reset, so no unseen query survives", async () => {
-    state.readUnseen.mockResolvedValue({ member: 3, staff: null });
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
     const view = render(wrap(<UnseenNoticesRead />));
     await waitFor(() =>
-      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({ member: 3, staff: null }),
+      expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({
+        account: 1,
+        selling: 2,
+        admin: null,
+      }),
     );
     state.signingOut = true;
     view.rerender(wrap(<UnseenNoticesRead />));
@@ -189,7 +202,7 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-5 a refresh of the key after a seen mark draws the new count", async () => {
-    state.readUnseen.mockResolvedValueOnce({ member: 2, staff: null });
+    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 2, admin: null });
     render(
       wrap(
         <>
@@ -198,10 +211,11 @@ describe("useUnseenNotices (LB item 4)", () => {
         </>,
       ),
     );
-    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("2"));
-    state.readUnseen.mockResolvedValueOnce({ member: 0, staff: null });
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0/2/null"));
+    expect(titleMark()).toBe("(2) ");
+    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 0, admin: null });
     await act(() => client.invalidateQueries({ queryKey: UNSEEN_NOTICES_KEY }));
-    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0"));
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0/0/null"));
     expect(titleMark()).toBeNull();
   });
 
@@ -215,6 +229,32 @@ describe("useUnseenNotices (LB item 4)", () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(state.readUnseen).not.toHaveBeenCalled();
     expect(screen.getByTestId("a").textContent).toBe("none");
+  });
+
+  it("UUN-10 the title's sum counts the Admin panel too and caps at 99+; a failed read draws no title mark uf:S6a.8", async () => {
+    state.readUnseen.mockResolvedValue({ account: 40, selling: 30, admin: 30 });
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("40/30/30"));
+    expect(titleMark()).toBe("(99+) ");
+  });
+
+  it("UUN-11 one panel's part of the read: its own count, 0 for an Admin panel that is null, the failed reading for every panel, nothing for Marketplace or while unread", () => {
+    const counts = { kind: "counts", counts: { account: 4, selling: 0, admin: null } } as const;
+    expect(panelUnseen(counts, "account")).toEqual({ kind: "count", count: 4 });
+    expect(panelUnseen(counts, "selling")).toEqual({ kind: "count", count: 0 });
+    expect(panelUnseen(counts, "admin")).toEqual({ kind: "count", count: 0 });
+    expect(panelUnseen(counts, null)).toBeUndefined();
+    expect(panelUnseen(undefined, "account")).toBeUndefined();
+    const failed = { kind: "failed", reason: "network", diagnostic: "network" } as const;
+    for (const panel of ["account", "selling", "admin"] as const)
+      expect(panelUnseen(failed, panel)).toBe(failed);
   });
 
   it("UUN-6 the one form: nothing at 0, 1 and 99 as read, 99+ at 100, in the reader's numerals", () => {

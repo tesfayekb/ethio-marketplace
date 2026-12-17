@@ -552,8 +552,7 @@ describe("failure notice census (DEC-464)", () => {
       .filter((path) => /<FailedMark\b/.test(readFileSync(path, "utf8")))
       .sort();
     expect(users).toEqual([
-      "src/components/shell/app-header.tsx",
-      "src/components/shell/bottom-bar.tsx",
+      "src/components/shell/panel-dot.tsx",
       "src/components/shell/row-mark.tsx",
       "src/features/admin/menu-button-marks.tsx",
     ]);

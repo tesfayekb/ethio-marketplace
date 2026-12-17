@@ -9,7 +9,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.safety.tabs.log": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.title": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.body": "የምርመራ ብይኖችና የተመዘገቡ ውጤቶቻቸው።",
-  "admin.safety.tabs.notices": "ማሳወቂያዎች",
   "admin.section.safetyNotices.title": "ማሳወቂያዎች",
   "admin.section.safetyNotices.body": "ለሰራተኞች የምርመራ ማሳወቂያዎች።",
 
@@ -726,4 +725,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.translations.error.unknownKey": "ይህ ጽሑፍ ከአሁን በኋላ በመዝገብ ላይ የለም።",
   "admin.translations.error.unknownTranslation": "ይህ ትርጉም ከአሁን በኋላ በመዝገብ ላይ የለም።",
   "footer.whyRefused": "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ",
+  "admin.section.noticeControl.title": "የማሳወቂያ ቁጥጥር",
+  "admin.section.noticeControl.body": "እያንዳንዱን ማሳወቂያና መንገድ ለመላው ድረ-ገጽ ያብሩ ወይም ያጥፉ።",
+  "shell.panelUnseen": "{panel}፦ {count} ያልተነበቡ",
+  "shell.panelUnseenFailed": "{panel}፦ ማሳወቂያዎችን ማረጋገጥ አልተቻለም",
 };

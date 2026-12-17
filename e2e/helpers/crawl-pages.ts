@@ -88,6 +88,12 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   },
   { id: "FCR-43", route: "/post", audience: "member", area: "member-listings" },
   { id: "FCR-44", route: "/post/$listingId", audience: "member", area: "member-listings" },
+  {
+    id: "FCR-97",
+    route: "/my-listings/notifications",
+    audience: "member",
+    area: "member-listings",
+  },
 
   { id: "FCR-50", route: "/admin/categories", audience: "staff", area: "admin-catalog" },
   { id: "FCR-51", route: "/admin/attributes", audience: "staff", area: "admin-catalog" },
@@ -150,6 +156,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-93", route: "/admin/safety/quality", audience: "staff", area: "admin-system" },
   { id: "FCR-96", route: "/admin/safety/words", audience: "staff", area: "admin-system" },
   { id: "FCR-95", route: "/admin/safety/notices", audience: "staff", area: "admin-system" },
+  { id: "FCR-98", route: "/admin/notices", audience: "staff", area: "admin-system" },
   { id: "FCR-82", route: "/offline", audience: "visitor", area: "public" },
 ];
 

@@ -56,6 +56,12 @@ vi.mock("@/i18n", async (original) => {
   };
 });
 
+vi.mock("./seller-crumbs", () => ({
+  MyListingCrumb: ({ listingId }: { listingId: string }) => (
+    <span data-testid="breadcrumb-ad">{listingId}</span>
+  ),
+}));
+
 const { Breadcrumbs } = await import("./breadcrumbs");
 
 describe("UF-1 the breadcrumbs", () => {
@@ -79,5 +85,23 @@ describe("UF-1 the breadcrumbs", () => {
       }
       unmount();
     }
+  });
+  it("BRC-5 a fixed page under My listings ends on its own name and reads no ad (INC-1657); an ad's page still draws its ad crumb", async () => {
+    state.pathname = "/my-listings/notifications";
+    const fixed = render(<Breadcrumbs />);
+    const trail = screen.getByRole("navigation", { name: en["shell.breadcrumbLabel"] });
+    expect(trail.querySelector('[aria-current="page"]')).toHaveTextContent(en["nav.notifications"]);
+    expect(within(trail).queryByText(en["nav.myListings"])).toBeNull();
+    expect(screen.queryByTestId("breadcrumb-ad")).toBeNull();
+    fixed.unmount();
+    state.pathname = "/my-listings/notifications/";
+    const slashed = render(<Breadcrumbs />);
+    expect(screen.queryByTestId("breadcrumb-ad")).toBeNull();
+    slashed.unmount();
+    state.pathname = "/my-listings/3b241101-e2bb-4255-8caf-4136c566a962";
+    render(<Breadcrumbs />);
+    expect(await screen.findByTestId("breadcrumb-ad")).toHaveTextContent(
+      "3b241101-e2bb-4255-8caf-4136c566a962",
+    );
   });
 });
