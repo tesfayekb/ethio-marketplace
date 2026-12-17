@@ -165,6 +165,8 @@ export const AREAS: Area[] = [
       "e2e/notifications-core.spec.ts",
       // Stage 3 a1: the notice control data's doors (its migrations carry this area).
       "e2e/notice-control.spec.ts",
+      // Stage 3 a2: the mail sender's doors and routes (its migrations carry this area).
+      "e2e/mail-sender.spec.ts",
     ],
   },
   {

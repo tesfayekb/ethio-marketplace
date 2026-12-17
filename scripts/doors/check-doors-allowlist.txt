@@ -158,5 +158,3 @@ filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the on
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_start_screening_test(text,character,text,text) | the one market the door asks a run for (a value it names), never a list filter | 2027-05-31
-grant-without-caller admin_mail_stream_set(text,text,text,text,integer) | the services console that sets a stream's sender is a later lane; this stop only stores it | 2027-05-31
-grant-without-caller admin_mail_streams() | the services console that reads a stream is a later lane; this stop only stores it | 2027-05-31

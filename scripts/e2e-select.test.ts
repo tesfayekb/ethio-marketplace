@@ -154,6 +154,16 @@ describe("the notice control data's area (cursor stage 3 a1)", () => {
   });
 });
 
+describe("the mail sender's area (cursor stage 3 a2)", () => {
+  it("SEL-8 a change to the screening worker or a migration of the screening area selects the mail sender spec, and a change to the spec selects itself", () => {
+    expect(selectSpecs(["src/server/screening/claim.ts"])).toContain("e2e/mail-sender.spec.ts");
+    expect(selectSpecs(["e2e/mail-sender.spec.ts"])).toEqual(["e2e/mail-sender.spec.ts"]);
+    expect(
+      selectSpecs(["supabase/migrations/20261217135248_31ae1882-4e59-4c37-b7ff-447810b5f6c1.sql"]),
+    ).toContain("e2e/mail-sender.spec.ts");
+  });
+});
+
 describe("the areas' source globs (cursor stage 2 b12, INC-1500, INC-1492)", () => {
   it("SEL-5 every area's source glob matches a file at the tree's head; a planted tree names every glob that matches none", () => {
     expect(deadSourceGlobs()).toEqual([]);

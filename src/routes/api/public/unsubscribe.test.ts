@@ -174,7 +174,8 @@ describe("MSD-7 — the off link's route (contract 12)", () => {
   it("MSD-7f a bad form, an altered payload or mac, an expired token and another secret's token are the constant 400", async () => {
     const token = goodToken();
     const [payload = "", mac = ""] = token.split(".");
-    const flipped = (text: string) => `${text.slice(0, -1)}${text.endsWith("A") ? "B" : "A"}`;
+    // The first character holds six data bits; the last holds padding bits a decoder ignores.
+    const flipped = (text: string) => `${text.startsWith("A") ? "B" : "A"}${text.slice(1)}`;
     const tokens = [
       "junk",
       `${payload}.`,
