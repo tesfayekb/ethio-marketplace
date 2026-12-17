@@ -9,7 +9,7 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on c27d892 · tree eba281e75
 - STEP 1 — done: §4.
 - STEP 2 — done, in the one code commit `c27d89261` `cursor-vite-817: vite 8.1.6 to 8.1.7, one vite in the lock`: `package.json` (one line), `bun.lock`, the document's section (proved byte for byte, §4 "tests"/§5).
 - STEP 3 — done up to the push: `bunx vitest run scripts/conformance/lockfile-hosts.test.ts` (3 passed); `bun run build` (exit 0); `node scripts/check-bundle-size.mjs` (exit 0, `Bundle budget OK.`); `bunx prettier --check` on `package.json`, `docs/features/dependency-audit.md`, `roadmap.md` (clean); `bun run checks` on the final tree (§5); `bun scripts/brief/check-go.ts docs/governance/briefs/cursor-vite-817.md --at 73ffefdde` (below); the self-review (the `Review:` line above).
-- The pull request, its checks and the last report commit — see §11 (completed in the final report commit).
+- The push, the pull request and CI — done: one push of `cursor/vite-817`, then `gh pr create` → [#230](https://github.com/tesfayekb/ethio-marketplace/pull/230); `gh pr checks 230 --watch --interval 60` ran to the end; every check is green on the pull request's head `c335a30dc` (§11). This report's last commit, `cursor-vite-817: report`, completes §1 and §11 and is pushed after the run above; it changes records only.
 
 `check-go` output, pasted:
 
@@ -133,7 +133,7 @@ None — FLAG `no-migration`; `git diff --name-only 73ffefdde -- supabase | wc -
    - `@napi-rs/wasm-runtime` under rolldown's wasm binding (`vite/rolldown/@rolldown/binding-wasm32-wasi/@napi-rs/wasm-runtime`): `1.2.5` → `1.1.6` — a step down, because rolldown 1.1.5's binding asked `^1.1.6` (resolved to 1.2.5) and 1.1.8's binding pins `1.1.6` (read from the two lock lines). It is an optional wasm-only package under vite's rolldown; the hoisted copies (`@napi-rs/wasm-runtime@1.1.4`, `@tailwindcss/oxide-wasm32-wasi/@napi-rs/wasm-runtime@1.1.4`) are unchanged.
    - No direct dependency of `package.json` other than vite changed version (the lockfile's workspace section differs in the one `vite` line; `git diff package.json` is one line). No second vite entry remains.
 3. **Roadmap line 3's wording.** The brief says `Previous: ` + the line as it stands after `The brief in force: `. Every earlier turn keeps the whole old line after `Previous: ` (for example `d3fd8cfca`, `cursor-stage3-a1b: task saved`), including its own `The brief in force: ` words; I did the same so the chain reads alike. The guards read only the first brief named on line 3.
-4. **No draft pull request existed.** The task is `NO STOP`, so nothing had opened a draft; the brief's "mark the pull request ready FIRST, then ONE push" had nothing to mark. The branch was pushed once and the pull request opened with `gh pr create` as a regular (not draft) pull request. (Rule 80's push judge also requires this report, with its READY line, committed alone before the push; it is.)
+4. **No draft pull request existed.** The task is `NO STOP`, so nothing had opened a draft; the brief's "mark the pull request ready FIRST, then ONE push" had nothing to mark. The branch was pushed once and the pull request opened with `gh pr create` as a regular (not draft) pull request, [#230](https://github.com/tesfayekb/ethio-marketplace/pull/230). (Rule 80's push judge also requires this report, with its READY line, committed alone before the push; it is.)
 5. The temporary manifest constraints of item 2 were used as the brief writes them (the line `"vite": "8.1.7",` and the override `"vite": "8.1.7",` first in `overrides`; `bun install` printed `+ vite@8.1.7 (v8.4.4 available)` and `5 packages installed`; then the override removed and the line set to `^8.1.7`; the second `bun install` printed `Checked 553 installs across 621 packages (no changes)`); only the final state is committed (`git diff 73ffefdde -- package.json` is the one `vite` line).
 
 STOPs and rulings in the turn: none.
@@ -155,7 +155,24 @@ Two-step check: the conclusion is FAILURE; the reported commit equals the base (
 
 Reds of an earlier turn: the dependency audit's red is this task's subject; that it is gone is for this pull request's CI to show (below), not for my local runs.
 
-This pull request's own runs: pending when this report was first committed; to be completed in the last report commit.
+This pull request's own runs — [#230](https://github.com/tesfayekb/ethio-marketplace/pull/230) (base `dev`, not a draft, `MERGEABLE`), one push, one run: [49967837861](https://github.com/tesfayekb/ethio-marketplace/actions/runs/49967837861), event `pull_request`, head `c335a30dc5481203cb7d25515e477e2fe4b994ba`. That head is the last code commit `c27d89261` plus this report's first commit; `git diff --name-only c27d89261 c335a30dc` prints one path, `docs/governance/reports/cursor-vite-817.report.md`. The first six lines of `branches/cursor/vite-817/ci-status.md` on `origin/ci-evidence`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `c335a30dc5481203cb7d25515e477e2fe4b994ba` (short `c335a30`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-17T03:47:37Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49967837861
+```
+
+Two-step check: SUCCESS, and the commit is the pull request's head, so current. `gh pr checks 230` (read once after `gh pr checks 230 --watch --interval 60` returned): 47 lines, 45 `pass`, 2 `skipping`, 0 `fail` — the skipped two are `Promote to main (fast-forward on green)` (it runs only on `dev`) and `Lovable branch guard (DEC-413)` (not for a `cursor/` branch). The 45 include `Dependency vulnerability audit (enforcing on high/critical)`, `Build, typecheck, lint`, `Component tests`, `Changed test files, each alone`, `First-paint bundle budget (gzipped ceiling)`, `Gitleaks secrets scan`, `Semgrep (enforcing on ERROR)`, `Marketplace weight guard`, `Browse-path guard`, `Hardcoded string scan`, `i18n used-on map is fresh`, `Migration linter`, `E2E preflight`, `E2E (Playwright, ethio-staging)` (the merged verdict), and every lane under `E2E lanes`: Backend images, Lanes 1 to 16, email, repeat, smoke, webkit, and the summary. `branches/cursor/vite-817/e2e-last-failure.md` reads `last E2E run 49967837861 passed`, `Lanes: ran — no proven code tree` (so every lane ran on this tree), `Repeat: nothing to repeat`; it names commit `2d0d03c425fa4e8fa9852a1499304503078d2498`, which `gh api repos/tesfayekb/ethio-marketplace/git/commits/<sha>` (a read) shows to be GitHub's merge of `c335a30dc…` into `73ffefdde…` in the same run (the lanes ran on my head merged into the unmoved base). `guards-last-failure.md` for the branch: `No failed build/guard jobs in this run.`
+
+The clean-audit verdict (CI's): the `dependency-audit` job's Audit step printed `No high or critical advisories beyond the recorded exceptions.` (read from `gh run view 49967837861 --job 154018564622 --log`).
+
+Reds of this pull request's own runs: none, so no class, cause or fixing commit; re-runs: none. DEC-701's frozen rule: KEEP — CI's run on the last code commit passes, and no failure exists whose body names vite, rolldown, nitro or the build.
+
+The final "every check green" line goes on the pull request as a comment (rule 00 step 10), not here.
 
 ## 12. Limits
 
@@ -163,6 +180,7 @@ This pull request's own runs: pending when this report was first committed; to b
 - No browser test ran locally (the brief owes none; CI's lanes are the proof). Gitleaks and actionlint did not run (pinned linux/x64 binaries; this machine is darwin/arm64): I read the staged diff by eye before the commit (versions, registry addresses and public integrity hashes in the lock; no key-, token- or password-shaped text), and CI's gitleaks job judges.
 - The "before" numbers come from a build of this tree at the base's lockfile (commit `68cfab8fa`: the base's code plus the saved brief and line 3), in the same working directory, not from a second worktree; the byte-level size of each chunk was not measured (the check prints 0.1 KiB steps).
 - A first start of `bun run checks` in the background died with its launcher shell after five seconds and produced one output line; it was discarded, and the run reported in §5 is the second, whole run.
+- `e2e-last-failure.md` for the branch also reads `Post-test warnings: 57`; I read the count only, not the warnings, so I make no claim about what they are or whether they predate this change.
 - Lane LS3A's page ceilings are measured after this task is on dev (the brief's limit).
 - `bun run checks` prints no unit-test totals; none are claimed.
 
@@ -172,6 +190,7 @@ This pull request's own runs: pending when this report was first committed; to b
 - The brief's item 2 omits `bun scripts/restore-lock-addresses.ts`, which every `bun install` that rewrites the lock needs (CF-LOCK-3; the ws entry of `docs/features/dependency-audit.md:185` names it). A future package-turn brief that names `bun install` alone sends the executor through the same discovery. MINOR.
 - Flake ledger, last seven days (2026-12-09 → 2026-12-16, 41 lines; `ci-evidence:docs/tracking/flake-ledger.md`): three tests have three or more lines: `OFF-1` (5 lines; covered by INC-1601, open), `AG-1` (3 lines; INC-1382 exists), and `PR-23` (`e2e/posting-routes.spec.ts:1077`, 4 lines, all on 2026-12-13, ledger lines 1551, 1552, 1557, 1559, `desktop-1280` and `mobile-360`). For PR-23 my `rg -w 'PR-23' docs/tracking/incidental-findings.md` finds only INC-511 (2026-10-09, a different cause: a row count of a ledger the same call prunes) and no incident for these December lines; I could not read the traces. None of this is caused by this change (the lines predate it); the rule makes a test with three lines in seven days and no incident a finding.
 - The brief's `Base: dev 73ffefdde` stands at the end of the first line, not on a line of its own; `grep -c '^Base: dev'` prints 0. `CF-BRIEF-1` and `check-go` read it correctly (both pass), so this is a form note only. MINOR.
+- `branches/cursor/vite-817/e2e-last-failure.md` (run 49967837861) reads `Measured lane spread (DEC-375 b): mean 566 s, largest 727 s (lane 1, +28 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights`. The run still passed; the weights are the supervisor's plan, not this task's. MINOR; for the supervisor.
 - Security: none found beyond the advisory itself. The repository is public; this branch's text names only the published advisory (its id, its title, the range) and that the site runs no development server.
 
 ## 14. Records
