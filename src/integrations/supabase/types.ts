@@ -3067,6 +3067,60 @@ export type Database = {
           },
         ]
       }
+      mail_streams: {
+        Row: {
+          created_at: string
+          daily_budget: number
+          from_address: string | null
+          from_name: string | null
+          kind: string
+          reply_to: string | null
+          stream: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          daily_budget?: number
+          from_address?: string | null
+          from_name?: string | null
+          kind: string
+          reply_to?: string | null
+          stream: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          daily_budget?: number
+          from_address?: string | null
+          from_name?: string | null
+          kind?: string
+          reply_to?: string | null
+          stream?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mail_suppressions: {
+        Row: {
+          address_hash: string
+          created_at: string
+          reason: string
+          updated_at: string
+        }
+        Insert: {
+          address_hash: string
+          created_at?: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          address_hash?: string
+          created_at?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       market_settings: {
         Row: {
           country_code: string | null
@@ -3344,21 +3398,32 @@ export type Database = {
           channel: string
           created_at: string
           enabled: boolean
+          stream: string | null
           updated_at: string
         }
         Insert: {
           channel: string
           created_at?: string
           enabled?: boolean
+          stream?: string | null
           updated_at?: string
         }
         Update: {
           channel?: string
           created_at?: string
           enabled?: boolean
+          stream?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notice_channels_stream_fkey"
+            columns: ["stream"]
+            isOneToOne: false
+            referencedRelation: "mail_streams"
+            referencedColumns: ["stream"]
+          },
+        ]
       }
       notice_event_channels: {
         Row: {
@@ -3449,42 +3514,54 @@ export type Database = {
       }
       notice_outbox: {
         Row: {
+          address_hash: string | null
           channel: string
           claim_token: string | null
           created_at: string
+          delivered_at: string | null
           id: string
           last_failure: string | null
           lease_until: string | null
           notice_id: string
+          provider_id: string | null
           run_after: string
+          sent_at: string | null
           state: string
           tries: number
           updated_at: string
           user_id: string
         }
         Insert: {
+          address_hash?: string | null
           channel: string
           claim_token?: string | null
           created_at?: string
+          delivered_at?: string | null
           id?: string
           last_failure?: string | null
           lease_until?: string | null
           notice_id: string
+          provider_id?: string | null
           run_after?: string
+          sent_at?: string | null
           state?: string
           tries?: number
           updated_at?: string
           user_id: string
         }
         Update: {
+          address_hash?: string | null
           channel?: string
           claim_token?: string | null
           created_at?: string
+          delivered_at?: string | null
           id?: string
           last_failure?: string | null
           lease_until?: string | null
           notice_id?: string
+          provider_id?: string | null
           run_after?: string
+          sent_at?: string | null
           state?: string
           tries?: number
           updated_at?: string
@@ -6652,6 +6729,17 @@ export type Database = {
         Args: { p_key: string; p_lang: string; p_value: string }
         Returns: undefined
       }
+      admin_mail_stream_set: {
+        Args: {
+          p_daily_budget: number
+          p_from_address: string
+          p_from_name: string
+          p_reply_to: string
+          p_stream: string
+        }
+        Returns: Json
+      }
+      admin_mail_streams: { Args: never; Returns: Json }
       admin_mark_legal_reviewed: {
         Args: { p_document_id: string; p_note: string }
         Returns: Json
@@ -8234,10 +8322,32 @@ export type Database = {
       name_unaccent: { Args: { p: string }; Returns: string }
       new_public_id: { Args: never; Returns: string }
       next_language_sort: { Args: never; Returns: number }
+      notice_delivery_record: {
+        Args: { p_at: string; p_kind: string; p_provider_id: string }
+        Returns: Json
+      }
       notice_facts_ok: { Args: { p_facts: Json }; Returns: boolean }
+      notice_outbox_claim: {
+        Args: { p_channel: string; p_limit: number }
+        Returns: Json
+      }
+      notice_outbox_record: {
+        Args: {
+          p_claim: string
+          p_failure: string
+          p_id: string
+          p_outcome: string
+          p_provider_id: string
+        }
+        Returns: Json
+      }
       notice_panel_unseen: {
         Args: { p_panel: string; p_user: string }
         Returns: number
+      }
+      notice_unsubscribe: {
+        Args: { p_channel: string; p_event: string; p_user: string }
+        Returns: Json
       }
       notices_prune: { Args: never; Returns: number }
       notices_staff_scope: {
