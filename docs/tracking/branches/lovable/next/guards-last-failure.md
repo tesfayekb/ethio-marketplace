@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/49996618105
-- Commit: `03e29c6297161c57fd75b5813630ce55e228ab3d`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50017783612
+- Commit: `f157709db670eab1a8ec134cc6d9d63b5c08539b`
 - Attempt: 1
-- Written (UTC): 2026-12-17T07:25:31.214Z
+- Written (UTC): 2026-12-17T09:16:59.463Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -34,19 +34,19 @@ ok — R1a a11y never states zero with a gap
 ok — R1b census: all N logs read
 ok — R1b a11y: all N logs read
 Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 4 context file(s) found).
+context download: 0 context files found.
+  glob: shard-contexts/**/error-context.md
+  searched: shard-contexts (unreadable or absent)
+Wrote docs/tracking/e2e-last-failure.md (0/19 source(s) with usable results, 0 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
-Flake ledger: appended 2 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
-Flake ledger: appended 0 line(s) to docs/tracking/flake-ledger.md; 2 already there for this run (INC-495).
-Flake ledger: appended 2 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
 publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
-##[group]Run echo "lanes=failure"
-[36;1mecho "lanes=failure"[0m
-[36;1mif [ "failure" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
+##[group]Run echo "lanes=cancelled"
+[36;1mecho "lanes=cancelled"[0m
+[36;1mif [ "cancelled" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
 [36;1m  echo "Lanes: ${LANES_LINE}"[0m
 [36;1m  exit 0[0m
 [36;1mfi[0m
-[36;1mif [ "failure" != "success" ]; then[0m
+[36;1mif [ "cancelled" != "success" ]; then[0m
 [36;1m  class=$(head -n 1 e2e-verdict-class.txt 2>/dev/null || echo TESTS)[0m
 [36;1m  case "$class" in[0m
 [36;1m    "INFRA "*)[0m
@@ -65,16 +65,16 @@ publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-9b14d40368e3… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-37799ca66198… (0 read)
   EVIDENCE_REF: lovable/next
 ##[endgroup]
-lanes=failure
+lanes=cancelled
 ##[error]E2E failed — see docs/tracking/branches/lovable/next/e2e-last-failure.md
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/62c00395-aea7-4f19-badb-ce777a734b8b' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/697a9b6e-864a-4c0b-a45e-0ea32260c24b' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
