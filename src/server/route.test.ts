@@ -499,7 +499,12 @@ describe("defineRoute — the one boundary (B4)", () => {
 
   it("RT-25 a raw handler receives the body's own text byte for byte, whatever the content type; every other spec gets null", async () => {
     const route = rawRoute();
-    for (const headers of [{}, { "content-type": "text/plain" }, { "content-type": "image/png" }]) {
+    const variants: Array<Record<string, string>> = [
+      {},
+      { "content-type": "text/plain" },
+      { "content-type": "image/png" },
+    ];
+    for (const headers of variants) {
       const response = await route({
         request: new Request("http://local/api/test", {
           method: "POST",
