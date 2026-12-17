@@ -85,6 +85,8 @@ export const DOOR_PERMISSIONS = {
   admin_listing_reports: { permission: "listings:review", stepUp: null },
   admin_machine_entity_translation: { permission: "translations:machine", stepUp: "row" },
   admin_machine_translation: { permission: "translations:machine", stepUp: "row" },
+  admin_mail_stream_set: { permission: "services:manage", stepUp: "row" },
+  admin_mail_streams: { permission: "services:view", stepUp: null },
   admin_mark_legal_reviewed: { permission: "legal:edit", stepUp: "row" },
   admin_mark_reading: { permission: "screening:mark", stepUp: "row" },
   admin_markets: { permission: "countries:view", stepUp: null },
