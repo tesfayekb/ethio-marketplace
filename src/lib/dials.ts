@@ -175,6 +175,12 @@ export const DIALS = {
     limit: { fallback: 20 },
     windowSeconds: 3600,
   },
+  /**
+   * Stage 3 a2 — src/routes/api/public/unsubscribe.ts: switching mail off from links, per network
+   * address, beforeParse. Equal in size to the rate_dials row `mail_unsubscribe` (30 in 3600
+   * seconds); the route counts it, no door does; change one, change the other.
+   */
+  mailUnsubscribe: { action: "mail:unsubscribe", limit: { fallback: 30 }, windowSeconds: 3600 },
   /** INC-951 3b (D1 M5a) — counted by the doors (rate_gate), equal to their rate_dials rows. */
   /** listing photo allow/review, admin edit and move — one decision every 6 seconds for an hour. */
   /** INC-951 3c (D1 M6a) — staff settings and catalogue saves, one every 6 seconds for an hour. */
