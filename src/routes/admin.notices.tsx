@@ -4,7 +4,7 @@ import { NoticeControlPage } from "@/features/admin-notices/notice-control-page"
 import { pageHead } from "@/lib/page-head";
 
 /**
- * Stage 3 (LS3A, DEC-686) — Admin › AI and safety › Notification control. The /admin layout owns
+ * Stage 3 (LS3A, DEC-686) — Admin › System › Notification control. The /admin layout owns
  * the `services:view` gate; each write re-checks `services:manage` and a second factor inside its
  * door (F3).
  */

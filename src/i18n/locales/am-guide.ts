@@ -562,4 +562,35 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.quality.guide.how":
     "ውጤቶቹን ያንብቡ፤ የሚታዩትን አምዶችም ይምረጡ። በዚህ ሰንጠረዥ ላይ የሚቀየር ነገር የለም፤ ስብስቦች የሚገቡት፣ ቋሚ የሚደረጉትና የሚካሄዱት በ“ሞዴሎችና ቋንቋዎች” ላይ ነው።",
   "admin.safety.quality.guide.next": "ስብስብ ለማስገባት፣ ቋሚ ለማድረግ ወይም ለማስኬድ “ሞዴሎችና ቋንቋዎች”ን ይክፈቱ።",
+  "notifications.guide.part.settings": "ከዝርዝሩ በታች፣ ሊያጠፏቸው የሚችሏቸው ማሳወቂያዎች፣ እያንዳንዱ ከማብሪያው ጋር።",
+  "accountNotifications.guide.what":
+    "ስለ አካውንትዎ የደረሱ ማሳወቂያዎች፣ አዳዲሶቹ መጀመሪያ። ስለ ማስታወቂያዎችዎ የሚደርሱ ማሳወቂያዎች በሻጭ ማዕከል ውስጥ ናቸው።",
+  "accountNotifications.guide.part.item": "እያንዳንዱ መስመር የሆነውን ይናገራል።",
+  "accountNotifications.guide.part.unseen": "ነጥብ ያላዩትን ማሳወቂያ ያመለክታል።",
+  "accountNotifications.guide.part.settings": "ከዝርዝሩ በታች፣ ሊያጠፏቸው የሚችሏቸው ማሳወቂያዎች፣ እያንዳንዱ ከማብሪያው ጋር።",
+  "accountNotifications.guide.how": "ይህን ገጽ መክፈት እዚህ ያሉትን ማሳወቂያዎች ሁሉ እንደታዩ ያደርጋል።",
+  "accountNotifications.guide.next": "ቅንብሮችን ክፈት",
+  "admin.notices.channels.guide.what":
+    "ማሳወቂያ የሚላክበት እያንዳንዱ መንገድ፣ ለመላው ድረ-ገጽ፦ ማብሪያው፣ እና ስንት ማሳወቂያዎች በመጠባበቅ ላይ እንዳሉ ወይም እንዳልተሳኩ።",
+  "admin.notices.channels.guide.col.channel": "ማሳወቂያው የሚላክበት መንገድ፣ ለምሳሌ ኢሜይል።",
+  "admin.notices.channels.guide.col.enabled":
+    "በርቷል፦ ማሳወቂያዎች በዚህ መንገድ ይላካሉ። ጠፍቷል፦ እያንዳንዱ ማሳወቂያ የሚለው ምንም ቢሆን በዚህ መንገድ ምንም አይላክም።",
+  "admin.notices.channels.guide.col.queued": "በዚህ መንገድ ለመላክ በመጠባበቅ ላይ ያሉ ማሳወቂያዎች።",
+  "admin.notices.channels.guide.col.failed": "ባለፉት 24 ሰዓታት በዚህ መንገድ ሊላኩ ያልቻሉ ማሳወቂያዎች።",
+  "admin.notices.channels.guide.how":
+    "የመንገዱን ማብሪያ ያብሩ ወይም ያጥፉ። እያንዳንዱ ለውጥ ባለ ሁለት ደረጃ ማረጋገጫዎን ይጠይቃል፣ በኦዲት መዝገብም ይቀመጣል። እዚህ ምንም አይጨመርም፣ አይወገድም።",
+  "admin.notices.channels.guide.next": "ወደ ማሳወቂያዎቹ ይሂዱና የእያንዳንዱን ማብሪያዎች ያዘጋጁ።",
+  "admin.notices.kinds.guide.what":
+    "ድረ-ገጹ የሚልከው እያንዳንዱ ማሳወቂያ፦ ቡድኑ፣ የሚታይበት ፓነል፣ ቅድሚያው፣ ለመላው ድረ-ገጽ ያለው ማብሪያ እና ለእያንዳንዱ መንገድ ያለው ማብሪያ።",
+  "admin.notices.kinds.guide.col.kind": "ማሳወቂያው ለሰው የሚነግረው ነገር።",
+  "admin.notices.kinds.guide.col.group": "ማሳወቂያው የሚገኝበት ቡድን። ማጣሪያዎች በእሱ ይለያሉ።",
+  "admin.notices.kinds.guide.col.panel": "የማሳወቂያዎች ገጹ የሚዘረዝረው ፓነል፦ አካውንት፣ የሻጭ ማዕከል ወይም አስተዳደር።",
+  "admin.notices.kinds.guide.col.priority": "አስቸኳይ፣ አስፈላጊ ወይም መደበኛ።",
+  "admin.notices.kinds.guide.col.site":
+    "በርቷል፦ ማሳወቂያው ይላካል። ጠፍቷል፦ ለማንም አይላክም። ሁልጊዜ በርቷል፦ ይህ ማሳወቂያ ሊጠፋ አይችልም።",
+  "admin.notices.kinds.guide.col.channels":
+    "ማሳወቂያው ሊላክበት ለሚችል ለእያንዳንዱ መንገድ አንድ ማብሪያ። ለመላው ድረ-ገጽ የጠፋ መንገድ ምንም አይልክም።",
+  "admin.notices.kinds.guide.how":
+    "ቅድሚያ ይምረጡ ወይም ማብሪያ ይቀይሩ። እያንዳንዱ ለውጥ ባለ ሁለት ደረጃ ማረጋገጫዎን ይጠይቃል፣ በኦዲት መዝገብም ይቀመጣል። አንድ ቡድን ብቻ ለማሳየት ማጣሪያዎችን ይጠቀሙ። እዚህ ምንም አይጨመርም፣ አይወገድም።",
+  "admin.notices.kinds.guide.next": "የሠራተኞችን ማሳወቂያዎች ለማንበብ ማሳወቂያዎችን ይክፈቱ።",
 };
