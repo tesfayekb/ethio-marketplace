@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
 
-import { UUID_RE } from "@/lib/uuid";
+import { uuid } from "@/lib/schemas/primitives";
 import { E2E_LINK_SECRET, mailStandIn } from "@/server/mail/stand-in";
 
 /**
@@ -54,16 +55,20 @@ export function makeLinkToken(claims: LinkClaims, expires: number, secret: strin
   return `${payload.toString("base64url")}.${macOf(payload, secret).toString("base64url")}`;
 }
 
+/** The payload's exact shape: these four keys and no other, each in its own form. */
+const payloadShape = z
+  .object({
+    u: uuid,
+    e: z.string().regex(EVENT),
+    c: z.string().regex(CHANNEL),
+    x: z.number().int(),
+  })
+  .strict();
+
 function shapeOf(value: unknown): (LinkClaims & { expires: number }) | null {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
-  const record = value as Record<string, unknown>;
-  const keys = Object.keys(record).sort();
-  if (keys.join(",") !== "c,e,u,x") return null;
-  const { u, e, c, x } = record;
-  if (typeof u !== "string" || !UUID_RE.test(u)) return null;
-  if (typeof e !== "string" || !EVENT.test(e)) return null;
-  if (typeof c !== "string" || !CHANNEL.test(c)) return null;
-  if (typeof x !== "number" || !Number.isInteger(x)) return null;
+  const parsed = payloadShape.safeParse(value);
+  if (!parsed.success) return null;
+  const { u, e, c, x } = parsed.data;
   return { user: u, event: e, channel: c, expires: x };
 }
 
