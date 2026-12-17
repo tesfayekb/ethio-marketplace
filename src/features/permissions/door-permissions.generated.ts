@@ -260,6 +260,8 @@ export const ROUTE_PERMISSIONS = {
   "/api/map/tiles": { GET: null, POST: null },
   "/api/media/photo-links": { POST: null },
   "/api/public/jobs/$job": { POST: null },
+  "/api/public/mail-events": { POST: null },
+  "/api/public/unsubscribe": { GET: null, POST: null },
   "/api/seller": { GET: null },
   "/api/translate": { GET: "translations:manage", POST: "translations:machine" },
   "/api/translate-test": { POST: "translations:manage" },

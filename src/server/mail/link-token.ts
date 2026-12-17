@@ -28,6 +28,13 @@ export const UNSUBSCRIBE_PATH = "/api/public/unsubscribe";
 
 export type LinkClaims = { user: string; event: string; channel: string };
 
+/**
+ * The off route's query: the token under `t` and no other key (the route's own `.strict()` shape;
+ * it sits here because the turn's scope names no new file under src/lib/schemas/). Its length is
+ * bounded by the token's ceiling; its form is judged by `readLinkToken`, not here.
+ */
+export const OffLinkQuery = z.object({ t: z.string().min(1).max(TOKEN_MAX_CHARS) }).strict();
+
 const EVENT = /^[a-z][a-z0-9_.]{0,59}$/;
 const CHANNEL = /^[a-z][a-z0-9_]{0,39}$/;
 
