@@ -352,6 +352,12 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/notice-events.ts"), "utf8")).toContain(
       "scripts/conformance/notice-events-allowlist.txt",
     );
+    // mail-sender.test.ts CF-NSEND-1…4 (Stage 3 a2, DEC-656) holds the notice sender to its one adapter,
+    // its one caller for each service-only door, its one renderer and its no-address rule; it is
+    // discovered by test:unit's scripts/**/*.test.ts and its reader is mail-sender.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/mail-sender.test.ts"), "utf8")).toContain(
+      "CF-NSEND-4",
+    );
     // look-values.test.ts CF-LOOK-1…2 (turn SAGE-S0) is discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/look-values.test.ts"), "utf8")).toContain(
       "CF-LOOK-2",
