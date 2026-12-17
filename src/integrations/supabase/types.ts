@@ -8563,6 +8563,7 @@ export type Database = {
         Args: { p_code_version: string; p_country: string }
         Returns: string
       }
+      screening_spent_stage: { Args: { p_stage: string }; Returns: string }
       screening_status_decision: { Args: { p_status: string }; Returns: string }
       screening_test_abandon: { Args: { p_run: string }; Returns: boolean }
       screening_test_apply: {
