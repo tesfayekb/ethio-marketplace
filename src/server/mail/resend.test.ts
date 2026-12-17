@@ -199,19 +199,23 @@ describe("the mail adapter (Stage 3 a2, contract 8)", () => {
   });
 
   it("MSD-2h every other 4xx fails as refused", async () => {
-    for (const entry of [
-      ERR.validation,
-      ERR.noKey,
-      ERR.forbidden,
-      ERR.notFound,
-      ERR.missingField,
-    ]) {
+    for (const entry of [ERR.validation, ERR.notFound, ERR.missingField]) {
       stubFetch(async () => errorAnswer(entry));
       expect(await sendMail(mail()), `${entry.status} ${entry.name}`).toEqual({
         kind: "failed",
         why: "refused",
       });
     }
+  });
+
+  it("MSD-2n a 401 and a 403 are not_authorised: the account's fault, no word about the mail, and nothing the provider said", async () => {
+    for (const entry of [ERR.noKey, ERR.forbidden]) {
+      stubFetch(async () => errorAnswer(entry));
+      const answer = await sendMail(mail());
+      expect(answer, `${entry.status} ${entry.name}`).toEqual({ kind: "not_authorised" });
+      expect(JSON.stringify(answer)).not.toContain(entry.message);
+    }
+    expect(lines.join("\n")).not.toContain(key);
   });
 
   it("MSD-2i no key is not_configured and nothing is fetched, even under the stand-in", async () => {

@@ -4,7 +4,7 @@ import { errorText } from "@/lib/error-text";
 import type { JobRun } from "@/server/jobs/job-core";
 import { LINK_TTL_SECONDS, readLinkToken } from "@/server/mail/link-token";
 import type { WordsReader } from "@/server/mail/mail-words";
-import type { MailOutcome } from "@/server/mail/resend";
+import { MAIL_OUTCOME_KINDS, type MailOutcome } from "@/server/mail/resend";
 
 const logged: string[] = [];
 vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
@@ -237,6 +237,63 @@ describe("the notice send's work (Stage 3 a2)", () => {
     expect(await noticeSendWork(h.run, h.ctx)).toEqual({ outcome: "ok", reason: "not_configured" });
     expect(h.sent).toHaveLength(1);
     expect(h.records).toEqual([]);
+  });
+
+  it("MSD-5v a provider that refuses the account on a row ends the run failed: no row after it is sent, none is recorded for it, the line names the outcome alone", async () => {
+    const [first, second, third] = [row(), row(), row()];
+    const h = harness(answer([first, second, third]), {
+      send: async (mail) =>
+        mail.idempotencyKey === first.id
+          ? { kind: "sent", providerId: "p-1" }
+          : { kind: "not_authorised" },
+    });
+    expect(await noticeSendWork(h.run, h.ctx)).toEqual({
+      outcome: "failed",
+      reason: "not_authorised",
+    });
+    // the first row was sent and recorded; the second met the refusal and nothing was recorded for
+    // it or the third; no send was tried for the third
+    expect(h.records.map(([claimed]) => claimed.id)).toEqual([first.id]);
+    expect(h.sent.map((mail) => mail.idempotencyKey)).toEqual([first.id, second.id]);
+    expect(h.run.counts).toEqual({ asked: 2, clean: 1, imitates: 0, unavailable: 0 });
+    expect(logged.filter((line) => line.includes("not_authorised"))).toEqual([
+      "[notice-send] not_authorised",
+    ]);
+    expect(everythingLogged()).not.toContain(ADDRESS);
+
+    // the refusal on the very first row of a run: no record call for any row
+    const alone = harness(answer([row(), row()]), {
+      send: async () => ({ kind: "not_authorised" }),
+    });
+    expect(await noticeSendWork(alone.run, alone.ctx)).toEqual({
+      outcome: "failed",
+      reason: "not_authorised",
+    });
+    expect(alone.doors.record).not.toHaveBeenCalled();
+    expect(alone.sent).toHaveLength(1);
+  });
+
+  it("MSD-5w every outcome of the adapter's closed list has a decision for the row", async () => {
+    const samples: Record<MailOutcome["kind"], MailOutcome> = {
+      sent: { kind: "sent", providerId: "p-1" },
+      retry: { kind: "retry", why: "unavailable" },
+      failed: { kind: "failed", why: "refused" },
+      not_configured: { kind: "not_configured" },
+      not_authorised: { kind: "not_authorised" },
+    };
+    const decided: Record<MailOutcome["kind"], { records: number; result: unknown }> = {
+      sent: { records: 1, result: { outcome: "ok", reason: null } },
+      retry: { records: 1, result: { outcome: "ok", reason: null } },
+      failed: { records: 1, result: { outcome: "ok", reason: null } },
+      not_configured: { records: 0, result: { outcome: "ok", reason: "not_configured" } },
+      not_authorised: { records: 0, result: { outcome: "failed", reason: "not_authorised" } },
+    };
+    expect(Object.keys(samples).sort()).toEqual([...MAIL_OUTCOME_KINDS].sort());
+    for (const kind of MAIL_OUTCOME_KINDS) {
+      const h = harness(answer([row()]), { send: async () => samples[kind] });
+      expect(await noticeSendWork(h.run, h.ctx), kind).toEqual(decided[kind].result);
+      expect(h.records, kind).toHaveLength(decided[kind].records);
+    }
   });
 
   it("MSD-5h an operator with no name is retry noFooter and nothing is sent", async () => {

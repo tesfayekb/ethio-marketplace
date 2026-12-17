@@ -27,7 +27,9 @@ import { fromLine, mailConfigured, sendMail, type MailOutcome } from "@/server/m
  *      its language (mail-words.ts), the links (open: the notice row's own builder; off: the token of
  *      link-token.ts), `renderMail` (a missing word: `failed` `noWords`), `sendMail`
  *   4  `notice_outbox_record` writes each outcome: `sent`, `retry` (a growing delay, three tries),
- *      `failed`
+ *      `failed`. The two outcomes that say nothing about a row — the key gone (`not_configured`) and
+ *      the account refused (`not_authorised`) — record nothing and stop the run: the first ends it
+ *      ok, the second ends it failed with one line naming the outcome (INC-1662)
  *
  * The run's figures: `asked` the rows claimed and tried, `clean` the rows sent, `unavailable` the
  * retries and failures, `imitates` none. No new send starts after 40 seconds (the ad-translation
@@ -139,12 +141,27 @@ export type SendContext = {
 type Decision =
   | { kind: "sent"; providerId: string }
   | { kind: "retry" | "failed"; why: string }
-  | { kind: "stop" };
+  | { kind: "stop"; why: "not_configured" | "not_authorised" };
 
+/**
+ * What a row is told for each answer of the adapter: one exhaustive switch, whose default does not
+ * compile when an outcome is added without a decision for the row (INC-1662).
+ */
 function decisionOf(outcome: MailOutcome): Decision {
-  if (outcome.kind === "sent") return { kind: "sent", providerId: outcome.providerId };
-  if (outcome.kind === "not_configured") return { kind: "stop" };
-  return { kind: outcome.kind, why: outcome.why };
+  switch (outcome.kind) {
+    case "sent":
+      return { kind: "sent", providerId: outcome.providerId };
+    case "retry":
+    case "failed":
+      return { kind: outcome.kind, why: outcome.why };
+    case "not_configured":
+    case "not_authorised":
+      return { kind: "stop", why: outcome.kind };
+    default: {
+      const unmapped: never = outcome;
+      throw new Error(`notice-send: an unmapped outcome ${JSON.stringify(unmapped)}`);
+    }
+  }
 }
 
 /** One row: its footer, words, links and mail, then the provider's answer as a decision. */
@@ -226,9 +243,16 @@ export async function noticeSendWork(
     if (run.now() - started > STOP_NEW_AFTER_MS) return { outcome: "ok", reason: "time_cap" };
     run.counts.asked += 1;
     const decision = await tryRow(row, sender, footer, ctx);
-    // The key went away between the check and the send: nothing was tried, so nothing is recorded;
-    // the rows keep their lease and are claimed again.
-    if (decision.kind === "stop") return { outcome: "ok", reason: "not_configured" };
+    // The key went away between the check and the send (`not_configured`), or the provider refused
+    // the key or the sender's domain (`not_authorised`): the account, not this mail. Nothing is
+    // recorded for the row or any row after it; their leases pass and they return to the queue
+    // untouched. A refused account ends the run FAILED, with one line that names the outcome (never
+    // the key, never the provider's words), so the operator's health reading shows it (INC-1662).
+    if (decision.kind === "stop") {
+      if (decision.why === "not_configured") return { outcome: "ok", reason: decision.why };
+      run.log(`[notice-send] ${decision.why}`);
+      return { outcome: "failed", reason: decision.why };
+    }
     // The record door sees the row's id and claim token alone: the address goes no further.
     const recorded = await ctx.doors.record(
       { id: row.id, claim: row.claim },

@@ -31,11 +31,26 @@ export const MAIL_FAILURES = [
 ] as const;
 export type MailFailure = (typeof MAIL_FAILURES)[number];
 
+/**
+ * Every outcome the adapter can answer, in one closed list. `not_configured` (no key) and
+ * `not_authorised` (the provider refused the key or the sender's domain: a configuration fault, not
+ * a verdict on one mail) say nothing about a row; the job decides each kind in one exhaustive
+ * switch and its test walks this list (INC-1662).
+ */
+export const MAIL_OUTCOME_KINDS = [
+  "sent",
+  "retry",
+  "failed",
+  "not_configured",
+  "not_authorised",
+] as const;
+
 export type MailOutcome =
   | { kind: "sent"; providerId: string }
   | { kind: "retry"; why: MailFailure }
   | { kind: "failed"; why: MailFailure }
-  | { kind: "not_configured" };
+  | { kind: "not_configured" }
+  | { kind: "not_authorised" };
 
 export type Mail = {
   /** One bare address. */
@@ -131,6 +146,9 @@ export async function sendMail(mail: Mail): Promise<MailOutcome> {
   // The provider's error body is never read: the status alone decides (its page names each one).
   void response.body?.cancel().catch(() => undefined);
   const status = response.status;
+  // 401 (a missing or invalid key) and 403 (a domain not verified, a key without the right): the
+  // account, not this mail — the job stops and no row is recorded for it (INC-1662).
+  if (status === 401 || status === 403) return { kind: "not_authorised" };
   if (status === 429) return { kind: "retry", why: "rateLimited" };
   // 409: the provider's answer for an idempotency key in flight; 5xx: it is down.
   if (status === 409 || status >= 500) return { kind: "retry", why: "unavailable" };
