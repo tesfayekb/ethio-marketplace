@@ -185,3 +185,12 @@ the runtime tree.
 - Remediation: `package.json` `overrides` gains `"ws": "^8.23.0"` (the advisory's floor, held inside 8.x); then `bun install` and `bun scripts/restore-lock-addresses.ts`. No exception line was added.
 - Resolved: `ws@8.23.1` in `bun.lock` (was 8.21.0); the diff is one line of `package.json` and two of `bun.lock`.
 - Verification: `bunx vitest run scripts/conformance/lockfile-hosts.test.ts` passes; the clean-audit verdict comes from CI (`bun audit` cannot reach the advisory service from this machine).
+
+## 2026-12-16 Audit — vite (GHSA-p4f5-76q4-ffq7), REMEDIATED (INC-1656, DEC-701)
+
+- Advisory: GHSA-p4f5-76q4-ffq7, 1 critical — a vite development server that is open to a network permits remote code execution; the published site serves built files and runs no development server.
+- Paths: `vite` itself (>=8.0.0 <8.1.7), and through `@tanstack/react-start`, `@tanstack/router-plugin`, `@vitejs/plugin-react`, `nitro`, `vite-tsconfig-paths` and `vitest` › `@vitest/mocker`.
+- Remediation: `vite` ^8.1.6 → ^8.1.7 (package.json), the lockfile held on the 8.1 line.
+- Resolved: `vite@8.1.7` in `bun.lock`, with its own `rolldown` inside `~1.1.7`.
+- Rule (DEC-701, frozen before the run): keep when the commit's CI run passes; revert when a failure's body names vite, rolldown, nitro or the build and one fix inside the task's files does not clear it.
+- The clean-audit verdict comes from CI's `dependency-audit` job.
