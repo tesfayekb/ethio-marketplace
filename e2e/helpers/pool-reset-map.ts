@@ -50,6 +50,10 @@ export const POOL_EXEMPT_TABLES = {
   audit_log: "actor_id is append-only audit history",
   category_country_exclusions: "created_by is attribution on a catalogue row",
   category_import_revisions: "created_by is attribution on import history",
+  conversation_parties:
+    "EXEMPT — user_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its conversation rows stay, and the messaging tests use scratch accounts, never a pooled one (cursor-stage3-b1)",
+  conversations:
+    "EXEMPT — buyer_id and seller_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its conversations stay, and the messaging tests use scratch accounts, never a pooled one (cursor-stage3-b1)",
   country_root_order: "created_by is attribution on a catalogue row",
   entity_translations: "updated_by / approved_by are attribution",
   location_import_revisions: "created_by is attribution on import history",
@@ -66,6 +70,8 @@ export const POOL_EXEMPT_TABLES = {
   market_settings:
     "created_by / updated_by are attribution on a global market-settings row (turn P-1b)",
   markets: "changed_by is attribution on a market's registry row (cursor bundle C2b)",
+  messages:
+    "EXEMPT — sender_id is attribution on a message and goes null with the account (ON DELETE SET NULL); the rows go with their conversation, and the messaging tests use scratch accounts, never a pooled one (cursor-stage3-b1)",
   notices:
     "EXEMPT — user_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its notices stay, and no test reads a pooled account's list (the notices tests use scratch users) (cursor-stage2-b10)",
   notice_outbox:
