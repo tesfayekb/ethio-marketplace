@@ -1,7 +1,7 @@
 # Stage 3, Cursor's task a2: the notice sender — report
 
-Base: dev 014db15a2 · Final commit: 9085b39f15e3fa8c06480f3b25b6e95f37fcac9a · Brief: docs/governance/briefs/cursor-stage3-a2.md (sha256 d341fc2b4f27025af81310177ba79648a220f83e8507492e823947809728e5e2)
-Review: READY · 0 BLOCKER · 0 MAJOR · 5 MINOR · on 9085b39 · tree 229dbfcf492cdba2b6c9973b1f4bfebd59ed63ed
+Base: dev 014db15a2 · Final commit: e16ca886a73375e85c3208ac576301e5d3c96baa · Brief: docs/governance/briefs/cursor-stage3-a2.md (sha256 d341fc2b4f27025af81310177ba79648a220f83e8507492e823947809728e5e2)
+Review: READY · 0 BLOCKER · 0 MAJOR · 5 MINOR · on e16ca88 · tree 827f363cf623dbdde39db0f146cd263ca2b34c3f
 
 CI of the base (dev), read from `origin/ci-evidence` on 17 Dec after `git fetch`: commit `014db15a2dceb85b5ca2882b58cd251aa8ef95fc` · SUCCESS · completed 2026-12-17T09:52:25Z · run https://github.com/tesfayekb/ethio-marketplace/actions/runs/50022902609 (the reported commit equals `origin/dev`, which has not moved: `git diff --name-only 014db15a2 origin/dev` lists 0 files). The pull request's CI on this branch's last code commit is in section 11, completed after the run.
 
@@ -158,6 +158,7 @@ Run on the final tree:
 - MSD-2n and MSD-5's 401 case: the first build answered a 401 `failed` `refused` (`fb16b9169:src/server/mail/resend.ts:137`); the tests were written against ruling 2 item 6 and the adapter and the job were changed to pass them (the failing state is the first build, which no test then judged).
 - CF-NSEND-1 to 4: each rule fails on its planted bypass in its own test.
 - A flake found by the first browser run, not red-first by design: MSD-12 (and MSD-7f) altered a token's LAST character; the last character of a 43-character base64url mac holds two padding bits a decoder ignores, so about one run in sixteen the altered token decoded to the same bytes and verified. Fixed in `48c82f427` by changing the FIRST character; MSD-7f was run 40 times in a row, 0 failures.
+- A red found by CI, not by any local run, and not red-first locally (rule 20 forbids local repeats; the repeat lane is its proof): MSD-12's three POSTs to the off link all came from one address, and the off link's dial (`mailUnsubscribe`, 30 an hour by address) refused the repeat lane's later runs with 429 (`Expected: 200 Received: 429` at `e2e/mail-sender.spec.ts:246`, run 50212217517). Fixed in `e16ca886a`: each run sends its POSTs from a fresh `x-forwarded-for` address (J1, as PR-33 does). The new run of the repeat lane is the proof. Checks after the fix: prettier and eslint on the spec, `bun run typecheck`, `bunx vitest run scripts --maxWorkers=2` (206 files, 1231 passed, 1 skipped) and MSD-12 in both projects (section 5's browser table). The gate was not run whole again, as rule 00 step 8 says.
 
 **The laws**: `bunx vitest run scripts --maxWorkers=2`, final tree (after the review fixes): `Test Files  206 passed (206)` · `Tests  1231 passed | 1 skipped (1232)` · `Duration  214.76s`. `bunx vitest run scripts/conformance`: `Test Files  151 passed (151)` · `Tests  773 passed (773)` (after the two guide edits).
 
@@ -182,6 +183,7 @@ After that run the self-review changed `src/server/route.ts` (one option), `src/
 | --- | ---------- | ------------ |
 | `e2e/mail-sender.spec.ts` `--grep "MSD-1[0-4]"`, final run on the tree before the self-review | `5 passed (33.9s)` | `5 passed (34.6s)` |
 | `e2e/mail-sender.spec.ts` `--grep "MSD-13"`, after the self-review's edit | `1 passed (27.7s)` | `1 passed (35.7s)` |
+| `e2e/mail-sender.spec.ts` `--grep "MSD-12"`, after the repeat lane's red on the first push of the pull request (section 11), one run for both projects | `1 passed` | `1 passed` (`2 passed (21.7s)`) |
 | `e2e/notifications-core.spec.ts` whole (owed by the brief) | `10 passed (1.9m)` | `10 passed (1.9m)` |
 | `e2e/notice-control.spec.ts` whole (a1's spec, owed by the brief) | `7 passed (1.2m)` | `7 passed (1.2m)` |
 
@@ -270,6 +272,8 @@ Stops and rulings: STOP 1 (the five migration files) answered by ruling 1; STOP 
 
 **This pull request's own runs before the final push**: the stop-2 push `723678ef9` ran run 50159514192 (lane `cursor/stage3-a2`, draft pull request, lanes skipped): FAILURE, one job red, "Component tests", class (e) mine. The failure body (`docs/tracking/branches/cursor/stage3-a2/guards-last-failure.md`) names `src/features/notices/notice-words.census.test.ts` NWC-1: `expected 'src/server/mail/open-link.ts:7 a noti…' to be ''`, a comment in `open-link.ts` that named an event key. Cause: the first draft of the file's header quoted event keys; I did not run the component suite before that stop. Fix: `ae9cbb667`, the comment names no key; the component step of the third whole local `bun run checks` passes. The same run's other jobs were green, including the preflight (the five marks are on staging).
 
+**The first push of the pull request as ready** (`fa7b3257e`, run 50212217517): FAILURE, one gating failure, class (e) mine. "E2E lanes / Lane repeat on temporary Supabase" failed in "Run proof lane": `mail-sender.spec.ts` MSD-12 in `desktop-1280` answered 429 on its POST (`e2e-last-failure.md`: `Passed: 3112 · Skipped: 453 · Failed: 2`, both failures that one test; repeat: `5 of 5 tests repeated`); "E2E (Playwright, ethio-staging)" failed only at its "Verdict" step, from that lane. Every other job was green (the numbered lanes, smoke, e-mail, webkit, component tests, build, the guards, semgrep, gitleaks, the bundle budget). The same file lists two flaky passes of `admin-guides.spec.ts` AG-1 (the staff gate's session read, INC-1382), not this turn's. The failure body was read before any code was touched; cause and fix are in section 5 (`e16ca886a`). No re-run: the red is not infrastructure.
+
 **The final push's run**: to be completed here after the push (the pull request's check list on the last code commit, and the first six lines of `branches/cursor/stage3-a2/ci-status.md`).
 
 ## 12. Limits
@@ -285,7 +289,7 @@ Stops and rulings: STOP 1 (the five migration files) answered by ruling 1; STOP 
 
 ## 13. Findings
 
-The self-review (rule 80, the whole `git diff 014db15a2..9085b39`, heading by heading) found no BLOCKER and no MAJOR. Its five MINOR are findings 1 to 4 below and departure 14 (the red intermediate commit). What the review changed: `6a12802cf` (the raw text keeps a leading byte-order mark; the two scratch counts of the browser spec throw on a missing count) and `9085b39` (the guides name the raw part and the mail dial).
+The self-review (rule 80, the whole `git diff 014db15a2..9085b39`, heading by heading, then the ten lines of `e16ca886a` that CI's red asked for) found no BLOCKER and no MAJOR. Its five MINOR are findings 1 to 4 below and departure 14 (the red intermediate commit). What the review changed: `6a12802cf` (the raw text keeps a leading byte-order mark; the two scratch counts of the browser spec throw on a missing count) and `9085b39` (the guides name the raw part and the mail dial).
 
 1. **Provider reports out of shape are answered 200** (`src/routes/api/public/mail-events.ts:48-51`, contract 11, as the brief words it). The log line is `info` (`[mail-events] unreadable`), so a change of the provider's payload format would make every report unreadable with nothing at warn or error. MINOR; suggest a counter or `log.warn`, the supervisor's.
 2. **A token with altered padding bits verifies** (`src/server/mail/link-token.ts:95-98`, `readLinkToken`): the last character of a base64url mac holds two padding bits; a decoder ignores them, so two spellings of one token read as the same. It grants nothing the original did not (same claims, same expiry). MINOR; the browser spec and MSD-7f flip the first character for that reason.
@@ -299,6 +303,7 @@ The self-review (rule 80, the whole `git diff 014db15a2..9085b39`, heading by he
 10. **First download** (F8): measured, no page grew (section 12).
 11. **The rule text `10-code-laws.mdc` says "no non-null `!`" and lists CF-NN-1** while `scripts/e2e-select.ts:602, 609` carry two at the base: allowlisted, not mine.
 12. **A machine under load fails the gate's deadlines** (section 12): `scripts/ci/turn-checks.ts`'s step deadlines are CI's; the local run needs a calm machine. Reported for the operator.
+13. **A new address dial and the repeat lane** (my own defect, fixed in `e16ca886a`): a spec that posts to a route with an address dial must send each run from a fresh address, because the repeat lane repeats it from one runner address. No other spec of this turn posts to `/api/public/unsubscribe`; the delivery route has no address dial (`rg -n "mail-events|api/public/unsubscribe" e2e`: `e2e/mail-sender.spec.ts` only).
 
 ## 14. Records
 
@@ -329,3 +334,5 @@ roadmap — Stage 3, phase 0, a2 (the notice sender): done; the mails' words and
 slip — the first two local `bun run checks` runs of the pre-push gate failed on step deadlines of a machine under load; the third passed whole
 
 slip — the first draft of the open link's header quoted an event key and failed NWC-1 in CI's component run on the stop-2 push; the component suite was not run before that stop
+
+slip — MSD-12 sent its three POSTs from one address and the off link's dial (30 an hour by address) refused the repeat lane's later runs with 429 on the first ready push; a spec that posts to an address-dialled route sends each run from a fresh address (J1), which no local single run can show
