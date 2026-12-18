@@ -303,7 +303,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "panel.myListingsShort": "የኔ አድስ",
   "panel.account": "አካውንት",
   "panel.admin": "አስተዳደር",
-  "navSection.manage": "አስተዳደር",
   "nav.dashboard": "ዳሽቦርድ",
   "nav.postListing": "ማስታወቂያ ይለጥፉ",
   "nav.postShort": "ያስተዋውቁ",
