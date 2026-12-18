@@ -75,8 +75,6 @@ Lists:
 | `en-base.ts`, `en-member.ts`, the Amharic files by the placeholder rule | section 3 | the locale and layer censuses |
 | the manifest; `admin-shell.md`, `notifications-core.md`, `settings-surface.md`, `panels.md` | rows and documents | `user-facing.test.ts` |
 
-The checks are the ones your message lists, each its own command.
-
 ## Questions
 
 1. The group (advised, deleting `/admin/settings`) or the hub page? If the group: the four deletion lines, FCR-100's removal and the ceiling line's removal by your script.
