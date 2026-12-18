@@ -9,9 +9,11 @@ import {
   GOVERNED,
   hookGrantProblems,
   hookProblems,
+  lastSwitchNames,
   pauseFindings,
   screeningRefusalProblems,
   screeningWriters,
+  storeProblems,
   switchNames,
 } from "./pause-switches";
 
@@ -60,9 +62,11 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     "CF-PAUSE-1 the tree: every switch has its check, the hook is closed to the browser and on locally",
     () => {
       expect(pauseFindings(process.cwd())).toEqual([]);
-      // The census is not blind: three switches, four governed doors (C2b, Part G: edit_my_listing joins).
+      // The census is not blind: four switches, five governed doors (C2b, Part G: edit_my_listing joins;
+      // cursor-stage3-b1: the message store governs the messages switch through message_gate).
       expect(Object.values(GOVERNED).flat().sort()).toEqual([
         "edit_my_listing",
+        "message_store",
         "publish_listing",
         "renew_listing",
         "reveal_listing_contact",
@@ -254,5 +258,131 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     expect(
       screeningRefusalProblems(core(staff.replace("IF v_owner THEN", "IF false THEN"))),
     ).toEqual([missing]);
+  });
+
+  it("CF-PAUSE-10 the table's CHECK is read after its last change; a switch a later file adds is a name, one nothing governs is named", () => {
+    const created = ["signups", "posting", "reveals"];
+    expect(lastSwitchNames("SELECT 1;", created)).toEqual(created);
+    const later = (names: string) =>
+      `ALTER TABLE public.pause_switches\n  DROP CONSTRAINT pause_switches_switch_check,\n  ADD CONSTRAINT pause_switches_switch_check CHECK (switch IN (${names}));`;
+    expect(lastSwitchNames(later("'signups','posting','reveals','messages'"), created)).toEqual([
+      "signups",
+      "posting",
+      "reveals",
+      "messages",
+    ]);
+    // the last change wins: a still later file's CHECK replaces the first
+    expect(
+      lastSwitchNames(
+        `${later("'signups','posting','reveals','messages'")}\n${later("'signups','planted'")}`,
+        created,
+      ),
+    ).toEqual(["signups", "planted"]);
+  });
+
+  describe("CF-PAUSE-11 the message store: every way in asks the gate and returns its refusal at once, before any write or dial", () => {
+    const GATE_STEP = (id: string) =>
+      [
+        `  v_gate := public.message_gate(p_sender, ${id});`,
+        "  IF v_gate IS NOT NULL THEN",
+        "    RETURN jsonb_build_object('ok', false, 'code', v_gate);",
+        "  END IF;",
+      ].join("\n");
+    const GOOD_STORE = [
+      "BEGIN",
+      "  IF p_conversation IS NOT NULL THEN",
+      GATE_STEP("v_conv.listing_id"),
+      "  ELSE",
+      GATE_STEP("v_ad.id"),
+      "  END IF;",
+      "  v_dial := public.rate_gate_for(p_sender, 'message_send');",
+      "  INSERT INTO public.messages (conversation_id) VALUES (v_conv.id);",
+      "  RETURN jsonb_build_object('ok', true);",
+      "END",
+    ].join("\n");
+    const GOOD_GATE = [
+      "BEGIN",
+      "  IF NOT coalesce(v_open, false) THEN",
+      "    RETURN 'messagingClosed';",
+      "  END IF;",
+      "  IF (public.pause_state() ->> 'messages')::boolean THEN",
+      "    RETURN 'paused';",
+      "  END IF;",
+      "  RETURN NULL;",
+      "END",
+    ].join("\n");
+
+    it("the good store and gate are no finding", () => {
+      expect(storeProblems("message_store", GOOD_STORE, GOOD_GATE)).toEqual([]);
+    });
+
+    it("a store that never asks the gate, a refusal not returned, or a gate call that is not the answer is named", () => {
+      const unreturned =
+        "message_store: not every call of message_gate returns its refusal at once";
+      expect(
+        storeProblems(
+          "message_store",
+          GOOD_STORE.replace(
+            /^ {2}v_gate := .*v_ad\.id\);\n/m,
+            "  PERFORM public.message_gate(p_sender, v_ad.id);\n",
+          ),
+          GOOD_GATE,
+        ),
+      ).toEqual([unreturned]);
+      expect(
+        storeProblems(
+          "message_store",
+          GOOD_STORE.replaceAll("'code', v_gate", "'code', 'paused'"),
+          GOOD_GATE,
+        ),
+      ).toEqual([unreturned]);
+      expect(
+        storeProblems(
+          "message_store",
+          "BEGIN RETURN jsonb_build_object('ok', true); END",
+          GOOD_GATE,
+        ),
+      ).toEqual([unreturned]);
+    });
+
+    it("a write or a dial before the last gate answer is named (a planted bypass)", () => {
+      const write = "  INSERT INTO public.conversations (id) VALUES (gen_random_uuid());";
+      expect(
+        storeProblems(
+          "message_store",
+          GOOD_STORE.replace("BEGIN\n", `BEGIN\n${write}\n`),
+          GOOD_GATE,
+        ),
+      ).toEqual(["message_store: writes before its last message_gate answer"]);
+      expect(
+        storeProblems(
+          "message_store",
+          GOOD_STORE.replace(
+            "BEGIN\n",
+            "BEGIN\n  v_dial := public.rate_gate_for(p_sender, 'conversation_open');\n",
+          ),
+          GOOD_GATE,
+        ),
+      ).toEqual(["message_store: spends a dial before its last message_gate answer"]);
+    });
+
+    it("a gate that does not answer paused for the messages switch, or that writes, is named", () => {
+      expect(storeProblems("message_store", GOOD_STORE, undefined)).toEqual([
+        "message_gate: no declaration",
+      ]);
+      expect(
+        storeProblems("message_store", GOOD_STORE, GOOD_GATE.replace("'messages'", "'posting'")),
+      ).toEqual(["message_gate: does not answer paused:messages"]);
+      expect(
+        storeProblems("message_store", GOOD_STORE, GOOD_GATE.replace("'paused'", "NULL")),
+      ).toEqual(["message_gate: does not answer paused:messages"]);
+      expect(
+        storeProblems(
+          "message_store",
+          GOOD_STORE,
+          GOOD_GATE.replace("BEGIN\n", "BEGIN\n  UPDATE public.conversations SET next_seq = 1;\n"),
+        ),
+      ).toEqual(["message_gate: writes"]);
+    });
   });
 });
