@@ -14,6 +14,8 @@ door#appeal_to_person(uuid) | later | the ask for a person copies the first appe
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
 door#clear_seller_place() | no-content | clears a place
+door#conversation_archive(uuid,boolean) | no-content | sets or clears the caller's own archive time on a conversation; it stores a time and no text of a person (cursor-stage3-b1)
+door#conversation_seen(uuid,bigint) | no-content | marks the caller's own read position in a conversation; it stores a number and no text of a person (cursor-stage3-b1)
 door#copy_my_listing(uuid) | at-publish | copies an ad into a draft; a draft is judged when it is published
 door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text sends the ad to review
 door#end_impersonation(uuid) | no-content | ends a view-as session
