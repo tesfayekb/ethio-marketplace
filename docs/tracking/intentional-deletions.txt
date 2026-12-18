@@ -180,3 +180,8 @@ src/features/admin/language-name.census.test.ts
 scripts/notices/allowlist.txt
 # cursor-stage2-b13 item 1 [intentional-delete]: INC-1587, the admin-system crawl split by area into three spec files (-site, -controls, -records), each row run by exactly one file (CFC-7)
 e2e/failure-crawl-admin-system.spec.ts
+# lovable-ls3b ruling 4 [intentional-delete]: DEC-702, nothing personal lives in Admin; the Admin settings page held only a person's own staff notice settings, which move to My settings, and Admin settings becomes a menu group
+src/features/admin-notices/admin-settings-page.tsx
+src/features/admin-notices/admin-settings-page-states.test.tsx
+src/routes/admin.settings.tsx
+src/routes/admin.settings.test.tsx
