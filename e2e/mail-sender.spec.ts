@@ -224,6 +224,10 @@ test.describe("MAIL SENDER — the claim, the record, the delivery route and the
     const scratch = await scratchOf({ sender: true });
     const token = offToken(person.id, MAIL_EVENT, scratch.channel);
     const query = `?t=${encodeURIComponent(token)}`;
+    // J1: the off link's dial counts by address, so each run posts from its own fresh address and
+    // never reads or spends another run's count (the repeat lane runs this test many times from
+    // one runner address).
+    const fromHere = { "x-forwarded-for": `198.51.100.1-msd12-${randomBytes(6).toString("hex")}` };
     const prefs = async (): Promise<unknown> => {
       const read = await adminClient()
         .from("profiles")
@@ -242,7 +246,7 @@ test.describe("MAIL SENDER — the claim, the record, the delivery route and the
     );
     expect(await prefs(), "MSD-12: a GET changes nothing").toEqual({});
 
-    const off = await request.post(`${OFF}${query}`);
+    const off = await request.post(`${OFF}${query}`, { headers: fromHere });
     expect(off.status(), "MSD-12: the POST").toBe(200);
     expect(await off.json(), "MSD-12: switched off").toEqual({ ok: true });
     const stored = { [MAIL_EVENT]: { [scratch.channel]: false } };
@@ -253,7 +257,9 @@ test.describe("MAIL SENDER — the claim, the record, the delivery route and the
     expect(await outboxOf(scratch), "MSD-12: no outbox row for the muted channel").toEqual([]);
 
     const fixed = offToken(person.id, MAIL_EVENT, "email");
-    const fixedAnswer = await request.post(`${OFF}?t=${encodeURIComponent(fixed)}`);
+    const fixedAnswer = await request.post(`${OFF}?t=${encodeURIComponent(fixed)}`, {
+      headers: fromHere,
+    });
     expect(fixedAnswer.status(), "MSD-12: a fixed event").toBe(200);
     expect(await fixedAnswer.json(), "MSD-12: its reason").toEqual({
       ok: false,
@@ -264,7 +270,9 @@ test.describe("MAIL SENDER — the claim, the record, the delivery route and the
     // The mac's first character holds six data bits; its last holds padding bits a decoder ignores.
     const [payload = "", mac = ""] = token.split(".");
     const altered = `${payload}.${mac.startsWith("A") ? "B" : "A"}${mac.slice(1)}`;
-    const bad = await request.post(`${OFF}?t=${encodeURIComponent(altered)}`);
+    const bad = await request.post(`${OFF}?t=${encodeURIComponent(altered)}`, {
+      headers: fromHere,
+    });
     expect(bad.status(), "MSD-12: an altered token").toBe(400);
     expect(await bad.json(), "MSD-12: the constant refusal").toEqual({ error: "badLink" });
     expect(await prefs(), "MSD-12: an altered token stores nothing").toEqual(stored);
