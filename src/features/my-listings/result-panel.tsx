@@ -5,6 +5,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { isEditBox } from "@/features/posting/edit-box-search";
 import { GENERAL_REASON, sellerWords } from "@/features/screening/seller-words";
+import type { MessageKey } from "@/i18n";
 import { useI18n } from "@/i18n";
 
 import { AppealBox } from "./appeal-box";
@@ -15,6 +16,10 @@ import { listingResultKey, readListingResult, type ResultCode } from "./listing-
  * read of `my_listing_result`. Held: a person reviews the ad, with no code. Refused or reduced:
  * each reason as our sentence with its fix line, who decided, and Fix it where the reason's box
  * is one the edit form has. No decision (or pass): nothing beyond the state line.
+ *
+ * Stage 2 refusal fixes (lane LPRICE; DEC-642 (4), (5)): a refusal whose every reason is one the seller
+ * can fix (kind `fixable`) is headed "needs a fix", never "was not published"; a refusal that carries no
+ * code still names a reason, the general sentence, so the list under the headline is never empty.
  */
 export function ResultPanel({ listingId }: { listingId: string }) {
   const { t } = useI18n();
@@ -53,15 +58,19 @@ export function ResultPanel({ listingId }: { listingId: string }) {
       data-decision={result.decision}
       className="min-w-0 space-y-2"
     >
-      <p className="text-sm font-medium text-foreground">
-        {t(
-          result.decision === "refuse" ? "myListings.result.refused" : "myListings.result.reduced",
-        )}
+      <p data-testid="my-listing-result-headline" className="text-sm font-medium text-foreground">
+        {t(headlineKey(result.decision, result.codes))}
       </p>
       <ul className="space-y-3">
-        {result.codes.map((code, index) => (
-          <Reason key={`${code.code}-${index}`} code={code} listingId={listingId} />
-        ))}
+        {result.codes.length === 0 ? (
+          <li data-testid="my-listing-reason" className="min-w-0 space-y-1">
+            <p className="text-sm text-foreground">{t(GENERAL_REASON)}</p>
+          </li>
+        ) : (
+          result.codes.map((code, index) => (
+            <Reason key={`${code.code}-${index}`} code={code} listingId={listingId} />
+          ))
+        )}
       </ul>
       <p data-testid="my-listing-result-by" className="text-xs text-muted-foreground">
         {t(result.by === "person" ? "myListings.result.byPerson" : "myListings.result.byAutomatic")}
@@ -76,6 +85,14 @@ export function ResultPanel({ listingId }: { listingId: string }) {
       {result.decision === "refuse" ? <AppealBox listingId={listingId} result={result} /> : null}
     </div>
   );
+}
+
+/** The headline over the reasons: reduced, refused, or "needs a fix" when every reason is one the seller can fix. */
+function headlineKey(decision: "refuse" | "reduce", codes: readonly ResultCode[]): MessageKey {
+  if (decision === "reduce") return "myListings.result.reduced";
+  return codes.length > 0 && codes.every((code) => code.kind === "fixable")
+    ? "myListings.result.needsFix"
+    : "myListings.result.refused";
 }
 
 function Reason({ code, listingId }: { code: ResultCode; listingId: string }) {

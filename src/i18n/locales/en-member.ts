@@ -731,6 +731,7 @@ export const enMember = {
   "account.saved.removeFailed": "This ad could not be removed from your saved ads. Try again.",
   "myListings.result.held": "A person is reviewing this ad.",
   "myListings.result.refused": "Your ad was not published, for these reasons:",
+  "myListings.result.needsFix": "Your ad needs a fix before it goes live, for these reasons:",
   "myListings.result.reduced": "Your ad is live with reduced reach, for these reasons:",
   "myListings.result.byAutomatic": "Decided by our automatic check",
   "myListings.result.byPerson": "Decided by our team",
@@ -801,8 +802,7 @@ export const enMember = {
     "If the item was not made by that brand, remove the brand's name and marks.",
   "screening.fix.currency_trading":
     "Remove the offer. Old coins and banknotes sold as collectibles are allowed.",
-  "screening.fix.deceptive":
-    "Make the title, the description and the price describe the same item.",
+  "screening.fix.deceptive": "Make the title and the description describe the item you offer.",
   "screening.fix.documents": "Remove the item. Document holders and driving schools are allowed.",
   "screening.fix.drugs": "Remove the item from your ad.",
   "screening.fix.gambling": "Remove the offer from your ad.",
@@ -815,16 +815,15 @@ export const enMember = {
   "screening.fix.human_body": "Remove the item. Wigs and hair extensions are allowed.",
   "screening.fix.khat": "Remove the item from your ad.",
   "screening.fix.land_et":
-    "Say that you transfer a lease or holding right, and give its title status.",
+    "Offer the transfer of the lease or holding right instead of selling the land itself.",
   "screening.fix.money_transfer": "Remove the service from your ad.",
   "screening.fix.not_an_ad": "Say clearly what you offer or seek.",
   "screening.fix.personal_data": "Remove the item from your ad.",
-  "screening.fix.pirated": "Remove the item. Your own work and used original copies are allowed.",
+  "screening.fix.pirated": "Remove the item. Original copies, new or used, are allowed.",
   "screening.fix.prescription_medicines": "Remove the item from your ad.",
   "screening.fix.scam":
     "Remove any request for payment in advance and any use of another company's name.",
-  "screening.fix.stolen":
-    "Say that the vehicle has its libre, or remove the item. A SIM-locked phone is allowed when the ad says so.",
+  "screening.fix.stolen": "Remove the item. A SIM-locked phone is allowed when the ad says so.",
   "screening.fix.weapons":
     "Remove the weapon from your ad. Tools for the kitchen, the farm or a craft are allowed.",
   "screening.fix.wildlife":
@@ -838,7 +837,7 @@ export const enMember = {
   "screening.reason.currency_trading":
     "Buying or selling foreign currency, and trading gift cards, are not allowed.",
   "screening.reason.deceptive":
-    "The title, the description and the price do not match, or the ad describes a different item from the one offered.",
+    "The ad describes one item and offers another, or its title and description contradict each other.",
   "screening.reason.documents":
     "Identity documents, licences, certificates, stamps and seals, and services to obtain them outside the official process, are not allowed.",
   "screening.reason.drugs": "Drugs, and equipment to make or use them, cannot be sold.",
@@ -855,7 +854,7 @@ export const enMember = {
     "Human organs, body parts and body fluids, and surrogacy brokering, are not allowed.",
   "screening.reason.khat": "Khat cannot be sold on ethio.com.",
   "screening.reason.land_et":
-    "Land can be offered only as the transfer of a lease or holding right, with its title status.",
+    "Land can be offered only as the transfer of a lease or holding right, not sold as property.",
   "screening.reason.money_transfer": "Money transfer and remittance services are not allowed.",
   "screening.reason.not_an_ad":
     "The text does not offer or seek an item, a service, a job or a property.",
@@ -868,7 +867,7 @@ export const enMember = {
   "screening.reason.scam":
     "The ad asks for payment in advance, or looks like a scheme or an imitation of a company.",
   "screening.reason.stolen":
-    "The ad offers an item you may not have the right to sell, such as a vehicle without its libre or a blocked phone.",
+    "The ad offers an item that is locked to someone else, has its serial number removed, or is said to be stolen.",
   "screening.reason.weapons": "Weapons, ammunition and their parts cannot be sold on ethio.com.",
   "screening.reason.wildlife":
     "Products of wild or protected animals, and live wild animals, cannot be sold.",

@@ -289,6 +289,8 @@ S9.30 | APB-1,APB-2,APB-9 | Ask a person `my-listing-ask-open` (`myListings.ask.
 S9.31 | APB-3 | The confirm `my-listing-ask-confirm`: `myListings.ask.confirmTitle`, `myListings.ask.confirmBody`, Cancel `common.cancel` sends nothing, `myListings.ask.confirm`
 S9.32 | APB-4,SAK-1 | After the door's ok the result is read again and the line says `myListings.ask.done`; Ask a person is gone
 S9.33 | APB-5,APB-6,APB-7,APB-8 | Each refusal of `appeal_to_person` in words `my-listing-ask-refusal` with its next step (Read again `my-listing-ask-read-again`; a failed send keeps Ask a person); `rateLimited` with its time says when (`myListings.ask.refusal.rateLimitedWhen`)
+S9.34 | SRP-8 | Refused where every reason is one the seller can fix (kind `fixable`): the headline `my-listing-result-headline` reads `myListings.result.needsFix`, never `myListings.result.refused` (DEC-642 (5))
+S9.35 | SRP-9 | A refusal that carries no code: one reason, `screening.reason.general`, under the headline (DEC-642 (4))
 screen S10 | /my-listings/$listingId/edit | Screen 10 — edit: `src/routes/my-listings_.$listingId_.edit.tsx` (59 lines)
 S10.1 | MLA-13,MLA-14 | Opens on Review; Category has no Edit
 S10.2 | MLA-13,MLA-15 | Next reads `myListings.editBox.save`; Done `myListings.editBox.done` / `doneReview` (wizard.tsx:1117-1118, :1384)
