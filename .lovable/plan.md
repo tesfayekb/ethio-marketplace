@@ -1,77 +1,97 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# LS3B turn 4: where each setting lives (DEC-702), and CI's three findings
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Branch `lovable/next`, head `dd9187369caa052e87dc5e4912152ecd2daf263f`. CI's last completed run on it: 50208307985, FAILURE (FCR-99, FCR-100, FCR-94, ASF-6 on the repeat lane). Nothing is changed by this plan.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## What a person sees after the build
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+- Account menu: the row reads "My settings"; the page's title, trail and browser tab say the same. Its Notifications section appears only when it has rows: the Account kinds (none today) and, for a staff member, a group "Staff work" with the switch "Email for staff notices" above the staff kinds.
+- Seller Centre: the row, title and trail read "Seller settings"; the section is as today.
+- Admin: the menu's last row is "Admin settings"; it lists Notification control. The trail on that page reads Home › Admin › Admin settings › Notification control. Nothing personal is left in Admin.
+- Each Notifications page keeps one link "Notification settings"; a failed read is said in its place with Retry.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+## 1. Admin settings: the mechanism (two builds, one advised)
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+Read: `noticeControl` is the last entry of `ADMIN_SECTIONS` with `group: "system"`; a group's row sits at its first member's place, holds no permission and vanishes when no child is offered (`visibleItems`); the trail draws a group's crumb from `ADMIN_GROUPS` already.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+- ADVISED, a group like System. `ADMIN_GROUPS` gains `settings` ("Admin settings", no page of its own); `noticeControl` moves to it, address `/admin/notices` unchanged, members and order of `ADMIN_SECTIONS` unchanged. The row is last by itself, opens its panel from 768 px and lists its rows in place below it. The trail comes free. `ADMIN_SETTINGS_ITEM` goes, so no Admin row is drawn before the permissions are read: ASF-6's cause is removed and no constant is needed outside the permissions folder. Cost: `/admin/settings` loses all content and is deleted (four files, its crawl row, its ceiling line, screen A43).
+- ALTERNATIVE, a hub page. The group gets `path: "/admin/settings"` (as Locations has) and the page becomes cards of the areas the person may open. Cost: a page that is one card today, a gate for the page itself (`admin_panel:access` through the new `src/config/admin-permission.ts` and its equality test), FCR-100 and its ceiling kept, A43 rewritten. More code for the same single destination.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+Either way `adminMenuRow` and `railOffers` follow `sectionGroupId`, so the browser tests read the row in its new group by themselves.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+## 2. My settings' Notifications section
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+- One door read (`my_notice_prefs`), one rule of what a page's section holds, in a new plain file `notice-settings-rows.ts`: Account = the door's Account events plus, when `staff` is not null, the Staff work group (the staff switch's channels and `STAFF_NOTICE_KINDS`); Seller Centre = the door's Seller events. The section and the link both read this rule.
+- `NoticeSettings` takes `page: "account" | "selling"`; the Admin branch, the `intro` prop, the scope line and the "no staff notifications" line go.
+- Staff work is a sub-heading (h3, `notice-settings-staff-work`) under the Account rows, the switch row `notice-settings-staff` first, then the kinds.
+- Empty: no Account kind and `staff` null draws no section at all; nothing while the read is out (`quiet`). A failed read: the section with the failure notice and Retry, as today.
+- INC-1665: the `<li>` keeps no role; its one child is the `role="group"` with the kind's name and keeps `notice-setting-<event>`.
+- The link: Account's page while the door answers an Account kind, Admin's page while `staff` is not null, both to `/settings#notifications`; Seller's always to `/my-listings/settings#notifications`. INC-1666: a failed read draws `FailureNotice` size "line" with Retry (`notice-settings-link-failed`) in the link's place; nothing while the read is out.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+## 3. The words
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+New English keys (Amharic by the placeholder rule until your script):
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+| Key | Layer | English | Read by |
+| --- | --- | --- | --- |
+| `settings.my` | base | My settings | row `ac-settings`, the account menu's item, the trail, the page title |
+| `settings.seller` | base | Seller settings | row `ml-settings`, the trail, the page title |
+| `admin.nav.group.settings` | base | Admin settings | the group's row and crumb |
+| `notices.settings.staffWork` | member | Staff work | the group's heading |
+| `head.mySettings.title` | member | My settings | /settings head |
+| `head.sellerSettings.name` | member | Seller settings | /my-listings/settings head |
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+Retired (readers outside the locales listed in section 4): `settings.navLabel`, `settings.title`, `head.settings.title` ("Account settings"), `head.sellerSettings.title` ("Seller Centre settings"), `notices.settings.scope`, `notices.settings.openControl`, `notices.settings.noStaff`.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Every other `en-*.ts` text naming "Settings" in these places: `accountNotifications.guide.next` "Open Settings" (question 4); `admin.listings.settings.open` "Settings" is the listings console's own button and stays. `sellerSettings.guide.*` and `settings.guide.*` name no page title.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+## 4. What reads what moves
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+Browser tests (closed to me; yours to rewrite):
+
+- breaks, reads `en["settings.navLabel"]` (retired): `e2e/shell.spec.ts:1512`, `:1840`, `:1875`; `e2e/breadcrumbs.spec.ts:196` (the trail now reads "My settings"); `e2e/auth-signout.spec.ts:794`, `:803`.
+- breaks, reads `en["settings.title"]` (retired): `e2e/shell.spec.ts:1869`; `e2e/settings.spec.ts:76`, `:103`, `:178`, `:203`; `e2e/auth-signout.spec.ts:96`.
+- unchanged: `e2e/user-guides.spec.ts:279` (the word is the test's own label); `e2e/submenu.spec.ts:333`, `e2e/press.spec.ts:299`, `:337` (by test id); `e2e/admin-shell.spec.ts` A-7 `:205` and A-5 `:322` (order held, rows read through the group); `e2e/admin-guides.spec.ts` AG-1; `e2e/phone-frame.spec.ts:64`; `e2e/helpers/ui.ts:515`.
+- `e2e/helpers/crawl-pages.ts:97` FCR-99 unchanged (goes green with INC-1665); `:160` FCR-98 unchanged; `:161` FCR-100 leaves with the page (advised build) or stays (hub).
+- ASF-6 `e2e/admin-services.spec.ts:1606`: unchanged, goes green once no row is drawn early.
+
+Lists:
+
+- `scripts/route-budgets.mjs:118` `/admin/settings`: leaves with the page (your text).
+- Manifest: S18.28, S21.8, A40.4, A42.1 rewritten; S23.2 "Seller settings"; S6b.9's "Settings" row; screen A43 and A43.1 to A43.6 removed, their staff rows re-homed as new S18 rows (ids from you); a new row for the link's failed read.
+- `docs/tracking/intentional-deletions.txt`: four lines, your text.
+
+## 5. One build turn: files and their tests
+
+| File | Change | Tests |
+| --- | --- | --- |
+| `src/features/admin/sections.ts` | group `settings`; `noticeControl` joins it | `sections.test.ts` (:99-100 rewritten) |
+| `src/features/admin/rail-items.ts` | group glyph; `ADMIN_SETTINGS_ITEM` removed | `rail-items.test.ts` AMR-1, AMR-7 |
+| `src/config/panels.ts`, `src/components/shell/app-header.tsx`, `breadcrumbs.tsx` | new names; the Admin "Settings" crumb removed | `panels.test.ts`, `breadcrumbs-trails.test.tsx` BRC-6, `app-rail-notices.test.tsx` |
+| `src/features/notices/notice-settings-rows.ts` (new) | the one rule | `notice-settings-rows.test.ts` (new) |
+| `notice-settings.tsx`, `notice-settings-link.tsx`, `notice-words.ts` | sections 2 and 3 | `notice-settings.test.tsx`, `notice-settings-link.test.tsx` (the failed read, per panel), `notice-words.test.ts`, `notice-settings.census.test.ts` |
+| `src/routes/settings.tsx`, `seller-settings-page.tsx`, `my-listings_.settings.tsx` | titles and heads | `settings-states.test.tsx`, `seller-settings-page-states.test.tsx`, `my-listings_.settings.test.tsx`, `settings-messages.test.tsx` |
+| `admin-settings-page.tsx`, its states test, `admin.settings.tsx`, its test | deleted (advised build) | none left |
+| `src/components/ui/list-items.census.test.ts` (new) | LIR-1, proven on a planted `<li role="group">` | itself |
+| `en-base.ts`, `en-member.ts`, the Amharic files by the placeholder rule | section 3 | the locale and layer censuses |
+| the manifest; `admin-shell.md`, `notifications-core.md`, `settings-surface.md`, `panels.md` | rows and documents | `user-facing.test.ts` |
+
+The checks are the ones your message lists, each its own command.
+
+## Questions
+
+1. The group (advised, deleting `/admin/settings`) or the hub page? If the group: the four deletion lines, FCR-100's removal and the ceiling line's removal by your script.
+2. LIR-1 has a second site today: `src/features/posting/step-category.tsx:382`, an `<li role="status">`. Fix it in this turn (the status moves to the item's child) or carry it as an allowance line with a date?
+3. The account menu's item (`account-menu-settings`) reads "My settings" too, so `settings.navLabel` retires and six browser-test lines move. Agreed, or keep "Settings" there?
+4. `accountNotifications.guide.next` "Open Settings": a Guide's key is fixed by its prefix, so the name cannot move to a new key. Leave the text, or change it in place to "Open My settings"?
+5. The heads: new keys `head.mySettings.title` and `head.sellerSettings.name` with the old ones retired, or keep "Account settings" and "Seller Centre settings" in the browser tab?
+6. My settings' Guide: add a part for the Notifications section (it is drawn for staff alone today), or none until an Account kind exists?
+7. The Admin Notifications page's link is drawn while `staff` is not null, the Account page's while an Account kind exists. Is that your reading of "while My settings has rows for them"?
+8. Manifest ids for the re-homed staff rows on screen S18 and for the link's failed read.
+
+## K2
+
+- `step-category.tsx:382` (question 2).
+- The home card of Notification control stays on Admin's home; only the menu group moves.
+- A person with no site-wide area sees no "Admin settings" row at all.
+- `/admin/settings` was never on `dev`, so its removal needs no redirect.
+- First download: the entry loses the Settings row and its icon and gains one group record; `/settings` loses nothing; your measurement decides the lines.
