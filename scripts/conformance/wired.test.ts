@@ -894,6 +894,14 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(
       readFileSync(join(ROOT, "scripts/conformance/pause-switches.test.ts"), "utf8"),
     ).toContain("CF-PAUSE-9");
+    // messages-store.test.ts CF-MSG-1…4 (cursor-stage3-b1) is discovered by the same glob; it reads the
+    // migrations' last declarations through the door catalogue (messages-store.ts): only message_store
+    // inserts into messages and conversations, no function that writes either is executable by a browser
+    // role, every browser-callable reader of messages filters by the caller's own party row, and the
+    // working limit of a body is one number in message_body_limit() and in the rules module.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/messages-store.test.ts"), "utf8"),
+    ).toContain("CF-MSG-4");
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.

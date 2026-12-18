@@ -25,7 +25,16 @@ import { walkFiles } from "./kit";
 export const GOVERNED: Readonly<Record<string, readonly string[]>> = {
   posting: ["publish_listing", "edit_my_listing", "renew_listing"],
   reveals: ["reveal_listing_contact"],
+  messages: ["message_store"],
 };
+
+/**
+ * The switch the message store governs (cursor-stage3-b1). The store is not a door of the shell:
+ * it answers a returned refusal `{"ok": false, "code": <the gate's code>}`, and the one gate it
+ * asks first, `message_gate`, answers `paused` for this switch.
+ */
+export const MESSAGES_SWITCH = "messages";
+export const MESSAGE_GATE = "message_gate";
 
 /** The switch Auth's hook reads, and the one function that hook slot holds. */
 export const SIGNUPS_SWITCH = "signups";
@@ -41,9 +50,62 @@ export function switchNames(sql: string): string[] {
   return [...(match[1] ?? "").matchAll(/'([a-z]+)'/g)].map((entry) => entry[1] ?? "");
 }
 
+/**
+ * The names the table's CHECK holds after its last change: the last `ADD CONSTRAINT
+ * pause_switches_switch_check CHECK (switch IN (...))` of `sql` (the migrations, in order), or the
+ * names the creating file gave when no later file changed the CHECK.
+ */
+export function lastSwitchNames(sql: string, created: readonly string[]): string[] {
+  const later = [
+    ...sql.matchAll(
+      /ADD\s+CONSTRAINT\s+pause_switches_switch_check\s+CHECK\s*\(\s*switch\s+IN\s*\(([^)]*)\)\s*\)/g,
+    ),
+  ].at(-1);
+  if (later === undefined) return [...created];
+  return [...(later[1] ?? "").matchAll(/'([a-z]+)'/g)].map((entry) => entry[1] ?? "");
+}
+
 /** The first statement of a body that writes: an INSERT, UPDATE or DELETE of a table, or the legal certification. */
 const FIRST_WRITE =
   /\b(?:INSERT\s+INTO|UPDATE\s+(?:public\.)?\w+\s+(?:\w+\s+)?SET|DELETE\s+FROM)\b|PERFORM\s+public\.legal_certify\(/;
+
+/** One gate call of the store and the refusal it returns at once: `v_gate := public.message_gate(...); IF v_gate IS NOT NULL THEN RETURN {ok false, code v_gate}`. */
+const STORE_GATE_STEP =
+  /\bv_gate\s*:=\s*public\.message_gate\([^)]*\)\s*;\s*IF\s+v_gate\s+IS\s+NOT\s+NULL\s+THEN\s+RETURN\s+jsonb_build_object\(\s*'ok',\s*false,\s*'code',\s*v_gate\s*\)\s*;\s*END\s+IF\s*;/g;
+
+/**
+ * The store's body: every way in asks `message_gate` and returns its refusal at once, and the
+ * first write (a row, or a dial's count through `rate_gate_for`) comes after the last such step;
+ * the gate's body answers `paused` for the messages switch and writes nothing.
+ */
+export function storeProblems(fn: string, body: string, gateBody: string | undefined): string[] {
+  const problems: string[] = [];
+  const steps = [...body.matchAll(STORE_GATE_STEP)];
+  const calls = body.match(/\bpublic\.message_gate\(/g)?.length ?? 0;
+  if (steps.length === 0 || steps.length !== calls)
+    problems.push(`${fn}: not every call of ${MESSAGE_GATE} returns its refusal at once`);
+  else {
+    const last = steps[steps.length - 1];
+    const after = (last?.index ?? 0) + (last?.[0].length ?? 0);
+    const write = FIRST_WRITE.exec(body);
+    const dial = /\bpublic\.rate_gate_for\(/.exec(body);
+    if (write !== null && write.index < after)
+      problems.push(`${fn}: writes before its last ${MESSAGE_GATE} answer`);
+    if (dial !== null && dial.index < after)
+      problems.push(`${fn}: spends a dial before its last ${MESSAGE_GATE} answer`);
+  }
+  if (gateBody === undefined) problems.push(`${MESSAGE_GATE}: no declaration`);
+  else {
+    if (
+      !pattern`IF\\s*\\(public\\.pause_state\\(\\)\\s*->>\\s*'${MESSAGES_SWITCH}'\\)::boolean\\s+THEN\\s+RETURN\\s+'paused'\\s*;`.test(
+        gateBody,
+      )
+    )
+      problems.push(`${MESSAGE_GATE}: does not answer paused:${MESSAGES_SWITCH}`);
+    if (FIRST_WRITE.test(gateBody)) problems.push(`${MESSAGE_GATE}: writes`);
+  }
+  return problems;
+}
 
 /**
  * A governed door's body: the switch's check, after `door_context` and before the body's first write,
@@ -187,7 +249,7 @@ export function pauseFindings(root: string): string[] {
   const created = migrations
     .map((file) => readFileSync(file, "utf8"))
     .find((sql) => /CREATE TABLE public\.pause_switches/.test(sql));
-  const names = created === undefined ? [] : switchNames(created);
+  const names = created === undefined ? [] : lastSwitchNames(text, switchNames(created));
   const last = lastDeclarations(root);
   const problems: string[] = [];
   const known = new Set([SIGNUPS_SWITCH, ...Object.keys(GOVERNED)]);
@@ -200,6 +262,8 @@ export function pauseFindings(root: string): string[] {
     for (const fn of doors) {
       const body = last.get(fn)?.body;
       if (body === undefined) problems.push(`${fn}: no declaration`);
+      else if (switchName === MESSAGES_SWITCH)
+        problems.push(...storeProblems(fn, body, last.get(MESSAGE_GATE)?.body));
       else problems.push(...doorProblems(fn, body, switchName));
     }
   const bodies = new Map<string, string>();

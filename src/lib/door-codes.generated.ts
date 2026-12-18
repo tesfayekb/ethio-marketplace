@@ -712,6 +712,13 @@ export type DoorCodeMap = {
   readonly change_home_country: never;
   readonly check_seller_alias: never;
   readonly clear_seller_place: never;
+  readonly conversation_archive:
+    | "badValue"
+    | "conversationNotFound"
+    | "notSignedIn"
+    | "nothingChanged";
+  readonly conversation_messages: "badValue" | "conversationNotFound" | "notSignedIn";
+  readonly conversation_seen: "badValue" | "conversationNotFound" | "notSignedIn";
   readonly copy_my_listing:
     | "listingNotFound"
     | "notCopied"
@@ -764,6 +771,7 @@ export type DoorCodeMap = {
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";
+  readonly my_conversations: "badValue" | "notSignedIn";
   readonly my_last_listing_private: "notSignedIn";
   readonly my_legal_history: "notSignedIn";
   readonly my_legal_status: "notSignedIn";

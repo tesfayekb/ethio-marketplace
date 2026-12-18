@@ -207,6 +207,9 @@ begin_impersonation(uuid,text) | staff | authenticated | impersonation:use | row
 change_home_country(character) | owner | authenticated | - | - | identity | user.home_country_changed | - | account | - | its field-level envelope answers (unknownCountry, countryTooSoon) are business answers at 200, not door_refuse codes (F1-1)
 check_seller_alias(text) | owner | authenticated | - | - | alias_check | - | - | helper | - | -
 clear_seller_place() | owner | authenticated | - | - | draft | - | - | account | - | -
+conversation_archive(uuid,boolean) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
+conversation_messages(uuid,bigint,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,conversationNotFound,notSignedIn | -
+conversation_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,notSignedIn | -
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,postingHeld,residencyUnknown,unknownDial | -
 edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,paused,postingHeld,renewFirst,streetTooLong,unknownDial | -
 end_impersonation(uuid) | owner | authenticated | - | - | account_pref | impersonation.end | - | account | noActiveSession | -
@@ -238,6 +241,7 @@ listing_is_public(text,timestamp with time zone,timestamp with time zone) | help
 listing_viewer_state(text) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 mark_sold(uuid) | owner | authenticated | - | - | revise | - | - | takedown | illegalTransition,notYourListing | -
 move_listing_photo(uuid,uuid,integer) | owner | authenticated | - | - | revise | - | - | guarded | badValue,notYourListing,photoGone | -
+my_conversations(text,boolean,timestamp with time zone,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
 my_last_listing_private(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_legal_history() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_legal_status(text[]) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -

@@ -23,6 +23,7 @@ export const MARKET_COLUMNS = [
   "legal_entity",
   "default_language",
   "time_zone",
+  "messaging_open",
   "opened_at",
   "changed_by",
   "created_at",

@@ -164,6 +164,18 @@ describe("the mail sender's area (cursor stage 3 a2)", () => {
   });
 });
 
+describe("the conversations store's area (cursor stage 3 b1)", () => {
+  it("SEL-9 a change to the messages' rules, the send route or a migration of the messages area selects the conversations spec, and a change to the spec selects itself", () => {
+    expect(selectSpecs(["src/server/messages/rules.ts"])).toEqual(["e2e/messages-deny.spec.ts"]);
+    // A route file is also in the `routes` area (src/routes/**), which selects its own two specs.
+    expect(selectSpecs(["src/routes/api/messages/send.ts"])).toContain("e2e/messages-deny.spec.ts");
+    expect(selectSpecs(["e2e/messages-deny.spec.ts"])).toEqual(["e2e/messages-deny.spec.ts"]);
+    expect(
+      selectSpecs(["supabase/migrations/20261218063200_ec349601-c632-4d5e-8f8c-b82c7c18c00d.sql"]),
+    ).toEqual(["e2e/messages-deny.spec.ts"]);
+  });
+});
+
 describe("the areas' source globs (cursor stage 2 b12, INC-1500, INC-1492)", () => {
   it("SEL-5 every area's source glob matches a file at the tree's head; a planted tree names every glob that matches none", () => {
     expect(deadSourceGlobs()).toEqual([]);

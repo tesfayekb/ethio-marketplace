@@ -88,6 +88,9 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
     "seller notices",
     await supabase.from("seller_notices").delete().eq("home_country_code", code),
   );
+  // A conversation about an ad placed in the market (`conversations.country_code`, DEC-661): its party
+  // rows and its messages go with it by cascade, and the ad's own delete would take it as well.
+  check("conversations", await supabase.from("conversations").delete().eq("country_code", code));
   check("the ads", await supabase.from("listings").delete().eq("home_country_code", code));
   // A seller's places name the market's places, so they go before them.
   check(

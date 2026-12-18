@@ -107,6 +107,7 @@ import { Route as ApiListingsViewRouteImport } from './routes/api/listings/view'
 import { Route as ApiLocationsCountryRouteImport } from './routes/api/locations.$country'
 import { Route as ApiMapTilesRouteImport } from './routes/api/map/tiles'
 import { Route as ApiMediaPhotoLinksRouteImport } from './routes/api/media/photo-links'
+import { Route as ApiMessagesSendRouteImport } from './routes/api/messages/send'
 import { Route as ApiPublicMailEventsRouteImport } from './routes/api/public/mail-events'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiUploadPhotoRouteImport } from './routes/api/upload/photo'
@@ -618,6 +619,11 @@ const ApiMediaPhotoLinksRoute = ApiMediaPhotoLinksRouteImport.update({
   path: '/api/media/photo-links',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMessagesSendRoute = ApiMessagesSendRouteImport.update({
+  id: '/api/messages/send',
+  path: '/api/messages/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMailEventsRoute = ApiPublicMailEventsRouteImport.update({
   id: '/api/public/mail-events',
   path: '/api/public/mail-events',
@@ -821,6 +827,7 @@ export interface FileRoutesByFullPath {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -939,6 +946,7 @@ export interface FileRoutesByTo {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -1059,6 +1067,7 @@ export interface FileRoutesById {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -1180,6 +1189,7 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/messages/send'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1298,6 +1308,7 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/messages/send'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1417,6 +1428,7 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/messages/send'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1493,6 +1505,7 @@ export interface RootRouteChildren {
   ApiListingsViewRoute: typeof ApiListingsViewRoute
   ApiMapTilesRoute: typeof ApiMapTilesRoute
   ApiMediaPhotoLinksRoute: typeof ApiMediaPhotoLinksRoute
+  ApiMessagesSendRoute: typeof ApiMessagesSendRoute
   ApiPublicMailEventsRoute: typeof ApiPublicMailEventsRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiUploadPhotoRoute: typeof ApiUploadPhotoRoute
@@ -2201,6 +2214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMediaPhotoLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/messages/send': {
+      id: '/api/messages/send'
+      path: '/api/messages/send'
+      fullPath: '/api/messages/send'
+      preLoaderRoute: typeof ApiMessagesSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mail-events': {
       id: '/api/public/mail-events'
       path: '/api/public/mail-events'
@@ -2509,6 +2529,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiListingsViewRoute: ApiListingsViewRoute,
   ApiMapTilesRoute: ApiMapTilesRoute,
   ApiMediaPhotoLinksRoute: ApiMediaPhotoLinksRoute,
+  ApiMessagesSendRoute: ApiMessagesSendRoute,
   ApiPublicMailEventsRoute: ApiPublicMailEventsRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiUploadPhotoRoute: ApiUploadPhotoRoute,
