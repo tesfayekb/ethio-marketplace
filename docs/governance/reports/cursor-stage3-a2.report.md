@@ -274,7 +274,16 @@ Stops and rulings: STOP 1 (the five migration files) answered by ruling 1; STOP 
 
 **The first push of the pull request as ready** (`fa7b3257e`, run 50212217517): FAILURE, one gating failure, class (e) mine. "E2E lanes / Lane repeat on temporary Supabase" failed in "Run proof lane": `mail-sender.spec.ts` MSD-12 in `desktop-1280` answered 429 on its POST (`e2e-last-failure.md`: `Passed: 3112 · Skipped: 453 · Failed: 2`, both failures that one test; repeat: `5 of 5 tests repeated`); "E2E (Playwright, ethio-staging)" failed only at its "Verdict" step, from that lane. Every other job was green (the numbered lanes, smoke, e-mail, webkit, component tests, build, the guards, semgrep, gitleaks, the bundle budget). The same file lists two flaky passes of `admin-guides.spec.ts` AG-1 (the staff gate's session read, INC-1382), not this turn's. The failure body was read before any code was touched; cause and fix are in section 5 (`e16ca886a`). No re-run: the red is not infrastructure.
 
-**The final push's run**: to be completed here after the push (the pull request's check list on the last code commit, and the first six lines of `branches/cursor/stage3-a2/ci-status.md`).
+**The final push's run** (`d75ff7ed1`, whose last code commit is `e16ca886a`; the report commit between them changes records only): run 50216346455, SUCCESS, completed 2026-12-18T03:41:50Z. `gh pr checks 232`: 47 checks, 45 pass, 2 skipping (the Lovable branch guard and "Promote to main", which run on other events), 0 fail. "E2E lanes / Lane repeat on temporary Supabase" pass (4m36s; `Repeat: 5 of 5 tests repeated`), the sixteen numbered lanes, smoke, e-mail and webkit pass, "Component tests" pass, "E2E (Playwright, ethio-staging)" pass, "Gitleaks secrets scan" pass. `e2e-last-failure.md` for the run: `last E2E run 50216346455 passed`, `Flaky (passed on retry, DEC-030, non-gating): 0`. First six lines of `origin/ci-evidence:docs/tracking/branches/cursor/stage3-a2/ci-status.md`:
+
+```text
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `d75ff7ed149c1bbed02b3f8b1a10e056661d843c` (short `d75ff7e`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-18T03:41:50Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50216346455
+```
 
 ## 12. Limits
 
