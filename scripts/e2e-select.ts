@@ -170,6 +170,12 @@ export const AREAS: Area[] = [
     ],
   },
   {
+    // Stage 3 b1: the conversations store — its send route and rules, and its four doors (its migrations carry this area).
+    name: "messages",
+    src: ["src/server/messages/**", "src/routes/api/messages/**"],
+    specs: ["e2e/messages-deny.spec.ts"],
+  },
+  {
     // P-1b — Admin › Monetisation: the products, their perks and prices and
     // the markets; the two old addresses redirect here.
     name: "admin-monetisation",
