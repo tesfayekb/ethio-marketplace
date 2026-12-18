@@ -24,6 +24,20 @@ RateSpec (Foundations turn 8): `{ dial: Dial; key: "user" | "address"; when?; re
 A spent dial answers the 429 `clientError("rateLimited", { resetsAt })`, or — with `refuseAs: { verdict: { field, reason? } }` — the posting verdict at 200 `{ field, reason: reason ?? "rateLimited", detail: resetsAt }` that the wizard reads (use-draft.ts, refusal-text.ts). A dial that cannot answer is 503.
 upstream() logs one line per call — `[upstream] <label> <status> <ms>` at info for an answer below 400, at error for a 4xx, a 5xx or a timeout (INC-892, Foundations turn 21).
 
+## The `raw` part (Stage 3 a2, ruling 2)
+
+A body whose signature is over its own text (a provider's signed report) is declared with `raw: true`
+and read through no other part: `raw` stands alone (never with `body` or `form`; a spec naming both
+throws when the route is defined) and needs `limits.bodyBytes`, its one ceiling. Its place in the
+order is the same as a `body`'s: the ceiling by header (413, nothing read), the caller, the
+before-parse dials, then NO content-type check (the caller names none), the one bounded read, the
+strict UTF-8 decode (invalid bytes answer 400 `invalidEncoding`; a leading byte-order mark stays in
+the text, because a signature covers every byte), the after-parse dials, the handler. The handler's
+`ctx.raw` is the text, unparsed; the route checks what the signature covers, then parses it itself.
+`ctx.raw` is `null` for every route that declares no `raw`. The one route that uses it is the mail
+provider's delivery report (`src/routes/api/public/mail-events.ts`, docs/features/notifications-core.md).
+Tests: RT-24 to RT-30 in `src/server/route.test.ts`.
+
 ## Auth modes (Foundations turn 5)
 
 | Mode        | Client / identity                                                                                                                                                              |

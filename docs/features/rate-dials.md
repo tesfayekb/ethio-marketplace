@@ -48,6 +48,7 @@ guard is `scripts/conformance/dials.test.ts` (DIAL-1…5; no allowlist).
 | importAttributes     | import:attributes           | 30    | —                                      | 60         | attributes/import.ts (`defineImportRoute`; preview only, user id)                              | 429 `rateLimited`                                 |
 | importLocations      | import:locations            | 30    | —                                      | 60         | locations/import.ts (`defineImportRoute`; preview only, user id)                               | 429 `rateLimited`                                 |
 | importTranslations   | import:translations         | 30    | —                                      | 60         | translations/import.ts (`defineImportRoute`; commit and undo, user id)                         | 429 `rateLimited`                                 |
+| mailUnsubscribe      | mail:unsubscribe            | 30    | —                                      | 3600       | api/public/unsubscribe.ts (declared, beforeParse, address)                                     | 429 `rateLimited`                                 |
 
 ## The epoch note
 
