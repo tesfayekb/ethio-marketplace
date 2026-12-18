@@ -94,6 +94,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
     audience: "member",
     area: "member-listings",
   },
+  { id: "FCR-99", route: "/my-listings/settings", audience: "member", area: "member-listings" },
 
   { id: "FCR-50", route: "/admin/categories", audience: "staff", area: "admin-catalog" },
   { id: "FCR-51", route: "/admin/attributes", audience: "staff", area: "admin-catalog" },

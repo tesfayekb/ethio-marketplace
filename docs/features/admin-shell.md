@@ -486,6 +486,25 @@ Admins have a fifth bottom-bar entry after Account, linking to `/admin` and curr
 
 From 768 to 1023 px the admin rail is icons only; » / « opens the in-place menu with names. The current row uses `bg-nav-active` (bundle 9 C2h).
 
+## The menu's own order, and Admin settings (LS3B, INC-1658, INC-1659, DEC-702)
+
+The menu's order is the sections' order (`ADMIN_SECTIONS`) with one placement of the menu's own
+(`src/features/admin/rail-items.ts`): a section that carries a panel's unseen count
+(`safetyNotices`, the row "Notifications") is placed first as a top row, in no group, so the
+panel's red dot always leads to a row in sight. The menu has NO ROW OF ITS OWN: every row is a
+section, gated by its door's permission, or a section's group, so no row is drawn before the
+person's permissions are read (ASF-6: a row with no permission was drawn ahead of every other).
+
+The last row is the group "Admin settings" (`ADMIN_GROUPS.settings`, `admin-group-settings`,
+`admin.nav.group.settings`): the SITE-WIDE settings, area by area, and nothing personal (a
+person's own settings live in My settings and Seller settings, docs/features/settings-surface.md).
+Its first area is Notification control (`noticeControl`, `/admin/notices`), which left System; the
+trail there reads Home › Admin › Admin settings › Notification control. The group has no page and
+no permission of its own, so a person who may open no area sees no such row. The sections' list
+(members and order), the home cards and the gate are unchanged. The staff notices
+page has no AI and safety tab (SAT-1) and no purpose line; `safety-purpose.census.test.ts` names
+its file as the one page file of that folder outside the area (SPC-3). Tests: AMR-1, AMR-5, AMR-6, AMR-7, NCS-1, BRC-2.
+
 ## Menu alerts (bundle 22 turn 20, DEC-219)
 
 A section in `src/features/admin/sections.ts` may name an `alert`. `useNavAlerts` (`src/features/admin/nav-alerts.ts`) reads each alert as one server boolean — today `legalReview`, from `legal_review_overdue()`, for users with legal:view — and the rail draws a dot on that section's icon, with the alert's words in the entry's accessible name and `data-alert="true"` on the row. Never a count; the server decides.

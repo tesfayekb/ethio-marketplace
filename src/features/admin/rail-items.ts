@@ -30,6 +30,7 @@ import {
   Server,
   ShieldCheck,
   ShieldHalf,
+  Settings,
   SlidersHorizontal,
   Users,
   WholeWord,
@@ -109,6 +110,8 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
   people: Contact,
   content: FileText,
   system: Server,
+  // LS3B (DEC-702) — Admin settings: the site-wide settings' cog; its child keeps the ringing bell.
+  settings: Settings,
 };
 
 function toItem(section: AdminSection): NavItem {
@@ -125,6 +128,10 @@ function toItem(section: AdminSection): NavItem {
 }
 
 /**
+ * LS3B (ASF-6) — THE MENU HAS NO ROW OF ITS OWN: every row is a section of `ADMIN_SECTIONS` or a
+ * section's group, so every row waits for the person's permissions (a row with no permission was
+ * drawn before they were read, ahead of every other row). AMR-7 holds it.
+ *
  * C3-UX-2 — GROUPED, still derived. A section that declares a group folds into
  * ONE parent item at the position of the group's first member; the group holds
  * no permission of its own, so `visibleItems` drops it only when every child
@@ -159,5 +166,10 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = (() => {
     }
     group.children?.push(toItem(section));
   }
-  return items;
+  // LS3B (INC-1659) — THE MENU'S OWN ORDER, never the sections': a row that carries a panel's
+  // unseen count (Notifications) is placed first, so the panel's dot always leads to a row in
+  // sight; the sections' list keeps its order (the home cards, the gate, A-7).
+  const first = items.filter((item) => item.unseen !== undefined);
+  const rest = items.filter((item) => item.unseen === undefined);
+  return [...first, ...rest];
 })();

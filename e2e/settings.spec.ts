@@ -237,11 +237,13 @@ test("ACS-E2: the Settings page offers no Link Google", async ({ page }) => {
 });
 
 /**
- * INC-1274 (cursor bundle 6, part 1) — A SIGN-IN THAT ENDED ELSEWHERE IS SAID AS ENDED. Two pages of one
- * browser, both signed in; the second empties the stored session. The first page hears nothing (its
- * storage events are swallowed, the case of a tab that was asleep), so the action it is asked for is
- * the first to meet the end: the answer is the sign-in-ended notice and the sign-in the shell offers,
- * never the generic "could not" the walk saw.
+ * INC-1274 (cursor bundle 6, part 1) — A SIGN-IN THAT ENDED ELSEWHERE IS SAID AS ENDED. The stored
+ * session is emptied under a signed-in page that hears nothing (its storage events are swallowed, the
+ * case of a tab that was asleep), so the action it is asked for is the first to meet the end: the
+ * answer is the sign-in-ended notice and the sign-in the shell offers, never the generic "could not"
+ * the walk saw. INC-1664 (LS3B ruling 5): the session is emptied from the page itself, never from a
+ * second page, so no focus leaves and returns and no read refetches on the focus's return before the
+ * action meets the end (the settings section's read did, on 17 and 18 Dec).
  */
 const ENDED_ELSEWHERE = [
   {
@@ -267,7 +269,6 @@ const ENDED_ELSEWHERE = [
 for (const { id, action, act } of ENDED_ELSEWHERE) {
   test(`${id}: ${action} on a page whose sign-in ended elsewhere says the sign-in ended (INC-1274) uf:S18.10`, async ({
     page,
-    context,
   }) => {
     test.setTimeout(90_000);
     const user = await leaseUser();
@@ -277,11 +278,7 @@ for (const { id, action, act } of ENDED_ELSEWHERE) {
     await signInViaSession(page, user.email, user.password);
     await page.goto("/settings");
     await expect(page.getByTestId("password-method")).toBeVisible({ timeout: 15000 });
-    const other = await context.newPage();
-    await other.goto("/");
-    await waitForHydration(other);
-    await forgetStoredSession(other);
-    await other.close();
+    await forgetStoredSession(page);
 
     await act(page, user.password);
     await expect(page.getByTestId("session-notice")).toContainText(en["session.expired"], {

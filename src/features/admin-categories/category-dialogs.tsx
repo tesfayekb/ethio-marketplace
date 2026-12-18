@@ -965,7 +965,8 @@ export function CategoryPathsDialog({
                 <Field
                   id={`category-path-move-${pointer.pointerId}`}
                   field="newParentId"
-                  label={<span className="sr-only">{t("admin.categories.paths.moveTo")}</span>}
+                  label={t("admin.categories.paths.moveTo")}
+                  labelHidden
                   required={false}
                   layout="inline"
                   refusal={null}

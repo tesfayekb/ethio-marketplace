@@ -207,3 +207,15 @@ Tests: SETM-1..SETM-4 (src/test/settings-messages.test.tsx — each outcome insi
 - **A credential change says whether the other devices were signed out (DEC-435).** `changePassword`, `removeOwnPassword` and `completePasswordReset` answer `{ ok: true, othersSignedOut }` (`CredentialChangeResult`); Settings says `settings.othersStillSignedIn` beside the action and the reset page says `auth.resetOthersStillSignedIn` (`auth-reset-others-still-signed-in`) when the sign-out of the others failed, never only a console line (SETM-5..8, ARP-1, ARP-2).
 - **A pending e-mail change is read from the server (INC-1258, DEC-439).** `pendingEmail()` reads `new_email` once on load and once after a change (the Settings page's one `getUser()`, a line of `session-reads-allowlist.txt`); the e-mail section says `settings.emailChangePending` (`settings-email-pending`), and a failed read says so in the section (`settings-email-pending-error`), never "nothing waits" (ACS-E3, on the temporary backend).
 - **Who is signed in is the shell's one store (INC-1247).** Settings reads `useShell()`, not a second `useAuth()`; CF-SESSION-5 holds the nine callers of the shell's session to that.
+
+## The Notifications section and the panels' own Settings pages (LS3B, INC-1658)
+
+The notice settings are a section of a Settings page, never a block under a Notifications list. The section is its own component file (`src/features/notices/notice-settings.tsx`) and `src/routes/settings.tsx` only places it, after Security: `<NoticeSettings panel="account" quiet />`. The Seller Centre has its own Settings page, `/my-listings/settings` (`src/routes/my-listings_.settings.tsx`, a top row `ml-settings` of its menu), built of sections; its first is Notifications. The section's states and words: docs/features/notifications-core.md.
+
+**Where each setting lives (LS3B, DEC-702).** A person's own settings live in the panel they belong to, and nothing personal lives in Admin.
+
+- **My settings** (`/settings`; the row `ac-settings`, the account menu's item, the title, the trail and the head all say "My settings": `settings.navLabel`, `settings.title`, `head.settings.title`). Its Notifications section holds the Account panel's kinds (none today) and, while the person reads staff notices (`my_notice_prefs` answers `staff` not null), the group "Staff work": the one switch "Email for staff notices" first, then the staff kinds. Losing the staff role removes that group and nothing else. With no Account kind and `staff` null the page shows no Notifications section and no empty block, nor while the read is out; a failed read is said in the section, with Retry.
+- **Seller settings** (`/my-listings/settings`; row, title and trail `settings.seller`). Its Notifications section holds the Seller Centre's kinds.
+- **Admin settings** is a menu group (`ADMIN_GROUPS.settings`, docs/features/admin-shell.md) of site-wide settings alone; its first area is Notification control. There is no `/admin/settings` page.
+
+The one rule of what each page's section holds, and where each panel's link leads, is `src/features/notices/notice-settings-rows.ts` (NSR-1 to NSR-4).

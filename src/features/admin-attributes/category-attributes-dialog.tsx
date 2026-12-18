@@ -537,7 +537,8 @@ export function CategoryAttributesDialog({
                 </p>
                 <Field
                   id={`category-attribute-cascade-parent-${child.linkId}`}
-                  label={<span className="sr-only">{parentLabel}</span>}
+                  label={parentLabel}
+                  labelHidden
                   required={false}
                   layout="inline"
                   refusal={null}
@@ -601,7 +602,8 @@ export function CategoryAttributesDialog({
       <div className="space-y-2 border-t border-border pt-3">
         <Field
           id="category-attribute-search"
-          label={<span className="sr-only">{t("admin.attributes.links.searchPlaceholder")}</span>}
+          label={t("admin.attributes.links.searchPlaceholder")}
+          labelHidden
           required={false}
           layout="inline"
           refusal={null}
@@ -620,7 +622,8 @@ export function CategoryAttributesDialog({
         </Field>
         <Field
           id="category-attribute-picker"
-          label={<span className="sr-only">{t("admin.attributes.links.add")}</span>}
+          label={t("admin.attributes.links.add")}
+          labelHidden
           required={false}
           layout="inline"
           refusal={null}

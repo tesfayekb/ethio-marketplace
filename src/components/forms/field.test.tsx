@@ -119,6 +119,40 @@ describe("the one Field (DEC-339)", () => {
     expect(screen.queryByText(en["post.optional"])).toBeNull();
   });
 
+  it("FKF-9 a hidden label still names its control, is drawn by the Field for screen readers only, and the control sits at the start (INC-1660)", () => {
+    render(
+      <>
+        <Field
+          id="cell"
+          label="Email for refused ads"
+          labelHidden
+          required={false}
+          layout="inline"
+          refusal={null}
+          testId="hidden-box"
+        >
+          {(control) => <input type="checkbox" role="switch" {...control} />}
+        </Field>
+        <Field id="row" label="Take down" required={false} layout="inline" refusal={null}>
+          {(control) => <input type="checkbox" {...control} />}
+        </Field>
+      </>,
+    );
+    const control = screen.getByRole("switch", { name: "Email for refused ads" });
+    expect(control.id).toBe("cell");
+    const label = screen.getByTestId("hidden-box").querySelector("label");
+    expect(label?.htmlFor).toBe("cell");
+    expect(label?.className).toBe("sr-only");
+    expect(label?.querySelector(".sr-only")).toBeNull();
+    const row = control.parentElement;
+    expect(row?.className).toContain("justify-start");
+    expect(row?.className).not.toContain("justify-between");
+    // A visible label still spreads its row: the label at the start, the control at the end.
+    const shown = screen.getByLabelText("Take down").parentElement;
+    expect(shown?.className).toContain("justify-between");
+    expect(shown?.querySelector("label")?.className).not.toContain("sr-only");
+  });
+
   it("FKF-5 one class at two densities, with the three border states", () => {
     expect(controlClass(false)).toContain("min-h-11");
     expect(controlClass(false)).toContain("border-input");

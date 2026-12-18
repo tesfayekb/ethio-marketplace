@@ -115,7 +115,8 @@ export function TierDialog({
         <Field
           id="listings-tier-pick"
           field="tier"
-          label={<span className="sr-only">{t("admin.listings.filter.level")}</span>}
+          label={t("admin.listings.filter.level")}
+          labelHidden
           required
           marked={false}
           refusal={null}

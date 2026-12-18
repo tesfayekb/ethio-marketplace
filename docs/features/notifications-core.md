@@ -314,22 +314,46 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
   `use-notice-pages.ts`. The five member events belong to the Seller panel, so the Account list is
   empty for now and says where the ad notices are. The account page's card reads the Account panel.
 - One count read (`my_unseen`, `use-unseen-notices.ts`) serves every mark: there is no bell. A panel
-  holding something unseen carries a red dot on its name in the top tabs and the panel band, on its
-  bottom-bar item and on the menu button for the panel shown (`panel-dot.tsx`, `use-panel-dots.ts`);
-  the control's name carries the panel and the count. A panel's Notifications row carries the count
-  (`NavItem.unseen`). A failed count draws the shared failed mark, never a zero. The tab's title
+  holding something unseen carries ONE panel-level red dot (LS3B, INC-1659): on its name in the top
+  tabs from 768 px and on its bottom-bar item below it (`panel-dot.tsx`, `use-panel-dots.ts`); the
+  control's name carries the panel and the count. The side panel's head, its switcher's list and
+  the menu button draw none. A panel's Notifications row carries the count (`NavItem.unseen`), and a
+  row whose Notifications row is out of sight (a group that opens a side panel, a closed sub-menu)
+  carries the dot `rail-group-dot` with the panel and the count in its name, so the dot always
+  leads to the notices. A failed count draws the shared failed mark, never a zero. Guard:
+  `src/components/shell/panel-dot.census.test.ts` (DOT-1 to DOT-3); the group's dot: RNC-7. The tab's title
   carries the sum of the panels' counts. `notice-panels.ts` is the one map from a shell panel to
   the doors' word.
-- Each page carries its panel's notice settings under the list (`notice-settings.tsx`,
-  `my_notice_prefs`, `my_notice_pref_set`): a switch where the person may switch a channel,
-  "Required" where they may not, one line while no notice can be switched, and the staff switch on
-  the Admin page when the door answers `staff`.
+- The notice settings sit in a Settings page, as its Notifications section (LS3B, INC-1658,
+  DEC-702; `notice-settings.tsx`, `my_notice_prefs`, `my_notice_pref_set`), never under a list:
+  My settings (`/settings`) and Seller settings (`/my-listings/settings`); nothing personal lives
+  in Admin. What each page's section holds is one rule, `notice-settings-rows.ts`. The section, anchored at
+  `#notifications`, draws a row for every kind of notice of the panel: its name, one line of what it
+  tells, and "In the app" with a lock and "Required", never a switch; a channel that is on for the
+  site adds its cell, a switch where the notice may be muted and the lock where it may not. With no
+  channel on the rows are still drawn, with no sentence in their place. Each row is a list item
+  with no role; the kind's group and its name sit on the item's one child (INC-1665; guard LIR-1,
+  `src/components/ui/list-items.census.test.ts`). My settings holds the Account panel's kinds (none
+  today) and, while the door answers `staff` not null, the group "Staff work"
+  (`notice-settings-staff-work`): the door's one staff switch first when it lists a channel, then
+  the staff kinds of the client's own list (`STAFF_NOTICE_KINDS` in `notice-words.ts`; the door
+  answers no staff event). A page with no row and no group draws no section. Each Notifications
+  page keeps one link under its list, in every state of the list, to the section that holds its
+  panel's own kinds (`notice-settings-link.tsx`): the Seller Centre's to Seller settings, always;
+  the Account's and the Admin's to `/settings#notifications`, drawn while My settings has rows for
+  them (an Account kind; `staff` not null). A failed read is said in the link's place, one line with
+  Retry (`notice-settings-link-failed`, INC-1666), never a silent gap. Guard:
+  `notice-settings.census.test.ts` (NSS-1, NSS-3), NSS-2 in `notice-settings.test.tsx`, NSLK-4 in
+  `notice-settings-link.test.tsx`, and the failure crawl's rows of the Notifications pages.
 - The Admin panel's Notifications row is the staff notices section (`safetyNotices` in
   `src/features/admin/sections.ts`): the menu says Notifications (`nav.notifications`) and carries
   the Admin panel's count (`unseen: "admin"`), while the section's gate stays
-  `admin_screening_notices`, because the panel doors ask no permission (PL1). From 768 px the row
-  sits in the group's side panel, where its count is said in the row's own words beside its name.
-- The control page (`/admin/notices`, section `noticeControl` in the System group, `src/features/admin-notices/`) reads
+  `admin_screening_notices`, because the panel doors ask no permission (PL1). LS3B (INC-1659): it
+  is a top row the menu places first (`rail-items.ts`; the sections' list keeps its order), in no
+  group and with no AI and safety tab, and its page is titled "Notifications" too; its address
+  stays `/admin/safety/notices`. The menu's last row is the group "Admin settings" (DEC-702), whose
+  first area is Notification control.
+- The control page (`/admin/notices`, section `noticeControl` in the Admin settings group, `src/features/admin-notices/`) reads
   `admin_notice_matrix` once through its own typed service (`notice-control-service.ts`) and draws
   two tables in the one console shape: the channels (switch, waiting, failed in 24 hours) and the
   kinds (name, group, panel, priority, the site switch, one switch per channel), with a group filter
@@ -341,11 +365,11 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
   priority or panel outside the tables' lists is a malformed answer, never a half-read row.
 
 Every sentence and label comes from `notice-words.ts`; the control page's own labels are
-`admin.notices.*`. Unit tests: `src/features/notices/` (NSV, UUN, NPS, SLN, NSET, NRT, SNLS, UNR,
+`admin.notices.*`. Unit tests: `src/features/notices/` (NSV, UUN, NPS, SLN, NSET, NSS, NSLK, SSET, NRT, SNLS, UNR,
 MSC), `src/components/shell/` (PND, UNB, UBD, RNC), `src/config/panels.test.ts` (PNL),
 `src/features/admin-safety/notices-page-states.test.tsx` (SNPG), `src/features/admin-notices/` (NCSV,
-NCP) and `src/features/admin/` (NCS-1, AMR-5, AMR-6); the failure crawl rows FCR-94, FCR-95 and
-FCR-97.
+NCP, ASET), `src/routes/` (SSRT, ASRT, SNSC) and `src/features/admin/` (NCS-1, AMR-5, AMR-6); the failure crawl rows FCR-94, FCR-95,
+FCR-97, FCR-99 and FCR-100.
 
 ### The admin menu's marks say their reason (INC-1598)
 

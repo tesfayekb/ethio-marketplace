@@ -41,7 +41,8 @@ export function ReasonNote({
       <Field
         id={`${testid}-reason`}
         field="reason"
-        label={<span className="sr-only">{t("admin.listings.move.reason")}</span>}
+        label={t("admin.listings.move.reason")}
+        labelHidden
         required
         marked={false}
         refusal={null}

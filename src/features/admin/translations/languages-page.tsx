@@ -583,7 +583,8 @@ function LanguagesTable({
           </span>
           <Field
             id={`lang-admin-${row.code}`}
-            label={<span className="sr-only">{t("admin.translations.switch.admin")}</span>}
+            label={t("admin.translations.switch.admin")}
+            labelHidden
             required={false}
             refusal={null}
             layout="inline"
@@ -646,7 +647,8 @@ function LanguagesTable({
             </span>
             <Field
               id={`lang-public-${row.code}`}
-              label={<span className="sr-only">{t("admin.translations.switch.public")}</span>}
+              label={t("admin.translations.switch.public")}
+              labelHidden
               required={false}
               refusal={null}
               layout="inline"

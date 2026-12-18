@@ -869,7 +869,8 @@ export function StringEditor({
           <div className="flex min-w-0 flex-col gap-2 pt-1">
             <Field
               id={`string-context-${id}`}
-              label={<span className="sr-only">{t("admin.translations.editor.context")}</span>}
+              label={t("admin.translations.editor.context")}
+              labelHidden
               required={false}
               refusal={null}
               layout="inline"

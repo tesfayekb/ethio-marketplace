@@ -11,7 +11,12 @@ import { useCategoryGlyphs } from "@/components/shell/use-category-glyphs";
 import { PanelHeader } from "@/components/shell/panel-header";
 import { useMenuAt, useShownPathname } from "@/components/shell/use-shown-pathname";
 import { levelFor, setMenuLevel, useMenuLevel } from "@/components/shell/menu-level";
-import { MENU_LINK_ACTIVE, categoryPath, isCurrentAt } from "@/components/shell/menu-current";
+import {
+  MENU_LINK_ACTIVE,
+  categoryPath,
+  isCurrentAmong,
+  isCurrentAt,
+} from "@/components/shell/menu-current";
 import {
   MENU_FIT_MAX,
   SUBMENU_SIGNALS,
@@ -172,6 +177,12 @@ type RailNode = {
   reason?: string;
   /** Stage 3 (LS3A, DEC-659) — the row's unseen count (its panel's), as drawn: "3", "99+". */
   count?: string;
+  /**
+   * LS3B (INC-1659) — the row holds a Notifications row that is out of sight (a group that opens a
+   * side panel, a closed sub-menu) and that row's panel holds something unseen: a dot on its icon,
+   * so the panel's dot always leads to the notices.
+   */
+  groupDot?: boolean;
 };
 
 /**
@@ -232,6 +243,14 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
             <span
               aria-hidden="true"
               data-testid="rail-count-dot"
+              className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive"
+            />
+          ) : null}
+          {/* LS3B (INC-1659) — the row's Notifications row is out of sight: the dot leads to it. */}
+          {node.groupDot ? (
+            <span
+              aria-hidden="true"
+              data-testid="rail-group-dot"
               className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive"
             />
           ) : null}
@@ -839,13 +858,12 @@ function PanelMenuNav({
    * at /settings, and the old rule (path prefix) lit both at once. An item that
    * names a section carries its `hash`, and a routed item is current only when
    * the path AND the hash match exactly — so exactly one item is ever current.
+   * INC-1661 — and among the menu's rows the longest matching path wins (isCurrentAmong).
    */
-  const isCurrent = (item: NavItem): boolean =>
-    isCurrentAt(
-      item,
-      at,
-      panelItems.some((other) => other.path === item.path && other.hash !== undefined),
-    );
+  const everyRow = (list: readonly NavItem[]): NavItem[] =>
+    list.flatMap((item) => [item, ...everyRow(item.children ?? [])]);
+  const rows = everyRow(visibleItems(panelItems, auth));
+  const isCurrent = (item: NavItem): boolean => isCurrentAmong(item, rows, at);
   const holdsCurrent = (item: NavItem): boolean =>
     isCurrent(item) || (item.children ?? []).some(holdsCurrent);
   // D240 (R1d-b Part 4, R1d-c) — from 768 px a group opens its items in a side panel on the
@@ -864,7 +882,9 @@ function PanelMenuNav({
    * a side panel, a closed sub-menu), the first raised alert among its items, else the first failed
    * read, in the row's own name. The panel's rows carry their own marks (navLevelOf's `mark`).
    */
-  const markOf = (item: NavItem): RowMarkState & { accessibleLabel?: string; count?: string } => {
+  const markOf = (
+    item: NavItem,
+  ): RowMarkState & { accessibleLabel?: string; count?: string; groupDot?: boolean } => {
     const own = (from: NavItem) =>
       from.alert === undefined ? undefined : { id: from.alert, mark: alerts.get(from.alert) };
     const all = (from: NavItem): NavItem[] => [from, ...(from.children ?? []).flatMap(all)];
@@ -883,6 +903,24 @@ function PanelMenuNav({
         reason: couldNotCheck,
         accessibleLabel: `${t(item.labelKey)} — ${couldNotCheck}`,
       };
+    // LS3B (INC-1659) — a row whose Notifications row is out of sight carries that panel's dot
+    // (or the failed mark when its count could not be read), in the row's own name: the dot
+    // always leads to the notices. The Notifications row itself, once in sight, carries the count.
+    if (hides) {
+      const inside = (item.children ?? [])
+        .flatMap(all)
+        .flatMap((row) => (row.unseen === undefined ? [] : [dotOf(panelOfNotices(row.unseen))]));
+      const unseen = inside.find((entry) => entry.kind === "dot");
+      if (unseen?.kind === "dot")
+        return { groupDot: true, accessibleLabel: `${t(item.labelKey)} — ${unseen.name}` };
+      const unread = inside.find((entry) => entry.kind === "failed");
+      if (unread?.kind === "failed")
+        return {
+          alertFailed: { reason: unread.reason, diagnostic: unread.diagnostic },
+          reason: couldNotCheck,
+          accessibleLabel: `${t(item.labelKey)} — ${unread.name}`,
+        };
+    }
     // Stage 3 (LS3A, DEC-659) — a panel's Notifications row: its panel's count, or the failed mark.
     if (item.unseen === undefined) return {};
     const dot = dotOf(panelOfNotices(item.unseen));

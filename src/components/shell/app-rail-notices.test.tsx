@@ -22,6 +22,9 @@ const state = vi.hoisted(() => ({
   panel: "account" as PanelId,
   navOpen: false,
   unseen: undefined as UnseenNoticesState,
+  pathname: "/",
+  /** RNC-7 — the Admin panel's Notifications row inside a group, in place of the top row. */
+  grouped: false,
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -55,8 +58,14 @@ vi.mock("@tanstack/react-router", () => ({
   useRouterState: ({ select }: { select?: (state: unknown) => unknown } = {}) =>
     select
       ? select({
-          matches: [{ staticData: { adminNav: state.panel === "admin" } }],
-          location: { pathname: "/", hash: "", href: "/", searchStr: "" },
+          matches: [
+            {
+              staticData: { adminNav: state.panel === "admin" },
+              routeId: state.pathname,
+              pathname: state.pathname,
+            },
+          ],
+          location: { pathname: state.pathname, hash: "", href: state.pathname, searchStr: "" },
           resolvedLocation: { pathname: "/", hash: "", href: "/" },
         })
       : {},
@@ -84,19 +93,30 @@ vi.mock("@/features/notices/use-unseen-notices", async (original) => ({
 }));
 vi.mock("@/components/shell/admin-nav-layer", async (original) => {
   const mod = await original<typeof import("@/components/shell/admin-nav-layer")>();
-  const { Bell } = await import("lucide-react");
+  const { Bell, Server } = await import("lucide-react");
+  const NOTICES_ROW = {
+    id: "ad-notices",
+    labelKey: "nav.notifications",
+    icon: Bell,
+    path: "/admin/safety/notices",
+    unseen: "admin",
+  } as const;
   return {
     ...mod,
     useAdminNav: () => ({
-      items: [
-        {
-          id: "ad-notices",
-          labelKey: "nav.notifications",
-          icon: Bell,
-          path: "/admin/safety/notices",
-          unseen: "admin",
-        },
-      ],
+      items: state.grouped
+        ? [
+            {
+              id: "ad-group-system",
+              testid: "admin-group-system",
+              labelKey: "admin.nav.group.system",
+              icon: Server,
+              group: true,
+              defaultOpen: true,
+              children: [NOTICES_ROW],
+            },
+          ]
+        : [NOTICES_ROW],
       sections: [],
       groups: [],
       useNavAlerts: () => new Map(),
@@ -126,6 +146,81 @@ describe("each panel's Notifications row (LS3A)", () => {
     state.panel = "account";
     state.navOpen = false;
     state.unseen = undefined;
+    state.pathname = "/";
+    state.grouped = false;
+  });
+
+  it("RNC-7 a group whose Notifications row is out of sight carries the dot and names the panel and the count, so the dot leads to the notices; the failed mark when the count could not be read; no dot at 0; in the phone menu, where the row is in sight, the row carries the count and the group no dot, in English and Amharic (LS3B, INC-1659) uf:S6b.9", async () => {
+    state.panel = "admin";
+    state.grouped = true;
+    for (const language of ["en", "am"] as const) {
+      state.language = language;
+      state.navOpen = false;
+      state.unseen = counts(4, 4, 2);
+      const drawn = language === "am" ? amNumber(2) : "2";
+      const name = `${words()["admin.nav.group.system"]} — ${fill(text("shell.panelUnseen"), {
+        panel: words()["panel.admin"],
+        count: drawn,
+      })}`;
+      const rail = render(<AppRail />);
+      const group = screen.getByTestId("admin-group-system");
+      const dot = group.querySelector('[data-testid="rail-group-dot"]');
+      expect(dot?.getAttribute("aria-hidden")).toBe("true");
+      expect(group.getAttribute("aria-label")).toBe(name);
+      // From 768 px the group's rows are in its side panel, never in the rail.
+      expect(screen.queryByTestId("rail-item-ad-notices")).toBeNull();
+      expect(group.querySelector('[data-testid="rail-count"]')).toBeNull();
+      rail.unmount();
+
+      state.unseen = counts(4, 4, 0);
+      const quiet = render(<AppRail />);
+      const plain = screen.getByTestId("admin-group-system");
+      expect(plain.querySelector('[data-testid="rail-group-dot"]')).toBeNull();
+      expect(plain.getAttribute("aria-label")).toBe(words()["admin.nav.group.system"]);
+      quiet.unmount();
+
+      state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
+      const failed = render(<AppRail />);
+      const unread = screen.getByTestId("admin-group-system");
+      const mark = unread.querySelector<HTMLElement>('[data-testid="rail-alert-failed"]');
+      if (mark === null) throw new Error("no failed mark on the group");
+      expect(await failureReasonOf(mark)).toBe("network");
+      expect(unread.querySelector('[data-testid="rail-group-dot"]')).toBeNull();
+      expect(unread.getAttribute("aria-label")).toBe(
+        `${words()["admin.nav.group.system"]} — ${fill(text("shell.panelUnseenFailed"), {
+          panel: words()["panel.admin"],
+        })}`,
+      );
+      failed.unmount();
+
+      // The phone menu holds a group's rows in place: the row says its count, the group nothing.
+      state.navOpen = true;
+      state.unseen = counts(4, 4, 2);
+      const menu = render(<AppRail />);
+      const row = screen.getAllByTestId("rail-item-ad-notices")[0];
+      if (row === undefined) throw new Error("no Notifications row in the phone menu");
+      expect(row.querySelector('[data-testid="rail-count"]')?.textContent).toBe(drawn);
+      const head = row.closest("li")?.parentElement?.closest("li");
+      expect(head?.querySelector('[data-testid="rail-group-dot"]')).toBeNull();
+      menu.unmount();
+    }
+  });
+
+  it("RNC-6 one row is current: on the Seller Centre's Settings and Notifications pages the page's own row alone, never My listings above it (INC-1661); on an ad's page, My listings uf:S23.2", () => {
+    state.panel = "my-listings";
+    const currentAt = (pathname: string) => {
+      state.pathname = pathname;
+      const { unmount } = render(<AppRail />);
+      const rows = ["ml-listings", "ml-notifications", "ml-settings"].filter(
+        (id) => screen.getByTestId(`rail-item-${id}`).getAttribute("aria-current") === "page",
+      );
+      unmount();
+      return rows;
+    };
+    expect(currentAt("/my-listings/settings")).toEqual(["ml-settings"]);
+    expect(currentAt("/my-listings/notifications")).toEqual(["ml-notifications"]);
+    expect(currentAt("/my-listings")).toEqual(["ml-listings"]);
+    expect(currentAt("/my-listings/3b241101-e2bb-4255-8caf-4136c566a962")).toEqual(["ml-listings"]);
   });
 
   it("RNC-1 the row of the Account, Seller Centre and Admin panel carries its own panel's count beside it (99+ at 100) and in its name, in English and Amharic uf:S6b.9", () => {

@@ -2767,7 +2767,6 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.purpose.log": "እያንዳንዱን የምርመራ ውሳኔና ማን ወይም ምን እንደወሰነው ይፈልጉ።",
   "admin.safety.purpose.readings":
     "የሰው ሰራሽ አስተውሎቱን ውሳኔዎች እንደገና አንብበው እያንዳንዱን ትክክል ወይም ስህተት ብለው ምልክት ያድርጉ።",
-  "admin.safety.purpose.notices": "ምርመራው ለሠራተኞች የላካቸውን ማሳወቂያዎች ያንብቡ።",
   "admin.safety.purpose.dials": "ምርመራው የሚጠቀምባቸውን ገደቦች ለመላው ድረ-ገጽ ወይም ለአንድ ገበያ ያስቀምጡ።",
   "admin.safety.purpose.policy": "ምርመራው በእያንዳንዱ ገበያ ማስታወቂያዎችን የሚዳኝባቸውን ደንቦች ይጻፉ፣ ይቀይሩም።",
   "admin.safety.purpose.words":
@@ -2983,7 +2982,6 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.exceptions.error.illegal":
     "ይህ ማስታወቂያ ከእንግዲህ በዚህ መንገድ ሊንቀሳቀስ አይችልም። ዝርዝሩ ታድሷል። ሌላ ማስታወቂያ ይምረጡ።",
   "admin.operations.jobs.marked": "የምናሌው ምልክት የሚያመለክተው፦ {jobs}",
-  "admin.safety.tabs.notices": "ማሳወቂያዎች",
   "admin.notices.channels.caption": "መንገዶች",
   "admin.notices.channels.empty": "እስካሁን መንገድ የለም።",
   "admin.notices.kinds.caption": "ማሳወቂያዎች",

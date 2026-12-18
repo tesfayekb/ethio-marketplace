@@ -58,6 +58,16 @@ vi.mock("@/i18n", async (original) => {
   };
 });
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
+// The Notifications section has its own states test (notice-settings.test.tsx); here, its place.
+vi.mock("@/features/notices/notice-settings", () => ({
+  NoticeSettings: ({ panel, quiet }: { panel: string; quiet?: boolean }) => (
+    <div
+      data-testid="notice-settings-stub"
+      data-panel={panel}
+      data-quiet={String(quiet ?? false)}
+    />
+  ),
+}));
 vi.mock("@/features/auth/mfa/use-mfa", () => ({
   useMfa: () => ({
     factors: [],
@@ -204,6 +214,23 @@ describe("Cursor 8c-3c — the settings page's states", () => {
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith({ to: SIGN_OUT_LANDING, replace: true }),
     );
+  });
+
+  it("SNSC-1 the page hands its Notifications section the Account panel and asks it to stay unseen until the door answers a kind: it sits after Security and before This device uf:S18.28", async () => {
+    vi.stubGlobal("navigator", { ...globalThis.navigator, vibrate: () => true });
+    await drawn();
+    await screen.findByTestId("settings-this-device");
+    const section = screen.getByTestId("notice-settings-stub");
+    expect(section).toHaveAttribute("data-panel", "account");
+    expect(section).toHaveAttribute("data-quiet", "true");
+    const after = (testid: string) =>
+      screen.getByTestId(testid).compareDocumentPosition(section) &
+      Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(after("settings-devices")).not.toBe(0);
+    expect(
+      section.compareDocumentPosition(screen.getByTestId("settings-this-device")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
   });
 
   it("UFM-31 a removed password reads the methods again: the password row says none is set and offers no Remove uf:S18.12", async () => {

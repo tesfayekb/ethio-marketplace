@@ -5,13 +5,17 @@ import { useI18n } from "@/i18n";
 
 import { PanelNotices } from "./panel-notices";
 
-/** The page's Guide: a row, its unseen dot and the settings; texts under `accountNotifications.guide.*`; next: Settings. */
+/** The page's Guide: a row, its unseen dot and the link to the settings; texts under `accountNotifications.guide.*`; next: Settings. */
 const GUIDE: BlockGuideSpec = { prefix: "accountNotifications", next: { to: "/settings" } };
-const GUIDE_PARTS: readonly GuidePart[] = [{ key: "item" }, { key: "unseen" }, { key: "settings" }];
+const GUIDE_PARTS: readonly GuidePart[] = [
+  { key: "item" },
+  { key: "unseen" },
+  { key: "settingsLink" },
+];
 
 /**
  * Stage 3 (LS3A, DEC-659) — the Account panel's Notifications page: that panel's own notices and
- * its notice settings (PanelNotices). The notices about a person's ads belong to the Seller panel,
+ * the link to its notice settings (PanelNotices). The notices about a person's ads belong to the Seller panel,
  * and the empty line here says so.
  */
 export function NotificationsPage() {

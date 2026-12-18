@@ -33,10 +33,10 @@ vi.mock("@/features/notices/notices-service", async (original) => ({
   readAdminNotices: state.readAdminNotices,
   markSeen: state.markSeen,
 }));
-// The settings section has its own states test (notice-settings.test.tsx); here, only its place.
-vi.mock("@/features/notices/notice-settings", () => ({
-  NoticeSettings: ({ panel }: { panel: string }) => (
-    <div data-testid="notice-settings-stub" data-panel={panel} />
+// The link has its own test (notice-settings-link.test.tsx); here, only its place.
+vi.mock("@/features/notices/notice-settings-link", () => ({
+  NoticeSettingsLink: ({ panel }: { panel: string }) => (
+    <div data-testid="notice-settings-link-stub" data-panel={panel} />
   ),
 }));
 vi.mock("@/features/permissions/use-may-call", () => ({
@@ -80,18 +80,18 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`SNPG-1 ${at} draws its title, its tab, the rows, and marks the Admin panel seen once uf:A40.1`, async () => {
+      it(`SNPG-1 ${at} draws its title "Notifications", no AI and safety tab, the rows, and marks the Admin panel seen once uf:A40.1`, async () => {
         setUp();
         // The list holds a notice written for no market (its country is null) and the page still draws it.
         expect(staffPage.items.some((item) => item.country === null)).toBe(true);
         state.readAdminNotices.mockResolvedValue(staffPage);
         draw();
         expect(screen.getByTestId("admin-section-safetyNotices")).toHaveTextContent(
-          words["admin.section.safetyNotices.title"],
+          words["nav.notifications"],
         );
-        const tab = screen.getByTestId("safety-tab-notices");
-        expect(tab).toHaveAttribute("aria-current", "page");
-        expect(tab).toHaveTextContent(words["admin.safety.tabs.notices"]);
+        // LS3B (INC-1659) — a top row of the menu: the page is no tab of the AI and safety area.
+        expect(screen.queryByTestId("safety-tabs")).toBeNull();
+        expect(screen.queryByTestId("safety-purpose")).toBeNull();
         expect(await screen.findByTestId("staff-notice-list")).toBeInTheDocument();
         expect(screen.getAllByTestId("staff-notice-row")).toHaveLength(staffPage.items.length);
         await waitFor(() => expect(state.markSeen).toHaveBeenCalledTimes(1));
@@ -113,21 +113,34 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
       });
     }
 
-  it("SNPG-6 the Admin panel's notice settings sit under the list, and the list reads the Admin panel's door uf:A40.4", async () => {
+  it("SNPG-6 the page draws no settings block (INC-1658); the link to the staff notice settings sits under the list in every state of it (rows, empty, failed), and the list reads the Admin panel's door uf:A40.4", async () => {
+    const link = () => screen.getByTestId("notice-settings-link-stub");
+    const under = (testid: string) =>
+      screen.getByTestId(testid).compareDocumentPosition(link()) & Node.DOCUMENT_POSITION_FOLLOWING;
     state.readAdminNotices.mockResolvedValue({ ...staffPage, next: null });
-    draw();
-    const list = await screen.findByTestId("staff-notice-list");
-    const settings = screen.getByTestId("notice-settings-stub");
-    expect(settings).toHaveAttribute("data-panel", "admin");
-    expect(list.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    const rows = draw();
+    await screen.findByTestId("staff-notice-list");
+    expect(link()).toHaveAttribute("data-panel", "admin");
+    expect(under("staff-notice-list")).not.toBe(0);
+    expect(screen.queryByTestId("notice-settings")).toBeNull();
     expect(state.readAdminNotices).toHaveBeenCalledWith(20, null);
+    rows.unmount();
+    state.readAdminNotices.mockResolvedValue({ items: [], next: null, unseen: 0 });
+    const empty = draw();
+    await screen.findByTestId("staff-notice-list-empty");
+    expect(under("staff-notice-list-empty")).not.toBe(0);
+    empty.unmount();
+    state.readAdminNotices.mockRejectedValue(readFailed("route 503", 503));
+    draw();
+    await screen.findByTestId("staff-notice-list-failed");
+    expect(under("staff-notice-list-failed")).not.toBe(0);
   });
 
   it("SNPG-4 a person who may not read the staff notices is never read for them", () => {
     state.may = false;
     draw();
     expect(screen.queryByTestId("staff-notice-list")).toBeNull();
-    expect(screen.queryByTestId("notice-settings-stub")).toBeNull();
+    expect(screen.queryByTestId("notice-settings-link-stub")).toBeNull();
     expect(state.readAdminNotices).not.toHaveBeenCalled();
     expect(state.markSeen).not.toHaveBeenCalled();
   });

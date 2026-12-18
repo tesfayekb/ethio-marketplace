@@ -213,9 +213,8 @@ export function OptionRow({
             <Field
               key={`alias-${position}`}
               id={`option-alias-${index}-${position}`}
-              label={
-                <span className="sr-only">{t("admin.attributes.options.aliasPlaceholder")}</span>
-              }
+              label={t("admin.attributes.options.aliasPlaceholder")}
+              labelHidden
               required={false}
               layout="inline"
               refusal={null}
@@ -246,7 +245,8 @@ export function OptionRow({
             </p>
             <Field
               id={`option-bounds-min-${index}-${target}`}
-              label={<span className="sr-only">{t("admin.attributes.options.boundsMin")}</span>}
+              label={t("admin.attributes.options.boundsMin")}
+              labelHidden
               required={false}
               layout="inline"
               refusal={null}
@@ -265,7 +265,8 @@ export function OptionRow({
             </Field>
             <Field
               id={`option-bounds-max-${index}-${target}`}
-              label={<span className="sr-only">{t("admin.attributes.options.boundsMax")}</span>}
+              label={t("admin.attributes.options.boundsMax")}
+              labelHidden
               required={false}
               layout="inline"
               refusal={null}
@@ -305,9 +306,8 @@ export function OptionRow({
         ) : unusedTargets.length === 0 ? null : (
           <Field
             id={`option-bounds-add-${index}`}
-            label={
-              <span className="sr-only">{t("admin.attributes.options.boundsAddExample")}</span>
-            }
+            label={t("admin.attributes.options.boundsAddExample")}
+            labelHidden
             required={false}
             layout="inline"
             refusal={null}

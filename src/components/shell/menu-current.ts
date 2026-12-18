@@ -4,6 +4,10 @@
  * current when the URL's path is its path or lies beneath it; an ANCHORED item (a section
  * of a page another item owns, U6-C1-R3a) is current only when the path and the hash both
  * match exactly, so exactly one item is ever current. "/" is current on "/" alone.
+ *
+ * INC-1661 — AMONG ONE MENU'S ROWS THE LONGEST MATCHING PATH WINS (`isCurrentAmong`): a row is not
+ * current on a page that a deeper row of the same menu owns, so /my-listings/notifications marks
+ * Notifications alone, never My listings above it. Guard: menu-current.census.test.ts (MCR-1).
  */
 export type MenuTarget = { path?: string; hash?: string };
 export type MenuAt = { pathname: string; hash: string };
@@ -14,6 +18,28 @@ export function isCurrentAt(target: MenuTarget, at: MenuAt, anchored = false): b
   if (anchored) return at.pathname === path && at.hash === (target.hash ?? "");
   if (path === "/") return at.pathname === "/";
   return at.pathname === path || at.pathname.startsWith(`${path}/`);
+}
+
+/**
+ * INC-1661 — a row is the current one among its menu's rows when the place is its own (isCurrentAt,
+ * anchored when a row of the menu names a section of its page) and no other row that also matches
+ * has a longer path. Two rows of one path and no anchor would both answer yes: that is a fault of
+ * the menu's list, which the census MCR-1 refuses.
+ */
+export function isCurrentAmong(
+  target: MenuTarget,
+  targets: readonly MenuTarget[],
+  at: MenuAt,
+): boolean {
+  const matches = (row: MenuTarget) =>
+    isCurrentAt(
+      row,
+      at,
+      targets.some((other) => other.path === row.path && other.hash !== undefined),
+    );
+  if (!matches(target)) return false;
+  const length = target.path?.length ?? 0;
+  return !targets.some((other) => matches(other) && (other.path?.length ?? 0) > length);
 }
 
 /** The category page's own path (the category list's items). */

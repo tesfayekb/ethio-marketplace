@@ -379,12 +379,9 @@ export function StepCategory({
               </li>
             )}
             {hits.length === 0 && searching && (
-              <li
-                className="text-sm text-muted-foreground"
-                data-testid="post-category-searching"
-                role="status"
-              >
-                {t("post.category.searching")}
+              <li className="text-sm text-muted-foreground" data-testid="post-category-searching">
+                {/* INC-1665 — a list's item keeps no role: the status is its words' own (LIR-1). */}
+                <span role="status">{t("post.category.searching")}</span>
               </li>
             )}
             {hits.length === 0 && !searching && (

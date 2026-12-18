@@ -7,7 +7,6 @@ export const enBase = {
   "admin.safety.tabs.log": "Decision log",
   "admin.section.safetyLog.title": "Decision log",
   "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
-  "admin.section.safetyNotices.title": "Notices",
   "admin.section.safetyNotices.body": "Screening notices for staff.",
   "admin.section.noticeControl.title": "Notification control",
   "admin.section.noticeControl.body": "Switch each notice and channel for the whole site.",
@@ -134,7 +133,8 @@ export const enBase = {
   "auth.errorMailSend":
     "We couldn't send the confirmation email. Try again in a minute, or use another email address.",
   "auth.errorSignupsPaused": "Opening new accounts is closed for now. Try again a little later.",
-  "settings.navLabel": "Settings",
+  "settings.navLabel": "My settings",
+  "settings.seller": "Seller settings",
   "settings.newPassword": "New password",
   "settings.newPasswordConfirm": "Confirm new password",
   "myListings.group.live": "Live",
@@ -327,7 +327,6 @@ export const enBase = {
   "panel.myListingsShort": "My listing",
   "panel.account": "Account",
   "panel.admin": "Admin",
-  "navSection.manage": "Manage",
   "nav.dashboard": "Dashboard",
   "nav.postListing": "Post listing",
   "nav.postShort": "Post listing",
@@ -496,6 +495,7 @@ export const enBase = {
   "admin.nav.group.people": "People",
   "admin.nav.group.content": "Content",
   "admin.nav.group.system": "System",
+  "admin.nav.group.settings": "Admin settings",
   // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
   "admin.safety.tabs.overview": "Overview",
   "admin.safety.tabs.dials": "Dials",

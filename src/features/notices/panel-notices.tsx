@@ -1,7 +1,7 @@
 import type { MessageKey } from "@/i18n";
 
 import { NoticeList } from "./notice-list";
-import { NoticeSettings } from "./notice-settings";
+import { NoticeSettingsLink } from "./notice-settings-link";
 import { NOTICE_EMPTY } from "./notice-words";
 import { useMarkSeenOnce } from "./use-mark-seen-once";
 import { useNoticePages } from "./use-notice-pages";
@@ -31,8 +31,9 @@ const PANELS = {
  * Stage 3 (LS3A, DEC-659, DEC-664) — ONE MEMBER PANEL'S NOTICES, for the Account page and the Seller
  * page: the panel's own notices newest first, Show more while the door names a next id, that panel
  * alone marked seen once after the first read that succeeds (never on a failed read, never again on
- * Show more), and the panel's notice settings under the list. A failed mark changes nothing on the
- * page: the rows are already drawn.
+ * Show more), and under the list, in every state of it, the link to the panel's notice settings
+ * (LS3B, INC-1658: the settings sit in the panel's Settings page). A failed mark changes nothing on
+ * the page: the rows are already drawn.
  */
 export function PanelNotices({ panel }: { panel: MemberNoticePanel }) {
   const { key, read, empty } = PANELS[panel];
@@ -52,7 +53,7 @@ export function PanelNotices({ panel }: { panel: MemberNoticePanel }) {
           empty={empty}
         />
       </div>
-      <NoticeSettings panel={panel} />
+      <NoticeSettingsLink panel={panel} />
     </>
   );
 }

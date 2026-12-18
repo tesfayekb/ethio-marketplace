@@ -29,10 +29,11 @@ be dead weight. Selecting a non-Marketplace panel renders the
 - **Marketplace** — the LIVE category tree, read from `public.categories`
   (top level = not the child of any `category_tree_pointers` row). Selecting a
   category narrows the feed.
-- **My Listings** — Dashboard, Post a listing, My listings, Messages, Featured,
-  Settings (→ `/settings`).
+- **My Listings** — Dashboard, Post a listing, My listings, Messages, Notifications, Featured,
+  Seller settings (→ `/my-listings/settings`, the Seller Centre's own page, `settings.seller`;
+  LS3B, INC-1658, DEC-702: a top row, the group "Manage" is gone).
 - **Account** — Overview, Saved (→ `/account/saved`), My activity, Notifications, Addresses, Profile,
-  Sign-in and security (→ existing `/settings`, P1-f), Settings (→ `/settings`),
+  Sign-in and security (→ existing `/settings`, P1-f), My settings (→ `/settings`, DEC-702),
   Help.
 - **Admin** — sectioned: MENU (Dashboard), IDENTITY (Users, Verification),
   ACCESS CONTROL (Roles, Permissions), MODERATION (Reports, Screening queue),
@@ -156,7 +157,13 @@ during the first read so the rail does not jump when the categories arrive.
   breadcrumbs → body (INC-052).
 - The Marketplace rail is the live category tree and nothing else; Settings
   items belong to the Account panel and the My Listings "Manage" submenu
-  (INC-053, verified, no config change).
+  (INC-053, verified, no config change). LS3B (INC-1658, DEC-702): the Seller Centre's "Seller settings" is a
+  top row at `/my-listings/settings`, the Account's row reads "My settings", and no member menu
+  holds a group.
+- INC-1661 — one current row: among one menu's rows the row with the longest matching path is the
+  current one (`isCurrentAmong`, `src/components/shell/menu-current.ts`), so on
+  `/my-listings/notifications` Notifications alone is marked, never My listings above it. Guard:
+  `menu-current.census.test.ts` (MCR-1, MCR-2).
 - The rail-collapse toggle is md+ only; below md the hamburger/drawer is the
   single sidebar affordance (INC-054/INC-046).
 

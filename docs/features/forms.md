@@ -26,7 +26,12 @@ textbox, native combobox, checkbox, radio group and choice-list combobox (CRC-3�
   door's field when it differs from the control's `id`; `marked` (default: the
   same as `required`) lets a required answer drop its mark once given without
   ever saying "Optional". A Field given `gate` and `blank` reports itself missing
-  while it is blank and withdraws when given or unmounted. Tests: FKF-1 → FKF-8.
+  while it is blank and withdraws when given or unmounted. Tests: FKF-1 → FKF-9.
+  A label that is the control's name for screen readers only (a control under a
+  table's heading, a search box beside its list) is the Field's own prop,
+  `labelHidden` (INC-1660): the Field draws the label hidden itself and lays the
+  control at the start, under its heading, because a hidden label has nothing to
+  spread an inline row from. No caller hands a hidden span as `label`.
 - **The look** — `control-class.ts`: `controlClass(refused, soft, density)`, the
   one control class at two densities (`form`, and `dialog` — `DIALOG_FIELD`),
   with the three border states (`stateBorder`). `required-mark.tsx` is the one
@@ -85,6 +90,10 @@ textbox, native combobox, checkbox, radio group and choice-list combobox (CRC-3�
 - CF-FORM-4 — a sentinel parse of a control's value (`Number(`, `parseInt(`,
   `numberOrZero`).
 - CF-FORM-5 — a local `fieldClass` / `controlClass` definition.
+
+- CSW-1 (`src/components/forms/cell-controls.census.test.ts`, INC-1660) — a
+  `label` handed an element that hides itself (`sr-only`), on one line or over
+  several. No allowance; CSW-2 plants each spelling.
 
 Each law is proven on a planted bypass, removed inside its own test (PPF-1).
 `forms-allowlist.txt` (`<law> <file> (<count>) | <wave> | <until>`) only falls: a

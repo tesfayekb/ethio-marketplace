@@ -243,18 +243,18 @@ export const enGuide = {
   "notifications.guide.what": "Notices about your ads and appeals, newest first.",
   "notifications.guide.part.item": "Each line says what happened; tap the ad's title to open it.",
   "notifications.guide.part.unseen": "A dot marks a notice you had not seen.",
-  "notifications.guide.part.settings":
-    "Under the list, the notifications you may switch off, each with its switch.",
+  "notifications.guide.part.settingsLink":
+    "Under the list, a link to this panel's notification settings.",
   "notifications.guide.how": "Opening this page marks every notice seen.",
   "notifications.guide.next": "Open My listings",
   "accountNotifications.guide.what":
     "Notices about your account, newest first. Notices about your ads are in Seller Centre.",
   "accountNotifications.guide.part.item": "Each line says what happened.",
   "accountNotifications.guide.part.unseen": "A dot marks a notice you had not seen.",
-  "accountNotifications.guide.part.settings":
-    "Under the list, the notifications you may switch off, each with its switch.",
+  "accountNotifications.guide.part.settingsLink":
+    "Under the list, a link to this panel's notification settings.",
   "accountNotifications.guide.how": "Opening this page marks every notice here seen.",
-  "accountNotifications.guide.next": "Open Settings",
+  "accountNotifications.guide.next": "Open My settings",
   "settings.guide.what": "How you sign in and keep your account safe.",
   "settings.guide.part.identity": "The e-mail and name on your account.",
   "settings.guide.part.signIn":
@@ -265,6 +265,11 @@ export const enGuide = {
   "settings.guide.part.device": "The language and settings of this device.",
   "settings.guide.how": "Each change asks for your password or code first.",
   "settings.guide.next": "Back to your account",
+  "sellerSettings.guide.what": "The settings of your Seller Centre.",
+  "sellerSettings.guide.part.page": "One section for each thing you can set in Seller Centre.",
+  "sellerSettings.guide.part.notifications": "Which notifications reach you, and how.",
+  "sellerSettings.guide.how": "A switch saves as soon as you change it.",
+  "sellerSettings.guide.next": "Open Notifications",
   "myListings.guide.what": "Every ad you posted and where each one stands.",
   "myListings.guide.col.photo": "The cover photo.",
   "myListings.guide.col.title": "The ad's name.",

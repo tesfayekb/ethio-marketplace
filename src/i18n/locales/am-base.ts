@@ -9,7 +9,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.safety.tabs.log": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.title": "የውሳኔ መዝገብ",
   "admin.section.safetyLog.body": "የምርመራ ብይኖችና የተመዘገቡ ውጤቶቻቸው።",
-  "admin.section.safetyNotices.title": "ማሳወቂያዎች",
   "admin.section.safetyNotices.body": "ለሰራተኞች የምርመራ ማሳወቂያዎች።",
 
   "admin.safety.tabs.exceptions": "ልዩ ጉዳዮች",
@@ -122,7 +121,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "auth.errorGeneric": "የሆነ ስህተት ተከስቷል። እባክዎ እንደገና ይሞክሩ።",
   "auth.errorMailSend": "የማረጋገጫ ኢሜይል መላክ አልተቻለም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ፣ ወይም ሌላ የኢሜይል አድራሻ ይጠቀሙ።",
   "auth.errorSignupsPaused": "አዲስ አካውንት መክፈት ለጊዜው ተዘግቷል። ትንሽ ቆይተው እንደገና ይሞክሩ።",
-  "settings.navLabel": "ቅንብሮች",
+  "settings.navLabel": "የእኔ ቅንብሮች",
+  "settings.seller": "የሻጭ ቅንብሮች",
   "settings.newPassword": "አዲስ የይለፍ ቃል",
   "settings.newPasswordConfirm": "አዲሱን የይለፍ ቃል ያረጋግጡ",
   "myListings.group.live": "በቀጥታ",
@@ -303,7 +303,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "panel.myListingsShort": "የኔ አድስ",
   "panel.account": "አካውንት",
   "panel.admin": "አስተዳደር",
-  "navSection.manage": "አስተዳደር",
   "nav.dashboard": "ዳሽቦርድ",
   "nav.postListing": "ማስታወቂያ ይለጥፉ",
   "nav.postShort": "ያስተዋውቁ",
@@ -463,6 +462,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.nav.group.people": "ሰዎች",
   "admin.nav.group.content": "ይዘት",
   "admin.nav.group.system": "ሲስተም",
+  "admin.nav.group.settings": "የአስተዳደር ቅንብሮች",
   // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
   "admin.safety.tabs.overview": "አጠቃላይ እይታ",
   "admin.safety.tabs.dials": "ቅንብሮች",

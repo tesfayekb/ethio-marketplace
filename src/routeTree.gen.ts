@@ -69,6 +69,7 @@ import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
 import { Route as LegalPublishingRouteImport } from './routes/legal.publishing'
 import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$listingId'
 import { Route as MyListingsNotificationsRouteImport } from './routes/my-listings_.notifications'
+import { Route as MyListingsSettingsRouteImport } from './routes/my-listings_.settings'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
 import { Route as AccountLegalVersionIdRouteImport } from './routes/account_.legal_.$versionId'
 import { Route as AdminErrorsGroupRouteImport } from './routes/admin.errors_.$group'
@@ -426,6 +427,11 @@ const MyListingsNotificationsRoute = MyListingsNotificationsRouteImport.update({
   path: '/my-listings/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyListingsSettingsRoute = MyListingsSettingsRouteImport.update({
+  id: '/my-listings_/settings',
+  path: '/my-listings/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PostListingIdRoute = PostListingIdRouteImport.update({
   id: '/post_/$listingId',
   path: '/post/$listingId',
@@ -776,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -893,6 +900,7 @@ export interface FileRoutesByTo {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
@@ -1012,6 +1020,7 @@ export interface FileRoutesById {
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings_/$listingId': typeof MyListingsListingIdRoute
   '/my-listings_/notifications': typeof MyListingsNotificationsRoute
+  '/my-listings_/settings': typeof MyListingsSettingsRoute
   '/post_/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account_/legal_/$versionId': typeof AccountLegalVersionIdRoute
@@ -1132,6 +1141,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/my-listings/notifications'
+    | '/my-listings/settings'
     | '/post/$listingId'
     | '/admin/'
     | '/account/legal/$versionId'
@@ -1249,6 +1259,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings/$listingId'
     | '/my-listings/notifications'
+    | '/my-listings/settings'
     | '/post/$listingId'
     | '/admin'
     | '/account/legal/$versionId'
@@ -1367,6 +1378,7 @@ export interface FileRouteTypes {
     | '/legal/publishing'
     | '/my-listings_/$listingId'
     | '/my-listings_/notifications'
+    | '/my-listings_/settings'
     | '/post_/$listingId'
     | '/admin/'
     | '/account_/legal_/$versionId'
@@ -1464,6 +1476,7 @@ export interface RootRouteChildren {
   LegalPublishingRoute: typeof LegalPublishingRoute
   MyListingsListingIdRoute: typeof MyListingsListingIdRoute
   MyListingsNotificationsRoute: typeof MyListingsNotificationsRoute
+  MyListingsSettingsRoute: typeof MyListingsSettingsRoute
   PostListingIdRoute: typeof PostListingIdRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
@@ -1920,6 +1933,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings/notifications'
       fullPath: '/my-listings/notifications'
       preLoaderRoute: typeof MyListingsNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-listings_/settings': {
+      id: '/my-listings_/settings'
+      path: '/my-listings/settings'
+      fullPath: '/my-listings/settings'
+      preLoaderRoute: typeof MyListingsSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post_/$listingId': {
@@ -2472,6 +2492,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPublishingRoute: LegalPublishingRoute,
   MyListingsListingIdRoute: MyListingsListingIdRoute,
   MyListingsNotificationsRoute: MyListingsNotificationsRoute,
+  MyListingsSettingsRoute: MyListingsSettingsRoute,
   PostListingIdRoute: PostListingIdRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,

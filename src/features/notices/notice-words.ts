@@ -44,42 +44,105 @@ export const NOTICE_EMPTY = {
   admin: "notices.empty.admin",
 } as const satisfies Record<NoticePanel, MessageKey>;
 
-/** Stage 3 (LS3A, DEC-664) — the settings section's own labels. */
+/**
+ * Stage 3 (LS3A, DEC-664; LS3B, INC-1658) — the settings section's own labels. `link` names the
+ * link a Notifications page draws to its panel's section; `inApp` the way every notice goes out and
+ * no one may switch off.
+ */
 export const NOTICE_SETTINGS = {
-  title: "notices.settings.title",
+  link: "notices.settings.title",
   loading: "notices.settings.loading",
-  none: "notices.settings.none",
   required: "notices.settings.required",
-  staff: "notices.settings.staff",
+  inApp: "notices.channel.inApp",
+  staffWork: "notices.settings.staffWork",
 } as const satisfies Record<string, MessageKey>;
+
+/** The section's id on a panel's Settings page: the anchor a Notifications page's link leads to. */
+export const NOTICE_SETTINGS_ANCHOR = "notifications";
 
 /** The words of a switch the door refuses because the notice is required (NOTICE_REFUSALS). */
 export const NOTICE_NOT_EDITABLE = "notices.refusal.notEditable" satisfies MessageKey;
 
-/** Stage 3 (LS3A, DEC-664) — an event's short name, as the settings list names it. */
+/**
+ * Stage 3 (LS3A, DEC-664; LS3B) — a kind of notice, as the settings list draws it: its short name,
+ * one line of what it tells, and who it is for. The audience sits beside the name because the
+ * settings door answers the member kinds alone: the Admin page lists the staff kinds from here.
+ */
+type NoticeKind = { name: MessageKey; tells: MessageKey; audience: "member" | "staff" };
 const KIND = {
-  "appeal.result": "notices.kind.appealResult",
-  "listing.held": "notices.kind.held",
-  "listing.needs_edits": "notices.kind.needsEdits",
-  "listing.person_decision": "notices.kind.personDecision",
-  "listing.refused": "notices.kind.refused",
-  "staff.item_failed": "notices.kind.itemFailed",
-  "staff.setting_changed": "notices.kind.settingChanged",
-  "staff.severe_hold": "notices.kind.severeHold",
-} as const satisfies Record<NoticeEvent, MessageKey>;
+  "appeal.result": {
+    name: "notices.kind.appealResult",
+    tells: "notices.tells.appealResult",
+    audience: "member",
+  },
+  "listing.held": {
+    name: "notices.kind.held",
+    tells: "notices.tells.held",
+    audience: "member",
+  },
+  "listing.needs_edits": {
+    name: "notices.kind.needsEdits",
+    tells: "notices.tells.needsEdits",
+    audience: "member",
+  },
+  "listing.person_decision": {
+    name: "notices.kind.personDecision",
+    tells: "notices.tells.personDecision",
+    audience: "member",
+  },
+  "listing.refused": {
+    name: "notices.kind.refused",
+    tells: "notices.tells.refused",
+    audience: "member",
+  },
+  "staff.item_failed": {
+    name: "notices.kind.itemFailed",
+    tells: "notices.tells.itemFailed",
+    audience: "staff",
+  },
+  "staff.setting_changed": {
+    name: "notices.kind.settingChanged",
+    tells: "notices.tells.settingChanged",
+    audience: "staff",
+  },
+  "staff.severe_hold": {
+    name: "notices.kind.severeHold",
+    tells: "notices.tells.severeHold",
+    audience: "staff",
+  },
+} as const satisfies Record<NoticeEvent, NoticeKind>;
 /** The word for an event or a channel this build has no name for: never its raw key. */
 export const OTHER_NOTICE_NAME: MessageKey = "notices.settings.other";
 
 /** An event's short name; an event with no name here is `notices.settings.other`. */
 export function noticeKindLabel(event: string): MessageKey {
-  return ownValue(KIND, event) ?? OTHER_NOTICE_NAME;
+  return ownValue(KIND, event)?.name ?? OTHER_NOTICE_NAME;
 }
+
+/** The one line of what a kind tells; null for an event this build has no line for. */
+export function noticeKindTells(event: string): MessageKey | null {
+  return ownValue(KIND, event)?.tells ?? null;
+}
+
+/** The staff kinds, in the events list's order: the rows of the Admin panel's settings. */
+export const STAFF_NOTICE_KINDS: readonly NoticeEvent[] = NOTICE_EVENTS.filter(
+  (event) => KIND[event].audience === "staff",
+);
 
 const CHANNEL = { email: "notices.channel.email" } as const satisfies Record<string, MessageKey>;
 
 /** A channel's name; a channel with no name here is `notices.settings.other`. */
 export function noticeChannelLabel(channel: string): MessageKey {
   return ownValue(CHANNEL, channel) ?? OTHER_NOTICE_NAME;
+}
+
+const STAFF_CHANNEL = {
+  email: "notices.settings.staffEmail",
+} as const satisfies Record<string, MessageKey>;
+
+/** The name of the one staff switch for a channel; the channel's own name when it has none here. */
+export function staffSwitchLabel(channel: string): MessageKey {
+  return ownValue(STAFF_CHANNEL, channel) ?? noticeChannelLabel(channel);
 }
 
 const PLAIN = {

@@ -315,6 +315,23 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
     expect(screen.getByTestId("notice-control-problem")).toBeEmptyDOMElement();
   });
 
+  it("NCP-13 every switch and select of the two tables sits at the start of its cell, under its heading, never thrown to the far end; its name is a label the Field draws for screen readers only (INC-1660) uf:A42.2", async () => {
+    draw();
+    await ready();
+    const drawn = controls();
+    expect(drawn).toContain(control("switch", SITE_CHANNEL));
+    for (const element of drawn) {
+      const row = element.parentElement;
+      expect(row?.className.split(" ")).toContain("justify-start");
+      expect(row?.className.split(" ")).not.toContain("justify-between");
+      const label = element.closest("[data-form-field]")?.querySelector("label");
+      expect(label?.className).toBe("sr-only");
+      expect(label?.getAttribute("for")).toBe(element.id);
+      expect(label?.textContent).toBe(element.getAttribute("aria-label") ?? label?.textContent);
+      expect(label?.textContent?.trim()).not.toBe("");
+    }
+  });
+
   it("NCP-7 a kind's site switch, its priority and its channel switch each send their own door: the site switch and the priority send both values, the one changed and the one as it stands", async () => {
     draw();
     await ready();

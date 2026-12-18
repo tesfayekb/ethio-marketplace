@@ -160,7 +160,8 @@ export function AttributeAllowedValues({
       ) : unused.length === 0 || atCeiling ? null : (
         <Field
           id={`option-allowed-add-${index}`}
-          label={<span className="sr-only">{t("admin.attributes.options.allowedAddExample")}</span>}
+          label={t("admin.attributes.options.allowedAddExample")}
+          labelHidden
           required={false}
           layout="inline"
           refusal={null}

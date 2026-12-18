@@ -86,6 +86,24 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
+  it("BRC-6 Seller settings ends on its own name and reads no ad; My settings ends on its own name after a link to the account (LS3B, INC-1658, DEC-702) uf:S23.2", () => {
+    state.pathname = "/my-listings/settings";
+    const seller = render(<Breadcrumbs />);
+    const trail = () => screen.getByRole("navigation", { name: en["shell.breadcrumbLabel"] });
+    expect(trail().querySelector('[aria-current="page"]')).toHaveTextContent(en["settings.seller"]);
+    expect(en["settings.seller"]).toBe("Seller settings");
+    expect(within(trail()).queryByText(en["nav.myListings"])).toBeNull();
+    expect(screen.queryByTestId("breadcrumb-ad")).toBeNull();
+    seller.unmount();
+    state.pathname = "/settings";
+    render(<Breadcrumbs />);
+    expect(trail().querySelector('[aria-current="page"]')).toHaveTextContent(
+      en["settings.navLabel"],
+    );
+    expect(en["settings.navLabel"]).toBe("My settings");
+    expect(trail().querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    expect(screen.queryByTestId("breadcrumb-admin-settings")).toBeNull();
+  });
   it("BRC-5 a fixed page under My listings ends on its own name and reads no ad (INC-1657); an ad's page still draws its ad crumb", async () => {
     state.pathname = "/my-listings/notifications";
     const fixed = render(<Breadcrumbs />);

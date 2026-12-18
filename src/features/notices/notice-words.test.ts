@@ -3,7 +3,16 @@ import { describe, expect, it } from "vitest";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 
-import { GENERAL_NOTICE, NOTICE_LABELS, noticeLine, WORDED_EVENTS } from "./notice-words";
+import {
+  GENERAL_NOTICE,
+  NOTICE_LABELS,
+  STAFF_NOTICE_KINDS,
+  noticeKindLabel,
+  noticeKindTells,
+  noticeLine,
+  staffSwitchLabel,
+  WORDED_EVENTS,
+} from "./notice-words";
 
 const AD = "3f0c1a52-7b1e-4a0e-9d56-0c2f4f5b9a11";
 const adLink = { to: "/my-listings/$listingId", params: { listingId: AD } };
@@ -125,6 +134,43 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);
     }
+  });
+  it("NW-10 every listed event has its own name and its own line of what it tells, in English; an unknown event has the name Other and no line", () => {
+    const names = new Set<string>();
+    const lines = new Set<string>();
+    for (const event of WORDED_EVENTS) {
+      const name = noticeKindLabel(event);
+      const tells = noticeKindTells(event);
+      expect(name, event).not.toBe("notices.settings.other");
+      expect(tells, event).not.toBeNull();
+      expect(text(name), name).toBeTruthy();
+      expect(text(tells ?? ""), event).toBeTruthy();
+      names.add(name);
+      lines.add(tells ?? "");
+    }
+    expect(names.size).toBe(WORDED_EVENTS.length);
+    expect(lines.size).toBe(WORDED_EVENTS.length);
+    expect(noticeKindLabel("later.event")).toBe("notices.settings.other");
+    expect(noticeKindTells("later.event")).toBeNull();
+    expect(noticeKindTells("toString")).toBeNull();
+  });
+  it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel", () => {
+    expect(STAFF_NOTICE_KINDS.length).toBe(3);
+    expect(WORDED_EVENTS.filter((event) => STAFF_NOTICE_KINDS.includes(event))).toEqual([
+      ...STAFF_NOTICE_KINDS,
+    ]);
+    // Each staff kind's own sentence is a staff page's (noticeLine leads it to an admin page or none).
+    for (const event of STAFF_NOTICE_KINDS) {
+      const link = noticeLine({ event, facts: { action: "screening.dial_set" } }).link;
+      expect(link?.to.startsWith("/admin/"), event).toBe(true);
+    }
+    for (const event of WORDED_EVENTS.filter((name) => !STAFF_NOTICE_KINDS.includes(name)))
+      expect(
+        noticeLine({ event, facts: { listing: AD, decision: "pass", state: "upheld" } }).link?.to,
+        event,
+      ).toBe("/my-listings/$listingId");
+    expect(text(staffSwitchLabel("email"))).toBe("Email for staff notices");
+    expect(staffSwitchLabel("later")).toBe("notices.settings.other");
   });
   it("NW-9 every listed event has its own words, none falls to the general notice", () => {
     for (const event of WORDED_EVENTS)

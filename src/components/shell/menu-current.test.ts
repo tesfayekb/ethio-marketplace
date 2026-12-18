@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryPath, isCurrentAt, menuAtOf, panelAt, panelOf, parseMenuAt } from "./menu-current";
+import {
+  categoryPath,
+  isCurrentAmong,
+  isCurrentAt,
+  menuAtOf,
+  panelAt,
+  panelOf,
+  parseMenuAt,
+} from "./menu-current";
 
 const at = (pathname: string, hash = "") => ({ pathname, hash });
 
@@ -26,6 +34,43 @@ describe("MCU-1 one current-item rule for every menu (R1d-c)", () => {
   it("a category's page is its own path", () => {
     expect(isCurrentAt({ path: categoryPath("vehicles") }, at("/c/vehicles"))).toBe(true);
     expect(isCurrentAt({ path: categoryPath("vehicles") }, at("/c/vehicles-parts"))).toBe(false);
+  });
+});
+
+describe("among one menu's rows the longest matching path is the current one (INC-1661)", () => {
+  const rows = [
+    { path: "/my-listings" },
+    { path: "/my-listings/notifications" },
+    { path: "/my-listings/settings" },
+    { path: "/post" },
+    {},
+  ];
+  const current = (pathname: string, hash = "") =>
+    rows.filter((row) => isCurrentAmong(row, rows, at(pathname, hash))).map((row) => row.path);
+
+  it("MCU-2 a row is not current on a page a deeper row of its menu owns; it stays current on its own page and on a page beneath it that no row owns", () => {
+    expect(current("/my-listings")).toEqual(["/my-listings"]);
+    expect(current("/my-listings/notifications")).toEqual(["/my-listings/notifications"]);
+    expect(current("/my-listings/settings")).toEqual(["/my-listings/settings"]);
+    expect(current("/my-listings/3b241101-e2bb-4255-8caf-4136c566a962")).toEqual(["/my-listings"]);
+    expect(current("/my-listings/notifications-old")).toEqual(["/my-listings"]);
+    expect(current("/account")).toEqual([]);
+  });
+  it("MCU-3 an anchored row and the row of its page are still told apart by the hash, one at a time", () => {
+    const account = [
+      { path: "/account" },
+      { path: "/settings", hash: "security" },
+      { path: "/settings" },
+    ];
+    const of = (pathname: string, hash = "") =>
+      account.filter((row) => isCurrentAmong(row, account, at(pathname, hash)));
+    expect(of("/settings")).toEqual([{ path: "/settings" }]);
+    expect(of("/settings", "security")).toEqual([{ path: "/settings", hash: "security" }]);
+    expect(of("/account/saved")).toEqual([{ path: "/account" }]);
+  });
+  it("MCU-4 two rows of one path and no anchor both answer yes: the fault is the list's, and the census names it", () => {
+    const twice = [{ path: "/my-listings" }, { path: "/my-listings" }];
+    expect(twice.filter((row) => isCurrentAmong(row, twice, at("/my-listings")))).toHaveLength(2);
   });
 });
 

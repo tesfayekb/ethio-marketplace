@@ -24,8 +24,6 @@ import { cn } from "@/lib/utils";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
 import { useAdminNav } from "@/components/shell/admin-nav-layer";
-import { PanelDot } from "@/components/shell/panel-dot";
-import { usePanelDots } from "@/components/shell/use-panel-dots";
 import { SignInLink } from "@/components/shell/sign-in-link";
 import { UnseenNoticesRead } from "@/features/notices/use-unseen-notices";
 
@@ -107,7 +105,6 @@ export function AppHeader() {
   const {
     auth,
     authLoading,
-    activePanel,
     user,
     requestSignOut,
     navOpen,
@@ -117,9 +114,8 @@ export function AppHeader() {
     setSearchOpen,
   } = useShell();
   const adminNav = useAdminNav();
-  // Stage 3 (LS3A, DEC-659) — below 768 the menu button carries the mark of the panel shown.
-  const panelDot = usePanelDots()(activePanel);
-  const dotId = useId();
+  // LS3B (INC-1659) — the menu button carries no mark of unseen notices: below 768 the bottom
+  // bar's item is the one place a panel says it (DOT-1).
   const marksId = useId();
 
   return (
@@ -138,27 +134,12 @@ export function AppHeader() {
           aria-label={t(navOpen ? "shell.closeMenu" : "shell.openMenu")}
           aria-expanded={navOpen}
           aria-controls="rail-menu"
-          aria-describedby={
-            [adminNav === null ? null : marksId, panelDot.name === null ? null : dotId]
-              .filter((id) => id !== null)
-              .join(" ") || undefined
-          }
+          aria-describedby={adminNav === null ? undefined : marksId}
           className={`${PRESSED.button} relative inline-flex h-11 w-12 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden`}
           onClick={() => setNavOpen(!navOpen)}
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
           {adminNav === null ? null : <adminNav.MenuMarks id={marksId} />}
-          <PanelDot
-            dot={panelDot}
-            testId="panel-dot-menu"
-            failedTestId="panel-dot-failed-menu"
-            className="start-1.5 top-1.5"
-          />
-          {panelDot.name === null ? null : (
-            <span id={dotId} className="sr-only">
-              {panelDot.name}
-            </span>
-          )}
         </Button>
         {/* The wordmark — never icon-only in the bar; the icon-only variant is
             reserved for the collapsed rail. md+ shows it in the corner cell. */}

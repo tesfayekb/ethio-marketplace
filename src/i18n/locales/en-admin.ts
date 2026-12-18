@@ -2958,7 +2958,6 @@ export const enAdmin = {
   "admin.safety.purpose.log": "Look up every screening decision and who or what made it.",
   "admin.safety.purpose.readings":
     "Read the AI's decisions again and mark each one right or wrong.",
-  "admin.safety.purpose.notices": "Read the alerts screening sent to staff.",
   "admin.safety.purpose.dials": "Set the limits screening uses, for the whole site or one market.",
   "admin.safety.purpose.policy":
     "Write and change the rules screening judges ads by in each market.",
@@ -3196,7 +3195,6 @@ export const enAdmin = {
     "This ad no longer exists. The list is updated. Choose another ad.",
   "admin.safety.exceptions.error.illegal":
     "This ad can no longer be moved this way. The list is updated. Choose another ad.",
-  "admin.safety.tabs.notices": "Notices",
   "admin.notices.channels.caption": "Channels",
   "admin.notices.channels.empty": "No channel yet.",
   "admin.notices.kinds.caption": "Notices",

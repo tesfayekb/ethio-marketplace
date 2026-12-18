@@ -11,8 +11,8 @@ import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
- * Stage 3 (LS3A, DEC-659) — each panel's red dot on its name, in the top tabs and in the panel band
- * (S6a.9), and the failed mark in its place (S6a.11). Seams: the shell, the menu's address, the
+ * Stage 3 (LS3A, DEC-659), LS3B (INC-1659) — each panel's red dot on its name in the top tabs
+ * (S6a.9) and the failed mark in its place (S6a.11); the panel band and its switcher draw none. Seams: the shell, the menu's address, the
  * panel switch, the one unseen hook's state and the dropdown's parts (drawn open, so the switcher's
  * list is read without the on-demand overlay). The boxes: the dot is out of the flow (absolute);
  * jsdom measures no box, CI's layout reads do.
@@ -153,39 +153,20 @@ describe("a panel's red dot on its name (LS3A)", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("PND-3 in the panel band the panel named carries the dot and the switcher's name carries the panel and the count; each panel in the switcher's list carries its own; the title's text is the panel's name alone uf:S6a.9", () => {
+  it("PND-3 the panel band and the switcher's list draw no dot (LS3B, INC-1659): while the panel shown and others hold something unseen the switcher keeps its own name, the title is the panel's name alone and every option keeps its plain name, in English and Amharic uf:S6a.9", () => {
     for (const language of ["en", "am"] as const) {
       state.language = language;
       state.panel = "my-listings";
-      state.unseen = counts(0, 100, 2);
-      const { unmount } = render(<PanelHeader />);
-      const selling = fill(text("shell.panelUnseen"), {
-        panel: words()["panel.myListings"],
-        count: shownIn(language, "99+"),
-      });
-      const switcher = screen.getByRole("button", {
-        name: `${words()["shell.switchPanel"]} — ${selling}`,
-      });
-      const dot = screen.getByTestId("panel-dot-band");
-      expect(switcher.contains(dot)).toBe(true);
-      expect(dot.getAttribute("aria-hidden")).toBe("true");
-      expect(dot.className.split(" ")).toContain("absolute");
+      state.unseen = counts(3, 100, 2);
+      const { unmount, container } = render(<PanelHeader />);
+      expect(screen.getByRole("button", { name: words()["shell.switchPanel"] })).toBeTruthy();
       expect(screen.getByTestId("panel-header-title").textContent).toBe(
         words()["panel.myListings"],
       );
-      expect(screen.getByRole("menuitemradio", { name: selling })).toContainElement(
-        screen.getByTestId("panel-dot-option-my-listings"),
-      );
-      expect(
-        screen.getByRole("menuitemradio", {
-          name: fill(text("shell.panelUnseen"), {
-            panel: words()["panel.admin"],
-            count: shownIn(language, "2"),
-          }),
-        }),
-      ).toContainElement(screen.getByTestId("panel-dot-option-admin"));
-      expect(screen.getByRole("menuitemradio", { name: words()["panel.account"] })).toBeTruthy();
-      expect(screen.queryByTestId("panel-dot-option-account")).toBeNull();
+      for (const { label } of PANELS)
+        expect(screen.getByRole("menuitemradio", { name: words()[label] })).toBeTruthy();
+      expect(container.querySelector('[data-testid^="panel-dot-"]')).toBeNull();
+      expect(container.querySelector('[class~="bg-destructive"]')).toBeNull();
       unmount();
     }
   });
@@ -193,12 +174,12 @@ describe("a panel's red dot on its name (LS3A)", () => {
   it("PND-4 the band of a panel holding nothing unseen has no dot and its switcher keeps its name, even while another panel holds something uf:S6a.9", () => {
     state.panel = "account";
     state.unseen = counts(0, 4, null);
-    render(<PanelHeader />);
+    const { container } = render(<PanelHeader />);
     expect(screen.getByRole("button", { name: en["shell.switchPanel"] })).toBeTruthy();
-    expect(screen.queryByTestId("panel-dot-band")).toBeNull();
+    expect(container.querySelector('[data-testid^="panel-dot-"]')).toBeNull();
   });
 
-  it("PND-5 a failed count draws the shared failed mark with its reason on every panel's tab and on the band, each named with the panel and that its notifications could not be checked; never a dot uf:S6a.11", async () => {
+  it("PND-5 a failed count draws the shared failed mark with its reason on every panel's tab, each named with the panel and that its notifications could not be checked, never a dot; the band draws no mark uf:S6a.11", async () => {
     state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
     const tabs = render(<PanelTabs />);
     for (const { id, label } of PANELS) {
@@ -212,12 +193,9 @@ describe("a panel's red dot on its name (LS3A)", () => {
     }
     expect(screen.getByRole("tab", { name: en["panel.marketplace"] })).toBeTruthy();
     tabs.unmount();
-    render(<PanelHeader />);
-    const failed = fill(en["shell.panelUnseenFailed"], { panel: en["panel.account"] });
-    const switcher = screen.getByRole("button", { name: `${en["shell.switchPanel"]} — ${failed}` });
-    const mark = screen.getByTestId("panel-dot-failed-band");
-    expect(switcher.contains(mark)).toBe(true);
-    expect(await failureReasonOf(mark)).toBe("network");
-    expect(screen.queryByTestId("panel-dot-band")).toBeNull();
+    // LS3B (INC-1659) — the band says nothing of the count, failed or not: the tab above it does.
+    const band = render(<PanelHeader />);
+    expect(screen.getByRole("button", { name: en["shell.switchPanel"] })).toBeTruthy();
+    expect(band.container.querySelector('[data-testid^="panel-dot-"]')).toBeNull();
   });
 });

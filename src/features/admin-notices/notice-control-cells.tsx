@@ -22,13 +22,7 @@ export function CellSwitch({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <Field
-      id={id}
-      label={<span className="sr-only">{name}</span>}
-      required={false}
-      refusal={null}
-      layout="inline"
-    >
+    <Field id={id} label={name} labelHidden required={false} refusal={null} layout="inline">
       {(control) => (
         <Switch
           {...control}
@@ -60,13 +54,7 @@ export function CellSelect({
   onChange: (next: string) => void;
 }) {
   return (
-    <Field
-      id={id}
-      label={<span className="sr-only">{name}</span>}
-      required={false}
-      refusal={null}
-      layout="inline"
-    >
+    <Field id={id} label={name} labelHidden required={false} refusal={null} layout="inline">
       {(control) => (
         <NativeSelect
           {...control}
