@@ -895,6 +895,119 @@ export type Database = {
           },
         ]
       }
+      conversation_parties: {
+        Row: {
+          archived_at: string | null
+          conversation_id: string
+          country_code: string
+          created_at: string
+          last_seen_seq: number
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          conversation_id: string
+          country_code: string
+          created_at?: string
+          last_seen_seq?: number
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          conversation_id?: string
+          country_code?: string
+          created_at?: string
+          last_seen_seq?: number
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_parties_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_parties_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          buyer_id: string
+          country_code: string
+          created_at: string
+          id: string
+          last_message_at: string | null
+          listing_id: string
+          next_seq: number
+          seller_id: string
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          country_code: string
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          listing_id: string
+          next_seq?: number
+          seller_id: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          country_code?: string
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          listing_id?: string
+          next_seq?: number
+          seller_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "conversations_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "conversations_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       countries: {
         Row: {
           code: string
@@ -3203,6 +3316,7 @@ export type Database = {
           data_region: string
           default_language: string | null
           legal_entity: string | null
+          messaging_open: boolean
           opened_at: string | null
           status: string
           storage_partition: string
@@ -3216,6 +3330,7 @@ export type Database = {
           data_region?: string
           default_language?: string | null
           legal_entity?: string | null
+          messaging_open?: boolean
           opened_at?: string | null
           status: string
           storage_partition?: string
@@ -3229,6 +3344,7 @@ export type Database = {
           data_region?: string
           default_language?: string | null
           legal_entity?: string | null
+          messaging_open?: boolean
           opened_at?: string | null
           status?: string
           storage_partition?: string
@@ -3256,6 +3372,69 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "languages"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          author_kind: string
+          body: string
+          client_id: string
+          conversation_id: string
+          country_code: string
+          created_at: string
+          delivered_at: string | null
+          hidden_at: string | null
+          id: string
+          sender_id: string | null
+          seq: number
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          author_kind?: string
+          body: string
+          client_id: string
+          conversation_id: string
+          country_code: string
+          created_at?: string
+          delivered_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          sender_id?: string | null
+          seq: number
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          author_kind?: string
+          body?: string
+          client_id?: string
+          conversation_id?: string
+          country_code?: string
+          created_at?: string
+          delivered_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          sender_id?: string | null
+          seq?: number
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -7680,6 +7859,18 @@ export type Database = {
         }
         Returns: Json
       }
+      conversation_archive: {
+        Args: { p_archived: boolean; p_conversation: string }
+        Returns: Json
+      }
+      conversation_messages: {
+        Args: { p_after_seq: number; p_conversation: string; p_limit: number }
+        Returns: Json
+      }
+      conversation_seen: {
+        Args: { p_conversation: string; p_seq: number }
+        Returns: Json
+      }
       copy_my_listing: { Args: { p_listing_id: string }; Returns: Json }
       count_listing_share: {
         Args: {
@@ -8153,6 +8344,7 @@ export type Database = {
         Args: { p_review: Json; p_unscreened: boolean }
         Returns: string
       }
+      listing_place_country: { Args: { p_listing: string }; Returns: string }
       listing_places_trim: { Args: { p_listing_id: string }; Returns: string[] }
       listing_reveal_count: { Args: { p_listing_id: string }; Returns: number }
       listing_viewer_state: { Args: { p_public_id: string }; Returns: Json }
@@ -8223,8 +8415,32 @@ export type Database = {
         Args: { p_sources: string[]; p_target: string }
         Returns: Json
       }
+      message_body_limit: { Args: never; Returns: number }
+      message_gate: {
+        Args: { p_listing: string; p_sender: string }
+        Returns: string
+      }
+      message_store: {
+        Args: {
+          p_body: string
+          p_client_id: string
+          p_conversation: string
+          p_listing_public_id: string
+          p_sender: string
+        }
+        Returns: Json
+      }
       move_listing_photo: {
         Args: { p_listing_id: string; p_photo_id: string; p_position: number }
+        Returns: Json
+      }
+      my_conversations: {
+        Args: {
+          p_archived: boolean
+          p_before: string
+          p_limit: number
+          p_role: string
+        }
         Returns: Json
       }
       my_last_listing_private: { Args: { p_exclude?: string }; Returns: Json }
@@ -8443,6 +8659,10 @@ export type Database = {
         Returns: Json
       }
       rate_gate: { Args: { p_action: string }; Returns: Json }
+      rate_gate_for: {
+        Args: { p_action: string; p_user: string }
+        Returns: Json
+      }
       rate_limits_prune: { Args: never; Returns: number }
       record_error_report: {
         Args: {
