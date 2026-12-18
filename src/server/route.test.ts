@@ -517,6 +517,16 @@ describe("defineRoute — the one boundary (B4)", () => {
       expect(await response.json()).toEqual({ raw: RAW_TEXT });
     }
     expect(state.handlerCalls).toBe(3);
+    // A leading byte-order mark is part of the bytes a signature covers: it stays in the text.
+    const marked = await route({
+      request: new Request("http://local/api/test", {
+        method: "POST",
+        body: new TextEncoder().encode(`\uFEFF${RAW_TEXT}`),
+      }),
+      params: {},
+    });
+    expect(marked.status).toBe(200);
+    expect(await marked.json()).toEqual({ raw: `\uFEFF${RAW_TEXT}` });
     const seen: Array<string | null> = [];
     const parsed = makeRoute({
       handler: async (ctx: RouteContext) => {

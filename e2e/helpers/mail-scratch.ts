@@ -156,7 +156,8 @@ export async function suppressionCount(hash: string): Promise<number> {
     .eq("address_hash", hash);
   const failed = problem(read.error);
   if (failed !== null) fail("counting suppressions", failed);
-  return read.count ?? 0;
+  if (read.count === null) fail("counting suppressions", "the read answered no count");
+  return read.count;
 }
 
 /** A delivery report's body and its signature headers, signed as the provider signs (Svix). */

@@ -367,8 +367,11 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
       let raw: string | null = null;
       if (spec.raw === true) {
         // Stage 3 a2 (ruling 2) — the body's own text, strictly decoded and handed on unparsed.
+        // `ignoreBOM` keeps a leading byte-order mark in the text: a signature covers every byte.
         try {
-          raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes ?? new Uint8Array(0));
+          raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+            bytes ?? new Uint8Array(0),
+          );
         } catch {
           return clientError("invalidEncoding", 400);
         }

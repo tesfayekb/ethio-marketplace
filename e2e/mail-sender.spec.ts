@@ -341,7 +341,8 @@ test.describe("MAIL SENDER — the claim, the record, the delivery route and the
         .eq("action", "notices.stream_set")
         .eq("entity_id", scratch.stream);
       expect(counted.error, "MSD-13: counting the audit rows").toBeNull();
-      return counted.count ?? 0;
+      if (counted.count === null) throw new Error("MSD-13: the audit count was not answered");
+      return counted.count;
     };
     for (const [who, caller] of [
       ["a member", member],
