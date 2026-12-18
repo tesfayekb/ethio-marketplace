@@ -66,6 +66,8 @@ listing_translations | none | the ad's text in other languages, written by the t
 listings | listings |
 location_import_revisions | locations | the location import's undo record
 locations | locations |
+mail_streams | services | a mail stream's sender and daily budget; a person with services:manage sets one through admin_mail_stream_set
+mail_suppressions | none | an address that bounced or complained, written by the service role
 market_settings | packages | a market's paid-levels settings (the Monetisation console)
 markets | markets | the market registry
 migration_marks | none | the migration ledger

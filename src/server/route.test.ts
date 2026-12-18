@@ -469,6 +469,156 @@ describe("defineRoute — the one boundary (B4)", () => {
     expect(state.pulls).toBeGreaterThan(0);
   });
 
+  // Stage 3 a2 (ruling 2) — the `raw` part: the body's own text for a signed body.
+  const RAW_TEXT = '{ "type" : "email.delivered",\n  "note": "caf\\u00e9 / é" }';
+  function rawRoute(overrides: Record<string, unknown> = {}) {
+    return makeRoute({
+      auth: "none",
+      body: undefined,
+      raw: true,
+      limits: { bodyBytes: 64 },
+      handler: async (ctx: RouteContext) => {
+        state.handlerCalls += 1;
+        return ok({ raw: ctx.raw });
+      },
+      ...overrides,
+    });
+  }
+
+  it("RT-24 a raw spec that also names body or form, or has no limits.bodyBytes, throws when the route is defined", () => {
+    expect(() => makeRoute({ raw: true, limits: { bodyBytes: 64 } })).toThrow(/raw stands alone/);
+    expect(() =>
+      makeRoute({ body: undefined, form: { maxBytes: 64 }, raw: true, limits: { bodyBytes: 64 } }),
+    ).toThrow(/raw stands alone/);
+    expect(() => makeRoute({ body: undefined, raw: true })).toThrow(/raw needs limits.bodyBytes/);
+    expect(() => makeRoute({ body: undefined, raw: true, limits: { tooLarge: "tooBig" } })).toThrow(
+      /raw needs limits.bodyBytes/,
+    );
+    expect(() => rawRoute()).not.toThrow();
+  });
+
+  it("RT-25 a raw handler receives the body's own text byte for byte, whatever the content type; every other spec gets null", async () => {
+    const route = rawRoute();
+    const variants: Array<Record<string, string>> = [
+      {},
+      { "content-type": "text/plain" },
+      { "content-type": "image/png" },
+    ];
+    for (const headers of variants) {
+      const response = await route({
+        request: new Request("http://local/api/test", {
+          method: "POST",
+          headers,
+          body: new TextEncoder().encode(RAW_TEXT),
+        }),
+        params: {},
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ raw: RAW_TEXT });
+    }
+    expect(state.handlerCalls).toBe(3);
+    // A leading byte-order mark is part of the bytes a signature covers: it stays in the text.
+    const marked = await route({
+      request: new Request("http://local/api/test", {
+        method: "POST",
+        body: new TextEncoder().encode(`\uFEFF${RAW_TEXT}`),
+      }),
+      params: {},
+    });
+    expect(marked.status).toBe(200);
+    expect(await marked.json()).toEqual({ raw: `\uFEFF${RAW_TEXT}` });
+    const seen: Array<string | null> = [];
+    const parsed = makeRoute({
+      handler: async (ctx: RouteContext) => {
+        seen.push(ctx.raw);
+        return ok({});
+      },
+    });
+    await parsed({ request: post(JSON.stringify({ listingId: LISTING })), params: {} });
+    expect(seen).toEqual([null]);
+  });
+
+  it("RT-26 a Content-Length over a raw spec's ceiling answers 413 before the caller; nothing is read, nothing runs", async () => {
+    const route = rawRoute({ auth: "user" });
+    const request = countedPost(RAW_TEXT, { "content-length": "999" });
+    const response = await route({ request, params: {} });
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "payloadTooLarge" });
+    expect(state.callerCalls).toBe(0);
+    expect(state.pulls).toBe(0);
+    expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-27 a raw body over the ceiling without a Content-Length answers 413 after the caller and before the afterParse dial", async () => {
+    const route = rawRoute({
+      auth: "user",
+      limits: { bodyBytes: 10 },
+      rate: [
+        { dial: { action: "post", limit: { fallback: 5 }, windowSeconds: 86_400 }, key: "user" },
+      ],
+    });
+    const request = countedPost(RAW_TEXT);
+    expect(request.headers.get("content-length")).toBeNull();
+    const response = await route({ request, params: {} });
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "payloadTooLarge" });
+    expect(state.callerCalls).toBe(1);
+    expect(state.rates).toEqual([]);
+    expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-28 an invalid UTF-8 raw body answers 400 invalidEncoding; the beforeParse dial was spent first, the afterParse dial and the handler never ran", async () => {
+    const route = rawRoute({
+      rate: [
+        {
+          dial: { action: "report", limit: { fallback: 5 }, windowSeconds: 60 },
+          key: "address",
+          when: "beforeParse",
+        },
+        { dial: { action: "after", limit: { fallback: 5 }, windowSeconds: 60 }, key: "address" },
+      ],
+    });
+    const request = new Request("http://local/api/test", {
+      method: "POST",
+      body: new Uint8Array([0x7b, 0xc3, 0x28, 0x7d]),
+    });
+    const response = await route({ request, params: {} });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalidEncoding" });
+    expect(state.rates.map((rate) => rate.action)).toEqual(["report"]);
+    expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-29 a visitor on a raw user route answers 401 and the body is never read", async () => {
+    state.caller = { supabase: null, userId: null, reason: "notSignedIn", message: "" };
+    const route = rawRoute({ auth: "user" });
+    const response = await route({ request: countedPost(RAW_TEXT), params: {} });
+    expect(response.status).toBe(401);
+    expect(state.pulls).toBe(0);
+    expect(state.rates).toEqual([]);
+    expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-30 a raw route's beforeParse dial is spent before the read and its afterParse dial after it", async () => {
+    const route = rawRoute({
+      rate: [
+        {
+          dial: { action: "report", limit: { fallback: 5 }, windowSeconds: 60 },
+          key: "address",
+          when: "beforeParse",
+        },
+        { dial: { action: "after", limit: { fallback: 5 }, windowSeconds: 60 }, key: "address" },
+      ],
+    });
+    const response = await route({ request: countedPost(RAW_TEXT), params: {} });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ raw: RAW_TEXT });
+    expect(state.rates.map((rate) => rate.action)).toEqual(["report", "after"]);
+    expect(state.pullsAtRate[0]).toBe(0);
+    expect(state.pullsAtRate[1]).toBeGreaterThan(0);
+    expect(state.handlerCalls).toBe(1);
+  });
+
   it("RT-15 none ignores Authorization and builds neither client", async () => {
     const handler = vi.fn(async (ctx: RouteContext) => {
       expect(ctx.supabase).toBeNull();

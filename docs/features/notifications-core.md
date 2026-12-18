@@ -2,13 +2,17 @@
 
 The database half of telling people what the product did: seven tables, ONE function that writes a
 notice, four triggers that raise the screening events, four doors that read them, and a retention
-job. Nothing here sends anything (the senders are b11's); the screens that draw it (LS2H) are
-described under "The screens" below.
+job. Nothing in this part sends anything (the e-mail sender is Stage 3 a2's, below); the screens
+that draw it (LS2H) are described under "The screens" below.
 
 Stage 3 a1 adds the events' control data (group, priority, panel, a site-wide switch and a lock),
 three doors for the panels, two for a person's own settings and four for the super admin's control
 page: "The control data", "The panel doors", "The settings doors" and "The control doors" below. No
 screen draws them yet (LS3A's).
+
+Stage 3 a2 adds the e-mail sender: streams, a scheduled job, one mail adapter, a signed route for the
+provider's delivery reports, a one-step off link and a suppression list ("The sender" below). The
+channel still ships off.
 
 ## The one writer
 
@@ -206,6 +210,95 @@ comparison, the update, then `log_audit`. The audit row carries the names and va
 `badValue` for an unknown name or a NULL, `nothingChanged` for a value as it stands, `notEditable` for
 switching a locked event off (its priority and channel rows may change).
 
+## The sender (Stage 3 a2, DEC-656, DEC-686, DEC-700)
+
+The e-mail channel's sender: a scheduled job that sends what the outbox holds, one mail adapter, a
+signed route for the provider's delivery reports, a one-step off link and a suppression list. The
+channel stays OFF (`notice_channels.enabled` is false for `email`): nothing here sends until the
+operator has set what "What the operator sets" names and switched the channel on in the control
+page. Every browser test runs under the stand-in (`E2E_FAKE_MAIL`, `src/server/mail/stand-in.ts`),
+which exists only in the E2E build.
+
+**Streams.** `mail_streams` (born closed, the service role alone) holds one row for each stream of
+mail: `stream`, `kind` (`transactional` or `marketing`), `from_name`, `from_address`, `reply_to` and
+`daily_budget` (0 to 100000, default 100). `notice_channels.stream` names a channel's stream; the
+seed row is `notices` (transactional) and `email` points at it. A stream whose `from_address` is null
+sends nothing. `admin_mail_streams()` (`services:view`) reads every stream with `sent_today` (rows
+sent since the UTC midnight); `admin_mail_stream_set(p_stream, p_from_name, p_from_address,
+p_reply_to, p_daily_budget)` (`services:manage`, second sign-in) sets one, audit action
+`notices.stream_set`, and a refused call leaves no row.
+
+**The job `notice-send`** (`src/server/jobs/notice-send.ts`, every minute through `job_run`'s
+route kind, the jobs route's signature and lease first) takes up to 20 rows of the channel with
+`notice_outbox_claim(p_channel, p_limit)`, renders each in the person's language
+(`src/server/mail/mail-words.ts`, `render.ts`: the words are catalogue keys, a missing word fails
+the row `noWords`), sends it through the one adapter (`src/server/mail/resend.ts`, the only
+reader of `RESEND_API_KEY`) and records the outcome with `notice_outbox_record`. The claim decides
+each row in the database: a row older than 24 hours is `skipped` `stale`, a switch thrown after the
+notice was written `off`, a muted kind `muted`, an unconfirmed or missing address `noAddress`, a
+suppressed address `suppressed`; the rest are leased for two minutes with the address, the language
+and the stream's sender. It answers `why: noSender` (the stream has no from address) or `why:
+budget` (the day's `sent` rows reached `daily_budget`) with no rows. A send is `sent`, `retry`
+(five minutes after the first try, ten after the second, `failed` on the third) or `failed`. A
+provider's 401 or 403 is `not_authorised`, a missing key `not_configured`: neither says anything
+about a row, so the job records nothing, stops claiming and the leases pass (the first ends the
+run ok, the second failed, INC-1662). The job's switch over the adapter's closed list of outcomes
+has no default, so an outcome added later without a decision for the row does not compile. A log
+line names a row's id and a typed outcome, never an address, a subject, a word or a provider's text.
+
+**The delivery route** `POST /api/public/mail-events` (`src/routes/api/public/mail-events.ts`)
+takes the provider's report. It is a `raw` route (`defineRoute`'s `raw: true` part: the handler
+gets the exact bytes the signature was made over, strict UTF-8, under the part's byte ceiling) and
+checks the provider's Svix signature (`src/server/mail/svix.ts`, the only reader of
+`RESEND_WEBHOOK_SECRET`, five minutes of clock) before it reads a word of the body. A bad signature,
+a missing header, a stale time and no secret are one constant 401. The report's shape is read by
+`src/server/mail/delivery-report.ts` and keeps `type`, `created_at`, `data.email_id` and a bounce's
+type alone; the recipient's address and the subject in the payload are never read, stored or
+logged. `email.delivered` sets `delivered_at`; `email.bounced` of the Permanent kind closes the row
+`failed` `bounced` and suppresses the address; `email.complained` closes it `failed` `complained`
+and suppresses the address with the reason `complaint`; any other report (a transient bounce, `email.failed`, `email.suppressed`, an unknown
+kind) answers 200 and is counted as ignored with one log line naming its kind. All of it goes
+through `notice_delivery_record(p_provider_id, p_kind, p_at)`, which is idempotent: the same report
+twice leaves one suppression row and the answer 200.
+
+**The suppression list** is `mail_suppressions` (the service role alone): the SHA-256 of the
+lower-cased address, the reason (`bounce` or `complaint`) and when. It holds no address. The claim
+skips a suppressed address `suppressed` and the outbox row stores only the address's hash.
+
+**The off link** (`src/server/mail/link-token.ts`, the only reader of `MAIL_LINK_SECRET`). A mail of
+a kind a person may mute carries one link, and the `List-Unsubscribe` and `List-Unsubscribe-Post`
+headers (RFC 8058) carry the same one. The token names a person, an event and a channel and nothing
+else (no address), is signed with an HMAC, and stops working 60 days after the notice was written.
+`GET /api/public/unsubscribe?t=…` changes nothing and answers 303 to the confirm screen
+`/notifications/off?t=…` (a screen of Lovable's lane); `POST /api/public/unsubscribe?t=…` (no body
+is declared or read, dial `mailUnsubscribe`, 30 calls an hour for one address, before anything is
+parsed) calls `notice_unsubscribe(p_user, p_event, p_channel)`, which stores `false` at
+`notification_prefs -> event -> channel` (the `staff` slot for a staff event) and answers
+`{done: true}`. A token for a fixed row (a
+channel the person may not mute) answers 200 `{ok: false, reason: "notEditable"}`; every other
+refusal, a body over the ceiling aside (the mechanism's own 413), is the same 400 `badLink`.
+
+### What the operator sets
+
+Nothing is sent until each of these is set; the channel ships off.
+
+- `RESEND_API_KEY`: the provider account's key, a server secret.
+- `RESEND_WEBHOOK_SECRET`: the signing secret the provider shows for the webhook (it starts
+  `whsec_`), a server secret.
+- `MAIL_LINK_SECRET`: a long random value of the operator's own, a server secret. Changing it
+  makes every link already sent refuse (`badLink`).
+- In the provider: a webhook to `<the site>/api/public/mail-events` for the events
+  `email.delivered`, `email.bounced` and `email.complained`.
+- On the stream `notices` (the services console, `admin_mail_stream_set`): the sender's name and
+  address (a verified domain at the provider) and the stream's `daily_budget`. The budget is the
+  guard against the provider's own quota: a provider's `daily_quota_exceeded` or
+  `monthly_quota_exceeded` is `retry` `rateLimited` and the row is `failed` after the third try, so
+  the budget is set under the provider's plan.
+- In the legal settings: `operator_name` (an empty name stops a send, the row is retried
+  `noFooter`) and `operator_address` (an empty address does not stop a send; a marketing stream's
+  task decides whether the footer law needs one).
+- Last, the channel itself: `admin_notice_channel_set('email', true)` from the control page.
+
 ## The screens (Stage 2, LS2H part 2; Stage 3, LS3A turns 1 and 2)
 
 Every screen reads the panel doors through one typed service, `src/features/notices/notices-service.ts`:
@@ -282,6 +375,18 @@ tables are exempt: a pooled account is never deleted) and the job census. The ni
 their manifest lines (`scripts/doors/check-doors.ts` reconciles each with its body); the events file
 and CF-NTC-1 compare four columns of `notice_events` and say nothing of the five control columns.
 
+The sender's guards (a2): `scripts/conformance/mail-sender.ts` (CF-NSEND-1 to CF-NSEND-4: each of
+`RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_LINK_SECRET` and the provider's host have one
+reader file; each service-role door has its one caller; the renderer's input type and imports;
+an address is never in a log line or an answer of the three files), each proven on a planted
+second reader. Unit tests: `src/server/mail/` (MSD-1 svix, MSD-2 adapter, MSD-3 link token, MSD-4
+renderer, MSD-8 open link, MSD-9 words), `src/server/jobs/notice-send.test.ts` (MSD-5),
+`src/routes/api/public/mail-events.test.ts` (MSD-6), `unsubscribe.test.ts` (MSD-7),
+`src/server/route.test.ts` (the `raw` part) and `src/lib/dials-machine.test.ts` (the
+`mailUnsubscribe` line). The two routes are in the generated door-permission list
+(`src/features/permissions/door-permissions.generated.ts`; both answer anonymous callers by design:
+the provider's signature and the link's token are their authority) and in the screening-hook list.
+
 ## The browser tests
 
 `e2e/notifications-core.spec.ts` (NTC-1 to NTC-10; the lists' shape guards and the market-scoped
@@ -313,3 +418,22 @@ files' own proofs on scratch rows, and the setters' refusals are called with a v
 whenever the call passes the gate, so an answered call would still write nothing. The nine
 `grant-without-caller` lines of `scripts/doors/check-doors-allowlist.txt` left with the spec, and
 `scripts/e2e-select.ts` runs it with the screening area.
+
+`e2e/mail-sender.spec.ts` (MSD-10 to MSD-14; its scratch stream and channel, the signed report and the
+token live in `e2e/helpers/mail-scratch.ts`), on scratch rows only: a scratch member event is told,
+claimed with the person's address, language and sender, recorded sent and counted in `sent_today`
+for the scratch stream (MSD-10); the delivery route over HTTP with a body signed by the E2E build's
+own test secret: a permanent bounce closes the row and suppresses the address, the next row is
+skipped `suppressed`, the same report again leaves one suppression and a bad signature answers 401
+and changes nothing (MSD-11); the off link over HTTP: the GET changes nothing, the POST stores
+`false` and the next notice writes no row for the channel, a fixed row answers `notEditable` and an
+altered token answers 400 (MSD-12); the deny census over the four service functions, the two tables
+and the two staff doors (MSD-13); and a stream with no sender, claimed from by nobody (MSD-14).
+
+The tests join a scratch channel to the real event `listing.held` instead of making a scratch event,
+because NTC-10 and NCT-4 read the event tables whole; the channel is enabled only for the moment of
+an emit or a claim and switched off again in `finally`. The job itself (its dispatch through
+`job_call` and the jobs route's secret) is not driven by a browser test: its claim and record doors
+are (MSD-10, MSD-14) and the job's own suite (MSD-5) holds the rest. The two
+`grant-without-caller` lines of the stream doors in `scripts/doors/check-doors-allowlist.txt` left
+with the spec, and `scripts/e2e-select.ts` runs it with the screening area (SEL-8).

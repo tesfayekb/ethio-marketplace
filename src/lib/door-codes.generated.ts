@@ -257,6 +257,8 @@ export type DoorCodeMap = {
     | "required"
     | "unknownEntity";
   readonly admin_machine_translation: "baseLocked" | "permissionDenied" | "unknownKey";
+  readonly admin_mail_stream_set: "badValue" | "nothingChanged";
+  readonly admin_mail_streams: never;
   readonly admin_mark_legal_reviewed: "badValue" | "nothingToReview";
   readonly admin_mark_reading:
     | "badValue"

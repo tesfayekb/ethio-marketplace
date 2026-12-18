@@ -106,6 +106,8 @@ import { Route as ApiListingsViewRouteImport } from './routes/api/listings/view'
 import { Route as ApiLocationsCountryRouteImport } from './routes/api/locations.$country'
 import { Route as ApiMapTilesRouteImport } from './routes/api/map/tiles'
 import { Route as ApiMediaPhotoLinksRouteImport } from './routes/api/media/photo-links'
+import { Route as ApiPublicMailEventsRouteImport } from './routes/api/public/mail-events'
+import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiUploadPhotoRouteImport } from './routes/api/upload/photo'
 import { Route as LIdPhotoDotjpgRouteImport } from './routes/l.$id.photo[.]jpg'
 import { Route as LIdQrDotsvgRouteImport } from './routes/l.$id.qr[.]svg'
@@ -610,6 +612,16 @@ const ApiMediaPhotoLinksRoute = ApiMediaPhotoLinksRouteImport.update({
   path: '/api/media/photo-links',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMailEventsRoute = ApiPublicMailEventsRouteImport.update({
+  id: '/api/public/mail-events',
+  path: '/api/public/mail-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
+  id: '/api/public/unsubscribe',
+  path: '/api/public/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUploadPhotoRoute = ApiUploadPhotoRouteImport.update({
   id: '/api/upload/photo',
   path: '/api/upload/photo',
@@ -802,6 +814,8 @@ export interface FileRoutesByFullPath {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
   '/l/$id/qr.svg': typeof LIdQrDotsvgRoute
@@ -917,6 +931,8 @@ export interface FileRoutesByTo {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
   '/l/$id/qr.svg': typeof LIdQrDotsvgRoute
@@ -1034,6 +1050,8 @@ export interface FileRoutesById {
   '/api/locations/$country': typeof ApiLocationsCountryRoute
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
+  '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
   '/l/$id/qr.svg': typeof LIdQrDotsvgRoute
@@ -1152,6 +1170,8 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/public/mail-events'
+    | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
     | '/l/$id/qr.svg'
@@ -1267,6 +1287,8 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/public/mail-events'
+    | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
     | '/l/$id/qr.svg'
@@ -1383,6 +1405,8 @@ export interface FileRouteTypes {
     | '/api/locations/$country'
     | '/api/map/tiles'
     | '/api/media/photo-links'
+    | '/api/public/mail-events'
+    | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
     | '/l/$id/qr.svg'
@@ -1456,6 +1480,8 @@ export interface RootRouteChildren {
   ApiListingsViewRoute: typeof ApiListingsViewRoute
   ApiMapTilesRoute: typeof ApiMapTilesRoute
   ApiMediaPhotoLinksRoute: typeof ApiMediaPhotoLinksRoute
+  ApiPublicMailEventsRoute: typeof ApiPublicMailEventsRoute
+  ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiUploadPhotoRoute: typeof ApiUploadPhotoRoute
   LIdPhotoDotjpgRoute: typeof LIdPhotoDotjpgRoute
   LIdQrDotsvgRoute: typeof LIdQrDotsvgRoute
@@ -2155,6 +2181,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMediaPhotoLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mail-events': {
+      id: '/api/public/mail-events'
+      path: '/api/public/mail-events'
+      fullPath: '/api/public/mail-events'
+      preLoaderRoute: typeof ApiPublicMailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/unsubscribe': {
+      id: '/api/public/unsubscribe'
+      path: '/api/public/unsubscribe'
+      fullPath: '/api/public/unsubscribe'
+      preLoaderRoute: typeof ApiPublicUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/upload/photo': {
       id: '/api/upload/photo'
       path: '/api/upload/photo'
@@ -2448,6 +2488,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiListingsViewRoute: ApiListingsViewRoute,
   ApiMapTilesRoute: ApiMapTilesRoute,
   ApiMediaPhotoLinksRoute: ApiMediaPhotoLinksRoute,
+  ApiPublicMailEventsRoute: ApiPublicMailEventsRoute,
+  ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiUploadPhotoRoute: ApiUploadPhotoRoute,
   LIdPhotoDotjpgRoute: LIdPhotoDotjpgRoute,
   LIdQrDotsvgRoute: LIdQrDotsvgRoute,

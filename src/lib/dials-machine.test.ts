@@ -24,4 +24,12 @@ describe("the machine-translate dials", () => {
     expect(DIALS.staffModeration.windowSeconds).toBe(3600);
     expect(DIALS.staffTranslation.windowSeconds).toBe(3600);
   });
+
+  it("DMT-3 the off-link dial is the twin of the rate_dials row mail_unsubscribe: 30 in 3600 seconds, no env override", () => {
+    expect(DIALS.mailUnsubscribe).toEqual({
+      action: "mail:unsubscribe",
+      limit: { fallback: 30 },
+      windowSeconds: 3600,
+    });
+  });
 });

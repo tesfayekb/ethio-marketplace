@@ -31,6 +31,7 @@ admin_import_translations(text,jsonb) | staff | Writes ui_translation_revisions,
 admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_machine_entity_translation(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:machine before its mutations
 admin_machine_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:machine before its mutations
+admin_mail_stream_set(text,text,text,text,integer) | staff | Writes mail_streams, audit_log; rejects callers lacking services:manage before its mutations
 admin_mark_legal_reviewed(uuid,text) | staff | Writes legal_reviews, audit_log; rejects callers lacking legal:edit before its mutations
 admin_mark_reading(uuid,text,text) | staff | Writes screening_readings, audit_log; rejects callers lacking screening:mark, and the verdict of the caller's own ad, before its mutations
 admin_merge_attributes(uuid,uuid[]) | staff | Delegates attribute and category-link merges and audits to merge_attributes_impl; rejects callers lacking categories:restructure first
