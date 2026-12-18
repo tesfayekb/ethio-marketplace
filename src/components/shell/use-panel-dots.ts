@@ -23,9 +23,9 @@ export type PanelDotState =
 const NONE: PanelDotState = { kind: "none", name: null };
 
 /**
- * Stage 3 (LS3A, DEC-659) — EACH PANEL'S MARK, out of the one unseen read: the reader the top tabs,
- * the panel band, the bottom bar, the menu button and the rail's Notifications rows share, so a
- * panel says the same thing wherever its name is drawn. A failed count is the failed mark, never a
+ * Stage 3 (LS3A, DEC-659) — EACH PANEL'S MARK, out of the one unseen read: the reader the top tabs
+ * (from 768 px), the bottom bar (below it) and the rail's rows share, so a panel says the same
+ * thing wherever it says it. LS3B (INC-1659): those are its only readers (DOT-1). A failed count is the failed mark, never a
  * zero and never nothing (LC6, INC-1591).
  */
 export function usePanelDots(): (panel: PanelId) => PanelDotState {

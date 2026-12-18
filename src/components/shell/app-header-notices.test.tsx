@@ -11,9 +11,8 @@ import { ownValue } from "@/lib/own-key";
 import type { UnseenNoticesState } from "@/features/notices/use-unseen-notices";
 
 /**
- * Stage 3 (LS3A, DEC-659) — the header holds no notices bell (S6a.7); below md the menu button
- * carries the mark of the panel shown (S6a.10), the failed mark when the count's read failed
- * (S6a.11). Seams: the shell, the router, the one unseen hook's state.
+ * Stage 3 (LS3A, DEC-659) — the header holds no notices bell (S6a.7); LS3B (INC-1659): the menu
+ * button carries no mark of unseen notices either (S6a.10) — below md the bottom bar's item does. Seams: the shell, the router, the one unseen hook's state.
  */
 const state = vi.hoisted(() => ({
   language: "en" as "en" | "am",
@@ -113,62 +112,28 @@ describe("the header's notices (LS3A)", () => {
     expect(screen.queryByTestId("header-notices")).toBeNull();
   });
 
-  it("UNB-2 the menu button carries the dot of the panel shown, below md only, keeps its own name and is described by the panel and the count (99+ at 100), in English and Amharic uf:S6a.10", () => {
+  it("UNB-2 the menu button carries no mark of unseen notices (LS3B, INC-1659): no dot, no failed mark and no description, with something unseen in the panel shown, at 100, on a failed read, on Marketplace and while unread, in English and Amharic uf:S6a.10", () => {
     for (const language of ["en", "am"] as const)
-      for (const [count, shown] of [
-        [1, "1"],
-        [100, "99+"],
+      for (const [panel, unseen] of [
+        ["my-listings", counts(0, 1, null)],
+        ["my-listings", counts(0, 100, null)],
+        ["account", counts(5, 5, 5)],
+        ["admin", counts(0, 0, 7)],
+        ["marketplace", counts(5, 5, 5)],
+        ["account", { kind: "failed", reason: "network", diagnostic: "network" }],
+        ["account", undefined],
       ] as const) {
         state.language = language;
-        state.panel = "my-listings";
-        state.unseen = counts(0, count, null);
-        const { unmount } = render(<AppHeader />);
+        state.panel = panel;
+        state.unseen = unseen;
+        const { unmount, container } = render(<AppHeader />);
         const button = menuButton();
-        const dot = screen.getByTestId("panel-dot-menu");
-        expect(button.contains(dot)).toBe(true);
-        expect(dot.getAttribute("aria-hidden")).toBe("true");
         expect(button.className.split(" ")).toContain("md:hidden");
-        expect(button).toHaveAccessibleDescription(
-          fill(text("shell.panelUnseen"), {
-            panel: words()["panel.myListings"],
-            count: language === "am" ? shown.replace(/\d+/, (n) => amNumber(Number(n))) : shown,
-          }),
-        );
+        expect(button).not.toHaveAccessibleDescription();
+        expect(container.querySelector('[data-testid^="panel-dot-"]')).toBeNull();
+        expect(button.querySelector('[class~="bg-destructive"]')).toBeNull();
+        expect(button.querySelector("[data-failure-class]")).toBeNull();
         unmount();
       }
-  });
-
-  it("UNB-3 the menu button has no dot while the panel shown holds nothing unseen, on Marketplace, while unread and signed out uf:S6a.10", () => {
-    for (const [panel, unseen] of [
-      ["account", counts(0, 5, 5)],
-      ["marketplace", counts(5, 5, 5)],
-      ["account", undefined],
-    ] as const) {
-      state.panel = panel;
-      state.unseen = unseen;
-      const { unmount } = render(<AppHeader />);
-      expect(screen.queryByTestId("panel-dot-menu")).toBeNull();
-      expect(menuButton()).not.toHaveAccessibleDescription();
-      unmount();
-    }
-  });
-
-  it("UNB-4 a failed count draws the shared failed mark on the menu button with its reason, described by the panel and that its notifications could not be checked, in English and Amharic uf:S6a.11", async () => {
-    for (const language of ["en", "am"] as const) {
-      state.language = language;
-      state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
-      const { unmount } = render(<AppHeader />);
-      const button = menuButton();
-      const mark = screen.getByTestId("panel-dot-failed-menu");
-      expect(button.contains(mark)).toBe(true);
-      expect(await failureReasonOf(mark)).toBe("network");
-      expect(mark.getAttribute("data-failure-class")).toBe("network");
-      expect(mark.getAttribute("aria-hidden")).toBe("true");
-      expect(screen.queryByTestId("panel-dot-menu")).toBeNull();
-      expect(button).toHaveAccessibleDescription(
-        fill(text("shell.panelUnseenFailed"), { panel: words()["panel.account"] }),
-      );
-      unmount();
-    }
   });
 });

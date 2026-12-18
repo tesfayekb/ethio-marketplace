@@ -4,7 +4,7 @@ import { doorPermission } from "@/features/permissions/use-may-call";
 import { ADMIN_LEGAL_KEY } from "./legal/use-legal";
 import { LEGAL_REVIEW_OVERDUE_KEY } from "./nav-alerts";
 import { ADMIN_NAV_ITEMS } from "./rail-items";
-import { sectionById } from "./sections";
+import { ADMIN_SECTIONS, sectionById, sectionGroupId } from "./sections";
 
 const all = (items: readonly NavItem[]): NavItem[] =>
   items.flatMap((item) => [item, ...all(item.children ?? [])]);
@@ -29,8 +29,9 @@ it("keeps the legal review mark under the admin legal query key", () => {
   expect(LEGAL_REVIEW_OVERDUE_KEY.slice(0, ADMIN_LEGAL_KEY.length)).toEqual([...ADMIN_LEGAL_KEY]);
 });
 
-it("AMR-1 the menu follows the flow of the work: eight groups in order, each child in order (admin menu by relation)", () => {
+it("AMR-1 the menu follows the flow of the work: Notifications first, eight groups in order, each child in order, Settings last (admin menu by relation; LS3B)", () => {
   expect(ADMIN_NAV_ITEMS.map((item) => item.id)).toEqual([
+    "ad-safetyNotices",
     "ad-group-listings",
     "ad-group-services",
     "ad-group-people",
@@ -39,15 +40,16 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
     "ad-group-monetisation",
     "ad-group-content",
     "ad-group-system",
+    "ad-settings",
   ]);
   expect(ADMIN_NAV_ITEMS.map((item) => item.children?.map((child) => child.path))).toEqual([
+    undefined,
     ["/admin/listings", "/admin/screening"],
     [
       "/admin/safety",
       "/admin/safety/exceptions",
       "/admin/safety/log",
       "/admin/safety/readings",
-      "/admin/safety/notices",
       "/admin/safety/dials",
       "/admin/safety/policy",
       "/admin/safety/words",
@@ -62,6 +64,7 @@ it("AMR-1 the menu follows the flow of the work: eight groups in order, each chi
     ["/admin/monetisation"],
     ["/admin/translations", "/admin/legal"],
     ["/admin/operations", "/admin/errors", "/admin/audit", "/admin/notices"],
+    undefined,
   ]);
   expect(ADMIN_NAV_ITEMS.map((item) => item.testid)).toContain("admin-group-services");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/packages");
@@ -94,14 +97,16 @@ it("AMR-3 the menu shows the section's navKey; the home card and heading keep it
   expect(label("listings")).toBe(sectionById("listings").titleKey);
 });
 
-it("AMR-5 the Admin panel's Notifications row is the staff notices section: the menu says Notifications, carries the Admin panel's unseen count and keeps its reader door's permission; no other admin row carries a count uf:S6b.9", () => {
+it("AMR-5 the Admin panel's Notifications row is the staff notices section: a top row the menu places first, named Notifications as its page is, carrying the Admin panel's unseen count and its reader door's permission; no other admin row carries a count uf:S6b.9", () => {
   const items = all(ADMIN_NAV_ITEMS);
   const row = items.find((item) => item.id === "ad-safetyNotices");
   expect(row?.path).toBe("/admin/safety/notices");
   expect(row?.labelKey).toBe("nav.notifications");
   expect(row?.unseen).toBe("admin");
   expect(row?.requiredPermission).toBe(doorPermission("admin_screening_notices"));
-  expect(sectionById("safetyNotices").titleKey).toBe("admin.section.safetyNotices.title");
+  expect(sectionById("safetyNotices").titleKey).toBe("nav.notifications");
+  expect(ADMIN_NAV_ITEMS[0]?.id).toBe("ad-safetyNotices");
+  expect(sectionGroupId(sectionById("safetyNotices"))).toBeNull();
   expect(items.filter((item) => item.unseen !== undefined).map((item) => item.id)).toEqual([
     "ad-safetyNotices",
   ]);
@@ -117,6 +122,20 @@ it("AMR-6 Notification control is the last entry of System, gated by the matrix'
   const siblings = ADMIN_NAV_ITEMS.find((group) => group.id === "ad-group-system")?.children;
   expect(siblings?.at(-1)?.id).toBe("ad-noticeControl");
   expect(siblings?.filter((entry) => entry.icon === item?.icon)).toHaveLength(1);
+});
+
+it("AMR-7 Settings is the menu's last row to /admin/settings: no section, no permission of its own, and the sections' list keeps its own order (the staff notices stay after Readings) uf:A43.1", () => {
+  const last = ADMIN_NAV_ITEMS.at(-1);
+  expect(last?.id).toBe("ad-settings");
+  expect(last?.path).toBe("/admin/settings");
+  expect(last?.labelKey).toBe("settings.navLabel");
+  expect(last?.requiredPermission).toBeUndefined();
+  expect(last?.children).toBeUndefined();
+  const paths: readonly string[] = ADMIN_SECTIONS.map((section) => section.path);
+  expect(paths).not.toContain("/admin/settings");
+  const ids: readonly string[] = ADMIN_SECTIONS.map((section) => section.id);
+  expect(ids.indexOf("safetyNotices")).toBe(ids.indexOf("safetyReadings") + 1);
+  expect(ids.indexOf("safetyDials")).toBe(ids.indexOf("safetyNotices") + 1);
 });
 
 it("AMR-4 a group never shares its glyph with one of its children", () => {

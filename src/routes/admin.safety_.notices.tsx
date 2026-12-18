@@ -9,9 +9,9 @@ export const Route = createFileRoute("/admin/safety_/notices")({
       ...pageHead(
         "head.admin.pattern.title",
         "head.admin.pattern.description",
-        "admin.section.safetyNotices.title",
+        "nav.notifications",
         null,
-        "Notices — ethio.com Admin",
+        "Notifications — ethio.com Admin",
         "Screening notices for staff in the ethio.com staff panel.",
       ).meta,
       { name: "robots", content: "noindex" },

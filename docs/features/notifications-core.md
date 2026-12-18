@@ -221,10 +221,14 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
   `use-notice-pages.ts`. The five member events belong to the Seller panel, so the Account list is
   empty for now and says where the ad notices are. The account page's card reads the Account panel.
 - One count read (`my_unseen`, `use-unseen-notices.ts`) serves every mark: there is no bell. A panel
-  holding something unseen carries a red dot on its name in the top tabs and the panel band, on its
-  bottom-bar item and on the menu button for the panel shown (`panel-dot.tsx`, `use-panel-dots.ts`);
-  the control's name carries the panel and the count. A panel's Notifications row carries the count
-  (`NavItem.unseen`). A failed count draws the shared failed mark, never a zero. The tab's title
+  holding something unseen carries ONE panel-level red dot (LS3B, INC-1659): on its name in the top
+  tabs from 768 px and on its bottom-bar item below it (`panel-dot.tsx`, `use-panel-dots.ts`); the
+  control's name carries the panel and the count. The side panel's head, its switcher's list and
+  the menu button draw none. A panel's Notifications row carries the count (`NavItem.unseen`), and a
+  row whose Notifications row is out of sight (a group that opens a side panel, a closed sub-menu)
+  carries the dot `rail-group-dot` with the panel and the count in its name, so the dot always
+  leads to the notices. A failed count draws the shared failed mark, never a zero. Guard:
+  `src/components/shell/panel-dot.census.test.ts` (DOT-1 to DOT-3); the group's dot: RNC-7. The tab's title
   carries the sum of the panels' counts. `notice-panels.ts` is the one map from a shell panel to
   the doors' word.
 - The notice settings sit in each panel's Settings page, as its Notifications section (LS3B,
@@ -247,8 +251,11 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
 - The Admin panel's Notifications row is the staff notices section (`safetyNotices` in
   `src/features/admin/sections.ts`): the menu says Notifications (`nav.notifications`) and carries
   the Admin panel's count (`unseen: "admin"`), while the section's gate stays
-  `admin_screening_notices`, because the panel doors ask no permission (PL1). From 768 px the row
-  sits in the group's side panel, where its count is said in the row's own words beside its name.
+  `admin_screening_notices`, because the panel doors ask no permission (PL1). LS3B (INC-1659): it
+  is a top row the menu places first (`rail-items.ts`; the sections' list keeps its order), in no
+  group and with no AI and safety tab, and its page is titled "Notifications" too; its address
+  stays `/admin/safety/notices`. The menu's last row is "Settings" (`/admin/settings`), a row that
+  is no section.
 - The control page (`/admin/notices`, section `noticeControl` in the System group, `src/features/admin-notices/`) reads
   `admin_notice_matrix` once through its own typed service (`notice-control-service.ts`) and draws
   two tables in the one console shape: the channels (switch, waiting, failed in 24 hours) and the

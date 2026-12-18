@@ -90,8 +90,8 @@ S6a.5 | - | Sign in `auth.signIn` "Sign in" / "ይግቡ" (en:49, am:45), app-he
 S6a.6 | - | Account menu `shell.accountMenu` "Account menu" / "የአካውንት ዝርዝር" (en:345, am:323), :218-270: identity, Profile `nav.profile` → /account, Settings `settings.navLabel` → /settings, Sign out `auth.signOut` "Sign out" / "ይውጡ" (en:84, am:77)
 S6a.7 | - | No notices bell at any width (DEC-659): each panel says it holds something new by its own red dot (S6a.9) and its Notifications row (S6b.9)
 S6a.8 | - | The tab's title begins "(n) " while the sum of the person's panel counts (`my_unseen`) is above 0 (99+ at 100), through applyPageHead; plain at 0, on a failed read and signed out
-S6a.9 | - | Each panel holding something unseen draws a red dot on its name in the top tabs and in the panel band, from md; its accessible name `shell.panelUnseen` carries the panel and the count (99+ at 100); no dot at 0 or signed out; the boxes keep their size
-S6a.10 | - | Below md the same dot sits on each panel's bottom-bar item and on the menu button for the panel shown
+S6a.9 | - | ONE panel-level dot (LS3B, INC-1659): from md each panel holding something unseen draws a red dot on its name in the top tabs and nowhere else at panel level (the side panel's head and its switcher's list draw none); the tab's accessible name `shell.panelUnseen` carries the panel and the count (99+ at 100); no dot at 0 or signed out; the boxes keep their size
+S6a.10 | - | Below md the one panel-level dot sits on each panel's bottom-bar item; the menu button carries no mark of unseen notices and no description of them (LS3B, INC-1659)
 S6a.11 | - | A failed count draws the shared failed mark with `shell.panelUnseenFailed` in its name, never a zero and never nothing
 screen S6b | - | 6b Rail toggle, left rail and categories — app-rail.tsx (1,183 lines), favourite-category.ts
 S6b.1 | IN-1 | Rail toggle `shell.collapseRail` / `shell.expandRail` "Collapse sidebar" / "Expand sidebar" (en:372-373, am:350-351), app-shell.tsx:1086-1095, from md; phone menu (app-header.tsx:130)
@@ -100,7 +100,7 @@ S6b.3 | FV-1 | Favourite category row (app-rail.tsx:666)
 S6b.4 | - | Loading skeleton (:680) / empty `shell.categoriesEmpty` "No categories yet" / "እስካሁን ምድብ የለም" (en:353, am:331), :711-713
 S6b.5 | - | Tree read failed: `common.error` "Something went wrong" / "የሆነ ስህተት ተከስቷል" (en:34, am:32), :725-728
 S6b.6 | SO-4 | Rail sign-out `rail-sign-out` / `strip-sign-out` `auth.signOut` (:942-959)
-S6b.9 | - | Each panel's Notifications row (Account, Seller Centre, Admin) carries its panel's unseen count beside it (99+ at 100); the collapsed rail shows the dot; a failed count draws the failed mark
+S6b.9 | - | Each panel's Notifications row (Account, Seller Centre, Admin) carries its panel's unseen count beside it (99+ at 100); the collapsed rail shows the dot; a failed count draws the failed mark. Admin's is a top row "Notifications" (`nav.notifications`) the menu places first, its address /admin/safety/notices. A row whose Notifications row is out of sight (a group that opens a side panel, a closed sub-menu) carries the dot `rail-group-dot` and names the panel and the count, or the failed mark, so the dot always leads to the notices
 screen S6c | - | 6c Search row, panel tabs, breadcrumbs, location row and its notice
 S6c.1 | BND-E1,PS-5,PS-7,PS-9 | Panel tabs `shell.panelLabel` "Section" / "ክፍል" (en:350, am:328), panel-tabs.tsx:45-70
 S6c.2 | BRC-4 | Breadcrumbs `shell.breadcrumbLabel` "Breadcrumb", Home `nav.home` "Home" / "መነሻ" (en:32, am:30); breadcrumbs.tsx:141-279 (home, ad, auth, account, admin crumbs)
@@ -873,8 +873,8 @@ A39.2 | LQQ-4 | Each language and market row: the test run's verdict, right answ
 A39.3 | LQQ-5 | A kind with no closed run says No run yet
 A39.4 | WPF-2 | "What this page is for" `safety-quality-about` (`admin.safety.about.*`), the same four lines
 
-screen A40 | /admin/safety/notices | Screen A40 — AI and safety, Notices: `admin.safety_.notices.tsx` → admin-safety/notices-page.tsx (Stage 2, LS2H Part 2)
-A40.1 | SNPG-1,SNPG-2,SNLS-4 | Notices tab and section after Readings; loading, the Admin panel's rows (`my_panel_notices` for `admin`), a failed read with Retry, and the Admin panel marked seen once after the first read that succeeds, in English and Amharic
+screen A40 | /admin/safety/notices | Screen A40 — Admin, Notifications: `admin.safety_.notices.tsx` → admin-safety/notices-page.tsx (Stage 2, LS2H Part 2; LS3B: a top row of the menu, no AI and safety tab)
+A40.1 | SNPG-1,SNPG-2,SNLS-4 | The title "Notifications" (`nav.notifications`) and no AI and safety tab row; the section keeps its place after Readings in the sections' list; loading, the Admin panel's rows (`my_panel_notices` for `admin`), a failed read with Retry, and the Admin panel marked seen once after the first read that succeeds, in English and Amharic
 A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no read
 A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
 A40.4 | - | No settings block on the page (INC-1658). Under the list in every state of it (rows, empty, failed), the link `notice-settings-link` "Notification settings" to /admin/settings at its Notifications section
@@ -891,7 +891,7 @@ A41.8 | WRD-10 | A viewer without the writer sees the list and the read-only lin
 
 screen A42 | /admin/notices | Screen A42 — System, Notification control: `src/routes/admin.notices.tsx` → admin-notices/notice-control-page.tsx (Stage 3, LS3A; DEC-686)
 A42.1 | NCP-1,NCP-2,NCP-3,NCP-4 | The section in System, shown to a person who may call `admin_notice_matrix`; loading, a failed read said once with Retry, each table's empty line, and no read without the permission, at 360, 768 and 1280 px
-A42.2 | NCP-1,NCP-6 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours
+A42.2 | NCP-1,NCP-6,NCP-13 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours; the switch sits at the start of its cell, under its heading, named by a label drawn for screen readers only (INC-1660), and so does every switch and select of the Notices table
 A42.3 | NCP-1,NCP-7,NCP-12 | Notices: each kind's label first, its group, panel and priority, its site switch and one switch per channel; a filter by group with every group the door can answer
 A42.4 | NCP-8 | A locked kind draws `admin.notices.locked` and no site switch; its priority and its channel switches still work
 A42.5 | NCP-10,NCP-11 | Each write asks the second factor first; a cancelled second factor sends nothing and says nothing; while one change is out every control waits

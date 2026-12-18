@@ -30,10 +30,18 @@ function pagesWithoutLine(pages: Readonly<Record<string, string>>) {
 }
 
 const ROOT = process.cwd();
+/**
+ * LS3B (INC-1659) — a page file of this folder that is NO page of the area: the Admin panel's
+ * Notifications page, a top row of the menu with no tab (SAT-1), so it has no purpose line to
+ * draw. SPC-3 holds the list to exactly that: a listed file may not draw the tab row.
+ */
+const NOT_OF_THE_AREA: readonly string[] = ["src/features/admin-safety/notices-page.tsx"];
+const folderPages = walkFiles(["src/features/admin-safety"], {
+  ext: ["tsx"],
+  skipTests: true,
+}).filter((path) => path.endsWith("-page.tsx"));
 const pagePaths = [
-  ...walkFiles(["src/features/admin-safety"], { ext: ["tsx"], skipTests: true }).filter((path) =>
-    path.endsWith("-page.tsx"),
-  ),
+  ...folderPages.filter((path) => !NOT_OF_THE_AREA.includes(path)),
   "src/features/admin-ai/ai-page.tsx",
 ];
 const pages = Object.fromEntries(
@@ -55,5 +63,13 @@ describe("safety purpose census (INC-1606)", () => {
     expect(pagesWithoutLine({ ...pages, "planted-page.tsx": "export function P() {}" })).toEqual([
       "planted-page.tsx",
     ]);
+  });
+
+  it("SPC-3 a page file left out of the area exists, draws no tab row and is the route of no tab", () => {
+    for (const path of NOT_OF_THE_AREA) {
+      expect(folderPages, path).toContain(path);
+      expect(readFileSync(join(ROOT, path), "utf-8"), path).not.toContain("<SafetyTabs");
+    }
+    expect(TABS.map((tab) => tab.to)).not.toContain("/admin/safety/notices");
   });
 });

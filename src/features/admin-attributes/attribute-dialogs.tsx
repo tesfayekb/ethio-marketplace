@@ -976,7 +976,8 @@ export function AssignAttributeDialog({
     >
       <Field
         id="attribute-assign-search"
-        label={<span className="sr-only">{t("admin.attributes.assign.searchPlaceholder")}</span>}
+        label={t("admin.attributes.assign.searchPlaceholder")}
+        labelHidden
         required={false}
         layout="inline"
         refusal={null}

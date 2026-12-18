@@ -113,7 +113,8 @@ export function LanguageAiCell({
         {mayApprove ? (
           <Field
             id={`lang-ai-approval-${code}`}
-            label={<span className="sr-only">{t("admin.translations.aiApproval.switch")}</span>}
+            label={t("admin.translations.aiApproval.switch")}
+            labelHidden
             required={false}
             refusal={null}
             layout="inline"

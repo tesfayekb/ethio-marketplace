@@ -145,13 +145,14 @@ export const ADMIN_SECTIONS = [
     // Stage 2 (LS2H Part 2) — the staff Notices page, gated by its reader door. Stage 3 (LS3A):
     // it is the Admin panel's Notifications row; its list, count and seen mark read the panel
     // doors, which ask no permission, so the section keeps this door as its gate (PL1).
+    // LS3B (INC-1659): a top row of the menu, in no group and with no AI and safety tab (SAT-1),
+    // named "Notifications" in the menu, on its page and on its home card. Its place in this list
+    // and its address are unchanged; the menu places the row first (rail-items.ts).
     id: "safetyNotices",
     path: "/admin/safety/notices",
     door: "admin_screening_notices",
-    titleKey: "admin.section.safetyNotices.title",
+    titleKey: "nav.notifications",
     bodyKey: "admin.section.safetyNotices.body",
-    navKey: "nav.notifications",
-    group: "services",
     unseen: "admin",
   },
   {

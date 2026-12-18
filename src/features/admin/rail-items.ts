@@ -30,6 +30,7 @@ import {
   Server,
   ShieldCheck,
   ShieldHalf,
+  Settings,
   SlidersHorizontal,
   Users,
   WholeWord,
@@ -111,6 +112,18 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
   system: Server,
 };
 
+/**
+ * LS3B (INC-1658) — the Admin panel's Settings page: the menu's last row and NO SECTION (it has no
+ * door of its own, no home card and no Guide): whoever reaches the panel reaches it, and what it
+ * draws is the caller's own (the notice settings' door answers for the caller alone).
+ */
+export const ADMIN_SETTINGS_ITEM: NavItem = {
+  id: "ad-settings",
+  labelKey: "settings.navLabel",
+  icon: Settings,
+  path: "/admin/settings",
+};
+
 function toItem(section: AdminSection): NavItem {
   return {
     id: `ad-${section.id}`,
@@ -159,5 +172,10 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = (() => {
     }
     group.children?.push(toItem(section));
   }
-  return items;
+  // LS3B (INC-1659) — THE MENU'S OWN ORDER, never the sections': a row that carries a panel's
+  // unseen count (Notifications) is placed first, so the panel's dot always leads to a row in
+  // sight; the sections' list keeps its order (the home cards, the gate, A-7).
+  const first = items.filter((item) => item.unseen !== undefined);
+  const rest = items.filter((item) => item.unseen === undefined);
+  return [...first, ...rest, ADMIN_SETTINGS_ITEM];
 })();

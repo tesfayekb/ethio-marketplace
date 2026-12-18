@@ -486,6 +486,17 @@ Admins have a fifth bottom-bar entry after Account, linking to `/admin` and curr
 
 From 768 to 1023 px the admin rail is icons only; » / « opens the in-place menu with names. The current row uses `bg-nav-active` (bundle 9 C2h).
 
+## The menu's own rows (LS3B, INC-1658, INC-1659)
+
+The menu's order is the sections' order (`ADMIN_SECTIONS`) with two rows of the menu's own
+(`src/features/admin/rail-items.ts`): a section that carries a panel's unseen count
+(`safetyNotices`, the row "Notifications") is placed first as a top row, in no group, so the
+panel's red dot always leads to a row in sight; and the last row is "Settings"
+(`ADMIN_SETTINGS_ITEM`, `/admin/settings`), which is no section: no door of its own, no home card
+and no Guide. The sections' list, the home cards and the gate are unchanged. The staff notices
+page has no AI and safety tab (SAT-1) and no purpose line; `safety-purpose.census.test.ts` names
+its file as the one page file of that folder outside the area (SPC-3). Tests: AMR-1, AMR-5, AMR-7.
+
 ## Menu alerts (bundle 22 turn 20, DEC-219)
 
 A section in `src/features/admin/sections.ts` may name an `alert`. `useNavAlerts` (`src/features/admin/nav-alerts.ts`) reads each alert as one server boolean — today `legalReview`, from `legal_review_overdue()`, for users with legal:view — and the rail draws a dot on that section's icon, with the alert's words in the entry's accessible name and `data-alert="true"` on the row. Never a count; the server decides.

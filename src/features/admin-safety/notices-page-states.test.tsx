@@ -80,18 +80,18 @@ describe("the staff Notices page (Stage 2, LS2H Part 2)", () => {
         Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       };
 
-      it(`SNPG-1 ${at} draws its title, its tab, the rows, and marks the Admin panel seen once uf:A40.1`, async () => {
+      it(`SNPG-1 ${at} draws its title "Notifications", no AI and safety tab, the rows, and marks the Admin panel seen once uf:A40.1`, async () => {
         setUp();
         // The list holds a notice written for no market (its country is null) and the page still draws it.
         expect(staffPage.items.some((item) => item.country === null)).toBe(true);
         state.readAdminNotices.mockResolvedValue(staffPage);
         draw();
         expect(screen.getByTestId("admin-section-safetyNotices")).toHaveTextContent(
-          words["admin.section.safetyNotices.title"],
+          words["nav.notifications"],
         );
-        const tab = screen.getByTestId("safety-tab-notices");
-        expect(tab).toHaveAttribute("aria-current", "page");
-        expect(tab).toHaveTextContent(words["admin.safety.tabs.notices"]);
+        // LS3B (INC-1659) — a top row of the menu: the page is no tab of the AI and safety area.
+        expect(screen.queryByTestId("safety-tabs")).toBeNull();
+        expect(screen.queryByTestId("safety-purpose")).toBeNull();
         expect(await screen.findByTestId("staff-notice-list")).toBeInTheDocument();
         expect(screen.getAllByTestId("staff-notice-row")).toHaveLength(staffPage.items.length);
         await waitFor(() => expect(state.markSeen).toHaveBeenCalledTimes(1));

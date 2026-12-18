@@ -13,10 +13,9 @@ import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 
-import { SafetyTabs } from "./safety-tabs";
-
 /**
- * Stage 2 (LS2H Part 2), Stage 3 (LS3A, DEC-659) — the staff Notices page of the AI and safety area:
+ * Stage 2 (LS2H Part 2), Stage 3 (LS3A, DEC-659) — the Admin panel's Notifications page (LS3B,
+ * INC-1659: a top row of the menu, no longer a tab of the AI and safety area; its address stays):
  * the Admin panel's notices (the staff notices the caller may read in its markets), newest first,
  * Show more while the door names a next id, and the Admin panel alone marked seen once after the
  * first read that succeeds (never on a failed read, never again on Show more); the panel's count is
@@ -34,8 +33,7 @@ export function SafetyNoticesPage() {
   useMarkSeenOnce("admin", list.read);
   return (
     <div data-testid="admin-section-safetyNotices" className="min-w-0 space-y-4">
-      <TableActions testid="safety-notices-header" title={t("admin.section.safetyNotices.title")} />
-      <SafetyTabs active="notices" />
+      <TableActions testid="safety-notices-header" title={t("nav.notifications")} />
       {permissions.error == null ? null : (
         <FailureNotice
           error={permissions.error}

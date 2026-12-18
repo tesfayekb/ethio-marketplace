@@ -141,7 +141,7 @@ describe("language form gates", () => {
       expect(control).toBe(screen.getByTestId(`lang-${flag}-${row.code}`));
       expect(control.id).toBe(`lang-${flag}-${row.code}`);
       const field = control.closest("[data-form-field]");
-      expect(field?.querySelector("label .sr-only")?.textContent).toBe(name);
+      expect(field?.querySelector("label.sr-only")?.textContent).toBe(name);
       expect(screen.getByTestId(`lang-row-${row.code}`)).toContainElement(control);
       expect(screen.getByTestId(`lang-public-gate-${row.code}`)).toBeInTheDocument();
       expect(screen.getByTestId(`lang-coverage-${row.code}`)).toBeInTheDocument();

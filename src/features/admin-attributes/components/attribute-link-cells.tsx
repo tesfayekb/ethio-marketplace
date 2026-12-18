@@ -312,7 +312,8 @@ export function AttributeLinkCells({
         </legend>
         <Field
           id={`condition-key-${row.linkId}`}
-          label={<span className="sr-only">{t("admin.attributes.link.visibleWhen")}</span>}
+          label={t("admin.attributes.link.visibleWhen")}
+          labelHidden
           required={false}
           layout="inline"
           refusal={null}

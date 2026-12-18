@@ -37,6 +37,7 @@ export function Field({
   id,
   field = id,
   label,
+  labelHidden = false,
   required,
   marked = required,
   hint,
@@ -55,6 +56,13 @@ export function Field({
   id: string;
   field?: string;
   label: ReactNode;
+  /**
+   * INC-1660 — the label is the control's name for screen readers only (a control under a table's
+   * heading, a search box beside its list). The Field draws it hidden itself and lays the control
+   * at the start, under its heading: a hidden label has nothing to spread the row from. No caller
+   * hands a hidden span as `label` (CSW-1, cell-controls.census.test.ts).
+   */
+  labelHidden?: boolean;
   required: boolean;
   /** W4 D1 — a required answer whose mark clears once it is given says so; never "Optional". */
   marked?: boolean;
@@ -137,7 +145,12 @@ export function Field({
     );
   }
   const labelLine = (
-    <label htmlFor={id} className="flex items-center gap-1 text-sm font-medium text-foreground">
+    <label
+      htmlFor={id}
+      className={
+        labelHidden ? "sr-only" : "flex items-center gap-1 text-sm font-medium text-foreground"
+      }
+    >
       <span>{label}</span>
       {layout === "stack" && !required ? (
         <span className="text-xs font-normal text-muted-foreground">{t("post.optional")}</span>
@@ -149,7 +162,9 @@ export function Field({
   return (
     <div {...box} className="scroll-mt-20 space-y-1">
       {layout === "inline" ? (
-        <div className="flex min-h-11 items-center justify-between gap-3">
+        <div
+          className={`flex min-h-11 items-center gap-3 ${labelHidden ? "justify-start" : "justify-between"}`}
+        >
           {labelLine}
           {drawn}
         </div>
