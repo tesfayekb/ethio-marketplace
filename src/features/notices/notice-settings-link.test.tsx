@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
@@ -33,6 +34,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 import { NoticeSettingsLink } from "./notice-settings-link";
+import type { NoticePrefs } from "./notices-service";
 
 function draw(panel: "account" | "selling" | "admin") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -48,15 +50,15 @@ beforeEach(() => {
   service.readNoticePrefs.mockReset();
 });
 
-const ACCOUNT_KIND = {
+const ACCOUNT_KIND: NoticePrefs = {
   events: [{ event: "later.event", panel: "account", channels: [] }],
   staff: null,
 };
-const SELLER_ONLY = {
+const SELLER_ONLY: NoticePrefs = {
   events: [{ event: "listing.held", panel: "selling", channels: [] }],
   staff: null,
 };
-const STAFF = { events: [], staff: { channels: [] } };
+const STAFF: NoticePrefs = { events: [], staff: { channels: [] } };
 
 describe("the link to a panel's notice settings (LS3B, INC-1658, DEC-702)", () => {
   it("NSLK-1 the Seller panel's link leads to Seller settings at the Notifications section, and asks the door nothing, so it has no read to fail uf:S22.5 uf:S22.7", () => {
@@ -110,26 +112,30 @@ describe("the link to a panel's notice settings (LS3B, INC-1658, DEC-702)", () =
     );
   });
 
-  for (const [panel, row, answer] of [
-    ["account", "S21.9", ACCOUNT_KIND],
-    ["admin", "A40.5", STAFF],
-  ] as const) {
-    it(`NSLK-4 the ${panel} page's failed read is said in the link's place, one line with Retry, never a silent gap; Retry reads again and draws the link (INC-1666) uf:${row}`, async () => {
-      service.readNoticePrefs
-        .mockRejectedValueOnce(readFailed("route 503", 503))
-        .mockResolvedValueOnce(answer);
-      draw(panel);
-      const failure = await screen.findByTestId("notice-settings-link-failed");
-      expect(failure).toHaveAttribute("data-failure-class", "server 503");
-      expect(failure).toHaveAttribute("data-failure-reason");
-      expect(screen.queryByRole("link", LINK)).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
-      expect(await screen.findByRole("link", LINK)).toHaveAttribute(
-        "href",
-        "/settings#notifications",
-      );
-      expect(screen.queryByTestId("notice-settings-link-failed")).toBeNull();
-      expect(service.readNoticePrefs).toHaveBeenCalledTimes(2);
-    });
+  /** INC-1666 — a page whose link waits on the read says a failed read in the link's place. */
+  async function failedReadIsSaid(panel: "account" | "admin", answer: NoticePrefs) {
+    service.readNoticePrefs
+      .mockRejectedValueOnce(readFailed("route 503", 503))
+      .mockResolvedValueOnce(answer);
+    draw(panel);
+    const failure = await screen.findByTestId("notice-settings-link-failed");
+    expect(failure).toHaveAttribute("data-failure-class", "server 503");
+    expect(await failureReasonOf(failure)).toBe("server");
+    expect(screen.queryByRole("link", LINK)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
+    expect(await screen.findByRole("link", LINK)).toHaveAttribute(
+      "href",
+      "/settings#notifications",
+    );
+    expect(screen.queryByTestId("notice-settings-link-failed")).toBeNull();
+    expect(service.readNoticePrefs).toHaveBeenCalledTimes(2);
   }
+
+  it("NSLK-4 the Account page's failed read is said in the link's place, one line with Retry, never a silent gap; Retry reads again and draws the link (INC-1666) uf:S21.9", async () => {
+    await failedReadIsSaid("account", ACCOUNT_KIND);
+  });
+
+  it("NSLK-5 the Admin page's failed read is said in the link's place, one line with Retry, never a silent gap; Retry reads again and draws the link (INC-1666) uf:A40.5", async () => {
+    await failedReadIsSaid("admin", STAFF);
+  });
 });
