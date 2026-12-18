@@ -20,8 +20,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261218080300') THEN
     RAISE EXCEPTION 'cursor-stage3-b2 file 1: the mark 20261218080300 of cursor-stage3-b1 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261218210000') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 1: a mark at or past 20261218210000 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261219020000') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 1: a mark at or past 20261219020000 is already recorded';
   END IF;
   IF to_regclass('public.messages') IS NULL OR to_regclass('public.screening_dials') IS NULL OR to_regclass('public.notice_events') IS NULL
      OR to_regclass('public.notice_event_channels') IS NULL
@@ -262,4 +262,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-stage3-b2-file-1
 
-INSERT INTO public.migration_marks (version) VALUES ('20261218210000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261219020000') ON CONFLICT DO NOTHING;

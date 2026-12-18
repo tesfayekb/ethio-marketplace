@@ -21,17 +21,17 @@
 --      delivered message carries warn.
 --   Before the changes, a RED-FIRST block shows each defect on the bodies as they stand (premises (12), (13)): the old list skips a
 --   conversation of the same time on its second page, and the old door answers the receiver a stub of a message hidden before delivery.
--- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 2 (the mark 20261218210100); its own mark is the
+-- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 2 (the mark 20261219020100); its own mark is the
 -- last line. Proofs on scratch rows only, under a sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261218210100') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 3: the mark 20261218210100 of file 2 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261219020100') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 3: the mark 20261219020100 of file 2 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261218210200') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 3: a mark at or past 20261218210200 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261219020200') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 3: a mark at or past 20261219020200 is already recorded';
   END IF;
   IF to_regprocedure('public.message_frozen(uuid)') IS NOT NULL OR to_regprocedure('public.message_fallback(uuid)') IS NOT NULL
      OR to_regprocedure('public.my_conversations(text,boolean,timestamptz,uuid,integer)') IS NOT NULL THEN
@@ -963,4 +963,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-stage3-b2-file-3
 
-INSERT INTO public.migration_marks (version) VALUES ('20261218210200') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261219020200') ON CONFLICT DO NOTHING;

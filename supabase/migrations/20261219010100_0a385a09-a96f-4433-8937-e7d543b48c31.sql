@@ -27,17 +27,17 @@
 --      applied; the answer {ok, applied, state}. No reading reason is written for a message. Nothing of the ad branch changes.
 -- Not reached by a message and unchanged (premise (1)): screening_record, screening_route_core and screening_answer_read (reached, kind-free),
 -- screening_fingerprint (kind-free), the appeal functions, screening_listing_entry and the status mappings, the test-run functions.
--- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 1 (the mark 20261218210000); its own mark is the
+-- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 1 (the mark 20261219020000); its own mark is the
 -- last line. Proofs on scratch rows only, under a sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261218210000') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 2: the mark 20261218210000 of file 1 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261219020000') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 2: the mark 20261219020000 of file 1 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261218210100') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 2: a mark at or past 20261218210100 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261219020100') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 2: a mark at or past 20261219020100 is already recorded';
   END IF;
   IF to_regprocedure('public.message_verdict_outcome(text,jsonb)') IS NOT NULL OR to_regprocedure('public.message_notify_received(uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage3-b2 file 2: a function this file creates already exists';
@@ -1249,4 +1249,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-stage3-b2-file-2
 
-INSERT INTO public.migration_marks (version) VALUES ('20261218210100') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261219020100') ON CONFLICT DO NOTHING;

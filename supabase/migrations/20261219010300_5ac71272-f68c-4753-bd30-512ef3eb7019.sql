@@ -4,17 +4,17 @@
 --   2. message_store, whole: a stored message writes its one screening job (screening_enqueue) in the store's transaction, under the
 --      conversation's row lock; the answer names it ('job'). A retry under the same client id answers the stored message, as before, and
 --      writes no second job (premise (4)).
--- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 3 (the mark 20261218210200); its own mark is the
+-- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 3 (the mark 20261219020200); its own mark is the
 -- last line. Proofs on scratch rows only, under a sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261218210200') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 4: the mark 20261218210200 of file 3 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261219020200') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 4: the mark 20261219020200 of file 3 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261218210300') THEN
-    RAISE EXCEPTION 'cursor-stage3-b2 file 4: a mark at or past 20261218210300 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261219020300') THEN
+    RAISE EXCEPTION 'cursor-stage3-b2 file 4: a mark at or past 20261219020300 is already recorded';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.screening_kinds k WHERE k.kind = 'message' AND NOT k.built) THEN
     RAISE EXCEPTION 'cursor-stage3-b2 file 4: the message kind is missing or already built';
@@ -324,4 +324,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-stage3-b2-file-4
 
-INSERT INTO public.migration_marks (version) VALUES ('20261218210300') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261219020300') ON CONFLICT DO NOTHING;
