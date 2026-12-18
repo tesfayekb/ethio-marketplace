@@ -189,6 +189,45 @@ describe("SRP seller's screening result", () => {
         );
       });
 
+      it(`SRP-8 ${at} a refusal whose every reason the seller can fix is headed "needs a fix", never "not published"`, async () => {
+        setUp();
+        reads.result.mockResolvedValueOnce({
+          ...base,
+          decision: "refuse",
+          by: "automatic",
+          codes: [
+            { code: "contact_in_text", kind: "fixable", box: "description" },
+            { code: "wrong_category", kind: "fixable", box: "category" },
+          ],
+        });
+        draw();
+        const panel = await screen.findByTestId("my-listing-result");
+        expect(screen.getByTestId("my-listing-result-headline")).toHaveTextContent(
+          word("myListings.result.needsFix"),
+        );
+        expect(panel).not.toHaveTextContent(word("myListings.result.refused"));
+        expect(panel).toHaveTextContent(word("screening.reason.contact_in_text"));
+        expect(panel).toHaveTextContent(word("screening.fix.contact_in_text"));
+      });
+
+      it(`SRP-9 ${at} a refusal that carries no code still names a reason, the general sentence`, async () => {
+        setUp();
+        reads.result.mockResolvedValueOnce({
+          ...base,
+          decision: "refuse",
+          by: "automatic",
+          codes: [],
+        });
+        draw();
+        const panel = await screen.findByTestId("my-listing-result");
+        expect(screen.getByTestId("my-listing-result-headline")).toHaveTextContent(
+          word("myListings.result.refused"),
+        );
+        const reasons = within(panel).getAllByTestId("my-listing-reason");
+        expect(reasons).toHaveLength(1);
+        expect(reasons[0]).toHaveTextContent(word("screening.reason.general"));
+      });
+
       it(`SRP-7 ${at} a code with no words, or a severe one, is said by the general sentence, never its id`, async () => {
         setUp();
         reads.result.mockResolvedValueOnce({
