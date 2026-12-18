@@ -94,11 +94,11 @@ export const PANELS: Record<PanelId, Panel> = {
         unseen: "selling",
       },
       { id: "ml-featured", labelKey: "nav.featured", icon: Sparkles },
-      // LS3B (INC-1658) — the Seller Centre's own Settings page, a top row: the trail reads it
-      // through panelRowAt (INC-1657).
+      // LS3B (INC-1658, DEC-702) — the Seller Centre's own page "Seller settings", a top row: the
+      // trail reads it through panelRowAt (INC-1657).
       {
         id: "ml-settings",
-        labelKey: "settings.navLabel",
+        labelKey: "settings.seller",
         icon: Settings,
         path: "/my-listings/settings",
       },

@@ -35,20 +35,24 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(PANELS.marketplace.items).toEqual([]);
   });
 
-  it("PNL-4 the Seller Centre's Settings is a top row at its own page, no group is left in a member menu, and the Account's Settings stays at /settings (LS3B, INC-1658)", () => {
+  it("PNL-4 the Seller Centre's row Seller settings is a top row at its own page, no group is left in a member menu, and the Account's row My settings stays at /settings (LS3B, INC-1658, DEC-702) uf:S23.2", () => {
     const seller = PANELS["my-listings"].items;
     expect(seller.at(-1)).toEqual(
       expect.objectContaining({
         id: "ml-settings",
-        labelKey: "settings.navLabel",
+        labelKey: "settings.seller",
         path: "/my-listings/settings",
       }),
     );
     for (const panel of ["my-listings", "account"] as const)
       expect(PANELS[panel].items.filter((item) => item.children !== undefined)).toEqual([]);
     expect(panelRowAt("/my-listings/settings")?.id).toBe("ml-settings");
-    expect(PANELS.account.items.find((item) => item.id === "ac-settings")?.path).toBe("/settings");
-    expect(en["settings.navLabel"]).toBe("Settings");
+    const mine = PANELS.account.items.find((item) => item.id === "ac-settings");
+    expect(mine?.path).toBe("/settings");
+    expect(mine?.labelKey).toBe("settings.navLabel");
+    expect(en["settings.navLabel"]).toBe("My settings");
+    expect(en["settings.title"]).toBe("My settings");
+    expect(en["settings.seller"]).toBe("Seller settings");
   });
 
   it("PNL-3 a panel and its notice word map both ways; Marketplace has none", () => {

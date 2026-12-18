@@ -33,11 +33,12 @@ import { SellerSettingsPage } from "./seller-settings-page";
 
 describe("the Seller Centre's Settings page (LS3B, INC-1658)", () => {
   for (const width of [360, 768, 1280])
-    it(`SSET-1 at ${width} px the page is titled Settings, carries its Guide, and its first section is the Seller panel's Notifications, with its loading drawn uf:S23.2`, () => {
+    it(`SSET-1 at ${width} px the page is titled Seller settings, carries its Guide, and its first section is the Seller panel's Notifications, with its loading drawn uf:S23.2`, () => {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
       render(<SellerSettingsPage />);
       const page = screen.getByTestId("seller-settings-page");
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(en["settings.title"]);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(en["settings.seller"]);
+      expect(en["settings.seller"]).toBe("Seller settings");
       const guide = screen.getByRole("button", { name: en["prim.guide.open"] });
       expect(guide).toHaveAttribute("data-testid", "sellerSettings-guide");
       expect(guide).toHaveAttribute("aria-haspopup", "dialog");

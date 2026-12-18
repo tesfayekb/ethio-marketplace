@@ -252,8 +252,6 @@ export function Breadcrumbs() {
      * and role pages linked back, and the listing and language pages did not).
      */
     const deeper = section !== null && pathname.replace(/\/$/, "") !== section.path;
-    /** LS3B (INC-1658) — Admin's own Settings page is no section: its crumb is the page's name. */
-    const ownSettings = pathname.replace(/\/$/, "") === "/admin/settings";
     return (
       <Breadcrumb
         data-testid="breadcrumbs"
@@ -270,7 +268,7 @@ export function Breadcrumbs() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            {section || group || ownSettings ? (
+            {section || group ? (
               <BreadcrumbLink asChild className={BAND_CRUMB}>
                 <Link to="/admin" data-testid="breadcrumb-admin">
                   <CutText text={t("panel.admin")} />
@@ -326,16 +324,6 @@ export function Breadcrumbs() {
                     <CutText text={t(section.navKey ?? section.titleKey)} />
                   </BreadcrumbPage>
                 )}
-              </BreadcrumbItem>
-            </>
-          ) : null}
-          {ownSettings ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage data-testid="breadcrumb-admin-settings" className={CURRENT}>
-                  <CutText text={t("settings.navLabel")} />
-                </BreadcrumbPage>
               </BreadcrumbItem>
             </>
           ) : null}

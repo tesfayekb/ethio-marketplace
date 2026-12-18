@@ -14,7 +14,7 @@ const GUIDE: BlockGuideSpec = {
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "page" }, { key: "notifications" }];
 
 /**
- * LS3B (INC-1658) — THE SELLER CENTRE'S SETTINGS PAGE, built of sections as the account's Settings
+ * LS3B (INC-1658, DEC-702) — "SELLER SETTINGS", THE SELLER CENTRE'S SETTINGS PAGE, built of sections as the account's Settings
  * page is. Its first section is Notifications: the Seller panel's kinds of notice and how each goes
  * out (NoticeSettings). Later settings of the Seller Centre join as further sections.
  */
@@ -23,8 +23,8 @@ export function SellerSettingsPage() {
   return (
     <PageShell as="main" width="wide" data-testid="seller-settings-page">
       <PageHeader
-        title={t("settings.title")}
-        guide={<PageGuide spec={GUIDE} title={t("settings.title")} parts={GUIDE_PARTS} />}
+        title={t("settings.seller")}
+        guide={<PageGuide spec={GUIDE} title={t("settings.seller")} parts={GUIDE_PARTS} />}
       />
       <ContentGrid className="mt-6">
         <NoticeSettings panel="selling" />

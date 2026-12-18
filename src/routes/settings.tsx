@@ -84,7 +84,7 @@ export const Route = createFileRoute("/settings")({
         "head.settings.description",
         "head.settings.title",
         null,
-        "Account settings — ethio.com",
+        "My settings — ethio.com",
         "Manage your ethio.com sign-in methods and security.",
       ).meta,
       { name: "robots", content: "noindex" },

@@ -231,32 +231,36 @@ a failed read is a typed `ReaderError`, an answer out of shape is `malformed`, a
   `src/components/shell/panel-dot.census.test.ts` (DOT-1 to DOT-3); the group's dot: RNC-7. The tab's title
   carries the sum of the panels' counts. `notice-panels.ts` is the one map from a shell panel to
   the doors' word.
-- The notice settings sit in each panel's Settings page, as its Notifications section (LS3B,
-  INC-1658; `notice-settings.tsx`, `my_notice_prefs`, `my_notice_pref_set`), never under a list:
-  `/settings` (Account), `/my-listings/settings` (Seller Centre) and `/admin/settings` (Admin, a page
-  with no section of its own that asks what `/admin` asks). The section, anchored at
+- The notice settings sit in a Settings page, as its Notifications section (LS3B, INC-1658,
+  DEC-702; `notice-settings.tsx`, `my_notice_prefs`, `my_notice_pref_set`), never under a list:
+  My settings (`/settings`) and Seller settings (`/my-listings/settings`); nothing personal lives
+  in Admin. What each page's section holds is one rule, `notice-settings-rows.ts`. The section, anchored at
   `#notifications`, draws a row for every kind of notice of the panel: its name, one line of what it
   tells, and "In the app" with a lock and "Required", never a switch; a channel that is on for the
   site adds its cell, a switch where the notice may be muted and the lock where it may not. With no
-  channel on the rows are still drawn, with no sentence in their place. A member panel with no kind
-  draws no section: the Account panel has none today, so `/settings` shows no Notifications section
-  and `/account/notifications` no link, and both appear by themselves when the door answers an
-  Account kind. The Admin section lists the staff kinds from the client's own list
-  (`STAFF_NOTICE_KINDS` in `notice-words.ts`; the door answers no staff event), the door's one staff
-  switch above them when it answers `staff` with a channel, one line when it answers `staff` null,
-  and under its heading the line that the choices are the person's own, with a link to the control
-  page for a holder of its permission. Each Notifications page keeps one link under its list, in
-  every state of the list, to its panel's section (`notice-settings-link.tsx`). Guard:
-  `notice-settings.census.test.ts` (NSS-1, NSS-3) and NSS-2 in `notice-settings.test.tsx`.
+  channel on the rows are still drawn, with no sentence in their place. Each row is a list item
+  with no role; the kind's group and its name sit on the item's one child (INC-1665; guard LIR-1,
+  `src/components/ui/list-items.census.test.ts`). My settings holds the Account panel's kinds (none
+  today) and, while the door answers `staff` not null, the group "Staff work"
+  (`notice-settings-staff-work`): the door's one staff switch first when it lists a channel, then
+  the staff kinds of the client's own list (`STAFF_NOTICE_KINDS` in `notice-words.ts`; the door
+  answers no staff event). A page with no row and no group draws no section. Each Notifications
+  page keeps one link under its list, in every state of the list, to the section that holds its
+  panel's own kinds (`notice-settings-link.tsx`): the Seller Centre's to Seller settings, always;
+  the Account's and the Admin's to `/settings#notifications`, drawn while My settings has rows for
+  them (an Account kind; `staff` not null). A failed read is said in the link's place, one line with
+  Retry (`notice-settings-link-failed`, INC-1666), never a silent gap. Guard:
+  `notice-settings.census.test.ts` (NSS-1, NSS-3), NSS-2 in `notice-settings.test.tsx`, NSLK-4 in
+  `notice-settings-link.test.tsx`, and the failure crawl's rows of the Notifications pages.
 - The Admin panel's Notifications row is the staff notices section (`safetyNotices` in
   `src/features/admin/sections.ts`): the menu says Notifications (`nav.notifications`) and carries
   the Admin panel's count (`unseen: "admin"`), while the section's gate stays
   `admin_screening_notices`, because the panel doors ask no permission (PL1). LS3B (INC-1659): it
   is a top row the menu places first (`rail-items.ts`; the sections' list keeps its order), in no
   group and with no AI and safety tab, and its page is titled "Notifications" too; its address
-  stays `/admin/safety/notices`. The menu's last row is "Settings" (`/admin/settings`), a row that
-  is no section.
-- The control page (`/admin/notices`, section `noticeControl` in the System group, `src/features/admin-notices/`) reads
+  stays `/admin/safety/notices`. The menu's last row is the group "Admin settings" (DEC-702), whose
+  first area is Notification control.
+- The control page (`/admin/notices`, section `noticeControl` in the Admin settings group, `src/features/admin-notices/`) reads
   `admin_notice_matrix` once through its own typed service (`notice-control-service.ts`) and draws
   two tables in the one console shape: the channels (switch, waiting, failed in 24 hours) and the
   kinds (name, group, panel, priority, the site switch, one switch per channel), with a group filter

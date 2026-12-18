@@ -254,7 +254,7 @@ export const enGuide = {
   "accountNotifications.guide.part.settingsLink":
     "Under the list, a link to this panel's notification settings.",
   "accountNotifications.guide.how": "Opening this page marks every notice here seen.",
-  "accountNotifications.guide.next": "Open Settings",
+  "accountNotifications.guide.next": "Open My settings",
   "settings.guide.what": "How you sign in and keep your account safe.",
   "settings.guide.part.identity": "The e-mail and name on your account.",
   "settings.guide.part.signIn":

@@ -122,6 +122,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "auth.errorMailSend": "የማረጋገጫ ኢሜይል መላክ አልተቻለም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ፣ ወይም ሌላ የኢሜይል አድራሻ ይጠቀሙ።",
   "auth.errorSignupsPaused": "አዲስ አካውንት መክፈት ለጊዜው ተዘግቷል። ትንሽ ቆይተው እንደገና ይሞክሩ።",
   "settings.navLabel": "ቅንብሮች",
+  "settings.seller": "Seller settings",
   "settings.newPassword": "አዲስ የይለፍ ቃል",
   "settings.newPasswordConfirm": "አዲሱን የይለፍ ቃል ያረጋግጡ",
   "myListings.group.live": "በቀጥታ",
@@ -461,6 +462,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.nav.group.people": "ሰዎች",
   "admin.nav.group.content": "ይዘት",
   "admin.nav.group.system": "ሲስተም",
+  "admin.nav.group.settings": "Admin settings",
   // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
   "admin.safety.tabs.overview": "አጠቃላይ እይታ",
   "admin.safety.tabs.dials": "ቅንብሮች",

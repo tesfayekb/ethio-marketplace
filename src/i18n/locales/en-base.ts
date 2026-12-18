@@ -133,7 +133,8 @@ export const enBase = {
   "auth.errorMailSend":
     "We couldn't send the confirmation email. Try again in a minute, or use another email address.",
   "auth.errorSignupsPaused": "Opening new accounts is closed for now. Try again a little later.",
-  "settings.navLabel": "Settings",
+  "settings.navLabel": "My settings",
+  "settings.seller": "Seller settings",
   "settings.newPassword": "New password",
   "settings.newPasswordConfirm": "Confirm new password",
   "myListings.group.live": "Live",
@@ -494,6 +495,7 @@ export const enBase = {
   "admin.nav.group.people": "People",
   "admin.nav.group.content": "Content",
   "admin.nav.group.system": "System",
+  "admin.nav.group.settings": "Admin settings",
   // The menu words of the AI and safety pages (navKey): the rail draws them on every page.
   "admin.safety.tabs.overview": "Overview",
   "admin.safety.tabs.dials": "Dials",

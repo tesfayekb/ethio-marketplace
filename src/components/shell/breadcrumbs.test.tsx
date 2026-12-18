@@ -106,6 +106,18 @@ describe("the breadcrumbs and the admin navigation layer (INC-1042)", () => {
     expect(screen.getByTestId("breadcrumb-admin-group").getAttribute("aria-current")).toBe("page");
     expect(screen.queryByTestId("breadcrumb-admin-section")).toBeNull();
     cleanup();
+    // LS3B (DEC-702) — Home › Admin › Admin settings › Notification control: the group has no page
+    // of its own, so its crumb is its name, and the section is the current crumb.
+    at("/admin/notices");
+    render(<Breadcrumbs />);
+    const settingsGroup = screen.getByTestId("breadcrumb-admin-group");
+    expect(settingsGroup.textContent).toBe("admin.nav.group.settings");
+    expect(settingsGroup.tagName).toBe("SPAN");
+    const control = screen.getByTestId("breadcrumb-admin-section");
+    expect(control.textContent).toBe("admin.section.noticeControl.title");
+    expect(control.getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByTestId("breadcrumb-admin-settings")).toBeNull();
+    cleanup();
     // a page below a section: the section links back to it
     at("/admin/users/abc");
     render(<Breadcrumbs />);

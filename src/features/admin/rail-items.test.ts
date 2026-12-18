@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { visibleItems } from "@/config/panels";
 import type { NavItem } from "@/config/panels.types";
 import { doorPermission } from "@/features/permissions/use-may-call";
 import { ADMIN_LEGAL_KEY } from "./legal/use-legal";
@@ -29,7 +30,7 @@ it("keeps the legal review mark under the admin legal query key", () => {
   expect(LEGAL_REVIEW_OVERDUE_KEY.slice(0, ADMIN_LEGAL_KEY.length)).toEqual([...ADMIN_LEGAL_KEY]);
 });
 
-it("AMR-1 the menu follows the flow of the work: Notifications first, eight groups in order, each child in order, Settings last (admin menu by relation; LS3B)", () => {
+it("AMR-1 the menu follows the flow of the work: Notifications first, nine groups in order, each child in order, Admin settings last (admin menu by relation; LS3B, DEC-702)", () => {
   expect(ADMIN_NAV_ITEMS.map((item) => item.id)).toEqual([
     "ad-safetyNotices",
     "ad-group-listings",
@@ -40,7 +41,7 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, eight grou
     "ad-group-monetisation",
     "ad-group-content",
     "ad-group-system",
-    "ad-settings",
+    "ad-group-settings",
   ]);
   expect(ADMIN_NAV_ITEMS.map((item) => item.children?.map((child) => child.path))).toEqual([
     undefined,
@@ -63,8 +64,8 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, eight grou
     ["/admin/places", "/admin/countries"],
     ["/admin/monetisation"],
     ["/admin/translations", "/admin/legal"],
-    ["/admin/operations", "/admin/errors", "/admin/audit", "/admin/notices"],
-    undefined,
+    ["/admin/operations", "/admin/errors", "/admin/audit"],
+    ["/admin/notices"],
   ]);
   expect(ADMIN_NAV_ITEMS.map((item) => item.testid)).toContain("admin-group-services");
   expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/packages");
@@ -112,27 +113,63 @@ it("AMR-5 the Admin panel's Notifications row is the staff notices section: a to
   ]);
 });
 
-it("AMR-6 Notification control is the last entry of System, gated by the matrix's read, with a glyph no sibling shares", () => {
+it("AMR-6 Notification control is the area of Admin settings, the menu's last row, gated by the matrix's read, with a glyph its group does not share uf:A42.1", () => {
   const items = all(ADMIN_NAV_ITEMS);
   const item = items.find((entry) => entry.id === "ad-noticeControl");
   expect(item?.path).toBe("/admin/notices");
   expect(item?.labelKey).toBe("admin.section.noticeControl.title");
   expect(item?.requiredPermission).toBe(doorPermission("admin_notice_matrix"));
   expect(item?.icon).toBeDefined();
-  const siblings = ADMIN_NAV_ITEMS.find((group) => group.id === "ad-group-system")?.children;
-  expect(siblings?.at(-1)?.id).toBe("ad-noticeControl");
-  expect(siblings?.filter((entry) => entry.icon === item?.icon)).toHaveLength(1);
+  const group = ADMIN_NAV_ITEMS.at(-1);
+  expect(group?.id).toBe("ad-group-settings");
+  expect(group?.testid).toBe("admin-group-settings");
+  expect(group?.labelKey).toBe("admin.nav.group.settings");
+  expect(group?.path).toBeUndefined();
+  expect(group?.requiredPermission).toBeUndefined();
+  expect(group?.children?.map((entry) => entry.id)).toEqual(["ad-noticeControl"]);
+  expect(group?.icon).not.toBe(item?.icon);
+  // A person who may open no area sees no Admin settings row.
+  expect(
+    visibleItems(ADMIN_NAV_ITEMS, { isAuthenticated: true, isAdmin: true, permissions: [] }),
+  ).toEqual([]);
 });
 
-it("AMR-7 Settings is the menu's last row to /admin/settings: no section, no permission of its own, and the sections' list keeps its own order (the staff notices stay after Readings) uf:A43.1", () => {
-  const last = ADMIN_NAV_ITEMS.at(-1);
-  expect(last?.id).toBe("ad-settings");
-  expect(last?.path).toBe("/admin/settings");
-  expect(last?.labelKey).toBe("settings.navLabel");
-  expect(last?.requiredPermission).toBeUndefined();
-  expect(last?.children).toBeUndefined();
-  const paths: readonly string[] = ADMIN_SECTIONS.map((section) => section.path);
-  expect(paths).not.toContain("/admin/settings");
+it("AMR-7 the menu has no row of its own: every row is a section of ADMIN_SECTIONS, gated by its door's permission, or a section's group, so no row is drawn before the person's permissions are read (ASF-6); the sections' list keeps its own order uf:S6b.9", () => {
+  const sectionIds = new Set<string>(ADMIN_SECTIONS.map((section) => `ad-${section.id}`));
+  const groupIds = new Set<string>(
+    ADMIN_SECTIONS.flatMap((section) => {
+      const group = sectionGroupId(section);
+      return group === null ? [] : [`ad-group-${group}`];
+    }),
+  );
+  /** The rows that are neither a section with its permission nor a group holding sections. */
+  const own = (items: readonly NavItem[]) =>
+    all(items)
+      .filter((item) =>
+        item.children === undefined
+          ? !sectionIds.has(item.id) || item.requiredPermission === undefined
+          : !groupIds.has(item.id) || item.children.length === 0,
+      )
+      .map((item) => item.id);
+  expect(own(ADMIN_NAV_ITEMS)).toEqual([]);
+  expect(all(ADMIN_NAV_ITEMS).filter((item) => item.children === undefined)).toHaveLength(
+    ADMIN_SECTIONS.length,
+  );
+  // With no permission read yet, the menu draws no row at all.
+  expect(
+    visibleItems(ADMIN_NAV_ITEMS, { isAuthenticated: true, isAdmin: true, permissions: [] }),
+  ).toEqual([]);
+  // A planted static row (the Settings row this menu once had) is named.
+  const first = ADMIN_NAV_ITEMS[0];
+  if (first === undefined) throw new Error("the Admin menu holds no row");
+  const planted: NavItem = {
+    id: "ad-settings",
+    labelKey: "settings.navLabel",
+    icon: first.icon,
+    path: "/admin/settings",
+  };
+  expect(own([...ADMIN_NAV_ITEMS, planted])).toEqual(["ad-settings"]);
+  expect(all(ADMIN_NAV_ITEMS).map((item) => item.path)).not.toContain("/admin/settings");
   const ids: readonly string[] = ADMIN_SECTIONS.map((section) => section.id);
   expect(ids.indexOf("safetyNotices")).toBe(ids.indexOf("safetyReadings") + 1);
   expect(ids.indexOf("safetyDials")).toBe(ids.indexOf("safetyNotices") + 1);

@@ -78,6 +78,11 @@ export const ADMIN_GROUPS = {
   content: { id: "content", titleKey: "admin.nav.group.content" },
   // Operations, Errors and Audit & Security. No page of its own (F3).
   system: { id: "system", titleKey: "admin.nav.group.system" },
+  // LS3B (DEC-702) — "Admin settings": the SITE-WIDE settings, area by area, and nothing personal
+  // (a person's own settings live in My settings and Seller settings). Its first area is
+  // Notification control. The menu's last row (its first section is the list's last); no page of
+  // its own and no permission of its own, so it is drawn only for a person who may open an area (F3).
+  settings: { id: "settings", titleKey: "admin.nav.group.settings" },
 } as const satisfies Record<
   string,
   { readonly id: string; readonly titleKey: MessageKey; readonly path?: string }
@@ -333,15 +338,15 @@ export const ADMIN_SECTIONS = [
     group: "system",
   },
   {
-    // Stage 3 (LS3A, DEC-686) — the site-wide notice switches, in System (no AI and safety tab:
-    // SAT-1), gated by the matrix's read
+    // Stage 3 (LS3A, DEC-686; LS3B, DEC-702) — the site-wide notice switches, the first area of
+    // Admin settings (no AI and safety tab: SAT-1), gated by the matrix's read
     // (services:view); each write asks services:manage and a second factor inside its door.
     id: "noticeControl",
     path: "/admin/notices",
     door: "admin_notice_matrix",
     titleKey: "admin.section.noticeControl.title",
     bodyKey: "admin.section.noticeControl.body",
-    group: "system",
+    group: "settings",
   },
 ] as const satisfies readonly AdminSectionShape[];
 

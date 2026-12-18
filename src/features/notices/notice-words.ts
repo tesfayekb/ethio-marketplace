@@ -54,9 +54,7 @@ export const NOTICE_SETTINGS = {
   loading: "notices.settings.loading",
   required: "notices.settings.required",
   inApp: "notices.channel.inApp",
-  scope: "notices.settings.scope",
-  openControl: "notices.settings.openControl",
-  noStaff: "notices.settings.noStaff",
+  staffWork: "notices.settings.staffWork",
 } as const satisfies Record<string, MessageKey>;
 
 /** The section's id on a panel's Settings page: the anchor a Notifications page's link leads to. */

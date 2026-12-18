@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SellerSettingsPage } from "@/features/notices/seller-settings-page";
 import { requireSignedIn } from "@/lib/signed-in-route";
 
-/** LS3B (INC-1658) — the Seller Centre's own Settings page; its first section is Notifications. */
+/** LS3B (INC-1658, DEC-702) — the Seller Centre's own page, Seller settings; its first section is Notifications. */
 export const Route = createFileRoute("/my-listings_/settings")({
   ssr: false,
   beforeLoad: async () => {
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/my-listings_/settings")({
         "head.sellerSettings.description",
         "head.sellerSettings.title",
         null,
-        "Seller Centre settings — ethio.com",
+        "Seller settings — ethio.com",
         "Your Seller Centre settings on ethio.com.",
       ).meta,
       { name: "robots", content: "noindex" },

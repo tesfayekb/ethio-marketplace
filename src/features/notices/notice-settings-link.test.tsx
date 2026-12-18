@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,8 +9,10 @@ import { readFailed } from "@/lib/reader-failure";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
- * LS3B (INC-1658) — the link from a panel's Notifications page to its notice settings (S21.8,
- * S22.5, A40.4). Seams: the router's Link and the settings door; the words are the catalogue.
+ * LS3B (INC-1658, DEC-702, INC-1666) — the link from a panel's Notifications page to its notice
+ * settings (S21.8, S21.9, S22.5, S22.7, A40.4, A40.5): where it leads, when it is drawn, and a
+ * failed read said in its place with Retry. Seams: the router's Link and the settings door; the
+ * words are the catalogue.
  */
 const service = vi.hoisted(() => ({ readNoticePrefs: vi.fn() }));
 vi.mock("@/i18n", async (original) => ({
@@ -46,8 +48,19 @@ beforeEach(() => {
   service.readNoticePrefs.mockReset();
 });
 
-describe("the link to a panel's notice settings (LS3B, INC-1658)", () => {
-  it("NSLK-1 the Seller panel's link leads to its Settings page at the Notifications section, and asks the door nothing uf:S22.5", () => {
+const ACCOUNT_KIND = {
+  events: [{ event: "later.event", panel: "account", channels: [] }],
+  staff: null,
+};
+const SELLER_ONLY = {
+  events: [{ event: "listing.held", panel: "selling", channels: [] }],
+  staff: null,
+};
+const STAFF = { events: [], staff: { channels: [] } };
+
+describe("the link to a panel's notice settings (LS3B, INC-1658, DEC-702)", () => {
+  it("NSLK-1 the Seller panel's link leads to Seller settings at the Notifications section, and asks the door nothing, so it has no read to fail uf:S22.5 uf:S22.7", () => {
+    service.readNoticePrefs.mockRejectedValue(readFailed("route 503", 503));
     draw("selling");
     expect(screen.getByRole("link", LINK)).toHaveAttribute(
       "href",
@@ -55,39 +68,68 @@ describe("the link to a panel's notice settings (LS3B, INC-1658)", () => {
     );
     expect(en["notices.settings.title"]).toBe("Notification settings");
     expect(service.readNoticePrefs).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("notice-settings-link-failed")).toBeNull();
   });
 
-  it("NSLK-2 the Admin panel's link leads to Admin's Settings page at the Notifications section uf:A40.4", () => {
+  it("NSLK-2 the Admin panel's link leads to My settings at the Notifications section, drawn while the person reads staff notices: none while the read is out, none when the door answers staff null uf:A40.4", async () => {
+    service.readNoticePrefs.mockResolvedValueOnce(SELLER_ONLY);
+    const none = draw("admin");
+    expect(screen.queryByRole("link")).toBeNull();
+    await waitFor(() => expect(service.readNoticePrefs).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(none.container).toBeEmptyDOMElement();
+    none.unmount();
+
+    service.readNoticePrefs.mockResolvedValueOnce(STAFF);
     draw("admin");
-    expect(screen.getByRole("link", LINK)).toHaveAttribute("href", "/admin/settings#notifications");
-    expect(service.readNoticePrefs).not.toHaveBeenCalled();
+    expect(await screen.findByRole("link", LINK)).toHaveAttribute(
+      "href",
+      "/settings#notifications",
+    );
   });
 
-  it("NSLK-3 the Account panel has no kind of notice today, so no link: none while the read is out, none when it answers no Account kind, none when it fails; an Account kind draws the link to /settings#notifications uf:S21.8", async () => {
-    service.readNoticePrefs.mockResolvedValueOnce({
-      events: [{ event: "listing.held", panel: "selling", channels: [] }],
-      staff: null,
-    });
+  it("NSLK-3 the Account panel has no kind of notice today, so no link: none while the read is out, none when it answers no Account kind (a staff member's Staff work is not the Account panel's); an Account kind draws the link to /settings#notifications uf:S21.8", async () => {
+    service.readNoticePrefs.mockResolvedValueOnce(SELLER_ONLY);
     const none = draw("account");
     expect(screen.queryByRole("link")).toBeNull();
     await waitFor(() => expect(service.readNoticePrefs).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("link")).toBeNull();
     none.unmount();
 
-    service.readNoticePrefs.mockRejectedValueOnce(readFailed("route 503", 503));
-    const failed = draw("account");
+    service.readNoticePrefs.mockResolvedValueOnce(STAFF);
+    const staff = draw("account");
     await waitFor(() => expect(service.readNoticePrefs).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("link")).toBeNull();
-    failed.unmount();
+    staff.unmount();
 
-    service.readNoticePrefs.mockResolvedValueOnce({
-      events: [{ event: "later.event", panel: "account", channels: [] }],
-      staff: null,
-    });
+    service.readNoticePrefs.mockResolvedValueOnce(ACCOUNT_KIND);
     draw("account");
     expect(await screen.findByRole("link", LINK)).toHaveAttribute(
       "href",
       "/settings#notifications",
     );
   });
+
+  for (const [panel, row, answer] of [
+    ["account", "S21.9", ACCOUNT_KIND],
+    ["admin", "A40.5", STAFF],
+  ] as const) {
+    it(`NSLK-4 the ${panel} page's failed read is said in the link's place, one line with Retry, never a silent gap; Retry reads again and draws the link (INC-1666) uf:${row}`, async () => {
+      service.readNoticePrefs
+        .mockRejectedValueOnce(readFailed("route 503", 503))
+        .mockResolvedValueOnce(answer);
+      draw(panel);
+      const failure = await screen.findByTestId("notice-settings-link-failed");
+      expect(failure).toHaveAttribute("data-failure-class", "server 503");
+      expect(failure).toHaveAttribute("data-failure-reason");
+      expect(screen.queryByRole("link", LINK)).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
+      expect(await screen.findByRole("link", LINK)).toHaveAttribute(
+        "href",
+        "/settings#notifications",
+      );
+      expect(screen.queryByTestId("notice-settings-link-failed")).toBeNull();
+      expect(service.readNoticePrefs).toHaveBeenCalledTimes(2);
+    });
+  }
 });
