@@ -574,7 +574,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "accountNotifications.guide.part.unseen": "ነጥብ ያላዩትን ማሳወቂያ ያመለክታል።",
   "accountNotifications.guide.part.settingsLink": "ከዝርዝሩ በታች፣ ወደዚህ ክፍል የማሳወቂያ ቅንብሮች የሚወስድ አገናኝ።",
   "accountNotifications.guide.how": "ይህን ገጽ መክፈት እዚህ ያሉትን ማሳወቂያዎች ሁሉ እንደታዩ ያደርጋል።",
-  "accountNotifications.guide.next": "ቅንብሮችን ክፈት",
+  "accountNotifications.guide.next": "የእኔ ቅንብሮችን ክፈት",
   "admin.notices.channels.guide.what":
     "ማሳወቂያ የሚላክበት እያንዳንዱ መንገድ፣ ለመላው ድረ-ገጽ፦ ማብሪያው፣ እና ስንት ማሳወቂያዎች በመጠባበቅ ላይ እንዳሉ ወይም እንዳልተሳኩ።",
   "admin.notices.channels.guide.col.channel": "ማሳወቂያው የሚላክበት መንገድ፣ ለምሳሌ ኢሜይል።",
