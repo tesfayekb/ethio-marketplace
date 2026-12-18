@@ -113,6 +113,8 @@ begin_impersonation(uuid,text) | staff | Writes impersonation_sessions; rejects 
 change_home_country(character) | account | Updates the caller’s declared home country in user_directory and profiles and records an audit event; account jurisdiction preference, not an ad place
 check_seller_alias(text) | helper | Writes only the alias_check rate meter and returns alias_verdict; does not assign an alias or alter public identity
 clear_seller_place() | account | Deletes only the caller’s seller_places reusable posting preset, read solely by my_seller_place for that caller; no public listing is changed
+conversation_archive(uuid,boolean) | account | Writes only the caller’s own conversation_parties.archived_at (whether the caller keeps a conversation in their list); the row holds no person’s text and changes nothing the other person sees; a refused person sets their own conversations aside while an acceptance is owed
+conversation_seen(uuid,bigint) | account | Writes only the caller’s own conversation_parties.last_seen_seq (how far the caller has read); the row holds no person’s text and changes nothing the other person sees; a refused person marks their own reading while an acceptance is owed
 copy_my_listing(uuid) | draft | Inserts a new caller-owned draft with copied content and coverage plus a create revision; explicitly inserts status draft and does not publish the copy
 end_impersonation(uuid) | account | Ends only an impersonation_sessions row whose actor_id is auth.uid() and audits the end; caller’s own security-session exit stays open
 get_attribute_options(uuid) | helper | Writes only the options_read rate meter and returns attribute options/version; no catalogue content is changed

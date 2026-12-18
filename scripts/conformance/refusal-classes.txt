@@ -4,6 +4,7 @@
 # (`bad*`); a family line must not cover a code the table gives another status. A line that matches no raised code fails.
 # code | reason
 bad* | a bad value in the caller's input: the caller changes it (the badValue family)
+conversationNotFound | the conversation the caller named is not theirs or not there, one answer for both so a stranger learns nothing: the caller changes the id
 delete* | a delete refused by what depends on, holds or names the row: the caller changes the request
 unknownCurrency | a value from a short list the caller sent, not a row it named
 unknownFact | a value from a short list the caller sent, not a row it named
