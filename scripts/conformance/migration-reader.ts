@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { ownMarkOf, stampOf as nameStampOf } from "../lib/migration-mark";
 import { flaggedPattern } from "../lib/pattern";
 import { walkFiles } from "./kit";
 
@@ -124,6 +125,67 @@ export function doBlocksOf(
     };
   });
 }
+/**
+ * One mark per file, in the file's own order (cursor-stage3-b2, ruling 1 point 5): the lines of
+ * every file that declares a mark another file declares too, and of every file stamped at or
+ * after `floor` whose mark sorts before the mark of a file whose name sorts before its own. A
+ * file's mark is what the staging preflight and the apply workflow read (`ownMarkOf`,
+ * scripts/lib/migration-mark.ts, INC-094): the ledger of the SQL editor is the marks, so two
+ * files with one mark leave one of them looking applied by the other's row, and a mark that runs
+ * against the names leaves a later-named file inside the ledger before an earlier-named one.
+ * `files` carry the file's base name, `<14-digit stamp>_<id>.sql`.
+ */
+export function markFindings(
+  files: ReadonlyArray<{ name: string; sql: string }>,
+  floor: string,
+): string[] {
+  const marked = files
+    .map(({ name, sql }) => ({ name, stamp: nameStampOf(name), mark: ownMarkOf(sql, name) }))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const lines: string[] = [];
+  const first = new Map<string, string>();
+  for (const { name, mark } of marked) {
+    const earlier = first.get(mark);
+    if (earlier === undefined) first.set(mark, name);
+    else lines.push(`${name}: declares the mark ${mark}, which ${earlier} declares too`);
+  }
+  for (const [at, file] of marked.entries()) {
+    if (!/^[0-9]{14}$/.test(file.stamp) || file.stamp < floor) continue;
+    const ahead = marked
+      .slice(0, at)
+      .filter((other) => other.stamp < file.stamp && other.mark > file.mark)
+      .sort((a, b) => (a.mark < b.mark ? 1 : a.mark > b.mark ? -1 : 0))[0];
+    if (ahead !== undefined)
+      lines.push(
+        `${file.name}: sorts after ${ahead.name} by name, but its mark ${file.mark} sorts before that file's ${ahead.mark}`,
+      );
+  }
+  return lines;
+}
+
+const EXPLAIN_WORD = /\bEXPLAIN\b/i;
+const PATTERN_COMPARISON =
+  /\b(?:LIKE|ILIKE|SIMILAR\s+TO)\b|!?~\*?|\b(?:POSITION|STRPOS)\s*\(|\bREGEXP_[A-Z_]+\s*\(/i;
+
+/**
+ * Every proof (`DO` block) that reads an `EXPLAIN` and compares text with a pattern in the same
+ * block (cursor-stage3-b2, ruling 2 point 3): the line of its first `EXPLAIN`. A plan's text is
+ * the planner's choice on scratch rows and the server's version, not the file's own promise: a
+ * proof that matches it goes red on a plan that is right, and green on one that is not read. The
+ * index is judged by its existence (a catalogue read of `pg_index`).
+ */
+export function explainTextProofs(sql: string): Array<{ line: number }> {
+  const code = sqlCodeOf(sql);
+  const lines: Array<{ line: number }> = [];
+  for (const block of doBlocksOf(sql)) {
+    const word = EXPLAIN_WORD.exec(block.text);
+    if (word === null || !PATTERN_COMPARISON.test(block.text)) continue;
+    const at = block.offset + word.index;
+    lines.push({ line: code.slice(0, at).split("\n").length });
+  }
+  return lines;
+}
+
 const CREATE_FUNCTION =
   /\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?\s*\(/gi;
 const DROP_FUNCTION =
@@ -800,24 +862,42 @@ async function guardMode(mode: string, args: string[]): Promise<void> {
 
 /**
  * `--spanning <file>…`: one line per spanning literal; `--random-text <file>…`:
- * one line per random draw sent as a door's text; and the proof rules' modes
- * above — for scripts/check-migrations.sh.
+ * one line per random draw sent as a door's text; `--explain-text <file>…`: one line per proof
+ * that matches an `EXPLAIN`'s text; `--marks <floor> <file>…`: one line per file whose mark
+ * another file declares or runs against the file names (the files are the whole tree, the floor
+ * the first stamp judged for order); and the proof rules' modes above — for
+ * scripts/check-migrations.sh.
  */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [mode, ...files] = process.argv.slice(2);
   if (mode !== undefined && GUARD_MODES.includes(mode) && files.length > 0)
     await guardMode(mode, files);
-  else if (
-    (mode !== "--spanning" && mode !== "--random-text" && mode !== "--raw-md5") ||
+  else if (mode === "--marks" && files.length > 1) {
+    const [floor, ...tree] = files;
+    for (const line of markFindings(
+      tree.map((file) => ({ name: basename(file), sql: readFileSync(file, "utf8") })),
+      floor ?? "",
+    ))
+      console.log(line);
+  } else if (
+    (mode !== "--spanning" &&
+      mode !== "--random-text" &&
+      mode !== "--raw-md5" &&
+      mode !== "--explain-text") ||
     files.length === 0
   )
     throw new Error(
-      `migration reader: use --spanning, --random-text, --raw-md5 or ${GUARD_MODES.join(", ")} with their arguments`,
+      `migration reader: use --spanning, --random-text, --raw-md5, --explain-text, --marks <floor> or ${GUARD_MODES.join(", ")} with their arguments`,
     );
   else
     for (const file of files) {
       const sql = readFileSync(file, "utf8");
-      if (mode === "--spanning")
+      if (mode === "--explain-text")
+        for (const { line } of explainTextProofs(sql))
+          console.log(
+            `${file}:${line}: a proof reads an EXPLAIN and compares text with a pattern — a plan's text is the planner's choice on scratch rows, not the file's promise: judge the index by its existence (a read of pg_index), never by the plan text (cursor-stage3-b2)`,
+          );
+      else if (mode === "--spanning")
         for (const { line } of spanningLiterals(sql))
           console.log(
             `${file}:${line}: a string literal spans a line break — write chr(10) or E'\\n' (INC-1089)`,

@@ -1115,4 +1115,113 @@ if [ -n "$random_text_found" ]; then
 fi
 echo "Random-text guard OK (floor $RANDOM_TEXT_FLOOR)."
 
+# cursor-stage3-b2 (ruling 1 point 5) — one mark per file, in the order of the file names. The
+# staging ledger is the marks themselves (the SQL editor writes no tool ledger): no two files
+# declare one mark, and from MARKS_FLOOR no file's mark sorts before the mark of a file whose name
+# sorts before its own (scripts/conformance/migration-reader.ts markFindings, which reads each
+# file's mark through scripts/lib/migration-mark.ts, the preflight's own reader). The floor is the
+# first stamp of the lane that wrote the guard: five files of September and October 2026 predate
+# it with their mark before an earlier-named file's, and a landed file is never edited.
+MARKS_FLOOR="${MARKS_FLOOR:-20261219010000}"
+
+marks_check() {
+  # $@ = the files of the tree. The reader's lines for a shared mark or an order that disagrees.
+  bun "$MIGRATION_READER" --marks "$MARKS_FLOOR" "$@"
+}
+
+marks_in() {
+  # $1 = migrations dir. The reader reads the whole tree: a file is judged against the files before it.
+  local dir="$1" file files=()
+  while IFS= read -r -d '' file; do
+    files+=("$file")
+  done < <(find "$dir" -type f -name '*.sql' -print0)
+  [ "${#files[@]}" -eq 0 ] || marks_check "${files[@]}"
+}
+
+if ! marks_dup="$(marks_in "$FIXTURE_DIR/bad-marks-duplicate-example")" ||
+  [ "$(grep -c . <<<"$marks_dup")" -ne 1 ] || ! grep -q "declares the mark" <<<"$marks_dup"; then
+  echo "Mark guard self-test FAILED: the two files with one mark were not refused once."
+  exit 1
+fi
+if ! marks_order="$(marks_in "$FIXTURE_DIR/bad-marks-order-example")" ||
+  [ "$(grep -c . <<<"$marks_order")" -ne 1 ] || ! grep -q "sorts after" <<<"$marks_order"; then
+  echo "Mark guard self-test FAILED: the two files whose names and marks disagree were not refused once."
+  exit 1
+fi
+if ! marks_good="$(marks_in "$FIXTURE_DIR/good-marks-example")" || [ -n "$marks_good" ]; then
+  echo "Mark guard self-test FAILED: the good files were refused, or the reader did not finish."
+  exit 1
+fi
+if (MIGRATION_READER="$NO_READER"; marks_in "$FIXTURE_DIR/good-marks-example") >/dev/null 2>&1; then
+  echo "Mark guard self-test FAILED: the guard passed when its reader did not finish (INC-1207)."
+  exit 1
+fi
+echo "Mark guard self-test OK (a shared mark and a mark against the names are each refused, ordered files pass, a reader that does not finish fails)."
+
+if ! marks_found="$(marks_in "$MIGRATIONS_DIR")"; then
+  echo "Mark guard FAILED: the reader did not finish."
+  exit 1
+fi
+if [ -n "$marks_found" ]; then
+  echo "Mark guard FAILED:"
+  printf '%s\n' "$marks_found"
+  exit 1
+fi
+echo "Mark guard OK (floor $MARKS_FLOOR)."
+
+# cursor-stage3-b2 (ruling 2 point 3) — a proof never judges an index by the text of an EXPLAIN. A
+# plan is the planner's choice on scratch rows and the server's version: a proof that matches its
+# text goes red on a plan that is right (and a proof that reads none promises nothing). From
+# EXPLAIN_TEXT_FLOOR, the first stamp of the lane that wrote the guard, a migration's proof reads
+# the index by its existence in pg_index (scripts/conformance/migration-reader.ts explainTextProofs).
+EXPLAIN_TEXT_FLOOR="${EXPLAIN_TEXT_FLOOR:-20261219010000}"
+
+explain_texts() {
+  bun "$MIGRATION_READER" --explain-text "$@"
+}
+
+explain_texts_in() {
+  # $1 = migrations dir. The reader's lines for the files at or after the floor.
+  local dir="$1" file base stamp files=()
+  while IFS= read -r -d '' file; do
+    base="$(basename "$file")"
+    stamp="${base%%_*}"
+    if ! [[ "$stamp" =~ ^[0-9]{14}$ ]] || [[ "$stamp" < "$EXPLAIN_TEXT_FLOOR" ]]; then
+      continue
+    fi
+    files+=("$file")
+  done < <(find "$dir" -type f -name '*.sql' -print0)
+  [ "${#files[@]}" -eq 0 ] || explain_texts "${files[@]}"
+}
+
+if ! explain_text_bad="$(explain_texts "$FIXTURE_DIR/bad-explain-text-proof-example.sql")" ||
+  [ "$(grep -c . <<<"$explain_text_bad")" -ne 1 ]; then
+  echo "EXPLAIN-text guard self-test FAILED: the bad fixture's proof was not refused once."
+  exit 1
+fi
+if ! explain_text_good="$(explain_texts "$FIXTURE_DIR/good-explain-text-proof-example.sql")" ||
+  [ -n "$explain_text_good" ]; then
+  echo "EXPLAIN-text guard self-test FAILED: the good fixture was refused, or the reader did not finish."
+  exit 1
+fi
+ET_DIR="$(mktemp -d)"
+cp "$FIXTURE_DIR/good-explain-text-proof-example.sql" "$ET_DIR/29990101000000_etet1111.sql"
+if (MIGRATION_READER="$NO_READER"; explain_texts_in "$ET_DIR") >/dev/null 2>&1; then
+  echo "EXPLAIN-text guard self-test FAILED: the guard passed when its reader did not finish (INC-1207)."
+  rm -rf "$ET_DIR"; exit 1
+fi
+rm -rf "$ET_DIR"
+echo "EXPLAIN-text guard self-test OK (the bad fixture's proof is refused, the good one passes, a reader that does not finish fails)."
+
+if ! explain_text_found="$(explain_texts_in "$MIGRATIONS_DIR")"; then
+  echo "EXPLAIN-text guard FAILED: the reader did not finish."
+  exit 1
+fi
+if [ -n "$explain_text_found" ]; then
+  echo "EXPLAIN-text guard FAILED:"
+  printf '%s\n' "$explain_text_found"
+  exit 1
+fi
+echo "EXPLAIN-text guard OK (floor $EXPLAIN_TEXT_FLOOR)."
+
 echo "Migration guard OK."
