@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { ALLOW_FILE, pendingEvents } from "../scripts/conformance/notice-events";
 import { expect, test } from "./fixtures";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
 import { aboutAd, scopedStaffer } from "./helpers/notice-paths";
@@ -270,14 +272,18 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
     const memberEvents = fileEvents().filter(({ audience }) => audience === "member");
     expect(memberEvents.length, "NCT-4: the events file lists member events").toBeGreaterThan(0);
     const prefs = prefsOf(await me.rpc("my_notice_prefs"), "NCT-4 the member's settings");
+    // INC-1675: an event ahead of its lists is listed by the door and read here by its allowance line alone
+    const pending = pendingEvents(readFileSync(ALLOW_FILE, "utf8"));
     expect(
-      prefs.events.map(({ event, group, priority, panel, channels }) => [
-        event,
-        group,
-        priority,
-        panel,
-        channels,
-      ]),
+      prefs.events
+        .filter(({ event }) => !pending.includes(event))
+        .map(({ event, group, priority, panel, channels }) => [
+          event,
+          group,
+          priority,
+          panel,
+          channels,
+        ]),
       "NCT-4: each member event with its control data and no channel while email is off",
     ).toEqual(
       memberEvents.map(({ event }) => {
@@ -563,9 +569,18 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
     const channels = await service.from("notice_event_channels").select("event, channel, enabled");
     expect(channels.error, "NCT-7: reading notice_event_channels").toBeNull();
     expect(channels.data?.length, "NCT-7: the table holds channel rows").toBeGreaterThan(0);
+    // INC-1675: an event ahead of its lists keeps its e-mail row disabled until its lane lands
+    const pending = pendingEvents(readFileSync(ALLOW_FILE, "utf8"));
     expect(
-      (channels.data ?? []).filter((row) => !row.enabled),
-      "NCT-7: every event-channel row is enabled",
+      (channels.data ?? []).filter((row) => !row.enabled && !pending.includes(row.event)),
+      "NCT-7: every event-channel row of a listed event is enabled",
     ).toEqual([]);
+    for (const event of pending)
+      expect(
+        (channels.data ?? [])
+          .filter((row) => row.event === event)
+          .map(({ channel, enabled }) => [channel, enabled]),
+        `NCT-7: ${event}, ahead of its lists, has its e-mail row disabled`,
+      ).toEqual([["email", false]]);
   });
 });

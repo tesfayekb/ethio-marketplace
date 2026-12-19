@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -8,8 +8,10 @@ import {
   declarationsOf,
   droppedObjects,
   dropsOf,
+  explainTextProofs,
   functionDropsOf,
   lastDeclarations,
+  markFindings,
   randomTexts,
   rawBodyMd5s,
   spanningLiterals,
@@ -341,4 +343,102 @@ describe("a body built at run time is computed (INC-1083)", () => {
     },
     TREE_SCAN_MS,
   );
+});
+
+describe("one mark per file, in the order of the names (cursor-stage3-b2, ruling 1 point 5)", () => {
+  const fixtureDir = (name: string) =>
+    readdirSync(join("scripts/fixtures", name))
+      .sort()
+      .map((file) => ({
+        name: file,
+        sql: readFileSync(join("scripts/fixtures", name, file), "utf8"),
+      }));
+  const FIRST = "29990101000000_first.sql";
+  const SECOND = "29990101000100_second.sql";
+  const marking = (mark: string) =>
+    `INSERT INTO public.migration_marks (version) VALUES ('${mark}') ON CONFLICT DO NOTHING;\n`;
+
+  it("MGR-32 a mark two files declare is found on the later-named file; a mark that runs against the names is found on the later-named file from the floor, whatever the earlier file's stamp; ordered marks and a file below the floor are not; a file naming no mark is read as its stamp", () => {
+    expect(markFindings(fixtureDir("bad-marks-duplicate-example"), "29990101000000")).toEqual([
+      `${SECOND}: declares the mark 29990102000000, which ${FIRST} declares too`,
+    ]);
+    expect(markFindings(fixtureDir("bad-marks-order-example"), "29990101000000")).toEqual([
+      `${SECOND}: sorts after ${FIRST} by name, but its mark 29990102000000 sorts before that file's 29990103000000`,
+    ]);
+    expect(markFindings(fixtureDir("good-marks-example"), "29990101000000")).toEqual([]);
+    // The order is judged from the floor: the same two files, floored after both, are only judged
+    // for a shared mark; a shared mark is judged at any stamp.
+    expect(markFindings(fixtureDir("bad-marks-order-example"), "29990102000000")).toEqual([]);
+    expect(markFindings(fixtureDir("bad-marks-duplicate-example"), "29990102000000")).toHaveLength(
+      1,
+    );
+    // A file at the floor is judged against every file before it, whatever that file's stamp; the
+    // list's order is not the names' order.
+    const old = { name: "20260101000000_old.sql", sql: marking("29990105000000") };
+    const fresh = { name: "29990101000000_fresh.sql", sql: marking("29990104000000") };
+    expect(markFindings([fresh, old], "29990101000000")).toEqual([
+      `${fresh.name}: sorts after ${old.name} by name, but its mark 29990104000000 sorts before that file's 29990105000000`,
+    ]);
+    expect(markFindings([fresh, old], "29990102000000")).toEqual([]);
+    // A file that names no mark is read as its stamp (scripts/lib/migration-mark.ts).
+    const unmarked = { name: "29990101000200_none.sql", sql: "SELECT 1;\n" };
+    expect(markFindings([...fixtureDir("good-marks-example"), unmarked], "29990101000000")).toEqual(
+      [
+        `${unmarked.name}: sorts after ${SECOND} by name, but its mark 29990101000200 sorts before that file's 29990102000100`,
+      ],
+    );
+  });
+
+  it(
+    "MGR-32b the tree's own files carry no shared mark and, from the floor, no mark against the names",
+    () => {
+      const dir = join("supabase", "migrations");
+      const files = readdirSync(dir)
+        .filter((file) => file.endsWith(".sql"))
+        .map((name) => ({ name, sql: readFileSync(join(dir, name), "utf8") }));
+      expect(markFindings(files, "20261219010000")).toEqual([]);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
+});
+
+describe("a proof never judges an index by the text of an EXPLAIN (cursor-stage3-b2, ruling 2 point 3)", () => {
+  const fixture = (name: string) => readFileSync(join("scripts/fixtures", name), "utf8");
+  const proof = (body: string) => `DO $proof$\nDECLARE\n  v text;\nBEGIN\n${body}\nEND $proof$;\n`;
+
+  it("MGR-33 a proof that reads an EXPLAIN and matches text with a pattern is found on its first EXPLAIN; a catalogue read, a pattern with no EXPLAIN, a comment and a file outside a proof are not", () => {
+    expect(explainTextProofs(fixture("bad-explain-text-proof-example.sql"))).toEqual([{ line: 9 }]);
+    expect(explainTextProofs(fixture("good-explain-text-proof-example.sql"))).toEqual([]);
+    // Each pattern form is a comparison; each is found once, on its block's first EXPLAIN.
+    for (const test of [
+      "v ILIKE '%idx%'",
+      "v SIMILAR TO '%idx%'",
+      "v ~ 'idx'",
+      "v !~* 'idx'",
+      "position('idx' in v) > 0",
+      "strpos(v, 'idx') > 0",
+      "regexp_match(v, 'idx') IS NOT NULL",
+    ])
+      expect(
+        explainTextProofs(
+          proof(`  EXECUTE 'explain select 1' INTO v;\n  IF ${test} THEN NULL; END IF;`),
+        ),
+      ).toEqual([{ line: 5 }]);
+    // An EXPLAIN that is read and matched in a block of its own is one finding; a second block
+    // that only matches names is none.
+    expect(
+      explainTextProofs(
+        proof("  EXECUTE 'EXPLAIN SELECT 1' INTO v;\n  IF v LIKE 'x' THEN NULL; END IF;") +
+          proof("  IF v LIKE 'x' THEN NULL; END IF;"),
+      ),
+    ).toEqual([{ line: 5 }]);
+    expect(explainTextProofs(proof("  EXECUTE 'EXPLAIN SELECT 1' INTO v;"))).toEqual([]);
+    expect(
+      explainTextProofs(proof("  -- EXPLAIN (v LIKE 'x')\n  IF v = 'x' THEN NULL; END IF;")),
+    ).toEqual([]);
+    expect(explainTextProofs("EXPLAIN SELECT 1 WHERE 'a' LIKE 'a';\n" + proof("  NULL;"))).toEqual(
+      [],
+    );
+  });
 });

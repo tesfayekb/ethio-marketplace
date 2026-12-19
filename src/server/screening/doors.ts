@@ -60,7 +60,7 @@ export function screeningDoors(client: DoorClient): Doors {
         await client.claim({
           p_limit: limit,
           p_rules_version: codeVersion,
-          ...(aim === undefined ? {} : { p_item: aim.item }),
+          ...(aim === undefined ? {} : "item" in aim ? { p_item: aim.item } : { p_job: aim.job }),
         }),
         parseClaim,
       ),

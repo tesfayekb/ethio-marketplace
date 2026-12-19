@@ -12,6 +12,7 @@ import {
   eventLineErrors,
   EVENTS_FILE,
   noticeWriters,
+  pendingEventErrors,
 } from "./notice-events";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -88,6 +89,22 @@ describe("one pipeline tells a person or staff about an event (Stage 2 b10, DEC-
     const client = existsSync(CLIENT_LIST) ? read(CLIENT_LIST) : null;
     const plantedAllow = CLIENT_LIST + " | a planted allowance | 2026-12-31\n";
     expect(report(clientListErrors(events, allow, client, today))).toBe("");
+    // INC-1675: an event ahead of its lists stands with its reason and date, and only while the file lacks it
+    expect(report(pendingEventErrors(events, allow, today))).toBe("");
+    const listedEvent = events
+      .split("\n")
+      .find((line) => /^[a-z]+\./.test(line))
+      ?.split(" | ")[0];
+    expect(
+      pendingEventErrors(
+        events,
+        `zz.planted | a planted line | 2026-12-31\n${listedEvent} | a planted line | 2099-01-01\n`,
+        "2099-01-01",
+      ).map((f) => f.what),
+    ).toEqual([
+      "zz.planted: the allowance ended 2026-12-31",
+      `${listedEvent} is in scripts/notices/events.txt: remove its line`,
+    ]);
     // planted: an allowance past its date; a list that exists beside its allowance, short one event and long one
     expect(clientListErrors(events, plantedAllow, null, "2099-01-01").map((f) => f.what)).toEqual([
       "the allowance ended 2026-12-31",

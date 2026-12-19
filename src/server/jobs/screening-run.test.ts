@@ -75,6 +75,7 @@ const CLAIM_TOKEN = "00000000-0000-4000-8000-0000000000c1";
 
 const CLEAN_JOB = {
   job: "00000000-0000-4000-8000-000000000001",
+  kind: "listing",
   claim: CLAIM_TOKEN,
   stage: "rules",
   fingerprint: "fp",
@@ -130,7 +131,7 @@ const admin = {
   },
 };
 
-const { runScreeningJob } = await import("@/server/jobs/screening-run");
+const { runScreeningJob, screenMessageNow } = await import("@/server/jobs/screening-run");
 const run = () => runScreeningJob(admin as never, "run-1", { holder: "holder-1" });
 const names = () => state.rpc.map((call) => call.name);
 const finish = () => state.rpc.filter((call) => call.name === "job_run_finish");
@@ -333,5 +334,100 @@ describe("the screening run reads a doubted photo for the second judge (SJK-5)",
     expect(names()).not.toContain("screening_apply");
     expect(state.logs.join("\n")).toContain("doubted photo 1 not read: unavailable");
     expect(state.logs.join("\n")).not.toContain(CARD_KEY);
+  });
+});
+
+/**
+ * Cursor stage 3 b2 (contract 3) — a message's job: the judge at once the send route calls, and the minute
+ * run that takes what it leaves. Both read the message by the message tasks; only the judge at once aims its
+ * claim at the job, shortens the first call to three seconds and stops after the first pass.
+ */
+const MESSAGE_JOB_ID = "00000000-0000-4000-8000-0000000000a1";
+const MESSAGE_JOB = {
+  job: MESSAGE_JOB_ID,
+  kind: "message",
+  claim: CLAIM_TOKEN,
+  stage: "first",
+  fingerprint: "fp",
+  rules_version: "v+p",
+  material: {
+    judge: {
+      category: [],
+      answers: {},
+      title: "A red sofa",
+      description: "Is it still there?",
+      price: {},
+      place: null,
+      photos: [],
+    },
+  },
+};
+
+describe("the judge at once of a message (MJW-7 to MJW-10)", () => {
+  it("MJW-7 a message's job is claimed by its own id, judged by the message task under a three-second limit, and applied; no lease is taken and no run is written", async () => {
+    state.claims.push([MESSAGE_JOB]);
+    await expect(screenMessageNow(admin as never, MESSAGE_JOB_ID)).resolves.toBeUndefined();
+    expect(names()).toEqual(["screening_claim", "screening_record", "screening_apply"]);
+    expect(state.rpc[0]?.args).toMatchObject({ p_job: MESSAGE_JOB_ID, p_limit: 1 });
+    expect(state.rpc[0]?.args).not.toHaveProperty("p_item");
+    expect(state.ai.map((call) => call.task)).toEqual(["screening_message_first"]);
+    expect(state.ai[0]?.options).toEqual({
+      actorId: null,
+      path: "/api/public/jobs/screening-run",
+      timeoutMs: 3_000,
+    });
+    expect(state.ai[0]?.images).toBeUndefined();
+    expect(state.rpc[1]?.args).toMatchObject({
+      p_job: MESSAGE_JOB_ID,
+      p_pass: "first",
+      p_answer: {
+        model: "model-of-screening_message_first",
+        model_version: "screening_message_first:1",
+      },
+    });
+  });
+
+  it("MJW-8 a message the first pass sends on to the second judge is left: no second call, no record, no apply", async () => {
+    NEXT["first"] = "second";
+    state.claims.push([MESSAGE_JOB]);
+    await screenMessageNow(admin as never, MESSAGE_JOB_ID);
+    expect(state.ai.map((call) => call.task)).toEqual(["screening_message_first"]);
+    expect(names()).toEqual(["screening_claim", "screening_record"]);
+    expect(state.logs.join("\n")).not.toContain("left for the minute run");
+  });
+
+  it("MJW-9 the judge at once never throws: a door that fails is a line, and a switch that is off claims nothing", async () => {
+    const broken = {
+      rpc: async () => {
+        throw new Error("the database is down");
+      },
+    };
+    await expect(screenMessageNow(broken as never, MESSAGE_JOB_ID)).resolves.toBeUndefined();
+    expect(state.logs.join("\n")).toContain("the database is down");
+    state.logs.length = 0;
+    state.gates = { on: false, reason: "staff" };
+    await expect(screenMessageNow(admin as never, MESSAGE_JOB_ID)).resolves.toBeUndefined();
+    expect(names()).toEqual([]);
+    expect(state.ai).toEqual([]);
+  });
+
+  it("MJW-10 the minute run reads a message by the message task with no limit of its own, and an ad in the same claim by the ad's", async () => {
+    state.claims.push([MESSAGE_JOB, { ...CLEAN_JOB, stage: "first" }]);
+    NEXT["first"] = "apply";
+    const result = await run();
+    expect(result).toMatchObject({ outcome: "ok", asked: 2, clean: 2, unavailable: 0 });
+    expect(state.ai.map((call) => call.task).sort()).toEqual([
+      "screening_first",
+      "screening_message_first",
+    ]);
+    const options = (task: string) => state.ai.find((call) => call.task === task)?.options;
+    expect(options("screening_message_first")).toEqual({
+      actorId: null,
+      path: "/api/public/jobs/screening-run",
+    });
+    expect(options("screening_first")).toEqual({
+      actorId: null,
+      path: "/api/public/jobs/screening-run",
+    });
   });
 });

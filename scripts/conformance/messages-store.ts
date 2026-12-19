@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { callableBy, type Catalogue, type CatalogueFunction } from "../doors/catalogue";
 import { flaggedPattern, pattern } from "../lib/pattern";
+import { walkFiles } from "./kit";
 
 /**
  * Stage 3 b1 (THE SYSTEM header's CONFORMANCE GUARD) — THE CONVERSATIONS STORE'S CENSUS. A message
@@ -17,7 +18,10 @@ import { flaggedPattern, pattern } from "../lib/pattern";
  *   caller's own party row — `conversation_parties` compared on `user_id` with the caller's id from
  *   the door shell (`v_uid`, `v_ctx.uid`) or `auth.uid()`, never an id the caller passes in;
  * - CF-MSG-4: the working limit of a message's body is one number — the `message_body_limit()` the
- *   store enforces and the `MESSAGE_BODY_LIMIT` the send route's rules check first.
+ *   store enforces and the `MESSAGE_BODY_LIMIT` the send route's rules check first;
+ * - CF-MSG-5 (task b2): only `screening_apply` and `message_fallback` set a message's `state`;
+ * - CF-MSG-6 (task b2): while the `message` kind is built, every kind-switched screening function's
+ *   last declaration answers it.
  *
  * The tables are the three of contract 2; `conversation_parties` is written by the two owner doors
  * (the caller's own seen mark and archive time) and is not one of the two tables CF-MSG-1 and
@@ -121,6 +125,138 @@ export function limitProblems(
   return sqlLimit === ruleLimit
     ? []
     : [`${LIMIT_FUNCTION}() answers ${sqlLimit} and MESSAGE_BODY_LIMIT is ${ruleLimit}`];
+}
+
+/**
+ * Cursor stage 3 b2 — CF-MSG-5: a message is delivered or hidden by the judge's apply door and by the
+ * fallback, and by nothing else. On the last declarations, only these two set a message's `state`
+ * (an update of `messages` whose SET list assigns `state`, or an insert whose column list names it:
+ * `message_store` names no state and the column's default is `pending`).
+ */
+export const STATE_WRITERS: readonly string[] = ["message_fallback", "screening_apply"];
+
+const UPDATE_MESSAGES = flaggedPattern(
+  "gi",
+)`\\bUPDATE\\s+(?:ONLY\\s+)?(?:public\\.)?"?messages"?(?:\\s+(?:AS\\s+)?\\w+)?\\s+SET\\b([\\s\\S]*?)(?:\\bWHERE\\b|\\bFROM\\b|\\bRETURNING\\b|;|$)`;
+const INSERT_MESSAGES_COLUMNS = flaggedPattern(
+  "gi",
+)`\\bINSERT\\s+INTO\\s+(?:public\\.)?"?messages"?\\s*\\(([^)]*)\\)`;
+/** An assignment to the column `state` in a SET list: the list's first item or one after a comma. */
+const ASSIGNS_STATE = /(?:^|,)\s*state\s*=(?!=)/i;
+const NAMES_STATE = /\bstate\b/i;
+
+/** Whether a body sets a message's `state` (CF-MSG-5): an update's SET list, or an insert's columns. */
+export function setsMessageState(body: string): boolean {
+  for (const hit of body.matchAll(UPDATE_MESSAGES))
+    if (ASSIGNS_STATE.test(hit[1] ?? "")) return true;
+  for (const hit of body.matchAll(INSERT_MESSAGES_COLUMNS))
+    if (NAMES_STATE.test(hit[1] ?? "")) return true;
+  return false;
+}
+
+/** CF-MSG-5 over a catalogue: every function that sets a message's state but the two writers. */
+export function stateFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    if (setsMessageState(fn.body) && !STATE_WRITERS.includes(fn.name))
+      findings.push({
+        file: fn.file,
+        line: fn.line,
+        what: `${fn.name} sets a message's state; only ${STATE_WRITERS.join(" and ")} may`,
+      });
+  }
+  return findings.sort(
+    (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.what.localeCompare(b.what),
+  );
+}
+
+/**
+ * CF-MSG-6: the pipeline's kind-switched functions answer the `message` kind. The closed list is
+ * the MECHANISM line's functions that branch on the item's kind (`screening_fingerprint` and
+ * `screening_record` are kind-free: they hash and record whatever material the claim gave); every
+ * other `screening_*` function whose last declaration names the `listing` kind must name `message`
+ * too, unless it is ad-only by design — the ad's appeal and ask checks and the ad's entry, which
+ * a message has no path to (appeals and asks are phase 2's).
+ */
+export const KIND_FUNCTIONS: readonly string[] = [
+  "screening_apply",
+  "screening_claim",
+  "screening_enqueue",
+  "screening_gate",
+  "screening_item_country",
+  "screening_material",
+  "screening_person_verdict",
+];
+export const AD_ONLY_FUNCTIONS: readonly string[] = [
+  "screening_appeal_check",
+  "screening_ask_check",
+  "screening_listing_entry",
+];
+
+/**
+ * The kind named in a branch: compared (`= 'message'`, `<> 'message'`, `IS DISTINCT FROM 'message'` —
+ * the door that allows two kinds refuses any other by naming both), a CASE arm, in a list or in an array.
+ */
+const NAMES_MESSAGE_KIND =
+  /(?:=|<>|!=|\bWHEN\b|\bIS\s+(?:NOT\s+)?DISTINCT\s+FROM|\bIN\s*\((?:[^)]*,)?|\bARRAY\s*\[(?:[^\]]*,)?)\s*'message'|'message'\s*(?:=|<>|!=)/i;
+const NAMES_LISTING_KIND = /'listing'/;
+
+/** The kinds a set of migration files leave built: the last `UPDATE screening_kinds SET built` of each. */
+export function builtKindsOf(files: ReadonlyArray<{ name: string; sql: string }>): string[] {
+  const built = new Map<string, boolean>();
+  const SET_BUILT = flaggedPattern(
+    "gi",
+  )`\\bUPDATE\\s+(?:public\\.)?screening_kinds\\s+SET\\s+built\\s*=\\s*(true|false)\\s+WHERE\\s+kind\\s*=\\s*'([a-z_]+)'`;
+  for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name)))
+    for (const hit of file.sql.matchAll(SET_BUILT))
+      built.set(hit[2] ?? "", (hit[1] ?? "").toLowerCase() === "true");
+  return [...built]
+    .filter(([, value]) => value)
+    .map(([kind]) => kind)
+    .sort();
+}
+
+/** CF-MSG-6 over a catalogue, when the `message` kind is built (a kind not built need not be answered). */
+export function kindFindings(catalogue: Catalogue, messageBuilt: boolean): Finding[] {
+  if (!messageBuilt) return [];
+  const findings: Finding[] = [];
+  const byName = new Map<string, CatalogueFunction[]>();
+  for (const fn of catalogue.functions.values())
+    byName.set(fn.name, [...(byName.get(fn.name) ?? []), fn]);
+  for (const name of KIND_FUNCTIONS) {
+    const declared = byName.get(name) ?? [];
+    if (declared.length === 0)
+      findings.push({ file: "(catalogue)", line: 0, what: `${name} is not declared` });
+    for (const fn of declared)
+      if (!NAMES_MESSAGE_KIND.test(fn.body))
+        findings.push({
+          file: fn.file,
+          line: fn.line,
+          what: `${name} switches on the item's kind and its last declaration does not answer 'message'`,
+        });
+  }
+  for (const [name, declared] of byName) {
+    if (!name.startsWith("screening_") || KIND_FUNCTIONS.includes(name)) continue;
+    if (AD_ONLY_FUNCTIONS.includes(name)) continue;
+    for (const fn of declared)
+      if (NAMES_LISTING_KIND.test(fn.body) && !NAMES_MESSAGE_KIND.test(fn.body))
+        findings.push({
+          file: fn.file,
+          line: fn.line,
+          what: `${name} names the 'listing' kind and not 'message' (a kind-switched function answers both; an ad-only one is named in AD_ONLY_FUNCTIONS)`,
+        });
+  }
+  return findings.sort(
+    (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.what.localeCompare(b.what),
+  );
+}
+
+/** The repository's migration files under `root`: the file's name and its SQL. */
+export function migrationFiles(root: string): Array<{ name: string; sql: string }> {
+  return walkFiles([join(root, "supabase", "migrations")], { ext: ["sql"] }).map((file) => ({
+    name: file.slice(root.length + 1),
+    sql: readFileSync(file, "utf8"),
+  }));
 }
 
 export const RULES_FILE = "src/server/messages/rules.ts";

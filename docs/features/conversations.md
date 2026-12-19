@@ -2,7 +2,7 @@
 
 The database and server half of one person writing to another about an ad: three tables, one gate,
 one write door, four read and mark doors, the rules a text passes, and the one send route. Nothing
-here delivers a message: a stored message waits in state `pending` for the judge (task b2), and no
+here delivers a message by itself: a stored message waits in state `pending` for the judge (below), and no
 screen calls the route yet. Every market's `markets.messaging_open` ships false, so no real market
 takes a message until a person opens it.
 
@@ -79,7 +79,40 @@ scratch markets, places, people and ads only: the real `messages` pause switch a
 market's switch are never changed (the paused branch is held by the migration's own proofs under a
 rollback). A scratch market's conversations go first in `e2e/helpers/scratch-market-rows.ts`.
 
+## Delivery and the judge (cursor-stage3-b2)
+
+A message is judged before the other person reads it, by the one screening pipeline that judges an ad
+(`screening-pipeline.md`, "A message in the pipeline"). `message_store` enqueues the message's job in
+its own transaction, and a fresh answer carries its `job`; a replay answers no job. The send route then
+judges at once (`src/server/messages/judge.ts`, `judgeAtOnce`): the worker runs on that one job inside
+an eight-second race (`AT_ONCE_ROUTE_MS`), the message's `state, hidden_code` are read back through
+the service client, and a message still `pending` goes to `message_fallback(uuid)` (service only). The
+fallback delivers a pending message only when both people already have a delivered message before it
+and its sender is not held (an account younger than `message_trust_days`, fewer than
+`message_trust_count` delivered messages, or a language the judge has not proven); it answers
+`pending` or `delivered`, never hides, and answers NULL for a message that is gone. A judge that fails
+is the route's typed 500, never a delivered message.
+
+The route's answer is `{ ok, conversation, message, seq, state, replay }` plus `code` when the state is
+`hidden` and the verdict named one; a replay of a hidden message answers `state` and `code` again (the
+sender reads why through this answer alone: `conversation_messages` stays as it was). A sender a
+severe code stopped answers 422 `frozen` before the store (`message_gate` step `frozen`,
+`message_frozen`). The other person reads a hidden message only as a stub (`seq`, `state`) and only
+when it was delivered before it was hidden (INC-1670). `my_conversations` takes a page start as a
+time and an id together (`p_before`, `p_before_id`; one without the other is `badValue`), so two
+conversations of the same time page without a gap or a repeat (INC-1669). A delivered message writes
+one `messages.received` notice for the other person (`message_notify_received`, service only), and
+none while an earlier one of the conversation is unseen; the notice names the conversation and
+carries none of the words.
+
+Guards: CF-MSG-5 (`messages-store.ts`: only `message_fallback` and `screening_apply` set a message's
+state), CF-MSG-6 (every pipeline function that reads a job's kind names `message` beside `listing`,
+and the three ad-only functions never read a message). Tests: `send-judge.test.ts` (MJA-1 to 10),
+`message-judge.test.ts` (MJT-1 to 5), `e2e/messages-judge.spec.ts` (MSJ-4 to 6). A message's verdict
+is append-only with no ad to cascade from, so no scratch test makes one: the passed, hidden and
+fallback-delivered outcomes are held by the migrations' own proofs under a rollback and by MJA-1 to
+MJA-10, and the scratch remover takes a market's message jobs (`scratch-market-rows.ts`).
+
 ## Not here
 
-Delivery and the judge (b2), a person's strikes, blocks and limits (phase 2), staff reading
-(phase 5), and every screen.
+A person's strikes, blocks and limits (phase 2), staff reading (phase 5), and every screen.

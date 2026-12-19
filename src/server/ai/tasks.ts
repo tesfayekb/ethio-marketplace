@@ -18,6 +18,12 @@ import {
   INSTRUCTION_FIRST,
   INSTRUCTION_SECOND,
 } from "@/server/screening/judge-instructions";
+import {
+  INSTRUCTION_MESSAGE_FIRST,
+  INSTRUCTION_MESSAGE_SECOND,
+  messageAnswerOk,
+  messageStandIn,
+} from "@/server/screening/message-judge";
 import { AI_FEATURES, type AiFeature } from "./meter";
 import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
@@ -453,6 +459,39 @@ const JUDGE_SECOND = {
   fakeFlag: "E2E_FAKE_SCREENING",
   fake: judgeStandIn,
   validate: judgeAnswerOk,
+} satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
+/**
+ * Cursor stage 3 b2 (contract 3) — THE TWO JUDGES OF A MESSAGE: each is its ad judge's own definition (the
+ * model, the deadline, the fields, the answer's shape) under the instruction of a message
+ * (src/server/screening/message-judge.ts), the check that every code names the message's own words, and
+ * the stand-in that reads its marker in the message. A message carries no photo, so neither takes images.
+ * They sit on their ad judges' features: one switch and one budget stay the screening judges'.
+ */
+const MESSAGE_FIRST = {
+  version: 1,
+  provider: "gemini-text",
+  model: JUDGE_FIRST.model,
+  timeoutMs: JUDGE_FIRST.timeoutMs,
+  instruction: INSTRUCTION_MESSAGE_FIRST,
+  fields: JUDGE_FIELDS,
+  output: judgeOutput,
+  temperature: 0,
+  fakeFlag: "E2E_FAKE_SCREENING",
+  fake: messageStandIn,
+  validate: messageAnswerOk,
+} satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
+const MESSAGE_SECOND = {
+  version: 1,
+  provider: "gemini-text",
+  model: JUDGE_SECOND.model,
+  timeoutMs: JUDGE_SECOND.timeoutMs,
+  instruction: INSTRUCTION_MESSAGE_SECOND,
+  fields: JUDGE_FIELDS,
+  output: judgeOutput,
+  temperature: 0,
+  fakeFlag: "E2E_FAKE_SCREENING",
+  fake: messageStandIn,
+  validate: messageAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 
 export const AI_TASKS = [
@@ -1022,6 +1061,22 @@ export const AI_TASKS = [
   defineTask({
     ...JUDGE_SECOND,
     id: "screening_second",
+    feature: "screening_second",
+    judgesPerson: true,
+  }),
+  /**
+   * Cursor stage 3 b2 — THE TWO JUDGES OF A MESSAGE, on the screening judges' own features (see
+   * MESSAGE_FIRST): a message is read by the same pipeline under its own instruction.
+   */
+  defineTask({
+    ...MESSAGE_FIRST,
+    id: "screening_message_first",
+    feature: "screening_first",
+    judgesPerson: true,
+  }),
+  defineTask({
+    ...MESSAGE_SECOND,
+    id: "screening_message_second",
     feature: "screening_second",
     judgesPerson: true,
   }),

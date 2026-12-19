@@ -18,7 +18,9 @@ import type {
  * decides a verdict, never reads the database and never calls a model except through what it is
  * given (worker-types.ts). At the passes second and appeal it also asks its photos reader for the images
  * of the ad's doubted photos (Stage 2 B6) and gives them to the judge beside the material; it never
- * calls a judge without one it was to show, and the first judge reads none. Its figures, kept once per
+ * calls a judge without one it was to show, and the first judge reads none. A job's kind names its judges
+ * (cursor-stage3-b2): a message is read by `messageJudges` and an ad by `judges`; the walk is the same. The
+ * judge at once of a message (`aim: {job}`, `firstOnly`) stops at the first pass. Its figures, kept once per
  * run by the job's heartbeat:
  *
  *   asked        jobs claimed
@@ -141,6 +143,16 @@ async function stage(
       next: null,
     };
   }
+  // The judges of the job's kind: a message is read by the message judges (their own instruction), never by
+  // the ad's; a run given none for its kind records a failed try (cursor-stage3-b2).
+  const judges = job.kind === "message" ? deps.messageJudges : deps.judges;
+  if (judges === undefined) {
+    deps.log(`screening job ${job.job} ${pass} has no judges for its kind`);
+    return {
+      result: { end: await recordFailure(deps, job, pass, "unavailable"), gate: null },
+      next: null,
+    };
+  }
   // The photos the upload check doubted are read by the second judge and the appeal, never by the first.
   const shown = pass === "first" ? NO_PHOTOS : await shownPhotos(deps, job, job.judge, pass);
   if (shown === null) {
@@ -153,12 +165,12 @@ async function stage(
     pass === "appeal" && job.appeal !== null
       ? appealMaterial(job.judge, policy, job.appeal, shown.labels)
       : judgeMaterial(job.judge, policy, shown.labels);
-  const outcome = await deps.judges.call(
+  const outcome = await judges.call(
     pass,
     material,
     shown.images.length === 0 ? undefined : shown.images,
   );
-  const stamp = deps.judges.stamp(pass);
+  const stamp = judges.stamp(pass);
   const named = {
     model: stamp.model,
     model_version: stamp.modelVersion,
@@ -211,6 +223,11 @@ async function walk(
     gate = gate ?? done.result.gate;
     if (done.result.end !== null) return { end: done.result.end, gate };
     if (done.next === null || done.next === "retry") return { end: "failed", gate };
+    // The judge at once reads the first pass alone: a job the door sends on to a later judge is left, with
+    // its lease and no failed try, for the minute run.
+    if (deps.firstOnly === true && (done.next === "second" || done.next === "appeal")) {
+      return { end: "left", gate };
+    }
     job = { ...job, stage: done.next };
   }
   deps.log(`screening job ${first.job} left after ${MAX_STEPS} steps`);

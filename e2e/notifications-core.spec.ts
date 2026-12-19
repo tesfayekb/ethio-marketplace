@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 
-import { AUDIT_FILE, EVENTS_FILE, rowsOf } from "../scripts/conformance/notice-events";
+import {
+  ALLOW_FILE,
+  AUDIT_FILE,
+  EVENTS_FILE,
+  pendingEvents,
+  rowsOf,
+} from "../scripts/conformance/notice-events";
 import { expect, test } from "./fixtures";
 import { doorAnswer } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
@@ -507,10 +513,19 @@ test.describe("NOTIFICATIONS CORE — the notices a decision tells and the doors
     expect(events.length, "NTC-10: the events file lists events").toBeGreaterThan(0);
     const stored = await service.from("notice_events").select("event, audience, resource, action");
     expect(stored.error, "NTC-10: reading notice_events").toBeNull();
-    const rows = (stored.data ?? []).map(
-      (row) =>
-        `${row.event} | ${row.audience} | ${row.resource === null ? "-" : `${row.resource}:${row.action}`}`,
-    );
+    // INC-1675: an event ahead of its lists has its row and is held by its allowance line alone
+    const pending = pendingEvents(readFileSync(ALLOW_FILE, "utf8"));
+    for (const event of pending)
+      expect(
+        (stored.data ?? []).filter((row) => row.event === event),
+        `NTC-10: ${event}, ahead of its lists, has its row`,
+      ).toHaveLength(1);
+    const rows = (stored.data ?? [])
+      .filter((row) => !pending.includes(row.event))
+      .map(
+        (row) =>
+          `${row.event} | ${row.audience} | ${row.resource === null ? "-" : `${row.resource}:${row.action}`}`,
+      );
     expect(rows.sort(), "NTC-10: the table holds the events file's rows").toEqual(
       [...events].sort(),
     );

@@ -50,8 +50,21 @@ export type JudgePart = {
   photos: readonly JudgePhoto[];
 };
 
+/**
+ * What a job is about, as the claim names it (`kind`): an ad of the live queue, a message (cursor-stage3-b2),
+ * or a scratch item of a language's test run. The worker judges each with the judges its kind has; a claim
+ * that names another kind is a claim it cannot read, never a guess.
+ */
+export type JobKind = "listing" | "message" | "test";
+
+/** A word that names a kind: the narrowing the claim's parse reads, so no other word is ever read as one. */
+function isJobKind(word: string): word is JobKind {
+  return word === "listing" || word === "message" || word === "test";
+}
+
 export type ClaimedJob = {
   job: string;
+  kind: JobKind;
   /**
    * The job's live claim, the token the claim door wrote at this claim (INC-1542): the record and apply
    * doors take only the holder of it. Carried to those two calls and nowhere else: never logged.
@@ -232,8 +245,11 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     if (!isRecord(entry)) return null;
     const stage = entry["stage"];
     const material = entry["material"];
+    const kind = entry["kind"];
     if (
       typeof entry["job"] !== "string" ||
+      typeof kind !== "string" ||
+      !isJobKind(kind) ||
       typeof entry["claim"] !== "string" ||
       entry["claim"] === "" ||
       typeof entry["fingerprint"] !== "string" ||
@@ -245,6 +261,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     }
     jobs.push({
       job: entry["job"],
+      kind,
       claim: entry["claim"],
       stage: stageOf(stage),
       fingerprint: entry["fingerprint"],

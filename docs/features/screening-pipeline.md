@@ -537,3 +537,22 @@ and the tabs equal by path and door (INC-1577).
 - The reader is parsed strictly (`screeningTestsOf`): a missing or non-number count, or a stamp
   without a model, is a malformed read, never a zero. No item, material or expected answer is
   ever read, drawn, logged or kept in a fixture; the tests build harmless placeholder items.
+
+## A message in the pipeline (cursor-stage3-b2)
+
+A message is a screened item of kind `message`, through the same doors as an ad: `message_store`
+enqueues its job in its own transaction (a fresh answer carries `job`), `screening_claim` hands the
+worker a job by `p_item` (the minute run) or by `p_job` (the send route's judge at once) and each
+claimed job carries its `kind`; `screening_record` writes the verdict (`listing_id` null) and
+`screening_apply`'s message branch writes the message's `state`, `hidden_code`, `warn` and `judged_at`
+(`message_verdict_outcome`: a pass delivers; a reduction, or a refusal every code of which is fixable,
+delivers with a warning; a hold or any other refusal hides with the first severe code, or the first
+other one, which may be none). The worker reads a message job with `messageJudges` and an ad job with
+`judges`; the walk is the same. The judge at once (`screenMessageNow`, `src/server/jobs/screening-run.ts`)
+aims the worker at one job with `firstOnly`, so it stops at the first pass and leaves the second judge
+to the minute run (a job left so is the judge's normal answer: the run's end is `left` and the worker
+writes no error line for it, MJW-5 and MJW-8). `message_fallback(uuid)` (service only) is the one other writer of a message's state
+(CF-MSG-5): it delivers a pending message only under the rule in `conversations.md` and never hides.
+Every function that reads a job's kind names `message` beside `listing`, and the ad-only functions never
+read a message (CF-MSG-6). A message's verdict is append-only and, naming no ad, has no cascade: the
+scratch tests of the browser lane never make one (`e2e/messages-judge.spec.ts`).

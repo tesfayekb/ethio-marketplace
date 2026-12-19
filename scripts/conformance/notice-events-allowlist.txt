@@ -1,2 +1,4 @@
 # The notice census's allowances (G55): key | reason | until (a date). A line past its date, or a line whose
-# file exists, fails CF-NTC-4.
+# file exists, fails CF-NTC-4. A line whose key is an event names an event whose database row lands before its
+# list lines and words (INC-1675); it fails once the event is in scripts/notices/events.txt.
+messages.received | INC-1675: its notice_events row and its e-mail channel row are written by cursor-stage3-b2's first migration; its list lines, its kind row and its words land together in cursor-stage3-x1 | 2027-01-15

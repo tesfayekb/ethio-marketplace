@@ -26,8 +26,11 @@ export type Answer = { [key: string]: AnswerValue };
 
 export type RecordPass = "rules" | "first" | "second" | "appeal";
 
-/** What a claim may be aimed at: the one open job of an item (the start at publish, Stage 2 B3, Part A). */
-export type ClaimAim = { item: string };
+/**
+ * What a claim may be aimed at: the one open job of an ad (the start at publish, Stage 2 B3, Part A), or one
+ * job by its own identifier (the judge at once of a message, cursor-stage3-b2: its store answered the job).
+ */
+export type ClaimAim = { item: string } | { job: string };
 
 export type Doors = {
   /** `screening_claim`: up to `limit` due jobs, under the code's half of the rules version. */
@@ -86,6 +89,18 @@ export type ScreeningDeps = {
   doors: Doors;
   judges: Judges;
   /**
+   * The judges of a job of kind `message` (cursor-stage3-b2): the same two passes under the message's own
+   * instructions. A run given none that claims a message job records a failed try for it, never a call to
+   * the ad's judges: an ad's instruction does not read a message.
+   */
+  messageJudges?: Judges;
+  /**
+   * The judge at once (cursor-stage3-b2, contract 3): the run walks a job as far as the first judge's pass and
+   * leaves one that the door sends on to a later judge, with no call and no failed try. Its lease runs out
+   * and the minute run takes it.
+   */
+  firstOnly?: boolean;
+  /**
    * The reader of a job's doubted photos (`doubtedPhotos`): their card variants as images, all of them or
    * a failure. Asked at the passes second and appeal, when the claim's material holds a doubted photo.
    */
@@ -96,8 +111,9 @@ export type ScreeningDeps = {
   codeVersion: () => string;
   now: () => number;
   /**
-   * Aim the run's one claim at an item's open job (the start at publish): the claim asks for one job, and the
-   * run makes no second claim. Absent, the run is the minute job's: batches of due jobs until none is left.
+   * Aim the run's one claim at an item's open job (the start at publish) or at one job (the judge at once of a
+   * message): the claim asks for one job, and the run makes no second claim. Absent, the run is the minute
+   * job's: batches of due jobs until none is left.
    */
   aim?: ClaimAim;
   /** A job's identifier, a stage and a code: never a person's text, a rule or a risk. */

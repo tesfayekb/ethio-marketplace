@@ -236,6 +236,7 @@ describe("the screening test run's core (STJ-1 to STJ-5)", () => {
   it("STJ-5 photos that are not the claim's own (a refusal, one missing, another order, a type outside the three, an empty or unreadable image) fail the read, with a line that holds no byte", async () => {
     const job = {
       job: ITEM,
+      kind: "test" as const,
       claim: CLAIM_TOKEN,
       stage: "second" as const,
       fingerprint: "fp",
