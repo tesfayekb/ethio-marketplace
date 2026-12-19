@@ -5,12 +5,20 @@ import { describe, expect, it } from "vitest";
 import { callableBy, catalogueOf, readCatalogue } from "../doors/catalogue";
 import { TREE_SCAN_MS } from "./kit";
 import {
+  AD_ONLY_FUNCTIONS,
+  builtKindsOf,
   insertsOf,
+  KIND_FUNCTIONS,
+  kindFindings,
   limitProblems,
+  migrationFiles,
   readsMessages,
   ruleLimitOf,
   rulesText,
+  setsMessageState,
   sqlLimitOf,
+  STATE_WRITERS,
+  stateFindings,
   storeFindings,
   STORE_FUNCTION,
   writesOf,
@@ -325,6 +333,190 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       expect(
         ruleLimitOf("export const MESSAGE_BODY_LIMIT = limitFromElsewhere();"),
       ).toBeUndefined();
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-5 only screening_apply and message_fallback set a message's state",
+    () => {
+      const real = readCatalogue(ROOT);
+      const writers = [...real.functions.values()]
+        .filter((entry) => setsMessageState(entry.body))
+        .map((entry) => entry.name)
+        .sort();
+      // not vacuous: the two writers exist and are the only ones; the tree passes
+      expect(writers).toEqual([...STATE_WRITERS].sort());
+      expect(stateFindings(real)).toEqual([]);
+
+      const stateWhat = (sql: string[]) => stateFindings(planted(...sql)).map((f) => f.what);
+      // the store, the readers and an owner door name no state, so the planted base passes
+      expect(stateWhat([])).toEqual([]);
+      // planted bypasses: an update that assigns the state in each position of the SET list, an
+      // insert that names the column, and a table alias
+      expect(
+        stateWhat([
+          fn(
+            "message_deliver",
+            "p_id uuid",
+            "  UPDATE public.messages SET state = 'delivered' WHERE id = p_id;",
+            "service",
+          ),
+          fn(
+            "message_hide_late",
+            "p_id uuid",
+            "  UPDATE public.messages AS m\n     SET delivered_at = now(),\n         state = 'hidden'\n   WHERE m.id = p_id;",
+            "service",
+          ),
+          fn(
+            "message_make",
+            "p_body text",
+            "  INSERT INTO public.messages (conversation_id, state, body) VALUES (NULL, 'delivered', p_body);",
+            "none",
+          ),
+          fn(
+            "message_flip",
+            "p_id uuid",
+            "  UPDATE messages SET judged_at = coalesce(judged_at, now()), state = v_target WHERE id = p_id;",
+            "service",
+          ),
+        ]).sort(),
+      ).toEqual([
+        "message_deliver sets a message's state; only message_fallback and screening_apply may",
+        "message_flip sets a message's state; only message_fallback and screening_apply may",
+        "message_hide_late sets a message's state; only message_fallback and screening_apply may",
+        "message_make sets a message's state; only message_fallback and screening_apply may",
+      ]);
+      // the two writers, and writes that are not the state, pass
+      expect(
+        stateWhat([
+          fn(
+            "screening_apply",
+            "p_job uuid",
+            "  UPDATE public.messages m SET state = v_target, judged_at = now() WHERE m.id = p_job;",
+            "service",
+          ),
+          fn(
+            "message_fallback",
+            "p_message uuid",
+            "  UPDATE public.messages SET state = 'delivered', delivered_at = now() WHERE id = p_message;",
+            "service",
+          ),
+          fn(
+            "message_note",
+            "p_id uuid",
+            "  UPDATE public.messages SET hidden_code = 'x', judged_at = now() WHERE state = 'pending' AND id = p_id;",
+            "service",
+          ),
+        ]),
+      ).toEqual([]);
+      // the statement forms
+      expect(setsMessageState("UPDATE public.messages SET state=v WHERE id = 1")).toBe(true);
+      expect(
+        setsMessageState("UPDATE public.messages SET body = 'a' WHERE state = 'pending'"),
+      ).toBe(false);
+      expect(setsMessageState("UPDATE public.conversations SET state = 'open'")).toBe(false);
+      expect(setsMessageState("INSERT INTO public.messages (body, seq) VALUES ('a', 1)")).toBe(
+        false,
+      );
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-6 while the message kind is built, every kind-switched screening function answers it",
+    () => {
+      const real = readCatalogue(ROOT);
+      // not vacuous: the kind is built by the tree's migrations, every listed function is declared,
+      // and the tree passes
+      expect(builtKindsOf(migrationFiles(ROOT))).toContain("message");
+      for (const name of KIND_FUNCTIONS)
+        expect(
+          [...real.functions.values()].some((entry) => entry.name === name),
+          name,
+        ).toBe(true);
+      expect(kindFindings(real, true)).toEqual([]);
+
+      /** A planted tree: each listed function answers both kinds, but for what the case overrides. */
+      const KIND_BODY =
+        "  IF v_kind = 'listing' THEN\n    RETURN 1;\n  ELSIF v_kind = 'message' THEN\n    RETURN 2;\n  END IF;\n  RETURN 0;";
+      const tree = (over: Record<string, string> = {}, extra: string[] = []) =>
+        catalogueOf([
+          {
+            file: FILE,
+            sql: [
+              ...KIND_FUNCTIONS.filter((name) => over[name] !== "").map((name) =>
+                fn(name, "p_item uuid", over[name] ?? KIND_BODY, "service"),
+              ),
+              ...extra,
+            ].join("\n"),
+          },
+        ]);
+      const kindWhat = (catalogue: ReturnType<typeof tree>, built = true) =>
+        kindFindings(catalogue, built).map((finding) => finding.what);
+      expect(kindWhat(tree())).toEqual([]);
+      // planted bypasses: a function that answers only the listing kind; one the tree lacks; a new
+      // kind-switched function nobody listed; each accepted form of naming the kind
+      expect(
+        kindWhat(
+          tree({ screening_material: "  IF v_kind = 'listing' THEN\n    RETURN 1;\n  END IF;" }),
+        ),
+      ).toEqual([
+        "screening_material switches on the item's kind and its last declaration does not answer 'message'",
+      ]);
+      expect(kindWhat(tree({ screening_gate: "" }))).toEqual(["screening_gate is not declared"]);
+      expect(
+        kindWhat(
+          tree({}, [
+            fn(
+              "screening_fresh",
+              "p_item uuid",
+              "  IF v_kind = 'listing' THEN RETURN 1; END IF;",
+              "service",
+            ),
+          ]),
+        ),
+      ).toEqual([
+        "screening_fresh names the 'listing' kind and not 'message' (a kind-switched function answers both; an ad-only one is named in AD_ONLY_FUNCTIONS)",
+      ]);
+      for (const form of [
+        "  RETURN CASE v_kind WHEN 'listing' THEN 1 WHEN 'message' THEN 2 END;",
+        "  IF v_kind IN ('listing', 'message') THEN RETURN 1; END IF;",
+        "  IF v_kind = ANY (ARRAY['listing', 'message']) THEN RETURN 1; END IF;",
+        "  IF 'message' = v_kind THEN RETURN 1; END IF;",
+      ])
+        expect(kindWhat(tree({ screening_claim: form })), form).toEqual([]);
+      // 'message' only in a refusal's text is not a branch
+      expect(
+        kindWhat(
+          tree({
+            screening_claim:
+              "  IF v_kind = 'listing' THEN RETURN 1; END IF;\n  PERFORM door_refuse('badValue', 'message');",
+          }),
+        ),
+      ).toHaveLength(1);
+      // the ad-only functions need no message branch; another screening function with no kind does not either
+      const adOnly = AD_ONLY_FUNCTIONS.map((name) =>
+        fn(name, "p_item uuid", "  RETURN v_kind = 'listing';", "service"),
+      );
+      expect(kindWhat(tree({}, adOnly))).toEqual([]);
+      expect(
+        kindWhat(tree({}, [fn("screening_kindless", "p_item uuid", "  RETURN 1;", "service")])),
+      ).toEqual([]);
+      // a kind not built need not be answered
+      expect(kindWhat(tree({ screening_material: "  RETURN 1;" }), false)).toEqual([]);
+
+      // which kinds are built: the last statement of the files in name order
+      const files = (...sql: string[]) => sql.map((text, i) => ({ name: `f${i}.sql`, sql: text }));
+      const build = (value: string, kind = "message") =>
+        `UPDATE public.screening_kinds SET built = ${value} WHERE kind = '${kind}';`;
+      expect(builtKindsOf(files(build("true")))).toEqual(["message"]);
+      expect(builtKindsOf(files(build("true"), build("false")))).toEqual([]);
+      expect(builtKindsOf(files(build("false"), build("true"), build("true", "review")))).toEqual([
+        "message",
+        "review",
+      ]);
+      expect(builtKindsOf(files("SELECT 1;"))).toEqual([]);
     },
     TREE_SCAN_MS,
   );
