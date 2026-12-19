@@ -158,3 +158,5 @@ filter-off-helper admin_set_screening_dial(text,character,numeric,text) | the on
 filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_start_screening_test(text,character,text,text) | the one market the door asks a run for (a value it names), never a list filter | 2027-05-31
+# cursor-stage3-x1 (DEC-704): doors the migration stop grants before their first caller; each line goes with the first src or e2e caller (STEP 5 to 7), and a line left past it fails as stale.
+grant-without-caller my_standing() | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31

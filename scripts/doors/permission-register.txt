@@ -122,6 +122,9 @@ seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
 site_words | none | reference data set by migration
+staff_cases | none | a case for staff about one person (a fourth strike, a report the second judge did not settle), written only by the ladder and the report doors until bundle 2's desks
+standing_limits | none | a person's limits on a track, written only by standing_apply
+standing_strikes | none | a person's strikes on a track, written only by standing_apply
 storage_purges | none | the purge job's queue
 translation_style | translations | each language's style guide for the machine pipeline
 translation_terms | translations | the translation glossary: source words and the target a language uses

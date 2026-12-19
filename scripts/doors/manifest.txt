@@ -263,6 +263,7 @@ my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | 
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_standing() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,unknownDial | -
 my_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
@@ -275,7 +276,7 @@ remove_own_password() | owner | authenticated | - | - | password_remove | accoun
 renew_listing(uuid,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | notYourListing,paused,postingHeld,unknownDial | -
 report_listing(text,text,text) | owner | authenticated | - | - | report | - | - | signal | alreadyReported,badReason,listingNotAvailable,noteTooLong,ownListing | -
 resume_listing(uuid) | owner | authenticated | - | - | revise | - | - | guarded | badValue,enforcementOnly,illegalTransition,listingNotFound,notPaused,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,serviceOnly,severeRemove,severeRestore | -
-reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,listingNotAvailable,paused | -
+reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,contactHeld,listingNotAvailable,paused,unknownDial | -
 revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_config | role.revoke | global | staff | badValue,roleReserved,unknownRole | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -

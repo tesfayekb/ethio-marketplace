@@ -60,7 +60,9 @@ export const CONTACT_REFUSALS = {
   also: { sellersCapReached: "returned" };
   unreachable: {
     acceptanceRequired: "handled elsewhere: the ad page sends the person to the acceptance screen (certifyRefusal)";
+    unknownDial: "met only when a screening dial's site row is missing from the dials list, a configuration fault the button words as not shown";
   };
+  owed: { contactHeld: "INC-1307" };
 }>;
 
 /**

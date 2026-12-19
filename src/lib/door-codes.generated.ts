@@ -797,6 +797,7 @@ export type DoorCodeMap = {
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
+  readonly my_standing: "notSignedIn" | "unknownDial";
   readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
   readonly pause_state: never;
@@ -834,7 +835,12 @@ export type DoorCodeMap = {
     | "serviceOnly"
     | "severeRemove"
     | "severeRestore";
-  readonly reveal_listing_contact: "acceptanceRequired" | "listingNotAvailable" | "paused";
+  readonly reveal_listing_contact:
+    | "acceptanceRequired"
+    | "contactHeld"
+    | "listingNotAvailable"
+    | "paused"
+    | "unknownDial";
   readonly revoke_role: "badValue" | "roleReserved" | "unknownRole";
   readonly save_listing: "listingNotAvailable" | "ownListing";
   readonly save_posting_identity: never;
