@@ -143,9 +143,11 @@ async function stage(
       next: null,
     };
   }
-  // The judges of the job's kind: a message is read by the message judges (their own instruction), never by
-  // the ad's; a run given none for its kind records a failed try (cursor-stage3-b2).
-  const judges = job.kind === "message" ? deps.messageJudges : deps.judges;
+  // The judges of the job's kind: a message, and a public question or its answer (plain words between
+  // people, claimed in the message's form), are read by the message judges (their own instruction), never
+  // by the ad's; a run given none for its kind records a failed try (cursor-stage3-b2, x1).
+  const judges =
+    job.kind === "message" || job.kind === "question" ? deps.messageJudges : deps.judges;
   if (judges === undefined) {
     deps.log(`screening job ${job.job} ${pass} has no judges for its kind`);
     return {

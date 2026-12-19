@@ -52,14 +52,15 @@ export type JudgePart = {
 
 /**
  * What a job is about, as the claim names it (`kind`): an ad of the live queue, a message (cursor-stage3-b2),
- * or a scratch item of a language's test run. The worker judges each with the judges its kind has; a claim
- * that names another kind is a claim it cannot read, never a guess.
+ * a public question or its answer (cursor-stage3-x1, DEC-672), or a scratch item of a language's test run.
+ * The worker judges each with the judges its kind has; a claim that names another kind is a claim it
+ * cannot read, never a guess.
  */
-export type JobKind = "listing" | "message" | "test";
+export type JobKind = "listing" | "message" | "question" | "test";
 
 /** A word that names a kind: the narrowing the claim's parse reads, so no other word is ever read as one. */
 function isJobKind(word: string): word is JobKind {
-  return word === "listing" || word === "message" || word === "test";
+  return word === "listing" || word === "message" || word === "question" || word === "test";
 }
 
 export type ClaimedJob = {
