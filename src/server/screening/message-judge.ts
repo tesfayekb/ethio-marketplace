@@ -1,6 +1,7 @@
 import {
   boxText,
   EVIDENCE_MAX,
+  JUDGE_MARKER,
   judgeAnswerOk,
   type JudgeAnswer,
   type JudgeFieldsMaterial,
@@ -57,10 +58,8 @@ export function messageAnswerOk(answer: JudgeAnswer, material: JudgeFieldsMateri
  * its evidence and risk 1; a message with no marker has no code and risk 0. The language is `en`, the
  * category fit `unsure` (a message has no category) and no photos word, as the instruction says.
  */
-const MARKER = /e2e-judge-code-([a-z][a-z0-9_]{1,40})/;
-
 export function messageStandIn(material: JudgeFieldsMaterial): JudgeAnswer {
-  const found = MARKER.exec(boxText(material, MESSAGE_BOX));
+  const found = JUDGE_MARKER.exec(boxText(material, MESSAGE_BOX));
   const code = found?.[1];
   const marker = found?.[0];
   const codes =

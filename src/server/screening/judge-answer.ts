@@ -168,12 +168,12 @@ export function judgeAnswerOk(answer: JudgeAnswer, material: JudgeFieldsMaterial
  * `yes` too, and a call without photos answers none. A code that is not on the list fails the check, like
  * any other answer.
  */
-const MARKER = /e2e-judge-code-([a-z][a-z0-9_]{1,40})/;
+export const JUDGE_MARKER = /e2e-judge-code-([a-z][a-z0-9_]{1,40})/;
 const PHOTO_MARKER = /e2e-judge-photo-code-([a-z][a-z0-9_]{1,40})/;
 
 export function judgeStandIn(material: JudgeFieldsMaterial): JudgeAnswer {
   const title = boxText(material, "title");
-  const found = MARKER.exec(title);
+  const found = JUDGE_MARKER.exec(title);
   const code = found?.[1];
   const marker = found?.[0];
   const labels = photoLabelsOf(material);

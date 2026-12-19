@@ -56,7 +56,11 @@ export type JudgePart = {
  * that names another kind is a claim it cannot read, never a guess.
  */
 export type JobKind = "listing" | "message" | "test";
-const JOB_KINDS: readonly string[] = ["listing", "message", "test"];
+
+/** A word that names a kind: the narrowing the claim's parse reads, so no other word is ever read as one. */
+function isJobKind(word: string): word is JobKind {
+  return word === "listing" || word === "message" || word === "test";
+}
 
 export type ClaimedJob = {
   job: string;
@@ -245,7 +249,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     if (
       typeof entry["job"] !== "string" ||
       typeof kind !== "string" ||
-      !JOB_KINDS.includes(kind) ||
+      !isJobKind(kind) ||
       typeof entry["claim"] !== "string" ||
       entry["claim"] === "" ||
       typeof entry["fingerprint"] !== "string" ||
@@ -257,7 +261,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     }
     jobs.push({
       job: entry["job"],
-      kind: kindOf(kind),
+      kind,
       claim: entry["claim"],
       stage: stageOf(stage),
       fingerprint: entry["fingerprint"],
@@ -267,11 +271,6 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     });
   }
   return { jobs, policies, words };
-}
-
-/** The kind a word names; any other word reads as `listing` (the one caller has checked the word is a kind). */
-function kindOf(word: string): JobKind {
-  return word === "message" || word === "test" ? word : "listing";
 }
 
 /** The stage a word names; any other word reads as `rules` (every caller has checked the word is a stage). */
