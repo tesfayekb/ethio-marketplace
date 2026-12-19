@@ -112,3 +112,17 @@ Every `gemini-text` call asks the provider for `providerSchemaOf(task.output)` (
 task version record (GWC-16) and the sentence is rendered last, quoted, under `Appeal`. `ai_feature_gate`
 also answers off (`budget`) while a feature's UTC day spend is at its `daily_budget_cents`; a new day needs
 no write.
+
+## The message judges (cursor-stage3-b2)
+
+`screening_message_first` and `screening_message_second` (src/server/ai/tasks.ts) are the two judges of a
+message: the ad judges' own definitions under one server-constant frame (`MESSAGE_FRAME`,
+`src/server/screening/message-judge.ts`) that says the text is a message between two people and not an
+ad, with the same features (`screening_first`, `screening_second`), `judgesPerson`, the stand-in flag
+`E2E_FAKE_SCREENING` and the day budget; the person's words enter only as quoted material under the one
+untrusted-text rule. The answer is parsed against the ad judges' schema, and `messageAnswerOk` refuses an
+answer whose code names any box but the message's own (`description`). Their instructions are pinned by the task version record
+(`scripts/conformance/ai-task-versions.txt`, GWC-16). The stand-in reads a marker
+(`e2e-judge-code-<code>`) in the message's text, never in a title. A call may carry a deadline of its own
+(`ctx.timeoutMs`), which shortens the gateway's and never lengthens it: the judge at once gives the first
+judge `AT_ONCE_MS` (3 s) inside the send route's 8 s race.
