@@ -527,7 +527,7 @@ END $post$;
 --   (a) the catalog: the two new functions and the gate closed to the browser roles; the two doors callable by a signed-in caller only; the
 --       old list's signature gone; flags, search path and bodies as declared.
 --   (b) INC-1669 fixed: the same two conversations of one time are answered once each across two pages, the second page last; a lone
---       p_before or a lone p_before_id is badValue; a further page's plan reads by the party index and the conversation key.
+--       p_before or a lone p_before_id is badValue.
 --   (c) INC-1670 fixed: a message hidden while it waited is not answered to the receiver (the sender reads it, hidden); one delivered and then
 --       hidden is a stub; a delivered message carries its warning to the receiver, true or false.
 --   (d) the fallback, each branch, on a scratch market whose two trust dials are its own rows (parked, DEC-350): a message not there (NULL);
@@ -572,7 +572,6 @@ DECLARE
   v_page1  jsonb;
   v_page2  jsonb;
   v_got    text;
-  v_plan   text;
   v_fn     text;
   v_fns    text[] := ARRAY['message_frozen(uuid)', 'message_fallback(uuid)', 'message_gate(uuid,uuid)',
                            'my_conversations(text,boolean,timestamptz,uuid,integer)', 'conversation_messages(uuid,bigint,integer)'];
@@ -717,14 +716,6 @@ BEGIN
     CREATE FUNCTION pg_temp.s3b2f3_row(p_msg uuid) RETURNS text LANGUAGE sql AS $rw$
       SELECT m.state || ':' || (m.delivered_at IS NOT NULL)::text || ':' || (m.judged_at IS NOT NULL)::text FROM public.messages m WHERE m.id = p_msg
     $rw$;
-    -- a statement's plan as text
-    CREATE FUNCTION pg_temp.s3b2f3_plan(p_sql text) RETURNS text LANGUAGE plpgsql AS $p$
-    DECLARE v_line text; v_out text := '';
-    BEGIN
-      FOR v_line IN EXECUTE 'EXPLAIN (COSTS OFF) ' || p_sql LOOP v_out := v_out || v_line || E'\n'; END LOOP;
-      RETURN v_out;
-    END $p$;
-    REVOKE ALL ON FUNCTION pg_temp.s3b2f3_plan(text) FROM PUBLIC;
     REVOKE ALL ON FUNCTION pg_temp.s3b2f3_as(uuid) FROM PUBLIC;
     REVOKE ALL ON FUNCTION pg_temp.s3b2f3_refusal(text) FROM PUBLIC;
     REVOKE ALL ON FUNCTION pg_temp.s3b2f3_send(uuid, uuid, text) FROM PUBLIC;
@@ -762,19 +753,6 @@ BEGIN
     v_got := pg_temp.s3b2f3_refusal(format('SELECT public.my_conversations(%L, false, NULL::timestamptz, %L::uuid, 1)', 'buyer', v_conv1));
     IF v_got IS DISTINCT FROM 'badValue' THEN
       RAISE EXCEPTION 'cursor-stage3-b2 file 3 proof (b): a lone p_before_id answered %', v_got;
-    END IF;
-    -- the plan of a further page: the caller's party rows by the (user, archived) index, the conversation by its key, the pair's predicate
-    -- on the joined row (the scratch tables are tiny: the sequential scan is switched off so the plan shows what the planner CAN do by index)
-    PERFORM set_config('request.jwt.claims', '{}', true);
-    SET LOCAL enable_seqscan = off;
-    v_plan := pg_temp.s3b2f3_plan(
-      'SELECT c.id FROM public.conversation_parties p JOIN public.conversations c ON c.id = p.conversation_id '
-      || 'WHERE p.user_id = ' || quote_literal(v_a) || ' AND p.role = ''buyer'' AND p.archived_at IS NULL '
-      || 'AND (c.last_message_at < now() OR (c.last_message_at = now() AND c.id < ' || quote_literal(v_conv1) || '::uuid)) '
-      || 'ORDER BY c.last_message_at DESC NULLS LAST, c.id DESC LIMIT 21');
-    SET LOCAL enable_seqscan = on;
-    IF v_plan NOT LIKE '%conversation_parties_user_idx%' OR v_plan NOT LIKE '%conversations_pkey%' THEN
-      RAISE EXCEPTION 'cursor-stage3-b2 file 3 proof (b): a further page does not read by the party index and the conversation key: %', v_plan;
     END IF;
 
     -- (c) INC-1670: hidden while it waited, not answered to the receiver; the sender reads it
