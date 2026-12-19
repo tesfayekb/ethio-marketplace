@@ -72,6 +72,7 @@ mail_streams | services | a mail stream's sender and daily budget; a person with
 mail_suppressions | none | an address that bounced or complained, written by the service role
 market_settings | packages | a market's paid-levels settings (the Monetisation console)
 markets | markets | the market registry
+message_mail_pace | none | each person's message e-mail pace, written only by the outbox and read-mark triggers
 messages | none | the messages of a conversation, written only by the message store
 migration_marks | none | the migration ledger
 name_checks | name_checks | held seller names

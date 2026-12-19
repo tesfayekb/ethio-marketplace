@@ -70,6 +70,11 @@ export const NOTICE_NOT_EDITABLE = "notices.refusal.notEditable" satisfies Messa
  */
 type NoticeKind = { name: MessageKey; tells: MessageKey; audience: "member" | "staff" };
 const KIND = {
+  "ads.saved_gone": {
+    name: "notices.kind.savedGone",
+    tells: "notices.tells.savedGone",
+    audience: "member",
+  },
   "appeal.result": {
     name: "notices.kind.appealResult",
     tells: "notices.tells.appealResult",
@@ -95,6 +100,31 @@ const KIND = {
     tells: "notices.tells.refused",
     audience: "member",
   },
+  "messages.received_buying": {
+    name: "notices.kind.receivedBuying",
+    tells: "notices.tells.receivedBuying",
+    audience: "member",
+  },
+  "messages.received_selling": {
+    name: "notices.kind.receivedSelling",
+    tells: "notices.tells.receivedSelling",
+    audience: "member",
+  },
+  "messages.report_closed": {
+    name: "notices.kind.reportClosed",
+    tells: "notices.tells.reportClosed",
+    audience: "member",
+  },
+  "questions.published": {
+    name: "notices.kind.questionPublished",
+    tells: "notices.tells.questionPublished",
+    audience: "member",
+  },
+  "questions.to_answer": {
+    name: "notices.kind.questionToAnswer",
+    tells: "notices.tells.questionToAnswer",
+    audience: "member",
+  },
   "staff.item_failed": {
     name: "notices.kind.itemFailed",
     tells: "notices.tells.itemFailed",
@@ -109,6 +139,16 @@ const KIND = {
     name: "notices.kind.severeHold",
     tells: "notices.tells.severeHold",
     audience: "staff",
+  },
+  "standing.limit": {
+    name: "notices.kind.limit",
+    tells: "notices.tells.limit",
+    audience: "member",
+  },
+  "standing.strike": {
+    name: "notices.kind.strike",
+    tells: "notices.tells.strike",
+    audience: "member",
   },
 } as const satisfies Record<NoticeEvent, NoticeKind>;
 /** The word for an event or a channel this build has no name for: never its raw key. */
@@ -149,6 +189,14 @@ const PLAIN = {
   "listing.needs_edits": "notices.event.needsEdits",
   "listing.refused": "notices.event.refused",
   "listing.held": "notices.event.held",
+  "messages.received_buying": "notices.event.receivedBuying",
+  "messages.received_selling": "notices.event.receivedSelling",
+  "messages.report_closed": "notices.event.reportClosed",
+  "questions.published": "notices.event.questionPublished",
+  "questions.to_answer": "notices.event.questionToAnswer",
+  "standing.limit": "notices.event.limit",
+  "standing.strike": "notices.event.strike",
+  "ads.saved_gone": "notices.event.savedGone",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const BY_DECISION = {

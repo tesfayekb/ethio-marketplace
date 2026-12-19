@@ -89,6 +89,7 @@ export type EventControl = { group: string; priority: string; panel: string; loc
 
 /** Contract 1's table, event by event (event | grp | priority | panel | locked). */
 export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
+  ["ads.saved_gone", { group: "ads", priority: "routine", panel: "account", locked: false }],
   ["appeal.result", { group: "ads", priority: "important", panel: "selling", locked: true }],
   ["listing.held", { group: "ads", priority: "important", panel: "selling", locked: true }],
   ["listing.needs_edits", { group: "ads", priority: "important", panel: "selling", locked: true }],
@@ -97,9 +98,31 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "ads", priority: "important", panel: "selling", locked: true },
   ],
   ["listing.refused", { group: "ads", priority: "important", panel: "selling", locked: true }],
+  [
+    "messages.received_buying",
+    { group: "messages", priority: "important", panel: "account", locked: false },
+  ],
+  [
+    "messages.received_selling",
+    { group: "messages", priority: "important", panel: "selling", locked: false },
+  ],
+  [
+    "messages.report_closed",
+    { group: "messages", priority: "routine", panel: "account", locked: false },
+  ],
+  [
+    "questions.published",
+    { group: "community", priority: "routine", panel: "account", locked: false },
+  ],
+  [
+    "questions.to_answer",
+    { group: "community", priority: "important", panel: "selling", locked: false },
+  ],
   ["staff.item_failed", { group: "staff", priority: "important", panel: "admin", locked: false }],
   ["staff.setting_changed", { group: "staff", priority: "routine", panel: "admin", locked: false }],
   ["staff.severe_hold", { group: "staff", priority: "urgent", panel: "admin", locked: false }],
+  ["standing.limit", { group: "account", priority: "urgent", panel: "account", locked: true }],
+  ["standing.strike", { group: "account", priority: "urgent", panel: "account", locked: true }],
 ]);
 
 /** The words contract 1 allows in each control column. */

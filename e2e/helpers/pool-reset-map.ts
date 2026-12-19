@@ -55,6 +55,8 @@ export const POOL_EXEMPT_TABLES = {
   conversations:
     "EXEMPT — buyer_id and seller_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its conversations stay, and the messaging tests use scratch accounts, never a pooled one (cursor-stage3-b1)",
   country_root_order: "created_by is attribution on a catalogue row",
+  message_mail_pace:
+    "EXEMPT — user_id row cascades with the account; the messaging tests use scratch accounts, never a pooled one, so no lease inherits a pace (cursor-stage3-x1)",
   entity_translations: "updated_by / approved_by are attribution",
   location_import_revisions: "created_by is attribution on import history",
   listing_photo_changes:
