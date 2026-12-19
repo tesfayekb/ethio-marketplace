@@ -33,8 +33,9 @@ import { adminClient, type TestUser } from "./helpers/users";
  * client reads. A conversation, its two party rows and its messages go with the ad that holds them
  * (cascade); the market goes after the ads (`reapScreening`).
  *
- * LIMITS: no message is delivered here (the judge is task b2): the one test that reads a delivered or a
- * hidden message (MSD-4) writes the state itself, on its own scratch row, as the judge will.
+ * LIMITS: no message is delivered here by the judge (its outcomes are `messages-judge.spec.ts`'s and the
+ * migrations' proofs'): the one test that reads a delivered or a hidden message (MSD-4) writes the state
+ * itself, on its own scratch row, as the judge writes it.
  */
 
 const SEND = "/api/messages/send";
@@ -310,6 +311,7 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
           p_role: role,
           p_archived: false,
           p_before: null,
+          p_before_id: null,
           p_limit: 50,
         }),
         `MSD-3: my_conversations as ${role}`,
@@ -329,7 +331,7 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     });
   });
 
-  test("MSD-4 the seller does not read the buyer's pending message and sees nothing unread; the buyer reads his own with its state; a delivered one reads in full and a hidden one without its words", async ({
+  test("MSD-4 the seller does not read the buyer's pending message and sees nothing unread; the buyer reads his own with its state; a delivered one reads in full, a hidden one that was delivered first without its words, and a hidden one that never was delivered not at all", async ({
     request,
   }) => {
     const { buyer, seller, ad } = await scene({ open: true });
@@ -350,7 +352,13 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
         p_limit: 100,
       });
     const list = (who: typeof asBuyer, role: string) =>
-      who.rpc("my_conversations", { p_role: role, p_archived: false, p_before: null, p_limit: 50 });
+      who.rpc("my_conversations", {
+        p_role: role,
+        p_archived: false,
+        p_before: null,
+        p_before_id: null,
+        p_limit: 50,
+      });
 
     const sellersView = payloadOf(await read(asSeller), "MSD-4: the seller reads");
     expect(sellersView["messages"], "MSD-4: the seller reads nothing of a pending message").toEqual(
@@ -385,13 +393,16 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
       seller.id,
     );
 
-    // What the judge (task b2) will write, written on this scratch row: one delivered, one hidden.
-    const second = await send(request, buyer, {
-      conversation,
-      client_id: randomUUID(),
-      text: "A second message",
-    });
-    expect(second.status, JSON.stringify(second.body)).toBe(200);
+    // What the judge writes, written on this scratch row: one delivered, one delivered and then hidden
+    // (a message the other person read and that was later hidden), one hidden before any delivery (INC-1670).
+    for (const sentText of ["A second message", "A third message"]) {
+      const next = await send(request, buyer, {
+        conversation,
+        client_id: randomUUID(),
+        text: sentText,
+      });
+      expect(next.status, JSON.stringify(next.body)).toBe(200);
+    }
     const now = new Date().toISOString();
     const delivered = await adminClient()
       .from("messages")
@@ -401,16 +412,25 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     expect(delivered.error, "MSD-4: marking the first delivered").toBeNull();
     const hidden = await adminClient()
       .from("messages")
-      .update({ state: "hidden", hidden_at: now })
+      .update({ state: "hidden", delivered_at: now, hidden_at: now })
       .eq("conversation_id", conversation)
       .eq("seq", 2);
-    expect(hidden.error, "MSD-4: marking the second hidden").toBeNull();
+    expect(hidden.error, "MSD-4: marking the second hidden after its delivery").toBeNull();
+    const neverRead = await adminClient()
+      .from("messages")
+      .update({ state: "hidden", hidden_at: now })
+      .eq("conversation_id", conversation)
+      .eq("seq", 3);
+    expect(neverRead.error, "MSD-4: marking the third hidden before any delivery").toBeNull();
 
     const afterJudge = rowsOf(
       payloadOf(await read(asSeller), "MSD-4: the seller reads again")["messages"],
       "MSD-4: the seller's messages",
     );
-    expect(afterJudge).toHaveLength(2);
+    expect(
+      afterJudge.map((row) => row["seq"]),
+      "MSD-4: a hidden message never delivered is not listed to the other person",
+    ).toEqual([1, 2]);
     expect(afterJudge[0]).toMatchObject({ seq: 1, mine: false, body: words, state: "delivered" });
     expect(afterJudge[1], "MSD-4: a hidden message reads as its number and state alone").toEqual({
       seq: 2,
@@ -623,6 +643,7 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
         p_role: role,
         p_archived: archivedList,
         p_before: null,
+        p_before_id: null,
         p_limit: 50,
       });
     const inArchive = rowsOf(
