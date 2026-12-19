@@ -61,9 +61,11 @@ const SECRET_REACH = 3;
 /**
  * Each IBAN country's total length (the registry's table). Reviewed (K4): these are the
  * registry's own country codes, a standard's data, not a market's; the table is read only through
- * `ownValue`, the code coming from a person's text.
+ * `ownValue`, the code coming from a person's text. Exported for its census alone
+ * (scripts/conformance/iban-registry.test.ts holds a pinned copy of the registry and fails when
+ * this table differs from it by a country or a length, INC-1671).
  */
-const IBAN_LENGTHS: Readonly<Record<string, number>> = {
+export const IBAN_LENGTHS: Readonly<Record<string, number>> = {
   AD: 24,
   AE: 23,
   AL: 28,
@@ -97,6 +99,7 @@ const IBAN_LENGTHS: Readonly<Record<string, number>> = {
   GL: 18,
   GR: 27,
   GT: 28,
+  HN: 28,
   HR: 21,
   HU: 28,
   IE: 22,

@@ -134,6 +134,8 @@ describe("the rules of a message", () => {
       ibanOf("SA", "80000000608010167519"),
       ibanOf("AE", "0331234567890123456"),
       ibanOf("NO", "86011117947"),
+      // INC-1671: Honduras (28 characters) joined the table
+      ibanOf("HN", "CABF00000000000250005469"),
     ];
     for (const iban of made) {
       expect(refusal(`send it to ${iban} thanks`), iban).toBe("bankAccount");
