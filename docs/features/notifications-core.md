@@ -69,7 +69,15 @@ Member (cap 20 an hour): `listing.needs_edits`, `listing.refused`, `listing.held
 `scripts/notices/audit-actions.txt` (one line for every `screening.` action of the door manifest). The
 one dated allowance of the census (`key | reason | until`, CF-NTC-4) lives beside the other
 conformance allowlists, in `scripts/conformance/notice-events-allowlist.txt`, so a Lovable lane can
-retire its lines (DEC-396).
+retire its lines (DEC-396). A line whose key is an event name (not a file) names an event whose
+database row lands before its list lines, its kind row and its words (INC-1675, cursor-stage3-b2:
+`messages.received`, until bundle 1's lane): `pendingEvents` reads those names, CF-NTC-4
+(`pendingEventErrors`) holds each line to a reason, an end date not passed and the event's absence
+from `scripts/notices/events.txt` (a line whose event joins the file fails with "remove its line"), and
+NTC-10, NCT-4 and NCT-7 read the same names: the table holds the file's rows plus those events, a
+member's settings list the file's member events (the pending event's own row is read by NTC-10 and
+NCT-7, not NCT-4), and every channel row is enabled except the e-mail row of a pending event, which
+must be disabled.
 
 ## The control data (Stage 3 a1)
 

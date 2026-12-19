@@ -550,7 +550,8 @@ delivers with a warning; a hold or any other refusal hides with the first severe
 other one, which may be none). The worker reads a message job with `messageJudges` and an ad job with
 `judges`; the walk is the same. The judge at once (`screenMessageNow`, `src/server/jobs/screening-run.ts`)
 aims the worker at one job with `firstOnly`, so it stops at the first pass and leaves the second judge
-to the minute run. `message_fallback(uuid)` (service only) is the one other writer of a message's state
+to the minute run (a job left so is the judge's normal answer: the run's end is `left` and the worker
+writes no error line for it, MJW-5 and MJW-8). `message_fallback(uuid)` (service only) is the one other writer of a message's state
 (CF-MSG-5): it delivers a pending message only under the rule in `conversations.md` and never hides.
 Every function that reads a job's kind names `message` beside `listing`, and the ad-only functions never
 read a message (CF-MSG-6). A message's verdict is append-only and, naming no ad, has no cascade: the
