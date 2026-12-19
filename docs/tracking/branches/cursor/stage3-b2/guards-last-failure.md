@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50369757200
-- Commit: `40bce1e83d1018ac47b546c1928448fe47d3d5de`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50412593552
+- Commit: `6e66171020fb005bcc59e763f2e0a56f9080de4a`
 - Attempt: 1
-- Written (UTC): 2026-12-18T19:34:08.070Z
+- Written (UTC): 2026-12-19T00:02:23.350Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -20,54 +20,54 @@ No warning step ran in this run.
 ### Tail (last 60 lines)
 
 ```text
-  - 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+  - 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 24 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
-  - 20261218183000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
-  - 20261218183100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
-  - 20261218183200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
-  - 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+  - 20261219010000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
+  - 20261219010100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
+  - 20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
+  - 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 25 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
-  - 20261218183000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
-  - 20261218183100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
-  - 20261218183200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
-  - 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+  - 20261219010000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
+  - 20261219010100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
+  - 20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
+  - 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 26 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
-  - 20261218183000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
-  - 20261218183100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
-  - 20261218183200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
-  - 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+  - 20261219010000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
+  - 20261219010100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
+  - 20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
+  - 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 27 of 28)
 [e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
 [e2e:preflight] missing migration file(s):
-  - 20261218183000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
-  - 20261218183100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
-  - 20261218183200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
-  - 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
-STAGING BEHIND: apply 20261218183300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
+  - 20261219010000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql
+  - 20261219010100_0a385a09-a96f-4433-8937-e7d543b48c31.sql
+  - 20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql
+  - 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql
+STAGING BEHIND: apply 20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql to ethio-staging before E2E can pass
 [e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 28 of 28)
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/bfede2d7-88ae-41f7-9b09-1302462e30f0' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/93d9f79b-fc77-4525-a9b7-4176b6b68ce4' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
