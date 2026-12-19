@@ -57,6 +57,8 @@ export const POOL_EXEMPT_TABLES = {
   country_root_order: "created_by is attribution on a catalogue row",
   message_mail_pace:
     "EXEMPT — user_id row cascades with the account; the messaging tests use scratch accounts, never a pooled one, so no lease inherits a pace (cursor-stage3-x1)",
+  conversation_blocks:
+    "EXEMPT — blocker_id and blocked_id rows cascade with the account; blocks are proven on scratch accounts, never a pooled one, so no lease inherits a block (cursor-stage3-x1)",
   staff_cases:
     "EXEMPT — person_id and reporter_id rows cascade with the account; strikes and reports are proven on scratch accounts, never a pooled one, so no lease inherits a case (cursor-stage3-x1)",
   standing_limits:

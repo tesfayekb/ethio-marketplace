@@ -23,6 +23,7 @@ category_country_exclusions | categories |
 category_import_revisions | categories | the category import's undo record
 category_tree_pointers | categories |
 contact_reveals | none | a member's own reveals
+conversation_blocks | none | a block between two people, written only by conversation_block and conversation_unblock_staff (bundle 2's desk)
 conversation_parties | none | a conversation's two people and what each has read, written only by the message store and the caller's own marks
 conversations | none | one conversation per buyer and ad, written only by the message store
 countries | countries |

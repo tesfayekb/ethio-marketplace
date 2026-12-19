@@ -717,11 +717,22 @@ export type DoorCodeMap = {
     | "conversationNotFound"
     | "notSignedIn"
     | "nothingChanged";
+  readonly conversation_block:
+    | "badValue"
+    | "conversationNotFound"
+    | "notSignedIn"
+    | "nothingChanged";
+  readonly conversation_end: "badValue" | "conversationNotFound" | "notSignedIn" | "nothingChanged";
   readonly conversation_messages:
     | "badValue"
     | "conversationNotFound"
     | "notSignedIn"
     | "unknownDial";
+  readonly conversation_report:
+    | "badValue"
+    | "conversationNotFound"
+    | "notSignedIn"
+    | "nothingChanged";
   readonly conversation_seen: "badValue" | "conversationNotFound" | "notSignedIn";
   readonly copy_my_listing:
     | "listingNotFound"

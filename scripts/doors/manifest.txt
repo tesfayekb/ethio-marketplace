@@ -208,7 +208,10 @@ change_home_country(character) | owner | authenticated | - | - | identity | user
 check_seller_alias(text) | owner | authenticated | - | - | alias_check | - | - | helper | - | -
 clear_seller_place() | owner | authenticated | - | - | draft | - | - | account | - | -
 conversation_archive(uuid,boolean) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
+conversation_block(uuid) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
+conversation_end(uuid) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
 conversation_messages(uuid,bigint,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,conversationNotFound,notSignedIn,unknownDial | -
+conversation_report(uuid,bigint,text) | owner | authenticated | - | - | message_report | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
 conversation_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,notSignedIn | -
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,postingHeld,residencyUnknown,unknownDial | -
 edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,paused,postingHeld,renewFirst,streetTooLong,unknownDial | -
