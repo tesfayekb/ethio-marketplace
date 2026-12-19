@@ -3385,11 +3385,14 @@ export type Database = {
           created_at: string
           delivered_at: string | null
           hidden_at: string | null
+          hidden_code: string | null
           id: string
+          judged_at: string | null
           sender_id: string | null
           seq: number
           state: string
           updated_at: string
+          warn: boolean
         }
         Insert: {
           author_kind?: string
@@ -3400,11 +3403,14 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           hidden_at?: string | null
+          hidden_code?: string | null
           id?: string
+          judged_at?: string | null
           sender_id?: string | null
           seq: number
           state?: string
           updated_at?: string
+          warn?: boolean
         }
         Update: {
           author_kind?: string
@@ -3415,11 +3421,14 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           hidden_at?: string | null
+          hidden_code?: string | null
           id?: string
+          judged_at?: string | null
           sender_id?: string | null
           seq?: number
           state?: string
           updated_at?: string
+          warn?: boolean
         }
         Relationships: [
           {
@@ -8416,10 +8425,13 @@ export type Database = {
         Returns: Json
       }
       message_body_limit: { Args: never; Returns: number }
+      message_fallback: { Args: { p_message: string }; Returns: string }
+      message_frozen: { Args: { p_sender: string }; Returns: boolean }
       message_gate: {
         Args: { p_listing: string; p_sender: string }
         Returns: string
       }
+      message_notify_received: { Args: { p_message: string }; Returns: string }
       message_store: {
         Args: {
           p_body: string
@@ -8430,6 +8442,10 @@ export type Database = {
         }
         Returns: Json
       }
+      message_verdict_outcome: {
+        Args: { p_codes: Json; p_decision: string }
+        Returns: Json
+      }
       move_listing_photo: {
         Args: { p_listing_id: string; p_photo_id: string; p_position: number }
         Returns: Json
@@ -8438,6 +8454,7 @@ export type Database = {
         Args: {
           p_archived: boolean
           p_before: string
+          p_before_id: string
           p_limit: number
           p_role: string
         }
