@@ -225,7 +225,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const notices = await db
       .from("notices")
       .select("user_id, event, facts")
-      .eq("event", "messages.received")
+      .eq("event", "messages.received_selling")
       .eq("user_id", seller.id);
     expect(notices.error, "MSJ-5: reading the seller's notices").toBeNull();
     expect(notices.data).toHaveLength(1);
@@ -235,7 +235,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const sent = await db
       .from("notices")
       .select("id")
-      .eq("event", "messages.received")
+      .in("event", ["messages.received_buying", "messages.received_selling"])
       .eq("user_id", buyer.id);
     expect(sent.error, "MSJ-5: reading the sender's notices").toBeNull();
     expect(sent.data, "MSJ-5: the sender gets none of its own").toEqual([]);
