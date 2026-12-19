@@ -898,7 +898,7 @@ describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
     expect(left).toMatchObject({ outcome: "ok", asked: 1, clean: 0, unavailable: 1 });
     expect(sent.aims).toEqual([{ job: "job-1" }]);
     expect(sent.claims).toEqual([1]);
-    expect(sent.logs.join("\n")).toContain("left for the minute run at second");
+    expect(sent.logs.join("\n")).not.toContain("left for the minute run");
     const closed = harness({
       firstOnly: true,
       aim: { job: "job-1" },

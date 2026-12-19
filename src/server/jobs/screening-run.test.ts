@@ -393,7 +393,7 @@ describe("the judge at once of a message (MJW-7 to MJW-10)", () => {
     await screenMessageNow(admin as never, MESSAGE_JOB_ID);
     expect(state.ai.map((call) => call.task)).toEqual(["screening_message_first"]);
     expect(names()).toEqual(["screening_claim", "screening_record"]);
-    expect(state.logs.join("\n")).toContain("left for the minute run at second");
+    expect(state.logs.join("\n")).not.toContain("left for the minute run");
   });
 
   it("MJW-9 the judge at once never throws: a door that fails is a line, and a switch that is off claims nothing", async () => {

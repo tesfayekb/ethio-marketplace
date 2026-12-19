@@ -99,6 +99,39 @@ export function clientEvents(text: string): string[] {
 }
 
 /**
+ * INC-1675 (cursor-stage3-b2, ruling 5): an event whose database row lands before its list lines and
+ * words. An allowlist line whose key is an event name (not a file) names such an event, read by the
+ * browser tests that compare the tables with the events file; CF-NTC-4 holds each line to its reason,
+ * its end date and its event's absence from the events file.
+ */
+export function pendingEvents(allowText: string): string[] {
+  return rowsOf(allowText)
+    .map(({ cells }) => cells[0] ?? "")
+    .filter((key) => EVENT.test(key));
+}
+
+export function pendingEventErrors(
+  eventsText: string,
+  allowText: string,
+  today: string,
+): Finding[] {
+  const listed = new Set(rowsOf(eventsText).map(({ cells }) => cells[0] ?? ""));
+  const found: Finding[] = [];
+  for (const { line, cells } of rowsOf(allowText)) {
+    const key = cells[0] ?? "";
+    if (!EVENT.test(key)) continue;
+    const until = /^(\d{4}-\d{2}-\d{2})$/.exec(cells[2] ?? "")?.[1];
+    if ((cells[1] ?? "") === "" || until === undefined)
+      found.push({ file: ALLOW_FILE, line, what: `${key}: no reason or no end date` });
+    else if (until < today)
+      found.push({ file: ALLOW_FILE, line, what: `${key}: the allowance ended ${until}` });
+    if (listed.has(key))
+      found.push({ file: ALLOW_FILE, line, what: `${key} is in ${EVENTS_FILE}: remove its line` });
+  }
+  return found;
+}
+
+/**
  * The client's list against the events file. While the client's list does not exist, the allowance
  * line must stand and be in date; once it exists, the line must be gone and the two lists equal.
  */

@@ -226,7 +226,6 @@ async function walk(
     // The judge at once reads the first pass alone: a job the door sends on to a later judge is left, with
     // its lease and no failed try, for the minute run.
     if (deps.firstOnly === true && (done.next === "second" || done.next === "appeal")) {
-      deps.log(`screening job ${first.job} left for the minute run at ${done.next}`);
       return { end: "left", gate };
     }
     job = { ...job, stage: done.next };
