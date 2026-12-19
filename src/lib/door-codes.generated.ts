@@ -808,6 +808,7 @@ export type DoorCodeMap = {
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
+  readonly my_seller_tools: "notSignedIn";
   readonly my_standing: "notSignedIn" | "unknownDial";
   readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
@@ -856,8 +857,17 @@ export type DoorCodeMap = {
   readonly save_listing: "listingNotAvailable" | "ownListing";
   readonly save_posting_identity: never;
   readonly save_seller_place: "notYourListing";
+  readonly saved_reply_delete: "badValue" | "notSignedIn" | "nothingChanged";
+  readonly saved_reply_set: "badValue" | "notSignedIn" | "savedReplyLimit" | "unknownDial";
   readonly screening_reasons: never;
+  readonly seller_away_set:
+    | "acceptanceRequired"
+    | "badValue"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "unknownDial";
   readonly seller_feed_page: "badCursor" | "badSize" | "unknownSeller";
+  readonly seller_reply_speed: "unknownDial";
   readonly set_cover_photo: "notYourListing" | "photoGone";
   readonly set_listing_level:
     | "badValue"

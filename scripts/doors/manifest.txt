@@ -266,6 +266,7 @@ my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | 
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_seller_tools() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_standing() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,unknownDial | -
 my_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
@@ -284,8 +285,12 @@ revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_conf
 save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -
 save_seller_place(uuid) | owner | authenticated | - | - | draft | - | - | account | notYourListing | -
+saved_reply_delete(uuid) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,nothingChanged,notSignedIn | -
+saved_reply_set(uuid,text) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,notSignedIn,savedReplyLimit,unknownDial | -
 screening_reasons() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+seller_away_set(timestamp with time zone,text) | owner | authenticated | - | - | seller_tools | - | - | checks | acceptanceRequired,badValue,nothingChanged,notSignedIn,unknownDial | -
 seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownSeller | -
+seller_reply_speed(text) | public-reader | anon,authenticated | - | - | - | - | - | - | unknownDial | public-data
 set_cover_photo(uuid,uuid) | owner | authenticated | - | - | revise | - | - | guarded | notYourListing,photoGone | -
 set_listing_level(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,enforcementOnly,illegalTransition,levelNotAvailable,listingNotFound,listingNotPlaced,lowerLevel,notLive,notOffered,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,sameLevel,seasonEnded,serviceOnly,severeRemove,severeRestore,unknownLevel | -
 set_listing_photos_soon(uuid,boolean) | owner | authenticated | - | - | draft | - | - | guarded | notYourListing,photosSoonNotEditable | -

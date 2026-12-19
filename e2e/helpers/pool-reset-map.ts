@@ -65,6 +65,10 @@ export const POOL_EXEMPT_TABLES = {
     "EXEMPT — person_id rows cascade with the account; strikes are proven on scratch accounts, never a pooled one, so no lease inherits a limit (cursor-stage3-x1)",
   standing_strikes:
     "EXEMPT — person_id rows cascade with the account; strikes are proven on scratch accounts, never a pooled one, so no lease inherits a strike (cursor-stage3-x1)",
+  seller_tools:
+    "EXEMPT — user_id rows cascade with the account; Away mode and reply speed are proven on scratch accounts, never a pooled one, so no lease inherits them (cursor-stage3-x1)",
+  saved_replies:
+    "EXEMPT — user_id rows cascade with the account; saved texts are proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x1)",
   entity_translations: "updated_by / approved_by are attribution",
   location_import_revisions: "created_by is attribution on import history",
   listing_photo_changes:

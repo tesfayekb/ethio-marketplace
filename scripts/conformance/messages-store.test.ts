@@ -338,14 +338,14 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   );
 
   it(
-    "CF-MSG-5 only screening_apply and message_fallback set a message's state",
+    "CF-MSG-5 only screening_apply, message_fallback and the store's named rule set a message's state",
     () => {
       const real = readCatalogue(ROOT);
       const writers = [...real.functions.values()]
         .filter((entry) => setsMessageState(entry.body))
         .map((entry) => entry.name)
         .sort();
-      // not vacuous: the two writers exist and are the only ones; the tree passes
+      // not vacuous: the three writers exist and are the only ones; the tree passes
       expect(writers).toEqual([...STATE_WRITERS].sort());
       expect(stateFindings(real)).toEqual([]);
 
@@ -382,10 +382,10 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
           ),
         ]).sort(),
       ).toEqual([
-        "message_deliver sets a message's state; only message_fallback and screening_apply may",
-        "message_flip sets a message's state; only message_fallback and screening_apply may",
-        "message_hide_late sets a message's state; only message_fallback and screening_apply may",
-        "message_make sets a message's state; only message_fallback and screening_apply may",
+        "message_deliver sets a message's state; only message_fallback, message_store and screening_apply may",
+        "message_flip sets a message's state; only message_fallback, message_store and screening_apply may",
+        "message_hide_late sets a message's state; only message_fallback, message_store and screening_apply may",
+        "message_make sets a message's state; only message_fallback, message_store and screening_apply may",
       ]);
       // the two writers, and writes that are not the state, pass
       expect(

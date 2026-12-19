@@ -104,6 +104,7 @@ reveal_flags | none | a member's own rows
 role_permissions | roles | which permissions a role holds
 roles | roles |
 saved_listings | none | a member's own rows
+saved_replies | none | a person's saved texts, written only by saved_reply_set, saved_reply_delete and seller_text_verdict (the judge)
 scheduled_jobs | none | the job runner
 screening_appeals | screening | a seller's own appeals: opened by the seller's doors, closed by one core, decided by a person who holds screening:decide
 screening_dials | screening | the screening dials: the pass marks, the retry ceiling and the switch for automatic decisions
@@ -122,6 +123,7 @@ screening_words | screening | the forcing word list: typed, retired and brought 
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
+seller_tools | none | a person's Away mode and reply speed, written only by seller_away_set, seller_text_verdict (the judge) and reply_speed_core (the minute run)
 site_words | none | reference data set by migration
 staff_cases | none | a case for staff about one person (a fourth strike, a report the second judge did not settle), written only by the ladder and the report doors until bundle 2's desks
 standing_limits | none | a person's limits on a track, written only by standing_apply

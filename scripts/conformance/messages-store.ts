@@ -129,11 +129,16 @@ export function limitProblems(
 
 /**
  * Cursor stage 3 b2 — CF-MSG-5: a message is delivered or hidden by the judge's apply door and by the
- * fallback, and by nothing else. On the last declarations, only these two set a message's `state`
- * (an update of `messages` whose SET list assigns `state`, or an insert whose column list names it:
- * `message_store` names no state and the column's default is `pending`).
+ * fallback, and by nothing else. On the last declarations, only these set a message's `state` (an
+ * update of `messages` whose SET list assigns `state`, or an insert whose column list names it).
+ * `message_store` is the third by THE STORE'S NAMED RULE (cursor-stage3-x1, contract 6): an
+ * automatic message (kind auto) is stored delivered and skips the judge; every other is `pending`.
  */
-export const STATE_WRITERS: readonly string[] = ["message_fallback", "screening_apply"];
+export const STATE_WRITERS: readonly string[] = [
+  "message_fallback",
+  "message_store",
+  "screening_apply",
+];
 
 const UPDATE_MESSAGES = flaggedPattern(
   "gi",
@@ -162,7 +167,7 @@ export function stateFindings(catalogue: Catalogue): Finding[] {
       findings.push({
         file: fn.file,
         line: fn.line,
-        what: `${fn.name} sets a message's state; only ${STATE_WRITERS.join(" and ")} may`,
+        what: `${fn.name} sets a message's state; only ${STATE_WRITERS.slice(0, -1).join(", ")} and ${STATE_WRITERS.at(-1)} may`,
       });
   }
   return findings.sort(
