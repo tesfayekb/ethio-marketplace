@@ -73,11 +73,13 @@ const FIRST_WRITE =
 
 /**
  * One gate call and the refusal it makes at once: `v_gate := public.message_gate(...); IF v_gate IS
- * NOT NULL THEN …`, where the store RETURNs `{ok false, code v_gate}` and a door on the shell raises
- * it through `message_gate_refuse(v_gate)`, whose shell takes the door's work and its dial's count back.
+ * NOT NULL THEN …`, where the store RETURNs `{ok false, code v_gate}` (since cursor-stage3-x1's
+ * ruling 1, through `message_gate_answer(v_gate)`, a limit's end cut into `resets_at`) and a door on
+ * the shell raises it through `message_gate_refuse(v_gate)`, whose shell takes the door's work and
+ * its dial's count back.
  */
 const STORE_GATE_STEP =
-  /\bv_gate\s*:=\s*public\.message_gate\([^)]*\)\s*;\s*IF\s+v_gate\s+IS\s+NOT\s+NULL\s+THEN\s+(?:RETURN\s+jsonb_build_object\(\s*'ok',\s*false,\s*'code',\s*v_gate\s*\)|PERFORM\s+public\.message_gate_refuse\(\s*v_gate\s*\))\s*;\s*END\s+IF\s*;/g;
+  /\bv_gate\s*:=\s*public\.message_gate\([^)]*\)\s*;\s*IF\s+v_gate\s+IS\s+NOT\s+NULL\s+THEN\s+(?:RETURN\s+jsonb_build_object\(\s*'ok',\s*false,\s*'code',\s*v_gate\s*\)|RETURN\s+public\.message_gate_answer\(\s*v_gate\s*\)|PERFORM\s+public\.message_gate_refuse\(\s*v_gate\s*\))\s*;\s*END\s+IF\s*;/g;
 
 /**
  * The store's body: every way in asks `message_gate` and returns its refusal at once, and the

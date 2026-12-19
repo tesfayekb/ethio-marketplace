@@ -3,10 +3,13 @@
 --   1. conversation_blocks (new): a block between two people, made in a conversation by one of its parties; live until staff lift it
 --      (lifted_at). conversation_parties.ended_at (new column): the party that ended the conversation, on that party's own row (as the
 --      seen mark and the archive time); the conversation is closed for both while either row carries it. rate_dials: message_report, 10 a day.
---   2. message_gate, DROP and CREATE with a trailing p_conversation (DEFAULT NULL): a named conversation is this ad's and the sender's
---      (badValue otherwise), an ended one answers conversationEnded, and a live block between the sender and the other person (the
---      conversation's other party, or the ad's seller for a first message), either way round, answers blocked. Every other step is the old one.
---      message_store, whole: both gate calls name the conversation (NULL for a first message). conversation_messages, whole: open is the gate's
+--   2. message_gate, DROP and CREATE with a trailing p_conversation and p_other (DEFAULT NULL): a named conversation is this ad's and the
+--      sender's (badValue otherwise), an ended one answers conversationEnded, and a live block between the sender and the other person (the
+--      conversation's other party; for a first message p_other, the asker a seller answers privately (ruling 1), or else the ad's seller),
+--      either way round, answers blocked. Every other step is the old one. message_gate_answer (new, service-only): the gate's answer as the
+--      store's refusal, {ok false, code} with a limit's end cut off into resets_at, the form the send route reads (ruling 1).
+--      message_store, whole: both gate calls name the conversation (NULL for a first message) and answer through message_gate_answer.
+--      conversation_messages, whole: open is the gate's
 --      answer for the conversation; blocked_by_me is the blocker's own mark (the blocked person reads a closed conversation, never "blocked").
 --   3. conversation_block, conversation_end (new doors, owner, rate-gated conversation_mark): a party blocks the other person, or ends the
 --      conversation for both without a penalty; the same again is nothingChanged. The blocked person keeps the conversation, readable and
@@ -36,7 +39,8 @@ BEGIN
      OR EXISTS (SELECT 1 FROM information_schema.columns c
                  WHERE c.table_schema = 'public' AND c.table_name = 'conversation_parties' AND c.column_name = 'ended_at')
      OR EXISTS (SELECT 1 FROM public.rate_dials d WHERE d.action = 'message_report')
-     OR to_regprocedure('public.message_gate(uuid,uuid,uuid)') IS NOT NULL
+     OR to_regprocedure('public.message_gate(uuid,uuid,uuid,uuid)') IS NOT NULL
+     OR to_regprocedure('public.message_gate_answer(text)') IS NOT NULL
      OR to_regprocedure('public.conversation_block(uuid)') IS NOT NULL
      OR to_regprocedure('public.conversation_end(uuid)') IS NOT NULL
      OR to_regprocedure('public.conversation_report(uuid,bigint,text)') IS NOT NULL
@@ -97,7 +101,7 @@ INSERT INTO public.rate_dials (action, max_count, window_seconds) VALUES ('messa
 
 -- ------------------------------------------------------------ 2. the gate, the store, the reader
 DROP FUNCTION public.message_gate(uuid, uuid);
-CREATE OR REPLACE FUNCTION public.message_gate(p_sender uuid, p_listing uuid, p_conversation uuid DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.message_gate(p_sender uuid, p_listing uuid, p_conversation uuid DEFAULT NULL, p_other uuid DEFAULT NULL)
 RETURNS text
 LANGUAGE plpgsql
 STABLE
@@ -168,8 +172,8 @@ BEGIN
     RETURN 'listingNotAvailable';
   END IF;
   -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad's and the sender's, and no person ended it;
-  -- the other person is its other party, or the ad's seller for a first message; a block between the two, either way round,
-  -- refuses either's new message
+  -- the other person is its other party, or for a first message p_other (the asker a seller answers privately, ruling 1) or else
+  -- the ad's seller; a block between the two, either way round, refuses either's new message
   IF p_conversation IS NOT NULL THEN
     SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other
       FROM public.conversations c
@@ -182,7 +186,7 @@ BEGIN
       RETURN 'conversationEnded';
     END IF;
   ELSE
-    v_other := v_seller;
+    v_other := coalesce(p_other, v_seller);
   END IF;
   IF EXISTS (SELECT 1 FROM public.conversation_blocks b
               WHERE b.lifted_at IS NULL
@@ -205,10 +209,28 @@ BEGIN
   RETURN NULL;
 END
 $gate$;
-COMMENT ON FUNCTION public.message_gate(uuid, uuid, uuid) IS
+COMMENT ON FUNCTION public.message_gate(uuid, uuid, uuid, uuid) IS
   'Cursor stage 3 b1, b2, x1: who may write now, the one gate: a deactivated, frozen or unaccepted sender, one with no public name, an ad gone, a conversation not the sender''s or ended, a block between the two people, a closed market, the messages pause, or a messaging limit (messagingLimited:<its end>) refuses with its code; NULL lets the message in. Reads only. Service role only.';
-REVOKE ALL ON FUNCTION public.message_gate(uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.message_gate(uuid, uuid, uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.message_gate(uuid, uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_gate(uuid, uuid, uuid, uuid) TO service_role;
+
+CREATE FUNCTION public.message_gate_answer(p_gate text)
+RETURNS jsonb
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path = public
+AS $answer$
+  -- the code is the part before the first colon, as splitRefusal cuts a door's code:detail; what follows (a limit's end) is resets_at,
+  -- the key the send route already reads beside a spent dial's code
+  SELECT CASE WHEN strpos(p_gate, ':') = 0 THEN jsonb_build_object('ok', false, 'code', p_gate)
+              ELSE jsonb_build_object('ok', false, 'code', split_part(p_gate, ':', 1), 'resets_at', substr(p_gate, strpos(p_gate, ':') + 1))
+         END
+$answer$;
+COMMENT ON FUNCTION public.message_gate_answer(text) IS
+  'Cursor stage 3 x1 (ruling 1): message_gate''s answer as message_store''s refusal: {ok false, code}, a code:detail cut at its first colon into the bare code and resets_at (a messaging limit''s end), the form src/server/messages/send.ts reads. Reads nothing. Service role only.';
+REVOKE ALL ON FUNCTION public.message_gate_answer(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_gate_answer(text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.message_store(
   p_sender uuid, p_listing_public_id text, p_conversation uuid, p_client_id uuid, p_body text
@@ -251,9 +273,10 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'code', 'conversationNotFound');
     END IF;
     v_have := true;
+    -- cursor-stage3-x1 (ruling 1): the gate's answer in the route's form, a limit's end in resets_at
     v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);
     IF v_gate IS NOT NULL THEN
-      RETURN jsonb_build_object('ok', false, 'code', v_gate);
+      RETURN public.message_gate_answer(v_gate);
     END IF;
   ELSE
     -- held against a delete until this call's rows are written, as reveal_listing_contact holds it
@@ -268,7 +291,7 @@ BEGIN
     v_have := FOUND;
     v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);
     IF v_gate IS NOT NULL THEN
-      RETURN jsonb_build_object('ok', false, 'code', v_gate);
+      RETURN public.message_gate_answer(v_gate);
     END IF;
     IF NOT v_have THEN
       -- a NEW conversation needs a live ad: one sold, closed, expired or paused takes messages only where one exists
@@ -591,14 +614,14 @@ GRANT EXECUTE ON FUNCTION public.conversation_unblock_staff(uuid, text) TO servi
 DO $post$
 DECLARE v_src text;
 BEGIN
-  SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid)'::regprocedure;
-  IF md5(v_src) IS DISTINCT FROM '65048e9fce894750070f9509c2260556' THEN
+  SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid,uuid)'::regprocedure;
+  IF md5(v_src) IS DISTINCT FROM 'f61a742d624b1f445f5b442a06a1485c' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: the live body of public.message_gate is not the one this file declares';
   END IF;
-  IF (length(v_src) - length(replace(v_src, '  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or the ad''s seller for a first message; a block between the two, either way round,' || chr(10) || '  -- refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := v_seller;' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off', ''))) <> length('  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or the ad''s seller for a first message; a block between the two, either way round,' || chr(10) || '  -- refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := v_seller;' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off') THEN
+  IF (length(v_src) - length(replace(v_src, '  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or for a first message p_other (the asker a seller answers privately, ruling 1) or else' || chr(10) || '  -- the ad''s seller; a block between the two, either way round, refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := coalesce(p_other, v_seller);' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off', ''))) <> length('  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or for a first message p_other (the asker a seller answers privately, ruling 1) or else' || chr(10) || '  -- the ad''s seller; a block between the two, either way round, refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := coalesce(p_other, v_seller);' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: change 3 of public.message_gate is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or the ad''s seller for a first message; a block between the two, either way round,' || chr(10) || '  -- refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := v_seller;' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off', '  -- 5. the ad''s market has messaging off');
+  v_src := replace(v_src, '  -- 4a. cursor-stage3-x1 (DEC-682): the conversation, when one is named, is this ad''s and the sender''s, and no person ended it;' || chr(10) || '  -- the other person is its other party, or for a first message p_other (the asker a seller answers privately, ruling 1) or else' || chr(10) || '  -- the ad''s seller; a block between the two, either way round, refuses either''s new message' || chr(10) || '  IF p_conversation IS NOT NULL THEN' || chr(10) || '    SELECT CASE WHEN c.buyer_id = p_sender THEN c.seller_id ELSE c.buyer_id END INTO v_other' || chr(10) || '      FROM public.conversations c' || chr(10) || '     WHERE c.id = p_conversation AND c.listing_id = p_listing AND p_sender IN (c.buyer_id, c.seller_id);' || chr(10) || '    IF NOT FOUND THEN' || chr(10) || '      RETURN ''badValue'';' || chr(10) || '    END IF;' || chr(10) || '    SELECT max(p.ended_at) INTO v_closed FROM public.conversation_parties p WHERE p.conversation_id = p_conversation;' || chr(10) || '    IF v_closed IS NOT NULL THEN' || chr(10) || '      RETURN ''conversationEnded'';' || chr(10) || '    END IF;' || chr(10) || '  ELSE' || chr(10) || '    v_other := coalesce(p_other, v_seller);' || chr(10) || '  END IF;' || chr(10) || '  IF EXISTS (SELECT 1 FROM public.conversation_blocks b' || chr(10) || '              WHERE b.lifted_at IS NULL' || chr(10) || '                AND ((b.blocker_id = p_sender AND b.blocked_id = v_other) OR (b.blocker_id = v_other AND b.blocked_id = p_sender))) THEN' || chr(10) || '    RETURN ''blocked'';' || chr(10) || '  END IF;' || chr(10) || '  -- 5. the ad''s market has messaging off', '  -- 5. the ad''s market has messaging off');
   IF (length(v_src) - length(replace(v_src, '  SELECT l.status, l.sold_at, l.expires_at, l.seller_id INTO v_status, v_sold_at, v_expires, v_seller' || chr(10) || '', ''))) <> length('  SELECT l.status, l.sold_at, l.expires_at, l.seller_id INTO v_status, v_sold_at, v_expires, v_seller' || chr(10) || '') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: change 2 of public.message_gate is not present 1 time(s)';
   END IF;
@@ -615,17 +638,17 @@ DO $post$
 DECLARE v_src text;
 BEGIN
   SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text)'::regprocedure;
-  IF md5(v_src) IS DISTINCT FROM '4cbe9beff7a0ecb0b72391525d7bb866' THEN
+  IF md5(v_src) IS DISTINCT FROM '10e21a685007bcf72fd6c7844e264df8' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: the live body of public.message_store is not the one this file declares';
   END IF;
-  IF (length(v_src) - length(replace(v_src, '    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);', ''))) <> length('    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);') THEN
+  IF (length(v_src) - length(replace(v_src, '    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;', ''))) <> length('    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: change 2 of public.message_store is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);', '    v_gate := public.message_gate(p_sender, v_ad.id);');
-  IF (length(v_src) - length(replace(v_src, '    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);', ''))) <> length('    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);') THEN
+  v_src := replace(v_src, '    v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;', '    v_gate := public.message_gate(p_sender, v_ad.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN jsonb_build_object(''ok'', false, ''code'', v_gate);' || chr(10) || '    END IF;');
+  IF (length(v_src) - length(replace(v_src, '    -- cursor-stage3-x1 (ruling 1): the gate''s answer in the route''s form, a limit''s end in resets_at' || chr(10) || '    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;', ''))) <> length('    -- cursor-stage3-x1 (ruling 1): the gate''s answer in the route''s form, a limit''s end in resets_at' || chr(10) || '    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: change 1 of public.message_store is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);', '    v_gate := public.message_gate(p_sender, v_conv.listing_id);');
+  v_src := replace(v_src, '    -- cursor-stage3-x1 (ruling 1): the gate''s answer in the route''s form, a limit''s end in resets_at' || chr(10) || '    v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN public.message_gate_answer(v_gate);' || chr(10) || '    END IF;', '    v_gate := public.message_gate(p_sender, v_conv.listing_id);' || chr(10) || '    IF v_gate IS NOT NULL THEN' || chr(10) || '      RETURN jsonb_build_object(''ok'', false, ''code'', v_gate);' || chr(10) || '    END IF;');
   IF md5(v_src) IS DISTINCT FROM '30aa50fae1f5f42b245ef9a0f978dad8' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 post: public.message_store differs from the body it replaces by more than the named changes';
   END IF;
@@ -684,7 +707,9 @@ DECLARE
   v_m3     uuid;
   v_block  uuid;
   v_fn     text;
-  v_fns    text[] := ARRAY['public.message_gate(uuid,uuid,uuid)', 'public.message_store(uuid,text,uuid,uuid,text)',
+  v_rule   text;
+  v_limit  timestamptz;
+  v_fns    text[] := ARRAY['public.message_gate(uuid,uuid,uuid,uuid)', 'public.message_store(uuid,text,uuid,uuid,text)', 'public.message_gate_answer(text)',
                            'public.message_report_settle(uuid,boolean)', 'public.conversation_unblock_staff(uuid,text)'];
   v_doors  text[] := ARRAY['public.conversation_block(uuid)', 'public.conversation_end(uuid)', 'public.conversation_report(uuid,bigint,text)',
                            'public.conversation_messages(uuid,bigint,integer)'];
@@ -717,8 +742,9 @@ BEGIN
       RAISE EXCEPTION 'cursor-stage3-x1 file 3 proof (a): the grants or flags of % differ', v_fn;
     END IF;
   END LOOP;
-  IF md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM '65048e9fce894750070f9509c2260556'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '4cbe9beff7a0ecb0b72391525d7bb866'
+  IF md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid,uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'f61a742d624b1f445f5b442a06a1485c'
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '10e21a685007bcf72fd6c7844e264df8'
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_gate_answer(text)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'aaa2ea9ff729c5cdf4ef16825a4751f9'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.conversation_messages(uuid,bigint,integer)'::regprocedure), chr(13), '')) IS DISTINCT FROM '77bbd9b6de4d99015deb3093143308cc'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.conversation_block(uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'c2b2faf0d1df4ff29e7b07520d43c83c'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.conversation_end(uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM '6c2bf051c6da85aa3c875a6e35539dcf'
@@ -851,12 +877,14 @@ BEGIN
     v_got := (public.message_store(v_a, NULL, v_conv, gen_random_uuid(), 'hello?')) ->> 'code';
     v_got := v_got || ',' || ((public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'hello')) ->> 'code');
     v_got := v_got || ',' || public.message_gate(v_a, v_ad, NULL);
+    -- the seller's first message to the person a block stands with (a private answer's opening, ruling 1)
+    v_got := v_got || ',' || public.message_gate(v_b, v_ad, NULL, v_a);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_a::text)::text, true);
     v_ans := public.conversation_messages(v_conv, NULL, 50);
   END;
   BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);
-    IF v_got IS DISTINCT FROM 'blocked,blocked,blocked' THEN
+    IF v_got IS DISTINCT FROM 'blocked,blocked,blocked,blocked' THEN
       RAISE EXCEPTION 'cursor-stage3-x1 file 3 proof (d): the gate under a block answered %', v_got;
     END IF;
     -- the buyer's own first message, the seller's delivered one and the seller's hidden one as a stub: all three, as before the block
@@ -891,6 +919,21 @@ BEGIN
        OR EXISTS (SELECT 1 FROM public.standing_strikes s WHERE s.person_id IN (v_a, v_b)) THEN
       RAISE EXCEPTION 'cursor-stage3-x1 file 3 proof (f): the end answered %, then %', v_ans, v_got;
     END IF;
+    -- (g) a messaging limit answers in the route's form: the code bare, its end in resets_at (ruling 1). The proof's own conversation is
+    -- opened again on its scratch rows, and the buyer gets two strikes in the window (the ladder's second step, a limit)
+    UPDATE public.conversation_parties p SET ended_at = NULL WHERE p.conversation_id = v_conv;
+    SELECT p.code INTO v_rule FROM public.screening_policy p WHERE p.kind = 'rule' ORDER BY p.code LIMIT 1;
+    PERFORM public.standing_apply(v_a, 'messaging', 'message', gen_random_uuid(), v_rule, now() - interval '1 day');
+    PERFORM public.standing_apply(v_a, 'messaging', 'message', gen_random_uuid(), v_rule, NULL);
+    SELECT max(l.ends_at) INTO v_limit FROM public.standing_limits l WHERE l.person_id = v_a AND l.track = 'messaging' AND l.ended_at IS NULL;
+    v_ans := public.message_store(v_a, NULL, v_conv, gen_random_uuid(), 'still there?');
+  END;
+  BEGIN
+    IF v_rule IS NULL OR v_limit IS NULL OR v_ans ->> 'code' IS DISTINCT FROM 'messagingLimited' OR (v_ans ->> 'ok')::boolean IS NOT FALSE
+       OR (v_ans ->> 'resets_at')::timestamptz IS DISTINCT FROM v_limit
+       OR public.message_gate_answer('paused') IS DISTINCT FROM '{"ok": false, "code": "paused"}'::jsonb THEN
+      RAISE EXCEPTION 'cursor-stage3-x1 file 3 proof (g): the limited buyer''s send answered % (the limit ends %)', v_ans, v_limit;
+    END IF;
 
     RAISE EXCEPTION 'cursor-stage3-x1-file-3-proof-ok';
   END;
@@ -902,17 +945,20 @@ EXCEPTION WHEN raise_exception THEN
   IF EXISTS (SELECT 1 FROM auth.users WHERE email LIKE 'e2e-mig-s3x1f3-%')
      OR EXISTS (SELECT 1 FROM public.countries WHERE code = v_code)
      OR EXISTS (SELECT 1 FROM public.conversation_blocks b WHERE b.blocker_id IN (v_a, v_b))
-     OR EXISTS (SELECT 1 FROM public.staff_cases sc WHERE sc.reporter_id IN (v_a, v_b)) THEN
+     OR EXISTS (SELECT 1 FROM public.staff_cases sc WHERE sc.reporter_id IN (v_a, v_b))
+     OR EXISTS (SELECT 1 FROM public.standing_strikes s WHERE s.person_id IN (v_a, v_b)) THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 3 proof: a scratch row survived the rollback';
   END IF;
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x1-file-3
 
-REVOKE ALL ON FUNCTION public.message_gate(uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.message_gate(uuid, uuid, uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.message_gate(uuid, uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_gate(uuid, uuid, uuid, uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.message_store(uuid, text, uuid, uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.message_store(uuid, text, uuid, uuid, text) TO service_role;
+REVOKE ALL ON FUNCTION public.message_gate_answer(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_gate_answer(text) TO service_role;
 REVOKE ALL ON FUNCTION public.conversation_messages(uuid, bigint, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.conversation_messages(uuid, bigint, integer) TO authenticated, service_role;
 REVOKE ALL ON FUNCTION public.conversation_block(uuid) FROM PUBLIC, anon;

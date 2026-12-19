@@ -175,3 +175,8 @@ noActiveSet | a step the caller takes first, then retries (accept, set a place, 
 noDraft | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
 runOpen | the request changes nothing: the caller changes it
 tooManyItems | a size, count or shape limit on the caller's input
+alreadyAppealed | a rule over the rows related to the one named: the caller changes the request
+appealWindowClosed | a rule over the rows related to the one named: the caller changes the request
+notRefused | a rule over the rows related to the one named: the caller changes the request
+personDecided | a rule over the rows related to the one named: the caller changes the request
+severeNoAppeal | a rule over the rows related to the one named: the caller changes the request

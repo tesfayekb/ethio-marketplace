@@ -695,6 +695,15 @@ export type DoorCodeMap = {
   readonly admin_user_legal_history: "unknownUser";
   readonly admin_warned_listings: "badSize";
   readonly appeal_listing: "badValue" | "notYourListing" | "unknownDial";
+  readonly appeal_strike:
+    | "alreadyAppealed"
+    | "appealWindowClosed"
+    | "badValue"
+    | "notRefused"
+    | "notSignedIn"
+    | "personDecided"
+    | "severeNoAppeal"
+    | "unknownDial";
   readonly appeal_to_person: "badValue" | "notYourAppeal" | "unknownDial";
   readonly assign_role:
     | "badCountryCode"
@@ -798,6 +807,7 @@ export type DoorCodeMap = {
     | "notYourListing"
     | "nothingChanged"
     | "paused"
+    | "rateLimited"
     | "unknownDial";
   readonly listing_question_ask:
     | "acceptanceRequired"

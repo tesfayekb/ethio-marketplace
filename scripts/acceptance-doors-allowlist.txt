@@ -107,6 +107,7 @@ admin_upsert_country(text,text,text,text,integer) | staff | Writes countries; re
 admin_upsert_language(text,text,text,boolean,text[]) | staff | Writes languages; rejects callers lacking translations:manage before its mutations
 admin_upsert_location(uuid,uuid,text,text,text,text,text[],integer,double precision,double precision) | staff | Writes locations; rejects callers lacking locations:create, locations:update before its mutations
 appeal_listing(uuid,text) | account | Inserts only one screening_appeals row for the caller's own refused ad (checked on a row read as the caller), read by the decider; changes nothing a person sees; a refused seller keeps this door open while an acceptance is owed
+appeal_strike(uuid,text) | account | Inserts only one screening_appeals row for the caller's own strike of a message or a question (the strike read with the caller's id), read by the appeal judge; changes nothing a person sees; a person with a strike keeps this door open while an acceptance is owed
 appeal_to_person(uuid) | account | Inserts only one level-2 screening_appeals row for the caller's own settled appeal (checked on a row read as the caller), read by the decider; changes nothing a person sees; a refused seller keeps this door open while an acceptance is owed
 assign_role(uuid,text,character) | staff | Writes user_roles; rejects callers lacking roles:assign before its mutations
 begin_impersonation(uuid,text) | staff | Writes impersonation_sessions; rejects callers lacking super-admin before its mutations

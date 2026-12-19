@@ -369,6 +369,22 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
       ).toEqual(["message_store: spends a dial before its last message_gate answer"]);
     });
 
+    it("the store may answer the gate's refusal through message_gate_answer; another code is named", () => {
+      const answered = GOOD_STORE.replaceAll(
+        "RETURN jsonb_build_object('ok', false, 'code', v_gate)",
+        "RETURN public.message_gate_answer(v_gate)",
+      );
+      expect(answered).not.toEqual(GOOD_STORE);
+      expect(storeProblems("message_store", answered, GOOD_GATE)).toEqual([]);
+      expect(
+        storeProblems(
+          "message_store",
+          answered.replace("message_gate_answer(v_gate)", "message_gate_answer('paused')"),
+          GOOD_GATE,
+        ),
+      ).toEqual(["message_store: not every call of message_gate returns its refusal at once"]);
+    });
+
     it("a door on the shell raises the gate's refusal through message_gate_refuse; a write before it or another code is named", () => {
       const DOOR = [
         "BEGIN",

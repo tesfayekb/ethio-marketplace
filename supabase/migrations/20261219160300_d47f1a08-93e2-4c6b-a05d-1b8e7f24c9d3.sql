@@ -2,19 +2,20 @@
 -- cursor-stage3-x1 file 4 of 5: the seller tools (brief docs/governance/briefs/cursor-stage3-x1.md, contract 6; DEC-680, DEC-652, DEC-655).
 --   1. screening_dials: reply_speed_days 30 (7 to 90), reply_speed_min 3 (1 to 20), saved_replies_max 20 (1 to 50), away_max_days 60
 --      (1 to 365), site rows sealed with their limits. rate_dials: seller_tools, 30 an hour.
---   2. seller_tools (new): a person's Away mode (until, text, the text's judgement) and reply speed (the typical minutes, the answered
---      conversations counted, when it was refreshed). saved_replies (new): a person's saved texts, each with its judgement.
---   3. message_store, DROP and CREATE with a trailing p_kind (DEFAULT 'person'): THE STORE'S NAMED RULE, an automatic message (kind auto,
---      in a conversation that exists) is delivered at once and skips the judge; every other kind waits for it. A buyer's message while the
---      seller is Away (until later than now, the text passed) gets the seller's Away text as one automatic reply per conversation (its own
---      client id), unless the seller carries a live strike or a freeze. conversation_messages, whole: Seen (seen_seq, the other person's
---      last-seen number) only once the reader has written in the conversation.
+--   2. seller_tools (new): a person's Away mode (until, text) and reply speed (the typical minutes, the answered conversations counted,
+--      when it was refreshed). saved_replies (new): a person's saved texts. Neither text is judged when saved (ruling 1, DEC-706): a saved
+--      text is sent as an ordinary message, and the Away text as the Away reply, each judged then as any message.
+--   3. message_store, DROP and CREATE with a trailing p_kind (DEFAULT 'person') and p_question (DEFAULT NULL; the next file's private
+--      answer, refused here): THE STORE'S NAMED RULE, a starter's answer (kind auto, message_starter_answer's alone, built from the ad's
+--      own published fields) is delivered at once and skips the judge; every other message waits for it. A buyer's message while the
+--      seller is Away (until later than now) gets the seller's Away text as one automatic reply per conversation (its own client id),
+--      unless the seller carries a live strike or a freeze: kind auto, pending, with its own job, delivered or hidden by screening_apply.
+--      conversation_messages, whole: Seen (seen_seq, the other person's last-seen number) only once the reader has written in it.
 --   4. Doors: seller_away_set (Away on with an end and a text, or off with NULL), saved_reply_set (new with NULL, or the caller's own),
---      saved_reply_delete; each text judged once when saved (state pending until seller_text_verdict). my_seller_tools, the caller's own
---      tools. seller_reply_speed, the public read door: an ad's seller's typical reply minutes once reply_speed_min conversations are answered.
+--      saved_reply_delete; my_seller_tools, the caller's own tools. seller_reply_speed, the public read door: an ad's seller's typical reply
+--      minutes once reply_speed_min conversations are answered.
 --   5. Service-only: message_starter_answer (a starter's answer from the ad's own fields, through the store as kind auto, once per starter
---      per conversation); seller_texts_to_judge and seller_text_verdict (the judging of a saved text: a verdict names the text's md5, so an
---      edited text is never judged by an older verdict); reply_speed_core (p_at, p_only) and reply_speed_run (the minute run refreshes it).
+--      per conversation); reply_speed_core (p_at, p_only) and reply_speed_run (the minute run refreshes it).
 -- K4: the proof's scratch codes (XZ, XTS) are the proof's own, recorded here. Chained after file 3 (the mark 20261219170200); its own mark is
 -- the last line. Proofs on scratch rows only, under a sentinel rollback.
 
@@ -30,11 +31,11 @@ BEGIN
   IF to_regclass('public.seller_tools') IS NOT NULL OR to_regclass('public.saved_replies') IS NOT NULL
      OR EXISTS (SELECT 1 FROM public.screening_dials d WHERE d.dial IN ('reply_speed_days', 'reply_speed_min', 'saved_replies_max', 'away_max_days'))
      OR EXISTS (SELECT 1 FROM public.rate_dials d WHERE d.action = 'seller_tools')
-     OR to_regprocedure('public.message_store(uuid,text,uuid,uuid,text,text)') IS NOT NULL THEN
+     OR to_regprocedure('public.message_store(uuid,text,uuid,uuid,text,text,uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4: an object of this file already exists';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text)'::regprocedure)
-       IS DISTINCT FROM '4cbe9beff7a0ecb0b72391525d7bb866'
+       IS DISTINCT FROM '10e21a685007bcf72fd6c7844e264df8'
      OR (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.conversation_messages(uuid,bigint,integer)'::regprocedure)
        IS DISTINCT FROM '77bbd9b6de4d99015deb3093143308cc' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4: a live body this file redeclares is not the one it was written from';
@@ -56,33 +57,28 @@ CREATE TABLE public.seller_tools (
   user_id           uuid        PRIMARY KEY REFERENCES public.profiles (user_id) ON DELETE CASCADE,
   away_until        timestamptz NULL,
   away_text         text        NULL CONSTRAINT seller_tools_away_text_length CHECK (char_length(away_text) BETWEEN 1 AND 4000),
-  away_state        text        NULL CHECK (away_state IN ('pending', 'passed', 'refused')),
   reply_minutes     integer     NULL CHECK (reply_minutes >= 0),
   reply_count       integer     NOT NULL DEFAULT 0 CHECK (reply_count >= 0),
   reply_at          timestamptz NULL,
   home_country_code character(2) NULL,
   created_at        timestamptz NOT NULL DEFAULT now(),
   updated_at        timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT seller_tools_away_judged CHECK ((away_text IS NULL) = (away_state IS NULL)),
   CONSTRAINT seller_tools_away_has_text CHECK (away_until IS NULL OR away_text IS NOT NULL)
 );
 COMMENT ON TABLE public.seller_tools IS
-  'Cursor stage 3 x1 (contract 6): a person''s Away mode (its end, its text and the text''s judgement) and reply speed (the typical minutes over reply_speed_days, the answered conversations counted, when it was refreshed). Service-only; written by seller_away_set, seller_text_verdict and reply_speed_core.';
-CREATE INDEX seller_tools_pending_idx ON public.seller_tools (updated_at) WHERE away_state = 'pending';
+  'Cursor stage 3 x1 (contract 6): a person''s Away mode (its end and its text, judged as the Away reply message the store writes, ruling 1) and reply speed (the typical minutes over reply_speed_days, the answered conversations counted, when it was refreshed). Service-only; written by seller_away_set and reply_speed_core.';
 
 CREATE TABLE public.saved_replies (
   id                uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id           uuid        NOT NULL REFERENCES public.profiles (user_id) ON DELETE CASCADE,
   body              text        NOT NULL CONSTRAINT saved_replies_body_length CHECK (char_length(body) BETWEEN 1 AND 4000),
-  state             text        NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'passed', 'refused')),
   home_country_code character(2) NULL,
   created_at        timestamptz NOT NULL DEFAULT now(),
   updated_at        timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE public.saved_replies IS
-  'Cursor stage 3 x1 (contract 6): a person''s saved texts, each judged once when saved (state); the composer inserts one as an ordinary message, which passes the judge again. Service-only; written by saved_reply_set, saved_reply_delete and seller_text_verdict.';
+  'Cursor stage 3 x1 (contract 6): a person''s saved texts, not judged when saved (ruling 1): the composer inserts one as an ordinary message, which the judge reads then. Service-only; written by saved_reply_set and saved_reply_delete.';
 CREATE INDEX saved_replies_user_idx ON public.saved_replies (user_id, created_at);
-CREATE INDEX saved_replies_pending_idx ON public.saved_replies (updated_at) WHERE state = 'pending';
 
 REVOKE ALL ON public.seller_tools FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.saved_replies FROM PUBLIC, anon, authenticated;
@@ -108,7 +104,8 @@ CREATE TRIGGER update_saved_replies_updated_at
 -- ------------------------------------------------------------ 3. the store and the reader
 DROP FUNCTION public.message_store(uuid, text, uuid, uuid, text);
 CREATE OR REPLACE FUNCTION public.message_store(
-  p_sender uuid, p_listing_public_id text, p_conversation uuid, p_client_id uuid, p_body text, p_kind text DEFAULT 'person'
+  p_sender uuid, p_listing_public_id text, p_conversation uuid, p_client_id uuid, p_body text, p_kind text DEFAULT 'person',
+  p_question uuid DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -133,8 +130,10 @@ BEGIN
   -- 1. the shape of the call: exactly one way in, a client id, a body of 1 to the working limit once trimmed
   IF p_sender IS NULL OR p_client_id IS NULL OR p_body IS NULL
      OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)
-     -- cursor-stage3-x1 (contract 6): a person's message, or an automatic one in a conversation that exists
-     OR p_kind IS NULL OR p_kind NOT IN ('person', 'auto') OR (p_kind = 'auto' AND p_conversation IS NULL) THEN
+     -- cursor-stage3-x1 (contract 6): a person's message, or a starter's answer (kind auto) in a conversation that exists
+     OR p_kind IS NULL OR p_kind NOT IN ('person', 'auto') OR (p_kind = 'auto' AND p_conversation IS NULL)
+     -- cursor-stage3-x1 (ruling 1): a question's private answer is the next file's case; none is taken here
+     OR p_question IS NOT NULL THEN
     RETURN jsonb_build_object('ok', false, 'code', 'badValue');
   END IF;
   v_body := regexp_replace(p_body, '^[[:space:]]+|[[:space:]]+$', '', 'g');
@@ -152,9 +151,10 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'code', 'conversationNotFound');
     END IF;
     v_have := true;
+    -- cursor-stage3-x1 (ruling 1): the gate's answer in the route's form, a limit's end in resets_at
     v_gate := public.message_gate(p_sender, v_conv.listing_id, v_conv.id);
     IF v_gate IS NOT NULL THEN
-      RETURN jsonb_build_object('ok', false, 'code', v_gate);
+      RETURN public.message_gate_answer(v_gate);
     END IF;
   ELSE
     -- held against a delete until this call's rows are written, as reveal_listing_contact holds it
@@ -169,7 +169,7 @@ BEGIN
     v_have := FOUND;
     v_gate := public.message_gate(p_sender, v_ad.id, v_conv.id);
     IF v_gate IS NOT NULL THEN
-      RETURN jsonb_build_object('ok', false, 'code', v_gate);
+      RETURN public.message_gate_answer(v_gate);
     END IF;
     IF NOT v_have THEN
       -- a NEW conversation needs a live ad: one sold, closed, expired or paused takes messages only where one exists
@@ -221,8 +221,8 @@ BEGIN
   END IF;
 
   v_seq := v_conv.next_seq;
-  -- THE STORE'S NAMED RULE (contract 6): an automatic message (an answer from the ad's own fields) is delivered at once and skips
-  -- the judge; every other message waits for it in state pending
+  -- THE STORE'S NAMED RULE (contract 6, ruling 1): a starter's answer (kind auto, message_starter_answer's alone, built from the ad's
+  -- own published fields) is delivered at once and skips the judge; every other message, the Away reply too, waits for it pending
   INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)
   VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,
           CASE WHEN p_kind = 'auto' THEN 'delivered' ELSE 'pending' END,
@@ -240,21 +240,22 @@ BEGIN
     PERFORM public.message_notify_received(v_msg.id);
   ELSE
     v_job := public.screening_enqueue('message', v_msg.id);
-    -- cursor-stage3-x1 (contract 6): the seller's Away reply, once per conversation (its own client id), to a buyer's message while
-    -- Away mode is on, its text passed the judge when it was saved, and the seller carries no live strike and no freeze
+    -- cursor-stage3-x1 (contract 6, ruling 1): the seller's Away reply, once per conversation (its own client id), to a buyer's message
+    -- while Away mode is on and the seller carries no live strike and no freeze: an automatic message that waits for the judge in
+    -- state pending with its own job, delivered or hidden by screening_apply as any message (DEC-706)
     IF p_sender = v_conv.buyer_id THEN
       SELECT t.* INTO v_away FROM public.seller_tools t
-       WHERE t.user_id = v_conv.seller_id AND t.away_until > now() AND t.away_state = 'passed';
+       WHERE t.user_id = v_conv.seller_id AND t.away_until > now();
       v_auto := md5(v_conv.id::text || ':away')::uuid;
       IF v_away.user_id IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)
          AND NOT public.message_frozen(v_conv.seller_id)
          AND (public.standing_state(v_conv.seller_id) ->> 'strikes')::integer = 0 THEN
-        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)
-        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, 'auto', v_away.away_text, v_auto, v_conv.country_code, 'delivered', now(), now())
+        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state)
+        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, 'auto', v_away.away_text, v_auto, v_conv.country_code, 'pending')
         RETURNING id INTO v_auto;
         UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;
-        PERFORM public.message_notify_received(v_auto);
+        PERFORM public.screening_enqueue('message', v_auto);
       END IF;
     END IF;
   END IF;
@@ -262,10 +263,10 @@ BEGIN
                             'state', v_msg.state, 'replay', false, 'job', v_job);
 END
 $store$;
-COMMENT ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text) IS
-  'Cursor stage 3 b1, b2, x1: the one writer of messages and conversations, after message_gate: a person''s message waits for the judge (its screening job written with it); THE STORE''S NAMED RULE: an automatic message (kind auto, in a conversation that exists) is delivered at once and skips the judge; a buyer''s message while the seller is Away gets one automatic reply per conversation. A retry under the same client id answers the stored message. Service role only.';
-REVOKE ALL ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text) TO service_role;
+COMMENT ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text, uuid) IS
+  'Cursor stage 3 b1, b2, x1: the one writer of messages and conversations, after message_gate: a message waits for the judge (its screening job written with it); THE STORE''S NAMED RULE: only message_starter_answer''s answers (kind auto, built from the ad''s own published fields, in a conversation that exists) are delivered at once and skip the judge; a buyer''s message while the seller is Away gets one Away reply per conversation, kind auto, pending, with its own job. p_question is refused until the private answer''s file. A retry under the same client id answers the stored message. Service role only.';
+REVOKE ALL ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.conversation_messages(p_conversation uuid, p_after_seq bigint, p_limit integer)
 RETURNS jsonb
@@ -352,21 +353,19 @@ BEGIN
      OR p_until <= now() OR p_until > now() + make_interval(days => public.screening_dial('away_max_days')::integer) THEN
     PERFORM public.door_refuse('badValue');
   END IF;
-  -- judged once when saved: a changed text waits for the judge again, the same text keeps its judgement
-  INSERT INTO public.seller_tools (user_id, away_until, away_text, away_state, home_country_code)
-  VALUES (v_ctx.uid, p_until, v_text, 'pending', (SELECT d.home_country_code FROM public.user_directory d WHERE d.user_id = v_ctx.uid))
+  -- not judged here (ruling 1): each Away reply the store writes from this text waits for the judge as any message
+  INSERT INTO public.seller_tools (user_id, away_until, away_text, home_country_code)
+  VALUES (v_ctx.uid, p_until, v_text, (SELECT d.home_country_code FROM public.user_directory d WHERE d.user_id = v_ctx.uid))
   ON CONFLICT (user_id) DO UPDATE
-     SET away_until = EXCLUDED.away_until,
-         away_state = CASE WHEN seller_tools.away_text IS NOT DISTINCT FROM EXCLUDED.away_text THEN seller_tools.away_state ELSE 'pending' END,
-         away_text  = EXCLUDED.away_text
+     SET away_until = EXCLUDED.away_until, away_text = EXCLUDED.away_text
   RETURNING * INTO v_row;
-  RETURN jsonb_build_object('ok', true, 'away', true, 'until', v_row.away_until, 'state', v_row.away_state);
+  RETURN jsonb_build_object('ok', true, 'away', true, 'until', v_row.away_until);
 EXCEPTION WHEN SQLSTATE 'P0D01' THEN
   RETURN public.door_refused('seller_away_set', 'seller_tools', SQLERRM);
 END
 $door$;
 COMMENT ON FUNCTION public.seller_away_set(timestamptz, text) IS
-  'Cursor stage 3 x1 (contract 6, DEC-680): the caller''s Away mode on, with an end (later than now, at most away_max_days ahead) and a text (1 to the message limit), or off with a NULL end (the text kept). A changed text waits for the judge; only a passed text answers buyers. Rate-gated seller_tools.';
+  'Cursor stage 3 x1 (contract 6, DEC-680): the caller''s Away mode on, with an end (later than now, at most away_max_days ahead) and a text (1 to the message limit), or off with a NULL end (the text kept). The text is judged in each Away reply the store writes (ruling 1). Rate-gated seller_tools.';
 REVOKE ALL ON FUNCTION public.seller_away_set(timestamptz, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.seller_away_set(timestamptz, text) TO authenticated, service_role;
 
@@ -394,21 +393,18 @@ BEGIN
     VALUES (v_ctx.uid, v_text, (SELECT d.home_country_code FROM public.user_directory d WHERE d.user_id = v_ctx.uid))
     RETURNING * INTO v_row;
   ELSE
-    -- judged once when saved: a changed text waits for the judge again, the same text keeps its judgement
-    UPDATE public.saved_replies r
-       SET state = CASE WHEN r.body = v_text THEN r.state ELSE 'pending' END,
-           body  = v_text
+    UPDATE public.saved_replies r SET body = v_text
      WHERE r.id = p_reply AND r.user_id = v_ctx.uid
     RETURNING * INTO v_row;
     IF NOT FOUND THEN PERFORM public.door_refuse('badValue', 'reply'); END IF;
   END IF;
-  RETURN jsonb_build_object('ok', true, 'reply', v_row.id, 'state', v_row.state);
+  RETURN jsonb_build_object('ok', true, 'reply', v_row.id);
 EXCEPTION WHEN SQLSTATE 'P0D01' THEN
   RETURN public.door_refused('saved_reply_set', 'seller_tools', SQLERRM);
 END
 $door$;
 COMMENT ON FUNCTION public.saved_reply_set(uuid, text) IS
-  'Cursor stage 3 x1 (contract 6, DEC-655): a new saved text (p_reply NULL, at most saved_replies_max, savedReplyLimit past it) or a change to the caller''s own; a changed text waits for the judge. The composer sends one as an ordinary message, judged again. Rate-gated seller_tools.';
+  'Cursor stage 3 x1 (contract 6, DEC-655): a new saved text (p_reply NULL, at most saved_replies_max, savedReplyLimit past it) or a change to the caller''s own; not judged when saved (ruling 1): the composer sends one as an ordinary message, which the judge reads then. Rate-gated seller_tools.';
 REVOKE ALL ON FUNCTION public.saved_reply_set(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.saved_reply_set(uuid, text) TO authenticated, service_role;
 
@@ -451,14 +447,14 @@ BEGIN
   SELECT t.* INTO v_row FROM public.seller_tools t WHERE t.user_id = v_uid;
   RETURN jsonb_build_object(
     'away', jsonb_build_object('on', coalesce(v_row.away_until > now(), false), 'until', v_row.away_until,
-                               'text', v_row.away_text, 'state', v_row.away_state),
-    'replies', coalesce((SELECT jsonb_agg(jsonb_build_object('reply', r.id, 'text', r.body, 'state', r.state) ORDER BY r.created_at, r.id)
+                               'text', v_row.away_text),
+    'replies', coalesce((SELECT jsonb_agg(jsonb_build_object('reply', r.id, 'text', r.body) ORDER BY r.created_at, r.id)
                            FROM public.saved_replies r WHERE r.user_id = v_uid), '[]'::jsonb),
     'reply_speed', jsonb_build_object('minutes', v_row.reply_minutes, 'answered', coalesce(v_row.reply_count, 0)));
 END
 $door$;
 COMMENT ON FUNCTION public.my_seller_tools() IS
-  'Cursor stage 3 x1 (contract 6): the caller''s own seller tools: Away mode (on, its end, its text and judgement), the saved texts with theirs, and the stored reply speed. Reads only; a reader door, no dial.';
+  'Cursor stage 3 x1 (contract 6): the caller''s own seller tools: Away mode (on, its end, its text), the saved texts, and the stored reply speed. Reads only; a reader door, no dial.';
 REVOKE ALL ON FUNCTION public.my_seller_tools() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.my_seller_tools() TO authenticated, service_role;
 
@@ -516,60 +512,6 @@ COMMENT ON FUNCTION public.message_starter_answer(uuid, text, text) IS
   'Cursor stage 3 x1 (contract 6): a starter''s answer from the ad''s own fields (src/server/messages/auto-answer.ts composes it), stored by message_store as the seller''s automatic message, once per starter per conversation (a second is the store''s replay). The store''s gate answers for the seller. Service role only.';
 REVOKE ALL ON FUNCTION public.message_starter_answer(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.message_starter_answer(uuid, text, text) TO service_role;
-
-CREATE FUNCTION public.seller_texts_to_judge(p_limit integer)
-RETURNS jsonb
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $judge$
-BEGIN
-  IF p_limit IS NULL OR p_limit < 1 OR p_limit > 100 THEN
-    RETURN NULL;
-  END IF;
-  RETURN coalesce((
-    SELECT jsonb_agg(jsonb_build_object('kind', t.kind, 'item', t.item, 'text', t.body, 'md5', md5(t.body)) ORDER BY t.at, t.item)
-      FROM (SELECT 'away' AS kind, s.user_id AS item, s.away_text AS body, s.updated_at AS at
-              FROM public.seller_tools s WHERE s.away_state = 'pending'
-            UNION ALL
-            SELECT 'saved_reply', r.id, r.body, r.updated_at
-              FROM public.saved_replies r WHERE r.state = 'pending'
-             ORDER BY 4, 2
-             LIMIT p_limit) t), '[]'::jsonb);
-END
-$judge$;
-COMMENT ON FUNCTION public.seller_texts_to_judge(integer) IS
-  'Cursor stage 3 x1 (contract 6): the saved texts waiting for the judge, oldest first, at most p_limit (1 to 100): kind (away, saved_reply), item, text and the text''s md5 the verdict must name. Reads only. Service role only.';
-REVOKE ALL ON FUNCTION public.seller_texts_to_judge(integer) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.seller_texts_to_judge(integer) TO service_role;
-
-CREATE FUNCTION public.seller_text_verdict(p_kind text, p_item uuid, p_text_md5 text, p_passed boolean)
-RETURNS text
-LANGUAGE plpgsql
-VOLATILE
-SECURITY DEFINER
-SET search_path = public
-AS $verdict$
-BEGIN
-  IF p_kind IS NULL OR p_kind NOT IN ('away', 'saved_reply') OR p_item IS NULL OR p_text_md5 IS NULL OR p_passed IS NULL THEN
-    RETURN 'badValue';
-  END IF;
-  -- the verdict of the text it judged: a text edited since is still pending and waits for its own
-  IF p_kind = 'away' THEN
-    UPDATE public.seller_tools s SET away_state = CASE WHEN p_passed THEN 'passed' ELSE 'refused' END
-     WHERE s.user_id = p_item AND s.away_state = 'pending' AND md5(s.away_text) = p_text_md5;
-  ELSE
-    UPDATE public.saved_replies r SET state = CASE WHEN p_passed THEN 'passed' ELSE 'refused' END
-     WHERE r.id = p_item AND r.state = 'pending' AND md5(r.body) = p_text_md5;
-  END IF;
-  RETURN CASE WHEN FOUND THEN 'applied' ELSE 'stale' END;
-END
-$verdict$;
-COMMENT ON FUNCTION public.seller_text_verdict(text, uuid, text, boolean) IS
-  'Cursor stage 3 x1 (contract 6): the judge''s verdict on a saved text (away or saved_reply), applied only while the text is still the one it judged (its md5) and pending: applied, or stale. Service role only.';
-REVOKE ALL ON FUNCTION public.seller_text_verdict(text, uuid, text, boolean) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.seller_text_verdict(text, uuid, text, boolean) TO service_role;
 
 CREATE FUNCTION public.reply_speed_core(p_at timestamptz, p_only uuid[])
 RETURNS integer
@@ -646,27 +588,27 @@ GRANT EXECUTE ON FUNCTION public.reply_speed_run() TO service_role;
 DO $post$
 DECLARE v_src text;
 BEGIN
-  SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text,text)'::regprocedure;
-  IF md5(v_src) IS DISTINCT FROM '5fb02e623a94d6becc2c931029f17cf6' THEN
+  SELECT replace(p.prosrc, chr(13), '') INTO v_src FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text,text,uuid)'::regprocedure;
+  IF md5(v_src) IS DISTINCT FROM 'f349c650a3a167a6858aecc1ec1b15ca' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: the live body of public.message_store is not the one this file declares';
   END IF;
-  IF (length(v_src) - length(replace(v_src, '  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message while' || chr(10) || '    -- Away mode is on, its text passed the judge when it was saved, and the seller carries no live strike and no freeze' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now() AND t.away_state = ''passed'';' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''delivered'', now(), now())' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.message_notify_received(v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '', ''))) <> length('  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message while' || chr(10) || '    -- Away mode is on, its text passed the judge when it was saved, and the seller carries no live strike and no freeze' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now() AND t.away_state = ''passed'';' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''delivered'', now(), now())' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.message_notify_received(v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '') THEN
+  IF (length(v_src) - length(replace(v_src, '  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6, ruling 1): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message' || chr(10) || '    -- while Away mode is on and the seller carries no live strike and no freeze: an automatic message that waits for the judge in' || chr(10) || '    -- state pending with its own job, delivered or hidden by screening_apply as any message (DEC-706)' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now();' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''pending'')' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.screening_enqueue(''message'', v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '', ''))) <> length('  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6, ruling 1): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message' || chr(10) || '    -- while Away mode is on and the seller carries no live strike and no freeze: an automatic message that waits for the judge in' || chr(10) || '    -- state pending with its own job, delivered or hidden by screening_apply as any message (DEC-706)' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now();' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''pending'')' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.screening_enqueue(''message'', v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: change 4 of public.message_store is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message while' || chr(10) || '    -- Away mode is on, its text passed the judge when it was saved, and the seller carries no live strike and no freeze' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now() AND t.away_state = ''passed'';' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''delivered'', now(), now())' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.message_notify_received(v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '', '  v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '');
-  IF (length(v_src) - length(replace(v_src, '  -- THE STORE''S NAMED RULE (contract 6): an automatic message (an answer from the ad''s own fields) is delivered at once and skips' || chr(10) || '  -- the judge; every other message waits for it in state pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '', ''))) <> length('  -- THE STORE''S NAMED RULE (contract 6): an automatic message (an answer from the ad''s own fields) is delivered at once and skips' || chr(10) || '  -- the judge; every other message waits for it in state pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '') THEN
+  v_src := replace(v_src, '  IF p_kind = ''auto'' THEN' || chr(10) || '    PERFORM public.message_notify_received(v_msg.id);' || chr(10) || '  ELSE' || chr(10) || '    v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '    -- cursor-stage3-x1 (contract 6, ruling 1): the seller''s Away reply, once per conversation (its own client id), to a buyer''s message' || chr(10) || '    -- while Away mode is on and the seller carries no live strike and no freeze: an automatic message that waits for the judge in' || chr(10) || '    -- state pending with its own job, delivered or hidden by screening_apply as any message (DEC-706)' || chr(10) || '    IF p_sender = v_conv.buyer_id THEN' || chr(10) || '      SELECT t.* INTO v_away FROM public.seller_tools t' || chr(10) || '       WHERE t.user_id = v_conv.seller_id AND t.away_until > now();' || chr(10) || '      v_auto := md5(v_conv.id::text || '':away'')::uuid;' || chr(10) || '      IF v_away.user_id IS NOT NULL' || chr(10) || '         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv.id AND m.client_id = v_auto)' || chr(10) || '         AND NOT public.message_frozen(v_conv.seller_id)' || chr(10) || '         AND (public.standing_state(v_conv.seller_id) ->> ''strikes'')::integer = 0 THEN' || chr(10) || '        INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state)' || chr(10) || '        VALUES (v_conv.id, v_seq + 1, v_conv.seller_id, ''auto'', v_away.away_text, v_auto, v_conv.country_code, ''pending'')' || chr(10) || '        RETURNING id INTO v_auto;' || chr(10) || '        UPDATE public.conversations SET next_seq = v_seq + 2, last_message_at = now() WHERE id = v_conv.id;' || chr(10) || '        PERFORM public.screening_enqueue(''message'', v_auto);' || chr(10) || '      END IF;' || chr(10) || '    END IF;' || chr(10) || '  END IF;' || chr(10) || '', '  v_job := public.screening_enqueue(''message'', v_msg.id);' || chr(10) || '');
+  IF (length(v_src) - length(replace(v_src, '  -- THE STORE''S NAMED RULE (contract 6, ruling 1): a starter''s answer (kind auto, message_starter_answer''s alone, built from the ad''s' || chr(10) || '  -- own published fields) is delivered at once and skips the judge; every other message, the Away reply too, waits for it pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '', ''))) <> length('  -- THE STORE''S NAMED RULE (contract 6, ruling 1): a starter''s answer (kind auto, message_starter_answer''s alone, built from the ad''s' || chr(10) || '  -- own published fields) is delivered at once and skips the judge; every other message, the Away reply too, waits for it pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: change 3 of public.message_store is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '  -- THE STORE''S NAMED RULE (contract 6): an automatic message (an answer from the ad''s own fields) is delivered at once and skips' || chr(10) || '  -- the judge; every other message waits for it in state pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '', '  INSERT INTO public.messages (conversation_id, seq, sender_id, body, client_id, country_code)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, v_body, p_client_id, v_conv.country_code)' || chr(10) || '');
-  IF (length(v_src) - length(replace(v_src, '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or an automatic one in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL) THEN', ''))) <> length('     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or an automatic one in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL) THEN') THEN
+  v_src := replace(v_src, '  -- THE STORE''S NAMED RULE (contract 6, ruling 1): a starter''s answer (kind auto, message_starter_answer''s alone, built from the ad''s' || chr(10) || '  -- own published fields) is delivered at once and skips the judge; every other message, the Away reply too, waits for it pending' || chr(10) || '  INSERT INTO public.messages (conversation_id, seq, sender_id, author_kind, body, client_id, country_code, state, delivered_at, judged_at)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, p_kind, v_body, p_client_id, v_conv.country_code,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN ''delivered'' ELSE ''pending'' END,' || chr(10) || '          CASE WHEN p_kind = ''auto'' THEN now() END, CASE WHEN p_kind = ''auto'' THEN now() END)' || chr(10) || '', '  INSERT INTO public.messages (conversation_id, seq, sender_id, body, client_id, country_code)' || chr(10) || '  VALUES (v_conv.id, v_seq, p_sender, v_body, p_client_id, v_conv.country_code)' || chr(10) || '');
+  IF (length(v_src) - length(replace(v_src, '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or a starter''s answer (kind auto) in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (ruling 1): a question''s private answer is the next file''s case; none is taken here' || chr(10) || '     OR p_question IS NOT NULL THEN', ''))) <> length('     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or a starter''s answer (kind auto) in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (ruling 1): a question''s private answer is the next file''s case; none is taken here' || chr(10) || '     OR p_question IS NOT NULL THEN') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: change 2 of public.message_store is not present 1 time(s)';
   END IF;
-  v_src := replace(v_src, '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or an automatic one in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL) THEN', '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL) THEN');
+  v_src := replace(v_src, '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (contract 6): a person''s message, or a starter''s answer (kind auto) in a conversation that exists' || chr(10) || '     OR p_kind IS NULL OR p_kind NOT IN (''person'', ''auto'') OR (p_kind = ''auto'' AND p_conversation IS NULL)' || chr(10) || '     -- cursor-stage3-x1 (ruling 1): a question''s private answer is the next file''s case; none is taken here' || chr(10) || '     OR p_question IS NOT NULL THEN', '     OR (p_listing_public_id IS NULL) = (p_conversation IS NULL) THEN');
   IF (length(v_src) - length(replace(v_src, '  v_job     uuid;' || chr(10) || '  v_away    public.seller_tools%ROWTYPE;' || chr(10) || '  v_auto    uuid;' || chr(10) || 'BEGIN', ''))) <> length('  v_job     uuid;' || chr(10) || '  v_away    public.seller_tools%ROWTYPE;' || chr(10) || '  v_auto    uuid;' || chr(10) || 'BEGIN') THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: change 1 of public.message_store is not present 1 time(s)';
   END IF;
   v_src := replace(v_src, '  v_job     uuid;' || chr(10) || '  v_away    public.seller_tools%ROWTYPE;' || chr(10) || '  v_auto    uuid;' || chr(10) || 'BEGIN', '  v_job     uuid;' || chr(10) || 'BEGIN');
-  IF md5(v_src) IS DISTINCT FROM '4cbe9beff7a0ecb0b72391525d7bb866' THEN
+  IF md5(v_src) IS DISTINCT FROM '10e21a685007bcf72fd6c7844e264df8' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 post: public.message_store differs from the body it replaces by more than the named changes';
   END IF;
 END $post$;
@@ -688,10 +630,9 @@ END $post$;
 
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
 --   (a) the catalog: the dials; the two tables closed; the old store gone; the functions' grants, flags and bodies as declared.
---   (b) Away: a text waiting for the judge answers no buyer; once passed, a buyer's message gets one automatic reply and the next none;
---       a verdict on an older text is stale; Away off, and off again is nothingChanged.
---   (c) saved replies: a new one waits for the judge; the same text keeps its judgement, a changed one waits again; delete, and delete
---       again is nothingChanged; past saved_replies_max, savedReplyLimit.
+--   (b) Away: a buyer's first message gets one Away reply, kind auto, pending, with its own job (the judge reads it as any message), and
+--       the next messages none; Away off, and off again is nothingChanged; an end past away_max_days is badValue.
+--   (c) saved replies: new, changed and deleted, nothing judged; delete again is nothingChanged; past saved_replies_max, savedReplyLimit.
 --   (d) a starter's answer: an automatic message of the seller, delivered, with no job; the same starter again is the store's replay; a
 --       starter code off its form is badValue.
 --   (e) Seen: the reader who never wrote reads no seen number; once written, the other person's.
@@ -724,12 +665,10 @@ DECLARE
   v_convs  uuid[] := ARRAY[]::uuid[];
   v_ans    jsonb;
   v_got    text;
-  v_md5    text;
   v_reply  uuid;
   v_i      integer;
   v_fn     text;
-  v_fns    text[] := ARRAY['public.message_store(uuid,text,uuid,uuid,text,text)', 'public.message_starter_answer(uuid,text,text)',
-                           'public.seller_texts_to_judge(integer)', 'public.seller_text_verdict(text,uuid,text,boolean)',
+  v_fns    text[] := ARRAY['public.message_store(uuid,text,uuid,uuid,text,text,uuid)', 'public.message_starter_answer(uuid,text,text)',
                            'public.reply_speed_core(timestamptz,uuid[])', 'public.reply_speed_run()'];
   v_doors  text[] := ARRAY['public.seller_away_set(timestamptz,text)', 'public.saved_reply_set(uuid,text)', 'public.saved_reply_delete(uuid)',
                            'public.my_seller_tools()', 'public.conversation_messages(uuid,bigint,integer)'];
@@ -746,8 +685,11 @@ BEGIN
               WHERE has_table_privilege('anon', t, 'SELECT') OR has_table_privilege('authenticated', t, 'SELECT')
                  OR has_table_privilege('authenticated', t, 'INSERT') OR has_table_privilege('authenticated', t, 'UPDATE')
                  OR NOT (SELECT c.relrowsecurity FROM pg_class c WHERE c.oid = t::regclass))
-     OR to_regprocedure('public.message_store(uuid,text,uuid,uuid,text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (a): a new table is not closed, or the old store stands';
+     OR to_regprocedure('public.message_store(uuid,text,uuid,uuid,text)') IS NOT NULL
+     OR EXISTS (SELECT 1 FROM information_schema.columns c
+                 WHERE c.table_schema = 'public' AND ((c.table_name = 'seller_tools' AND c.column_name = 'away_state')
+                                                   OR (c.table_name = 'saved_replies' AND c.column_name = 'state'))) THEN
+    RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (a): a new table is not closed, a text carries a judgement, or the old store stands';
   END IF;
   FOREACH v_fn IN ARRAY v_fns LOOP
     IF EXISTS (SELECT 1 FROM aclexplode((SELECT proacl FROM pg_proc WHERE oid = v_fn::regprocedure)) a WHERE a.grantee = 0)
@@ -770,16 +712,14 @@ BEGIN
      OR EXISTS (SELECT 1 FROM aclexplode((SELECT proacl FROM pg_proc WHERE oid = 'public.seller_reply_speed(text)'::regprocedure)) a WHERE a.grantee = 0) THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (a): the grants of the public read door differ';
   END IF;
-  IF md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '5fb02e623a94d6becc2c931029f17cf6'
+  IF md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text,text,uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'f349c650a3a167a6858aecc1ec1b15ca'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.conversation_messages(uuid,bigint,integer)'::regprocedure), chr(13), '')) IS DISTINCT FROM '7805bacf53f70ee1b6bc2aa99876f2bc'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.seller_away_set(timestamptz,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '54a964b5cd3bc8a3cd861d5add1ee9d4'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.saved_reply_set(uuid,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '6920ffcf69d7c100d620b048b29b813f'
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.seller_away_set(timestamptz,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '3934d9d0087239e135c8e853d5672ee3'
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.saved_reply_set(uuid,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '986ce8d7f11fdfdd3ed6fe12028f74a5'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.saved_reply_delete(uuid)'::regprocedure), chr(13), '')) IS DISTINCT FROM '91dc2ce68ef3bf70e6cf24067eab29d3'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.my_seller_tools()'::regprocedure), chr(13), '')) IS DISTINCT FROM '3f541e523b00b5676ccffeed1f8ebb6e'
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.my_seller_tools()'::regprocedure), chr(13), '')) IS DISTINCT FROM 'bd38d3f5994e99e0c4eea574c4ffdb32'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.seller_reply_speed(text)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'c9afc560cee1cbae2f452282fc727650'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.message_starter_answer(uuid,text,text)'::regprocedure), chr(13), '')) IS DISTINCT FROM '31cb8fc7b24cae6d764524aa39b0d37a'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.seller_texts_to_judge(integer)'::regprocedure), chr(13), '')) IS DISTINCT FROM 'a0f244da746d3458219b81df450649f7'
-     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.seller_text_verdict(text,uuid,text,boolean)'::regprocedure), chr(13), '')) IS DISTINCT FROM '0f52fdef0dfc45a2facdf01b434a66b9'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.reply_speed_core(timestamptz,uuid[])'::regprocedure), chr(13), '')) IS DISTINCT FROM 'e1a012528ea8859f5a7c5825e50826eb'
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.reply_speed_run()'::regprocedure), chr(13), '')) IS DISTINCT FROM 'f2b4782cd309369cd09e7325e4dc6b47' THEN
     RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (a): a body differs from the one this file declares';
@@ -830,33 +770,24 @@ BEGIN
     SELECT u, act, 1000 FROM unnest(ARRAY[v_a, v_b]) u, unnest(ARRAY['message_send', 'conversation_open', 'conversation_mark']) act;
     INSERT INTO public.rate_overrides (user_id, action, max_count)
     SELECT u, 'seller_tools', 1000 FROM unnest(ARRAY[v_a, v_b]) u ON CONFLICT DO NOTHING;
-    -- (b) the seller sets Away; the text waits for the judge, so the buyer's first message gets no reply
+    -- (b) the seller sets Away; the buyer's first message gets the Away reply, pending its judge with its own job; the next ones none
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_b::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_b::text)::text, true);
     v_ans := public.seller_away_set(now() + interval '1 day', '  back on monday  ');
     PERFORM set_config('request.jwt.claims', '{}', true);
     v_conv := (public.message_store(v_a, v_pub, NULL, gen_random_uuid(), 'is it still for sale?') ->> 'conversation')::uuid;
-  END;
-  BEGIN
-    IF v_ans ->> 'state' IS DISTINCT FROM 'pending'
-       OR EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = v_conv AND m.author_kind = 'auto') THEN
-      RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (b): a text waiting for the judge answered a buyer (%)', v_ans;
-    END IF;
-    SELECT j ->> 'md5' INTO v_md5 FROM jsonb_array_elements(public.seller_texts_to_judge(100)) j
-     WHERE j ->> 'kind' = 'away' AND j ->> 'item' = v_b::text AND j ->> 'text' = 'back on monday';
-    v_got := public.seller_text_verdict('away', v_b, md5('an older text'), true);
-    v_got := v_got || ',' || public.seller_text_verdict('away', v_b, v_md5, true);
     PERFORM public.message_store(v_a, NULL, v_conv, gen_random_uuid(), 'I can come today');
     PERFORM public.message_store(v_a, NULL, v_conv, gen_random_uuid(), 'or tomorrow');
   END;
   BEGIN
-    IF v_md5 IS NULL OR v_got IS DISTINCT FROM 'stale,applied'
+    IF (v_ans ->> 'away')::boolean IS NOT TRUE OR v_ans ? 'state'
        OR (SELECT count(*) FROM public.messages m
-            WHERE m.conversation_id = v_conv AND m.author_kind = 'auto' AND m.sender_id = v_b AND m.state = 'delivered'
-              AND m.body = 'back on monday' AND m.seq = 3) <> 1
+            WHERE m.conversation_id = v_conv AND m.author_kind = 'auto' AND m.sender_id = v_b AND m.state = 'pending'
+              AND m.delivered_at IS NULL AND m.judged_at IS NULL AND m.body = 'back on monday' AND m.seq = 2) <> 1
        OR (SELECT count(*) FROM public.messages m WHERE m.conversation_id = v_conv) <> 4
-       OR EXISTS (SELECT 1 FROM public.screening_jobs j
-                   WHERE j.item_kind = 'message' AND j.item_id IN (SELECT m.id FROM public.messages m WHERE m.conversation_id = v_conv AND m.author_kind = 'auto')) THEN
-      RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (b): the Away reply was not written once (verdicts %)', v_got;
+       OR NOT EXISTS (SELECT 1 FROM public.screening_jobs j
+                       WHERE j.item_kind = 'message' AND j.state = 'queued'
+                         AND j.item_id = (SELECT m.id FROM public.messages m WHERE m.conversation_id = v_conv AND m.author_kind = 'auto')) THEN
+      RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (b): the Away reply was not written once, pending with its job (Away answered %)', v_ans;
     END IF;
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_b::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_b::text)::text, true);
     v_got := (public.seller_away_set(NULL, NULL)) ->> 'away';
@@ -867,14 +798,11 @@ BEGIN
     v_reply := (v_ans ->> 'reply')::uuid;
   END;
   BEGIN
-    IF v_got IS DISTINCT FROM 'false,nothingChanged,badValue' OR v_ans ->> 'state' IS DISTINCT FROM 'pending' THEN
+    IF v_got IS DISTINCT FROM 'false,nothingChanged,badValue' OR v_reply IS NULL OR v_ans ? 'state' THEN
       RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (b, c): Away off answered %, a new reply %', v_got, v_ans;
     END IF;
-    PERFORM set_config('request.jwt.claims', '{}', true);
-    v_got := public.seller_text_verdict('saved_reply', v_reply, md5('yes, still available'), true);
-    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_b::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_b::text)::text, true);
-    v_got := v_got || ',' || ((public.saved_reply_set(v_reply, 'yes, still available')) ->> 'state');
-    v_got := v_got || ',' || ((public.saved_reply_set(v_reply, 'sorry, it is sold')) ->> 'state');
+    v_got := (public.saved_reply_set(v_reply, 'yes, still available')) ->> 'ok';
+    v_got := v_got || ',' || ((public.saved_reply_set(v_reply, 'sorry, it is sold')) ->> 'ok');
     v_got := v_got || ',' || ((public.saved_reply_delete(v_reply)) ->> 'ok');
     v_got := v_got || ',' || ((public.saved_reply_delete(v_reply)) ->> 'message');
     FOR v_i IN 1 .. public.screening_dial('saved_replies_max')::integer LOOP
@@ -883,7 +811,8 @@ BEGIN
     v_got := v_got || ',' || ((public.saved_reply_set(NULL, 'one too many')) ->> 'message');
   END;
   BEGIN
-    IF v_got IS DISTINCT FROM 'applied,passed,pending,true,nothingChanged,savedReplyLimit'
+    IF v_got IS DISTINCT FROM 'true,true,true,nothingChanged,savedReplyLimit'
+       OR NOT EXISTS (SELECT 1 FROM public.saved_replies r WHERE r.user_id = v_b AND r.body = 'reply 1')
        OR (SELECT count(*) FROM public.saved_replies r WHERE r.user_id = v_b) <> public.screening_dial('saved_replies_max') THEN
       RAISE EXCEPTION 'cursor-stage3-x1 file 4 proof (c): the saved replies answered %', v_got;
     END IF;
@@ -973,8 +902,8 @@ END
 $proof$;
 -- <<< END PROOF cursor-stage3-x1-file-4
 
-REVOKE ALL ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text) TO service_role;
+REVOKE ALL ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_store(uuid, text, uuid, uuid, text, text, uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.conversation_messages(uuid, bigint, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.conversation_messages(uuid, bigint, integer) TO authenticated, service_role;
 REVOKE ALL ON FUNCTION public.seller_away_set(timestamptz, text) FROM PUBLIC, anon;
@@ -989,10 +918,6 @@ REVOKE ALL ON FUNCTION public.seller_reply_speed(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.seller_reply_speed(text) TO anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.message_starter_answer(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.message_starter_answer(uuid, text, text) TO service_role;
-REVOKE ALL ON FUNCTION public.seller_texts_to_judge(integer) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.seller_texts_to_judge(integer) TO service_role;
-REVOKE ALL ON FUNCTION public.seller_text_verdict(text, uuid, text, boolean) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.seller_text_verdict(text, uuid, text, boolean) TO service_role;
 REVOKE ALL ON FUNCTION public.reply_speed_core(timestamptz, uuid[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reply_speed_core(timestamptz, uuid[]) TO service_role;
 REVOKE ALL ON FUNCTION public.reply_speed_run() FROM PUBLIC, anon, authenticated;
