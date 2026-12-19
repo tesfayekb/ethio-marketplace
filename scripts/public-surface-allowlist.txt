@@ -320,3 +320,6 @@ saved_reply_set | authenticated | cursor-stage3-x1 (DEC-655): owner door on auth
 saved_reply_delete | authenticated | cursor-stage3-x1 (DEC-655): owner door on auth.uid() behind door_context(owner, seller_tools); deletes one of the caller's own saved texts
 my_seller_tools | authenticated | cursor-stage3-x1 (DEC-680): caller-only read keyed by auth.uid(); the caller's own Away mode, saved texts and stored reply speed
 seller_reply_speed | anon,authenticated | cursor-stage3-x1 (DEC-652): public read by a live ad's public id; the seller's stored typical reply minutes, shown only from reply_speed_min answered conversations; reads only
+listing_question_ask | authenticated | cursor-stage3-x1 (DEC-672): owner door on auth.uid() behind door_context(owner, message_send) and message_gate; a question under a live ad not the caller's, pending until the judge passes it
+listing_question_answer | authenticated | cursor-stage3-x1 (DEC-672): owner door on auth.uid() behind door_context(owner, message_send) and message_gate; the ad's seller answers a question that passed, publicly or not, pending until the judge passes it
+listing_questions | anon,authenticated | cursor-stage3-x1 (DEC-672, DEC-690): public read of a live ad's published questions and answers (both passed, answered publicly), keyset paged; names no asker; reads only

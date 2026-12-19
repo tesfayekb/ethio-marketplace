@@ -168,3 +168,5 @@ grant-without-caller saved_reply_set(uuid,text) | no src, e2e or script names th
 grant-without-caller saved_reply_delete(uuid) | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31
 grant-without-caller my_seller_tools() | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31
 grant-without-caller seller_reply_speed(text) | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31
+grant-without-caller listing_question_ask(uuid,text) | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31
+grant-without-caller listing_question_answer(uuid,text,boolean) | no src, e2e or script names the door until its screen and spec (STEP 5 to 7) | 2027-01-31

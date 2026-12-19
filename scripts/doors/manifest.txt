@@ -241,6 +241,9 @@ listing_contact_refusals_read(jsonb) | signed-in-reader | authenticated | - | - 
 listing_counts(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 listing_history(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 listing_is_public(text,timestamp with time zone,timestamp with time zone) | helper | anon,authenticated | - | - | - | - | - | - | - | policy listing_locations_member_read, listing_locations_public_read, listing_photos_member_read, listing_photos_public_read, listings_member_read, listings_public_read
+listing_question_answer(uuid,text,boolean) | owner | authenticated | - | - | message_send | - | - | checks | acceptanceRequired,accountDeactivated,badValue,blocked,conversationEnded,frozen,listingNotAvailable,messagingClosed,messagingLimited,noPublicName,notSignedIn,notYourListing,nothingChanged,paused,unknownDial | -
+listing_question_ask(uuid,text) | owner | authenticated | - | - | message_send | - | - | checks | acceptanceRequired,accountDeactivated,badValue,blocked,conversationEnded,frozen,listingNotAvailable,messagingClosed,messagingLimited,noPublicName,notSignedIn,ownListing,paused,unknownDial | -
+listing_questions(uuid,timestamp with time zone,uuid,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badValue | public-data
 listing_viewer_state(text) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 mark_sold(uuid) | owner | authenticated | - | - | revise | - | - | takedown | illegalTransition,notYourListing | -
 move_listing_photo(uuid,uuid,integer) | owner | authenticated | - | - | revise | - | - | guarded | badValue,notYourListing,photoGone | -

@@ -63,6 +63,7 @@ listing_photo_reviews | listings |
 listing_photo_warnings | none | written by screening
 listing_photos | listings |
 listing_policy | listings |
+listing_questions | none | the questions under an ad and the seller's answers, written only by listing_question_ask, listing_question_answer and screening_apply (the judge)
 listing_reports | none | a member's own reports
 listing_revisions | listings |
 listing_translations | none | the ad's text in other languages, written by the translation worker

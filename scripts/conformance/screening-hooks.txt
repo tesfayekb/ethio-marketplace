@@ -24,6 +24,8 @@ door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text send
 door#end_impersonation(uuid) | no-content | ends a view-as session
 door#get_attribute_options(uuid) | no-content | a reader
 door#get_posting_schema(uuid) | no-content | a reader
+door#listing_question_answer(uuid,text,boolean) | own-path | the seller's answer to a question, judged by the pipeline as the kind question through the question's job, public only once it passed (DEC-672)
+door#listing_question_ask(uuid,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)
 door#mark_sold(uuid) | no-content | a state
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
 door#my_notices_seen(text) | no-content | marks the caller's own notice list read; it stores a time and no text of a person

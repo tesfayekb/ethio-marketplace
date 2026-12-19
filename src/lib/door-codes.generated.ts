@@ -783,6 +783,38 @@ export type DoorCodeMap = {
   readonly listing_counts: "notSignedIn" | "notYourListing";
   readonly listing_history: "notSignedIn" | "notYourListing";
   readonly listing_is_public: never;
+  readonly listing_question_answer:
+    | "acceptanceRequired"
+    | "accountDeactivated"
+    | "badValue"
+    | "blocked"
+    | "conversationEnded"
+    | "frozen"
+    | "listingNotAvailable"
+    | "messagingClosed"
+    | "messagingLimited"
+    | "noPublicName"
+    | "notSignedIn"
+    | "notYourListing"
+    | "nothingChanged"
+    | "paused"
+    | "unknownDial";
+  readonly listing_question_ask:
+    | "acceptanceRequired"
+    | "accountDeactivated"
+    | "badValue"
+    | "blocked"
+    | "conversationEnded"
+    | "frozen"
+    | "listingNotAvailable"
+    | "messagingClosed"
+    | "messagingLimited"
+    | "noPublicName"
+    | "notSignedIn"
+    | "ownListing"
+    | "paused"
+    | "unknownDial";
+  readonly listing_questions: "badValue";
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";

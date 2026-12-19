@@ -62,10 +62,13 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     "CF-PAUSE-1 the tree: every switch has its check, the hook is closed to the browser and on locally",
     () => {
       expect(pauseFindings(process.cwd())).toEqual([]);
-      // The census is not blind: four switches, five governed doors (C2b, Part G: edit_my_listing joins;
-      // cursor-stage3-b1: the message store governs the messages switch through message_gate).
+      // The census is not blind: four switches, seven governed doors (C2b, Part G: edit_my_listing joins;
+      // cursor-stage3-b1: the message store governs the messages switch through message_gate;
+      // cursor-stage3-x1: the two question doors join it).
       expect(Object.values(GOVERNED).flat().sort()).toEqual([
         "edit_my_listing",
+        "listing_question_answer",
+        "listing_question_ask",
         "message_store",
         "publish_listing",
         "renew_listing",
@@ -364,6 +367,37 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
           GOOD_GATE,
         ),
       ).toEqual(["message_store: spends a dial before its last message_gate answer"]);
+    });
+
+    it("a door on the shell raises the gate's refusal through message_gate_refuse; a write before it or another code is named", () => {
+      const DOOR = [
+        "BEGIN",
+        "  v_ctx := public.door_context('owner', NULL, NULL, 'message_send');",
+        "  v_gate := public.message_gate(v_ctx.uid, p_listing, NULL);",
+        "  IF v_gate IS NOT NULL THEN",
+        "    PERFORM public.message_gate_refuse(v_gate);",
+        "  END IF;",
+        "  INSERT INTO public.listing_questions (listing_id) VALUES (p_listing);",
+        "  RETURN jsonb_build_object('ok', true);",
+        "END",
+      ].join("\n");
+      expect(storeProblems("listing_question_ask", DOOR, GOOD_GATE)).toEqual([]);
+      expect(
+        storeProblems(
+          "listing_question_ask",
+          DOOR.replace("BEGIN\n", "BEGIN\n  UPDATE public.listing_questions SET body = 'x';\n"),
+          GOOD_GATE,
+        ),
+      ).toEqual(["listing_question_ask: writes before its last message_gate answer"]);
+      expect(
+        storeProblems(
+          "listing_question_ask",
+          DOOR.replace("message_gate_refuse(v_gate)", "message_gate_refuse('badValue')"),
+          GOOD_GATE,
+        ),
+      ).toEqual([
+        "listing_question_ask: not every call of message_gate returns its refusal at once",
+      ]);
     });
 
     it("a gate that does not answer paused for the messages switch, or that writes, is named", () => {
