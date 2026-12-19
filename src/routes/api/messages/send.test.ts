@@ -21,6 +21,8 @@ const state = {
   answer: null as unknown,
   failure: null as { message: string } | null,
   routeErrors: [] as string[],
+  /** The stored message as the core reads it back after the judge at once (b2): still waiting. */
+  row: { state: "pending", hidden_code: null } as { state: string; hidden_code: string | null },
 };
 
 const signedIn = () => ({ supabase: {}, userId: SENDER, reason: null });
@@ -37,10 +39,24 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     rpc: (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
-      return Promise.resolve({ data: state.answer, error: state.failure });
+      // the fallback (b2) answers the state it leaves: this file's stored messages keep waiting
+      const data = name === "message_fallback" ? "pending" : state.answer;
+      return Promise.resolve({ data, error: state.failure });
     },
+    from: (table: string) => ({
+      select: () => ({
+        eq: (_column: string, id: string) => ({
+          maybeSingle: () => {
+            state.calls.push({ name: `from ${table}`, args: { id } });
+            return Promise.resolve({ data: state.row, error: null });
+          },
+        }),
+      }),
+    }),
   },
 }));
+// the judge at once (b2) is proven in send-judge.test.ts; here it runs nothing
+vi.mock("@/server/jobs/screening-run", () => ({ screenMessageNow: async () => undefined }));
 
 const { Route } = await import("@/routes/api/messages/send");
 
@@ -54,6 +70,7 @@ const stored = (over: Record<string, unknown> = {}) => ({
   seq: 1,
   state: "pending",
   replay: false,
+  job: randomUUID(),
   ...over,
 });
 
@@ -231,7 +248,15 @@ describe("POST /api/messages/send (contract 8)", () => {
     const conversation = randomUUID();
     const message = randomUUID();
     const clientId = randomUUID();
-    state.answer = stored({ conversation, message, seq: 7, state: "delivered", replay: true });
+    // a retry is answered with the stored message and no job (the store writes no second one)
+    state.answer = stored({
+      conversation,
+      message,
+      seq: 7,
+      state: "delivered",
+      replay: true,
+      job: undefined,
+    });
     const response = await send({ conversation, client_id: clientId, text: TEXT });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({

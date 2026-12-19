@@ -44,7 +44,8 @@ export type JudgeFieldsMaterial = Record<string, string | readonly string[]>;
 export const CODES_MAX = 8;
 export const EVIDENCE_MAX = 120;
 
-const CODE_PATTERN = /^[a-z][a-z0-9_]{1,40}$/;
+/** The shape of a policy code, as a judge names one and as a hidden message stores one (the send route reads it back). */
+export const CODE_PATTERN = /^[a-z][a-z0-9_]{1,40}$/;
 const BOX_PATTERN = new RegExp(`^(?:${JUDGE_BOXES.join("|")})$`);
 const FIT_WORD = /^(?:yes|no|unsure)$/;
 

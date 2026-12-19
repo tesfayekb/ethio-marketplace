@@ -11,14 +11,17 @@ import { defineRoute } from "@/server/route";
  *
  *   POST  { listing?: <an ad's public id>, conversation?: <uuid>, client_id: <uuid>, text }
  *           exactly one of `listing` (the first message about an ad) and `conversation`;
- *           → 200 { ok, conversation, message, seq, state, replay }
+ *           → 200 { ok, conversation, message, seq, state, replay, code? }: `state` is what became of
+ *             the message once it was judged at once (`pending`, `delivered` or `hidden`), `code`
+ *             only when it is hidden
  *           → 422 { error: <a rule's or the gate's code> }, 404 conversationNotFound,
  *             429 rateLimited { resetsAt? }
  *
  * The route mechanism answers first: the byte ceiling (16 KiB, before the body is read), the
  * session (a signed-out call is 401), the content type, the strict UTF-8 read and the schema (a
  * body outside it is 422 `badValue`; the sender is never a field of it). Then the core
- * (src/server/messages/send.ts) runs the rules, then `message_store` for the session's own user.
+ * (src/server/messages/send.ts) runs the rules, then `message_store` for the session's own user, then
+ * the judge at once and, when the message still waits, the fallback (src/server/messages/judge.ts).
  * No screen calls this route yet and every market's messaging switch ships off.
  */
 const PATH = "/api/messages/send";
