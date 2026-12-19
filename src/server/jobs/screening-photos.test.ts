@@ -64,6 +64,7 @@ function jobWith(photos: readonly JudgePhoto[] | null): ClaimedJob {
         };
   return {
     job: "job-1",
+    kind: "listing",
     claim: "claim-1",
     stage: "second",
     fingerprint: "fp",

@@ -130,6 +130,28 @@ describe("the one AI call", () => {
     expect(state.requests).toEqual([]);
     expect(state.spends).toEqual([]);
   });
+  it("AIG-66 a call's own deadline shortens the provider request's and never lengthens it (cursor-stage3-b2, contract 3)", async () => {
+    vi.stubEnv("GEMINI_API_KEY", crypto.randomUUID());
+    const task = AI_TASKS.find((entry) => entry.id === "name_check");
+    if (task === undefined) throw new Error("missing task");
+    const deadlines = vi.spyOn(AbortSignal, "timeout");
+    const asked = async (timeoutMs?: number) => {
+      deadlines.mockClear();
+      const answer = await aiCall(
+        "name_check",
+        {},
+        timeoutMs === undefined ? ctx : { ...ctx, timeoutMs },
+      );
+      expect(answer).toMatchObject({ ok: true });
+      return deadlines.mock.calls.map(([ms]) => ms);
+    };
+    // the task's own deadline when the call names none
+    expect(await asked()).toEqual([task.timeoutMs]);
+    // a shorter one is the request's
+    expect(await asked(3_000)).toEqual([3_000]);
+    // a longer one is not: the task's ceiling stands
+    expect(await asked(task.timeoutMs + 60_000)).toEqual([task.timeoutMs]);
+  });
   it("AIG-29 the inline image model receives one user text, both modalities and no systemInstruction", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-only-provider-key");
     const task = AI_TASKS.find((entry) => entry.id === "category_image");
@@ -630,6 +652,8 @@ describe("the one AI call", () => {
       | "screening_test_first"
       | "screening_test_second"
       | "screening_appeal"
+      | "screening_message_first"
+      | "screening_message_second"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;
@@ -1109,6 +1133,8 @@ describe("the translation tokens, the person-marks and a translation's audit has
       "photo_screen",
       "screening_appeal",
       "screening_first",
+      "screening_message_first",
+      "screening_message_second",
       "screening_second",
       "screening_test_first",
       "screening_test_second",

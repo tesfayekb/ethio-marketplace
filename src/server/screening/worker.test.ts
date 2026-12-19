@@ -54,6 +54,7 @@ function judgePart(over: Partial<JudgePart> = {}): JudgePart {
 function job(n: number, over: Partial<ClaimedJob> = {}): ClaimedJob {
   return {
     job: `job-${n}`,
+    kind: "listing",
     claim: `claim-${n}`,
     stage: "rules",
     fingerprint: `fp-${n}`,
@@ -79,6 +80,8 @@ type Harness = {
   /** The claim token each apply carried, in order. */
   appliedClaims: string[];
   judged: JudgeName[];
+  /** The passes the message judges were called for, in order (cursor-stage3-b2). */
+  messageJudged: JudgeName[];
   /** The material each judge call was given, in order. */
   materials: Record<string, string | readonly string[]>[];
   /** The images each judge call was given, in order (undefined: the call carried none). */
@@ -96,6 +99,9 @@ type Setup = {
   batches?: ClaimedJob[][];
   gates?: { first: Gate; second: Gate };
   judge?: (name: JudgeName) => JudgeOutcome;
+  /** Gives the run message judges that answer as this does; a run with none when not given. */
+  messageJudge?: (name: JudgeName) => JudgeOutcome;
+  firstOnly?: boolean;
   /** The photos reader's answer for a job; a failed read when not given. */
   photos?: (job: ClaimedJob) => PhotosRead;
   second?: boolean;
@@ -120,6 +126,7 @@ function harness(setup: Setup = {}): Harness {
   const applied: string[] = [];
   const appliedClaims: string[] = [];
   const judged: JudgeName[] = [];
+  const messageJudged: JudgeName[] = [];
   const materials: Record<string, string | readonly string[]>[] = [];
   const images: (readonly AiImage[] | undefined)[] = [];
   const photoReads: string[] = [];
@@ -169,10 +176,26 @@ function harness(setup: Setup = {}): Harness {
     },
     stamp: (name) => ({ model: `model-${name}`, modelVersion: `screening_${name}:1` }),
   };
+  const messageJudge = setup.messageJudge;
+  const messageJudges: Judges | undefined =
+    messageJudge === undefined
+      ? undefined
+      : {
+          call: async (name) => {
+            messageJudged.push(name);
+            return messageJudge(name);
+          },
+          stamp: (name) => ({
+            model: `model-${name}`,
+            modelVersion: `screening_message_${name}:1`,
+          }),
+        };
   const open: Gate = { on: true };
   const deps: ScreeningDeps = {
     doors,
     judges,
+    ...(messageJudges === undefined ? {} : { messageJudges }),
+    ...(setup.firstOnly === true ? { firstOnly: true } : {}),
     photos: async (claimed) => {
       photoReads.push(claimed.job);
       return setup.photos?.(claimed) ?? { ok: false };
@@ -190,6 +213,7 @@ function harness(setup: Setup = {}): Harness {
     applied,
     appliedClaims,
     judged,
+    messageJudged,
     materials,
     images,
     photoReads,
@@ -357,6 +381,7 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
   it("SCT-2 a claim answer whose job carries no token, or an empty or non-text one, fails its parse", () => {
     const entry = {
       job: "j",
+      kind: "listing",
       stage: "rules",
       fingerprint: "f",
       rules_version: "v",
@@ -775,5 +800,132 @@ describe("a doubted photo and the second judge (SDP-1 to SDP-5, SDP-8)", () => {
     expect(appeal.photoReads).toEqual([]);
     expect(appeal.materials[0]).not.toHaveProperty("photos");
     expect(appeal.applied).toEqual(["job-1"]);
+  });
+});
+
+/**
+ * Cursor stage 3 b2 (contract 3) — what the worker does with a message's job: the claim names its kind, a
+ * message is read by the message judges and never by the ad's, and the judge at once stops at the first
+ * pass.
+ */
+describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
+  const message = (n: number, over: Partial<ClaimedJob> = {}) =>
+    job(n, {
+      kind: "message",
+      judge: judgePart({ category: [], title: "A red sofa", description: "Is it still there?" }),
+      ...over,
+    });
+
+  it("MJW-2 a claim's kind is a listing, a message or a test item; a missing or any other kind makes the claim unreadable", () => {
+    const entry = {
+      job: "j",
+      claim: "token-1",
+      stage: "rules",
+      fingerprint: "f",
+      rules_version: "v",
+      material: null,
+    };
+    const answer = (job: Record<string, unknown>) => ({
+      ok: true,
+      jobs: [job],
+      policies: {},
+      words: {},
+    });
+    for (const kind of ["listing", "message", "test"])
+      expect(parseClaim(answer({ ...entry, kind }))?.jobs[0]?.kind).toBe(kind);
+    expect(parseClaim(answer(entry))).toBeNull();
+    for (const kind of ["", "Message", "ad", 1, null, ["message"]])
+      expect(parseClaim(answer({ ...entry, kind }))).toBeNull();
+  });
+
+  it("MJW-3 a message at the first judge is read by the message judges, stamped with their own version, and the ad's judges are not called", async () => {
+    const h = harness({
+      batches: [[message(1, { stage: "first" })]],
+      messageJudge: () => ANSWER,
+      judge: () => {
+        throw new Error("the ad's judges read a message");
+      },
+    });
+    const result = await runScreening(h.deps);
+    expect(h.messageJudged).toEqual(["first"]);
+    expect(h.judged).toEqual([]);
+    expect(h.recorded.map((entry) => entry.pass)).toEqual(["first"]);
+    expect(h.recorded[0]?.answer).toMatchObject({
+      model: "model-first",
+      model_version: "screening_message_first:1",
+    });
+    expect(h.applied).toEqual(["job-1"]);
+    expect(result).toMatchObject({ asked: 1, clean: 1, unavailable: 0 });
+    // an ad's job in the same run is still the ad's judges'
+    const mixed = harness({
+      batches: [[message(1, { stage: "first" }), job(2, { stage: "first" })]],
+      messageJudge: () => ANSWER,
+    });
+    await runScreening(mixed.deps);
+    expect(mixed.messageJudged).toEqual(["first"]);
+    expect(mixed.judged).toEqual(["first"]);
+  });
+
+  it("MJW-4 a run given no message judges records a failed try for a message and calls no judge", async () => {
+    const h = harness({
+      batches: [[message(1, { stage: "first" })]],
+      judge: () => {
+        throw new Error("the ad's judges read a message");
+      },
+    });
+    const result = await runScreening(h.deps);
+    expect(h.judged).toEqual([]);
+    expect(h.recorded).toEqual([
+      { job: "job-1", claim: "claim-1", pass: "first", answer: { failed: "unavailable" } },
+    ]);
+    expect(h.applied).toEqual([]);
+    expect(result).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
+    expect(h.logs.join("\n")).toContain("has no judges for its kind");
+  });
+
+  it("MJW-5 the judge at once stops at the first pass: a job sent on to the second judge is left, with no call, no failed try and no apply; a job the first pass closes is applied", async () => {
+    const sent = harness({
+      firstOnly: true,
+      second: true,
+      aim: { job: "job-1" },
+      batches: [[message(1)]],
+      messageJudge: () => ANSWER,
+    });
+    const left = await runScreening(sent.deps);
+    expect(sent.messageJudged).toEqual(["first"]);
+    expect(sent.recorded.map((entry) => entry.pass)).toEqual(["rules", "first"]);
+    expect(sent.applied).toEqual([]);
+    expect(left).toMatchObject({ outcome: "ok", asked: 1, clean: 0, unavailable: 1 });
+    expect(sent.aims).toEqual([{ job: "job-1" }]);
+    expect(sent.claims).toEqual([1]);
+    expect(sent.logs.join("\n")).toContain("left for the minute run at second");
+    const closed = harness({
+      firstOnly: true,
+      aim: { job: "job-1" },
+      batches: [[message(1)]],
+      messageJudge: () => ANSWER,
+    });
+    expect(await runScreening(closed.deps)).toMatchObject({ asked: 1, clean: 1, unavailable: 0 });
+    expect(closed.applied).toEqual(["job-1"]);
+    // without the flag the same job walks on to the second judge
+    const whole = harness({ second: true, batches: [[message(1)]], messageJudge: () => ANSWER });
+    await runScreening(whole.deps);
+    expect(whole.messageJudged).toEqual(["first", "second"]);
+    expect(whole.applied).toEqual(["job-1"]);
+  });
+
+  it("MJW-6 a message's first call that times out is a failed try recorded as the timeout, and the job is neither applied nor counted closed", async () => {
+    const h = harness({
+      firstOnly: true,
+      aim: { job: "job-1" },
+      batches: [[message(1, { stage: "first" })]],
+      messageJudge: () => ({ kind: "failed", reason: "timeout", gate: false }),
+    });
+    const result = await runScreening(h.deps);
+    expect(h.recorded).toEqual([
+      { job: "job-1", claim: "claim-1", pass: "first", answer: { failed: "timeout" } },
+    ]);
+    expect(h.applied).toEqual([]);
+    expect(result).toMatchObject({ outcome: "ok", asked: 1, clean: 0, unavailable: 1 });
   });
 });

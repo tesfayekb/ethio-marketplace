@@ -76,6 +76,20 @@ describe("the worker reads its three doors whole (SJW-11)", () => {
     ]);
   });
 
+  it("MJW-1 a claim aimed at a job sends the job as p_job and never p_item (cursor-stage3-b2, contract 3)", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const doors = screeningDoors(
+      client({
+        claim: (args) => {
+          sent.push(args);
+          return reply({ ok: true, jobs: [], policies: {}, words: {} });
+        },
+      }),
+    );
+    await doors.claim(1, "v", { job: "job-1" });
+    expect(sent).toEqual([{ p_limit: 1, p_rules_version: "v", p_job: "job-1" }]);
+  });
+
   it("SCT-5 the record and the apply door are sent the claim token as p_claim", async () => {
     const sent: Record<string, unknown>[] = [];
     const doors = screeningDoors(

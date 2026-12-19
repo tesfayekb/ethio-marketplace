@@ -1,4 +1,4 @@
-import { aiCall, taskStamp } from "@/server/ai/gateway";
+import { aiCall, taskStamp, type AiAnswer } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
 import { runLeasedJob, type Admin, type LeasedJob } from "@/server/jobs/job-core";
 import type { RunResult } from "@/server/jobs/name-check-catchup";
@@ -7,7 +7,8 @@ import { screeningPhotos } from "@/server/jobs/screening-photos";
 import { screeningDoors } from "@/server/screening/doors";
 import { codeRulesVersion } from "@/server/screening/rules-version";
 import { runScreening } from "@/server/screening/worker";
-import type { Judges, ScreeningDeps } from "@/server/screening/worker-types";
+import type { JudgeAnswer } from "@/server/screening/judge-answer";
+import type { JudgeOutcome, Judges, ScreeningDeps } from "@/server/screening/worker-types";
 import { logRouteError } from "@/server/supabase/user-client";
 
 /**
@@ -49,6 +50,17 @@ const TASK_OF = {
   appeal: "screening_appeal",
 } as const;
 
+/** A gateway answer as the worker reads it: an answer, the provider's block, or a failed try with its reason. */
+function outcomeOf(answer: AiAnswer<JudgeAnswer>): JudgeOutcome {
+  if (answer.ok) return { kind: "answer", value: answer.value };
+  if (answer.reason === "providerBlocked") return { kind: "blocked" };
+  return {
+    kind: "failed",
+    reason: answer.reason,
+    gate: "gate" in answer && answer.gate === true,
+  };
+}
+
 export const screeningJudges: Judges = {
   stamp: (judge) => {
     const stamp = taskStamp(TASK_OF[judge]);
@@ -57,21 +69,83 @@ export const screeningJudges: Judges = {
   call: async (judge, material, images) => {
     const via = { actorId: null, path: PATH };
     // The first judge reads no photo: the images travel with the second judge and the appeal only.
-    const answer =
+    return outcomeOf(
       judge === "first"
         ? await aiCall("screening_first", material, via)
         : judge === "second"
           ? await aiCall("screening_second", material, via, images)
-          : await aiCall("screening_appeal", material, via, images);
-    if (answer.ok) return { kind: "answer", value: answer.value };
-    if (answer.reason === "providerBlocked") return { kind: "blocked" };
-    return {
-      kind: "failed",
-      reason: answer.reason,
-      gate: "gate" in answer && answer.gate === true,
-    };
+          : await aiCall("screening_appeal", material, via, images),
+    );
   },
 };
+
+/**
+ * Cursor stage 3 b2 (contract 3) — THE JUDGES OF A MESSAGE: the same two passes under the message tasks' own
+ * instruction (src/server/screening/message-judge.ts), on the screening judges' features. A message has no
+ * photo and no appeal (phase 2's): a call of the appeal is a failed try, never a model's. `limit` shortens
+ * the first judge's call (the judge at once waits for it `AT_ONCE_MS`); the minute run gives none.
+ */
+const MESSAGE_TASK_OF = {
+  first: "screening_message_first",
+  second: "screening_message_second",
+} as const;
+
+function messageJudgesWith(limit: number | undefined): Judges {
+  return {
+    stamp: (judge) => {
+      const stamp = taskStamp(judge === "appeal" ? "screening_appeal" : MESSAGE_TASK_OF[judge]);
+      return { model: stamp.model, modelVersion: `${stamp.task}:${stamp.version}` };
+    },
+    call: async (judge, material) => {
+      if (judge === "appeal") return { kind: "failed", reason: "unavailable", gate: false };
+      const via = {
+        actorId: null,
+        path: PATH,
+        ...(limit === undefined ? {} : { timeoutMs: limit }),
+      };
+      return outcomeOf(await aiCall(MESSAGE_TASK_OF[judge], material, via));
+    },
+  };
+}
+
+export const messageJudges: Judges = messageJudgesWith(undefined);
+
+/** How long the judge at once waits for the first judge of a message: contract 3's three seconds. */
+export const AT_ONCE_MS = 3_000;
+
+/** The name the judge at once's failure lines carry (no route of its own: the send route calls it). */
+const AT_ONCE_PATH = "screening-at-once";
+
+/**
+ * Cursor stage 3 b2 (contract 3) — THE JUDGE AT ONCE: the orchestrator's run over one message's job, called
+ * by the send route (src/server/messages/send.ts) with the job `message_store` answered. It is the start's
+ * own shape (the real doors, the same gates, no registry lease, no `job_runs` row, one claim and no second)
+ * aimed at the job (`p_job`), with the first judge's call held to `AT_ONCE_MS` and the run ended after the
+ * first pass (`firstOnly`): a job the door sends on to the second judge, a failed or timed-out call, a stale
+ * job, a switch that is off — each leaves the job to the minute run, and the route reads what became of the
+ * message. Never throws: an error is a line and the job waits for the minute run.
+ */
+export async function screenMessageNow(admin: Admin, job: string): Promise<void> {
+  try {
+    const result = await runScreening({
+      doors: doors(admin),
+      judges: screeningJudges,
+      messageJudges: messageJudgesWith(AT_ONCE_MS),
+      firstOnly: true,
+      photos: screeningPhotos(admin, (line) => logRouteError(AT_ONCE_PATH, line)),
+      gates,
+      codeVersion: codeRulesVersion,
+      now: Date.now,
+      log: (line) => logRouteError(AT_ONCE_PATH, line),
+      aim: { job },
+    });
+    log.info(
+      `[screening-at-once] ${job} ${result.outcome} asked ${result.asked} clean ${result.clean} unavailable ${result.unavailable}`,
+    );
+  } catch (error) {
+    logRouteError(AT_ONCE_PATH, error);
+  }
+}
 
 /** The two judges' gates, read as the minute job reads them (aiGate: the feature's switch and its budget). */
 const gates = async () => ({
@@ -147,6 +221,7 @@ const LIVE: QueueJob = {
   wire: (admin, line, now) => ({
     doors: doors(admin),
     judges: screeningJudges,
+    messageJudges,
     photos: screeningPhotos(admin, line),
     gates,
     codeVersion: codeRulesVersion,

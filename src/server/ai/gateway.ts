@@ -172,10 +172,19 @@ export async function aiCall<T extends TaskId>(
     actorId: string | null;
     path: string;
     reserve?: (info: { fake: boolean }) => Promise<{ ok: true } | { ok: false; refusal: unknown }>;
+    /**
+     * The deadline of THIS call's provider request, in milliseconds, when it is shorter than the task's own
+     * (cursor-stage3-b2, contract 3: the judge at once of a message waits 3 s, the minute run the task's
+     * 10 s). It can only shorten: the request's deadline is the smaller of the two, and a request that
+     * passes it answers `timeout` like any other.
+     */
+    timeoutMs?: number;
   },
   images?: AiImages,
 ): Promise<AiAnswer<OutputOf<T>>> {
   const task = taskOf(taskId);
+  const deadlineMs =
+    ctx.timeoutMs === undefined ? task.timeoutMs : Math.min(task.timeoutMs, ctx.timeoutMs);
   const started = Date.now();
   const log = (message: string) => logRouteError(ctx.path, `ai ${task.id} ${message}`);
   let answer: AiAnswer<OutputOf<T>> = { ok: false, reason: "unavailable" };
@@ -257,7 +266,7 @@ export async function aiCall<T extends TaskId>(
             } else {
               const provider = await photoroomSegment({
                 image,
-                timeoutMs: task.timeoutMs,
+                timeoutMs: deadlineMs,
                 label: `photoroom ${task.id}`,
               });
               if (provider.kind === "image") {
@@ -285,7 +294,7 @@ export async function aiCall<T extends TaskId>(
             const provider = await geminiImage({
               model,
               prompt: rendered.user,
-              timeoutMs: task.timeoutMs,
+              timeoutMs: deadlineMs,
               label: `gemini ${task.id}`,
             });
             if (provider.kind === "image") {
@@ -319,7 +328,7 @@ export async function aiCall<T extends TaskId>(
               // INC-1002: the provider is asked for exactly the shape the parse reads.
               responseSchema: providerSchemaOf(task.output),
               temperature: task.temperature,
-              timeoutMs: task.timeoutMs,
+              timeoutMs: deadlineMs,
               label: `gemini ${task.id}`,
               lowDetailAfterFirst: task.images?.lowDetailAfterFirst === true,
               log,

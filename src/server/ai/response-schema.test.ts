@@ -31,6 +31,8 @@ describe("providerSchemaOf (INC-1002)", () => {
         "photo_screen",
         "screening_appeal",
         "screening_first",
+        "screening_message_first",
+        "screening_message_second",
         "screening_second",
         "screening_test_first",
         "screening_test_second",
