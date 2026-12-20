@@ -1,77 +1,64 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# L5A1 — Filters and Sort, the parts: census and plan
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Branch lovable/next, head e0c44b777 (tree clean, equals the base). CI, last completed run on the lane: a4c2358a9 SUCCESS (run 50382863830), no failed job, last E2E passed. Nothing changed in this turn but this plan file.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Conflicts and rulings asked (before anything is built)
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+1. FiltersButton cannot be the bar's button as built. `filter-chips.tsx:82-163` draws the button, its badge and its own ToolbarPanel (a popover from 768 px, live changes, Clear all + Done) as one piece. The filter sheet (a draft, Reset, Show n listings, a side Sheet from 768 px) needs the button without that panel. Proposed: move the button and badge (`filter-chips.tsx:103-121`) into an exported `FiltersTrigger` in the same file; FiltersButton and the bar both draw it. No test id changes.
+2. Chips have no language. `tableFilterChips(filters)` (`table-filters.ts:271`) takes no words and no language, and `table-filters.ts` imports neither i18n nor format. Proposed: a second argument `words: FilterChipWords` (`range(name, min, max, unit)`, built once by `useFilterChipWords()` in `filter-chips.tsx` from `tv`, `formatNumber`, `moneyText`); `table-filters.ts` gains no import. Callers that change: `filter-chips.tsx:33`, `:93`; `table-filters.test.tsx:51`, `:60`, `:305`, `:306`.
+3. "Not ready" has no holder. A TableFilter carries no ready state; `useTableFilters().ready` is the choices' and the view's. Proposed: `tableFiltersValid(filters)` in `table-filters.ts` (false when a range or price holds lowest above highest or a text that is no number); the sheet's Show waits on it.
+4. The draft. The sheet must hand rows to FilterPanelBody that write a draft, for every kind. Proposed: `src/components/shell/filter-draft.ts` (new, `useFilterDraft(filters)`: the same declarations with held values, `reset()`, `commit()`), under the kinds guard. It is a file the task does not name.
+5. Range and price values are the page's own (as text and loose dates are): `kept: false`, `value: { min: string; max: string }` typed text, `onChange`. The kept view stores closed-list values and dates only (mechanisms row 177), so `useTableFilters` passes them through and never stores them.
+6. Usage maps: the task says `bun run i18n:usage` "with its diff committed". Both maps are git-ignored (`.gitignore:58-60`, INC-1295) and the standing rule is never to commit them. I run it and commit nothing unless ruled otherwise.
+7. Words' layer: every file that would name a `find.*` key is reached only by `/dev/style` (declares `member`, `dev.style.tsx:128`) and, for the chip words, by table pages that all load `member`. By the layer census's rule (strings-layers.ts:10-27) their home is `en-member.ts` / `am-member.ts` now (as `prim.table.*` is, en-member:175), and they move to base in the wiring lane. The Amharic file should target am-member. CF-SL-1 confirms in the build turn.
+8. FSPEC-1: no property-test package is installed (package.json holds none). Proposed: a seeded generator written in the test (fixed seed, 500 finds), no dependency.
+9. "Reset" is one word; the label rule asks two or three. Text wanted.
+10. The failed count's line "on the Show button's line": DG-12 (dialogs.test.ts) lets a panel footer hold actions only. Proposed: the line and Retry sit as the body's last row, directly above the footer; or a ruling for the footer.
+11. REGISTER: `docs/governance/mechanisms.md` has no row naming `table-filters.ts`, FilterRow, the chips or the panel body (rg answers nothing). Nearest: 175 (panel anatomy), 177 (kept view), 48 (on demand). The row is the supervisor's to add.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+## Census
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+- definition — `TableFilter` (`table-filters.ts:97-101`): select, switch, text, dates. Declarations `:73-77`.
+- consumers (kind switches) — uses: `table-filters.ts:128-129` (offer), `:144`, `:157`, `:178`, dates fall-through `:188-216` (values), `:221` (ready), `:233` (choiceFailures), `:251`, `:255`, `:259` (readers), `:273`, `:291`, `:295`, dates fall-through `:303` (chips), `:263-266` (clear, by `filter.clear`), `:268` (state, by `filter.value`); `filter-panel-body.tsx:35`, `:54`, `:68`, switch fall-through `:77`; `filter-panel-facade.tsx:29` (placeholder height). Test stand-ins that redraw rows by kind: `users-role-filter.test.tsx:27`, `ai-calls.test.tsx:20`, `ai-calls-states.test.tsx:42`, `listings-page-states.test.tsx:112-143`, `listings-page-levels.test.tsx:100-131`, `dials-page-states.test.tsx:39`, `translation-mark-states.test.tsx:322`, `:338`. Bypasses: none found; `scripts/` switches on no kind (`scripts/admin-tables.ts:155` reads tag names only).
+- whole-app-calls — FiltersButton + FilterChips, each `testid` + `filters`: notice-kinds-table:232-233, readings-page:312-313, log-page:313-314, listings-page:694/712, dials-page:443-444, locations-page:506/524, ai-calls:152-153, errors-page:287-288, countries-page:423/441, my-listings-page:788/806, categories-page:1153/1171, audit-page:379/397, screening-page:795/809, data-scope:284/302, strings-page:544/562, dev.style:1395-1418; `resultCount` only at users-list:282. FilterPanelBody: `filter-chips.tsx:152` (facade, `filters` + four words); real body in tests only.
+- second-readers — `filter-panel-loader.ts:4` (loadOnce of filter-panel-body); `log-page-controls.test.tsx:104` (import of the body); vi.mock of filter-chips in users-role-filter, users-count, translation-mark-states, strings-page-counts, dials-page-states, ai-calls, ai-calls-states, listings-page-states, listings-page-levels tests; of table-filters in my-listings-page-states.test.tsx:41; of the body and loader in filter-panel-facade.test.tsx:9/:16 and filter-panel-loader.test.ts:5.
+- mechanisms — declaration: two interfaces beside `:56` joined at `:73` and `:97`; value: a pass-through branch beside `:178`; ready: `tableFiltersValid` (ruling 3); chip: a branch beside `:295` (ruling 2); clear: `clear: () => onChange({min:"",max:""})` (price keeps its currency); state: `:268` unchanged. Rows: `filter-panel-body.tsx:66` gains the range and price branches; `filter-panel-facade.tsx:29` a price height. FilterRange draws one FilterRow with both boxes inside it (FILTER_HOSTS, forms.ts:78, so no Field); numbers read by `parseNumber` (`src/lib/parse-input.ts:35`, min 0). FilterPrice = FilterRange + FilterSelect rows for currency and period. The sheet: `Sheet` with `side` bottom or end by `useIsMobile` (768), PanelHeader/PanelBody/PanelFooter, the facade `FilterPanelBody` over the draft's filters, warmed by `preloadFilterPanel`. The two sheets reach the bar through `resilientLazy` (fallback null: an overlay, INC-1200), so no page's first download carries them.
+- chunk-graph — `table-filters.ts`: where it is today (each table page's chunk). filter-range, filter-price: filter-panel-body's on-demand chunk. filter-draft, filter-sheet, sort-sheet: on-demand chunks behind the bar. find-bar: `/dev/style`'s route chunk. filter-param, find-spec: no chunk (tests only). ENTRY_CLOSURE: no name joins.
+- first-download — grows: every page carrying `table-filters.ts` and `filter-chips.tsx` (the 16 callers above) by the two kinds, the trigger and the chip words; `/dev/style` (ceiling 276) also by find-bar and the demo. Not measured here; chunk by chunk in the report.
+- lists — forms census: passes by FilterRow. dialogs: DG-1, DG-4, DG-9, DG-11 (each sheet has a description), DG-12 (ruling 10), DG-5 (sort choices read LIST_ROW / LIST_CHOICE_ON, as dev.style does). holds-its-box: overlay by kind, no line. overlays: Sheet through its facade, no line. on-demand-failure: resilientLazy answers it. format: only format.ts formats. strings-layers: ruling 7. user-facing: `/dev/style` has its page line (allowlist:9); the parts' rows are the supervisor's. test-ids: families free. `scripts/e2e-select.ts:387` (house-style sources) may want the new shell parts: closed to me, reported. No exact-list assertion names a filter file.
+- premises — 1 true (four kinds). 2 true, plus the facade's placeholder is a fifth kind reader. 3 true (`toolbar-panel.tsx:94`; sides start, end, bottom in dialog-look.ts:79). 4 wrong in three places: rulings 6, 7 and the user-facing rows. 5 true: `formatNumber(value, language)`, `moneyText(amount, currency, language)`; but the chips function has no language (ruling 2). Mine: rulings 1, 3, 4, 8, 11.
+- checks — I can run: conformance, census, test-ids, related, i18n:usage, prettier, eslint. Cannot: tests that plant a git repository (`git init` is refused here: 11 files under scripts last lane), the build's page measurements, any browser test.
+- findings — the facade's placeholder height (`filter-panel-facade.tsx:29`) is unguarded today; `filter-panel-body.tsx:76` treats "not text" as switch, so an unknown kind draws a switch silently (the new guard closes both).
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+## Files and tests
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+- `table-filters.ts` (+ `table-filters.test.tsx`: chip, clear, valid for both kinds)
+- `filter-kinds.test.ts` (new) FKND-1 every kind is handled by body, facade, chips, badge, Clear all, draft; FKND-2 a planted kind fails each by name
+- `filter-range.tsx` (new) + test: FRNG-1 lowest alone, FRNG-2 highest alone, FRNG-3 both, FRNG-4 lowest above highest (line, not valid), FRNG-5 no number (line, not valid), FRNG-6 other unit (switch, hint, stored value), FRNG-7 chips in en and am
+- `filter-price.tsx` (new) + test: FPRC-1 default currency, FPRC-2 currency chosen, FPRC-3 period chosen, FPRC-4 no period options draws none, FPRC-5 money chips
+- `filter-panel-body.tsx`, `filter-panel-facade.tsx`, `filter-chips.tsx` (+ their tests), `filter-draft.ts` (new) + test FDRF-1 commit, FDRF-2 reset, FDRF-3 untouched until commit
+- `src/lib/filter-param.ts` (new) + test: FPAR-1 round trip, FPAR-2 bad part dropped and named, FPAR-3 repeated key (first kept), FPAR-4 nine items (eight kept), FPAR-5 bad characters, negative, not finite
+- `src/features/feed/find-spec.ts` (new) + test: FSPEC-1 property, FSPEC-2 unknown sort, FSPEC-3 q trimmed and cut at 80, FSPEC-4 bad price or flags, FSPEC-5 canonical order, FSPEC-6 isPlain, FSPEC-7 never throws on non-text values
+- `find-bar.tsx` (new) + test: FBAR-1 badge, FBAR-2 sort named, FBAR-3 chip removed, FBAR-4 Clear all, FBAR-5 count one/many/over, FBAR-6 openers
+- `filter-sheet.tsx` (new) + test: FSHT-1 open and row order, FSHT-2 close without Show, FSHT-3 Reset, FSHT-4 Show hands over, FSHT-5 loading, FSHT-6 failed with Retry and Show works, FSHT-7 zero, FSHT-8 over the cap, FSHT-9 Show waits on a bad range, FSHT-10 keyboard and focus return, FSHT-11 one value a select
+- `sort-sheet.tsx` (new) + test: FSRT-1 four choices and lines, FSRT-2 a choice hands over and closes, FSRT-3 the line under an explicit order, FSRT-4 keyboard
+- `en-member.ts`, `am-member.ts` (the supervisor's bytes); `src/routes/dev.style.tsx`
+- NONE: which side the sheet opens from (the wiring lane's tests).
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+## Words (English)
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
-
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
-
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
-
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
-
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
-
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
-
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
-
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+- find.sort.button "Sort: {order}"; find.sort.title "Sort"; find.sort.description "Choose the order of the listings."
+- find.sort.best "Recommended"; find.sort.bestHint "Premium and Featured ads first, then the closest match."
+- find.sort.new "Newest"; find.sort.newHint "The most recently posted first."
+- find.sort.priceAsc "Price: low to high"; find.sort.priceAscHint "The lowest price first."
+- find.sort.priceDesc "Price: high to low"; find.sort.priceDescHint "The highest price first."
+- find.sort.noTiers "This order does not put Premium and Featured ads first."
+- find.count.one "{count} listing"; find.count.other "{count} listings"; find.count.over "{count}+ listings"
+- find.show.one "Show {count} listing"; find.show.other "Show {count} listings"; find.show.over "Show {count}+ listings"; find.show.plain "Show listings"
+- find.countFailed "We couldn't count the listings." (Retry: `common.retry`)
+- find.reset "Reset"; find.photosOnly "With photos only"; find.price "Price"; find.currency "Currency"; find.period "Period"
+- find.range.min "Lowest"; find.range.max "Highest"; find.range.minOf "{name}: lowest"; find.range.maxOf "{name}: highest"
+- find.range.order "The lowest is above the highest."; find.range.notNumber "Enter a number."
+- find.range.typeIn "Type in {unit}"; find.range.stored "= {value} {unit}"
+- find.chip.between "{name}: {min}–{max} {unit}"; find.chip.from "{name}: from {min} {unit}"; find.chip.upTo "{name}: up to {max} {unit}"
+- Reused: prim.table.filters, prim.table.filtersDescription, prim.table.clearAll, prim.table.removeFilter.
