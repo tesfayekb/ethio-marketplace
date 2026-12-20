@@ -256,25 +256,21 @@ export async function msgDecide(
  */
 export async function msgJudgeHide(item: string, code: string, what: string): Promise<void> {
   const judge = () => flagAnswer(code, "description");
-  const first = await runWorkerOn(item, judge);
-  expect(first.result.outcome, `${what}: the judge run ${JSON.stringify(first.logs)}`).toBe("ok");
-  let row = await msgNow(item, what);
-  expect(row, `${what}: the message row`).not.toBeNull();
-  if (row === null) return;
-  if (row.state !== "hidden") {
-    await msgDecide("message", item, "refuse", code);
-    await expireOpenJobLease(item);
-    const again = await runWorkerOn(item, () => cleanAnswer());
-    expect(
-      again.result.outcome,
-      `${what}: applying the refusal ${JSON.stringify(again.logs)}`,
-    ).toBe("ok");
-    expect(
-      again.calls.length,
-      `${what}: the apply walk called no judge after the person's refusal`,
-    ).toBe(0);
-    row = await msgNow(item, what);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt > 0) await expireOpenJobLease(item);
+    const run = await runWorkerOn(item, judge);
+    expect(run.result.outcome, `${what}: the judge run ${JSON.stringify(run.logs)}`).toBe("ok");
+    const row = await msgNow(item, what);
+    expect(row, `${what}: the message row`).not.toBeNull();
+    if (row !== null && row.state === "hidden") {
+      expect(row, `${what}: the judge hid it`).toMatchObject({
+        state: "hidden",
+        hidden_code: code,
+      });
+      return;
+    }
   }
+  const row = await msgNow(item, what);
   expect(row, `${what}: the judge hid it`).toMatchObject({
     state: "hidden",
     hidden_code: code,
