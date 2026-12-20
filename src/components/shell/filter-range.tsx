@@ -107,10 +107,14 @@ export function FilterRange({
                 inputMode="decimal"
                 autoComplete="off"
                 className="min-h-11 min-w-0 flex-1 md:pointer-fine:min-h-9"
-                aria-label={tv(side === "min" ? "find.range.minOf" : "find.range.maxOf", { name })}
+                aria-label={
+                  side === "min"
+                    ? tv("find.range.minOf", { name })
+                    : tv("find.range.maxOf", { name })
+                }
                 aria-invalid={fault === null ? undefined : true}
                 aria-describedby={fault === null ? undefined : faultId}
-                placeholder={t(side === "min" ? "find.range.min" : "find.range.max")}
+                placeholder={side === "min" ? t("find.range.min") : t("find.range.max")}
                 value={shown[side]}
                 onChange={(event) => change(side, event.target.value)}
               />

@@ -1118,10 +1118,6 @@ function SelectSpecimens() {
 
 const FIND = {
   area: "Area",
-  price: "Price",
-  currency: "Currency",
-  period: "Price period",
-  photos: "With photos only",
   condition: "Condition",
   all: "All",
   search: "Search",
@@ -1152,6 +1148,7 @@ const isPrice = (value: unknown): value is TablePriceValue =>
 
 /** L5A1 — the find parts on the board: the range and price rows, the bar and its two sheets. */
 function FindSpecimens() {
+  const { t } = useI18n();
   const [condition, setCondition] = useState<readonly string[]>([]);
   const [area, setArea] = useState<TableRangeValue>({ min: "40", max: "" });
   const [price, setPrice] = useState<TablePriceValue>({ min: "", max: "", currency: "" });
@@ -1194,11 +1191,11 @@ function FindSpecimens() {
     kind: "price",
     id: "style-find-price",
     chipKey: "price",
-    name: FIND.price,
+    name: t("find.price"),
     currencies: FIND_CURRENCIES,
-    currencyName: FIND.currency,
+    currencyName: t("find.currency"),
     periods: FIND_PERIODS,
-    periodName: FIND.period,
+    periodName: t("find.period"),
     kept: false,
     value: price,
     onChange: setPrice,
@@ -1209,7 +1206,7 @@ function FindSpecimens() {
     kind: "switch",
     id: "style-find-photos",
     chipKey: "photos",
-    name: FIND.photos,
+    name: t("find.photosOnly"),
     kept: false,
     value: photos,
     onChange: setPhotos,
