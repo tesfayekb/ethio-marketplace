@@ -1,13 +1,87 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50595723184
-- Commit: `6c9ad930fbea4a3e9be87937a38d90e2e8874d21`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50597882585
+- Commit: `5668084036e685b23d22da54225b3a0a074db426`
 - Attempt: 1
-- Written (UTC): 2026-12-20T07:40:26.879Z
+- Written (UTC): 2026-12-20T08:04:11.105Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
+
+## Build, typecheck, lint — failure
+
+### Evidence lines
+
+```text
+[36;1m  *) echo "::error::actionlint self-test: the bad fixture failed for another reason"; exit 1 ;;[0m
+##[error]Process completed with exit code 1.
+```
+
+### Tail (last 60 lines)
+
+```text
++ @tailwindcss/vite@4.2.4
++ @tanstack/react-query@5.101.1
++ @tanstack/react-router@1.170.46
++ @tanstack/react-start@1.170.0
++ @tanstack/router-plugin@1.170.0
++ @types/pngjs@6.0.5
++ class-variance-authority@0.7.1
++ clsx@2.1.1
++ cmdk@1.1.1
++ date-fns@4.1.0
++ input-otp@1.4.2
++ jpeg-js@0.4.4
++ leaflet@1.9.4
++ libphonenumber-js@1.11.18
++ lucide-react@0.575.0
++ pngjs@7.0.0
++ qrcode-generator@2.0.4
++ react@19.2.5
++ react-day-picker@9.14.0
++ react-dom@19.2.5
++ sonner@2.0.7
++ tailwind-merge@3.5.0
++ tailwindcss@4.2.4
++ tw-animate-css@1.4.0
++ vaul@1.1.2
++ vite-tsconfig-paths@6.1.1
++ zod@4.6.7
+
+488 packages installed [1440.00ms]
+##[group]Run bun run typecheck
+[36;1mbun run typecheck[0m
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+$ tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json
+##[group]Run bun run format:check
+[36;1mbun run format:check[0m
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+$ prettier --check "src/**" "e2e/**" "docs/**" "*.{json,js,ts,md}"
+Checking formatting...
+[[33mwarn[39m] e2e/helpers/notice-panel-paths.ts
+[[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+error: script "format:check" exited with code 1
+##[error]Process completed with exit code 1.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/c17627bd-d806-4b3c-853b-9e7e875fe9eb' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+
+```
 
 ## E2E (Playwright, ethio-staging) — failure
 
@@ -65,7 +139,7 @@ publish-evidence: published docs/tracking/branches/cursor/stage3-x1/e2e-last-fai
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-b3f2884f89e1… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-653df2613aaf… (0 read)
   EVIDENCE_REF: cursor/stage3-x1
 ##[endgroup]
 lanes=failure
@@ -74,7 +148,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/05a47447-81aa-44a8-b651-cf670f310e01' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/0998529a-3fc0-4901-b637-173cac1c4f00' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
