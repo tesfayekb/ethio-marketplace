@@ -65,7 +65,7 @@ describe("the judges of a message (MJT-1 to MJT-5)", () => {
       expect(task.temperature).toBe(base.temperature);
       expect(task.fakeFlag).toBe(base.fakeFlag);
       expect(task.judgesPerson).toBe(true);
-      expect(task.version).toBe(1);
+      expect(task.version).toBe(2);
       expect(task.images).toBeUndefined();
       expect(task.instruction).not.toBe(base.instruction);
       expect(task.fake).toBe(messageStandIn);

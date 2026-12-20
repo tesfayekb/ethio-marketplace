@@ -1,5 +1,6 @@
 import { expect } from "../fixtures";
 import { destroyCountry, scratchCountryCode, seedCountry } from "./countries";
+import { userAssignedCodes } from "./country-slot";
 import type { DoorCall } from "./door-callers";
 import { doorAnswer } from "./door-answer";
 import { SCRATCH_PREFIXES } from "./scratch";
@@ -51,6 +52,59 @@ function objectOf(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : null;
+}
+
+/**
+ * A scratch policy code of a scratch market: its name starts `e2e_`, so the reaper reads it too. A code
+ * that `refuses` something has a meaning, so the worker's claim lists it for the judges; one with none
+ * (the default) is only a code.
+ */
+export async function plantPolicyCode(
+  market: Pick<PipelineMarket, "code">,
+  kind: "severe" | "rule" | "fixable",
+  active = true,
+  refuses = "",
+): Promise<string> {
+  const code = `${SCRATCH_PREFIXES.underscore}${kind}_${Math.random().toString(36).slice(2, 8)}`;
+  const planted = await adminClient()
+    .from("screening_policy")
+    .insert({ code, kind, country_code: market.code, active, refuses });
+  if (planted.error) fail(`the policy code ${code}`, planted.error.message);
+  return code;
+}
+
+/**
+ * INC-1642 (DEC-642 (4)): a refusal names the rule it rests on. The refusal walk with no flagged codes refuses
+ * at the second pass on one of the ad's market's own scratch `rule` codes: the first such active code, or one
+ * planted now. Only a scratch market takes a planted code (a real market's rulebook is never a fixture, G27);
+ * an ad homed in a real market fails here, named.
+ */
+async function marketRuleOf(listingId: string): Promise<string> {
+  const supabase = adminClient();
+  const home = await supabase.from("listings").select("home_country_code").eq("id", listingId);
+  const country = home.data?.[0]?.home_country_code;
+  if (home.error || typeof country !== "string") {
+    fail("reading the ad's market", home.error?.message ?? "no home market");
+  }
+  const found = await supabase
+    .from("screening_policy")
+    .select("code")
+    .eq("country_code", country)
+    .eq("kind", "rule")
+    .eq("active", true)
+    .order("code", { ascending: true });
+  if (found.error) fail("reading the market's rule codes", found.error.message);
+  const existing = (found.data ?? [])
+    .map((row) => row.code)
+    .find((code) => code.startsWith(SCRATCH_PREFIXES.underscore));
+  if (typeof existing === "string") return existing;
+  if (!userAssignedCodes().includes(country)) {
+    fail(
+      "the refusal walk",
+      `the ad's market ${country} is not a scratch market; home the ad in one (homeIn) so a rule code can be planted`,
+    );
+  }
+  return plantPolicyCode({ code: country }, "rule");
 }
 
 /** The reviewer's move, part 1: a scratch person with `listings:review`, whose role the caller reaps. */
@@ -222,7 +276,8 @@ export type PlantedRead = {
  * `{ error }` as a door call does (null when the door answered yes), whether the move `applied`, and
  * the door's `reason` when it did not (`shadow`, `stale`). A `refuse` with `flagged` codes is the
  * rules check's own refusal on those codes (a scratch `fixable` code is a refusal that says what to
- * edit); with none it walks the three passes. A `pass` is the second judge's planted verdict, which
+ * edit); with none it walks the three passes and the second judge names one of the market's own scratch
+ * `rule` codes, so the refusal names its rule (INC-1642). A `pass` is the second judge's planted verdict, which
  * records `read` and, left out, neither a fit nor a code, as before.
  */
 export async function pipelineMove(
@@ -232,6 +287,9 @@ export async function pipelineMove(
   read: PlantedRead = {},
 ): Promise<{ error: string | null; applied: boolean; reason: string | null }> {
   const supabase = adminClient();
+  // The rule a refusal with no flagged codes names, read (or planted) before the claim (INC-1642).
+  const secondRule =
+    decision === "refuse" && flagged.length === 0 ? await marketRuleOf(listingId) : null;
   const jobId = await jobFirst(listingId);
   // The claim's token: the apply door takes only the holder of the job's live claim.
   let claim: string;
@@ -301,7 +359,15 @@ export async function pipelineMove(
       const version = claimed.rulesVersion;
       await record(jobId, claim, claimed.fingerprint, "rules", { codes: [] }, version);
       await record(jobId, claim, claimed.fingerprint, "first", { codes: [], risk: 1 }, version);
-      await record(jobId, claim, claimed.fingerprint, "second", { codes: [], risk: 1 }, version);
+      if (secondRule === null) fail("the refusal walk", "no rule was read for the second pass");
+      await record(
+        jobId,
+        claim,
+        claimed.fingerprint,
+        "second",
+        { codes: [{ code: secondRule, box: "title", evidence: SCRATCH_PREFIXES.stem }], risk: 1 },
+        version,
+      );
     }
   }
   const applied = await supabase.rpc("screening_apply", {

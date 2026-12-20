@@ -434,7 +434,7 @@ const JUDGE_IMAGES: AiImageRules = {
   lowDetailAfterFirst: true,
 };
 const JUDGE_FIRST = {
-  version: 3,
+  version: 4,
   provider: "gemini-text",
   model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
   timeoutMs: 10_000,
@@ -447,7 +447,7 @@ const JUDGE_FIRST = {
   validate: judgeAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 const JUDGE_SECOND = {
-  version: 3,
+  version: 4,
   provider: "gemini-text",
   model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
   timeoutMs: 20_000,
@@ -468,7 +468,7 @@ const JUDGE_SECOND = {
  * They sit on their ad judges' features: one switch and one budget stay the screening judges'.
  */
 const MESSAGE_FIRST = {
-  version: 1,
+  version: 2,
   provider: "gemini-text",
   model: JUDGE_FIRST.model,
   timeoutMs: JUDGE_FIRST.timeoutMs,
@@ -481,7 +481,7 @@ const MESSAGE_FIRST = {
   validate: messageAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 const MESSAGE_SECOND = {
-  version: 1,
+  version: 2,
   provider: "gemini-text",
   model: JUDGE_SECOND.model,
   timeoutMs: JUDGE_SECOND.timeoutMs,
@@ -1107,7 +1107,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "screening_appeal",
-    version: 3,
+    version: 4,
     feature: "screening_second",
     judgesPerson: true,
     provider: "gemini-text",

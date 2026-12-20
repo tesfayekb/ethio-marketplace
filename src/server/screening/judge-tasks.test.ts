@@ -33,8 +33,17 @@ import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
  * (SJT-1, SJT-3 to SJT-6; SJT-2 is in judge-material.test.ts).
  */
 
+/**
+ * Stage 2 1642 (DEC-642, DEC-643): the three instructions, each with the two sentences on the price and on who
+ * may post; the second and appeal first lines without the words about a price that does not fit the item.
+ */
+const DATA = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-stage2-1642-data.json", "utf8"),
+);
 /** Stage 2 s2s (INC-1619): the three instructions, each with the one sentence about text that speaks to the judge. */
-const DATA = JSON.parse(readFileSync("docs/governance/briefs/cursor-stage2-s2s-data.json", "utf8"));
+const DATA_S2S = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-stage2-s2s-data.json", "utf8"),
+);
 /** The earlier briefs' lists, which the new file's lists equal once the one sentence is taken out. */
 const DATA_B2 = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-b2-data.json", "utf8"),
@@ -42,11 +51,11 @@ const DATA_B2 = JSON.parse(
 const DATA_B6 = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-b6-data.json", "utf8"),
 );
-/** The sha256 values of the three instructions as the s2s data file states them (the file holds the same). */
+/** The sha256 values of the three instructions as the 1642 data file states them (the file holds the same). */
 const BRIEF_SHA = {
-  screening_first: "4792d7026e7559124aae6257169457fca312f757a22677a5298280b856fe0cb1",
-  screening_second: "ccf1c01fc8aa633c61d1300a2f8ba2c9113ca9f7b9fbe91a6e172a88b80ef5cf",
-  screening_appeal: "99cdd2eb7203f9970993a5489e811a59255bddc4cd957e360ed01a4304aea32e",
+  screening_first: "17dbea94405f062a92232d4d22403559a3a986e030211ec1a146cd50fca61fc3",
+  screening_second: "723cd9b558d0fa90c2dbf55264a337cf1d880cb9806be5e051aac15f0d995f72",
+  screening_appeal: "9e9a213ebf06c089cb6cf3036e0029ffc6da631e7a70e19e9844ba7a09479853",
 };
 
 /**
@@ -62,6 +71,31 @@ function sentenceOnlyAdded(lines: string[], earlier: string[], sentence: string)
     lines.filter((line) => line === sentence).length === 1 &&
     [...lines.slice(0, rules + 1), ...lines.slice(rules + 2)].join("\n") === earlier.join("\n")
   );
+}
+
+/** The words the second and appeal first lines lose (DEC-642: a price is never by itself a reason). */
+const PRICE_WORDS = ", deliberate misspellings and a price that does not fit the item.";
+
+/**
+ * DEC-642, DEC-643: `lines` are `earlier` with `sentences` added right after the line that begins "An item that
+ * the Allowed part of a rule", and, when `dropsPrice`, the first line without the price words; nothing else moved.
+ */
+function priceSentencesAdded(
+  lines: string[],
+  earlier: string[],
+  sentences: string[],
+  dropsPrice: boolean,
+): boolean {
+  const allowed = earlier.findIndex((line) =>
+    line.startsWith("An item that the Allowed part of a rule"),
+  );
+  if (allowed < 0) return false;
+  const expected = [...earlier.slice(0, allowed + 1), ...sentences, ...earlier.slice(allowed + 1)];
+  if (dropsPrice) {
+    if (!expected[0].includes(PRICE_WORDS)) return false;
+    expected[0] = expected[0].replace(PRICE_WORDS, " and deliberate misspellings.");
+  }
+  return lines.join("\n") === expected.join("\n");
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -111,14 +145,34 @@ describe("the two judges as gateway tasks", () => {
     expect(second.instruction).toBe(DATA.instruction_second.join(" "));
     // INC-1619: the one sentence stands right after the RULES line and nothing else moved
     expect(
-      sentenceOnlyAdded(DATA.instruction_first, DATA_B2.instruction_first, DATA.sentence),
+      sentenceOnlyAdded(DATA_S2S.instruction_first, DATA_B2.instruction_first, DATA_S2S.sentence),
     ).toBe(true);
     expect(
-      sentenceOnlyAdded(DATA.instruction_second, DATA_B6.instruction_second, DATA.sentence),
+      sentenceOnlyAdded(DATA_S2S.instruction_second, DATA_B6.instruction_second, DATA_S2S.sentence),
+    ).toBe(true);
+    // DEC-642, DEC-643: the two sentences after the Allowed line; the second judge loses the price words
+    expect(
+      priceSentencesAdded(
+        DATA.instruction_first,
+        DATA_S2S.instruction_first,
+        DATA.sentences,
+        false,
+      ),
+    ).toBe(true);
+    expect(
+      priceSentencesAdded(
+        DATA.instruction_second,
+        DATA_S2S.instruction_second,
+        DATA.sentences,
+        true,
+      ),
     ).toBe(true);
     for (const task of [first, second]) {
-      expect(task.instruction).toContain(DATA.sentence);
-      expect(task.instruction.split(DATA.sentence).length - 1).toBe(1);
+      expect(task.instruction).toContain(DATA_S2S.sentence);
+      expect(task.instruction.split(DATA_S2S.sentence).length - 1).toBe(1);
+      for (const sentence of DATA.sentences)
+        expect(task.instruction.split(sentence).length - 1).toBe(1);
+      expect(task.instruction).not.toContain("a price that does not fit");
     }
     // the tasks' settings as the brief decides them
     for (const task of [first, second]) {
@@ -252,9 +306,21 @@ describe("the appeal task (SJA-5 to SJA-7)", () => {
     expect(sha(task.instruction)).toBe(BRIEF_SHA.screening_appeal);
     // INC-1619: the one sentence stands right after the RULES line and nothing else moved
     expect(
-      sentenceOnlyAdded(DATA.instruction_appeal, DATA_B6.instruction_appeal, DATA.sentence),
+      sentenceOnlyAdded(DATA_S2S.instruction_appeal, DATA_B6.instruction_appeal, DATA_S2S.sentence),
     ).toBe(true);
-    expect(task.instruction.split(DATA.sentence).length - 1).toBe(1);
+    expect(task.instruction.split(DATA_S2S.sentence).length - 1).toBe(1);
+    // DEC-642, DEC-643: the two sentences after the Allowed line; the appeal loses the price words
+    expect(
+      priceSentencesAdded(
+        DATA.instruction_appeal,
+        DATA_S2S.instruction_appeal,
+        DATA.sentences,
+        true,
+      ),
+    ).toBe(true);
+    for (const sentence of DATA.sentences)
+      expect(task.instruction.split(sentence).length - 1).toBe(1);
+    expect(task.instruction).not.toContain("a price that does not fit");
     expect(task.feature).toBe("screening_second");
     expect(task.judgesPerson).toBe(true);
     expect(task.provider).toBe(second.provider);
@@ -427,9 +493,10 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     expect(taskOf("screening_second").images).toEqual(rules);
     expect(taskOf("screening_appeal").images).toEqual(rules);
     expect(taskOf("screening_first").images).toBeUndefined();
-    // the versions the data files' new words moved to (INC-1619: the s2s file's one sentence, 2 → 3)
+    // the versions the data files' new words moved to (INC-1619: the s2s file's one sentence, 2 → 3;
+    // DEC-642 and DEC-643: the 1642 file's two sentences and the price words taken out, 3 → 4)
     const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
-    expect(judges.map((id) => taskOf(id).version)).toEqual([3, 3, 3]);
+    expect(judges.map((id) => taskOf(id).version)).toEqual([4, 4, 4]);
   });
 
   it("SJT-7 a test run's judges are the live judges' own definitions: every property but the id and the feature is the same value (Stage 2 B7)", () => {
