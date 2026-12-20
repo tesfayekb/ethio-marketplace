@@ -129,7 +129,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         keys.add(line.key);
         if (line.second !== undefined) keys.add(line.second);
       }
-    expect(keys.size).toBe(25);
+    expect(keys.size).toBe(33);
     for (const key of keys) {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);

@@ -88,16 +88,23 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
     "seller notices",
     await supabase.from("seller_notices").delete().eq("home_country_code", code),
   );
-  // A message's screening job (`screening_jobs`, item kind `message`, cursor-stage3-b2): the job names its
-  // message by id alone (no key, no cascade), so it goes with the messages it names, before the
-  // conversations take them. A message's VERDICT is append-only with no ad to cascade from
-  // (`screening_verdicts_final`): no remover can take it, so a scratch test never makes one.
+  // A message's or a question's screening job (`screening_jobs`, item kind `message` or `question`,
+  // cursor-stage3-b2, cursor-stage3-x1): the job names its item by id alone (no key, no cascade), so it goes
+  // with the items it names, before the conversations and the ads take them. Their VERDICTS go with the
+  // items themselves, in the statement that deletes them (`screening_verdicts_gone`, INC-1674).
   const messages = await supabase.from("messages").select("id").eq("country_code", code);
   check("reading the messages", messages);
   for (const ids of batchesOf((messages.data ?? []).map((row) => row.id)))
     check(
       "message jobs",
       await supabase.from("screening_jobs").delete().eq("item_kind", "message").in("item_id", ids),
+    );
+  const questions = await supabase.from("listing_questions").select("id").eq("country_code", code);
+  check("reading the questions", questions);
+  for (const ids of batchesOf((questions.data ?? []).map((row) => row.id)))
+    check(
+      "question jobs",
+      await supabase.from("screening_jobs").delete().eq("item_kind", "question").in("item_id", ids),
     );
   // A conversation about an ad placed in the market (`conversations.country_code`, DEC-661): its party
   // rows and its messages go with it by cascade, and the ad's own delete would take it as well.

@@ -1,6 +1,7 @@
 import { aiCall, taskStamp, type AiAnswer } from "@/server/ai/gateway";
 import { aiGate } from "@/server/ai/meter";
-import { runLeasedJob, type Admin, type LeasedJob } from "@/server/jobs/job-core";
+import { runLeasedJob, type Admin, type JobRun, type LeasedJob } from "@/server/jobs/job-core";
+import { messageMinuteWork } from "@/server/jobs/message-minute";
 import type { RunResult } from "@/server/jobs/name-check-catchup";
 import { log } from "@/server/log";
 import { screeningPhotos } from "@/server/jobs/screening-photos";
@@ -197,6 +198,14 @@ export type QueueJob = {
   path: string;
   /** The orchestrator's dependencies over this run's service client; `log` writes one line under `path`. */
   wire: (admin: Admin, log: (line: string) => void, now: () => number) => ScreeningDeps;
+  /**
+   * Work the same lease runs after the orchestrator's (cursor-stage3-x1): the live queue's only, the
+   * messages' minute work. It is given whether the judges were open (the run's outcome `ok`; a judge
+   * switched off or spent ends the run as `switch_off` or `budget_spent`, claiming nothing), and it
+   * does not run after a run that failed. It throws on a failure and the run fails with the figures
+   * counted before it.
+   */
+  after?: (run: JobRun, judges: { open: boolean }) => Promise<void>;
 };
 
 /** A queue of the orchestrator, as a job of the one core: the orchestrator's figures become the run's. */
@@ -210,6 +219,8 @@ export function screeningQueue(queue: QueueJob): LeasedJob {
       run.counts.clean = result.clean;
       run.counts.imitates = result.imitates;
       run.counts.unavailable = result.unavailable;
+      if (queue.after !== undefined && result.outcome !== "failed")
+        await queue.after(run, { open: result.outcome === "ok" });
       return { outcome: result.outcome, reason: result.reason };
     },
   };
@@ -228,6 +239,7 @@ const LIVE: QueueJob = {
     now,
     log: line,
   }),
+  after: messageMinuteWork,
 };
 
 export async function runScreeningJob(

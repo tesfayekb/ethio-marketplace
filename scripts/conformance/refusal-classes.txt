@@ -151,6 +151,14 @@ notHeld | a rule between the values the caller sent, or between the caller's own
 notYourAppeal | a value from a short list the caller sent, not a row it named
 passMarkUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
 postingHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
+contactHeld | a rule between the standing of the person who asks for the contact (a live strike on the messaging track, DEC-710) and the action: the caller waits for the strike to end (cursor-stage3-x1)
+savedReplyLimit | a rule between the caller's own rows and the action (the saved texts at their limit): the caller deletes one first (cursor-stage3-x1)
+blocked | a rule between the caller and the other party (a block, either way) and the action: the caller asks another seller (cursor-stage3-x1)
+conversationEnded | a rule over the conversation the caller named (a party ended it): the caller writes no more in it (cursor-stage3-x1)
+frozen | a rule between the caller's own account (frozen by staff) and the action: the caller asks staff (cursor-stage3-x1)
+messagingClosed | a rule over the ad the caller named (its seller takes no messages): the caller asks another seller (cursor-stage3-x1)
+messagingLimited | a rule between the caller's standing (a messaging limit until its end, the detail) and the action: the caller waits for that end (cursor-stage3-x1)
+noPublicName | a step the caller takes first, then retries (set a public name) (cursor-stage3-x1)
 providerBlockIsSevere | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 severeCodeRequired | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 staleAppeal | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
@@ -167,3 +175,8 @@ noActiveSet | a step the caller takes first, then retries (accept, set a place, 
 noDraft | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
 runOpen | the request changes nothing: the caller changes it
 tooManyItems | a size, count or shape limit on the caller's input
+alreadyAppealed | a rule over the rows related to the one named: the caller changes the request
+appealWindowClosed | a rule over the rows related to the one named: the caller changes the request
+notRefused | a rule over the rows related to the one named: the caller changes the request
+personDecided | a rule over the rows related to the one named: the caller changes the request
+severeNoAppeal | a rule over the rows related to the one named: the caller changes the request

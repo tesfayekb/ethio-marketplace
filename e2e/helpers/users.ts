@@ -283,6 +283,16 @@ async function reapPoolAccount(id: string, email: string, password: string): Pro
   if (accepts.error) fail("legal acceptances", accepts.error.message);
   const legalNotices = await supabase.from("legal_notices").delete().eq("user_id", id);
   if (legalNotices.error) fail("legal notices", legalNotices.error.message);
+  // INC-1677 — the ladder's rows the pipeline wrote for this account (a refused ad of the lease: its strike, its
+  // limit and the case for staff) never carry into the next lease. The cases and the limits go before the strikes.
+  const cases = await supabase.from("staff_cases").delete().eq("person_id", id);
+  if (cases.error) fail("staff cases", cases.error.message);
+  const reported = await supabase.from("staff_cases").delete().eq("reporter_id", id);
+  if (reported.error) fail("staff cases (reporter)", reported.error.message);
+  const strikeLimits = await supabase.from("standing_limits").delete().eq("person_id", id);
+  if (strikeLimits.error) fail("standing limits", strikeLimits.error.message);
+  const strikes = await supabase.from("standing_strikes").delete().eq("person_id", id);
+  if (strikes.error) fail("standing strikes", strikes.error.message);
 
   const base = await supabase.from("roles").select("id").eq("name", "user").single();
   if (base.error || !base.data) fail("base role", base.error?.message ?? "no row");

@@ -2,11 +2,19 @@
 #   event | audience | permission
 # audience: member (told to one person, permission "-") or staff (told to the holders of the permission).
 # Judged by scripts/conformance/notice-events.test.ts (CF-NTC-1, CF-NTC-4) and, against the table, by NTC-10.
+ads.saved_gone | member | -
 appeal.result | member | -
 listing.held | member | -
 listing.needs_edits | member | -
 listing.person_decision | member | -
 listing.refused | member | -
+messages.received_buying | member | -
+messages.received_selling | member | -
+messages.report_closed | member | -
+questions.published | member | -
+questions.to_answer | member | -
 staff.item_failed | staff | screening:view
 staff.setting_changed | staff | screening:switch
 staff.severe_hold | staff | screening:decide
+standing.limit | member | -
+standing.strike | member | -

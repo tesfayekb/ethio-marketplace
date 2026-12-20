@@ -969,4 +969,32 @@ export const enMember = {
   "admin.safety.notices.action.marketOpen": "Automatic decisions in a market",
   "admin.safety.notices.action.stop": "The emergency stop",
   "admin.safety.notices.action.testSetSeal": "A test set",
+  "notices.kind.receivedBuying": "Messages from sellers",
+  "notices.tells.receivedBuying": "A seller wrote to you.",
+  "notices.event.receivedBuying": "A seller sent you a message.",
+  "notices.kind.receivedSelling": "Messages from buyers",
+  "notices.tells.receivedSelling": "Someone wrote to you about your ad.",
+  "notices.event.receivedSelling": "A buyer sent you a message about your ad.",
+  "notices.kind.strike": "Warnings on your account",
+  "notices.tells.strike": "Something you posted broke the rules.",
+  "notices.event.strike":
+    "Something you posted broke the rules. Open it to see why, and to appeal.",
+  "notices.kind.limit": "Limits on your account",
+  "notices.tells.limit": "Your account is limited for a while.",
+  "notices.event.limit":
+    "Your account is limited for a while. Open it to see what is limited and until when.",
+  "notices.kind.reportClosed": "Your reports",
+  "notices.tells.reportClosed": "We finished looking at your report.",
+  "notices.event.reportClosed": "We finished looking at your report. Thank you for telling us.",
+  "notices.kind.savedGone": "Saved ads",
+  "notices.tells.savedGone": "An ad you saved is no longer available.",
+  "notices.event.savedGone": "An ad you saved was sold or removed.",
+  "notices.kind.questionToAnswer": "Questions on your ads",
+  "notices.tells.questionToAnswer": "Someone asked a question under your ad.",
+  "notices.event.questionToAnswer":
+    "Someone asked a question about your ad. Answer it so it shows under the ad.",
+  "notices.kind.questionPublished": "Answers to your questions",
+  "notices.tells.questionPublished": "The seller answered your question.",
+  "notices.event.questionPublished":
+    "The seller answered your question. It now shows under the ad.",
 } as const;

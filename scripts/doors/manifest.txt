@@ -200,6 +200,7 @@ admin_user_activity(uuid,integer) | staff-reader | authenticated | profiles:view
 admin_user_legal_history(uuid) | staff-reader | authenticated | profiles:view | - | - | - | global | - | unknownUser | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_warned_listings(uuid[]) | staff-reader | authenticated | listings:view | - | - | - | filter | - | badSize | cursor-bundle-4 (INC-1242): the staff screens' photo read moved off the table's row rule onto the gate; the screen's warnings of the given ads; badSize above 100 ids, the largest page a staff list draws (PAGE_SIZE_OPTIONS in src/components/shell/page-size-options.ts, SCREENING_PAGE_SIZES in use-screening.ts)
 appeal_listing(uuid,text) | owner | authenticated | - | - | appeal | - | - | account | badValue,notYourListing,unknownDial | -
+appeal_strike(uuid,text) | owner | authenticated | - | - | appeal | - | - | account | alreadyAppealed,appealWindowClosed,badValue,notRefused,notSignedIn,personDecided,severeNoAppeal,unknownDial | -
 appeal_to_person(uuid) | owner | authenticated | - | - | appeal | - | - | account | badValue,notYourAppeal,unknownDial | -
 assign_role(uuid,text,character) | staff | authenticated | roles:assign | row | staff_config | role.assign | arg:scope_country | staff | badCountryCode,badValue,roleReserved,unknownRole,unknownUser | -
 base_languages() | staff-reader | authenticated | legal:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
@@ -208,7 +209,10 @@ change_home_country(character) | owner | authenticated | - | - | identity | user
 check_seller_alias(text) | owner | authenticated | - | - | alias_check | - | - | helper | - | -
 clear_seller_place() | owner | authenticated | - | - | draft | - | - | account | - | -
 conversation_archive(uuid,boolean) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
+conversation_block(uuid) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
+conversation_end(uuid) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
 conversation_messages(uuid,bigint,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,conversationNotFound,notSignedIn,unknownDial | -
+conversation_report(uuid,bigint,text) | owner | authenticated | - | - | message_report | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
 conversation_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,notSignedIn | -
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,postingHeld,residencyUnknown,unknownDial | -
 edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,paused,postingHeld,renewFirst,streetTooLong,unknownDial | -
@@ -238,6 +242,9 @@ listing_contact_refusals_read(jsonb) | signed-in-reader | authenticated | - | - 
 listing_counts(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 listing_history(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,notYourListing | -
 listing_is_public(text,timestamp with time zone,timestamp with time zone) | helper | anon,authenticated | - | - | - | - | - | - | - | policy listing_locations_member_read, listing_locations_public_read, listing_photos_member_read, listing_photos_public_read, listings_member_read, listings_public_read
+listing_question_answer(uuid,text,boolean) | owner | authenticated | - | - | message_send | - | - | checks | acceptanceRequired,accountDeactivated,badValue,blocked,conversationEnded,frozen,listingNotAvailable,messagingClosed,messagingLimited,noPublicName,notSignedIn,notYourListing,nothingChanged,paused,rateLimited,unknownDial | -
+listing_question_ask(uuid,text) | owner | authenticated | - | - | message_send | - | - | checks | acceptanceRequired,accountDeactivated,badValue,blocked,conversationEnded,frozen,listingNotAvailable,messagingClosed,messagingLimited,noPublicName,notSignedIn,ownListing,paused,unknownDial | -
+listing_questions(uuid,timestamp with time zone,uuid,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badValue | public-data
 listing_viewer_state(text) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 mark_sold(uuid) | owner | authenticated | - | - | revise | - | - | takedown | illegalTransition,notYourListing | -
 move_listing_photo(uuid,uuid,integer) | owner | authenticated | - | - | revise | - | - | guarded | badValue,notYourListing,photoGone | -
@@ -263,6 +270,8 @@ my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | 
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_seller_tools() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_standing() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn,unknownDial | -
 my_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_viewing_location() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 pause_state() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
@@ -275,13 +284,17 @@ remove_own_password() | owner | authenticated | - | - | password_remove | accoun
 renew_listing(uuid,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | notYourListing,paused,postingHeld,unknownDial | -
 report_listing(text,text,text) | owner | authenticated | - | - | report | - | - | signal | alreadyReported,badReason,listingNotAvailable,noteTooLong,ownListing | -
 resume_listing(uuid) | owner | authenticated | - | - | revise | - | - | guarded | badValue,enforcementOnly,illegalTransition,listingNotFound,notPaused,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,serviceOnly,severeRemove,severeRestore | -
-reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,listingNotAvailable,paused | -
+reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,contactHeld,listingNotAvailable,paused,unknownDial | -
 revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_config | role.revoke | global | staff | badValue,roleReserved,unknownRole | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -
 save_seller_place(uuid) | owner | authenticated | - | - | draft | - | - | account | notYourListing | -
+saved_reply_delete(uuid) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,nothingChanged,notSignedIn | -
+saved_reply_set(uuid,text) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,notSignedIn,savedReplyLimit,unknownDial | -
 screening_reasons() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+seller_away_set(timestamp with time zone,text) | owner | authenticated | - | - | seller_tools | - | - | checks | acceptanceRequired,badValue,nothingChanged,notSignedIn,unknownDial | -
 seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownSeller | -
+seller_reply_speed(text) | public-reader | anon,authenticated | - | - | - | - | - | - | unknownDial | public-data
 set_cover_photo(uuid,uuid) | owner | authenticated | - | - | revise | - | - | guarded | notYourListing,photoGone | -
 set_listing_level(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,enforcementOnly,illegalTransition,levelNotAvailable,listingNotFound,listingNotPlaced,lowerLevel,notLive,notOffered,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,sameLevel,seasonEnded,serviceOnly,severeRemove,severeRestore,unknownLevel | -
 set_listing_photos_soon(uuid,boolean) | owner | authenticated | - | - | draft | - | - | guarded | notYourListing,photosSoonNotEditable | -

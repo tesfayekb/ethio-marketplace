@@ -16,3 +16,5 @@ locations | read, not shared | the reindex trigger queues the ads in the moved p
 screening_verdicts | read, not shared | its statement-level trigger only refuses TRUNCATE (CF-SQL-1): no write moves a value another row carries
 screening_policy | read, not shared | its statement-level triggers only keep an active severe code and refuse TRUNCATE: a scratch row's write moves no value a real row carries
 screening_dials | read, not shared | its statement-level trigger only refuses TRUNCATE (CF-SQL-1): a scratch market's row moves no value a real row carries
+messages | read, not shared | its statement-level trigger (messages_verdicts_gone) only deletes the verdicts of the messages the statement deleted: a scratch row's delete moves no value a real row carries (cursor-stage3-x1)
+listing_questions | read, not shared | its statement-level trigger (listing_questions_verdicts_gone) only deletes the verdicts of the questions the statement deleted, as messages (cursor-stage3-x1)

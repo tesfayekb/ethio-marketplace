@@ -129,11 +129,17 @@ export function limitProblems(
 
 /**
  * Cursor stage 3 b2 — CF-MSG-5: a message is delivered or hidden by the judge's apply door and by the
- * fallback, and by nothing else. On the last declarations, only these two set a message's `state`
- * (an update of `messages` whose SET list assigns `state`, or an insert whose column list names it:
- * `message_store` names no state and the column's default is `pending`).
+ * fallback, and by nothing else. On the last declarations, only these set a message's `state` (an
+ * update of `messages` whose SET list assigns `state`, or an insert whose column list names it).
+ * `message_store` is the third by THE STORE'S NAMED RULE (cursor-stage3-x1, contract 6; ruling 1):
+ * only `message_starter_answer`'s answers (kind auto) are stored delivered and skip the judge; every
+ * other, the Away reply too, is `pending`.
  */
-export const STATE_WRITERS: readonly string[] = ["message_fallback", "screening_apply"];
+export const STATE_WRITERS: readonly string[] = [
+  "message_fallback",
+  "message_store",
+  "screening_apply",
+];
 
 const UPDATE_MESSAGES = flaggedPattern(
   "gi",
@@ -162,7 +168,7 @@ export function stateFindings(catalogue: Catalogue): Finding[] {
       findings.push({
         file: fn.file,
         line: fn.line,
-        what: `${fn.name} sets a message's state; only ${STATE_WRITERS.join(" and ")} may`,
+        what: `${fn.name} sets a message's state; only ${STATE_WRITERS.slice(0, -1).join(", ")} and ${STATE_WRITERS.at(-1)} may`,
       });
   }
   return findings.sort(
@@ -176,9 +182,11 @@ export function stateFindings(catalogue: Catalogue): Finding[] {
  * `screening_record` are kind-free: they hash and record whatever material the claim gave); every
  * other `screening_*` function whose last declaration names the `listing` kind must name `message`
  * too, unless it is ad-only by design — the ad's appeal and ask checks and the ad's entry, which
- * a message has no path to (appeals and asks are phase 2's).
+ * a message has no path to (a message's or a question's appeal is checked by its own door,
+ * `appeal_strike`, cursor-stage3-x1 ruling 1, and closed by `screening_appeal_close_core`).
  */
 export const KIND_FUNCTIONS: readonly string[] = [
+  "screening_appeal_close_core",
   "screening_apply",
   "screening_claim",
   "screening_enqueue",

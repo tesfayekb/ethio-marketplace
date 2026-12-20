@@ -695,6 +695,15 @@ export type DoorCodeMap = {
   readonly admin_user_legal_history: "unknownUser";
   readonly admin_warned_listings: "badSize";
   readonly appeal_listing: "badValue" | "notYourListing" | "unknownDial";
+  readonly appeal_strike:
+    | "alreadyAppealed"
+    | "appealWindowClosed"
+    | "badValue"
+    | "notRefused"
+    | "notSignedIn"
+    | "personDecided"
+    | "severeNoAppeal"
+    | "unknownDial";
   readonly appeal_to_person: "badValue" | "notYourAppeal" | "unknownDial";
   readonly assign_role:
     | "badCountryCode"
@@ -717,11 +726,22 @@ export type DoorCodeMap = {
     | "conversationNotFound"
     | "notSignedIn"
     | "nothingChanged";
+  readonly conversation_block:
+    | "badValue"
+    | "conversationNotFound"
+    | "notSignedIn"
+    | "nothingChanged";
+  readonly conversation_end: "badValue" | "conversationNotFound" | "notSignedIn" | "nothingChanged";
   readonly conversation_messages:
     | "badValue"
     | "conversationNotFound"
     | "notSignedIn"
     | "unknownDial";
+  readonly conversation_report:
+    | "badValue"
+    | "conversationNotFound"
+    | "notSignedIn"
+    | "nothingChanged";
   readonly conversation_seen: "badValue" | "conversationNotFound" | "notSignedIn";
   readonly copy_my_listing:
     | "listingNotFound"
@@ -772,6 +792,39 @@ export type DoorCodeMap = {
   readonly listing_counts: "notSignedIn" | "notYourListing";
   readonly listing_history: "notSignedIn" | "notYourListing";
   readonly listing_is_public: never;
+  readonly listing_question_answer:
+    | "acceptanceRequired"
+    | "accountDeactivated"
+    | "badValue"
+    | "blocked"
+    | "conversationEnded"
+    | "frozen"
+    | "listingNotAvailable"
+    | "messagingClosed"
+    | "messagingLimited"
+    | "noPublicName"
+    | "notSignedIn"
+    | "notYourListing"
+    | "nothingChanged"
+    | "paused"
+    | "rateLimited"
+    | "unknownDial";
+  readonly listing_question_ask:
+    | "acceptanceRequired"
+    | "accountDeactivated"
+    | "badValue"
+    | "blocked"
+    | "conversationEnded"
+    | "frozen"
+    | "listingNotAvailable"
+    | "messagingClosed"
+    | "messagingLimited"
+    | "noPublicName"
+    | "notSignedIn"
+    | "ownListing"
+    | "paused"
+    | "unknownDial";
+  readonly listing_questions: "badValue";
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";
@@ -797,6 +850,8 @@ export type DoorCodeMap = {
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
+  readonly my_seller_tools: "notSignedIn";
+  readonly my_standing: "notSignedIn" | "unknownDial";
   readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
   readonly pause_state: never;
@@ -834,13 +889,27 @@ export type DoorCodeMap = {
     | "serviceOnly"
     | "severeRemove"
     | "severeRestore";
-  readonly reveal_listing_contact: "acceptanceRequired" | "listingNotAvailable" | "paused";
+  readonly reveal_listing_contact:
+    | "acceptanceRequired"
+    | "contactHeld"
+    | "listingNotAvailable"
+    | "paused"
+    | "unknownDial";
   readonly revoke_role: "badValue" | "roleReserved" | "unknownRole";
   readonly save_listing: "listingNotAvailable" | "ownListing";
   readonly save_posting_identity: never;
   readonly save_seller_place: "notYourListing";
+  readonly saved_reply_delete: "badValue" | "notSignedIn" | "nothingChanged";
+  readonly saved_reply_set: "badValue" | "notSignedIn" | "savedReplyLimit" | "unknownDial";
   readonly screening_reasons: never;
+  readonly seller_away_set:
+    | "acceptanceRequired"
+    | "badValue"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "unknownDial";
   readonly seller_feed_page: "badCursor" | "badSize" | "unknownSeller";
+  readonly seller_reply_speed: "unknownDial";
   readonly set_cover_photo: "notYourListing" | "photoGone";
   readonly set_listing_level:
     | "badValue"

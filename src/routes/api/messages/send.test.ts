@@ -20,6 +20,8 @@ const state = {
   calls: [] as Array<{ name: string; args: Record<string, unknown> }>,
   answer: null as unknown,
   failure: null as { message: string } | null,
+  /** The ladder's reader's answer for every person (contract 2): no live strike unless a test sets one. */
+  standing: { posting: { strikes: 0 }, messaging: { strikes: 0 }, strikes: 0 } as unknown,
   routeErrors: [] as string[],
   /** The stored message as the core reads it back after the judge at once (b2): still waiting. */
   row: { state: "pending", hidden_code: null } as { state: string; hidden_code: string | null },
@@ -40,7 +42,12 @@ vi.mock("@/integrations/supabase/client.server", () => ({
     rpc: (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
       // the fallback (b2) answers the state it leaves: this file's stored messages keep waiting
-      const data = name === "message_fallback" ? "pending" : state.answer;
+      const data =
+        name === "message_fallback"
+          ? "pending"
+          : name === "standing_state"
+            ? state.standing
+            : state.answer;
       return Promise.resolve({ data, error: state.failure });
     },
     from: (table: string) => ({
@@ -102,6 +109,7 @@ beforeEach(() => {
   state.calls = [];
   state.answer = stored();
   state.failure = null;
+  state.standing = { posting: { strikes: 0 }, messaging: { strikes: 0 }, strikes: 0 };
   state.routeErrors = [];
   lines.length = 0;
   for (const level of ["info", "warn", "error"] as const)
@@ -362,5 +370,28 @@ describe("POST /api/messages/send (contract 8)", () => {
     const logged = [...lines, ...state.routeErrors].join("\n");
     expect(logged).not.toContain(TEXT);
     expect(logged).not.toContain(SENDER);
+  });
+
+  it("STA-8 a struck sender's phone number reaches the store as its mark; a message with none reads no standing; an unreadable standing is a server error and the store is not asked", async () => {
+    const phone = ["+1", "555", "010", "0199"].join(" ");
+    state.standing = { posting: { strikes: 0 }, messaging: { strikes: 1 }, strikes: 1 };
+    const hidden = await send(goodBody({ text: `Call me on ${phone}` }));
+    expect(hidden.status).toBe(200);
+    expect(storeCalls().map((call) => call.args.p_body)).toEqual(["Call me on [phone]"]);
+    expect(state.calls.filter((call) => call.name === "standing_state")).toEqual([
+      { name: "standing_state", args: { p_person: SENDER } },
+    ]);
+    // no contact detail in the text: the ladder is not read at all, struck or not
+    state.calls = [];
+    const plain = await send(goodBody());
+    expect(plain.status).toBe(200);
+    expect(storeCalls()).toHaveLength(1);
+    expect(state.calls.map((call) => call.name)).not.toContain("standing_state");
+    // a standing out of shape: a server error, and the store never heard the message
+    state.calls = [];
+    state.standing = { posting: { strikes: 0 }, messaging: { strikes: "one" }, strikes: 1 };
+    const broken = await send(goodBody({ text: `Call me on ${phone}` }));
+    expect(broken.status).toBe(500);
+    expect(storeCalls()).toEqual([]);
   });
 });

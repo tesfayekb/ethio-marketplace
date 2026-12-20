@@ -816,7 +816,7 @@ describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
       ...over,
     });
 
-  it("MJW-2 a claim's kind is a listing, a message or a test item; a missing or any other kind makes the claim unreadable", () => {
+  it("MJW-2 a claim's kind is a listing, a message, a question or a test item; a missing or any other kind makes the claim unreadable", () => {
     const entry = {
       job: "j",
       claim: "token-1",
@@ -831,11 +831,36 @@ describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
       policies: {},
       words: {},
     });
-    for (const kind of ["listing", "message", "test"])
+    for (const kind of ["listing", "message", "question", "test"])
       expect(parseClaim(answer({ ...entry, kind }))?.jobs[0]?.kind).toBe(kind);
     expect(parseClaim(answer(entry))).toBeNull();
-    for (const kind of ["", "Message", "ad", 1, null, ["message"]])
+    for (const kind of ["", "Message", "Question", "ad", 1, null, ["message"]])
       expect(parseClaim(answer({ ...entry, kind }))).toBeNull();
+  });
+
+  it("QKW-1 a question's job is read by the message judges and never by the ad's, and it does not make the claim of an ad or a message unreadable", async () => {
+    const question = message(1, { kind: "question", stage: "first" });
+    const h = harness({
+      batches: [[question, message(2, { stage: "first" }), job(3, { stage: "first" })]],
+      messageJudge: () => ANSWER,
+    });
+    const result = await runScreening(h.deps);
+    // two jobs went to the message judges (the question, the message), one to the ad's
+    expect(h.messageJudged).toEqual(["first", "first"]);
+    expect(h.judged).toEqual(["first"]);
+    expect(h.applied).toEqual(["job-1", "job-2", "job-3"]);
+    expect(result).toMatchObject({ asked: 3, clean: 3, unavailable: 0 });
+    // a run given no message judges fails a question's try, as it does a message's, and calls no ad judge
+    const none = harness({
+      batches: [[question]],
+      judge: () => {
+        throw new Error("the ad's judges read a question");
+      },
+    });
+    expect(await runScreening(none.deps)).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
+    expect(none.recorded).toEqual([
+      { job: "job-1", claim: "claim-1", pass: "first", answer: { failed: "unavailable" } },
+    ]);
   });
 
   it("MJW-3 a message at the first judge is read by the message judges, stamped with their own version, and the ad's judges are not called", async () => {

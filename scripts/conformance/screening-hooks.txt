@@ -10,17 +10,23 @@
 # The reason of an own-path or a later line names the decision that records or builds it (DEC-n or INC-n).
 door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptance of a legal document
 door#appeal_listing(uuid,text) | own-path | the seller's sentence of a first appeal is judged by the second AI through its own appeal job, made by screening_enqueue under the ad's lock (cursor-stage2-b3, DEC-563)
+door#appeal_strike(uuid,text) | own-path | the person's sentence of a first appeal of a message's or a question's strike, judged by the appeal judge through its own appeal job, made by screening_enqueue; never for a severe code (DEC-447, cursor-stage3-x1 ruling 1)
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
 door#clear_seller_place() | no-content | clears a place
 door#conversation_archive(uuid,boolean) | no-content | sets or clears the caller's own archive time on a conversation; it stores a time and no text of a person (cursor-stage3-b1)
+door#conversation_block(uuid) | no-content | writes the caller's own block of the other person of a conversation; it stores ids and no text of a person (cursor-stage3-x1)
+door#conversation_end(uuid) | no-content | sets the caller's own end time on a conversation; it stores a time and no text of a person (cursor-stage3-x1)
+door#conversation_report(uuid,bigint,text) | own-path | stores a reason from a short list, no text; the reported message is read again by the pipeline's second judge through its own job (DEC-682)
 door#conversation_seen(uuid,bigint) | no-content | marks the caller's own read position in a conversation; it stores a number and no text of a person (cursor-stage3-b1)
 door#copy_my_listing(uuid) | at-publish | copies an ad into a draft; a draft is judged when it is published
 door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text sends the ad to review
 door#end_impersonation(uuid) | no-content | ends a view-as session
 door#get_attribute_options(uuid) | no-content | a reader
 door#get_posting_schema(uuid) | no-content | a reader
+door#listing_question_answer(uuid,text,boolean) | own-path | the seller's public answer, judged by the pipeline as the kind question through the question's job and public only once it passed (DEC-672); a private answer is a message message_store writes with its own job (DEC-707)
+door#listing_question_ask(uuid,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)
 door#mark_sold(uuid) | no-content | a state
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
 door#my_notices_seen(text) | no-content | marks the caller's own notice list read; it stores a time and no text of a person
@@ -37,6 +43,9 @@ door#reveal_listing_contact(text) | no-content | records a reveal
 door#save_listing(text) | no-content | a saved-ad mark
 door#save_posting_identity(text,text,text,text,text,jsonb,character) | own-path | seller and business names go through the name check, the spec's one recorded exception (stage2-spec.md, Exceptions) (DEC-458)
 door#save_seller_place(uuid) | no-content | stores a place id
+door#saved_reply_delete(uuid) | no-content | deletes one of the caller's own saved texts (cursor-stage3-x1)
+door#saved_reply_set(uuid,text) | no-content | stores a saved text only its writer reads; sent, it is an ordinary message the pipeline judges (cursor-stage3-x1)
+door#seller_away_set(timestamp with time zone,text) | own-path | the Away text, judged in each Away reply message_store writes from it, pending with its own job until screening_apply delivers or hides it (DEC-706)
 door#set_cover_photo(uuid,uuid) | no-content | a choice among the ad's photos
 door#set_listing_level(uuid,text) | no-content | a level
 door#set_listing_photos_soon(uuid,boolean) | no-content | a flag

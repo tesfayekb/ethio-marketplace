@@ -166,12 +166,21 @@ describe("the mail sender's area (cursor stage 3 a2)", () => {
 
 describe("the conversations store's area (cursor stage 3 b1)", () => {
   it("SEL-9 a change to the messages' rules, the send route or a migration of the messages area selects the conversations specs, and a change to a spec selects itself", () => {
-    const specs = ["e2e/messages-deny.spec.ts", "e2e/messages-judge.spec.ts"];
+    const specs = [
+      "e2e/messages-deny.spec.ts",
+      "e2e/messages-judge.spec.ts",
+      "e2e/messages-safety.spec.ts",
+      "e2e/messages-seller-tools.spec.ts",
+    ];
     expect(selectSpecs(["src/server/messages/rules.ts"])).toEqual(specs);
     // A route file is also in the `routes` area (src/routes/**), which selects its own two specs.
     expect(selectSpecs(["src/routes/api/messages/send.ts"])).toEqual(expect.arrayContaining(specs));
     expect(selectSpecs(["e2e/messages-deny.spec.ts"])).toEqual(["e2e/messages-deny.spec.ts"]);
     expect(selectSpecs(["e2e/messages-judge.spec.ts"])).toEqual(["e2e/messages-judge.spec.ts"]);
+    expect(selectSpecs(["e2e/messages-safety.spec.ts"])).toEqual(["e2e/messages-safety.spec.ts"]);
+    expect(selectSpecs(["e2e/messages-seller-tools.spec.ts"])).toEqual([
+      "e2e/messages-seller-tools.spec.ts",
+    ]);
     expect(
       selectSpecs(["supabase/migrations/20261218063200_ec349601-c632-4d5e-8f8c-b82c7c18c00d.sql"]),
     ).toEqual(specs);
