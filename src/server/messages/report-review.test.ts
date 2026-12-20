@@ -254,7 +254,9 @@ describe("the review of a reported message (contract 4)", () => {
         "message_report_settle: answer out of shape",
       );
     }
-    world.settleOverride = { data: null, error: { message: "boom" } };
-    await expect(reviewReports(supabaseAdmin, OPEN)).rejects.toThrow("message_report_settle: boom");
+    world.settleOverride = { data: null, error: { message: "TypeError: Failed to fetch" } };
+    await expect(reviewReports(supabaseAdmin, OPEN)).rejects.toThrow(
+      "message_report_settle: TypeError: Failed to fetch",
+    );
   });
 });

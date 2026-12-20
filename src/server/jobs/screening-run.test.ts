@@ -140,11 +140,11 @@ const admin = {
     if (name === "screening_apply") return { data: { ok: true, applied: true }, error: null };
     if (name === "message_remind_run")
       return state.minute.fails === "remind"
-        ? { data: null, error: { message: "remind failed" } }
+        ? { data: null, error: { message: "TypeError: Failed to fetch" } }
         : { data: state.minute.reminded, error: null };
     if (name === "reply_speed_run")
       return state.minute.fails === "speed"
-        ? { data: null, error: { message: "speed failed" } }
+        ? { data: null, error: { message: "TypeError: Failed to fetch" } }
         : { data: state.minute.speeds, error: null };
     return { data: true, error: null };
   },

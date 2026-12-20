@@ -751,7 +751,8 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
           .flat()
           .filter((code) => facts.worded.has(code) && !GATE_CODES.has(code)),
       ).not.toHaveLength(0);
-      const allowances = readAllowlist(join(ROOT, CODES_ALLOWLIST), unwordedCodes(facts));
+      const keys = unwordedCodes(facts);
+      const allowances = readAllowlist(join(ROOT, CODES_ALLOWLIST), keys);
       expect(codeFindings(facts, new Set(allowances.keys()))).toEqual([]);
 
       // planted bypasses read by the same functions: a door of the real manifest, renamed and given codes
@@ -804,17 +805,14 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       const dir = mkdtempSync(join(tmpdir(), "cf-msg-8-"));
       const list = join(dir, "allowlist.txt");
       try {
+        // the census of the planted line before and after its code gained words
+        const census = unwordedCodes(codeFacts(line, new Map(), new Set(["badValue"])));
+        const found = unwordedCodes(codeFacts(line, new Map(), new Set(ALL)));
         writeFileSync(list, "plantedCode | planted | 2999-01-01\n");
-        expect([
-          ...readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(["badValue"])))),
-        ]).toHaveLength(1);
-        expect(() =>
-          readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(ALL)))),
-        ).toThrow("stale allowance");
+        expect([...readAllowlist(list, census)]).toHaveLength(1);
+        expect(() => readAllowlist(list, found)).toThrow("stale allowance");
         writeFileSync(list, "plantedCode | planted | 2020-01-01\n");
-        expect(() =>
-          readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(["badValue"])))),
-        ).toThrow("expired allowance");
+        expect(() => readAllowlist(list, census)).toThrow("expired allowance");
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
