@@ -1532,6 +1532,11 @@ function StyleFixture() {
           </Dialog>
         </Section>
 
+        {/* L5A1 (ruling 2) — the find parts sit before Select lists, so Filters stays the last section (DLG-E12). */}
+        <Section title={"Find"} testid="style-find-section">
+          <FindSpecimens />
+        </Section>
+
         {/* Filters stays the board's last section: DLG-E12 opens its panel from the window's middle. */}
         <Section title={"Select lists"} testid="style-select-section">
           <SelectSpecimens />
@@ -1565,11 +1570,6 @@ function StyleFixture() {
             <FiltersButton testid="style-filters-full" filters={fullFilters} />
             <FilterChips testid="style-filters-full-chips" filters={fullFilters} />
           </div>
-        </Section>
-
-        {/* L5A1 (ruling 1) — the find parts, one section at the page's end, after Filters. */}
-        <Section title={"Find"} testid="style-find-section">
-          <FindSpecimens />
         </Section>
       </div>
     </PageShell>
