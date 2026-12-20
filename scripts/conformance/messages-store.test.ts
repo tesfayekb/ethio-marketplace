@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,10 @@ import {
   REMOVER_FUNCTION,
   removerFindings,
   removerTriggerKinds,
+  serverSources,
+  standingTotalReaders,
+  TOTAL_ALLOWLIST,
+  totalFindings,
   VERDICT_REMOVER,
 } from "./messages-ladder";
 import {
@@ -47,9 +51,10 @@ import {
 
 /**
  * Stage 3 b1 — THE CONVERSATIONS STORE'S CENSUS (CF-MSG-1 to CF-MSG-4; CF-MSG-5 and CF-MSG-6 of the
- * b1 follow-ups; CF-MSG-7 to CF-MSG-9 of cursor stage 3 x1: the ladder's one writer, the messaging
- * doors' codes read before they are shown, the built kind's verdict remover — their readers are
- * messages-ladder.ts and messages-codes.ts). Each rule is proven on the real tree (which must pass,
+ * b1 follow-ups; CF-MSG-7 to CF-MSG-10 of cursor stage 3 x1: the ladder's one writer, the messaging
+ * doors' codes read before they are shown, the built kind's verdict remover, the reader of the
+ * standing that names its track — their readers are messages-ladder.ts and messages-codes.ts).
+ * Each rule is proven on the real tree (which must pass,
  * and must not pass vacuously) and on planted bypasses read by the same functions.
  */
 
@@ -723,6 +728,170 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
           (hit) => hit.what,
         ),
       ).toEqual([`${REMOVER_FUNCTION} is not declared`]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-10 a reader of the standing names its track and never takes the total",
+    () => {
+      const real = readCatalogue(ROOT);
+      const sources = serverSources(ROOT);
+      const readers = standingTotalReaders(real, sources);
+      // not vacuous: the one reader of the total on the tree is my_standing, which hands the answer
+      // whole; the server's own reader (contact-hold.ts) is scanned, and so is no test file
+      expect(readers.map((reader) => reader.key)).toEqual(["my_standing"]);
+      expect(sources.map((source) => source.file)).toContain("src/server/messages/contact-hold.ts");
+      expect(sources.filter((source) => /\.test\.tsx?$/.test(source.file))).toEqual([]);
+      const found = readers.map((reader) => reader.key);
+      const allowances = readAllowlist(join(ROOT, TOTAL_ALLOWLIST), found);
+      expect(totalFindings(readers, new Set(allowances.keys()))).toEqual([]);
+      expect(totalFindings(readers, new Set())).toHaveLength(1);
+
+      // planted readers in SQL, read by the same function
+      const planted = (...sql: string[]) => catalogueOf([{ file: FILE, sql: sql.join("\n") }]);
+      const body = (statement: string, name = "total_probe") =>
+        fn(name, "p_person uuid", statement, "service");
+      const sqlWhat = (...sql: string[]) =>
+        standingTotalReaders(planted(...sql), []).map((hit) => hit.what);
+      const TAKES = (name: string, form: string) =>
+        `${name} takes the standing's total (${form}): name the track, #>> '{messaging,strikes}' or #>> '{posting,strikes}'`;
+      const READS = "reads the total from the answer";
+      const WHOLE = "hands the whole answer on, the total included";
+      for (const [statement, form] of [
+        [
+          "  IF (public.standing_state(p_person) ->> 'strikes')::integer > 0 THEN RETURN NULL; END IF;",
+          READS,
+        ],
+        ["  RETURN to_jsonb(standing_state(p_person, NULL) -> 'strikes');", READS],
+        [
+          "  IF (public.standing_state(p_person) #>> '{strikes}')::integer > 0 THEN RETURN NULL; END IF;",
+          READS,
+        ],
+        [
+          "  IF ((public.standing_state(p_person)) ->> 'strikes')::integer > 0 THEN RETURN NULL; END IF;",
+          READS,
+        ],
+        [
+          "  v_st := public.standing_state(p_person);\n  IF (v_st ->> 'strikes')::integer > 0 THEN RETURN NULL; END IF;",
+          READS,
+        ],
+        [
+          "  SELECT public.standing_state(p_person) INTO v_st;\n  IF v_st #>> '{strikes}' IS NOT NULL THEN RETURN NULL; END IF;",
+          READS,
+        ],
+        ["  RETURN public.standing_state(p_person, NULL);", WHOLE],
+        ["  v_st := public.standing_state(p_person);\n  RETURN v_st;", WHOLE],
+      ] as const)
+        expect(sqlWhat(body(statement)), statement).toEqual([TAKES("total_probe", form)]);
+      // both forms in one body are both named
+      expect(
+        sqlWhat(
+          body(
+            "  IF (public.standing_state(p_person) ->> 'strikes')::integer > 0 THEN NULL; END IF;\n  RETURN public.standing_state(p_person);",
+          ),
+        ),
+      ).toEqual([TAKES("total_probe", `${WHOLE}; ${READS}`)]);
+      // a track named, another key, a comment and a function that is no reader pass
+      expect(
+        sqlWhat(
+          body(
+            "  IF (public.standing_state(p_person) #>> '{messaging,strikes}')::integer > 0 THEN RETURN NULL; END IF;",
+            "track_messaging",
+          ),
+          body(
+            "  IF (public.standing_state(p_person) -> 'posting' ->> 'strikes')::integer > 0 THEN RETURN NULL; END IF;",
+            "track_posting",
+          ),
+          body(
+            "  v_st := public.standing_state(p_person);\n  IF (v_st #>> '{messaging,strikes}')::integer > 0 OR (v_st ->> 'frozen')::boolean THEN RETURN NULL; END IF;",
+            "track_variable",
+          ),
+          body("  RETURN public.standing_state(p_person) -> 'list';", "list_only"),
+          body("  -- (public.standing_state(p_person) ->> 'strikes')\n  RETURN 1;", "a_comment"),
+          body("  RETURN jsonb_build_object('strikes', 1);", "builds_only"),
+        ),
+      ).toEqual([]);
+      // only the last declaration counts: a reader a later declaration renames to its track is gone
+      expect(
+        standingTotalReaders(
+          catalogueOf([
+            {
+              file: "supabase/migrations/20990101000000_a.sql",
+              sql: body("  RETURN (public.standing_state(p_person) ->> 'strikes')::integer;"),
+            },
+            {
+              file: "supabase/migrations/20990101000001_b.sql",
+              sql: body(
+                "  RETURN (public.standing_state(p_person) #>> '{messaging,strikes}')::integer;",
+              ),
+            },
+          ]),
+          [],
+        ),
+      ).toEqual([]);
+
+      // planted readers in a server file, read by the same function: the line of each is named
+      const none = catalogueOf([{ file: FILE, sql: "" }]);
+      const FILE_TS = "src/server/planted.ts";
+      const lines = (text: string, file = FILE_TS) =>
+        standingTotalReaders(none, [{ file, text }]).map((hit) => hit.line);
+      const NAME = 'await service.rpc("standing_state", { p_person });';
+      expect(lines(`${NAME}\nconst Answer = z.object({ strikes: z.number() });`)).toEqual([2]);
+      expect(lines(`${NAME}\nreturn answer.data.strikes > 0;`)).toEqual([2]);
+      expect(lines(`${NAME}\nreturn answer.data?.strikes > 0;`)).toEqual([2]);
+      expect(lines(`${NAME}\nconst { strikes } = data;`)).toEqual([2]);
+      expect(lines(`${NAME}\nconst n = data["strikes"];`)).toEqual([2]);
+      expect(lines(`${NAME}\ntype Standing = { strikes: number };`)).toEqual([2]);
+      expect(lines(`await service.rpc("my_standing");\nconst n = data.strikes;`)).toEqual([2]);
+      // a track named passes, in a read, a shape, a binding and an index; so does a file that reads
+      // no standing at all, and a comment
+      expect(
+        lines(
+          [
+            NAME,
+            "const a = answer.data.messaging.strikes;",
+            "const b = z.object({ messaging: z.object({ strikes: z.number() }) });",
+            "const { messaging: { strikes } } = data;",
+            'const c = data["posting"]["strikes"];',
+            "const d = data.posting?.strikes;",
+            "// data.strikes is the total",
+          ].join("\n"),
+        ),
+      ).toEqual([]);
+      expect(lines("const n = data.strikes;\nconst { strikes } = row;")).toEqual([]);
+      // the walk reads the server's non-test files and no others
+      const dir = mkdtempSync(join(tmpdir(), "cf-msg-10-"));
+      try {
+        mkdirSync(join(dir, "src", "server", "deep"), { recursive: true });
+        writeFileSync(join(dir, "src", "server", "a.ts"), "export const a = 1;\n");
+        writeFileSync(join(dir, "src", "server", "a.test.ts"), "export const b = 1;\n");
+        writeFileSync(join(dir, "src", "server", "deep", "c.tsx"), "export const c = 1;\n");
+        writeFileSync(join(dir, "src", "server", "notes.md"), "standing_state\n");
+        expect(serverSources(dir).map((source) => source.file)).toEqual([
+          "src/server/a.ts",
+          "src/server/deep/c.tsx",
+        ]);
+
+        // the allowlist: a line whose reader names its track is stale, an expired one fails
+        const list = join(dir, "allowlist.txt");
+        writeFileSync(list, "my_standing | planted | 2999-01-01\n");
+        const census = ["my_standing"];
+        const hits: string[] = [];
+        expect([...readAllowlist(list, census)]).toHaveLength(1);
+        expect(() => readAllowlist(list, hits)).toThrow("stale allowance");
+        writeFileSync(list, "my_standing | planted | 2020-01-01\n");
+        expect(() => readAllowlist(list, census)).toThrow("expired allowance");
+        // a reader in a file is allowed by its path alone
+        writeFileSync(list, `${FILE_TS} | planted | 2999-01-01\n`);
+        const file = standingTotalReaders(none, [{ file: FILE_TS, text: `${NAME}\nx.strikes;` }]);
+        const sites = file.map((reader) => reader.key);
+        const allowed = readAllowlist(list, sites);
+        expect(totalFindings(file, new Set(allowed.keys()))).toEqual([]);
+        expect(totalFindings(file, new Set())).toHaveLength(1);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
     TREE_SCAN_MS,
   );

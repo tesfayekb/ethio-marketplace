@@ -900,14 +900,19 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // migrations' last declarations through the door catalogue (messages-store.ts): only message_store
     // inserts into messages and conversations, no function that writes either is executable by a browser
     // role, every browser-callable reader of messages filters by the caller's own party row, and the
-    // working limit of a body is one number in message_body_limit() and in the rules module. CF-MSG-7…9
+    // working limit of a body is one number in message_body_limit() and in the rules module. CF-MSG-7…10
     // (cursor-stage3-x1; messages-ladder.ts and messages-codes.ts) are in the same file: only standing_apply
     // writes the strike and limit tables, every code a messaging door declares is in the client's list and has
-    // its words (or a line of messages-codes-allowlist.txt), and every built kind but the ad's has the branch
-    // of screening_verdicts_final and the delete trigger that remove its verdicts.
-    expect(
-      readFileSync(join(ROOT, "scripts/conformance/messages-store.test.ts"), "utf8"),
-    ).toContain("CF-MSG-9");
+    // its words (or a line of messages-codes-allowlist.txt), every built kind but the ad's has the branch
+    // of screening_verdicts_final and the delete trigger that remove its verdicts, and no reader of the
+    // standing takes its total, on a function's last declaration or in a server file (its one allowlisted line,
+    // my_standing, is in messages-total-allowlist.txt).
+    const messagesStoreTest = readFileSync(
+      join(ROOT, "scripts/conformance/messages-store.test.ts"),
+      "utf8",
+    );
+    expect(messagesStoreTest).toContain("CF-MSG-9");
+    expect(messagesStoreTest).toContain("CF-MSG-10");
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.

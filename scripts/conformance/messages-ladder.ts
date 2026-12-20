@@ -1,11 +1,17 @@
+import { readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import ts from "typescript";
+
 import { type Catalogue } from "../doors/catalogue";
 import { flaggedPattern } from "../lib/pattern";
+import { visitTs, walkFiles } from "./kit";
 import { type Finding } from "./messages-store";
 
 /**
- * Cursor stage 3 x1 — THE LADDER'S AND THE REMOVER'S CENSUS, two of the three guards of the brief's
- * CONFORMANCE GUARD (the third, CF-MSG-8, is messages-codes.ts). Both read the migrations' LAST
- * declarations through the door catalogue, as messages-store.ts does.
+ * Cursor stage 3 x1 — THE LADDER'S, THE REMOVER'S AND THE TRACK'S CENSUS, three of the four guards of
+ * the brief's CONFORMANCE GUARD (CF-MSG-8 is messages-codes.ts). The first two read the migrations'
+ * LAST declarations through the door catalogue, as messages-store.ts does; the third reads them and
+ * the server's own files.
  *
  * CF-MSG-7 — ONLY `standing_apply` WRITES THE STRIKES AND THE LIMITS. A person's standing is the
  * ladder's one fact; a second writer is a second ladder. On every function's last declaration, no
@@ -24,6 +30,18 @@ import { type Finding } from "./messages-store";
  *       so the delete of an item removes its verdicts in the same statement.
  * A kind is built when the migrations' last `UPDATE screening_kinds SET built` of it says so
  * (`builtKindsOf`, messages-store.ts).
+ *
+ * CF-MSG-10 (ruling 3 of cursor-stage3-x1, DEC-710, DEC-711) — A READER OF THE STANDING NAMES ITS TRACK.
+ * `standing_state` answers a track each for the messaging and the posting strikes and, beside them,
+ * `strikes`, their total; no effect of the ladder reads the total, because a refused ad (a posting
+ * strike) closes none of the messaging effects. So on every function's last declaration, and in every
+ * non-test file under `src/server/` that names `standing_state` or `my_standing`, nothing takes the
+ * total: no `->> 'strikes'` (or `-> 'strikes'`, `#>> '{strikes}'`) on the answer, directly or through
+ * a variable it was put in; no `strikes` key at the top level of a shape, no `.strikes` read that is
+ * not a track's (`messaging.strikes`); and no function hands the whole answer on (`RETURN
+ * standing_state(…)`, the total included). `my_standing`, which shows a person their own standing
+ * whole, is the one allowlisted line (`TOTAL_ALLOWLIST`, `key | reason | until`; stale or expired
+ * lines fail).
  */
 
 export const LADDER_TABLES: readonly string[] = ["standing_strikes", "standing_limits"];
@@ -137,4 +155,161 @@ export function removerFindings(
       });
   }
   return findings.sort(BY_PLACE);
+}
+
+/** The ladder's one reader, and the door that shows a person their own standing whole. */
+export const STANDING_READERS: readonly string[] = ["standing_state", "my_standing"];
+/** The allowlist of CF-MSG-10: `key | reason | until`, the key a function's name or a file's path. */
+export const TOTAL_ALLOWLIST = "scripts/conformance/messages-total-allowlist.txt";
+
+/** The tracks of the standing: the two names a reader of a strike count must go through. */
+const TRACKS: ReadonlySet<string> = new Set(["messaging", "posting"]);
+
+/** A call of `standing_state(…)`, its arguments (one level of parentheses inside) included. */
+const CALL_ARGS = /\((?:[^()]|\([^()]*\))*\)/;
+/** The step that takes the total out of the answer: `->> 'strikes'`, `-> 'strikes'`, `#>> '{strikes}'`. */
+const TOTAL_STEP = /(?:->>?\s*'strikes'|#>>?\s*'\{strikes\}')/;
+
+/** How one SQL body takes the standing's total: each form it uses, named once. */
+export function standingTotalFormsOf(body: string): string[] {
+  const forms = new Set<string>();
+  const direct = flaggedPattern("i")`\\bstanding_state\\s*${CALL_ARGS}\\s*\\)?\\s*${TOTAL_STEP}`;
+  if (direct.test(body)) forms.add("reads the total from the answer");
+  const whole = flaggedPattern("i")`\\bRETURN\\s+(?:public\\.)?standing_state\\s*${CALL_ARGS}\\s*;`;
+  if (whole.test(body)) forms.add("hands the whole answer on, the total included");
+  // a variable the answer was put in (`v := standing_state(…)` or `SELECT standing_state(…) INTO v`)
+  const held = new Set<string>();
+  const assigned = flaggedPattern(
+    "gi",
+  )`\\b(\\w+)\\s*:?=\\s*(?:public\\.)?standing_state\\s*${CALL_ARGS}`;
+  const selected = flaggedPattern(
+    "gi",
+  )`\\bSELECT\\s+(?:public\\.)?standing_state\\s*${CALL_ARGS}\\s+INTO\\s+(\\w+)`;
+  for (const hit of [...body.matchAll(assigned), ...body.matchAll(selected)])
+    if (hit[1] !== undefined) held.add(hit[1]);
+  for (const name of held) {
+    if (flaggedPattern("i")`\\b${name}\\s*${TOTAL_STEP}`.test(body))
+      forms.add("reads the total from the answer");
+    if (flaggedPattern("i")`\\bRETURN\\s+${name}\\s*;`.test(body))
+      forms.add("hands the whole answer on, the total included");
+  }
+  return [...forms].sort();
+}
+
+/** The name a property, a key or a binding carries, when it is a plain word or a string. */
+function wordOf(name: ts.Node | undefined): string | null {
+  if (name === undefined) return null;
+  return ts.isIdentifier(name) ||
+    ts.isStringLiteral(name) ||
+    ts.isNoSubstitutionTemplateLiteral(name)
+    ? name.text
+    : null;
+}
+
+/** Whether `expression` is a track: `….messaging`, `….posting["messaging"]`, or a binding named so. */
+function isTrack(expression: ts.Node): boolean {
+  if (ts.isIdentifier(expression)) return TRACKS.has(expression.text);
+  if (ts.isPropertyAccessExpression(expression)) return TRACKS.has(expression.name.text);
+  if (ts.isElementAccessExpression(expression))
+    return TRACKS.has(wordOf(expression.argumentExpression) ?? "");
+  if (ts.isNonNullExpression(expression) || ts.isParenthesizedExpression(expression))
+    return isTrack(expression.expression);
+  return false;
+}
+
+/** Whether a key or a binding sits inside a property or a binding named for a track. */
+function insideTrack(node: ts.Node): boolean {
+  for (let up: ts.Node | undefined = node.parent; up !== undefined; up = up.parent) {
+    if (ts.isPropertyAssignment(up) || ts.isPropertySignature(up))
+      if (TRACKS.has(wordOf(up.name) ?? "")) return true;
+    if (ts.isBindingElement(up))
+      if (TRACKS.has(wordOf(up.propertyName ?? up.name) ?? "")) return true;
+  }
+  return false;
+}
+
+/** The lines of a TypeScript text that take the standing's total: a top-level `strikes` read, key or binding. */
+export function standingTotalLinesOf(file: string, text: string): number[] {
+  const lines = new Set<number>();
+  visitTs(
+    file,
+    (node, source) => {
+      const at = () => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      if (ts.isPropertyAccessExpression(node) && node.name.text === "strikes") {
+        if (!isTrack(node.expression)) lines.add(at());
+      } else if (
+        ts.isElementAccessExpression(node) &&
+        wordOf(node.argumentExpression) === "strikes"
+      ) {
+        if (!isTrack(node.expression)) lines.add(at());
+      } else if (
+        (ts.isPropertyAssignment(node) ||
+          ts.isPropertySignature(node) ||
+          ts.isShorthandPropertyAssignment(node)) &&
+        wordOf(node.name) === "strikes"
+      ) {
+        if (!insideTrack(node)) lines.add(at());
+      } else if (
+        ts.isBindingElement(node) &&
+        wordOf(node.propertyName ?? node.name) === "strikes"
+      ) {
+        if (!insideTrack(node)) lines.add(at());
+      }
+    },
+    text,
+  );
+  return [...lines].sort((a, b) => a - b);
+}
+
+/** A place that takes the standing's total, with the key an allowlist line names it by. */
+export type TotalReader = Finding & { key: string };
+
+/**
+ * CF-MSG-10 over a catalogue and the server's files: every function whose last declaration takes the
+ * total of `standing_state`'s answer (its key the function's name), and every file that names a reader
+ * of the standing and takes the total (its key the file's path).
+ */
+export function standingTotalReaders(
+  catalogue: Catalogue,
+  sources: ReadonlyArray<{ file: string; text: string }>,
+): TotalReader[] {
+  const readers: TotalReader[] = [];
+  for (const fn of catalogue.functions.values()) {
+    const forms = standingTotalFormsOf(fn.body);
+    if (forms.length > 0)
+      readers.push({
+        key: fn.name,
+        file: fn.file,
+        line: fn.line,
+        what: `${fn.name} takes the standing's total (${forms.join("; ")}): name the track, #>> '{messaging,strikes}' or #>> '{posting,strikes}'`,
+      });
+  }
+  for (const source of sources) {
+    if (!STANDING_READERS.some((name) => source.text.includes(name))) continue;
+    for (const line of standingTotalLinesOf(source.file, source.text))
+      readers.push({
+        key: source.file,
+        file: source.file,
+        line,
+        what: `${source.file} reads the standing's total (a top-level \`strikes\`): name the track, \`messaging.strikes\` or \`posting.strikes\``,
+      });
+  }
+  return readers.sort(BY_PLACE);
+}
+
+/** The readers an allowlist line does not name: each a finding. */
+export function totalFindings(
+  readers: readonly TotalReader[],
+  allowed: ReadonlySet<string>,
+): Finding[] {
+  return readers
+    .filter((reader) => !allowed.has(reader.key))
+    .map(({ file, line, what }) => ({ file, line, what }));
+}
+
+/** The server's own non-test files, as paths from `root` and their text (what CF-MSG-10 reads). */
+export function serverSources(root: string): Array<{ file: string; text: string }> {
+  return walkFiles([join(root, "src", "server")], { ext: ["ts", "tsx"], skipTests: true }).map(
+    (path) => ({ file: relative(root, path), text: readFileSync(path, "utf8") }),
+  );
 }
