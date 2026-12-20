@@ -1,8 +1,8 @@
 # Stage 3, Cursor's bundle 1 (DEC-704) — report
 
-Base: e0c44b777 · Final commit: caff212d5 · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
+Base: e0c44b777 · Final commit: b49b38d3e · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
 
-Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on caff212 · tree a8bae93a053a39d1039b292e32d95c11cd545280
+Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on b49b38d · tree 4eb63d3dae21028c6ac54042570cfc6906d6a637
 
 ## 1. Done / not done, by part and step
 
@@ -126,7 +126,7 @@ Five files `20261219160000` … `20261219160400`; marks through `20261219170400`
 
 ## 11. CI
 
-Base dev `e0c44b777`: **SUCCESS** (run 50487577762, 2026-12-19T12:44:49Z). Lane push `b91b112` run 50587819561: **FAILURE** (63 E2E hide/pending; bundle/component). `6c9ad93` run 50595723184: **FAILURE** — guards green, 32 E2E (NCT-5 staff `may_mute`, repeat-lane `contactHeld` on AP-20..22, stranded-claim MSJ-1 on shard 8). Fix `caff212d5` (parts J–K). Watching run on `caff212d5`.
+Base dev `e0c44b777`: **SUCCESS** (run 50487577762, 2026-12-19T12:44:49Z). Lane push `b91b112` run 50587819561: **FAILURE** (63 E2E hide/pending; bundle/component). `6c9ad93` run 50595723184: **FAILURE** — guards green, 32 E2E (NCT-5 staff `may_mute`, repeat-lane `contactHeld` on AP-20..22, stranded-claim MSJ-1 on shard 8). Fix `caff212d5` (parts J–K). `5668084` run 50597882585: **FAILURE** — actionlint self-test red (infra), 26 E2E (`NCT-7` object shape after `may_mute` field; repeat `contactHeld`). Fix `b49b38d3e` (part L). Watching run on `b49b38d3e`.
 
 ## 12. Limits
 
