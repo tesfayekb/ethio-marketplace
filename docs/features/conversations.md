@@ -126,12 +126,17 @@ DEC-664). `standing_state` (service only) is the one reader (strikes in total an
 track's limit end, the freeze, the live strikes newest first), `my_standing` its own-caller door.
 
 What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
-(the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the person's
-pending messages for the judge, `screening_posting_gate` answers `postingHeld`, `reveal_listing_contact`
-answers `contactHeld` to the viewer or the seller who carries one (DEC-663), and a phone number or an
-e-mail address in a message to or from that person is stored as its mark (`contact-hold.ts`, asked by
-the send core after `checkMessage`; it hides at the moment of sending, and a detail stored before a
-strike is shown as it was stored). A limited person still reads the conversation.
+(the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the pending
+messages of a person who carries a live strike on the messaging track for the judge (a posting strike
+alone holds nothing, DEC-711), `screening_posting_gate` answers `postingHeld`, and
+`reveal_listing_contact` answers `contactHeld` to the VIEWER who carries a live strike on the messaging
+track (DEC-663, DEC-710): a posting strike does not close Show contact, and a seller's strike never
+closes it on that seller's ads (the door does not read the seller's standing). Show contact, the
+fallback and the Away reply read `standing_state`'s `messaging.strikes`, never the total. A phone number or an e-mail
+address in a message to or from a person who carries a live strike is stored as its mark
+(`contact-hold.ts`, asked by the send core after `checkMessage`; it hides at the moment of sending,
+and a detail stored before a strike is shown as it was stored). A limited person still reads the
+conversation.
 
 ## Block, end, report
 
@@ -147,8 +152,12 @@ together; the pipeline's own run reads the message again at the second stage, an
 `reviewReports` (`report-review.ts`) calls `message_report_settle`, so the case closes `confirmed`
 (the message hidden, the ladder strikes its sender) or `cleared`, the reporter is told
 (`messages.report_closed`), and a report whose job ended any other way, or that waits while a judge is
-off or spent, becomes a case for staff. The same minute work refreshes each seller's reply speed
-(`reply_speed_run`) and sends the reminders (`message_remind_run`).
+off or spent, becomes a case for staff. The same minute work refreshes the reply speed of the sellers
+whose figure may have moved (`reply_speed_run`, through `reply_speed_core`; `reply_speed_due` names
+them: the sellers of conversations holding a message delivered after the newest stored figure's time
+less five minutes, never before the `reply_speed_days` window, read through `messages_delivered_at_idx`,
+plus the 500 sellers whose figure is a day old or more, oldest first, through
+`seller_tools_reply_at_idx`; no seller due is no work) and sends the reminders (`message_remind_run`).
 
 ## The seller's tools
 
@@ -158,7 +167,8 @@ caller's own) keep a person's tools in `seller_tools` and `saved_replies`, rate-
 A text is not judged when it is saved: a saved reply is sent as an ordinary message, and the Away text
 as the Away reply, each judged then. While the seller is Away, a buyer's message gets the Away text as
 one automatic reply per conversation (`message_store`, kind `auto`, pending with its own job), unless the
-seller carries a live strike or a freeze. A starter's answer (`message_starter_answer`, built from the
+seller carries a live strike on the messaging track or a freeze (a posting strike alone sends it,
+DEC-711). A starter's answer (`message_starter_answer`, built from the
 ad's own fields, kind `auto`) is delivered at once and skips the judge. `conversation_messages` answers
 `seen_seq` (the other person's last-seen number) only to a reader who has written in it; the sender's
 own mark is set at the send. `seller_reply_speed` (public read) answers an ad's seller's typical reply
