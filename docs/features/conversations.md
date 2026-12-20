@@ -101,18 +101,101 @@ severe code stopped answers 422 `frozen` before the store (`message_gate` step `
 when it was delivered before it was hidden (INC-1670). `my_conversations` takes a page start as a
 time and an id together (`p_before`, `p_before_id`; one without the other is `badValue`), so two
 conversations of the same time page without a gap or a repeat (INC-1669). A delivered message writes
-one `messages.received` notice for the other person (`message_notify_received`, service only), and
-none while an earlier one of the conversation is unseen; the notice names the conversation and
-carries none of the words.
+one notice for the other person (`message_notify_received`, service only): `messages.received_selling`
+to the seller (the ad's id in its facts) or `messages.received_buying` to the buyer, and none while an
+earlier one of the conversation is unseen; the notice names the conversation and carries none of the
+words. Its e-mail is paced, one per person per `message_mail_pace_minutes` (30; 5 to 240), and dropped
+when the person was told and has not come back since (`message_mail_pace`, the trigger
+`notice_outbox_pace`; `message_mail_returned` marks a return when the person's read mark rises); one
+reminder per conversation a delivered message has left unopened for `message_remind_days` (7; 1 to 30)
+comes from `message_remind_run`, outside the pace (DEC-675, DEC-676). No e-mail carries a message's
+text (DEC-656).
+
+## The ladder, and what it closes (cursor-stage3-x1)
+
+One gate and one ladder serve posting and messaging alike (DEC-650, DEC-651). `standing_apply`
+(service only; CF-MSG-7: it alone writes `standing_strikes` and `standing_limits`) takes the hide of a
+person's item by a code of the strike-giving class and counts the person's strikes on that track
+(`posting` or `messaging`) inside `standing_window_days` (90): step 1 warns, step 2 limits the track
+for `standing_limit_days_2` (7), step 3 for `standing_limit_days_3` (30), step 4 opens a case for staff
+(`staff_cases`). A severe code freezes both tracks through the held item and takes no limit; a strike
+ends after `standing_clean_days` (180) with no newer one on its track, and a hide lifted on appeal ends
+its strike and its limit (`standing_appeal_overturned`; a severe strike never ends, DEC-447). The
+person is told `standing.strike` and `standing.limit` (required: their e-mail cannot be muted,
+DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track, each
+track's limit end, the freeze, the live strikes newest first), `my_standing` its own-caller door.
+
+What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
+(the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the person's
+pending messages for the judge, `screening_posting_gate` answers `postingHeld`, `reveal_listing_contact`
+answers `contactHeld` to the viewer or the seller who carries one (DEC-663), and a phone number or an
+e-mail address in a message to or from that person is stored as its mark (`contact-hold.ts`, asked by
+the send core after `checkMessage`; it hides at the moment of sending, and a detail stored before a
+strike is shown as it was stored). A limited person still reads the conversation.
+
+## Block, end, report
+
+`conversation_block` (a party blocks the other person; live until staff lift it,
+`conversation_unblock_staff`), `conversation_end` (a party ends the conversation for both, no penalty)
+and `conversation_report` (a party reports the other person's delivered message by its number with a
+reason from the list; `message_report`, 10 a day) are owner doors on the shell. A block answers the
+next message of either person `blocked`, an end answers `conversationEnded`; the blocked or ended
+conversation stays readable, with `open` false and `blocked_by_me` the blocker's own mark. A report
+writes a case for the second judge (`staff_cases`, kind `report`) and the message's screening job
+together; the pipeline's own run reads the message again at the second stage, and the minute work
+(`src/server/jobs/message-minute.ts`, after the pipeline's queue, under the same lease) settles it:
+`reviewReports` (`report-review.ts`) calls `message_report_settle`, so the case closes `confirmed`
+(the message hidden, the ladder strikes its sender) or `cleared`, the reporter is told
+(`messages.report_closed`), and a report whose job ended any other way, or that waits while a judge is
+off or spent, becomes a case for staff. The same minute work refreshes each seller's reply speed
+(`reply_speed_run`) and sends the reminders (`message_remind_run`).
+
+## The seller's tools
+
+`seller_away_set` (Away on with an end no later than `away_max_days` (60) and a text, or off),
+`saved_reply_set` / `saved_reply_delete` (up to `saved_replies_max` (20)) and `my_seller_tools` (the
+caller's own) keep a person's tools in `seller_tools` and `saved_replies`, rate-gated by `seller_tools`.
+A text is not judged when it is saved: a saved reply is sent as an ordinary message, and the Away text
+as the Away reply, each judged then. While the seller is Away, a buyer's message gets the Away text as
+one automatic reply per conversation (`message_store`, kind `auto`, pending with its own job), unless the
+seller carries a live strike or a freeze. A starter's answer (`message_starter_answer`, built from the
+ad's own fields, kind `auto`) is delivered at once and skips the judge. `conversation_messages` answers
+`seen_seq` (the other person's last-seen number) only to a reader who has written in it; the sender's
+own mark is set at the send. `seller_reply_speed` (public read) answers an ad's seller's typical reply
+minutes once `reply_speed_min` (3) conversations are answered, and `conversation_seen` records the
+reader's mark.
+
+## Questions under an ad
+
+A question is a screened item of kind `question` (`listing_questions`; the screening pipeline's
+third kind, built the way `message` is, `screening-pipeline.md`). `listing_question_ask` and
+`listing_question_answer` (owner doors, rate-gated like a message, behind the messages pause and
+`message_gate`) write a question and the seller's public answer, each waiting for the judge
+(`state`, `answer_state`: pending, passed, hidden); a pair is published once both have passed and the
+answer is public, and `listing_questions` (read by anyone) lists only published pairs of a live ad,
+by keyset (a half page start is `badValue`). A hidden question or answer strikes its author by the
+message's own rule (`question_verdict_outcome`). A private answer is a message into the ad's
+conversation with the asker (`message_store`'s second named case), and the row keeps no text of it.
+A question's verdict goes with its item (`screening_verdicts_gone`, INC-1674); the question is the
+ad's content and follows the ad. `questions.to_answer` and `questions.published` tell the seller and
+the asker.
 
 Guards: CF-MSG-5 (`messages-store.ts`: only `message_fallback` and `screening_apply` set a message's
 state), CF-MSG-6 (every pipeline function that reads a job's kind names `message` beside `listing`,
-and the three ad-only functions never read a message). Tests: `send-judge.test.ts` (MJA-1 to 10),
-`message-judge.test.ts` (MJT-1 to 5), `e2e/messages-judge.spec.ts` (MSJ-4 to 6). A message's verdict
-is append-only with no ad to cascade from, so no scratch test makes one: the passed, hidden and
-fallback-delivered outcomes are held by the migrations' own proofs under a rollback and by MJA-1 to
-MJA-10, and the scratch remover takes a market's message jobs (`scratch-market-rows.ts`).
+and the three ad-only functions never read a message), CF-MSG-7 (only `standing_apply` writes the
+strike and limit tables), CF-MSG-8 (every refusal code a messaging door answers is in the client's code
+list and has a sentence key in the messages words), CF-MSG-9 (`messages-store.test.ts`). Tests:
+`send-judge.test.ts` (MJA-1 to 10), `message-judge.test.ts` (MJT-1 to 5), `contact-hold.test.ts`,
+`report-review.test.ts`, `e2e/messages-judge.spec.ts` (MSJ-1 to 6), `e2e/messages-safety.spec.ts`
+(STL-1 to 4, BER-1 to 4) and `e2e/messages-seller-tools.spec.ts` (SLT-1 to 3, MQS-1 to 3). A judge's
+pass needs the lane seed's open second pass mark (ethio-staging's band is closed), so MSJ-1 runs on
+CI's temporary backend only and the other specs make a passed item by a person's verdict
+(`msgDecide`, `e2e/helpers/messages-scene.ts`); the scratch remover takes a market's message and
+question jobs and verdicts (`scratch-market-rows.ts`).
 
 ## Not here
 
-A person's strikes, blocks and limits (phase 2), staff reading (phase 5), and every screen.
+The staff desks that work cases and reports and lift blocks (bundle 2), shops, an appeal judge for a
+hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
+the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
+screen.

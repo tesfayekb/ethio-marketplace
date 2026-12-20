@@ -43,16 +43,16 @@ nothing else does.
 
 ## The tables (all born closed: row level security on, four deny policies, the service role alone)
 
-| Table                   | Holds                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `notice_events`         | the eight events: audience, the permission a staff event is told to, the hourly cap, and (a1) group, priority, panel, switch and lock |
-| `notice_channels`       | the channels as data (`email`, off)                                                                                                   |
-| `notice_event_channels` | which channel carries which event, whether a person may mute it, and (a1) its own switch                                              |
-| `notice_audit_actions`  | the screening audit actions that are a changed setting                                                                                |
-| `notices`               | the list: one row for each cause; `facts` closed by `notice_facts_ok`                                                                 |
-| `notice_outbox`         | one row for each notice, channel and recipient; b11's sender reads it                                                                 |
-| `notice_seen`           | when a person last marked a list read: `member`, `staff`, or (a1) a panel: `account`, `selling`, `admin`                              |
-| `notices_prune_runs`    | one row for each run of the retention job                                                                                             |
+| Table                   | Holds                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `notice_events`         | the sixteen events: audience, the permission a staff event is told to, the hourly cap, and (a1) group, priority, panel, switch and lock |
+| `notice_channels`       | the channels as data (`email`, off)                                                                                                     |
+| `notice_event_channels` | which channel carries which event, whether a person may mute it, and (a1) its own switch                                                |
+| `notice_audit_actions`  | the screening audit actions that are a changed setting                                                                                  |
+| `notices`               | the list: one row for each cause; `facts` closed by `notice_facts_ok`                                                                   |
+| `notice_outbox`         | one row for each notice, channel and recipient; b11's sender reads it                                                                   |
+| `notice_seen`           | when a person last marked a list read: `member`, `staff`, or (a1) a panel: `account`, `selling`, `admin`                                |
+| `notices_prune_runs`    | one row for each run of the retention job                                                                                               |
 
 `notice_facts_ok(jsonb)` is the whole of what a notice may hold: an object whose keys are `listing`,
 `appeal`, `job`, `decision`, `state`, `level`, `kind`, `action` and (a1, for the messages, questions,
@@ -71,7 +71,8 @@ one dated allowance of the census (`key | reason | until`, CF-NTC-4) lives besid
 conformance allowlists, in `scripts/conformance/notice-events-allowlist.txt`, so a Lovable lane can
 retire its lines (DEC-396). A line whose key is an event name (not a file) names an event whose
 database row lands before its list lines, its kind row and its words (INC-1675, cursor-stage3-b2:
-`messages.received`, until bundle 1's lane): `pendingEvents` reads those names, CF-NTC-4
+`messages.received`; cursor-stage3-x1 retired it and its list lines, kind rows and words landed with
+its eight successors in one commit, so the allowance holds no such event now): `pendingEvents` reads those names, CF-NTC-4
 (`pendingEventErrors`) holds each line to a reason, an end date not passed and the event's absence
 from `scripts/notices/events.txt` (a line whose event joins the file fails with "remove its line"), and
 NTC-10, NCT-4 and NCT-7 read the same names: the table holds the file's rows plus those events, a
@@ -94,18 +95,28 @@ with CHECKs, so a row without them cannot stand.
 | `locked`   | true: the site-wide switch cannot go off                                                                      |
 
 `notice_event_channels.enabled` (default true) is the switch of one channel of one event;
-`notice_channels.enabled` stays the channel's own. The eight events:
+`notice_channels.enabled` stays the channel's own. The eight events of a1, and the eight that
+cursor-stage3-x1 adds (`messages.received`, the one event of cursor-stage3-b2, is retired and its
+notices removed; an unlocked member event's e-mail row may be muted, a locked event's may not):
 
-| Event                     | Group   | Priority  | Panel     | Locked |
-| ------------------------- | ------- | --------- | --------- | ------ |
-| `appeal.result`           | `ads`   | important | `selling` | yes    |
-| `listing.held`            | `ads`   | important | `selling` | yes    |
-| `listing.needs_edits`     | `ads`   | important | `selling` | yes    |
-| `listing.person_decision` | `ads`   | important | `selling` | yes    |
-| `listing.refused`         | `ads`   | important | `selling` | yes    |
-| `staff.item_failed`       | `staff` | important | `admin`   | no     |
-| `staff.setting_changed`   | `staff` | routine   | `admin`   | no     |
-| `staff.severe_hold`       | `staff` | urgent    | `admin`   | no     |
+| Event                       | Group       | Priority  | Panel     | Locked |
+| --------------------------- | ----------- | --------- | --------- | ------ |
+| `ads.saved_gone`            | `ads`       | routine   | `account` | no     |
+| `appeal.result`             | `ads`       | important | `selling` | yes    |
+| `listing.held`              | `ads`       | important | `selling` | yes    |
+| `listing.needs_edits`       | `ads`       | important | `selling` | yes    |
+| `listing.person_decision`   | `ads`       | important | `selling` | yes    |
+| `listing.refused`           | `ads`       | important | `selling` | yes    |
+| `messages.received_buying`  | `messages`  | important | `account` | no     |
+| `messages.received_selling` | `messages`  | important | `selling` | no     |
+| `messages.report_closed`    | `messages`  | routine   | `account` | no     |
+| `questions.published`       | `community` | routine   | `account` | no     |
+| `questions.to_answer`       | `community` | important | `selling` | no     |
+| `staff.item_failed`         | `staff`     | important | `admin`   | no     |
+| `staff.setting_changed`     | `staff`     | routine   | `admin`   | no     |
+| `staff.severe_hold`         | `staff`     | urgent    | `admin`   | no     |
+| `standing.limit`            | `account`   | urgent    | `account` | yes    |
+| `standing.strike`           | `account`   | urgent    | `account` | yes    |
 
 Every event and every event-channel row is enabled; the channel `email` stays off. Later events
 (messages, questions, shops, cases) are rows with their group and panel; a new channel is a row.

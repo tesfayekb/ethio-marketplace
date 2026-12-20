@@ -13,7 +13,7 @@ The judges' half (the rulebook as data, the rules version, the rules check, the 
 
 | Table                                                             | Holds                                                                                                                                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `screening_kinds`                                                 | the kinds of thing judged (`listing` built, `message` not); a new surface is one row                                                                                         |
+| `screening_kinds`                                                 | the kinds of thing judged (`listing`, `message` and `question` built); a new surface is one row                                                                              |
 | `screening_policy`                                                | the codes: `severe`, `rule`, `fixable`; five severe codes are seeded; a severe row cannot be removed, retired or given a country; `provider_block` is one (DEC-455)          |
 | `screening_dials`                                                 | the site's rows (`auto_decide.listing` off, `tries.max`, the pass marks) and a market's own rows, only inside the site's floor and ceiling; limits are sealed once           |
 | `screening_jobs`                                                  | one job per ad in review: `queued` → `claimed` → `done` or `failed`; stage `rules`, `first`, `second`, `apply`; outcome `applied`, `shadow`, `stale`, `superseded`, `failed` |
@@ -554,5 +554,28 @@ to the minute run (a job left so is the judge's normal answer: the run's end is 
 writes no error line for it, MJW-5 and MJW-8). `message_fallback(uuid)` (service only) is the one other writer of a message's state
 (CF-MSG-5): it delivers a pending message only under the rule in `conversations.md` and never hides.
 Every function that reads a job's kind names `message` beside `listing`, and the ad-only functions never
-read a message (CF-MSG-6). A message's verdict is append-only and, naming no ad, has no cascade: the
-scratch tests of the browser lane never make one (`e2e/messages-judge.spec.ts`).
+read a message (CF-MSG-6). A message's verdict is append-only and, naming no ad, has no cascade: a
+browser test that makes one removes it with its item (`msgNoVerdicts`, `e2e/helpers/messages-scene.ts`,
+over the remover `screening_verdicts_gone`, below).
+
+## A question, an appeal and a reported message in the pipeline (cursor-stage3-x1)
+
+`question` is the pipeline's third kind (`screening_kinds`, built at the end of the fifth migration,
+after every branch exists). A question under an ad, and the seller's public answer to it, are
+`listing_questions` rows read through the message's form: `screening_item_country`, `screening_material`
+(an answer carries its question as quoted context), `screening_enqueue`, `screening_gate`,
+`screening_person_verdict`, `screening_claim` and `screening_apply` each gain the question branch, and
+`question_verdict_outcome` decides it (a pass passes; any other decision hides, with the code
+`message_verdict_outcome` names, so the ladder strikes for the same codes). The worker reads a question
+job with `messageJudges`, as a message's. A verdict of a message or a question is deleted with its item
+(`screening_verdicts_gone`, a statement trigger on the deletes of `messages` and `listing_questions`;
+`screening_verdicts_final` lets it through, INC-1674).
+
+A person's appeal of a message's or a question's strike (`appeal_strike`, never for a severe code) is
+a job at stage `appeal` made by `screening_enqueue`, and `screening_appeal_close_core` closes it on the
+item shown again; an overturn ends the strike through `standing_appeal_overturned`. The message judges
+answer a call of the appeal pass as a failed try (`messageJudgesWith`,
+`src/server/jobs/screening-run.ts`), so no run judges such an appeal yet. A delivered message with a
+party's report in review is read again at the second stage (`screening_claim` and `screening_apply`, no
+verdict older than the report reused); `src/server/messages/report-review.ts` settles the report each
+minute (`conversations.md`).
