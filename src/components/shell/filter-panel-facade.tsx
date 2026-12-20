@@ -7,7 +7,7 @@ import type { TableFilter, TableFilterWords } from "./table-filters";
  * hold two labelled boxes; a range holds a second row when it offers another unit; a price holds
  * its range, its currency and, when the list offers one, its period.
  */
-export function filterPlaceholderClass(filter: TableFilter): string | null {
+function filterPlaceholderClass(filter: TableFilter): string | null {
   const one = "h-11 md:pointer-fine:h-9";
   const two = "h-25 md:pointer-fine:h-21";
   const three = "h-39 md:pointer-fine:h-33";

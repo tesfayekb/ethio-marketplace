@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -88,32 +88,34 @@ export function FilterRange({
           .map((side) => formatNumber(side, language))
           .join("–")
       : "";
-  const box = (side: "min" | "max") => (
-    <Input
-      id={`${id}-${side}`}
-      data-testid={`${testId}-${side}`}
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      className="min-h-11 min-w-0 flex-1 md:pointer-fine:min-h-9"
-      aria-label={tv(side === "min" ? "find.range.minOf" : "find.range.maxOf", { name })}
-      aria-invalid={fault === null ? undefined : true}
-      aria-describedby={fault === null ? undefined : faultId}
-      placeholder={t(side === "min" ? "find.range.min" : "find.range.max")}
-      value={shown[side]}
-      onChange={(event) => change(side, event.target.value)}
-    />
-  );
   const unitShown = typing ? otherUnit.label : unit;
   return (
     <div data-filter-range={id} data-testid={testId} className="flex min-w-0 flex-col gap-1">
       <FilterRow label={name} labelId={labelId}>
         <div role="group" aria-labelledby={labelId} className="flex min-w-0 items-center gap-2">
-          {box("min")}
-          <span aria-hidden="true" className="shrink-0 text-muted-foreground">
-            –
-          </span>
-          {box("max")}
+          {(["min", "max"] as const).map((side) => (
+            <Fragment key={side}>
+              {side === "max" ? (
+                <span aria-hidden="true" className="shrink-0 text-muted-foreground">
+                  –
+                </span>
+              ) : null}
+              <Input
+                id={`${id}-${side}`}
+                data-testid={`${testId}-${side}`}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                className="min-h-11 min-w-0 flex-1 md:pointer-fine:min-h-9"
+                aria-label={tv(side === "min" ? "find.range.minOf" : "find.range.maxOf", { name })}
+                aria-invalid={fault === null ? undefined : true}
+                aria-describedby={fault === null ? undefined : faultId}
+                placeholder={t(side === "min" ? "find.range.min" : "find.range.max")}
+                value={shown[side]}
+                onChange={(event) => change(side, event.target.value)}
+              />
+            </Fragment>
+          ))}
           {unitShown === "" ? null : (
             <span data-testid={`${testId}-unit`} className="shrink-0 text-sm text-muted-foreground">
               {unitShown}

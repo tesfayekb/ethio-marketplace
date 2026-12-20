@@ -84,7 +84,7 @@ describe("FilterChips and FiltersButton", () => {
         ref={ref}
         testid="t"
         label="Filters"
-        count={3}
+        filters={[select(["a", "b"])]}
         onClick={onClick}
         onPointerEnter={onPointerEnter}
         onFocus={onFocus}
@@ -94,7 +94,7 @@ describe("FilterChips and FiltersButton", () => {
     expect(ref.current).toBe(button);
     expect(button).toHaveAttribute("data-testid", "t");
     expect(button).toHaveAttribute("type", "button");
-    expect(screen.getByTestId("t-count")).toHaveTextContent("3");
+    expect(screen.getByTestId("t-count")).toHaveTextContent("2");
     fireEvent.pointerEnter(button);
     fireEvent.focus(button);
     fireEvent.click(button);

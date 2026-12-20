@@ -25,7 +25,7 @@ import { ToolbarPanel } from "./toolbar-panel";
  * L5A1 (ruling 1, decision 2) — THE CHIPS' WORDS, built once from the reader's language: a range's
  * numbers through `formatNumber`, a price's through `moneyText`, the sentence through `tv`.
  */
-export function useFilterChipWords(): FilterChipWords {
+function useFilterChipWords(): FilterChipWords {
   const { tv, language } = useI18n();
   // A range with no unit, and a price whose money text already names its currency, leave the
   // sentence's unit empty: its spare space is taken out, never drawn.
@@ -58,8 +58,14 @@ export function useFilterChipWords(): FilterChipWords {
  */
 export const FiltersTrigger = forwardRef<
   HTMLButtonElement,
-  { testid: string; label: string; count: number } & ComponentPropsWithoutRef<"button">
->(function FiltersTrigger({ testid, label, count, onPointerEnter, onFocus, ...props }, ref) {
+  {
+    testid: string;
+    label: string;
+    filters: readonly TableFilter[];
+  } & ComponentPropsWithoutRef<"button">
+>(function FiltersTrigger({ testid, label, filters, onPointerEnter, onFocus, ...props }, ref) {
+  // The badge counts what the chips list: one for each active filter's chip.
+  const count = tableFilterChips(filters, useFilterChipWords()).length;
   return (
     <Button
       {...props}
@@ -172,7 +178,7 @@ export function FiltersButton({
         title={label}
         description={t("prim.table.filtersDescription")}
         state={state}
-        trigger={<FiltersTrigger testid={testid} label={label} count={count} />}
+        trigger={<FiltersTrigger testid={testid} label={label} filters={filters} />}
         footer={(close, changed) => (
           <>
             {

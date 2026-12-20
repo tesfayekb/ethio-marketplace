@@ -114,8 +114,9 @@ describe("the address form of a list's filters (L5A1)", () => {
 
   it("FPAR-6 the parser never throws: a text that is too long, or no text at all, is dropped whole", () => {
     expect(parseFilterParam(`a:${"b;".repeat(2000)}`)).toEqual({ items: [], dropped: ["f"] });
-    for (const odd of [undefined, null, 7, {}, ["a:b"]]) {
-      expect(parseFilterParam(odd as unknown as string)).toEqual({ items: [], dropped: [] });
+    const none: unknown[] = [undefined, null, 7, {}, ["a:b"]];
+    for (const odd of none) {
+      expect(parseFilterParam(odd as string)).toEqual({ items: [], dropped: [] });
     }
   });
 });

@@ -9,7 +9,7 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** Each order's name and its one explaining line. */
-export const SORT_WORDS: Record<FindSort, { name: MessageKey; hint: MessageKey }> = {
+const SORT_WORDS: Record<FindSort, { name: MessageKey; hint: MessageKey }> = {
   best: { name: "find.sort.best", hint: "find.sort.bestHint" },
   new: { name: "find.sort.new", hint: "find.sort.newHint" },
   price_asc: { name: "find.sort.priceAsc", hint: "find.sort.priceAscHint" },

@@ -1,14 +1,10 @@
 import { ArrowUpDown } from "lucide-react";
 import { Suspense, useState } from "react";
 
-import { FilterChips, FiltersTrigger, useFilterChipWords } from "@/components/shell/filter-chips";
+import { FilterChips, FiltersTrigger } from "@/components/shell/filter-chips";
 import type { FilterDraftValues } from "@/components/shell/filter-draft";
 import { PressLabel } from "@/components/shell/press-label";
-import {
-  tableFilterChips,
-  type TableFilter,
-  type TableSwitchFilter,
-} from "@/components/shell/table-filters";
+import type { TableFilter, TableSwitchFilter } from "@/components/shell/table-filters";
 import { Button } from "@/components/ui/button";
 import type { FindCount, FindSort } from "@/features/feed/find-spec";
 import { useI18n } from "@/i18n";
@@ -75,7 +71,6 @@ export function FindBar({
     setSheet(which);
   };
   const filters = [...rows, ...(price === undefined ? [] : [price]), photos];
-  const active = tableFilterChips(filters, useFilterChipWords()).length;
   const label = t("prim.table.filters");
   const sortLabel = tv("find.sort.button", { order: t(SORT_NAME[sort]) });
   return (
@@ -85,7 +80,7 @@ export function FindBar({
           <FiltersTrigger
             testid={`${testid}-filters`}
             label={label}
-            count={active}
+            filters={filters}
             aria-haspopup="dialog"
             onClick={() => openSheet("filters")}
           />

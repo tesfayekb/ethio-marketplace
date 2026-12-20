@@ -9,7 +9,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import { FiltersButton } from "./filter-chips";
 import { draftFilter, emptyFilterValue, type FilterDraftValue } from "./filter-draft";
 import { FilterPanelBody } from "./filter-panel-body";
-import { filterPlaceholderClass } from "./filter-panel-facade";
+import { FilterPanelBody as FilterPanelFacade } from "./filter-panel-facade";
 import {
   FILTER_KINDS,
   clearTableFilters,
@@ -22,6 +22,12 @@ import {
 } from "./table-filters";
 
 vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
+// The rows never arrive here: the facade keeps each filter's placeholder, which is what it is read for.
+vi.mock("./filter-panel-loader", () => ({
+  readyFilterPanel: () => null,
+  loadFilterPanel: () => new Promise(() => {}),
+  preloadFilterPanel: () => {},
+}));
 
 /**
  * L5A1 — THE FILTER KINDS' GUARD. Every kind a TableFilter can be is handled by every part of the
@@ -151,7 +157,10 @@ function unhandled(plan: Plan, standIn?: TableFilter): string[] {
     out.push("panel body");
   body.unmount();
   // The facade holds a box for it while the rows download.
-  if (filterPlaceholderClass(filter) === null) out.push("placeholder");
+  const waiting = render(createElement(FilterPanelFacade, { filters: [filter], words }));
+  const held = waiting.container.querySelector("[data-filter-placeholder]");
+  if (held === null || !/\bh-\d/.test(held.getAttribute("class") ?? "")) out.push("placeholder");
+  waiting.unmount();
   // The chips name it, and the badge counts it.
   if (tableFilterChips([filter], chipWords).length === 0) out.push("chips");
   const button = renderPanel(createElement(FiltersButton, { testid: "kinds", filters: [filter] }));
@@ -183,7 +192,7 @@ describe("the filter kinds (L5A1)", () => {
 
   it("FKND-2 a planted kind no part knows fails each part by name", () => {
     const plan = DECLARE.switch;
-    const planted = {
+    const loose: object = {
       ...base("planted"),
       kind: "planted",
       kept: false,
@@ -191,7 +200,8 @@ describe("the filter kinds (L5A1)", () => {
       onChange: () => {},
       clear: () => {},
       changed: () => {},
-    } as unknown as TableFilter;
+    };
+    const planted = loose as TableFilter;
     const plantedPlan: Plan = {
       ...plan,
       declare: () => ({ ...base("planted"), kind: "planted", kept: false }) as never,

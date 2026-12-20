@@ -215,8 +215,9 @@ describe("a find and its address (L5A1)", () => {
     });
     const inherited = Object.create({ q: "inherited", sort: "new" }) as Record<string, unknown>;
     expect(parseFind(inherited)).toEqual({ spec: EMPTY_FIND, dropped: [] });
-    for (const search of [null, undefined, "q=1", 7, ["q"]]) {
-      expect(parseFind(search as unknown as Record<string, unknown>)).toEqual({
+    const none: unknown[] = [null, undefined, "q=1", 7, ["q"]];
+    for (const search of none) {
+      expect(parseFind(search as Record<string, unknown>)).toEqual({
         spec: EMPTY_FIND,
         dropped: [],
       });
