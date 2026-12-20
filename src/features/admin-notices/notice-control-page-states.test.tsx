@@ -448,15 +448,18 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
     draw();
     await ready();
     const filterName = word("admin.notices.filter.group");
+    // INC-1683: every timed role query searches the filters panel, never the whole page, which
+    // grows with every notice kind (role-query.census.test.ts holds the rule for this folder).
     const choose = async (group: string) => {
       fireEvent.click(first("notice-control-kinds-filters"));
-      fireEvent.click(await screen.findByRole("combobox", { name: filterName }));
+      const panel = within(await screen.findByTestId("notice-control-kinds-filters-panel"));
+      fireEvent.click(await panel.findByRole("combobox", { name: filterName }));
       for (const value of NOTICE_GROUPS)
         expect(
-          await screen.findByRole("option", { name: word(`admin.notices.group.${value}`) }),
+          await panel.findByRole("option", { name: word(`admin.notices.group.${value}`) }),
         ).toBeInTheDocument();
       fireEvent.click(
-        await screen.findByRole("option", { name: word(`admin.notices.group.${group}`) }),
+        await panel.findByRole("option", { name: word(`admin.notices.group.${group}`) }),
       );
       fireEvent.click(screen.getByTestId("notice-control-kinds-filters-done"));
     };
