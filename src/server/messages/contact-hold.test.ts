@@ -6,11 +6,13 @@ import { MARKS } from "@/server/screening/clean";
 import { checkMessage, hideContact, holdsContact } from "./rules";
 
 /**
- * Cursor stage 3 x1 (contract 2, DEC-663) — THE RULES MODULE UNDER A STRIKE, STA-1 to STA-7. The
- * service client is the test's own: it answers `standing_state` from a table of live strikes, the
- * parties of a conversation and the seller of an ad from tables, and writes every read it was asked,
- * in order, so "nothing is read" and "the other side is read" are each proven. Every id is made at run
- * time; the phone number and the address are made of parts, and are fictional.
+ * Cursor stage 3 x1 (contract 2, DEC-663, DEC-711) — THE RULES MODULE UNDER A STRIKE, STA-1 to STA-7
+ * and STA-9. The service client is the test's own: it answers `standing_state` in the standing's own
+ * shape (a track each for the messaging strikes and the posting strikes, and their total) from two
+ * tables of live strikes, the parties of a conversation and the seller of an ad from tables, and
+ * writes every read it was asked, in order, so "nothing is read" and "the other side is read" are
+ * each proven. Every id is made at run time; the phone number and the address are made of parts, and
+ * are fictional.
  */
 const SENDER = randomUUID();
 const OTHER = randomUUID();
@@ -22,7 +24,10 @@ const EMAIL = ["seller.name", "example.org"].join("@");
 const NONE = Symbol("no answer set");
 
 const world = {
+  /** The live strikes of the messaging track, by person. */
   strikes: new Map<string, number>(),
+  /** The live strikes of the posting track, by person. */
+  posting: new Map<string, number>(),
   parties: new Map<string, string[]>(),
   sellers: new Map<string, string>(),
   reads: [] as string[],
@@ -34,10 +39,18 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     rpc: (name: string, args: { p_person: string }) => {
       world.reads.push(`rpc ${name} ${args.p_person === SENDER ? "sender" : "other"}`);
+      const messaging = world.strikes.get(args.p_person) ?? 0;
+      const posting = world.posting.get(args.p_person) ?? 0;
       return Promise.resolve({
         data:
           world.standingAnswer === NONE
-            ? { strikes: world.strikes.get(args.p_person) ?? 0 }
+            ? {
+                posting: { strikes: posting, limit_ends: null },
+                messaging: { strikes: messaging, limit_ends: null },
+                strikes: messaging + posting,
+                frozen: false,
+                list: [],
+              }
             : world.standingAnswer,
         error: name === "standing_state" ? world.failure : null,
       });
@@ -74,6 +87,7 @@ const way = (over: Partial<Parameters<typeof textToStore>[1]> = {}) => ({
 
 beforeEach(() => {
   world.strikes = new Map();
+  world.posting = new Map();
   world.parties = new Map([[CONVERSATION, [SENDER, OTHER]]]);
   world.sellers = new Map([[LISTING, OTHER]]);
   world.reads = [];
@@ -196,11 +210,49 @@ describe("the rules module under a strike (contract 2)", () => {
     world.failure = { message: "boom" };
     await expect(textToStore(supabaseAdmin, way())).rejects.toThrow("standing_state: boom");
     world.failure = null;
-    for (const answer of [null, {}, { strikes: -1 }, { strikes: "1" }, "none"]) {
+    // the total alone is no track's reading (DEC-711): the messaging track is named or the answer is out of shape
+    const outOfShape = [
+      null,
+      {},
+      { strikes: -1 },
+      { strikes: "1" },
+      { strikes: 1 },
+      { posting: { strikes: 1 } },
+      { messaging: {} },
+      { messaging: { strikes: -1 } },
+      { messaging: { strikes: "1" } },
+      "none",
+    ];
+    for (const answer of outOfShape) {
       world.standingAnswer = answer;
       await expect(textToStore(supabaseAdmin, way())).rejects.toThrow(
         "standing_state: answer out of shape",
       );
     }
+  });
+
+  it("STA-9 a posting strike alone replaces nothing, on either side, and a messaging strike beside it still does", async () => {
+    // the sender carries a posting strike only: the text is stored as it came, and the other side is read
+    world.posting.set(SENDER, 2);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${PHONE} tonight`);
+    expect(world.reads).toEqual([
+      "rpc standing_state sender",
+      "from conversation_parties",
+      "rpc standing_state other",
+    ]);
+    // the person written to carries a posting strike only: nothing is replaced, from an ad as well
+    world.reads = [];
+    world.posting.clear();
+    world.posting.set(OTHER, 3);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${PHONE} tonight`);
+    expect(await textToStore(supabaseAdmin, way({ conversation: null, listing: LISTING }))).toBe(
+      `Call me on ${PHONE} tonight`,
+    );
+    // a posting strike beside a messaging strike changes nothing: the messaging one replaces
+    world.reads = [];
+    world.posting.set(SENDER, 1);
+    world.strikes.set(SENDER, 1);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${MARKS.phone} tonight`);
+    expect(world.reads).toEqual(["rpc standing_state sender"]);
   });
 });

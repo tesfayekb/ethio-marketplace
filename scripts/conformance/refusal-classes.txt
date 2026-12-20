@@ -151,7 +151,7 @@ notHeld | a rule between the values the caller sent, or between the caller's own
 notYourAppeal | a value from a short list the caller sent, not a row it named
 passMarkUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
 postingHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
-contactHeld | a rule between the caller's or the seller's standing (a live strike) and the action: the caller asks another seller or waits (cursor-stage3-x1)
+contactHeld | a rule between the standing of the person who asks for the contact (a live strike on the messaging track, DEC-710) and the action: the caller waits for the strike to end (cursor-stage3-x1)
 savedReplyLimit | a rule between the caller's own rows and the action (the saved texts at their limit): the caller deletes one first (cursor-stage3-x1)
 blocked | a rule between the caller and the other party (a block, either way) and the action: the caller asks another seller (cursor-stage3-x1)
 conversationEnded | a rule over the conversation the caller named (a party ended it): the caller writes no more in it (cursor-stage3-x1)

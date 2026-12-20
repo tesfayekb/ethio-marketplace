@@ -13,11 +13,13 @@ import { hideContact, holdsContact } from "./rules";
  *   - a text that holds no phone number and no e-mail address is stored as it came, and nothing is
  *     read: the commonest message costs no call;
  *   - otherwise `standing_state` (the ladder's one reader, service-only) is asked for the sender and,
- *     when the sender carries no live strike, for the person on the other side; when either carries
- *     one the text is stored with each detail replaced by its mark (`hideContact`, rules.ts), so a
- *     struck person neither sends nor receives a contact detail. It is the condition
- *     `reveal_listing_contact` refuses on (`contactHeld`): the viewer or the seller carries a live
- *     strike.
+ *     when the sender carries no live strike on the MESSAGING track, for the person on the other
+ *     side; when either carries one the text is stored with each detail replaced by its mark
+ *     (`hideContact`, rules.ts), so a person struck on the messaging track neither sends nor
+ *     receives a contact detail. The messaging track alone is read (DEC-711): a posting strike
+ *     (a refused ad) alone replaces nothing. `reveal_listing_contact` is a different reading and is
+ *     not repeated here: it closes Show contact to the VIEWER's own messaging-track strike alone
+ *     and never to a seller's (DEC-710).
  *
  * The other side is read only when the sender is a party of the conversation it names, or from the
  * ad it names; a way in that names nobody the sender may write to reads nothing more, and the store
@@ -40,19 +42,19 @@ export type ContactWay = {
   text: string;
 };
 
-/** The one thing read of a person's standing here: whether any strike is live (`strikes` is the total). */
-const StandingAnswer = z.object({ strikes: z.number().int().min(0) });
+/** The one thing read of a person's standing here: the live strikes of the messaging track (DEC-711). */
+const StandingAnswer = z.object({ messaging: z.object({ strikes: z.number().int().min(0) }) });
 
 const PartyRows = z.array(z.object({ user_id: uuid }));
 const SellerRow = z.object({ seller_id: uuid }).nullable();
 
-/** Whether `person` carries a live strike. */
+/** Whether `person` carries a live strike on the messaging track. */
 async function carriesStrike(service: Admin, person: string): Promise<boolean> {
   const { data, error } = await service.rpc("standing_state", { p_person: person });
   if (error) throw new Error(`standing_state: ${error.message}`);
   const answer = StandingAnswer.safeParse(data);
   if (!answer.success) throw new Error("standing_state: answer out of shape");
-  return answer.data.strikes > 0;
+  return answer.data.messaging.strikes > 0;
 }
 
 /** The person the sender writes to: the other party of the conversation, or the ad's seller; else null. */

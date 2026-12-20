@@ -12,7 +12,10 @@ import { reviewReports } from "@/server/messages/report-review";
  *      (report-review.ts);
  *   2  `message_remind_run` — one reminder notice per conversation a delivered message has left
  *      unopened for seven days (DEC-676); the notice's own e-mail pace belongs to the outbox;
- *   3  `reply_speed_run` — every seller's typical reply time, refreshed (contract 6).
+ *   3  `reply_speed_run` — the typical reply time of the sellers `reply_speed_due` names, refreshed
+ *      (contract 6): the sellers of conversations with a message delivered since the newest stored
+ *      figure, and at most 500 sellers whose stored figure is over a day old, oldest first; never
+ *      every seller.
  *
  * Both functions are the service role's own and answer a count. A failure of any step THROWS: the run
  * fails loudly with the counts the pipeline had made (`runLeasedJob`), and the work repeats next

@@ -21,7 +21,7 @@ const state = {
   answer: null as unknown,
   failure: null as { message: string } | null,
   /** The ladder's reader's answer for every person (contract 2): no live strike unless a test sets one. */
-  standing: { strikes: 0 } as unknown,
+  standing: { posting: { strikes: 0 }, messaging: { strikes: 0 }, strikes: 0 } as unknown,
   routeErrors: [] as string[],
   /** The stored message as the core reads it back after the judge at once (b2): still waiting. */
   row: { state: "pending", hidden_code: null } as { state: string; hidden_code: string | null },
@@ -109,7 +109,7 @@ beforeEach(() => {
   state.calls = [];
   state.answer = stored();
   state.failure = null;
-  state.standing = { strikes: 0 };
+  state.standing = { posting: { strikes: 0 }, messaging: { strikes: 0 }, strikes: 0 };
   state.routeErrors = [];
   lines.length = 0;
   for (const level of ["info", "warn", "error"] as const)
@@ -374,7 +374,7 @@ describe("POST /api/messages/send (contract 8)", () => {
 
   it("STA-8 a struck sender's phone number reaches the store as its mark; a message with none reads no standing; an unreadable standing is a server error and the store is not asked", async () => {
     const phone = ["+1", "555", "010", "0199"].join(" ");
-    state.standing = { strikes: 1 };
+    state.standing = { posting: { strikes: 0 }, messaging: { strikes: 1 }, strikes: 1 };
     const hidden = await send(goodBody({ text: `Call me on ${phone}` }));
     expect(hidden.status).toBe(200);
     expect(storeCalls().map((call) => call.args.p_body)).toEqual(["Call me on [phone]"]);
@@ -389,7 +389,7 @@ describe("POST /api/messages/send (contract 8)", () => {
     expect(state.calls.map((call) => call.name)).not.toContain("standing_state");
     // a standing out of shape: a server error, and the store never heard the message
     state.calls = [];
-    state.standing = { strikes: "one" };
+    state.standing = { posting: { strikes: 0 }, messaging: { strikes: "one" }, strikes: 1 };
     const broken = await send(goodBody({ text: `Call me on ${phone}` }));
     expect(broken.status).toBe(500);
     expect(storeCalls()).toEqual([]);
