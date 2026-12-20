@@ -1,0 +1,484 @@
+import { randomBytes, randomUUID } from "node:crypto";
+
+import type { APIRequestContext } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
+import { asPerson } from "./helpers/door-callers";
+import { doorAnswer } from "./helpers/door-answer";
+import {
+  msgDeliver,
+  msgFirst,
+  msgNotices,
+  msgNow,
+  msgObject,
+  msgObjects,
+  msgPayload,
+  msgRead,
+  msgScene,
+  msgSend,
+  messagingReap,
+  reapMessaging,
+  type MsgScene,
+} from "./helpers/messages-scene";
+import { APPEAL_SENTENCE, plantPolicyCode } from "./helpers/screening-paths";
+import { flagAnswer, runWorkerOn } from "./helpers/screening-judge";
+import { adminClient, type TestUser } from "./helpers/users";
+
+/**
+ * CURSOR STAGE 3 X1 — THE STRIKE LADDER, THE BLOCK, THE END AND THE REPORT, ON SCRATCH ROWS
+ * (STL-1..4, BER-1..4).
+ *
+ * Every test makes its own scratch market (open for messages), place, seller, buyer and ad (`msgScene`,
+ * e2e/helpers/messages-scene.ts), calls the send route over HTTP as a browser's client does, and walks a
+ * message to its verdict through the real doors: the judge is the test's (`runWorkerOn`: the worker's own
+ * orchestrator, the claim aimed at the message's one job, the answer scripted), so a hidden message, its
+ * strike, its limit and its appeal are the pipeline's own. A message a test needs delivered as its starting
+ * point is marked so on the scratch row, as the judge marks a pass (`msgDeliver`; a pass needs the lane
+ * seed, see messages-judge.spec.ts). `afterEach` takes the rows away — the strikes, limits, cases and
+ * notices of the people, the market with its conversations, messages and jobs — and proves no verdict of
+ * a message is left (`reapMessaging`, INC-1674).
+ *
+ * The refusals of a messaging door (`blocked`, `conversationEnded`, `messagingLimited`, `contactHeld`) reach
+ * a browser two ways: the send route answers 422 with the code, and a shell door (DEC-333) refuses in the
+ * transport, its error beginning with the code.
+ */
+
+const SEVEN_DAYS = 7 * 86_400_000;
+
+test.describe("MESSAGES — the ladder, the block, the end and the report (stage 3, x1)", () => {
+  const reap = messagingReap();
+
+  test.afterEach(async () => {
+    await reapMessaging(reap);
+  });
+
+  /** A message `who` sends to `target`, then read by the judge, which hides it under `code`. */
+  async function hiddenMessage(
+    request: APIRequestContext,
+    who: TestUser,
+    target: { listing: string } | { conversation: string },
+    code: string,
+    what: string,
+  ) {
+    const sent = await msgSend(reap, request, who, {
+      ...target,
+      client_id: randomUUID(),
+      text: `${what} ${randomBytes(4).toString("hex")}`,
+    });
+    expect(sent.status, `${what}: the message ${JSON.stringify(sent.body)}`).toBe(200);
+    const stored = await msgRead(sent.body, what);
+    const run = await runWorkerOn(stored.id, () => flagAnswer(code, "description"));
+    expect(run.result.outcome, `${what}: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+    expect(await msgNow(stored.id, what), `${what}: the judge hid it`).toMatchObject({
+      state: "hidden",
+      hidden_code: code,
+    });
+    return stored;
+  }
+
+  /** The person's own standing, as the door answers it to them. */
+  async function standingOf(person: TestUser, what: string) {
+    return msgPayload(await (await asPerson(person)).rpc("my_standing"), `${what}: standing`);
+  }
+
+  /** The buyer's first message, delivered, and the seller's answer, delivered: both people have written. */
+  async function bothWritten(request: APIRequestContext, scene: MsgScene) {
+    const first = await msgFirst(reap, request, scene, `Is it still available? ${randomUUID()}`);
+    await msgDeliver(first.id);
+    const answer = await msgSend(reap, request, scene.seller, {
+      conversation: first.conversation,
+      client_id: randomUUID(),
+      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+    });
+    expect(answer.status, `the seller's answer ${JSON.stringify(answer.body)}`).toBe(200);
+    const second = await msgRead(answer.body, "the seller's answer");
+    await msgDeliver(second.id);
+    return { conversation: first.conversation, first, second };
+  }
+
+  /** What `person` reads of a conversation: its messages and the open and blocked marks. */
+  async function conversationReadBy(person: TestUser, conversation: string, what: string) {
+    const answer = msgPayload(
+      await (
+        await asPerson(person)
+      ).rpc("conversation_messages", {
+        p_conversation: conversation,
+        p_after_seq: 0,
+        p_limit: 100,
+      }),
+      what,
+    );
+    return {
+      messages: msgObjects(answer["messages"], `${what}: the messages`),
+      open: answer["open"],
+      blockedByMe: answer["blocked_by_me"],
+    };
+  }
+
+  /** A shell door's refusal reads in the transport: the call's error begins with the code. */
+  async function refusalOf(
+    person: TestUser,
+    door: string,
+    args: Record<string, unknown>,
+    code: string,
+    what: string,
+  ) {
+    const refused = await (await asPerson(person)).rpc(door, args);
+    expect(refused.data, `${what}: a refusal carries no answer`).toBeNull();
+    expect(refused.error, `${what}: refused ${code}`).toContain(code);
+  }
+
+  test("STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const hidden = await hiddenMessage(
+      request,
+      scene.buyer,
+      { listing: scene.ads[0] },
+      code,
+      "STL-1",
+    );
+
+    const standing = await standingOf(scene.buyer, "STL-1");
+    const list = msgObjects(standing["list"], "STL-1: the strikes");
+    expect(list, "STL-1: one strike, of the hidden message's code, at step 1").toMatchObject([
+      { track: "messaging", code, step: 1, severe: false },
+    ]);
+    expect(standing["strikes"], "STL-1: one strike in all").toBe(1);
+    expect(standing["frozen"], "STL-1: a rule code does not freeze").toBe(false);
+    expect(
+      msgObject(standing["messaging"], "STL-1: messaging track"),
+      "STL-1: a first strike warns and sets no limit",
+    ).toMatchObject({ strikes: 1, limit_ends: null });
+
+    // Warned, not limited: the next message goes in (it waits for the judge).
+    const next = await msgSend(reap, request, scene.buyer, {
+      conversation: hidden.conversation,
+      client_id: randomUUID(),
+      text: `A second message ${randomBytes(4).toString("hex")}`,
+    });
+    expect(next.status, `STL-1: strike 1 limits nothing ${JSON.stringify(next.body)}`).toBe(200);
+
+    // One appeal: the strike's person, a sentence, level 1; the same strike again is refused.
+    const strike = String(list[0]?.["id"]);
+    const person = await asPerson(scene.buyer);
+    const appealed = doorAnswer(
+      await person.rpc("appeal_strike", { p_strike: strike, p_sentence: APPEAL_SENTENCE }),
+      "STL-1: the appeal",
+    );
+    expect(appealed, "STL-1: the appeal's answer").toMatchObject({ ok: true, level: 1 });
+    await refusalOf(
+      scene.buyer,
+      "appeal_strike",
+      { p_strike: strike, p_sentence: APPEAL_SENTENCE },
+      "alreadyAppealed",
+      "STL-1: a second appeal",
+    );
+    const appeals = await adminClient()
+      .from("screening_appeals")
+      .select("state, item_kind, level, appellant_id")
+      .eq("item_id", hidden.id);
+    expect(appeals.error, "STL-1: reading the appeal").toBeNull();
+    expect(appeals.data, "STL-1: one open appeal of the message by its sender").toEqual([
+      { state: "open", item_kind: "message", level: 1, appellant_id: scene.buyer.id },
+    ]);
+  });
+
+  test("STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const one = await hiddenMessage(
+      request,
+      scene.buyer,
+      { listing: scene.ads[0] },
+      code,
+      "STL-2a",
+    );
+    await hiddenMessage(request, scene.buyer, { conversation: one.conversation }, code, "STL-2b");
+
+    const standing = await standingOf(scene.buyer, "STL-2");
+    expect(
+      msgObjects(standing["list"], "STL-2: the strikes").map((entry) => entry["step"]),
+      "STL-2: two strikes, the newest first: step 2 then step 1",
+    ).toEqual([2, 1]);
+    const messaging = msgObject(standing["messaging"], "STL-2: messaging track");
+    expect(messaging["strikes"], "STL-2: two strikes on the track").toBe(2);
+    const ends = Date.parse(String(messaging["limit_ends"]));
+    expect(Number.isNaN(ends), `STL-2: a limit's end ${String(messaging["limit_ends"])}`).toBe(
+      false,
+    );
+    expect(
+      Math.abs(ends - (Date.now() + SEVEN_DAYS)),
+      "STL-2: the limit ends seven days from now",
+    ).toBeLessThan(3_600_000);
+
+    const refused = await msgSend(reap, request, scene.buyer, {
+      conversation: one.conversation,
+      client_id: randomUUID(),
+      text: `A third message ${randomBytes(4).toString("hex")}`,
+    });
+    expect(refused, "STL-2: the route refuses with the code").toEqual({
+      status: 422,
+      body: { error: "messagingLimited" },
+    });
+    const stored = await adminClient()
+      .from("messages")
+      .select("id")
+      .eq("conversation_id", one.conversation);
+    expect(stored.error, "STL-2: counting the conversation's messages").toBeNull();
+    expect(stored.data, "STL-2: the refused message was not stored").toHaveLength(2);
+  });
+
+  test("STL-3 a limited person still reads the conversation: the messages, with open false", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const one = await hiddenMessage(
+      request,
+      scene.buyer,
+      { listing: scene.ads[0] },
+      code,
+      "STL-3a",
+    );
+    await hiddenMessage(request, scene.buyer, { conversation: one.conversation }, code, "STL-3b");
+    const limited = await standingOf(scene.buyer, "STL-3");
+    expect(
+      msgObject(limited["messaging"], "STL-3: messaging track")["limit_ends"],
+      "STL-3: the precondition, a limit",
+    ).not.toBeNull();
+
+    const read = await conversationReadBy(
+      scene.buyer,
+      one.conversation,
+      "STL-3: the limited person reads",
+    );
+    expect(read.messages, "STL-3: both own messages, as the sender reads them").toMatchObject([
+      { seq: 1, mine: true, state: "hidden" },
+      { seq: 2, mine: true, state: "hidden" },
+    ]);
+    expect(read.open, "STL-3: the conversation is closed to them").toBe(false);
+    const other = await conversationReadBy(
+      scene.seller,
+      one.conversation,
+      "STL-3: the other person reads",
+    );
+    expect(other.messages, "STL-3: the other person reads none of the hidden words").toEqual([]);
+  });
+
+  test("STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const listing = String(scene.ads[0]);
+    const person = await asPerson(scene.buyer);
+
+    // Positive control: with no strike the viewer reads the ad's contact channels.
+    const before = doorAnswer(
+      await person.rpc("reveal_listing_contact", { p_public_id: listing }),
+      "STL-4: before the strike",
+    );
+    expect(before["channels"], "STL-4: the control read the channels").toBeDefined();
+
+    await hiddenMessage(request, scene.buyer, { listing }, code, "STL-4");
+    // A shell door's raised refusal: the call's error begins with the code and there is no answer.
+    const held = await person.rpc("reveal_listing_contact", { p_public_id: listing });
+    expect(held.data, "STL-4: a refusal carries no answer").toBeNull();
+    expect(held.error, "STL-4: Show contact is held while a strike lasts").toContain("contactHeld");
+  });
+
+  test("BER-1 a block refuses both people's next message with blocked, and the same block again changes nothing", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const { conversation } = await bothWritten(request, scene);
+    const blocker = await asPerson(scene.buyer);
+    expect(
+      doorAnswer(
+        await blocker.rpc("conversation_block", { p_conversation: conversation }),
+        "BER-1",
+      ),
+      "BER-1: the block",
+    ).toMatchObject({ ok: true, blocked: true });
+
+    for (const [who, name] of [
+      [scene.buyer, "the blocker"],
+      [scene.seller, "the blocked person"],
+    ] as const) {
+      const refused = await msgSend(reap, request, who, {
+        conversation,
+        client_id: randomUUID(),
+        text: `After the block ${randomBytes(4).toString("hex")}`,
+      });
+      expect(refused, `BER-1: ${name}'s next message is refused`).toEqual({
+        status: 422,
+        body: { error: "blocked" },
+      });
+    }
+    await refusalOf(
+      scene.buyer,
+      "conversation_block",
+      { p_conversation: conversation },
+      "nothingChanged",
+      "BER-1: the same block again",
+    );
+  });
+
+  test("BER-2 the blocked person still reads the conversation, closed, and can report the blocker's message", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const { conversation, second } = await bothWritten(request, scene);
+    const blocker = await asPerson(scene.seller);
+    doorAnswer(await blocker.rpc("conversation_block", { p_conversation: conversation }), "BER-2");
+
+    const blocked = await conversationReadBy(
+      scene.buyer,
+      conversation,
+      "BER-2: the blocked person reads",
+    );
+    expect(blocked.messages, "BER-2: both delivered messages are read").toMatchObject([
+      { seq: 1, mine: true, state: "delivered" },
+      { seq: 2, mine: false, state: "delivered" },
+    ]);
+    expect(blocked.open, "BER-2: the conversation reads closed, never blocked").toBe(false);
+    expect(blocked.blockedByMe, "BER-2: the blocked person did not block").toBe(false);
+    const mine = await conversationReadBy(scene.seller, conversation, "BER-2: the blocker reads");
+    expect(mine.blockedByMe, "BER-2: the blocker's own mark").toBe(true);
+
+    const reported = doorAnswer(
+      await (
+        await asPerson(scene.buyer)
+      ).rpc("conversation_report", {
+        p_conversation: conversation,
+        p_seq: 2,
+        p_reason: "spam",
+      }),
+      "BER-2: the report",
+    );
+    expect(typeof reported["case"], "BER-2: the report made a case").toBe("string");
+    const found = await adminClient()
+      .from("staff_cases")
+      .select("kind, state, reporter_id, person_id, message_id")
+      .eq("id", String(reported["case"]));
+    expect(found.error, "BER-2: reading the case").toBeNull();
+    expect(found.data, "BER-2: a report in review of the blocker's message").toEqual([
+      {
+        kind: "report",
+        state: "review",
+        reporter_id: scene.buyer.id,
+        person_id: scene.seller.id,
+        message_id: second.id,
+      },
+    ]);
+  });
+
+  test("BER-3 end closes the conversation for both people with no penalty: each reads it, neither writes, no strike", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const { conversation } = await bothWritten(request, scene);
+    const ender = await asPerson(scene.buyer);
+    expect(
+      doorAnswer(await ender.rpc("conversation_end", { p_conversation: conversation }), "BER-3"),
+      "BER-3: the end",
+    ).toMatchObject({ ok: true, ended: true });
+
+    for (const [who, name] of [
+      [scene.buyer, "the one who ended it"],
+      [scene.seller, "the other person"],
+    ] as const) {
+      const refused = await msgSend(reap, request, who, {
+        conversation,
+        client_id: randomUUID(),
+        text: `After the end ${randomBytes(4).toString("hex")}`,
+      });
+      expect(refused, `BER-3: ${name} writes nothing`).toEqual({
+        status: 422,
+        body: { error: "conversationEnded" },
+      });
+      const read = await conversationReadBy(who, conversation, `BER-3: ${name} reads`);
+      expect(read.messages, `BER-3: ${name} keeps both messages`).toHaveLength(2);
+      expect(read.open, `BER-3: ${name} reads it closed`).toBe(false);
+      expect(
+        (await standingOf(who, `BER-3: ${name}`))["strikes"],
+        `BER-3: ending gave ${name} no strike`,
+      ).toBe(0);
+    }
+    await refusalOf(
+      scene.seller,
+      "conversation_end",
+      { p_conversation: conversation },
+      "nothingChanged",
+      "BER-3: ending it again",
+    );
+  });
+
+  test("BER-4 a report reaches the review, the judge reads the message again, and the reporter is told when the case closes", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const { conversation, second } = await bothWritten(request, scene);
+    const reported = doorAnswer(
+      await (
+        await asPerson(scene.buyer)
+      ).rpc("conversation_report", { p_conversation: conversation, p_seq: 2, p_reason: "scam" }),
+      "BER-4: the report",
+    );
+    const reportCase = String(reported["case"]);
+    const jobs = await adminClient()
+      .from("screening_jobs")
+      .select("state, item_kind")
+      .eq("item_id", second.id)
+      .eq("state", "queued");
+    expect(jobs.error, "BER-4: reading the message's jobs").toBeNull();
+    expect(jobs.data, "BER-4: the report queued the message to be read again").toEqual([
+      { state: "queued", item_kind: "message" },
+    ]);
+
+    // Settling before the re-read ends changes nothing; after the judge hides the message it confirms.
+    const early = await adminClient().rpc("message_report_settle", {
+      p_case: reportCase,
+      p_staff: false,
+    });
+    expect(early.error, "BER-4: settling early").toBeNull();
+    expect(early.data, "BER-4: the re-read has not ended").toBe("pending");
+
+    const run = await runWorkerOn(second.id, () => flagAnswer(code, "description"));
+    expect(run.result.outcome, `BER-4: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+    expect(
+      await msgNow(second.id, "BER-4"),
+      "BER-4: the judge hid the reported message",
+    ).toMatchObject({ state: "hidden", hidden_code: code });
+    expect(
+      await msgNotices(scene.buyer.id, "messages.report_closed", "BER-4 before"),
+      "BER-4: the reporter is told nothing while the case is open",
+    ).toEqual([]);
+
+    const settled = await adminClient().rpc("message_report_settle", {
+      p_case: reportCase,
+      p_staff: false,
+    });
+    expect(settled.error, "BER-4: settling").toBeNull();
+    expect(settled.data, "BER-4: the case closes confirmed").toBe("confirmed");
+    const closed = await adminClient()
+      .from("staff_cases")
+      .select("state, outcome")
+      .eq("id", reportCase);
+    expect(closed.error, "BER-4: reading the case").toBeNull();
+    expect(closed.data, "BER-4: closed, confirmed").toEqual([
+      { state: "closed", outcome: "confirmed" },
+    ]);
+    const told = await msgNotices(scene.buyer.id, "messages.report_closed", "BER-4 after");
+    expect(told, "BER-4: the reporter is told once").toHaveLength(1);
+    expect(JSON.stringify(told[0]?.facts), "BER-4: the notice names the decision").toContain(
+      "confirmed",
+    );
+  });
+});

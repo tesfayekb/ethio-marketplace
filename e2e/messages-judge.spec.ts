@@ -4,8 +4,13 @@ import type { APIRequestContext } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { asPerson } from "./helpers/door-callers";
+import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { seedScratchChain } from "./helpers/locations";
+import { msgClean, msgNoVerdicts, msgVerdicts, reapStanding } from "./helpers/messages-scene";
+import { flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import {
+  plantMarketDial,
+  plantPolicyCode,
   reapScreening,
   scratchFreshSeller,
   scratchMarket,
@@ -16,22 +21,31 @@ import { passwordGrant } from "./helpers/session";
 import { adminClient, type TestUser } from "./helpers/users";
 
 /**
- * CURSOR STAGE 3 B2 — A MESSAGE IS JUDGED BEFORE THE OTHER PERSON READS IT, ON SCRATCH ROWS (MSJ-4..6).
+ * CURSOR STAGE 3 B2 AND X1 — A MESSAGE IS JUDGED BEFORE THE OTHER PERSON READS IT, ON SCRATCH ROWS
+ * (MSJ-1..6).
  *
  * Every test makes its own scratch market (switched on for messages), place, seller, buyer and ads, all
  * fresh accounts, and the route is called over HTTP as a browser's client calls it (a bearer and a JSON
  * body); `reapScreening` takes the rows away after the test, the message jobs first
  * (`scratch-market-rows.ts`).
  *
- * WHAT IS NOT HERE, AND WHY (the report's proof lines). A judged message's verdict (MSJ-1 a message that
- * passes is read by the other person as delivered; MSJ-2 a hidden message is not read by the other person
- * and its sender reads its code; MSJ-3 the judge did not answer and both people have written, so the
- * message is delivered) is APPEND-ONLY: a message's verdict names no ad, so no delete is ever allowed
- * (`screening_verdicts_final`), and a scratch test that made one could never remove it (rule 00's
- * scratch law). Those three outcomes are held by the migrations' own proofs under a rollback (the
- * verdict outcomes, `message_fallback`'s three answers) and by MJA-1 to MJA-10 at the route. The state
- * a delivered message carries is written here on the scratch row itself, as the judge writes it
- * (MSD-4 does the same).
+ * MSJ-1 to MSJ-3 walk a message to its verdict through the real doors, the judge given by the test
+ * (`runWorkerOn`, e2e/helpers/screening-judge.ts: the worker's own orchestrator, the claim aimed at the
+ * message's one job, the answer scripted): a message that passes is delivered and read by the other
+ * person; a message the judge hides is read by no one but its sender, who reads its code; a message the
+ * judge never answered is delivered by the fallback once both people have written and the sender is
+ * trusted. A message's verdict names no ad: it goes with its message, in the statement that deletes it
+ * (`screening_verdicts_gone`, INC-1674), so each of the three removes its rows, the verdicts included, in
+ * `afterEach` and proves none is left (`msgNoVerdicts`). MSJ-4 to MSJ-6 write the state a delivered
+ * message carries on the scratch row itself, as the judge writes it (MSD-4 does the same).
+ *
+ * A PASS NEEDS THE LANE SEED. The route passes a message only when its risk lies under a pass mark, and a
+ * message's language is never proven for a scratch market, so the first judge never decides: the second
+ * judge's answer passes only under the market's own `second.pass_mark`, which the site's band allows above 0
+ * on a backend that carries the lane seed alone (e2e/helpers/lane-seed.ts, as SJA-13 reads). ethio-staging
+ * ships that band closed ([0, 0]), so there the judge refuses a clean message and MSJ-1 skips; MSJ-3 reads
+ * the language from that run's verdict and writes the delivered state of the two earlier messages itself,
+ * and runs on both.
  */
 
 const SEND = "/api/messages/send";
@@ -65,9 +79,14 @@ function payloadOf(call: { data: unknown; error: string | null }, what: string):
 
 test.describe("MESSAGES — judged before the other person reads (stage 3, b2)", () => {
   const reap = screeningReap();
+  /** The messages whose verdicts a test made, and the people a verdict struck: taken away after it. */
+  const judged: string[] = [];
+  const struck: string[] = [];
 
   test.afterEach(async () => {
+    await reapStanding(struck.splice(0));
     await reapScreening(reap);
+    await msgNoVerdicts(judged.splice(0));
   });
 
   /** A scratch market open for messages, a place in it, a seller, a buyer and `ads` live ads of the seller's. */
@@ -128,6 +147,226 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
       .eq("id", message);
     expect(written.error, "marking a scratch message delivered").toBeNull();
   }
+
+  /** What `person` reads of a conversation through the reader door: its messages, as the door shows them. */
+  async function reads(person: TestUser, conversation: string, what: string) {
+    const answer = payloadOf(
+      await (
+        await asPerson(person)
+      ).rpc("conversation_messages", {
+        p_conversation: conversation,
+        p_after_seq: 0,
+        p_limit: 100,
+      }),
+      what,
+    );
+    return rowsOf(answer["messages"], `${what}: the messages`);
+  }
+
+  test("MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it", async ({
+    request,
+  }) => {
+    test.skip(
+      !(await laneSeeded()),
+      "MSJ-1 needs the lane seed (DEC-627): it runs on CI's temporary backends, never on ethio-staging",
+    );
+    const { market, seller, buyer, ads } = await scene(1);
+    // The market's own second pass mark inside the seeded band: a clean answer (risk 0) lies under it.
+    await plantMarketDial(market, "second.pass_mark", {
+      value: 0.5,
+      floor: 0,
+      ceiling: SEEDED_CEILING,
+    });
+    const words = `A passing message ${randomBytes(4).toString("hex")}`;
+    const sent = await send(request, buyer, {
+      listing: ads[0],
+      client_id: randomUUID(),
+      text: words,
+    });
+    expect(sent.status, `MSJ-1: the message ${JSON.stringify(sent.body)}`).toBe(200);
+    expect(sent.body, "MSJ-1: the judge at once gave no answer").toMatchObject({
+      ok: true,
+      seq: 1,
+      state: "pending",
+    });
+    const stored = await messageOf(sent, "MSJ-1");
+    judged.push(stored.id);
+    expect(await reads(seller, stored.conversation, "MSJ-1: before the judge")).toEqual([]);
+
+    const run = await runWorkerOn(stored.id, msgClean);
+    expect(run.result.outcome, `MSJ-1: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+    expect(run.calls.length, "MSJ-1: the judge was asked").toBeGreaterThan(0);
+
+    const after = await messageOf(sent, "MSJ-1 judged");
+    const verdicts = await msgVerdicts(stored.id, "MSJ-1");
+    expect(
+      after.row,
+      `MSJ-1: the stored message ${JSON.stringify(verdicts)} ${JSON.stringify(run.logs)}`,
+    ).toMatchObject({ state: "delivered" });
+    expect(after.row?.judged_at, "MSJ-1: the judge's time").not.toBeNull();
+    expect(verdicts.at(-1)?.decision, "MSJ-1: the verdict").toBe("pass");
+    expect(await reads(seller, stored.conversation, "MSJ-1: the seller reads")).toMatchObject([
+      { seq: 1, mine: false, state: "delivered", body: words },
+    ]);
+  });
+
+  test("MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave", async ({
+    request,
+  }) => {
+    const { market, seller, buyer, ads } = await scene(1);
+    struck.push(buyer.id);
+    const code = await plantPolicyCode(market, "rule");
+    const body = {
+      listing: ads[0],
+      client_id: randomUUID(),
+      text: `A hidden message ${randomBytes(4).toString("hex")}`,
+    };
+    const sent = await send(request, buyer, body);
+    expect(sent.status, `MSJ-2: the message ${JSON.stringify(sent.body)}`).toBe(200);
+    const stored = await messageOf(sent, "MSJ-2");
+    judged.push(stored.id);
+
+    const run = await runWorkerOn(stored.id, () => flagAnswer(code, "description"));
+    expect(run.result.outcome, `MSJ-2: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+
+    const after = await messageOf(sent, "MSJ-2 judged");
+    expect(after.row, "MSJ-2: the stored message").toMatchObject({
+      state: "hidden",
+      hidden_code: code,
+    });
+    expect(await reads(seller, stored.conversation, "MSJ-2: the seller reads")).toEqual([]);
+    expect(await reads(buyer, stored.conversation, "MSJ-2: the sender reads")).toMatchObject([
+      { seq: 1, mine: true, state: "hidden" },
+    ]);
+    // The sender's retry of the same message reads its code back, and its standing holds the strike's.
+    const replay = await send(request, buyer, body);
+    expect(replay.body, "MSJ-2: the retry reads the stored state").toMatchObject({
+      ok: true,
+      state: "hidden",
+      code,
+      replay: true,
+    });
+    const standing = payloadOf(await (await asPerson(buyer)).rpc("my_standing"), "MSJ-2: standing");
+    expect(rowsOf(standing["list"], "MSJ-2: the strikes")).toMatchObject([{ code, step: 1 }]);
+    expect((await msgVerdicts(stored.id, "MSJ-2")).at(-1)?.decision, "MSJ-2: the verdict").not.toBe(
+      "pass",
+    );
+  });
+
+  test("MSJ-3 a message the judge never answered is delivered by the fallback once both people have written and the sender is trusted and its language proven", async ({
+    request,
+  }) => {
+    const { market, seller, buyer, ads } = await scene(1);
+    // The market's own trust numbers, inside the site's limits: a day old, one delivered message.
+    await plantMarketDial(market, "message_trust_days", { value: 1, floor: 1, ceiling: 30 });
+    await plantMarketDial(market, "message_trust_count", { value: 1, floor: 1, ceiling: 20 });
+    const older = await adminClient()
+      .from("profiles")
+      .update({ created_at: new Date(Date.now() - 3 * 86_400_000).toISOString() })
+      .eq("user_id", buyer.id);
+    expect(older.error, "MSJ-3: making the sender's account older").toBeNull();
+
+    // Both people write. The sender's first message is read by the judge, whose verdict names the language
+    // (this market's pass mark lets no answer pass, so the message itself ends refused with no code, and
+    // no strike); both messages are then marked delivered on their scratch rows, as the judge marks a pass.
+    const first = await send(request, buyer, {
+      listing: ads[0],
+      client_id: randomUUID(),
+      text: `Is it still available? ${randomBytes(4).toString("hex")}`,
+    });
+    expect(first.status, `MSJ-3: the first message ${JSON.stringify(first.body)}`).toBe(200);
+    const one = await messageOf(first, "MSJ-3 first");
+    judged.push(one.id);
+    const judgeRun = await runWorkerOn(one.id, msgClean);
+    expect(judgeRun.result.outcome, `MSJ-3: the judge's run ${JSON.stringify(judgeRun.logs)}`).toBe(
+      "ok",
+    );
+    await deliver(one.id);
+    const answered = await send(request, seller, {
+      conversation: one.conversation,
+      client_id: randomUUID(),
+      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+    });
+    expect(answered.status, `MSJ-3: the answer ${JSON.stringify(answered.body)}`).toBe(200);
+    const two = await messageOf(answered, "MSJ-3 second");
+    judged.push(two.id);
+    await deliver(two.id);
+
+    // The sender's third message: the judge gave no answer, so it waits.
+    const third = await send(request, buyer, {
+      conversation: one.conversation,
+      client_id: randomUUID(),
+      text: `Can I see it tomorrow? ${randomBytes(4).toString("hex")}`,
+    });
+    expect(third.status, `MSJ-3: the third message ${JSON.stringify(third.body)}`).toBe(200);
+    expect(third.body, "MSJ-3: a message the judge never answered waits").toMatchObject({
+      state: "pending",
+    });
+    const waiting = await messageOf(third, "MSJ-3 third");
+    judged.push(waiting.id);
+
+    // Positive control: the language of the sender's words is read but not proven for the market, so the
+    // fallback leaves the message waiting.
+    const db = adminClient();
+    const early = await db.rpc("message_fallback", { p_message: waiting.id });
+    expect(early.error, "MSJ-3: the fallback before the proof").toBeNull();
+    expect(early.data, "MSJ-3: an unproven language leaves the message waiting").toBe("pending");
+
+    // The language proven (INC-1619): the newest closed run of the test set AND the newest closed run of the
+    // attack set of the language in the market both passed, under the rules version the sender's verdict was
+    // given. Each is planted on the scratch market (a set and its run): with the test run alone the message
+    // still waits, with the attack run beside it the fallback delivers.
+    const read = (await msgVerdicts(one.id, "MSJ-3")).at(-1);
+    const rules = read?.rules_version;
+    expect(typeof rules, "MSJ-3: the verdict's rules version").toBe("string");
+    const planted: Array<"test" | "attack"> = ["test", "attack"];
+    for (const kind of planted) {
+      const set = await db
+        .from("screening_test_sets")
+        .insert({
+          lang_code: String(read?.language),
+          country_code: market.code,
+          kind,
+          state: "active",
+          created_by: seller.id,
+          sealed_at: new Date().toISOString(),
+        })
+        .select("id")
+        .single();
+      expect(set.error, `MSJ-3: planting the ${kind} set`).toBeNull();
+      const run = await db.from("screening_test_runs").insert({
+        set_id: String(set.data?.id),
+        lang_code: String(read?.language),
+        country_code: market.code,
+        kind,
+        rules_version: String(rules),
+        state: "passed",
+        finished_at: new Date().toISOString(),
+        total: 0,
+        counts: { pass: 0 },
+      });
+      expect(run.error, `MSJ-3: planting the passed ${kind} run`).toBeNull();
+      if (kind === "test") {
+        const half = await db.rpc("message_fallback", { p_message: waiting.id });
+        expect(half.error, "MSJ-3: the fallback after the test run").toBeNull();
+        expect(half.data, "MSJ-3: a test run without the attack run proves nothing").toBe(
+          "pending",
+        );
+      }
+    }
+
+    const late = await db.rpc("message_fallback", { p_message: waiting.id });
+    expect(late.error, "MSJ-3: the fallback after the proof").toBeNull();
+    expect(late.data, "MSJ-3: the fallback delivers").toBe("delivered");
+    const delivered = await messageOf(third, "MSJ-3 delivered");
+    expect(delivered.row, "MSJ-3: delivered by the fallback, not judged").toMatchObject({
+      state: "delivered",
+      judged_at: null,
+    });
+    expect(
+      (await reads(seller, one.conversation, "MSJ-3: the seller reads")).map((row) => row["seq"]),
+    ).toEqual([1, 2, 3]);
+  });
 
   test("MSJ-4 a new account's message is judged at once and, with no answer from the judge, waits pending even when both people have already written; the other person reads nothing of it", async ({
     request,

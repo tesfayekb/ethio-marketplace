@@ -172,9 +172,16 @@ export const AREAS: Area[] = [
   {
     // Stage 3 b1: the conversations store — its send route and rules, and its four doors (its migrations carry this area).
     // Stage 3 b2: the send route's judge at once, the fallback and the receiver's notice (judge spec).
+    // Stage 3 x1: the strike ladder, block, end and report (safety spec) and the seller's tools and the public
+    // questions (seller-tools spec).
     name: "messages",
     src: ["src/server/messages/**", "src/routes/api/messages/**"],
-    specs: ["e2e/messages-deny.spec.ts", "e2e/messages-judge.spec.ts"],
+    specs: [
+      "e2e/messages-deny.spec.ts",
+      "e2e/messages-judge.spec.ts",
+      "e2e/messages-safety.spec.ts",
+      "e2e/messages-seller-tools.spec.ts",
+    ],
   },
   {
     // P-1b — Admin › Monetisation: the products, their perks and prices and
