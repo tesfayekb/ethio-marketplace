@@ -1,8 +1,8 @@
 # Stage 3, Cursor's bundle 1 (DEC-704) — report
 
-Base: e0c44b777 · Final commit: fa83c414d · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
+Base: e0c44b777 · Final commit: 77667bd21 · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
 
-Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on fa83c41 · tree a1d2203ef1da989eaededce09aaa4ae6ef196cdd
+Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on 77667bd · tree aabeea4e9d57dc19c1d6e965ab41d65c7d90aa47
 
 ## 1. Done / not done, by part and step
 
