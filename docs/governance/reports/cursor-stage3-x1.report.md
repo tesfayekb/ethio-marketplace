@@ -1,8 +1,8 @@
 # Stage 3, Cursor's bundle 1 (DEC-704) — report
 
-Base: e0c44b777 · Final commit: 7f9c54c85 · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
+Base: e0c44b777 · Final commit: fa83c414d · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
 
-Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on 7f9c54c · tree d6735d7b6392f4dcb50ce2e8347ef254d154fc67
+Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on fa83c41 · tree a1d2203ef1da989eaededce09aaa4ae6ef196cdd
 
 ## 1. Done / not done, by part and step
 
@@ -11,7 +11,7 @@ Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on 7f9c54c · tree d6735d7b6
 - STEP 5: `report-review.ts`, `message-minute.ts`, `contact-hold.ts`, send core, worker question branch, notice words and events (parts A–C).
 - STEP 6: unit tests on touched server modules and guards (part D).
 - STEP 7: `messages-safety.spec.ts` (STL-1..4, BER-1..4), `messages-seller-tools.spec.ts` (SLT-1..3, MQS-1..3), MSJ-1..3 in `messages-judge.spec.ts`, `e2e/helpers/messages-scene.ts` (part E). OWED RUN: `messages-deny.spec.ts` and `messages-judge.spec.ts` whole (38 passed, 2 skipped MSJ-1 on staging design); `notice-control.spec.ts` 38 passed, **NCT-5 failed** (see §13).
-- STEP 8: `bun run typecheck`, `bun run lint`, `bunx vitest run scripts --maxWorkers=2` (via `bun run checks` laws-first), `bun run checks` green locally (`checks: 39 PASS · 0 FAIL · 28 NOT RUN · 1135s`); `bun scripts/brief/check-go.ts` no finding (parts G gate fixes; part H CI reds at root).
+- STEP 8: `bun run typecheck`, `bun run lint`, `bunx vitest run scripts --maxWorkers=2` (via `bun run checks` laws-first), `bun run checks` green locally (`checks: 39 PASS · 0 FAIL · 28 NOT RUN · 1135s`); `bun scripts/brief/check-go.ts` no finding (parts G–I: gate fixes, CI hide specs, stranded-lease apply).
 - Feature docs (part F). Self-review and this report before push.
 
 ## 2. Files changed
