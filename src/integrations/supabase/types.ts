@@ -9268,6 +9268,10 @@ export type Database = {
         Args: { p_at: string; p_only: string[] }
         Returns: number
       }
+      reply_speed_due: {
+        Args: { p_at: string; p_only: string[]; p_stale_cap?: number }
+        Returns: string[]
+      }
       reply_speed_run: { Args: never; Returns: number }
       report_listing: {
         Args: { p_note?: string; p_public_id: string; p_reason: string }
