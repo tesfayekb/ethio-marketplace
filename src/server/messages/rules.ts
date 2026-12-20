@@ -13,12 +13,15 @@
  * - `secretCode` — a word of the closed list below within three words of a run of 4 to 8 digits or
  *   of a token of six or more letters and digits mixed (a password or a sign-in code offered).
  *
- * A phone number is not refused (DEC-681 refuses links, not contact details). The rules read a
- * text; they judge nothing about its sender. Pure: no I/O, no clock, no environment.
+ * A phone number is not refused (DEC-681 refuses links, not contact details); while a strike lasts it
+ * is hidden instead (`hideContact`, below). The rules read a text; they judge nothing about its
+ * sender. Pure: no I/O, no clock, no environment.
  */
 import { ownValue } from "@/lib/own-key";
+import { MARKS } from "@/server/screening/clean";
+import { EMAIL_RE, PHONE_RE } from "@/server/translation-checks";
 
-import { foreignLinks } from "./links";
+import { findLinks, foreignLinks } from "./links";
 
 /**
  * The working length, in characters, of a message. The database holds the value as
@@ -296,4 +299,71 @@ export function checkMessage(text: string): MessageCheck {
   if (hasBankAccount(scanned)) return { ok: false, code: "bankAccount" };
   if (hasSecretCode(scanned)) return { ok: false, code: "secretCode" };
   return { ok: true, text: kept };
+}
+
+/**
+ * An e-mail address or a phone number, as the screening's masking reads them (`EMAIL_RE`, `PHONE_RE`:
+ * the translation checks' own patterns, one home for what each one is). One alternation, the address
+ * first, so the digits inside an address go with it. Bounds: those two patterns'.
+ */
+const CONTACT = new RegExp(`${EMAIL_RE.source}|${PHONE_RE.source}`, "gu");
+
+/**
+ * The text cut at its links, in order: each part is a link or not. A link a message may hold is a page
+ * of this site (`checkMessage` refuses any other), and its address carries digits (an ad's public id
+ * is ten) that are no phone number. Spans found twice, or inside one another, are joined. The links
+ * are read as `findLinks` gives them; one only a disguise lets it find (`ethio[.]com`) is not found
+ * here verbatim, and its digits are hidden as any others (the safe side).
+ */
+function splitAtLinks(text: string): Array<{ text: string; link: boolean }> {
+  const spans: Array<[number, number]> = [];
+  for (const link of findLinks(text)) {
+    if (link === "") continue;
+    for (let from = text.indexOf(link); from !== -1; from = text.indexOf(link, from + link.length))
+      spans.push([from, from + link.length]);
+  }
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const parts: Array<{ text: string; link: boolean }> = [];
+  let at = 0;
+  for (const [from, to] of spans) {
+    if (to <= at) continue;
+    const start = Math.max(from, at);
+    if (start > at) parts.push({ text: text.slice(at, start), link: false });
+    parts.push({ text: text.slice(start, to), link: true });
+    at = to;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at), link: false });
+  return parts;
+}
+
+/**
+ * Whether a text carries a phone number or an e-mail address outside its links, read after Unicode NFKC
+ * so a full-width digit or at sign is read as its plain form. A `match` over a global pattern keeps no
+ * position between calls.
+ */
+export function holdsContact(text: string): boolean {
+  return splitAtLinks(text.normalize("NFKC")).some(
+    (part) => !part.link && part.text.match(CONTACT) !== null,
+  );
+}
+
+/**
+ * THE HIDING OF A CONTACT DETAIL (cursor-stage3-x1, contract 2, DEC-663): while a strike lasts, a phone
+ * number or an e-mail address in a message is replaced by the screening's own fixed mark (`MARKS`,
+ * `[phone]` and `[email]`: no digit, no at sign, so no later step reads a mark as a contact) and the
+ * screen words the mark. A link to a page of this site is kept whole. A text that holds neither is
+ * returned as it came, never re-folded; a text that holds one is returned in its NFKC form with each
+ * replaced. The mark is a fixed point: hiding hidden text changes nothing, and `checkMessage` accepts
+ * it. Whether a strike lasts is not this module's to say (contact-hold.ts reads it); the rules read a
+ * text and judge nothing about its sender.
+ */
+export function hideContact(text: string): string {
+  if (!holdsContact(text)) return text;
+  return splitAtLinks(text.normalize("NFKC"))
+    .map((part) =>
+      part.link
+        ? part.text
+        : part.text.replace(CONTACT, (found) => (found.includes("@") ? MARKS.email : MARKS.phone)),
+    )
+    .join("");
 }

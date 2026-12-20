@@ -7,6 +7,7 @@ import { clientError, ok, refused } from "@/server/answer";
 import type { Admin } from "@/server/jobs/job-core";
 import type { RouteContext } from "@/server/route";
 
+import { textToStore } from "./contact-hold";
 import { judgeAtOnce, standingOf, type Standing } from "./judge";
 import { checkMessage } from "./rules";
 
@@ -18,6 +19,9 @@ import { checkMessage } from "./rules";
  *   1. the session and the schema — the route mechanism's (route.ts), before this runs;
  *   2. `checkMessage` (rules.ts) — a text that breaks a rule answers 422 with the rule's code and
  *      NOTHING else happens: no database call, no dial spent, no service client loaded;
+ *   2b. `textToStore` (contact-hold.ts) — a text with no phone number and no e-mail address goes on
+ *      untouched and reads nothing; with one, the ladder's reader is asked whether the sender or the
+ *      person written to carries a live strike, and if so each detail is replaced by its mark;
  *   3. `message_store` through the service client, the SENDER being the session's own user id —
  *      the body has no sender and the schema refuses a key it does not name; it stores the message
  *      `pending` and, in its own transaction, its one screening job (the answer names it, `job`);
@@ -84,12 +88,19 @@ export async function sendMessage(ctx: RouteContext<SendMessageInput>): Promise<
   if (!checked.ok) return refused(checked.code, 422);
 
   const service = await ctx.service();
+  // while a strike lasts, a phone number or an e-mail address goes in as its mark (contact-hold.ts)
+  const text = await textToStore(service, {
+    sender: ctx.userId,
+    conversation: ctx.body.conversation ?? null,
+    listing: ctx.body.listing ?? null,
+    text: checked.text,
+  });
   const args: Nullable<StoreArgs> = {
     p_sender: ctx.userId,
     p_listing_public_id: ctx.body.listing ?? null,
     p_conversation: ctx.body.conversation ?? null,
     p_client_id: ctx.body.client_id,
-    p_body: checked.text,
+    p_body: text,
   };
   const { data, error } = await service
     // The generator types every argument non-null; the store takes NULL for the way in it was not
