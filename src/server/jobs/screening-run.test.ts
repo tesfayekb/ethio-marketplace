@@ -30,6 +30,8 @@ const state = vi.hoisted(() => ({
     | { kind: "failed"; reason: string; gate: boolean },
   gates: { on: true } as { on: true } | { on: false; reason: "staff" | "budget" | "unavailable" },
   logs: [] as string[],
+  /** The messages' minute work (cursor-stage3-x1): what its two count doors answer, and the step that fails. */
+  minute: { reminded: 2, speeds: 3, fails: null as null | "review" | "remind" | "speed" },
 }));
 
 vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
@@ -68,6 +70,15 @@ vi.mock("@/server/ai/gateway", () => ({
       };
     if (judge.kind === "blocked") return { ok: false, reason: "providerBlocked", code: "x" };
     return { ok: false, reason: judge.reason, gate: judge.gate };
+  },
+}));
+
+// the review of reported messages has its own tests (report-review.test.ts): here it is a counted step
+vi.mock("@/server/messages/report-review", () => ({
+  reviewReports: async (_admin: unknown, judges: { judgeOpen: boolean }) => {
+    state.rpc.push({ name: "reviewReports", args: { judgeOpen: judges.judgeOpen } });
+    if (state.minute.fails === "review") throw new Error("review failed");
+    return { confirmed: 1, cleared: 0, staff: 0, pending: 0, unchanged: 0 };
   },
 }));
 
@@ -127,6 +138,14 @@ const admin = {
       return { data: { ok: true, next: failed ? "retry" : (NEXT[pass] ?? "apply") }, error: null };
     }
     if (name === "screening_apply") return { data: { ok: true, applied: true }, error: null };
+    if (name === "message_remind_run")
+      return state.minute.fails === "remind"
+        ? { data: null, error: { message: "remind failed" } }
+        : { data: state.minute.reminded, error: null };
+    if (name === "reply_speed_run")
+      return state.minute.fails === "speed"
+        ? { data: null, error: { message: "speed failed" } }
+        : { data: state.minute.speeds, error: null };
     return { data: true, error: null };
   },
 };
@@ -147,6 +166,9 @@ beforeEach(() => {
   state.leaseFree = true;
   state.judge = { kind: "answer" };
   state.gates = { on: true };
+  state.minute.reminded = 2;
+  state.minute.speeds = 3;
+  state.minute.fails = null;
 });
 
 describe("the screening run's core (SJK-1 to SJK-4)", () => {
@@ -429,5 +451,94 @@ describe("the judge at once of a message (MJW-7 to MJW-10)", () => {
       actorId: null,
       path: "/api/public/jobs/screening-run",
     });
+  });
+});
+
+/**
+ * Cursor stage 3 x1 (contracts 4, 6 and 8) — THE MESSAGES' MINUTE WORK under the screening run's lease,
+ * MMW-1 to MMW-3. The review of reports is a counted step here (report-review.test.ts judges it).
+ */
+describe("the messages' minute work (MMW-1 to MMW-3)", () => {
+  it("MMW-1 after the pipeline's own work, inside the lease: the review (judges open), the reminders, the reply speeds", async () => {
+    state.claims.push([CLEAN_JOB]);
+    const result = await run();
+    expect(result).toMatchObject({ outcome: "ok", asked: 1, clean: 1 });
+    const order = names().filter((name) => name !== "screening_record");
+    expect(order).toEqual([
+      "job_lease_take",
+      "screening_claim",
+      "screening_apply",
+      "reviewReports",
+      "message_remind_run",
+      "reply_speed_run",
+      "job_lease_release",
+      "job_run_finish",
+    ]);
+    expect(state.rpc.find((call) => call.name === "reviewReports")?.args).toEqual({
+      judgeOpen: true,
+    });
+  });
+
+  it("MMW-2 a judge switched off or spent still gets the reminders and reply speeds, and the review is told the judges are shut; a run that failed does none of it", async () => {
+    for (const reason of ["staff", "budget"] as const) {
+      state.rpc.length = 0;
+      state.gates = { on: false, reason };
+      const result = await run();
+      expect(result.outcome).toBe(reason === "staff" ? "switch_off" : "budget_spent");
+      expect(state.rpc.find((call) => call.name === "reviewReports")?.args).toEqual({
+        judgeOpen: false,
+      });
+      expect(names()).toEqual(expect.arrayContaining(["message_remind_run", "reply_speed_run"]));
+    }
+    // a claim refused fails the run, and the minute work waits for the next one
+    state.rpc.length = 0;
+    state.gates = { on: true };
+    const refused = {
+      rpc: async (name: string, args: Record<string, unknown> = {}) => {
+        state.rpc.push({ name, args });
+        if (name === "job_lease_take") return { data: true, error: null };
+        if (name === "screening_claim")
+          return { data: { ok: false, refusals: [{ reason: "badValue" }] }, error: null };
+        return { data: true, error: null };
+      },
+    };
+    const failed = await runScreeningJob(refused as never, "run-2", { holder: "h" });
+    expect(failed).toMatchObject({ outcome: "failed", reason: "claim_refused" });
+    expect(names()).not.toContain("reviewReports");
+    expect(names()).not.toContain("message_remind_run");
+  });
+
+  it("MMW-3 a step that fails fails the run loudly, keeps the figures counted before it, stops the steps after it, and still releases the lease and writes the heartbeat", async () => {
+    const reached = ["reviewReports", "message_remind_run", "reply_speed_run"];
+    const stops = { review: 1, remind: 2, speed: 3 } as const;
+    for (const step of ["review", "remind", "speed"] as const) {
+      state.rpc.length = 0;
+      state.minute.fails = step;
+      state.claims.push([CLEAN_JOB]);
+      const result = await run();
+      expect(result, step).toMatchObject({
+        outcome: "failed",
+        reason: "server_error",
+        asked: 1,
+        clean: 1,
+      });
+      // the steps run in order and stop at the one that failed
+      expect(
+        names().filter((name) => reached.includes(name)),
+        step,
+      ).toEqual(reached.slice(0, stops[step]));
+      expect(names().slice(-2), step).toEqual(["job_lease_release", "job_run_finish"]);
+      expect(finish()[0]?.args, step).toMatchObject({
+        p_outcome: "failed",
+        p_asked: 1,
+        p_clean: 1,
+      });
+    }
+    // an answer that is not a whole number is the same failure, never a count of zero
+    state.rpc.length = 0;
+    state.minute.fails = null;
+    state.minute.reminded = -1;
+    expect(await run()).toMatchObject({ outcome: "failed", reason: "server_error" });
+    expect(names()).not.toContain("reply_speed_run");
   });
 });
