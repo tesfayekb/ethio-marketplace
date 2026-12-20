@@ -387,7 +387,7 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
       expect(rows[0]?.channels, `NCT-5: ${event}'s channel row`).toContainEqual({
         channel: "email",
         enabled: true,
-        may_mute: false,
+        may_mute: !control.locked,
       });
     }
 

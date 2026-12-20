@@ -8,6 +8,7 @@ import { doorAnswer } from "./helpers/door-answer";
 import {
   msgDeliver,
   msgFirst,
+  msgJudgeHide,
   msgNotices,
   msgNow,
   msgObject,
@@ -21,7 +22,6 @@ import {
   type MsgScene,
 } from "./helpers/messages-scene";
 import { APPEAL_SENTENCE, plantPolicyCode } from "./helpers/screening-paths";
-import { flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import { adminClient, type TestUser } from "./helpers/users";
 
 /**
@@ -67,12 +67,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     });
     expect(sent.status, `${what}: the message ${JSON.stringify(sent.body)}`).toBe(200);
     const stored = await msgRead(sent.body, what);
-    const run = await runWorkerOn(stored.id, () => flagAnswer(code, "description"));
-    expect(run.result.outcome, `${what}: the run ${JSON.stringify(run.logs)}`).toBe("ok");
-    expect(await msgNow(stored.id, what), `${what}: the judge hid it`).toMatchObject({
-      state: "hidden",
-      hidden_code: code,
-    });
+    await msgJudgeHide(stored.id, code, what);
     return stored;
   }
 
@@ -450,12 +445,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     expect(early.error, "BER-4: settling early").toBeNull();
     expect(early.data, "BER-4: the re-read has not ended").toBe("pending");
 
-    const run = await runWorkerOn(second.id, () => flagAnswer(code, "description"));
-    expect(run.result.outcome, `BER-4: the run ${JSON.stringify(run.logs)}`).toBe("ok");
-    expect(
-      await msgNow(second.id, "BER-4"),
-      "BER-4: the judge hid the reported message",
-    ).toMatchObject({ state: "hidden", hidden_code: code });
+    await msgJudgeHide(second.id, code, "BER-4");
     expect(
       await msgNotices(scene.buyer.id, "messages.report_closed", "BER-4 before"),
       "BER-4: the reporter is told nothing while the case is open",

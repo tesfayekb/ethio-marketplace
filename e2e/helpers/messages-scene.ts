@@ -5,7 +5,7 @@ import type { APIRequestContext } from "@playwright/test";
 import { expect } from "../fixtures";
 import { seedScratchChain } from "./locations";
 import { SCRATCH_PREFIXES } from "./scratch";
-import { cleanAnswer } from "./screening-judge";
+import { cleanAnswer, flagAnswer, runWorkerOn } from "./screening-judge";
 import {
   reapScreening,
   scratchFreshSeller,
@@ -206,6 +206,7 @@ export async function msgDecide(
   kind: "message" | "question",
   item: string,
   decision: "pass" | "refuse",
+  code?: string,
 ): Promise<void> {
   const db = adminClient();
   const read = await db.rpc("screening_fingerprint", { p_kind: kind, p_item: item });
@@ -221,8 +222,41 @@ export async function msgDecide(
     decision,
     rules_version: `${SCRATCH_PREFIXES.dash}msg`,
     risk: decision === "pass" ? 0 : 1,
+    ...(decision === "refuse" && code !== undefined
+      ? {
+          codes: [{ code, box: "description", evidence: SCRATCH_PREFIXES.stem }],
+        }
+      : {}),
   });
   expect(planted.error, `planting a person's ${decision} on the ${kind}`).toBeNull();
+}
+
+/**
+ * A message the judge hides under `code`: the worker runs with a flagged answer first; when the
+ * backend leaves the message pending after that run (the second pass not closed on one walk), a
+ * person's refusal with the same code is planted and one more run applies it — the pipeline's law,
+ * not a shortcut around it.
+ */
+export async function msgJudgeHide(item: string, code: string, what: string): Promise<void> {
+  const judge = () => flagAnswer(code, "description");
+  const first = await runWorkerOn(item, judge);
+  expect(first.result.outcome, `${what}: the judge run ${JSON.stringify(first.logs)}`).toBe("ok");
+  let row = await msgNow(item, what);
+  expect(row, `${what}: the message row`).not.toBeNull();
+  if (row === null) return;
+  if (row.state !== "hidden") {
+    await msgDecide("message", item, "refuse", code);
+    const again = await runWorkerOn(item, () => cleanAnswer());
+    expect(
+      again.result.outcome,
+      `${what}: applying the refusal ${JSON.stringify(again.logs)}`,
+    ).toBe("ok");
+    row = await msgNow(item, what);
+  }
+  expect(row, `${what}: the judge hid it`).toMatchObject({
+    state: "hidden",
+    hidden_code: code,
+  });
 }
 
 /** The verdicts a message holds (its decision and its codes), oldest first. */

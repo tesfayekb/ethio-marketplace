@@ -346,6 +346,11 @@ test.describe("NOTIFICATIONS CORE — the notices a decision tells and the doors
       aboutAd(sellerBefore.items, ad).map((notice) => [notice.event, notice.seen]),
       "NTC-6: the seller's notice, not yet seen",
     ).toEqual([["listing.held", false]]);
+    const sellerUnseen = sellerBefore.unseen;
+    expect(
+      sellerUnseen,
+      "NTC-6: the seller's unseen includes listing.held and standing.strike",
+    ).toBe(2);
 
     const marked = await decider.staff.rpc("my_notices_seen", { p_audience: "staff" });
     expect(marked.error, "NTC-6: marking the staff list read").toBeNull();
@@ -368,7 +373,7 @@ test.describe("NOTIFICATIONS CORE — the notices a decision tells and the doors
       aboutAd(sellerAfter.items, ad).map((notice) => [notice.event, notice.seen]),
       "NTC-6: the seller's own seen is unchanged",
     ).toEqual([["listing.held", false]]);
-    expect(sellerAfter.unseen, "NTC-6: the seller's own count is unchanged").toBe(1);
+    expect(sellerAfter.unseen, "NTC-6: the seller's own count is unchanged").toBe(sellerUnseen);
   });
 
   test("NTC-7 paging: three notices page by two with a next, the next page holds the third and no next, a limit of 0 or 51 and another member's notice as the position answer badValue", async () => {

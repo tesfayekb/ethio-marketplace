@@ -6,8 +6,14 @@ import { expect, test } from "./fixtures";
 import { asPerson } from "./helpers/door-callers";
 import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { seedScratchChain } from "./helpers/locations";
-import { msgClean, msgNoVerdicts, msgVerdicts, reapStanding } from "./helpers/messages-scene";
-import { flagAnswer, runWorkerOn } from "./helpers/screening-judge";
+import {
+  msgClean,
+  msgJudgeHide,
+  msgNoVerdicts,
+  msgVerdicts,
+  reapStanding,
+} from "./helpers/messages-scene";
+import { runWorkerOn } from "./helpers/screening-judge";
 import {
   plantMarketDial,
   plantPolicyCode,
@@ -226,8 +232,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const stored = await messageOf(sent, "MSJ-2");
     judged.push(stored.id);
 
-    const run = await runWorkerOn(stored.id, () => flagAnswer(code, "description"));
-    expect(run.result.outcome, `MSJ-2: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+    await msgJudgeHide(stored.id, code, "MSJ-2");
 
     const after = await messageOf(sent, "MSJ-2 judged");
     expect(after.row, "MSJ-2: the stored message").toMatchObject({
