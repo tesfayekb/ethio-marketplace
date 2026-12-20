@@ -202,6 +202,23 @@ export async function msgDeliver(message: string): Promise<void> {
  * moves by the door's own law — a question passes, a pair publishes — on a backend whose pass marks ship
  * closed too. Written after the item's last change: a verdict names the content's fingerprint.
  */
+/** Lets the claim door take a job whose last worker walk stranded with a live lease (INC-1542). */
+async function expireOpenJobLease(item: string): Promise<void> {
+  const db = adminClient();
+  const read = await db
+    .from("screening_jobs")
+    .select("id")
+    .eq("item_id", item)
+    .in("state", ["queued", "claimed"]);
+  expect(read.error, "[e2e:msg] reading the open job").toBeNull();
+  expect(read.data, "[e2e:msg] one open job for the item").toHaveLength(1);
+  const expired = await db
+    .from("screening_jobs")
+    .update({ lease_until: "2000-01-01T00:00:00Z" })
+    .eq("id", String(read.data?.[0]?.id));
+  expect(expired.error, "[e2e:msg] expiring the job lease").toBeNull();
+}
+
 export async function msgDecide(
   kind: "message" | "question",
   item: string,
@@ -246,11 +263,16 @@ export async function msgJudgeHide(item: string, code: string, what: string): Pr
   if (row === null) return;
   if (row.state !== "hidden") {
     await msgDecide("message", item, "refuse", code);
+    await expireOpenJobLease(item);
     const again = await runWorkerOn(item, () => cleanAnswer());
     expect(
       again.result.outcome,
       `${what}: applying the refusal ${JSON.stringify(again.logs)}`,
     ).toBe("ok");
+    expect(
+      again.calls.length,
+      `${what}: the apply walk called no judge after the person's refusal`,
+    ).toBe(0);
     row = await msgNow(item, what);
   }
   expect(row, `${what}: the judge hid it`).toMatchObject({
