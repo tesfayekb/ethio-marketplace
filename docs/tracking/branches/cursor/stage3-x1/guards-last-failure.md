@@ -1,226 +1,73 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50599913550
-- Commit: `47632b67f5d3a08392f8451a6372399b8847181f`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50616762835
+- Commit: `e7c7a831b46f0ad218d10adbf2d833a42090d996`
 - Attempt: 1
-- Written (UTC): 2026-12-20T08:28:52.035Z
+- Written (UTC): 2026-12-20T11:30:12.493Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
 
-## Build, typecheck, lint — failure
+## E2E preflight (migration parity, staging) — failure
 
 ### Evidence lines
 
 ```text
-[36;1m  *) echo "::error::actionlint self-test: the bad fixture failed for another reason"; exit 1 ;;[0m
 ##[error]Process completed with exit code 1.
 ```
 
 ### Tail (last 60 lines)
 
 ```text
-+ @tailwindcss/vite@4.2.4
-+ @tanstack/react-query@5.101.1
-+ @tanstack/react-router@1.170.46
-+ @tanstack/react-start@1.170.0
-+ @tanstack/router-plugin@1.170.0
-+ @types/pngjs@6.0.5
-+ class-variance-authority@0.7.1
-+ clsx@2.1.1
-+ cmdk@1.1.1
-+ date-fns@4.1.0
-+ input-otp@1.4.2
-+ jpeg-js@0.4.4
-+ leaflet@1.9.4
-+ libphonenumber-js@1.11.18
-+ lucide-react@0.575.0
-+ pngjs@7.0.0
-+ qrcode-generator@2.0.4
-+ react@19.2.5
-+ react-day-picker@9.14.0
-+ react-dom@19.2.5
-+ sonner@2.0.7
-+ tailwind-merge@3.5.0
-+ tailwindcss@4.2.4
-+ tw-animate-css@1.4.0
-+ vaul@1.1.2
-+ vite-tsconfig-paths@6.1.1
-+ zod@4.6.7
-
-488 packages installed [965.00ms]
-##[group]Run bun run typecheck
-[36;1mbun run typecheck[0m
-shell: /usr/bin/bash -e {0}
-##[endgroup]
-$ tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json
-##[group]Run bun run format:check
-[36;1mbun run format:check[0m
-shell: /usr/bin/bash -e {0}
-##[endgroup]
-$ prettier --check "src/**" "e2e/**" "docs/**" "*.{json,js,ts,md}"
-Checking formatting...
-[[33mwarn[39m] e2e/helpers/notice-panel-paths.ts
-[[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
-error: script "format:check" exited with code 1
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 23 of 28)
+[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
+[e2e:preflight] missing migration file(s):
+  - 20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 24 of 28)
+[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
+[e2e:preflight] missing migration file(s):
+  - 20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 25 of 28)
+[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
+[e2e:preflight] missing migration file(s):
+  - 20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 26 of 28)
+[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
+[e2e:preflight] missing migration file(s):
+  - 20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 27 of 28)
+[e2e:preflight] staging keys hold: E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY.
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] mechanism: public.e2e_migration_ledger() definer RPC (public.migration_marks)
+[e2e:preflight] missing migration file(s):
+  - 20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql
+  - 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql
+STAGING BEHIND: apply 20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql to ethio-staging before E2E can pass
+[e2e:preflight] staging is behind; waiting 30 s for the operator's apply (attempt 28 of 28)
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/52bb1191-330b-4204-a319-7f2626851f2a' before making global git config changes
-Adding repository directory to the temporary git global config as a safe directory
-[command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
-[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-http.https://github.com/.extraheader
-[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-Cleaning up orphan processes
-
-```
-
-## Component tests — failure
-
-### Evidence lines
-
-```text
-[90mstderr[2m | src/components/shell/data-table.test.tsx[2m > [22m[2mDataTable C7 contract[2m > [22m[2mDTK-12 a failed read never recovers as an empty past-end page
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-27 the failed market read says so and Retry asks that reader uf:S7s6.1
-[90mstderr[2m | src/features/posting/step-where.test.tsx[2m > [22m[2mUFW-28 the failed tree read says so and Retry asks that reader uf:S7s6.2
-[90mstdout[2m | scripts/conformance/on-demand-failure.test.ts[2m > [22m[2ma piece fetched on demand that fails to download tells the person (INC-911)[2m > [22m[2mODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure)
-     [33m[2m✓[22m[39m ODC-7 one log line for a failure: no console.error starts `[client-error]` and says `failed to load` outside on-demand-failure.ts (logOnDemandFailure) [33m 1007[2mms[22m[39m
-[22m[39m[error-report] send failed unreachable
-     [33m[2m✓[22m[39m TCK-12 the Typecheck step runs CI's own `bun run typecheck` (both projects): a planted failing scripts project is FAIL (housekeeping turn 3c) [33m 2383[2mms[22m[39m
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[22m[39m[error-report] send failed unreachable
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 360px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 768px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 768px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 768px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 768px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 768px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 1280px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 1280px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 1280px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 1280px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/languages-page-states.test.tsx[2m > [22m[2mLane LQ — Models and languages[2m > [22m[2mLQ-2 1280px a failed and a malformed read draw the one failure with Retry, no rows uf:A38.1
-[90mstderr[2m | src/features/admin-safety/dials-page-states.test.tsx[2m > [22m[2mSAF-D the Dials page[2m > [22m[2mSAF-D12 a failed markets read leaves the answered dials table drawn and Retry restores the market rows uf:A32.11
-[90mstderr[2m | src/features/admin-safety/dials-page-states.test.tsx[2m > [22m[2mSAF-D the Dials page[2m > [22m[2mSAF-D12 a failed markets read leaves the answered dials table drawn and Retry restores the market rows uf:A32.11
-[90mstderr[2m | src/features/admin-safety/dials-page-states.test.tsx[2m > [22m[2mINC-1605 the Dials market filter[2m > [22m[2mDMF-5 a failed markets read is the filter's failure notice with Retry, the dials table still drawn uf:A32.15
-[90mstderr[2m | src/features/admin-safety/dials-page-states.test.tsx[2m > [22m[2mINC-1605 the Dials market filter[2m > [22m[2mDMF-5 a failed markets read is the filter's failure notice with Retry, the dials table still drawn uf:A32.15
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 360px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 768px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px en loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px am loading, empty and own failed read with Retry uf:A37.3
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD2 1280px am loading, empty and own failed read with Retry uf:A37.3
-[22m[39m[error-report] send failed unreachable
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P9 no entries has its own words; a failed market read leaves the policy table drawn with Retry uf:A33.8
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P9 no entries has its own words; a failed market read leaves the policy table drawn with Retry uf:A33.8
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P9 no entries has its own words; a failed market read leaves the policy table drawn with Retry uf:A33.8
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P11 pending and failed market reads keep the entry's market, show their own words and offer Retry only after failure uf:A33.10
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P11 pending and failed market reads keep the entry's market, show their own words and offer Retry only after failure uf:A33.10
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P11 pending and failed market reads keep the entry's market, show their own words and offer Retry only after failure uf:A33.10
-[90mstderr[2m | src/features/admin-safety/policy-page-states.test.tsx[2m > [22m[2mSAF-P the Policy page[2m > [22m[2mSAF-P11 pending and failed market reads keep the entry's market, show their own words and offer Retry only after failure uf:A33.10
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD9 failed permissions draw their own error; no mark permission draws no row actions uf:A37.10
-[90mstderr[2m | src/features/admin-safety/readings-page-states.test.tsx[2m > [22m[2mD2 Readings page[2m > [22m[2mSAF-RD9 failed permissions draw their own error; no mark permission draws no row actions uf:A37.10
-[90mstdout[2m | src/server/jobs/screening-run.test.ts[2m > [22m[2mthe screening run reads a doubted photo for the second judge (SJK-5)[2m > [22m[2mSJK-5 the card of a doubted photo is read through the service client and sent beside the second judge's material only; an object that cannot be read is a failed try with no call
-[90mstdout[2m | src/server/jobs/screening-run.test.ts[2m > [22m[2mthe screening run reads a doubted photo for the second judge (SJK-5)[2m > [22m[2mSJK-5 the card of a doubted photo is read through the service client and sent beside the second judge's material only; an object that cannot be read is a failed try with no call
-[90mstdout[2m | src/server/jobs/screening-run.test.ts[2m > [22m[2mthe messages' minute work (MMW-1 to MMW-3)[2m > [22m[2mMMW-2 a judge switched off or spent still gets the reminders and reply speeds, and the review is told the judges are shut; a run that failed does none of it
-[90mstdout[2m | src/server/jobs/screening-run.test.ts[2m > [22m[2mthe messages' minute work (MMW-1 to MMW-3)[2m > [22m[2mMMW-2 a judge switched off or spent still gets the reminders and reply speeds, and the review is told the judges are shut; a run that failed does none of it
-[90mstderr[2m | src/features/my-listings/appeal-box.test.tsx[2m > [22m[2mAPB Ask a person on the seller's appeal[2m > [22m[2mAPB-7 360px en a failed send says so and keeps Ask a person pressable for a second press
-[90mstderr[2m | src/features/my-listings/appeal-box.test.tsx[2m > [22m[2mAPB Ask a person on the seller's appeal[2m > [22m[2mAPB-7 360px am a failed send says so and keeps Ask a person pressable for a second press
-[90mstderr[2m | src/features/admin-notices/notice-control-page-states.test.tsx[2m > [22m[2mNCP the notice control page (Stage 3, LS3A)[2m > [22m[2mNCP-2 a failed read is said once with Retry, never as empty tables; Retry reads again
-[90mstderr[2m | src/features/admin-notices/notice-control-page-states.test.tsx[2m > [22m[2mNCP the notice control page (Stage 3, LS3A)[2m > [22m[2mNCP-2 a failed read is said once with Retry, never as empty tables; Retry reads again
-[90mstderr[2m | src/features/admin-notices/notice-control-page-states.test.tsx[2m > [22m[2mNCP the notice control page (Stage 3, LS3A)[2m > [22m[2mNCP-2 a failed read is said once with Retry, never as empty tables; Retry reads again
-[22m[39m[error-report] send failed unreachable
-```
-
-### Tail (last 60 lines)
-
-```text
-                          [36m/>[39m
-                          [36m<path[39m
-                            [33md[39m=[32m"M9 3v18"[39m
-                          [36m/>[39m
-                          [36m<path[39m
-                            [33md[39m=[32m"M15 3v18"[39m
-                          [36m/>[39m
-                        [36m</svg>[39m
-                        [36m<span[39m
-                          [33mclass[39m=[32m"max-md:sr-only"[39m
-                        [36m>[39m
-                          [0mColumns[0m
-                        [36m</span>[39m
-                      [36m</button>[39m
-                    [36m</span>[39m
-                    [36m<span[39m
-                      [33mclass[39m=[32m"relative inline-flex select-none [-webkit-touch-callout:none]"[39m
-                    [36m>[39m
-                      [36m<button[39m
-                        [33maria-expanded[39m=[32m"false"[39m
-                        [33maria-haspopup[39m=[32m"dialog"[39m
-                        [33mclass[39m=[32m"data-[pressed]:shadow-row-on data-[pressed]:transition-none data-[released]:transition-[background-color,box-shadow,color] data-[released]:duration-120 data-[released]:ease-out motion-reduce:transition-none inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-card shadow-tile hover:bg-accent hover:text-accent-foreground h-11 min-h-11 px-4 py-2 max-md:size-11...
-[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
-[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
-[36m [2m❯[22m choose src/features/admin-notices/notice-control-page-states.test.tsx:[2m453:36[22m[39m
-    [90m451|[39m     [35mconst[39m choose [33m=[39m [35masync[39m (group[33m:[39m string) [33m=>[39m {
-    [90m452|[39m       fireEvent[33m.[39m[34mclick[39m([34mfirst[39m([32m"notice-control-kinds-filters"[39m))[33m;[39m
-    [90m453|[39m       fireEvent.click(await screen.findByRole("combobox", { name: filt…
-    [90m   |[39m                                    [31m^[39m
-    [90m454|[39m       [35mfor[39m ([35mconst[39m value [35mof[39m [33mNOTICE_GROUPS[39m)
-    [90m455|[39m         [34mexpect[39m(
-[90m [2m❯[22m src/features/admin-notices/notice-control-page-states.test.tsx:[2m463:11[22m[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
-
-
-[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1011 passed[39m[22m[90m (1012)[39m
-[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7441 passed[39m[22m[90m (7442)[39m
-[2m   Start at [22m 08:06:47
-[2m   Duration [22m 835.41s[2m (transform 24.27s, setup 422.91s, import 219.62s, tests 946.51s, environment 757.82s)[22m
-
-JSON report written to /home/runner/work/_temp/vitest-report.json
-error: script "test:unit" exited with code 1
-##[error]Process completed with exit code 1.
-Post job cleanup.
-[command]/usr/bin/git version
-git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/4890be99-297d-4ab6-b60f-26e6b9111f0c' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/0e1cf37e-f63a-4a11-84bf-7e43619b9673' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -260,11 +107,11 @@ ok — R1a a11y never states zero with a gap
 ok — R1b census: all N logs read
 ok — R1b a11y: all N logs read
 Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 7 context file(s) found).
+context download: 0 context files found.
+  glob: shard-contexts/**/error-context.md
+  searched: shard-contexts (unreadable or absent)
+Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 0 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
-Flake ledger: appended 1 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
-Flake ledger: appended 0 line(s) to docs/tracking/flake-ledger.md; 1 already there for this run (INC-495).
-Flake ledger: appended 1 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
 publish-evidence: published docs/tracking/branches/cursor/stage3-x1/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/cursor/stage3-x1/lane-weights.json to ci-evidence.
 ##[group]Run echo "lanes=failure"
 [36;1mecho "lanes=failure"[0m
@@ -291,7 +138,7 @@ publish-evidence: published docs/tracking/branches/cursor/stage3-x1/e2e-last-fai
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d0c1be8893aa… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d3b0d0c93ed9… (0 read)
   EVIDENCE_REF: cursor/stage3-x1
 ##[endgroup]
 lanes=failure
@@ -300,7 +147,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/6724c41b-1b59-4558-8d37-c619fd25f4d0' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/7c4f405a-7649-4390-8f9d-f01acc851a26' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
