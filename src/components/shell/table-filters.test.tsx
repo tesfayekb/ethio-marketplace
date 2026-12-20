@@ -1,12 +1,17 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { useState } from "react";
 import {
   clearTableFilters,
   filterDates,
-  tableFilterChips,
+  tableFilterChips as chipsWith,
   tableFilterState,
+  tableFiltersValid,
   useTableFilters,
+  type FilterChipWords,
   type TableFilter,
+  type TablePriceValue,
+  type TableRangeValue,
   type TableFilterDeclaration,
   type TableSelectDeclaration,
   type TableSelectFilter,
@@ -15,6 +20,12 @@ import {
 import { tableViewTestShell } from "./table-view-test-shell";
 import { forgetTableViewsForTests } from "./table-view-store";
 
+const part = (value: number | undefined) => (value === undefined ? "" : String(value));
+const words: FilterChipWords = {
+  range: (name, min, max, unit) => `${name}|${part(min)}|${part(max)}|${unit}`,
+  price: (name, min, max, currency) => `${name}|${part(min)}|${part(max)}|${currency}`,
+};
+const tableFilterChips = (filters: readonly TableFilter[]) => chipsWith(filters, words);
 const options = Array.from({ length: 21 }, (_, index) => ({
   value: `v${index}`,
   label: `Choice ${index} · ${index}`,
@@ -337,4 +348,114 @@ it("FP-U49 the first read waits for the account's kept dates and never sends emp
   expect(
     reads.mock.calls.every(([pair]) => pair.from === "2026-11-01" && pair.to === "2026-11-22"),
   ).toBe(true);
+});
+
+describe("the page's own number filters (L5A1)", () => {
+  function useNumbers(firstPage: () => void) {
+    const [range, setRange] = useState<TableRangeValue>({ min: "", max: "" });
+    const [price, setPrice] = useState<TablePriceValue>({ min: "", max: "", currency: "USD" });
+    return useTableFilters(
+      "numbers",
+      [
+        {
+          kind: "range",
+          id: "area",
+          chipKey: "area",
+          name: "Area",
+          unit: "m²",
+          kept: false,
+          value: range,
+          onChange: setRange,
+        },
+        {
+          kind: "price",
+          id: "price",
+          chipKey: "price",
+          name: "Price",
+          currencies: [
+            { value: "ETB", label: "ETB" },
+            { value: "USD", label: "USD" },
+          ],
+          currencyName: "Currency",
+          kept: false,
+          value: price,
+          onChange: setPrice,
+        },
+      ],
+      { onAnyChange: firstPage },
+    );
+  }
+  const range = (filters: readonly TableFilter[]) => {
+    const filter = filters[0];
+    if (filter?.kind !== "range") throw new Error("range missing");
+    return filter;
+  };
+  const price = (filters: readonly TableFilter[]) => {
+    const filter = filters[1];
+    if (filter?.kind !== "price") throw new Error("price missing");
+    return filter;
+  };
+
+  it("FRNG-8 a range passes through the hook: one chip for either box or both, none for a bad one, removed by its chip, and each change says the first page", () => {
+    const firstPage = vi.fn();
+    const hook = renderHook(() => useNumbers(firstPage));
+    expect(tableFilterChips(hook.result.current.filters)).toEqual([]);
+    act(() => range(hook.result.current.filters).onChange({ min: "40", max: "" }));
+    expect(firstPage).toHaveBeenCalledTimes(1);
+    expect(tableFilterChips(hook.result.current.filters).map((chip) => chip.label)).toEqual([
+      "Area|40||m²",
+    ]);
+    act(() => range(hook.result.current.filters).onChange({ min: "40", max: "90.5" }));
+    expect(tableFilterChips(hook.result.current.filters).map((chip) => chip.label)).toEqual([
+      "Area|40|90.5|m²",
+    ]);
+    expect(tableFilterState(hook.result.current.filters)).toContain(
+      '["area",{"min":"40","max":"90.5"}]',
+    );
+    expect(tableFiltersValid(hook.result.current.filters)).toBe(true);
+    for (const bad of [
+      { min: "90", max: "40" },
+      { min: "abc", max: "" },
+      { min: "-3", max: "" },
+    ]) {
+      act(() => range(hook.result.current.filters).onChange(bad));
+      expect(tableFiltersValid(hook.result.current.filters)).toBe(false);
+      expect(tableFilterChips(hook.result.current.filters)).toEqual([]);
+    }
+    act(() => range(hook.result.current.filters).onChange({ min: "", max: "70" }));
+    act(() => tableFilterChips(hook.result.current.filters)[0]?.onRemove());
+    expect(range(hook.result.current.filters).value).toEqual({ min: "", max: "" });
+  });
+
+  it("FPRC-6 Clear all empties a price's two boxes, keeps its currency and says the first page once", () => {
+    const firstPage = vi.fn();
+    const hook = renderHook(() => useNumbers(firstPage));
+    act(() => range(hook.result.current.filters).onChange({ min: "1", max: "2" }));
+    act(() =>
+      price(hook.result.current.filters).onChange({
+        min: "100",
+        max: "900",
+        currency: "USD",
+        period: "month",
+      }),
+    );
+    expect(tableFilterChips(hook.result.current.filters).map((chip) => chip.label)).toEqual([
+      "Area|1|2|m²",
+      "Price|100|900|USD",
+    ]);
+    firstPage.mockClear();
+    act(() => clearTableFilters(hook.result.current.filters));
+    expect(firstPage).toHaveBeenCalledTimes(1);
+    expect(range(hook.result.current.filters).value).toEqual({ min: "", max: "" });
+    expect(price(hook.result.current.filters).value).toEqual({ min: "", max: "", currency: "USD" });
+    expect(tableFilterChips(hook.result.current.filters)).toEqual([]);
+  });
+
+  it("FPRC-7 a price with no currency chosen names the first offered in its chip", () => {
+    const hook = renderHook(() => useNumbers(() => {}));
+    act(() => price(hook.result.current.filters).onChange({ min: "5", max: "", currency: "" }));
+    expect(tableFilterChips(hook.result.current.filters).map((chip) => chip.label)).toEqual([
+      "Price|5||ETB",
+    ]);
+  });
 });

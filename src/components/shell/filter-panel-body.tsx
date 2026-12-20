@@ -5,6 +5,8 @@ import { FilterRow } from "./filter-row";
 import { FilterSelect } from "./filter-select";
 import { FilterText } from "./filter-text";
 import { FilterDates } from "./filter-dates";
+import { FilterRange } from "./filter-range";
+import { FilterPrice } from "./filter-price";
 import type { TableFilter, TableFilterWords } from "./table-filters";
 
 /** Only the on-demand overlay imports the real row controls; words arrive from its facade. */
@@ -63,26 +65,46 @@ export function FilterPanelBody({
             toLabel={filter.toLabel}
             maxDate={filter.maxDate}
           />
-        ) : (
+        ) : filter.kind === "range" ? (
+          <FilterRange
+            key={filter.id}
+            id={filter.id}
+            testId={filter.id}
+            name={filter.name}
+            value={filter.value}
+            onChange={filter.onChange}
+            unit={filter.unit}
+            {...(filter.otherUnit === undefined ? {} : { otherUnit: filter.otherUnit })}
+          />
+        ) : filter.kind === "price" ? (
+          <FilterPrice
+            key={filter.id}
+            filter={filter}
+            words={words}
+            openSelect={openSelect}
+            onOpenSelect={setOpenSelect}
+          />
+        ) : filter.kind === "text" ? (
           <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id}>
-            {filter.kind === "text" ? (
-              <FilterText
-                id={filter.id}
-                testId={filter.id}
-                value={filter.value}
-                onChange={filter.onChange}
-                placeholder={filter.placeholder}
-              />
-            ) : (
-              <Switch
-                id={filter.id}
-                data-testid={filter.id}
-                checked={filter.value}
-                onCheckedChange={filter.onChange}
-              />
-            )}
+            <FilterText
+              id={filter.id}
+              testId={filter.id}
+              value={filter.value}
+              onChange={filter.onChange}
+              placeholder={filter.placeholder}
+            />
           </FilterRow>
-        ),
+        ) : filter.kind === "switch" ? (
+          <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id}>
+            <Switch
+              id={filter.id}
+              data-testid={filter.id}
+              checked={filter.value}
+              onCheckedChange={filter.onChange}
+            />
+          </FilterRow>
+        ) : // A kind no branch names draws no row; filter-kinds.test.ts fails on it by name.
+        null,
       )}
     </div>
   );

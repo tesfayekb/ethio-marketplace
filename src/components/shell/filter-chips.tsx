@@ -1,8 +1,10 @@
 import { ListFilter, X } from "lucide-react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { useI18n } from "@/i18n";
+import { formatNumber, moneyText } from "@/lib/format";
 
 import { FilterPanelBody } from "./filter-panel-facade";
 import { preloadFilterPanel } from "./filter-panel-loader";
@@ -12,11 +14,88 @@ import {
   clearTableFilters,
   tableFilterChips,
   tableFilterState,
+  type FilterChipWords,
   type TableFilter,
 } from "./table-filters";
 
 import { PressLabel } from "./press-label";
 import { ToolbarPanel } from "./toolbar-panel";
+
+/**
+ * L5A1 (ruling 1, decision 2) — THE CHIPS' WORDS, built once from the reader's language: a range's
+ * numbers through `formatNumber`, a price's through `moneyText`, the sentence through `tv`.
+ */
+function useFilterChipWords(): FilterChipWords {
+  const { tv, language } = useI18n();
+  // A range with no unit, and a price whose money text already names its currency, leave the
+  // sentence's unit empty: its spare space is taken out, never drawn.
+  const say = (name: string, min: string | undefined, max: string | undefined, unit: string) =>
+    (min !== undefined && max !== undefined
+      ? tv("find.chip.between", { name, min, max, unit })
+      : min !== undefined
+        ? tv("find.chip.from", { name, min, unit })
+        : tv("find.chip.upTo", { name, max: max ?? "", unit })
+    )
+      .replace(/ {2,}/g, " ")
+      .trim();
+  const number = (value: number | undefined) =>
+    value === undefined ? undefined : formatNumber(value, language);
+  return {
+    range: (name, min, max, unit) => say(name, number(min), number(max), unit),
+    // The money formatter writes the amount with its currency once: on the highest when both are
+    // given, else on the one given.
+    price: (name, min, max, currency) => {
+      const money = (value: number | undefined) =>
+        value === undefined ? undefined : moneyText(value, currency, language);
+      return say(name, max === undefined ? money(min) : number(min), money(max), "");
+    },
+  };
+}
+
+/**
+ * L5A1 (ruling 1, decision 1) — THE FILTERS BUTTON AND ITS BADGE, apart from the panel it opens:
+ * FiltersButton draws it as its panel's trigger, the marketplace's bar as its sheet's opener.
+ */
+export const FiltersTrigger = forwardRef<
+  HTMLButtonElement,
+  {
+    testid: string;
+    label: string;
+    filters: readonly TableFilter[];
+  } & ComponentPropsWithoutRef<"button">
+>(function FiltersTrigger({ testid, label, filters, onPointerEnter, onFocus, ...props }, ref) {
+  // The badge counts what the chips list: one for each active filter's chip.
+  const count = tableFilterChips(filters, useFilterChipWords()).length;
+  return (
+    <Button
+      {...props}
+      ref={ref}
+      type="button"
+      variant="outline"
+      data-testid={testid}
+      onPointerEnter={(event) => {
+        preloadFilterPanel();
+        onPointerEnter?.(event);
+      }}
+      onFocus={(event) => {
+        preloadFilterPanel();
+        onFocus?.(event);
+      }}
+      className="relative h-11 max-md:w-11 max-md:px-0 md:pointer-fine:h-9"
+    >
+      <ListFilter aria-hidden="true" />
+      <span className="max-md:sr-only">{label}</span>
+      {count > 0 ? (
+        <span
+          data-testid={`${testid}-count`}
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground max-md:absolute max-md:-end-1.5 max-md:-top-1.5 max-md:ring-2 max-md:ring-card"
+        >
+          {count}
+        </span>
+      ) : null}
+    </Button>
+  );
+});
 
 /**
  * BUNDLE 9 B5 — the active filters as removable chips, plus "Clear all".
@@ -30,7 +109,7 @@ export function FilterChips({
   filters: readonly TableFilter[];
 }) {
   const { t } = useI18n();
-  const chips = tableFilterChips(filters);
+  const chips = tableFilterChips(filters, useFilterChipWords());
   // INC-1346 — a failed choices read is said here once, even when no chip is drawn.
   const notices = choiceFailures(filters).map((read) => (
     <FailureNotice
@@ -90,7 +169,7 @@ export function FiltersButton({
 }) {
   const { t, tv } = useI18n();
   const label = t("prim.table.filters");
-  const count = tableFilterChips(filters).length;
+  const count = tableFilterChips(filters, useFilterChipWords()).length;
   const state = tableFilterState(filters);
   return (
     <PressLabel label={label}>
@@ -99,27 +178,7 @@ export function FiltersButton({
         title={label}
         description={t("prim.table.filtersDescription")}
         state={state}
-        trigger={
-          <Button
-            type="button"
-            variant="outline"
-            data-testid={testid}
-            onPointerEnter={preloadFilterPanel}
-            onFocus={preloadFilterPanel}
-            className="relative h-11 max-md:w-11 max-md:px-0 md:pointer-fine:h-9"
-          >
-            <ListFilter aria-hidden="true" />
-            <span className="max-md:sr-only">{label}</span>
-            {count > 0 ? (
-              <span
-                data-testid={`${testid}-count`}
-                className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground max-md:absolute max-md:-end-1.5 max-md:-top-1.5 max-md:ring-2 max-md:ring-card"
-              >
-                {count}
-              </span>
-            ) : null}
-          </Button>
-        }
+        trigger={<FiltersTrigger testid={testid} label={label} filters={filters} />}
         footer={(close, changed) => (
           <>
             {
