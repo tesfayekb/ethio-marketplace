@@ -137,11 +137,17 @@ export async function jobFirst(listingId: string): Promise<string> {
   const rows = data ?? [];
   expect(rows, `[e2e:moves] the ad has one open job`).toHaveLength(1);
   const id = String(rows[0]?.id);
+  const expired = await supabase
+    .from("screening_jobs")
+    .update({ lease_until: "2000-01-01T00:00:00Z" })
+    .eq("id", id)
+    .eq("state", "claimed");
+  if (expired.error) fail("expiring a stranded claim", expired.error.message);
   const first = await supabase
     .from("screening_jobs")
     .update({ run_after: "2000-01-01T00:00:00Z" })
     .eq("id", id)
-    .eq("state", "queued");
+    .in("state", ["queued", "claimed"]);
   if (first.error) fail("moving the job to the front", first.error.message);
   return id;
 }
