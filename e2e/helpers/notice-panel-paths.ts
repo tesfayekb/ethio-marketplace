@@ -95,15 +95,30 @@ export type EventControl = {
 
 /** Contract 1's table, event by event (event | grp | priority | panel | locked | may_mute). */
 export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
-  ["ads.saved_gone", { group: "ads", priority: "routine", panel: "account", locked: false, may_mute: true }],
-  ["appeal.result", { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false }],
-  ["listing.held", { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false }],
-  ["listing.needs_edits", { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false }],
+  [
+    "ads.saved_gone",
+    { group: "ads", priority: "routine", panel: "account", locked: false, may_mute: true },
+  ],
+  [
+    "appeal.result",
+    { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
+  ],
+  [
+    "listing.held",
+    { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
+  ],
+  [
+    "listing.needs_edits",
+    { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
+  ],
   [
     "listing.person_decision",
     { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
   ],
-  ["listing.refused", { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false }],
+  [
+    "listing.refused",
+    { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
+  ],
   [
     "messages.received_buying",
     { group: "messages", priority: "important", panel: "account", locked: false, may_mute: true },
@@ -124,11 +139,26 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     "questions.to_answer",
     { group: "community", priority: "important", panel: "selling", locked: false, may_mute: true },
   ],
-  ["staff.item_failed", { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false }],
-  ["staff.setting_changed", { group: "staff", priority: "routine", panel: "admin", locked: false, may_mute: false }],
-  ["staff.severe_hold", { group: "staff", priority: "urgent", panel: "admin", locked: false, may_mute: false }],
-  ["standing.limit", { group: "account", priority: "urgent", panel: "account", locked: true, may_mute: false }],
-  ["standing.strike", { group: "account", priority: "urgent", panel: "account", locked: true, may_mute: false }],
+  [
+    "staff.item_failed",
+    { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.setting_changed",
+    { group: "staff", priority: "routine", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.severe_hold",
+    { group: "staff", priority: "urgent", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "standing.limit",
+    { group: "account", priority: "urgent", panel: "account", locked: true, may_mute: false },
+  ],
+  [
+    "standing.strike",
+    { group: "account", priority: "urgent", panel: "account", locked: true, may_mute: false },
+  ],
 ]);
 
 /** The words contract 1 allows in each control column. */
