@@ -1,16 +1,16 @@
 # Last E2E failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50590360111
-- Commit: `afdf8f8388b586bacfadaa3f6303e01bc7d49f29`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50593305216
+- Commit: `1537de4703541860b86db9ec7284e3389ee2d4b9`
 - Attempt: 1
 - Repeat: 120 of 1732 tests repeated — specs directly changed 5/5, importers of a changed helper 10/146; budget 1053 s
-- Measured lane spread (DEC-375 b): not measured — lane(s) 7 recorded no results
-- Written (UTC): 2026-12-20T06:41:10.693Z
-- Passed: 3401 · Skipped: 457 · Failed: 65
-- Gating failures: 65 · STAGING-SINK (INC-1175, still gating): 0
-- Flaky (passed on retry, DEC-030, non-gating): 0
-- Post-test errors (DEC-059, non-gating): smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat
-- Sources without results: shard 7
+- Measured lane spread (DEC-375 b): mean 541 s, largest 793 s (lane 1, +47 %); finding: over the 25 % limit — the lanes' measured times no longer match the plan's weights
+- Written (UTC): 2026-12-20T07:16:27.191Z
+- Passed: 3561 · Skipped: 476 · Failed: 41
+- Gating failures: 41 · STAGING-SINK (INC-1175, still gating): 0
+- Flaky (passed on retry, DEC-030, non-gating): 1
+- Post-test errors (DEC-059, non-gating): smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat
+- Sources without results: none
 - Errors outside any test (INC-589): none
 
 ## Gating failures
@@ -21,175 +21,25 @@
 - Project: `mobile-360`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_xqvnn6",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_xqvnn6",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `shard 3`
-- Project: `mobile-360`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_0072ht",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_0072ht",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `shard 3`
-- Project: `mobile-360`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_miu8vk",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_miu8vk",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `shard 3`
-- Project: `mobile-360`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_7ph4ak",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_7ph4ak",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed
 
@@ -197,175 +47,25 @@ Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-blo
 - Project: `desktop-1280`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_8br3w7",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_8br3w7",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `shard 3`
-- Project: `desktop-1280`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_maezvh",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_maezvh",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `shard 3`
-- Project: `desktop-1280`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_hzm00i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_hzm00i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `shard 3`
-- Project: `desktop-1280`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_a7wd8i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_a7wd8i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -397,7 +97,7 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -429,7 +129,7 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it
 
@@ -461,51 +161,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `shard 8`
-- Project: `mobile-360`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_1pmyfw",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_1pmyfw",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it
 
@@ -537,51 +193,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `shard 8`
-- Project: `desktop-1280`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ls047d",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ls047d",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-20 the reveal by public id: the owner gets his channels with no row; a buyer gets them with one row a day; a sold or unknown ad is not available; the row carries its instant (D201 §6)
 
@@ -607,7 +219,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:453:25
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-21 the sellers cap: ten distinct sellers a day, flagged for staff (D201 §6a)
 
@@ -633,7 +245,7 @@ Error: [e2e:door] reveal_listing_contact: the call failed: contactHeld
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:516:5
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-22 a new account is held to five reveals its first day (D201 §6b)
 
@@ -659,7 +271,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:576:29
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### legal-certify.spec.ts › Legal certification › LG-20 the contact reveal answers acceptanceRequired to a viewer who owes an acceptance; the owner still sees his own
 
@@ -688,25 +300,25 @@ Received: "contactHeld"
 Context:
 
 ```text
-            - generic [ref=e487]: Contact
-      - navigation "Help" [ref=e488]:
-        - heading "Help" [level=2] [ref=e489]
-        - list [ref=e490]:
-          - listitem [ref=e491]:
-            - generic [ref=e492]: Safety
-          - listitem [ref=e493]:
-            - link "Why ads are refused" [ref=e494] [cursor=pointer]:
+            - generic [ref=e309]: Contact
+      - navigation "Help" [ref=e310]:
+        - heading "Help" [level=2] [ref=e311]
+        - list [ref=e312]:
+          - listitem [ref=e313]:
+            - generic [ref=e314]: Safety
+          - listitem [ref=e315]:
+            - link "Why ads are refused" [ref=e316] [cursor=pointer]:
               - /url: /why-refused
-      - navigation "Legal" [ref=e495]:
-        - heading "Legal" [level=2] [ref=e496]
-        - list [ref=e497]:
-          - listitem [ref=e498]:
-            - link "Terms" [ref=e499] [cursor=pointer]:
+      - navigation "Legal" [ref=e317]:
+        - heading "Legal" [level=2] [ref=e318]
+        - list [ref=e319]:
+          - listitem [ref=e320]:
+            - link "Terms" [ref=e321] [cursor=pointer]:
               - /url: /terms
-          - listitem [ref=e500]:
-            - link "Privacy" [ref=e501] [cursor=pointer]:
+          - listitem [ref=e322]:
+            - link "Privacy" [ref=e323] [cursor=pointer]:
               - /url: /privacy
-    - paragraph [ref=e503]: © 2026 ethio.com — All rights reserved.
+    - paragraph [ref=e325]: © 2026 ethio.com — All rights reserved.
 ```
 ```
 
@@ -753,25 +365,25 @@ Call log:
 Context:
 
 ```text
-            - generic [ref=e357]: Contact
-      - navigation "Help" [ref=e358]:
-        - heading "Help" [level=2] [ref=e359]
-        - list [ref=e360]:
-          - listitem [ref=e361]:
-            - generic [ref=e362]: Safety
-          - listitem [ref=e363]:
-            - link "Why ads are refused" [ref=e364] [cursor=pointer]:
+            - generic [ref=e377]: Contact
+      - navigation "Help" [ref=e378]:
+        - heading "Help" [level=2] [ref=e379]
+        - list [ref=e380]:
+          - listitem [ref=e381]:
+            - generic [ref=e382]: Safety
+          - listitem [ref=e383]:
+            - link "Why ads are refused" [ref=e384] [cursor=pointer]:
               - /url: /why-refused
-      - navigation "Legal" [ref=e365]:
-        - heading "Legal" [level=2] [ref=e366]
-        - list [ref=e367]:
-          - listitem [ref=e368]:
-            - link "Terms" [ref=e369] [cursor=pointer]:
+      - navigation "Legal" [ref=e385]:
+        - heading "Legal" [level=2] [ref=e386]
+        - list [ref=e387]:
+          - listitem [ref=e388]:
+            - link "Terms" [ref=e389] [cursor=pointer]:
               - /url: /terms
-          - listitem [ref=e370]:
-            - link "Privacy" [ref=e371] [cursor=pointer]:
+          - listitem [ref=e390]:
+            - link "Privacy" [ref=e391] [cursor=pointer]:
               - /url: /privacy
-    - paragraph [ref=e373]: © 2026 ethio.com — All rights reserved.
+    - paragraph [ref=e393]: © 2026 ethio.com — All rights reserved.
 ```
 ```
 
@@ -805,7 +417,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-seller-tools.spec.ts › MESSAGES — the seller's tools and the public questions (stage 3, x1) › SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge
 
@@ -837,7 +449,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-20 the reveal by public id: the owner gets his channels with no row; a buyer gets them with one row a day; a sold or unknown ad is not available; the row carries its instant (D201 §6)
 
@@ -863,7 +475,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:453:25
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-21 the sellers cap: ten distinct sellers a day, flagged for staff (D201 §6a)
 
@@ -889,7 +501,7 @@ Error: [e2e:door] reveal_listing_contact: the call failed: contactHeld
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:516:5
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-22 a new account is held to five reveals its first day (D201 §6b)
 
@@ -915,7 +527,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:576:29
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-mobile-360` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-20 the reveal by public id: the owner gets his channels with no row; a buyer gets them with one row a day; a sold or unknown ad is not available; the row carries its instant (D201 §6)
 
@@ -941,7 +553,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:453:25
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-21 the sellers cap: ten distinct sellers a day, flagged for staff (D201 §6a)
 
@@ -967,7 +579,7 @@ Error: [e2e:door] reveal_listing_contact: the call failed: contactHeld
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:516:5
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-22 a new account is held to five reveals its first day (D201 §6b)
 
@@ -993,7 +605,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:576:29
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-20 the reveal by public id: the owner gets his channels with no row; a buyer gets them with one row a day; a sold or unknown ad is not available; the row carries its instant (D201 §6)
 
@@ -1019,7 +631,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:453:25
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-20-the-reveal-by-public-id-the-owner-gets-his-channels-with-no-row-a-buyer-gets-them-with-one-row-a-day-a-sold-or-unknown-ad-is-not-available-the-row-carries-its-instant-D201-6-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-11d1b-arries-its-instant-D201-§6--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-21 the sellers cap: ten distinct sellers a day, flagged for staff (D201 §6a)
 
@@ -1045,7 +657,7 @@ Error: [e2e:door] reveal_listing_contact: the call failed: contactHeld
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:516:5
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-21-the-sellers-cap-ten-distinct-sellers-a-day-flagged-for-staff-D201-6a-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-e79e7-flagged-for-staff-D201-§6a--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page-doors.spec.ts › AD PAGE DOORS — M1 (bundle 19 turn 4) › AP-22 a new account is held to five reveals its first day (D201 §6b)
 
@@ -1071,7 +683,7 @@ Received: "contactHeld"
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page-doors.spec.ts:576:29
 ```
 
-Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `ad-page-doors-AD-PAGE-DOORS-M1-bundle-19-turn-4-AP-22-a-new-account-is-held-to-five-reveals-its-first-day-D201-6b-desktop-1280` — Playwright's name `ad-page-doors-AD-PAGE-DOOR-6db67-als-its-first-day-D201-§6b--desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### ad-page.spec.ts › AD PAGE — the buyer's page (bundle 19 turn 5) › AP-23 a signed-in buyer taps Show contact; a signed-out visitor returns to the block after sign-in (D201 §6)
 
@@ -1113,7 +725,7 @@ Call log:
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/ad-page.spec.ts:446:61
 ```
 
-Context: context file not found for `ad-page-AD-PAGE-the-buyer-s-page-bundle-19-turn-5-AP-23-a-signed-in-buyer-taps-Show-contact-a-signed-out-visitor-returns-to-the-block-after-sign-in-D201-6-mobile-360` — Playwright's name `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--mobile-360`; this run carried 7 context file(s); of the same spec: `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--desktop-1280-repeat1`, `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--mobile-360-repeat1`, `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--desktop-1280`
+Context: context file not found for `ad-page-AD-PAGE-the-buyer-s-page-bundle-19-turn-5-AP-23-a-signed-in-buyer-taps-Show-contact-a-signed-out-visitor-returns-to-the-block-after-sign-in-D201-6-mobile-360` — Playwright's name `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--mobile-360`; this run carried 8 context file(s); of the same spec: `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--desktop-1280`, `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--desktop-1280-repeat1`, `ad-page-AD-PAGE-—-the-buye-dcd04-lock-after-sign-in-D201-§6--mobile-360-repeat1`
 
 ### ad-page.spec.ts › AD PAGE — the buyer's page (bundle 19 turn 5) › AP-23 a signed-in buyer taps Show contact; a signed-out visitor returns to the block after sign-in (D201 §6)
 
@@ -1275,51 +887,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_uedn0a",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_uedn0a",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it
 
@@ -1351,51 +919,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_yqr2s3",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_yqr2s3",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-mobile-360` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it
 
@@ -1427,51 +951,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_rnzjt5",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_rnzjt5",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-1 a message the judge passes is delivered with its verdict, and the other person reads it
 
@@ -1503,51 +983,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-judge.spec.ts:204:60
 ```
 
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-judge.spec.ts › MESSAGES — judged before the other person reads (stage 3, b2) › MSJ-2 a message the judge hides is read by no one but its sender, who reads its code and the strike it gave
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_batibe",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: MSJ-2: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_batibe",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-2-a-message-the-judge-hides-is-read-by-no-one-but-its-sender-who-reads-its-code-and-the-strike-it-gave-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--0b5ea-code-and-the-strike-it-gave-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-judge-MESSAGES-judged-before-the-other-person-reads-stage-3-b2-MSJ-1-a-message-the-judge-passes-is-delivered-with-its-verdict-and-the-other-person-reads-it-desktop-1280` — Playwright's name `messages-judge-MESSAGES-—--cde9c-d-the-other-person-reads-it-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed
 
@@ -1555,175 +991,25 @@ Context: context file not found for `messages-judge-MESSAGES-judged-before-the-o
 - Project: `mobile-360`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3kyv15",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3kyv15",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_4ip1ee",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_4ip1ee",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3tih2i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3tih2i",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_j1m41m",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_j1m41m",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed
 
@@ -1731,175 +1017,25 @@ Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-blo
 - Project: `mobile-360`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ffrzw2",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ffrzw2",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ey107w",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ey107w",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_h4xt5s",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_h4xt5s",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-mobile-360`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `repeat`
-- Project: `mobile-360`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_qog62p",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_qog62p",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-mobile-360` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed
 
@@ -1907,175 +1043,25 @@ Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-blo
 - Project: `desktop-1280`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_bv1m50",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_bv1m50",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_wmzibk",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_wmzibk",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ovhzqi",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_ovhzqi",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_k1vxor",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_k1vxor",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-1 a message the judge hides gives its sender strike 1: warned, not limited, the reason read back, one appeal allowed
 
@@ -2083,175 +1069,25 @@ Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-blo
 - Project: `desktop-1280`
 
 ```text
-Error: STL-1: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_tfv1wi",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 --- further error 1 ---
-Error: STL-1: the judge hid it
+Error: [e2e:door] STL-1: the appeal: the call failed: personDecided
 
-expect(received).toMatchObject(expected)
+   at helpers/door-answer.ts:68
 
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_tfv1wi",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
+  66 | function answerOf(result: DoorResult, what: string): Row {
+  67 |   if (result.error !== null && result.error !== undefined)
+> 68 |     throw new Error(`[e2e:door] ${what}: the call failed: ${errorWords(result.error)}`);
+     |           ^
+  69 |   if (!isRow(result.data))
+  70 |     throw new Error(`[e2e:door] ${what}: no answer object: ${JSON.stringify(result.data)}`);
+  71 |   return result.data;
+    at answerOf (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:68:11)
+    at doorAnswer (/home/runner/work/ethio-marketplace/ethio-marketplace/e2e/helpers/door-answer.ts:76:18)
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-safety.spec.ts:162:22
 ```
 
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-2 a second strike within the window gives a limit of seven days: the next message is refused messagingLimited and the limit's end is read
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_l4s0ob",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-2a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_l4s0ob",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-2-a-second-strike-within-the-window-gives-a-limit-of-seven-days-the-next-message-is-refused-messagingLimited-and-the-limit-s-end-is-read-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-611d9-and-the-limit-s-end-is-read-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-3 a limited person still reads the conversation: the messages, with open false
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_99325y",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-3a: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_99325y",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-3-a-limited-person-still-reads-the-conversation-the-messages-with-open-false-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-7cee2-he-messages-with-open-false-desktop-1280`; this run carried 7 context file(s); of the same spec: none
-
-### messages-safety.spec.ts › MESSAGES — the ladder, the block, the end and the report (stage 3, x1) › STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it
-
-- Source: `repeat`
-- Project: `desktop-1280`
-
-```text
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3fi9hb",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
---- further error 1 ---
-Error: STL-4: the judge hid it
-
-expect(received).toMatchObject(expected)
-
-- Expected  - 2
-+ Received  + 2
-
-  Object {
--   "hidden_code": "e2e_rule_3fi9hb",
--   "state": "hidden",
-+   "hidden_code": null,
-+   "state": "pending",
-  }
-
-   at helpers/messages-scene.ts:256
-
-  254 |     row = await msgNow(item, what);
-  255 |   }
-> 256 |   expect(row, `${what}: the judge hid it`).toMatchObject({
-      |                                            ^
-```
-
-Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-4-a-strike-closes-Show-contact-the-door-refuses-contactHeld-to-the-person-who-carries-it-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-18250-o-the-person-who-carries-it-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-safety-MESSAGES-the-ladder-the-block-the-end-and-the-report-stage-3-x1-STL-1-a-message-the-judge-hides-gives-its-sender-strike-1-warned-not-limited-the-reason-read-back-one-appeal-allowed-desktop-1280` — Playwright's name `messages-safety-MESSAGES-—-48d7f-ead-back-one-appeal-allowed-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-seller-tools.spec.ts › MESSAGES — the seller's tools and the public questions (stage 3, x1) › SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge
 
@@ -2283,7 +1119,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-seller-tools.spec.ts › MESSAGES — the seller's tools and the public questions (stage 3, x1) › SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge
 
@@ -2315,7 +1151,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-mobile-360` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-seller-tools.spec.ts › MESSAGES — the seller's tools and the public questions (stage 3, x1) › SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge
 
@@ -2347,7 +1183,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### messages-seller-tools.spec.ts › MESSAGES — the seller's tools and the public questions (stage 3, x1) › SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge
 
@@ -2379,7 +1215,7 @@ Received:   0
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/messages-seller-tools.spec.ts:248:60
 ```
 
-Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `messages-seller-tools-MESSAGES-the-seller-s-tools-and-the-public-questions-stage-3-x1-SLT-2-a-saved-reply-is-kept-changed-and-deleted-by-its-owner-and-sent-it-is-an-ordinary-message-that-waits-for-the-judge-desktop-1280` — Playwright's name `messages-seller-tools-MESS-64d5a-ge-that-waits-for-the-judge-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -2411,7 +1247,7 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -2443,7 +1279,7 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-mobile-360` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-mobile-360`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -2475,7 +1311,7 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 8 context file(s); of the same spec: none
 
 ### notice-control.spec.ts › NOTICE CONTROL — the panels' notices, a person's settings and the control page's doors (stage 3, a1) › NCT-5 a staff user holding services:view reads admin_notice_matrix with the eight events' control data and the channel email off; a member and a staff user without the permission are refused; a holder of services:manage after the step-up is refused a locked event's switch-off, an unknown name and a value as it stands, and the matrix reads as before; a holder of services:view alone is refused each setter
 
@@ -2507,33 +1343,96 @@ Received array: [{"channel": "email", "enabled": true, "may_mute": false}]
     at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/notice-control.spec.ts:387:66
 ```
 
-Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 7 context file(s); of the same spec: none
+Context: context file not found for `notice-control-NOTICE-CONTROL-the-panels-notices-a-person-s-settings-and-the-control-page-s-doors-stage-3-a1-NCT-5-a-staff-user-holding-services-view-reads-admin_notice_matrix-with-the-eight-events-control-data-and-the-channel-email-off-a-member-and-a-staff-user-without-the-permission-are-refused-a-holder-of-services-manage-after-the-step-up-is-refused-a-locked-event-s-switch-off-an-unknown-name-and-a-value-as-it-stands-and-the-matrix-reads-as-before-a-holder-of-services-view-alone-is-refused-each-setter-desktop-1280` — Playwright's name `notice-control-NOTICE-CONT-b126f-lone-is-refused-each-setter-desktop-1280`; this run carried 8 context file(s); of the same spec: none
+
+## Flake ledger (DEC-030)
+
+These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
+a test flaky 3× in 7 days gets an INC and root-cause work.
+
+- FLAKY (passed on retry) · `desktop-1280` · source `shard 12` · admin-categories-console.spec.ts › C2 categories console › CT-8 every verb is reachable from the editor with no horizontal scroll — Error: expect(locator).toBeVisible() failed
+
+## Flaky bodies (DEC-078)
+
+### admin-categories-console.spec.ts › C2 categories console › CT-8 every verb is reachable from the editor with no horizontal scroll
+
+- Source: `shard 12`
+- Project: `desktop-1280`
+
+```text
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('table')
+Expected: visible
+Timeout: 20000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 20000ms
+  - waiting for getByRole('table')
+
+--- further error 1 ---
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('table')
+Expected: visible
+Timeout: 20000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 20000ms
+  - waiting for getByRole('table')
+
+
+  579 |     await page.setViewportSize({ width: 1440, height: 900 });
+  580 |     await gotoReady(page, "/admin/categories");
+> 581 |     await expect(page.getByRole("table")).toBeVisible({ timeout: 20000 });
+      |                                           ^
+  582 |     await expect(page.getByTestId("data-table-col-order")).toBeVisible();
+  583 |     await expectNoHorizontalOverflow(page);
+  584 |     const geometry = await page
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/admin-categories-console.spec.ts:581:43
+--- client errors of this attempt (DEC-177) ---
+[client-error] console.error: Failed to load resource: net::ERR_FAILED
+[client-error] console.error: Failed to load resource: net::ERR_FAILED
+[client-error] request failed: GET /auth/v1/user (net::ERR_FAILED)
+[client-error] request failed: POST /rest/v1/rpc/get_active_impersonation (net::ERR_FAILED)
+```
+
+Context:
+
+```text
+            - generic [ref=e261]: Contact
+      - navigation "Help" [ref=e262]:
+        - heading "Help" [level=2] [ref=e263]
+        - list [ref=e264]:
+          - listitem [ref=e265]:
+            - generic [ref=e266]: Safety
+          - listitem [ref=e267]:
+            - link "Why ads are refused" [ref=e268] [cursor=pointer]:
+              - /url: /why-refused
+      - navigation "Legal" [ref=e269]:
+        - heading "Legal" [level=2] [ref=e270]
+        - list [ref=e271]:
+          - listitem [ref=e272]:
+            - link "Terms" [ref=e273] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=e274]:
+            - link "Privacy" [ref=e275] [cursor=pointer]:
+              - /url: /privacy
+    - paragraph [ref=e277]: © 2026 ethio.com — All rights reserved.
+```
+```
 
 ## Errors outside any test (INC-589)
 
-None: no results file lists one and no log's summary names one (19 of 20 results files read, 19 of 20 logs read).
-
-## Backend start failure (INC-973)
-
-The temporary backend never came up, so these sources have neither results nor a lane log: shard 7. The start log's error lines, redacted, from `shard 7` (one lane's lines stand for every lane that failed the same way):
-
-```text
-migration: Applying migration 20261206020100_cb08b34b-54a4-4a85-ae4a-647bf99c04b4.sql...
-ERROR: (b): the first chunk does not mix both kinds (SQLSTATE P0001)
-Server record (DEC-340, stream):
-172.18.0.1 2026-12-20 06:22:03.251 UTC [274] postgres@postgres ERROR:  (b): the first chunk does not mix both kinds
-172.18.0.1 2026-12-20 06:22:03.251 UTC [274] postgres@postgres CONTEXT:  PL/pgSQL function inline_code_block line 133 at RAISE
-172.18.0.1 2026-12-20 06:22:03.251 UTC [274] postgres@postgres STATEMENT:  -- ------------------------------------------------------------ 2. PROOFS
-(364 statement lines dropped)
-```
+None: no results file lists one and no log's summary names one (20 of 20 results files read, 20 of 20 logs read).
 
 ## Server errors — census (DEC-083, non-gating)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: shard 7
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
 
-`shard 7`: log unavailable.
-
-82 line(s), 31 message(s): 4 off the allowlist, 27 allowlisted.
+81 line(s), 30 message(s): 3 off the allowlist, 27 allowlisted.
 
 | Message | Count | Sources |
 | --- | --- | --- |
@@ -2543,7 +1442,7 @@ Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, sh
 | `categories wrongFile` (quiet) | 4 | shard 10, shard 15 |
 | `definitions badHeader` (quiet) | 4 | shard 1, shard 15 |
 | `definitions wrongFile` (quiet) | 4 | shard 1, shard 15 |
-| `screening-start screening job [account id] second refused transport` | 4 | shard 3, shard 13 |
+| `screening-start screening job [account id] second refused transport` | 4 | shard 13 |
 | `categories file too large` (quiet) | 2 | shard 15 |
 | `categories nulByte` (quiet) | 2 | shard 15 |
 | `categories unknownColumn` (quiet) | 2 | shard 15 |
@@ -2567,7 +1466,6 @@ Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, sh
 | `strings tooManyRows` (quiet) | 2 | shard 15 |
 | `strings unknownColumn` (quiet) | 2 | shard 15 |
 | `strings wrongFile` (quiet) | 2 | shard 15 |
-| `screening-start screening job [account id] apply refused transport` | 1 | shard 13 |
 
 Quiet (allowlisted): categories badHeader ×4 · categories wrongFile ×4 · definitions badHeader ×4 · definitions wrongFile ×4 · categories file too large ×2 · categories nulByte ×2 · categories unknownColumn ×2 · countries badHeader ×2 · countries nulByte ×2 · countries tooManyRows ×2 · countries unknownColumn ×2 · countries wrongFile ×2 · definitions nulByte ×2 · definitions tooManyRows ×2 · definitions unknownColumn ×2 · links unknownColumn ×2 · locations badHeader ×2 · locations file too large ×2 · locations nulByte ×2 · locations unknownColumn ×2 · locations wrongFile ×2 · strings badHeader ×2 · strings emptyFile ×2 · strings nulByte ×2 · strings tooManyRows ×2 · strings unknownColumn ×2 · strings wrongFile ×2
 
@@ -2576,7 +1474,7 @@ Off the allowlist:
 ### screening-start screening job [account id] rules refused transport
 
 - Count: 10 · Sources: shard 11, shard 14
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): PR-25 a successful publish stamps the seller's statement (bundle 4 step 19) ×4 · FSL-2 an ad marked sold frees its slot: the same publish then goes to screening ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · PR-24 a seller without a public name, or a person without a first name, is refus ×2 · PR-3 a complete draft publishes to screening and never to active ×2 · PR-4 identity: the alias is saved, and a second seller cannot take it ×2
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): PR-25 a successful publish stamps the seller's statement (bundle 4 step 19) ×3 · FSL-2 an ad marked sold frees its slot: the same publish then goes to screening ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · PR-24 a seller without a public name, or a person without a first name, is refus ×2 · PR-3 a complete draft publishes to screening and never to active ×2 · PR-4 identity: the alias is saved, and a second seller cannot take it ×2
 
 ```text
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] rules refused transport
@@ -2585,7 +1483,7 @@ Off the allowlist:
 ### screening-start screening job [account id] first refused transport
 
 - Count: 5 · Sources: shard 11, shard 13
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-16 publish_listing refuses without the exact certified set and records the ce ×2 · LG-17 an owed acceptance refuses a certified publish until it is accepted ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · PR-24 a seller without a public name, or a person without a first name, is refus ×2 · FS-9 four listings in the chosen place: no card after them until the list ends,  ×1 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-16 publish_listing refuses without the exact certified set and records the ce ×2 · LG-17 an owed acceptance refuses a certified publish until it is accepted ×2 · PR-23 an ad has no end unless the seller sets a date or the category holds a lim ×2 · PR-24 a seller without a public name, or a person without a first name, is refus ×2 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1 · LG-22 the sold ad's shown days are the legal setting: the public read follows so ×1
 
 ```text
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport
@@ -2593,207 +1491,204 @@ Off the allowlist:
 
 ### screening-start screening job [account id] second refused transport
 
-- Count: 4 · Sources: shard 3, shard 13
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-18 edit_my_listing and renew_listing refuse without the certification and rec ×2 · FS-8 the home page invites in the chosen place, naming the place alone ×1 · LG-2 publish and draft refusals: plain user, admin by role, stale second factor, ×1 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1 · LGC-1 the review step shows the statement as a link with one tick, Publish is cl ×1 · MLA-15 Edit, complete: a second city and a channel apply at once from the Place  ×1
+- Count: 4 · Sources: shard 13
+- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-18 edit_my_listing and renew_listing refuse without the certification and rec ×2 · FS-8 the home page invites in the chosen place, naming the place alone ×1 · LG-11 accept_legal with no separate storage consent: Terms and Privacy accepted  ×1 · LG-13 the new facts' refusals: phone, security e-mail and the three periods, eac ×1 · LG-21 the statement is certified once per ad: edits, renewals and photos ask aga ×1 · LG-22 the sold ad's shown days are the legal setting: the public read follows so ×1
 
 ```text
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
 ```
 
-### screening-start screening job [account id] apply refused transport
-
-- Count: 1 · Sources: shard 13
-- Tests that finished next in the same log (the one running when the line was written is among them; INC-398): LG-22 the sold ad's shown days are the legal setting: the public read follows so ×1 · LG-4 accept_legal writes the caller's own row with language, adult statement and ×1
-
-```text
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] apply refused transport
-```
-
 ## Accessibility (DEC-084)
 
-Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: shard 7
-
-`shard 7`: log unavailable.
+Logs read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
 
 Gating — fails the run: 0 violation(s) on 0 page check(s)
 
 Allowed by an allowance line: 0 violation(s) on 0 page check(s)
 
-Clean page checks: 142 of 142
+Clean page checks: 172 of 172
 
 ## Timing (DEC-087, non-gating)
 
-Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: shard 7
+Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5, shard 6, shard 7, shard 8, shard 9, shard 10, shard 11, shard 12, shard 13, shard 14, shard 15, shard 16, repeat · unavailable: none
 
 | Source | Started (UTC) | Wall time |
 | --- | --- | --- |
-| smoke | 2026-12-20T06:22:26.618Z | 5.4 min |
-| email | 2026-12-20T06:22:30.957Z | 0.3 min |
-| webkit | 2026-12-20T06:23:00.352Z | 13.9 min |
-| shard 1 | 2026-12-20T06:22:58.617Z | 12.3 min |
-| shard 2 | 2026-12-20T06:22:19.239Z | 8.7 min |
-| shard 3 | 2026-12-20T06:22:39.053Z | 8.8 min |
-| shard 4 | 2026-12-20T06:22:04.554Z | 8.7 min |
-| shard 5 | 2026-12-20T06:25:56.019Z | 8.5 min |
-| shard 6 | 2026-12-20T06:23:18.636Z | 10.5 min |
-| shard 8 | 2026-12-20T06:22:50.063Z | 10.5 min |
-| shard 9 | 2026-12-20T06:22:24.566Z | 8.8 min |
-| shard 10 | 2026-12-20T06:24:33.233Z | 9.0 min |
-| shard 11 | 2026-12-20T06:22:37.857Z | 8.9 min |
-| shard 12 | 2026-12-20T06:23:00.657Z | 10.0 min |
-| shard 13 | 2026-12-20T06:23:12.495Z | 8.4 min |
-| shard 14 | 2026-12-20T06:22:43.439Z | 10.3 min |
-| shard 15 | 2026-12-20T06:25:48.664Z | 8.6 min |
-| shard 16 | 2026-12-20T06:22:38.423Z | 9.9 min |
-| repeat | 2026-12-20T06:23:29.407Z | 17.2 min |
+| smoke | 2026-12-20T06:55:33.938Z | 5.5 min |
+| email | 2026-12-20T06:55:30.527Z | 0.3 min |
+| webkit | 2026-12-20T06:55:56.774Z | 11.1 min |
+| shard 1 | 2026-12-20T06:56:25.882Z | 13.2 min |
+| shard 2 | 2026-12-20T06:55:46.745Z | 9.5 min |
+| shard 3 | 2026-12-20T06:55:58.081Z | 8.4 min |
+| shard 4 | 2026-12-20T06:56:52.514Z | 8.9 min |
+| shard 5 | 2026-12-20T06:55:56.087Z | 8.0 min |
+| shard 6 | 2026-12-20T06:55:17.143Z | 8.1 min |
+| shard 7 | 2026-12-20T06:55:47.502Z | 7.8 min |
+| shard 8 | 2026-12-20T06:55:10.973Z | 7.9 min |
+| shard 9 | 2026-12-20T06:56:24.600Z | 9.5 min |
+| shard 10 | 2026-12-20T06:55:53.624Z | 8.8 min |
+| shard 11 | 2026-12-20T06:56:08.908Z | 8.5 min |
+| shard 12 | 2026-12-20T06:55:26.220Z | 8.9 min |
+| shard 13 | 2026-12-20T06:55:59.083Z | 8.7 min |
+| shard 14 | 2026-12-20T06:58:11.128Z | 10.2 min |
+| shard 15 | 2026-12-20T06:59:40.083Z | 8.8 min |
+| shard 16 | 2026-12-20T06:58:21.006Z | 8.9 min |
+| repeat | 2026-12-20T06:56:54.743Z | 18.8 min |
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
-| `ad-page.spec.ts` | 312 | 16.1 min | webkit, shard 1, repeat |
-| `shell.spec.ts` | 234 | 11.2 min | shard 1 |
-| `failure-crawl-member-listings.spec.ts` | 14 | 8.5 min | shard 3 |
-| `failure-crawl-admin-catalog.spec.ts` | 18 | 8.0 min | shard 2 |
-| `admin-attributes-library.spec.ts` | 42 | 7.6 min | shard 6 |
-| `admin-services.spec.ts` | 48 | 7.4 min | smoke, shard 8 |
-| `failure-crawl-admin-people.spec.ts` | 14 | 7.2 min | shard 4 |
-| `admin-translations-console.spec.ts` | 48 | 6.4 min | smoke, shard 9 |
-| `admin-roles.spec.ts` | 32 | 6.2 min | shard 11 |
-| `admin-listings.spec.ts` | 82 | 6.2 min | webkit, shard 5 |
+| `ad-page.spec.ts` | 312 | 16.7 min | webkit, shard 1, repeat |
+| `shell.spec.ts` | 234 | 10.5 min | shard 1 |
+| `failure-crawl-admin-catalog.spec.ts` | 18 | 8.3 min | shard 2 |
+| `failure-crawl-member-listings.spec.ts` | 14 | 8.3 min | shard 3 |
+| `failure-crawl-admin-people.spec.ts` | 14 | 7.4 min | shard 4 |
+| `admin-translations-console.spec.ts` | 48 | 6.6 min | smoke, shard 9 |
+| `admin-attributes-library.spec.ts` | 42 | 6.2 min | shard 6 |
+| `admin-services.spec.ts` | 48 | 6.2 min | smoke, shard 8 |
 | `auth-signout.spec.ts` | 48 | 6.2 min | webkit, shard 15 |
-| `dialogs.spec.ts` | 36 | 6.1 min | webkit, shard 10 |
+| `admin-listings.spec.ts` | 82 | 6.1 min | webkit, shard 5 |
+| `admin-roles.spec.ts` | 32 | 5.9 min | shard 11 |
 | `post-wizard-specs.spec.ts` | 82 | 5.8 min | shard 14 |
-| `admin-categories-console.spec.ts` | 34 | 5.8 min | shard 12 |
-| `photo-pipeline.spec.ts` | 74 | 5.7 min | webkit, shard 14 |
+| `dialogs.spec.ts` | 36 | 5.6 min | webkit, shard 10 |
+| `photo-pipeline.spec.ts` | 74 | 5.5 min | webkit, shard 14 |
 | `admin-screening.spec.ts` | 64 | 5.5 min | webkit, shard 13 |
-| `admin-attributes-links.spec.ts` | 34 | 5.2 min | shard 12 |
-| `failure-crawl-admin-system-site.spec.ts` | 12 | 5.2 min | shard 16 |
-| `post-wizard-place.spec.ts` | 40 | 5.1 min | shard 16 |
-| `feed-screens.spec.ts` | 42 | 5.0 min | webkit, shard 13 |
+| `admin-categories-console.spec.ts` | 34 | 5.5 min | shard 12 |
+| `admin-locations.spec.ts` | 46 | 5.3 min | shard 7 |
+| `failure-crawl-admin-system-site.spec.ts` | 12 | 4.9 min | shard 16 |
+| `feed-screens.spec.ts` | 42 | 4.9 min | webkit, shard 13 |
 | `post-wizard-bundle2.spec.ts` | 70 | 4.8 min | shard 10 |
-| `import-security.spec.ts` | 36 | 4.7 min | shard 15 |
+| `import-security.spec.ts` | 36 | 4.8 min | shard 15 |
 | `admin-users.spec.ts` | 28 | 4.6 min | shard 14 |
-| `post-wizard-pricing.spec.ts` | 52 | 4.5 min | shard 6 |
-| `post-wizard-where.spec.ts` | 32 | 4.5 min | shard 16 |
-| `mfa-stepup.spec.ts` | 28 | 4.4 min | webkit, shard 8 |
-| `failure-crawl-admin-legal.spec.ts` | 6 | 4.4 min | shard 11 |
-| `choice-lists.spec.ts` | 96 | 4.3 min | shard 8 |
+| `admin-attributes-links.spec.ts` | 34 | 4.3 min | shard 12 |
+| `failure-crawl-admin-system-records.spec.ts` | 12 | 4.3 min | shard 9 |
+| `post-wizard-place.spec.ts` | 40 | 4.3 min | shard 16 |
+| `failure-crawl-admin-legal.spec.ts` | 6 | 4.3 min | shard 11 |
+| `viewing-place.spec.ts` | 22 | 4.1 min | shard 2 |
 | `failure-crawl-admin-system-controls.spec.ts` | 10 | 4.1 min | shard 5 |
-| `failure-crawl-admin-system-records.spec.ts` | 12 | 4.0 min | shard 9 |
-| `admin-categories-lifecycle.spec.ts` | 52 | 4.0 min | shard 10 |
-| `viewing-place.spec.ts` | 22 | 3.9 min | shard 2 |
-| `admin-translations-governance.spec.ts` | 32 | 3.8 min | smoke, shard 12 |
-| `sage-bands.spec.ts` | 76 | 3.5 min | shard 12 |
+| `admin-categories-lifecycle.spec.ts` | 52 | 3.9 min | shard 10 |
+| `failure-crawl-public.spec.ts` | 30 | 3.9 min | shard 7 |
+| `post-wizard-where.spec.ts` | 32 | 3.8 min | shard 16 |
+| `admin-translations-governance.spec.ts` | 32 | 3.6 min | smoke, shard 12 |
+| `legal-admin.spec.ts` | 48 | 3.5 min | shard 9 |
+| `mfa-stepup.spec.ts` | 28 | 3.5 min | webkit, shard 8 |
+| `admin-attributes-editor.spec.ts` | 36 | 3.4 min | shard 4 |
 | `my-listings-ad.spec.ts` | 38 | 3.4 min | shard 3 |
-| `post-wizard-resets.spec.ts` | 34 | 3.4 min | shard 6 |
-| `admin-attributes-editor.spec.ts` | 36 | 3.3 min | shard 4 |
-| `post-wizard-category.spec.ts` | 54 | 3.1 min | webkit, shard 3 |
-| `failure-crawl-admin-content.spec.ts` | 8 | 3.1 min | shard 10 |
-| `admin-countries.spec.ts` | 20 | 2.9 min | smoke, shard 6 |
-| `failure-crawl-member-public.spec.ts` | 16 | 2.8 min | shard 13 |
-| `posting-routes.spec.ts` | 80 | 2.8 min | shard 11 |
-| `legal-admin.spec.ts` | 48 | 2.8 min | shard 9 |
+| `post-wizard-pricing.spec.ts` | 52 | 3.3 min | shard 6 |
+| `choice-lists.spec.ts` | 96 | 3.3 min | shard 8 |
+| `admin-monetisation.spec.ts` | 34 | 3.2 min | smoke, shard 7 |
+| `failure-crawl-admin-content.spec.ts` | 8 | 3.0 min | shard 10 |
+| `failure-crawl-member-public.spec.ts` | 16 | 2.9 min | shard 13 |
+| `post-wizard-category.spec.ts` | 54 | 2.8 min | webkit, shard 3 |
+| `one-line-slots-admin.spec.ts` | 20 | 2.7 min | shard 15 |
+| `admin-attributes-import.spec.ts` | 40 | 2.6 min | shard 1 |
 | `admin-attributes-safety.spec.ts` | 18 | 2.6 min | shard 4 |
-| `one-line-slots-admin.spec.ts` | 20 | 2.5 min | shard 15 |
-| `admin-attributes-import.spec.ts` | 40 | 2.5 min | shard 1 |
-| `failure-crawl-member-account.spec.ts` | 18 | 2.4 min | shard 2 |
+| `post-wizard-resets.spec.ts` | 34 | 2.6 min | shard 6 |
+| `failure-crawl-member-account.spec.ts` | 18 | 2.5 min | shard 2 |
+| `sage-bands.spec.ts` | 76 | 2.5 min | shard 12 |
+| `admin-countries.spec.ts` | 20 | 2.4 min | smoke, shard 6 |
+| `legal-certify.spec.ts` | 50 | 2.4 min | shard 13 |
+| `posting-routes.spec.ts` | 80 | 2.4 min | shard 11 |
 | `admin-translations-data.spec.ts` | 10 | 2.4 min | shard 15 |
-| `sage-tiers.spec.ts` | 52 | 2.3 min | webkit, shard 5 |
-| `sage-ad-page.spec.ts` | 34 | 2.3 min | webkit, shard 4 |
-| `legal-certify.spec.ts` | 50 | 2.3 min | shard 13 |
-| `admin-shell.spec.ts` | 12 | 2.2 min | shard 16 |
-| `admin-guides.spec.ts` | 24 | 2.2 min | shard 5 |
-| `admin-categories-home.spec.ts` | 10 | 1.9 min | shard 11 |
-| `phone-frame.spec.ts` | 28 | 1.8 min | shard 8 |
-| `admin-categories-images.spec.ts` | 6 | 1.7 min | smoke, webkit, shard 16 |
-| `ad-page-doors.spec.ts` | 90 | 1.5 min | shard 9, repeat |
+| `admin-audit.spec.ts` | 18 | 2.1 min | shard 7 |
+| `sage-ad-page.spec.ts` | 34 | 2.1 min | webkit, shard 4 |
+| `admin-guides.spec.ts` | 24 | 2.1 min | shard 5 |
+| `admin-categories-home.spec.ts` | 10 | 1.8 min | shard 11 |
+| `admin-shell.spec.ts` | 12 | 1.7 min | shard 16 |
+| `ad-page-doors.spec.ts` | 90 | 1.7 min | shard 9, repeat |
+| `sage-tiers.spec.ts` | 52 | 1.6 min | webkit, shard 5 |
+| `admin-categories-images.spec.ts` | 6 | 1.6 min | smoke, webkit, shard 16 |
 | `my-listings-promote.spec.ts` | 10 | 1.4 min | shard 14 |
-| `my-listings-page.spec.ts` | 24 | 1.3 min | webkit, shard 14 |
-| `house-style.spec.ts` | 18 | 1.2 min | shard 1 |
-| `staff-gate.spec.ts` | 6 | 1.1 min | shard 1 |
-| `locations-tree.spec.ts` | 8 | 1.1 min | shard 8 |
-| `press.spec.ts` | 22 | 1.1 min | shard 9 |
-| `messages-safety.spec.ts` | 48 | 1.0 min | shard 3, repeat |
-| `notifications-core.spec.ts` | 60 | 1.0 min | shard 2, repeat |
+| `phone-frame.spec.ts` | 28 | 1.4 min | shard 8 |
+| `screening-words.spec.ts` | 8 | 1.3 min | shard 1 |
+| `screening-test-sets.spec.ts` | 6 | 1.3 min | shard 12 |
+| `press.spec.ts` | 22 | 1.3 min | shard 9 |
+| `my-listings-page.spec.ts` | 24 | 1.2 min | webkit, shard 14 |
+| `house-style.spec.ts` | 18 | 1.1 min | shard 1 |
+| `notifications-core.spec.ts` | 60 | 1.1 min | shard 2, repeat |
+| `staff-gate.spec.ts` | 6 | 1.0 min | shard 1 |
+| `screening-pipeline.spec.ts` | 46 | 1.0 min | smoke, shard 4 |
 | `name-check-queue.spec.ts` | 8 | 1.0 min | smoke, shard 3 |
-| `notice-control.spec.ts` | 42 | 1.0 min | shard 6, repeat |
-| `admin-screening-reject.spec.ts` | 10 | 1.0 min | shard 16 |
-| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 13 |
 | `user-guides.spec.ts` | 20 | 0.9 min | shard 5 |
-| `screening-pipeline.spec.ts` | 46 | 0.8 min | smoke, shard 4 |
-| `my-listings-levels.spec.ts` | 28 | 0.8 min | shard 14 |
-| `sage-shell.spec.ts` | 80 | 0.8 min | shard 11 |
-| `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 2 |
-| `permissions-move.spec.ts` | 6 | 0.8 min | shard 6 |
-| `post-wizard-removed.spec.ts` | 4 | 0.8 min | shard 12 |
-| `messages-judge.spec.ts` | 36 | 0.7 min | shard 8, repeat |
-| `my-listings-screening.spec.ts` | 14 | 0.7 min | shard 9 |
-| `app-worker.spec.ts` | 16 | 0.7 min | webkit, shard 16 |
-| `messages-seller-tools.spec.ts` | 36 | 0.7 min | shard 15, repeat |
-| `admin-monetisation.spec.ts` | 4 | 0.7 min | smoke |
+| `i18n-sign-in-language.spec.ts` | 12 | 0.9 min | shard 2 |
+| `notice-control.spec.ts` | 42 | 0.9 min | shard 6, repeat |
+| `sage-cards.spec.ts` | 40 | 0.9 min | webkit, shard 13 |
+| `my-listings-levels.spec.ts` | 28 | 0.9 min | shard 14 |
+| `my-listings-screening.spec.ts` | 14 | 0.9 min | shard 9 |
+| `admin-screening-reject.spec.ts` | 10 | 0.8 min | shard 16 |
+| `posting-routes-dials.spec.ts` | 14 | 0.8 min | shard 11 |
+| `messages-safety.spec.ts` | 48 | 0.8 min | shard 3, repeat |
+| `sage-shell.spec.ts` | 80 | 0.7 min | shard 11 |
+| `posting-routes-catalog.spec.ts` | 18 | 0.7 min | shard 2 |
 | `legal-doors.spec.ts` | 34 | 0.7 min | smoke, shard 13 |
-| `settings.spec.ts` | 16 | 0.6 min | shard 5 |
-| `primitives-law.spec.ts` | 24 | 0.6 min | shard 6 |
-| `posting-routes-catalog.spec.ts` | 18 | 0.6 min | shard 2 |
-| `post-wizard-finder.spec.ts` | 8 | 0.6 min | shard 8 |
-| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 12 |
-| `ad-translation-jobs.spec.ts` | 48 | 0.6 min | smoke, shard 16, repeat |
+| `post-wizard-removed.spec.ts` | 4 | 0.7 min | shard 12 |
+| `account-saved.spec.ts` | 12 | 0.7 min | shard 9, repeat |
+| `messages-seller-tools.spec.ts` | 36 | 0.6 min | shard 15, repeat |
+| `app-worker.spec.ts` | 16 | 0.6 min | webkit, shard 16 |
 | `ad-translation-counts.spec.ts` | 42 | 0.6 min | smoke, shard 2, repeat |
-| `i18n-coverage.spec.ts` | 14 | 0.5 min | shard 1 |
-| `supabase-door.spec.ts` | 12 | 0.5 min | shard 10 |
-| `account-saved.spec.ts` | 12 | 0.5 min | shard 9, repeat |
+| `i18n-coverage.spec.ts` | 14 | 0.6 min | shard 1 |
+| `locations-tree.spec.ts` | 8 | 0.6 min | shard 8 |
+| `messages-judge.spec.ts` | 36 | 0.6 min | shard 8, repeat |
+| `ad-translation-jobs.spec.ts` | 48 | 0.6 min | smoke, shard 16, repeat |
+| `settings.spec.ts` | 16 | 0.6 min | shard 5 |
+| `i18n-bundle.spec.ts` | 6 | 0.6 min | smoke, shard 12 |
+| `legal-accept.spec.ts` | 12 | 0.6 min | shard 9 |
 | `admin-ai-calls.spec.ts` | 6 | 0.5 min | shard 15, repeat |
-| `my-listings-doors.spec.ts` | 28 | 0.5 min | shard 3 |
-| `admin-listings-detail.spec.ts` | 4 | 0.5 min | shard 12 |
-| `legal-accept.spec.ts` | 12 | 0.5 min | shard 9 |
+| `permissions-move.spec.ts` | 6 | 0.5 min | shard 6 |
+| `supabase-door.spec.ts` | 12 | 0.5 min | shard 10 |
+| `layout.spec.ts` | 18 | 0.5 min | webkit, shard 7 |
+| `post-wizard-finder.spec.ts` | 8 | 0.5 min | shard 8 |
 | `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 14 |
-| `legal-pages.spec.ts` | 14 | 0.4 min | shard 11 |
+| `my-listings-doors.spec.ts` | 28 | 0.4 min | shard 3 |
 | `post-wizard-session.spec.ts` | 4 | 0.4 min | shard 5 |
-| `posting-routes-dials.spec.ts` | 14 | 0.4 min | shard 11 |
-| `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 15 |
-| `page-head.spec.ts` | 4 | 0.4 min | shard 8 |
+| `post-wizard-details.spec.ts` | 8 | 0.4 min | shard 7 |
+| `primitives-law.spec.ts` | 24 | 0.4 min | shard 6 |
 | `one-line-slots.spec.ts` | 10 | 0.4 min | shard 4 |
-| `screening-test-sets.spec.ts` | 6 | 0.4 min | shard 12 |
-| `layout.spec.ts` | 8 | 0.3 min | webkit |
-| `admin-errors.spec.ts` | 4 | 0.3 min | shard 16 |
-| `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 14 |
+| `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 12 |
+| `breadcrumbs.spec.ts` | 6 | 0.4 min | shard 7 |
+| `legal-pages.spec.ts` | 14 | 0.4 min | shard 11 |
+| `shell-bands.spec.ts` | 16 | 0.4 min | smoke, shard 15 |
+| `page-head.spec.ts` | 4 | 0.3 min | shard 8 |
 | `screening-judge.spec.ts` | 24 | 0.3 min | shard 13 |
+| `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 14 |
 | `auth-callback.spec.ts` | 12 | 0.3 min | shard 3, repeat |
-| `feed-index.spec.ts` | 30 | 0.3 min | shard 6 |
-| `auth-signup.spec.ts` | 6 | 0.3 min | email |
-| `security-headers.spec.ts` | 6 | 0.3 min | shard 10 |
 | `submenu.spec.ts` | 14 | 0.3 min | smoke, shard 2 |
-| `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 3 |
-| `overlays.spec.ts` | 8 | 0.2 min | shard 8 |
-| `auth-reset.spec.ts` | 7 | 0.2 min | shard 2 |
-| `error-reports.spec.ts` | 12 | 0.2 min | shard 13, repeat |
-| `screening-words.spec.ts` | 8 | 0.2 min | shard 1 |
+| `auth-reset.spec.ts` | 7 | 0.3 min | shard 2 |
+| `admin-errors.spec.ts` | 4 | 0.3 min | shard 16 |
+| `error-reports.spec.ts` | 12 | 0.3 min | shard 13, repeat |
+| `security-headers.spec.ts` | 6 | 0.2 min | shard 10 |
+| `post-wizard-units.spec.ts` | 4 | 0.2 min | shard 3 |
 | `screening-readings.spec.ts` | 14 | 0.2 min | shard 4 |
+| `auth-signup.spec.ts` | 6 | 0.2 min | email |
+| `a11y.spec.ts` | 4 | 0.2 min | smoke |
 | `legal-history.spec.ts` | 6 | 0.2 min | shard 15 |
 | `category-nav.spec.ts` | 10 | 0.2 min | shard 5 |
-| `a11y.spec.ts` | 4 | 0.2 min | smoke |
-| `feed-route.spec.ts` | 22 | 0.2 min | shard 12 |
-| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 11 |
 | `messages-deny.spec.ts` | 16 | 0.2 min | shard 4 |
+| `feed-index.spec.ts` | 30 | 0.2 min | shard 6 |
 | `ad-page-layout.spec.ts` | 6 | 0.2 min | shard 5, repeat |
+| `rbac.spec.ts` | 6 | 0.2 min | shard 7 |
+| `overlays.spec.ts` | 8 | 0.2 min | shard 8 |
+| `post-wizard-recent.spec.ts` | 2 | 0.2 min | shard 9 |
 | `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 6 |
 | `door-refusals.spec.ts` | 14 | 0.2 min | shard 10 |
-| `category-image-routes.spec.ts` | 12 | 0.2 min | shard 10 |
+| `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 11 |
+| `feed-route.spec.ts` | 22 | 0.2 min | shard 12 |
 | `smoke-auth-i18n.spec.ts` | 2 | 0.2 min | shard 15 |
+| `category-image-routes.spec.ts` | 12 | 0.1 min | shard 10 |
 | `posting-routes-identity.spec.ts` | 4 | 0.1 min | shard 5 |
-| `post-wizard-recent.spec.ts` | 2 | 0.1 min | shard 9 |
-| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 14 |
-| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 3 |
-| `screening-photos.spec.ts` | 8 | 0.1 min | shard 14 |
-| `dark-cards.spec.ts` | 4 | 0.1 min | shard 11 |
 | `i18n-layers.spec.ts` | 6 | 0.1 min | shard 9 |
-| `mail-sender.spec.ts` | 10 | 0.1 min | shard 13 |
-| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 1 |
-| `offline.spec.ts` | 2 | 0.1 min | shard 6 |
+| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 14 |
+| `screening-photos.spec.ts` | 8 | 0.1 min | shard 14 |
+| `shell-table-law.spec.ts` | 2 | 0.1 min | shard 3 |
 | `auth-google.spec.ts` | 6 | 0.1 min | shard 9, repeat |
+| `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 1 |
+| `mail-sender.spec.ts` | 10 | 0.1 min | shard 13 |
+| `dark-cards.spec.ts` | 4 | 0.1 min | shard 11 |
 | `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 2 |
-| `fonts.spec.ts` | 2 | 0.1 min | shard 12 |
+| `on-demand-failure.spec.ts` | 2 | 0.1 min | shard 7 |
 | `locale-format.spec.ts` | 2 | 0.1 min | shard 4 |
+| `offline.spec.ts` | 2 | 0.1 min | shard 6 |
 | `feed-bench-path.spec.ts` | 2 | 0.0 min | shard 10 |
+| `fonts.spec.ts` | 2 | 0.0 min | shard 12 |
 | `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 10 |
 | `geo.spec.ts` | 10 | 0.0 min | shard 8 |
 | `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 16 |
@@ -2802,21 +1697,21 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 297.1 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 128.3 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 113.8 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 101.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 87.2 s |
-| `failure-crawl-admin-system-site.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 77.0 s |
-| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 76.6 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 73.6 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 71.3 s |
-| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 65.1 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 64.3 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 62.9 s |
-| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 62.7 s |
-| `failure-crawl-admin-legal.spec.ts` › FCR-75 /admin/legal/$versionId as staff: loads clean and says every failed read | mobile-360 | 60.8 s |
-| `failure-crawl-admin-system-controls.spec.ts` › FCR-85 /admin/safety/policy as staff: loads clean and says every failed read | mobile-360 | 57.6 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 293.9 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 126.8 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 115.0 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 103.0 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-61 /admin/users/$userId as staff: loads clean and says every failed read | mobile-360 | 88.3 s |
+| `failure-crawl-admin-catalog.spec.ts` › FCR-51 /admin/attributes as staff: loads clean and says every failed read | mobile-360 | 78.4 s |
+| `failure-crawl-admin-legal.spec.ts` › FCR-76 /admin/legal/edit as staff: loads clean and says every failed read | mobile-360 | 72.4 s |
+| `failure-crawl-admin-system-site.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 72.1 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-67 /admin/ai as staff: loads clean and says every failed read | mobile-360 | 72.0 s |
+| `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 71.5 s |
+| `screening-words.spec.ts` › SWL-1 the word list's table and doors refuse a visitor, a member and staff without screening:dials; a refused call writes and meters nothing; a holder with no second factor is refused both doors, and with it reads and types | mobile-360 | 66.1 s |
+| `screening-test-sets.spec.ts` › SPT-4 the four staff doors of the test sets refuse a visitor, a member, other staff and a session with no fresh second factor; each refusal of the writers follows every earlier one, answers its code, counts once on the dial and writes no set, item, photo, run or audit row; the reader answers counts and never an item | mobile-360 | 66.0 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-70 /admin/ as staff: loads clean and says every failed read | mobile-360 | 65.0 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 63.5 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 63.1 s |
 
 ## Post-test errors: smoke
 
@@ -2825,7 +1720,7 @@ smoke: every test's verdict stands — these lines were printed OUTSIDE any test
 ```text
 [e2e:teardown] accounts signed in this run: 8 (pool 1, fresh 7)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 8 user(s) owned by process 50590360111-localproof
+[e2e:teardown] deleted 8 user(s) owned by process 50593305216-localproof
 ```
 
 ## Post-test errors: email
@@ -2835,7 +1730,7 @@ email: every test's verdict stands — these lines were printed OUTSIDE any test
 ```text
 [e2e:teardown] accounts signed in this run: 1 (pool 0, fresh 1)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 50590360111-local-email
+[e2e:teardown] deleted 3 user(s) owned by process 50593305216-local-email
 ```
 
 ## Post-test errors: webkit
@@ -2845,7 +1740,7 @@ webkit: every test's verdict stands — these lines were printed OUTSIDE any tes
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 2, fresh 4)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 4 user(s) owned by process 50590360111-local-webkit
+[e2e:teardown] deleted 4 user(s) owned by process 50593305216-local-webkit
 ```
 
 ## Post-test errors: shard 1
@@ -2855,7 +1750,7 @@ shard 1: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 17 (pool 4, fresh 13)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 13 user(s) owned by process 50590360111-local-1
+[e2e:teardown] deleted 13 user(s) owned by process 50593305216-local-1
 ```
 
 ## Post-test errors: shard 2
@@ -2865,7 +1760,7 @@ shard 2: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 51 (pool 4, fresh 47)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 51 user(s) owned by process 50590360111-local-2
+[e2e:teardown] deleted 51 user(s) owned by process 50593305216-local-2
 ```
 
 ## Post-test errors: shard 3
@@ -2873,9 +1768,9 @@ shard 2: every test's verdict stands — these lines were printed OUTSIDE any te
 shard 3: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
 
 ```text
-[e2e:teardown] accounts signed in this run: 44 (pool 3, fresh 41)
+[e2e:teardown] accounts signed in this run: 40 (pool 3, fresh 37)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 57 user(s) owned by process 50590360111-local-3
+[e2e:teardown] deleted 45 user(s) owned by process 50593305216-local-3
 ```
 
 ## Post-test errors: shard 4
@@ -2885,7 +1780,7 @@ shard 4: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 100 (pool 4, fresh 96)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 107 user(s) owned by process 50590360111-local-4
+[e2e:teardown] deleted 107 user(s) owned by process 50593305216-local-4
 ```
 
 ## Post-test errors: shard 5
@@ -2895,7 +1790,7 @@ shard 5: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 10 (pool 4, fresh 6)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 50590360111-local-5
+[e2e:teardown] deleted 7 user(s) owned by process 50593305216-local-5
 ```
 
 ## Post-test errors: shard 6
@@ -2905,7 +1800,17 @@ shard 6: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 44 (pool 4, fresh 40)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 43 user(s) owned by process 50590360111-local-6
+[e2e:teardown] deleted 43 user(s) owned by process 50593305216-local-6
+```
+
+## Post-test errors: shard 7
+
+shard 7: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
+
+```text
+[e2e:teardown] accounts signed in this run: 17 (pool 4, fresh 13)
+[e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
+[e2e:teardown] deleted 13 user(s) owned by process 50593305216-local-7
 ```
 
 ## Post-test errors: shard 8
@@ -2915,7 +1820,7 @@ shard 8: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 64 (pool 3, fresh 61)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 89 user(s) owned by process 50590360111-local-8
+[e2e:teardown] deleted 85 user(s) owned by process 50593305216-local-8
 ```
 
 ## Post-test errors: shard 9
@@ -2925,7 +1830,7 @@ shard 9: every test's verdict stands — these lines were printed OUTSIDE any te
 ```text
 [e2e:teardown] accounts signed in this run: 17 (pool 4, fresh 13)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 20 user(s) owned by process 50590360111-local-9
+[e2e:teardown] deleted 20 user(s) owned by process 50593305216-local-9
 ```
 
 ## Post-test errors: shard 10
@@ -2935,7 +1840,7 @@ shard 10: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 6 (pool 4, fresh 2)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 3 user(s) owned by process 50590360111-local-10
+[e2e:teardown] deleted 3 user(s) owned by process 50593305216-local-10
 ```
 
 ## Post-test errors: shard 11
@@ -2945,7 +1850,7 @@ shard 11: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 9 (pool 4, fresh 5)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 7 user(s) owned by process 50590360111-local-11
+[e2e:teardown] deleted 7 user(s) owned by process 50593305216-local-11
 ```
 
 ## Post-test errors: shard 12
@@ -2955,7 +1860,7 @@ shard 12: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 20 (pool 4, fresh 16)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 17 user(s) owned by process 50590360111-local-12
+[e2e:teardown] deleted 17 user(s) owned by process 50593305216-local-12
 ```
 
 ## Post-test errors: shard 13
@@ -2965,7 +1870,7 @@ shard 13: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 16 (pool 4, fresh 12)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 33 user(s) owned by process 50590360111-local-13
+[e2e:teardown] deleted 33 user(s) owned by process 50593305216-local-13
 ```
 
 ## Post-test errors: shard 14
@@ -2975,7 +1880,7 @@ shard 14: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 12 (pool 4, fresh 8)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 23 user(s) owned by process 50590360111-local-14
+[e2e:teardown] deleted 23 user(s) owned by process 50593305216-local-14
 ```
 
 ## Post-test errors: shard 15
@@ -2985,7 +1890,7 @@ shard 15: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 48 (pool 2, fresh 46)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 51 user(s) owned by process 50590360111-local-15
+[e2e:teardown] deleted 51 user(s) owned by process 50593305216-local-15
 ```
 
 ## Post-test errors: shard 16
@@ -2995,7 +1900,7 @@ shard 16: every test's verdict stands — these lines were printed OUTSIDE any t
 ```text
 [e2e:teardown] accounts signed in this run: 8 (pool 4, fresh 4)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 5 user(s) owned by process 50590360111-local-16
+[e2e:teardown] deleted 5 user(s) owned by process 50593305216-local-16
 ```
 
 ## Post-test errors: repeat
@@ -3003,18 +1908,16 @@ shard 16: every test's verdict stands — these lines were printed OUTSIDE any t
 repeat: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
 
 ```text
-[e2e:teardown] accounts signed in this run: 284 (pool 2, fresh 282)
+[e2e:teardown] accounts signed in this run: 292 (pool 2, fresh 290)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
-[e2e:teardown] deleted 334 user(s) owned by process 50590360111-local-repeat
+[e2e:teardown] deleted 334 user(s) owned by process 50593305216-local-repeat
 [e2e:teardown] accounts signed in this run: 10 (pool 1, fresh 9)
-[e2e:teardown] deleted 10 user(s) owned by process 50590360111-local-repeat
+[e2e:teardown] deleted 10 user(s) owned by process 50593305216-local-repeat
 ```
 
 ## Server errors: shard 3
 
-```text
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
-```
+No `[ssr-error]` lines in the `shard 3` log (or no log was uploaded).
 
 ## Client errors: shard 3
 
@@ -3027,14 +1930,6 @@ No `[ssr-error]` lines in the `shard 6` log (or no log was uploaded).
 ## Client errors: shard 6
 
 No `[client-error]` lines in the `shard 6` log (or no log was uploaded).
-
-## Server errors: shard 7
-
-No `[ssr-error]` lines in the `shard 7` log (or no log was uploaded).
-
-## Client errors: shard 7
-
-No `[client-error]` lines in the `shard 7` log (or no log was uploaded).
 
 ## Server errors: shard 8
 
@@ -3058,23 +1953,12 @@ No `[client-error]` lines in the `shard 9` log (or no log was uploaded).
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport
 [WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] first refused transport ×2
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport ×2
-[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] apply refused transport
+[WebServer] [req [account id]] [ssr-error] screening-start screening job [account id] second refused transport ×3
 ```
 
 ## Client errors: shard 13
 
 ```text
-[client-error] request failed: GET /assets/app-version-bWmhoB8G.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dialog-look-B43N02Pn.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/overlays-impl-oF49Odg4.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/sw-register-BKex6hOM.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dialog-parts-look-D9gzS97o.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/check-BBunavD4.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dist-Cp2B0kAJ.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/visible-area-BkviFi5P.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dist-D_FMAyck.js (net::ERR_ABORTED)
 [client-error] console.error: Failed to load resource: the server responded with a status of 400 () ×2
 [client-error] HTTP 400 POST /rest/v1/rpc/reveal_listing_contact ({"ok": false, "code": "P0D01", "hint": null, "details": null, "message": "acceptanceRequired", "refusals": [{"reason": "acceptanceRequired"}]})
 [client-error] HTTP 400 POST /rest/v1/rpc/reveal_listing_contact ({"ok": false, "code": "P0D01", "hint": null, "details": null, "message": "contactHeld", "refusals": [{"reason": "contactHeld"}]})
@@ -3127,21 +2011,4 @@ No `[ssr-error]` lines in the `repeat` log (or no log was uploaded).
 [client-error] HTTP 400 POST /rest/v1/rpc/reveal_listing_contact ({"ok": false, "code": "P0D01", "hint": null, "details": null, "message": "contactHeld", "refusals": [{"reason": "contactHeld"}]})
 [client-error] console.error: Failed to load resource: the server responded with a status of 400 ()
 [client-error] HTTP 400 POST /rest/v1/rpc/reveal_listing_contact ({"ok": false, "code": "P0D01", "hint": null, "details": null, "message": "contactHeld", "refusals": [{"reason": "contactHeld"}]})
-```
-
-## shard 7: no results file
-
-shard 7: no results file — the process failed outside test results (setup/teardown/preflight).
-
-- Failed step: `backend` (outcome failure) — ::add-mask::[masked]
-
-```text
-start failed in 20261206020100_cb08b34b-54a4-4a85-ae4a-647bf99c04b4 stmt 6; cron jobs: 0 (scheduler present); appliers: 1; autovacuum: 0; other sessions: 1
-Step backend: outcome failure
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-```
-
-```text
-(no log tail was uploaded for this source)
 ```
