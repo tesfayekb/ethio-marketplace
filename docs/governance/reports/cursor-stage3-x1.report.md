@@ -1,8 +1,8 @@
 # Stage 3, Cursor's bundle 1 (DEC-704) — report
 
-Base: e0c44b777 · Final commit: 77667bd21 · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
+Base: e0c44b777 · Final commit: caff212d5 · Brief: docs/governance/briefs/cursor-stage3-x1.md (sha256 8fad5add59d7601442e2226cb06a0f83e27440d90e8b067b8d2569005d73a338)
 
-Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on 77667bd · tree aabeea4e9d57dc19c1d6e965ab41d65c7d90aa47
+Review: READY · 0 BLOCKER · 2 MAJOR · 4 MINOR · on caff212 · tree a8bae93a053a39d1039b292e32d95c11cd545280
 
 ## 1. Done / not done, by part and step
 
@@ -120,13 +120,13 @@ Five files `20261219160000` … `20261219160400`; marks through `20261219170400`
 
 ## 10. Departures
 
-- Part H: NCT-5 expects `may_mute: !control.locked` (migration seeds `NOT e.locked` for channel rows); NTC-6 seller unseen includes `standing.strike` from posting hold; `/settings` ceiling 298 (DEC-296, CI 296.7 KiB).
+- Part H: NTC-6 seller unseen includes `standing.strike` from posting hold; `/settings` ceiling 298 (DEC-296, CI 296.7 KiB). Part K: NCT-5 reads `may_mute` per event in `EVENT_CONTROL` (staff admin rows ship `may_mute` false though unlocked).
 - `conversationNotFound` on messages-codes allowlist (ninth line) pending LX1 words.
 - MSJ-1 / SLT-2 pass paths skipped on staging by design.
 
 ## 11. CI
 
-Base dev `e0c44b777`: **SUCCESS** (run 50487577762, 2026-12-19T12:44:49Z). First push `b91b112` run 50587819561: **FAILURE** — bundle NEAR on `/settings`, component tests, 63 E2E (hide left pending on temporary backend; NCT-5/NTC-6). Fix commit `7f9c54c85` (part H). Watching re-run on `7f9c54c85`.
+Base dev `e0c44b777`: **SUCCESS** (run 50487577762, 2026-12-19T12:44:49Z). Lane push `b91b112` run 50587819561: **FAILURE** (63 E2E hide/pending; bundle/component). `6c9ad93` run 50595723184: **FAILURE** — guards green, 32 E2E (NCT-5 staff `may_mute`, repeat-lane `contactHeld` on AP-20..22, stranded-claim MSJ-1 on shard 8). Fix `caff212d5` (parts J–K). Watching run on `caff212d5`.
 
 ## 12. Limits
 
@@ -136,7 +136,9 @@ Base dev `e0c44b777`: **SUCCESS** (run 50487577762, 2026-12-19T12:44:49Z). First
 
 ## 13. Findings
 
-- **NCT-5 / `ads.saved_gone`:** fixed in part H (`may_mute: !control.locked`); migration seeds `may_mute = NOT locked` for new member events.
+- **NCT-5:** member events match migration `NOT locked`; staff admin events keep `may_mute` false (stage 2 b10); part K encodes both in `EVENT_CONTROL`.
+- **msgJudgeHide / INC-1542:** fast CI walks strand jobs with live leases; expire lease in `jobFirst` and retry judge-only hides (parts I–J), not a person refuse (appeal needs judge verdict).
+- **Repeat lane:** safety specs can leave buyers with messaging strikes; `reveal_listing_contact` answers `contactHeld` on later AP-20..22 in repeat (DEC-663 collateral — investigate isolation).
 - **Gap B:** `messageJudgesWith` returns failed try on `appeal` pass (`screening-run.ts`); SQL appeal branch exists; no e2e appeal judge green path.
 - **Ninth allowlist line** `conversationNotFound` for LX1 (DEC-464 gap until screens land).
 - **Contact hide at send time only** (`contact-hold.ts` header).
