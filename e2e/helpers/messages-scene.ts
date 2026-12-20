@@ -275,6 +275,30 @@ export async function msgVerdicts(item: string, what: string) {
 }
 
 /**
+ * The verdict `message_fallback` reads for a message, READ and never written (INC-1685): among the verdicts
+ * that name a language on the sender's messages of the conversation (`sent`, the message itself among them),
+ * the message's own first, else the newest; ties by newest time, then by id, as the fallback orders them
+ * (migration 20261220100000, step 2; cited only). Its language and rules version are what the proof must be
+ * planted under: on a lane-seeded backend the at-once judge already gave the message its own verdict, under
+ * the code's rules version; on staging it has none, so the sender's earlier one under the worker's is read.
+ * `null` when no verdict of the sender names a language.
+ */
+export async function msgFallbackRead(message: string, sent: readonly string[], what: string) {
+  const read = await adminClient()
+    .from("screening_verdicts")
+    .select("id, item_id, created_at, language, rules_version")
+    .eq("item_kind", "message")
+    .in("item_id", [...sent])
+    .not("language", "is", null)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
+  expect(read.error, `${what}: reading the verdict the fallback reads`).toBeNull();
+  const rows = read.data ?? [];
+  // the database's order is the fallback's own; the message's own verdict, when it has one, comes first
+  return rows.find((row) => row.item_id === message) ?? rows[0] ?? null;
+}
+
+/**
  * What the worker and the fallback decide on, READ and never written: for each message its state and times,
  * its job's state, stage, tries, lease, `run_after` and claim source, and its verdicts' language, rules
  * version, pass and time. A failing assertion carries it, so the log names the row that held the answer back

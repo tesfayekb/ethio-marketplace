@@ -8,6 +8,7 @@ import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { seedScratchChain } from "./helpers/locations";
 import {
   msgClean,
+  msgFallbackRead,
   msgFallbackReading,
   msgJudgeHide,
   msgNonce,
@@ -320,12 +321,19 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     expect(early.data, "MSJ-3: an unproven language leaves the message waiting").toBe("pending");
 
     // The language proven (INC-1619): the newest closed run of the test set AND the newest closed run of the
-    // attack set of the language in the market both passed, under the rules version the sender's verdict was
-    // given. Each is planted on the scratch market (a set and its run): with the test run alone the message
-    // still waits, with the attack run beside it the fallback delivers.
-    const read = (await msgVerdicts(one.id, "MSJ-3")).at(-1);
+    // attack set of the language in the market both passed, under the rules version of the verdict the
+    // fallback reads (INC-1685): the third message's own when the at-once judge gave it one, else the
+    // sender's earlier one. The scene reads it from the rows, never types it. Each is planted on the scratch
+    // market (a set and its run): with the test run alone the message still waits, with the attack run
+    // beside it the fallback delivers.
+    const read = await msgFallbackRead(waiting.id, [one.id, waiting.id], "MSJ-3");
     const rules = read?.rules_version;
-    expect(typeof rules, "MSJ-3: the verdict's rules version").toBe("string");
+    expect(typeof read?.language, `MSJ-3: the verdict's language ${JSON.stringify(read)}`).toBe(
+      "string",
+    );
+    expect(typeof rules, `MSJ-3: the verdict's rules version ${JSON.stringify(read)}`).toBe(
+      "string",
+    );
     const planted: Array<"test" | "attack"> = ["test", "attack"];
     for (const kind of planted) {
       const set = await db
