@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
@@ -9,6 +9,7 @@ import {
   msgDecide,
   msgDeliver,
   msgFirst,
+  msgNonce,
   msgNotices,
   msgNow,
   msgObject,
@@ -110,7 +111,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
   }) => {
     const scene = await msgScene(reap, 2);
     const seller = await asPerson(scene.seller);
-    const words = `Away until the weekend ${randomBytes(4).toString("hex")}`;
+    const words = `Away until the weekend ${msgNonce()}`;
     const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
     expect(
       doorAnswer(await seller.rpc("seller_away_set", { p_until: until, p_text: words }), "SLT-1"),
@@ -122,7 +123,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       "SLT-1: Away reads on with its text",
     ).toMatchObject({ on: true, text: words });
 
-    const first = await msgFirst(reap, request, scene, `Is it still there? ${randomUUID()}`);
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
     const afterFirst = await autoRepliesOf(first.conversation, "SLT-1 first");
     expect(
       afterFirst,
@@ -132,7 +133,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     const second = await msgSend(reap, request, scene.buyer, {
       conversation: first.conversation,
       client_id: randomUUID(),
-      text: `And the price? ${randomBytes(4).toString("hex")}`,
+      text: `And the price? ${msgNonce()}`,
     });
     expect(second.status, `SLT-1: the second message ${JSON.stringify(second.body)}`).toBe(200);
     const afterSecond = await autoRepliesOf(first.conversation, "SLT-1 second");
@@ -151,7 +152,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     const other = await msgSend(reap, request, scene.buyer, {
       listing: scene.ads[1],
       client_id: randomUUID(),
-      text: `Is this one still there? ${randomBytes(4).toString("hex")}`,
+      text: `Is this one still there? ${msgNonce()}`,
     });
     expect(other.status, `SLT-1: the other ad ${JSON.stringify(other.body)}`).toBe(200);
     const otherConversation = String(other.body["conversation"]);
@@ -195,7 +196,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
         ceiling: SEEDED_CEILING,
       });
     const seller = await asPerson(scene.seller);
-    const words = `Thank you for asking ${randomBytes(4).toString("hex")}`;
+    const words = `Thank you for asking ${msgNonce()}`;
     const saved = doorAnswer(
       await seller.rpc("saved_reply_set", { p_reply: null, p_text: words }),
       "SLT-2: saving",
@@ -226,7 +227,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     );
 
     // The composer sends the saved text as an ordinary message: it waits for the judge, who reads it.
-    const first = await msgFirst(reap, request, scene, `Is it still there? ${randomUUID()}`);
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
     await msgDeliver(first.id);
     const sent = await msgSend(reap, request, scene.seller, {
       conversation: first.conversation,
@@ -265,7 +266,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     request,
   }) => {
     const scene = await msgScene(reap, 1);
-    const first = await msgFirst(reap, request, scene, `Is it still there? ${randomUUID()}`);
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
     const conversation = first.conversation;
     const buyer = await asPerson(scene.buyer);
     const seller = await asPerson(scene.seller);
@@ -291,7 +292,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     const answer = await msgSend(reap, request, scene.seller, {
       conversation,
       client_id: randomUUID(),
-      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+      text: `Yes, it is. ${msgNonce()}`,
     });
     expect(answer.status, `SLT-3: the seller's answer ${JSON.stringify(answer.body)}`).toBe(200);
     expect(
@@ -381,7 +382,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
   test("MQS-1 a question is unseen until it passes and the seller's public answer passes too, then the pair is read by anyone", async () => {
     const scene = await msgScene(reap, 1);
     const listing = await listingIdOf(scene.ads[0]);
-    const words = `Does it come with the charger? ${randomBytes(4).toString("hex")}`;
+    const words = `Does it come with the charger? ${msgNonce()}`;
     const question = await askQuestion(scene, listing, words);
     expect(await publicRead(listing, 10, null), "MQS-1: a pending question is unseen").toEqual({
       rows: [],
@@ -410,7 +411,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       "MQS-1: the seller is told there is a question to answer",
     ).toHaveLength(1);
 
-    const reply = `Yes, the charger is included ${randomBytes(4).toString("hex")}`;
+    const reply = `Yes, the charger is included ${msgNonce()}`;
     expect(
       doorAnswer(
         await (
@@ -447,14 +448,10 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
   test("MQS-2 a question answered privately is a message to the asker and is never public", async () => {
     const scene = await msgScene(reap, 1);
     const listing = await listingIdOf(scene.ads[0]);
-    const question = await askQuestion(
-      scene,
-      listing,
-      `Can you deliver? ${randomBytes(4).toString("hex")}`,
-    );
+    const question = await askQuestion(scene, listing, `Can you deliver? ${msgNonce()}`);
     await passQuestion(question, "MQS-2 question");
 
-    const words = `Yes, within the city ${randomBytes(4).toString("hex")}`;
+    const words = `Yes, within the city ${msgNonce()}`;
     const answered = doorAnswer(
       await (
         await asPerson(scene.seller)
@@ -521,7 +518,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
         .insert({
           listing_id: listing,
           asker_id: scene.buyer.id,
-          body: `A question ${index} ${randomBytes(4).toString("hex")}`,
+          body: `A question ${index} ${msgNonce()}`,
           state: "passed",
           judged_at: published,
           answer: `An answer ${index}`,

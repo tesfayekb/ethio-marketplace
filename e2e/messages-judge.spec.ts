@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -8,7 +8,9 @@ import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { seedScratchChain } from "./helpers/locations";
 import {
   msgClean,
+  msgFallbackReading,
   msgJudgeHide,
+  msgNonce,
   msgNoVerdicts,
   msgVerdicts,
   reapStanding,
@@ -183,7 +185,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
       floor: 0,
       ceiling: SEEDED_CEILING,
     });
-    const words = `A passing message ${randomBytes(4).toString("hex")}`;
+    const words = `A passing message ${msgNonce()}`;
     const sent = await send(request, buyer, {
       listing: ads[0],
       client_id: randomUUID(),
@@ -225,7 +227,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const body = {
       listing: ads[0],
       client_id: randomUUID(),
-      text: `A hidden message ${randomBytes(4).toString("hex")}`,
+      text: `A hidden message ${msgNonce()}`,
     };
     const sent = await send(request, buyer, body);
     expect(sent.status, `MSJ-2: the message ${JSON.stringify(sent.body)}`).toBe(200);
@@ -277,7 +279,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const first = await send(request, buyer, {
       listing: ads[0],
       client_id: randomUUID(),
-      text: `Is it still available? ${randomBytes(4).toString("hex")}`,
+      text: `Is it still available? ${msgNonce()}`,
     });
     expect(first.status, `MSJ-3: the first message ${JSON.stringify(first.body)}`).toBe(200);
     const one = await messageOf(first, "MSJ-3 first");
@@ -290,7 +292,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const answered = await send(request, seller, {
       conversation: one.conversation,
       client_id: randomUUID(),
-      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+      text: `Yes, it is. ${msgNonce()}`,
     });
     expect(answered.status, `MSJ-3: the answer ${JSON.stringify(answered.body)}`).toBe(200);
     const two = await messageOf(answered, "MSJ-3 second");
@@ -301,7 +303,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const third = await send(request, buyer, {
       conversation: one.conversation,
       client_id: randomUUID(),
-      text: `Can I see it tomorrow? ${randomBytes(4).toString("hex")}`,
+      text: `Can I see it tomorrow? ${msgNonce()}`,
     });
     expect(third.status, `MSJ-3: the third message ${JSON.stringify(third.body)}`).toBe(200);
     expect(third.body, "MSJ-3: a message the judge never answered waits").toMatchObject({
@@ -360,9 +362,15 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
       }
     }
 
+    // The rows the fallback decides on, read before and after its call: an answer other than `delivered`
+    // fails with them in the message, so the log names what held it back (INC-1678).
+    const items = [one.id, two.id, waiting.id];
+    const rowsBefore = await msgFallbackReading(items, buyer.id, market.code);
     const late = await db.rpc("message_fallback", { p_message: waiting.id });
-    expect(late.error, "MSJ-3: the fallback after the proof").toBeNull();
-    expect(late.data, "MSJ-3: the fallback delivers").toBe("delivered");
+    const rowsAfter = await msgFallbackReading(items, buyer.id, market.code);
+    const rowsRead = `before ${JSON.stringify(rowsBefore)} after ${JSON.stringify(rowsAfter)}`;
+    expect(late.error, `MSJ-3: the fallback after the proof ${rowsRead}`).toBeNull();
+    expect(late.data, `MSJ-3: the fallback delivers ${rowsRead}`).toBe("delivered");
     const delivered = await messageOf(third, "MSJ-3 delivered");
     expect(delivered.row, "MSJ-3: delivered by the fallback, not judged").toMatchObject({
       state: "delivered",
@@ -380,7 +388,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const first = await send(request, buyer, {
       listing: ads[0],
       client_id: randomUUID(),
-      text: `Is it still available? ${randomBytes(4).toString("hex")}`,
+      text: `Is it still available? ${msgNonce()}`,
     });
     expect(first.status, `MSJ-4: the first message ${JSON.stringify(first.body)}`).toBe(200);
     expect(first.body).toMatchObject({ ok: true, seq: 1, state: "pending", replay: false });
@@ -391,7 +399,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const second = await send(request, seller, {
       conversation: one.conversation,
       client_id: randomUUID(),
-      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+      text: `Yes, it is. ${msgNonce()}`,
     });
     expect(second.status, `MSJ-4: the answer ${JSON.stringify(second.body)}`).toBe(200);
     expect(second.body).toMatchObject({ ok: true, seq: 2 });
@@ -401,7 +409,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     const third = await send(request, buyer, {
       conversation: one.conversation,
       client_id: randomUUID(),
-      text: `Can I see it tomorrow? ${randomBytes(4).toString("hex")}`,
+      text: `Can I see it tomorrow? ${msgNonce()}`,
     });
     expect(third.status, `MSJ-4: the third message ${JSON.stringify(third.body)}`).toBe(200);
     expect(third.body, "MSJ-4: a new account's message waits").toMatchObject({
@@ -435,7 +443,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
     request,
   }) => {
     const { seller, buyer, ads } = await scene(1);
-    const words = `Notice probe ${randomBytes(6).toString("hex")}`;
+    const words = `Notice probe ${msgNonce(12)}`;
     const first = await send(request, buyer, {
       listing: ads[0],
       client_id: randomUUID(),
@@ -494,7 +502,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
       const sent = await send(request, buyer, {
         listing,
         client_id: randomUUID(),
-        text: `A first message ${randomBytes(4).toString("hex")}`,
+        text: `A first message ${msgNonce()}`,
       });
       expect(sent.status, `MSJ-6: a first message ${JSON.stringify(sent.body)}`).toBe(200);
       conversations.push(text(sent.body["conversation"], "MSJ-6: the conversation"));

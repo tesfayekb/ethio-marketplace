@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -202,23 +202,6 @@ export async function msgDeliver(message: string): Promise<void> {
  * moves by the door's own law — a question passes, a pair publishes — on a backend whose pass marks ship
  * closed too. Written after the item's last change: a verdict names the content's fingerprint.
  */
-/** Lets the claim door take a job whose last worker walk stranded with a live lease (INC-1542). */
-async function expireOpenJobLease(item: string): Promise<void> {
-  const db = adminClient();
-  const read = await db
-    .from("screening_jobs")
-    .select("id")
-    .eq("item_id", item)
-    .in("state", ["queued", "claimed"]);
-  expect(read.error, "[e2e:msg] reading the open job").toBeNull();
-  expect(read.data, "[e2e:msg] one open job for the item").toHaveLength(1);
-  const expired = await db
-    .from("screening_jobs")
-    .update({ lease_until: "2000-01-01T00:00:00Z" })
-    .eq("id", String(read.data?.[0]?.id));
-  expect(expired.error, "[e2e:msg] expiring the job lease").toBeNull();
-}
-
 export async function msgDecide(
   kind: "message" | "question",
   item: string,
@@ -249,32 +232,35 @@ export async function msgDecide(
 }
 
 /**
- * A message the judge hides under `code`: the worker runs with a flagged answer first; when the
- * backend leaves the message pending after that run (the second pass not closed on one walk), a
- * person's refusal with the same code is planted and one more run applies it — the pipeline's law,
- * not a shortcut around it.
+ * A message the judge hides under `code`: ONE run of the worker on the message's job (`runWorkerOn`, which
+ * puts the job first in line and ends a stranded claim's lease: `jobFirst`), the judges answering with a flagged
+ * answer. The run must have asked a judge (`calls`), and the message must be hidden under the code; a run
+ * that leaves it otherwise fails with the worker's log. No second try and no planted verdict (INC-1678).
  */
 export async function msgJudgeHide(item: string, code: string, what: string): Promise<void> {
-  const judge = () => flagAnswer(code, "description");
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt > 0) await expireOpenJobLease(item);
-    const run = await runWorkerOn(item, judge);
-    expect(run.result.outcome, `${what}: the judge run ${JSON.stringify(run.logs)}`).toBe("ok");
-    const row = await msgNow(item, what);
-    expect(row, `${what}: the message row`).not.toBeNull();
-    if (row !== null && row.state === "hidden") {
-      expect(row, `${what}: the judge hid it`).toMatchObject({
-        state: "hidden",
-        hidden_code: code,
-      });
-      return;
-    }
-  }
+  // The job as the run found it: a failure carries it with the worker's log (the row's state, stage, tries,
+  // lease, `run_after` and claim source say whether the claim could reach it).
+  const found = JSON.stringify(await msgRows([item]));
+  const run = await runWorkerOn(item, () => flagAnswer(code, "description"));
+  const read = `${JSON.stringify(run.logs)} found ${found}`;
+  expect(run.result.outcome, `${what}: the judge run ${read}`).toBe("ok");
+  expect(run.calls.length, `${what}: the run asked a judge ${read}`).toBeGreaterThan(0);
   const row = await msgNow(item, what);
-  expect(row, `${what}: the judge hid it`).toMatchObject({
+  expect(row, `${what}: the judge hid it ${read}`).toMatchObject({
     state: "hidden",
     hidden_code: code,
   });
+}
+
+/**
+ * The random part of a scratch message's text, LETTERS ONLY (BER-2). A run of random hex can be all digits,
+ * or digits and letters mixed in one token: the rules module reads a run of seven or more digits as a phone
+ * number (hidden while a strike lasts) and a mixed token beside a secret-code word as a code offered
+ * (src/server/messages/rules.ts: `holdsContact`, `checkMessage`; cited only), so a text with hex in it can
+ * come back changed or refused by chance. Letters alone are read as neither.
+ */
+export function msgNonce(length = 8): string {
+  return Array.from(randomBytes(length), (byte) => String.fromCharCode(97 + (byte % 26))).join("");
 }
 
 /** The verdicts a message holds (its decision and its codes), oldest first. */
@@ -286,6 +272,98 @@ export async function msgVerdicts(item: string, what: string) {
     .order("created_at", { ascending: true });
   expect(read.error, `${what}: reading the verdicts`).toBeNull();
   return read.data ?? [];
+}
+
+/**
+ * What the worker and the fallback decide on, READ and never written: for each message its state and times,
+ * its job's state, stage, tries, lease, `run_after` and claim source, and its verdicts' language, rules
+ * version, pass and time. A failing assertion carries it, so the log names the row that held the answer back
+ * instead of a guess (INC-1678, MSJ-3). The reads' own errors are part of the answer.
+ */
+export async function msgRows(items: readonly string[]) {
+  const db = adminClient();
+  const [messages, jobs, verdicts] = await Promise.all([
+    db
+      .from("messages")
+      .select("id, seq, sender_id, state, judged_at, delivered_at, hidden_code")
+      .in("id", [...items])
+      .order("seq", { ascending: true }),
+    db
+      .from("screening_jobs")
+      .select(
+        "item_id, state, stage, tries, outcome, lease_until, run_after, claim_source, applied_at",
+      )
+      .eq("item_kind", "message")
+      .in("item_id", [...items])
+      .order("created_at", { ascending: true }),
+    db
+      .from("screening_verdicts")
+      .select("item_id, created_at, language, rules_version, pass, decision, tier")
+      .eq("item_kind", "message")
+      .in("item_id", [...items])
+      .order("created_at", { ascending: true }),
+  ]);
+  return {
+    now: new Date().toISOString(),
+    messages: messages.error ? messages.error.message : messages.data,
+    jobs: jobs.error ? jobs.error.message : jobs.data,
+    verdicts: verdicts.error ? verdicts.error.message : verdicts.data,
+  };
+}
+
+/**
+ * `msgRows` plus what `message_fallback` reads beside them (read only): the market's two trust numbers, the
+ * sender's account age and messaging-track strikes, the market's test runs, and for each language and rules
+ * version a verdict of the sender's carries, whether the proof holds for it (`screening_language_proven`).
+ */
+export async function msgFallbackReading(
+  items: readonly string[],
+  sender: string,
+  country: string,
+) {
+  const db = adminClient();
+  const rows = await msgRows(items);
+  const pairs = new Map<string, { language: string; rules: string }>();
+  if (Array.isArray(rows.verdicts)) {
+    for (const verdict of rows.verdicts) {
+      if (verdict.language !== null) {
+        pairs.set(`${verdict.language}|${verdict.rules_version}`, {
+          language: verdict.language,
+          rules: verdict.rules_version,
+        });
+      }
+    }
+  }
+  const proofs = await Promise.all(
+    [...pairs.entries()].map(async ([pair, { language, rules }]) => {
+      const proven = await db.rpc("screening_language_proven", {
+        p_language: language,
+        p_country: country,
+        p_rules_version: rules,
+      });
+      return [pair, proven.error ? proven.error.message : proven.data] as const;
+    }),
+  );
+  const [days, count, profile, standing, runs] = await Promise.all([
+    db.rpc("screening_dial", { p_dial: "message_trust_days", p_country: country }),
+    db.rpc("screening_dial", { p_dial: "message_trust_count", p_country: country }),
+    db.from("profiles").select("created_at").eq("user_id", sender).maybeSingle(),
+    db.rpc("standing_state", { p_person: sender }),
+    db
+      .from("screening_test_runs")
+      .select("kind, lang_code, rules_version, state, finished_at")
+      .eq("country_code", country)
+      .order("finished_at", { ascending: true }),
+  ]);
+  return {
+    ...rows,
+    proven: Object.fromEntries(proofs),
+    trustDays: days.error ? days.error.message : days.data,
+    trustCount: count.error ? count.error.message : count.data,
+    senderCreatedAt: profile.error ? profile.error.message : (profile.data?.created_at ?? null),
+    standing: standing.error ? standing.error.message : standing.data,
+    runs: runs.error ? runs.error.message : runs.data,
+  };
 }
 
 /** The persons' notices of `event`, newest last. */

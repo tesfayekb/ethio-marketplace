@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -9,6 +9,7 @@ import {
   msgDeliver,
   msgFirst,
   msgJudgeHide,
+  msgNonce,
   msgNotices,
   msgNow,
   msgObject,
@@ -63,7 +64,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     const sent = await msgSend(reap, request, who, {
       ...target,
       client_id: randomUUID(),
-      text: `${what} ${randomBytes(4).toString("hex")}`,
+      text: `${what} ${msgNonce()}`,
     });
     expect(sent.status, `${what}: the message ${JSON.stringify(sent.body)}`).toBe(200);
     const stored = await msgRead(sent.body, what);
@@ -78,12 +79,12 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
 
   /** The buyer's first message, delivered, and the seller's answer, delivered: both people have written. */
   async function bothWritten(request: APIRequestContext, scene: MsgScene) {
-    const first = await msgFirst(reap, request, scene, `Is it still available? ${randomUUID()}`);
+    const first = await msgFirst(reap, request, scene, `Is it still available? ${msgNonce()}`);
     await msgDeliver(first.id);
     const answer = await msgSend(reap, request, scene.seller, {
       conversation: first.conversation,
       client_id: randomUUID(),
-      text: `Yes, it is. ${randomBytes(4).toString("hex")}`,
+      text: `Yes, it is. ${msgNonce()}`,
     });
     expect(answer.status, `the seller's answer ${JSON.stringify(answer.body)}`).toBe(200);
     const second = await msgRead(answer.body, "the seller's answer");
@@ -152,7 +153,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     const next = await msgSend(reap, request, scene.buyer, {
       conversation: hidden.conversation,
       client_id: randomUUID(),
-      text: `A second message ${randomBytes(4).toString("hex")}`,
+      text: `A second message ${msgNonce()}`,
     });
     expect(next.status, `STL-1: strike 1 limits nothing ${JSON.stringify(next.body)}`).toBe(200);
 
@@ -214,7 +215,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     const refused = await msgSend(reap, request, scene.buyer, {
       conversation: one.conversation,
       client_id: randomUUID(),
-      text: `A third message ${randomBytes(4).toString("hex")}`,
+      text: `A third message ${msgNonce()}`,
     });
     expect(refused, "STL-2: the route refuses with the code").toEqual({
       status: 422,
@@ -265,22 +266,58 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     expect(other.messages, "STL-3: the other person reads none of the hidden words").toEqual([]);
   });
 
-  test("STL-4 a strike closes Show contact: the door refuses contactHeld to the person who carries it", async ({
+  test("STL-4 a strike on the messaging track closes Show contact to the person who carries it and to no one else: the door refuses contactHeld to them alone", async ({
     request,
   }) => {
     const scene = await msgScene(reap, 1);
     const code = await plantPolicyCode(scene.market, "rule");
     const listing = String(scene.ads[0]);
     const person = await asPerson(scene.buyer);
+    const reads = async (what: string) =>
+      doorAnswer(await person.rpc("reveal_listing_contact", { p_public_id: listing }), what);
 
     // Positive control: with no strike the viewer reads the ad's contact channels.
-    const before = doorAnswer(
-      await person.rpc("reveal_listing_contact", { p_public_id: listing }),
-      "STL-4: before the strike",
-    );
+    const before = await reads("STL-4: before any strike");
     expect(before["channels"], "STL-4: the control read the channels").toBeDefined();
 
-    await hiddenMessage(request, scene.buyer, { listing }, code, "STL-4");
+    // The SELLER carries a strike on the messaging track (proven by their own standing): a clean buyer
+    // still reads the contact of the seller's ad. A seller's strike never closes Show contact (DEC-710).
+    const { conversation } = await bothWritten(request, scene);
+    await hiddenMessage(request, scene.seller, { conversation }, code, "STL-4 seller");
+    expect(
+      msgObject(
+        (await standingOf(scene.seller, "STL-4 seller"))["messaging"],
+        "STL-4: seller track",
+      ),
+      "STL-4: the seller carries a messaging strike",
+    ).toMatchObject({ strikes: 1 });
+    const sellerStruck = await reads("STL-4: the seller carries a strike");
+    expect(
+      sellerStruck["channels"],
+      "STL-4: a clean buyer reads a struck seller's contact",
+    ).toBeDefined();
+
+    // The buyer carries a strike on the POSTING track alone (the ladder's own writer, on this scratch
+    // person): the contact is still read. A refused ad does not close Show contact (DEC-710).
+    const posted = await adminClient().rpc("standing_apply", {
+      p_person: scene.buyer.id,
+      p_track: "posting",
+      p_cause_kind: "listing",
+      p_cause_item: randomUUID(),
+      p_code: code,
+    });
+    expect(posted.error, "STL-4: the posting strike").toBeNull();
+    expect(posted.data, "STL-4: the first strike warns").toBe("warned");
+    const standing = await standingOf(scene.buyer, "STL-4 buyer");
+    expect(msgObject(standing["posting"], "STL-4: posting track")).toMatchObject({ strikes: 1 });
+    expect(msgObject(standing["messaging"], "STL-4: messaging track")).toMatchObject({
+      strikes: 0,
+    });
+    const postingOnly = await reads("STL-4: the buyer carries a posting strike alone");
+    expect(postingOnly["channels"], "STL-4: a posting strike alone closes nothing").toBeDefined();
+
+    // The buyer's own strike on the messaging track closes it, for them alone.
+    await hiddenMessage(request, scene.buyer, { conversation }, code, "STL-4 buyer");
     // A shell door's raised refusal: the call's error begins with the code and there is no answer.
     const held = await person.rpc("reveal_listing_contact", { p_public_id: listing });
     expect(held.data, "STL-4: a refusal carries no answer").toBeNull();
@@ -308,7 +345,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
       const refused = await msgSend(reap, request, who, {
         conversation,
         client_id: randomUUID(),
-        text: `After the block ${randomBytes(4).toString("hex")}`,
+        text: `After the block ${msgNonce()}`,
       });
       expect(refused, `BER-1: ${name}'s next message is refused`).toEqual({
         status: 422,
@@ -391,7 +428,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
       const refused = await msgSend(reap, request, who, {
         conversation,
         client_id: randomUUID(),
-        text: `After the end ${randomBytes(4).toString("hex")}`,
+        text: `After the end ${msgNonce()}`,
       });
       expect(refused, `BER-3: ${name} writes nothing`).toEqual({
         status: 422,
