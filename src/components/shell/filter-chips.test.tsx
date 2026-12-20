@@ -1,10 +1,10 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { fireEvent, screen } from "@testing-library/react";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { FilterChips, FiltersButton } from "./filter-chips";
+import { FilterChips, FiltersButton, FiltersTrigger } from "./filter-chips";
 import type { TableFilter } from "./table-filters";
 
 vi.mock("@/i18n", () => ({
@@ -73,5 +73,33 @@ describe("FilterChips and FiltersButton", () => {
     expect(screen.getByTestId("p-done")).toBeEnabled();
     fireEvent.click(screen.getByTestId("p-done"));
     expect(screen.queryByTestId("p-panel")).toBeNull();
+  });
+  it("FBAR-7 the trigger apart from its panel: the same button and badge, its ref and its own handlers kept beside the rows' warm-up", () => {
+    const ref = createRef<HTMLButtonElement>();
+    const onClick = vi.fn();
+    const onPointerEnter = vi.fn();
+    const onFocus = vi.fn();
+    render(
+      <FiltersTrigger
+        ref={ref}
+        testid="t"
+        label="Filters"
+        count={3}
+        onClick={onClick}
+        onPointerEnter={onPointerEnter}
+        onFocus={onFocus}
+      />,
+    );
+    const button = screen.getByRole("button", { name: /^Filters/ });
+    expect(ref.current).toBe(button);
+    expect(button).toHaveAttribute("data-testid", "t");
+    expect(button).toHaveAttribute("type", "button");
+    expect(screen.getByTestId("t-count")).toHaveTextContent("3");
+    fireEvent.pointerEnter(button);
+    fireEvent.focus(button);
+    fireEvent.click(button);
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

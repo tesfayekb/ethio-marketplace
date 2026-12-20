@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTableView } from "./table-view-store";
 import type { TableDatePair } from "./table-view-store";
 import { parseDay } from "./date-day";
+import { parseNumber } from "@/lib/parse-input";
 
 export interface TableFilterOption {
   value: string;
@@ -71,11 +72,50 @@ export interface TableDatesFilter extends DatesBase {
   value: TableDatePair;
   onChange: (value: TableDatePair) => void;
 }
+/** L5A1 — the two boxes of a number range, as typed, in the stored unit; "" is an empty box. */
+export interface TableRangeValue {
+  min: string;
+  max: string;
+}
+/** L5A1 — a price's range with its currency (data) and, when the list offers one, its period. */
+export interface TablePriceValue extends TableRangeValue {
+  currency: string;
+  period?: string;
+}
+/** Another unit a person may type in: its short name and the two conversions (data, as props). */
+export interface TableRangeUnit {
+  label: string;
+  toStored: (typed: number) => number;
+  fromStored: (stored: number) => number;
+}
+/** L5A1 (ruling 1, decision 5) — a range is the page's own: never kept, as typed text is. */
+export interface TableRangeFilter extends FilterBase {
+  kind: "range";
+  value: TableRangeValue;
+  onChange: (value: TableRangeValue) => void;
+  /** The stored unit's short name; "" when the number has none. */
+  unit: string;
+  otherUnit?: TableRangeUnit;
+  kept: false;
+}
+export interface TablePriceFilter extends FilterBase {
+  kind: "price";
+  value: TablePriceValue;
+  onChange: (value: TablePriceValue) => void;
+  /** The currencies offered; the first is the default. */
+  currencies: readonly TableFilterOption[];
+  currencyName: string;
+  periods?: readonly TableFilterOption[];
+  periodName?: string;
+  kept: false;
+}
 export type TableFilterDeclaration =
   | TableSelectDeclaration
   | TableSwitchDeclaration
   | TableTextFilter
-  | TableDatesDeclaration;
+  | TableDatesDeclaration
+  | TableRangeFilter
+  | TablePriceFilter;
 
 /** What the hook answers: every filter with its one value, its setter and a silent clear. */
 interface Answered {
@@ -96,7 +136,21 @@ export type TableFilter =
   | TableSelectFilter
   | TableSwitchFilter
   | (TableTextFilter & Answered)
-  | (TableDatesFilter & Answered);
+  | (TableDatesFilter & Answered)
+  | (TableRangeFilter & Answered)
+  | (TablePriceFilter & Answered);
+/** Every kind a filter can be, in the type's order; filter-kinds.test.ts holds each part to it. */
+export const FILTER_KINDS = ["select", "switch", "text", "dates", "range", "price"] as const;
+/** L5A1 — the words of a range's chip, filled by the caller's `tv` and number formatter. */
+export interface FilterChipWords {
+  range: (name: string, min: number | undefined, max: number | undefined, unit: string) => string;
+  price: (
+    name: string,
+    min: number | undefined,
+    max: number | undefined,
+    currency: string,
+  ) => string;
+}
 export interface TableFilterWords {
   all: string;
   search: string;
@@ -185,6 +239,31 @@ export function useTableFilters(
         clear: () => filter.onChange(""),
         changed,
       };
+    if (filter.kind === "range")
+      return {
+        ...filter,
+        onChange: (next: TableRangeValue) => {
+          filter.onChange(next);
+          changed();
+        },
+        clear: () => filter.onChange({ min: "", max: "" }),
+        changed,
+      };
+    if (filter.kind === "price")
+      return {
+        ...filter,
+        onChange: (next: TablePriceValue) => {
+          filter.onChange(next);
+          changed();
+        },
+        clear: () => filter.onChange(emptyPrice(filter.value)),
+        changed,
+      };
+    if (filter.kind !== "dates") {
+      // A kind no branch names has no value to answer; filter-kinds.test.ts fails on it by name.
+      filter satisfies never;
+      throw new Error("useTableFilters: a filter kind no branch names");
+    }
     // DEC-428: check both stored sides before either the panel or a reader receives them.
     const check = (pair: TableDatePair): TableDatePair => {
       const side = (value: string) =>
@@ -222,6 +301,40 @@ export function useTableFilters(
       ),
     filters,
   };
+}
+
+/** Clear all empties a price's two boxes and keeps its currency (ruling 1, decision 5). */
+export function emptyPrice(value: TablePriceValue): TablePriceValue {
+  return { min: "", max: "", currency: value.currency };
+}
+/** The currency a price row shows: the chosen one, or the first offered (the default). */
+export function priceCurrency(filter: Pick<TablePriceFilter, "value" | "currencies">): string {
+  return filter.value.currency !== "" ? filter.value.currency : (filter.currencies[0]?.value ?? "");
+}
+
+export type RangeReading =
+  | { fault: "none"; min?: number; max?: number }
+  | { fault: "notNumber" | "order" };
+/** What the two boxes hold, read by the one parser: a number is finite and not negative. */
+export function readRange(value: TableRangeValue): RangeReading {
+  const min = parseNumber(value.min, { min: 0 });
+  const max = parseNumber(value.max, { min: 0 });
+  if (min.kind === "invalid" || max.kind === "invalid") return { fault: "notNumber" };
+  if (min.kind === "number" && max.kind === "number" && min.value > max.value)
+    return { fault: "order" };
+  return {
+    fault: "none",
+    ...(min.kind === "number" ? { min: min.value } : {}),
+    ...(max.kind === "number" ? { max: max.value } : {}),
+  };
+}
+/** False while a range or a price holds a text that is no number, or its lowest above its highest. */
+export function tableFiltersValid(filters: readonly TableFilter[]): boolean {
+  return filters.every(
+    (filter) =>
+      (filter.kind !== "range" && filter.kind !== "price") ||
+      readRange(filter.value).fault === "none",
+  );
 }
 
 /** INC-1346 — one entry per failed choices read, however many filters it feeds. */
@@ -268,7 +381,7 @@ export function clearTableFilters(filters: readonly TableFilter[]): void {
 export function tableFilterState(filters: readonly TableFilter[]): string {
   return JSON.stringify(filters.map((filter) => [filter.id, filter.value]));
 }
-export function tableFilterChips(filters: readonly TableFilter[]) {
+export function tableFilterChips(filters: readonly TableFilter[], words: FilterChipWords) {
   return filters.flatMap((filter): Array<{ key: string; label: string; onRemove: () => void }> => {
     if (filter.kind === "select")
       return filter.value.flatMap((value, index) => {
@@ -302,16 +415,42 @@ export function tableFilterChips(filters: readonly TableFilter[]) {
               onRemove: () => filter.onChange(""),
             },
           ];
-    return (["from", "to"] as const).flatMap((side) =>
-      filter.value[side] === ""
-        ? []
-        : [
-            {
-              key: side,
-              label: `${side === "from" ? filter.fromLabel : filter.toLabel} ${filter.value[side]}`,
-              onRemove: () => filter.onChange({ ...filter.value, [side]: "" }),
-            },
-          ],
-    );
+    if (filter.kind === "dates")
+      return (["from", "to"] as const).flatMap((side) =>
+        filter.value[side] === ""
+          ? []
+          : [
+              {
+                key: side,
+                label: `${side === "from" ? filter.fromLabel : filter.toLabel} ${filter.value[side]}`,
+                onRemove: () => filter.onChange({ ...filter.value, [side]: "" }),
+              },
+            ],
+      );
+    if (filter.kind === "range") {
+      const read = readRange(filter.value);
+      if (read.fault !== "none" || (read.min === undefined && read.max === undefined)) return [];
+      return [
+        {
+          key: filter.chipKey,
+          label: words.range(filter.name, read.min, read.max, filter.unit),
+          onRemove: () => filter.onChange({ min: "", max: "" }),
+        },
+      ];
+    }
+    if (filter.kind === "price") {
+      const read = readRange(filter.value);
+      if (read.fault !== "none" || (read.min === undefined && read.max === undefined)) return [];
+      return [
+        {
+          key: filter.chipKey,
+          label: words.price(filter.name, read.min, read.max, priceCurrency(filter)),
+          onRemove: () => filter.onChange(emptyPrice(filter.value)),
+        },
+      ];
+    }
+    // A kind no branch names draws no chip; filter-kinds.test.ts fails on it by name.
+    filter satisfies never;
+    return [];
   });
 }

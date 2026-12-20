@@ -2,6 +2,24 @@ import { useEffect, useState } from "react";
 import { loadFilterPanel, readyFilterPanel } from "./filter-panel-loader";
 import type { TableFilter, TableFilterWords } from "./table-filters";
 
+/**
+ * The box a filter's row holds while the rows download: one row's height, by its kind. The dates
+ * hold two labelled boxes; a range holds a second row when it offers another unit; a price holds
+ * its range, its currency and, when the list offers one, its period.
+ */
+export function filterPlaceholderClass(filter: TableFilter): string | null {
+  const one = "h-11 md:pointer-fine:h-9";
+  const two = "h-25 md:pointer-fine:h-21";
+  const three = "h-39 md:pointer-fine:h-33";
+  if (filter.kind === "select" || filter.kind === "switch" || filter.kind === "text") return one;
+  if (filter.kind === "dates") return "h-24 md:pointer-fine:h-22";
+  if (filter.kind === "range") return filter.otherUnit === undefined ? one : two;
+  if (filter.kind === "price") return filter.periods === undefined ? two : three;
+  // A kind no branch names holds no box; filter-kinds.test.ts fails on it by name.
+  filter satisfies never;
+  return null;
+}
+
 /** The overlay preload evaluates neither the calendar nor the failure reporter. */
 export function FilterPanelBody(props: {
   filters: readonly TableFilter[];
@@ -25,9 +43,7 @@ export function FilterPanelBody(props: {
           key={filter.id}
           data-filter-placeholder={filter.id}
           aria-hidden="true"
-          className={
-            filter.kind === "dates" ? "h-24 md:pointer-fine:h-22" : "h-11 md:pointer-fine:h-9"
-          }
+          className={filterPlaceholderClass(filter) ?? undefined}
         />
       ))}
     </div>

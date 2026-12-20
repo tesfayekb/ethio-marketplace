@@ -1,4 +1,10 @@
-import { useTableFilters, filterValues } from "@/components/shell/table-filters";
+import {
+  useTableFilters,
+  filterValues,
+  type TableFilter,
+  type TablePriceValue,
+  type TableRangeValue,
+} from "@/components/shell/table-filters";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Check,
@@ -30,6 +36,10 @@ import { DataTablePagination } from "@/components/shell/data-table";
 import { ColumnsButton, ColumnsList } from "@/components/shell/columns-button";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { FilterDates } from "@/components/shell/filter-dates";
+import type { FilterDraftValues } from "@/components/shell/filter-draft";
+import { FilterPanelBody } from "@/components/shell/filter-panel-facade";
+import { FindBar } from "@/components/marketplace/find-bar";
+import type { FindCount, FindSort } from "@/features/feed/find-spec";
 import { FilterRow } from "@/components/shell/filter-row";
 import { FilterSelect } from "@/components/shell/filter-select";
 import { FilterText } from "@/components/shell/filter-text";
@@ -1106,6 +1116,147 @@ function SelectSpecimens() {
   );
 }
 
+const FIND = {
+  area: "Area",
+  price: "Price",
+  currency: "Currency",
+  period: "Price period",
+  photos: "With photos only",
+  condition: "Condition",
+  all: "All",
+  search: "Search",
+  none: "No match",
+  rows: "The two rows",
+  bar: "The bar and its two sheets",
+  squareMetres: "m²",
+  squareFeet: "ft²",
+};
+const FIND_CURRENCIES = [
+  { value: "ETB", label: "ETB" },
+  { value: "USD", label: "USD" },
+];
+const FIND_PERIODS = [
+  { value: "month", label: "A month" },
+  { value: "year", label: "A year" },
+];
+const FIND_CONDITIONS = [
+  { value: "new", label: "New" },
+  { value: "used", label: "Used" },
+];
+const SQUARE_FEET_PER_SQUARE_METRE = 10.7639;
+const isList = (value: unknown): value is readonly string[] => Array.isArray(value);
+const isRange = (value: unknown): value is TableRangeValue =>
+  typeof value === "object" && value !== null && "min" in value && !("currency" in value);
+const isPrice = (value: unknown): value is TablePriceValue =>
+  typeof value === "object" && value !== null && "currency" in value;
+
+/** L5A1 — the find parts on the board: the range and price rows, the bar and its two sheets. */
+function FindSpecimens() {
+  const [condition, setCondition] = useState<readonly string[]>([]);
+  const [area, setArea] = useState<TableRangeValue>({ min: "40", max: "" });
+  const [price, setPrice] = useState<TablePriceValue>({ min: "", max: "", currency: "" });
+  const [photos, setPhotos] = useState(false);
+  const [sort, setSort] = useState<FindSort>("best");
+  const changed = () => {};
+  const rows: TableFilter[] = [
+    {
+      kind: "select",
+      id: "style-find-condition",
+      chipKey: "condition",
+      name: FIND.condition,
+      choices: { fixed: true },
+      options: FIND_CONDITIONS,
+      kept: false,
+      value: condition,
+      onChange: setCondition,
+      clear: () => setCondition([]),
+      changed,
+    },
+    {
+      kind: "range",
+      id: "style-find-area",
+      chipKey: "area",
+      name: FIND.area,
+      unit: FIND.squareMetres,
+      otherUnit: {
+        label: FIND.squareFeet,
+        toStored: (feet) => feet / SQUARE_FEET_PER_SQUARE_METRE,
+        fromStored: (metres) => metres * SQUARE_FEET_PER_SQUARE_METRE,
+      },
+      kept: false,
+      value: area,
+      onChange: setArea,
+      clear: () => setArea({ min: "", max: "" }),
+      changed,
+    },
+  ];
+  const priceFilter: Extract<TableFilter, { kind: "price" }> = {
+    kind: "price",
+    id: "style-find-price",
+    chipKey: "price",
+    name: FIND.price,
+    currencies: FIND_CURRENCIES,
+    currencyName: FIND.currency,
+    periods: FIND_PERIODS,
+    periodName: FIND.period,
+    kept: false,
+    value: price,
+    onChange: setPrice,
+    clear: () => setPrice({ min: "", max: "", currency: price.currency }),
+    changed,
+  };
+  const photosFilter: Extract<TableFilter, { kind: "switch" }> = {
+    kind: "switch",
+    id: "style-find-photos",
+    chipKey: "photos",
+    name: FIND.photos,
+    kept: false,
+    value: photos,
+    onChange: setPhotos,
+    clear: () => setPhotos(false),
+    changed,
+  };
+  const count: FindCount = { state: "ready", count: 1000, over: true };
+  const show = (values: FilterDraftValues) => {
+    const next = (id: string) => (Object.hasOwn(values, id) ? values[id] : undefined);
+    const nextCondition = next("style-find-condition");
+    const nextArea = next("style-find-area");
+    const nextPrice = next("style-find-price");
+    const nextPhotos = next("style-find-photos");
+    if (isList(nextCondition)) setCondition(nextCondition);
+    if (isRange(nextArea)) setArea(nextArea);
+    if (isPrice(nextPrice)) setPrice(nextPrice);
+    if (typeof nextPhotos === "boolean") setPhotos(nextPhotos);
+  };
+  return (
+    <div className="mt-4 flex min-w-0 flex-col gap-6">
+      <div className="min-w-0">
+        <p className="mb-2 text-sm text-muted-foreground">{FIND.rows}</p>
+        <div data-testid="style-find-rows" className="max-w-md min-w-0">
+          <FilterPanelBody
+            filters={[rows[1], priceFilter].filter((row): row is TableFilter => row !== undefined)}
+            words={{ all: FIND.all, search: FIND.search, none: FIND.none, max: (n) => String(n) }}
+          />
+        </div>
+      </div>
+      <div className="min-w-0">
+        <p className="mb-2 text-sm text-muted-foreground">{FIND.bar}</p>
+        <FindBar
+          testid="style-find"
+          rows={rows}
+          price={priceFilter}
+          photos={photosFilter}
+          sort={sort}
+          onSort={setSort}
+          count={count}
+          onRetryCount={() => {}}
+          onShow={show}
+        />
+      </div>
+    </div>
+  );
+}
+
 function StyleFixture() {
   const { t } = useI18n();
   const [last, setLast] = useState("");
@@ -1417,6 +1568,11 @@ function StyleFixture() {
             <FiltersButton testid="style-filters-full" filters={fullFilters} />
             <FilterChips testid="style-filters-full-chips" filters={fullFilters} />
           </div>
+        </Section>
+
+        {/* L5A1 (ruling 1) — the find parts, one section at the page's end, after Filters. */}
+        <Section title={"Find"} testid="style-find-section">
+          <FindSpecimens />
         </Section>
       </div>
     </PageShell>
