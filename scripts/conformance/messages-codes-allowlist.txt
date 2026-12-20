@@ -1,0 +1,11 @@
+# CF-MSG-8 (cursor stage 3 x1, ruling 1 point 4) — a refusal code of a messaging door that no gate word and no family's words carry yet.
+# Grammar: code | reason | until. A line goes when its code is worded; it expires on its date (stale or expired lines fail).
+blocked | LX1 draws its sentence with its screen | 2027-01-31
+contactHeld | LX1 draws its sentence with its screen | 2027-01-31
+conversationEnded | LX1 draws its sentence with its screen | 2027-01-31
+conversationNotFound | LX1 draws its sentence with its screen (the gone words, INC-1339) | 2027-01-31
+frozen | LX1 draws its sentence with its screen | 2027-01-31
+messagingClosed | LX1 draws its sentence with its screen | 2027-01-31
+messagingLimited | LX1 draws its sentence with its screen | 2027-01-31
+noPublicName | LX1 draws its sentence with its screen | 2027-01-31
+savedReplyLimit | LX1 draws its sentence with its screen | 2027-01-31

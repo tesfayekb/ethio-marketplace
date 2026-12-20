@@ -1,9 +1,30 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { callableBy, catalogueOf, readCatalogue } from "../doors/catalogue";
-import { TREE_SCAN_MS } from "./kit";
+import { GATE_CODES, readDoorWords } from "./door-words";
+import { readAllowlist, TREE_SCAN_MS, typedProgram } from "./kit";
+import {
+  CODES_ALLOWLIST,
+  codeFacts,
+  codeFindings,
+  isMessagingDoor,
+  unwordedCodes,
+  wordedCodes,
+} from "./messages-codes";
+import {
+  LADDER_TABLES,
+  LADDER_WRITER,
+  ladderFindings,
+  ladderWritesOf,
+  REMOVER_FUNCTION,
+  removerFindings,
+  removerTriggerKinds,
+  VERDICT_REMOVER,
+} from "./messages-ladder";
 import {
   AD_ONLY_FUNCTIONS,
   builtKindsOf,
@@ -25,9 +46,11 @@ import {
 } from "./messages-store";
 
 /**
- * Stage 3 b1 — THE CONVERSATIONS STORE'S CENSUS (CF-MSG-1 to CF-MSG-4). Each rule is proven on the
- * real tree (which must pass, and must not pass vacuously) and on planted bypasses read by the
- * same functions.
+ * Stage 3 b1 — THE CONVERSATIONS STORE'S CENSUS (CF-MSG-1 to CF-MSG-4; CF-MSG-5 and CF-MSG-6 of the
+ * b1 follow-ups; CF-MSG-7 to CF-MSG-9 of cursor stage 3 x1: the ladder's one writer, the messaging
+ * doors' codes read before they are shown, the built kind's verdict remover — their readers are
+ * messages-ladder.ts and messages-codes.ts). Each rule is proven on the real tree (which must pass,
+ * and must not pass vacuously) and on planted bypasses read by the same functions.
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -523,6 +546,278 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
         "review",
       ]);
       expect(builtKindsOf(files("SELECT 1;"))).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-7 only standing_apply writes the strike and limit tables",
+    () => {
+      const real = readCatalogue(ROOT);
+      // not vacuous: the writer is declared and writes both tables, and the tree passes
+      const writer = [...real.functions.values()].find((entry) => entry.name === LADDER_WRITER);
+      expect(writer).toBeDefined();
+      expect(ladderWritesOf(writer?.body ?? "", LADDER_TABLES)).toEqual([...LADDER_TABLES].sort());
+      expect(ladderFindings(real)).toEqual([]);
+
+      const planted = (...sql: string[]) => catalogueOf([{ file: FILE, sql: sql.join("\n") }]);
+      const what = (...sql: string[]) => ladderFindings(planted(...sql)).map((hit) => hit.what);
+      const body = (statement: string, name = "ladder_probe") =>
+        fn(name, "p_person uuid", statement, "service");
+      // planted bypasses: every write form, on either table, qualified or not, aliased, in a CTE
+      for (const [statement, table] of [
+        [
+          "  INSERT INTO public.standing_strikes (person_id) VALUES (p_person);",
+          "standing_strikes",
+        ],
+        [
+          "  UPDATE public.standing_limits l SET ends_at = now() WHERE l.person_id = p_person;",
+          "standing_limits",
+        ],
+        ["  UPDATE standing_strikes SET overturned_at = now();", "standing_strikes"],
+        ["  DELETE FROM public.standing_limits WHERE true;", "standing_limits"],
+        [
+          "  WITH gone AS (DELETE FROM public.standing_strikes RETURNING 1) SELECT 1;",
+          "standing_strikes",
+        ],
+        [
+          "  MERGE INTO public.standing_strikes s USING x ON true WHEN MATCHED THEN DELETE;",
+          "standing_strikes",
+        ],
+        ["  TRUNCATE TABLE public.standing_limits;", "standing_limits"],
+        ['  INSERT INTO "standing_strikes" DEFAULT VALUES;', "standing_strikes"],
+      ] as const)
+        expect(what(body(statement)), statement).toEqual([
+          `ladder_probe writes ${table}; only ${LADDER_WRITER} may`,
+        ]);
+      // both tables in one body are both named
+      expect(
+        what(
+          body(
+            "  INSERT INTO public.standing_strikes (person_id) VALUES (p_person);\n  DELETE FROM public.standing_limits;",
+          ),
+        ),
+      ).toEqual([
+        "ladder_probe writes standing_limits and standing_strikes; only standing_apply may",
+      ]);
+      // reads, a table with the name as a prefix, a comment and the writer itself pass
+      expect(
+        what(
+          body(
+            "  RETURN (SELECT count(*) FROM public.standing_strikes s JOIN public.standing_limits l ON true);",
+          ),
+          body("  INSERT INTO public.standing_strikes_log (a) VALUES (1);", "ladder_log"),
+          body("  -- UPDATE public.standing_strikes SET x = 1\n  RETURN 1;", "ladder_note"),
+          fn(
+            LADDER_WRITER,
+            "p_person uuid",
+            "  INSERT INTO public.standing_strikes (person_id) VALUES (p_person);\n  UPDATE public.standing_limits SET ends_at = now();",
+            "service",
+          ),
+        ),
+      ).toEqual([]);
+      // only the last declaration counts: a write a later declaration drops is gone
+      expect(
+        ladderFindings(
+          catalogueOf([
+            {
+              file: "supabase/migrations/20990101000000_a.sql",
+              sql: body("  DELETE FROM public.standing_strikes;"),
+            },
+            {
+              file: "supabase/migrations/20990101000001_b.sql",
+              sql: body("  RETURN 1;"),
+            },
+          ]),
+        ),
+      ).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-9 every built kind but the ad's has its verdict remover",
+    () => {
+      const real = readCatalogue(ROOT);
+      const files = migrationFiles(ROOT);
+      const built = builtKindsOf(files);
+      // not vacuous: the tree builds the message and the question kinds, both have their trigger,
+      // and the tree passes
+      expect(built).toEqual(expect.arrayContaining(["message", "question"]));
+      expect(removerTriggerKinds(files)).toEqual(expect.arrayContaining(["message", "question"]));
+      expect(removerFindings(real, files, built)).toEqual([]);
+
+      const branch = (kind: string, table: string) =>
+        `(OLD.item_kind = '${kind}' AND NOT EXISTS (SELECT 1 FROM public.${table} t WHERE t.id = OLD.item_id))`;
+      const final = (...branches: string[]) =>
+        catalogueOf([
+          {
+            file: FILE,
+            sql: fn(
+              REMOVER_FUNCTION,
+              "",
+              `  IF TG_OP = 'DELETE' AND OLD.listing_id IS NULL AND (${branches.join(" OR ") || "false"}) THEN RETURN OLD; END IF;\n  RAISE EXCEPTION 'verdictIsFinal';`,
+              "service",
+            ),
+          },
+        ]);
+      const trigger = (kind: string, table = "messages", each = "STATEMENT") =>
+        `CREATE TRIGGER ${table}_gone AFTER DELETE ON public.${table}\n  REFERENCING OLD TABLE AS gone\n  FOR EACH ${each} EXECUTE FUNCTION public.${VERDICT_REMOVER}('${kind}');`;
+      const sql = (...text: string[]) => text.map((one, i) => ({ name: `f${i}.sql`, sql: one }));
+      const whole = final(branch("message", "messages"), branch("review", "reviews"));
+      const both = sql(trigger("message"), trigger("review", "reviews"));
+      const what = (
+        catalogue: ReturnType<typeof final>,
+        text: ReturnType<typeof sql>,
+        kinds: string[],
+      ) => removerFindings(catalogue, text, kinds).map((hit) => hit.what);
+      // the planted kind 'review' is built: with both removers it passes, and the ad's kind needs none
+      expect(what(whole, both, ["listing", "message", "review"])).toEqual([]);
+      expect(what(final(), sql(), ["listing"])).toEqual([]);
+      // a built kind with no branch in the final function
+      expect(what(final(branch("message", "messages")), both, ["message", "review"])).toEqual([
+        `${REMOVER_FUNCTION} has no branch that lets a 'review' verdict go once its item is gone`,
+      ]);
+      // a branch that lets the verdict go while its item exists is no remover; nor is a kind named in a refusal
+      expect(
+        what(
+          catalogueOf([
+            {
+              file: FILE,
+              sql: fn(
+                REMOVER_FUNCTION,
+                "",
+                "  IF OLD.item_kind = 'review' THEN RETURN OLD; END IF;\n  RAISE EXCEPTION 'review';",
+                "service",
+              ),
+            },
+          ]),
+          sql(trigger("review", "reviews")),
+          ["review"],
+        ),
+      ).toEqual([
+        `${REMOVER_FUNCTION} has no branch that lets a 'review' verdict go once its item is gone`,
+      ]);
+      // a built kind whose delete does not call the remover: no trigger, a row-level one, a dropped one,
+      // one that names another kind
+      const missing = (text: ReturnType<typeof sql>) =>
+        what(whole, text, ["review"]).filter((line) => line.startsWith("no AFTER DELETE"));
+      const MISSING = `no AFTER DELETE statement trigger calls ${VERDICT_REMOVER}('review'): deleting a 'review' item leaves its verdicts`;
+      expect(missing(sql(trigger("message")))).toEqual([MISSING]);
+      expect(missing(sql(trigger("review", "reviews", "ROW")))).toEqual([MISSING]);
+      expect(
+        missing(sql(trigger("review", "reviews"), "DROP TRIGGER reviews_gone ON public.reviews;")),
+      ).toEqual([MISSING]);
+      expect(
+        missing(
+          sql(
+            trigger("review", "reviews"),
+            "DROP TRIGGER reviews_gone ON public.reviews;",
+            trigger("review", "reviews"),
+          ),
+        ),
+      ).toEqual([]);
+      // the remover not declared at all
+      expect(
+        removerFindings(catalogueOf([{ file: FILE, sql: "" }]), both, ["review"]).map(
+          (hit) => hit.what,
+        ),
+      ).toEqual([`${REMOVER_FUNCTION} is not declared`]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-8 a messaging door's refusal code is in the client's list and has its words",
+    () => {
+      const manifestText = readFileSync(join(ROOT, "scripts/doors/manifest.txt"), "utf8");
+      const tree = readDoorWords(typedProgram(ROOT), ROOT);
+      const facts = codeFacts(manifestText, tree.codes, wordedCodes(tree));
+      // not vacuous: the doors of every messaging family are found, some of their codes are worded by a
+      // family (beyond the gate codes), and the allowlist's lines each name a code still without words
+      for (const door of [
+        "appeal_strike",
+        "conversation_block",
+        "listing_question_ask",
+        "my_seller_tools",
+        "reveal_listing_contact",
+        "saved_reply_set",
+        "seller_away_set",
+      ])
+        expect([...facts.doors.keys()], door).toContain(door);
+      expect(facts.doors.size).toBeGreaterThanOrEqual(15);
+      expect(
+        [...facts.doors.values()]
+          .flat()
+          .filter((code) => facts.worded.has(code) && !GATE_CODES.has(code)),
+      ).not.toHaveLength(0);
+      const allowances = readAllowlist(join(ROOT, CODES_ALLOWLIST), unwordedCodes(facts));
+      expect(codeFindings(facts, new Set(allowances.keys()))).toEqual([]);
+
+      // planted bypasses read by the same functions: a door of the real manifest, renamed and given codes
+      const real = manifestText
+        .split("\n")
+        .find((line) => line.startsWith("conversation_block(uuid)"));
+      expect(real).toBeDefined();
+      const plant = (name: string, codes: string) =>
+        (real ?? "")
+          .replace("conversation_block(uuid)", `${name}(uuid)`)
+          .replace("badValue,conversationNotFound,nothingChanged,notSignedIn", codes);
+      const read = (
+        line: string,
+        client: Record<string, string[]>,
+        worded: string[],
+        allowed: string[] = [],
+      ) =>
+        codeFindings(
+          codeFacts(
+            line,
+            new Map(Object.entries(client).map(([door, codes]) => [door, new Set(codes)])),
+            new Set(worded),
+          ),
+          new Set(allowed),
+        ).map((hit) => hit.what);
+      const line = plant("conversation_plant", "badValue,plantedCode,notSignedIn");
+      const ALL = ["badValue", "plantedCode", "notSignedIn"];
+      expect(isMessagingDoor("conversation_plant")).toBe(true);
+      // a code the client's list lacks for the door
+      expect(read(line, { conversation_plant: ["badValue", "notSignedIn"] }, ALL)).toEqual([
+        "conversation_plant answers plantedCode, which the client's list (door-codes.generated.ts) does not hold for it",
+      ]);
+      expect(read(line, {}, ALL)).toHaveLength(3);
+      // a code no gate word and no family's words carry, unless a line of the allowlist names it
+      const NO_WORDS = [
+        `conversation_plant answers plantedCode, which no gate word and no family's words carry (allowlist: ${CODES_ALLOWLIST})`,
+      ];
+      expect(read(line, { conversation_plant: ALL }, ["badValue", "notSignedIn"])).toEqual(
+        NO_WORDS,
+      );
+      expect(
+        read(line, { conversation_plant: ALL }, ["badValue", "notSignedIn"], ["plantedCode"]),
+      ).toEqual([]);
+      expect(read(line, { conversation_plant: ALL }, ALL)).toEqual([]);
+      // a door outside the messaging families is judged by door-words.ts, not here
+      expect(isMessagingDoor("admin_plant")).toBe(false);
+      expect(read(plant("admin_plant", "badValue,plantedCode,notSignedIn"), {}, [])).toEqual([]);
+
+      // the allowlist: a line whose code has gained words is stale, an expired one fails
+      const dir = mkdtempSync(join(tmpdir(), "cf-msg-8-"));
+      const list = join(dir, "allowlist.txt");
+      try {
+        writeFileSync(list, "plantedCode | planted | 2999-01-01\n");
+        expect([
+          ...readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(["badValue"])))),
+        ]).toHaveLength(1);
+        expect(() =>
+          readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(ALL)))),
+        ).toThrow("stale allowance");
+        writeFileSync(list, "plantedCode | planted | 2020-01-01\n");
+        expect(() =>
+          readAllowlist(list, unwordedCodes(codeFacts(line, new Map(), new Set(["badValue"])))),
+        ).toThrow("expired allowance");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
     TREE_SCAN_MS,
   );
