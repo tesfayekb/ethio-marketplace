@@ -41,6 +41,12 @@ export const POOL_RESET_TABLES = {
     "user_id rows deleted (a lease's legal e-mails never carry into a later lease; bundle 22 turn 1)",
   listing_certifications:
     "user_id rows cascade with the seller's listings (a certification is always on the certifier's own ad; bundle 22 turn 4)",
+  staff_cases:
+    "person_id and reporter_id rows deleted, before the strikes they name (INC-1677: a refused ad of a leased account makes a strike and a case through the pipeline, and a case left open names the account in a later lease)",
+  standing_limits:
+    "person_id rows deleted, before the strikes (INC-1677: a leased account's refused ad ends in a limit, which no later lease may inherit)",
+  standing_strikes:
+    "person_id rows deleted (INC-1677: the ladder's strikes are written by the pipeline for an ad's seller or a message's sender, and a leased account's strike never carries into a later lease)",
 } as const;
 
 export const POOL_EXEMPT_TABLES = {
@@ -59,12 +65,6 @@ export const POOL_EXEMPT_TABLES = {
     "EXEMPT — user_id row cascades with the account; the messaging tests use scratch accounts, never a pooled one, so no lease inherits a pace (cursor-stage3-x1)",
   conversation_blocks:
     "EXEMPT — blocker_id and blocked_id rows cascade with the account; blocks are proven on scratch accounts, never a pooled one, so no lease inherits a block (cursor-stage3-x1)",
-  staff_cases:
-    "EXEMPT — person_id and reporter_id rows cascade with the account; strikes and reports are proven on scratch accounts, never a pooled one, so no lease inherits a case (cursor-stage3-x1)",
-  standing_limits:
-    "EXEMPT — person_id rows cascade with the account; strikes are proven on scratch accounts, never a pooled one, so no lease inherits a limit (cursor-stage3-x1)",
-  standing_strikes:
-    "EXEMPT — person_id rows cascade with the account; strikes are proven on scratch accounts, never a pooled one, so no lease inherits a strike (cursor-stage3-x1)",
   seller_tools:
     "EXEMPT — user_id rows cascade with the account; Away mode and reply speed are proven on scratch accounts, never a pooled one, so no lease inherits them (cursor-stage3-x1)",
   saved_replies:
