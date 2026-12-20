@@ -563,7 +563,12 @@ test.describe("NOTICE CONTROL — the panels' notices, a person's settings and t
       expect(
         { group: row?.grp, priority: row?.priority, panel: row?.panel, locked: row?.locked },
         `NCT-7: ${event} holds contract 1's values`,
-      ).toEqual(control);
+      ).toEqual({
+        group: control.group,
+        priority: control.priority,
+        panel: control.panel,
+        locked: control.locked,
+      });
     }
 
     const channels = await service.from("notice_event_channels").select("event, channel, enabled");
